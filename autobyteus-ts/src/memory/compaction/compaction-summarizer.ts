@@ -1,7 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import type { Message } from '../../llm/utils/messages.js';
 import { COMPACTION_SUMMARY_INSTRUCTION, COMPACTION_SUMMARY_PROMPT } from './compaction-summary-prompt.js';
-import { parseCompactionSummary } from './compaction-summary-parser.js';
+import { CompactionSummaryValidationError, parseCompactionSummary } from './compaction-summary-parser.js';
 import {
   CompactionInvocationError,
   type CompactionExecutionMetadata,
@@ -91,7 +91,8 @@ export class CompactionSummarizer {
       const failure = new CompactionInvocationError(input.signal.aborted ? 'cancelled'
         : (error as { code?: string })?.code ?? 'generation_failure',
         error instanceof Error ? error.message : String(error), execution, error);
-      this.observe(input, { attempt, mode, outcome: 'failed', ...(execution ? { execution } : {}), code: failure.code });
+      this.observe(input, { attempt, mode, outcome: 'failed', ...(execution ? { execution } : {}), code: failure.code,
+        ...(error instanceof CompactionSummaryValidationError ? { reason: error.message } : {}) });
       throw failure;
     }
   }

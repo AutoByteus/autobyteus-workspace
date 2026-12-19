@@ -39,15 +39,11 @@ const buildHarness = (
           kind: 'awaiting_below_observation',
           budgetKey: planningBudget.budgetKey,
           completedOperationId: 'operation-1',
-          postCompactionTargetTokens: planningBudget.postCompactionTargetTokens,
         }
       : {
           kind: 'inadequate_reduction_suppressed',
           budgetKey: planningBudget.budgetKey,
           completedOperationId: 'operation-1',
-          postCompactionTargetTokens: planningBudget.postCompactionTargetTokens,
-          firstObservedPromptTokens: 1_200,
-          diagnosticEmitted: true,
         },
   });
 

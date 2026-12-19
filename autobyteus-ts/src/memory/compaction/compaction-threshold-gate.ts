@@ -6,22 +6,17 @@ export type CompactionThresholdEpisode =
       kind: 'awaiting_below_observation';
       budgetKey: string;
       completedOperationId: string;
-      postCompactionTargetTokens: number;
     }
   | {
       kind: 'inadequate_reduction_suppressed';
       budgetKey: string;
       completedOperationId: string;
-      postCompactionTargetTokens: number;
-      firstObservedPromptTokens: number;
-      diagnosticEmitted: true;
     }
   | {
       /** A proactive attempt failed: the next automatic attempt waits for growth or the hard cap (QR-002). */
       kind: 'failed_awaiting_growth';
       budgetKey: string;
-      failedOperationId: string;
-      failedAtObservedPromptTokens: number;
+      retryAtObservedPromptTokens: number;
     };
 
 export type CompactionPressure = 'none' | 'proactive' | 'hard_input_cap';
@@ -34,6 +29,11 @@ export type CompactionThresholdGateResult = Readonly<{
 }>;
 
 export class CompactionThresholdGate {
+  retryAtObservedPromptTokens(budget: CompactionPlanningBudget): number {
+    return Math.min(budget.observedPromptTokens + Math.ceil(0.10 * budget.triggerThresholdTokens),
+      budget.inputBudgetTokens);
+  }
+
   evaluate(input: {
     episode: CompactionThresholdEpisode;
     planningBudget: CompactionPlanningBudget;
@@ -68,9 +68,7 @@ export class CompactionThresholdGate {
     }
 
     if (episode.kind === 'failed_awaiting_growth') {
-      const grown = planningBudget.observedPromptTokens - episode.failedAtObservedPromptTokens
-        >= Math.ceil(0.10 * planningBudget.triggerThresholdTokens);
-      return grown
+      return planningBudget.observedPromptTokens >= episode.retryAtObservedPromptTokens
         ? { episode: { kind: 'ready' }, action: 'request', requestKind: 'threshold_crossing' }
         : { episode, action: 'none' };
     }
@@ -81,9 +79,6 @@ export class CompactionThresholdGate {
           kind: 'inadequate_reduction_suppressed',
           budgetKey: episode.budgetKey,
           completedOperationId: episode.completedOperationId,
-          postCompactionTargetTokens: episode.postCompactionTargetTokens,
-          firstObservedPromptTokens: planningBudget.observedPromptTokens,
-          diagnosticEmitted: true,
         },
         action: 'suppress',
         diagnosticRequired: true,

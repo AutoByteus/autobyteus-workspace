@@ -1,0 +1,19 @@
+IMP-05 Sat Dec 19 18:13:04 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 5921a2f815
+pnpm -C autobyteus-web test:nuxt tokenUsageMeterStore.spec.ts tokenUsageReconnectRead.spec.ts TokenUsageMeterPanel.spec.ts AgentCompactionLiveFlow.spec.ts agentStatusHandler.spec.ts TeamStreamingService.reconnect.spec.ts agentOrgStreamingService.spec.ts --run --maxWorkers=1
+ ✓ components/workspace/usage/__tests__/TokenUsageMeterPanel.spec.ts (24 tests) 209ms
+ ✓ stores/__tests__/token-usage/tokenUsageMeterStore.spec.ts (21 tests) 23ms
+ ✓ services/agentStreaming/handlers/__tests__/agentStatusHandler.spec.ts (28 tests) 10ms
+ ✓ services/agentOrgExecution/__tests__/agentOrgStreamingService.spec.ts (24 tests) 8145ms
+   ✓ AgentOrgStreamingService > keeps the committed context until a checkpointed candidate is complete, then restores focus atomically  1210ms
+   ✓ AgentOrgStreamingService > recovers transparently when a strict snapshot arrives before CONNECTED  1039ms
+   ✓ AgentOrgStreamingService > uses checkpointed transparent recovery after an established stream closes and preserves focus  1139ms
+   ✓ AgentOrgStreamingService > recovers after a close for Phone Access off: it can be turned on again (autobyteus-435 DEC-008)  1100ms
+   ✓ AgentOrgStreamingService > retires a valid server ERROR with a browser-permitted close and publishes recovered context  1077ms
+   ✓ AgentOrgStreamingService > fails closed and rejects the pending command for a miscorrelated ACK command type  1102ms
+   ✓ AgentOrgStreamingService > fails closed and rejects the pending command for a miscorrelated ACK target AgentRun  1086ms
+ ✓ components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts (5 tests) 41ms
+ ✓ services/agentStreaming/__tests__/TeamStreamingService.reconnect.spec.ts (8 tests) 19ms
+ ✓ stores/__tests__/token-usage/tokenUsageReconnectRead.spec.ts (49 tests) 23ms
+ Test Files  7 passed (7)
+      Tests  159 passed (159)
+exit=0

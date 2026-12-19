@@ -1,0 +1,6 @@
+IMP-04 Sat Dec 19 18:11:13 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 1dc73d4b83
+pnpm -C autobyteus-server-ts exec vitest run token-meter-context-readings-migration.test.ts token-usage-current-schema-readiness.test.ts token-usage-event-enrichment-transformer.test.ts token-usage-run-accumulator.test.ts token-usage-compaction-ingestion.test.ts token-usage-run-fold.test.ts team-run-token-usage-rollup.test.ts team-agent-token-usage-event-transport.test.ts --no-watch --maxWorkers=1
+Applying migration `20261219120000_token_usage_compacted_since_latest_prompt`
+ Test Files  9 passed (9)
+      Tests  50 passed (50)
+exit=0

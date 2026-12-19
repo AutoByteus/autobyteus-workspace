@@ -1,0 +1,18 @@
+IMP-14 Sat Dec 19 18:19:56 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 391f5440c9
+bash /tmp/imp880-work/clean pnpm -C autobyteus-ts exec vitest run tests/unit/memory/compaction-long-tool-history.test.ts --maxWorkers=1 --reporter=verbose
+ ✓ tests/unit/memory/compaction-long-tool-history.test.ts > keeps the full over-reserve summary with 1500-character tool results 504ms
+ ✓ tests/unit/memory/compaction-long-tool-history.test.ts > keeps the full over-reserve summary with 12000-character tool results 214ms
+  summary_char_count: 986002,
+ ✓ tests/unit/memory/compaction-long-tool-history.test.ts > keeps the full over-reserve summary with 60000-character tool results 202ms
+  error_message: 'Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 769,427 tokens. [compaction_no_progress] The compacted context is estimated at 877,587 tokens, not smaller than the 687,698 tokens before.'
+ ✓ tests/unit/memory/compaction-long-tool-history.test.ts > commits even above the trigger and suppresses another automatic attempt 228ms
+ ✓ tests/unit/memory/compaction-long-tool-history.test.ts > retries once at the announced size and commits when the context shrinks 337ms
+  error_message: 'Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 769,427 tokens. [compaction_no_progress] The compacted context is estimated at 877,587 tokens, not smaller than the 687,698 tokens before.'
+  error_message: 'Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 839,167 tokens. [compaction_no_progress] The compacted context is estimated at 940,162 tokens, not smaller than the 757,434 tokens before.'
+  error_message: 'Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 871,744 tokens. [compaction_no_progress] The compacted context is estimated at 997,872 tokens, not smaller than the 827,178 tokens before.'
+  error_message: 'Memory compaction failed [compaction_no_progress]: The compacted context is estimated at 1,007,180 tokens, not smaller than the 859,771 tokens before.'
+ ✓ tests/unit/memory/compaction-long-tool-history.test.ts > logs the failed check without the invalid reply or tool text 202ms
+ ✓ tests/unit/memory/compaction-long-tool-history.test.ts > preserves history on no progress and retries only at each announced size through the hard cap 501ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+exit=0

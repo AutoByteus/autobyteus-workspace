@@ -70,14 +70,14 @@ describe('AgentEventMonitor live compaction flow', () => {
     handleCompactionStatus({ occurred_at: '2026-11-23T16:55:09.697Z',
       phase: 'failed',
       turn_id: 'turn-live-1',
-      error_message: 'Backend compaction quota exceeded',
+      error_message: 'Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 769,427 tokens. [invalid_summary] Summary requires the 9 exact headings in the approved order.',
     }, context as any);
 
     const wrapper = mountMonitor(conversation, 'run-live-1');
     const feed = wrapper.get('[data-testid="agent-conversation-feed"]');
 
     expect(feed.find('[data-testid="compaction-status-row"]').exists()).toBe(true);
-    expect(feed.text()).toContain('Backend compaction quota exceeded');
+    expect(feed.text()).toContain('Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 769,427 tokens. [invalid_summary] Summary requires the 9 exact headings in the approved order.');
     expect(feed.text()).toContain('Turn: turn-live-1');
     expect(wrapper.html()).not.toContain('compaction-status-banner');
   });

@@ -1,0 +1,10 @@
+IMP-23 Sat Dec 19 19:04:03 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4c7f044695
+pnpm -C autobyteus-web test:nuxt components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts --run --maxWorkers=1 --reporter=verbose
+ ✓ components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts > AgentEventMonitor live compaction flow > renders a live single-agent compaction status as an in-feed row from the streaming handler 27ms
+ ✓ components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts > AgentEventMonitor live compaction flow > keeps requested compaction out of the center feed while preserving the Activity lifecycle row 5ms
+ ✓ components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts > AgentEventMonitor live compaction flow > uses explicit run identity so focused team-member compaction rows do not leak across conversations 5ms
+ ✓ components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts > AgentEventMonitor live compaction flow > updates one direct summary compaction row across requested, started, and failed events 5ms
+ ✓ components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts > AgentEventMonitor live compaction flow > closes only the current visual AI block on execution-phase provider compaction so continuation starts a new block 1ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+exit=0

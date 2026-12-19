@@ -1,0 +1,57 @@
+IMP-18 Sat Dec 19 18:54:15 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 631b7989f7
+pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/compaction-and-token-meter-880
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3661 test files in 65 groups, 718 folder lines; OK
+exit=0
+IMP-18 Sat Dec 19 18:54:16 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 631b7989f7
+git diff --check 710371cb31..631b7989f7
+exit=0
+IMP-18 Sat Dec 19 18:54:16 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 631b7989f7
+sed -n 199,220p autobyteus-ts/docs/agent_memory_design.md
+The message budget accounts for required leading system messages, a complete
+protected final tool-protocol group, the request overhead and the
+replacement-memory reserve before retaining the newest complete natural units
+that fit. When those mandatory costs reach the input budget, planning fails
+with `cannot_fit`: no compaction can make the next request fit, and the turn
+ends with an error naming the required and available tokens. When mandatory
+costs reach the target but remain below the input budget, the plan keeps no
+recent unit (`no_recent`). Planning fails with `no_compactable_prefix` when
+no settled raw-backed prefix remains.
+
+One summary request must itself fit the input budget. Its transcript capacity is
+the input budget minus the summary prompt and transcript frame
+(`TRANSCRIPT_FRAME_TEXT`) and the replacement-memory reserve. When the selected
+prefix does not fit it, the plan summarizes the oldest units that fit and keeps
+the rest as recent units (`partial`); the turn's next boundary continues from
+the smaller history. When not even the oldest unit fits, planning fails with
+`cannot_fit`, and the message names that unit ("the call and result of tool
+'X'", "a user message", ...) and its size. The target and reserve choose how much history to keep, not a limit
+on the summary. With recent messages (`normal` or `partial`), acceptance requires
+only a smaller calibrated context for the size check. `compaction_no_progress`
+reports both sizes. Without recent messages (`no_recent`), the finalized context
+plus overhead must fit the input budget.
+exit=0
+IMP-18 Sat Dec 19 18:54:16 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 631b7989f7
+sed -n 107,124p autobyteus-ts/src/memory/compaction/working-context-compaction-output-validator.ts
+    const assessment = accepted.budgetAssessment;
+    const after = assessment.estimatedFinalizedContextTokens ?? Number.POSITIVE_INFINITY;
+    const before = assessment.estimatedCurrentWorkingContextTokens;
+    // The reserve and target size the retained suffix, not the summary.
+    if (assessment.planShape === 'no_recent') {
+      if (after + assessment.requestOverheadTokens > assessment.planningBudget.inputBudgetTokens) {
+        throw new WorkingContextCompactionOutputValidationError(
+          'post_compaction_input_budget_exceeded',
+          'Finalized compaction context without recent messages still exceeds the input budget.',
+        );
+      }
+    } else if (after >= before) {
+      throw new WorkingContextCompactionOutputValidationError(
+        'compaction_no_progress',
+        `The compacted context is estimated at ${after.toLocaleString('en-US')} tokens, not smaller than the ${before.toLocaleString('en-US')} tokens before.`,
+      );
+    }
+  }
+exit=0

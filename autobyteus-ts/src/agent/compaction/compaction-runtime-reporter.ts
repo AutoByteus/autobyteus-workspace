@@ -55,7 +55,7 @@ export class CompactionRuntimeReporter {
   }
 
   /** One failed summary attempt of a compaction (the attempt continues with the next one, or fails). */
-  logSummaryAttemptFailed(payload: { compaction_operation_id: string; mode: string; attempt: number; code: string | null }): void {
+  logSummaryAttemptFailed(payload: { compaction_operation_id: string; mode: string; attempt: number; code: string | null; reason?: string }): void {
     console.warn('compaction_summary_attempt_failed', { agent_id: this.agentId, ...payload });
   }
 

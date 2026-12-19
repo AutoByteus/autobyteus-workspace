@@ -1,0 +1,82 @@
+CRR-001 checks run by the code reviewer. 2026-12-19T18:51:43Z, Darwin arm64, HEAD 851c7582d7 (source identical to 391f5440c9).
+Environment: env -i with PATH, disposable HOME/TMPDIR, Corepack cache only. No provider credentials, no live gates.
+
+A. autobyteus-ts: vitest run tests/unit/memory tests/unit/agent tests/integration/agent tests/integration/memory
+ Test Files  155 passed | 17 skipped (172)
+      Tests  1123 passed | 26 skipped (1149)
+
+B. server: vitest run tests/unit/{token-usage,agent-execution,agent-collaboration,agent-team-execution,agent-org-execution} tests/app-data-migrations/token-usage-run-records-v1 tests/integration/token-usage
+ Test Files  85 failed | 275 passed (360)
+      Tests  5 failed | 2572 passed (2577)
+   83 files could not load: @autobyteus/application-sdk-contracts was not built. Rerun in C after a temporary SDK build (since removed).
+
+C. server: the 83 files that could not load in B
+ Test Files  79 passed | 4 skipped (83)
+      Tests  797 passed | 6 skipped (803)
+
+D. server: vitest run tests/app-data-migrations tests/unit/app-data-migrations tests/unit/startup tests/integration/app-data-migrations
+ Test Files  11 failed | 86 passed (97)
+      Tests  22 failed | 796 passed (818)
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts > family candidate scope and durable interruption boundaries > retains referrer markers when a cross-candidate token dependency fails, including cycles
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts > family candidate scope and durable interruption boundaries > retains source evidence and exact usage through authority interruption, then retries
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts > family candidate scope and durable interruption boundaries > retains source evidence and exact usage through org-index-after interruption, then retries
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts > family candidate scope and durable interruption boundaries > retains source evidence and exact usage through rename-after interruption, then retries
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts > family candidate scope and durable interruption boundaries > retains source evidence and exact usage through rename-before interruption, then retries
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts > family candidate scope and durable interruption boundaries > retains source evidence and exact usage through retirement interruption, then retries
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts > family candidate scope and durable interruption boundaries > retains source evidence and exact usage through team-index-after interruption, then retries
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts > family candidate scope and durable interruption boundaries > retains source evidence and exact usage through team-index-before interruption, then retries
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-batch-boundaries.integration.test.ts > Org token migration SQL batch boundaries > enumerates 501 exact claimed roots over three pages without duplicates or omissions
+ FAIL  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-batch-boundaries.integration.test.ts > Org token migration SQL batch boundaries > rolls back an exact root when member 251 has a contradictory claim, then corrects all 501 members and validates current readiness
+ FAIL  tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts > ApplicationShortFoldersMigration (20261204_application_short_folders) > is appended after every earlier migration, holds back application_storage, and classifies every earlier migration (none writes an old folder path late)
+ FAIL  tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts > 20261015_collaborators_to_delegated_runs_v1 > is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only
+ FAIL  tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261019_delegated_copy_own_file_complete_v1 > is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only
+ FAIL  tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts > the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b) > is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back
+ FAIL  tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts > ExtensionPrivateNetworkTailscaleIdMigration (20261206_extension_private_network_tailscale_id) > is registered after the released migrations, before the peer provider migration, runs at startup only and holds nothing back
+ FAIL  tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts > PeerPrivateNetworkProviderMigration (20261206_peer_private_network_provider) > is registered after every released migration (only 739's sandboxes_to_computers and 770's remove_docker_desktop_computers follow it), runs at startup only and holds nothing back
+ FAIL  tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts > RemoveDockerDesktopComputersMigration (20261211_remove_docker_desktop_computers) > is registered last, after its prerequisite; startup only; holds nothing back
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > consolidates released Claude SDK ledger readings as unavailable and keeps other runtimes' readings (DEC-005)
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > normalizes direct-upgrade rows before validation, current persistence, and atomic cleanup
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > returns deleted source pages to SQLite's freelist without shrinking or vacuuming the file
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts > TokenUsageRunRecordsV1AppDataMigration released unknown-input semantics > rolls back an injected cleanup failure and succeeds through the same ordinary retry
+ FAIL  tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts > token usage consolidation source-token decoding > imports later JSON integers after four leading NULLs in the same real Prisma batch
+   2 + The column `compacted_since_latest_prompt` does not exist in the current database.",
+   1 The column `compacted_since_latest_prompt` does not exist in the current database."
+   4 The column `main.token_usage_run_records.compacted_since_latest_prompt` does not exist in the current database.
+   In the same run, temporary copies of the two token-usage-run-records-v1 tests with 20261219120000 added to schemaMigrations passed.
+
+E. Temporary copies of the three org-family tests and their helper, with 20261219120000 added
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+
+F. server: all other tests/unit folders, tests/architecture, tests/agent-work-journal
+      Tests  1 failed | 7028 passed | 3 skipped (7032)
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+ Test Files  1 failed | 836 passed | 1 skipped (838)
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+
+G. server: tests/integration except token-usage and app-data-migrations
+ Test Files  15 failed | 79 passed | 21 skipped (115)
+      Tests  52 failed | 515 passed | 72 skipped (639)
+ FAIL  tests/integration/application-backend/application-agent-tool-worker.integration.test.ts
+ FAIL  tests/integration/application-backend/application-backend-custom-websocket.integration.test.ts
+ FAIL  tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts
+ FAIL  tests/integration/application-backend/application-backend-rest-ws.integration.test.ts
+ FAIL  tests/integration/application-backend/application-configuration-worker.integration.test.ts
+ FAIL  tests/integration/application-backend/application-context-capabilities.integration.test.ts
+ FAIL  tests/integration/application-backend/application-worker-stack-report.integration.test.ts
+ FAIL  tests/integration/application-backend/brief-package-team-prompt.integration.test.ts
+ FAIL  tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+ FAIL  tests/integration/application-backend/brief-studio-team-config.integration.test.ts
+ FAIL  tests/integration/application-backend/standalone-application-server.integration.test.ts
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts
+ FAIL  tests/integration/file-explorer/file-system-watcher.integration.test.ts
+ FAIL  tests/integration/file-explorer/nested-folder-move-watcher.integration.test.ts
+   Causes: applications/brief-studio/dist not built, child worker and file watcher entrypoints not built in this worktree. No failure names the new column.
+
+H. web: test:nuxt stores components/workspace services composables
+ Test Files  28 failed | 369 passed (397)
+      Tests  2 failed | 3414 passed (3416)
+   28 files could not load the unbuilt SDK package. Rerun after the temporary build:
+ Test Files  28 passed (28)
+      Tests  183 passed (183)

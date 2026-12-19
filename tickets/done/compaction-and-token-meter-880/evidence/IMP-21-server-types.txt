@@ -1,0 +1,9 @@
+IMP-21 Sat Dec 19 19:01:16 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4c7f044695
+nice -n 15 pnpm -C autobyteus-server-ts typecheck
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 120ms
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.7s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 40.0s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+exit=0

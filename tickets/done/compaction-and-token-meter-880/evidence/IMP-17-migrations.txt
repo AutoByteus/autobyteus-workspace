@@ -1,0 +1,50 @@
+IMP-17 Sat Dec 19 18:53:58 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 631b7989f7
+bash /tmp/imp880-work/clean pnpm -C autobyteus-server-ts exec vitest run tests/app-data-migrations --no-watch --maxWorkers=1 --reporter=default
+
+ ✓ tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts (4 tests) 268ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts (11 tests) 1302ms
+ ✓ tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts (8 tests) 241ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-batch-boundaries.integration.test.ts (2 tests) 683ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-exact-reference.integration.test.ts (1 test) 143ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/app-data-migrations/project-task-keys-v1/project-task-keys-v1-app-data-migration.test.ts [ tests/app-data-migrations/project-task-keys-v1/project-task-keys-v1-app-data-migration.test.ts ]
+ FAIL  tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-startup.integration.test.ts [ tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-startup.integration.test.ts ]
+ FAIL  tests/app-data-migrations/run-history-index-v2/run-history-index-v2-migration.test.ts [ tests/app-data-migrations/run-history-index-v2/run-history-index-v2-migration.test.ts ]
+ FAIL  tests/app-data-migrations/team-run-history-index-v2/team-run-history-index-v2-migration.test.ts [ tests/app-data-migrations/team-run-history-index-v2/team-run-history-index-v2-migration.test.ts ]
+Error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+
+ FAIL  tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts > ApplicationShortFoldersMigration (20261204_application_short_folders) > is appended after every earlier migration, holds back application_storage, and classifies every earlier migration (none writes an old folder path late)
+ FAIL  tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts > 20261015_collaborators_to_delegated_runs_v1 > is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only
+ FAIL  tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261019_delegated_copy_own_file_complete_v1 > is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only
+ FAIL  tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts > the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b) > is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back
+ FAIL  tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts > ExtensionPrivateNetworkTailscaleIdMigration (20261206_extension_private_network_tailscale_id) > is registered after the released migrations, before the peer provider migration, runs at startup only and holds nothing back
+ FAIL  tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts > PeerPrivateNetworkProviderMigration (20261206_peer_private_network_provider) > is registered after every released migration (only 739's sandboxes_to_computers and 770's remove_docker_desktop_computers follow it), runs at startup only and holds nothing back
+ FAIL  tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts > RemoveDockerDesktopComputersMigration (20261211_remove_docker_desktop_computers) > is registered last, after its prerequisite; startup only; holds nothing back
+
++   "20261216_remove_old_model_routing_logs",
++   "20261216_remove_old_model_routing_logs",
++   "20261216_remove_old_model_routing_logs",
++   "20261216_remove_old_model_routing_logs",
++   "20261216_remove_old_model_routing_logs",
+ Test Files  11 failed | 71 passed (82)
+      Tests  7 failed | 692 passed (699)
+exit=1
+
+Compared the full FAIL case names with CRR-001-checks.txt D (22 failing). All 15 token/Org failures cleared.
+Remaining case names exactly equal the other seven in D (F-003); no new failures.
+git diff --exit-code 90da83f64f HEAD -- <seven named files above + src/app-data-migrations/app-data-migration-registry.ts in autobyteus-server-ts>: 0
+Four other files failed to load; temporary SDK build and rerun of precisely those four:
+IMP-17 Sat Dec 19 18:55:16 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 631b7989f7
+bash /tmp/imp880-work/clean pnpm --filter @autobyteus/application-backend-sdk... run build
+exit=0
+IMP-17 Sat Dec 19 18:55:18 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 631b7989f7
+bash /tmp/imp880-work/clean pnpm -C autobyteus-server-ts exec vitest run tests/app-data-migrations/project-task-keys-v1/project-task-keys-v1-app-data-migration.test.ts tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-startup.integration.test.ts tests/app-data-migrations/run-history-index-v2/run-history-index-v2-migration.test.ts tests/app-data-migrations/team-run-history-index-v2/team-run-history-index-v2-migration.test.ts --no-watch --maxWorkers=1 --reporter=default
+ ✓ tests/app-data-migrations/project-task-keys-v1/project-task-keys-v1-app-data-migration.test.ts (7 tests) 387ms
+ ✓ tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-startup.integration.test.ts (3 tests) 92ms
+ ✓ tests/app-data-migrations/run-history-index-v2/run-history-index-v2-migration.test.ts (4 tests) 73ms
+ ✓ tests/app-data-migrations/team-run-history-index-v2/team-run-history-index-v2-migration.test.ts (3 tests) 39ms
+ Test Files  4 passed (4)
+      Tests  17 passed (17)
+exit=0
+Full temporary output: /tmp/imp880-work/17 and 17b

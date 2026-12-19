@@ -1,0 +1,140 @@
+API-03 Sat Dec 19 19:09:15 UTC 2026 8f44d66295 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api880/home TMPDIR=/tmp/api880/tmp COREPACK_HOME=cache pnpm -C autobyteus-ts exec vitest run tests/integration/agent/api880.test.ts -t API880\ invalid\ reply --maxWorkers=1 --reporter=verbose
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/compaction-and-token-meter-880/autobyteus-ts
+
+stdout | tests/integration/agent/api880.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/integration/agent/api880.test.ts > agent loop golden event sequences > API880 invalid reply whose next request fits is reported and the turn continues (AC-006)
+Registered AgentContext for agent_id 'golden_tester_3767'. Total registered contexts: 1
+
+stdout | tests/integration/agent/api880.test.ts > agent loop golden event sequences > API880 invalid reply whose next request fits is reported and the turn continues (AC-006)
+Unregistered AgentContext for agent_id 'golden_tester_3767'.
+
+ ✓ tests/integration/agent/api880.test.ts > agent loop golden event sequences > API880 invalid reply whose next request fits is reported and the turn continues (AC-006) 3403ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 42 skipped (43)
+   Start at  20:09:16
+   Duration  4.39s (transform 650ms, setup 52ms, import 848ms, tests 3.40s, environment 0ms)
+
+exit=0
+Probe generator: python3, root; discard temporary sibling after use.
+from pathlib import Path
+src=Path('autobyteus-ts/tests/integration/agent/agent-loop-event-sequence.test.ts')
+s=src.read_text()
+a=s.index("  it('a failed mid-turn compaction")
+b=s.index("  it('a tool step no",a)
+test=s[a:b].replace('a failed mid-turn compaction','API880 invalid reply').replace("throw new Error('fixture host failure');","return summaryText.split('## Essential references')[0] + ' PRIVATE_REPLY_880';")
+test=test.replace("    expect(h.agent.getCompactionRecovery()).toBeNull();", """    const warnings = vi.mocked(console.warn).mock.calls.filter(([key]) => key === 'compaction_summary_attempt_failed');
+    expect(warnings).toHaveLength(5);
+    for(const [,w] of warnings) expect(w).toMatchObject({
+      code:'invalid_summary',reason:'Summary requires the 9 exact headings in the approved order.'
+    });
+    expect(JSON.stringify(warnings)).not.toMatch(/PRIVATE_REPLY_880|Seed |context context|Check the weather|Berlin|Preserve scope/);
+    expect(failure).toContain('[invalid_summary]');
+    expect(h.agent.getCompactionRecovery()).toBeNull();""")
+test=test.replace("  }, 30_000);","""    const statuses = compactionStatuses(h);
+    fs.writeFileSync('/tmp/api880/loop.json', JSON.stringify({statuses, warnings, diagnostic:failure, summaryCalls:h.llm.summaryCalls}));
+  }, 30_000);""")
+assert 'PRIVATE_REPLY_880' in test and 'loop.json' in test
+src.with_name('api880.test.ts').write_text(s[:a]+test+s[b:])
+Observed status sequence, warnings and matched diagnostic:
+{
+    "statuses": [
+        {
+            "phase": "requested",
+            "turn_id": "turn_0004",
+            "compaction_operation_id": "compaction_operation_mxusjmdb_1",
+            "requested_turn_id": "turn_0004",
+            "execution_turn_id": null,
+            "selected_block_count": null,
+            "compacted_block_count": null,
+            "raw_trace_count": null
+        },
+        {
+            "turn_id": "turn_0004",
+            "compaction_operation_id": "compaction_operation_mxusjmdb_1",
+            "requested_turn_id": "turn_0004",
+            "execution_turn_id": "turn_0004",
+            "selected_block_count": 3,
+            "raw_trace_count": 3,
+            "phase": "started"
+        },
+        {
+            "turn_id": "turn_0004",
+            "compaction_operation_id": "compaction_operation_mxusjmdb_1",
+            "requested_turn_id": "turn_0004",
+            "execution_turn_id": "turn_0004",
+            "selected_block_count": 3,
+            "raw_trace_count": 3,
+            "compaction_model_identifier": "golden",
+            "summarizer_provider": "OPENAI",
+            "compaction_invocation_id": "compaction_compaction_operation_mxusjmdb_1_5",
+            "completion_status": "complete",
+            "completion_reason": "stop",
+            "phase": "failed",
+            "error_message": "Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 7,590 tokens. [invalid_summary] Summary requires the 9 exact headings in the approved order."
+        }
+    ],
+    "warnings": [
+        [
+            "compaction_summary_attempt_failed",
+            {
+                "agent_id": "golden_tester_3767",
+                "compaction_operation_id": "compaction_operation_mxusjmdb_1",
+                "mode": "cached",
+                "attempt": 1,
+                "code": "invalid_summary",
+                "reason": "Summary requires the 9 exact headings in the approved order."
+            }
+        ],
+        [
+            "compaction_summary_attempt_failed",
+            {
+                "agent_id": "golden_tester_3767",
+                "compaction_operation_id": "compaction_operation_mxusjmdb_1",
+                "mode": "cached",
+                "attempt": 2,
+                "code": "invalid_summary",
+                "reason": "Summary requires the 9 exact headings in the approved order."
+            }
+        ],
+        [
+            "compaction_summary_attempt_failed",
+            {
+                "agent_id": "golden_tester_3767",
+                "compaction_operation_id": "compaction_operation_mxusjmdb_1",
+                "mode": "transcript",
+                "attempt": 3,
+                "code": "invalid_summary",
+                "reason": "Summary requires the 9 exact headings in the approved order."
+            }
+        ],
+        [
+            "compaction_summary_attempt_failed",
+            {
+                "agent_id": "golden_tester_3767",
+                "compaction_operation_id": "compaction_operation_mxusjmdb_1",
+                "mode": "transcript",
+                "attempt": 4,
+                "code": "invalid_summary",
+                "reason": "Summary requires the 9 exact headings in the approved order."
+            }
+        ],
+        [
+            "compaction_summary_attempt_failed",
+            {
+                "agent_id": "golden_tester_3767",
+                "compaction_operation_id": "compaction_operation_mxusjmdb_1",
+                "mode": "transcript",
+                "attempt": 5,
+                "code": "invalid_summary",
+                "reason": "Summary requires the 9 exact headings in the approved order."
+            }
+        ]
+    ],
+    "diagnostic": "Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 7,590 tokens. [invalid_summary] Summary requires the 9 exact headings in the approved order.",
+    "summaryCalls": 5
+}

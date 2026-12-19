@@ -108,6 +108,7 @@ export class PendingCompactionExecutor {
             completion_status: metadata.completionStatus, completion_reason: metadata.completionReason };
           if (event.outcome === 'failed') this.options.reporter?.logSummaryAttemptFailed({
             compaction_operation_id: pending.operationId, mode: event.mode, attempt: event.attempt, code: event.code ?? null,
+            ...(event.reason ? { reason: event.reason } : {}),
           });
         },
       });
@@ -151,8 +152,18 @@ export class PendingCompactionExecutor {
       return { kind: 'cannot_fit', requiredTokens: error.requiredTokens, inputBudgetTokens: error.inputBudgetTokens,
         oversizedMessage: error.oversizedMessage };
     }
-    const message = `Memory compaction failed [${code}]: ${error instanceof Error ? error.message : String(error)}`;
-    return settled === 'held' ? { kind: 'held', message } : { kind: 'failed_continue', message };
+    const detail = error instanceof Error ? error.message : String(error);
+    if (settled.kind !== 'failed_continue') {
+      return { kind: 'held', message: `Memory compaction failed [${code}]: ${detail}` };
+    }
+    const next = settled.nextAttempt;
+    const retry = next?.kind === 'at_prompt_tokens'
+      ? ` It will try again when the prompt reaches about ${next.tokens.toLocaleString('en-US')} tokens.`
+      : next ? ' It will try again before the next request.' : '';
+    return {
+      kind: 'failed_continue',
+      message: `Compaction failed, so the agent continues with its full history.${retry} [${code}] ${detail}`,
+    };
   }
 
   private publishRecovery(previous: CompactionRecoveryBlock | null = null): void {
