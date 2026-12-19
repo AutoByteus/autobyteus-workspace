@@ -1,94 +1,4 @@
 import { z } from "zod";
-export declare const tokenUsageUnitPriceSummaryDtoSchema: z.ZodObject<{
-    status: z.ZodEnum<{
-        single: "single";
-        mixed: "mixed";
-        missing: "missing";
-        partial_missing: "partial_missing";
-        not_applicable: "not_applicable";
-        local_no_api_bill: "local_no_api_bill";
-    }>;
-    price_per_million: z.ZodNullable<z.ZodNumber>;
-}, z.core.$strict>;
-export declare const tokenUsageUnitPricesDtoSchema: z.ZodObject<{
-    standard_input: z.ZodObject<{
-        status: z.ZodEnum<{
-            single: "single";
-            mixed: "mixed";
-            missing: "missing";
-            partial_missing: "partial_missing";
-            not_applicable: "not_applicable";
-            local_no_api_bill: "local_no_api_bill";
-        }>;
-        price_per_million: z.ZodNullable<z.ZodNumber>;
-    }, z.core.$strict>;
-    cache_read_input: z.ZodObject<{
-        status: z.ZodEnum<{
-            single: "single";
-            mixed: "mixed";
-            missing: "missing";
-            partial_missing: "partial_missing";
-            not_applicable: "not_applicable";
-            local_no_api_bill: "local_no_api_bill";
-        }>;
-        price_per_million: z.ZodNullable<z.ZodNumber>;
-    }, z.core.$strict>;
-    cache_creation_input: z.ZodObject<{
-        status: z.ZodEnum<{
-            single: "single";
-            mixed: "mixed";
-            missing: "missing";
-            partial_missing: "partial_missing";
-            not_applicable: "not_applicable";
-            local_no_api_bill: "local_no_api_bill";
-        }>;
-        price_per_million: z.ZodNullable<z.ZodNumber>;
-    }, z.core.$strict>;
-    cache_creation_5m_input: z.ZodObject<{
-        status: z.ZodEnum<{
-            single: "single";
-            mixed: "mixed";
-            missing: "missing";
-            partial_missing: "partial_missing";
-            not_applicable: "not_applicable";
-            local_no_api_bill: "local_no_api_bill";
-        }>;
-        price_per_million: z.ZodNullable<z.ZodNumber>;
-    }, z.core.$strict>;
-    cache_creation_1h_input: z.ZodObject<{
-        status: z.ZodEnum<{
-            single: "single";
-            mixed: "mixed";
-            missing: "missing";
-            partial_missing: "partial_missing";
-            not_applicable: "not_applicable";
-            local_no_api_bill: "local_no_api_bill";
-        }>;
-        price_per_million: z.ZodNullable<z.ZodNumber>;
-    }, z.core.$strict>;
-    output: z.ZodObject<{
-        status: z.ZodEnum<{
-            single: "single";
-            mixed: "mixed";
-            missing: "missing";
-            partial_missing: "partial_missing";
-            not_applicable: "not_applicable";
-            local_no_api_bill: "local_no_api_bill";
-        }>;
-        price_per_million: z.ZodNullable<z.ZodNumber>;
-    }, z.core.$strict>;
-    reasoning_output: z.ZodObject<{
-        status: z.ZodEnum<{
-            single: "single";
-            mixed: "mixed";
-            missing: "missing";
-            partial_missing: "partial_missing";
-            not_applicable: "not_applicable";
-            local_no_api_bill: "local_no_api_bill";
-        }>;
-        price_per_million: z.ZodNullable<z.ZodNumber>;
-    }, z.core.$strict>;
-}, z.core.$strict>;
 export declare const tokenUsageRunSummaryDtoSchema: z.ZodObject<{
     run_id: z.ZodString;
     root_team_run_id: z.ZodNullable<z.ZodString>;
@@ -214,6 +124,7 @@ export declare const tokenUsageRunSummaryDtoSchema: z.ZodObject<{
             price_per_million: z.ZodNullable<z.ZodNumber>;
         }, z.core.$strict>;
     }, z.core.$strict>;
+    compacted_since_latest_prompt: z.ZodBoolean;
     latest_prompt_tokens: z.ZodNullable<z.ZodNumber>;
     effective_context_window_tokens: z.ZodNullable<z.ZodNumber>;
     context_window_usage_percent: z.ZodNullable<z.ZodNumber>;
@@ -227,7 +138,5 @@ export declare const tokenUsageRunSummaryDtoSchema: z.ZodObject<{
     revision: z.ZodNumber;
     updated_at: z.ZodNullable<z.ZodString>;
 }, z.core.$strict>;
-export type TokenUsageUnitPriceSummaryDto = Readonly<z.infer<typeof tokenUsageUnitPriceSummaryDtoSchema>>;
-export type TokenUsageUnitPricesDto = Readonly<z.infer<typeof tokenUsageUnitPricesDtoSchema>>;
 export type TokenUsageRunSummaryDto = Readonly<z.infer<typeof tokenUsageRunSummaryDtoSchema>>;
 //# sourceMappingURL=token-usage-run-summary-dto.d.ts.map
