@@ -1,0 +1,20 @@
+API-06a Sat Dec 19 19:25:37 UTC 2026 8f44d66295 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api880/home TMPDIR=/tmp/api880/tmp COREPACK_HOME=cache pnpm test:native-input-history --maxWorkers=1
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+  File: /Users/normy/autobyteus_org/autobyteus-worktrees/compaction-and-token-meter-880/test-support/native-input-history/native-accepted-input-history.integration.test.ts:19:0
+ Test Files  1 failed (1)
+      Tests  no tests
+exit=1
+Base proof: git show 90da83f64f:test-support/native-input-history/native-accepted-input-history.integration.test.ts lines 10,19
+import { createNativeRootFixture, HOST } from '../../autobyteus-server-ts/tests/integration/standalone-agent-run-root/native-compaction-root-fixture';
+import { hydrateAgentRunCollaborationChild } from '~/services/agentCollaboration/agentRunCollaborationChildHydration';
+c17a11f2ef refactor(461): a peer run's output leaves its delegator's views (SR-086 G-D1, removals)
+D	autobyteus-web/services/agentCollaboration/agentRunCollaborationChildHydration.ts
+fatal: path 'autobyteus-web/services/agentCollaboration/agentRunCollaborationChildHydration.ts' does not exist in '90da83f64f'
+fatal: path 'autobyteus-web/services/agentCollaboration/agentRunCollaborationChildHydration.ts' does not exist in 'HEAD'
+dd8d688fba test(461): migration, integration and type-gate tests for runs of their own
+D	autobyteus-server-ts/tests/integration/standalone-agent-run-root/native-compaction-root-fixture.ts
+fatal: path 'autobyteus-server-ts/tests/integration/standalone-agent-run-root/native-compaction-root-fixture.ts' does not exist in '90da83f64f'
+fatal: path 'autobyteus-server-ts/tests/integration/standalone-agent-run-root/native-compaction-root-fixture.ts' does not exist in 'HEAD'
+no_diff_exit=0

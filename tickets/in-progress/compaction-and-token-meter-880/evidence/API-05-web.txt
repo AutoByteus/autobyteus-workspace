@@ -1,0 +1,103 @@
+API-05a Sat Dec 19 19:11:26 UTC 2026 8f44d66295 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api880/home TMPDIR=/tmp/api880/tmp COREPACK_HOME=cache node --input-type=module
+AgentFactory (Singleton) initialized.
+Mapped 3 frames, terminal: {"type":"COMPACTION_STATUS","payload":{"turn_id":"turn_0004","compaction_operation_id":"compaction_operation_mxusjmdb_1","requested_turn_id":"turn_0004","execution_turn_id":"turn_0004","selected_block_count":3,"raw_trace_count":3,"compaction_model_identifier":"golden","summarizer_provider":"OPENAI","compaction_invocation_id":"compaction_compaction_operation_mxusjmdb_1_5","completion_status":"complete","completion_reason":"stop","phase":"failed","error_message":"Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 7,590 tokens. [invalid_summary] Summary requires the 9 exact headings in the approved order.","occurred_at":"2026-12-19T19:11:27.071Z"},"sequence":3}
+exit=0
+API-05b Sat Dec 19 19:11:27 UTC 2026 8f44d66295 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api880/home TMPDIR=/tmp/api880/tmp COREPACK_HOME=cache pnpm -C autobyteus-web test:nuxt components/workspace/agent/__tests__/compaction/api880.spec.ts --run --maxWorkers=1 --reporter=verbose
+API880 row: Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 7,590 tokens. [invalid_summary] Summary requires the 9 exact headings in the approved order.FailedTurn: turn_0004 · 3 raw traces
+[Vue warn]: injection "Symbol(route location)" not found.
+ ✓ components/workspace/agent/__tests__/compaction/api880.spec.ts > AgentEventMonitor live compaction flow > API880 native failure displays the diagnostic emitted by the loop 24ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+API-05c Sat Dec 19 19:11:43 UTC 2026 8f44d66295 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api880/home TMPDIR=/tmp/api880/tmp COREPACK_HOME=cache pnpm -C autobyteus-web test:nuxt scripts/__tests__/others tests/integration/others components/workspace/agent/__tests__/compaction/CompactionStatusRow.spec.ts components/progress/__tests__/compaction services/eventMonitor/__tests__/compaction stores/__tests__/compaction --run --maxWorkers=1
+ ✓ stores/__tests__/compaction/nativeOrgCompactionTermination.spec.ts (9 tests) 73ms
+ ✓ stores/__tests__/compaction/agentRootCompactionIntegration.spec.ts (14 tests) 23ms
+ ✓ stores/__tests__/compaction/nativeCompactionTermination.spec.ts (16 tests) 30ms
+ ✓ services/eventMonitor/__tests__/compaction/compactionCardPlacement.spec.ts (7 tests) 9ms
+ ✓ stores/__tests__/compaction/nativeCompactionActivity.spec.ts (13 tests) 13ms
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 21ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 289ms
+ ✓ components/progress/__tests__/compaction/CompactionActivityItem.spec.ts (3 tests) 12ms
+ ✓ components/workspace/agent/__tests__/compaction/CompactionStatusRow.spec.ts (3 tests) 12ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 104ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 2ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 292ms
+ Test Files  13 passed (13)
+      Tests  83 passed (83)
+exit=0
+API-05d Sat Dec 19 19:12:22 UTC 2026 8f44d66295 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api880/home TMPDIR=/tmp/api880/tmp COREPACK_HOME=cache pnpm -C autobyteus-web test:nuxt components/workspace/agent/__tests__/compaction/api880.spec.ts --run --maxWorkers=1 --reporter=verbose
+API880 phase: requested rows 0
+API880 phase: started rows 1
+API880 phase: failed rows 1
+API880 row: Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 7,590 tokens. [invalid_summary] Summary requires the 9 exact headings in the approved order.FailedTurn: turn_0004 · 3 raw traces
+ ✓ components/workspace/agent/__tests__/compaction/api880.spec.ts > AgentEventMonitor live compaction flow > API880 native failure displays the diagnostic emitted by the loop 31ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+05a stdin (node, root after API-04 build, uses API-03 loop.json)
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {StreamEvent, StreamEventType} from './autobyteus-ts/dist/agent/streaming/events/stream-events.js';
+import {AutoByteusStreamEventConverter} from './autobyteus-server-ts/dist/agent-execution/backends/autobyteus/events/autobyteus-stream-event-converter.js';
+import {stampForDelivery} from './autobyteus-server-ts/dist/agent-execution/domain/agent-run-event.js';
+import {AgentRunEventMessageMapper} from './autobyteus-server-ts/dist/services/agent-streaming/agent-run-event-message-mapper.js';
+const {statuses,diagnostic}=JSON.parse(fs.readFileSync('/tmp/api880/loop.json'));
+const converter=new AutoByteusStreamEventConverter('run-live-1');
+const mapper=new AgentRunEventMessageMapper();
+const frames=statuses.map((data,i)=>{
+  const raw=new StreamEvent({agent_id:'run-live-1',event_type:StreamEventType.COMPACTION_STATUS,data});
+  const event=converter.convert(raw);
+  return mapper.map(stampForDelivery(event)).numbered(i+1).toJson();
+});
+assert.equal(JSON.parse(frames.at(-1)).payload.error_message,diagnostic);
+fs.writeFileSync('/tmp/api880/frames.json',JSON.stringify({frames,diagnostic}));
+console.log('Mapped',frames.length,'frames, terminal:',frames.at(-1));
+05b (before Live variant) and 05d generator, python3 from root, remove sibling after run
+from pathlib import Path
+src=Path('autobyteus-web/components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts')
+s=src.read_text().split("  it('renders a live")[0]
+s="import {parseServerMessage} from '~/services/agentStreaming/protocol/messageParser';\n"+s
+s+="  const sample = "+Path('/tmp/api880/frames.json').read_text()+";\n"
+s+="""
+  it('API880 native failure displays the diagnostic emitted by the loop', () => {
+    const conversation = createConversation('run-live-1');
+    const context = createContext('run-live-1', conversation);
+    for(const frame of sample.frames) {
+      const msg=parseServerMessage(frame);
+      expect(msg.type).toBe('COMPACTION_STATUS');
+      handleCompactionStatus(msg.payload as any, context as any);
+    }
+    const wrapper = mountMonitor(conversation, 'run-live-1');
+    const rows = wrapper.findAll('[data-testid="compaction-status-row"]');
+    expect(rows).toHaveLength(1);
+    const text=rows[0].text();
+    expect(text).toContain(sample.diagnostic);
+    expect(text).toContain('7,590 tokens');
+    expect(text).toContain('Turn: turn_0004');
+    expect(text).not.toContain('PRIVATE_REPLY_880');
+    console.log('API880 row:',text);
+    wrapper.unmount();
+  });
+});
+"""
+src.with_name('api880.spec.ts').write_text(s)
+# Live variant: the user already has the conversation open before the events.
+s="""import { createMemoryHistory, createRouter } from 'vue-router';
+import { nextTick, reactive } from 'vue';
+const router=createRouter({history:createMemoryHistory(),routes:[{path:'/',component:{render:()=>null}}]});
+"""+s
+s=s.replace('plugins: [pinia]', 'plugins: [pinia,router]').replace("emitted by the loop', () => {","emitted by the loop', async () => {").replace("const conversation = createConversation('run-live-1');","const conversation = reactive(createConversation('run-live-1'));")
+s=s.replace("    const wrapper = mountMonitor(conversation, 'run-live-1');","")
+s=s.replace('    for(const frame',"""    await router.push('/');
+    await router.isReady();
+    const wrapper = mountMonitor(conversation, 'run-live-1');
+    expect(wrapper.findAll('[data-testid="compaction-status-row"]')).toHaveLength(0);
+    for(const frame""").replace('      handleCompactionStatus(msg.payload as any, context as any);',"""      handleCompactionStatus(msg.payload as any, context as any);
+      await nextTick();
+      console.log('API880 phase:',msg.payload.phase,'rows',wrapper.findAll('[data-testid="compaction-status-row"]').length);""")
+src.with_name('api880.spec.ts').write_text(s)
