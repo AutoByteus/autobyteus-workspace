@@ -38,3 +38,4 @@
 - Changes: requirements restructured by use case (BEH-* and SCN-* replaced by UC-*; REQ-001 to 014 and AC-001 to 013 keep their IDs); REQ-015 to 029 and AC-014 to 027 added. DEC-009 to DEC-014 had been written into the Requirements table by mistake on 2026-12-14; they are in Decisions now.
 - F-004 decisions: read again after a reconnect (DEC-016); the compaction note stays live only, with a label that stays true after a reload (DEC-017).
 - Approval impact: the founder approves UC-007 to UC-018 and DEC-006 together. The data contract is extended after that.
+- Addition, 2026-12-19 (PM, nonblocking): cleanup item R-5 from autobyteus-880 F-002 (dead display-entries function), under REQ-014. No behavior or approval impact.

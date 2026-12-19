@@ -29,7 +29,7 @@
 | UC-003 | User | Reads a cost | Sees how it is billed: API key, subscription, local, unknown | No price: says so and why | Changed | Billing not recorded (P-11) | REQ-003, 007, 012 | Supported Normal Scenario |
 | UC-004 | System | A model call is priced | Priced from the catalog | No public price: named as such | Changed | Gaps (P-09, P-10) | REQ-008, 009 | Supported Normal Scenario |
 | UC-005 | User | Settings, Token Statistics, a period | Usage observed in the period per runtime model | - | Changed | P-13 to P-17 | REQ-010, 011, 013 | Supported Normal Scenario |
-| UC-006 | Contract | Code cleanup | No visible change | - | Refactored | R-1 to R-4 | Same as current | - |
+| UC-006 | Contract | Code cleanup | No visible change | - | Refactored | R-1 to R-5 | Same as current | - |
 | UC-007 | System | A Team member's model call; the page receives it on the member's stream and on the Team's stream, in any order, possibly repeated | The member's card shows the newest "Latest prompt" and the Team total counts the call once | - | Changed | With the member's stream first, the Team copy is dropped: card stays at the old value, Team total misses the call (P-20, Reproduced by autobyteus-880) | REQ-015 | Supported Normal Scenario; both streams since autobyteus-688 |
 | UC-008 | System | The page reconnects after a lost connection | The usage shown is read again | The read fails: the old value stays until the next update | Changed | Old values stay until the next call (P-21) | REQ-016 | Supported Normal Scenario |
 | UC-009 | User | Looks at "Latest prompt" after a compaction | Live: the note "Compacted - updates on the next model call". After a reload: the figure still says which moment it describes | - | Changed | Note lost on reload, the old figure then looks current (P-22) | REQ-017 | Supported Normal Scenario |
@@ -101,7 +101,7 @@ None.
 | REQ-011 | The analytics breakdown shows 5-minute and 1-hour cache writes separately. | UC-005 | Should | FU-002 | Read | Merged item |
 | REQ-012 | Labels say what each figure is: tokens are "measured by the runtime"; costs are "estimated from AutoByteus price lists"; the token-total card is not called an estimate; Claude Agent SDK helper calls left out of totals are mentioned where the totals are explained. | UC-001, UC-003 | Should | P-12, P-18 | Read | — |
 | REQ-013 | Every Token Meter and Token Statistics number, percentages included, follows the app language. | UC-001, UC-005 | Should | P-19; autobyteus-89 | Read | — |
-| REQ-014 | Cleanup R-1–R-4 with no behavior change, done last. | UC-006 | Should | autobyteus-50 | Read | Merged item |
+| REQ-014 | Cleanup R-1 to R-5 with no behavior change, done last. | UC-006 | Should | autobyteus-50 | Read | Merged item |
 | REQ-015 | Every view counts each model call exactly once and shows the newest reading, whichever stream delivers it first and however often it is delivered. | UC-007 | Must | A wrong Team total is a wrong fact | Reproduced: one shared seen-set drops the second stream's copy | autobyteus-880 F-004 |
 | REQ-016 | After a reconnect, the usage on screen is read again without waiting for the next model call. | UC-008 | Must | Stale figures look current | Read: one place applies the state after a connect | DEC-016 |
 | REQ-017 | "Latest prompt" says it is the size at the last model call. The "Compacted" note shows live and is not kept across a reload. | UC-009 | Should | The label stays true after a reload without new stored data | N/A | DEC-017 |
@@ -133,7 +133,7 @@ None.
 | AC-009 | REQ-010 | UC-005 | A run created yesterday makes calls today; the Statistics page with today's range | The run appears in Run details (lifetime figures, labelled); the per-runtime-model table counts only today's usage; runs created today appear with the default range | — | Server statistics tests; web test |
 | AC-010 | REQ-011 | UC-005 | Usage with 5m and 1h cache writes | Breakdown shows both | — | Component test |
 | AC-011 | REQ-012, 013 | UC-001, UC-005 | App language German and Chinese | Every number on the Meter and Statistics, percentages included, uses the app language; labels name measured vs estimated | — | Web tests (en, zh-CN, de) |
-| AC-012 | REQ-014 | UC-006 | After R-1–R-4 | All token tests pass unchanged in meaning; the meter store is under 500 lines | — | Test suites |
+| AC-012 | REQ-014 | UC-006 | After R-1 to R-5 | All token tests pass unchanged in meaning; the meter store is under 500 lines | — | Test suites |
 | AC-013 | REQ-001–007 | UC-001, UC-002, UC-003, UC-010, UC-012 | Founder's check in the desktop app with synthesized data | He confirms the per-runtime Meter reflects the facts | — | User verification |
 | AC-014 | REQ-015 | UC-007 | The same member event on both streams: member first, Team first, and each repeated | Both cards show the new prompt; the Team total counts one call each time | An older event arriving late changes nothing | Web store tests for all four orders, from autobyteus-880's probe |
 | AC-015 | REQ-016 | UC-008 | Calls happen while the page is disconnected; it reconnects | Run, member and Team figures are current without a new call | Failed read: old values, no error card | Web stream tests; browser check |
