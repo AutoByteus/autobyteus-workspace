@@ -8,6 +8,7 @@
 | SR-002 | Design (contract) | Data contract C-1–C-5 designed and validated (prototype W1–W5; Claude and Codex billing probes) | N/A | N/A | Contract Draft, shown to the founder; waits for DEC-006 | REQ-001–007, 010; QR-001 | REQ-010 reworded to the validated contract (activity overlap + daily facets, UTC days) |
 
 | SR-003 | Design (contract) | Founder asked 2026-12-06 whether the contract was validated, consistent and clean; Solution Designer's own review | CR-1–CR-8 | Contract Draft (SR-002) | Contract Draft (SR-003), shown to the founder | REQ-001–005, DEC-006 | Rows become the only usage store with migration M-1; redundant and unsourced fields removed |
+| SR-004 | Requirements | Founder 2026-12-14 (spend limits), 2026-12-17 (autobyteus-873), 2026-12-19 (autobyteus-880 F-004) | P-20 to P-26 | Draft | Ready for Approval | UC-001 to UC-018, REQ-015 to REQ-029, AC-014 to AC-027, DEC-009 to DEC-019 | Waits for the founder's approval with DEC-006 |
 
 ## Revision Entries
 
@@ -30,3 +31,10 @@
 - Findings CR-1–CR-8 (`data-contract.md` § Self-Review): usage stored twice (record and rows); two derivable token fields; an unread field; a row flag without a stored source; a count the rows could not compute; per-currency lists without a second currency; a run count too coarse for its text; a key the web would rebuild.
 - Changes: rows are the only store of usage; M-1 copies existing totals into one before row per run and drops the record's usage columns; fields trimmed. Prototype revised and rerun (5/5 pass).
 - Approval impact: DEC-006 now asks for M-1 (a change to stored token data, backup first).
+
+### SR-004 - Spend limits, native refusals and failed turns, F-004
+
+- Trigger: the three scope additions above.
+- Changes: requirements restructured by use case (BEH-* and SCN-* replaced by UC-*; REQ-001 to 014 and AC-001 to 013 keep their IDs); REQ-015 to 029 and AC-014 to 027 added. DEC-009 to DEC-014 had been written into the Requirements table by mistake on 2026-12-14; they are in Decisions now.
+- F-004 decisions: read again after a reconnect (DEC-016); the compaction note stays live only, with a label that stays true after a reload (DEC-017).
+- Approval impact: the founder approves UC-007 to UC-018 and DEC-006 together. The data contract is extended after that.

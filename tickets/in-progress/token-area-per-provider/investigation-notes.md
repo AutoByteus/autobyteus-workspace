@@ -99,3 +99,13 @@ See requirements-doc.md once written; the list as reported to the founder on 202
 | `secret-management/catalog/provider-credential-catalog.ts` l.25-40, 85-95 | One vault key per provider (`provider.anthropic.api-key`, `provider.openai.api-key`, `provider.grok.api-key`, `provider.google.ai-studio.api-key`, …); Claude Agent SDK in API-key mode uses `provider.anthropic.api-key`; provider relays attach the relay node's vault key. So "which key paid" is: this node's vault key for the provider, or a relay node's key. |
 | `llm-management/provider-usage/*` | Provider balance reads exist for DeepSeek and Kimi (money balance) and Anthropic (only "credit balance too low"); OpenAI, Google, xAI report no balance. A budget cannot rely on provider-reported spend; it counts AutoByteus's price-list estimate. |
 | Per-call usage (token-meter-accuracy D-1) | Cost is known after each model call; a budget can stop the next call, not the running one. |
+
+## Scope Added 2026-12-17 And 2026-12-19
+
+- 2026-12-17 (PM, founder's decision): autobyteus-873 merged in: autobyteus-314 FU-001, FU-004, FU-005 and autobyteus-778 FU-001. 2026-12-19 (PM, founder's decision): F-004 of autobyteus-880, web only, no migration for that fix.
+- Findings: `audit-report.md` section F.
+- Correction: autobyteus-314 (merged 2026-12-16) removed `RuntimeExhaustionView`; the Budget Investigation table above describes the code before it. Routing now reads blocked models live (`available-agent-runtimes`, `ModelBlock {until, by}`); `usage-limit-listener.ts` proposes or switches.
+- Anthropic: `probes/anthropic-cap-free-read-probe.mjs` (test vault key, `env -i`, `count_tokens`: no model run, not billed) answered 400 `invalid_request_error`, "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC." This settles 778's open point: the free read does show a spend limit.
+- Documentation read 2026-12-19: https://platform.claude.com/docs/en/api/rate-limits and /errors (customer limit 400; tier cap 429 without `retry-after`); https://platform.kimi.com/docs/api/errors (`exceeded_current_quota_error`, `rate_limit_reached_error`). Read through search summaries; the design confirms them on the pages.
+- 880's earlier design for F-004 (`16a4ea661c`, `391f5440c9`) is a reference only; it used a stored column, which is out here (DEC-017). Its design case (Case 61) is added with this ticket's design.
+- Checks on this base: the reproduction and the contract prototype pass (8 of 8).

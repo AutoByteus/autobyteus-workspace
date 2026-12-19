@@ -52,3 +52,17 @@ R-1 dead Claude partial-stream path, R-2 one token-usage details type and mapper
 1. Per-provider Meter and honest labels: P-01–P-08, P-11, P-18 (needs new stored data per run and provider, additive).
 2. Prices and Statistics: P-09, P-10, P-12–P-17, P-19.
 3. Cleanup R-1–R-4.
+
+## F. Added 2026-12-19: autobyteus-873 and F-004 of autobyteus-880
+
+Base checked: `origin/personal` 90da83f64f. Evidence of other tickets is cited, not repeated.
+
+| ID | Problem | How established |
+| --- | --- | --- |
+| P-20 | A Team member's usage reaches the page on two streams (since autobyteus-688) that share one "already seen" list (`tokenUsageMeterStore.ts` l.182, 271, 290). If the member's stream is first, the Team copy is dropped: "Latest prompt" stays old and the Team total misses the call. If the Team's is first, the member's own summary is never set | Reproduced by autobyteus-880 on this base (`probes/meter-stream-order.probe.spec.ts`, its README); code Read here |
+| P-21 | After a reconnect the usage stays old until the next model call | Read (880 F-004; `applyAgentStreamSnapshot`) |
+| P-22 | The "Compacted" note is lost on a reload, and the old figure then looks current | Read |
+| P-23 | With API keys on AutoByteus's own runtime there is no spend per key and no limit a person can set; OpenAI and Google show nothing | Read (`llm-management/provider-usage/*`; 314 FU-001) |
+| P-24 | A native refusal for lack of balance is never recognised as a usage limit: Kimi 429 "insufficient balance" ended as `LLM_PROVIDER_ERROR` without a kind; no card, proposal or switch. Native errors are marked `diagnostic`, so the existing late check (terminal errors only) would not react even if installed | Evidence `model-router-outcome-feedback/evidence/API-01-live.log`; Read (`llm-phase.ts` `classification`, `late-usage-limit-classification.ts` `isTerminalUnclassified`) |
+| P-25 | A reached Anthropic spend limit reads as "unknown" in Runtimes although the free check reports it with its end date; only "credit balance" is recognised | Measured (`probes/anthropic-cap-free-read-probe.out`, test key, free call); Read (`anthropic-provider-usage.ts`) |
+| P-26 | A failed native turn is reported as "completed": `observeAgentRunInputEvents` ignores `TURN_FAILED`, then sees `TURN_COMPLETED`. 14 source files use the outcome observer, command status and delegation handles among them | Evidence `API-03-router-failure.log` l.30; Read (`agent-run-input-lifecycle.ts`) |

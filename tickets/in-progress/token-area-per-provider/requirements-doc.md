@@ -2,67 +2,76 @@
 
 ## Document Status
 
-- Status: `Draft` (SR-001 basis approved; scope extended by the founder on 2026-12-14 with cost budgets, DEC-009; budget requirements to be written and approved)
-- Current solution revision ID: `SR-001`
+- Status: `Ready for Approval` (the scope grew on the founder's instructions of 2026-12-14, 2026-12-17 and 2026-12-19; one approval covers this document and DEC-006)
+- Current solution revision ID: `SR-004`
 - Package identifier: `token-area-per-provider`
-- Request / ticket: Project Task `autobyteus-687` (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
+- Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50, 307, 668 and 873 merged in, and F-004 of autobyteus-880)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
-- Date: 2026-12-01
-- Approved by and reference: Solution Designer within the direction (user informed). Direction: Task autobyteus-687 description and comments; the founder in this conversation on 2026-12-01, after the audit: "obviously you cannot show like mixed provider cannot calculate stuff like this … it should basically just reflect the fact. Design the data contract first … agent can use the runtime, but it can switch runtime. Each runtime has their own like a token money. Reflect the real fact." Decisions made within that direction are DEC-001–DEC-005, DEC-007, DEC-008 (below), reported to the founder with the contract.
-- Exact approved requirements baseline: this document at SR-001
-- Behavior-defining supplements: `audit-report.md` (problem list P-01–P-19, evidence only); `mockups/per-provider-meter.png` (illustrative layout, synthesized data; not a final visual reference)
+- Date: 2026-12-19
+- Approved by and reference: not yet. SR-001 (per-runtime-model part) was approved within the founder's direction of 2026-12-01; that approval does not cover UC-007 to UC-018.
+- Exact approved requirements baseline: none for SR-004
+- Behavior-defining supplements: `data-contract.md` (SR-003, waiting with DEC-006; extended for UC-010 to UC-014 after approval). Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
 
 ## Problem And Desired Outcome
 
-- Problem: a run keeps one combined token and cost total. When an agent switches runtime or model, or one part has no price, every cost on the Token Meter turns into "Mixed currencies/providers", and nobody can see which runtime and model produced which tokens and which cost. Around it the token area has further gaps (audit P-01–P-19): unpriced models, roll-ups that do not say what they count, a Statistics page whose parts count different things, stale roll-ups, wrong or vague labels.
-- Affected actors: the founder and any user reading the Token Meter or the Token Statistics page; the cost-budget feature (autobyteus-668), which will rest on per-runtime cost.
-- Desired outcome: every figure is a stated fact. Tokens and cost are recorded and shown per runtime and model; what is measured, estimated, unpriced, or not billed per token is said in words; overall figures appear only where they are true.
-- Observable definition of success: a run that switched runtime and model shows one row per runtime and model with its own tokens and cost, in the live panel, a reopened run, Team, Org and roll-up views; no "Mixed currencies/providers" text exists anywhere; the merged items are fixed or answered.
+- Problem: a person who pays per token cannot trust or limit what AutoByteus spends. A run that used several runtimes or models shows "Mixed currencies/providers" instead of costs; some models have no price; a Team's figures can miss calls; nothing stops an agent when a chosen amount is spent; and when a provider itself refuses for lack of balance or a spend limit, AutoByteus's own runtime does not recognise it and can even report the failed turn as completed.
+- Affected actors: people using API keys (first), people on subscriptions, agents and the Model Router that read the runtime list.
+- Desired outcome: usage and cost are stated facts per runtime and model; spending per API key is visible and can be limited; a blocked key is recognised, explained and routed around; what is unknown is called unknown.
+- Observable definition of success: AC-001 to AC-027.
 
-## Relevant Current And Desired Behavior
+## Use Cases
 
-| Behavior ID | Kind | Related Scenario IDs | Current Behavior (evidence) | Desired Behavior | Preserved |
-| --- | --- | --- | --- | --- | --- |
-| BEH-001 | User | SCN-001, SCN-002 | One combined total per run; any difference in price status makes every cost cell "Mixed currencies/providers" (P-01–P-04; reproduction A/B) | Per runtime-and-model rows with their own tokens, cost and billing; overall totals stated only where true | Token totals per run, "Latest prompt", TPS, compaction note |
-| BEH-002 | System | SCN-001 | Usage is not stored per runtime and model within a run (P-05) | Usage is recorded per run per runtime and model from the moment the change ships | One lifetime record per run stays the run's authority for its totals |
-| BEH-003 | User | SCN-003, SCN-004 | Team/Org/standalone roll-ups merge the same way; the panel does not say what it counts (P-06, P-07) | Roll-ups show the same per-runtime-and-model rows and say which runs they include | Membership of roll-ups (delegated copies, members) unchanged |
-| BEH-004 | User | SCN-004 | A standalone roll-up refreshes only when the host saves (P-08) | It refreshes while its delegated copies work | — |
-| BEH-005 | User | SCN-005 | Subscription runs show an API-list-price "Estimate" (only Claude says "not a subscription charge") (P-11) | Each row says how it is billed: API key, subscription (not billed per token), local, or unknown | API-price estimate stays available for comparison |
-| BEH-006 | System | SCN-006 | Models in use have no price; Antigravity effort-suffixed ids never match; Codex cache writes are not read (P-09, P-10) | Prices for models with a public price; suffixes resolved to the priced model; Codex cache writes mapped | Catalog values follow official price pages (token-meter-accuracy REQ-011 ownership) |
-| BEH-007 | User | SCN-007 | Statistics: today's runs hidden by default; parts count runs created vs usage observed; switched runs in one "Mixed" row; cost wording differs from the Meter; no 5m/1h cache-write split (P-13–P-17) | The page counts usage observed in the chosen period, per runtime and model, with the same wording as the Meter | Analytics coverage notes and UTC labelling |
-| BEH-008 | User | SCN-001 | "TOTAL ESTIMATE" heads a token count; percentages ignore the app language (P-18, P-19) | Labels say what is measured and what is estimated; all Meter numbers follow the app language | Token, cost and TPS formatting already follow the app language |
-| BEH-009 | Contract | — | Dead Claude partial-stream path; duplicated token details types and mappers; meter store at its size limit; fold internal used by the accumulator (R-1–R-4) | Removed / one owner each, with no behavior change | All Meter behavior |
+| UC ID | Kind | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status | Current Behavior (Evidence) | Desired Behavior | Validity And Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| UC-001 | User | Opens the Token tab of a run that used one or more runtimes or models, live or reopened | Sees one row per runtime model with its own tokens and cost | Usage from before the change: one row that says so | Changed | One combined total; "Mixed currencies/providers" (P-01 to P-05) | REQ-001 to 004, 012, 013 | Supported Normal Scenario; founder's screenshot |
+| UC-002 | User | Opens a Team, an Org or a run with delegated copies | Rows summed over the included runs, with what is included; live while they work | - | Changed | Same mixing; contents not stated; stale while copies work (P-06 to P-08) | REQ-001, 004 to 006 | Supported Normal Scenario |
+| UC-003 | User | Reads a cost | Sees how it is billed: API key, subscription, local, unknown | No price: says so and why | Changed | Billing not recorded (P-11) | REQ-003, 007, 012 | Supported Normal Scenario |
+| UC-004 | System | A model call is priced | Priced from the catalog | No public price: named as such | Changed | Gaps (P-09, P-10) | REQ-008, 009 | Supported Normal Scenario |
+| UC-005 | User | Settings, Token Statistics, a period | Usage observed in the period per runtime model | - | Changed | P-13 to P-17 | REQ-010, 011, 013 | Supported Normal Scenario |
+| UC-006 | Contract | Code cleanup | No visible change | - | Refactored | R-1 to R-4 | Same as current | - |
+| UC-007 | System | A Team member's model call; the page receives it on the member's stream and on the Team's stream, in any order, possibly repeated | The member's card shows the newest "Latest prompt" and the Team total counts the call once | - | Changed | With the member's stream first, the Team copy is dropped: card stays at the old value, Team total misses the call (P-20, Reproduced by autobyteus-880) | REQ-015 | Supported Normal Scenario; both streams since autobyteus-688 |
+| UC-008 | System | The page reconnects after a lost connection | The usage shown is read again | The read fails: the old value stays until the next update | Changed | Old values stay until the next call (P-21) | REQ-016 | Supported Normal Scenario |
+| UC-009 | User | Looks at "Latest prompt" after a compaction | Live: the note "Compacted - updates on the next model call". After a reload: the figure still says which moment it describes | - | Changed | Note lost on reload, the old figure then looks current (P-22) | REQ-017 | Supported Normal Scenario |
+| UC-010 | User | Settings: sets, changes or removes a spend limit for a provider's API key | The limit applies at once; the current spend and what it counts from are shown | No key stored: no limit offered. Invalid amount: refused in place | New | No current supported behavior (P-23) | REQ-018, 019 | Supported Normal Scenario; founder 2026-12-14, 2026-12-17 |
+| UC-011 | System | Spend on a key reaches 80 % of its limit | A warning in the agents using it and on the limit | - | New | No current supported behavior | REQ-020 | Same |
+| UC-012 | System | Spend on a key reaches its limit | No new model call starts on that key; its agents stop with a clear reason; they can be switched, by hand or by Model Routing | Nothing else can run: says so | New | No current supported behavior | REQ-021, 022 | Same: "it should stop that agent", "I'm able to switch" |
+| UC-013 | User | Raises or removes the limit, or the next month starts | The key can be used again; a stopped agent continues when asked | - | New | No current supported behavior | REQ-023 | Follows from UC-010, UC-012 |
+| UC-014 | User | A person opens Runtimes; an agent calls `list_available_agent_runtimes` | Per provider key: spend, limit, blocked by whom and until when | Not reported or could not be read: says which | Changed | Balance for DeepSeek and Kimi; nothing on spend or a person's limit; an Anthropic spend cap reads as "unknown" (P-23, P-25) | REQ-024, 026 | Supported Normal Scenario |
+| UC-015 | System | A provider refuses a native call because balance, quota or a spend limit is used up | Recognised as a usage limit: the usage-limit card, and Model Routing's proposal or switch | Nothing else can run: says so | Changed | Never recognised (P-24, autobyteus-314 F-314-01) | REQ-025, 027 | Supported Normal Scenario; evidence API-01-live.log |
+| UC-016 | System | A provider refuses temporarily (too many requests, overload, server error) | Handled as today; never shown as blocked | - | Passing through | Ordinary provider error | Same as current | Supported Normal Scenario |
+| UC-017 | System | A native turn fails (for example a provider 400) | Every reader of the turn's outcome gets "failed" | - | Changed | Readers get "completed" (P-26, autobyteus-314 F-314-02) | REQ-028 | Supported Normal Scenario; evidence API-03-router-failure.log |
+| UC-018 | System | Usage limits and turn outcomes on Codex, Claude, Antigravity, Grok, DeepSeek Harness | - | - | Passing through | As today | Same as current | Founder: "Preserve existing behavior for other runtimes" |
+
+### Rejected Or Unclear Scenarios
+
+| Scenario | Validity | Why It Is Not A Use Case | Evidence, Or What Would Settle It |
+| --- | --- | --- | --- |
+| A limit per employee, enforced on a company's relay node | `Unclear` | The founder has not put it in (the Task: "only if he puts them in"); whether a relay can read usage from the replies it forwards is unproven | His word, then a probe (DEC-019) |
+| A limit that is never exceeded by even one call | `Technically Possible but Unsupported/Contrived` | A call's cost is known only when it ends | Per-call usage, token-meter-accuracy |
 
 ## Scope Guardrail (Mandatory)
 
-### In-Scope Use Cases
+### In Scope
 
-| Use-Case ID | Use Case | Related Scenario IDs |
-| --- | --- | --- |
-| UC-001 | Read a run's token usage and cost per runtime and model, live and reopened | SCN-001, SCN-002 |
-| UC-002 | Read a Team, Org or standalone roll-up (with delegated copies) per runtime and model | SCN-003, SCN-004 |
-| UC-003 | See how each part is billed (API key, subscription, local, unknown) and what has no price | SCN-005 |
-| UC-004 | Price usage correctly for the models in use | SCN-006 |
-| UC-005 | Read the Token Statistics page for a period | SCN-007 |
-| UC-006 | Code cleanup R-1–R-4 without behavior change | — |
+UC-001 to UC-015 and UC-017.
 
 ### Out Of Scope
 
-- The token-cost budget that stops or switches a run (autobyteus-668).
-- Correcting the Claude cost total to the SDK's own `costUSD` (needs the founder's own decision; not asked in this ticket unless he raises it).
-- Several subscription accounts per provider (autobyteus-498).
-- Per-call history storage; charts of usage within a run.
-- Currencies other than USD: no price in the product uses another currency; the contract keeps a currency per row, nothing converts.
+- Limits per employee, per agent or per run.
+- Limits on subscriptions (not billed per token; their own usage limits are already read).
+- Reading or changing the spend limits in a provider's console.
+- Correcting the Claude cost total to the SDK's `costUSD`; several accounts per provider (autobyteus-498); per-call history.
+- Compaction itself (autobyteus-880).
 
 ### Non-Goals
 
-- Splitting usage recorded before this change by runtime and model (no per-call history exists, P-05).
-- Matching a provider's invoice to the cent: costs stay estimates from AutoByteus price lists, and are labelled so.
+- Matching a provider's invoice: costs are estimates from AutoByteus's price lists.
+- Splitting usage recorded before this change (no per-call history exists).
 
 ### Preserved Behavior Boundary
 
-"Latest prompt", its compaction marker and "Compacted" note (token-meter-accuracy D-1–D-13); TPS; live per-call updates for every run kind; existing lifetime token totals of every stored run (no stored total changes value); roll-up membership rules (REQ-006/REQ-009 of earlier tickets).
+UC-006, UC-016, UC-018; the meaning of "Latest prompt", the compaction marker and TPS; every stored run's lifetime totals; roll-up membership.
 
 ### Prerequisites
 
@@ -70,99 +79,111 @@ None.
 
 ### Review Authority
 
-- Every blocking `Design Impact` or implementation-correction finding must cite an approved requirement, acceptance criterion, or preserved-behavior ID that it protects.
+- Every blocking `Design Impact` or implementation-correction finding must cite an approved requirement, acceptance criterion, or use-case ID that it protects.
 - A finding that would introduce new product behavior, policy, threat model, migration obligation, compatibility promise, or operational contract is a `Requirement Gap`; it requires explicit user approval before becoming authoritative.
-- An adjacent concern outside the approved boundary may be recorded as a non-blocking risk, recommendation, or follow-up.
+- An adjacent concern outside the approved boundary may be recorded as a non-blocking risk, recommendation, or follow-up, unless it is a prerequisite.
 - A downstream reviewer comment does not amend this requirements basis.
 
 ## Requirements
 
-| Requirement ID | Requirement | Related Behavior IDs | Priority | Rationale | Feasibility Evidence | Source / Decision |
+| Requirement ID | Requirement | Use-Case IDs | Priority | Rationale | Feasibility Evidence | Source / Decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-001 | Usage is recorded per run per **runtime model** (runtime, model provider, custom provider name when there is one, model, billing) with its own tokens (gross input, uncached, cache reads, cache writes 5m/1h, output, thinking), model calls, cost per component, currency, price status, first and latest use. | BEH-002 | Must | The founder: "each runtime has their own token money. Reflect the real fact." | Reproduction C (no such data today); contract prototype (design step 3) | Founder 2026-12-01; DEC-001 |
-| REQ-002 | The Token Meter shows, for any run with usage, one row per runtime model, in order of first use, each with its tokens, cache-hit rate, output, model calls, billing and cost or the reason it has no cost. A run with one runtime model shows the same row. | BEH-001 | Must | Direction | Mock-up | DEC-002, DEC-003 |
-| REQ-003 | Overall figures are shown only where true: token totals across rows; one cost total per currency over the rows billed by API key that have a price; the API-price figure of subscription rows shown separately as "not billed per token"; the tokens without a price stated as a count. No placeholder text replaces a known number. | BEH-001, BEH-005 | Must | Direction ("tokens add up; one total only when … a price is known") | All catalog prices are USD (P-02) | DEC-004, DEC-005 |
-| REQ-004 | The text "Mixed currencies/providers" and the `mixed` cost status disappear from the product; a row's cost status is one of: priced, partly priced (named missing parts), no price (named reason), local (no API bill). | BEH-001, BEH-007 | Must | P-01–P-03, P-16 | Reproduction A | — |
-| REQ-005 | Team, Org and standalone roll-ups (including delegated copies) show the same per-runtime-model rows summed over their runs, and say which runs they include (for example "this agent and 3 delegated runs"). | BEH-003 | Must | P-06, P-07 | Read | Direction |
-| REQ-006 | A standalone roll-up updates while its delegated copies make model calls, without refetching on every call of every run (at most one refresh per roll-up in flight). | BEH-004 | Must | autobyteus-57 | Read (`useTokenUsageWorkspaceScope.ts`) | Merged item |
-| REQ-007 | Each row states its billing: API key, subscription (not billed per token), local (no API bill), or unknown when the runtime cannot tell. | BEH-005 | Must | P-11 | Unclear per runtime until the contract prototype probes Claude auth mode and Codex `account/read`; "unknown" is the truthful state where a runtime cannot tell | DEC-005 |
-| REQ-008 | Models used through the supported runtimes are priced when the provider publishes a price: missing catalog entries are added from official price pages; Antigravity effort-suffixed ids (`-low`, `-medium`, `-high`) resolve to their model's price; a model without a public price says so by name. | BEH-006 | Must | P-09; autobyteus-56 b | Price probe | DEC-008 |
-| DEC-009 | Cost management (founder 2026-12-14): budgets per API key that stop or switch agents; hard limits per employee for companies | (a) budgets here, employee limits later; (b) everything here; (c) all after this ticket | The founder, 2026-12-14: "put the budgets in this ticket as well; we need to increase the scope of this ticket." Budgets are in scope (PM asked to merge autobyteus-668). Per-employee limits: still open with the founder | Founder | Decided (budgets in scope); employee limits open |
-| DEC-010 | What one budget covers | per provider API key (all agents and runtimes using it); per agent; per run | Per API key: that is what the founder pays for ("if I'm using API key … the budget for example $200"); one key is shared by every runtime that bills it (Claude SDK in API-key mode and native AutoByteus both use the Anthropic key) | Founder | Needs user |
-| DEC-011 | Budget period | per calendar month (resets on the 1st); a fixed amount until changed | Monthly: provider bills are monthly; option "no reset" for a one-off amount | Founder | Needs user |
-| DEC-012 | At 100 % | stop only; stop and switch | Stop with a clear reason; then the same switch as a usage limit (autobyteus-646) when that setting is on: the Model Router picks another runtime, skipping the used-up key | Founder | Needs user |
-| DEC-013 | Warning | none; at 80 %; set per budget | At 80 % by default, as a notice in the running agents and on the budget in Settings | Founder | Needs user |
-| DEC-014 | Usage on a key that has no price (model not in the price list) | ignore; block; count as unknown | It cannot be counted: the budget says "N tokens on this key have no price and are not counted" | Solution Designer | Decided |
-| REQ-009 | Codex cache-write tokens are read and priced when Codex reports them. | BEH-006 | Should | autobyteus-56 a | Codex 0.161 reports `cacheWriteInputTokens` (0 in all probes so far); meaning confirmed by a probe before mapping | — |
-| REQ-010 | The Token Statistics page answers one question for a period: usage in it. Run details lists the runs that had usage in the period (not only those created in it) with their per-runtime-model figures, labelled as the runs' lifetime usage; the "by runtime and model" table counts usage observed in the period, split per runtime model and billing. Periods are whole UTC days, stated on the page as Analytics already does; the end day is included in full; the default range ends today. | BEH-007 | Must | P-13, P-14, P-15; FU-001, FU-005 | Read | DEC-007 |
-| REQ-011 | The analytics breakdown shows 5-minute and 1-hour cache writes separately. | BEH-007 | Should | FU-002 | Read | Merged item |
-| REQ-012 | Labels say what each figure is: tokens are "measured by the runtime"; costs are "estimated from AutoByteus price lists"; the token-total card is not called an estimate; Claude Agent SDK helper calls left out of totals are mentioned where the totals are explained. | BEH-008, BEH-005 | Should | P-12, P-18 | Read | — |
-| REQ-013 | Every Token Meter and Token Statistics number, percentages included, follows the app language. | BEH-008 | Should | P-19; autobyteus-89 | Read | — |
-| REQ-014 | Cleanup R-1–R-4 with no behavior change, done last. | BEH-009 | Should | autobyteus-50 | Read | Merged item |
+| REQ-001 | Usage is recorded per run per **runtime model** (runtime, model provider, custom provider name when there is one, model, billing) with its own tokens (gross input, uncached, cache reads, cache writes 5m/1h, output, thinking), model calls, cost per component, currency, price status, first and latest use. | UC-001, UC-002 | Must | The founder: "each runtime has their own token money. Reflect the real fact." | Reproduction C (no such data today); contract prototype (design step 3) | Founder 2026-12-01; DEC-001 |
+| REQ-002 | The Token Meter shows, for any run with usage, one row per runtime model, in order of first use, each with its tokens, cache-hit rate, output, model calls, billing and cost or the reason it has no cost. A run with one runtime model shows the same row. | UC-001 | Must | Direction | Mock-up | DEC-002, DEC-003 |
+| REQ-003 | Overall figures are shown only where true: token totals across rows; one cost total per currency over the rows billed by API key that have a price; the API-price figure of subscription rows shown separately as "not billed per token"; the tokens without a price stated as a count. No placeholder text replaces a known number. | UC-001, UC-003 | Must | Direction ("tokens add up; one total only when … a price is known") | All catalog prices are USD (P-02) | DEC-004, DEC-005 |
+| REQ-004 | The text "Mixed currencies/providers" and the `mixed` cost status disappear from the product; a row's cost status is one of: priced, partly priced (named missing parts), no price (named reason), local (no API bill). | UC-001, UC-002, UC-005 | Must | P-01–P-03, P-16 | Reproduction A | — |
+| REQ-005 | Team, Org and standalone roll-ups (including delegated copies) show the same per-runtime-model rows summed over their runs, and say which runs they include (for example "this agent and 3 delegated runs"). | UC-002 | Must | P-06, P-07 | Read | Direction |
+| REQ-006 | A standalone roll-up updates while its delegated copies make model calls, without refetching on every call of every run (at most one refresh per roll-up in flight). | UC-002 | Must | autobyteus-57 | Read (`useTokenUsageWorkspaceScope.ts`) | Merged item |
+| REQ-007 | Each row states its billing: API key, subscription (not billed per token), local (no API bill), or unknown when the runtime cannot tell. | UC-003 | Must | P-11 | Measured for Claude (`apiKeySource`) and Codex (`account/read`), `data-contract.md`; Antigravity and Grok cannot tell: "unknown" | DEC-005 |
+| REQ-008 | Models used through the supported runtimes are priced when the provider publishes a price: missing catalog entries are added from official price pages; Antigravity effort-suffixed ids (`-low`, `-medium`, `-high`) resolve to their model's price; a model without a public price says so by name. | UC-004 | Must | P-09; autobyteus-56 b | Price probe | DEC-008 |
+| REQ-009 | Codex cache-write tokens are read and priced when Codex reports them. | UC-004 | Should | autobyteus-56 a | Codex 0.161 reports `cacheWriteInputTokens` (0 in all probes so far); meaning confirmed by a probe before mapping | — |
+| REQ-010 | The Token Statistics page answers one question for a period: usage in it. Run details lists the runs that had usage in the period (not only those created in it) with their per-runtime-model figures, labelled as the runs' lifetime usage; the "by runtime and model" table counts usage observed in the period, split per runtime model and billing. Periods are whole UTC days, stated on the page as Analytics already does; the end day is included in full; the default range ends today. | UC-005 | Must | P-13, P-14, P-15; FU-001, FU-005 | Read | DEC-007 |
+| REQ-011 | The analytics breakdown shows 5-minute and 1-hour cache writes separately. | UC-005 | Should | FU-002 | Read | Merged item |
+| REQ-012 | Labels say what each figure is: tokens are "measured by the runtime"; costs are "estimated from AutoByteus price lists"; the token-total card is not called an estimate; Claude Agent SDK helper calls left out of totals are mentioned where the totals are explained. | UC-001, UC-003 | Should | P-12, P-18 | Read | — |
+| REQ-013 | Every Token Meter and Token Statistics number, percentages included, follows the app language. | UC-001, UC-005 | Should | P-19; autobyteus-89 | Read | — |
+| REQ-014 | Cleanup R-1–R-4 with no behavior change, done last. | UC-006 | Should | autobyteus-50 | Read | Merged item |
+| REQ-015 | Every view counts each model call exactly once and shows the newest reading, whichever stream delivers it first and however often it is delivered. | UC-007 | Must | A wrong Team total is a wrong fact | Reproduced: one shared seen-set drops the second stream's copy | autobyteus-880 F-004 |
+| REQ-016 | After a reconnect, the usage on screen is read again without waiting for the next model call. | UC-008 | Must | Stale figures look current | Read: one place applies the state after a connect | DEC-016 |
+| REQ-017 | "Latest prompt" says it is the size at the last model call. The "Compacted" note shows live and is not kept across a reload. | UC-009 | Should | The label stays true after a reload without new stored data | N/A | DEC-017 |
+| REQ-018 | A person can set, change and remove one spend limit per provider API key stored on this node: an amount in US dollars, per calendar month or without a reset. No limit is set by default. | UC-010 | Must | "I should be able to set ... the budget, for example $200" | One stored key per provider (`provider-credential-catalog.ts`) | DEC-010, DEC-011 |
+| REQ-019 | Spend on a key is the estimated cost of all usage billed to it on this node, across runtimes, agents and applications. Shown with it: that it is an estimate, the date it counts from, and the tokens without a price, which are not counted. Subscription usage never counts. | UC-010, UC-014 | Must | A limit is only as honest as what it counts | OpenAI, Google and xAI report no spend, so it must be our estimate | DEC-014, DEC-018 |
+| REQ-020 | At 80 % of a limit, the agents using the key and the limit itself show a warning, once per period. | UC-011 | Should | Time to act before work stops | N/A | DEC-013 |
+| REQ-021 | At the limit no new model call starts on the key: not in running agents, new runs, delegated runs or applications. Calls already running finish, so the limit can be exceeded by at most one call per agent running at that moment. Each stopped agent names the key, the limit and the spend. | UC-012 | Must | "when $200 is used up ... it should stop" | `Unclear` for runtimes that make their own calls (Claude Agent SDK with an API key): whether the next call can always be prevented is prototyped with the contract | DEC-012 |
+| REQ-022 | A key blocked by a limit is treated as a usage limit: Model Routing proposes or makes the switch according to its current setting and never offers the blocked key; with Model Routing off, the person switches by hand. | UC-012 | Must | "I'm able to switch" | Read: routing reads blocked models live since autobyteus-314 | DEC-012 |
+| REQ-023 | When the limit is raised or removed, or a new month starts, the key can be used at once, without a restart. | UC-013 | Must | - | N/A | DEC-011 |
+| REQ-024 | Runtimes and `list_available_agent_runtimes` show per provider key the spend, the person's limit, and whether it is blocked, by the person's limit or by the provider, and until when. "Not reported" and "unknown" with its reason stay distinct. | UC-014 | Must | Founder's priority of 2026-12-17 | Read: `ModelBlock {until, by}`, "not reported" and "unknown: reason" exist | 873 |
+| REQ-025 | On AutoByteus's own runtime, a provider's refusal for used-up balance, quota or spend limit is recognised as a usage limit, from the provider's status, error type and documented message; the reset time is kept when given. Too many requests, overload and server errors are not. An unclear refusal stays an ordinary provider error. | UC-015, UC-016 | Must | Blocking a working key is as wrong as missing a blocked one | Kimi: error types `exceeded_current_quota_error` and `rate_limit_reached_error` are distinct. Anthropic: a spend limit is a 400 with a documented message. Native errors carry status and code (Read) | 873 (314 FU-004, 778 FU-001) |
+| REQ-026 | The free Anthropic check reports a reached spend limit as blocked, with the date access returns. | UC-014, UC-015 | Must | Today it reads as unknown | Measured 2026-12-19 with the test key: `count_tokens` answers 400 "... You will regain access on 2027-01-01 at 00:00 UTC." | 778 FU-001 |
+| REQ-027 | A native usage limit gives the same card, proposal and switch as on other runtimes. | UC-015 | Must | Same event, same help | Evidence API-01-live.log | 873; 314 AC-021 |
+| REQ-028 | A turn that failed is reported as failed to every reader of its outcome, and a later completion event of the same turn does not change that. | UC-017 | Must | A failed task must not look done | Evidence API-03-router-failure.log | 873 (314 FU-005) |
+| REQ-029 | No key, account data or raw provider text appears in the list, the tool, the cards, logs or stored records. | UC-010 to UC-015 | Must | Founder: "Never expose keys" | Existing readers follow it | 873 |
 
 ## Acceptance Criteria
 
-| AC ID | REQ | Scenario | Trigger | Expected Outcome | Alternate / Failure | Verification |
+| AC ID | REQ | Use-Case IDs | Trigger | Expected Outcome | Alternate / Failure | Verification |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001, 002 | SCN-001 | A synthesized run uses Claude Agent SDK Sonnet 5.5 (API key), then Codex GPT-6.1 Terra (subscription), then Antigravity Gemini 4 Neon (no price) | The live panel shows three rows in that order with each row's own tokens, calls, cache hit, output and cost / "not billed per token" / "No price — not in price list" | — | Server fold tests + web store/panel tests + desktop check with synthesized data |
-| AC-002 | REQ-003, 004 | SCN-001 | Same run | Cards show token totals across rows; cost total = API-key priced rows only; subscription API-price figure shown apart; "2.31M tokens have no price"; no "Mixed" text anywhere | All rows priced and API key → one total, no notes | Panel tests; repository search for the removed text |
-| AC-003 | REQ-001, 002 | SCN-002 | The run is reopened after an app restart | Same rows as live | A run whose usage predates the change shows one row "Before per-runtime recording" with its totals | Restart E2E with synthesized data |
-| AC-004 | REQ-005 | SCN-003 | A synthesized Team: member A on Claude (API key), member B on Codex (subscription); and an Org with members on two runtimes | Team total and Org views show rows per runtime model summed over members and name the included runs | — | Server roll-up tests; web tests |
-| AC-005 | REQ-005, 006 | SCN-004 | A standalone run delegates a copy that works on another runtime | The host's panel shows the copy's runtime model as a row, says it includes 1 delegated run, and updates while the copy works | — | Web composable test; desktop check |
-| AC-006 | REQ-007 | SCN-005 | Runs with each billing kind | Each row's billing label matches how the runtime was authenticated | A runtime that cannot tell shows "billing unknown" | Per-runtime unit tests from the probes |
-| AC-007 | REQ-008 | SCN-006 | Usage on `gemini-3.8-flash-low`, `gemini-4-neon-medium`, `claude-fable-5-2`, `gpt-6.2-astra` | Each is priced from its catalog entry, or the row names "no public price" | — | Price resolution tests |
-| AC-008 | REQ-009 | SCN-006 | A Codex update with non-zero `cacheWriteInputTokens` | Cache writes appear in the Codex row and are priced | — | Converter test from a probe frame |
-| AC-009 | REQ-010 | SCN-007 | A run created yesterday makes calls today; the Statistics page with today's range | The run appears in Run details (lifetime figures, labelled); the per-runtime-model table counts only today's usage; runs created today appear with the default range | — | Server statistics tests; web test |
-| AC-010 | REQ-011 | SCN-007 | Usage with 5m and 1h cache writes | Breakdown shows both | — | Component test |
-| AC-011 | REQ-012, 013 | SCN-001 | App language German and Chinese | Every number on the Meter and Statistics, percentages included, uses the app language; labels name measured vs estimated | — | Web tests (en, zh-CN, de) |
-| AC-012 | REQ-014 | — | After R-1–R-4 | All token tests pass unchanged in meaning; the meter store is under 500 lines | — | Test suites |
-| AC-013 | REQ-001–007 | SCN-001–005 | Founder's check in the desktop app with synthesized data | He confirms the per-runtime Meter reflects the facts | — | User verification |
-
-## Relevant Scenarios And Journeys
-
-| Scenario ID | Kind | Actor | Goal | Trigger | Steps | Expected Outcome | Validity | Evidence |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCN-001 | User | Person running an agent | See what a run spent per runtime | Opens the Token tab of a running agent that switched runtime/model (by hand, by usage-limit fallback autobyteus-646, or by Model Routing autobyteus-675) | Agent calls model A, then switches, calls model B | Rows per runtime model, live | Supported Normal Scenario | Founder's screenshot; 646 switched 12 runs on 2026-11-30 |
-| SCN-002 | User | Same | Read a stored run | Reopens a run from history / after restart | — | Same rows as live | Supported Normal Scenario | — |
-| SCN-003 | User | Same | Read a Team or Org total | Opens a Team or Org run with members on different runtimes | — | Rows summed over members | Supported Normal Scenario | Per-member runtime choice (runtime-switch-members) |
-| SCN-004 | User | Same | Read a host run with delegated copies | Opens a standalone run that delegated Tasks | Copy works on its own runtime | Host roll-up shows the copy's rows, live | Supported Normal Scenario | Founder's screenshot (Project Task Manager tree) |
-| SCN-005 | User | Same | Know whether usage is billed | Runs on Claude login / ChatGPT login / API key / local model | — | Billing per row | Supported Normal Scenario | P-11 |
-| SCN-006 | System | Pricing | Price usage of the models in use | A model call on an Antigravity effort-suffixed id or a new model | — | Priced or named as unpriced | Supported Normal Scenario | P-09 |
-| SCN-007 | User | Same | Review spending for a period | Settings → Token Statistics, a date range | — | Usage observed in the period per runtime model | Supported Normal Scenario | FU-001, FU-005 |
+| AC-001 | REQ-001, 002 | UC-001 | A synthesized run uses Claude Agent SDK Sonnet 5.5 (API key), then Codex GPT-6.1 Terra (subscription), then Antigravity Gemini 4 Neon (no price) | The live panel shows three rows in that order with each row's own tokens, calls, cache hit, output and cost / "not billed per token" / "No price — not in price list" | — | Server fold tests + web store/panel tests + desktop check with synthesized data |
+| AC-002 | REQ-003, 004 | UC-001, UC-003 | Same run | Cards show token totals across rows; cost total = API-key priced rows only; subscription API-price figure shown apart; "2.31M tokens have no price"; no "Mixed" text anywhere | All rows priced and API key → one total, no notes | Panel tests; repository search for the removed text |
+| AC-003 | REQ-001, 002 | UC-001 | The run is reopened after an app restart | Same rows as live | A run whose usage predates the change shows one row "Before per-runtime recording" with its totals | Restart E2E with synthesized data |
+| AC-004 | REQ-005 | UC-002 | A synthesized Team: member A on Claude (API key), member B on Codex (subscription); and an Org with members on two runtimes | Team total and Org views show rows per runtime model summed over members and name the included runs | — | Server roll-up tests; web tests |
+| AC-005 | REQ-005, 006 | UC-002 | A standalone run delegates a copy that works on another runtime | The host's panel shows the copy's runtime model as a row, says it includes 1 delegated run, and updates while the copy works | — | Web composable test; desktop check |
+| AC-006 | REQ-007 | UC-003 | Runs with each billing kind | Each row's billing label matches how the runtime was authenticated | A runtime that cannot tell shows "billing unknown" | Per-runtime unit tests from the probes |
+| AC-007 | REQ-008 | UC-004 | Usage on `gemini-3.8-flash-low`, `gemini-4-neon-medium`, `claude-fable-5-2`, `gpt-6.2-astra` | Each is priced from its catalog entry, or the row names "no public price" | — | Price resolution tests |
+| AC-008 | REQ-009 | UC-004 | A Codex update with non-zero `cacheWriteInputTokens` | Cache writes appear in the Codex row and are priced | — | Converter test from a probe frame |
+| AC-009 | REQ-010 | UC-005 | A run created yesterday makes calls today; the Statistics page with today's range | The run appears in Run details (lifetime figures, labelled); the per-runtime-model table counts only today's usage; runs created today appear with the default range | — | Server statistics tests; web test |
+| AC-010 | REQ-011 | UC-005 | Usage with 5m and 1h cache writes | Breakdown shows both | — | Component test |
+| AC-011 | REQ-012, 013 | UC-001, UC-005 | App language German and Chinese | Every number on the Meter and Statistics, percentages included, uses the app language; labels name measured vs estimated | — | Web tests (en, zh-CN, de) |
+| AC-012 | REQ-014 | UC-006 | After R-1–R-4 | All token tests pass unchanged in meaning; the meter store is under 500 lines | — | Test suites |
+| AC-013 | REQ-001–007 | UC-001, UC-002, UC-003, UC-010, UC-012 | Founder's check in the desktop app with synthesized data | He confirms the per-runtime Meter reflects the facts | — | User verification |
+| AC-014 | REQ-015 | UC-007 | The same member event on both streams: member first, Team first, and each repeated | Both cards show the new prompt; the Team total counts one call each time | An older event arriving late changes nothing | Web store tests for all four orders, from autobyteus-880's probe |
+| AC-015 | REQ-016 | UC-008 | Calls happen while the page is disconnected; it reconnects | Run, member and Team figures are current without a new call | Failed read: old values, no error card | Web stream tests; browser check |
+| AC-016 | REQ-017 | UC-009 | Compaction, then a reload before the next call | Live: the note. After the reload: no note, and the label says "at the last model call" | - | Panel tests |
+| AC-017 | REQ-018 | UC-010 | Set $200 monthly for OpenAI, change it, remove it; restart | Saved and applied at once; kept after a restart | No key: not offered; invalid amount refused | Settings tests; server tests |
+| AC-018 | REQ-019 | UC-010, UC-014 | Two runtimes and an application bill one key; one call has no price; one run is on a subscription | Spend is the priced API-key usage only; unpriced tokens and the start date are stated | - | Server tests, synthesized usage |
+| AC-019 | REQ-020 | UC-011 | Spend crosses 80 % | One warning, not repeated in the period | - | Server and web tests |
+| AC-020 | REQ-021 | UC-012 | Spend crosses the limit with two agents running on the key | Their current calls finish, no further call starts, both name key, limit and spend; a new run and a delegation on the key are refused with the same reason | Agents on other keys and on subscriptions go on | Built-server test with a local fake provider; no real charge |
+| AC-021 | REQ-022 | UC-012 | The same with Model Routing on (automatic), on (ask) and off | Switched; a proposal; stopped for the person | Nothing else can run: says so | Built-server test |
+| AC-022 | REQ-023 | UC-013 | Raise the limit; the month changes | Calls go through again without a restart | - | Server tests with a set clock |
+| AC-023 | REQ-024, 026 | UC-014 | Keys that are free, blocked by the person's limit, blocked by the provider, not reporting, and unreadable | Runtimes and the tool show the same five states, with the source of the block and the reset date | - | Service, tool and web tests; the free Anthropic read with the test key |
+| AC-024 | REQ-025 | UC-015, UC-016 | Recorded provider answers: Kimi no balance and rate limit; Anthropic spend limit, low credit, tier cap and rate limit; a 500 | Only the balance, quota and spend answers are usage limits; the reset time is kept | Unknown text: ordinary error | Classification tests from recorded shapes |
+| AC-025 | REQ-027 | UC-015 | A native run meets a no-balance refusal | Usage-limit card, then proposal or switch | - | Built-server test with a fake provider; the live test of autobyteus-314 AC-021 extended to the native runtime, with a key that is already refused |
+| AC-026 | REQ-028 | UC-017 | A native turn gets a provider 400, followed by its completion event | Command status, delegation handles, notices and applications all report failed | A turn that recovers and completes stays completed | End-to-end test; a check per reader |
+| AC-027 | REQ-029 | UC-010 to UC-018 | All of the above | No key or account data in outputs, logs or the database; the usage-limit and lifecycle suites of other runtimes pass unchanged | - | Output scan; existing suites |
 
 ## UI, Interaction, And Experience Requirements
 
-- Applicable: Yes. No Product Team design was requested; the layout follows the mock-up (`mockups/per-provider-meter.png`), illustrative only: totals on the cards, a "By runtime and model" table below, a row opens its own input breakdown and unit prices.
-- Product decisions that need the user: none beyond DEC-006 (stored data).
+- Applicable: Yes. Meter layout as in `mockups/per-provider-meter.png` (illustrative). Spend limits sit with the provider's API key in Settings; their state also shows in Runtimes.
+- Product decisions that need the user: the approval named in Document Status.
 
 ## Quality And Non-Functional Requirements
 
 | Quality ID | Related | Area | Requirement | Verification |
 | --- | --- | --- | --- | --- |
-| QR-001 | REQ-001 | Reliability | Recording per runtime model happens in the same transaction as the run record; the two never disagree on totals | Fold tests: sum of rows = run record totals for runs recorded after the change |
-| QR-002 | REQ-006 | Performance | Roll-up refresh: at most one fetch in flight per roll-up | Composable test |
+| QR-001 | REQ-001 | Reliability | A run's rows and its record are written together | Fold tests |
+| QR-002 | REQ-006, 016 | Performance | At most one roll-up read in flight per view | Composable test |
+| QR-003 | REQ-021 | Reliability | Checking a limit reads no run history during a model call | Design review; test |
+| QR-004 | all | Cost | No test or probe causes a provider charge without the founder's approval | Test gates |
 
 ## Data Continuity And Acceptable Loss
 
-- Persisted data affected: Yes (rows per run per runtime model become the only store of usage; existing totals copied once into a "before" row, values unchanged; see data-contract.md M-1).
-- Must be preserved: every existing run record and its totals; daily analytics facets.
-- Acceptable: usage recorded before the change is not split per runtime model (shown as one "before per-runtime recording" row).
-- Constraint (Task): a change to stored token data needs a backup and the founder's approval. The design adds data and changes none; DEC-006 asks his approval.
+- Persisted data affected: Yes: the one-time step M-1 (`data-contract.md`, DEC-006), and new records for spend limits.
+- Must be preserved: every run's totals and cost, value for value.
+- Acceptable: usage from before the change has no split and no key, so spend on a key counts from the day the change is installed, and says so.
+- F-004 (REQ-015 to REQ-017) needs no stored change.
 
 ## External Contracts And Dependencies
 
-| Contract / Dependency | Constraint | Uncertainty |
-| --- | --- | --- |
-| Claude Agent SDK auth mode (CLI login vs API key) | Billing per row (REQ-007) | Probe in the contract prototype |
-| Codex app server `account/read` (ChatGPT vs API key); relay = API key | Billing per row | Probe |
-| Antigravity, Grok Build billing | — | Unknown; "billing unknown" if they cannot tell |
-| Official price pages (Anthropic, OpenAI, Google, xAI) | Catalog prices (REQ-008) | Some models may have no public price |
+| Contract | Behavior | Evidence | Uncertainty |
+| --- | --- | --- | --- |
+| Anthropic spend limits | A limit the customer set answers 400 `invalid_request_error`; the monthly tier cap answers 429 without `retry-after` until the next month | https://platform.claude.com/docs/en/api/rate-limits, https://platform.claude.com/docs/en/api/errors; probe 2026-12-19 | Recognised by message text; a changed wording falls back to an ordinary error |
+| Kimi errors | `exceeded_current_quota_error` (no balance) and `rate_limit_reached_error` (throttled) | https://platform.kimi.com/docs/api/errors | The sources give 429 and 403 for the first: judge by type |
+| Claude SDK `apiKeySource`, Codex `account/read` | How a run is billed | `data-contract.md` | Antigravity and Grok: unknown |
 
 ## Assumptions
 
 | ID | Assumption | Validation | Status |
 | --- | --- | --- | --- |
-| ASM-001 | All catalog prices stay USD for this ticket | `supported-model-pricing.ts` | Verified |
+| ASM-001 | All catalog prices are USD | `supported-model-pricing.ts` | Verified |
 
 ## Decisions
 
@@ -176,33 +197,34 @@ None.
 | DEC-006 | Stored data: rows per run per runtime model become the only store of usage; existing totals move once into one "before" row per run (values unchanged), the run record's usage columns are dropped (data-contract.md M-1) | (a) M-1 as described; (b) keep record totals and add rows for new usage only (same usage stored twice) | (a): one store, one way to read every run; backup first | Founder (Task constraint on stored token data) | Needs user |
 | DEC-007 | Statistics period meaning (FU-001) | runs created; usage observed | "Reflect the real fact": a period shows what was used in it; Analytics already counts that way | Solution Designer | Decided |
 | DEC-008 | Antigravity effort suffix pricing | separate entries; strip suffix | Effort changes thinking amount, not the per-token price; resolve to the base model | Solution Designer | Decided (verify against Google's price page in design) |
+| DEC-009 | Spend limits in this ticket? | - | The founder, 2026-12-14: "put the budgets in this ticket as well" | Founder | Decided |
+| DEC-010 | What a limit covers | per API key; per agent; per run | Per provider API key: that is what is billed, and the founder named "per key/provider" on 2026-12-17 | Founder | Proposed, with the approval |
+| DEC-011 | Period | monthly; no reset | Monthly, because provider bills are; "no reset" as a choice | Founder | Proposed, with the approval |
+| DEC-012 | At the limit | stop; stop, then switch | Stop with a reason, then exactly what Model Routing does at any usage limit | Founder | Proposed, with the approval |
+| DEC-013 | Warning | none; 80 % | 80 % | Founder | Proposed, with the approval |
+| DEC-014 | Usage without a price | ignore silently; block; state | Stated and not counted | Solution Designer | Decided |
+| DEC-015 | What is a genuine block? | any 429; structured evidence only | Only balance, quota and spend answers, by status, type and documented message; a free check may confirm it. Everything unclear stays an ordinary error, because a wrongly blocked key stops working agents | Solution Designer | Decided |
+| DEC-016 | Read again after a reconnect? (F-004) | wait for the next call; read | Read: an idle agent may make no call for hours | Solution Designer | Decided |
+| DEC-017 | Keep the compaction note across a reload? (F-004) | store it; live only | Live only: storing needs new data for a hint. The label "at the last model call" keeps the figure true without it. The founder accepted the live-only note on 2026-10-12 | Solution Designer | Decided |
+| DEC-018 | A key is replaced | restart the count; go on | Go on: the limit belongs to the provider's key slot, and a new key must not silently allow the amount twice. The person can raise the limit | Solution Designer | Decided |
+| DEC-019 | Limits per employee | now; later | Not in this ticket: not put in by the founder | Founder | Out unless he says otherwise |
 
 ## Traceability
 
-| REQ | UC | BEH | AC | SCN |
-| --- | --- | --- | --- | --- |
-| REQ-001 | UC-001 | BEH-002 | AC-001, 003 | SCN-001, 002 |
-| REQ-002 | UC-001 | BEH-001 | AC-001, 003 | SCN-001, 002 |
-| REQ-003 | UC-001, 003 | BEH-001, 005 | AC-002 | SCN-001 |
-| REQ-004 | UC-001, 005 | BEH-001, 007 | AC-002 | SCN-001 |
-| REQ-005 | UC-002 | BEH-003 | AC-004, 005 | SCN-003, 004 |
-| REQ-006 | UC-002 | BEH-004 | AC-005 | SCN-004 |
-| REQ-007 | UC-003 | BEH-005 | AC-006 | SCN-005 |
-| REQ-008 | UC-004 | BEH-006 | AC-007 | SCN-006 |
-| REQ-009 | UC-004 | BEH-006 | AC-008 | SCN-006 |
-| REQ-010 | UC-005 | BEH-007 | AC-009 | SCN-007 |
-| REQ-011 | UC-005 | BEH-007 | AC-010 | SCN-007 |
-| REQ-012 | UC-001, 003 | BEH-008, 005 | AC-011 | SCN-001 |
-| REQ-013 | UC-001, 005 | BEH-008 | AC-011 | SCN-001 |
-| REQ-014 | UC-006 | BEH-009 | AC-012 | — |
+The Requirements and Acceptance Criteria tables name their use cases; every in-scope use case has at least one of each. Earlier IDs BEH-001 to 009 and SCN-001 to 007 (SR-001) are replaced by UC-001 to UC-006.
 
 ## Architecture Phase Input
 
-- Contract first: the per-run per-runtime-model record, the summary payload and live event shape, the Statistics rows.
-- Verify: billing detection per runtime (probes); how Claude SDK end-of-turn remainders are attributed to a runtime model; that the run record's totals equal the sum of rows.
-- Rounds: (1) per-runtime-model contract, Meter, roll-ups, billing, labels; (2) prices, Codex cache writes, Statistics, locale; (3) cleanup R-1–R-4.
+- Extend the contract: which key paid for each row, the spend limit record, spend per key and period, the blocked reason. Prototype REQ-021 against the real Claude Agent SDK with a local fake provider.
+- F-004 points at one root: the page adds up events, so it must remember what it has seen. Summaries that replace each other by revision need no memory; test whether the page's own adding can go (it would also settle R-3 and contract item CR-8).
+- Native errors are marked `diagnostic`, and the late usage-limit check reacts only to `terminal` ones: installing it alone (314 FU-004's suggestion) would not work.
+- Routing has kept no list of exhausted runtimes since autobyteus-314; it reads limits live. A person's limit must appear in that read.
+- Search the app's texts for claims about cost and limits that this change makes false.
+- Rounds: (1) per-runtime-model usage, Meter, F-004; (2) native refusals and failed turns; (3) spend limits, Runtimes and the tool; (4) prices, Statistics, language; (5) cleanup.
 
 ## Readiness Check
 
-- Content ready for approval: Yes. Approval recorded within the direction (user informed); DEC-006 needs the founder and is asked with the data contract.
-- Approved requirements package ready for architecture design: Yes (contract design may proceed; storage waits for DEC-006).
+- Use cases, scope, requirements and acceptance criteria complete and linked: Yes
+- Uncertain technology: REQ-021 for runtimes that make their own calls (prototype with the contract); all others have evidence
+- Content ready for approval: Yes
+- Approval recorded: No. Remaining blocker: the founder's approval of SR-004 and DEC-006
