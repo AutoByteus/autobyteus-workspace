@@ -36,6 +36,7 @@ export const emptyTeamAggregate = (teamRunId: string): TokenUsageRunSummary => (
   pricingPolicyKey: null,
   selectedPricingTierId: null,
   unitPrices: emptyUnitPrices(),
+  compactedSinceLatestPrompt: false,
   latestPromptTokens: null,
   effectiveContextWindowTokens: null,
   contextWindowUsagePercent: null,

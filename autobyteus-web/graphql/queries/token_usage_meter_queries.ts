@@ -65,6 +65,7 @@ export const TOKEN_USAGE_RUN_SUMMARY_FIELDS = gql`
         pricePerMillion
       }
     }
+    compactedSinceLatestPrompt
     latestPromptTokens
     effectiveContextWindowTokens
     contextWindowUsagePercent

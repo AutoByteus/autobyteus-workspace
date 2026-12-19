@@ -231,7 +231,6 @@ import TokenUsageThroughputCard from '~/components/workspace/usage/TokenUsageThr
 import TeamTokenUsageSummary from '~/components/workspace/usage/TeamTokenUsageSummary.vue';
 import { createTokenUsageFormatter } from '~/components/workspace/usage/tokenUsageFormatting';
 import { useTokenUsageWorkspaceScope } from '~/composables/useTokenUsageWorkspaceScope';
-import { useTokenUsageMeterStore } from '~/stores/tokenUsageMeterStore';
 import type { TokenUsageRunSummary, TokenUsageUnitPriceSummary } from '~/types/tokenUsageMeter';
 
 const { t } = useLocalization();
@@ -263,22 +262,12 @@ const {
   teamTotalSummary,
 } = useTokenUsageWorkspaceScope();
 
-const meterStore = useTokenUsageMeterStore();
 /** The run's runtime by its name (autobyteus-320); "Unknown" when the reading names none. */
 const runtimeName = computed(() => {
   const kind = primarySummary.value?.latestRuntimeKind;
   return kind ? agentRuntimeName(kind) : t('shell.tokenUsage.unknown');
 });
-/**
- * D-13: after a completed compaction on a runtime whose new size arrives only with its next call,
- * the previous reading stays, muted, with a note. The card's run (the host for a standalone
- * roll-up) owns the mark; only that run's next live model call clears it.
- */
-const awaitingPostCompactionReading = computed(() => {
-  const summary = primarySummary.value;
-  return Boolean(summary && (summary.latestRuntimeKind === 'autobyteus' || summary.latestRuntimeKind === 'claude_agent_sdk')
-    && meterStore.isAwaitingPostCompactionReading(summary.runId));
-});
+const awaitingPostCompactionReading = computed(() => primarySummary.value?.compactedSinceLatestPrompt);
 
 const calculationDetailsExpanded = ref(false);
 const calculationDetailsPanelId = 'token-usage-calculation-details';

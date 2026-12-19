@@ -1,3 +1,4 @@
+import { rereadAgentStreamUsage } from '~/services/agentStreaming/tokenUsageReconnectRead';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { fetchRunFileChanges, hydrateRunFileChanges } from '~/services/runHydration/runFileChangeHydrationService';
@@ -49,6 +50,7 @@ export const applyAgentStreamSnapshot = (
   context.state.earlierPagesLoaded = false;
   context.state.markEventMonitorPresentationChanged();
   primeRecentEventMonitorBaseline(context);
+  rereadAgentStreamUsage(readSubject);
   if (readSubject.kind === 'peerRun') return;
   void fetchRunFileChanges(readSubject)
     .then((changes) => hydrateRunFileChanges(runId, changes))

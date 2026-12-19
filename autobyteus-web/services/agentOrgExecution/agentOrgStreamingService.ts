@@ -1,3 +1,4 @@
+import { rereadOrgStreamUsage } from '~/services/agentStreaming/tokenUsageReconnectRead'
 import { readAgentOrgRunInspection } from './agentOrgRunInspection'
 import type { OrgWorkspaceSelection } from './agentOrgExecutionViewIndex'
 import {
@@ -309,6 +310,7 @@ export class AgentOrgStreamingService {
       this.context = candidate
       this.recoveryCheckpoint = null
       this.recoveryFocus = null
+      rereadOrgStreamUsage(candidate.listAgentContextEntries().map((entry) => entry.agentRunId))
       this.streamPhase = 'ready'
       this.reconnect.connected()
       this.settleReadiness()
