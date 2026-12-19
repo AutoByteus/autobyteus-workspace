@@ -1,0 +1,55 @@
+IMP-01 Sat Dec 19 18:02:52 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 16a4ea661c
+bash /tmp/imp880-work/probes before
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+small units summary 10000 scale 1.636 shape normal target 305110 summaryCost 4116 slack 499 → compacted  context now 300182
+small units summary 19631 scale 1.636 shape normal target 305110 summaryCost 8056 slack 499 → compacted  context now 304122
+small units summary 30281 scale 1.636 shape normal target 305110 summaryCost 12411 slack 499 → failed_continue Memory compaction failed [post_compaction_target_exceeded]: Finalized  context now 699687
+medium units summary 10000 scale 1.630 shape normal target 305110 summaryCost 4100 slack 53 → compacted  context now 300964
+medium units summary 19631 scale 1.630 shape normal target 305110 summaryCost 8025 slack 53 → compacted  context now 304889
+medium units summary 30281 scale 1.630 shape normal target 305110 summaryCost 12362 slack 53 → failed_continue Memory compaction failed [post_compaction_target_exceeded]: Finalized  context now 699687
+large units summary 10000 scale 1.594 shape normal target 305110 summaryCost 4009 slack 5066 → compacted  context now 295859
+large units summary 19631 scale 1.594 shape normal target 305110 summaryCost 7847 slack 5066 → compacted  context now 299697
+large units summary 30281 scale 1.594 shape normal target 305110 summaryCost 12089 slack 5066 → compacted  context now 303938
+observed 699687 requested threshold_crossing → failed_continue attempts 1
+observed 709687 none
+observed 719687 none
+observed 729687 none
+observed 739687 none
+observed 749687 none
+observed 759687 none
+observed 769687 requested threshold_crossing → failed_continue attempts 2
+observed 779687 none
+observed 789687 none
+observed 799687 none
+observed 809687 none
+observed 819687 none
+observed 829687 none
+observed 839687 requested threshold_crossing → failed_continue attempts 3
+observed 849687 none
+observed 859687 none
+observed 869687 none
+observed 879687 requested hard_input_cap → held attempts 4
+agentFirst after compaction {"teamCard":700080,"runCard":700080,"note":true}
+agentFirst after next call {"teamCard":700080,"runCard":245776,"note":false}
+teamFirst after compaction {"teamCard":700080,"reports":1,"note":true}
+teamFirst after next call {"teamCard":245776,"reports":2,"note":false}
+ ✓ stores/__tests__/token-usage/probe880.spec.ts (2 tests) 3ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit=0
+set -e
+T=tickets/in-progress/compaction-and-token-meter-880
+M=autobyteus-ts/tests/unit/memory/probe880.test.ts
+W=autobyteus-web/stores/__tests__/token-usage/probe880.spec.ts
+test ! -e $M && test ! -e $W || exit 1
+trap 'rm -f "$M" "$W" "$log"' EXIT
+log=$(mktemp /tmp/imp880-work/native.XXXXXXXX)
+sed "s|/tmp/compaction-overrun-probe.log|$log|" $T/probes/compaction-overrun.probe.test.ts >$M
+pnpm -C autobyteus-ts exec vitest run tests/unit/memory/probe880.test.ts --maxWorkers=1
+cat "$log"
+cp $T/probes/meter-stream-order.probe.spec.ts $W
+if [[ $1 == after ]]; then
+sed -i '' "s/s.isAwaitingPostCompactionReading('m')/s.getRunSummary('m')?.compactedSinceLatestPrompt/;s/summary(n, shown)/{ ...summary(n, shown), compactedSinceLatestPrompt: n === 2 }/;s/ s.markCompactionCompleted('m');//" $W
+fi
+pnpm -C autobyteus-web test:nuxt stores/__tests__/token-usage/probe880.spec.ts --run --maxWorkers=1

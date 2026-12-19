@@ -1,0 +1,5 @@
+IMP-09 Sat Dec 19 18:20:47 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 391f5440c9
+env npm_config_workspace_concurrency=1 nice -n 15 pnpm check:contract-dist
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit=0

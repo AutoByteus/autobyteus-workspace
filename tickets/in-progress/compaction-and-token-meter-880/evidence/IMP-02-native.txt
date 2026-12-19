@@ -1,0 +1,25 @@
+IMP-02 Sat Dec 19 18:06:20 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 d042e86f25
+bash /tmp/imp880-work/clean pnpm -C autobyteus-ts exec vitest run tests/unit/memory/compaction-long-tool-history.test.ts tests/unit/memory/working-context-compaction-output-validator.test.ts tests/unit/memory/pending-compaction-executor.test.ts tests/unit/memory/compaction-threshold-gate.test.ts tests/unit/memory/memory-manager-compaction-coordinator.test.ts tests/unit/memory/compaction-summarizer.test.ts tests/unit/agent/loop/llm-phase-compaction.test.ts tests/integration/agent/agent-loop-event-sequence.test.ts --maxWorkers=1
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts (43 tests) 18220ms
+     ✓ rearms across three tool-heavy compactions at ratio 0.8  2515ms
+     ✓ rearms across three tool-heavy compactions at ratio 0.2  1059ms
+     ✓ compaction_blocked, then the retry runs the held turn  3333ms
+     ✓ a compaction requested mid-turn runs before the next request of the same turn (AC-001)  351ms
+     ✓ a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006)  3391ms
+         ✓ a size refusal keeps both with their images for the resend  339ms
+         ✓ both inputs recorded in the same millisecond keep distinct trace ids, so the compaction that selects them runs (ESC-001)  348ms
+       ✓ a message taken into a call refused as too long is sent again with it, once (DS-005)  355ms
+       ✓ is compacted and sent again once, with the input's media, and then succeeds  342ms
+       ✓ refused again, ends the turn with the size message; the compaction request stays for the next turn  330ms
+ ✓ tests/unit/memory/pending-compaction-executor.test.ts (18 tests) 1079ms
+ ✓ tests/unit/memory/compaction-summarizer.test.ts (17 tests) 12ms
+ ✓ tests/unit/memory/memory-manager-compaction-coordinator.test.ts (12 tests) 6ms
+ ✓ tests/unit/memory/compaction-long-tool-history.test.ts (5 tests) 1702ms
+   ✓ keeps the full over-reserve summary with 1500-character tool results  521ms
+   ✓ preserves history on no progress and retries only at each announced size through the hard cap  531ms
+ ✓ tests/unit/agent/loop/llm-phase-compaction.test.ts (3 tests) 6ms
+ ✓ tests/unit/memory/working-context-compaction-output-validator.test.ts (15 tests) 247ms
+ ✓ tests/unit/memory/compaction-threshold-gate.test.ts (4 tests) 3ms
+ Test Files  8 passed (8)
+      Tests  117 passed (117)
+exit=0

@@ -1,0 +1,7 @@
+IMP-07 Sat Dec 19 18:15:19 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 5921a2f815
+nice -n 15 pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.5s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 33.3s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+exit=0

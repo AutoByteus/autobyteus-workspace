@@ -1,0 +1,50 @@
+IMP-11 Sat Dec 19 18:22:20 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 391f5440c9
+bash /tmp/imp880-work/clean node /tmp/imp880-work/preview.mjs --browser-executable /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --output-dir /tmp/imp880-work/preview-3
+exit=0
+{
+  "layer": "Durable browser fixture; not runtime inference",
+  "source": "391f5440c977b5c4cfcb7a46dc9a0cd114792cdd",
+  "errors": [],
+  "checks": [
+    "440px: failure size wraps, 700,080 with muted note -> 245,776 no note; keyboard toggle",
+    "320px: failure size wraps, 700,080 with muted note -> 245,776 no note; keyboard toggle"
+  ],
+  "cleanup": {
+    "browserClosed": true,
+    "nuxtStopped": true,
+    "routeRemoved": true
+  },
+  "hashes": {
+    "components/workspace/usage/TokenUsageThroughputCard.vue": "d94c902a7b17b6e544e2ea2be00986ac52594477888b6aa14df7884c9441257f",
+    "components/workspace/usage/TokenUsageMeterPanel.vue": "1dbac2a58618d0c837058fea259c425c8b6c3eddd881ddc1eb7115b615f554bd",
+    "stores/tokenUsageThroughput.ts": "b14e5bbb95104f73d2dd6396e844100fed847d3df2244e80ed43750b9a989374",
+    "stores/tokenUsageMeterStore.ts": "d440983fe78d1c7bd43cdaec7f4398cb955596b71d068d8d71105cbdcbe56120",
+    "composables/useTokenUsageWorkspaceScope.ts": "0a9b008abff464a8754277eaa6f064d2df125a0a30a3273362d4ad02d1887c42"
+  },
+  "ports": {
+    "uiPort": 62527,
+    "backendPort": 62528
+  },
+  "nuxtPid": 69898,
+  "frames": [],
+  "status": "pass"
+}
+Preview steps, not an E2E run:
+Local temporary copy of token-meter-tps-probe.mjs and fixtures/token-meter-tps.page.vue
+with probe-880-local page. Retain the Nuxt launch and local health/GraphQL/definitions
+stubs; seed a selected standalone run with the fixture's Pinia setup. Mount the actual
+CompactionStatusRow with the failed activity text in AgentCompactionLiveFlow.spec.ts
+and TokenUsageMeterPanel together to inspect independent states. Replace fixture buttons
+with Compacted and Next. Clicks call upsertRecordBackedStandaloneRunSummary with increasing
+revision, 1,000,000 window, 697,395 threshold; before: 700080/70.008/true;
+after: 245776/24.5776/false. At 440x900 then 320x900 click each, require note then
+no note and matching token text, check failed row and note fit their containers,
+focus Calculation details, press Enter, require visible panel, Enter again.
+The first two preview attempts exercised those states but the console check failed
+because this no-backend fixture lacked two app bootstrap mocks. Captured the failed
+request URLs, supplied the same quiet WS and availability stubs as neighboring fixtures:
++     text: "WebSocket connection to 'ws://127.0.0.1:62276/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+requestfailed http://127.0.0.1:62444/rest/voice-input { errorText: 'net::ERR_CONNECTION_REFUSED' }
+    await page.route('**/rest/voice-input', r => r.fulfill({ json: { available: false } }));
+    await page.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
+No product or committed probe script change; no backend, inference or application timing measured.
