@@ -28,4 +28,5 @@ export type CompressionAttemptObservation = Readonly<{
   outcome: 'started' | 'succeeded' | 'failed';
   execution?: CompactionExecutionMetadata;
   code?: string;
+  reason?: string;
 }>;

@@ -51,11 +51,11 @@ describe('MemoryManagerCompactionCoordinator attempt authorization', () => {
     const operationId = subject.evaluateObservation({ requestedTurnId: 'A', planningBudget: planningBudget(130_000), pressure: 'proactive' }).operationId!;
     subject.beginPendingAttempt({ operationId, turnId: 'A' });
     expect(subject.settleFailedAttempt({ operationId, executionTurnId: 'A', site: 'before_parent_request',
-      failureClass: 'retryable', code: 'generation_failure', projectedNextRequestTokens: 600_000 })).toBe('failed_continue');
+      failureClass: 'retryable', code: 'generation_failure', projectedNextRequestTokens: 600_000 })).toEqual({ kind: 'failed_continue', nextAttempt: { kind: 'at_prompt_tokens', tokens: 142_315 } });
     expect(subject.hasPending()).toBe(false);
     expect(subject.getRecovery()).toBeNull();
     expect(subject.captureState().thresholdEpisode).toEqual({ kind: 'failed_awaiting_growth',
-      budgetKey: planningBudget().budgetKey, failedOperationId: operationId, failedAtObservedPromptTokens: 130_000 });
+      budgetKey: planningBudget().budgetKey, retryAtObservedPromptTokens: 142_315 });
     // ceil(0.10 × 123,148) = 12,315 tokens of growth before the next automatic attempt.
     expect(subject.evaluateObservation({ requestedTurnId: 'A', planningBudget: planningBudget(142_314), pressure: 'proactive' }).kind).toBe('none');
     expect(subject.evaluateObservation({ requestedTurnId: 'A', planningBudget: planningBudget(142_315), pressure: 'proactive' }))
@@ -78,7 +78,7 @@ describe('MemoryManagerCompactionCoordinator attempt authorization', () => {
     const begin = (turnId: string) => subject.beginPendingAttempt({ operationId, turnId });
     expect(begin('A').authorized).toBe(true);
     expect(subject.settleFailedAttempt({ operationId, executionTurnId: 'A', site: 'before_parent_request',
-      failureClass: 'retryable', code: 'generation_failure', projectedNextRequestTokens: 615_744 })).toBe('held');
+      failureClass: 'retryable', code: 'generation_failure', projectedNextRequestTokens: 615_744 })).toEqual({ kind: 'held' });
     const block = subject.getRecovery()!;
     expect(block).toMatchObject({ operationId, heldTurnId: 'A', state: 'awaiting_user', code: 'generation_failure',
       message: 'Compaction failed — send a message to retry' });
@@ -91,7 +91,7 @@ describe('MemoryManagerCompactionCoordinator attempt authorization', () => {
     expect(begin('B')).toMatchObject({ authorized: false, code: 'retry_not_bound' });
     expect(begin('A')).toMatchObject({ authorized: true, authorization: 'user_retry' });
     expect(subject.settleFailedAttempt({ operationId, executionTurnId: 'A', site: 'before_parent_request',
-      failureClass: 'retryable', code: 'again', projectedNextRequestTokens: 615_744 })).toBe('held');
+      failureClass: 'retryable', code: 'again', projectedNextRequestTokens: 615_744 })).toEqual({ kind: 'held' });
     expect(subject.getRecovery()!.failureEpoch).toBeGreaterThan(block.failureEpoch);
     expect(subject.authorizeRetry({ block, userAdmissionId: 'late' })).toBe('stale');
   });
@@ -112,7 +112,7 @@ describe('MemoryManagerCompactionCoordinator attempt authorization', () => {
     const operationId = subject.requestHardCap({ requestedTurnId: 'A', planningBudget: planningBudget(615_744) });
     subject.beginPendingAttempt({ operationId, turnId: 'A' });
     expect(subject.settleFailedAttempt({ operationId, executionTurnId: 'A', site,
-      failureClass: 'cannot_fit', code: 'cannot_fit', projectedNextRequestTokens: site === 'after_final_response' ? null : 615_744 })).toBe('cannot_fit');
+      failureClass: 'cannot_fit', code: 'cannot_fit', projectedNextRequestTokens: site === 'after_final_response' ? null : 615_744 })).toEqual({ kind: 'cannot_fit' });
     expect(subject.hasPending()).toBe(false);
     expect(subject.getRecovery()).toBeNull();
     expect(subject.captureState().thresholdEpisode).toEqual({ kind: 'ready' });
@@ -123,7 +123,7 @@ describe('MemoryManagerCompactionCoordinator attempt authorization', () => {
     const operationId = subject.requestHardCap({ requestedTurnId: 'A', planningBudget: planningBudget(615_744) });
     subject.beginPendingAttempt({ operationId, turnId: 'A' });
     expect(subject.settleFailedAttempt({ operationId, executionTurnId: 'A', site: 'after_final_response',
-      failureClass: 'retryable', code: 'x', projectedNextRequestTokens: null })).toBe('failed_continue');
+      failureClass: 'retryable', code: 'x', projectedNextRequestTokens: null })).toEqual({ kind: 'failed_continue', nextAttempt: { kind: 'before_next_request' } });
     expect(subject.getRecovery()).toBeNull();
     expect(subject.captureState().thresholdEpisode).toMatchObject({ kind: 'failed_awaiting_growth' });
   });

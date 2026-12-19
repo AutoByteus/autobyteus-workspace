@@ -213,11 +213,11 @@ prefix does not fit it, the plan summarizes the oldest units that fit and keeps
 the rest as recent units (`partial`); the turn's next boundary continues from
 the smaller history. When not even the oldest unit fits, planning fails with
 `cannot_fit`, and the message names that unit ("the call and result of tool
-'X'", "a user message", ...) and its size. Acceptance estimates the finalized
-context again and rejects it when finalized context plus overhead exceeds the
-target (`normal`) or the input budget (`no_recent`), or, for `partial`, when it
-is not smaller than the context before compaction
-(`partial_compaction_no_progress`).
+'X'", "a user message", ...) and its size. The target and reserve choose how much history to keep, not a limit
+on the summary. With recent messages (`normal` or `partial`), acceptance requires
+only a smaller calibrated context for the size check. `compaction_no_progress`
+reports both sizes. Without recent messages (`no_recent`), the finalized context
+plus overhead must fit the input budget.
 
 ### Request Boundary
 
@@ -282,7 +282,7 @@ does depends on whether the turn can go on without it:
 - before a request whose projection still fits the input budget, and after a
   final answer: the turn continues (`LLM_COMPACTION_FAILED` or
   `LLM_IMMEDIATE_COMPACTION_FAILED` diagnostic), the operation is cleared and no
-  block exists; the next automatic attempt waits for growth (section 3);
+  block exists; the next automatic attempt waits for growth (section 3). The failure text says the agent continues with full history and gives the next measured prompt threshold (or the next request if already at the cap). Invalid summary attempts log the failed check, never the reply;
 - before a request that cannot be sent without compaction: the turn is held.
   The block names its `heldTurnId` and a failure epoch and shows
   `Compaction failed — send a message to retry`;

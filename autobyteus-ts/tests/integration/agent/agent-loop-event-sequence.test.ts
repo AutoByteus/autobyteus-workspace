@@ -33,6 +33,8 @@ import { buildFinish, type LlmFinishReason } from '../../../src/llm/utils/llm-re
 import { buildLlmTokenUsageObservation } from '../../../src/llm/utils/llm-token-usage-observation.js';
 import type { Message } from '../../../src/llm/utils/messages.js';
 import { ChunkResponse, CompleteResponse } from '../../../src/llm/utils/response-types.js';
+import { estimateMessagesTokens } from '../../../src/memory/compaction/message-budget-strategy.js';
+import { assertWorkingContextMessagesStructurallyValid } from '../../../src/memory/compaction/working-context-compaction-output-validator.js';
 import { COMPACTION_SUMMARY_HEADINGS } from '../../../src/memory/compaction/compaction-summary-parser.js';
 import { createEnabledMemoryCompactionConfiguration } from '../../../src/memory/compaction/memory-compaction-configuration.js';
 import { CompactionPolicy } from '../../../src/memory/policies/compaction-policy.js';
@@ -456,6 +458,45 @@ describe('agent loop golden event sequences', () => {
     yield end('stop', 'stop', inputTokens);
   };
 
+  it.each([0.8, 0.2])('rearms across three tool-heavy compactions at ratio %s', async (compactionRatio) => {
+    const trigger = Math.floor(871_744 * compactionRatio);
+    const measure = (messages: Message[]) => Math.ceil(estimateMessagesTokens(messages) * 1.6);
+    const requests: Message[][] = [];
+    const step: Step = async function* ({ callIndex, messages }) {
+      requests.push(messages);
+      if (callIndex % 2) {
+        yield toolDelta('weather_' + callIndex, '{"city":"Berlin"}');
+        yield end('tool_calls', 'tool_calls', measure(messages));
+      } else {
+        yield text('Sunny.');
+        yield end('stop', 'stop', measure(messages));
+      }
+    };
+    const h = await startAgent([step], {
+      compaction: true, model: { ...compactionModel, maxContextTokens: 1_000_000, activeContextTokens: 1_000_000 },
+      config: new LLMConfig({ maxTokens: 128_000, safetyMarginTokens: 256, compactionRatio }),
+    });
+    h.llm.summaryResponder = async () => summaryText + ' details'.repeat(3_800);
+    let completed = 0;
+    for (let turn = 1; turn <= 32 && completed < 3; turn++) {
+      const current = 'Weather request ' + turn + ': ';
+      await send(h, current + 'context '.repeat(compactionRatio === 0.8 ? 35_000 : 9_000), turn);
+      const statuses = compactionStatuses(h);
+      expect(statuses.some((s) => s.phase === 'failed')).toBe(false);
+      if (statuses.filter((s) => s.phase === 'completed').length === completed) continue;
+      completed++;
+      expect(h.llm.summaryCalls).toBe(completed);
+      const context = h.agent.context.state.memoryManager!.getWorkingContextMessages();
+      expect(measure(context)).toBeLessThan(trigger);
+      expect(context.some((m) => m.content?.includes(current))).toBe(true);
+      expect(JSON.stringify(context)).toContain('weather_' + (turn * 2 - 1));
+      expect(context.some((m) => m.content?.includes('Preserve scope.'))).toBe(true);
+    }
+    expect(completed).toBe(3);
+    expect(compactionStatuses(h).map((s) => s.phase)).toEqual(Array(3).fill(['requested', 'started', 'completed']).flat());
+    for (const messages of [...requests, ...h.llm.summaryRequests]) assertWorkingContextMessagesStructurallyValid(messages);
+  }, 90_000);
+
   it('after-final compaction requested and executed', async () => {
     const h = await startAgent([answer(200), answer(200), answer(200), answer(7000), answer(200)], {
       compaction: true, model: compactionModel, config: compactionConfig(),
@@ -530,6 +571,9 @@ describe('agent loop golden event sequences', () => {
 
     expect(compactionStatuses(h).map((status) => status.phase)).toEqual(['requested', 'started', 'failed']);
     expect(h.llm.summaryCalls).toBe(5);
+    const failure = compactionStatuses(h).at(-1)!.error_message;
+    expect(failure).toContain('continues with its full history. It will try again when the prompt reaches about 7,590 tokens.');
+    expect(h.log.find((e) => e.kind === `event.${EventType.AGENT_ERROR_OUTPUT_GENERATION}`)?.payload).toMatchObject({ message: failure });
     expect(h.agent.getCompactionRecovery()).toBeNull();
     expect(requestsOf(h)).toHaveLength(5);
     expect(h.log.some((entry) => entry.kind === `event.${EventType.AGENT_ERROR_OUTPUT_GENERATION}`

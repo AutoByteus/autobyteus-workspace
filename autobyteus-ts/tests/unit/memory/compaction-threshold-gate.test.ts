@@ -15,7 +15,6 @@ const acceptedEpisode = (): CompactionThresholdEpisode => ({
   kind: 'awaiting_below_observation',
   budgetKey: budget(1_200).budgetKey,
   completedOperationId: 'operation-1',
-  postCompactionTargetTokens: budget(1_200).postCompactionTargetTokens,
 });
 
 describe('CompactionThresholdGate', () => {

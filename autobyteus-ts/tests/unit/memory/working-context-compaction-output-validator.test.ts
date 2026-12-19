@@ -35,21 +35,28 @@ describe('WorkingContextCompactionOutputValidator', () => {
     expectCode(f.validate, 'changed-retained-context');
     f = fixture(); f.accepted.selectedNewRawTraceIds = ['raw-11']; expectCode(f.validate, 'invalid-selected-traces');
   });
-  it('rejects a finalized context over the parent target', () => {
-    const f = fixture(); f.accepted.budgetAssessment = { ...f.accepted.budgetAssessment, estimatedFinalizedContextTokens: 100_000 };
-    expectCode(f.validate, 'post_compaction_target_exceeded');
-  });
-  it('accepts a partial compaction that is smaller than the context before it, even above the target (SR-005)', () => {
+  it.each(['normal', 'partial'] as const)('accepts even one token of progress above the trigger (%s)', (planShape) => {
     const f = fixture();
-    f.accepted.budgetAssessment = { ...f.accepted.budgetAssessment, planShape: 'partial',
-      estimatedCurrentWorkingContextTokens: 200_001, estimatedFinalizedContextTokens: 200_000 };
+    f.accepted.budgetAssessment = { ...f.accepted.budgetAssessment, planShape,
+      estimatedCurrentWorkingContextTokens: 9_001, estimatedFinalizedContextTokens: 9_000 };
     expect(f.validate).not.toThrow();
   });
-  it('rejects a partial compaction that is not smaller than the context before it', () => {
+  it.each(['normal', 'partial'] as const)('rejects equal and larger contexts (%s)', (planShape) => {
     const f = fixture();
-    f.accepted.budgetAssessment = { ...f.accepted.budgetAssessment, planShape: 'partial',
-      estimatedCurrentWorkingContextTokens: 200_000, estimatedFinalizedContextTokens: 200_000 };
-    expectCode(f.validate, 'partial_compaction_no_progress');
+    for (const after of [9_000, 9_001]) {
+      f.accepted.budgetAssessment = { ...f.accepted.budgetAssessment, planShape,
+        estimatedCurrentWorkingContextTokens: 9_000, estimatedFinalizedContextTokens: after };
+      expectCode(f.validate, 'compaction_no_progress');
+      expect(f.validate).toThrow(/9,00[01] tokens, not smaller than the 9,000 tokens before/);
+    }
+  });
+  it('keeps the input budget including overhead for no_recent', () => {
+    const f = fixture();
+    f.accepted.budgetAssessment = { ...f.accepted.budgetAssessment, planShape: 'no_recent',
+      requestOverheadTokens: 1_000, estimatedFinalizedContextTokens: 9_000 };
+    expect(f.validate).not.toThrow();
+    f.accepted.budgetAssessment = { ...f.accepted.budgetAssessment, estimatedFinalizedContextTokens: 9_001 };
+    expectCode(f.validate, 'post_compaction_input_budget_exceeded');
   });
   it('rejects malformed roles and payloads', () => {
     expectCode(() => assertWorkingContextMessagesStructurallyValid([new Message(MessageRole.USER, { tool_payload: new ToolCallPayload([{ id: 'x', name: 'tool', arguments: {} }]) })]), 'invalid-message-shape');

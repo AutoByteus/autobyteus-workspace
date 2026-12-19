@@ -51,7 +51,10 @@ export type PendingCompactionRequest = {
 /** `cannot_fit`: the planner's deterministic result for these inputs; `retryable`: every other attempt failure. */
 export type CompactionFailureClass = 'cannot_fit' | 'retryable';
 /** What a failed attempt means for the turn (DS-004); `held` happens only before a parent request. */
-export type CompactionFailureOutcome = 'failed_continue' | 'held' | 'cannot_fit';
+export type CompactionFailureOutcome =
+  | { kind: 'failed_continue'; nextAttempt: { kind: 'at_prompt_tokens'; tokens: number } | { kind: 'before_next_request' } | null }
+  | { kind: 'held' }
+  | { kind: 'cannot_fit' };
 
 export type MemoryManagerCompactionState = {
   pendingCompactionRequest: PendingCompactionRequest | null;
@@ -245,29 +248,36 @@ export class MemoryManagerCompactionCoordinator {
     failureClass: CompactionFailureClass; code: string; projectedNextRequestTokens: number | null;
   }): CompactionFailureOutcome {
     const pending = this.pendingRequest;
-    if (!pending) return 'failed_continue'; // The settled turn already dropped this operation.
+    if (!pending) return { kind: 'failed_continue', nextAttempt: null }; // The settled turn already dropped this operation.
     if (pending.operationId !== input.operationId) {
       throw new Error('Compaction failure does not match the pending operation.');
     }
     if (pending.attemptState.kind !== 'attempt_in_progress'
-      || pending.attemptState.executionTurnId !== input.executionTurnId) return 'failed_continue';
+      || pending.attemptState.executionTurnId !== input.executionTurnId) return { kind: 'failed_continue', nextAttempt: null };
     const latest = this.latestBudget;
     if (input.failureClass === 'cannot_fit') {
       this.dropOperation();
-      return 'cannot_fit';
+      return { kind: 'cannot_fit' };
     }
     const projected = input.projectedNextRequestTokens;
     if (input.site === 'before_parent_request' && projected !== null && latest && projected >= latest.inputBudgetTokens) {
       pending.attemptState = { kind: 'awaiting_user_retry', permit: null,
         recovery: this.newRecovery(pending.operationId, input.executionTurnId, input.code) };
-      return 'held';
+      return { kind: 'held' };
     }
     this.pendingRequest = null;
-    this.thresholdEpisode = latest
-      ? { kind: 'failed_awaiting_growth', budgetKey: latest.budgetKey, failedOperationId: pending.operationId,
-        failedAtObservedPromptTokens: latest.observedPromptTokens }
-      : { kind: 'ready' };
-    return 'failed_continue';
+    if (!latest) {
+      this.thresholdEpisode = { kind: 'ready' };
+      return { kind: 'failed_continue', nextAttempt: null };
+    }
+    const tokens = this.thresholdGate.retryAtObservedPromptTokens(latest);
+    this.thresholdEpisode = {
+      kind: 'failed_awaiting_growth', budgetKey: latest.budgetKey, retryAtObservedPromptTokens: tokens,
+    };
+    return {
+      kind: 'failed_continue',
+      nextAttempt: tokens > latest.observedPromptTokens ? { kind: 'at_prompt_tokens', tokens } : { kind: 'before_next_request' },
+    };
   }
 
   /** A stopped attempt is not a failure: the operation stays pending for the next boundary. */
@@ -388,7 +398,6 @@ export class MemoryManagerCompactionCoordinator {
     const nextEpisode: CompactionThresholdEpisode = {
       kind: 'awaiting_below_observation', budgetKey: attemptBudget.budgetKey,
       completedOperationId: accepted.compactionId,
-      postCompactionTargetTokens: attemptBudget.postCompactionTargetTokens,
     };
     const committer = new AcceptedCompactionCommitter(this.options.store, this.options.snapshotStore, this.options.agentId);
     const committed = committer.commit(accepted, signal);
