@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-003 (after ARCH-REV-001)
-- Approved requirements baseline: SR-001, approved by the Solution Designer within the direction (user informed, 2026-12-19)
+- Current solution revision ID: SR-004
+- Approved requirements baseline: SR-004. SR-001 was approved by the Solution Designer within the direction (user informed, 2026-12-19); the change to REQ-001 comes from the user (conversation, 2026-12-19)
 - Behavior-defining supplements: None
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -30,9 +30,10 @@ Compaction and the meter are two independent problems that share only the moment
 
 | Source | Reference | Observation | Decision Supported | Uncertainty |
 | --- | --- | --- | --- | --- |
-| Probe | `probes/README.md` | Failing cases compact with the limit at the trigger | D-1 | Real provider count may differ (R-001) |
+| Probe | `probes/README.md` | Failing cases compact once the target is no limit (tried with the trigger as limit; D-1 is wider) | D-1 | - |
 | Probe | `probes/README.md` | One seen-set per stream makes both orders right | D-4 | - |
-| Code | `compaction-threshold-gate.ts:62-100` | After a success, a first reading at or above the trigger suppresses further proactive attempts; one just below it makes the gate ready again | D-1 is guarded: no repeat without a reading below the trigger in between | With a low configured trigger, compactions can come close together (Key Tradeoffs) |
+| Code | `compaction-threshold-gate.ts:62-100` | After a success, a first reading at or above the trigger suppresses further proactive attempts; one just below it makes the gate ready again | D-1 is guarded: no repeat without a reading below the trigger in between, or the hard input limit | With a low configured trigger, compactions can come close together (Key Tradeoffs) |
+| Code | `working-context-compaction-output-validator.ts:124-131` | `partial` results are already accepted when they are smaller than before | D-1 uses that rule for `normal` too | - |
 | Code | `useTokenUsageWorkspaceScope.ts:24,86-100`, `teamMemberStreams.ts` | A delegated Team's member card reads the run summary, fed by the member's own agent stream with a `teamMember` subject | D-6 follows the projection, not the subject kind | - |
 | Code | `tokenUsageMeterStore.ts:360-384,386-415`; scope watcher `:176-190` | A roll-up asked for during a running read gets that read's older answer; a Team total read starts only when its state or generation changes | D-6: reads repeat when asked again | - |
 | Code | `token-usage-run-record-state.ts` `applyTokenUsageContribution` | It merges runtime, model and quality identity of every observation it applies | D-5: the compaction fact does not go through it | - |
@@ -44,7 +45,7 @@ Compaction and the meter are two independent problems that share only the moment
 
 | ID | Decision |
 | --- | --- |
-| D-1 | Accept a `normal` result when its calibrated request is **below the trigger**; code `post_compaction_not_below_trigger`, message with both sizes |
+| D-1 | The summary's size rejects nothing. `normal` and `partial` share one check: the new context is smaller than the one before; code `compaction_no_progress`, message with both sizes. The target check is removed |
 | D-2 | The failed episode stores the prompt size of the next attempt; the settled outcome carries it and the executor's message states it |
 | D-3 | A failed summary attempt logs the validation message of `invalid_summary` |
 | D-4 | One seen-set per stream entry point; TPS recorded on the first delivery only; a Team event that adds nothing leaves the Team total alone |
@@ -55,7 +56,7 @@ Compaction and the meter are two independent problems that share only the moment
 
 - In scope: UC-001, UC-002, UC-004, UC-006, UC-007, UC-008. Areas: native compaction acceptance, failure text and log; the server's usage record and its summary contracts; the web meter's store, panel and reconnect read.
 - Derived consumers of the run summary: the two stream contracts, GraphQL, the web mapper and types, the empty Team summary, the panel (each gets the field); statistics, analytics and task trees (no field: they show totals); the frozen migration copies (unchanged by rule; the column has a default).
-- Deliberately left alone: planning formulas, summary prompts and attempt counts; `no_recent` and `partial` limits; the held and `cannot_fit` messages; the compaction card and its contract; `peerRun` reads; the other runtimes' notes.
+- Deliberately left alone: planning formulas, summary prompts and attempt counts; the `no_recent` limit (the model's input budget); the held and `cannot_fit` messages; the compaction card and its contract; `peerRun` reads; the other runtimes' notes.
 - Follow-ups: F-001
 
 ## Terminology
@@ -67,7 +68,7 @@ Compaction and the meter are two independent problems that share only the moment
 
 | UC ID | Status | Current Path (Evidence) | Target Path | Spines |
 | --- | --- | --- | --- | --- |
-| UC-001 | Changed | observation → gate → executor → plan → summarize → validate (`> target` rejects) → commit | Same; validate rejects only `≥ trigger` | DS-001 |
+| UC-001 | Changed | observation → gate → executor → plan → summarize → validate (`> target` rejects) → commit | Same; validate rejects only a context that did not get smaller | DS-001 |
 | UC-002 | Changed | validate fails → `settleFailedAttempt` → episode with the failed size → message with a code | Episode and outcome carry the next attempt's size; the message says it | DS-002 |
 | UC-003 | Passing through | `held` → user message → retry | Same | DS-002 |
 | UC-004 | Changed | call → fold → agent and Team stream → one seen-set → first projection only | Each entry point updates its own projection | DS-003 |
@@ -207,7 +208,7 @@ Compaction and the meter are two independent problems that share only the moment
 
 | Spine | Narrative | Subjects | Owner | Off-Spine |
 | --- | --- | --- | --- | --- |
-| DS-001 | The plan still aims at the target. The result is measured once more and kept when it is below the trigger, because then the next prompt really leaves the compaction range | plan, summary, accepted context | Executor | size estimate |
+| DS-001 | The plan still aims at the target. The target and the reserve only choose how much recent history to keep. The summary is then used whatever its size, as long as the context gets smaller | plan, summary, accepted context | Executor | size estimate |
 | DS-002 | The gate owns "when again": it computes `min(observed + ceil(0.10·T), input budget)`. The coordinator stores it and returns it; the executor only words it | episode, outcome | Coordinator | - |
 | DS-003 | The server saves and numbers every summary. Each page entry point drops only its own repeats and feeds its own projection; the revision keeps order | summary, revision | Accumulator, store | TPS |
 | DS-004 | A completed native or Claude compaction becomes one observation in the usage stream, right after the status event. The fold sets the fact; the next reading clears it | record | Accumulator | - |
@@ -238,7 +239,7 @@ PendingCompactionExecutor (.../pending-compaction-executor.ts; existing, modifie
 - Publishes to: status reporter, the turn loop (outcome)
 
 WorkingContextCompactionOutputValidator (existing, modified)
-- Decides: whether a result may replace the history. After: `normal` must be below the trigger
+- Decides: whether a result may replace the history. After: `normal` follows the `partial` rule: smaller than before
 
 CompactionSummarizer, CompactionRuntimeReporter (existing, modified)
 - After: the attempt observation and its log line carry `reason` for `invalid_summary`
@@ -286,7 +287,7 @@ tokenUsageReconnectRead.ts (autobyteus-web/services/agentStreaming/; planned)
 | Subject | Name | Natural? | Same Everywhere? | Drift Risk | Action |
 | --- | --- | --- | --- | --- | --- |
 | The fact | `compacted_since_latest_prompt` / `compactedSinceLatestPrompt` | `Yes` | `Yes` | Low | Follows `latest_prompt_tokens` |
-| Error code | `post_compaction_not_below_trigger` | `Yes` | `Yes` | Low | Replaces `post_compaction_target_exceeded` everywhere |
+| Error code | `compaction_no_progress` | `Yes` | `Yes` | Low | Replaces `post_compaction_target_exceeded` and `partial_compaction_no_progress` everywhere |
 | Episode field | `retryAtObservedPromptTokens` | `Yes` | `Yes` | Low | Replaces `failedAtObservedPromptTokens` |
 
 ## Ownership Overlap Check (Mandatory)
@@ -298,7 +299,7 @@ tokenUsageReconnectRead.ts (autobyteus-web/services/agentStreaming/; planned)
 | 1 | Next attempt's size | gate; message | `One owner` | Gate computes, the message receives it | Outcome carries it |
 | 1 | "This event was seen" | one set, two projections | `Separate owners` | Each stream can repeat its own events; a change to Team delivery touches only the Team set | Two sets |
 | 1 | "The event adds nothing to totals" | server `tokenUsageObservationContributes`; Team total in the store | `Separate owners` | The page decides only about its provisional sum, from the event's own zero delta | Condition in `applyTeamTokenUsage` |
-| 2 | Upper limit of a result | planner target; validator | `Separate owners` | A goal for what to keep, and a limit for what is useful; the target formula can change alone | Validator uses the trigger |
+| 2 | Upper limit of a result | planner target; validator | `One owner` | The target is only the planner's goal for recent history | The validator no longer reads it |
 | 2 | "This total must be read again" | live event; reconnect | `One owner` | The store's generation; both raise it | `requireTeamRunSummaryRefresh` |
 | 3 | None new | - | - | - | - |
 
@@ -390,7 +391,7 @@ Native core (`autobyteus-ts/`)
 
 | Path | Change | Responsibility / What Changes |
 | --- | --- | --- |
-| `src/memory/compaction/working-context-compaction-output-validator.ts` | Modify | D-1: limit, code, message: `The compacted context is estimated at N tokens, not below the compaction trigger of T.` |
+| `src/memory/compaction/working-context-compaction-output-validator.ts` | Modify | D-1: target check removed; one no-progress check for `normal` and `partial`; message: `The compacted context is estimated at N tokens, not smaller than the M tokens before.` |
 | `src/memory/compaction/compaction-threshold-gate.ts` | Modify | D-2: next size, episode field, comparison |
 | `src/memory/memory-manager-compaction-coordinator.ts`, `src/memory/memory-manager.ts` | Modify | D-2: outcome object and its type |
 | `src/memory/compaction/pending-compaction-executor.ts` | Modify | D-2 text; D-3 pass the reason on |
@@ -455,7 +456,8 @@ Existing folders, unchanged depth. The two new files sit beside the files that u
 | --- | --- | --- | --- |
 | `tokenUsageCompactionMarks.ts`, `markCompactionCompleted`, `isAwaitingPostCompactionReading`, `clearOnLiveModelCall` | The server owns the fact | `compactedSinceLatestPrompt` | Their specs change to the summary field |
 | The panel's runtime check for the note | One owner for "which runtimes" | Observation builder | - |
-| `post_compaction_target_exceeded`, `failedAtObservedPromptTokens` | Renamed with their meaning | D-1, D-2 | Stored history keeps old texts; nothing parses them |
+| The target check and `post_compaction_target_exceeded` | The target is no limit | D-1 | Stored history keeps old texts; nothing parses them |
+| `partial_compaction_no_progress`, `failedAtObservedPromptTokens` | Renamed with their meaning | D-1, D-2 | - |
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
@@ -468,7 +470,7 @@ Existing folders, unchanged depth. The two new files sit beside the files that u
 
 | Topic | Good | Avoided | Why |
 | --- | --- | --- | --- |
-| Failure text, turn continues | `Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 769,427 tokens. [post_compaction_not_below_trigger] The compacted context is estimated at 701,200 tokens, not below the compaction trigger of 697,395.` | `Memory compaction failed [post_compaction_target_exceeded]: …` | The user learns what happens now |
+| Failure text, turn continues | `Compaction failed, so the agent continues with its full history. It will try again when the prompt reaches about 769,427 tokens. [invalid_summary] Summary requires the 9 exact headings in the approved order.` | `Memory compaction failed [post_compaction_target_exceeded]: …` | The user learns what happens now |
 | Next attempt when the observed size is already at the input budget (after a final answer) | `It will try again before the next request.` | a size that is already passed | `nextAttempt` is `{ kind: 'at_prompt_tokens', tokens }` or `{ kind: 'before_next_request' }`; null without a budget, then the sentence is left out |
 | Claude and native status | native `phase: "completed"`; Claude `status: "compacted"`; runtime from the run's config | Any `status: "compacted"` (Grok and Codex send it too) | Note scope unchanged |
 | Team total | `!reports_model_call && meter_delta_total_tokens === 0` leaves the total alone | Adding an empty event | An empty event would turn the provisional cost status into "mixed" |
@@ -482,13 +484,13 @@ Existing folders, unchanged depth. The two new files sit beside the files that u
 
 ## Key Tradeoffs
 
-- The limit at the trigger can accept a result that leaves little room. Then one of two things follows. A first reading at or above the trigger suppresses further proactive attempts (and is reported). A first reading just below it makes the gate ready, so the next compaction can come soon. At the default trigger the planned size is far below the trigger. With a low configured trigger the target is only 10 % below it, so long summaries can bring compactions close together. Each one still replaces history, which is better than rejecting the result and keeping everything.
+- A very long summary can leave little room. Then one of two things follows. A first reading at or above the trigger suppresses further proactive attempts (and is reported). A first reading just below it makes the gate ready, so the next compaction can come soon. At the default trigger the planned size is far below the trigger. With a low configured trigger the target is only 10 % below it, so long summaries can bring compactions close together. Each one still replaces history, which is better than rejecting the result and keeping everything.
 - The fact is a stored column instead of page state: one small migration, and the note is right in every window.
 - After a reconnect of a Team or Org stream, one small read per member in use.
 
 ## Risks
 
-- R-001: an estimate below the trigger and a provider count above it. The existing post-success rule then suppresses further proactive attempts until the prompt falls or the hard limit is reached, and reports it.
+- R-001: an accepted context whose provider count is still at or above the trigger. The existing post-success rule then suppresses further proactive attempts until the prompt falls or the hard limit is reached, and reports it.
 
 ## Design Walk (Mandatory)
 

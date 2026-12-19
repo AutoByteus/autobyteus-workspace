@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline (autobyteus-880) | N/A | N/A | Approved | UC-001 to UC-008, REQ-001 to REQ-008, AC-001 to AC-010, DEC-001 to DEC-004 | Requirements approved within the direction |
 | SR-002 | Design | SR-001 approved | N/A | N/A | Ready | Same | Design complete: Large, High |
 | SR-003 | Design | ARCH-REV-001, round 1, `design-review-report.md` | AR-001, AR-002, AR-003 | Ready (review: Fail, `Design Impact`) | Ready | D-6; UC-007, REQ-007, AC-009; wording of DEC-001 | Reconnect rule by projection and read state; wording about D-1 |
+| SR-004 | Mixed | User in the conversation, 2026-12-19 | N/A | Ready (round 2 in review) | Approved / Ready | UC-001, REQ-001, AC-001, DEC-001; D-1 | No size limit for the summary |
 
 ## Revision Entries
 
@@ -49,3 +50,16 @@
 - Approval: SR-001's approval stays valid
 - Task size and risk: unchanged, `Large`, `High`
 - Next action: architecture review, round 2
+
+### SR-004 — The summary has no size limit
+
+- Phase and classification: Mixed, `Refinement` by the user
+- Trigger: the user asked why a summary is limited at all: "Whatever summary you get then just put it together, right? Whatever summary you get then you just use that summary."
+- Prior status: SR-003, in architecture review round 2. Current status: requirements Approved, design Ready
+- Change: REQ-001 accepted a result only below the trigger. Now its size rejects it only when the context does not get smaller, which is the existing `partial` rule. One check and one code (`compaction_no_progress`) serve both shapes; the target check is removed.
+- Unchanged: the planner's formulas, the `no_recent` limit (above the model's input budget the next request cannot be sent), the growth wait, D-2 to D-6
+- Canonical sections changed: requirements UC-001, REQ-001, AC-001, DEC-001, approval; design D-1 wherever it is named, Tradeoffs, Risks, removal plan
+- Intended behavior changed: `Yes`, REQ-001. Approval: the user's words above
+- Evidence: the trial ran with the stricter limit; the wider rule is not run yet
+- Review impact: round 2 must cover SR-004
+- Task size and risk: unchanged, `Large`, `High`

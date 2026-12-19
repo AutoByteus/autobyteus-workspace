@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-003 (requirements baseline SR-001)
+- Current solution revision ID: SR-004
 - Package identifier: `compaction-and-token-meter-880`
 - Request / ticket: autobyteus-880, Project AutoByteus
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-19
-- Approved by and reference: `Solution Designer within the direction (user informed)`; my message in this conversation, 2026-12-19
-- Exact approved requirements baseline / solution revision: SR-001
+- Approved by and reference: SR-001: `Solution Designer within the direction (user informed)`, 2026-12-19. REQ-001 as changed in SR-004: `User`, in this conversation, 2026-12-19: "Whatever summary you get then you just use that summary."
+- Exact approved requirements baseline / solution revision: SR-004 (SR-001 with REQ-001 changed)
 - Behavior-defining supplements and their approved versions: None
 
 ## Problem And Desired Outcome
@@ -24,7 +24,7 @@
 
 | UC ID | Kind | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status | Current Behavior (Evidence) | Desired Behavior | Validity And Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | System | A long native run's measured prompt reaches the compaction trigger | Summarize → check → replace → continue, over several compactions | The new context is still not below the trigger → UC-002 | Changed | A valid summary over the reserve is rejected (Reproduced) | Any result below the trigger is kept | Supported Normal Scenario; the report |
+| UC-001 | System | A long native run's measured prompt reaches the compaction trigger | Summarize → check → replace → continue, over several compactions | The new context is not smaller than the old one → UC-002 | Changed | A valid summary over the reserve is rejected (Reproduced) | The summary is used whatever its size, unless the context would not get smaller | Supported Normal Scenario; the report |
 | UC-002 | System | An attempt fails and the next request still fits | The agent continues with its full history; a later attempt runs by itself | Further failures repeat this until the hard limit → UC-003 | Changed | Works; the message shows only a code (Measured) | The message says the agent continues, and when the next attempt comes | Supported Normal Scenario; the report |
 | UC-003 | User | An attempt fails and the next request cannot fit | The turn stops; the user sends a message and compaction is tried again | - | Passing through | Works (Reproduced) | Same as current | Supported Normal Scenario; existing tests |
 | UC-004 | User | Watches a Team member's Token Meter while it works | Each model call updates the card and the Team total | - | Changed | Can stay on the old value (Reproduced) | Updates with every call, whichever copy of the event is first | Supported Normal Scenario; the screenshot |
@@ -37,7 +37,7 @@
 
 | Scenario | Validity | Why It Is Not A Use Case | Evidence, Or What Would Settle It |
 | --- | --- | --- | --- |
-| A failed final check that is repaired in the same operation (summarize again, or keep less history) | Technically Possible but Unsupported | With the limit at the trigger, the case it would repair no longer occurs at the sizes seen | DEC-001; the operation table in the investigation notes |
+| A failed final check that is repaired in the same operation (summarize again, or keep less history) | Technically Possible but Unsupported | The summary's size no longer rejects a result, so there is nothing to repair | DEC-001; the operation table in the investigation notes |
 
 ## Scope Guardrail (Mandatory)
 
@@ -75,7 +75,7 @@ None.
 
 | Requirement ID | Requirement | Use-Case IDs | Priority | Rationale | Feasibility Evidence | Source / Decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-001 | A compaction result that keeps recent history is accepted when its estimated request is below the compaction trigger. At or above the trigger it is rejected, with a reason that names the estimated size and the trigger. The target stays the planner's goal | UC-001 | High | The target is a goal; the trigger is what the result must get below | All reproduced failures compact at 303,938 to 309,226 (`probes/`) | DEC-001 |
+| REQ-001 | A valid summary has no size limit: the summary replaces the older part, whatever its length. A result that keeps recent history is rejected for its size only when the new context is not smaller than the one before, with a reason that names both sizes. The target and the reserve only decide how much recent history to keep. (A result that keeps no recent history must still fit the model's input budget, as today: else the next request cannot be sent) | UC-001 | High | Any smaller context is better than keeping everything | All reproduced failures compact at 303,938 to 309,226 (`probes/`) | DEC-001 |
 | REQ-002 | When an attempt fails and the turn continues, the failure text the user sees says that the agent continues with its full history and at which measured prompt size the next automatic attempt runs | UC-002 | High | The Task: "ensure users understand when another attempt is due" | N/A | DEC-002, DEC-003 |
 | REQ-003 | Unchanged: one attempt per failure until the measured prompt grew by 10 % of the trigger or reached the hard input limit; a failed attempt changes nothing in the history; at the hard limit the turn holds and a user message tries again; after a success the summary and the kept recent tool calls and results continue the conversation | UC-001, UC-002, UC-003 | High | No loops, no duplicate work | Measured and Reproduced | Task |
 | REQ-004 | The log line of a failed summary attempt names the failed check for `invalid_summary`, with no text from the conversation or the reply | UC-008 | Medium | Two of three attempts failed without a known reason | N/A | Task (cause) |
@@ -88,7 +88,7 @@ None.
 
 | AC ID | REQ | UC | Preconditions / Trigger | Observable Expected Outcome | Alternate Or Failure Outcome | Verification Intent |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001 | UC-001 | Synthetic long tool-heavy history (about 700k tokens, scale about 1.6), summary larger than the reserve, for small, medium and large tool results | The compaction completes; the new estimate is below the trigger | A result at or above the trigger is rejected with both sizes in the message; the history is unchanged | Unit, at and around the limit |
+| AC-001 | REQ-001 | UC-001 | Synthetic long tool-heavy history (about 700k tokens, scale about 1.6), summary larger than the reserve, for small, medium and large tool results | The compaction completes with the whole summary. The same for a result above the target and above the trigger that is smaller than before | A result that is not smaller is rejected with both sizes in the message; the history is unchanged | Unit, at and around the limit |
 | AC-002 | REQ-001, REQ-003 | UC-001 | The same run grows and reaches the trigger at least three times over successive turns | Each compaction completes with one operation; the size falls below the trigger each time; every request has matching tool calls and results; the latest user request and recent tool work are still there | - | Integration over successive turns, scripted model |
 | AC-003 | REQ-002, REQ-003 | UC-002 | An attempt fails below the hard limit | The run goes on; the card and the error say it continues and name the next attempt's size; no attempt runs before that size; one runs at it and, when it succeeds, the prompt falls | Failing again gives a new size one step higher | Unit and integration; the card's text in the web |
 | AC-004 | REQ-003 | UC-003 | Attempts keep failing up to the hard limit | One attempt per step, then the turn holds with "send a message to retry"; a message tries again | - | Integration |
@@ -123,7 +123,7 @@ None.
 
 | Contract / Dependency | Required Behavior Or Constraint | Evidence | Risk |
 | --- | --- | --- | --- |
-| Provider token counts | The estimate may differ from the provider's count | R-001 in the notes | Low: the limit is the trigger, not the model's limit |
+| Provider token counts | The estimate may differ from the provider's count | R-001 in the notes | Low: the two sizes compared are estimated the same way |
 
 ## Supplemental Artifacts
 
@@ -139,7 +139,7 @@ None.
 
 | ID | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEC-001 | How to stop throwing away good results | Cause of the failure | (a) accept below the trigger; (b) a larger reserve; (c) summarize or plan again in the same operation | (b) keeps less history every time and still fails for a longer summary. (c) pays for another summary to save about 1 % of the target. (a) removes the cause. A result that still reads at or above the trigger is held back by the existing rule after a success; one just below it can be compacted again soon, and each time it still makes room. Choose (a) | Solution Designer | Decided |
+| DEC-001 | How to stop throwing away good results | Cause of the failure | (a) accept below the trigger; (b) a larger reserve; (c) summarize or plan again in the same operation; (d) use the summary whatever its size, if the context gets smaller | (b) keeps less history every time and still fails for a longer summary. (c) pays for another summary to save about 1 % of the target. (a), chosen in SR-001, still has a limit that can throw away a result that makes room. (d) has none; `partial` compactions already work this way. A context still at or above the trigger is held back by the existing rule after a success. The user asked for (d) | User | Decided |
 | DEC-002 | Retry at once after a failure above the trigger? | Asked in the Task | Wait for growth (today); retry at once | Right after a failure the history is nearly the same, so a retry would mostly fail again, at full cost and delay. There are still 174,349 tokens between the trigger and the hard limit, and at most three attempts fit before it. Keep the wait, show it | Solution Designer | Decided |
 | DEC-003 | Where the next attempt is shown | Users | In the failure text; a new card field or countdown | The text reaches the card, the error, the phone and stored history without a new contract. Choose the text | Solution Designer | Decided |
 | DEC-004 | The note after a reload | `token-meter-accuracy` AC-012 accepted no note then | Keep it in the page; keep it on the server | Since then Team members have their own streams, so a page often misses the event, and this Task asks for the distinction whenever the reading is old. Choose the server. It replaces that part of AC-012; "keep showing the previous value" stays | Solution Designer | Decided |
