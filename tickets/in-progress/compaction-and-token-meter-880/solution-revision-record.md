@@ -10,6 +10,7 @@
 | SR-004 | Mixed | User in the conversation, 2026-12-19 | N/A | Ready (round 2 in review) | Approved / Ready | UC-001, REQ-001, AC-001, DEC-001; D-1 | No size limit for the summary |
 | SR-005 | Design | ARCH-REV-002, round 2 (on SR-003) | AR-004, AR-005 | Ready (review: Fail, `Design Impact`) | Ready | UC-007, AC-009; removal plan | Null Team total entry; dead code listed |
 | SR-006 | Requirements | User in the conversation, 2026-12-19 | N/A | Approved (SR-004) | Approved | UC-009, REQ-009, AC-011, DEC-005 | A beta release is part of the ticket |
+| SR-007 | Mixed | User in the conversation, 2026-12-19 | N/A | Approved / Ready (code review passed, CRR-002) | Approved / Ready | UC-004 to UC-007, REQ-005 to REQ-008, AC-006 to AC-010, DEC-004 removed; DEC-006 added; D-4 to D-6 removed | Token Meter part and its migration removed |
 
 ## Revision Entries
 
@@ -85,3 +86,16 @@
 - Intended behavior of the software changed: `No`. Design, its review (ARCH-REV-003), the implementation and the code review are not affected
 - Task size and risk: unchanged, `Large`, `High`
 - Next action: the delivery engineer releases the beta after the merge
+
+### SR-007 — No token changes and no migration
+
+- Phase and classification: Mixed, scope reduction by the user
+- Trigger: the user asked why this ticket has a migration. The migration came from D-5 (DEC-004), a decision of the Solution Designer that should have been the user's. The user: "I don't want to change any of the token stuff and there shouldn't be any migration in this ticket." Token statistics are refactored in another ticket
+- Prior status: requirements Approved (SR-006), design Ready (SR-005), implementation IR-002, code review Pass (CRR-002), API/E2E started
+- Change: UC-004 to UC-007, REQ-005 to REQ-008, AC-006 to AC-010, DEC-004 and D-4 to D-6 removed; DEC-006 added; Case 61 removed from `docs/design-cases.md`; F-004 hands the finding to the token statistics ticket
+- Unchanged: D-1, D-2, D-3 and their code, REQ-001 to REQ-004, REQ-009
+- Canonical sections changed: requirements (all that named the removed IDs); `design-spec.md` rewritten for the native part only; investigation notes and follow-ups
+- Intended behavior changed: `Yes`, reduced. Approval: the user's words above
+- Task size and risk: was `Large`, `High`; now `Medium`, `Low` (`design-spec.md`)
+- Review impact: ARCH-REV-003 and CRR-002 stay valid for D-1 to D-3, whose design and code do not change. The removal returns every other file to the base revision, which a diff proves
+- Next action: the implementation engineer removes the token part

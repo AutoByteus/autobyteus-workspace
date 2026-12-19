@@ -11,7 +11,7 @@
 - Finalization target: `origin/personal`
 - Bootstrap result: worktree created, `pnpm install --frozen-lockfile --prefer-offline` and `nuxt prepare` succeeded
 - Bootstrap blocker: None
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-007
 - Authorities read: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`; root `DESIGN.md`, `TESTING.md` (2026-12-19)
 - Investigation status: complete for requirements and design
 
@@ -62,6 +62,8 @@
 - **The size of the next prompt** is not the summary's length: it is system prompt + tool schemas + summary + retained messages (245,776 and 258,716 above).
 
 ### Token Meter
+
+(Out of this ticket since SR-007. Kept as the evidence of F-004, with the meter parts of the sections below.)
 
 - **Meaning.** "Latest prompt" is the measured prompt of the run's latest model call that reported one (`token-usage-run-record-state.ts`, `latestReading`). A compaction does not change it; a compaction's summary call carries no reading. It changes when the next model call's usage event is saved. The native runtime sends that event when the call completes, before its tools run (`llm-phase.ts` `settleCompleted`).
 - **Cause of the stale card (Reproduced).** A Team member's event reaches the page twice: on the member's own stream (`applyTokenUsageUpdated` → run summary) and on the Team stream (`applyTeamTokenUsage` → member summary and Team total). Both share one `seenUsageKeys`. When the member's stream is first, the Team copy is dropped, so the card and the Team total do not move, and the note is cleared.
