@@ -30,9 +30,6 @@ export class TokenUsageRunSummaryGraphql extends TokenUsageCostSummaryAggregateG
   @Field(() => GraphQLSafeInt, { nullable: true })
   latestPromptTokens?: number | null;
 
-  @Field(() => Boolean)
-  compactedSinceLatestPrompt!: boolean;
-
   @Field(() => GraphQLSafeInt, { nullable: true })
   effectiveContextWindowTokens?: number | null;
 
@@ -229,7 +226,6 @@ export const toTokenUsageRunSummaryGraphql = (summary: TokenUsageRunSummaryPaylo
   rootTeamRunId: summary.root_team_run_id,
   agentDefinitionId: summary.agent_definition_id,
   workspaceId: summary.workspace_id,
-  compactedSinceLatestPrompt: summary.compacted_since_latest_prompt,
   latestPromptTokens: summary.latest_prompt_tokens,
   effectiveContextWindowTokens: summary.effective_context_window_tokens,
   contextWindowUsagePercent: summary.context_window_usage_percent,

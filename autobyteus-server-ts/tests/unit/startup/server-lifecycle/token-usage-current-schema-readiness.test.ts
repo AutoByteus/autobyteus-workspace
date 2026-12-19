@@ -23,7 +23,7 @@ const fakePrisma = (omitted: readonly string[]): PrismaClient => ({
           'estimated_api_reasoning_output_cost', 'estimated_api_total_cost', 'cache_state', 'currency',
           'api_cost_status', 'pricing_summary_json', 'quality_flags_json', 'latest_runtime_kind',
           'latest_model_provider', 'latest_provider_name', 'latest_model_identifier', 'latest_model_value',
-          'identity_summary_json', 'latest_prompt_tokens', 'compacted_since_latest_prompt', 'effective_context_window_tokens',
+          'identity_summary_json', 'latest_prompt_tokens', 'effective_context_window_tokens',
           'context_window_usage_percent', 'context_compaction_threshold_tokens', 'snapshot_series_state_json',
           'recent_idempotency_digests_json', 'claude_sdk_usage_state_json',
         ];
@@ -40,11 +40,6 @@ const fakePrisma = (omitted: readonly string[]): PrismaClient => ({
 }) as unknown as PrismaClient;
 
 describe('token usage current-schema readiness', () => {
-  it('requires the compaction flag', async () => {
-    await expect(assertTokenUsageCurrentSchema(fakePrisma(['compacted_since_latest_prompt'])))
-      .rejects.toThrow('TOKEN_USAGE_CURRENT_SCHEMA_COLUMNS_MISSING:token_usage_run_records:compacted_since_latest_prompt');
-  });
-
   it('fails closed when the nullable Claude SDK checkpoint column is absent', async () => {
     await expect(assertTokenUsageCurrentSchema(fakePrisma(['claude_sdk_usage_state_json'])))
       .rejects.toThrow('TOKEN_USAGE_CURRENT_SCHEMA_COLUMNS_MISSING:token_usage_run_records:claude_sdk_usage_state_json');

@@ -69,7 +69,6 @@ const buildSummary = (overrides: Partial<TokenUsageRunSummary> = {}): TokenUsage
     output: { status: 'single', pricePerMillion: 30 },
     reasoningOutput: { status: 'single', pricePerMillion: 30 },
   },
-  compactedSinceLatestPrompt: false,
   latestPromptTokens: 200,
   effectiveContextWindowTokens: 128_000,
   contextWindowUsagePercent: 0.15625,
@@ -128,7 +127,6 @@ const buildSummaryDto = (overrides: Partial<TokenUsageRunSummaryDto> = {}): Toke
     output: { status: 'single', price_per_million: 30 },
     reasoning_output: { status: 'single', price_per_million: 30 },
   },
-  compacted_since_latest_prompt: false,
   latest_prompt_tokens: 200,
   effective_context_window_tokens: 128_000,
   context_window_usage_percent: 0.15625,
@@ -283,6 +281,7 @@ describe('tokenUsageMeterStore', () => {
       latestRuntimeKind: 'codex_app_server',
       usageReportCount: 3,
     });
+    expect(store.needsAgentRunSummaryHydration('run-1')).toBe(false);
   });
 
   it('keeps standalone hydration required when a live event has no persisted snapshot', () => {
@@ -290,6 +289,7 @@ describe('tokenUsageMeterStore', () => {
 
     expect(store.applyTokenUsageUpdated(buildPayload({ run_summary_after_event: null }))).toBe(false);
     expect(store.getRunSummary('run-1')).toBeNull();
+    expect(store.needsAgentRunSummaryHydration('run-1')).toBe(true);
   });
 
   it('uses revision to reject stale/equal run snapshots across a live/fetch race (D-9)', async () => {
@@ -369,6 +369,8 @@ describe('tokenUsageMeterStore', () => {
       usageReportCount: 3,
     });
     expect(store.getTeamMemberSummary({ teamRunId: 'another-team', agentRunId: 'member-run-1' })).toBeNull();
+    expect(store.needsTeamMemberSummaryHydration({ teamRunId: 'team-run-1', agentRunId: 'member-run-1' })).toBe(false);
+    expect(store.needsTeamMemberSummaryHydration({ teamRunId: 'another-team', agentRunId: 'member-run-1' })).toBe(true);
     expect(store.getTeamSummary('team-run-1')).toMatchObject({
       runId: 'team-run-1',
       rootTeamRunId: 'team-run-1',
@@ -377,7 +379,7 @@ describe('tokenUsageMeterStore', () => {
       totalTokens: 50,
       usageReportCount: 1,
     });
-    expect(store.needsTeamRunSummaryHydration('team-run-1')).toBe(true);
+    expect(store.getTeamRunSummaryState('team-run-1')).toBe('live_partial');
   });
 
   it('rejects missing and mismatched persisted team-member snapshots without creating readiness', () => {
@@ -393,6 +395,7 @@ describe('tokenUsageMeterStore', () => {
         root_team_run_id: 'foreign-team',
       }),
     }))).toThrow('different TeamRun ID');
+    expect(store.needsTeamMemberSummaryHydration({ teamRunId: 'team-run-1', agentRunId: 'member-run-1' })).toBe(true);
     expect(store.getTeamSummary('team-run-1')).toBeNull();
   });
 
@@ -453,7 +456,7 @@ describe('tokenUsageMeterStore', () => {
     expect(queryMock).toHaveBeenCalledTimes(2);
     expect(maxActiveRequests).toBe(1);
     expect(store.getTeamSummary('team-run-1')).toMatchObject({ totalTokens: 900 });
-    expect(store.needsTeamRunSummaryHydration('team-run-1')).toBe(true);
+    expect(store.getTeamRunSummaryState('team-run-1')).toBe('refresh_required');
 
     second.resolve({ data: { getTeamRunTokenUsageSummary: buildSummary({
       runId: 'team-run-1',
@@ -462,6 +465,7 @@ describe('tokenUsageMeterStore', () => {
     }) } });
     await expect(request).resolves.toMatchObject({ totalTokens: 950 });
     await expect(coalescedRequest).resolves.toMatchObject({ totalTokens: 950 });
+    expect(store.getTeamRunSummaryState('team-run-1')).toBe('record_backed');
     expect(store.needsTeamRunSummaryHydration('team-run-1')).toBe(false);
     expect(maxActiveRequests).toBe(1);
   });
@@ -484,10 +488,10 @@ describe('tokenUsageMeterStore', () => {
     }));
 
     expect(store.getTeamSummary('team-run-1')).toMatchObject({ totalTokens: 990 });
-    expect(store.needsTeamRunSummaryHydration('team-run-1')).toBe(true);
+    expect(store.getTeamRunSummaryState('team-run-1')).toBe('refresh_required');
     await store.fetchTeamRunSummary('team-run-1');
     expect(store.getTeamSummary('team-run-1')).toMatchObject({ totalTokens: 1_002 });
-    expect(store.needsTeamRunSummaryHydration('team-run-1')).toBe(false);
+    expect(store.getTeamRunSummaryState('team-run-1')).toBe('record_backed');
   });
 
   it('preserves selected Claude SDK identity and cache assumption from stream DTO to record-backed meter', () => {
@@ -519,41 +523,57 @@ describe('tokenUsageMeterStore', () => {
     expect(JSON.stringify(store.getRunSummary('run-1'))).not.toContain('haiku');
   });
 
-  it.each(['member', 'team'])('applies each copy once (%s first), without double counting TPS or the Team total', (first) => {
+  it('keeps a mark made with no exact summary loaded through a remainder event and a fetched summary (D-13, SR-014)', () => {
+    // A reopened standalone run: only its roll-up was fetched when the compaction completes.
     const store = useTokenUsageMeterStore();
-    const id = { teamRunId: 'team-run-1', agentRunId: 'member' };
-    const event = (revision: number, prompt: number, compacted = false) => buildTeamPayload('member', {
-      usage_event_id: 'usage-' + revision, idempotency_key: 'key-' + revision,
-      reports_model_call: !compacted, meter_delta_total_tokens: compacted ? 0 : 50,
-      api_cost_status: compacted ? 'price_missing' : 'estimated',
-      output_throughput: compacted ? null : { method: 'end_to_end', output_tokens: revision * 100, duration_ms: 2000 },
-      run_summary_after_event: buildSummaryDto({ run_id: 'member', root_team_run_id: 'team-run-1', revision,
-        latest_prompt_tokens: prompt, compacted_since_latest_prompt: compacted }),
-    });
-    const member = (e: TeamTokenUsageDetails) => store.applyTokenUsageUpdated({ ...e, run_id: 'member' });
-    const team = (e: TeamTokenUsageDetails) => store.applyTeamTokenUsage('team-run-1', 'member', e);
-    const [one, two] = first === 'member' ? [member, team] as const : [team, member] as const;
-    const before = event(1, 700_080);
-    const completed = event(2, 700_080, true);
-    const after = event(3, 245_776);
-    one(before);
-    one(completed);
-    two(completed);
-    for (const summary of [store.getRunSummary('member'), store.getTeamMemberSummary(id)]) {
-      expect(summary).toMatchObject({ latestPromptTokens: 700_080, compactedSinceLatestPrompt: true });
-    }
-    one(after);
-    two(after);
-    two(before); // late copy of an earlier model call must not restore its speed or reading
-    for (const copy of [one, two]) {
-      expect(copy(after)).toBe(false);
-      expect(copy(completed)).toBe(false);
-    }
-    for (const summary of [store.getRunSummary('member'), store.getTeamMemberSummary(id)]) {
-      expect(summary).toMatchObject({ latestPromptTokens: 245_776, compactedSinceLatestPrompt: false });
-    }
-    expect(store.getTeamSummary('team-run-1')).toMatchObject({ totalTokens: 100, usageReportCount: 2, apiCostStatus: 'estimated' });
-    expect(store.getRunTps('member')?.outputTokens).toBe(300);
+    store.upsertRecordBackedStandaloneRunSummary({ runId: 'run-1', summary: buildSummary({ usageReportCount: 30, revision: 40 }) });
+    store.markCompactionCompleted('run-1');
+    expect(store.isAwaitingPostCompactionReading('run-1')).toBe(true);
+    // The Claude turn-end remainder after a manual /compact is a live event without a model call.
+    store.applyTokenUsageUpdated(buildPayload({
+      usage_event_id: 'turn-end-remainder', reports_model_call: false,
+      run_summary_after_event: buildSummaryDto({ usage_report_count: 12, revision: 13 }),
+    }));
+    // Fetched or hydrated summaries never clear the mark.
+    store.upsertRecordBackedAgentRunSummary({ runId: 'run-1', summary: buildSummary({ usageReportCount: 12, revision: 14 }) });
+    store.upsertRecordBackedStandaloneRunSummary({ runId: 'run-1', summary: buildSummary({ usageReportCount: 31, revision: 41 }) });
+    expect(store.isAwaitingPostCompactionReading('run-1')).toBe(true);
+    // The run's next live model call clears it, even when its summary is not newer than the stored one.
+    store.applyTokenUsageUpdated(buildPayload({
+      usage_event_id: 'next-call', reports_model_call: true,
+      run_summary_after_event: buildSummaryDto({ usage_report_count: 13, revision: 14 }),
+    }));
+    expect(store.isAwaitingPostCompactionReading('run-1')).toBe(false);
+  });
+
+  it("does not clear the host mark on a child's live model call (D-13)", () => {
+    const store = useTokenUsageMeterStore();
+    store.markCompactionCompleted('run-1');
+    store.applyTokenUsageUpdated(buildPayload({
+      usage_event_id: 'child-call', run_id: 'child-run', reports_model_call: true,
+      run_summary_after_event: buildSummaryDto({ run_id: 'child-run' }),
+    }));
+    expect(store.isAwaitingPostCompactionReading('run-1')).toBe(true);
+    expect(store.isAwaitingPostCompactionReading('child-run')).toBe(false);
+  });
+
+  it('clears a Team member mark only on its next live model call, idempotently (D-13, SR-014)', () => {
+    const store = useTokenUsageMeterStore();
+    const member = (eventId: string, reportsModelCall: boolean, revision: number) =>
+      store.applyTeamTokenUsage('team-run-1', 'member-run-1', buildTeamPayload('member-run-1', {
+        usage_event_id: eventId, reports_model_call: reportsModelCall,
+        run_summary_after_event: buildSummaryDto({ run_id: 'member-run-1', root_team_run_id: 'team-run-1', revision }),
+      }));
+    store.markCompactionCompleted('member-run-1');
+    member('turn-end-remainder', false, 5);
+    expect(store.isAwaitingPostCompactionReading('member-run-1')).toBe(true);
+    member('next-call', true, 6);
+    expect(store.isAwaitingPostCompactionReading('member-run-1')).toBe(false);
+    // A replayed event and the same event reaching the agent entry point are harmless.
+    member('next-call', true, 6);
+    store.applyTokenUsageUpdated(buildPayload({ usage_event_id: 'next-call', run_id: 'member-run-1', reports_model_call: true,
+      run_summary_after_event: buildSummaryDto({ run_id: 'member-run-1', root_team_run_id: 'team-run-1', revision: 6 }) }));
+    expect(store.isAwaitingPostCompactionReading('member-run-1')).toBe(false);
   });
 
   it('rejects unsafe report generations at the wire and GraphQL admission boundaries', () => {

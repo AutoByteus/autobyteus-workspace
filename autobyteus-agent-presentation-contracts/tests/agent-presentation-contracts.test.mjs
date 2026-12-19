@@ -79,7 +79,6 @@ const runSummary = (overrides = {}) => {
     selected_pricing_tier_id: null,
     unit_prices: { standard_input: price, cache_read_input: price, cache_creation_input: price,
       cache_creation_5m_input: price, cache_creation_1h_input: price, output: price, reasoning_output: price },
-    compacted_since_latest_prompt: false,
     latest_prompt_tokens: 7062, effective_context_window_tokens: 200000, context_window_usage_percent: 3.531,
     context_compaction_threshold_tokens: 167000,
     latest_model_provider: "ANTHROPIC", latest_model_identifier: "claude-haiku-4-5", latest_runtime_kind: "claude_agent_sdk",
@@ -107,9 +106,6 @@ test("live token event carries the model-call fact, compaction threshold and sum
   assert.equal(parsed.payload.reports_model_call, true);
   assert.equal(parsed.payload.context_compaction_threshold_tokens, 167000);
   assert.equal(parsed.payload.run_summary_after_event.revision, 5);
-  assert.equal(parsed.payload.run_summary_after_event.compacted_since_latest_prompt, false);
-  assert.throws(() => agentPresentationMessageSchema.parse({ type: "TOKEN_USAGE_UPDATED",
-    payload: tokenPayload({ run_summary_after_event: runSummary({ compacted_since_latest_prompt: undefined }) }) }));
   assert.equal(parsed.payload.run_summary_after_event.context_compaction_threshold_tokens, 167000);
   const reading = agentPresentationMessageSchema.parse({ type: "TOKEN_USAGE_UPDATED",
     payload: tokenPayload({ reports_model_call: false, context_compaction_threshold_tokens: null }) });

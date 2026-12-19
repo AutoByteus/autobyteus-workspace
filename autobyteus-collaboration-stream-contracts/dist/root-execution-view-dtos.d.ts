@@ -659,7 +659,6 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                             price_per_million: z.ZodNullable<z.ZodNumber>;
                         }, z.core.$strict>;
                     }, z.core.$strict>;
-                    compacted_since_latest_prompt: z.ZodBoolean;
                     latest_prompt_tokens: z.ZodNullable<z.ZodNumber>;
                     effective_context_window_tokens: z.ZodNullable<z.ZodNumber>;
                     context_window_usage_percent: z.ZodNullable<z.ZodNumber>;
@@ -1593,7 +1592,6 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                                 price_per_million: z.ZodNullable<z.ZodNumber>;
                             }, z.core.$strict>;
                         }, z.core.$strict>;
-                        compacted_since_latest_prompt: z.ZodBoolean;
                         latest_prompt_tokens: z.ZodNullable<z.ZodNumber>;
                         effective_context_window_tokens: z.ZodNullable<z.ZodNumber>;
                         context_window_usage_percent: z.ZodNullable<z.ZodNumber>;

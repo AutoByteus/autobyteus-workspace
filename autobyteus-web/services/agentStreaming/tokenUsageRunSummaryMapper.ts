@@ -76,7 +76,6 @@ export const mapTokenUsageRunSummaryDto = (
       output: mapUnitPrice(summary.unit_prices.output),
       reasoningOutput: mapUnitPrice(summary.unit_prices.reasoning_output),
     },
-    compactedSinceLatestPrompt: summary.compacted_since_latest_prompt,
     latestPromptTokens: summary.latest_prompt_tokens,
     effectiveContextWindowTokens: summary.effective_context_window_tokens,
     contextWindowUsagePercent: summary.context_window_usage_percent,

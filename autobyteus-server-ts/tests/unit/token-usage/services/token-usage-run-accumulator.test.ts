@@ -105,47 +105,6 @@ const localPayload = createTokenUsageUpdatedPayload({
 });
 
 describe("TokenUsageRunAccumulator", () => {
-  it.each(["autobyteus", "claude_agent_sdk"])("persists only the compaction fact until the next reading (%s)", async (runtime) => {
-    const prisma = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
-    const repository = new SqlTokenUsageRunRepository(prisma);
-    const calculator = new TokenCostCalculator();
-    vi.spyOn(calculator, "resolvePolicy").mockResolvedValue(policy);
-    const accumulator = new TokenUsageRunAccumulator(repository, calculator);
-    const runId = "completion-" + runtime;
-    const call = (id: string, prompt: number | null) => ({
-      ...directPayload(id), run_id: runId, runtime_kind: runtime, latest_prompt_tokens: prompt,
-    });
-    const completion = (id: string) => createTokenUsageUpdatedPayload({ runId, payload: {
-      usage_event_id: id, idempotency_key: id, runtime_kind: runtime, ingestion_kind: "compaction_completed",
-      observed_at: "2026-08-19T00:01:00Z", reports_model_call: false,
-    } });
-    try {
-      expect((await accumulator.recordObservation(completion("early"))).run_summary_after_event).toBeNull();
-      await accumulator.recordObservation(call("1", null));
-      expect((await accumulator.recordObservation(completion("no-reading"))).run_summary_after_event)
-        .toMatchObject({ revision: 1, compacted_since_latest_prompt: false });
-      await accumulator.recordObservation(call("2", 700_080));
-      const before = await repository.getByRunId(runId);
-      const facets = await prisma.tokenUsageAnalyticsDailyFacet.findMany();
-      const result = await accumulator.recordObservation(completion("done"));
-      expect(result).toMatchObject({ meter_delta_total_tokens: 0, run_summary_after_event: {
-        compacted_since_latest_prompt: true, latest_prompt_tokens: 700_080, usage_report_count: 2, revision: 3,
-      } });
-      const after = await new SqlTokenUsageRunRepository(prisma).getByRunId(runId);
-      expect(after).toEqual({ ...before, revision: 3n, compactedSinceLatestPrompt: true,
-        recentIdempotencyDigests: expect.any(Array), persistedAt: expect.any(Date) });
-      expect(await prisma.tokenUsageAnalyticsDailyFacet.findMany()).toEqual(facets);
-      expect((await accumulator.recordObservation(call("3", null))).run_summary_after_event)
-        .toMatchObject({ compacted_since_latest_prompt: true, latest_prompt_tokens: 700_080 });
-      // Emitted before the pipeline's completion timestamp, but after the previous observation.
-      const next = await accumulator.recordObservation(call("4", 245_776));
-      expect(next.run_summary_after_event).toMatchObject({ compacted_since_latest_prompt: false, latest_prompt_tokens: 245_776 });
-      expect((await accumulator.recordObservation(completion("done"))).run_summary_after_event).toEqual(next.run_summary_after_event);
-    } finally {
-      await prisma.$disconnect();
-    }
-  });
-
   it("persists selected SDK checkpoints and resolves configured Anthropic price, not SDK money or Haiku", async () => {
     const raw = "claude-opus-5-5[1m]";
     const usage = (id: string, input: number, kind: "create" | "resume") => {

@@ -27,7 +27,6 @@ const schemaMigrations = [
   // Normal startup expands the current target before app-data conversion.
   "20260923130000_add_claude_sdk_usage_state",
   "20261009120000_token_meter_context_readings",
-  "20261219120000_token_usage_compacted_since_latest_prompt",
 ] as const;
 
 const readMigration = (migrationId: string): Promise<string> => fs.readFile(

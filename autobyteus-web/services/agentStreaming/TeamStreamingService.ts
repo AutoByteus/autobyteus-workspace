@@ -1,4 +1,3 @@
-import { rereadTeamStreamUsage } from '~/services/agentStreaming/tokenUsageReconnectRead';
 import {
   parseTeamStreamServerMessage,
   serializeTeamStreamClientMessage,
@@ -345,7 +344,6 @@ export class TeamStreamingService {
       if (result.disposition === 'rejected') throw new Error(`${result.code}: ${result.message}`);
       this.liveSequenceId = message.payload.live_sequence_id;
       this.applyEffects(result.effects, context);
-      rereadTeamStreamUsage(context.view.getRootTeamRunId(), context.view.listAgentContextEntries().map((entry) => entry.agentRunId));
       this.phase = 'ready';
       this.expectedBaseChangeSequence = null;
       this.reconnect.connected();

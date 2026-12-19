@@ -673,7 +673,6 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
                     price_per_million: z.ZodNullable<z.ZodNumber>;
                 }, z.core.$strict>;
             }, z.core.$strict>;
-            compacted_since_latest_prompt: z.ZodBoolean;
             latest_prompt_tokens: z.ZodNullable<z.ZodNumber>;
             effective_context_window_tokens: z.ZodNullable<z.ZodNumber>;
             context_window_usage_percent: z.ZodNullable<z.ZodNumber>;

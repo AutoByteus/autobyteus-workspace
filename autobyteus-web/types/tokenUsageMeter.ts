@@ -117,7 +117,6 @@ export interface TokenUsageRunSummary {
   pricingPolicyKey: string | null;
   selectedPricingTierId: string | null;
   unitPrices: TokenUsageUnitPrices;
-  compactedSinceLatestPrompt: boolean;
   latestPromptTokens: number | null;
   effectiveContextWindowTokens: number | null;
   contextWindowUsagePercent: number | null;

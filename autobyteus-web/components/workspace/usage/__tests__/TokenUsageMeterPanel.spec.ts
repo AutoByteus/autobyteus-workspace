@@ -7,7 +7,6 @@ import TokenUsageMeterPanel from '../TokenUsageMeterPanel.vue';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
-import { rereadTeamStreamUsage } from '~/services/agentStreaming/tokenUsageReconnectRead';
 import { useTokenUsageMeterStore } from '~/stores/tokenUsageMeterStore';
 import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
@@ -177,7 +176,6 @@ const buildSummary = (overrides: Partial<TokenUsageRunSummary> = {}): TokenUsage
     output: { status: 'single', pricePerMillion: 10 },
     reasoningOutput: { status: 'single', pricePerMillion: 10 },
   },
-  compactedSinceLatestPrompt: false,
   latestPromptTokens: 1000,
   effectiveContextWindowTokens: 128000,
   contextWindowUsagePercent: 0.78125,
@@ -241,7 +239,6 @@ const buildSummaryDto = (summary: TokenUsageRunSummary) => ({
     output: { status: summary.unitPrices.output.status, price_per_million: summary.unitPrices.output.pricePerMillion },
     reasoning_output: { status: summary.unitPrices.reasoningOutput.status, price_per_million: summary.unitPrices.reasoningOutput.pricePerMillion },
   },
-  compacted_since_latest_prompt: summary.compactedSinceLatestPrompt,
   latest_prompt_tokens: summary.latestPromptTokens,
   effective_context_window_tokens: summary.effectiveContextWindowTokens,
   context_window_usage_percent: summary.contextWindowUsagePercent,
@@ -568,27 +565,23 @@ describe('TokenUsageMeterPanel', () => {
   });
 
   describe('after a completed compaction (D-13)', () => {
-    const seed = (latestRuntimeKind: string, compactedSinceLatestPrompt = false) => {
+    const seed = (latestRuntimeKind: string) => {
       const agentContextsStore = useAgentContextsStore();
       const selectionStore = useAgentSelectionStore();
       const meterStore = useTokenUsageMeterStore();
       agentContextsStore.runs.set('run-1', buildAgentContext('run-1', 'Agent'));
-      const reading = { latestRuntimeKind, compactedSinceLatestPrompt, latestPromptTokens: 911_000, effectiveContextWindowTokens: 1_000_000,
+      const reading = { latestRuntimeKind, latestPromptTokens: 911_000, effectiveContextWindowTokens: 1_000_000,
         contextWindowUsagePercent: 91.1, contextCompactionThresholdTokens: 967_000 };
-      // Reopened with just the server reading, without any local status event.
+      // The card shows the roll-up; the host's exact summary drives the mark.
       upsertStandaloneRunSummary(meterStore, buildSummary({ ...reading, usageReportCount: 30, revision: 40 }));
       meterStore.upsertRecordBackedAgentRunSummary({ runId: 'run-1', summary: buildSummary({ ...reading, usageReportCount: 12, revision: 15 }) });
+      meterStore.markCompactionCompleted('run-1');
       selectionStore.setRunSelection('run-1', 'agent');
       return meterStore;
     };
 
     it.each(['autobyteus', 'claude_agent_sdk'])('keeps the previous %s reading muted with the note until the next reading', async (runtime) => {
-      const meterStore = seed(runtime, true);
-      const query = vi.fn().mockResolvedValueOnce({ data: { getStandaloneRunTokenUsageSummary:
-        buildSummary({ latestRuntimeKind: runtime, latestPromptTokens: 911_000, compactedSinceLatestPrompt: true, revision: 41 }) } })
-        .mockResolvedValueOnce({ data: { getStandaloneRunTokenUsageSummary:
-          buildSummary({ latestRuntimeKind: runtime, latestPromptTokens: 42_000, revision: 42 }) } });
-      vi.mocked(getApolloClient).mockReturnValue({ query } as any);
+      const meterStore = seed(runtime);
       const wrapper = mountPanel();
       const primary = () => wrapper.get('[data-test="token-usage-primary"]');
       expect(primary().get('[data-test="context-compacted-note"]').text()).toBe('Compacted — updates on the next model call');
@@ -599,14 +592,14 @@ describe('TokenUsageMeterPanel', () => {
 
       // A live event without a model call (the turn-end remainder after a manual /compact), a fetched
       // summary and a child's live call all keep the note (SR-014).
-      const reading = { latestRuntimeKind: runtime, compactedSinceLatestPrompt: true, latestPromptTokens: 911_000, effectiveContextWindowTokens: 1_000_000,
+      const reading = { latestRuntimeKind: runtime, latestPromptTokens: 911_000, effectiveContextWindowTokens: 1_000_000,
         contextWindowUsagePercent: 91.1 };
       meterStore.applyTokenUsageUpdated({ usage_event_id: 'remainder', idempotency_key: 'remainder', run_id: 'run-1',
         reports_model_call: false, run_summary_after_event: buildSummaryDto(buildSummary({ ...reading, usageReportCount: 12, revision: 16 })) } as any);
       meterStore.upsertRecordBackedAgentRunSummary({ runId: 'run-1', summary: buildSummary({ ...reading, usageReportCount: 12, revision: 17 }) });
       meterStore.applyTokenUsageUpdated({ usage_event_id: 'child-call', idempotency_key: 'child-call', run_id: 'child-run',
         reports_model_call: true, run_summary_after_event: buildSummaryDto(buildSummary({ ...reading, runId: 'child-run' })) } as any);
-      await flushPromises();
+      await nextTick();
       expect(primary().find('[data-test="context-compacted-note"]').exists()).toBe(true);
 
       // The host's next live model call: the note goes and the value shows normally.
@@ -617,7 +610,6 @@ describe('TokenUsageMeterPanel', () => {
       await flushPromises();
       expect(primary().find('[data-test="context-compacted-note"]').exists()).toBe(false);
       expect(primary().get('[data-test="context-bar-fill"]').classes()).toContain('bg-blue-500');
-      expect(primary().get('[data-test="context-tokens"]').text()).toContain('42,000');
     });
 
     it.each(['codex_app_server', 'antigravity_cli'])('shows no note for %s', (runtime) => {
@@ -914,42 +906,6 @@ describe('TokenUsageMeterPanel', () => {
     expect(reviewerRow?.text()).not.toContain('Estimated');
   });
 
-  it('shows no zero total after a failed first read; reconnect loads the total and the unseen member note', async () => {
-    const meter = useTokenUsageMeterStore();
-    useAgentTeamContextsStore().teams.set('team-1', buildCurrentTeamContext());
-    useAgentSelectionStore().setRunSelection('team-1', 'team');
-    let reconnect = false;
-    let finish!: () => void;
-    const barrier = new Promise<void>((resolve) => { finish = resolve; });
-    const query = vi.fn(async ({ variables }: { variables: { agentRunId?: string } }) => {
-      if (!reconnect) throw new Error('disconnected');
-      if (variables.agentRunId) return { data: { getTeamMemberTokenUsageSummary: buildSummary({
-        runId: variables.agentRunId, rootTeamRunId: 'team-1', latestPromptTokens: 700_080, compactedSinceLatestPrompt: true,
-      }) } };
-      await barrier;
-      return { data: { getTeamRunTokenUsageSummary: buildSummary({ runId: 'team-1', rootTeamRunId: 'team-1', totalTokens: 9_900 }) } };
-    });
-    vi.mocked(getApolloClient).mockReturnValue({ query } as any);
-    const wrapper = mountPanel();
-    await flushPromises();
-    expect(wrapper.text()).toContain('Team total is temporarily unavailable.');
-    reconnect = true;
-    rereadTeamStreamUsage('team-1', ['lead-run', 'reviewer-run']);
-    await flushPromises();
-    expect(wrapper.text()).toContain('Loading team total…');
-    expect(wrapper.find('[data-test="team-token-total-row"]').exists()).toBe(false);
-    expect(meter.getTeamSummary('team-1')).toBeNull();
-    expect(wrapper.get('[data-test="context-compacted-note"]').text()).toContain('Compacted');
-    finish();
-    await flushPromises();
-    expect(wrapper.get('[data-test="team-token-total-row"]').text()).toContain('9,900');
-    useAgentTeamContextsStore().focusMember('team-1', 'reviewer-run');
-    await nextTick();
-    expect(wrapper.get('[data-test="context-tokens"]').text()).toContain('700,080');
-    expect(wrapper.get('[data-test="context-compacted-note"]').text()).toContain('Compacted');
-    wrapper.unmount();
-  });
-
   it('hydrates the exact focused team member when post-restart team events lack a persisted snapshot', async () => {
     const selectionStore = useAgentSelectionStore();
     const teamContextsStore = useAgentTeamContextsStore();
@@ -1092,7 +1048,7 @@ describe('TokenUsageMeterPanel', () => {
     await nextTick();
 
     expect(fetchTeamSummarySpy).toHaveBeenCalledWith('team-1');
-    expect(meterStore.needsTeamRunSummaryHydration('team-1')).toBe(false);
+    expect(meterStore.getTeamRunSummaryState('team-1')).toBe('record_backed');
     const teamTable = wrapper.get('[data-test="team-token-table"]');
     let totalCells = teamTable.get('[data-test="team-token-total-row"]').findAll('th, td');
     expect(totalCells[1].text()).toContain('9,000');

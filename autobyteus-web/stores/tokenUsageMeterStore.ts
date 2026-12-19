@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { getApolloClient } from '~/utils/apolloClient';
 import {
   GET_AGENT_RUN_TOKEN_USAGE_SUMMARY,
@@ -23,6 +23,7 @@ import {
 } from '~/stores/tokenUsageUnitPriceSummary';
 import { emptyTeamAggregate } from '~/stores/tokenUsageTeamAggregate';
 import { createTokenUsageThroughput } from '~/stores/tokenUsageThroughput';
+import { createTokenUsageCompactionMarks } from '~/stores/tokenUsageCompactionMarks';
 
 export interface TeamTokenUsageMemberIdentity {
   teamRunId: string;
@@ -34,12 +35,13 @@ export interface AgentOrgTokenUsageMemberIdentity {
   agentRunId: string;
 }
 
-type TeamTokenUsageAggregateState = 'live_partial' | 'refresh_required' | 'record_backed';
+export type TeamTokenUsageAggregateState = 'live_partial' | 'refresh_required' | 'record_backed';
 
 type TeamTokenUsageAggregateEntry = {
   summary: TokenUsageRunSummary | null;
   state: TeamTokenUsageAggregateState;
   liveGeneration: number;
+  fetchGeneration: number | null;
 };
 
 const normalizedId = (value: string | null | undefined): string => value?.trim() || '';
@@ -177,19 +179,12 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
   const runSummaries = reactive<Record<string, TokenUsageRunSummary>>({});
   const teamMemberSummaries = reactive<Record<string, TokenUsageRunSummary>>({});
   const teamAggregateEntries = reactive<Record<string, TeamTokenUsageAggregateEntry>>({});
-  // The same usage event on a member and its Team stream feeds two different projections.
-  const seenRunUsage = new Set<string>();
-  const seenTeamUsage = new Set<string>();
-  // A failed or still-running first read is in use, even without a summary yet.
-  const requestedRuns = new Set<string>();
-  const requestedMembers = new Set<string>();
-  const requestedTeams = new Set<string>();
-  const requestedStandalone = new Set<string>();
-  const repeatStandalone = new Set<string>();
+  const seenUsageKeys = new Set<string>();
   const teamAggregateRequests = new Map<string, Promise<TokenUsageRunSummary | null>>();
   /** Standalone run roll-ups (host plus delegated copies), apart from the host's exact live summary. */
   const standaloneRunSummaries = reactive<Record<string, TokenUsageRunSummary>>({});
   const standaloneRunRequests = new Map<string, Promise<TokenUsageRunSummary | null>>();
+  const { clearOnLiveModelCall, ...compactionMarks } = createTokenUsageCompactionMarks();
 
   const throughput = createTokenUsageThroughput();
 
@@ -211,16 +206,9 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
     return id ? teamAggregateEntries[id]?.summary ?? null : null;
   }
 
-  function isRunSummaryInUse(runId: string): boolean {
-    return requestedRuns.has(runId) || Boolean(getRunSummary(runId));
-  }
-
-  function isStandaloneRunSummaryInUse(runId: string): boolean {
-    return requestedStandalone.has(runId) || Boolean(getStandaloneRunSummary(runId));
-  }
-
-  function isTeamMemberSummaryInUse(identity: TeamTokenUsageMemberIdentity): boolean {
-    return requestedMembers.has(memberCacheKey(identity)) || Boolean(getTeamMemberSummary(identity));
+  function getTeamRunSummaryState(teamRunId: string | null | undefined): TeamTokenUsageAggregateState | null {
+    const id = normalizedId(teamRunId);
+    return id ? teamAggregateEntries[id]?.state ?? null : null;
   }
 
   function getTeamRunSummaryHydrationGeneration(teamRunId: string | null | undefined): number {
@@ -228,14 +216,15 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
     return id ? teamAggregateEntries[id]?.liveGeneration ?? 0 : 0;
   }
 
-  function requireTeamRunSummaryRefresh(teamRunId: string): void {
-    const current = teamAggregateEntries[teamRunId];
-    if (!current && !requestedTeams.has(teamRunId)) return;
-    teamAggregateEntries[teamRunId] = {
-      summary: current?.summary ?? null,
-      state: 'refresh_required',
-      liveGeneration: (current?.liveGeneration ?? 0) + 1,
-    };
+  function needsAgentRunSummaryHydration(runId: string | null | undefined): boolean {
+    const id = normalizedId(runId);
+    return Boolean(id && !runSummaries[id]);
+  }
+
+  function needsTeamMemberSummaryHydration(identity: TeamTokenUsageMemberIdentity): boolean {
+    const teamRunId = normalizedId(identity.teamRunId);
+    const agentRunId = normalizedId(identity.agentRunId);
+    return Boolean(teamRunId && agentRunId && !getTeamMemberSummary({ teamRunId, agentRunId }));
   }
 
   function needsTeamRunSummaryHydration(teamRunId: string | null | undefined): boolean {
@@ -279,11 +268,13 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
     const runId = normalizedId(payload.run_id);
     if (!runId) return false;
     const seenKey = payload.usage_event_id || payload.idempotency_key;
-    if (seenRunUsage.has(seenKey)) return false;
-    seenRunUsage.add(seenKey);
-    if (!seenTeamUsage.has(seenKey)) throughput.record(runId, payload);
+    if (seenKey && seenUsageKeys.has(seenKey)) return false;
+    // TPS is decided per call on the server, independent of accounting and persistence.
+    throughput.record(runId, payload);
     if (!payload.run_summary_after_event) return false;
     const summary = mapTokenUsageRunSummaryDto(payload.run_summary_after_event, { runId });
+    if (seenKey) seenUsageKeys.add(seenKey);
+    clearOnLiveModelCall(runId, payload.reports_model_call);
     return upsertRecordBackedAgentRunSummary({ runId, summary });
   }
 
@@ -296,16 +287,16 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
     const runId = normalizedId(agentRunId);
     if (!teamRunId || !runId || details.agent_run_id !== runId) return false;
     const seenKey = details.usage_event_id || details.idempotency_key;
-    if (seenTeamUsage.has(seenKey)) return false;
-    seenTeamUsage.add(seenKey);
-    if (!seenRunUsage.has(seenKey)) throughput.record(runId, details);
+    if (seenUsageKeys.has(seenKey)) return false;
+    throughput.record(runId, details);
     if (!details.run_summary_after_event) return false;
     const summary = mapTokenUsageRunSummaryDto(details.run_summary_after_event, {
       runId,
       rootTeamRunId: teamRunId,
     });
-    const updated = upsertRecordBackedTeamMemberSummary({ teamRunId, agentRunId: runId, summary });
-    if (!details.reports_model_call && details.meter_delta_total_tokens === 0) return updated;
+    seenUsageKeys.add(seenKey);
+    clearOnLiveModelCall(runId, details.reports_model_call);
+    upsertRecordBackedTeamMemberSummary({ teamRunId, agentRunId: runId, summary });
 
     const current = teamAggregateEntries[teamRunId];
     const liveGeneration = (current?.liveGeneration ?? 0) + 1;
@@ -317,9 +308,14 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
         ),
         state: 'live_partial',
         liveGeneration,
+        fetchGeneration: current?.fetchGeneration ?? null,
       };
     } else {
-      requireTeamRunSummaryRefresh(teamRunId);
+      teamAggregateEntries[teamRunId] = {
+        ...current,
+        state: 'refresh_required',
+        liveGeneration,
+      };
     }
     return true;
   }
@@ -327,13 +323,11 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
   async function fetchAgentRunSummary(runIdValue: string): Promise<TokenUsageRunSummary | null> {
     const runId = normalizedId(runIdValue);
     if (!runId) return null;
-    requestedRuns.add(runId);
     const client = getApolloClient();
     const { data } = await client.query({
       query: GET_AGENT_RUN_TOKEN_USAGE_SUMMARY,
       variables: { runId },
       fetchPolicy: 'network-only',
-      context: { queryDeduplication: false },
     });
     const summary = data?.getAgentRunTokenUsageSummary as TokenUsageRunSummary | undefined;
     if (!summary) return null;
@@ -362,32 +356,21 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
     return true;
   }
 
-  /** Coalesce asks during one read into one follow-up, including when the old connection fails. */
+  /** Refreshes a standalone run's roll-up; concurrent calls for one run share a request. */
   function fetchStandaloneRunSummary(runIdValue: string): Promise<TokenUsageRunSummary | null> {
     const runId = normalizedId(runIdValue);
     if (!runId) return Promise.resolve(null);
-    requestedStandalone.add(runId);
     const existing = standaloneRunRequests.get(runId);
-    if (existing) {
-      repeatStandalone.add(runId);
-      return existing;
-    }
+    if (existing) return existing;
     const request = (async () => {
       try {
-        do {
-          repeatStandalone.delete(runId);
-          try {
-            const { data } = await getApolloClient().query({
-              query: GET_STANDALONE_RUN_TOKEN_USAGE_SUMMARY,
-              variables: { runId },
-              fetchPolicy: 'network-only',
-            });
-            const summary = data?.getStandaloneRunTokenUsageSummary as TokenUsageRunSummary | undefined;
-            if (summary) upsertRecordBackedStandaloneRunSummary({ runId, summary });
-          } catch (error) {
-            if (!repeatStandalone.has(runId)) throw error;
-          }
-        } while (repeatStandalone.has(runId));
+        const { data } = await getApolloClient().query({
+          query: GET_STANDALONE_RUN_TOKEN_USAGE_SUMMARY,
+          variables: { runId },
+          fetchPolicy: 'network-only',
+        });
+        const summary = data?.getStandaloneRunTokenUsageSummary as TokenUsageRunSummary | undefined;
+        if (summary) upsertRecordBackedStandaloneRunSummary({ runId, summary });
         return getStandaloneRunSummary(runId);
       } finally {
         standaloneRunRequests.delete(runId);
@@ -398,43 +381,39 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
   }
 
   async function refreshTeamRunSummaryUntilStable(teamRunId: string): Promise<TokenUsageRunSummary | null> {
-    while (true) {
-      const generation = getTeamRunSummaryHydrationGeneration(teamRunId);
-      let response: TokenUsageRunSummary | undefined;
-      try {
-        const { data } = await getApolloClient().query({
-          query: GET_TEAM_RUN_TOKEN_USAGE_SUMMARY,
-          variables: { teamRunId },
-          fetchPolicy: 'network-only',
-        });
-        response = data?.getTeamRunTokenUsageSummary;
-      } catch (error) {
-        if (generation !== getTeamRunSummaryHydrationGeneration(teamRunId)) continue;
-        throw error;
-      }
-      const liveGeneration = getTeamRunSummaryHydrationGeneration(teamRunId);
-      const stable = generation === liveGeneration;
-      if (!response) {
-        if (stable) return null;
-        continue;
-      }
-      const summary = normalizeRecordBackedSummary(response);
-      if (summary.runId !== teamRunId || (summary.rootTeamRunId !== null && summary.rootTeamRunId !== teamRunId)) {
+    let result: TokenUsageRunSummary | null = null;
+    let stable = false;
+    while (!stable) {
+      const fetchGeneration = teamAggregateEntries[teamRunId]?.liveGeneration ?? 0;
+      const current = teamAggregateEntries[teamRunId];
+      if (current) current.fetchGeneration = fetchGeneration;
+      const client = getApolloClient();
+      const { data } = await client.query({
+        query: GET_TEAM_RUN_TOKEN_USAGE_SUMMARY,
+        variables: { teamRunId },
+        fetchPolicy: 'network-only',
+      });
+      const response = data?.getTeamRunTokenUsageSummary as TokenUsageRunSummary | undefined;
+      if (!response) return null;
+      result = normalizeRecordBackedSummary(response);
+      if (result.runId !== teamRunId || (result.rootTeamRunId !== null && result.rootTeamRunId !== teamRunId)) {
         throw new Error('Team token summary returned a different TeamRun identity.');
       }
+      const liveGeneration = teamAggregateEntries[teamRunId]?.liveGeneration ?? 0;
+      stable = liveGeneration === fetchGeneration;
       teamAggregateEntries[teamRunId] = {
-        summary,
+        summary: result,
         state: stable ? 'record_backed' : 'refresh_required',
         liveGeneration,
+        fetchGeneration,
       };
-      if (stable) return summary;
     }
+    return result;
   }
 
   function fetchTeamRunSummary(teamRunIdValue: string): Promise<TokenUsageRunSummary | null> {
     const teamRunId = normalizedId(teamRunIdValue);
     if (!teamRunId) return Promise.resolve(null);
-    requestedTeams.add(teamRunId);
     const existing = teamAggregateRequests.get(teamRunId);
     if (existing) return existing;
     const request = (async () => {
@@ -452,13 +431,11 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
     const teamRunId = normalizedId(input.teamRunId);
     const agentRunId = normalizedId(input.agentRunId);
     if (!teamRunId || !agentRunId) return null;
-    requestedMembers.add(memberCacheKey({ teamRunId, agentRunId }));
     const client = getApolloClient();
     const { data } = await client.query({
       query: GET_TEAM_MEMBER_TOKEN_USAGE_SUMMARY,
       variables: { teamRunId, agentRunId },
       fetchPolicy: 'network-only',
-      context: { queryDeduplication: false },
     });
     const summary = data?.getTeamMemberTokenUsageSummary as TokenUsageRunSummary | undefined;
     if (!summary) return null;
@@ -473,13 +450,11 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
     const memberAddress = normalizedId(input.memberAddress);
     const agentRunId = normalizedId(input.agentRunId);
     if (!orgRunId || !memberAddress || !agentRunId) return null;
-    requestedRuns.add(agentRunId);
     const client = getApolloClient();
     const { data } = await client.query({
       query: GET_AGENT_ORG_MEMBER_TOKEN_USAGE_SUMMARY,
       variables: { orgRunId, memberAddress, agentRunId },
       fetchPolicy: 'network-only',
-      context: { queryDeduplication: false },
     });
     const summary = data?.getAgentOrgMemberTokenUsageSummary as TokenUsageRunSummary | undefined;
     if (!summary || summary.runId !== agentRunId || summary.rootTeamRunId !== null) {
@@ -489,17 +464,23 @@ export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
     return getRunSummary(agentRunId);
   }
 
+  const hasAnyUsage = computed(() => Object.keys(runSummaries).length > 0
+    || Object.keys(standaloneRunSummaries).length > 0
+    || Object.keys(teamAggregateEntries).length > 0
+    || Object.keys(teamMemberSummaries).length > 0);
+
   return {
+    ...compactionMarks,
     getRunTps: throughput.getRunTps,
+    hasAnyUsage,
     getRunSummary,
     getStandaloneRunSummary,
     getTeamMemberSummary,
     getTeamSummary,
+    getTeamRunSummaryState,
     getTeamRunSummaryHydrationGeneration,
-    isRunSummaryInUse,
-    isStandaloneRunSummaryInUse,
-    isTeamMemberSummaryInUse,
-    requireTeamRunSummaryRefresh,
+    needsAgentRunSummaryHydration,
+    needsTeamMemberSummaryHydration,
     needsTeamRunSummaryHydration,
     upsertRecordBackedAgentRunSummary,
     upsertRecordBackedStandaloneRunSummary,

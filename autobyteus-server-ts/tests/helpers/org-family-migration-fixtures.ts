@@ -33,17 +33,11 @@ export const writeNestedRoot = async (memory: string, id = "org") => {
   await putOrgFixture(path.join(source, "team_communication_messages.json"), { schemaVersion: 1, rootTeamRunId: id, messages: [] });
   return { source, target };
 };
-/** Each test owns a new DB with the token schema used at startup. Never uses the process DB. */
+/** Each test owns a new DB with only released token tables. Never uses the process DB. */
 export const createOrgMigrationFixture = async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "org-token-implementation-")), memory = path.join(root, "memory");
   const client = new PrismaClient({ datasources: { db: { url: `file:${path.join(root, "tokens.sqlite")}` } } });
-  for (const name of [
-    "20260819090000_add_token_usage_run_records",
-    "20260822090000_add_token_usage_analytics",
-    "20260923130000_add_claude_sdk_usage_state",
-    "20261009120000_token_meter_context_readings",
-    "20261219120000_token_usage_compacted_since_latest_prompt",
-  ]) {
+  for (const name of ["20260819090000_add_token_usage_run_records", "20260822090000_add_token_usage_analytics", "20260923130000_add_claude_sdk_usage_state", "20261009120000_token_meter_context_readings"]) {
     const ddl = await fs.readFile(path.resolve("prisma/migrations", name, "migration.sql"), "utf8");
     for (const statement of ddl.split(";").filter((part) => part.trim())) await client.$executeRawUnsafe(statement);
   }

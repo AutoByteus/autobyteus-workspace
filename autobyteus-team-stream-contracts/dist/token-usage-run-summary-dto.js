@@ -2,7 +2,7 @@ import { z } from "zod";
 import { nonEmptyStringSchema, nullableFiniteNumberSchema, nullableNonEmptyStringSchema, } from "./schema-helpers.js";
 const nonNegativeSafeIntegerSchema = z.number().int().nonnegative().safe();
 const nullableNonNegativeSafeIntegerSchema = nonNegativeSafeIntegerSchema.nullable();
-const tokenUsageUnitPriceSummaryDtoSchema = z.object({
+export const tokenUsageUnitPriceSummaryDtoSchema = z.object({
     status: z.enum([
         "single",
         "mixed",
@@ -13,7 +13,7 @@ const tokenUsageUnitPriceSummaryDtoSchema = z.object({
     ]),
     price_per_million: nullableFiniteNumberSchema,
 }).strict();
-const tokenUsageUnitPricesDtoSchema = z.object({
+export const tokenUsageUnitPricesDtoSchema = z.object({
     standard_input: tokenUsageUnitPriceSummaryDtoSchema,
     cache_read_input: tokenUsageUnitPriceSummaryDtoSchema,
     cache_creation_input: tokenUsageUnitPriceSummaryDtoSchema,
@@ -69,7 +69,6 @@ export const tokenUsageRunSummaryDtoSchema = z.object({
     pricing_policy_key: nullableNonEmptyStringSchema,
     selected_pricing_tier_id: nullableNonEmptyStringSchema,
     unit_prices: tokenUsageUnitPricesDtoSchema,
-    compacted_since_latest_prompt: z.boolean(),
     latest_prompt_tokens: nullableNonNegativeSafeIntegerSchema,
     effective_context_window_tokens: nullableNonNegativeSafeIntegerSchema,
     context_window_usage_percent: nullableFiniteNumberSchema,

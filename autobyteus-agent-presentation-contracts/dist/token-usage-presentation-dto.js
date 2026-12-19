@@ -47,7 +47,6 @@ export const agentTokenUsageRunSummarySchema = z.object({
         output: unitPrice,
         reasoning_output: unitPrice,
     }).strict(),
-    compacted_since_latest_prompt: z.boolean(),
     latest_prompt_tokens: nonNegativeInteger.nullable(),
     effective_context_window_tokens: nonNegativeInteger.nullable(),
     context_window_usage_percent: finiteNumberSchema.nullable(),
