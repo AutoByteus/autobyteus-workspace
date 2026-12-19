@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-002
+- Current solution revision ID: SR-003 (after ARCH-REV-001)
 - Approved requirements baseline: SR-001, approved by the Solution Designer within the direction (user informed, 2026-12-19)
 - Behavior-defining supplements: None
 - User approval of the design: `Not required`
@@ -32,7 +32,9 @@ Compaction and the meter are two independent problems that share only the moment
 | --- | --- | --- | --- | --- |
 | Probe | `probes/README.md` | Failing cases compact with the limit at the trigger | D-1 | Real provider count may differ (R-001) |
 | Probe | `probes/README.md` | One seen-set per stream makes both orders right | D-4 | - |
-| Code | `compaction-threshold-gate.ts:62-100` | After a success, a first reading at or above the trigger suppresses further proactive attempts | D-1 cannot loop | - |
+| Code | `compaction-threshold-gate.ts:62-100` | After a success, a first reading at or above the trigger suppresses further proactive attempts; one just below it makes the gate ready again | D-1 is guarded: no repeat without a reading below the trigger in between | With a low configured trigger, compactions can come close together (Key Tradeoffs) |
+| Code | `useTokenUsageWorkspaceScope.ts:24,86-100`, `teamMemberStreams.ts` | A delegated Team's member card reads the run summary, fed by the member's own agent stream with a `teamMember` subject | D-6 follows the projection, not the subject kind | - |
+| Code | `tokenUsageMeterStore.ts:360-384,386-415`; scope watcher `:176-190` | A roll-up asked for during a running read gets that read's older answer; a Team total read starts only when its state or generation changes | D-6: reads repeat when asked again | - |
 | Code | `token-usage-run-record-state.ts` `applyTokenUsageContribution` | It merges runtime, model and quality identity of every observation it applies | D-5: the compaction fact does not go through it | - |
 | Code | `autobyteus-stream-event-converter.ts:180` | Native `observed_at` is the emission time, not the pipeline time | D-5: the fact does not move `latestObservation` | - |
 | Code | `claude-session-token-usage.ts:80` | Claude's turn-end result carries no reading | D-5: "cleared by the next reading" | - |
@@ -47,7 +49,7 @@ Compaction and the meter are two independent problems that share only the moment
 | D-3 | A failed summary attempt logs the validation message of `invalid_summary` |
 | D-4 | One seen-set per stream entry point; TPS recorded on the first delivery only; a Team event that adds nothing leaves the Team total alone |
 | D-5 | "Compacted since the latest reading" is a stored fact of the run's usage record, written by the server |
-| D-6 | The stream that feeds a card reads its loaded summaries again after a (re)connect |
+| D-6 | After each snapshot, a stream has the projections it feeds read again, where the page uses them (loaded, or asked for and failed). A read asked for while one runs is repeated after it |
 
 ## Change Scope (Mandatory)
 
@@ -71,7 +73,7 @@ Compaction and the meter are two independent problems that share only the moment
 | UC-004 | Changed | call → fold → agent and Team stream → one seen-set → first projection only | Each entry point updates its own projection | DS-003 |
 | UC-005 | Passing through | call → fold → agent/Org stream → run summary → (standalone) roll-up fetch | Same | DS-003 |
 | UC-006 | Changed | compaction status on the member's stream → page mark | compaction status → usage record → summary → every card | DS-004 |
-| UC-007 | Changed | reconnect → snapshot → file changes only | reconnect → snapshot → also the loaded summaries | DS-005 |
+| UC-007 | Changed | reconnect → snapshot → file changes only | reconnect → snapshot → also the summaries in use, by the projection the stream feeds | DS-005 |
 | UC-008 | Changed | attempt fails → code in the log | code and the failed check | DS-006 |
 
 ## Relevant Supplemental Task Artifacts
@@ -103,7 +105,7 @@ Compaction and the meter are two independent problems that share only the moment
 | --- | --- | --- | --- | --- | --- |
 | Usage record of an agent run | `token_usage_run_records` | `compacted_since_latest_prompt` BOOLEAN NOT NULL DEFAULT false | A compaction completed after the latest reading, so the reading is from before it | The usage fold | Summary builder |
 | Run summary | Agent presentation and Team stream contracts; GraphQL `TokenUsageRunSummary` (`compactedSinceLatestPrompt`) | `compacted_since_latest_prompt`, required boolean | Same | Summary builder | Web mapper, panel |
-| Usage observation | Inside the server; on the wire an ordinary `TOKEN_USAGE_UPDATED` | `ingestion_kind: "compaction_completed"` | A compaction of this run completed. `reports_model_call: false`, no tokens, no reading, `output_throughput: null` | Enrichment transformer | Usage fold |
+| Usage observation | Inside the server; on the wire an ordinary `TOKEN_USAGE_UPDATED` | `ingestion_kind: "compaction_completed"` | A compaction of this run completed. `reports_model_call: false`, no tokens, no reading, `output_throughput: null`, `turn_id` of the compaction event | Enrichment transformer | Usage fold |
 
 - Identities: one record per `run_id`. The observation's `idempotency_key` and `usage_event_id` are `<run_id>:compaction_completed:<operation>`; the operation is `compaction_operation_id` (native) or `provider_event_id`, else `boundary_key` (Claude). Without any, no observation is made.
 - Invariants and lifecycle: false for a new record. True only when the record has a reading. An applied non-null reading sets it false. Nothing else changes it. Setting it changes only `revision`, `persistedAt`, the digests and the field itself: not totals, cost, counts, quality flags, identities, `latestObservation` or the reading.
@@ -185,7 +187,20 @@ Compaction and the meter are two independent problems that share only the moment
 
 ## Bounded Local / Internal Spines
 
-- DS-005, at `AgentStreamingService` (standalone run), `TeamStreamingService` (its members and total), `agentOrgStreamingService` (its members): `snapshot applied → rereadLoadedTokenUsage → GraphQL → store (higher revision wins)`
+- DS-005, at each stream service: `snapshot applied → tokenUsageReconnectRead → store read → GraphQL → store (higher revision wins)`
+
+| Stream | Projection it feeds | Read again after its snapshot | Cards |
+| --- | --- | --- | --- |
+| Agent stream, every subject except `peerRun` | run summary | the run's summary (by run ID, also for a member) | delegated agent; **member of a delegated Team**; shown Org member |
+| Agent stream, subject `run` | also the standalone roll-up | the roll-up | standalone run |
+| Team stream | Team member summaries, Team total | its members' summaries; the total is marked for a new read | Team member, Team table and total |
+| Org stream | run summaries of its members | its members' run summaries | Org member, Org Team table |
+
+  "In use" means loaded, or asked for before (its first read may have failed with the connection). What was never asked for is not read: a page whose Token tab was never opened reads only what live events loaded.
+
+  A read that is running when the snapshot arrives started before it, so its answer can be old:
+  - run and member summaries: a second read runs; the higher revision wins.
+  - roll-up and Team total share one read at a time: when asked again during it, the read is repeated after it ends, also when it ended with an error. Without a new ask, an error ends it as today.
 - DS-006, at `CompactionSummarizer.attempt`: `parse fails → observation with the check's message → reporter log`
 
 ## Spine Narratives (Mandatory)
@@ -196,7 +211,7 @@ Compaction and the meter are two independent problems that share only the moment
 | DS-002 | The gate owns "when again": it computes `min(observed + ceil(0.10·T), input budget)`. The coordinator stores it and returns it; the executor only words it | episode, outcome | Coordinator | - |
 | DS-003 | The server saves and numbers every summary. Each page entry point drops only its own repeats and feeds its own projection; the revision keeps order | summary, revision | Accumulator, store | TPS |
 | DS-004 | A completed native or Claude compaction becomes one observation in the usage stream, right after the status event. The fold sets the fact; the next reading clears it | record | Accumulator | - |
-| DS-005 | After a snapshot, summaries already loaded are read again; what is not loaded is read when a card needs it, as today | summary | Stream service | - |
+| DS-005 | After a snapshot, the summaries the page uses and this stream feeds are read again. What was never used is read when a card needs it, as today | summary | Stream service (when), meter store (how) | - |
 | DS-006 | The fixed text of the failed check goes to the log | attempt | Summarizer | privacy |
 
 ## Spine Actors / Main-Line Nodes
@@ -237,11 +252,12 @@ foldTokenUsageObservation and token-usage-run-record-state.ts (existing, modifie
 - Holds or writes: the record, through the accumulator's transaction
 
 tokenUsageMeterStore (autobyteus-web/stores/tokenUsageMeterStore.ts; existing, modified)
-- Holds: run summaries, Team member summaries, Team totals, TPS. After: two seen-sets; no compaction marks
+- Holds: run summaries, Team member summaries, Team totals, TPS. After: two seen-sets; the keys of summaries asked for; no compaction marks
+- Decides: after: repeats a roll-up or Team total read that was asked for again while it ran
 - Does not own: when to read again after a reconnect (stream services), the compaction fact (server)
 
 tokenUsageReconnectRead.ts (autobyteus-web/services/agentStreaming/; planned)
-- Decides: which loaded summaries one connected stream reads again
+- Decides: which projections one connected stream has read again
 - Holds: nothing
 - Used by: the three stream services, DS-005
 ```
@@ -283,7 +299,8 @@ tokenUsageReconnectRead.ts (autobyteus-web/services/agentStreaming/; planned)
 | 1 | "This event was seen" | one set, two projections | `Separate owners` | Each stream can repeat its own events; a change to Team delivery touches only the Team set | Two sets |
 | 1 | "The event adds nothing to totals" | server `tokenUsageObservationContributes`; Team total in the store | `Separate owners` | The page decides only about its provisional sum, from the event's own zero delta | Condition in `applyTeamTokenUsage` |
 | 2 | Upper limit of a result | planner target; validator | `Separate owners` | A goal for what to keep, and a limit for what is useful; the target formula can change alone | Validator uses the trigger |
-| 2 | None new | - | - | - | - |
+| 2 | "This total must be read again" | live event; reconnect | `One owner` | The store's generation; both raise it | `requireTeamRunSummaryRefresh` |
+| 3 | None new | - | - | - | - |
 
 ## Ownership Boundaries
 
@@ -324,8 +341,11 @@ Collaborators arrive as today. New process-wide bindings: `None`. Check: `pnpm c
 | `settleFailedAttempt(...)` | failed operation | settle and say what is next | operation + execution turn | Returns an object, not a string |
 | `compactionCompletedObservationOf(event, runtimeKind)` | one compaction event | observation payload or null | run + operation | Null for other runtimes and phases |
 | `recordCompactionSinceLatestPrompt(record)` | usage record | sets the fact, revision + 1 | run | In `token-usage-run-record-state.ts` |
-| `requireTeamRunSummaryRefresh(teamRunId)` | Team total | marks a loaded total for a new read | team run | Store action |
-| `rereadLoadedTokenUsage(subjects)` | loaded summaries | reads them again | `AgentRunReadSubject[]` | Skips what is not loaded and `peerRun` |
+| `requireTeamRunSummaryRefresh(teamRunId)` | Team total | For a total in use: sets `refresh_required` **and** raises `liveGeneration`, so the scope's watcher starts a read and a running read repeats. With no entry yet (its first read failed) it creates one with an empty summary. Never used: nothing | team run | Store action |
+| `isRunSummaryInUse(runId)`, `isStandaloneRunSummaryInUse(runId)`, `isTeamMemberSummaryInUse(identity)` | one summary | loaded or asked for | run; team run + agent run | Store getters |
+| `rereadAgentStreamUsage(subject)` | an agent stream's projections | run summary; for `run` also the roll-up; `peerRun` nothing | `AgentRunReadSubject` | In `tokenUsageReconnectRead.ts`; a failed read is logged and keeps the old value |
+| `rereadTeamStreamUsage(teamRunId, agentRunIds)` | a Team stream's projections | member summaries, then `requireTeamRunSummaryRefresh` | team run, agent runs | Same file |
+| `rereadOrgStreamUsage(agentRunIds)` | an Org stream's projection | run summaries | agent runs | Same file |
 
 ## Interface Boundary Check
 
@@ -407,12 +427,12 @@ Web (`autobyteus-web/`)
 
 | Path | Change | Responsibility / What Changes |
 | --- | --- | --- |
-| `stores/tokenUsageMeterStore.ts` | Modify | D-4; `requireTeamRunSummaryRefresh`; marks API removed |
+| `stores/tokenUsageMeterStore.ts` | Modify | D-4; D-6: summaries in use, `requireTeamRunSummaryRefresh`, repeated roll-up and Team total reads; marks API removed |
 | `stores/tokenUsageCompactionMarks.ts` | Remove | Replaced by the summary field |
 | `services/agentStreaming/handlers/agentStatusHandler.ts` | Modify | Mark call removed |
 | `services/agentStreaming/tokenUsageReconnectRead.ts` | Add | D-6 |
-| `services/agentStreaming/agentStreamSnapshotApplication.ts` | Modify | Re-read for a `run` subject |
-| `services/agentStreaming/TeamStreamingService.ts`, `services/agentOrgExecution/agentOrgStreamingService.ts` | Modify | Re-read of the root's members after its snapshot; Team total refresh |
+| `services/agentStreaming/agentStreamSnapshotApplication.ts` | Modify | `rereadAgentStreamUsage` with its read subject |
+| `services/agentStreaming/TeamStreamingService.ts`, `services/agentOrgExecution/agentOrgStreamingService.ts` | Modify | `rereadTeamStreamUsage` / `rereadOrgStreamUsage` after the root's snapshot |
 | `components/workspace/usage/TokenUsageMeterPanel.vue` | Modify | Note from the summary |
 | `types/tokenUsageMeter.ts`, `services/agentStreaming/tokenUsageRunSummaryMapper.ts`, `stores/tokenUsageTeamAggregate.ts`, `graphql/queries/token_usage_meter_queries.ts`, `generated/graphql.ts`, `tests/e2e/fixtures/token-meter-tps.page.vue` | Modify | The field |
 | `stores/tokenUsageThroughput.ts`, `composables/useTokenUsageWorkspaceScope.ts`, `services/agentStreaming/handlers/tokenUsageHandler.ts`, localization | Keep | - |
@@ -462,9 +482,9 @@ Existing folders, unchanged depth. The two new files sit beside the files that u
 
 ## Key Tradeoffs
 
-- The limit at the trigger can accept a result that leaves little room. Keeping such a result is better than keeping the full history, and the gate stops a loop.
+- The limit at the trigger can accept a result that leaves little room. Then one of two things follows. A first reading at or above the trigger suppresses further proactive attempts (and is reported). A first reading just below it makes the gate ready, so the next compaction can come soon. At the default trigger the planned size is far below the trigger. With a low configured trigger the target is only 10 % below it, so long summaries can bring compactions close together. Each one still replaces history, which is better than rejecting the result and keeping everything.
 - The fact is a stored column instead of page state: one small migration, and the note is right in every window.
-- After a reconnect of a Team stream, one small read per loaded member.
+- After a reconnect of a Team or Org stream, one small read per member in use.
 
 ## Risks
 
@@ -480,9 +500,10 @@ Existing folders, unchanged depth. The two new files sit beside the files that u
 | UC-004, both orders, a repeat, a late older event | `Fixed` | A late copy would have set an old TPS: recorded on the first delivery only |
 | UC-005, standalone roll-up, Org member | `Pass` | The revision moves, the roll-up is fetched again |
 | UC-006, native, Claude, reload, no reading, repeat, member not shown | `Fixed` | The provisional Team total would have become "mixed": empty events leave it alone |
-| UC-007, standalone, Team, Org; failed read | `Fixed` | Only the shown member was covered first: the root streams read all their loaded members |
+| UC-007, by card: standalone; delegated agent; delegated Team's member (from a run and from an Org); Team member; Team total; Org direct agent; Org Team member | `Fixed` | The rule followed the subject kind and missed the delegated Team's member (AR-001). Now it follows the projection |
+| UC-007, by read state when the snapshot arrives: current; failed; running and answering old; running and failing later; first read failed | `Fixed` | Setting the state alone started no read after a failed one (AR-002); the roll-up shared a running read's old answer; a failing read dropped a newer ask |
 | UC-008 | `Pass` | Check texts hold only fixed words and heading names |
-| Overlap check | `Pass` | Settled in pass 2 |
+| Overlap check | `Pass` | Settled in pass 3 |
 | Dependencies, inventory, removals | `Pass` | - |
 
 ## Guidance For Implementation
@@ -490,4 +511,7 @@ Existing folders, unchanged depth. The two new files sit beside the files that u
 - Reproduction to start from: `probes/README.md` (both probes; the fixes must turn them right).
 - The regression over successive turns must lower the observed size after a success (the probe does not), so use a scripted model whose reported prompt follows the real request.
 - Report the refresh time of AC-008 from the running app: from the next call's completion to the card's change, for a Team member and a standalone run.
+- The same regression also runs with a low configured trigger, where the target is the trigger minus 10 %.
+- AC-009's web spec covers each card and each read state of the two UC-007 walk rows.
+- `pnpm check:module-cycles` lists `agent-execution/events → runtime-management` for the new observation builder; the architecture review accepted it (`runtime-kind-enum.ts` imports nothing).
 - No paid provider call, no live data.

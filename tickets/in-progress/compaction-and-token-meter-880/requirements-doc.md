@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-003 (requirements baseline SR-001)
 - Package identifier: `compaction-and-token-meter-880`
 - Request / ticket: autobyteus-880, Project AutoByteus
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -96,7 +96,7 @@ None.
 | AC-006 | REQ-005, REQ-008 | UC-004 | One model call's event arrives on the member's stream and on the Team stream, in each order, and once more repeated | Member card and run show the new reading; the Team total counts it once | An older event arriving late changes no reading | Store spec, then the running app |
 | AC-007 | REQ-006 | UC-006 | A native (and a Claude) compaction completes | Card: old value and note. After a page reload: the same. In a window where the member was not shown: the same | No reading yet: no note | Server and panel specs, then the running app |
 | AC-008 | REQ-006 | UC-004, UC-005, UC-006 | The next model call after the compaction completes | The note goes and the new value shows by itself, for a Team member and a standalone run; the measured delay is reported | - | Running app, scripted model |
-| AC-009 | REQ-007 | UC-007 | Model calls complete while the page is disconnected | After the reconnect the card and the Team total match the server without a reload | The read fails: the old value stays, the next call corrects it | Web spec, then the running app |
+| AC-009 | REQ-007 | UC-007 | Model calls complete while the page is disconnected | After the reconnect the card and the Team total match the server without a reload, for every kind of card: standalone run, Team member, Org member, delegated agent on this node and member of a delegated Team; also when a read had failed or was running at the disconnect | The new read fails: the old value stays, the next call corrects it | Web spec, then the running app |
 | AC-010 | REQ-008 | UC-006 | A database with existing usage records; then a compaction | Records keep every value after the upgrade; a compaction changes no total, cost, report count or analytics row | A repeated compaction event changes nothing | Server spec and migration check |
 
 ## UI, Interaction, And Experience Requirements
@@ -139,7 +139,7 @@ None.
 
 | ID | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEC-001 | How to stop throwing away good results | Cause of the failure | (a) accept below the trigger; (b) a larger reserve; (c) summarize or plan again in the same operation | (b) keeps less history every time and still fails for a longer summary. (c) pays for another summary to save about 1 % of the target. (a) removes the cause, and a result just under the trigger is already protected from a loop by the existing rule after a success. Choose (a) | Solution Designer | Decided |
+| DEC-001 | How to stop throwing away good results | Cause of the failure | (a) accept below the trigger; (b) a larger reserve; (c) summarize or plan again in the same operation | (b) keeps less history every time and still fails for a longer summary. (c) pays for another summary to save about 1 % of the target. (a) removes the cause. A result that still reads at or above the trigger is held back by the existing rule after a success; one just below it can be compacted again soon, and each time it still makes room. Choose (a) | Solution Designer | Decided |
 | DEC-002 | Retry at once after a failure above the trigger? | Asked in the Task | Wait for growth (today); retry at once | Right after a failure the history is nearly the same, so a retry would mostly fail again, at full cost and delay. There are still 174,349 tokens between the trigger and the hard limit, and at most three attempts fit before it. Keep the wait, show it | Solution Designer | Decided |
 | DEC-003 | Where the next attempt is shown | Users | In the failure text; a new card field or countdown | The text reaches the card, the error, the phone and stored history without a new contract. Choose the text | Solution Designer | Decided |
 | DEC-004 | The note after a reload | `token-meter-accuracy` AC-012 accepted no note then | Keep it in the page; keep it on the server | Since then Team members have their own streams, so a page often misses the event, and this Task asks for the distinction whenever the reading is old. Choose the server. It replaces that part of AC-012; "keep showing the previous value" stays | Solution Designer | Decided |

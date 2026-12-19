@@ -11,7 +11,7 @@
 - Finalization target: `origin/personal`
 - Bootstrap result: worktree created, `pnpm install --frozen-lockfile --prefer-offline` and `nuxt prepare` succeeded
 - Bootstrap blocker: None
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-003
 - Authorities read: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`; root `DESIGN.md`, `TESTING.md` (2026-12-19)
 - Investigation status: complete for requirements and design
 
@@ -103,3 +103,5 @@
 - **Both web intakes** receive the saved summary inside the event; Org members and standalone runs use the agent stream only.
 - **Contracts** for summaries are strict Zod objects in two packages with committed `dist`; app and server versions always match (`DESIGN.md` rule 9), so a new field is a clean cut.
 - **Reconnect:** `applyAgentStreamSnapshot` is the one place that replaces a view after a connect; it already re-reads file changes by `AgentRunReadSubject`.
+- **Which card reads what (Read, SR-003):** Team member → Team member summary (Team stream); standalone run → roll-up, refetched when its run summary's revision moves (agent stream); every other card, the member of a delegated Team included → run summary (agent stream, for an Org's members also the Org stream).
+- **Reads that meet a disconnect (Read, SR-003):** a failed first read is not repeated; `fetchStandaloneRunSummary` gives a newer ask the running read's answer; the Team total is read again only when its state or generation changes, and not at all when the running read fails.
