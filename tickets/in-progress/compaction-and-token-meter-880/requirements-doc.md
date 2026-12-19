@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-006
 - Package identifier: `compaction-and-token-meter-880`
 - Request / ticket: autobyteus-880, Project AutoByteus
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-19
-- Approved by and reference: SR-001: `Solution Designer within the direction (user informed)`, 2026-12-19. REQ-001 as changed in SR-004: `User`, in this conversation, 2026-12-19: "Whatever summary you get then you just use that summary."
-- Exact approved requirements baseline / solution revision: SR-004 (SR-001 with REQ-001 changed)
+- Approved by and reference: SR-001: `Solution Designer within the direction (user informed)`, 2026-12-19. REQ-001 as changed in SR-004: `User`, in this conversation, 2026-12-19: "Whatever summary you get then you just use that summary." REQ-009 (SR-006): `User`, in this conversation, 2026-12-19: "We need to release a new beta for this ticket."
+- Exact approved requirements baseline / solution revision: SR-006 (SR-001 with REQ-001 changed and REQ-009 added)
 - Behavior-defining supplements and their approved versions: None
 
 ## Problem And Desired Outcome
@@ -32,6 +32,7 @@
 | UC-006 | User | Looks at the card after a completed compaction, before the next model call | The old value with the note that it updates on the next call | The run has no reading yet → no value and no note | Changed | The note is missing after a reload and for a member not shown at the time (Read) | The note is there in every window, also after a reload, until the next reading | Supported Normal Scenario; the Task |
 | UC-007 | User | The connection drops and comes back while the agent works | The card catches up by itself | The reload of the value fails → the old value stays, the next call updates it | Changed | Stays old until the next call (Read) | Catches up on reconnect | Supported Normal Scenario; "without manual reload" |
 | UC-008 | Operational | Someone investigates a compaction whose summary replies were invalid | The server log names the failed check | - | Changed | Only `invalid_summary` (Measured) | The log names the failed check, without conversation text | Supported Normal Scenario; this Task met it |
+| UC-009 | Operational | The ticket is finished and merged | A new beta with this change is released → beta users can update to it | A release check fails → no release until it is resolved | New | No current supported behavior for this ticket | A new beta is released | Supported Normal Scenario; the user's request |
 
 ### Rejected Or Unclear Scenarios
 
@@ -43,7 +44,7 @@
 
 ### In Scope
 
-UC-001, UC-002, UC-004, UC-006, UC-007, UC-008.
+UC-001, UC-002, UC-004, UC-006, UC-007, UC-008, UC-009.
 
 ### Out Of Scope
 
@@ -83,6 +84,7 @@ None.
 | REQ-006 | After a completed native or Claude compaction the card keeps the previous reading with the note "Compacted — updates on the next model call" until the next reading, in every window and after a reload or app restart | UC-006 | High | "Distinguish last measured prompt from current post-compaction context" | N/A | Task; DEC-004 |
 | REQ-007 | After a reconnect the card and the Team total show the server's current values without a reload | UC-007 | High | "Without manual reload" | N/A | Task |
 | REQ-008 | Token totals, cost, report counts and analytics are the same with and without the compaction fact, and existing records keep all their values | UC-004, UC-006 | High | "Preserves cumulative usage/cost" | N/A | Task |
+| REQ-009 | After the ticket passed its validation and is merged into `personal`, a new **beta** that contains it is released as `RELEASE.md` describes. Not a stable release | UC-009 | High | The user wants the fix in a beta | N/A | User; DEC-005 |
 
 ## Acceptance Criteria
 
@@ -98,6 +100,7 @@ None.
 | AC-008 | REQ-006 | UC-004, UC-005, UC-006 | The next model call after the compaction completes | The note goes and the new value shows by itself, for a Team member and a standalone run; the measured delay is reported | - | Running app, scripted model |
 | AC-009 | REQ-007 | UC-007 | Model calls complete while the page is disconnected | After the reconnect the card and the Team total match the server without a reload, for every kind of card: standalone run, Team member, Org member, delegated agent on this node and member of a delegated Team; also when a read had failed or was running at the disconnect | The new read fails: the old value stays, the next call corrects it | Web spec, then the running app |
 | AC-010 | REQ-008 | UC-006 | A database with existing usage records; then a compaction | Records keep every value after the upgrade; a compaction changes no total, cost, report count or analytics row | A repeated compaction event changes nothing | Server spec and migration check |
+| AC-011 | REQ-009 | UC-009 | The change is merged and the release guide's checks pass | A new beta is published from a state that contains this ticket, with the checks and artifacts `RELEASE.md` names | A failed check or job is triaged as the guide says; the result names what is missing | Release report |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -143,6 +146,7 @@ None.
 | DEC-002 | Retry at once after a failure above the trigger? | Asked in the Task | Wait for growth (today); retry at once | Right after a failure the history is nearly the same, so a retry would mostly fail again, at full cost and delay. There are still 174,349 tokens between the trigger and the hard limit, and at most three attempts fit before it. Keep the wait, show it | Solution Designer | Decided |
 | DEC-003 | Where the next attempt is shown | Users | In the failure text; a new card field or countdown | The text reaches the card, the error, the phone and stored history without a new contract. Choose the text | Solution Designer | Decided |
 | DEC-004 | The note after a reload | `token-meter-accuracy` AC-012 accepted no note then | Keep it in the page; keep it on the server | Since then Team members have their own streams, so a page often misses the event, and this Task asks for the distinction whenever the reading is old. Choose the server. It replaces that part of AC-012; "keep showing the previous value" stays | Solution Designer | Decided |
+| DEC-005 | Release | The Task allows no release without separate approval | - | The user asked for it: "We need to release a new beta for this ticket." This approves one beta release for this ticket. It approves no stable release, no change to live data and no paid provider test | User | Decided |
 
 ## Traceability
 
@@ -156,6 +160,7 @@ None.
 | REQ-006 | UC-006 | AC-007, AC-008 | - |
 | REQ-007 | UC-007 | AC-009 | - |
 | REQ-008 | UC-004, UC-006 | AC-006, AC-010 | - |
+| REQ-009 | UC-009 | AC-011 | `RELEASE.md` |
 
 ## Architecture Phase Input
 

@@ -9,6 +9,7 @@
 | SR-003 | Design | ARCH-REV-001, round 1, `design-review-report.md` | AR-001, AR-002, AR-003 | Ready (review: Fail, `Design Impact`) | Ready | D-6; UC-007, REQ-007, AC-009; wording of DEC-001 | Reconnect rule by projection and read state; wording about D-1 |
 | SR-004 | Mixed | User in the conversation, 2026-12-19 | N/A | Ready (round 2 in review) | Approved / Ready | UC-001, REQ-001, AC-001, DEC-001; D-1 | No size limit for the summary |
 | SR-005 | Design | ARCH-REV-002, round 2 (on SR-003) | AR-004, AR-005 | Ready (review: Fail, `Design Impact`) | Ready | UC-007, AC-009; removal plan | Null Team total entry; dead code listed |
+| SR-006 | Requirements | User in the conversation, 2026-12-19 | N/A | Approved (SR-004) | Approved | UC-009, REQ-009, AC-011, DEC-005 | A beta release is part of the ticket |
 
 ## Revision Entries
 
@@ -75,3 +76,12 @@
 - Intended behavior changed: `No`
 - Task size and risk: unchanged, `Large`, `High`
 - Next action: architecture review, round 3, covering SR-004 and SR-005
+
+### SR-006 — A beta release is part of the ticket
+
+- Phase and classification: Requirements, `Refinement` by the user
+- Trigger: the user: "We need to release a new beta for this ticket."
+- Change: UC-009, REQ-009, AC-011 and DEC-005 added. The Task's rule "no release without separate approval" is met for one beta release
+- Intended behavior of the software changed: `No`. Design, its review (ARCH-REV-003), the implementation and the code review are not affected
+- Task size and risk: unchanged, `Large`, `High`
+- Next action: the delivery engineer releases the beta after the merge

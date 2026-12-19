@@ -18,7 +18,7 @@
 
 ## Constraints
 
-No live run edits, private traces, publication, release, live data change, paid provider test or model substitution without separate approval. The Task's screenshots are private and are not copied here.
+No live run edits, private traces, publication, release, live data change, paid provider test or model substitution without separate approval. One beta release after the merge is approved by the user (REQ-009, DEC-005). The Task's screenshots are private and are not copied here.
 
 ## Open Risks
 
