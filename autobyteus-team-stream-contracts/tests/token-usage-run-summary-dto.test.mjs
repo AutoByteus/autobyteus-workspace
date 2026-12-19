@@ -48,6 +48,7 @@ const summary = (overrides = {}) => ({
     output: { status: 'single', price_per_million: 30 },
     reasoning_output: { status: 'single', price_per_million: 30 },
   },
+  compacted_since_latest_prompt: true,
   latest_prompt_tokens: 200,
   effective_context_window_tokens: 128_000,
   context_window_usage_percent: 0.15625,
@@ -134,6 +135,8 @@ test('carries the summary revision and compaction threshold and keeps unknown ke
     context_compaction_threshold_tokens: 967_000,
   }));
   assert.equal(parsed.revision, 42);
+  assert.equal(parsed.compacted_since_latest_prompt, true);
+  assert.throws(() => tokenUsageRunSummaryDtoSchema.parse(summary({ compacted_since_latest_prompt: undefined })));
   assert.equal(parsed.context_compaction_threshold_tokens, 967_000);
   const { revision: _revision, ...withoutRevision } = summary();
   assert.throws(() => tokenUsageRunSummaryDtoSchema.parse(withoutRevision));
