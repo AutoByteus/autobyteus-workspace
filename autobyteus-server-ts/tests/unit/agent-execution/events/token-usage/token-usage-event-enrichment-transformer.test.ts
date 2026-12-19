@@ -81,6 +81,34 @@ const trustedPriceProvider = {
 } as unknown as TokenPriceConfigProvider;
 
 describe('TokenUsageEventEnrichmentTransformer', () => {
+  it.each([
+    [RuntimeKind.AUTOBYTEUS, { phase: 'completed', compaction_operation_id: 'op' }, 'op'],
+    [RuntimeKind.CLAUDE_AGENT_SDK, { status: 'compacted', provider_event_id: 'op', boundary_key: 'key' }, 'op'],
+    [RuntimeKind.CLAUDE_AGENT_SDK, { status: 'compacted', boundary_key: 'key' }, 'key'],
+    [RuntimeKind.AUTOBYTEUS, { phase: 'failed', compaction_operation_id: 'op' }, null],
+    [RuntimeKind.AUTOBYTEUS, { phase: 'completed' }, null],
+    [RuntimeKind.CLAUDE_AGENT_SDK, { status: 'compacted' }, null],
+    [RuntimeKind.CODEX_APP_SERVER, { status: 'compacted', provider_event_id: 'op' }, null],
+    [RuntimeKind.GROK_BUILD, { status: 'compacted', provider_event_id: 'op' }, null],
+  ] as const)('emits a reading flag only for an identified completion: %s %j', async (runtimeKind, payload, operation) => {
+    const runId = runContext.runId;
+    const context = new AgentRunContext({ runId, runtimeContext: null, config: new AgentRunConfig({
+      ...runContext.config, runtimeKind,
+    }) });
+    const status = { eventType: AgentRunEventType.COMPACTION_STATUS, statusHint: null, runId,
+      payload: { ...payload, turn_id: 'turn' } };
+    const output = await new TokenUsageEventEnrichmentTransformer().transform({ runContext: context, events: [status] });
+    expect(output[0]).toBe(status);
+    expect(output).toHaveLength(operation ? 2 : 1);
+    if (!operation) return;
+    const id = runId + ':compaction_completed:' + operation;
+    expect(output[1]).toMatchObject({ eventType: AgentRunEventType.TOKEN_USAGE_UPDATED, runId, payload: {
+      usage_event_id: id, idempotency_key: id, run_id: runId, root_team_run_id: 'team-run-1', turn_id: 'turn',
+      runtime_kind: runtimeKind, reports_model_call: false, ingestion_kind: 'compaction_completed',
+      latest_prompt_tokens: null, output_throughput: null, quality_flags: [], reported_total_tokens: null,
+    } });
+  });
+
   it('preserves SDK single/multiple/unknown identity through parser and actual context enrichment', async () => {
     const transformer = new TokenUsageEventEnrichmentTransformer();
     const row = (canonicalModel?: string) => ({ inputTokens: 10, outputTokens: 2,

@@ -171,6 +171,15 @@ The fold applies three rules:
 before token-meter-accuracy counted one report per turn; later increments count
 calls.
 
+On a completed native or Claude compaction, enrichment follows the status with a
+`compaction_completed` usage observation keyed by run and operation. If a reading
+exists, the fold sets `compacted_since_latest_prompt` on that row. This is neither
+a model call nor a new reading: no change to observation time, identity, quality,
+totals, pricing or daily facets. The next applied prompt reading clears it.
+GraphQL (`compactedSinceLatestPrompt`) and both stream summaries carry the flag;
+a standalone roll-up takes it from the host, like the reading. Earlier rows start
+with false (Prisma migration `20261219120000_token_usage_compacted_since_latest_prompt`).
+
 Every save advances the row's `revision`, including reading-only and zero-call
 saves. The run summary's `revision` is the sum of the summarized records'
 revisions (one row for an exact run; the members for Team and standalone

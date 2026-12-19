@@ -1,4 +1,4 @@
-import type { TokenUsageApiCostStatus, TokenUsageUpdatedPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
+import type { TokenUsageApiCostStatus } from "../../agent-execution/domain/agent-run-token-usage.js";
 import type { CacheState } from "./token-usage-component-basis.js";
 import type { DistinctValueSummary } from "./token-usage-distinct-value-summary.js";
 import type { TokenUsageCostTotals, TokenUsagePricingSummary, TokenUsageTokenTotals } from "./token-usage-accounting-summary.js";
@@ -48,6 +48,7 @@ export interface TokenUsageRunRecord {
   latestModelIdentifier: string | null;
   latestModelValue: string | null;
   identitySummary: TokenUsageIdentitySummary;
+  compactedSinceLatestPrompt: boolean;
   latestPromptTokens: bigint | null;
   effectiveContextWindowTokens: bigint | null;
   contextWindowUsagePercent: number | null;
@@ -56,7 +57,3 @@ export interface TokenUsageRunRecord {
   claudeSdkUsageStateJson: string | null;
   recentIdempotencyDigests: RecentTokenUsageIdentityDigest[];
 }
-
-export type TokenUsageFoldObservation = Readonly<{
-  payload: TokenUsageUpdatedPayload;
-}>;

@@ -5,7 +5,6 @@ import { TokenUsageComponentBasisResolver } from "./token-usage-component-basis-
 import {
   cumulativeSnapshotTokenFields,
   readCumulativeSnapshotSourceTokens,
-  type CumulativeSnapshotTokenRecord,
 } from "./cumulative-snapshot-reconciliation-metadata.js";
 import type { TokenUsageRunRecord } from "../domain/token-usage-run-record.js";
 import {
@@ -22,6 +21,7 @@ import {
 } from "../domain/token-usage-snapshot-checkpoint.js";
 import {
   applyTokenUsageContribution,
+  recordCompactionSinceLatestPrompt,
   createEmptyRunRecord,
 } from "./token-usage-run-record-state.js";
 import { reconcileClaudeSdkResult, recordClaudeSdkCall } from "./claude-sdk-model-usage-reconciler.js";
@@ -115,6 +115,13 @@ export const foldTokenUsageObservation = (input: {
   }
 
   let record = input.current;
+  if (payload.ingestion_kind === "compaction_completed") {
+    const zero = zeroTokenUsageContribution(payload);
+    if (record?.latestPromptTokens == null) {
+      return { kind: "SUPPRESSED", record, authoritativePayload: zero };
+    }
+    return changed(recordCompactionSinceLatestPrompt(record), zero);
+  }
   const nextOrdinal = (record?.revision ?? 0n) + 1n;
   const marker = markerFor(payload, nextOrdinal);
   let authoritative = payload;
@@ -217,6 +224,10 @@ export const foldTokenUsageObservation = (input: {
 
   record ??= createEmptyRunRecord(payload, marker);
   record = applyTokenUsageContribution({ record, payload: authoritative, marker });
+  return changed(record, authoritative);
+};
+
+const changed = (record: TokenUsageRunRecord, payload: TokenUsageUpdatedPayload): TokenUsageRunFoldResult => {
   record = {
     ...record,
     recentIdempotencyDigests: addRecentIdentityDigests(record.recentIdempotencyDigests, {
@@ -226,8 +237,5 @@ export const foldTokenUsageObservation = (input: {
       ordinal: record.revision,
     }),
   };
-  return { kind: "CHANGED", record, authoritativePayload: authoritative };
+  return { kind: "CHANGED", record, authoritativePayload: payload };
 };
-
-export const sourceTokensFromPayload = (payload: TokenUsageUpdatedPayload): CumulativeSnapshotTokenRecord | null =>
-  readCumulativeSnapshotSourceTokens(payload.raw_event_json);

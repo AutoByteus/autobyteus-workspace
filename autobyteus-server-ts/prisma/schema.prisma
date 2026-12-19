@@ -146,6 +146,7 @@ model TokenUsageRunRecord {
   latestModelIdentifier                String?   @map("latest_model_identifier")
   latestModelValue                     String?   @map("latest_model_value")
   identitySummaryJson                  String    @map("identity_summary_json")
+  compactedSinceLatestPrompt           Boolean   @default(false) @map("compacted_since_latest_prompt")
   latestPromptTokens                   BigInt?   @map("latest_prompt_tokens")
   effectiveContextWindowTokens         BigInt?   @map("effective_context_window_tokens")
   contextWindowUsagePercent            Float?    @map("context_window_usage_percent")

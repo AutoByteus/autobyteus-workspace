@@ -108,6 +108,7 @@ export const createEmptyRunRecord = (
     latestModelIdentifier: null,
     latestModelValue: null,
     identitySummary: emptyTokenUsageIdentitySummary(),
+    compactedSinceLatestPrompt: false,
     latestPromptTokens: null,
     effectiveContextWindowTokens: null,
     contextWindowUsagePercent: null,
@@ -117,6 +118,14 @@ export const createEmptyRunRecord = (
     recentIdempotencyDigests: [],
   };
 };
+
+// A completion is not a reading. In particular it must not move the time used to order readings.
+export const recordCompactionSinceLatestPrompt = (record: TokenUsageRunRecord): TokenUsageRunRecord => ({
+  ...record,
+  revision: record.revision + 1n,
+  persistedAt: new Date(),
+  compactedSinceLatestPrompt: true,
+});
 
 /** True when the observation adds tokens or reports a model call (D-4); only then are totals and facets touched. */
 export const tokenUsageObservationContributes = (payload: TokenUsageUpdatedPayload): boolean =>
@@ -191,6 +200,7 @@ export const applyTokenUsageContribution = (input: {
     latestModelIdentifier: latestCall ? payload.model_identifier : record.latestModelIdentifier,
     latestModelValue: latestCall ? payload.model_value : record.latestModelValue,
     identitySummary,
+    compactedSinceLatestPrompt: !latestReading && record.compactedSinceLatestPrompt,
     latestPromptTokens: latestReading
       ? nullableBigInt(payload.latest_prompt_tokens, "latest_prompt_tokens")
       : record.latestPromptTokens,

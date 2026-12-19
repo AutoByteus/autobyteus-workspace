@@ -12,6 +12,7 @@ import { isClaudeSdkResultIdentity, isClaudeSdkModelUsageArray, type ClaudeSdkMo
 export type TokenUsageScope = "per_call" | "per_turn" | "cumulative_snapshot";
 export type TokenUsageRuntimeKind = "autobyteus" | "codex_app_server" | "claude_agent_sdk" | "grok_build" | "deepseek_harness" | string;
 export type TokenUsageIngestionKind =
+  | "compaction_completed"
   | "autobyteus_llm_phase"
   | "codex_thread_token_usage"
   | "claude_sdk_result"
@@ -63,6 +64,7 @@ export interface TokenUsageRunSummaryPayload {
   pricing_policy_key: string | null;
   selected_pricing_tier_id: string | null;
   unit_prices: TokenUsageUnitPrices;
+  compacted_since_latest_prompt: boolean;
   latest_prompt_tokens: number | null;
   effective_context_window_tokens: number | null;
   context_window_usage_percent: number | null;

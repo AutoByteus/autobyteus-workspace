@@ -12,9 +12,9 @@ import { emptyTokenUsagePricingSummary } from "../../../../src/token-usage/proje
 const MIGRATION = "20261009120000_token_meter_context_readings";
 const migrationsDir = path.resolve("prisma", "migrations");
 
-const releasedMigrations = async (): Promise<string[]> =>
+const migrationsBefore = async (limit: string): Promise<string[]> =>
   (await fs.readdir(migrationsDir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && entry.name < MIGRATION)
+    .filter((entry) => entry.isDirectory() && entry.name < limit)
     .map((entry) => entry.name)
     .sort();
 
@@ -33,12 +33,12 @@ const seedRun = (database: DatabaseSync, input: {
 };
 
 describe("token meter context readings migration (D-7, DEC-005)", () => {
-  it("adds the threshold column and clears only pre-fix Claude SDK readings, leaving totals untouched", async () => {
+  it("clears only pre-fix Claude readings, then adds a false compaction flag without changing any saved value", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "token-meter-context-readings-"));
     const databasePath = path.join(root, "released.sqlite");
     const database = new DatabaseSync(databasePath);
     try {
-      for (const name of await releasedMigrations()) {
+      for (const name of await migrationsBefore(MIGRATION)) {
         database.exec(await fs.readFile(path.join(migrationsDir, name, "migration.sql"), "utf8"));
       }
       // Released shape: a multi-call Claude sum (402.5 %) and a healthy Codex reading.
@@ -63,6 +63,16 @@ describe("token meter context readings migration (D-7, DEC-005)", () => {
           context_window_usage_percent: 35.97, context_compaction_threshold_tokens: null,
           accounting_total_tokens: 144_357, usage_report_count: 7, revision: 7 },
       ]);
+      // Seed a reading as stored after the threshold migration. Compare every released column.
+      database.exec('UPDATE token_usage_run_records SET context_compaction_threshold_tokens = 200000, estimated_api_total_cost = 0.123 WHERE run_id = \'codex-run\'');
+      const rowsBeforeUpgrade = () => database.prepare('SELECT * FROM token_usage_run_records ORDER BY run_id').all();
+      const before = rowsBeforeUpgrade();
+      const factMigration = "20261219120000_token_usage_compacted_since_latest_prompt";
+      for (const name of (await migrationsBefore(factMigration)).filter((name) => name > MIGRATION)) {
+        database.exec(await fs.readFile(path.join(migrationsDir, name, "migration.sql"), "utf8"));
+      }
+      database.exec(await fs.readFile(path.join(migrationsDir, factMigration, "migration.sql"), "utf8"));
+      expect(rowsBeforeUpgrade()).toEqual(before.map((row) => ({ ...row, compacted_since_latest_prompt: 0 })));
     } finally {
       database.close();
     }
@@ -71,9 +81,13 @@ describe("token meter context readings migration (D-7, DEC-005)", () => {
     const client = new PrismaClient({ datasources: { db: { url: `file:${databasePath}` } } });
     try {
       const repository = new SqlTokenUsageRunRepository(client);
+      expect(await repository.getByRunId("codex-run")).toMatchObject({
+        compactedSinceLatestPrompt: false, latestPromptTokens: 92_942n, contextCompactionThresholdTokens: 200_000n,
+        revision: 7n, usageReportCount: 7n, costTotals: { estimated_api_total_cost: 0.123 },
+      });
       const claude = await repository.getByRunId("claude-run");
       const summary = buildTokenUsageRunSummaryFromRecords({ runId: "claude-run", records: [claude!] });
-      expect(summary).toMatchObject({ latest_prompt_tokens: null, context_window_usage_percent: null,
+      expect(summary).toMatchObject({ compacted_since_latest_prompt: false, latest_prompt_tokens: null, context_window_usage_percent: null,
         context_compaction_threshold_tokens: null, revision: 7, total_tokens: 4_025_193 });
     } finally {
       await client.$disconnect();

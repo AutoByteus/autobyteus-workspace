@@ -7,6 +7,7 @@ import { createTokenUsageUpdatedPayload } from "../../../domain/agent-run-token-
 import { TokenUsageComponentBasisResolver } from "../../../../token-usage/projections/token-usage-component-basis-resolver.js";
 import { TokenUsageSnapshotDeltaNormalizer } from "../../../../token-usage/projections/token-usage-snapshot-delta-normalizer.js";
 import { TokenCostCalculator } from "../../../../token-usage/pricing/token-cost-calculator.js";
+import { compactionCompletedObservationOf } from "./compaction-completed-observation.js";
 import { TokenUsageContextEnricher } from "./token-usage-context-enricher.js";
 
 export class TokenUsageEventEnrichmentTransformer implements AgentRunEventTransformer {
@@ -32,6 +33,14 @@ export class TokenUsageEventEnrichmentTransformer implements AgentRunEventTransf
     for (const event of input.events) {
       if (event.eventType !== AgentRunEventType.TOKEN_USAGE_UPDATED) {
         output.push(event);
+        if (event.eventType === AgentRunEventType.COMPACTION_STATUS) {
+          const observation = compactionCompletedObservationOf(event, input.runContext.config.runtimeKind);
+          if (observation) {
+            const payload = this.contextEnricher.enrich({ runContext: input.runContext, payload: observation });
+            output.push({ eventType: AgentRunEventType.TOKEN_USAGE_UPDATED, runId: input.runContext.runId,
+              statusHint: null, payload: { ...payload, quality_flags: [] } });
+          }
+        }
         continue;
       }
       const basePayload = createTokenUsageUpdatedPayload({
