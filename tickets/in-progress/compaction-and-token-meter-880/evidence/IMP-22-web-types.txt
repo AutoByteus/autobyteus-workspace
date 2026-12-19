@@ -1,0 +1,13 @@
+IMP-22 Sat Dec 19 19:02:35 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4c7f044695
+nice -n 15 pnpm -C autobyteus-web typecheck
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 157ms
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 42.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.2s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0

@@ -1,0 +1,39 @@
+IMP-25 Sat Dec 19 19:03:31 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4c7f044695
+bash /tmp/imp880-work/ir3/artifacts
+Check regenerated Prisma Client schema and application build inputs for removed names
+autobyteus-server-ts/prisma/schema.prisma has token_usage_run_records without removed field
+node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client/schema.prisma has token_usage_run_records without removed field
++ test '!' -e autobyteus-server-ts/prisma/migrations/20261219120000_token_usage_compacted_since_latest_prompt/migration.sql
++ test -f autobyteus-web/stores/tokenUsageCompactionMarks.ts
++ test '!' -e autobyteus-web/services/agentStreaming/tokenUsageReconnectRead.ts
++ rg -l --no-ignore 'compacted_since_latest_prompt|compactedSinceLatestPrompt|tokenUsageReconnectRead|compaction-completed-observation' node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client autobyteus-server-ts/src autobyteus-server-ts/prisma autobyteus-agent-presentation-contracts/src autobyteus-agent-presentation-contracts/dist autobyteus-team-stream-contracts/src autobyteus-team-stream-contracts/dist autobyteus-collaboration-stream-contracts/src autobyteus-collaboration-stream-contracts/dist autobyteus-web/.nuxt autobyteus-web/generated autobyteus-web/graphql autobyteus-web/services autobyteus-web/components autobyteus-web/stores autobyteus-web/types
++ test 1 -eq 1
++ git diff --exit-code 90da83f64f -- autobyteus-agent-presentation-contracts autobyteus-application-sdk-contracts autobyteus-collaboration-stream-contracts autobyteus-team-stream-contracts autobyteus-server-ts autobyteus-web ':!autobyteus-web/components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts'
+exit=0
+
+Steps from the local checker:
+set -eu
+echo "Check regenerated Prisma Client schema and application build inputs for removed names"
+client=(node_modules/.pnpm/@prisma+client*/node_modules/.prisma/client)
+test "${#client[@]}" = 1
+test -f "${client[0]}/schema.prisma"
+python3 - "${client[0]}/schema.prisma" <<'PY'
+from pathlib import Path
+import sys
+files=['autobyteus-server-ts/prisma/schema.prisma',sys.argv[1]]
+for f in files:
+ s=Path(f).read_text()
+ assert 'token_usage_run_records' in s
+ assert 'compacted_since_latest_prompt' not in s and 'compactedSinceLatestPrompt' not in s
+ print(f, 'has token_usage_run_records without removed field')
+PY
+set -x
+test ! -e autobyteus-server-ts/prisma/migrations/20261219120000_token_usage_compacted_since_latest_prompt/migration.sql
+test -f autobyteus-web/stores/tokenUsageCompactionMarks.ts
+test ! -e autobyteus-web/services/agentStreaming/tokenUsageReconnectRead.ts
+if rg -l --no-ignore 'compacted_since_latest_prompt|compactedSinceLatestPrompt|tokenUsageReconnectRead|compaction-completed-observation' "${client[0]}" autobyteus-server-ts/{src,prisma} autobyteus-{agent-presentation,team-stream,collaboration-stream}-contracts/{src,dist} autobyteus-web/{.nuxt,generated,graphql,services,components,stores,types}; then
+  exit 1
+else
+  test "$?" -eq 1
+fi
+git diff --exit-code 90da83f64f -- autobyteus-*-contracts autobyteus-server-ts autobyteus-web ':!autobyteus-web/components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts'

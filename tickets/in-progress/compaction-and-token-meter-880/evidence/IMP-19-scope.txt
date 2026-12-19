@@ -1,0 +1,28 @@
+IMP-19 Sat Dec 19 19:01:31 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4c7f044695
+bash /tmp/imp880-work/ir3/scope
+git diff --name-only 90da83f64f HEAD -- . ':!tickets' ':!autobyteus-ts'
+autobyteus-web/components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts
++ git diff --exit-code 90da83f64f HEAD -- . ':!tickets/in-progress/compaction-and-token-meter-880' ':!autobyteus-ts' ':!autobyteus-web/components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts'
++ git diff --exit-code 041d368448 HEAD -- autobyteus-ts autobyteus-web/components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts
++ git diff --exit-code 90da83f64f HEAD -- autobyteus-server-ts autobyteus-agent-presentation-contracts autobyteus-application-sdk-contracts autobyteus-collaboration-stream-contracts autobyteus-team-stream-contracts
++ git diff --check 90da83f64f HEAD
++ git diff --name-status 90da83f64f HEAD -- . ':!tickets'
+M	autobyteus-ts/docs/agent_memory_design.md
+M	autobyteus-ts/docs/agent_memory_design_nodejs.md
+M	autobyteus-ts/src/agent/compaction/compaction-runtime-reporter.ts
+M	autobyteus-ts/src/memory/compaction/compaction-execution.ts
+M	autobyteus-ts/src/memory/compaction/compaction-summarizer.ts
+M	autobyteus-ts/src/memory/compaction/compaction-threshold-gate.ts
+M	autobyteus-ts/src/memory/compaction/pending-compaction-executor.ts
+M	autobyteus-ts/src/memory/compaction/working-context-compaction-output-validator.ts
+M	autobyteus-ts/src/memory/memory-manager-compaction-coordinator.ts
+M	autobyteus-ts/tests/integration/agent/agent-loop-event-sequence.test.ts
+M	autobyteus-ts/tests/unit/agent/loop/llm-phase-compaction.test.ts
+A	autobyteus-ts/tests/unit/memory/compaction-long-tool-history.test.ts
+M	autobyteus-ts/tests/unit/memory/compaction-threshold-gate.test.ts
+M	autobyteus-ts/tests/unit/memory/memory-manager-compaction-coordinator.test.ts
+M	autobyteus-ts/tests/unit/memory/working-context-compaction-output-validator.test.ts
+M	autobyteus-web/components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts
++ git diff --shortstat 30b76e9912 HEAD -- . ':!tickets'
+ 62 files changed, 361 insertions(+), 630 deletions(-)
+exit=0

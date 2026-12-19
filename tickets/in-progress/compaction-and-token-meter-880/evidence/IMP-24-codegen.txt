@@ -1,0 +1,8 @@
+IMP-24 Sat Dec 19 19:04:22 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4c7f044695
+bash /tmp/imp880-work/clean pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/web-generated-graphql-current.test.ts --no-watch --maxWorkers=1
+Database reset successful
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 2723ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  2720ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0

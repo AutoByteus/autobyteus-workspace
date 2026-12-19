@@ -1,0 +1,22 @@
+IMP-20 Sat Dec 19 19:01:06 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4c7f044695
+env npm_config_workspace_concurrency=1 nice -n 15 pnpm check:contract-dist
+
+> autobyteus-workspace@ check:contract-dist /Users/normy/autobyteus_org/autobyteus-worktrees/compaction-and-token-meter-880
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+
+> @autobyteus/agent-presentation-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/compaction-and-token-meter-880/autobyteus-agent-presentation-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/collaboration-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/compaction-and-token-meter-880/autobyteus-collaboration-stream-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/team-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/compaction-and-token-meter-880/autobyteus-team-stream-contracts
+> tsc -p tsconfig.build.json
+
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit=0
