@@ -8,6 +8,7 @@
 | SR-002 | Design | SR-001 approved | N/A | N/A | Ready | Same | Design complete: Large, High |
 | SR-003 | Design | ARCH-REV-001, round 1, `design-review-report.md` | AR-001, AR-002, AR-003 | Ready (review: Fail, `Design Impact`) | Ready | D-6; UC-007, REQ-007, AC-009; wording of DEC-001 | Reconnect rule by projection and read state; wording about D-1 |
 | SR-004 | Mixed | User in the conversation, 2026-12-19 | N/A | Ready (round 2 in review) | Approved / Ready | UC-001, REQ-001, AC-001, DEC-001; D-1 | No size limit for the summary |
+| SR-005 | Design | ARCH-REV-002, round 2 (on SR-003) | AR-004, AR-005 | Ready (review: Fail, `Design Impact`) | Ready | UC-007, AC-009; removal plan | Null Team total entry; dead code listed |
 
 ## Revision Entries
 
@@ -63,3 +64,14 @@
 - Evidence: the trial ran with the stricter limit; the wider rule is not run yet
 - Review impact: round 2 must cover SR-004
 - Task size and risk: unchanged, `Large`, `High`
+
+### SR-005 — Null Team total entry, dead code in the removal plan
+
+- Phase and classification: Design, `Design Impact`
+- Trigger: ARCH-REV-002, round 2 (Fail), reviewed on SR-003, before SR-004
+- AR-004 resolved: the entry is created with `summary: null`; its display joins the AC-009 spec.
+- AR-005 resolved: the six unused names are in the removal plan. Each was checked by name in the whole repository; an export scan of the main changed files found no more.
+- Suggestion taken: F-002 in `follow-ups.md`
+- Intended behavior changed: `No`
+- Task size and risk: unchanged, `Large`, `High`
+- Next action: architecture review, round 3, covering SR-004 and SR-005

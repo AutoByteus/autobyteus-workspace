@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-005
 - Approved requirements baseline: SR-004. SR-001 was approved by the Solution Designer within the direction (user informed, 2026-12-19); the change to REQ-001 comes from the user (conversation, 2026-12-19)
 - Behavior-defining supplements: None
 - User approval of the design: `Not required`
@@ -57,7 +57,7 @@ Compaction and the meter are two independent problems that share only the moment
 - In scope: UC-001, UC-002, UC-004, UC-006, UC-007, UC-008. Areas: native compaction acceptance, failure text and log; the server's usage record and its summary contracts; the web meter's store, panel and reconnect read.
 - Derived consumers of the run summary: the two stream contracts, GraphQL, the web mapper and types, the empty Team summary, the panel (each gets the field); statistics, analytics and task trees (no field: they show totals); the frozen migration copies (unchanged by rule; the column has a default).
 - Deliberately left alone: planning formulas, summary prompts and attempt counts; the `no_recent` limit (the model's input budget); the held and `cannot_fit` messages; the compaction card and its contract; `peerRun` reads; the other runtimes' notes.
-- Follow-ups: F-001
+- Follow-ups: F-001, F-002
 
 ## Terminology
 
@@ -342,7 +342,7 @@ Collaborators arrive as today. New process-wide bindings: `None`. Check: `pnpm c
 | `settleFailedAttempt(...)` | failed operation | settle and say what is next | operation + execution turn | Returns an object, not a string |
 | `compactionCompletedObservationOf(event, runtimeKind)` | one compaction event | observation payload or null | run + operation | Null for other runtimes and phases |
 | `recordCompactionSinceLatestPrompt(record)` | usage record | sets the fact, revision + 1 | run | In `token-usage-run-record-state.ts` |
-| `requireTeamRunSummaryRefresh(teamRunId)` | Team total | For a total in use: sets `refresh_required` **and** raises `liveGeneration`, so the scope's watcher starts a read and a running read repeats. With no entry yet (its first read failed) it creates one with an empty summary. Never used: nothing | team run | Store action |
+| `requireTeamRunSummaryRefresh(teamRunId)` | Team total | For a total in use: sets `refresh_required` **and** raises `liveGeneration`, so the scope's watcher starts a read and a running read repeats. With no entry yet (its first read failed) it creates one with `summary: null`, not the zero summary of `tokenUsageTeamAggregate.ts`: until a read succeeds the page shows loading or unavailable, never 0 tokens. Never used: nothing | team run | Store action |
 | `isRunSummaryInUse(runId)`, `isStandaloneRunSummaryInUse(runId)`, `isTeamMemberSummaryInUse(identity)` | one summary | loaded or asked for | run; team run + agent run | Store getters |
 | `rereadAgentStreamUsage(subject)` | an agent stream's projections | run summary; for `run` also the roll-up; `peerRun` nothing | `AgentRunReadSubject` | In `tokenUsageReconnectRead.ts`; a failed read is logged and keeps the old value |
 | `rereadTeamStreamUsage(teamRunId, agentRunIds)` | a Team stream's projections | member summaries, then `requireTeamRunSummaryRefresh` | team run, agent runs | Same file |
@@ -456,6 +456,10 @@ Existing folders, unchanged depth. The two new files sit beside the files that u
 | --- | --- | --- | --- |
 | `tokenUsageCompactionMarks.ts`, `markCompactionCompleted`, `isAwaitingPostCompactionReading`, `clearOnLiveModelCall` | The server owns the fact | `compactedSinceLatestPrompt` | Their specs change to the summary field |
 | The panel's runtime check for the note | One owner for "which runtimes" | Observation builder | - |
+| `hasAnyUsage` in `tokenUsageMeterStore.ts` | Dead: no user in the repository | Nothing | - |
+| `needsAgentRunSummaryHydration`, `needsTeamMemberSummaryHydration`, `getTeamRunSummaryState` in the same file | Dead: only specs call them | Nothing | The specs check the summaries, `needsTeamRunSummaryHydration` and the reads instead |
+| `sourceTokensFromPayload` in `token-usage-run-fold.ts` | Dead: no user | Nothing | - |
+| `TokenUsageFoldObservation` in `token-usage-run-record.ts` | Dead: no user | Nothing | - |
 | The target check and `post_compaction_target_exceeded` | The target is no limit | D-1 | Stored history keeps old texts; nothing parses them |
 | `partial_compaction_no_progress`, `failedAtObservedPromptTokens` | Renamed with their meaning | D-1, D-2 | - |
 
@@ -506,7 +510,7 @@ Existing folders, unchanged depth. The two new files sit beside the files that u
 | UC-007, by read state when the snapshot arrives: current; failed; running and answering old; running and failing later; first read failed | `Fixed` | Setting the state alone started no read after a failed one (AR-002); the roll-up shared a running read's old answer; a failing read dropped a newer ask |
 | UC-008 | `Pass` | Check texts hold only fixed words and heading names |
 | Overlap check | `Pass` | Settled in pass 3 |
-| Dependencies, inventory, removals | `Pass` | - |
+| Dependencies, inventory, removals | `Fixed` | Dead code in changed files was missing from the removal plan (AR-005); an export scan of the main changed files found no more |
 
 ## Guidance For Implementation
 
@@ -514,6 +518,6 @@ Existing folders, unchanged depth. The two new files sit beside the files that u
 - The regression over successive turns must lower the observed size after a success (the probe does not), so use a scripted model whose reported prompt follows the real request.
 - Report the refresh time of AC-008 from the running app: from the next call's completion to the card's change, for a Team member and a standalone run.
 - The same regression also runs with a low configured trigger, where the target is the trigger minus 10 %.
-- AC-009's web spec covers each card and each read state of the two UC-007 walk rows.
+- AC-009's web spec covers each card and each read state of the two UC-007 walk rows. When the Team total's first read failed, it also checks that loading or unavailable is shown, not 0 tokens, until a read succeeds.
 - `pnpm check:module-cycles` lists `agent-execution/events → runtime-management` for the new observation builder; the architecture review accepted it (`runtime-kind-enum.ts` imports nothing).
 - No paid provider call, no live data.

@@ -1,6 +1,6 @@
 # Handoff: Architecture Design Complete
 
-- Package: `compaction-and-token-meter-880`, solution revision SR-004 (round 2, after ARCH-REV-001)
+- Package: `compaction-and-token-meter-880`, solution revision SR-005 (round 3, after ARCH-REV-002)
 - Request: autobyteus-880, from `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`). Make long-run native compaction reliable (`post_compaction_target_exceeded`), and make the Token Meter's "Latest prompt" update after a compaction.
 - Classification: `Architecture Design Complete`, task size `Large`, architectural risk `High` (new stored column, required field in two strict stream contracts, changed acceptance rule for an agent's history)
 - Approval: requirements SR-001 approved by the Solution Designer within the direction, user informed; REQ-001 changed by the user in SR-004, 2026-12-19. No decision is open.
@@ -27,9 +27,10 @@ No live run edits, private traces, publication, release, live data change, paid 
 
 ## Documents
 
-`requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md` (F-001, not urgent, not sent), `probes/`; `docs/design-cases.md` Case 61.
+`requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md` (F-001 and F-002, not urgent, not sent), `probes/`; `docs/design-cases.md` Case 61.
 
 ## Route
 
 - Round 1: ARCH-REV-001, Fail (`Design Impact`), AR-001 to AR-003; resolved in SR-003 (`solution-revision-record.md`).
-- Rule: Large or High → `/architecture_reviewer`. Next: independent architecture review, round 2.
+- Round 2: ARCH-REV-002 on SR-003, Fail (`Design Impact`), AR-004 and AR-005; resolved in SR-005. SR-004 (the user's change to REQ-001 and D-1) is not reviewed yet.
+- Rule: Large or High → `/architecture_reviewer`. Next: independent architecture review, round 3.
