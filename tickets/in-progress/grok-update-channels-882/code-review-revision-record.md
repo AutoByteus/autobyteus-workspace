@@ -7,6 +7,7 @@
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review of the merged part one; user's request | N/A | Fail | CR-001 |
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review of part two, IR-003; user's request | Fail | Fail | CR-001, CR-002, CR-003 |
 | CRR-003 | [code-review-report.md](code-review-report.md) | Implementation Review, recheck of the fix in IR-004 | Fail | Pass | CR-001, CR-002, CR-003 |
+| CRR-004 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review of APIF-001 | Pass | Fail | CR-004, CR-001 |
 
 ## Revision Entries
 
@@ -92,3 +93,33 @@
 - Material score or classification changes: categories 1 and 10 are 10; overall 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no real Grok has run on the new code; signed-in 2.x not seen (DEC-013)
+
+### CRR-004 — A turn that Grok 2.x starts itself never ends
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `API/E2E Failure-Origin Review`, round 4
+- Review scope: the origin of APIF-001 only
+- Triggering role, report path, and finding or case IDs: API/E2E; [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), APIF-001, cases 12e and 12f
+- Relevant solution revision IDs: SR-011
+- Relevant architecture-review revision IDs: ARCH-REV-001 to ARCH-REV-003
+- Relevant implementation revision IDs: IR-003, IR-004
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-003)
+- Current authoritative result: `Fail`
+- What changed in the review result and why: on real 2.0.25 the start and the end of such a turn carry different names, and its note comes in another message. The design had left these signals alone as proven
+- Supported product scenario / material-premise basis changes: the design's premise "prompt signals proven on 2.x" is wrong
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Source review passed | Open with part two; starts now proven on real 1.x and 2.x | API-REV-002 | API-12 |
+| CR-002 | Resolved | Resolved, also on real Grok | API-REV-002 | API/E2E's message and report |
+| CR-003 | Resolved | Resolved | IR-004 | CRR-003 |
+
+- New or remaining finding IDs: CR-004 (`High`); CR-001
+- Material score or classification changes: category 1 from 10 to 7, overall 9.7; `Design Impact`
+- Earlier review gap: yes. The recorded file showed an unusual end name and the dropped note; I checked only the order of the frames
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: two commands that end close together, and a command that ends during the user's turn, not seen on 2.x

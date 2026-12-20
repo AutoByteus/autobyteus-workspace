@@ -1,10 +1,10 @@
 # Code Review Report — autobyteus-882
 
-This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full review (IR-003) and failed on CR-002. Round 3 rechecked the fix (IR-004) and passes. Round 1 covered part one, the merged Switch change. The [revision record](code-review-revision-record.md) has all three results.
+This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full review (IR-003) and failed on CR-002. Round 3 rechecked the fix (IR-004) and passes. Round 1 covered part one, the merged Switch change. Round 4 is the failure-origin review of APIF-001, found by API/E2E on real Grok 2.0.25: the cause is in the design, so part two no longer passes. The [revision record](code-review-revision-record.md) has all results.
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (round 4); `Implementation Review` in rounds 1 to 3
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md), SR-010
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md), as cited by the design
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
@@ -18,14 +18,17 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-003, IR-004
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: 3
-- Review Scope: `Targeted Delta Review` of the fix for CR-002 and CR-003; everything else is carried from the full review in CRR-002
-- Review Scope Evidence (round >1): `c4639074bf..3e825a0e91` changes 6 files outside the ticket: the launcher and session named in CR-002, the two comments of CR-003, one test file and its type baseline. No interface used by other modules, no data shape and no new import changed
-- Trigger: the Implementation Engineer's recheck request, IR-004
-- Prior Review Round Reviewed: CRR-002
-- Latest Authoritative Round: 3
-- Failure-origin fields: N/A
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: 4
+- Review Scope: round 4, the origin of APIF-001 only. Round 3 was a `Targeted Delta Review` of CR-002 and CR-003; everything else is carried from the full review in CRR-002
+- Review Scope Evidence (round >1): for round 3, `c4639074bf..3e825a0e91` changes 6 files outside the ticket: the launcher and session named in CR-002, the two comments of CR-003, one test file and its type baseline. No interface used by other modules, no data shape and no new import changed
+- Trigger: API/E2E, API-REV-002, Fail
+- Prior Review Round Reviewed: CRR-003
+- Latest Authoritative Round: 4
+- Coverage reports: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
+- Failing case: APIF-001 (API-12, cases 12e and 12f): "shows a turn started by Grok when a background command ends", Grok 2.x. UC-018, AC-022
+- Command: the header of `grok-build-real-versions.e2e.test.ts` with `-t 'background command'`
+- Failure evidence: [API-12](evidence/grok-2-agent-runs/API-12-versions.txt) and my own run, [review-self-started-2x](evidence/grok-2-agent-runs/review-self-started-2x.txt)
 - Delivery Revision Record Reviewed: [delivery-revision-record.md](delivery-revision-record.md), DR-001 and DR-002, for the release hold
 
 ## Routing Classification Review
@@ -40,14 +43,14 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 - Changed implementation and behavior reviewed: `git diff d82f742a4e 947fc06afa -- . ':!tickets'` (91 files, +1167/−426), read in full in round 2; `c4639074bf..3e825a0e91` in round 3
 - Files / areas reviewed: tool-list reads, session authority and dispatcher; ACP launcher, session and profiles; Grok profile, usage, launch, capability and limits; DeepSeek profile; usage record; web meter and settings; smoke script; documents; every changed test and fixture
 - Explicit exclusions: real Grok, accounts and live data. The Switch code is unchanged since round 1
-- Checks I ran: in round 2, one temporary unit probe of an early end (CR-002), since removed. In round 3 none: IMP-44 and IMP-45 cover the fix. All results below are recorded ones that I read
+- Checks I ran: in round 2, one temporary unit probe of an early end (CR-002), since removed. In round 3 none: IMP-44 and IMP-45 cover the fix. In round 4, one temporary copy of the failing case with real Grok 2.0.25, the local model and a throwaway home, since removed. All results below are recorded ones that I read
 
 ## Use Cases And Behavior Basis
 
 - Approved requirements basis understood: yes, UC-013 to UC-024, REQ-009 to REQ-017
-- Design spec's use cases and production paths verified against the implementation: yes
+- Design spec's use cases and production paths verified against the implementation: yes, except UC-018 on 2.x (CR-004)
 - Design review report and round confirmed: ARCH-REV-003, Pass
-- Behavior-basis status: `Confirmed`
+- Behavior-basis status: `Confirmed`. The requirement for APIF-001 is clear (AC-022); the design's premise for it is wrong
 - Changed or newly discovered behavior, if any: none
 - Remaining material ambiguity, if any: none for this review. The plan answer of `_x.ai/account/usage` stays open upstream (DEC-013, U-3)
 
@@ -56,7 +59,7 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 | UC-013, 014 | Confirmed | Launcher takes the read → spawn → open with `rules` → model, then effort → wait for the run's own `tools/list` → ready. No version check | |
 | UC-015, 016 | Confirmed | The same steps for load and resume; instructions are sent again as session `_meta`. A reopen ends the old process first and takes a new read | |
 | UC-017 | Confirmed | Not read: 15 s, then the new message. Grok ends at any step of the start: at once, "stopped unexpectedly". A start that we end ourselves keeps its own reason | |
-| UC-018 | Confirmed | Unchanged conversion; the recorded 2.x frames arrive inside the turn | |
+| UC-018 | Wrong on 2.x for a turn that Grok starts itself | Its end is never recognized and its notice is missing. Tools, approvals, stop of a normal turn and compaction work (API-12) | [CR-004](#findings) |
 | UC-019 | Confirmed | Zero reports are ignored; `turn_completed` adds the total before the turn ends, unless this session already reported a call. Record, meter and settings show it without a call count | |
 | UC-020 | Confirmed | `_x.ai/billing`, then `_x.ai/account/usage` on "method not found" only, over the same connection | |
 | UC-021 | Confirmed | Relay launch is unchanged apart from the removed model and effort arguments | |
@@ -78,7 +81,8 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 | C-1 | An early end outside the wait reports "ACP connection closed" | S-2 | Grok ends during its start | The user does not learn that Grok stopped | Probe, below | Promote | This ticket | CR-002, resolved |
 | C-2 | Two comments still describe replaced behavior | Engineering contract: cleanup | | Misleads the next reader | Code | Promote | This ticket | CR-003, resolved |
 | C-3 | `awaitToolListRead` gives another text if Grok is already gone when it starts | S-2 | As C-1 | Only between the last option answer and the next line of code | Code | Reject as its own finding | | CR-002's fix covers it |
-| C-4 | A total that arrives after the turn would be lost | S-3 | Frame order | None: `turn_completed` always comes before the prompt's answer, also for stopped and self-started turns | `turn-totals-2x`, `turn-totals-tool-2x`, `stop-2x`, `background-command-2x` | Reject | | Not reachable |
+| C-4 | A total that arrives after the turn would be lost | S-3 | Frame order | None: `turn_completed` comes before the prompt's answer | `turn-totals-2x`, `turn-totals-tool-2x`, `stop-2x`; API-12 counts 360 tokens once | Reject | | Not reachable |
+| C-9 | On 2.x the end of a turn that Grok starts itself is not recognized, and its notice is dropped | UC-018 | A background command ends after the turn | The run stays "running"; the next message and Stop wait | API-12; `review-self-started-2x.txt` | Promote | This ticket | CR-004 |
 | C-5 | A reused read could be answered by an old Grok | S-1 | Reopen after a failed one | The old process has ended before the new read is taken; its 2.x service ends with it | `AcpSessionLauncher.end`; ARCH-REV-003 | Reject | | AC-021 still checks the service on real Grok |
 | C-6 | The price step is chosen from a whole turn's input | S-3 | A long turn | The estimate can be too high | Code | Already recorded | Follow-up | FU-004 |
 | C-7 | Settings could say "no usage" for a 2.x-only period | S-3 | Only 2.x used | None: the server's rule needs zero reports and zero tokens | `token-usage-analytics-aggregation-policy.ts:21` | Reject | | Correct |
@@ -88,7 +92,7 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Pass | All paths trace correctly, including an early end at every step of the start | None |
+| Runtime correctness | 1 | Fail | UC-018 on 2.x: a turn that Grok starts itself never ends | CR-004 |
 | Approved behavior-defining artifacts | 1 | Pass | The 15 s message matches the design; no new UI | None |
 | Data contract followed | 2 | Pass | `grok_acp_turn`: `per_turn`, gross input, no call, no prompt size. Matches the real 2.x numbers | None |
 | Persisted-data decision followed | 2 | Pass | No migration, as decided | None |
@@ -163,7 +167,7 @@ None beyond the gate above. The design's premises were checked in ARCH-REV-003.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-004 |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | |
@@ -175,11 +179,34 @@ None beyond the gate above. The design's premises were checked in ARCH-REV-003.
 | 10 | `Cleanup Completeness` | 10 | |
 | 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Pass bar 9.2 in every category. Overall 10. Categories 1, 10 and 11 were scored again in this round; the others are carried from CRR-002.
+Pass bar 9.2 in every category. Overall 9.7. Only category 1 was scored again in round 4; the others are carried from CRR-002 and CRR-003.
 
 ## Findings
 
-No open finding.
+### CR-004 — `High`, category 1: on Grok 2.x a turn that Grok starts itself never ends
+
+- Protects: UC-018, REQ-012, AC-022 ("the self-started turn [is] shown as on 1.x"). Candidate C-9, APIF-001
+- **What the user sees:** a background command ends and Grok answers, but the run stays "running". The next message is accepted and waits. **Stop** doesn't end the turn, and ending the run hangs. The only way out in the code is the five-minute idle limit, which fails the run. The note "Background task … completed", shown on 1.x, is missing too
+- **Cause of the missing end:** 2.x names this prompt differently at its start and at its end. The end is accepted only when both names are equal (`acp-agent-session.ts`, `onPromptCompleted`), and `grok-build-prompt-signals.ts` passes both on unchanged
+
+  | | Start, `runningPromptId` | End, `prompt_id` |
+  | --- | --- | --- |
+  | 1.x | `task-completed-<task>` | the same |
+  | 2.x | `remote-turn-<uuid>` | `task-completed-<tool call>#<the same uuid>` |
+
+  It is the same when the user stops the turn: the end says `cancelled`, again with the second name. A user's own prompt has equal names on both versions
+- **Cause of the missing note:** 1.x sends its text as `runningText` with the start. 2.x sends none there. The same text follows about 10 ms later as a `user_message_chunk`, marked `hideFromScrollback`, which the shared converter drops
+- **The hanging Stop is a result, not a second defect:** it waits for the end that was not recognized
+- **Origin:** the design. It left the prompt signals alone as "proven on 2.x" (`design-spec.md:54-55`), and the investigation says the turn is "announced as on 1.x" and that the extra user message frame is ignored (`investigation-notes.md:91`). Neither holds. The implementation did what the design says. The test is right
+- **Not from this ticket's new code:** the signals work on 1.x and are unchanged; 2.x only became reachable now. It still belongs here, because AC-022 does
+- Required action, for the design:
+  1. Decide in the Grok signals how the two names are matched. The shared uuid is the only link seen. Keep the equality check in the shared session, so an unrelated end closes nothing
+  2. Decide how the note reaches the turn. Its text now comes in a standard message after the turn has started, so the shared session or its profile needs a path for it. It must not turn every user message frame into a note
+  3. Cover the order when the command ends while the user's turn still runs: the next turn is then held back until that turn has ended, and the note may arrive before it opens
+- Tests needed: the two names matching, a different uuid not matching, a stopped turn, the note shown once, the next message running afterwards; a 2.x replay recording with the real names; the real pair again. Two commands that end close together have not been seen on 2.x
+- Classification and owner: `Design Impact`, Solution Designer. The name match alone would be a small local fix; the note needs a new path in the shared ACP layer, which the approved design rules out
+
+**Earlier review gap, mine.** `background-command-2x.txt` already showed the end's name with a `#`, the queue message without its content, and the reminder text in a user message frame. In round 2 I checked only the order of the frames and confirmed UC-018. I should have asked for the missing queue content, because the session compares the names. That the two names differ was not visible in the recorded files.
 
 ### CR-002 (`High`) — resolved
 
@@ -195,9 +222,9 @@ Grok ending at `initialize`, `session/new` or the model and effort step now give
 
 The comment in `token-usage-run-record-state.ts` now describes uncounted turns correctly. The one in `github-skill-runtime-harness.ts` is gone.
 
-### CR-001 — fixed in the code, closes with real runs
+### CR-001 — starts are proven, stays open with part two
 
-Part two now passes source review. CR-001 closes when AC-017 and the other part-two criteria pass on real 1.x and 2.x, which API/E2E owns. It lowers no score.
+Agents now start on real 1.x and 2.x (API-12). CR-001 closes when the other part-two criteria pass too. It lowers no score.
 
 ## Follow-ups
 
@@ -205,24 +232,25 @@ Part two now passes source review. CR-001 closes when AC-017 and the other part-
 
 ## Classification
 
-N/A (pass).
+`Design Impact`.
 
 ## Recommended Recipient
 
-`/api_e2e_engineer` (handoff rule for a passed implementation review).
+`/solution_designer` (handoff rule for Design Impact). After the design change: architecture review, implementation, source review, then API/E2E.
 
 ## Residual Risks
 
-- No real Grok has run on the new code yet. API/E2E owns that proof, including that no 2.x service stays behind.
+- The full real 1.x and 2.x suite has not passed in one run yet; API/E2E repeats it after the fix.
+- The new parser for plan limits (SR-014) is not part of this review.
 - A signed-in 2.x was never seen taking instructions or reporting tokens, and the plan answer for limits is unknown (DEC-013, with the user).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Fail`, because of CR-004
+- Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
-- Score: overall `10`; no category below `10`
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`
+- Material-Premise Gate: `Fail`: the design's premise that the prompt signals are proven on 2.x is wrong
+- Score: overall `9.7`; category 1 `7` (CR-004), all others `10`
+- Failure Origin: the design, with an earlier review gap
+- Recommended Recipient: `/solution_designer`
 - Notes: the hold on every release from `personal` (SR-012) stays. This review authorizes no merge, release or deployment
