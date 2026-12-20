@@ -162,7 +162,7 @@ export const installVendorSourceStub = () => {
 export const AGENT_RUNTIMES_QUERY = `query AgentRuntimes {
   agentRuntimes {
     runtimeKind installed installedVersion
-    updates { state latestVersion }
+    updates { state latestVersion channel newerChannel { channel version switchCommand } }
     account { state }
     signInRoute installInstructionsUrl runningAgentCount
     operation { kind state command step fromVersion toVersion error }
@@ -174,7 +174,10 @@ export type AgentRuntimeRow = {
   runtimeKind: string;
   installed: boolean;
   installedVersion: string | null;
-  updates: { state: string; latestVersion: string | null };
+  updates: {
+    state: string; latestVersion: string | null; channel: string | null;
+    newerChannel: { channel: string; version: string; switchCommand: string } | null;
+  };
   account: { state: string };
   signInRoute: string;
   installInstructionsUrl: string;
@@ -207,7 +210,7 @@ export const createGraphqlClient = (url: URL, realFetch: typeof fetch) => {
     const result = await post(AGENT_RUNTIMES_QUERY);
     return (result.data.agentRuntimes as AgentRuntimeRow[]).map((row) => row.runtimeKind);
   };
-  const mutate = (field: "checkAgentRuntimes" | "updateAgentRuntime" | "startAgentRuntimeSignIn" | "cancelAgentRuntimeSignIn", runtimeKind?: string) =>
+  const mutate = (field: "checkAgentRuntimes" | "updateAgentRuntime" | "switchAgentRuntimeChannel" | "startAgentRuntimeSignIn" | "cancelAgentRuntimeSignIn", runtimeKind?: string) =>
     post(runtimeKind === undefined
       ? `mutation { ${field} }`
       : `mutation Action($runtimeKind: String!) { ${field}(runtimeKind: $runtimeKind) }`, runtimeKind === undefined ? undefined : { runtimeKind });

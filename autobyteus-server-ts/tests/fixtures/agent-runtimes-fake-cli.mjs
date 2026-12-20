@@ -275,6 +275,10 @@ const main = async () => {
       if (state("grok-account", "signedOut") === "signedOut") return out("You are not authenticated.\n\nDefault model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n");
       return out("Default model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n");
     }
+    if (joined === "update") {
+      write("grok-version", state("grok-latest", version()));
+      return out("Updated.\n");
+    }
     if (joined === "update --check --json") {
       const latest = state("grok-latest", version());
       const channel = state("grok-channel", "none");

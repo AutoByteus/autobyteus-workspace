@@ -485,11 +485,27 @@ try {
       && (await text(`runtime-${CODEX}-signin`)) === 'Not signed in', 30000);
   };
 
+  const grokId = suffix => 'runtime-' + GROK + '-' + suffix;
+  const remoteGrok = async zh => {
+    await waitState(GROK, 'up_to_date');
+    const note = locate(grokId('newer-channel'));
+    const status = await text(grokId('status'));
+    const hint = await note.locator('p').innerText();
+    const command = await note.locator('code').innerText();
+    assert(status === (zh ? '已是 stable 渠道的最新版本' : 'Up to date on the stable channel'), status);
+    assert(hint === (zh ? '版本 2.0.25 在 unified 渠道上提供。如需切换，请在该节点的计算机终端中运行：'
+      : "Version 2.0.25 is on the unified channel. To switch, run this in a terminal on that node's computer:"), hint);
+    assert(command === path.join(desktopFakes.binDir, 'grok') + ' update --channel unified', command);
+    assert(!(await present(grokId('switch'))), 'No remote switch button');
+    evidence.cases[zh ? 'ARP-12-channel' : 'ARP-11-channel'] = { status, hint, command };
+  };
+
   await kase('ARP-11', "A remote node window on a node with a desktop browser: the VNC note, Sign in for Codex and Grok, the command-line hint \"on that node\", no Update or blocked line even with a running agent; Sign in runs on that node with the remote waiting text and Cancel, then ends Signed in, announced; rebinding to a headless node is status only (remote-node-runtime-sign-in AC-001…AC-005, REQ-005)", async () => {
     assert((await gql(desktopNode, '{agentRuntimeSignInBrowserAvailable}')).agentRuntimeSignInBrowserAvailable === true, 'the desktop node reports a sign-in browser');
     await open();
     await bindWindow('remote-desktop-probe-node', desktopNode.url);
     await remoteDesktopRowsRead();
+    await remoteGrok(false);
     assert(/·\s*Remote node$/.test(await text('agent-runtimes-node')), `node line ${await text('agent-runtimes-node')}`);
     for (const [runtime, name] of [[CODEX, 'Codex App Server'], [GROK, 'Grok Build']]) {
       assert(await text(`runtime-${runtime}-signin`) === 'Not signed in', `${runtime} account`);
@@ -574,6 +590,7 @@ try {
     await waitFor('zh note', async () => (await present('agent-runtimes-remote-note')) && (await text('agent-runtimes-remote-note')) === '登录会在该节点的浏览器中打开，请在“电脑”标签页中完成。请在该节点所在的电脑上更新这些运行时。', 20000);
     await waitFor('rows', async () => (await rowState(AGY)) === 'up_to_date', 30000);
     for (const runtime of [CLAUDE, AGY]) assert(await text(`runtime-${runtime}-signin-hint`) === '请在该节点的命令行中登录。', `zh hint ${runtime}`);
+    await remoteGrok(true);
     assert(await text(`runtime-${GROK}-signin-button`) === '登录', 'zh Sign in');
     await click(`runtime-${GROK}-signin-button`);
     await waitState(GROK, 'sign_in_running');
@@ -589,6 +606,51 @@ try {
     await waitFor('grok back to Sign in', async () => (await present(`runtime-${GROK}-signin-button`)) && (await text(`runtime-${GROK}-signin-button`)) === '登录', 15000);
     await page.setViewportSize({ width: 1440, height: 1100 });
     await page.evaluate(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
+  });
+
+  await kase('ARP-882', 'Own window: offer → signed-out refusal → retry → switch and check again (AC-001,011,012)', async () => {
+    // Install only in this test node after its missing-runtime cases. The vendor source stub is already active.
+    await fakes.set('grok-version', '1.0.116');
+    await fs.mkdir(path.dirname(node.env.GROK_BUILD_COMMAND), { recursive: true });
+    await fs.symlink(fakeCli, node.env.GROK_BUILD_COMMAND);
+    await page.evaluate(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
+    await open();
+    const action = grokId('switch');
+    const count = () => mutationsSent.filter(name => name === 'SwitchAgentRuntimeChannel').length;
+    await waitFor('local offer', () => present(action));
+    const status = await text(grokId('status'));
+    const hint = await text(grokId('newer-channel'));
+    assert(status === 'Up to date on the stable channel', status);
+    assert(hint === 'Version 2.0.25 is on the unified channel.', hint);
+    assert(await text(action) === 'Switch to 2.0.25' && count() === 0, 'local offer, no automatic switch');
+    await shot('ARP-882-offer');
+    await click(action);
+    await waitFor('refusal and offer restored', async () => (await present(grokId('update-error'))) && (await present(action)));
+    const refusal = await text(grokId('update-failed'));
+    assert(refusal.includes("Couldn't switch. Version 1.0.116 is unchanged.") && refusal.includes('unknown channel "unified"'), refusal);
+    assert(count() === 1 && await text(grokId('status')) === status, 'one mutation, status restored');
+    await shot('ARP-882-refused');
+
+    await fakes.set('grok-switch', 'succeed');
+    await fakes.set('grok-switch-finish', 'wait');
+    await click(action);
+    let progress;
+    try {
+      await waitFor('switch progress', async () => (await present(grokId('progress')))
+        && (await text(grokId('progress'))).includes('Installing Grok 2.0.25'));
+      progress = await text(grokId('progress'));
+      assert(await text(grokId('switching')) === 'Switching…' && progress.startsWith('grok update --channel unified'), progress);
+      await shot('ARP-882-progress');
+    } finally {
+      await fakes.set('grok-switch-finish', 'complete');
+    }
+    await waitFor('success and refresh', async () => (await present(grokId('updated'))) && (await text(grokId('status'))) === 'Up to date');
+    const result = await text(grokId('updated'));
+    assert(result === 'Switched from 1.0.116 to 2.0.25.', result);
+    assert(!(await present(action)) && !(await present(grokId('newer-channel'))), 'no stale offer');
+    assert(count() === 2, 'one mutation per click');
+    evidence.cases['ARP-882-channel'] = { status, hint, refusal, progress, result, mutations: count() };
+    await shot('ARP-882-switched');
   });
 
   await kase('ARP-10', 'No sign-in URL, code or account detail in the page, its GraphQL responses or the backend logs (AC-011)', async () => {
