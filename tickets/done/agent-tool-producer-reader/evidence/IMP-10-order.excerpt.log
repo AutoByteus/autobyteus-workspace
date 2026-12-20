@@ -1,0 +1,26 @@
+# IMP-10-order | 4023b9a12c | 2026-12-20T08:18:07Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm test:conversation-order --maxWorkers=2
+# iso: env -i scratch HOME=/tmp/imp-132-C2ZKQc/home TMPDIR=/tmp/imp-132-C2ZKQc/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-132-C2ZKQc/IMP-10-order.log
+
+> autobyteus-workspace@ test:conversation-order /tmp/imp-132-C2ZKQc/fresh
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/conversation-order/vitest.config.mts --run --maxWorkers=2
+
+
+> autobyteus@1.5.20-beta.3 guard:web-boundary /tmp/imp-132-C2ZKQc/fresh/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.20-beta.3 test:nuxt /tmp/imp-132-C2ZKQc/fresh/autobyteus-web
+> cross-env NUXT_TEST=true vitest --config ../test-support/conversation-order/vitest.config.mts --run --maxWorkers=2
+
+ RUN  v3.2.7 /tmp/imp-132-C2ZKQc/fresh/autobyteus-web
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 312ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4545ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 44650ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  08:18:10
+   Duration  56.78s (transform 10.03s, setup 18.76s, collect 9.64s, tests 49.51s, environment 526ms, prepare 419ms)
+# exit 0

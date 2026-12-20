@@ -1,0 +1,115 @@
+# API-03 Sun Dec 20 08:27:52 UTC 2026 Linux arm64 Node 22.23.5 5495b4109e iso as API-01; scratch/dist symlink to autobyteus-server-ts/dist; iso node scratch/probe.mjs
+import assert from 'node:assert/strict';
+import { ApplicationAgentToolGateway } from './dist/application-agent-tools/services/application-agent-tool-gateway.js';
+import { ApplicationAgentToolCallLifecycle } from './dist/application-agent-tools/services/application-agent-tool-call-lifecycle.js';
+import { ApplicationAgentToolCatalog } from './dist/application-agent-tools/services/application-agent-tool-catalog.js';
+import { ApplicationAgentToolPayloadValidator } from './dist/application-agent-tools/services/application-agent-tool-payload-validator.js';
+import { ApplicationAvailabilityService } from './dist/application-orchestration/services/application-availability-service.js';
+import { ApplicationRunOwnershipService } from './dist/application-orchestration/services/application-run-ownership-service.js';
+import { ApplicationAvailabilityStateRegistry } from './dist/application-platform/runtime/application-availability-state-registry.js';
+const app='app-a', id='binding-a', run='run-a';
+const availability=new ApplicationAvailabilityService({stateRegistry:new ApplicationAvailabilityStateRegistry()});
+const lifecycle=new ApplicationAgentToolCallLifecycle();
+lifecycle.open(app);
+const catalog=new ApplicationAgentToolCatalog();
+catalog.initializeFromBundleSnapshot({applications:[{id:app,agentTools:[{name:'gateway_probe',description:'Status',inputSchema:{type:'object',properties:{}}}]}]});
+const route={kind:'application_agent_tool',identity:{applicationId:app,bindingId:id,producer:{kind:'agent',agentRunId:run}},declarationSnapshot:catalog.getDeclarationSnapshot(app,'gateway_probe')};
+const binding={applicationId:app,bindingId:id,status:'ATTACHED',runtime:{subject:'AGENT_RUN',agentRunId:run}};
+let lookups=0, dispatched=[];
+const ownership=new ApplicationRunOwnershipService({
+  startupGate:{async awaitReady(){}}, lookupStore:{getLookupByRunId:runId=>({applicationId:app,bindingId:id,runId})},
+  bindingStore:{async getBinding(a,b){lookups++; assert.deepEqual([a,b],[app,id]);return binding;}}
+});
+const gateway=new ApplicationAgentToolGateway({availability,lifecycle,catalog,ownership,payloadValidator:new ApplicationAgentToolPayloadValidator(),
+  workerInvoker:{async invoke({caller}){dispatched.push(caller);return {content:[{type:'text',text:'ok'}]};}}});
+for(const state of ['QUARANTINED','REENTERING']){
+  if(state==='QUARANTINED') availability.quarantineApplication(app,'probe detail'); else availability.beginReentry(app);
+  await assert.rejects(gateway.invoke(route,{}),{code:'APPLICATION_TOOL_UNAVAILABLE',message:'Application tool execution is unavailable.',cause:{state,applicationId:app}});
+  assert.equal(lookups,0); assert.equal(dispatched.length,0);
+  console.log('PASS',state,'open lane, correct refusal cause, no binding lookup or dispatch');
+}
+availability.activateApplication(app);
+assert.equal((await gateway.invoke(route,{})).content[0].text,'ok');
+assert.deepEqual(dispatched,[{applicationId:app,bindingId:id,agentRunId:run}]);
+assert.equal(lookups,1);
+assert.equal(await ownership.hasLiveRunOwnership({runId:run}),true);
+console.log('PASS ACTIVE, exact caller dispatched once; Studio sees live ownership');
+binding.status='TERMINATED';
+assert.equal(await ownership.hasLiveRunOwnership({runId:run}),false);
+await assert.rejects(gateway.invoke(route,{}),{code:'APPLICATION_TOOL_EXECUTION_FAILED',cause:{message:"Application run binding 'binding-a' is not currently attached."}});
+assert.equal(dispatched.length,1);
+await lifecycle.quiesceAndDrain(app);
+console.log('PASS TERMINATED, Studio sees no ownership; stale producer refused; no second dispatch');
+# Output
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  Comparison {
++   cause: ApplicationUnavailableError: Application 'app-a' is currently quarantined: probe detail
++       at ApplicationAvailabilityService.requireApplicationActive (file:///home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-server-ts/dist/application-orchestration/services/application-availability-service.js:142:15)
++       at async file:///home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-server-ts/dist/application-agent-tools/services/application-agent-tool-gateway.js:12:21
++       at async ApplicationAgentToolCallLifecycle.runAdmitted (file:///home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-server-ts/dist/application-agent-tools/services/application-agent-tool-call-lifecycle.js:34:20)
++       at async waitForActual (node:assert:644:5)
++       at async Function.rejects (node:assert:767:25)
++       at async file:///tmp/api132-tFACw7ZR/probe.mjs:26:3 {
+-   cause: {
+      applicationId: 'app-a',
+      state: 'QUARANTINED'
+    },
+    code: 'APPLICATION_TOOL_UNAVAILABLE',
+    message: 'Application tool execution is unavailable.'
+
+    at async file:///tmp/api132-tFACw7ZR/probe.mjs:26:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: ApplicationAgentToolError: Application tool execution is unavailable.
+      at file:///home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-server-ts/dist/application-agent-tools/services/application-agent-tool-gateway.js:15:27
+      at async ApplicationAgentToolCallLifecycle.runAdmitted (file:///home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-server-ts/dist/application-agent-tools/services/application-agent-tool-call-lifecycle.js:34:20)
+      ... 2 lines matching cause stack trace ...
+      at async file:///tmp/api132-tFACw7ZR/probe.mjs:26:3 {
+    code: 'APPLICATION_TOOL_UNAVAILABLE',
+    [cause]: ApplicationUnavailableError: Application 'app-a' is currently quarantined: probe detail
+        at ApplicationAvailabilityService.requireApplicationActive (file:///home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-server-ts/dist/application-orchestration/services/application-availability-service.js:142:15)
+        at async file:///home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-server-ts/dist/application-agent-tools/services/application-agent-tool-gateway.js:12:21
+        at async ApplicationAgentToolCallLifecycle.runAdmitted (file:///home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-server-ts/dist/application-agent-tools/services/application-agent-tool-call-lifecycle.js:34:20)
+        at async waitForActual (node:assert:644:5)
+        at async Function.rejects (node:assert:767:25)
+        at async file:///tmp/api132-tFACw7ZR/probe.mjs:26:3 {
+      applicationId: 'app-a',
+      state: 'QUARANTINED'
+    }
+  },
+  expected: {
+    code: 'APPLICATION_TOOL_UNAVAILABLE',
+    message: 'Application tool execution is unavailable.',
+    cause: { state: 'QUARANTINED', applicationId: 'app-a' }
+  },
+  operator: 'rejects',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+exit 1
+# Sun Dec 20 08:28:05 UTC 2026 Probe correction: nested Error is not a plain object. Test instance and fields. No product change.
+--- /tmp/api132-tFACw7ZR/first	2026-12-20 08:28:05.181464001 +0000
++++ /tmp/api132-tFACw7ZR/probe.mjs	2026-12-20 08:28:05.195464001 +0000
+@@ -6 +6 @@
+-import { ApplicationAvailabilityService } from './dist/application-orchestration/services/application-availability-service.js';
++import { ApplicationAvailabilityService, ApplicationUnavailableError } from './dist/application-orchestration/services/application-availability-service.js';
+@@ -26 +26 @@
+-  await assert.rejects(gateway.invoke(route,{}),{code:'APPLICATION_TOOL_UNAVAILABLE',message:'Application tool execution is unavailable.',cause:{state,applicationId:app}});
++  await assert.rejects(gateway.invoke(route,{}),e=>e.code==='APPLICATION_TOOL_UNAVAILABLE' && e.message==='Application tool execution is unavailable.' && e.cause instanceof ApplicationUnavailableError && e.cause.state===state && e.cause.applicationId===app);
+@@ -38 +38 @@
+-await assert.rejects(gateway.invoke(route,{}),{code:'APPLICATION_TOOL_EXECUTION_FAILED',cause:{message:"Application run binding 'binding-a' is not currently attached."}});
++await assert.rejects(gateway.invoke(route,{}),e=>e.code==='APPLICATION_TOOL_EXECUTION_FAILED' && e.cause instanceof Error && e.cause.message==="Application run binding 'binding-a' is not currently attached." );
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+PASS QUARANTINED open lane, correct refusal cause, no binding lookup or dispatch
+PASS REENTERING open lane, correct refusal cause, no binding lookup or dispatch
+PASS ACTIVE, exact caller dispatched once; Studio sees live ownership
+PASS TERMINATED, Studio sees no ownership; stale producer refused; no second dispatch
+exit 0

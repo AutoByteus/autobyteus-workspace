@@ -1,0 +1,22 @@
+# IMP-08-reach | 4023b9a12c | 2026-12-20T08:10:36Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-132-C2ZKQc/reach autobyteus-server-ts src/application-agent-tools/domain/application-agent-tool-route.ts src/application-agent-tools/services/application-agent-tool-gateway.ts src/application-orchestration/services/application-run-ownership-service.ts
+# iso: env -i scratch HOME=/tmp/imp-132-C2ZKQc/home TMPDIR=/tmp/imp-132-C2ZKQc/temp private loopback only, Corepack offline
+Conservative static reach (including type-only) via TS preProcessFile and resolveModuleName on relative server and test-support imports, from 5 conversation-order TS files; 1315 files scanned; unresolved: []
+src/application-agent-tools/domain/application-agent-tool-route.ts [
+  '../test-support/conversation-order/compaction-card.integration.test.ts',
+  'src/agent-execution/backends/grok/grok-build-compaction-status-payload.ts',
+  'src/agent-execution/backends/acp/acp-agent-session-profile.ts',
+  'src/agent-tools/mcp/agent-tool-mcp-session.ts',
+  'src/agent-tools/mcp/agent-tool-mcp-tool-route.ts',
+  'src/application-agent-tools/domain/application-agent-tool-route.ts'
+]
+src/application-agent-tools/services/application-agent-tool-gateway.ts [
+  '../test-support/conversation-order/compaction-card.integration.test.ts',
+  'src/agent-execution/backends/grok/grok-build-compaction-status-payload.ts',
+  'src/agent-execution/backends/acp/acp-agent-session-profile.ts',
+  'src/agent-tools/mcp/agent-tool-mcp-session.ts',
+  'src/application-agent-tools/services/application-agent-tool-capability.ts',
+  'src/application-agent-tools/services/application-agent-tool-gateway.ts'
+]
+src/application-orchestration/services/application-run-ownership-service.ts not reached
+# exit 0
