@@ -30,7 +30,7 @@ record's SR-009 and SR-011 say where.
 ## Constraints
 
 - Never touch the founder's installed tools, `~/.grok`, accounts, settings or sessions. No paid calls.
-- Signed-in Grok: the founder allowed reading the limits (DEC-013). A signed-in turn before the merge needs his new yes (DEC-019).
+- Signed-in Grok: the founder allowed reading the limits (DEC-013). He also allowed the short signed-in check (DEC-019).
 - The shell has a real `GROK_API_KEY`: run every real Grok under `env -i` in a throwaway home.
 - **Nothing is released from `personal`** until this part is merged and its checks passed. Then one beta for both parts (REQ-008).
 - No stored column, no migration. The Task's screenshots are private.
@@ -46,9 +46,10 @@ record's SR-009 and SR-011 say where.
 
 For API/E2E, after CRR-007. The signed-in turn of API-15c failed and can't say why (APIF-002, CR-006).
 
-1. Correct the check as CR-006 and DEC-019 say: instructions, tool call and recorded total reported separately, each also when another fails; facts without content.
-2. Prove it with the real Grok 2.0.25 and the stand-in model, with all cases of `evidence/grok-2-agent-runs/review-signed-turn-control.txt`. No account.
-3. Stop there. **No signed-in turn, and no reading of the failed session, until the Solution Designer passes on the user's yes.**
+1. Done: the check is corrected and proven without an account (API-15d3).
+2. **Now: one signed-in turn with it.** The user's yes, 2026-12-20: "Don't ask me anymore you can run". Conditions: plan quota only, so read the limits first and don't run when the plan is
+   nearly used up; `GROK_DISABLE_AUTOUPDATER=1`; no settings changed; no other session opened; facts without content.
+3. Report all three results to the Solution Designer when one fails. Don't run it a second time without his decision.
 
 The design and source are reviewed (ARCH-REV-007, CRR-006); the real-Grok suite passes 41 of 41.
 
@@ -60,4 +61,4 @@ The design and source are reviewed (ARCH-REV-007, CRR-006); the real-Grok suite 
 
 ## Next
 
-API/E2E corrects and proves the check; the Solution Designer brings the user's answer. Then the turn, source and test review, delivery. Nothing is released from `personal` meanwhile (REQ-008).
+API/E2E runs the turn. All three proven: on to the test review and delivery. Nothing is released from `personal` meanwhile (REQ-008).
