@@ -1,0 +1,26 @@
+# IMP-08 | 2e85f5cc27 | 2026-12-20T17:02:44Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# vit tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts tests/unit/node-access/node-route-permissions.test.ts
+# iso: env -i scratch HOME=/tmp/imp-139-AFmNNn/home TMPDIR=/tmp/imp-139-AFmNNn/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-139-AFmNNn/IMP-08.log
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NA-6: only the endpoints a client needs before it holds a credential are exempt 2ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NA-2: an endpoint nobody listed needs an owner or phone credential; a WebSocket nobody listed, an owner's 1ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-08 owner actions are open to owners only; NAS-24 peers reach only /rest/remote/*; NAS-26 memory sync sources only the hub routes 1ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-63 autobyteus-749 REQ-008: only an owner stops or reloads an application, or reads or changes its link trust 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-63 NAS-75 the application reads, starting it and configuring it are open to phones (autobyteus-781) 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-39 NAS-40 node files are an explicit owner-and-phone row: never a peer's or a memory sync source's 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-68, NAS-69 (autobyteus-739): a run's computers and their screens are the owner's only; a phone is refused (no phone screen shows computers yet) 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-77, NAS-78 (autobyteus-808 C-E): the user's computers, the Shared folders list and the Computer Engine's restart are the owner's only; a phone or peer is refused 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-70, NAS-71 (autobyteus-752): an application page's computer list and computer screens are the owner's only; a phone is refused 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > autobyteus-789, autobyteus-844: an application page's agent conversation (read, reopen, interrupt, switch, continue) is the page's, so a phone's page uses it too 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-72, NAS-76 (autobyteus-781): a page's three WebSockets and the running applications are phone WebSocket routes 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-25 the MCP gateway is a tool endpoint: its own token decides after admission 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > decides by the matched route pattern, so `..` in a path never reaches an exempt row 0ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > serves GraphQL at POST /graphql and no GraphiQL page 14ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > opens POST /graphql to the owner's credential, refuses a network the node does not admit, and serves no GraphiQL page 15ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > answers MCP gateway preflights for a configured origin and rejects foreign and unlisted localhost origins 9ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > adds the studio CORS plugin's headers to MCP gateway requests 3ms
+ ✓ tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts > Studio main and Agent Tools listener integration > preserves a wildcard main bind while serving Agent Tools only on one loopback listener and closing both 412ms
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Duration  19.37s (transform 10.72s, setup 280ms, import 16.92s, tests 888ms, environment 0ms)
+# exit 0

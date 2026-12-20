@@ -1,0 +1,82 @@
+# IMP-06 | 2e85f5cc27 | 2026-12-20T17:02:03Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# AC-001 git diff, log --follow, grep, changed source exports and effective sizes
+ autobyteus-server-ts/docs/modules/mcp_gateway.md           |  2 +-
+ .../{mcp-gateway => api/mcp}/mcp-gateway-http-helpers.ts   | 12 +-----------
+ .../src/{mcp-gateway => api/mcp}/mcp-gateway-routes.ts     | 13 ++++++-------
+ .../src/compositions/build-studio-server.ts                |  2 +-
+ autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts | 14 ++++++++++++--
+ .../mcp-gateway/mcp-gateway-routes.integration.test.ts     |  2 +-
+ .../unit/remote-access/remote-access-host-gate.test.ts     |  2 +-
+ 7 files changed, 23 insertions(+), 24 deletions(-)
+old path absent: mcp-gateway-routes.ts
+2e85f5cc27 refactor(mcp): put the gateway HTTP routes and their helpers under api/mcp
+R093	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-routes.ts	autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts
+9765d0dad8 feat(server): every node request needs a credential (autobyteus-437 slice 1, server)
+M	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-routes.ts
+old path absent: mcp-gateway-http-helpers.ts
+2e85f5cc27 refactor(mcp): put the gateway HTTP routes and their helpers under api/mcp
+R081	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-http-helpers.ts	autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts
+da207045a5 fix(security): refuse rebinding hosts, localhost pages, sandbox user files, mark file:// pages (autobyteus-416)
+M	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-http-helpers.ts
+grep -rnE from ['"](\.\./)+api/ autobyteus-server-ts/src/mcp-gateway
+no matches
+grep -rn api/mcp autobyteus-server-ts/src/mcp-gateway
+no matches
+git grep -nE mcp-gateway/mcp-gateway-(routes|http-helpers) -- . :!tickets :!test-results
+autobyteus-server-ts/docs/modules/mcp_server_management.md:287:  and `tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts`:
+Above: unchanged integration TEST path, not an old source path. Check old source modules explicitly:
+git grep -nE mcp-gateway/mcp-gateway-(routes|http-helpers)\.[jt]s -- . :!tickets :!test-results
+no matches
+autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts:2:import { readSingleHeader } from "../../mcp-gateway/mcp-gateway-access.js";
+autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts:8:  applyCorsHeaders(reply, readSingleHeader(request.headers.origin));
+autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts:30:  const accept = readSingleHeader(request.headers.accept);
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:9:} from "./mcp-gateway-http-helpers.js";
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:14:import { readSingleHeader, type McpGatewayAccessGate, type McpGatewayAccessRefusal } from "../../mcp-gateway/mcp-gateway-access.js";
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:117:  const protocolVersion = resolveProtocolVersion(readSingleHeader(request.headers["mcp-protocol-version"]));
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:127:  if (!isGatewayJsonContentType(readSingleHeader(request.headers["content-type"]))) {
+autobyteus-server-ts/src/compositions/build-studio-server.ts:17:import { registerMcpGatewayRoutes } from "../api/mcp/mcp-gateway-routes.js";
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts:6:export const readSingleHeader = (value: string | string[] | undefined): string | null => {
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts:11:const extractBearerToken = (authorization: string | null): string | null => {
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts:25:type McpGatewayAccessDecision = Readonly<{ ok: true }> | McpGatewayAccessRefusal;
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts:37:  async validateRequest(request: FastifyRequest): Promise<McpGatewayAccessDecision> {
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts:42:    const requestToken = extractBearerToken(readSingleHeader(request.headers.authorization));
+autobyteus-server-ts/tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts:15:import { registerMcpGatewayRoutes } from "../../../src/api/mcp/mcp-gateway-routes.js";
+autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts:15:const { registerMcpGatewayRoutes } = await import("../../../src/api/mcp/mcp-gateway-routes.js");
+autobyteus-server-ts/docs/modules/mcp_gateway.md:32:- the `/mcp/gateway` HTTP routes in `src/api/mcp/mcp-gateway-routes.ts`, registered by `src/compositions/build-studio-server.ts`
+autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts: 37 nonempty lines
+handleGatewayOptions: 1 word matches (other src files, including unrelated synonyms)
+sendGatewayMethodNotAllowed: 1 word matches (other src files, including unrelated synonyms)
+sendGatewayHttpError: 1 word matches (other src files, including unrelated synonyms)
+isSupportedGatewayRouteMethod: 1 word matches (other src files, including unrelated synonyms)
+isGatewayJsonContentType: 1 word matches (other src files, including unrelated synonyms)
+accepts: 44 word matches (other src files, including unrelated synonyms)
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts: 179 nonempty lines
+registerMcpGatewayRoutes: 3 word matches (other src files, including unrelated synonyms)
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts: 43 nonempty lines
+readSingleHeader: 5 word matches (other src files, including unrelated synonyms)
+McpGatewayAccessRefusal: 1 word matches (other src files, including unrelated synonyms)
+McpGatewayAccessGate: 2 word matches (other src files, including unrelated synonyms)
+autobyteus-server-ts/src/compositions/build-studio-server.ts: 444 nonempty lines
+StudioServer: 1 word matches (other src files, including unrelated synonyms)
+buildStudioServer: 2 word matches (other src files, including unrelated synonyms)
+# Disambiguation: production calls, imports or public re-exports
+autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts:2:import { readSingleHeader } from "../../mcp-gateway/mcp-gateway-access.js";
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:14:import { readSingleHeader, type McpGatewayAccessGate, type McpGatewayAccessRefusal } from "../../mcp-gateway/mcp-gateway-access.js";
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:76:      await sendGatewayHttpError(reply, 403, "forbidden", "Forbidden");
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:80:      await handleGatewayOptions(request, reply);
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:88:    if (!isSupportedGatewayRouteMethod(request.method)) {
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:89:      await sendGatewayMethodNotAllowed(reply);
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:103:    return sendGatewayHttpError(reply, 403, "forbidden", "Forbidden");
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:106:    return handleGatewayOptions(request, reply);
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:113:  if (!isSupportedGatewayRouteMethod(request.method) || request.method === "DELETE") {
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:114:    return sendGatewayMethodNotAllowed(reply);
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:122:    if (!accepts(request, ["text/event-stream"])) {
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:123:      return sendGatewayHttpError(reply, 406, "not_acceptable", "Not Acceptable");
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:127:  if (!isGatewayJsonContentType(readSingleHeader(request.headers["content-type"]))) {
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:128:    return sendGatewayHttpError(reply, 415, "unsupported_media_type", "Unsupported Media Type");
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:130:  if (!accepts(request, ["application/json", "text/event-stream"])) {
+autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:131:    return sendGatewayHttpError(reply, 406, "not_acceptable", "Not Acceptable");
+autobyteus-server-ts/src/compositions/build-studio-server.ts:17:import { registerMcpGatewayRoutes } from "../api/mcp/mcp-gateway-routes.js";
+autobyteus-server-ts/src/compositions/node-access-composition.ts:4:import { McpGatewayAccessGate } from "../mcp-gateway/mcp-gateway-access.js";
+autobyteus-server-ts/src/index.ts:6:} from "./compositions/build-studio-server.js";
+autobyteus-server-ts/src/server-runtime.ts:32:import { buildStudioServer } from "./compositions/build-studio-server.js";
