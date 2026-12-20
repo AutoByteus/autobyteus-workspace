@@ -34,3 +34,9 @@ Relay nonurgent FU-001 duplicate Tailscale IPv4 definitions and FU-002 unused me
 ## Release decision
 
 DEC-007 and #882 hold: finalize only. No ticket branch publication under project workflow. No tag, version, release notes, packaging, publication, deployment, rollout or data migration. Frozen files and rules untouched.
+
+## Repository finalization
+
+Archived under tickets/done/address-helpers-owner on codex/address-helpers-owner as 2489ade181. Ticket secret scan passed. After re-fetching the unchanged target, merged --no-ff on finalize/address-helpers-owner as ad1045463a18ea5aac65d8251b386793e039245f. Confirmed second parent 2489ade181, first parent 160544bea6 and tree identical to ticket before gates. Only records changed since handoff. Repeated strict pnpm check:module-cycles on ad1045463a against origin/personal (target/base 160544bea6). Compared graph output from inputs through review: identical, so all three dispositions above apply. Licensing, hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified remote SHA. User's personal checkout fast-forwarded from 160544bea6 to ad1045463a. Two transient symlink status entries matched HEAD and were clean on scoped checks. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 ad1045463a restores prior paths and exports; no external rollback.
