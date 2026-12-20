@@ -1,0 +1,8 @@
+I=36b7702df1; S Vitest; excerpt, API-01 final harness, MCP list arguments E2E
+iso API-05 corepack pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+ ✓ tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts > Agent Tools MCP surface: a list written as JSON text (autobyteus-88) > AMJ-E2E-001: send_message_to reference_files as JSON text gets the answer the real list gets; other text is refused 26ms
+ ✓ tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts > Agent Tools MCP surface: a list written as JSON text (autobyteus-88) > AMJ-E2E-002: run_in_computer argv as JSON text gets the answer the real list gets; other text is refused 14ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  17.11s (transform 11.69s, setup 203ms, import 15.47s, tests 464ms, environment 0ms)
+exit 0

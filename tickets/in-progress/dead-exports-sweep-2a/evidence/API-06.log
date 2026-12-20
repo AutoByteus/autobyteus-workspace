@@ -1,0 +1,11 @@
+I=36b7702df1; S Vitest; excerpt, API-01 final harness, Built integrations GraphQL E2E
+iso API-06 corepack pnpm -C autobyteus-server-ts exec vitest run tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+ ✓ tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts > Integrations GraphQL (built server) > shows nothing on a fresh node, and the GitHub card's API and agent ticks are gone 58ms
+ ✓ tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts > Integrations GraphQL (built server) > refuses a folder import that is not a path, missing, or without integrations, with codes 20ms
+ ✓ tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts > Integrations GraphQL (built server) > imports a folder: a card per integration, the sources view, and the Skills page's integration label 19ms
+ ✓ tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts > Integrations GraphQL (built server) > refuses connect, test and disconnect where it must, without contacting GitHub 16ms
+ ✓ tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts > Integrations GraphQL (built server) > removes the cards when the source is removed on the Skills page or the Integrations page; the files stay 14ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  7.60s (transform 163ms, setup 188ms, import 30ms, tests 6.42s, environment 0ms)
+exit 0

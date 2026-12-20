@@ -1,0 +1,43 @@
+I=36b7702df1; S Vitest; excerpt, API-01 final harness, Project index status gate, 4 × 50
+iso API-02 env RUN_PROJECT_INDEX_STATUS_LOAD=1 TEST_STATUS_LOAD_PROJECTS=4 TEST_STATUS_LOAD_TASKS=50 corepack pnpm -C autobyteus-server-ts exec vitest run tests/integration/projects/project-task-index-status-load.integration.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+ ↓ tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001) > answers the first load within 1000 ms and every refresh within 300 ms
+ FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
+Error: The process ProjectTaskService is created by the composition (composeCollaboration).
+ FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
+ Test Files  1 failed (1)
+      Tests  1 skipped (1)
+   Duration  8.92s (transform 5.19s, setup 209ms, import 7.61s, tests 8ms, environment 0ms)
+exit 1
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
+Error: The process ProjectTaskService is created by the composition (composeCollaboration).
+ ❯ getProjectTaskService src/projects/services/project-task-service.ts:471:25
+    469| /** The process instance, initialized by the composition (`composeColl…
+    470| export const getProjectTaskService = (): ProjectTaskService => {
+    471|   if (!singleton) throw new Error("The process ProjectTaskService is c…
+       |                         ^
+    472|   return singleton;
+    473| };
+ ❯ reset tests/integration/projects/project-task-index-status-load.integration.test.ts:33:95
+ ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts:50:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
+TypeError: Cannot read properties of undefined (reading 'index')
+ ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts:83:16
+     81|   afterAll(async () => {
+     82|     releaseProjectTaskSearchService();
+     83|     await fake.index.shutdown();
+       |                ^
+     84|     await fs.rm(root, { recursive: true, force: true });
+     85|     appConfigProvider.resetForTests(); reset();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 skipped (1)
+   Start at  22:02:20
+   Duration  8.92s (transform 5.19s, setup 209ms, import 7.61s, tests 8ms, environment 0ms)

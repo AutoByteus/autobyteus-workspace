@@ -1,0 +1,86 @@
+API-02b; same dependencies, source imports, no dist; iso API-02b base-mount (private namespace)
+git archive 1b4121f8d3 on the 30 changed src/test paths only:
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-adapter.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-executor.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-method-dispatcher.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-operation-result.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-result-mapper.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-session-streams.ts
+autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts
+autobyteus-server-ts/src/config/app-config-provider.ts
+autobyteus-server-ts/src/config/desktop-embedded-node.ts
+autobyteus-server-ts/src/config/environment-assignment-lines.ts
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts
+autobyteus-server-ts/src/config/logging-config.ts
+autobyteus-server-ts/src/config/media-default-model-settings.ts
+autobyteus-server-ts/src/config/streaming-content-flush-interval-setting.ts
+autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts
+autobyteus-server-ts/src/credential-proxy/credential-proxy-forwarder.ts
+autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts
+autobyteus-server-ts/src/credential-proxy/integration-activity-log.ts
+autobyteus-server-ts/src/credential-proxy/integration-catalog.ts
+autobyteus-server-ts/src/credential-proxy/integration-connection-service.ts
+autobyteus-server-ts/src/credential-proxy/integration-import-outcomes.ts
+autobyteus-server-ts/src/credential-proxy/integration-manifest.ts
+autobyteus-server-ts/src/credential-proxy/integration-run-access.ts
+autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts
+autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
+#!/bin/bash
+set -eu
+d=$(dirname "$0")
+while read -r path; do mount --bind "$d/base-src/$path" "$path"; done < "$d/paths"
+git diff --exit-code 1b4121f8d3 -- autobyteus-server-ts/src autobyteus-server-ts/tests
+echo 'base comparison git diff empty in private namespace'
+exec env RUN_PROJECT_INDEX_STATUS_LOAD=1 TEST_STATUS_LOAD_PROJECTS=4 TEST_STATUS_LOAD_TASKS=50 corepack pnpm -C autobyteus-server-ts exec vitest run tests/integration/projects/project-task-index-status-load.integration.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+Introduction of throwing getter:
+6107590026 refactor(500): hosts pass their owners in; no behavior by a missing collaborator (FU-011, FU-018)
+Ancestor of 1b4121f8d3. Same on both trees:
+1b4121f8d3:autobyteus-server-ts/src/projects/services/project-task-service.ts:471:  if (!singleton) throw new Error("The process ProjectTaskService is created by the composition (composeCollaboration).");
+1b4121f8d3:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts:33:const reset = () => { resetProjectServiceForTests(); releaseProjectTaskServiceProcessInstance(getProjectTaskService()); resetProjectStoreForTests(); resetProjectTaskContextStoreForTests(); };
+1b4121f8d3:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts:83:    await fake.index.shutdown();
+1b4121f8d3:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts:95:    await fake.index.shutdown();
+base comparison git diff empty in private namespace
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
+Error: The process ProjectTaskService is created by the composition (composeCollaboration).
+ ❯ getProjectTaskService src/projects/services/project-task-service.ts:471:25
+    469| /** The process instance, initialized by the composition (`composeColl…
+    470| export const getProjectTaskService = (): ProjectTaskService => {
+    471|   if (!singleton) throw new Error("The process ProjectTaskService is c…
+       |                         ^
+    472|   return singleton;
+    473| };
+ ❯ reset tests/integration/projects/project-task-index-status-load.integration.test.ts:33:95
+ ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts:50:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
+TypeError: Cannot read properties of undefined (reading 'index')
+ ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts:83:16
+     81|   afterAll(async () => {
+     82|     releaseProjectTaskSearchService();
+     83|     await fake.index.shutdown();
+       |                ^
+     84|     await fs.rm(root, { recursive: true, force: true });
+     85|     appConfigProvider.resetForTests(); reset();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 skipped (1)
+   Start at  22:03:58
+   Duration  7.48s (transform 4.43s, setup 199ms, import 6.29s, tests 9ms, environment 0ms)
+
+exit 1
+Identical errors and frames to API-02.
+fc2be1fc89 2026-11-11 feat(461): live child rows in open views; hosting-only fields removed (SR-041 … SR-044)
+6107590026 2026-11-17 refactor(500): hosts pass their owners in; no behavior by a missing collaborator (FU-011, FU-018)
+fc2be1fc890 33) const reset = () => { resetProjectServiceForTests(); releaseProjectTaskServiceProcessInstance(getProjectTaskService()); resetProjectStoreForTests(); resetProjectTaskContextStoreForTests(); };
