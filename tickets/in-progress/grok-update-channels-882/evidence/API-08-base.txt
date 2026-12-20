@@ -1,0 +1,16 @@
+API-08 AC-028 (expected red) 2026-12-20 Darwin arm64 Node 22.23.1. Production e686876e43 = d82f742a4e. No server src diff before/after. Frozen install + prepare:shared and Prisma by implementation.
+cwd autobyteus-server-ts; bin contains Node 22 + pnpm links, temporary HOME and TMPDIR; local model loopback, disposable CLI homes, synthetic key only.
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=<cache> RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=/private/tmp/882g2api/baseline1.json
+Local raw output /private/tmp/882g2api/baseline1. Source hashes before P-1 isolation hardening:
+0b45823afd49a513705801e52241321ee60715a841b6c43f215002fc241a7690  autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+54efbdc617fee5683a3d50f9c5fe979c2ec5171729e6e28bcaa5d53d1d743ca2  autobyteus-server-ts/tests/support/grok-local-model.ts
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_AGENT 1.x instructions once; list_available_agents returned fixture; answer received
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+Error in createAgentRun: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not report MCP server 'autobyteus_agent_tools' ready.
+Error: createAgentRun: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not report MCP server 'autobyteus_agent_tools' ready.
+      Tests  1 failed | 1 passed (2)
+   Duration  71.16s (transform 6.92s, setup 107ms, import 9.37s, tests 61.29s, environment 0ms)
+exit=1
+['Grok 1.x'] starts with AutoByteus tools and answers after a tool call passed 
+['Grok 2.x'] starts with AutoByteus tools and answers after a tool call failed Error: createAgentRun: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not report MCP server 'autobyteus_agent_tools' ready.

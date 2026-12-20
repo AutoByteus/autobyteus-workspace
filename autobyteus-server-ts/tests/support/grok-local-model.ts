@@ -1,0 +1,103 @@
+import { createServer, type ServerResponse } from "node:http";
+import { once } from "node:events";
+
+// Only the model is scripted. Grok performs its normal authentication, tool selection and MCP round trip.
+export type ModelRequest = {
+  model: string;
+  tools?: Array<{ name?: string; function?: { name: string } }>;
+  reasoning_effort?: string;
+  reasoning?: { effort?: string };
+};
+type Answer = string | { name: string; args: Record<string, unknown> };
+export type ModelStep = Answer | ((request: ModelRequest) => Answer);
+export const offeredTools = (request: ModelRequest) => (request.tools ?? []).map(t => t.name ?? t.function?.name);
+
+const models = ["grok-4.7", "grok-4.5"].map(id => ({
+  id, object: "model", name: id, context_window: 256000, supports_reasoning_effort: true, reasoning_effort: "high",
+  reasoning_efforts: [{ id: "low", value: "low", label: "Low" }, { id: "high", value: "high", label: "High", default: true }],
+}));
+
+const chat = (res: ServerResponse, model: string, id: string, answer: Answer) => {
+  const chunk = (delta: object, finish_reason: string | null = null) => {
+    res.write("data: " + JSON.stringify({
+      id, object: "chat.completion.chunk", created: 1, model, choices: [{ index: 0, delta, finish_reason }],
+      usage: finish_reason ? { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120,
+        prompt_tokens_details: { cached_tokens: 40 }, completion_tokens_details: { reasoning_tokens: 5 } } : undefined,
+    }) + "\n\n");
+  };
+  if (typeof answer === "string") {
+    chunk({ role: "assistant", content: answer });
+    chunk({}, "stop");
+  } else {
+    chunk({ role: "assistant", tool_calls: [{ index: 0, id: "call_" + id, type: "function",
+      function: { name: answer.name, arguments: JSON.stringify(answer.args) } }] });
+    chunk({}, "tool_calls");
+  }
+  res.end("data: [DONE]\n\n");
+};
+
+const responses = (res: ServerResponse, model: string, id: string, answer: Answer) => {
+  let seq = 0;
+  const event = (type: string, data: object) => {
+    res.write("event: " + type + "\ndata: " + JSON.stringify({ type, sequence_number: seq++, ...data }) + "\n\n");
+  };
+  const response = { id, object: "response", created_at: 1, model };
+  event("response.created", { response: { ...response, status: "in_progress", output: [] } });
+  const item = typeof answer === "string"
+    ? { id: "msg_" + id, type: "message", role: "assistant", status: "completed",
+      content: [{ type: "output_text", text: answer, annotations: [] }] }
+    : { id: "fc_" + id, type: "function_call", call_id: "call_" + id, name: answer.name,
+      arguments: JSON.stringify(answer.args), status: "completed" };
+  const pos = { item_id: item.id, output_index: 0 };
+  if (typeof answer === "string") {
+    event("response.output_item.added", { output_index: 0, item: { ...item, status: "in_progress", content: [] } });
+    event("response.content_part.added", { ...pos, content_index: 0, part: { type: "output_text", text: "", annotations: [] } });
+    event("response.output_text.delta", { ...pos, content_index: 0, delta: answer });
+    event("response.output_text.done", { ...pos, content_index: 0, text: answer });
+  } else {
+    event("response.output_item.added", { output_index: 0, item: { ...item, status: "in_progress", arguments: "" } });
+    event("response.function_call_arguments.delta", { ...pos, delta: item.arguments });
+    event("response.function_call_arguments.done", { ...pos, arguments: item.arguments });
+  }
+  event("response.output_item.done", { output_index: 0, item });
+  event("response.completed", { response: { ...response, status: "completed", output: [item],
+    usage: { input_tokens: 100, output_tokens: 20, total_tokens: 120,
+      input_tokens_details: { cached_tokens: 40 }, output_tokens_details: { reasoning_tokens: 5 } } } });
+  res.end();
+};
+
+export async function startGrokLocalModel() {
+  const requests: ModelRequest[] = [];
+  const steps: ModelStep[] = [];
+  let sequence = 0;
+  const server = createServer(async (req, res) => {
+    if (req.method === "GET") {
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ object: "list", data: models }));
+      return;
+    }
+    const stream = req.url === "/v1/chat/completions" ? chat : req.url === "/v1/responses" ? responses : null;
+    if (!stream || req.method !== "POST") { res.writeHead(404).end(); return; }
+    try {
+      let body = "";
+      for await (const chunk of req.setEncoding("utf8")) body += chunk;
+      const request = JSON.parse(body) as ModelRequest;
+      // Title and other side requests have no agent tool set; never spend a turn's next step on them.
+      const agent = offeredTools(request).some(name => name === "use_tool" || name === "CallMcpTool");
+      if (agent) requests.push(request);
+      const step = agent ? steps.shift() : undefined;
+      const answer = typeof step === "function" ? step(request) : step ?? "Local model";
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      stream(res, request.model, String(++sequence), answer);
+    } catch (error) {
+      res.destroy(error as Error);
+    }
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const addr = server.address();
+  if (!addr || typeof addr === "string") throw new Error("Missing model listen address");
+  return {
+    url: "http://127.0.0.1:" + addr.port + "/v1", requests, steps,
+    close: async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); },
+  };
+}
