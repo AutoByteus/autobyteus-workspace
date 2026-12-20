@@ -1,0 +1,8 @@
+# IMP-05d-private-errors | 3198f11ab7 | 2026-12-20T12:00:03Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-136-p9CSuL/errors autobyteus-server-ts /tmp/imp-136-p9CSuL/private-errors /tmp/imp-136-p9CSuL/base-errors
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+tsc -p tsconfig.tests.json --noEmit --pretty false: exit 2
+848 errors in 275 files
+23fc69846d1b29f99aef2e31d5d05319adeabb0441e70f677856b302049f02bc  /tmp/imp-136-p9CSuL/private-errors
+tsconfig.tests diagnostics identical to base
+# exit 0

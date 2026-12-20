@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { hostNameOfUrl } from "../../node-access/domain/request-host-name.js";
-import { normalizeNodeBaseUrl } from "./url-normalization.js";
+import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
 import { validatePairingServerBaseUrl } from "./pairing-url-policy.js";
 import {
   RemoteAccessError,

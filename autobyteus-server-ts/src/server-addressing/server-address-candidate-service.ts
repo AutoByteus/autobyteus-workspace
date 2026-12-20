@@ -7,8 +7,8 @@ import {
   isIpv6LinkLocal,
   isIpv6UniqueLocal,
   parseIpv4Address,
-} from "../remote-access/services/ip-address-ranges.js";
-import { normalizeNodeBaseUrl } from "../remote-access/services/url-normalization.js";
+} from "./ip-address-ranges.js";
+import { normalizeNodeBaseUrl } from "./url-normalization.js";
 import type { ServerAddressCandidate, ServerAddressCandidateKind } from "./server-address-candidate-types.js";
 
 type InterfaceAddressKind = Extract<ServerAddressCandidateKind, "lan" | "tailnet_like" | "public">;

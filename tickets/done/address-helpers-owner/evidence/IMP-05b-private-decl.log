@@ -1,0 +1,6 @@
+# IMP-05b-private-decl | 3198f11ab7 | 2026-12-20T11:57:51Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.build.json --emitDeclarationOnly --pretty false --outDir /tmp/imp-136-p9CSuL/dts-private; inspect emitted declarations
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+0 declaration errors; generated 2396 declarations
+server-addressing declarations have no remote-access imports
+# exit 0

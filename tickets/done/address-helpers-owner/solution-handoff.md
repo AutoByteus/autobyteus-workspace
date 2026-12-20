@@ -1,0 +1,16 @@
+# Solution Handoff · autobyteus-136 · address-helpers-owner
+
+- **Result:** Architecture Design Complete. SR-002. task_size Small, architectural_risk Low.
+- **Original request:** Task autobyteus-136 (Round 28, part of autobyteus-98), created by /project_task_manager from the Solution Designer's measured proposal. Direction and done-when: investigation-notes.md, "Initial Request And Clarifications".
+- **Goal:** remove the module cycle remote-access <-> server-addressing (at depths 1, 2 and 3): `remote-access/services/ip-address-ranges.ts` and `url-normalization.ts`, pure import-free helpers, move unchanged (`git mv`) to `server-addressing/` with their two unit tests; 10 importers and 1 docs line take the new paths (commit 1). Commit 2 removes 17 unused `export` keywords in the touched files, deletes a dead test hook and simplifies one redundant condition. No behaviour change.
+- **Approval basis:** requirements Approved by the Solution Designer within the Task's direction (SR-001). No rule file, contract, text or product change; no user decision is open.
+- **Workspace:** worktree `/home/autobyteus/workspace/.codex/worktrees/address-helpers-owner`, branch `codex/address-helpers-owner`, base origin/personal `160544bea6c6755c5d4c3c3cc00d5919a6e8d6f4` (fetched right before). `node_modules` is not installed in this worktree. Finalization target: `personal` on `origin`, `--no-ff` merge, re-fetch first; tell the Project Task Manager the merge commit. No release.
+- **Evidence:** SD-01 (on this base: candidate ranking, variants A–C with reasons, both commits' trial diffs, cycle check with its review block, typecheck baseline at both commits, declaration emit, ES-module emitted JS per commit, whole-file export check, 17 test files listed by path, 172 tests; addendum: tests relocated and re-run).
+- **Artifacts (absolute):** `/home/autobyteus/workspace/.codex/worktrees/address-helpers-owner/tickets/in-progress/address-helpers-owner/` `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md` (FU-001, not urgent), `evidence/SD-01-measure.log`.
+- **Constraints:** standing user rules (architecture review, then code review; finalization without asking; no release, publish, version or tag; release hold until #882 is merged and confirmed); no node touched, nothing against the user's node or real data; bounded testing (one heavy job at a time, capped workers, no wait loops); no pausing without the founder's permission; never commit `dist/`; do not disturb `codex/user-file-stale-etag` or its worktree; do not touch `app-data-migrations/frozen/`; no rule-file change without the user's yes. The NAS-80 architecture test fails on the base (owned elsewhere): record it as predating if run.
+- **Open risks:** none.
+- **Next expected action:** /architecture_reviewer reviews; on pass it hands off to /implementation_engineer.
+
+## Route Record
+
+- Handoff rules: Small/Low matches the direct rule to /implementation_engineer. The user's standing rule (every design goes to /architecture_reviewer first; on pass it hands off to /implementation_engineer) overrides it, so this package goes to /architecture_reviewer only, 2026-12-20.

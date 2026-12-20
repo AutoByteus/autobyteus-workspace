@@ -1,4 +1,4 @@
-export class RemoteAccessUrlError extends Error {
+class RemoteAccessUrlError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "RemoteAccessUrlError";

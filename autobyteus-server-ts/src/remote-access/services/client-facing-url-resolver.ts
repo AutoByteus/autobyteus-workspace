@@ -4,7 +4,7 @@ import type {
   ClientFacingUrlContext,
   ResolveRestResourceUrlInput,
 } from "../domain/models.js";
-import { normalizeNodeBaseUrl } from "./url-normalization.js";
+import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
 
 const LOOPBACK_HOSTNAMES = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 
@@ -84,7 +84,3 @@ export const buildDefaultClientFacingUrlContext = (
   ...context,
   localFallbackBaseUrl: context.localFallbackBaseUrl ?? appConfigProvider.config.getBaseUrl(),
 });
-
-export const resetClientFacingUrlResolverForTests = (): void => {
-  singleton = null;
-};

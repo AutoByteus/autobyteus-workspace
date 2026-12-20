@@ -1,0 +1,19 @@
+# API-01 Sun Dec 20 12:14:05 UTC 2026 a865ced539b72c5941b6d698cbbb8b7209424156; iso script, scratch bin via corepack enable pnpm
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+# git diff --exit-code 3198f11ab7..HEAD outside ticket: 0
+e6e2ca9a7a refactor(server-addressing): move IP ranges and node URL normalization with their unit tests
+R100	autobyteus-server-ts/src/remote-access/services/ip-address-ranges.ts	autobyteus-server-ts/src/server-addressing/ip-address-ranges.ts
+e6e2ca9a7a refactor(server-addressing): move IP ranges and node URL normalization with their unit tests
+R093	autobyteus-server-ts/tests/unit/remote-access/ip-address-ranges.test.ts	autobyteus-server-ts/tests/unit/server-addressing/ip-address-ranges.test.ts
+3198f11ab7 refactor(addressing): keep internal declarations private and simplify pairing URL error handling
+M	autobyteus-server-ts/src/server-addressing/url-normalization.ts
+e6e2ca9a7a refactor(server-addressing): move IP ranges and node URL normalization with their unit tests
+R100	autobyteus-server-ts/src/remote-access/services/url-normalization.ts	autobyteus-server-ts/src/server-addressing/url-normalization.ts
+e6e2ca9a7a refactor(server-addressing): move IP ranges and node URL normalization with their unit tests
+R093	autobyteus-server-ts/tests/unit/remote-access/url-normalization.test.ts	autobyteus-server-ts/tests/unit/server-addressing/url-normalization.test.ts
+# Old source and test paths absent, built app and new JS present.
+# tracked-imports case and checker unchanged vs base.
+exit 0
