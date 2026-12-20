@@ -21,3 +21,9 @@ I checked the Cases and Acceptance-Criteria Proof in api-e2e-execution-coverage-
 ## Release decision
 
 DEC-005 and #882 hold: finalize only. No ticket branch publication under project workflow. No tag, version, release notes, publication, deployment, rollout or data migration. Desktop packaging, Docker image and build-only release run not run, not required per DEC-004. No change to frozen files or rules.
+
+## Repository finalization
+
+Archived under tickets/done/agent-tool-producer-reader at 6d9b94de36 on codex/agent-tool-producer-reader. Ticket secret scan passed; re-fetched unchanged target, merged --no-ff on finalize/agent-tool-producer-reader as 42d73c24d2a60bd39efe027331f27c272fa12ada. Verified second parent 6d9b94de36, first parent d82f742a4e and tree identical to ticket before gates. Only documentation and records changed after validation. Repeated strict pnpm check:module-cycles on 42d73c24d2 against origin/personal (target/base d82f742a4e), same three removals, no new pairs, warnings or findings. Licensing, artifact hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified the remote merge SHA. User's personal checkout fast-forwarded from 44b0741aef to 42d73c24d2. Transient symlink status entries matched the index and scoped checks were clean. No edits to user's work. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 42d73c24d2 restores the original inputs and stubs; no external rollback.
