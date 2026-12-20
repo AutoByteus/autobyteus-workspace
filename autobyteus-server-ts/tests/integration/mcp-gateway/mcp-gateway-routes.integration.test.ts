@@ -12,7 +12,7 @@ import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.
 import { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definition.js";
 import { ToolOrigin } from "autobyteus-ts/tools/tool-origin.js";
 import { ParameterSchema } from "autobyteus-ts/utils/parameter-schema.js";
-import { registerMcpGatewayRoutes } from "../../../src/mcp-gateway/mcp-gateway-routes.js";
+import { registerMcpGatewayRoutes } from "../../../src/api/mcp/mcp-gateway-routes.js";
 import { McpGatewayAccessGate } from "../../../src/mcp-gateway/mcp-gateway-access.js";
 
 /** The gateway's checks after its origin rule: admission (here: this computer and `203.0.113.0/24`), then its token. */

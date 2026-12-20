@@ -14,7 +14,7 @@ import type { LoggingConfig } from "../config/logging-config.js";
 import { getFastifyLoggerOptions } from "../logging/runtime-logger-bootstrap.js";
 import { registerHttpAccessLogPolicy } from "../logging/http-access-log-policy.js";
 import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
-import { registerMcpGatewayRoutes } from "../mcp-gateway/mcp-gateway-routes.js";
+import { registerMcpGatewayRoutes } from "../api/mcp/mcp-gateway-routes.js";
 import { registerRemoteAccessHostGate } from "../api/security/remote-access-host-gate.js";
 import { registerNodeAccessPlugin } from "../api/security/node-access-plugin.js";
 import { startNodeAccess, type NodeAccess } from "./node-access-composition.js";
