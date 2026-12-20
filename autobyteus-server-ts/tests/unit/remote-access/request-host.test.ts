@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createRequestHostPolicy } from "../../../src/api/security/remote-access-request-host.js";
-import { hostNameOfUrl, parseRequestHostName } from "../../../src/api/security/request-host-name.js";
+import { hostNameOfUrl, parseRequestHostName } from "../../../src/node-access/domain/request-host-name.js";
 
 // autobyteus-416 REQ-001…003, DEC-001 = A: the allowed-host rule.
 

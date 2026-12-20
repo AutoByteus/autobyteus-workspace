@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { hostNameOfUrl } from "../../api/security/request-host-name.js";
+import { hostNameOfUrl } from "../../node-access/domain/request-host-name.js";
 import { normalizeNodeBaseUrl } from "./url-normalization.js";
 import { validatePairingServerBaseUrl } from "./pairing-url-policy.js";
 import {

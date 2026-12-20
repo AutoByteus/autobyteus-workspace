@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { parseRequestHostName } from "./request-host-name.js";
+import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
 
 /** The node's allowed-host rule: which names a request may address the node by (port not compared). */
 export type RequestHostPolicy = {

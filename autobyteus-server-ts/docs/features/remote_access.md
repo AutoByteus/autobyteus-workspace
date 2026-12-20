@@ -11,7 +11,7 @@ Every request to a node needs a credential (the [Node Access Model](../design/no
 | Route permissions by client kind and the phone WebSocket routes (`routeAccessFor`, `PHONE_WEBSOCKET_ROUTES`) | `src/api/security/node-route-permissions.ts` |
 | The node access gate: network admission, one credential, route permission (node access model §2) | `src/api/security/node-access-gate.ts`, `src/node-access/` |
 | The node's first request rule: the Host gate (DNS rebinding defence) | `src/api/security/remote-access-host-gate.ts` |
-| Allowed-host rule (classes, configured names, the paired-phone lookup on a miss) | `src/api/security/remote-access-request-host.ts`; `Host` parsing in `request-host-name.ts` |
+| Allowed-host rule (classes, configured names, the paired-phone lookup on a miss) | `src/api/security/remote-access-request-host.ts`; `Host` parsing in `src/node-access/domain/request-host-name.ts` |
 | The browser-access settings, read once at start (`AUTOBYTEUS_ALLOWED_ORIGINS`, `AUTOBYTEUS_ALLOWED_HOSTS`, the host of `AUTOBYTEUS_SERVER_HOST`) | `src/api/security/node-browser-access.ts` |
 | Fastify hook: Origin check, CORS, then the node access gate | `src/api/security/node-access-plugin.ts` |
 | The refusal reply and log line of every hook | `src/api/security/request-refusal.ts` |

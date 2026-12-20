@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { parseIpNetwork, type IpNetwork } from "../../node-access/domain/ip-network.js";
-import { hostNameOfUrl, normalizeHostName } from "./request-host-name.js";
+import { hostNameOfUrl, normalizeHostName } from "../../node-access/domain/request-host-name.js";
 import { parseWebOrigin } from "./web-origin.js";
 
 const ALLOWED_ORIGINS_SETTING = "AUTOBYTEUS_ALLOWED_ORIGINS";

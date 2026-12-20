@@ -5,7 +5,7 @@ import {
   createToolEndpointOriginPolicy,
   type RequestOriginPolicy,
 } from "../../api/security/remote-access-request-origin.js";
-import { parseRequestHostName } from "../../api/security/request-host-name.js";
+import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
 
 export type AgentToolsMcpLocalAccessDecision =
   | Readonly<{ ok: true }>
