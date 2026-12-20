@@ -11,6 +11,9 @@ import type { AddressInfo } from "node:net";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
 import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
+import { RunKeys } from "../../../src/secret-management/run-keys.js";
+import { providerCredentialCatalog } from "../../../src/secret-management/catalog/provider-credential-catalog.js";
+import type { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
 import { createCredentialProxyHost, type CredentialProxyHost } from "../../../src/credential-proxy/credential-proxy-host.js";
 import { createProviderRelayTable, ProviderRelays } from "../../../src/credential-proxy/provider-relays/provider-relays.js";
 import type { ProviderCallObservation } from "../../../src/credential-proxy/provider-relays/provider-call-observation.js";
@@ -39,6 +42,22 @@ describe("DeepSeek provider relay", () => {
   let keyStored = true;
   let consoleLines: string[] = [];
   let releaseStream: (() => void) | null = null;
+
+  const vault = () => {
+    const keyring = "provider.deepseek.api-key";
+    const keyProblem = { problem: "NO_KEY_IN_USE", keyring, label: null, vault: null } as const;
+    const service: Pick<SecretManagementService, "keyringOf" | "resolveKey" | "askAnew"> = {
+      keyringOf: consumer => providerCredentialCatalog.resolve(consumer),
+      askAnew: vi.fn(),
+      resolveKey: async consumer => {
+        expect(providerCredentialCatalog.resolve(consumer)).toBe(keyring);
+        if (!keyStored) throw new SecretVaultError("NOT_FOUND", false, "NO_KEY_IN_USE", { keyProblem });
+        return { keyring, keyId: "work", label: "Work", value: SecretValue.fromString(KEY), vault: null };
+      },
+    };
+    const management = () => service as SecretManagementService;
+    return { management, runKeys: new RunKeys(management) };
+  };
 
   beforeAll(async () => {
     upstream = http.createServer((request, response) => {
@@ -76,13 +95,7 @@ describe("DeepSeek provider relay", () => {
       catalog: { entries: () => [], isSourceRegistered: () => true, describe: () => null,
         sourceRemoving: async () => undefined, sourceChanging: async () => undefined },
       skillSources: null,
-      management: () => ({
-        getStatusForConsumer: async () => (keyStored ? "CONFIGURED" : "MISSING"),
-        resolveForUse: async () => {
-          if (!keyStored) throw new SecretVaultError("NOT_FOUND", false, "SECRET_NOT_FOUND");
-          return SecretValue.fromString(KEY);
-        },
-      }) as never,
+      ...vault(),
     });
     await host.listen();
     consoleLines = [];
@@ -116,6 +129,7 @@ describe("DeepSeek provider relay", () => {
     const observations: ProviderCallObservation[] = [];
     host.providerRelayAccess.observe(RUN.runId, (observation) => observations.push(observation));
 
+    keyStored = false; // A running run keeps its selected key even if the owner removes it.
     const response = await call(baseUrl, apiKey, { headers: { "anthropic-version": "2023-06-01" } });
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("text/event-stream");
@@ -173,8 +187,13 @@ describe("DeepSeek provider relay", () => {
     await expectRefusal(await call(baseUrl, integrationPass), 403, "permission_error", "RELAY_NOT_ALLOWED");
 
     keyStored = false;
-    expect(await expectRefusal(await call(baseUrl, apiKey), 403, "permission_error", "RELAY_KEY_NOT_SET"))
-      .toBe("The DeepSeek API key is not set in AutoByteus. Save it in Settings → API Keys.");
+    const guidance = "No DeepSeek key in use. Key Vault: this node. Choose a key in Settings → Key Vault, then continue.";
+    // The node pass uses the current selection on each call; a fresh run must refuse before issuing a pass.
+    const node = host.providerRelayAccess.prepareForNode("deepseek", "deepseek_harness");
+    expect(await expectRefusal(await call(node.baseUrl, node.pass), 403, "permission_error", "RELAY_KEY_NOT_SET"))
+      .toBe(guidance);
+    await expect(host.providerRelayAccess.prepareForRun({ ...RUN, runId: "new" }, "deepseek", "deepseek_harness"))
+      .rejects.toThrow(guidance);
     expect(seen).toEqual([]);
   });
 
@@ -194,7 +213,7 @@ describe("DeepSeek provider relay", () => {
       catalog: { entries: () => [], isSourceRegistered: () => true, describe: () => null,
         sourceRemoving: async () => undefined, sourceChanging: async () => undefined },
       skillSources: null,
-      management: () => ({ getStatusForConsumer: async () => "CONFIGURED", resolveForUse: async () => SecretValue.fromString(KEY) }) as never,
+      ...vault(),
     });
     await unreachable.listen();
     try {
