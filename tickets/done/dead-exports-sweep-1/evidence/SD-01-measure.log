@@ -148,15 +148,15 @@ review: no finding
 declaration emit (tsconfig.build.json) exit 0
 
 ## Emitted ESM JS (transpileModule ESNext, comments removed), base -> trial, per modified file
-=== src/compositions/collaboration-composition.ts 
+=== src/compositions/collaboration-composition.ts
 (identical)
-=== src/compositions/late-application-host.ts 
+=== src/compositions/late-application-host.ts
 (identical)
-=== src/compositions/live-agent-root-of.ts 
+=== src/compositions/live-agent-root-of.ts
 (identical)
-=== src/compositions/restart-resume-composition.ts 
+=== src/compositions/restart-resume-composition.ts
 (identical)
-=== src/mcp-gateway/mcp-gateway-method-dispatcher.ts 
+=== src/mcp-gateway/mcp-gateway-method-dispatcher.ts
 -export const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
 +const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
 -    static resetInstance() {
@@ -165,44 +165,44 @@ declaration emit (tsconfig.build.json) exit 0
 -export const resetMcpGatewayMethodDispatcherForTests = () => {
 -    McpGatewayMethodDispatcher.resetInstance();
 -};
-=== src/mcp-gateway/mcp-gateway-token-service.ts 
+=== src/mcp-gateway/mcp-gateway-token-service.ts
 -export const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
 +const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
-=== src/mcp-gateway/mcp-gateway-tool-catalog.ts 
+=== src/mcp-gateway/mcp-gateway-tool-catalog.ts
 -    static resetInstance() {
 -        McpGatewayToolCatalog.instance = null;
 -    }
 -export const resetMcpGatewayToolCatalogForTests = () => {
 -    McpGatewayToolCatalog.resetInstance();
 -};
-=== src/mcp-gateway/mcp-gateway-tool-executor.ts 
+=== src/mcp-gateway/mcp-gateway-tool-executor.ts
 -    static resetInstance() {
 -        McpGatewayToolExecutor.instance = null;
 -    }
 -export const resetMcpGatewayToolExecutorForTests = () => {
 -    McpGatewayToolExecutor.resetInstance();
 -};
-=== src/memory-sync/hub/memory-hub-connection-info-service.ts 
+=== src/memory-sync/hub/memory-hub-connection-info-service.ts
 -export class MemoryHubConnectionInfoService {
 +class MemoryHubConnectionInfoService {
-=== src/node-access/domain/access-code.ts 
+=== src/node-access/domain/access-code.ts
 (identical)
-=== src/node-access/domain/client-address.ts 
+=== src/node-access/domain/client-address.ts
 (identical)
-=== src/node-access/domain/node-access-refusal.ts 
+=== src/node-access/domain/node-access-refusal.ts
 (identical)
-=== src/node-access/launch-credential-intake.ts 
+=== src/node-access/launch-credential-intake.ts
 -export const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
 +const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
-=== src/node-access/node-access-cli-command.ts 
+=== src/node-access/node-access-cli-command.ts
 -export const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
 +const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
-=== src/node-access/services/access-code-service.ts 
+=== src/node-access/services/access-code-service.ts
 (identical)
-=== src/node-access/services/local-control-socket.ts 
+=== src/node-access/services/local-control-socket.ts
 -export const ACCESS_CODE_REQUEST = "access-code";
 +const ACCESS_CODE_REQUEST = "access-code";
-=== src/node-access/services/owner-credential-service.ts 
+=== src/node-access/services/owner-credential-service.ts
 -export const OWNER_CREDENTIAL_PREFIX = "own_";
 +const OWNER_CREDENTIAL_PREFIX = "own_";
 
