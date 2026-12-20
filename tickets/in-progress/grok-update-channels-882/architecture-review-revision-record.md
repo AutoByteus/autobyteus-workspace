@@ -11,6 +11,7 @@ The latest `design-review-report.md` is authoritative. The first part of this ti
 | ARCH-REV-003 | 3, SR-011 after ARCH-REV-002 | SR-010, SR-011 | Fail | Pass | 10.0; 9.5 (category 6) | AR-006, AR-007 resolved; AR-008 new |
 | ARCH-REV-004 | 4, SR-014: the plan's usage limits | SR-012 to SR-014 | Pass | Pass | 10.0; 10 | AR-008 closed |
 | ARCH-REV-005 | 5, SR-015: turns Grok starts itself | SR-015 | Pass | Fail | 9.7; 7 (category 2) | AR-009 new |
+| ARCH-REV-006 | 6, SR-016: every turn Grok starts itself | SR-016 | Fail | Fail | 9.7; 7 (category 11) | AR-009 resolved; AR-010 new |
 
 ## Revision Entries
 
@@ -128,3 +129,25 @@ None
 - Score change and the resolved or new findings behind it: 10.0 to 9.7. Category 2 from 10 to 7 (AR-009)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: `/loop` on 2.x was not run. U-3's scale, U-4 and U-6 as before
+
+### ARCH-REV-006 — Goals are recognized; a message during a goal can wait without limit
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 6; only the difference SR-015 to SR-016, commit `908fa3303c`
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff.md`, AR-009
+- Relevant solution revision IDs: SR-016
+- Prior authoritative decision: Fail
+- Current authoritative decision: Fail, `Design Impact`
+- What changed: the name rule needs no list any more, and the notes have their own texts. SR-016 was tried as a prototype through the real AutoByteus server with real Grok 2.0.25. The goal's turns open and end; a message sent in the middle of a goal mostly loses the race against Grok's next turn
+
+#### Prior Finding Resolution
+
+| Finding | Prior Status | Current Status | Verified In |
+| --- | --- | --- | --- |
+| AR-009 | Open, High | Resolved | Design, Data Contract, walk and tests; `self-started-turns-*.txt`; names on 1.0.48 and for `/compact`; the prototype |
+
+- New or remaining finding IDs: AR-010 (High). In round 5 I had proven the waiting message only on raw Grok, with the message sent at once; the path through `AgentRun` was not walked
+- Material classification changes: none; `Medium` / `High` confirmed. The fix may touch the shared input admission
+- Score change and the resolved or new findings behind it: 9.7, unchanged. Category 2 from 7 to 10 (AR-009), 11 from 10 to 7 (AR-010)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: a goal created by a signed-in model; U-3's scale, U-4 and U-6 as before
