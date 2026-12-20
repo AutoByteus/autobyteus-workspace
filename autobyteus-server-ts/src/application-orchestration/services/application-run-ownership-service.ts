@@ -4,6 +4,7 @@ import type {
 } from "@autobyteus/application-sdk-contracts";
 import type {
   ApplicationAgentToolExecutionIdentity,
+  ApplicationAgentToolProducerReader,
 } from "../../application-agent-tools/domain/application-agent-tool-route.js";
 import type { ApplicationAgentBindingRecord } from "../domain/models.js";
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
@@ -17,11 +18,7 @@ import type {
   LiveApplicationRunOwnershipReader,
 } from "../../runtime-management/domain/application-owned-run.js";
 
-export type ApplicationRunOwnershipReader = LiveApplicationRunOwnershipReader & Readonly<{
-  requireLiveApplicationToolProducer(
-    identity: ApplicationAgentToolExecutionIdentity,
-  ): Promise<ApplicationAgentToolCaller>;
-}>;
+export type ApplicationRunOwnershipReader = LiveApplicationRunOwnershipReader & ApplicationAgentToolProducerReader;
 
 const NONTERMINAL_STATUSES = new Set<ApplicationAgentBindingStatus>([
   "ATTACHED",

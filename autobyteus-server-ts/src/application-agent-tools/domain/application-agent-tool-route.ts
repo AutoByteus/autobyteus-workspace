@@ -1,3 +1,4 @@
+import type { ApplicationAgentToolCaller } from "@autobyteus/application-sdk-contracts";
 import type { AgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
 import type {
   ApplicationAgentToolDeclarationSnapshot,
@@ -15,6 +16,11 @@ export type ApplicationAgentToolExecutionIdentity = Readonly<{
         memberAddress: AgentTeamAddress;
         agentRunId: string;
       }>;
+}>;
+
+/** The live agent that produced a tool call, for its route's identity (application orchestration supplies it). */
+export type ApplicationAgentToolProducerReader = Readonly<{
+  requireLiveApplicationToolProducer(identity: ApplicationAgentToolExecutionIdentity): Promise<ApplicationAgentToolCaller>;
 }>;
 
 export type ApplicationAgentToolRoute = Readonly<{

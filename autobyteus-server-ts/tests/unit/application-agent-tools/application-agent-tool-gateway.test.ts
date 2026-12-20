@@ -39,7 +39,6 @@ const buildHarness = () => {
     catalog,
     ownership: {
       requireLiveApplicationToolProducer: ownership,
-      hasLiveRunOwnership: vi.fn(async () => true),
     },
     payloadValidator: new ApplicationAgentToolPayloadValidator(),
     lifecycle,
