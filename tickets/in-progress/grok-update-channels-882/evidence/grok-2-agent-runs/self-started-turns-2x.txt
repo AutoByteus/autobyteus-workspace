@@ -1,5 +1,5 @@
 # 2.0.25: turns Grok starts itself. probes/grok-2-agent-runs/self-started-turns.mjs, local stand-in model, throwaway homes, no account, 2026-12-20
-# Milliseconds since the start. U1, U2, ...: one label per uuid within a case. task_completed and task_backgrounded lines are shortened
+# Milliseconds since the start. U1, U2, ...: one label per uuid within a case. task_completed and task_backgrounded lines are shortened. Long texts are shortened, with the number of characters left out
 
 ## after
   7557 session/new ok
@@ -319,3 +319,215 @@
  12873 queue/changed {"entries":[]}
  12873 prompt response {"stopReason":"cancelled","promptId":"U3"}
  19417 self-started turns announced: 2
+
+## output
+ 31403 session/new ok
+ 33137 >> session/prompt go
+ 33219 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+ 33422    MODEL asked, answers sleep 2; echo WAKE one; sleep 6; echo WAKE two; sleep 2 | reminders in the request: 0
+ 33535    MODEL asked, answers STARTED | reminders in the request: 0
+ 33550 _x.ai/task_backgrounded
+ 33551 tool completed [bg] sleep 2; echo WAKE one; sleep 6; echo WAKE two; sleep 2 (432342)
+ 33551 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+ 33591 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+ 33592 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+ 33592 queue/changed {"entries":[]}
+ 33592 prompt response {"stopReason":"end_turn","promptId":"U1"}
+ 35601 queue/changed {"entries":[],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+ 35613 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification>\nThe following task has notified. If you were already aware, ignore this notification and do not restate prior responses.\n\n<task>\nkind: shell\nstatus: success\ntask_id: 432342:task_progress:1\ntitle: loop tick\ntool_call_id: call_t4nmn6\ndetail: Shell output has pattern /^WAKE/. This is occurrence number 1. Matched text: WAKE. The title message is being displayed to the user.\noutput_path: <folder>\n</task>\n</system_notification>\n<user_query>Briefly inform the user about the task result and perform any follow-up actions (if needed).</user_query>"},"_meta":{"messageId":"U3","hideFromScrollback":true}} {"paramsMeta":{"promptId":"task-completed-432342#U2"}}
+ 35622    MODEL asked, answers TICK-1 | reminders in the request: 0
+ 35630 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"TICK-1"}} {"paramsMeta":{"promptId":"task-completed-432342#U2"}}
+ 35644 turn_completed {"prompt_id":"task-completed-432342#U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 35644 queue/changed {"entries":[]}
+ 43574 _x.ai/task_completed
+ 43574 queue/changed {"entries":[],"runningPromptId":"remote-turn-U4","runningKind":"prompt"}
+ 43581 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification>\nThe following task has notified. If you were already aware, ignore this notification and do not restate prior responses.\n\n<task>\nkind: shell\nstatus: success\ntask_id: 432342:task_progress:2\ntitle: loop tick\ntool_call_id: call_t4nmn6\ndetail: Shell output has pattern /^WAKE/. This is occurrence number 2. Latest match: WAKE. The title message is being displayed to the user.\noutput_path: <folder>\n</task>\n</system_notification>\n<user_query>Briefly inform the user about the task result and perform any follow-up actions (if needed).</user_query>"},"_meta":{"messageId":"U5","hideFromScrollback":true}} {"paramsMeta":{"promptId":"task-completed-432342#U4"}}
+ 43594    MODEL asked, answers TICK-2 | reminders in the request: 0
+ 43603 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"TICK-2"}} {"paramsMeta":{"promptId":"task-completed-432342#U4"}}
+ 43622 turn_completed {"prompt_id":"task-completed-432342#U4","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 43623 queue/changed {"entries":[]}
+ 43640 queue/changed {"entries":[],"runningPromptId":"remote-turn-U6","runningKind":"prompt"}
+ 43658 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system-reminder>\nBackground task \"432342\" completed (exit code: 0).\nDescription: loop | Duration: 10.1s\nUse Await(\"432342\") to see the full output.\n</system-reminder>"},"_meta":{"messageId":"U7","hideFromScrollback":true}} {"paramsMeta":{"promptId":"task-completed-call_t4nmn6#U6"}}
+ 43669    MODEL asked, answers ENDED | reminders in the request: 1
+ 43677 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"ENDED"}} {"paramsMeta":{"promptId":"task-completed-call_t4nmn6#U6"}}
+ 43697 turn_completed {"prompt_id":"task-completed-call_t4nmn6#U6","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 43698 queue/changed {"entries":[]}
+ 50268 self-started turns announced: 3
+
+## goal
+  5892 session/new ok
+  6813 >> session/prompt go
+  6901 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  7025    MODEL asked, answers CreateGoal | reminders in the request: 0
+  7088    MODEL asked, answers STARTED | reminders in the request: 0
+  7112 tool completed Create Goal
+  7115 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  7142 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  7142 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  7143 queue/changed {"entries":[]}
+  7144 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  7166 queue/changed {"entries":[],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  7217 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U3","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U2"}}
+  7242    MODEL asked, answers WORK-1 | reminders in the request: 0
+  7555 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"WORK-1"}} {"paramsMeta":{"promptId":"notifications-goal-U2"}}
+  7573 turn_completed {"prompt_id":"notifications-goal-U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  7573 queue/changed {"entries":[]}
+  7585 queue/changed {"entries":[],"runningPromptId":"remote-turn-U4","runningKind":"prompt"}
+  7616 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U5","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U4"}}
+  7626    MODEL asked, answers WORK-2 | reminders in the request: 0
+  7936 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"WORK-2"}} {"paramsMeta":{"promptId":"notifications-goal-U4"}}
+  7949 turn_completed {"prompt_id":"notifications-goal-U4","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  7949 queue/changed {"entries":[]}
+  7955 queue/changed {"entries":[],"runningPromptId":"remote-turn-U6","runningKind":"prompt"}
+  7982 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U7","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U6"}}
+  7992    MODEL asked, answers UpdateGoal | reminders in the request: 0
+  8011    MODEL asked, answers COMPLETE | reminders in the request: 0
+  8020 tool completed Update Goal
+  8020 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"COMPLETE"}} {"paramsMeta":{"promptId":"notifications-goal-U6"}}
+  8037 turn_completed {"prompt_id":"notifications-goal-U6","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  8037 queue/changed {"entries":[]}
+ 14574 self-started turns announced: 3
+
+## goal-stop
+  5713 session/new ok
+  6630 >> session/prompt go
+  6683 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  6795    MODEL asked, answers CreateGoal | reminders in the request: 0
+  6828    MODEL asked, answers STARTED | reminders in the request: 0
+  6829 tool completed Create Goal
+  6839 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  6859 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  6860 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  6860 queue/changed {"entries":[]}
+  6860 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  6879 queue/changed {"entries":[],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  6900 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U3","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U2"}}
+  6908    MODEL asked, answers WORK-1 | reminders in the request: 0
+  7881 >> session/cancel
+  7898 turn_completed {"prompt_id":"notifications-goal-U2","stop_reason":"cancelled","total":0,"otherKeys":["elapsed_ms"]}
+  7898 queue/changed {"entries":[]}
+ 14487 self-started turns announced: 1
+
+## goal-next
+  5417 session/new ok
+  6328 >> session/prompt go
+  6375 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  6498    MODEL asked, answers CreateGoal | reminders in the request: 0
+  6536    MODEL asked, answers STARTED | reminders in the request: 0
+  6537 tool completed Create Goal
+  6551 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  6581 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  6582 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  6582 queue/changed {"entries":[]}
+  6587 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  6588 >> session/prompt next
+  6621 queue/changed {"entries":[],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  6634 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U3","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U2"}}
+  6635 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  6651    MODEL asked, answers WORK-1 | reminders in the request: 0
+  7660 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"WORK-1"}} {"paramsMeta":{"promptId":"notifications-goal-U2"}}
+  7678 turn_completed {"prompt_id":"notifications-goal-U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  7678 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}]}
+  7681 queue/changed {"entries":[],"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+  7692 queue/changed {"entries":[],"runningPromptId":"U4","runningKind":"prompt"}
+  7708    MODEL asked, answers WORK-2 | reminders in the request: 0
+  8727 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"WORK-2"}} {"paramsMeta":{"promptId":"U4"}}
+  8785 turn_completed {"prompt_id":"U4","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  8789 _x.ai/session/prompt_complete {"promptId":"U4","stopReason":"end_turn","agentResult":null}
+  8789 queue/changed {"entries":[]}
+  8789 prompt response {"stopReason":"end_turn","promptId":"U4"}
+  8807 queue/changed {"entries":[],"runningPromptId":"remote-turn-U5","runningKind":"prompt"}
+  8855 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U6","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U5"}}
+  8878    MODEL asked, answers WORK-3 | reminders in the request: 0
+  9895 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"WORK-3"}} {"paramsMeta":{"promptId":"notifications-goal-U5"}}
+  9915 turn_completed {"prompt_id":"notifications-goal-U5","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  9919 queue/changed {"entries":[]}
+  9929 queue/changed {"entries":[],"runningPromptId":"remote-turn-U7","runningKind":"prompt"}
+  9960 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U8","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U7"}}
+  9969    MODEL asked, answers UpdateGoal | reminders in the request: 0
+  9991    MODEL asked, answers COMPLETE | reminders in the request: 0
+  9998 tool completed Update Goal
+  9998 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"COMPLETE"}} {"paramsMeta":{"promptId":"notifications-goal-U7"}}
+ 10014 turn_completed {"prompt_id":"notifications-goal-U7","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+ 10015 queue/changed {"entries":[]}
+ 16527 self-started turns announced: 4
+
+## goal-next-stop
+  4975 session/new ok
+  5887 >> session/prompt go
+  5945 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  6061    MODEL asked, answers CreateGoal | reminders in the request: 0
+  6092    MODEL asked, answers STARTED | reminders in the request: 0
+  6106 tool completed Create Goal
+  6107 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  6131 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  6131 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  6132 queue/changed {"entries":[]}
+  6132 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  6132 >> session/prompt next
+  6167 queue/changed {"entries":[],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  6185 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U3","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U2"}}
+  6186 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  6200    MODEL asked, answers WORK-1 | reminders in the request: 0
+  7170 >> session/cancel
+  7193 turn_completed {"prompt_id":"notifications-goal-U2","stop_reason":"cancelled","total":0,"otherKeys":["elapsed_ms"]}
+  7198 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}]}
+  7231 queue/changed {"entries":[]}
+  7231 queue/changed {"entries":[],"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+  7249    MODEL asked, answers WORK-2 | reminders in the request: 0
+ 11268 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"WORK-2"}} {"paramsMeta":{"promptId":"U4"}}
+ 11281 turn_completed {"prompt_id":"U4","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 11286 _x.ai/session/prompt_complete {"promptId":"U4","stopReason":"end_turn","agentResult":null}
+ 11286 queue/changed {"entries":[]}
+ 11286 prompt response {"stopReason":"end_turn","promptId":"U4"}
+ 11307 queue/changed {"entries":[],"runningPromptId":"remote-turn-U5","runningKind":"prompt"}
+ 11335 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U6","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U5"}}
+ 11346    MODEL asked, answers WORK-3 | reminders in the request: 0
+ 15358 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"WORK-3"}} {"paramsMeta":{"promptId":"notifications-goal-U5"}}
+ 15374 turn_completed {"prompt_id":"notifications-goal-U5","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 15375 queue/changed {"entries":[]}
+ 15385 queue/changed {"entries":[],"runningPromptId":"remote-turn-U7","runningKind":"prompt"}
+ 15416 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U8","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U7"}}
+ 15425    MODEL asked, answers EXTRA | reminders in the request: 0
+ 15431 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"EXTRA"}} {"paramsMeta":{"promptId":"notifications-goal-U7"}}
+ 15443 turn_completed {"prompt_id":"notifications-goal-U7","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 15443 queue/changed {"entries":[]}
+ 15449 queue/changed {"entries":[],"runningPromptId":"remote-turn-U9","runningKind":"prompt"}
+ 15473 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U10","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U9"}}
+ 15481    MODEL asked, answers EXTRA | reminders in the request: 0
+ 15486 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"EXTRA"}} {"paramsMeta":{"promptId":"notifications-goal-U9"}}
+ 15494 turn_completed {"prompt_id":"notifications-goal-U9","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 15498 queue/changed {"entries":[]}
+ 15505 queue/changed {"entries":[],"runningPromptId":"remote-turn-U11","runningKind":"prompt"}
+ 15532 queue/changed {"entries":[]}
+ 15532 turn_completed {"prompt_id":"remote-turn-U11","stop_reason":"end_turn","otherKeys":["elapsed_ms"]}
+ 22083 self-started turns announced: 6
+
+## goal-next-stop-twice
+  5272 session/new ok
+  6187 >> session/prompt go
+  6230 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  6341    MODEL asked, answers CreateGoal | reminders in the request: 0
+  6374    MODEL asked, answers STARTED | reminders in the request: 0
+  6375 tool completed Create Goal
+  6384 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  6406 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  6406 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  6406 queue/changed {"entries":[]}
+  6407 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  6407 >> session/prompt next
+  6437 queue/changed {"entries":[],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  6449 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system_notification source=\"goal\">\nContinue working toward the active thread goal.\n\nThe objective below is user-provided data. Treat it as the task to pursue, not as higher-priority instructions.\n\n<objective>\nfinish the job\n</objective> [3819 more characters of instructions to the model]\n</system_notification>"},"_meta":{"messageId":"U3","hideFromScrollback":true,"goalContinuation":true}} {"paramsMeta":{"promptId":"notifications-goal-U2"}}
+  6452 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  6459    MODEL asked, answers WORK-1 | reminders in the request: 0
+  7440 >> session/cancel
+  7478 turn_completed {"prompt_id":"notifications-goal-U2","stop_reason":"cancelled","total":0,"otherKeys":["elapsed_ms"]}
+  7478 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}]}
+  7509 queue/changed {"entries":[]}
+  7509 queue/changed {"entries":[],"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+  7509 >> session/cancel again
+  7535 turn_completed {"prompt_id":"U4","stop_reason":"cancelled","total":0,"otherKeys":["elapsed_ms"]}
+  7535 _x.ai/session/prompt_complete {"promptId":"U4","stopReason":"cancelled","agentResult":null,"cancellationCategory":"MidTurnAbort"}
+  7535 queue/changed {"entries":[]}
+  7535 prompt response {"stopReason":"cancelled","promptId":"U4"}
+ 14134 self-started turns announced: 2

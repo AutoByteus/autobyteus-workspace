@@ -1,9 +1,9 @@
 # Handoff: Grok 2.x agent runs (autobyteus-882, second part)
 
-- Package: `grok-update-channels-882`; current revision SR-015 (requirements SR-010)
+- Package: `grok-update-channels-882`; current revision SR-016 (requirements SR-010)
 - Classification: `Architecture Design Complete`; task size `Medium`, architectural risk `High`
   (reasons: [design-spec.md](design-spec.md#task-size-and-architectural-risk))
-- Route: independent architecture review of the difference SR-014 to SR-015, `/architecture_reviewer`
+- Route: independent architecture review of the difference SR-015 to SR-016, `/architecture_reviewer`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), Task autobyteus-882
   in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Approval: requirements SR-006 by the user; SR-008 and SR-010 by the Solution Designer within the direction, user informed. All in the
@@ -44,10 +44,9 @@ record's SR-009 and SR-011 say where.
 
 ## For The Review
 
-CR-004 (CRR-004, APIF-001): on 2.x a turn that Grok starts itself never ends, and its note is missing. New is only this: in the design "Turns Grok starts
-itself" under Data Contract, its validation rows, DS-005, the interface, file and testing rows; in the revision record SR-015. Three source files change:
-the Grok prompt signals, the Grok session profile with the shared profile contract, and the shared session. The plan's usage limits (SR-014) are being built in the same worktree
-and don't touch them.
+AR-009 (ARCH-REV-005): the name rule of SR-015 missed goals. The revision record's SR-016 answers each point. New in the design, "Turns Grok starts itself" under Data
+Contract: the table of reasons, *One name* (a rule without a list), *What the note shows*, *A goal*; then the walk's goal rows and the testing paragraph. The effects, the hook
+and the Stop rule are as reviewed. Nothing of CR-004 is implemented yet. The plan's usage limits (SR-014) are, in the same worktree.
 
 ## Files
 

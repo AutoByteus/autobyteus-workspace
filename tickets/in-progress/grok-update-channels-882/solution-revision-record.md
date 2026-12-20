@@ -19,6 +19,7 @@
 | SR-013 | Evidence decision | API/E2E request after CRR-003 | - | Approved, Ready | Approved, Ready | AC-025, AC-030 | DEC-016: signed-in proof at the release check; plan limits unverified. DEC-017: how long 1.x is supported |
 | SR-014 | Design | User's yes to DEC-013 | - | Approved, Ready | Approved, Ready | REQ-014, AC-025 | The plan's usage limits on Grok 2.x, from a real answer |
 | SR-015 | Design | CRR-004, APIF-001 | CR-004 | Approved, Ready | Approved, Ready | UC-018, AC-022 | Turns Grok starts itself on 2.x: one name per prompt, the note, Stop |
+| SR-016 | Design | ARCH-REV-005 | AR-009 | Ready (SR-015, failed review) | Ready | UC-018 | The same for every kind of such turn, goals included; what a note shows |
 
 ## Revision Entries
 
@@ -212,5 +213,25 @@
   this happens regularly
 - Design sections: Change Scope, Data Contract, its validation, DS-005, Interface Boundaries, Target File Mapping, Testing, Design Walk, Guidance
 - Requirements: intended behavior unchanged (REQ-012). AC-022 names the note, the end and the waiting message. Approved by the Solution Designer within the direction
+- Size and risk unchanged: `Medium` / `High`. Architecture review again, for this difference
+- Lesson recorded: `docs/design-cases.md`, Case 21
+
+### SR-016 — Every turn Grok starts itself, not only those after a background command
+
+- Classification: `Design Impact`, accepted. SR-015 listed the name forms I had seen, all from background commands
+- Trigger: `design-review-report.md`, ARCH-REV-005, AR-009 (High)
+- Evidence: six more cases on 2.0.25, three on 1.0.116, no account: the same two files
+
+| Question of AR-009 | Decision |
+| --- | --- |
+| A rule without a list | Identity: the uuid the name ends with, otherwise the whole name. Grok's own: the name is not exactly a bare uuid. Holds for every name in our and the reviewer's recordings, on both versions |
+| A goal in the walk, the tests and the real-Grok suite | Added: note, end, next message, Stop, Stop with a waiting message, an empty turn |
+| What a goal's note shows | `Continuing the goal: <objective>`. Grok's text is 4 kB of instructions to its model |
+| `/loop` on 2.x | A background command whose output is watched. Its names fit. Its note shows the title, as Grok itself does |
+
+- One difference to the proposed rule: "something stands before the uuid" is now "not exactly a bare uuid". The same for every recorded name, but a future name without any uuid then still counts as Grok's own and not as the client's
+- Unchanged from SR-015: the two effects, the hook, which prompt an input turn follows, the repeated `session/cancel`. Goals need all of them
+- Design sections: Data Contract, Target File Mapping, Testing, Design Walk, Guidance
+- Requirements unchanged: REQ-012 already says "turns Grok starts itself". No approval needed
 - Size and risk unchanged: `Medium` / `High`. Architecture review again, for this difference
 - Lesson recorded: `docs/design-cases.md`, Case 21

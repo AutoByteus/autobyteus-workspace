@@ -11,7 +11,7 @@
 - Bootstrap result: done; blocker: none
 - Second part (from SR-006): workspace `/Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882`, branch
   `codex/autobyteus-882-grok-2-agent-runs`, base `origin/personal` @ `d82f742a4e` (the merged first part)
-- Current solution revision ID: `SR-015`
+- Current solution revision ID: `SR-016`
 - Authorities read (2026-12-20): `references/requirements-engineering.md`, `finding-the-cause.md`, `ticket-scope.md`,
   `project-documents.md`, `handoff.md`; design gate: `references/design-principles.md`, root `DESIGN.md`
   For the second part all were read again, with `TESTING.md` and `RELEASE.md`
@@ -88,7 +88,8 @@ Real programs, throwaway homes, `env -i`, local model stand-in, no account. All 
 | Tool calls, file edits, exit codes, our MCP tool | 2.x shows its model other tool names, but reports calls to us with the 1.x names and shapes | `tool-calls-approvals-2x` |
 | Approve, deny | As 1.x | same |
 | Stop | As 1.x (`cancelled`) | `stop-2x` |
-| Background command that ends later | Grok starts a turn itself, but **2.x names its prompt differently at the start and at the end, and sends its text in another frame**. Corrected on 2026-12-20 (CR-004): this row said "announced as on 1.x", read from a recording whose IDs were all `<id>`. The names, the order, two commands, Stop and a waiting message: design, Data Contract | `self-started-turns-1x`, `self-started-turns-2x` |
+| Background command that ends later | Grok starts a turn itself, but **2.x names its prompt differently at the start and at the end, and sends its text in another frame**. Corrected on 2026-12-20 (CR-004): this row said "announced as on 1.x", read from a recording whose IDs were all `<id>`. The names, the order, two commands, Stop and a waiting message: design, Data Contract |
+| Other turns Grok starts itself (AR-009) | On 2.x a goal ends as `notifications-goal-<uuid>`; `/loop` is a watched background command and ends like one. On 1.x also `notifications-<uuid>` (monitor) and `subagent-completed-<uuid>` (schedule); its scheduled work and a typed `/goal`'s planner run in sessions of their own. The client's prompt is a bare uuid on both. The 2.0.25 program contains further kinds, so no list can be complete | `self-started-turns-1x`, `self-started-turns-2x`, `review-self-started-names` | `self-started-turns-1x`, `self-started-turns-2x` |
 | Switched-off Grok tools, workspace skills, instructions, model | As 1.x with our exact launch settings | `launch-settings-*` |
 | Compaction | Works. A manual `/compact` now also sends `auto_compact_started`, so our label says "automatic" | `compact-2x`, `turn-totals-2x` |
 | Missing session; signed out | The same answers as 1.x | `missing-session-2x`, `usage-limits-fake-login-2x` |
@@ -246,7 +247,7 @@ None. Update facts live in memory and are read again by each check.
 | `probes/grok-2-agent-runs/review-two-runs-2x.mjs`, `evidence/grok-2-agent-runs/review-*.txt` | The Architecture Reviewer's own runs | Reviewer's |
 | `probes/grok-2-agent-runs/usage-limits-fake-login.mjs` | Usage limits with an invented login | Current |
 | `probes/grok-2-agent-runs/usage-limits-signed-in.mjs` | The plan's usage limits from a signed-in Grok, 0 tokens, texts masked | Current; needs the user's permission |
-| `probes/grok-2-agent-runs/self-started-turns.mjs` | Turns Grok starts itself, eleven cases, each uuid with its own label | Current |
+| `probes/grok-2-agent-runs/self-started-turns.mjs` | Turns Grok starts itself, seventeen cases on 2.x and eleven on 1.x, each uuid with its own label | Current |
 | `probes/grok-2-agent-runs/acp-mcp-probe-fake-key.mjs`, `acp-mcp-probe-signed-in.mjs` | Grok's messages with the tool server reachable and not | Current; the second needs a signed-in Grok |
 | `evidence/grok-2-agent-runs/*.txt` | Their outputs, session IDs removed; each names its case in the first line | Current |
 
