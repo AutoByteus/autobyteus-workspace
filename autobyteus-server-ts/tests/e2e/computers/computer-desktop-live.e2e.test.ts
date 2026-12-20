@@ -41,7 +41,7 @@
  * (an image running this worktree's server package on that base, TESTING.md § Computers); DSK-07 needs
  * AUTOBYTEUS_TEST_VAULT and COMPUTER_DESKTOP_LIVE_E2E_SKILLS (a folder holding the `autobyteus-computers` and
  * `browser-automation` skills). Command (repository root; about 25 minutes):
- *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault \
+ *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 \
  *     COMPUTER_LIVE_E2E_DOCKER_HOST=<unix://…> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> \
  *     RUN_COMPUTER_LIVE_E2E=1 COMPUTER_DESKTOP_LIVE_E2E_IMAGE=<base> COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE=<node image> \
  *     COMPUTER_DESKTOP_LIVE_E2E_SKILLS=<skills folder> ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
@@ -97,7 +97,7 @@ const hoisted = await vi.hoisted(async () => {
   const toolLog = nodePath.join(home, "agy-tool-calls.jsonl");
   Object.assign(process.env, {
     HOME: home, AGY_FAKE_CASE: "linked_skills", AGY_FAKE_TOOL_LOG: toolLog,
-    CLAUDE_AGENT_SDK_AUTH_MODE: "api-key", CLAUDE_CONFIG_DIR: nodePath.join(home, "claude-config"),
+    AUTOBYTEUS_CLAUDE_AUTH: "api-key", CLAUDE_CONFIG_DIR: nodePath.join(home, "claude-config"),
     ...(process.env.COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE ? { AUTOBYTEUS_COMPUTER_NODE_IMAGE: process.env.COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE } : {}),
   });
   return { home, toolLog };

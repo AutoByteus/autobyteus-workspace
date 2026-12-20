@@ -1,3 +1,4 @@
+import { prepareLiveHome } from "../../helpers/live-test-home.js";
 import fs from "node:fs/promises";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import os from "node:os";
@@ -20,7 +21,7 @@ import { agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../../h
 
 // A lost runtime session with REAL agent runtimes on the BUILT server (autobyteus-599; AC-007, AC-001 and AC-002 live,
 // AC-003, AC-006, REQ-004, REQ-007; RSK-003). Synthetic runs on a test-owned data root; every runtime home is test-owned:
-//   Claude: HOME and CLAUDE_CONFIG_DIR are folders of this suite; CLAUDE_AGENT_SDK_AUTH_MODE=api-key, so the server gives the
+//   Claude: HOME and CLAUDE_CONFIG_DIR are folders of this suite; AUTOBYTEUS_CLAUDE_AUTH=api-key, so the server gives the
 //           CLI the test vault's Anthropic key (provider.anthropic.api-key) and the CLI never reads ~/.claude.
 //   Codex:  a throwaway CODEX_HOME holding a link to the host auth.json; its rollouts are written there and removed with it.
 // A recorder in front of each CLI (CLAUDE_CODE_EXECUTABLE_PATH, CODEX_APP_SERVER_COMMAND) keeps what the server sent it.
@@ -39,7 +40,7 @@ import { agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../../h
 // Paid inference, one short turn per step, the cheapest models (Claude haiku, Codex gpt-5.6-luna or CODEX_E2E_MODEL, AGY the
 // shared live AGY model of ../../helpers/agy-live-model.ts: AGY_E2E_MODEL, default gemini-4-hydrogen-medium).
 // Gates (run each runtime alone):
-//   Claude: RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault (the `claude` CLI on PATH)
+//   Claude: RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 (the `claude` CLI on PATH)
 //   Codex:  RUN_CODEX_E2E=1 (the host's ~/.codex/auth.json; the `codex` CLI on PATH)
 //   AGY:    RUN_AGY_E2E=1 (the host's agy login; the `agy` CLI on PATH; adds two conversations to the user's agy history)
 // Built server first: pnpm -C autobyteus-server-ts build. Command (resolved PATH, the real HOME only to find the CLIs' logins):
@@ -125,6 +126,7 @@ const liveServer = (label: string, runtimeEnvironment: (root: string) => Promise
   const memory = (...parts: string[]) => path.join(runtimeRoot, "memory", ...parts);
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server!.serverUrl, query, variables);
   const launch = async (overrides: Record<string, string> = {}) => {
+    prepareLiveHome(environment.HOME);
     server = await startBuiltTestServer({ runtimeRoot,
       ...(TEST_VAULT ? { testVaultSetting: TEST_VAULT } : {}), environment: { ...environment, ...overrides } });
   };
@@ -222,7 +224,7 @@ describe.runIf(CLAUDE_ENABLED)("a lost Claude session with the real Claude CLI o
     const recorder = path.join(root, "bin", "claude-recorder.cjs");
     await fs.writeFile(recorder, recorderSource(CLAUDE_CLI, path.join(root, "wire", "claude")), { mode: 0o755 });
     await fs.mkdir(path.join(root, "wire"), { recursive: true });
-    return { HOME: home, CLAUDE_CONFIG_DIR: path.join(home, "config"), CLAUDE_AGENT_SDK_AUTH_MODE: "api-key", CLAUDE_CODE_EXECUTABLE_PATH: recorder };
+    return { HOME: home, CLAUDE_CONFIG_DIR: path.join(home, "config"), AUTOBYTEUS_CLAUDE_AUTH: "api-key", CLAUDE_CODE_EXECUTABLE_PATH: recorder };
   });
   const configDir = () => path.join(live.runtimeRoot, "claude-home", "config");
   const wire = () => readWire(path.join(live.runtimeRoot, "wire", "claude"));
@@ -286,7 +288,7 @@ describe.runIf(CLAUDE_ENABLED)("a lost Claude session with the real Claude CLI o
     // AC-003 live: a server whose Claude cannot sign in restores the renewed session; the failure is not a lost session.
     await live.terminate(runId);
     await live.stop();
-    await live.launch({ CLAUDE_AGENT_SDK_AUTH_MODE: "cli" });
+    await live.launch({ AUTOBYTEUS_CLAUDE_AUTH: "sign-in" });
     const beforeAuthFailure = readFileSync(path.join(dir(), "raw_traces_active.jsonl"), "utf8");
     const refused = await live.send(runId, "Reply only OK.", "without sign-in");
     expect(refused.completed && refused.failures.length === 0, "the message is not answered without a sign-in").toBe(false);

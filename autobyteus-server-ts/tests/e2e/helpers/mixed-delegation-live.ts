@@ -105,7 +105,7 @@ export const startMixedDelegationServer = async (label: string) => {
   useStandaloneClaudeCli(cliCandidates[0]!);
   vi.stubEnv(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, String(GRACE_MS));
   const appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), `${label}-`));
-  vi.stubEnv("CLAUDE_AGENT_SDK_AUTH_MODE", "api-key");
+  vi.stubEnv("AUTOBYTEUS_CLAUDE_AUTH", "api-key");
   vi.stubEnv("CLAUDE_CONFIG_DIR", await fs.mkdtemp(path.join(appDataDir, "claude-config-")));
   await fs.writeFile(path.join(appDataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
   appConfigProvider.config.setCustomAppDataDir(appDataDir);

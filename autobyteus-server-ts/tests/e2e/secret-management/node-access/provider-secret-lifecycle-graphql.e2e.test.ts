@@ -1,3 +1,4 @@
+import { addKey, vaultRequest } from '../../helpers/key-vault.js';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -137,34 +138,14 @@ describe('provider and Gemini one-vault GraphQL E2E', () => {
 
   it('saves and replaces a provider key without value readback', async () => {
     expect((await provider('LMSTUDIO'))?.apiKeyConfigured).toBe(false);
-    const mutation = `
-      mutation Save($providerId: String!, $apiKey: String!) {
-        saveProviderApiKey(providerId: $providerId, apiKey: $apiKey) {
-          provider { id name providerType isCustom baseUrl catalogMode }
-          apiKeyConfigured
-        }
-      }
-    `;
     const firstCanary = 'synthetic-graphql-secret-first';
-    const first = await execute<{ saveProviderApiKey: ProviderCredentialSetting }>(mutation, {
-      providerId: 'LMSTUDIO',
-      apiKey: firstCanary,
-    });
-    expect(first.saveProviderApiKey).toMatchObject({
-      provider: { id: 'LMSTUDIO' },
-      apiKeyConfigured: true,
-    });
-    expect(JSON.stringify(first)).not.toContain(firstCanary);
-
+    const first = await addKey(server.serverUrl, 'provider.lmstudio.api-key', firstCanary);
+    expect(first.inUse).toBe(first.keys[0]!.id);
+    expect(JSON.stringify(first).includes(firstCanary)).toBe(false);
     const secondCanary = 'synthetic-graphql-secret-second';
-    const second = await execute<{ saveProviderApiKey: ProviderCredentialSetting }>(mutation, {
-      providerId: 'LMSTUDIO',
-      apiKey: secondCanary,
-    });
-    expect(second.saveProviderApiKey).toMatchObject({
-      provider: { id: 'LMSTUDIO' },
-      apiKeyConfigured: true,
-    });
+    const second = await vaultRequest(server.serverUrl, '/keyrings/provider.lmstudio.api-key/keys/' + first.inUse,
+      'PATCH', { value: secondCanary });
+    expect(second).toMatchObject({ inUse: first.inUse, keys: [{ id: first.inUse }] });
     expect(JSON.stringify(second)).not.toContain(secondCanary);
     expect((await provider('LMSTUDIO'))?.apiKeyConfigured).toBe(true);
     const evidence = server.output() + fs.readFileSync(server.runtimeEnvironmentPath, 'utf8');
@@ -202,10 +183,11 @@ describe('provider and Gemini one-vault GraphQL E2E', () => {
     expect(queryFields).not.toContain('availableAudioProvidersWithModels');
     expect(queryFields).not.toContain('availableImageProvidersWithModels');
     expect(queryFields).not.toContain('availableVideoProvidersWithModels');
+    for (const removed of ['saveProviderApiKey', 'saveGeminiAiStudio', 'saveGeminiVertexExpress', 'saveQwenConfiguration']) {
+      expect(mutationFields).not.toContain(removed);
+    }
+    expect(queryFields).not.toContain('qwenSetupStatus');
     expect(mutationFields).toEqual(expect.arrayContaining([
-      'saveProviderApiKey',
-      'saveGeminiAiStudio',
-      'saveGeminiVertexExpress',
       'saveGeminiVertexProject',
       'useGeminiMode',
       'deleteCustomProvider',
@@ -234,7 +216,7 @@ describe('provider and Gemini one-vault GraphQL E2E', () => {
     expect(Math.max(...durations)).toBeLessThan(250);
   });
 
-  it('keeps Gemini configuration independent and activation explicit with no priority/fallback', async () => {
+  it('activates the first Gemini mode and preserves that choice until explicitly changed', async () => {
     expect((await geminiStatus()).getGeminiSetupConfig).toEqual({
       activeMode: null,
       aiStudioConfigured: false,
@@ -244,42 +226,11 @@ describe('provider and Gemini one-vault GraphQL E2E', () => {
 
     const aiCanary = 'synthetic-gemini-ai-studio';
     const expressCanary = 'synthetic-gemini-vertex-express';
-    const aiSaved = await execute<{ saveGeminiAiStudio: GeminiCommandResult }>(`
-      mutation SaveAi($apiKey: String!, $activateAfterSave: Boolean!) {
-        saveGeminiAiStudio(apiKey: $apiKey, activateAfterSave: $activateAfterSave) {
-          setup {
-            activeMode aiStudioConfigured vertexExpressConfigured
-            vertexProject { project location }
-          }
-          credentialSetting { provider { id } apiKeyConfigured }
-        }
-      }
-    `, { apiKey: aiCanary, activateAfterSave: false });
-    expect(aiSaved.saveGeminiAiStudio.setup).toMatchObject({
-      activeMode: null,
-      aiStudioConfigured: true,
-      vertexExpressConfigured: false,
+    const aiSaved = await addKey(server.serverUrl, 'provider.google.ai-studio.api-key', aiCanary);
+    expect((await geminiStatus()).getGeminiSetupConfig).toMatchObject({
+      activeMode: 'AI_STUDIO', aiStudioConfigured: true, vertexExpressConfigured: false,
     });
-    expect(aiSaved.saveGeminiAiStudio.credentialSetting).toMatchObject({
-      provider: { id: 'GEMINI' },
-      apiKeyConfigured: true,
-    });
-    const expressSaved = await execute<{ saveGeminiVertexExpress: GeminiCommandResult }>(`
-      mutation SaveExpress($apiKey: String!, $activateAfterSave: Boolean!) {
-        saveGeminiVertexExpress(apiKey: $apiKey, activateAfterSave: $activateAfterSave) {
-          setup {
-            activeMode aiStudioConfigured vertexExpressConfigured
-            vertexProject { project location }
-          }
-          credentialSetting { provider { id } apiKeyConfigured }
-        }
-      }
-    `, { apiKey: expressCanary, activateAfterSave: false });
-    expect(expressSaved.saveGeminiVertexExpress.setup).toMatchObject({
-      activeMode: null,
-      aiStudioConfigured: true,
-      vertexExpressConfigured: true,
-    });
+    const expressSaved = await addKey(server.serverUrl, 'provider.google.vertex-express.api-key', expressCanary);
     const projectSaved = await execute<{ saveGeminiVertexProject: GeminiCommandResult }>(`
       mutation SaveProject(
         $project: String!
@@ -304,14 +255,14 @@ describe('provider and Gemini one-vault GraphQL E2E', () => {
       activateAfterSave: false,
     });
     expect(projectSaved.saveGeminiVertexProject.setup).toMatchObject({
-      activeMode: null,
+      activeMode: 'AI_STUDIO',
       vertexProject: {
         project: 'synthetic-project',
         location: 'europe-west1',
       },
     });
     expect((await geminiStatus()).getGeminiSetupConfig).toMatchObject({
-      activeMode: null,
+      activeMode: 'AI_STUDIO',
       aiStudioConfigured: true,
       vertexExpressConfigured: true,
       vertexProject: {

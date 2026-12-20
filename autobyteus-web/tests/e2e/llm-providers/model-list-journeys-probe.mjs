@@ -31,7 +31,7 @@
 //        [--browser-executable <chromium>] [--keep] [--hold]
 //   A browser page error fails the run (exit 1, `result: Fail`, a recorded failure); `--inject-page-error` self-checks that rule.
 //   needs: a current `pnpm -C autobyteus-server-ts build`, Chromium; `--cli real` also needs `claude` on PATH and the test vault
-//   (`AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault`, provider.anthropic.api-key).
+//   (`AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780`, provider.anthropic.api-key).
 import { execFileSync, spawn } from 'node:child_process'
 import { createWriteStream, existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
@@ -763,7 +763,7 @@ try {
       AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', LMSTUDIO_HOSTS: fake.origin, ANTIGRAVITY_CLI_COMMAND: fakeAgy, AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_EXTRA_MODELS: 'rsw-alt-model',
       CLAUDE_CODE_EXECUTABLE_PATH: cli.link, CLAUDE_CONFIG_DIR: path.join(ownedRoot, 'claude-config'),
       ...(cli.mode === 'scripted' ? { FAKE_RUNTIME_STATE_DIR: cli.stateDir }
-        : { CLAUDE_AGENT_SDK_AUTH_MODE: 'api-key', ...(process.env.AUTOBYTEUS_TEST_VAULT ? { AUTOBYTEUS_TEST_VAULT: process.env.AUTOBYTEUS_TEST_VAULT } : {}) }) }
+        : { AUTOBYTEUS_CLAUDE_AUTH: 'api-key', ...(process.env.AUTOBYTEUS_TEST_VAULT ? { AUTOBYTEUS_TEST_VAULT: process.env.AUTOBYTEUS_TEST_VAULT } : {}) }) }
     startBackend = () => spawnOwned('backend', process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot], serverDir, withNodeCredential(env))
     backend = startBackend()
     await waitFor('backend health', async () => { assert(backend.exitCode === null, 'backend exited'); return (await fetch(`${backendUrl}/rest/health`, { signal: AbortSignal.timeout(2000) })).ok }, 120000, 1000)

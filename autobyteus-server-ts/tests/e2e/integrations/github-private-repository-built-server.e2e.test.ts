@@ -21,13 +21,13 @@
  * "connect GitHub" and the installed package stays; with the saved token later revoked upstream, a check says "rejected"
  * and the package stays, while a public package (real GitHub, `AutoByteus/autobyteus-agents`) imports as today. The
  * accepted token is in no output, record or answer.
- * Gate: RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1 and a current build; BS-L1 also needs AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault
+ * Gate: RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1 and a current build; BS-L1 also needs AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780
  * holding `test.github.token` (AUTOBYTEUS_LIVE_STRICT=1 fails instead of skipping without it). BS-E1 needs no secret,
  * only network access to public GitHub for its public package.
  *
  * Command (repository root):
  *   pnpm -C autobyteus-server-ts build
- *   AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1 \
+ *   AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1 \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/integrations/github-private-repository-built-server.e2e.test.ts --no-watch
  */
 import fs from "node:fs";

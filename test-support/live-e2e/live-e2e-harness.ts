@@ -46,6 +46,7 @@ import type { SecretManagementService } from '../../autobyteus-server-ts/src/sec
 import { initializeLiveServerVault } from '../test-vault/live-server-vault.js';
 import { createGeminiRuntimeResolver } from '../../autobyteus-server-ts/src/llm-management/services/gemini-runtime-resolver-adapter.js';
 import { getGeminiConfigurationService } from '../../autobyteus-server-ts/src/llm-management/services/gemini-configuration-service.js';
+import { createProviderOnlyProxy } from '../../autobyteus-server-ts/src/credential-proxy/credential-proxy-host.js';
 import { ClaudeSdkClient } from '../../autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.js';
 import { AgentDefinition } from '../../autobyteus-server-ts/src/agent-definition/domain/models.js';
 import { AgentDefinitionService } from '../../autobyteus-server-ts/src/agent-definition/services/agent-definition-service.js';
@@ -1187,12 +1188,23 @@ export class LiveE2eScenarioExecution {
     );
   }
 
-  createApiKeyClaudeClient(): ClaudeSdkClient {
-    return new ClaudeSdkClient(() => this.management.resolveForUse({
-      kind: 'agentRuntime',
-      runtimeKind: 'claude_agent_sdk',
-      credentialSlot: 'apiKey',
-    }));
+  async createApiKeyClaudeClient() {
+    if (this.scenario.operation !== 'claude-api-key') throw new Error('LIVE_E2E_SCENARIO_ACCESS_DENIED');
+    const proxy = createProviderOnlyProxy();
+    const runId = randomUUID();
+    const close = async () => {
+      getSecretVaultRuntime().runKeys.release(runId);
+      await proxy.close();
+    };
+    try {
+      await proxy.listen();
+      const providerRelay = await proxy.providerRelayAccess.prepareForRun(
+        { runId, agentDefinitionId: 'live-claude' }, 'anthropic', 'claude_agent_sdk');
+      return { client: new ClaudeSdkClient(), providerRelay, close };
+    } catch (error) {
+      await close();
+      throw error;
+    }
   }
 
   async search(query: string, numResults: number): Promise<string> {
@@ -1297,18 +1309,9 @@ export class LiveE2eHarness {
         ? data.getGeminiSetupConfig.aiStudioConfigured === true
         : data.getGeminiSetupConfig.vertexExpressConfigured === true;
     } else if (scenario.operation === 'search') {
-      const data = await executeGraphql<{
-        getSearchConfig: {
-          serperStorageState: string | null;
-        };
-      }>(this.serverUrl, `
-        query SearchStatus {
-          getSearchConfig {
-            serperStorageState
-          }
-        }
-      `);
-      configured = data.getSearchConfig.serperStorageState === 'CONFIGURED';
+      configured = await this.management.getStatusForConsumer({
+        kind: 'search', providerId: 'serper', credentialSlot: 'apiKey',
+      }) === 'CONFIGURED';
     } else {
       const data = await executeGraphql<{
         providerCredentialSettings: Array<{

@@ -52,7 +52,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
  * Signed-in CLIs need the real HOME, USER and LOGNAME (TESTING.md).
  * Optional LIVE_SKILL_DEFINITION_EVIDENCE_DIR: writes live-skill-definition-<runtime>.json (and
  * live-skill-definition-claude-approval.json).
- * Command: AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_LIVE_SKILL_DEFINITION_E2E=1 \
+ * Command: AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_LIVE_SKILL_DEFINITION_E2E=1 \
  *   LIVE_SKILL_DEFINITION_RUNTIMES=<runtimes> \
  *   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/skills/live-skill-definition-changes.e2e.test.ts --no-watch
  */

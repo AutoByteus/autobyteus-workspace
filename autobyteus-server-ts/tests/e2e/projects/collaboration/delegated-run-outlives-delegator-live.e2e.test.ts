@@ -18,9 +18,9 @@ import { historyEntriesOfFrames, type HistoryFrame } from "../../../helpers/hist
 //   then the child's turn finishes with the codeword its task asks for; the delegator stays stopped; the child's own stream
 //   shows no interruption.
 // Gate: RUN_DEEPSEEK_E2E=1 and RUN_AGY_FAILURE_E2E=1 with ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs; the key comes
-// from the test vault (AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault, TESTING.md#test-vault); a missing key is a skip.
+// from the test vault (AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780, TESTING.md#test-vault); a missing key is a skip.
 // Model override: DEEPSEEK_E2E_MODEL (default: the first deepseek-v4-flash, else deepseek model of the catalog).
-//   env -i PATH HOME=<temp> TMPDIR USER AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_DEEPSEEK_E2E=1 RUN_AGY_FAILURE_E2E=1 \
+//   env -i PATH HOME=<temp> TMPDIR USER AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_DEEPSEEK_E2E=1 RUN_AGY_FAILURE_E2E=1 \
 //     ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/projects/collaboration/delegated-run-outlives-delegator-live.e2e.test.ts --no-watch
 const { home, priorHome } = await vi.hoisted(async () => {
   if (process.env["RUN_DEEPSEEK_E2E"] !== "1") return { home: "", priorHome: process.env["HOME"] };

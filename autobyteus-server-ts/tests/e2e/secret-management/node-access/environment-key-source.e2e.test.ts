@@ -1,7 +1,5 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_VAULT_SETTING_NAME } from 'autobyteus-ts/secrets/test-vault-setting.js';
@@ -14,10 +12,10 @@ import {
   serverRoot,
   testRuntimeRoot,
 } from '../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
-import { createSyntheticTestVault } from '../../../../../test-support/test-vault/synthetic-test-vault.js';
+import { startSharingFixture } from '../../helpers/key-vault.js';
 
 /*
- * autobyteus-ts reads AUTOBYTEUS_TEST_VAULT itself (REQ-014), and the AutoByteus
+ * autobyteus-ts reads AUTOBYTEUS_TEST_VAULT itself (REQ-013), and the AutoByteus
  * server turns that off because it owns its vault (AC-018). Each case runs a
  * child `node` process on the built packages, as a script or the server would:
  * autobyteus-ts from its dist, the server from its dist. Values are compared
@@ -42,22 +40,16 @@ const runChild = (script: string, args: string[], env: Record<string, string | u
   return { result: JSON.parse(line.slice('RESULT '.length)), output: `${run.stdout}${run.stderr}` };
 };
 
-/** A plain script that imports only autobyteus-ts and builds a client without a resolver. */
+/** A plain script that imports only autobyteus-ts and uses the default resolver. */
 const PLAIN_SCRIPT = `
 const sqliteLoaded = () => process.moduleLoadList.some((entry) => /sqlite/i.test(entry));
 const { createHash } = await import('node:crypto');
-const { DeepSeekLLM } = await import('autobyteus-ts/llm/api/deepseek-llm.js');
-const { LLMModel } = await import('autobyteus-ts/llm/models.js');
-const { LLMProvider } = await import('autobyteus-ts/llm/providers.js');
-const { LLMConfig } = await import('autobyteus-ts/llm/utils/llm-config.js');
+const { resolveProviderApiKeyResolver } = await import('autobyteus-ts/secrets/provider-api-key-resolver.js');
 const sqliteAfterImport = sqliteLoaded();
-const llm = new DeepSeekLLM(new LLMModel({ name: 'deepseek-v4-flash', value: 'deepseek-v4-flash',
-  canonicalName: 'deepseek-v4-flash', provider: LLMProvider.DEEPSEEK }), new LLMConfig());
-const outcome = await llm.getClient().then(
-  (client) => ({ resolved: createHash('sha256').update(client.apiKey).digest('hex') === process.argv[1] }),
+const outcome = await resolveProviderApiKeyResolver().resolve('DEEPSEEK').then(
+  (client) => ({ resolved: createHash('sha256').update(client.revealToTrustedConsumer()).digest('hex') === process.argv[1] }),
   (error) => ({ kind: error.kind ?? null, code: error.code ?? null }),
 );
-await llm.cleanup();
 console.log('RESULT ' + JSON.stringify({ sqliteAfterImport, outcome, sqliteAfterLookup: sqliteLoaded() }));
 process.exit(0);
 `;
@@ -71,17 +63,11 @@ const { appConfigProvider } = await import('./dist/config/app-config-provider.js
 appConfigProvider.initialize({ appDataDir: runtimeRoot }).initialize();
 const { startConfiguredServer } = await import('./dist/server-runtime.js');
 await startConfiguredServer({ host: '127.0.0.1', port: Number(port), dataDir: runtimeRoot });
-const { DeepSeekLLM } = await import('autobyteus-ts/llm/api/deepseek-llm.js');
-const { LLMModel } = await import('autobyteus-ts/llm/models.js');
-const { LLMProvider } = await import('autobyteus-ts/llm/providers.js');
-const { LLMConfig } = await import('autobyteus-ts/llm/utils/llm-config.js');
-const llm = new DeepSeekLLM(new LLMModel({ name: 'deepseek-v4-flash', value: 'deepseek-v4-flash',
-  canonicalName: 'deepseek-v4-flash', provider: LLMProvider.DEEPSEEK }), new LLMConfig());
-const clientWithoutResolver = await llm.getClient().then(
+const { resolveProviderApiKeyResolver } = await import('autobyteus-ts/secrets/provider-api-key-resolver.js');
+const clientWithoutResolver = await resolveProviderApiKeyResolver().resolve('DEEPSEEK').then(
   () => ({ resolved: true }),
   (error) => ({ kind: error.kind ?? null, code: error.code ?? null }),
 );
-await llm.cleanup();
 const { createLlmProviderApiKeyResolver } = await import('./dist/secret-management/resolution/runtime-provider-api-key-resolvers.js');
 const serverResolverReadsSelectedVault =
   hash((await createLlmProviderApiKeyResolver().resolve('LMSTUDIO')).revealToTrustedConsumer()) === expectedLmStudioHash;
@@ -90,22 +76,19 @@ process.exit(0);
 `;
 
 describe('autobyteus-ts environment key source (built packages)', () => {
-  let root: string;
-  let vaultDirectory: string;
+  let vault: Awaited<ReturnType<typeof startSharingFixture>>;
   const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase> }> = [];
 
-  beforeAll(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'environment-key-source-e2e-')));
-    vaultDirectory = path.join(root, 'vault');
-    createSyntheticTestVault(vaultDirectory, {
+  beforeAll(async () => {
+    vault = await startSharingFixture({
       'provider.deepseek.api-key': SYNTHETIC_DEEPSEEK,
       'provider.lmstudio.api-key': SYNTHETIC_LMSTUDIO,
     });
-  });
+  }, 180_000);
 
   afterAll(async () => {
     for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot);
-    fs.rmSync(root, { recursive: true, force: true });
+    await vault?.close();
   });
 
   it('a plain script without the variable gets MissingApiKeyError and loads no node:sqlite', () => {
@@ -119,9 +102,9 @@ describe('autobyteus-ts environment key source (built packages)', () => {
 
   it('a plain script with only AUTOBYTEUS_TEST_VAULT set gets the key from the test vault (AC-013)', () => {
     const { result, output } = runChild(PLAIN_SCRIPT, [sha256(SYNTHETIC_DEEPSEEK)], {
-      [TEST_VAULT_SETTING_NAME]: vaultDirectory,
+      HOME: vault.home, [TEST_VAULT_SETTING_NAME]: vault.address,
     });
-    expect(result).toEqual({ sqliteAfterImport: false, outcome: { resolved: true }, sqliteAfterLookup: true });
+    expect(result).toEqual({ sqliteAfterImport: false, outcome: { resolved: true }, sqliteAfterLookup: false });
     expect(output).not.toContain(SYNTHETIC_DEEPSEEK);
   });
 
@@ -140,9 +123,9 @@ describe('autobyteus-ts environment key source (built packages)', () => {
     const { result, output } = runChild(
       SERVER_SCRIPT,
       [target.runtimeRoot, String(port), sha256(SYNTHETIC_LMSTUDIO)],
-      { [TEST_VAULT_SETTING_NAME]: vaultDirectory },
+      { HOME: vault.home, [TEST_VAULT_SETTING_NAME]: vault.address },
     );
-    expect(output).toContain(`Secret vault: test vault ${vaultDirectory} (read-only)`);
+    expect(output).toContain(`Secret vault: keys from ${vault.address}`);
     expect(result).toEqual({
       clientWithoutResolver: { kind: 'missing_api_key', code: null },
       serverResolverReadsSelectedVault: true,

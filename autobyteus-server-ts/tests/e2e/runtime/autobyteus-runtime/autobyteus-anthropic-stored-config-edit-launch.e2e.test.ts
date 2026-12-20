@@ -36,8 +36,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
-import { closeLiveServerVault, initializeLiveServerVault } from "../../../../../test-support/test-vault/live-server-vault.js";
-import { createSyntheticTestVault } from "../../../../../test-support/test-vault/synthetic-test-vault.js";
+import { addKey } from "../../helpers/key-vault.js";
+import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
@@ -156,6 +156,7 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
     return agent.launchConfiguration as Json;
   };
 
+  let closeFixture: (() => Promise<void>) | undefined;
   beforeAll(async () => {
     globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
       const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
@@ -181,16 +182,15 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
     dataDir = await mkdtemp(path.join(os.tmpdir(), "anthropic-stored-config-edit-e2e-appdata-"));
     await writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n", "utf-8");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    const vault = createSyntheticTestVault(path.join(dataDir, "synthetic-test-vault"),
-      { "provider.anthropic.api-key": "synthetic-anthropic-key-for-stored-config-edit-e2e" });
-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: vault.directory });
-    await initializeLiveServerVault();
+    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: "" });
+    closeFixture = await openFixtureKeyrings();
     vi.stubEnv("CODEX_APP_SERVER_COMMAND", path.resolve(__dirname, "../../../fixtures/codex-usage-limit-app-server.mjs"));
     vi.stubEnv("CODEX_FAKE_LOG", path.join(dataDir, "choice-turns"));
     vi.stubEnv("CODEX_FAKE_MODEL", "gpt-e2e");
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     mainUrl = started.mainUrl;
+    await addKey(mainUrl.origin, "provider.anthropic.api-key", "synthetic-native-anthropic");
     workspaceRootPath = await mkdtemp(path.join(os.tmpdir(), "anthropic-stored-config-edit-e2e-ws-"));
     otherWorkspacePath = await mkdtemp(path.join(os.tmpdir(), "anthropic-stored-config-edit-e2e-ws2-"));
 
@@ -205,7 +205,7 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
   afterAll(async () => {
     await app?.close();
     app = null;
-    await closeLiveServerVault();
+    await closeFixture?.();
     captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: previousTestVaultSetting ?? "" });
     globalThis.fetch = originalFetch;
     vi.unstubAllEnvs();

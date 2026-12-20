@@ -21,7 +21,7 @@
  * Run with a clean environment (TESTING.md), from the repository root:
  *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" corepack pnpm -C autobyteus-server-ts exec vitest run \
  *     tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts --no-watch
- * Live: add `AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_ANTHROPIC_STORED_CONFIG_LIVE=1` after `env -i`.
+ * Live: add `AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_ANTHROPIC_STORED_CONFIG_LIVE=1` after `env -i`.
  */
 import { testLaunchCredential } from "../../../setup/test-launch-credential.js";
 import "reflect-metadata";
@@ -35,7 +35,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
-import { createSyntheticTestVault } from "../../../../../test-support/test-vault/synthetic-test-vault.js";
+import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
+import { addKey, startSharingFixture, vaultRequest } from "../../helpers/key-vault.js";
+import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
@@ -73,6 +75,9 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
   const originalFetch = globalThis.fetch;
   const previousTestVaultSetting = capturedTestVaultSetting();
   const anthropicBodies: Json[] = [];
+  const markers = { shared: "synthetic-remote-" + randomUUID(), A: "synthetic-native-anthropic", B: "synthetic-second-" + randomUUID() };
+  const presented: string[] = [];
+  let refuseFirst = false;
   const anthropicStatuses: number[] = [];
   let app: FastifyInstance | null = null;
   let mainUrl: URL;
@@ -163,6 +168,7 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
     return anthropicBodies[anthropicBodies.length - 1]!;
   };
 
+  let closeFixture: (() => Promise<void>) | undefined;
   beforeAll(async () => {
     globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
       const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
@@ -175,6 +181,14 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
         anthropicStatuses.push(response.status);
         return response;
       }
+      const key = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined)).get("x-api-key");
+      const marker = Object.entries(markers).find(([, value]) => value === key)?.[0] ?? "other";
+      presented.push(marker);
+      if (refuseFirst && (marker === "A" || marker === "shared")) {
+        anthropicStatuses.push(401);
+        return Response.json({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } },
+          { status: 401 });
+      }
       anthropicStatuses.push(200);
       return new Response(cannedStream(String(body.model)), { status: 200, headers: { "content-type": "text/event-stream" } });
     }) as typeof fetch;
@@ -182,15 +196,13 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
     dataDir = await mkdtemp(path.join(os.tmpdir(), "anthropic-stored-config-e2e-appdata-"));
     await writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n", "utf-8");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    if (!LIVE) {
-      const vault = createSyntheticTestVault(path.join(dataDir, "synthetic-test-vault"),
-        { "provider.anthropic.api-key": "synthetic-anthropic-key-for-stored-config-e2e" });
-      captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: vault.directory });
-    }
-    await initializeLiveServerVault();
+    if (!LIVE) captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: "" });
+    if (LIVE) await initializeLiveServerVault();
+    else closeFixture = await openFixtureKeyrings();
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     mainUrl = started.mainUrl;
+    if (!LIVE) await addKey(mainUrl.origin, "provider.anthropic.api-key", markers.A);
     workspaceRootPath = await mkdtemp(path.join(os.tmpdir(), "anthropic-stored-config-e2e-ws-"));
 
     await gql("mutation($p: String!, $r: String) { ensureProviderModelCatalog(providerId: $p, runtimeKind: $r) { llmModels { modelIdentifier } } }",
@@ -211,7 +223,8 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
     }
     await app?.close();
     app = null;
-    await closeLiveServerVault();
+    if (LIVE) await closeLiveServerVault();
+    else await closeFixture?.();
     captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: previousTestVaultSetting ?? "" });
     globalThis.fetch = originalFetch;
     if (workspaceRootPath) await rm(workspaceRootPath, { recursive: true, force: true });
@@ -413,4 +426,94 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
     await closeSocket(ws);
     await gql("mutation($id: String!) { terminateAgentOrgRun(agentOrgRunId: $id) { success } }", { id: orgRunId }).catch(() => undefined);
   }, 240_000);
+
+  it.runIf(!LIVE).each(["own", "connected"])("AC-002: Use changes new and restored runs; Continue after 401 (%s)", async mode => {
+    const ring = "provider.anthropic.api-key";
+    const route = "/keyrings/" + ring;
+    const sharing = mode === "connected" ? await startSharingFixture({ [ring]: markers.shared }) : null;
+    const owner = sharing?.url ?? mainUrl.origin;
+    const first = sharing ? "shared" : "A";
+    const active = new Map<string, WebSocket>();
+    const open = async (id?: string) => {
+      if (id) {
+        const restored = await restoreStoppedAgentRun(id);
+        expect(restored.success, restored.message).toBe(true);
+      } else {
+        const { createAgentRun } = await gql<{ createAgentRun: { success: boolean; message: string; runId: string } }>(
+          "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
+          { input: { agentDefinitionId, workspaceRootPath, llmModelIdentifier: MODELS[0]!.model,
+            runtimeKind: "autobyteus", autoExecuteTools: true } });
+        expect(createAgentRun.success, createAgentRun.message).toBe(true);
+        id = createAgentRun.runId;
+      }
+      const frames: WsMessage[] = [];
+      const ws = await openSocket(id, frames);
+      active.set(id, ws);
+      return { id, frames, ws };
+    };
+    const stop = async (id: string) => {
+      const result = await gql<{ terminateAgentRun: { success: boolean } }>(
+        "mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id });
+      expect(result.terminateAgentRun.success).toBe(true);
+      await closeSocket(active.get(id)!);
+      active.delete(id);
+    };
+    try {
+      if (sharing) {
+        await vaultRequest(mainUrl.origin, "/connection", "PUT", {
+          address: sharing.address, accessKey: await readFile(sharing.file, "utf8"),
+        });
+      }
+      const two = await addKey(owner, ring, markers.B, "Work");
+      const work = two.keys.find(key => key.label === "Work")!.id;
+      const before = presented.length;
+      const held = await open();
+      await sendTurn(held.ws, held.frames, "first");
+      const old = await open();
+      await sendTurn(old.ws, old.frames, "before stop");
+      await stop(old.id);
+      await vaultRequest(owner, route + "/in-use", "PUT", { keyId: work });
+      if (sharing) await vaultRequest(mainUrl.origin, "/connection/check", "POST");
+      await sendTurn(held.ws, held.frames, "held after Use");
+      const fresh = await open();
+      await sendTurn(fresh.ws, fresh.frames, "fresh after Use");
+      const resumed = await open(old.id);
+      await sendTurn(resumed.ws, resumed.frames, "resumed after Use");
+      expect(presented.slice(before)).toEqual([first, first, first, "B", "B"]);
+
+      refuseFirst = true;
+      const from = held.frames.length;
+      sendE2eSendMessageCommand(held.ws, { content: "Reply with exactly: OK" });
+      const failure = await waitFor(held.frames, from, f => f.type === "TURN_FAILED", "401 failed turn");
+      expect(failure.payload.key_problem).toMatchObject({
+        problem: "KEY_REJECTED_BY_PROVIDER", keyring: ring, label: "Test", vault: sharing ? { address: sharing.address } : null,
+      });
+      await waitFor(held.frames, from, f => f.type === "AGENT_STATUS" && f.payload.status === "error" && f.payload.last_turn_failed === true, "after 401");
+      const next = held.frames.length;
+      held.ws.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { turn_id: failure.payload.turn_id } }));
+      const continued = await waitFor(held.frames, next, f =>
+        ["TURN_COMPLETED", "TURN_FAILED", "ERROR"].includes(f.type), "Continue after 401");
+      expect(presented.slice(before + 5)).toEqual([first, "B"]);
+      expect(continued.type).toBe("TURN_COMPLETED");
+      await stop(held.id);
+      const history = await gql<{ agentRunHistoryPage: { frames: WsMessage[] } }>(
+        "query($id:String!){agentRunHistoryPage(agentRunId: $id) { frames }}", { id: held.id });
+      const replay = history.agentRunHistoryPage.frames.filter(f => f.type === "TURN_FAILED");
+      expect(replay).toHaveLength(1);
+      expect(replay[0]?.payload.key_problem).toEqual(failure.payload.key_problem);
+      for (const value of Object.values(markers)) {
+        expect(JSON.stringify([held.frames, history]).includes(value)).toBe(false);
+      }
+      const expected = keyProblemText(failure.payload.key_problem as KeyProblem);
+      expect([failure.payload.message, replay[0]?.payload.message], "C11 live and reopened").toEqual([expected, expected]);
+    } finally {
+      refuseFirst = false;
+      try {
+        for (const id of active.keys()) await stop(id);
+        if (sharing) await vaultRequest(mainUrl.origin, "/connection", "DELETE");
+      } finally {
+        await sharing?.close();
+      }
+    }
+  }, 180_000);
 });

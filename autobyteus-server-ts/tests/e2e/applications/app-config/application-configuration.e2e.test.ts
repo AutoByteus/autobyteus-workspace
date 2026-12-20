@@ -20,8 +20,7 @@
  *   a required secret blocks with `SECRET_UNAVAILABLE`, a save fails value-free (409), the backend gets the typed
  *   `VAULT_UNAVAILABLE`, and a package removal completes with a value-free warning, leaving an unreachable entry;
  * - AC-008: removing the package removes the application's vault entry, a re-import reads `NOT_SET` with the values
- *   kept; a vault that cannot take the delete (a read-only test vault) lets the removal complete with a value-free
- *   warning; saving a secret into a read-only vault fails value-free (409).
+ *   kept; selecting a sharing node for provider keys leaves application entries local.
  * - autobyteus-39 AC-010…AC-012 (secrets of gone applications), with the real catalog deciding gone versus invalid: in a
  *   package with apps A and B, A's manifest made invalid keeps A's entry through a package reload and a single-application
  *   reload, and the fixed A reads Set again; A's `application.json` removed (its folder stays) makes A gone, so a reload
@@ -54,7 +53,7 @@ import {
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
-import { createSyntheticTestVault } from "../../../../../test-support/test-vault/synthetic-test-vault.js";
+import { startSharingFixture, vaultRequest } from "../../helpers/key-vault.js";
 import {
   buildConfigurationProbePackage,
   CONFIGURATION_PROBE_APPLICATION_ID,
@@ -362,6 +361,13 @@ describe("application configuration through the built Studio server", () => {
     const cleared = await studio.save(gatedApplicationId, [{ key: "maxLeads", action: "CLEAR" }]);
     expect(Object.fromEntries(cleared.body.fields.map((entry: Json) => [entry.field.key, entry.state])).maxLeads)
       .toMatchObject({ source: "DEFAULT", value: 10 });
+    const others = await vaultRequest<{ owners: Array<{ ownerId: string; secrets: Json[] }> }>(
+      studio.server.serverUrl, "/others", "PUT", { kind: "application", ownerId: gatedApplicationId, field: "backupKey", value: SECRET_2 });
+    expect(others.owners.find(owner => owner.ownerId === gatedApplicationId)?.secrets).toEqual(expect.arrayContaining([
+      expect.objectContaining({ field: "apiKey", state: "not-set" }),
+      expect.objectContaining({ field: "backupKey", state: "set", label: "Backup key" }),
+    ]));
+    expect(occurrences(json(others), SECRET_2)).toBe(0);
     await studio.save(gatedApplicationId, [{ key: "backupKey", action: "CLEAR" }]);
     expect(studio.vaultEntryIds()).toEqual([]);
   });
@@ -419,7 +425,13 @@ describe("application configuration through the built Studio server", () => {
     // a later save is seen by the next read, with no reload
     await studio.save(applicationId, [{ key: "greeting", action: "SET_VALUE", value: "hola" }]);
     expect((await studio.query(applicationId, "readConfiguration")).body.result.values.greeting).toBe("hola");
-    await studio.save(applicationId, [{ key: "apiKey", action: "SET_SECRET", secret: SECRET_2 }]);
+    // AC-019: replace one field via Others; the next backend read uses the change.
+    const others = await vaultRequest<{ owners: Array<{ ownerId: string; secrets: Json[] }> }>(
+      studio.server.serverUrl, "/others", "PUT", { kind: "application", ownerId: applicationId, field: "apiKey", value: SECRET_2 });
+    expect(others.owners.find(owner => owner.ownerId === applicationId)?.secrets).toEqual(expect.arrayContaining([
+      expect.objectContaining({ field: "apiKey", state: "set" }),
+    ]));
+    for (const value of [SECRET, SECRET_2]) expect(occurrences(json(others), value)).toBe(0);
     await studio.query(applicationId, "useWithFakeService", { url: fake.url });
     expect(fake.received.at(-1)).toBe(`Bearer ${SECRET_2}`);
     await studio.save(applicationId, [{ key: "apiKey", action: "SET_SECRET", secret: SECRET }]);
@@ -597,13 +609,13 @@ describe("application configuration through the built Studio server", () => {
   }, 480_000);
 });
 
-describe("application configuration with a read-only vault", () => {
+describe("application configuration with shared provider keys", () => {
   const runtime = makeRuntime("readonly");
   let packageRoot = "";
   let packageId = "";
   let applicationId = "";
 
-  it("API-26 saving a secret into a read-only vault fails value-free, and a removal that cannot reach the vault completes with a value-free warning (AC-003, AC-008)", async () => {
+  it("API-26 shared provider keys leave application secrets writable and removable locally", async () => {
     packageRoot = path.join(tempFolder("ro-pkg"), "package");
     buildConfigurationProbePackage({ destination: packageRoot });
     // 1. an own, writable vault: the secret is set and an entry exists
@@ -617,28 +629,26 @@ describe("application configuration with a read-only vault", () => {
     const port = studio.server.port;
     await studio.stop();
 
-    // 2. the same data, now with a test vault selected: read-only, and without that entry
-    const vaultFolder = path.join(tempFolder("ro-vault"), "vault");
-    createSyntheticTestVault(vaultFolder, { "provider.anthropic.api-key": "dummy-anthropic-test-vault-value" });
-    studio = await startStudio(runtime, { port, testVaultSetting: vaultFolder });
-    const state = (await studio.configuration(applicationId)).body.fields.find((entry: Json) => entry.field.key === "apiKey").state;
-    expect(["NOT_SET", "UNAVAILABLE"]).toContain(state.secretState);
-    const refused = await studio.save(applicationId, [{ key: "apiKey", action: "SET_SECRET", secret: SECRET_2 }]);
-    expect(refused.status, json(refused.body)).toBe(409);
-    expect(json(refused.body)).toMatch(/VAULT_READ_ONLY|read-only/i);
-    expect(occurrences(json(refused.body), SECRET_2)).toBe(0);
-
-    const removed = await studio.graphql(`mutation($id: String!) { removeApplicationPackage(packageId: $id) { packageId } }`, { id: packageId });
-    expect(removed.errors, json(removed.errors)).toBeUndefined();
-    expect(await studio.applicationIdOf(CONFIGURATION_PROBE_APPLICATION_ID)).toBeUndefined();
-    const output = studio.server.output();
-    expect(occurrences(output, SECRET)).toBe(0);
-    expect(occurrences(output, SECRET_2)).toBe(0);
-    note("API-26", { removalWarningLines: linesWith(output, "Could not remove application configuration secret"), refusedStatus: refused.status, refusedBody: refused.body });
-    expect(output, "the removal warns value-free").toMatch(/Could not remove application configuration secret app-config\.[0-9a-f-]+ from the vault \(READ_ONLY\); it is left unreferenced\./);
-    await studio.stop();
-    expect(filesHolding([runtime.runtimeRoot, path.dirname(runtime.database.databasePath), vaultFolder], SECRET)).toEqual([]);
-  }, 600_000);
+    const sharing = await startSharingFixture({ "provider.anthropic.api-key": "synthetic-application-provider" });
+    try {
+      studio = await startStudio(runtime, { port, testVaultSetting: sharing.address, environment: { HOME: sharing.home } });
+      const state = (await studio.configuration(applicationId)).body.fields.find((entry: Json) => entry.field.key === "apiKey").state;
+      expect(state.secretState).toBe("SET");
+      const replaced = await studio.save(applicationId, [{ key: "apiKey", action: "SET_SECRET", secret: SECRET_2 }]);
+      expect(replaced.status).toBe(200);
+      expect(occurrences(json(replaced.body), SECRET_2)).toBe(0);
+      expect(studio.vaultEntryIds()).toHaveLength(1);
+      const removed = await studio.graphql(`mutation($id: String!) { removeApplicationPackage(packageId: $id) { packageId } }`, { id: packageId });
+      expect(removed.errors).toBeUndefined();
+      expect(await studio.applicationIdOf(CONFIGURATION_PROBE_APPLICATION_ID)).toBeUndefined();
+      expect(studio.vaultEntryIds()).toEqual([]);
+      await studio.stop();
+      for (const value of [SECRET, SECRET_2]) {
+        expect(occurrences(studio.server.output(), value)).toBe(0);
+        expect(filesHolding(studio.dataRoots, value)).toEqual([]);
+      }
+    } finally { await sharing.close(); }
+  }, 480_000);
 });
 
 describe("application configuration with a locked vault", () => {

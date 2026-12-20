@@ -16,7 +16,7 @@
  * Gate: RUN_NATIVE_COMPACTION_METER_E2E=1. Provider: NATIVE_COMPACTION_METER_E2E_PROVIDER = DEEPSEEK (default; its key
  * comes from the test vault, AUTOBYTEUS_TEST_VAULT, see TESTING.md#test-vault; a missing key is reported as a skip) or
  * LMSTUDIO (a reachable LM Studio server). Run from `autobyteus-server-ts` with a clean environment:
- *   env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_NATIVE_COMPACTION_METER_E2E=1 ./node_modules/.bin/vitest run tests/e2e/runtime/compaction/autobyteus-compaction-token-reading-live.e2e.test.ts --no-watch
+ *   env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_NATIVE_COMPACTION_METER_E2E=1 ./node_modules/.bin/vitest run tests/e2e/runtime/compaction/autobyteus-compaction-token-reading-live.e2e.test.ts --no-watch
  * Optional: NATIVE_COMPACTION_METER_E2E_MODEL (default deepseek-v4-flash, or qwen/qwen3.8-27b for LMSTUDIO),
  * NATIVE_COMPACTION_METER_E2E_STEP_TIMEOUT_MS (default 900000), NATIVE_COMPACTION_METER_E2E_EVIDENCE_DIR.
  */

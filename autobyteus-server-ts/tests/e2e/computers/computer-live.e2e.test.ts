@@ -49,7 +49,7 @@
  * from its tool log (AGY_FAKE_TOOL_LOG).
  * Command (repository root; about 15 minutes):
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
- *     AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_IMAGE=<tag> \
+ *     AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_IMAGE=<tag> \
  *     COMPUTER_LIVE_E2E_DOCKER_HOST=<unix://…> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-live.e2e.test.ts --no-watch
  * COMPUTER_LIVE_E2E_EVIDENCE_DIR (optional) keeps one value-free JSON summary per case. Afterwards
@@ -62,10 +62,8 @@ import os from "node:os";
 import path from "node:path";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { openVerifiedTestVault } from "autobyteus-ts/secrets/vault/open-test-vault.js";
-import { readSecretEntry } from "autobyteus-ts/secrets/vault/read-secret-entry.js";
-import { FIXED_PROVIDER_SECRET_IDS } from "autobyteus-ts/secrets/vault/provider-secret-id.js";
-import { secretId } from "autobyteus-ts/secrets/vault/secret-id.js";
+import { testSharedVault } from "autobyteus-ts/secrets/test-shared-vault.js";
+import { prepareLiveHome } from "../helpers/live-test-home.js";
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 import {
   removeOwnedTestRuntime,
@@ -120,19 +118,16 @@ const median = (values: number[]) => { const s = [...values].sort((a, b) => a - 
 type Needle = { id: string; bytes: Buffer };
 const needles: Needle[] = [];
 const loadVaultNeedles = async () => {
-  const vault = await openVerifiedTestVault(VAULT!);
-  try {
-    const ids = [...new Set([...FIXED_PROVIDER_SECRET_IDS, "search.serpapi.api-key", "search.serper.api-key",
-      "search.vertex-ai.api-key", "test.github.token"])];
-    for (const id of ids) {
-      let value: string;
-      try { value = (await readSecretEntry(vault.store, vault.rootKey, vault.metadata, secretId(id))).revealToTrustedConsumer(); }
-      catch { continue; }
-      for (const form of new Set([value, Buffer.from(value).toString("base64"), Buffer.from(value).toString("base64url")])) {
-        needles.push({ id, bytes: Buffer.from(form) });
-      }
+  const vault = testSharedVault(VAULT!);
+  const view = await vault.list();
+  if (view.state !== "READY") throw new Error("Cannot scan for leaked values: " + view.state);
+  for (const { id, inUse } of view.keyrings) {
+    if (!inUse) continue;
+    const value = (await vault.resolve(id)).value.revealToTrustedConsumer();
+    for (const form of new Set([value, Buffer.from(value).toString("base64"), Buffer.from(value).toString("base64url")])) {
+      needles.push({ id, bytes: Buffer.from(form) });
     }
-  } finally { vault.close(); }
+  }
 };
 const addNeedle = (id: string, value: string) => { needles.push({ id, bytes: Buffer.from(value) }); };
 const hitsIn = (buffer: Buffer): string[] => [...new Set(needles.filter((n) => buffer.indexOf(n.bytes) !== -1).map((n) => n.id))];
@@ -191,7 +186,7 @@ const hostEnvironment = () => ({
   ANTIGRAVITY_CLI_COMMAND: FIXTURE,
   AGY_FAKE_CASE: "linked_skills",
   AGY_FAKE_TOOL_LOG: TOOL_LOG,
-  CLAUDE_AGENT_SDK_AUTH_MODE: "api-key",
+  AUTOBYTEUS_CLAUDE_AUTH: "api-key",
   CLAUDE_CONFIG_DIR: path.join(home, "claude-config"),
 });
 const startHost = async () => {
@@ -375,6 +370,7 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
   let hostModel = "";
 
   beforeAll(async () => {
+    prepareLiveHome(home);
     await loadVaultNeedles();
     if (needles.length === 0) throw new Error("no test-vault secret to scan for");
     await catalog.start();
@@ -459,7 +455,7 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
       return !states.some((r) => r.account?.state === "CHECKING");
     }, "computer runtime states", 60_000);
     const stateOf = Object.fromEntries(states.map((r) => [r.runtimeKind, r.installed ? r.account?.state : "NOT_INSTALLED"]));
-    expect(stateOf).toMatchObject({ claude_agent_sdk: "SIGNED_IN", codex_app_server: "SIGNED_IN", grok_build: "SIGNED_IN", antigravity_cli: "SIGNED_OUT" });
+    expect(stateOf).toMatchObject({ claude_agent_sdk: "SIGNED_IN", codex_app_server: "SIGNED_IN", grok_build: "SIGNED_IN", antigravity_cli: "SIGNED_IN" });
 
     const before = activity().length;
     const turns: Json = {};
@@ -467,6 +463,7 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
       ["autobyteus", () => nativeModel(nodeUrl, credential)],
       ["claude_agent_sdk", () => runtimeModel(nodeUrl, credential, "claude_agent_sdk", /haiku/i)],
       ["codex_app_server", () => runtimeModel(nodeUrl, credential, "codex_app_server", /terra|mini|luna/i)],
+      ["antigravity_cli", () => runtimeModel(nodeUrl, credential, "antigravity_cli", /flash/i)],
       ["grok_build", () => runtimeModel(nodeUrl, credential, "grok_build", /fast|mini|non-reasoning/i)],
     ];
     for (const [runtimeKind, model] of plan) {
@@ -480,7 +477,7 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     const relayed = activity().slice(before);
     const byRelay: Json = {};
     for (const line of relayed) { const key = `${line.relayId}/${line.relayCredentialKind}/${line.status ?? line.error}`; byRelay[key] = (byRelay[key] ?? 0) + 1; }
-    for (const relayId of ["anthropic", "openai", "xai"]) {
+    for (const relayId of ["anthropic", "openai", "xai", "gemini"]) {
       expect(relayed.some((l) => l.relayId === relayId && l.relayCredentialKind === "apiKey" && l.status === 200), `${relayId} 200`).toBe(true);
     }
     expect(relayed.every((l) => l.peerNodeId === record!.node.nodeId)).toBe(true);

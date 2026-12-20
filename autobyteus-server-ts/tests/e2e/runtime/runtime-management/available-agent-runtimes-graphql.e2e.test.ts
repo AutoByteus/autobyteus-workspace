@@ -1,3 +1,6 @@
+import { addKey } from "../../helpers/key-vault.js";
+import { initializeTestKeyrings } from "../../helpers/test-keyrings.js";
+import { providerSecretId } from "autobyteus-ts/secrets/vault/provider-secret-id.js";
 /**
  * `list_available_agent_runtimes` and Settings → Model Routing's `availableAgentRuntimes` on a test-owned studio server
  * reached over HTTP (autobyteus-303).
@@ -200,6 +203,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     // The server's vault, as server startup opens it (provider keys are saved and read through it).
     await resetSecretVaultRuntimeForTests();
     await getSecretVaultRuntime().initialize({ kind: "application", location: appConfigProvider.config.getOperationalDatabaseLocation() });
+    await initializeTestKeyrings();
     stub = installProviderStub();
     const started = await startStudioE2eRuntimeServer("127.0.0.1", { loggingConfig: LOGGING });
     fastify = started.fastify;
@@ -223,8 +227,8 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     expect(cold.report.agentRuntimes.map((entry) => entry.runtime), "AutoByteus is listed on the cold first read too").toContain("autobyteus");
 
     for (const [provider, apiKey] of Object.entries(KEYS)) {
-      const saved = await post(`mutation($p:String!,$k:String!){ saveProviderApiKey(providerId:$p, apiKey:$k){ apiKeyConfigured } }`, { p: provider, k: apiKey });
-      expect(saved.saveProviderApiKey.apiKeyConfigured, provider).toBe(true);
+      const saved = await addKey(baseUrl.origin, providerSecretId(provider), apiKey);
+      expect(saved.inUse, provider).toBe(saved.keys[0]!.id);
     }
     const { report, ms } = await read();
     evidence("AAR-01 report", report);

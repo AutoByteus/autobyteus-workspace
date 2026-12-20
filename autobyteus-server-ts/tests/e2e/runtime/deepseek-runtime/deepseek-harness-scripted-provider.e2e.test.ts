@@ -10,11 +10,11 @@ import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
-import { getSecretVaultRuntime } from "../../../../src/secret-management/secret-vault-runtime.js";
+import { addKey, vaultRequest } from "../../helpers/key-vault.js";
+import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { fakeRuntimeState, prepareFakeRuntimes } from "../../helpers/agent-runtimes-e2e-harness.js";
-import { closeLiveServerVault, initializeLiveServerVault } from "../../../../../test-support/test-vault/live-server-vault.js";
 import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
 
@@ -69,8 +69,7 @@ const dshReady = spawnSync(dshCommand, ["--version"], { stdio: "ignore" }).statu
 const enabled = process.env.RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E === "1" && dshReady;
 const MODEL = "deepseek-v4-flash";
 const STEP_TIMEOUT_MS = 120_000;
-const KEY_CONSUMER = { kind: "providerRelay", relayId: "deepseek", relayCredentialKind: "apiKey" } as const;
-const KEY_MISSING_TEXT = "The DeepSeek API key is not set in AutoByteus. Save it in Settings → API Keys.";
+const KEY_MISSING_TEXT = "No DeepSeek key in use.";
 /** dsh's compaction trigger lowered as in the investigation's forced-compaction probe (RT-014). */
 const COMPACTION_PATCH = [
   "- id: compaction-basic",
@@ -115,10 +114,13 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
     if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
     return body.data;
   };
+  let selected: string | null = null;
   const saveKey = async (label: string) => {
     const value = `sk-scripted-${label}-${randomUUID()}`;
     keys.set(label, value);
-    await graphql("mutation($k: String!) { saveProviderApiKey(providerId: \"DEEPSEEK\", apiKey: $k) { apiKeyConfigured } }", { k: value });
+    const saved = await addKey(url.origin, "provider.deepseek.api-key", value, label);
+    selected = saved.keys.find(key => key.label === label)!.id;
+    if (selected !== saved.inUse) await vaultRequest(url.origin, "/keyrings/provider.deepseek.api-key/in-use", "PUT", { keyId: selected });
   };
 
   /** One Anthropic Messages SSE reply, as DeepSeek's endpoint sends it. */
@@ -206,6 +208,7 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
     return file;
   };
 
+  let closeFixture: (() => Promise<void>) | undefined;
   beforeAll(async () => {
     fakeRuntimes = prepareFakeRuntimes({ label: "dsh-scripted-other-runtimes", grokInstalled: false });
     fakeRuntimeState(fakeRuntimes.stateDir).set("codex-account", "signedIn");
@@ -214,8 +217,7 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
     await fs.mkdir(wrapperDir);
     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    const source = await initializeLiveServerVault();
-    if (source.kind === "test") throw new Error("Unset AUTOBYTEUS_TEST_VAULT: this suite writes synthetic keys to its own vault.");
+    closeFixture = await openFixtureKeyrings();
     upstream = await startUpstream();
     process.env.DEEPSEEK_HARNESS_COMMAND = await dshWith("dsh-plain", null);
     const started = await startStudioE2eRuntimeServer();
@@ -233,7 +235,7 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
     }
     for (const socket of upstreamSockets) socket.destroy();
     await new Promise<void>((resolve) => (upstream ? upstream.close(() => resolve()) : resolve()));
-    await closeLiveServerVault();
+    await closeFixture?.();
     if (dataDir) await fs.rm(dataDir, { recursive: true, force: true });
     fakeRuntimes?.dispose();
     process.env.DEEPSEEK_HARNESS_COMMAND = dshCommand;
@@ -316,7 +318,7 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
     expect(dshProcesses().filter((entry) => entry.runLaunch), "no dsh started for the refused run").toEqual([]);
   }, 120_000);
 
-  it("uses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)", async () => {
+  it("keeps a running session on A through Use and removal; restore requires a selection and takes C", async () => {
     await saveKey("A");
     const run = await createRun("key-change");
     expect(run.success, run.message).toBe(true);
@@ -328,22 +330,17 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
     const firstCalls = requests.filter((request) => first.text.includes(`SCRIPTED-REPLY-${request.n}`));
     expect(firstCalls.map((request) => request.keyLabel)).toEqual(["A"]);
 
-    // The user saves another DeepSeek key in Settings → API Keys while the run is open.
+    // The user saves another DeepSeek key in Settings → Key Vault while the run is open.
     await saveKey("B");
     const second = await turn(socket, messages, runId, "Say hello again.");
     expect(second.terminal.type).toBe("TURN_COMPLETED");
     const secondCall = requests.find((request) => second.text.includes(`SCRIPTED-REPLY-${request.n}`));
-    expect(secondCall?.keyLabel, "the next call carries the newly saved key").toBe("B");
-    expect(requests.every((request) => request.keyLabel === "A" || request.keyLabel === "B"), "the endpoint never saw a pass or another value").toBe(true);
-
-    // The key is removed from the vault (no product surface removes a built-in key: the vault owner does it here).
-    await getSecretVaultRuntime().requireService().removeForConsumer(KEY_CONSUMER);
-    const callsBefore = requests.length;
+    expect(secondCall?.keyLabel).toBe("A");
+    await vaultRequest(url.origin, "/keyrings/provider.deepseek.api-key/keys/" + selected, "DELETE");
     const third = await turn(socket, messages, runId, "Say hello a third time.");
-    expect(requests.length, "no upstream call without a key").toBe(callsBefore);
-    const shown = JSON.stringify(third.events.filter((m) => m.type === "ERROR" || m.type === "SEGMENT_CONTENT").map((m) => m.payload));
-    expect(shown, "dsh shows the relay's refusal text").toContain(KEY_MISSING_TEXT);
-    log("KEY_REMOVED_TURN", { terminal: third.terminal.type, payload: JSON.stringify(third.terminal.payload).slice(0, 500) });
+    expect(third.terminal.type).toBe("TURN_COMPLETED");
+    expect(requests.find(request => third.text.includes(`SCRIPTED-REPLY-${request.n}`))?.keyLabel).toBe("A");
+    expect(requests.every(request => request.keyLabel === "A")).toBe(true);
 
     socket.close();
     expect((await terminate(runId)).terminateAgentRun.success).toBe(true);

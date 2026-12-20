@@ -17,7 +17,7 @@
  *     --platform linux/<arch> --output type=local,dest=<new folder> .
  * GITHUB_PRIVATE_DOCKER_IMAGE names the image (default `autobyteus/autobyteus-server:beta`).
  * Command (repository root):
- *   AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_GITHUB_PRIVATE_REPOSITORY_DOCKER_E2E=1 \
+ *   AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_GITHUB_PRIVATE_REPOSITORY_DOCKER_E2E=1 \
  *     GITHUB_PRIVATE_DOCKER_SERVER_PACKAGE=<folder> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/integrations/github-private-repository-docker-node.e2e.test.ts --no-watch
  */

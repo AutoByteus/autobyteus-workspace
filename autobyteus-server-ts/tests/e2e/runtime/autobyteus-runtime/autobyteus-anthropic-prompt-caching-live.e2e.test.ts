@@ -36,7 +36,7 @@
  * TESTING.md#test-vault; read-only, never logged; a missing key is reported as a skip).
  * Uses real Anthropic credits (about 40 Opus 5.5 calls; mostly cache reads). Run it with a clean environment so no
  * live-app variable (memory/data dirs, compaction knobs) leaks in. From `autobyteus-server-ts`:
- *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_ANTHROPIC_CACHE_E2E=1 ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-prompt-caching-live.e2e.test.ts --no-watch
+ *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_ANTHROPIC_CACHE_E2E=1 ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-prompt-caching-live.e2e.test.ts --no-watch
  * (add ANTHROPIC_CACHE_E2E_MODEL=claude-sonnet-5-5 or claude-haiku-5-5 after the gate to run another model).
  * Optional: ANTHROPIC_CACHE_E2E_MODEL (default claude-opus-5-5), ANTHROPIC_CACHE_E2E_EVIDENCE_DIR (keeps the
  * per-call JSON, case results and frames), ANTHROPIC_CACHE_E2E_STEP_TIMEOUT_MS (default 600000).

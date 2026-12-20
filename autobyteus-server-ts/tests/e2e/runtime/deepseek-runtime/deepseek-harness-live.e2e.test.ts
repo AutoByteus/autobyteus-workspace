@@ -31,7 +31,7 @@ import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
  * Studio case needs `pnpm -C autobyteus-server-ts test:integration:prepare` once.
  *
  * Command:
- *   AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_DEEPSEEK_HARNESS_E2E=1 DEEPSEEK_HARNESS_COMMAND=<dsh> \
+ *   AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_DEEPSEEK_HARNESS_E2E=1 DEEPSEEK_HARNESS_COMMAND=<dsh> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/deepseek-runtime/deepseek-harness-live.e2e.test.ts --no-watch
  *
  * Cases: availability, models and the Agent Runtimes row; a standalone run in a subfolder of a git repository (shell and
