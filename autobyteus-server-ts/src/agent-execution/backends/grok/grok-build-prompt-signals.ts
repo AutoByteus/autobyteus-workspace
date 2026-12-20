@@ -55,6 +55,7 @@ export const interpretGrokSessionUpdate = ({ update, _meta }: SessionNotificatio
 };
 
 export const interpretGrokTurnCompleted = (update: Record<string, unknown>): Extract<AcpSessionEffect, { kind: "prompt_completed" }> | null => {
+  if (update.sessionUpdate !== "turn_completed") return null;
   const prompt = identity(update.prompt_id);
   const stopReason = nonEmptyString(update.stop_reason);
   return prompt && stopReason ? { kind: "prompt_completed", promptId: prompt.promptId, stopReason } : null;

@@ -14,14 +14,18 @@ describe("Grok prompt identity and notes (AC-022)", () => {
     "identifies %s by the trailing UUID only", (prefix) => {
       const name = prefix + uuid;
       expect(interpretGrokQueueChanged({ runningPromptId: name })).toMatchObject({ promptId: uuid, startedByAgent: true });
-      expect(interpretGrokTurnCompleted({ prompt_id: name, stop_reason: "end_turn" })).toMatchObject({ promptId: uuid });
+      expect(interpretGrokTurnCompleted({ sessionUpdate: "turn_completed", prompt_id: name, stop_reason: "end_turn" })).toMatchObject({ promptId: uuid });
       expect(note(name, "Hello")).toMatchObject([{ kind: "prompt_notice", promptId: uuid, notice: { content: "Hello" } }]);
     });
+
+  it("ignores another update even if it carries an id and reason", () => {
+    expect(interpretGrokTurnCompleted({ sessionUpdate: "response_completed", prompt_id: uuid, stop_reason: "end_turn" })).toBeNull();
+  });
 
   it("keeps a non-UUID name, including a UUID not at the end", () => {
     const name = uuid + "-other";
     expect(interpretGrokQueueChanged({ runningPromptId: name })).toMatchObject({ promptId: name, startedByAgent: true });
-    expect(interpretGrokTurnCompleted({ prompt_id: name, stop_reason: "cancelled" })).toMatchObject({ promptId: name });
+    expect(interpretGrokTurnCompleted({ sessionUpdate: "turn_completed", prompt_id: name, stop_reason: "cancelled" })).toMatchObject({ promptId: name });
   });
 
   it("never echoes a client message, missing identity, non-text or agent output as a system note", () => {
