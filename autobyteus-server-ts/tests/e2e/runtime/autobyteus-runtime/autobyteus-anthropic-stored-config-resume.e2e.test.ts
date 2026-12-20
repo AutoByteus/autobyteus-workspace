@@ -36,6 +36,7 @@ import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-settin
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
 import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
+import { cannedStream } from "../../helpers/anthropic-stream.js";
 import { addKey, startSharingFixture, vaultRequest } from "../../helpers/key-vault.js";
 import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
@@ -52,18 +53,6 @@ const STALE_KEY = "thinking_display";
 const STEP_TIMEOUT_MS = 60_000;
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const isRecord = (value: unknown): value is Json => Boolean(value) && typeof value === "object" && !Array.isArray(value);
-
-/** A minimal streamed Messages reply: one text block "OK", then end_turn. */
-const cannedStream = (model: string): string => [
-  ["message_start", { type: "message_start", message: {
-    id: `msg_${randomUUID()}`, type: "message", role: "assistant", model, content: [], stop_reason: null,
-    stop_sequence: null, usage: { input_tokens: 10, output_tokens: 0 } } }],
-  ["content_block_start", { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } }],
-  ["content_block_delta", { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "OK" } }],
-  ["content_block_stop", { type: "content_block_stop", index: 0 }],
-  ["message_delta", { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } }],
-  ["message_stop", { type: "message_stop" }],
-].map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join("");
 
 const MODELS: Array<{ model: string; llmConfig: Json; expectedThinking: Json; expectedEffort: string }> = [
   { model: "claude-opus-5-5", llmConfig: { reasoning_effort: "max" }, expectedThinking: { type: "adaptive" }, expectedEffort: "max" },
@@ -489,6 +478,13 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
         problem: "KEY_REJECTED_BY_PROVIDER", keyring: ring, label: "Test", vault: sharing ? { address: sharing.address } : null,
       });
       await waitFor(held.frames, from, f => f.type === "AGENT_STATUS" && f.payload.status === "error" && f.payload.last_turn_failed === true, "after 401");
+      const diagnostics = held.frames.slice(from).filter(frame => frame.type === "ERROR");
+      expect(diagnostics.length).toBeGreaterThan(0);
+      for (const diagnostic of diagnostics) {
+        expect(diagnostic.payload.key_problem).toEqual(failure.payload.key_problem);
+        expect(diagnostic.payload.message).toBe(keyProblemText(failure.payload.key_problem as KeyProblem));
+      }
+      expect(JSON.stringify(held.frames.slice(from)).includes("invalid x-api-key")).toBe(false);
       const next = held.frames.length;
       held.ws.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { turn_id: failure.payload.turn_id } }));
       const continued = await waitFor(held.frames, next, f =>

@@ -49,7 +49,16 @@ export async function startSharingFixture(keys: Record<string, string>) {
     const file = testVaultAccessKeyPath(home);
     fs.mkdirSync(path.dirname(file), { mode: 0o700 });
     fs.writeFileSync(file, grant.accessKey, { mode: 0o600, flag: 'wx' });
-    return { url, address: url.replace('http:', 'https:'), home, file, grantId: grant.record.id, close };
+    const port = node.port;
+    const pause = async () => {
+      await node?.stop();
+      node = undefined;
+    };
+    const resume = async () => {
+      if (node) throw new Error('Already running');
+      node = await startBuiltTestServer({ runtimeRoot, port });
+    };
+    return { pause, resume, url, address: url.replace('http:', 'https:'), home, file, grantId: grant.record.id, close };
   } catch (error) {
     await close();
     throw error;
