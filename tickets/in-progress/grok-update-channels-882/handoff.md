@@ -1,9 +1,9 @@
 # Handoff: Grok 2.x agent runs (autobyteus-882, second part)
 
-- Package: `grok-update-channels-882`; current revision SR-018 (requirements' behavior SR-017)
+- Package: `grok-update-channels-882`; current revision SR-019 (requirements' behavior SR-017)
 - Classification: `Evidence Decision`; the design is complete; task size `Medium`, architectural risk `High`
   (reasons: [design-spec.md](design-spec.md#task-size-and-architectural-risk))
-- Route: DEC-019, `/api_e2e_engineer`
+- Route: DEC-020, answer to `/delivery_engineer`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), Task autobyteus-882
   in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Approval: requirements SR-006 by the user; SR-008, SR-010 and SR-017 by the Solution Designer within the direction, user informed. All in the
@@ -38,20 +38,17 @@ record's SR-009 and SR-011 say where.
 
 ## Open Risks
 
-- The plan's usage limits on 2.x: read. Open until after a signed-in turn: that `usedPercent` runs to 100 (U-3).
-- A signed-in Grok 2.x was not run by us beyond opening a session. Open until then: does it accept an agent's instructions (U-6), and
-  do recorded tokens equal its total (U-4). The signed-in check or the release smoke check shows both, before the beta.
+- None open before the merge: U-3, U-4 and U-6 are proven on the signed-in 2.0.25 (API-15e).
 
-## Now: evidence decision DEC-019 (SR-018)
+## Now: the release check, DEC-020 (SR-019)
 
-For API/E2E, after CRR-007. The signed-in turn of API-15c failed and can't say why (APIF-002, CR-006).
+For Delivery. Everything before the merge is proven and reviewed (API-REV-005, CRR-008). On the commit to tag, once:
 
-1. Done: the check is corrected and proven without an account (API-15d3).
-2. **Now: one signed-in turn with it.** The user's yes, 2026-12-20: "Don't ask me anymore you can run". Conditions: plan quota only, so read the limits first and don't run when the plan is
-   nearly used up; `GROK_DISABLE_AUTOUPDATER=1`; no settings changed; no other session opened; facts without content.
-3. Report all three results to the Solution Designer when one fails. Don't run it a second time without his decision.
-
-The design and source are reviewed (ARCH-REV-007, CRR-006); the real-Grok suite passes 41 of 41.
+1. Read the limits: from a new temporary folder, `env -i HOME="$HOME" USER="$USER" LOGNAME="$USER" PATH=<node>:/usr/bin:/bin GROK_DISABLE_AUTOUPDATER=1 node
+   <ticket>/probes/grok-2-agent-runs/usage-limits-signed-in.mjs <absolute grok>`. It costs no tokens. Go on only with a plan answer, no partial failure and `usedPercent` of at most 80.
+2. The standard smoke check, then the signed-in instruction, tool and token check, run as in `evidence/grok-2-agent-runs/API-15e-signed.txt`.
+3. Read the limits again: pay-as-you-go use has not grown.
+4. A failed, skipped or missing result: no tag, back to the Solution Designer, no second attempt. Commit no account values.
 
 ## Files
 
@@ -61,4 +58,4 @@ The design and source are reviewed (ARCH-REV-007, CRR-006); the real-Grok suite 
 
 ## Next
 
-API/E2E runs the turn. All three proven: on to the test review and delivery. Nothing is released from `personal` meanwhile (REQ-008).
+Delivery: integrate, merge, the release check, one beta, check the published beta (REQ-008, AC-015, AC-016). The hold on other releases from `personal` ends with it.

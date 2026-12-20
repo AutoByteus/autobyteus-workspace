@@ -22,6 +22,7 @@
 | SR-016 | Design | ARCH-REV-005 | AR-009 | Ready (SR-015, failed review) | Ready | UC-018 | The same for every kind of such turn, goals included; what a note shows |
 | SR-017 | Requirements, Design | ARCH-REV-006; user's hint at Claude | AR-010 | Ready (SR-016, failed review) | Approved, Ready | UC-018, AC-022, DEC-018 | A message joins the turn Grok started itself |
 | SR-018 | Evidence decision | CRR-007 | APIF-002, CR-006 | Approved, Ready | Approved, Ready | AC-017, AC-024; U-4, U-6 | Correct the signed-in check, then one more turn, allowed by the user |
+| SR-019 | Evidence decision | Delivery's question after CRR-008 | - | Approved, Ready | Approved, Ready | AC-030; U-3, U-4, U-6 | The signed-in check runs once more at the release; all three unknowns are closed |
 
 ## Revision Entries
 
@@ -265,3 +266,10 @@
 - Decided now: the corrected check, proven without an account. One more signed-in turn: the user's yes came on 2026-12-20 ("Don't ask me anymore you can run")
 - Correction: DEC-013 recorded the user's yes as covering a signed-in turn. He had been asked only about reading the limits. The turn of API-15c ran on that wrong record; told to the user
 - Still open after it: U-3, the scale of `usedPercent`, after the release smoke check and before the tag (DEC-016). Delivery requires marker, tool and token total at every release (REQ-016)
+
+### SR-019 — The signed-in check at the release
+
+- Classification: `Evidence Decision` (DEC-020). Requirements' behavior and design unchanged
+- Trigger: Delivery asks whether DEC-019 covers AC-030 and how the plan's headroom is checked
+- API-15e proved on the signed-in 2.0.25: the instructions arrive (U-6), the recorded total is right (U-4), `usedPercent` runs from 0 to 100 (U-3). CRR-008 passed
+- Decision: one run on the commit to tag, with the limits read before and after. The project has no command for that; the ticket's probe `usage-limits-signed-in.mjs` is it
