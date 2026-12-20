@@ -31,3 +31,9 @@ DEC-004 compares median first to max(1.25 × median list, median list + 50 ms). 
 ## Release decision
 
 DEC-006 finalize only. No ticket branch publication under project workflow. No tag, version, release notes, packaging, publication, deployment, rollout or data migration. No frozen or rule files touched.
+
+## Repository finalization
+
+Archived under tickets/done/project-index-load-suite-setup on codex/project-index-load-suite-setup as 7a4910b393. Ticket secret scan passed. Re-fetched unchanged target, merged --no-ff on finalize/project-index-load-suite-setup as ca78080e8d145f370b50ae5a85c500e964025f40. Confirmed second parent 7a4910b393, first parent 02ef7b30b0 and tree identical to ticket before gates. Only records changed since handoff; both full-size JSON reports match 8a64eddb1e by blob. Repeated strict pnpm check:module-cycles on ca78080e8d against origin/personal (target/base 02ef7b30b0), unchanged 76/220/254, zero new pairs and no findings. Licensing, hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified remote SHA. User's personal checkout fast-forwarded from 02ef7b30b0 to ca78080e8d. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 ca78080e8d restores the old test including its setup failure. No production or external rollback.
