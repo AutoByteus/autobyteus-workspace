@@ -7,7 +7,7 @@ index 395109504c..f4fd2e0d52 100644
 --- a/autobyteus-server-ts/src/server-addressing/runs-in-container.ts
 +++ b/autobyteus-server-ts/src/server-addressing/runs-in-container.ts
 @@ -4,7 +4,9 @@ let cached: boolean | null = null;
- 
+
  /**
   * Whether this server runs in a container (one-nodes-tab REQ-708): Docker creates `/.dockerenv` in every container.
 - * Read once per process. It decides only the loopback hint, never a request.
@@ -24,7 +24,7 @@ index 6f99ac4161..2e0a5a8c5a 100644
 @@ -32,6 +32,12 @@ import {
    type StartedStudioE2eRuntimeServer,
  } from "../helpers/studio-runtime-test-server.js";
- 
+
 +// The node under test is a node on a computer, not in a container, wherever the suite runs: NA-3's network admission is
 +// what this suite checks. In a container a node admits every arrival (NA-4), which `tests/unit/node-access/
 +// network-admission.test.ts` ("NA-4 …") and the container branch of `studio-server-http-contract.integration.test.ts`
