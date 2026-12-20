@@ -13,3 +13,5 @@ DR-001: merged and pushed to personal at 346594bde1; user's checkout updated. **
 ## DR-003 — same ticket, second part
 
 SR-019, IR-006, Medium / High independent route. CRR-006 source and CRR-008 test review passed; API-REV-005 98%. Solution Designer folded the startup prerequisite into 882. The server now checks that Grok reads tools on each open rather than waiting for an absent notification. Both real versions ran locally across the merged boundary, including the 1.x → 2.x continuation. New 2.x usage comes from turn totals. No user retest or data transition. See the DR-003 release record for gates, decision and outcome; older holds are historical. The single beta is for both parts, not a second release.
+
+**DR-003 hold:** personal merged at 7d95038b99. The live Grok rows passed. Downloads and post-smoke plan verification failed during a network outage. No tag or published app yet; see release record.

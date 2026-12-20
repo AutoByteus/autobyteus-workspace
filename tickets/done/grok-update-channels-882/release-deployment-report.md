@@ -169,3 +169,89 @@ GROK_TIMEOUT 2.x 16771
 GROK_EXIT 2.x start 15
 GROK_EXIT 2.x wait 71
 ~~~
+
+### DR-003 — merge delivered; release stopped before tagging
+
+Ticket a8485b28535f7397d45a6524fac19a46bd60011e pushed to origin/codex/autobyteus-882-grok-2-agent-runs. Merged --no-ff on finalize/grok-2-agent-runs-882. Verified parent 1 fc9a8c2d01, parent 2 ticket tip, identical ticket tree. Pushed personal 7d95038b99595bd1543e9eafa35f46254b55d870 after fetch and strict pnpm check:module-cycles on this merge (exit 0 against fc9a8c2d01, same one advisory and disposition as above). Secret checks passed: 68 ticket commits, 69 at merge, 144 since v1.5.20-beta.3.
+
+Frozen install in clean HOME first refused to replace modules because the default store differed. Used pnpm install --frozen-lockfile --store-dir "$HOME/Library/pnpm/store" with the existing store, no replacement. Repeated prebuild, build and cheap gates above on the merge: pass, same baselines; catalog 3664 files / 65 groups. No code change since integrated tests. GitHub admin inspection passed, trust witness 50530924957 attempt 1. Both external keys matched, releases contained both signed files each, voice-input present, built node verified two applications. No user-action notes among the first-parent merges 882, design rule, 132, 133, 136 and 137.
+
+DEC-020. Existing CLI logins, clean environment, plan read from new temporary folder with the ticket probe before smoke: complete, sufficient headroom. python3 scripts/release_smoke.py on the merged commit, exit 1:
+
+~~~
+Release smoke check
+runtime     scenario                                                      result  reason
+claude      new run + restore, linked workspace                           PASS
+claude      brand-new team member                                         PASS
+claude      different same-named skill                                    PASS
+codex       new run + restore, linked workspace                           PASS
+codex       brand-new team member                                         PASS
+codex       different same-named skill                                    PASS
+grok        new run + restore, linked workspace (2.0.25)                  PASS
+grok        brand-new team member (2.0.25)                                PASS
+grok        different same-named skill (2.0.25)                           PASS
+Grok 1.x    real CLI + local model, tool call                             FAIL    skipped: Error: Command failed: bash install.sh
+Grok 2.x    real CLI + local model, tool call                             FAIL    skipped: Error: Command failed: bash install.sh
+antigravity brand-new run, linked workspace                               PASS
+antigravity brand-new team member, linked workspace                       PASS
+autobyteus  brand-new run, linked workspace                               PASS
+autobyteus  brand-new team member, linked workspace                       PASS
+other       restores history, instructions and model settings, then acce  FAIL    skipped:
+other       resets an obsolete effort and renews a lost conversation      FAIL    skipped:
+other       refuses a model not offered by Grok                           FAIL    skipped:
+other       uses a team tool as the coordinator                           FAIL    skipped:
+other       projects approved file changes and shell result; denial does  FAIL    skipped:
+other       interrupts a running shell and counts its model usage once    FAIL    skipped:
+other       shows a turn started by Grok when a background command ends   FAIL    skipped:
+other       answers a message joining a command wake                      FAIL    skipped:
+other       stops a message joining a command wake                        FAIL    skipped:
+other       answers a message waiting at command hand-over                FAIL    skipped:
+other       stops a message waiting at command hand-over                  FAIL    skipped:
+other       waits for a late tool read; retries a failed reopen without   FAIL    skipped:
+other       fails after the 15 second tool deadline and leaves no servic  FAIL    skipped:
+other       reports that Grok stopped during start without waiting out t  FAIL    skipped:
+other       reports that Grok stopped during wait without waiting out th  FAIL    skipped:
+other       routes a provider-key turn through the node's xAI relay       FAIL    skipped:
+other       loads workspace skills without enabling native orchestration  FAIL    skipped:
+other       release proof control: exact                                  FAIL    skipped:
+other       release proof control: before tool                            FAIL    skipped:
+other       release proof control: after marker                           FAIL    skipped:
+other       release proof control: missing marker                         FAIL    skipped:
+other       release proof control: empty                                  FAIL    skipped:
+other       release proof control: empty twice                            FAIL    skipped:
+other       release proof control: denied                                 FAIL    skipped:
+other       release proof control: no tool                                FAIL    skipped:
+other       release proof control: wrong ledger                           FAIL    skipped:
+other       restores history, instructions and model settings, then acce  FAIL    skipped:
+other       resets an obsolete effort and renews a lost conversation      FAIL    skipped:
+other       refuses a model not offered by Grok                           FAIL    skipped:
+other       uses a team tool as the coordinator                           FAIL    skipped:
+other       projects approved file changes and shell result; denial does  FAIL    skipped:
+other       interrupts a running shell and counts its model usage once    FAIL    skipped:
+other       shows a turn started by Grok when a background command ends   FAIL    skipped:
+other       answers a message joining a command wake                      FAIL    skipped:
+other       stops a message joining a command wake                        FAIL    skipped:
+other       answers a message waiting at command hand-over                FAIL    skipped:
+other       stops a message waiting at command hand-over                  FAIL    skipped:
+other       answers two joined messages before continuing a goal          FAIL    skipped:
+other       stops a goal with two joined messages                         FAIL    skipped:
+other       shows watched output and command completion as separate note  FAIL    skipped:
+other       waits for a late tool read; retries a failed reopen without   FAIL    skipped:
+other       fails after the 15 second tool deadline and leaves no servic  FAIL    skipped:
+other       reports that Grok stopped during start without waiting out t  FAIL    skipped:
+other       reports that Grok stopped during wait without waiting out th  FAIL    skipped:
+other       routes a provider-key turn through the node's xAI relay       FAIL    skipped:
+other       loads workspace skills without enabling native orchestration  FAIL    skipped:
+other       completes and interrupts /compact and continues after each    FAIL    skipped:
+other       restores a 1.x conversation on 2.x without duplicating instr  FAIL    failed: TypeError: Cannot read properties of undefined (reading 'home')
+other       grok-build-real-versions.e2e.test.ts                          FAIL    Error: Command failed: bash install.sh
+
+commit    7d95038b99595bd1543e9eafa35f46254b55d870
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 136s, antigravity 18s, autobyteus 9s, grok-versions 313s
+result    FAIL
+~~~
+
+The three previously failing live Grok starts now pass, along with the other ten installed/scripted cases. The final account-free installer phase failed during a network outage. Both bash install.sh commands stalled at "Installing Grok" (1.0.116, 2.0.25), exceeding the 150s installer budget per line. Download workers outlived their commands. Neither home was registered; 49 skips and the cross-line case at useLine:209 then read an absent home. Both x.ai installer URLs timed out on port 443 in separate bounded requests and github.com resolution timed out. SSH fetch also stalled. This is not a sign-in failure or a failed model response. Integrated 50/50 is not a substitute for the release gate.
+
+The post-smoke limits read returned no usable plan answer; no assertion of unchanged pay-as-you-go use. The before value was memory-only and is no longer available for comparison. No account data or session IDs recorded. The extra signed-in instruction/tool/total test was not dispatched. No retry or waiver. AC-030 blocked; AC-015 and AC-016 pending. No version bump, tag, workflow, deployment, rollback or published artifact. Retain both worktrees; no repository rollback. Resume only after connectivity returns and Solution Designer resolves DEC-020 evidence and retry scope. Classify as external connectivity and incomplete release evidence, not a local product defect. Re-fetch before any push and run all applicable gates before the one authorized beta.
