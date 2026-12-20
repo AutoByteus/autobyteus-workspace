@@ -898,7 +898,6 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/embeddings/`
   - `autobyteus-server-ts/tests/unit/llm-management/`
   - `autobyteus-server-ts/tests/unit/model-routing/`
-  - `autobyteus-web/components/settings/__tests__/llm-providers/`
   - `autobyteus-web/components/settings/embedding/`
   - `autobyteus-web/components/settings/model-routing/__tests__/llm-providers/`
   - `autobyteus-web/components/settings/providerApiKey/`
