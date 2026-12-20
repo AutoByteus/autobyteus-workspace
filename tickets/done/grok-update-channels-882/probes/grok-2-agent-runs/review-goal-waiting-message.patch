@@ -1,0 +1,154 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts b/autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts
+index 8a3fdcbd61..43433b7eb6 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts
+@@ -50,7 +50,7 @@ export type AcpSessionEffect =
+   | Readonly<{ kind: "compaction"; phase: AcpCompactionPhase; eventId: string | null; details: Record<string, unknown> }>
+   | Readonly<{ kind: "activity" }>
+   /** `notice` is shown only when the prompt opens a provider-started turn; null when the agent gave no text. */
+-  | Readonly<{ kind: "prompt_running"; promptId: string; notice: AcpPromptNotice | null }>
++  | Readonly<{ kind: "prompt_running"; promptId: string; startedByAgent: boolean; notice: AcpPromptNotice | null }>
+   | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string }>;
+ 
+ /**
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts b/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts
+index 6cadfe7631..92962621cd 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts
+@@ -60,7 +60,7 @@ export type AcpAgentSessionOptions = Readonly<{
+  * the agent runtime started itself (e.g. after a background command ended), ended by its `prompt_completed`.
+  */
+ type ActivePrompt =
+-  | Readonly<{ origin: "input"; promptId: string | null; completed: boolean }>
++  | Readonly<{ origin: "input"; promptId: string | null; completed: boolean; own?: boolean }>
+   | Readonly<{ origin: "provider"; promptId: string }>;
+ 
+ type PendingProviderPrompt = Readonly<{ promptId: string; notice: AcpPromptNotice | null }>;
+@@ -286,7 +286,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
+     let active = false;
+     for (const effect of effects) {
+       if (effect.kind === "prompt_running") {
+-        this.onPromptRunning(effect.promptId, effect.notice);
++        this.onPromptRunning(effect.promptId, effect.notice, effect.startedByAgent);
+       } else if (effect.kind === "prompt_completed") {
+         this.onPromptCompleted(effect.promptId, effect.stopReason);
+       } else if (!this.isInTurn()) {
+@@ -369,15 +369,16 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
+    * pending until the input prompt's response (the latest wins). Before that point a different id is ignored: the
+    * agent runs one prompt at a time.
+    */
+-  private onPromptRunning(promptId: string, notice: AcpPromptNotice | null): void {
++  private onPromptRunning(promptId: string, notice: AcpPromptNotice | null, own: boolean): void {
+     if (this.currentState === "ready") {
+       this.options.emit(this.openProviderTurn({ promptId, notice }));
+       return;
+     }
+     const active = this.activePrompt;
+     if (!this.isInTurn() || active?.origin !== "input") return;
+-    if (active.promptId === null) {
+-      this.activePrompt = { ...active, promptId };
++    if (active.promptId === null || (active.own && active.completed && promptId !== active.promptId)) {
++      this.activePrompt = { ...active, promptId, own, completed: false };
++      if (this.currentState === "cancelling" && this.id) this.options.connection.cancel(this.id).catch(() => undefined);
+     } else if (active.completed && promptId !== active.promptId) {
+       this.pendingProviderPrompt = { promptId, notice };
+     }
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-prompt-signals.ts b/autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-prompt-signals.ts
+index f7bcf34b89..7bbef90996 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-prompt-signals.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-prompt-signals.ts
+@@ -9,6 +9,10 @@ const SYSTEM_REMINDER = /^<system-reminder>([\s\S]*)<\/system-reminder>$/;
+ const nonEmptyString = (value: unknown): string | null =>
+   typeof value === "string" && value.trim().length > 0 ? value : null;
+ 
++const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
++const identityOf = (n: string): string => new RegExp(UUID + '$').exec(n)?.[0] ?? n;
++const isOwn = (n: string): boolean => !new RegExp('^' + UUID + '$').test(n);
++
+ /** Grok's text for the running prompt without its `<system-reminder>` wrapper; null when there is no text. */
+ const noticeText = (runningText: unknown): string | null => {
+   const text = nonEmptyString(runningText)?.trim();
+@@ -28,7 +32,8 @@ export const interpretGrokQueueChanged = (params: Record<string, unknown>): AcpS
+   const content = noticeText(params.runningText);
+   return {
+     kind: "prompt_running",
+-    promptId,
++    promptId: identityOf(promptId),
++    startedByAgent: isOwn(promptId),
+     notice: content ? { content, senderId: GROK_PROVIDER_TURN_NOTICE_SENDER_ID } : null,
+   };
+ };
+@@ -38,5 +43,5 @@ export const interpretGrokTurnCompleted = (update: Record<string, unknown>): Ext
+   if (update.sessionUpdate !== "turn_completed") return null;
+   const promptId = nonEmptyString(update.prompt_id);
+   const stopReason = nonEmptyString(update.stop_reason);
+-  return promptId && stopReason ? { kind: "prompt_completed", promptId, stopReason } : null;
++  return promptId && stopReason ? { kind: "prompt_completed", promptId: identityOf(promptId), stopReason } : null;
+ };
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+index e8699ab87e..253ac6b9b1 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+@@ -48,7 +48,6 @@ vi.mock("../../../../src/credential-proxy/provider-relays/provider-relays.js", a
+ // The smoke check consumes the version rows, suite names and first case title. A download failure is a failure.
+ const enabled = process.env.RUN_GROK_VERSIONS_E2E === "1";
+ const versions = [
+-  { line: "1.x", installer: "https://x.ai/cli/install.sh" },
+   { line: "2.x", installer: "https://x.ai/cli/unified/install.sh" },
+ ];
+ const exec = promisify(execFile);
+@@ -256,6 +255,41 @@ for (const { line, installer } of versions) {
+ 
+     beforeEach(() => { model.steps.length = 0; model.requests.length = 0; });
+ 
++    it("PROBE long goal", async () => {
++      const id = await definition(name(), "Goal test");
++      const spawned = vi.spyOn(AcpAgentProcess, "spawn");
++      const run = await runAgent(id);
++      const owned = spawned.mock.results.at(-1)!.value as AcpAgentProcess; spawned.mockRestore();
++      const t0 = Date.now(); const log = (...a: unknown[]) => console.info("PROBE", Date.now() - t0, ...a);
++      const proto = AcpAgentSession.prototype as any; const ext = proto.onExtNotification;
++      let goalEnds = 0, ownEnds = 0, endedAt = 0, waiting = false; const misses: number[] = [], gaps: number[] = [], sendDelay: number[] = []; let sent = 0;
++      const spy = vi.spyOn(proto, "onExtNotification").mockImplementation(function(this: any, m: any, p: any) {
++        if (m.endsWith("queue/changed") && /^remote-turn/.test(p.runningPromptId ?? "") && endedAt) { if (waiting) gaps.push(Date.now() - endedAt); endedAt = 0; }
++        if (p.update?.sessionUpdate === "turn_completed") { endedAt = Date.now(); if (waiting) ownEnds++; if (/goal/.test(p.update.prompt_id)) goalEnds++; }
++        return ext.call(this, m, p);
++      });
++      const st = proto.startTurn; const spy2 = vi.spyOn(proto, "startTurn").mockImplementation(function(this: any, ...a: any[]) { if (waiting) { misses.push(ownEnds - 1); sendDelay.push(Date.now() - endedAt); waiting = false; sent++; } return st.apply(this, a); });
++      const socket = new WebSocket("ws://" + server.mainUrl.host + "/ws/agent/" + run);
++      const frames: AgentStreamFrame[] = [];
++      socket.on("message", raw => frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))));
++      try {
++        await waitConnected(frames);
++        let n = 0;
++        model.steps.push({ name: "CreateGoal", args: { objective: "HOLD-GOAL finish" } }, "STARTED",
++          ...Array.from({ length: 600 }, () => () => (n++ % 2 ? "WORK" : { name: "Shell", args: { command: "echo " + n, description: "echo" } })));
++        sendE2eSendMessageCommand(socket, { agent_run_id: run, content: "HOLD-GOAL please" });
++        await vi.waitFor(() => expect(frames.filter(f => f.type === "TURN_STARTED").length).toBeGreaterThanOrEqual(3), { timeout: 25000, interval: 5 });
++        const end = Date.now() + 48000;
++        while (Date.now() < end && sent < 25) {
++          goalEnds = 0; while (goalEnds < 3 && Date.now() < end) await new Promise(r => setTimeout(r, 5)); await new Promise(r => setTimeout(r, 60 + Math.random() * 120));
++          ownEnds = 0; endedAt = 0; waiting = true; const before = sent;
++          sendE2eSendMessageCommand(socket, { agent_run_id: run, content: "USER-ASKS " + sent });
++          while (sent === before && Date.now() < end) await new Promise(r => setTimeout(r, 5));
++        }
++        log("RESULT messages sent", sent, "goal turns missed before each", JSON.stringify(misses), "ms from turn end to our send", JSON.stringify(sendDelay), "ms from turn end to Grok's next turn while waiting", JSON.stringify(gaps), "still waiting", waiting, ownEnds, "turns", frames.filter(f => f.type === "TURN_STARTED").length);
++      } finally { spy.mockRestore(); spy2.mockRestore(); socket.close(); const e = setTimeout(() => void owned.stop(), 5000); try { await stop(run); } finally { clearTimeout(e); } }
++    }, 100_000);
++
+     it("starts with AutoByteus tools and answers after a tool call", async () => {
+       const marker = "INSTRUCTION-" + randomUUID();
+       const peer = "Target-" + randomUUID().slice(0, 8);
+diff --git a/autobyteus-server-ts/tests/support/grok-local-model.ts b/autobyteus-server-ts/tests/support/grok-local-model.ts
+index af0ad1a3b5..becc82b647 100644
+--- a/autobyteus-server-ts/tests/support/grok-local-model.ts
++++ b/autobyteus-server-ts/tests/support/grok-local-model.ts
+@@ -89,7 +89,7 @@ export async function startGrokLocalModel(relayKey: string) {
+       const agent = offeredTools(request).some(name => name === "use_tool" || name === "CallMcpTool");
+       if (agent) { requests.push(request); relayCalls.push(req.headers.authorization === "Bearer " + relayKey); }
+       const step = agent ? steps.shift() : undefined;
+-      const answer = typeof step === "function" ? step(request) : step ?? "Local model";
++      const held = agent && JSON.stringify(request).includes("HOLD-GOAL") ? 120 : 0; if (held) await new Promise(r => setTimeout(r, held)); const answer = typeof step === "function" ? step(request) : step ?? "Local model";
+       res.writeHead(200, { "content-type": "text/event-stream" });
+       if (!agent && options.holdSummary) return;
+       stream(res, request.model, String(++sequence), answer, options.zero);

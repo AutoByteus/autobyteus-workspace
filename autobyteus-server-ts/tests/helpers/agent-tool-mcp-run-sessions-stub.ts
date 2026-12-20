@@ -73,6 +73,7 @@ export const createAgentToolMcpRunSessionsStub = (options: Readonly<{
       descriptors.set(input.runId.trim(), descriptor);
       return descriptor;
     }),
+    nextToolListRead: vi.fn(async (runId: string) => { requireDescriptor(runId); }),
     describeForRun: vi.fn((runId: string): AgentToolMcpDescriptor => requireDescriptor(runId)),
     deactivateForRun: vi.fn((runId: string): number => (descriptors.delete(runId.trim()) ? 1 : 0)),
   };

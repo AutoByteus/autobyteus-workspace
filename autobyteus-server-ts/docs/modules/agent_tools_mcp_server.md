@@ -13,7 +13,10 @@ thread-scoped app-server `config.mcp_servers`.
 AGY runs also receive the run-scoped descriptor in their own durable capsule
 MCP configuration; see [Antigravity CLI Runtime](./antigravity_cli_runtime.md).
 Grok Build runs receive it as an HTTP `mcpServers` entry on ACP
-`session/new`/`session/load`, gated on Grok reporting the server ready; see
+new, load and resume. The host tracks the next successful `tools/list`
+answer per session, including an empty list. Invalid requests never
+count. Closing a session drops the pending read. The run launcher, not
+the tool server, sets the time limit. See
 [Grok Build Runtime](./grok_build_runtime.md).
 DeepSeek Harness runs receive the same entry on `session/new`/`session/resume`;
 dsh connects it while opening the session, so there is no readiness wait; see

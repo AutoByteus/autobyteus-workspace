@@ -1,0 +1,212 @@
+autobyteus-882 / API-REV-003 · Project gates and other groups
+cwd /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882; raw local output /private/tmp/882g2api/<id>. ANSI removed. Clean HOME and TMPDIR under that directory, PATH contains node/pnpm/npm/corepack and system binaries only.
+
+API-13g Sun Dec 20 10:26:44 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/secret-management/others tests/unit/setup/ tests/unit/test-setup/ tests/unit/e2e-helpers tests/architecture/others tests/integration/others --exclude \*\*/node-access-boundaries.test.ts
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 4087ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 7524ms
+ ✓ tests/unit/secret-management/others/live-e2e-harness.test.ts (17 tests) 226ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 1107ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts (10 tests) 21ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 18ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 110ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 27ms
+ ✓ tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts (3 tests) 61ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 73ms
+ ✓ tests/unit/e2e-helpers/agy-live-model.test.ts (7 tests) 6ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 50ms
+ ✓ tests/unit/setup/test-environment-isolation.test.ts (6 tests) 4ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 111ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3353ms
+ ✓ tests/unit/e2e-helpers/restore-by-member-message.test.ts (3 tests) 1438ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 186ms
+ ✓ tests/unit/e2e-helpers/os-file-event-probe.test.ts (4 tests) 439ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts (2 tests) 12ms
+     × finds no tracked code importing an untracked file in this repository 2668ms
+ ✓ tests/unit/e2e-helpers/built-test-server-live-data.test.ts (4 tests) 6ms
+ ✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 66ms
+ ✓ tests/unit/e2e-helpers/process-liveness.test.ts (5 tests) 276ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 199ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+ ✓ tests/unit/e2e-helpers/probe-timeout-evidence.test.ts (2 tests) 3ms
+ ✓ tests/unit/e2e-helpers/live-model-choice.test.ts (5 tests) 4ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1293ms
+ ✓ tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts (3 tests) 3ms
+ ✓ tests/unit/e2e-helpers/released-build-gate.test.ts (3 tests) 3ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts (1 test) 2ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 2ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 2ms
+ FAIL  tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+AssertionError: expected 'Tracked-import check failed.\n\nTrack…' to contain 'Tracked-import check passed.'
+ Test Files  1 failed | 33 passed (34)
+      Tests  1 failed | 157 passed (158)
+   Duration  45.49s (transform 7.71s, setup 1.42s, import 16.77s, tests 23.60s, environment 2ms)
+exit=1
++  - autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts -> ../../helpers/grok-provider-turns.js
+New helper committed in 22f7e061bf. Recheck after tracking.
+
+API-13h Sun Dec 20 10:27:31 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-web test:nuxt scripts/__tests__/others tests/integration/others components/settings/model-routing/__tests__/runtime-management/AgentRuntimesNowSection.spec.ts components/settings/token-usage/analytics/__tests__/TokenUsageAnalyticsStates.spec.ts components/workspace/usage/__tests__/TokenUsageMeterPanel.spec.ts --run --maxWorkers=1
+ ✓ components/workspace/usage/__tests__/TokenUsageMeterPanel.spec.ts (24 tests) 199ms
+ ✓ components/settings/token-usage/analytics/__tests__/TokenUsageAnalyticsStates.spec.ts (5 tests) 58ms
+ ✓ components/settings/model-routing/__tests__/runtime-management/AgentRuntimesNowSection.spec.ts (8 tests) 101ms
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 23ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 294ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 110ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 3ms
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 3ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 428ms
+ Test Files  9 passed (9)
+      Tests  55 passed (55)
+   Duration  20.35s (transform 4.47s, setup 15.59s, collect 615ms, tests 1.22s, environment 1.08s, prepare 691ms)
+exit=0
+
+API-13g2 Sun Dec 20 10:34:43 UTC 2026 e3c241d30f Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/architecture/others/tracked-imports.test.ts
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2830ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  3.44s (transform 95ms, setup 127ms, import 6ms, tests 2.83s, environment 0ms)
+exit=0
+
+API-14b Sun Dec 20 10:28:33 UTC 2026 e3c241d30f Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.3s
+[typecheck] server tests (tsconfig.tests.json): 845 errors, exit 2, 35.8s
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files)
+[typecheck] PASS
+exit=0
+API-14c Sun Dec 20 10:34:47 UTC 2026 e3c241d30f Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3664 test files in 65 groups, 718 folder lines; OK
+exit=0
+API-14d Sun Dec 20 10:34:49 UTC 2026 e3c241d30f Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 160544bea6c6755c5d4c3c3cc00d5919a6e8d6f4
+base:      d82f742a4e5769a69608786a3532fdec05cca519
+candidate: e3c241d30f2aea40d1587d458bd1080da21a7ec2 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4840 source files in 17 scopes (base), 4841 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit=0
+API-14e Sun Dec 20 10:34:55 UTC 2026 e3c241d30f Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-web guard:localization-boundary
+[guard:localization-boundary] Passed.
+exit=0
+API-14f Sun Dec 20 10:34:56 UTC 2026 e3c241d30f Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-web audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+exit=0
+
+Conversation-order: first run interrupted by repeated host sleeps, local time CET. Command: pmset -g log; only sleep/wake timestamps and durations.
+2026-12-20 11:36:04 +0100 Sleep Entering Sleep state
+2026-12-20 11:39:18 +0100 DarkWake DarkWake from Deep
+2026-12-20 11:40:03 +0100 Sleep Entering Sleep state
+2026-12-20 12:21:44 +0100 DarkWake DarkWake from Deep
+2026-12-20 12:22:29 +0100 Sleep Entering Sleep state
+2026-12-20 12:26:53 +0100 DarkWake DarkWake from Deep
+2026-12-20 12:27:38 +0100 Sleep Entering Sleep state
+2026-12-20 12:45:01 +0100 Wake Wake from Deep
+
+API-13i Sun Dec 20 10:34:58 UTC 2026 e3c241d30f Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm test:conversation-order --maxWorkers=1
+   × autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run goes on while the page is disconnected 198730ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run is opened at any step, also while it compacts 1846ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the page reconnects at any step, also while the run compacts 2603ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run goes on while the page is disconnected 27439ms
+   × autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the page reconnects at any step, also while the run compacts 2505496ms
+   × autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run goes on while the page is disconnected 40209ms
+   × autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run is opened at any step, also while it compacts 268552ms
+   × autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the page reconnects at any step, also while the run compacts 9886ms
+   × autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run goes on while the page is disconnected 1078272ms
+   × autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run is opened at any step, also while it compacts 8683ms
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run goes on while the page is disconnected
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run goes on while the page is disconnected
+Error: Test timed out in 120000ms.
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run is opened at any step, also while it compacts
+AssertionError: expected { wrong: [ …(30) ], first: { …(2) } } to deeply equal { wrong: [], first: null }
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the page reconnects at any step, also while the run compacts
+AssertionError: expected { wrong: [ …(29) ], first: { …(2) } } to deeply equal { wrong: [], first: null }
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run goes on while the page is disconnected
+AssertionError: expected { wrong: [ …(48) ], first: { …(2) } } to deeply equal { wrong: [], first: null }
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the page reconnects at any step, also while the run compacts
+Error: Test timed out in 120000ms.
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run goes on while the page is disconnected
+AssertionError: expected { wrong: [ …(5) ], first: { …(2) } } to deeply equal { wrong: [], first: null }
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run is opened at any step, also while it compacts
+Error: Test timed out in 120000ms.
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the page reconnects at any step, also while the run compacts
+AssertionError: expected { wrong: [ …(4) ], first: { …(2) } } to deeply equal { wrong: [], first: null }
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run is opened at any step, also while it compacts
+AssertionError: expected { wrong: [ …(20) ], first: { …(2) } } to deeply equal { wrong: [], first: null }
+ Test Files  1 failed | 2 passed (3)
+      Tests  10 failed | 75 passed (85)
+   Duration  4233.58s (transform 8.77s, setup 12.21s, collect 8.03s, tests 4211.77s, environment 646ms, prepare 385ms)
+exit=1
+First timeout + 3 subsequent assertions, then timeouts alternating with polluted stores. See compaction-card.integration.test.ts:138-140: timed out async views keep opening in the next case. Four sleep intervals 194s, 2501s, 264s, 1043s vs four durations 198730ms, 2505496ms, 268552ms, 1078272ms. Same unchanged files, do not relax assertions or extend timeout.
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 410 members; prior groups [410]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-turn-prompts.ts, autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-usage.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts -> autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-turn-prompts.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts:28 ->
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-session-launcher.ts -> autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session-authority.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-session-launcher.ts:1 ->
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-turn-prompts.ts -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-turn-prompts.ts:1 -> au
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-usage.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts:14 -> aut
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts -> autobyteus-server-ts/src/runtime-management/grok/grok-build-launch-profile.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts:19 ->
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-usage.ts -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-usage.ts:1 -> autobyteus-serve
+
+API-13i2 Sun Dec 20 11:48:11 UTC 2026 e3c241d30f Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm test:conversation-order --maxWorkers=1
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  242.25s (transform 17.91s, setup 27.11s, collect 30.95s, tests 180.28s, environment 2.08s, prepare 964ms)
+exit=0
+[guard:web-boundary] Passed.
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 167990ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 11826ms
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 459ms
+API-14h Sun Dec 20 11:52:27 UTC 2026 5a5f5f731b Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3664 test files in 65 groups, 718 folder lines; OK
+exit=0
+API-14i Sun Dec 20 11:52:31 UTC 2026 5a5f5f731b Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm check:module-cycles --ticket
+target:    origin/personal = 160544bea6c6755c5d4c3c3cc00d5919a6e8d6f4
+base:      d82f742a4e5769a69608786a3532fdec05cca519
+candidate: 5a5f5f731b81ba550f9bd45a4ddb8105a723d717 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit=0
+
+API-14g Sun Dec 20 11:53:09 UTC 2026 5a5f5f731b Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.8s
+[typecheck] server tests (tsconfig.tests.json): 845 errors, exit 2, 34.8s
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files)
+[typecheck] PASS
+exit=0

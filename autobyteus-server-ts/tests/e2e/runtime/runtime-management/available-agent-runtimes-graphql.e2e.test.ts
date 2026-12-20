@@ -322,6 +322,43 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     expect(text).not.toMatch(/@|subscription|planType|"plan"|credits|email|account|user_?id|team_?id/i);
   }, 90_000);
 
+  it("AAR-882 reads Grok 2.x limits without confusing rounded zero with exhaustion or using on-demand credit", async () => {
+    const plan = JSON.parse(fs.readFileSync(path.resolve("tests/fixtures/usage-limits/grok-plan-usage.json"), "utf8"));
+    const resetsAt = "2027-02-05T13:14:15.876Z";
+    const previous = states.read("grok-version") ?? "";
+    const model = { id: "grok-4.7", name: "Grok 4.7", contextTokens: 256000 };
+    const limits = async (answer: object) => {
+      states.set("grok-account-usage", JSON.stringify(answer));
+      const entry = byRuntime((await read()).report)[GROK]!;
+      expect(JSON.stringify(entry)).not.toMatch(/example-plan|usedPercent|partialFailure|onDemand|usedCents|limitCents/);
+      return entry;
+    };
+    states.set("grok-version", "2.0.25");
+    try {
+      expect(await limits(plan)).toMatchObject({
+        limits: [{ name: "Weekly", remainingPercent: 62, resetsAt }], models: [model],
+      });
+      const monthly = { ...plan, period: "monthly" };
+      const zero = [{ name: "Monthly", remainingPercent: 0, resetsAt }];
+      const open = await limits({ ...monthly, usedPercent: 99.5 });
+      expect(open.limits).toEqual(zero);
+      expect(open.models).toEqual([model]);
+      const spent = await limits({ ...monthly, usedPercent: 100 });
+      expect(spent.limits).toEqual(zero);
+      expect(spent.models).toEqual([{ ...model, blocked: { until: resetsAt, by: "Monthly" } }]);
+      const incomplete = await limits({ ...monthly, partialFailure: "unavailable", usedPercent: 0 });
+      expect(incomplete.limits).toContain("usage limits could not be read");
+      expect(incomplete.models).toEqual([model]);
+      const key = await limits({ kind: "apiKey" });
+      expect(key.limits).toBe("not reported");
+      expect(key.models).toEqual([model]);
+      expect(stub.refused).toEqual([]);
+    } finally {
+      states.set("grok-version", previous);
+      states.set("grok-account-usage", "");
+    }
+  }, 120_000);
+
   it("AAR-02 leaves out signed-out and missing runtimes and providers without a key; marks a sign-in it could not check (REQ-002, REQ-007)", async () => {
     states.set("claude-account", "signedOut");
     process.env.GROK_BUILD_COMMAND = path.join(fake.root, "not-installed", "grok");

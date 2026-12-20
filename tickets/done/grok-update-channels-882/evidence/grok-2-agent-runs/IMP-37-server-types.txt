@@ -1,0 +1,9 @@
+IMP-37 Sun Dec 20 08:02:53 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 364de51129
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts typecheck:update-baseline
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-37
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.7s
+[typecheck] server tests (tsconfig.tests.json): 846 errors, exit 2, 34.9s
+[typecheck] fewer errors than the baseline: tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts (0, baseline 2)
+[typecheck] production errors: 0; test-file errors: 846 in 274 files (baseline 848 in 275 files)
+[typecheck] baseline written: 846 errors in 274 files (was 848 in 275)
+exit=0

@@ -17,3 +17,7 @@ DR-001 result: **Blocked** after merge 346594bde1 and checkout sync. AC-015 auth
 ## DR-002 — Sign-in rule delivered, release held for Grok startup
 
 Rule 14 merged and checkout synced at 73ad365cde. DR-001's account restriction resolved; validated product unchanged. Ten smoke passes and three Grok startup failures. Solution Designer reproduced missing readiness signal on 2.x and requested an urgent separate Task. No further checks, waiver, tagging or terminal return until the fix lands. Preserve 882 records; see release-deployment-report.md for evidence, rollback and resumption.
+
+## DR-003 — integrate Grok 2.x support and resume the one beta
+
+DR-002 prerequisite incorporated under SR-019 / IR-006. Delivery resumed from CRR-008. Integrated fc9a8c2d01, verified independent review, execution and merged proof. Updated docs sync, handoff summary, release notes, web architecture, RELEASE.md and release record. DEC-020 settles release-time authorization for one focused signed-in check; no waiver or second attempt. AC-015, 016 and 030 remain release gates. See release-deployment-report.md.

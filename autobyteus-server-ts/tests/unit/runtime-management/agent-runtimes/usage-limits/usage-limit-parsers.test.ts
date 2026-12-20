@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { parseCodexUsageLimits } from "../../../../../src/runtime-management/agent-runtimes/usage-limits/codex-usage-limits.js";
 import { parseClaudeUsageLimits } from "../../../../../src/runtime-management/agent-runtimes/usage-limits/claude-usage-limits.js";
 import { parseAntigravityUsageLimits } from "../../../../../src/runtime-management/agent-runtimes/usage-limits/antigravity-usage-limits.js";
-import { parseGrokUsageLimits } from "../../../../../src/runtime-management/agent-runtimes/usage-limits/grok-usage-limits.js";
+import { parseGrokAccountUsage, parseGrokUsageLimits } from "../../../../../src/runtime-management/agent-runtimes/usage-limits/grok-usage-limits.js";
 import { UsageLimitsUnreadableError } from "../../../../../src/runtime-management/agent-runtimes/usage-limits/usage-limits-reading.js";
 
 /** An answer a parser cannot use throws, with one short classified reason (SR-007). */
@@ -121,14 +121,51 @@ describe("usage-limit parsers (recorded answers)", () => {
     expect(() => parseGrokUsageLimits({})).toThrow(UNREADABLE);
   });
 
+  it("Grok 2.x: one weekly limit, whole percent left and an epoch-millisecond reset (AC-025)", () => {
+    expect(parseGrokAccountUsage(json("grok-plan-usage.json"))).toEqual({ state: "read", limits: [{
+      name: "Weekly", remainingPercent: 62, resetsAt: "2027-02-05T13:14:15.876Z", exhausted: false,
+      appliesTo: { kind: "runtime" },
+    }] });
+  });
+
+  it.each([
+    [0, 100, false],
+    [99.5, 0, false],
+    [100, 0, true],
+    [101, 0, true],
+  ] as const)("Grok 2.x: monthly plan with %s percent used and pay-as-you-go enabled", (usedPercent, remainingPercent, exhausted) => {
+    const answer = { ...json("grok-plan-usage.json"), period: "monthly", usedPercent };
+    expect(parseGrokAccountUsage(answer)).toMatchObject({
+      limits: [{ name: "Monthly", remainingPercent, exhausted, appliesTo: { kind: "runtime" } }],
+    });
+  });
+
+  it.each(["kind", "period", "usedPercent", "resetsAtMs", "partialFailure"])(
+    "Grok 2.x: missing %s is unreadable", (field) => {
+      const answer = json("grok-plan-usage.json");
+      delete answer[field];
+      expect(() => parseGrokAccountUsage(answer)).toThrow(UNREADABLE);
+    });
+
+  it("Grok 2.x: rejects partial, unknown and malformed limits instead of showing a placeholder", () => {
+    for (const change of [
+      { partialFailure: "onDemandOnly", usedPercent: 0 }, { period: "daily" },
+      { usedPercent: "37.5" }, { usedPercent: NaN }, { usedPercent: null },
+      { resetsAtMs: "1801833255876" }, { resetsAtMs: Infinity }, { resetsAtMs: Number.MAX_VALUE },
+    ]) {
+      expect(() => parseGrokAccountUsage({ ...json("grok-plan-usage.json"), ...change })).toThrow(UNREADABLE);
+    }
+  });
+
   it("drops plans, credits, spend and vendor texts: only names, percentages, times and scopes remain (REQ-004)", () => {
     const serialized = JSON.stringify([
       parseCodexUsageLimits(json("codex-rate-limits-exhausted.json")),
       parseClaudeUsageLimits(json("claude-get-usage.json")),
       parseAntigravityUsageLimits(text("antigravity-usage.json")),
       parseGrokUsageLimits(json("grok-billing.json")),
+      parseGrokAccountUsage(json("grok-plan-usage.json")),
     ]);
-    for (const dropped of ["pro", "max", "credits", "spend", "disclaimer", "refresh", "tier", "balance", "Ultra"]) {
+    for (const dropped of ["pro", "max", "credits", "spend", "disclaimer", "refresh", "tier", "balance", "Ultra", "example-plan", "onDemand", "usedCents"]) {
       expect(serialized).not.toContain(dropped);
     }
   });

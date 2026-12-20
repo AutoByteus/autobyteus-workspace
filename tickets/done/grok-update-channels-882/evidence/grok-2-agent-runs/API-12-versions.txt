@@ -1,0 +1,170 @@
+API-12: selected real-version iterations, agent-run source 9188a65dad; Darwin arm64. See each header for date and HEAD, plus working suite. cwd autobyteus-server-ts; raw files /private/tmp/882g2api/12{b,c,d,e,f} and .json.
+Only individual passing cases cited in the report count; filters skip others. Earlier drafts not the full-file gate.
+
+API-12b Sun Dec 20 08:24:26 UTC 2026 ad61bad6bb Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=/private/tmp/882g2api/12b.json
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_AGENT 1.x instructions once; list_available_agents returned fixture; answer received
+Error in createAgentRun: AgentCreationError: Grok Build: Invalid params: unknown model id
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_AGENT 2.x instructions once; list_available_agents returned fixture; answer received
+Error in createAgentRun: AgentCreationError: Grok Build: Invalid params: Cannot use this model: grok-not-a-model. Available models: grok-4.7, grok-4.5, grok-plain
+     ✓ starts with AutoByteus tools and answers after a tool call  1591ms
+     × restores history, instructions and model settings, then accepts model changes 22976ms
+     × refuses a model not offered by Grok 472ms
+     ✓ starts with AutoByteus tools and answers after a tool call  2949ms
+     × restores history, instructions and model settings, then accepts model changes 27741ms
+     ✓ refuses a model not offered by Grok  1346ms
+   ✓ restores a 1.x conversation on 2.x without duplicating instructions or retaining prompt size  9589ms
+      Tests  3 failed | 4 passed (7)
+   Duration  114.66s (transform 7.12s, setup 120ms, import 9.65s, tests 104.39s, environment 0ms)
+exit=1
+
+API-12c Sun Dec 20 08:26:40 UTC 2026 ad61bad6bb Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=/private/tmp/882g2api/12c.json -t team\ tool\|shell\|background\ command
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+     × uses a team tool as the coordinator 40387ms
+     ✓ projects approved file changes and shell result; denial does not run  1884ms
+     ✓ interrupts a running shell and counts its model usage once  1243ms
+     ✓ shows a turn started by Grok when a background command ends  4124ms
+     × uses a team tool as the coordinator 40342ms
+     × projects approved file changes and shell result; denial does not run 2178ms
+     ✓ interrupts a running shell and counts its model usage once  1688ms
+     × shows a turn started by Grok when a background command ends 41778ms
+Error: Missing turn end: AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS
+Error: Missing turn end: AGENT_STATUS,MEMBER_INPUT_MESSAGE,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,AGENT_STATUS,TOKEN_USAGE_UPDATED,AGENT_STATUS
+Error: Missing turn end: AGENT_STATUS,TURN_STARTED,USER_MESSAGE,AGENT_INPUT_STATE,AGENT_INPUT_STATE,SEGMENT_START,TOOL_EXECUTION_STARTED,SEGMENT_END,TOOL_EXECUTION_SUCCEEDED,SEGMENT_START,SEGMENT_CONTENT,SEGMENT_END,TOKEN_USAGE_UPDATED,TURN_COMPLETED,AGENT_STATUS,AGENT_INPUT_STATE
+      Tests  4 failed | 4 passed | 7 skipped (15)
+   Duration  183.53s (transform 8.88s, setup 126ms, import 12.06s, tests 170.85s, environment 0ms)
+exit=1
+
+API-12d Sun Dec 20 08:29:50 UTC 2026 ad61bad6bb Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=/private/tmp/882g2api/12d.json -t projects\ approved\|background\ command\|obsolete\|provider-key\|reopen\|15\ second\|Grok\ stopped\|restores\ history
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+RUNTIME_SESSION_LOST {
+ACP_REOPEN_FAILED: run=test_63402a15_016b7bfc0c874db3b40c98d0b29d8500: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not load its AutoByteus tools within 15 seconds.
+Error in createAgentRun: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not load its AutoByteus tools within 15 seconds.
+GROK_TIMEOUT 1.x 15521
+Error in createAgentRun: AgentCreationError: ACP_TRANSPORT_CLOSED: Grok Build stopped unexpectedly.
+GROK_EXIT 1.x start 14
+Error in createAgentRun: AgentCreationError: ACP_TRANSPORT_CLOSED: Grok Build stopped unexpectedly.
+GROK_EXIT 1.x wait 120
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+RUNTIME_SESSION_LOST {
+ACP_REOPEN_FAILED: run=test_e6100b4f_ea28054e721a46bc9bf21325d3231c76: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not load its AutoByteus tools within 15 seconds.
+Error in createAgentRun: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not load its AutoByteus tools within 15 seconds.
+GROK_TIMEOUT 2.x 16427
+Error in createAgentRun: AgentCreationError: ACP_TRANSPORT_CLOSED: Grok Build stopped unexpectedly.
+GROK_EXIT 2.x start 13
+Error in createAgentRun: AgentCreationError: ACP_TRANSPORT_CLOSED: Grok Build stopped unexpectedly.
+GROK_EXIT 2.x wait 64
+     ✓ restores history, instructions and model settings, then accepts model changes  35451ms
+     × resets an obsolete effort and reports a lost conversation 5546ms
+     ✓ projects approved file changes and shell result; denial does not run  1455ms
+     ✓ shows a turn started by Grok when a background command ends  3999ms
+     ✓ waits for a late tool read; retries a failed reopen without accepting a previous read  19345ms
+     × fails after the 15 second tool deadline and leaves no service 20544ms
+     × reports that Grok stopped during start without waiting out the deadline 5068ms
+     × reports that Grok stopped during wait without waiting out the deadline 5515ms
+     ✓ routes a provider-key turn through the node's xAI relay  887ms
+     ✓ restores history, instructions and model settings, then accepts model changes  45139ms
+     × resets an obsolete effort and reports a lost conversation 12279ms
+     × projects approved file changes and shell result; denial does not run 1814ms
+     × shows a turn started by Grok when a background command ends 70002ms
+     ✓ waits for a late tool read; retries a failed reopen without accepting a previous read  22149ms
+     × fails after the 15 second tool deadline and leaves no service 21450ms
+     × reports that Grok stopped during start without waiting out the deadline 5074ms
+     × reports that Grok stopped during wait without waiting out the deadline 6220ms
+     ✓ routes a provider-key turn through the node's xAI relay  1567ms
+      Tests  10 failed | 8 passed | 9 skipped (27)
+   Duration  362.30s (transform 7.92s, setup 122ms, import 10.66s, tests 351.01s, environment 0ms)
+exit=1
+
+API-12e Sun Dec 20 08:36:18 UTC 2026 736c2e7357 Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=/private/tmp/882g2api/12e.json -t projects\ approved\|Grok\ 2.x.\*background\ command\|obsolete\|team\ tool\|workspace\ skills\|interrupts\ /compact\|15\ second\|Grok\ stopped
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+RUNTIME_SESSION_LOST {
+Error in createAgentRun: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not load its AutoByteus tools within 15 seconds.
+GROK_TIMEOUT 1.x 15493
+Error in createAgentRun: AgentCreationError: ACP_TRANSPORT_CLOSED: Grok Build stopped unexpectedly.
+GROK_EXIT 1.x start 16
+Error in createAgentRun: AgentCreationError: ACP_TRANSPORT_CLOSED: Grok Build stopped unexpectedly.
+GROK_EXIT 1.x wait 121
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+RUNTIME_SESSION_LOST {
+DIAG 2.x 3 [["_x.ai/queue/changed",["sessionId","entries","runningPromptId","runningKind"],true],["_x.ai/session_notification",240,"end_turn"],["_x.ai/queue/changed",["sessionId","entries"],false],["_x.ai/queue/changed",["sessionId","entries","runningPromptId","runningKind"],true],["_x.ai/session_notification",120,"end_turn"],["_x.ai/queue/changed",["sessionId","entries"],false]]
+Error in createAgentRun: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not load its AutoByteus tools within 15 seconds.
+GROK_TIMEOUT 2.x 16377
+Error in createAgentRun: AgentCreationError: ACP_TRANSPORT_CLOSED: Grok Build stopped unexpectedly.
+GROK_EXIT 2.x start 13
+Error in createAgentRun: AgentCreationError: ACP_TRANSPORT_CLOSED: Grok Build stopped unexpectedly.
+GROK_EXIT 2.x wait 79
+     ✓ resets an obsolete effort and renews a lost conversation  6176ms
+     ✓ uses a team tool as the coordinator  4267ms
+     ✓ projects approved file changes and shell result; denial does not run  1216ms
+     ✓ fails after the 15 second tool deadline and leaves no service  15559ms
+     ✓ reports that Grok stopped during start without waiting out the deadline 117ms
+     ✓ reports that Grok stopped during wait without waiting out the deadline  575ms
+     ✓ loads workspace skills without enabling native orchestration and ignores zero usage  805ms
+     ✓ resets an obsolete effort and renews a lost conversation  12509ms
+     ✓ uses a team tool as the coordinator  9023ms
+     ✓ projects approved file changes and shell result; denial does not run  3415ms
+     × shows a turn started by Grok when a background command ends 46267ms
+     ✓ fails after the 15 second tool deadline and leaves no service  16448ms
+     ✓ reports that Grok stopped during start without waiting out the deadline 114ms
+     ✓ reports that Grok stopped during wait without waiting out the deadline  1299ms
+     ✓ loads workspace skills without enabling native orchestration and ignores zero usage  1608ms
+     ✓ completes and interrupts /compact and continues after each  2044ms
+Error: Missing turn end: TOOL_EXECUTION_STARTED,SEGMENT_END,TOOL_EXECUTION_SUCCEEDED,SEGMENT_START,SEGMENT_CONTENT,SEGMENT_END,TOKEN_USAGE_UPDATED,TURN_COMPLETED,AGENT_STATUS,AGENT_INPUT_STATE,AGENT_STATUS,TURN_STARTED,SEGMENT_START,SEGMENT_CONTENT,SEGMENT_END,TOKEN_USAGE_UPDATED
+      Tests  1 failed | 15 passed | 14 skipped (30)
+   Duration  170.39s (transform 7.95s, setup 125ms, import 10.76s, tests 159.02s, environment 0ms)
+exit=1
+
+API-12f Sun Dec 20 08:39:41 UTC 2026 736c2e7357 Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=/private/tmp/882g2api/12f.json -t background\ command\|starts\ with\ AutoByteus\|refuses\ a\ model\|interrupts\ a\ running\ shell
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_AGENT 1.x instructions once; list_available_agents returned fixture; answer received
+Error in createAgentRun: AgentCreationError: Grok Build: Invalid params: unknown model id
+SIGNALS 1.x 3 [{"running":"8d7c194d-a10c-4a9c-80f5-ca57b0066f71","notice":true},{"end":"8d7c194d-a10c-4a9c-80f5-ca57b0066f71","same":true,"total":240,"reason":"end_turn"},{"running":"task-completed-f26c3684-e82b-47eb-a7e2-234780f06882","notice":true},{"end":"task-completed-f26c3684-e82b-47eb-a7e2-234780f06882","same":true,"total":120,"reason":"end_turn"}] {"getAgentRunTokenUsageSummary":{"totalTokens":360,"usageReportCount":3,"latestPromptTokens":100}}
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_AGENT 2.x instructions once; list_available_agents returned fixture; answer received
+Error in createAgentRun: AgentCreationError: Grok Build: Invalid params: Cannot use this model: grok-not-a-model. Available models: grok-4.7, grok-4.5, grok-plain
+SIGNALS 2.x 3 [{"running":"4daf3478-3e03-4cd9-ab65-fcf8fa7ac50b","notice":false},{"end":"4daf3478-3e03-4cd9-ab65-fcf8fa7ac50b","same":true,"total":240,"reason":"end_turn"},{"running":"remote-turn-adb84d31-2d6d-4121-897e-f3e88e426de1","notice":false},{"end":"task-completed-call_20#adb84d31-2d6d-4121-897e-f3e88e426de1","same":false,"total":120,"reason":"end_turn"}] {"getAgentRunTokenUsageSummary":{"totalTokens":360,"usageReportCount":0,"latestPromptTokens":null}}
+GROK_TEST_CLEANUP 2.x forced stop after 6000ms
+     ✓ starts with AutoByteus tools and answers after a tool call  1950ms
+     ✓ refuses a model not offered by Grok  543ms
+     ✓ interrupts a running shell and counts its model usage once  1091ms
+     ✓ shows a turn started by Grok when a background command ends  4669ms
+     ✓ starts with AutoByteus tools and answers after a tool call  2905ms
+     ✓ refuses a model not offered by Grok  1400ms
+     ✓ interrupts a running shell and counts its model usage once  1730ms
+     × shows a turn started by Grok when a background command ends 47404ms
+Error: Missing turn end: TOOL_EXECUTION_STARTED,SEGMENT_END,TOOL_EXECUTION_SUCCEEDED,SEGMENT_START,SEGMENT_CONTENT,SEGMENT_END,TOKEN_USAGE_UPDATED,TURN_COMPLETED,AGENT_STATUS,AGENT_INPUT_STATE,AGENT_STATUS,TURN_STARTED,SEGMENT_START,SEGMENT_CONTENT,SEGMENT_END,TOKEN_USAGE_UPDATED
+      Tests  1 failed | 7 passed | 22 skipped (30)
+   Duration  108.97s (transform 8.05s, setup 127ms, import 10.99s, tests 97.34s, environment 0ms)
+exit=1
+
+12f only test-side observation before normal stop, removed after diagnosis. The receiver spy calls through.
+SIGNALS = line, count of local agent requests, observed fields below, run summary via GraphQL. IDs belong to this temporary fixture.
+      const signals = vi.spyOn(AcpAgentSession.prototype, "onExtNotification");
+      const summarize = async () => {
+        let active = "";
+        const sequence: object[] = [];
+        for (const [method, params] of signals.mock.calls) {
+          if (method === "_x.ai/queue/changed" && params.runningPromptId) {
+            active = String(params.runningPromptId);
+            sequence.push({ running: active, notice: Boolean(params.runningText) });
+          }
+          const update = params.update as {sessionUpdate?:string; prompt_id?:string; usage?:{totalTokens?:number}; stop_reason?:string};
+          if (update?.sessionUpdate === "turn_completed") {
+            sequence.push({ end: update.prompt_id, same: active === update.prompt_id, total: update.usage?.totalTokens, reason: update.stop_reason });
+          }
+        }
+        const data = await graphql("query($id:String!) { getAgentRunTokenUsageSummary(runId:$id){ totalTokens usageReportCount latestPromptTokens } }", { id: run });
+        console.info("SIGNALS", line, model.requests.length, JSON.stringify(sequence), JSON.stringify(data));
+        signals.mockRestore();
+      };
+Called after create, before first message; await summarize() first thing in the finally of the background test.
+12e: after 40 s the body failed; a test-only SIGTERM to the still-running test Grok was needed to unblock termination.
+12f: forced close of the owned AcpAgentProcess after 6 s of pending terminateAgentRun, only after the missing-end timeout. No leftover agent process in the suite root after exit.

@@ -1,4 +1,4 @@
-import type { SessionConfigOption } from "@agentclientprotocol/sdk";
+import type { AgentToolMcpRunToolListReads } from "../../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
 import {
   ProviderRelayKeyMissingError,
@@ -20,7 +20,7 @@ import { AcpAgentProcess } from "../../../../runtime-management/acp/acp-agent-pr
 import { AcpClientConnection } from "../../../../runtime-management/acp/acp-client-connection.js";
 import { AcpAgentCapabilities } from "../../../../runtime-management/acp/acp-agent-capabilities.js";
 import { describeAcpActivationError } from "../../../../runtime-management/acp/acp-error-message.js";
-import type { AcpAgentSessionProfile } from "../acp-agent-session-profile.js";
+import type { AcpAgentSessionProfile, AcpSessionOpenAnswer } from "../acp-agent-session-profile.js";
 import { AcpAgentSession } from "./acp-agent-session.js";
 
 /**
@@ -96,6 +96,7 @@ const reasoningEffortOf = (config: AgentRunConfig): string | null => {
  */
 export class AcpSessionLauncher {
   constructor(private readonly deps: Readonly<{
+    toolListReads: AgentToolMcpRunToolListReads;
     launchProfile: AcpAgentLaunchProfile;
     sessionProfile: AcpAgentSessionProfile;
     integrationRunAccess: IntegrationRunAccess | null;
@@ -116,10 +117,12 @@ export class AcpSessionLauncher {
     assertAccepting();
     const launch = await launchProfile.runLaunch({
       runId: request.runId, workingDirectory: request.workingDirectory, instructions: request.instructions,
-      model: config.llmModelIdentifier, reasoningEffort: reasoningEffortOf(config), relayAccess,
+      relayAccess,
     });
     owner.launch = launch;
     assertAccepting();
+    const readLimitMs = sessionProfile.toolListReadTimeoutMs;
+    const toolListRead = readLimitMs === null ? null : this.deps.toolListReads.nextToolListRead(request.runId);
     const process = AcpAgentProcess.spawn({
       command: launchProfile.command(),
       args: launch.args,
@@ -139,22 +142,23 @@ export class AcpSessionLauncher {
       capabilities.require(launchProfile.agentLabel,
         AcpAgentCapabilities.requiredFor({ restore: request.mode === "restore", mcp: true }));
       assertAccepting();
-      const mcpServers = sessionProfile.mcpServers(request.descriptor);
+      const open = {
+        cwd: request.workingDirectory,
+        mcpServers: sessionProfile.mcpServers(request.descriptor),
+        _meta: sessionProfile.sessionMeta({ composedPrompt: request.instructions, autoExecuteTools: config.autoExecuteTools }),
+      };
       let sessionId: string;
-      let configOptions: readonly SessionConfigOption[] | null | undefined;
+      let opened: AcpSessionOpenAnswer;
       if (request.mode === "new") {
-        const response = await session.openNew({
-          cwd: request.workingDirectory, mcpServers,
-          _meta: sessionProfile.newSessionMeta({ composedPrompt: request.instructions, autoExecuteTools: config.autoExecuteTools }),
-        });
+        const response = await session.openNew(open);
         sessionId = response.sessionId;
-        configOptions = response.configOptions;
+        opened = response;
       } else {
         sessionId = request.sessionId;
-        const reopen = { sessionId, cwd: request.workingDirectory, mcpServers };
+        const reopen = { sessionId, ...open };
         try {
-          configOptions = (capabilities.restoreMethod() === "load"
-            ? await session.openLoad(reopen) : await session.openResume(reopen)).configOptions;
+          opened = capabilities.restoreMethod() === "load"
+            ? await session.openLoad(reopen) : await session.openResume(reopen);
         } catch (error) {
           // A lost runtime session (autobyteus-599): the agent's own exact answer that this session does not exist.
           if (sessionProfile.isMissingSession(error, sessionId)) throw new SavedRuntimeSessionMissingError(config.runtimeKind, sessionId, { cause: error });
@@ -162,23 +166,23 @@ export class AcpSessionLauncher {
         }
       }
       await session.applyConfigSelection(
-        { model: config.llmModelIdentifier, reasoningEffort: reasoningEffortOf(config) }, configOptions ?? []);
-      const readiness = sessionProfile.mcpReadiness(request.descriptor);
-      if (readiness) await session.awaitMcpServerReady(readiness);
+        { model: config.llmModelIdentifier, reasoningEffort: reasoningEffortOf(config) }, opened);
+      if (toolListRead && readLimitMs !== null) await session.awaitToolListRead(toolListRead, readLimitMs);
       if (relayAccess) {
         // Only a relay whose stream is read reports calls (DeepSeek Harness's); the others never notify.
         owner.providerCalls = this.deps.providerRelayAccess!.observe(request.runId, (observation) => session.onProviderCall(observation));
       }
       assertAccepting();
-      if (session.state === "failed") {
-        throw new Error(`ACP_SESSION_FAILED: ${launchProfile.agentLabel} stopped during activation.`);
-      }
+      if (session.failure) throw session.failure;
       return Object.freeze({ sessionId });
     } catch (error) {
       if (error instanceof SavedRuntimeSessionMissingError) throw error;
       const notSignedIn = sessionProfile.notSignedInStartError?.(error);
       if (notSignedIn) throw notSignedIn;
-      const message = describeAcpActivationError(launchProfile.agentLabel, error);
+      // A pending SDK request only reports a closed connection. Keep a deliberate stop's
+      // cancellation reason; otherwise use the same failure as the tool-list wait.
+      if (session.state === "closed") assertAccepting();
+      const message = describeAcpActivationError(launchProfile.agentLabel, session.failure ?? error);
       throw message ? new AgentCreationError(message) : error;
     }
   }

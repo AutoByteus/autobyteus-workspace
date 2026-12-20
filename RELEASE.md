@@ -197,7 +197,9 @@ release smoke check.
 python3 scripts/check_licensing.py
 python3 scripts/check_repository_artifact_hygiene.py
 scripts/check_secrets.sh <previous-release-tag>..HEAD   # Secret Gate over everything the release adds
+# First check Grok plan headroom as described below.
 python3 scripts/release_smoke.py
+# Also run the separate signed-in Grok check below.
 ```
 
 The hygiene check rejects these tracked paths:
@@ -221,20 +223,26 @@ Name evidence files with `-` instead of `:`.
 way users do, on all five runtimes: Claude, Codex, Grok, Antigravity and
 AutoByteus. It covers a brand-new run, a brand-new team member with no memory
 folder yet, a run in a workspace whose `.claude/.codex/.grok/skills` link to
-the same skill, a restored run, and a different same-named skill. No other check
-before tagging starts a run, so a change that stops new runs from starting would
-otherwise ship unnoticed.
+the same skill, a restored run, and a different same-named skill. It also
+installs Grok 1.x and 2.x in separate disposable homes and runs them against
+a local model. Both versioned tool-call rows must pass.
+The signed-in skills rows use the installed CLI. They do **not** replace the
+separate Grok 2.x check below.
 
 - **When:** before every beta and stable tag, on the merged state you will
   tag, after `pnpm install` and `pnpm -C autobyteus-server-ts prebuild`.
 - **Prerequisites:** `claude`, `codex` and `grok` on `PATH` and signed in on
-  this machine.
-- **Cost:** about five short turns per live runtime (Claude, Codex, Grok), each
-  on its cheapest model. Antigravity and AutoByteus run scripted, with no
-  provider calls. A few minutes in total. The binding limit is the live CLIs'
-  subscription quotas, not money:
-  - **Grok:** one run uses about 150–240k tokens against the free tier's 600k
-    per rolling 24 hours, roughly two runs a day.
+  this machine. Use their existing logins in a clean environment (DESIGN.md
+  rule 14), without API keys. No separate login or change to installed tools.
+- **Before either check**, look at `grok usage` (or its plan response via
+  `_x.ai/account/usage`). Use subscription quota only. Require a complete plan
+  answer with a reset time, no partial failure and at most 80% used. Otherwise
+  stop: an exhausted plan can spill over into pay-as-you-go. Compare on-demand
+  use again after the checks; it must not increase. Record the verdict, not
+  account values, responses or session IDs.
+- **Cost:** about five short turns per live runtime (Claude, Codex, Grok) in
+  the script and one more signed-in Grok turn below. Antigravity and AutoByteus
+  run scripted, with no provider calls.
   - **Codex:** it uses the same ChatGPT account quota as your other Codex work.
   - A quota refusal, such as "usage limit" or a 429, is handled like a runtime
     that cannot run: wait for the reset, or the user waives that runtime for
@@ -254,6 +262,29 @@ otherwise ship unnoticed.
   runtime's rows still print `FAIL` and the script still exits 1: the report
   shows that only the waived rows failed and that every other row passed, and
   the release notes list the waiver as a known gap.
+
+#### Separate signed-in Grok 2.x check
+
+For **every beta and stable release**, after the script passes, run this once
+from `autobyteus-server-ts` on the same merged code. Use an already signed-in
+Grok 2.x, with a new temporary directory:
+
+```bash
+dir=$(mktemp -d)
+env -i HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" PATH="$PATH" TMPDIR="$dir" \
+  GROK_BUILD_COMMAND="$(command -v grok)" GROK_DISABLE_AUTOUPDATER=1 \
+  RUN_GROK_E2E=1 RUN_GROK_RELEASE_TURN=1 \
+  node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts \
+  -t 'checks one signed-in Grok 2.x instruction and turn total' --no-watch --maxWorkers=1 --retry=0
+```
+
+Require exit 0, exactly one selected test passed and one `GROK_RELEASE_TURN`
+result for 2.x: instruction marker present, one successful
+`list_available_agents`, turn completed and recorded tokens equal to Grok's
+turn total, without inventing a model call count. Check usage again as above.
+Record the version and these results alongside the script summary. A missing,
+skipped or failing check blocks the tag. Stop and report it; do not retry
+automatically.
 
 ### Extensions catalog check
 

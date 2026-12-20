@@ -1,0 +1,12 @@
+IMP-34 Sun Dec 20 07:58:03 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 eff7501cd0
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts tests/unit/token-usage/projections/claude-sdk-call-usage-fold.test.ts tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-34
+ ✓ tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts (7 tests) 808ms
+ ✓ tests/unit/token-usage/projections/claude-sdk-call-usage-fold.test.ts (10 tests) 18ms
+ ✓ tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts (11 tests) 44ms
+ ✓ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts (11 tests) 8ms
+ ✓ tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts (2 tests) 32ms
+ Test Files  5 passed (5)
+      Tests  41 passed (41)
+   Duration  5.85s (transform 1.73s, setup 260ms, import 3.82s, tests 911ms, environment 0ms)
+exit=0

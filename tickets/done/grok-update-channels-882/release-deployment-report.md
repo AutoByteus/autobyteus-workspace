@@ -114,3 +114,58 @@ Before the cause was confirmed, one focused rerun on 73ad365cde (same product; D
 Solution Designer requested an urgent separate prerequisite Task from Project Task Manager and directed Delivery to hold. The change to runtime startup and its regression checks belong there, not in this ticket. No waiver. Once the prerequisite is merged, refresh from the new personal, verify the integrated evidence and rerun release gates including all Grok rows. Cut only one beta containing both changes. Then perform AC-016 against its published macOS package using disposable signed-out 1.x. Do not replay either completed merge.
 
 DR-002 status: product verification and repository finalization complete. AC-015 blocked before versioning. No tag, release workflow, artifact, deployment or stable publication. AC-016 awaits publication. Preserve the 882 worktree and records for resumption. Terminal return not eligible.
+
+## DR-003 — startup prerequisite in the same ticket
+
+Part one stands (AC-001–014); the status above is historical. SR-019, IR-006, Medium / High, independent architecture pass, CRR-006 source pass (10), API-REV-005 pass (98%, each category ≥96), CRR-008 test review pass. No open review findings. User-directed single beta after both parts per DEC-008, with DEC-020 and DESIGN.md rule 14; no stable, separate deployment, real switch, paid calls or data transition. RELEASE.md a7ebaa88b0 plus this revision's AC-030 rule. No mandatory user action in this range; generated beta notes. No automatic channel change.
+
+### Delivery verification from evidence
+
+Audited [execution cases and AC proof](api-e2e-execution-coverage-report.md) and direct evidence under evidence/grok-2-agent-runs unless noted. Basis: code a254021cdd, last tests 7856706ec3, reviewed 758db973ff; c1530c675e changes authorization records only. Sufficient for merge; no user retest or accepted unverified in-scope criteria. Broader validation completed.
+
+- AC-028: evidence/API-08-base.txt: original 1.0.116 pass, 2.0.25 ACP_MCP_SERVER_NOT_READY. AC-017–023, 026, 031: API-12i pair shows both real binaries with a loopback model, instructions once, agent/team tools, per-open readiness including failed reopen, stop, timeout, model/effort, relay, approval/denial, commands, goals, 1→2 history and 2.x compaction recovery. API-13 replays/shared controls and IMP-58 (284) support AC-022/027, including provider turns and other ACP paths. API-14 and IMP-42 show AC-029 catalog, new/load/resume tool reads. API-16 fresh start passed, including ARM64 package. Local smoke driver only, not a workflow, release build step or runtime-specific packaging gate; no build-only run required under DESIGN.md rule 12.
+- AC-024/025: API-12i totals, IMP-39 previews, API-15b fallback/plan behavior. API-15c remains failed, unknown cause; DEC-013 corrected its authorization, not used as proof. Corrected controls API-15d, then DEC-019 API-15e observed marker, one tool, turn total equality and no fabricated count. Nonzero plan matched plain usage at 0–100; U-3 settled. No need to read prior sessions. Real signed-in channel switching and node-managed installs are outside this proof. See follow-ups.md including FU-008, not a startup blocker.
+- AC-030 requires fresh merged smoke and separate signed-in proof, not fulfilled by earlier checks. AC-015 publication and AC-016 downloaded-app verification follow.
+
+### Integration record and impact plan
+
+Clean d82f742a4e-based branch, fetched origin/personal fc9a8c2d015e12302a2170f15dfe9cd009eb42e8, no checkpoint needed. Merged --no-ff at ec666803fcb851f03da1e39632283b04d0779fe0 without conflicts. Upstream moved the producer reader and Host/IP rules and changed the tracked-imports timeout. No changed GraphQL operations/generated clients or contract package. Other checks stand by impact.
+
+1. Cheap gates and strict cycles on integrated tree. Zero production errors, server 845/274 and web 85/35 test errors/files at baseline. Licensing, hygiene and catalog pass. Strict cycles at ec666803fc against fc9a8c2d01 exit 0. Accepted advisory: existing server file group 409→409, acp-turn-prompts and grok-build-usage factor local logic. Six added internal edges: two helper imports and launch profile, type-only profile references from the two helpers and launcher authority type. No reciprocal folder edge or new runtime dependency back from the helpers.
+2. No manual resolution.
+3. Shared boundary MCP and application gateway, real CLI pair across the incoming access changes.
+4. Incoming tests reached: auto-merged application route (producer ownership removal vs tool-list reads), request-host and tracked imports. Combined with (3), 14 files / 150 passed plus ordered version suite.
+
+Commands (fresh temporary directories; no shell secrets, real inference or account for these tests; nice -n15 for heavy checks):
+
+```bash
+pnpm check:module-cycles
+clean() { env -i PATH="$PATH" HOME="$P/home" TMPDIR="$P/tmp" COREPACK_HOME="$HOME/.cache/node/corepack" "$@"; }
+clean pnpm -C autobyteus-server-ts prebuild
+clean pnpm -C autobyteus-server-ts build
+clean python3 scripts/check_licensing.py
+clean python3 scripts/check_repository_artifact_hygiene.py
+clean pnpm check:test-catalog
+clean pnpm -C autobyteus-server-ts typecheck
+clean pnpm -C autobyteus-web typecheck
+cd autobyteus-server-ts
+clean node_modules/.bin/vitest run tests/integration/agent-tools/mcp tests/unit/agent-tools/mcp tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts tests/unit/remote-access/request-host.test.ts tests/architecture/others/tracked-imports.test.ts --no-watch --maxWorkers=1
+dir=$(mktemp -d)
+env -i HOME="$dir" TMPDIR="$dir" PATH="$PATH" RUN_GROK_VERSIONS_E2E=1 nice -n15 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch
+```
+
+The first ordered fixture failed in setup: curl (35) connection reset fetching x.ai/cli/unified/install.sh. 18 passed, 31 skipped; cross-line restore then failed at useLine because that executable was absent. Both installer GETs subsequently returned 200. Recreated the whole ordered fixture as its header requires (fresh homes, both installations, transfer case depends on both); no filtered or cached substitute.
+
+Full integrated result: **50/50 passed**, 396.53 s, including both empty-response controls. Sanitized rows:
+~~~
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_AGENT 1.x instructions once; list_available_agents returned fixture; answer received
+GROK_TIMEOUT 1.x 15527
+GROK_EXIT 1.x start 15
+GROK_EXIT 1.x wait 123
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_AGENT 2.x instructions once; list_available_agents returned fixture; answer received
+GROK_TIMEOUT 2.x 16771
+GROK_EXIT 2.x start 15
+GROK_EXIT 2.x wait 71
+~~~

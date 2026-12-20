@@ -1,0 +1,43 @@
+autobyteus-882 / API-REV-003 · APIF-001 exact retest union; from autobyteus-server-ts
+cwd /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882; raw local output /private/tmp/882g2api/<id>. ANSI removed. Clean HOME and TMPDIR under that directory, PATH contains node/pnpm/npm/corepack and system binaries only.
+
+API-12g Sun Dec 20 10:13:45 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=/private/tmp/882g2api/12g.json -t projects\ approved\|background\ command\|obsolete\|team\ tool\|workspace\ skills\|interrupts\ /compact\|15\ second\|Grok\ stopped\|starts\ with\ AutoByteus\|refuses\ a\ model\|interrupts\ a\ running\ shell
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_AGENT 1.x instructions once; list_available_agents returned fixture; answer received
+GROK_TIMEOUT 1.x 15503
+GROK_EXIT 1.x start 14
+GROK_EXIT 1.x wait 124
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_AGENT 2.x instructions once; list_available_agents returned fixture; answer received
+GROK_TIMEOUT 2.x 16239
+GROK_EXIT 2.x start 15
+GROK_EXIT 2.x wait 87
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts (30 tests | 7 skipped) 122078ms
+ Test Files  1 passed (1)
+      Tests  23 passed | 7 skipped (30)
+   Duration  132.89s (transform 7.74s, setup 119ms, import 10.22s, tests 122.08s, environment 0ms)
+exit=0
+passed Grok 1.x starts with AutoByteus tools and answers after a
+passed Grok 1.x resets an obsolete effort and renews a lost conve
+passed Grok 1.x refuses a model not offered by Grok
+passed Grok 1.x uses a team tool as the coordinator
+passed Grok 1.x projects approved file changes and shell result;
+passed Grok 1.x interrupts a running shell and counts its model u
+passed Grok 1.x shows a turn started by Grok when a background co
+passed Grok 1.x fails after the 15 second tool deadline and leave
+passed Grok 1.x reports that Grok stopped during start without wa
+passed Grok 1.x reports that Grok stopped during wait without wai
+passed Grok 1.x loads workspace skills without enabling native or
+passed Grok 2.x starts with AutoByteus tools and answers after a
+passed Grok 2.x resets an obsolete effort and renews a lost conve
+passed Grok 2.x refuses a model not offered by Grok
+passed Grok 2.x uses a team tool as the coordinator
+passed Grok 2.x projects approved file changes and shell result;
+passed Grok 2.x interrupts a running shell and counts its model u
+passed Grok 2.x shows a turn started by Grok when a background co
+passed Grok 2.x fails after the 15 second tool deadline and leave
+passed Grok 2.x reports that Grok stopped during start without wa
+passed Grok 2.x reports that Grok stopped during wait without wai
+passed Grok 2.x loads workspace skills without enabling native or
+passed Grok 2.x completes and interrupts /compact and continues a

@@ -45,19 +45,32 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const nonEmpty = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null;
 
-const buildReasoningSchema = (meta: Record<string, unknown>): Record<string, unknown> | undefined => {
+const availableModels = (modelState: unknown) =>
+  isRecord(modelState) && Array.isArray(modelState.availableModels) ? modelState.availableModels.filter(isRecord) : [];
+
+/** Both discovery and the session open name each model's efforts and default in its metadata. */
+export const grokBuildModelEfforts = (modelState: unknown, model: string) => {
+  const meta = availableModels(modelState).find((entry) => nonEmpty(entry.modelId) === model)?._meta;
+  if (!isRecord(meta)) return undefined;
   if (meta.supportsReasoningEffort !== true || !Array.isArray(meta.reasoningEfforts)) return undefined;
   const efforts = meta.reasoningEfforts.filter(isRecord);
   const values = efforts.map((effort) => nonEmpty(effort.value) ?? nonEmpty(effort.id)).filter((value): value is string => !!value);
   if (values.length === 0) return undefined;
   const defaultEffort = efforts.find((effort) => effort.default === true);
+  const defaultValue = (defaultEffort && (nonEmpty(defaultEffort.value) ?? nonEmpty(defaultEffort.id))) ?? values[0]!;
+  return { values, defaultValue };
+};
+
+const buildReasoningSchema = (modelState: unknown, model: string): Record<string, unknown> | undefined => {
+  const efforts = grokBuildModelEfforts(modelState, model);
+  if (!efforts) return undefined;
   return new ParameterSchema([new ParameterDefinition({
     name: "reasoning_effort",
     type: ParameterType.ENUM,
     description: "Grok Build reasoning effort. Reasoning is always enabled.",
     required: false,
-    defaultValue: (defaultEffort && (nonEmpty(defaultEffort.value) ?? nonEmpty(defaultEffort.id))) ?? values[0],
-    enumValues: values,
+    defaultValue: efforts.defaultValue,
+    enumValues: efforts.values,
   })]).toJsonSchemaDict();
 };
 
@@ -66,10 +79,8 @@ const buildReasoningSchema = (meta: Record<string, unknown>): Record<string, unk
  * params of Grok's `_x.ai/models/update` announcement, which have the same shape.
  */
 export const normalizeGrokBuildModels = (modelState: unknown): ModelInfo[] => {
-  const available = isRecord(modelState) && Array.isArray(modelState.availableModels)
-    ? modelState.availableModels.filter(isRecord) : [];
   const models: ModelInfo[] = [];
-  for (const entry of available) {
+  for (const entry of availableModels(modelState)) {
     const id = nonEmpty(entry.modelId);
     if (!id || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(id) || models.some((model) => model.model_identifier === id)) continue;
     const meta = isRecord(entry._meta) ? entry._meta : {};
@@ -84,7 +95,7 @@ export const normalizeGrokBuildModels = (modelState: unknown): ModelInfo[] => {
       provider_name: GROK_BUILD_PROVIDER_NAME,
       provider_type: LLMProvider.GROK,
       runtime: LLMRuntime.API,
-      config_schema: buildReasoningSchema(meta),
+      config_schema: buildReasoningSchema(modelState, id),
       max_context_tokens: contextTokens,
       active_context_tokens: null,
       max_input_tokens: null,
@@ -112,35 +123,21 @@ const grokRelayEnvironment = (relay: AcpRelayAccess | null): NodeJS.ProcessEnv =
   return env;
 };
 
-/**
- * One Grok process: model and effort as arguments (both absent for discovery), the server environment (with the relay
- * on a relayed node) plus the switches, and workspace trust for a run.
- */
+/** One process per run. Only the session options select model and effort. */
 const grokLaunch = (
-  model: string | null,
-  reasoningEffort: string | null,
   trustWorkspace: boolean,
   relay: AcpRelayAccess | null,
 ): AcpLaunch => Object.freeze({
   // One process per run: `--no-leader` overrides a user config that enables the shared leader.
-  args: [
-    "agent", "--no-leader",
-    ...(model ? ["--model", model] : []),
-    ...(reasoningEffort ? ["--reasoning-effort", reasoningEffort] : []),
-    "stdio",
-  ],
+  args: ["agent", "--no-leader", "stdio"],
   env: { ...grokRelayEnvironment(relay), ...GROK_BUILD_DISABLED_TOOL_ENV, ...(trustWorkspace ? GROK_BUILD_RUN_TRUST_ENV : {}) },
   release: releaseNothing,
 });
 
-/**
- * Grok keeps the instructions it got at `session/new` (`_meta.rules`) and calls its provider itself, or, on a relayed
- * node, through the xAI relay.
- */
 export const grokBuildLaunchProfile: AcpAgentLaunchProfile = Object.freeze({
   agentLabel: GROK_BUILD_AGENT_LABEL,
   relay: Object.freeze({ relayId: "xai", runtimeKind: "grok_build", use: "whenRelayed" }),
   command: grokBuildCommand,
-  runLaunch: async (request: AcpRunLaunchRequest) => grokLaunch(request.model, request.reasoningEffort, true, request.relayAccess),
-  discoveryLaunch: async (request: AcpDiscoveryLaunchRequest) => grokLaunch(null, null, false, request.nodeRelayAccess),
+  runLaunch: async (request: AcpRunLaunchRequest) => grokLaunch(true, request.relayAccess),
+  discoveryLaunch: async (request: AcpDiscoveryLaunchRequest) => grokLaunch(false, request.nodeRelayAccess),
 });

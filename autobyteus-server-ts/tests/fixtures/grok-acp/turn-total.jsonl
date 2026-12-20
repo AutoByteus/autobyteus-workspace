@@ -1,0 +1,4 @@
+{"dir":"out","msg":{"jsonrpc":"2.0","id":9,"method":"session/prompt"}}
+{"dir":"in","msg":{"jsonrpc":"2.0","method":"_x.ai/session_notification","params":{"sessionId":"fixture-session","update":{"sessionUpdate":"response_completed","usage":{"input_tokens":0,"output_tokens":0,"cache_read_input_tokens":0,"cache_creation_input_tokens":0,"reasoning_tokens":0}}}}}
+{"dir":"in","msg":{"jsonrpc":"2.0","method":"_x.ai/session_notification","params":{"sessionId":"fixture-session","update":{"sessionUpdate":"turn_completed","prompt_id":"fixture-prompt","stop_reason":"end_turn","usage":{"inputTokens":200,"outputTokens":40,"totalTokens":240,"cachedReadTokens":80,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2}}}}}
+{"dir":"in","msg":{"jsonrpc":"2.0","id":9,"result":{"stopReason":"end_turn"}}}

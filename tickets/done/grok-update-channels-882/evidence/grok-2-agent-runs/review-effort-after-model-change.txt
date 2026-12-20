@@ -1,0 +1,114 @@
+# session-options.mjs, 2026-12-20 (Architecture Reviewer, round 2). Same setup. The model of a stopped run is changed and NO effort is named,
+# which is what the app saves for a new model (llmConfig null, ExistingRunConfigEditor.vue:488). Which effort does Grok use?
+#### grok 1.0.48
+== new grok-4.5 effort medium
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== restored, model grok-4.7, no effort sent (it does not list medium)
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== restored again, same model set
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== new grok-4.5 effort medium (2)
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== restored, model grok-plain (no efforts), no effort sent
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-plain -> [["model","grok-plain","grok-4.7|grok-4.5|grok-plain"]]
+  REQUEST model grok-plain rules 1 reasoning {"summary":"concise"}
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== restored, model set, then its default set
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|high"]]
+  set reasoning_effort high -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"effort":"high","summary":"concise"}
+== restored again, only model set to grok-4.5, which offers the kept effort
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set reasoning_effort low -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"effort":"low","summary":"concise"}
+#### grok 1.0.116
+== new grok-4.5 effort medium
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== restored, model grok-4.7, no effort sent (it does not list medium)
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== restored again, same model set
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== new grok-4.5 effort medium (2)
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== restored, model grok-plain (no efforts), no effort sent
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-plain -> [["model","grok-plain","grok-4.7|grok-4.5|grok-plain"]]
+  REQUEST model grok-plain rules 1 reasoning {"summary":"concise"}
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== restored, model set, then its default set
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|high"]]
+  set reasoning_effort high -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"effort":"high","summary":"concise"}
+== restored again, only model set to grok-4.5, which offers the kept effort
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set reasoning_effort low -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"effort":"low","summary":"concise"}
+#### grok 2.0.25
+== new grok-4.5 effort medium
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"summary":"concise","effort":"medium"}
+== restored, model grok-4.7, no effort sent (it does not list medium)
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"summary":"concise","effort":"high"}
+== restored again, same model set
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"summary":"concise","effort":"high"}
+== new grok-4.5 effort medium (2)
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"summary":"concise","effort":"medium"}
+== restored, model grok-plain (no efforts), no effort sent
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-plain -> [["model","grok-plain","grok-4.7|grok-4.5|grok-plain"]]
+  REQUEST model grok-plain rules 1 reasoning {"summary":"concise"}
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"summary":"concise","effort":"medium"}
+== restored, model set, then its default set
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set reasoning_effort high -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"summary":"concise","effort":"high"}
+== restored again, only model set to grok-4.5, which offers the kept effort
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set reasoning_effort low -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"summary":"concise","effort":"low"}
+# The open's answer names each model's default on all three, new and restored: models.availableModels[]._meta.reasoningEfforts[].default

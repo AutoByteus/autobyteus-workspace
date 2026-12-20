@@ -134,6 +134,17 @@ describe("Claude SDK per-call usage and turn-end reconciliation (D-1–D-4)", ()
     expect(record.contextCompactionThresholdTokens).toBe(167_000n);
   });
 
+  it("does not replace the latest call's model or prompt with a Claude result", async () => {
+    const turn = P4_HAIKU_MIDTURN.turns[0]!;
+    const calls = foldAll(null, await callObservations(P4_HAIKU_MIDTURN, turn))!;
+    const result = resultObservation(P4_HAIKU_MIDTURN, turn, { model_identifier: "result-only-model" });
+    expect(result.reports_model_call).toBe(false);
+    expect(calls.latestModelIdentifier).not.toBe(result.model_identifier);
+    expect(fold(calls, result).record).toMatchObject({
+      latestModelIdentifier: calls.latestModelIdentifier, latestPromptTokens: calls.latestPromptTokens,
+    });
+  });
+
   it("adds the SDK compaction summariser only through the turn-end remainder (P3, REQ-004, REQ-009)", async () => {
     const { record, remainders } = await foldSession(P3_HAIKU_AUTOCOMPACT);
     const last = selectedTotals(P3_HAIKU_AUTOCOMPACT.turns.at(-1)!);

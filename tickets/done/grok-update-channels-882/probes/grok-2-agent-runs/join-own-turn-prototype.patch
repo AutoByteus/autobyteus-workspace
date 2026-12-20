@@ -1,0 +1,441 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts b/autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts
+index 8a3fdcb..43433b7 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts
+@@ -50,7 +50,7 @@ export type AcpSessionEffect =
+   | Readonly<{ kind: "compaction"; phase: AcpCompactionPhase; eventId: string | null; details: Record<string, unknown> }>
+   | Readonly<{ kind: "activity" }>
+   /** `notice` is shown only when the prompt opens a provider-started turn; null when the agent gave no text. */
+-  | Readonly<{ kind: "prompt_running"; promptId: string; notice: AcpPromptNotice | null }>
++  | Readonly<{ kind: "prompt_running"; promptId: string; startedByAgent: boolean; notice: AcpPromptNotice | null }>
+   | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string }>;
+ 
+ /**
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts b/autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts
+index 2386386..4deb885 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts
+@@ -66,7 +66,10 @@ export class AcpAgentRunBackend implements AgentRunBackend {
+   readonly backgroundTaskInspection = { kind: 'unsupported' } as const;
+   readonly backgroundTaskNotices = { kind: "unsupported" } as const;
+   readonly compactionRecovery = { kind: "unsupported" } as const;
+-  readonly inputCapabilities = { activeTurnAppend: "unsupported" } as const;
++  /** The agent takes a message into a turn it started itself; a message's own turn ends before the next one starts. */
++  get inputCapabilities() {
++    return { activeTurnAppend: this.input.owner.session?.activeTurnOrigin === "provider" ? "supported" : "unsupported" } as const;
++  }
+   private readonly listeners = new Set<AgentRunSourceEventBatchListener>();
+   private readonly pendingSystemInstruction: PendingSystemInstructionEvent;
+   private eventQueue: Promise<void> = Promise.resolve();
+@@ -130,7 +133,7 @@ export class AcpAgentRunBackend implements AgentRunBackend {
+ 
+   async dispatchUserInput(dispatch: AgentRunBackendInputDispatch): Promise<AgentRunBackendInputDispatchResult> {
+     if (dispatch.kind !== "start_turn") {
+-      return { forwarded: false, code: "UNSUPPORTED_RUNTIME_COMMAND", message: "This runtime cannot append to an active turn.", turnId: null };
++      return this.joinAgentTurn(dispatch);
+     }
+     const running = this.input.owner.session;
+     // autobyteus-695: the agent runs a turn it started on its own, and ACP cannot take a message into it. Nothing
+@@ -163,6 +166,14 @@ export class AcpAgentRunBackend implements AgentRunBackend {
+     }
+   }
+ 
++  private joinAgentTurn(dispatch: Extract<AgentRunBackendInputDispatch, { kind: "append_to_active_turn" }>): AgentRunBackendInputDispatchResult {
++    if (!this.active || !this.input.owner.session?.joinTurn(dispatch.turnId, buildAcpPromptBlocks(dispatch.message))) {
++      return { forwarded: false, code: "ACP_TURN_NOT_ACCEPTING_INPUT", message: "The turn ended before it took this message.",
++        turnId: null, undeliveredRetryAsStart: true };
++    }
++    return { forwarded: true, turnId: dispatch.turnId, platformAgentRunId: this.getPlatformAgentRunId() };
++  }
++
+   async approveToolInvocation(invocationId: string, approved: boolean, reason: string | null = null): Promise<AgentOperationResult> {
+     const session = this.input.owner.session;
+     // With no session none can be pending: a reopen runs only with no active turn.
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts b/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts
+index 6cadfe7..e8f4556 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts
+@@ -25,6 +25,7 @@ import type {
+ } from "../acp-agent-session-profile.js";
+ import { AcpSessionUpdateConverter } from "../events/acp-session-update-converter.js";
+ import { AcpPermissionBridge } from "./acp-permission-bridge.js";
++import { AcpTurnPrompts, type AcpAgentStartedPrompt } from "./acp-turn-prompts.js";
+ import { ModelCallRequestBoundary } from "../../shared/model-call-request-boundary.js";
+ import type { ModelCallThroughput } from "../../../domain/model-call-throughput.js";
+ 
+@@ -54,17 +55,6 @@ export type AcpAgentSessionOptions = Readonly<{
+   now?: () => number;
+ }>;
+ 
+-/**
+- * The agent's prompt behind the active turn, as its `prompt_running` / `prompt_completed` signals report it, by the
+- * turn's origin: `input`, a prompt this client sent (`session/prompt`, ended by its response), or `provider`, a prompt
+- * the agent runtime started itself (e.g. after a background command ended), ended by its `prompt_completed`.
+- */
+-type ActivePrompt =
+-  | Readonly<{ origin: "input"; promptId: string | null; completed: boolean }>
+-  | Readonly<{ origin: "provider"; promptId: string }>;
+-
+-type PendingProviderPrompt = Readonly<{ promptId: string; notice: AcpPromptNotice | null }>;
+-
+ /**
+  * One ACP session: `created -> opening(new|load|resume) -> ready -> prompting -> ready`, with
+  * `prompting -> cancelling -> ready`, and any state to `failed` or `closed`. Suppresses the
+@@ -84,10 +74,9 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
+   /** The user answered reject-once in the current turn (input to `cancelled` classification). */
+   private userDeniedInTurn = false;
+   private idleTimer: ReturnType<typeof setTimeout> | null = null;
+-  /** The prompt behind the active turn; null without a turn. */
+-  private activePrompt: ActivePrompt | null = null;
+-  /** A prompt the agent started after the input prompt completed, opened at the input prompt's response. */
+-  private pendingProviderPrompt: PendingProviderPrompt | null = null;
++  /** The prompts of the active turn; null without a turn. */
++  private prompts: AcpTurnPrompts | null = null;
++  private turnFailure: (() => AgentRunEvent[]) | null = null;
+   private readonly converter: AcpSessionUpdateConverter;
+   private readonly bridge = new AcpPermissionBridge();
+   private rejectToolListRead: ((error: Error) => void) | null = null;
+@@ -116,7 +105,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
+   get activeTurnId(): string | null { return this.converter.activeTurnId; }
+   /** Who started the active turn (autobyteus-695): a start is refused into the agent's own turn, never failed. */
+   get activeTurnOrigin(): AgentRunTurnStartOrigin | null {
+-    return this.converter.activeTurnId ? this.activePrompt?.origin ?? null : null;
++    return this.converter.activeTurnId ? this.prompts?.origin ?? null : null;
+   }
+ 
+   async openNew(request: NewSessionRequest): Promise<NewSessionResponse> {
+@@ -175,15 +164,35 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
+     }
+   }
+ 
+-  /** Starts an input turn and sends the prompt; the turn ends through the prompt result. */
++  /** Starts an input turn and sends its message. */
+   startTurn(turnId: string, prompt: ContentBlock[]): AgentRunEvent[] {
+     const sessionId = this.requireReady();
+-    const started = this.openTurn(turnId, { origin: "input", promptId: null, completed: false });
++    const prompts = new AcpTurnPrompts("input");
++    const started = this.openTurn(turnId, prompts);
++    this.send(sessionId, turnId, prompts, prompt);
++    return started;
++  }
++
++  /** Sends a message into a turn the agent started itself: the agent runs it after its own prompt, in the same turn. */
++  joinTurn(turnId: string, prompt: ContentBlock[]): boolean {
++    if (this.currentState !== "prompting" || this.activeTurnId !== turnId || this.prompts?.origin !== "provider" || !this.id) return false;
++    this.send(this.id, turnId, this.prompts, prompt);
++    this.refreshIdleTimer();
++    return true;
++  }
++
++  private send(sessionId: string, turnId: string, prompts: AcpTurnPrompts, prompt: ContentBlock[]): void {
++    prompts.messageSent();
++    const answered = (build: () => AgentRunEvent[], failed: boolean): void => {
++      if (this.prompts !== prompts) return;
++      prompts.messageAnswered();
++      if (failed) this.turnFailure ??= build;
++      this.settle(turnId, build);
++    };
+     void this.options.connection.prompt({ sessionId, prompt }).then(
+-      (response) => this.finishTurn(turnId, () => this.endTurnFor(response.stopReason)),
+-      (error: unknown) => this.finishTurn(turnId, () => this.converter.failTurn("ACP_PROMPT_FAILED", describeAcpError(error))),
++      (response) => answered(() => this.endTurnFor(response.stopReason), false),
++      (error: unknown) => answered(() => this.converter.failTurn("ACP_PROMPT_FAILED", describeAcpError(error)), true),
+     );
+-    return started;
+   }
+ 
+   /** Cancels the active turn of either origin: pending permissions are answered `cancelled`, then `session/cancel`. */
+@@ -286,7 +295,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
+     let active = false;
+     for (const effect of effects) {
+       if (effect.kind === "prompt_running") {
+-        this.onPromptRunning(effect.promptId, effect.notice);
++        this.onPromptRunning({ promptId: effect.promptId, notice: effect.notice }, effect.startedByAgent);
+       } else if (effect.kind === "prompt_completed") {
+         this.onPromptCompleted(effect.promptId, effect.stopReason);
+       } else if (!this.isInTurn()) {
+@@ -344,12 +353,13 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
+    * The one opening step of both origins: `prompting`, a fresh call ordinal and call boundary, `TURN_STARTED`, the
+    * idle timer. An input turn then sends its prompt; a provider turn adds its notice to the same batch.
+    */
+-  private openTurn(turnId: string, prompt: ActivePrompt): AgentRunEvent[] {
++  private openTurn(turnId: string, prompts: AcpTurnPrompts): AgentRunEvent[] {
+     this.currentState = "prompting";
+-    this.activePrompt = prompt;
++    this.prompts = prompts;
++    this.turnFailure = null;
+     this.callOrdinal = 1;
+     this.userDeniedInTurn = false;
+-    const started = this.converter.startTurn(turnId, prompt.origin);
++    const started = this.converter.startTurn(turnId, prompts.origin);
+     this.callBoundary.reset();
+     this.callBoundary.markBoundary(this.now());
+     this.refreshIdleTimer();
+@@ -357,61 +367,40 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
+   }
+ 
+   /** A provider turn: TURN_STARTED and the notice of what woke the agent. The session allocates its turn id. */
+-  private openProviderTurn(prompt: PendingProviderPrompt): AgentRunEvent[] {
+-    const events = this.openTurn(randomUUID(), { origin: "provider", promptId: prompt.promptId });
++  private openProviderTurn(prompt: AcpAgentStartedPrompt): AgentRunEvent[] {
++    const events = this.openTurn(randomUUID(), new AcpTurnPrompts("provider", prompt));
+     if (prompt.notice) events.push(...this.converter.notice(prompt.notice.content, prompt.notice.senderId));
+     return events;
+   }
+ 
+-  /**
+-   * The agent runs a prompt. In `ready` it is one the agent started itself: open a provider turn. In an input turn the
+-   * first one is the input prompt; a different one after the input prompt completed is the agent's next prompt,
+-   * pending until the input prompt's response (the latest wins). Before that point a different id is ignored: the
+-   * agent runs one prompt at a time.
+-   */
+-  private onPromptRunning(promptId: string, notice: AcpPromptNotice | null): void {
++  private onPromptRunning(prompt: AcpAgentStartedPrompt, startedByAgent: boolean): void {
+     if (this.currentState === "ready") {
+-      this.options.emit(this.openProviderTurn({ promptId, notice }));
++      this.options.emit(this.openProviderTurn(prompt));
+       return;
+     }
+-    const active = this.activePrompt;
+-    if (!this.isInTurn() || active?.origin !== "input") return;
+-    if (active.promptId === null) {
+-      this.activePrompt = { ...active, promptId };
+-    } else if (active.completed && promptId !== active.promptId) {
+-      this.pendingProviderPrompt = { promptId, notice };
+-    }
++    if (!this.isInTurn() || this.prompts?.promptRuns(prompt, startedByAgent) !== "joined") return;
++    if (startedByAgent && prompt.notice) this.options.emit(this.converter.notice(prompt.notice.content, prompt.notice.senderId));
++    // The agent cancels only the prompt it runs: a turn being stopped stops its next prompt too.
++    if (this.currentState === "cancelling" && this.id) this.options.connection.cancel(this.id).catch(() => undefined);
+   }
+ 
+-  /**
+-   * A prompt ended. The input prompt's end is only marked (its turn ends at the `session/prompt` response); a pending
+-   * prompt that ended before that response is dropped; a provider turn ends on its own prompt's end.
+-   */
+   private onPromptCompleted(promptId: string, stopReason: string): void {
+-    const active = this.activePrompt;
+-    if (!this.isInTurn() || !active) return;
+-    if (active.origin === "provider") {
+-      const turnId = this.converter.activeTurnId;
+-      if (active.promptId === promptId && turnId) this.finishTurn(turnId, () => this.endTurnFor(stopReason));
+-    } else if (active.promptId === promptId) {
+-      this.activePrompt = { ...active, completed: true };
+-    } else if (this.pendingProviderPrompt?.promptId === promptId) {
+-      this.pendingProviderPrompt = null;
+-    }
+-  }
+-
+-  /**
+-   * Ends the active turn. An input turn with a pending provider prompt hands over in the same batch: the input turn's
+-   * end, then the provider turn's start and notice, staying `prompting` (AgentRun never sees the run idle in between).
+-   */
+-  private finishTurn(turnId: string, build: () => AgentRunEvent[]): void {
+-    if (!this.isInTurn() || this.converter.activeTurnId !== turnId) return;
+-    const events = build();
+-    const handOver = this.activePrompt?.origin === "input" ? this.pendingProviderPrompt : null;
++    const turnId = this.activeTurnId;
++    if (!this.isInTurn() || !this.prompts || !turnId) return;
++    this.prompts.promptEnded(promptId);
++    // An input turn ends with the answer to its last message.
++    if (this.prompts.origin === "provider") this.settle(turnId, () => this.endTurnFor(stopReason));
++  }
++
++  /** Ends the turn once it is over, and opens the agent's next prompt in the same batch, so the run never reads idle. */
++  private settle(turnId: string, build: () => AgentRunEvent[]): void {
++    if (!this.isInTurn() || this.activeTurnId !== turnId || !this.prompts?.isOver) return;
++    const events = (this.turnFailure ?? build)();
++    const next = this.prompts.next;
+     this.clearPrompts();
+     this.bridge.cancelAll();
+-    if (handOver) {
+-      events.push(...this.openProviderTurn(handOver));
++    if (next) {
++      events.push(...this.openProviderTurn(next));
+     } else {
+       this.currentState = "ready";
+       this.clearIdleTimer();
+@@ -420,8 +409,8 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
+   }
+ 
+   private clearPrompts(): void {
+-    this.activePrompt = null;
+-    this.pendingProviderPrompt = null;
++    this.prompts = null;
++    this.turnFailure = null;
+   }
+ 
+   private fail(failure: AcpSessionFailure): void {
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-turn-prompts.ts b/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-turn-prompts.ts
+new file mode 100644
+index 0000000..1cc2f05
+--- /dev/null
++++ b/autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-turn-prompts.ts
+@@ -0,0 +1,48 @@
++import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
++import type { AcpPromptNotice } from "../acp-agent-session-profile.js";
++
++export type AcpAgentStartedPrompt = Readonly<{ promptId: string; notice: AcpPromptNotice | null }>;
++
++/**
++ * The prompts of one turn. A turn holds the messages sent into it and every prompt the agent starts itself before
++ * the last of them has run. It is over when every message is answered and no prompt of the agent runs in it.
++ */
++export class AcpTurnPrompts {
++  private sent = 0;
++  private ran = 0;
++  private answered = 0;
++  private running: Readonly<{ promptId: string; startedByAgent: boolean; ended: boolean }> | null = null;
++  private nextPrompt: AcpAgentStartedPrompt | null = null;
++
++  constructor(readonly origin: AgentRunTurnStartOrigin, opener: AcpAgentStartedPrompt | null = null) {
++    if (opener) this.running = { promptId: opener.promptId, startedByAgent: true, ended: false };
++  }
++
++  messageSent(): void { this.sent += 1; }
++  messageAnswered(): void { this.answered += 1; }
++
++  /** `joined`: a further prompt of this turn runs now. `other`: a repeat, or the agent's next prompt after this turn. */
++  promptRuns(prompt: AcpAgentStartedPrompt, startedByAgent: boolean): "joined" | "other" {
++    const current = this.running;
++    if (current?.promptId === prompt.promptId || (current && !current.ended)) return "other";
++    if (startedByAgent && this.ran >= this.sent) {
++      this.nextPrompt = prompt;
++      return "other";
++    }
++    if (!startedByAgent) this.ran += 1;
++    this.running = { promptId: prompt.promptId, startedByAgent, ended: false };
++    return "joined";
++  }
++
++  promptEnded(promptId: string): void {
++    if (this.running?.promptId === promptId) this.running = { ...this.running, ended: true };
++    else if (this.nextPrompt?.promptId === promptId) this.nextPrompt = null;
++  }
++
++  get isOver(): boolean {
++    return this.answered >= this.sent && !(this.running?.startedByAgent && !this.running.ended);
++  }
++
++  /** The prompt the agent started after this turn's last message had run, while this turn was still open. */
++  get next(): AcpAgentStartedPrompt | null { return this.nextPrompt; }
++}
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-prompt-signals.ts b/autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-prompt-signals.ts
+index f7bcf34..7bbef90 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-prompt-signals.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-prompt-signals.ts
+@@ -9,6 +9,10 @@ const SYSTEM_REMINDER = /^<system-reminder>([\s\S]*)<\/system-reminder>$/;
+ const nonEmptyString = (value: unknown): string | null =>
+   typeof value === "string" && value.trim().length > 0 ? value : null;
+ 
++const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
++const identityOf = (n: string): string => new RegExp(UUID + '$').exec(n)?.[0] ?? n;
++const isOwn = (n: string): boolean => !new RegExp('^' + UUID + '$').test(n);
++
+ /** Grok's text for the running prompt without its `<system-reminder>` wrapper; null when there is no text. */
+ const noticeText = (runningText: unknown): string | null => {
+   const text = nonEmptyString(runningText)?.trim();
+@@ -28,7 +32,8 @@ export const interpretGrokQueueChanged = (params: Record<string, unknown>): AcpS
+   const content = noticeText(params.runningText);
+   return {
+     kind: "prompt_running",
+-    promptId,
++    promptId: identityOf(promptId),
++    startedByAgent: isOwn(promptId),
+     notice: content ? { content, senderId: GROK_PROVIDER_TURN_NOTICE_SENDER_ID } : null,
+   };
+ };
+@@ -38,5 +43,5 @@ export const interpretGrokTurnCompleted = (update: Record<string, unknown>): Ext
+   if (update.sessionUpdate !== "turn_completed") return null;
+   const promptId = nonEmptyString(update.prompt_id);
+   const stopReason = nonEmptyString(update.stop_reason);
+-  return promptId && stopReason ? { kind: "prompt_completed", promptId, stopReason } : null;
++  return promptId && stopReason ? { kind: "prompt_completed", promptId: identityOf(promptId), stopReason } : null;
+ };
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+index e8699ab..2475e64 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+@@ -425,6 +425,70 @@ for (const { line, installer } of versions) {
+       }
+     }, 75_000);
+ 
++    const probe = async (first: ModelStep[], drive: (t: any) => Promise<void>, seconds = 45) => {
++      const id = await definition(name(), "Probe");
++      const spawned = vi.spyOn(AcpAgentProcess, "spawn");
++      const run = await runAgent(id);
++      const owned = spawned.mock.results.at(-1)!.value as AcpAgentProcess; spawned.mockRestore();
++      const t0 = Date.now(); const lines: string[] = []; const ids = new Map<string, string>();
++      const lab = (v: unknown) => String(v).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, u => ids.get(u) ?? (ids.set(u, "U" + (ids.size + 1)), ids.get(u)!));
++      const log = (...a: unknown[]) => { lines.push(String(Date.now() - t0).padStart(6) + " " + a.map(lab).join(" ")); };
++      const proto = AcpAgentSession.prototype as any; const ext = proto.onExtNotification;
++      const state = { runs: [] as Array<{ name: string; at: number }>, ends: 0 };
++      const spies = [vi.spyOn(proto, "onExtNotification").mockImplementation(function(this: any, m: any, p: any) {
++        if (String(m).endsWith("queue/changed") && p.runningPromptId && state.runs.at(-1)?.name !== p.runningPromptId) { state.runs.push({ name: p.runningPromptId, at: Date.now() }); log("grok runs", p.runningPromptId); }
++        if (p.update?.sessionUpdate === "turn_completed") { state.ends++; log("grok ended", p.update.prompt_id, p.update.stop_reason); }
++        return ext.call(this, m, p);
++      })];
++      for (const m of ["prompt", "cancel"]) { const real = (AcpClientConnection.prototype as any)[m];
++        spies.push(vi.spyOn(AcpClientConnection.prototype as any, m).mockImplementation(function(this: any, ...a: any[]) {
++          log(">> session/" + m, m === "prompt" ? a[0].prompt.map((b: any) => b.text ?? b.type).join("|").slice(-60) : ""); state.runs.length && m === "prompt" && sentAt.push(state.runs.length);
++          const r = real.apply(this, a); if (m === "prompt") r.then((x: any) => log("<< answer", x.stopReason), (e: any) => log("<< error", e?.message)); return r; })); }
++      const sentAt: number[] = [];
++      const socket = new WebSocket("ws://" + server.mainUrl.host + "/ws/agent/" + run); const frames: AgentStreamFrame[] = [];
++      socket.on("message", raw => { for (const f of agentStreamFramesOf(JSON.parse(String(raw)))) { frames.push(f);
++        if (/^TURN_|USER_MESSAGE|ERROR|SYSTEM_TASK/.test(f.type)) log("   app:", f.type, f.payload.turn_id ?? "", f.payload.origin ?? "", String(f.payload.content ?? f.payload.message ?? "").slice(0, 50)); } });
++      const say = (content: string) => { log("USER sends", content); sendE2eSendMessageCommand(socket, { agent_run_id: run, content }); };
++      const interrupt = () => { log("USER presses Stop"); socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION", payload: { command_id: randomUUID() } })); };
++      const until = async (ok: () => boolean, ms = seconds * 1000) => { const end = Date.now() + ms; while (!ok()) { if (Date.now() > end) throw new Error("probe wait\n" + lines.slice(-40).join("\n")); await new Promise(r => setTimeout(r, 3)); } };
++      const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
++      const count = (type: string) => frames.filter(f => f.type === type).length;
++      const open = () => count("TURN_STARTED") - count("TURN_COMPLETED") - count("TURN_INTERRUPTED") - count("TURN_FAILED");
++      try { await waitConnected(frames); model.steps.push(...first); say("HOLD go");
++        await drive({ say, interrupt, until, sleep, count, open, state, frames, lines, log });
++      } finally { console.info("PROBE " + line + "\n" + lines.join("\n")); spies.forEach(s => s.mockRestore()); socket.close(); model.steps.length = 0;
++        const e = setTimeout(() => void owned.stop(), 5000); try { await stop(run); } finally { clearTimeout(e); } }
++    };
++    type ModelStep = any;
++    const goalSteps = (n: number) => [{ name: "CreateGoal", args: { objective: "finish the job" } }, "STARTED", ...Array.from({ length: n }, (_, i) => i % 2 ? "WORK" : { name: "Shell", args: { command: "echo " + i, description: "echo" } })];
++    const slow = (n: number) => () => ({ name: "Shell", args: { command: "sleep " + n, description: "work" } });
++
++    it.runIf(unified)("PROBE J1 goal, one message in the middle, goal goes on, then two messages, then completes", () => probe(goalSteps(200), async t => {
++      await t.until(() => t.state.runs.length >= 3); await t.sleep(40); t.say("FIX-1");
++      await t.until(() => t.count("USER_MESSAGE") >= 2); const at = t.state.runs.length; await t.until(() => t.state.runs.length >= at + 4);
++      await t.sleep(40); t.say("FIX-2"); await t.sleep(30); t.say("FIX-3"); await t.until(() => t.count("USER_MESSAGE") >= 4); const b = t.state.runs.length;
++      await t.until(() => t.state.runs.length >= b + 4); model.steps.length = 0; model.steps.push({ name: "UpdateGoal", args: { status: "complete" } }, "DONE"); 
++      await t.until(() => t.open() === 0 && t.frames.length > 0 && model.steps.length === 0); await t.sleep(1500); expect(t.open()).toBe(0); expect(t.count("ERROR")).toBe(0);
++    }), 100_000);
++    it.runIf(unified)("PROBE J2 goal, two messages, Stop", () => probe(goalSteps(200), async t => {
++      await t.until(() => t.state.runs.length >= 3); await t.sleep(20); t.say("FIX-1"); t.say("FIX-2"); await t.until(() => t.count("USER_MESSAGE") >= 3); t.interrupt();
++      await t.until(() => t.count("TURN_INTERRUPTED") >= 1, 8000); await t.sleep(4000); expect(t.open()).toBe(0); t.say("AFTER"); await t.until(() => /AFTER/.test(JSON.stringify(model.requests.at(-1)))); await t.sleep(600); t.interrupt(); await t.sleep(500); expect(t.open()).toBe(0);
++    }), 100_000);
++    it("PROBE J3 background command, message during Grok's own turn", () => probe([shell("sleep 2; echo finished", unified ? { block_until_ms: 0 } : { is_background: true }), "STARTED", shell("sleep 2"), "NOTED", "ANSWER", "ANSWER-2"], async t => {
++      await t.until(() => t.state.runs.length >= 2); await t.sleep(500); t.say("NEXT"); await t.until(() => t.count("USER_MESSAGE") >= 2);
++      await t.until(() => t.open() === 0 && t.count("TURN_STARTED") >= 2); await t.sleep(800); expect(t.open()).toBe(0); t.say("LATER"); await t.until(() => t.count("TURN_STARTED") >= 3 && t.open() === 0); expect(t.count("ERROR")).toBe(0);
++    }), 60_000);
++    it("PROBE J4 the same, Stop", () => probe([shell("sleep 2; echo finished", unified ? { block_until_ms: 0 } : { is_background: true }), "STARTED", shell("sleep 5"), "NOTED", "ANSWER", "ANSWER-2"], async t => {
++      await t.until(() => t.state.runs.length >= 2); await t.sleep(500); t.say("NEXT"); await t.until(() => t.count("USER_MESSAGE") >= 2); await t.sleep(200); t.interrupt();
++      await t.until(() => t.count("TURN_INTERRUPTED") >= 1, 8000); await t.sleep(1500); expect(t.open()).toBe(0); t.say("LATER"); await t.until(() => t.open() === 0 && t.count("TURN_STARTED") >= 3); expect(t.count("ERROR")).toBe(0);
++    }), 60_000);
++    it.runIf(unified)("PROBE J5 many messages at random moments of a goal", () => probe(goalSteps(2000), async t => {
++      const waits: number[] = [], prompts: number[] = []; const end = Date.now() + 40000; await t.until(() => t.state.runs.length >= 3); let n = 0;
++      while (Date.now() < end) { const runs = t.state.runs.length; await t.until(() => t.state.runs.length >= runs + 2); await t.sleep(Math.random() * 160); n++; const a = t.state.runs.length, at = Date.now();
++        t.say("ASK-" + n); await t.until(() => t.state.runs.slice(a).some((r: any) => /^[0-9a-f-]{36}$/.test(r.name))); const i = t.state.runs.findIndex((r: any, k: number) => k >= a && /^[0-9a-f-]{36}$/.test(r.name)); prompts.push(i - a); waits.push(t.state.runs[i].at - at); }
++      t.lines.splice(0, t.lines.length - 30); t.log("RESULT messages", n, "Grok turns that started between sending and running", JSON.stringify(prompts), "ms", JSON.stringify(waits)); expect(t.count("ERROR")).toBe(0); expect(t.count("TURN_FAILED")).toBe(0);
++    }), 100_000);
++
+     it("waits for a late tool read; retries a failed reopen without accepting a previous read", async () => {
+       const marker = randomUUID();
+       const id = await definition(name(), marker, []);
+diff --git a/autobyteus-server-ts/tests/support/grok-local-model.ts b/autobyteus-server-ts/tests/support/grok-local-model.ts
+index af0ad1a..e38c148 100644
+--- a/autobyteus-server-ts/tests/support/grok-local-model.ts
++++ b/autobyteus-server-ts/tests/support/grok-local-model.ts
+@@ -89,6 +89,7 @@ export async function startGrokLocalModel(relayKey: string) {
+       const agent = offeredTools(request).some(name => name === "use_tool" || name === "CallMcpTool");
+       if (agent) { requests.push(request); relayCalls.push(req.headers.authorization === "Bearer " + relayKey); }
+       const step = agent ? steps.shift() : undefined;
++      if (agent && JSON.stringify(request).includes("HOLD go")) await new Promise(r => setTimeout(r, 120));
+       const answer = typeof step === "function" ? step(request) : step ?? "Local model";
+       res.writeHead(200, { "content-type": "text/event-stream" });
+       if (!agent && options.holdSummary) return;

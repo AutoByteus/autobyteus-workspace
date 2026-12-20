@@ -80,24 +80,27 @@ export const grokProviderTurnScript = (sessionId: string) => {
   const inputTurn = (id: number, words: string): GrokScriptRow[] => [prompt(id), running(inputPrompt, words),
     text("agent_message_chunk", "STARTED", inputPrompt), ext("_x.ai/queue/changed", { entries: [] }),
     turnCompleted(inputPrompt, "end_turn"), promptComplete(inputPrompt), result(id)];
-  /** A message the run held: Grok receives it only after its own prompt ended. */
-  const heldMessage = (id: number): GrokScriptRow[] => [prompt(id), text("agent_message_chunk", "HELD-MESSAGE-ANSWERED", `held-${id}`), result(id)];
+  const joined = "3637e801-5234-4a2d-b234-45bc4eda7978";
   const providerContent: GrokScriptRow[] = [text("agent_thought_chunk", "The background job finished.", wake),
     update({ sessionUpdate: "tool_call", toolCallId: "call-wake-1", title: "read_file", status: "in_progress",
       rawInput: { target_file: "job.out" }, _meta: { "x.ai/tool": { name: "read_file" } } }),
     update({ sessionUpdate: "tool_call_update", toolCallId: "call-wake-1", status: "completed", rawOutput: "PROBE_DONE" }),
     text("agent_message_chunk", "FINISHED", wake), usage(), turnCompleted(wake, "end_turn")];
+  // Wait for the client's prompt BEFORE finishing the wake. A queued-until-idle regression cannot pass.
+  const forward = [prompt(100), ...providerContent, running(joined, "Next message"),
+    text("agent_message_chunk", "JOINED-MESSAGE-ANSWERED", joined), usage(),
+    turnCompleted(joined, "end_turn"), promptComplete(joined), result(100)];
   return {
     notice: reminder.replace("<system-reminder>", "").replace("</system-reminder>", "").trim(),
-    /** (a): after the input turn, a finished tool's late update, then Grok's wake; `then` follows its end. */
-    orderA: (then: GrokScriptRow[] = [], pauseMs = 1_500): GrokScriptRow[] => [...inputTurn(99, "Run job.sh in the background."),
+    /** (a): after the input turn, a finished tool's late update, then Grok's wake. */
+    orderA: (join = false): GrokScriptRow[] => [...inputTurn(99, "Run job.sh in the background."),
       update({ sessionUpdate: "tool_call_update", toolCallId: "call-bg-0", status: "completed" }),
-      ext("_x.ai/queue/changed", { entries: [] }), running(wake, reminder), pause(pauseMs), ...providerContent, ...then],
-    /** (b): a message held during the input turn (sent in the pause) waits through Grok's prompt and is answered after it. */
+      ext("_x.ai/queue/changed", { entries: [] }), running(wake, reminder), ...(join ? forward : providerContent)],
+    /** (b): a message held during the input turn (sent in the pause) joins Grok's prompt at hand-over. */
     orderB: (pauseMs = 1_500): GrokScriptRow[] => [prompt(99), running(inputPrompt, "Start the job, then run long.sh."),
       text("agent_message_chunk", "working", inputPrompt), pause(pauseMs), running(inputPrompt, "Start the job, then run long.sh."),
       ext("_x.ai/queue/changed", { entries: [] }), turnCompleted(inputPrompt, "end_turn"), running(wake, reminder),
-      promptComplete(inputPrompt), result(99), pause(1_200), ...providerContent, ...heldMessage(100)],
+      promptComplete(inputPrompt), result(99), ...forward],
     /**
      * (b'): as (b), but the pause is in the hand-over's gap: after Grok's `turn_completed(input)` and its
      * `queue/changed(provider)`, before `prompt_complete(input)` and the `session/prompt` response. A message sent in the
@@ -106,11 +109,10 @@ export const grokProviderTurnScript = (sessionId: string) => {
     orderBGap: (gapMs = 3_000): GrokScriptRow[] => [prompt(99), running(inputPrompt, "Start the job, then run long.sh."),
       text("agent_message_chunk", "working", inputPrompt), ext("_x.ai/queue/changed", { entries: [] }),
       turnCompleted(inputPrompt, "end_turn"), running(wake, reminder), pause(gapMs),
-      promptComplete(inputPrompt), result(99), pause(1_200), ...providerContent, ...heldMessage(100)],
+      promptComplete(inputPrompt), result(99), ...forward],
     /** (c): Grok's wake; the client cancels it (in the pause); Grok ends it `cancelled` at once. */
     orderC: (pauseMs = 1_500): GrokScriptRow[] => [...inputTurn(99, "Run job.sh in the background."), running(wake, reminder),
       text("agent_thought_chunk", "Running the next step.", wake), pause(pauseMs),
       { dir: "out", msg: { jsonrpc: "2.0", method: "session/cancel" } }, turnCompleted(wake, "cancelled")],
-    heldMessage,
   };
 };

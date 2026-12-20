@@ -407,9 +407,18 @@ their own per-call usage.
 
 ### Grok Build
 
-One observation per `response_completed` call (`grok_acp_call`, a model call).
-Input excludes cache reads; the latest prompt = input + cache read + cache write.
-Grok reports no window or threshold.
+Grok 1.x: one observation per nonempty `response_completed` call
+(`grok_acp_call`). Input excludes cache reads; the latest prompt =
+input + cache read + cache write. Grok reports no window or threshold.
+
+Grok 2.x can report only a total at `turn_completed`. Until any call has
+reported numbers in this session, record each positive total once
+(`grok_acp_turn`, gross input includes cache). The total updates the run's
+runtime and model and clears any older prompt reading, unlike a Claude
+reconciliation. It adds tokens and cost but not a call, call speed or
+context fill. Settings uses the server's `NO_USAGE` verdict rather than
+assuming zero counted calls means zero tokens. Both usage views omit the
+call count when no calls were counted.
 
 ### DeepSeek Harness
 

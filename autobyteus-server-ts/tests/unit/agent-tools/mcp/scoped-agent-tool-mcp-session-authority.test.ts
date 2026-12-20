@@ -1,3 +1,5 @@
+import { AgentToolsMcpMethodDispatcher } from "../../../../src/agent-tools/mcp/agent-tools-mcp-method-dispatcher.js";
+import { AgentToolsMcpToolListReads } from "../../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
 import { describe, expect, it, vi } from "vitest";
 import { buildAgentRunMessageSenderContext } from "../../../../src/agent-communication/domain/agent-run-message-sender.js";
 import { buildRuntimeAgentToolExposure } from "../../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
@@ -33,15 +35,19 @@ const activationInput = (runId: string, exposed = true) => ({
 
 const createFixture = () => {
   const registry = new AgentToolMcpSessionRegistry();
+  const toolListReads = new AgentToolsMcpToolListReads();
+  const catalog = new AgentToolMcpCatalog({ adapters: [adapter] });
+  const dispatcher = new AgentToolsMcpMethodDispatcher({ catalog, toolListReads });
   const streams = new AgentToolsMcpSessionStreams();
   const assertHostOpen = vi.fn();
   return {
-    registry,
+    registry, dispatcher, toolListReads,
     streams,
     assertHostOpen,
     factory: createAgentToolMcpSessionAuthorityFactory({
+      toolListReads,
       registry,
-      catalog: new AgentToolMcpCatalog({ adapters: [adapter] }),
+      catalog,
       streams,
       getLocalBaseUrl: () => "http://127.0.0.1:43124",
       assertHostOpen,
@@ -50,6 +56,37 @@ const createFixture = () => {
 };
 
 describe("ScopedAgentToolMcpSessionAuthority", () => {
+  it("counts only a valid tools/list for the scoped run and forgets the pending read on close", async () => {
+    const { registry, dispatcher, toolListReads, factory } = createFixture();
+    const authority = factory.begin({ scopeIdentity: "test" }).complete({
+      executionCapabilities: { publishedArtifactPublisher: publisher, applicationAgentTools: null },
+      assertExecutionCapabilitiesReady: () => undefined,
+    });
+    const runs = authority.runSessions;
+    const { sessionId } = runs.activateForRun(activationInput("r", false));
+    const list = (params: unknown) => dispatcher.dispatch({
+      session: registry.getSession(sessionId)!, protocolVersion: "2025-03-26",
+      payload: { jsonrpc: "2.0", id: 1, method: "tools/list", params },
+    });
+    expect(() => runs.nextToolListRead("other")).toThrow();
+    await list({});
+    const first = runs.nextToolListRead("r");
+    await list("invalid");
+    expect(runs.nextToolListRead("r")).toBe(first);
+    await list({});
+    await first;
+    const reopened = runs.nextToolListRead("r");
+    expect(reopened).not.toBe(first);
+    expect(runs.nextToolListRead("r")).toBe(reopened);
+    runs.deactivateForRun("r");
+    runs.activateForRun(activationInput("r"));
+    const next = runs.nextToolListRead("r");
+    expect(next).not.toBe(reopened);
+    authority.close();
+    expect(() => runs.nextToolListRead("r")).toThrow("closed");
+    expect(toolListReads.next(sessionId)).not.toBe(next);
+  });
+
   it("enforces assembly state and exposes only deactivation before completion", () => {
     const { factory } = createFixture();
     const assembly = factory.begin({ scopeIdentity: "application:test" });

@@ -1,0 +1,50 @@
+# 1.0.116: first prompt sent as soon as tools/list was answered (local stand-in model, throwaway home, no account)
+0.270   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+0.301   MODEL GET /v1/api-key model undefined stream undefined tools 0 ours [] mentions echo false
+0.303 initialize ok ["xai.api_key","grok.com"]
+0.304 . _x.ai/mcp/servers_updated 
+0.304 authenticate "ok"
+0.319   MODEL GET / model undefined stream undefined tools 0 ours [] mentions echo false
+0.372 . _x.ai/session/setup 
+0.372 . _x.ai/session/setup 
+0.372 . _x.ai/session/setup 
+0.373 . _x.ai/session/setup 
+0.373 . _x.ai/session/setup 
+0.373 . _x.ai/session/setup 
+0.400 . _x.ai/session/setup 
+0.400 . _x.ai/session/setup 
+0.460 session open ok
+0.460 SESSION <id>
+0.460 . _x.ai/session/setup 
+0.460 . _x.ai/session/setup 
+0.460 . _x.ai/session/setup 
+0.460 . _x.ai/session/setup 
+0.461 . _x.ai/mcp/init_progress 
+0.461 . session/update available_commands_update
+0.463 . session/update available_commands_update
+0.468   MCP POST server/discover ""
+0.472   MCP POST initialize ""
+0.477   MCP POST notifications/initialized ""
+0.482   MCP POST tools/list ""
+0.482 . _x.ai/mcp/init_progress 
+0.487 . _x.ai/mcp_initialized 
+0.533 . _x.ai/mcp/server_status ready
+0.535 PROMPT sent
+0.539 . _x.ai/sessions/changed 
+0.549 . _x.ai/queue/changed 
+0.549 . _x.ai/queue/changed 
+0.630   MODEL POST /v1/responses model grok-4.6 stream true tools 1 ours [] mentions echo false
+0.735 . _x.ai/session_notification {"sessionUpdate":"session_summary_generated","session_summary":"hello"}
+0.739 . session/update session_info_update
+0.761   MODEL POST /v1/chat/completions model grok-4.7 stream true tools 24 ours [] mentions echo false
+0.763 . session/update {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}
+0.765 . session/update available_commands_update
+0.770 . _x.ai/session_notification {"sessionUpdate":"response_completed","usage":{"input_tokens":10,"output_tokens":2,"cache_read_input_tokens":0,"cache_creation_input_tokens":0,"reasoning_tokens":0}}
+0.868 . _x.ai/queue/changed 
+0.868 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"<id>","stop_reason":"end_turn","usage":{"inputTokens":10,"outputTokens":2,"totalTokens":12,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":3,"modelUsage":{"grok-4.7":{"inputTokens":10,"outputTokens":2,"totalTokens":12,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":3}},"numTurns":1},"elapsed_ms":318}
+0.868 . _x.ai/session/prompt_complete 
+0.869 . _x.ai/sessions/changed 
+0.869 prompt result {"stopReason":"end_turn","_meta":{"sessionId":"<id>","requestId":"<id>","promptId":"<id>","totalTokens":
+0.869   MODEL POST /v1/chat/completions model grok-4.7 stream true tools 0 ours [] mentions echo false
+0.874 . _x.ai/session_notification {"sessionUpdate":"last_turn_summary","summary":"hi","prompt_id":"<id>"}
+1.780 exit 143

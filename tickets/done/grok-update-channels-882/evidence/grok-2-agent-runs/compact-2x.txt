@@ -1,0 +1,35 @@
+# 2.0.25: /compact (local stand-in model, throwaway home, no account)
+0.465   MODEL GET /v1/api-key model undefined stream undefined tools 0 ours [] mentions echo false
+0.478   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+0.519 initialize ok ["xai.api_key","grok.com"]
+1.046   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+1.174 . _x.ai/models/update {"currentModelId":"grok-4.7","availableModels":[{"modelId":"grok-4.7","name":"grok-4.7","_meta":{"agentType":"grok-build-plan","totalContextTokens":256000}}],"_meta":{"acceptsUnlistedModelIds":true}}
+1.330 . session/update {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"hello"},"_meta":{"messageId":"<id>","modelId":"grok-4.7","promptIndex":0}}
+1.330 . session/update {"sessionUpdate":"tool_call","toolCallId":"call1","title":"Write `/tmp/ab882s/w4/b.txt`","kind":"edit","status":"completed","content":[{"type":"diff","path":"/tmp/ab882s/w4/b.txt","oldText":null,"newText":"beta\n"}],"locations":[{"path":"/tmp/ab882s/w4/b.txt"}],"rawInput":{"file_path":"/tmp/ab882s/w4/b.txt","content":"beta\n","variant":"Write"},"rawOutput":{"type":"SearchReplace","EditsApplied":{"old_string":"","new_string":"beta\n","tool_output_for_prompt":"The file /tmp/ab882s/w4/b.txt has been created.","tool_output_for_prompt_concise":"The file /tmp/ab882s/w4/b.txt has been created.","absolute_path":"/tmp/ab882s/w4/b.txt","edits":{"details":[{"old_string":"","old_line":1,"new_string":"beta\n","new_line":1,"context_before":"","context_after":"","line_prefix":""}]}}},"_meta":{"x.ai/tool":{"version":1,"name":"write","kind":"write","namespace":"grok_build","label":"Write","read_only":false}}}
+1.330 . session/update {"sessionUpdate":"tool_call","toolCallId":"call2","title":"Edit `/tmp/ab882s/w4/b.txt`","kind":"edit","status":"completed","content":[{"type":"diff","path":"/tmp/ab882s/w4/b.txt","oldText":"beta","newText":"gamma","_meta":{"details":[{"old_string":"beta","old_line":1,"new_string":"gamma","new_line":1,"context_before":"","context_after":"","line_prefix":""}]}}],"locations":[{"path":"/tmp/ab882s/w4/b.txt"}],"rawInput":{"file_path":"/tmp/ab882s/w4/b.txt","old_string":"beta","new_string":"gamma","replace_all":false,"variant":"SearchReplace"},"rawOutput":{"type":"SearchReplace","EditsApplied":{"old_string":"beta","new_string":"gamma","tool_output_for_prompt":"The file /tmp/ab882s/w4/b.txt has been updated successfully.","tool_output_for_prompt_concise":"The file /tmp/ab882s/w4/b.txt has been updated.","absolute_path":"/tmp/ab882s/w4/b.txt","edits":{"details":[{"old_string":"beta","old_line":1,"new_string":"gamma","new_line":1,"context_before":"","context_after":"","line_prefix":""}]}}},"_meta":{"x.ai/tool":{"version":1,"name":"search_replace","kind":"edit","namespace":"grok_build","label":"Edit","read_only":false}}}
+1.330 . session/update {"sessionUpdate":"tool_call","toolCallId":"call3","title":"autobyteus_agent_tools__echo","status":"completed","rawInput":{"variant":"MCPTool","tool_name":"autobyteus_agent_tools__echo","tool_input":{}},"rawOutput":{"type":"MCP","tool_name":"echo","server_name":"autobyteus_agent_tools","output":{"OkayOutput":"echoed"}}}
+1.331 . session/update {"sessionUpdate":"tool_call","toolCallId":"call4","title":"Execute `exit 3`","kind":"execute","status":"completed","content":[{"type":"content","content":{"type":"text","text":""}}],"rawInput":{"command":"exit 3"},"rawOutput":{"type":"Bash","output":[],"output_for_prompt":"","exit_code":3,"command":"exit 3","truncated":false,"signal":null,"timed_out":false,"description":null,"current_dir":"/private/tmp/ab882s/w4","output_file":"","total_bytes":0},"_meta":{"x.ai/tool":{"version":1,"name":"run_terminal_command","kind":"execute","namespace":"grok_build","label":"Run Command","read_only":false}}}
+1.331 . session/update {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}
+1.331 . session/update {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"hello"},"_meta":{"messageId":"<id>","modelId":"grok-4.7","promptIndex":1}}
+1.331 . session/update {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}
+1.333 . _x.ai/session_notification {"sessionUpdate":"background_tasks","tasks":[]}
+1.346   MCP POST initialize ""
+1.352   MCP POST notifications/initialized ""
+1.353 session open ok
+1.354 SESSION <id>
+1.367   MCP GET  ""
+1.377   MCP POST tools/list ""
+1.377 PROMPT sent
+1.377 . _x.ai/mcp_initialized 
+1.386 . session/update available_commands_update
+1.430 . _x.ai/queue/changed 
+1.430 . _x.ai/sessions/changed 
+1.449 . _x.ai/session_notification {"sessionUpdate":"auto_compact_started","tokens_used":120,"context_window":256000,"percentage":0,"reason":"Compacting to fit the context window","no_estimate":true}
+1.451   MODEL POST /v1/responses model grok-4.7 stream true tools 0 ours [] mentions echo true
+1.493 . _x.ai/session_notification {"sessionUpdate":"auto_compact_completed","tokens_before":120,"tokens_after":120,"summary_preview":null}
+1.505 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"<id>","stop_reason":"end_turn","elapsed_ms":116}
+1.505 . _x.ai/session/prompt_complete 
+1.505 . _x.ai/queue/changed 
+1.506 . _x.ai/sessions/changed 
+1.506 prompt result {"stopReason":"end_turn","_meta":{"sessionId":"<id>","requestId":"<id>","promptId":"<id>","totalTokens":0,"modelId":"grok-4.7"}}
+2.390 exit 143

@@ -117,8 +117,10 @@
               <dd class="min-w-0 truncate text-slate-800" :title="runtimeName">{{ runtimeName }}</dd>
               <dt class="text-slate-500">{{ $t('shell.tokenUsage.priceStatus') }}</dt>
               <dd><span :class="statusClass(primarySummary.apiCostStatus)">{{ formatStatus(primarySummary.apiCostStatus) }}</span></dd>
-              <dt class="text-slate-500">{{ $t('shell.tokenUsage.usageReports') }}</dt>
-              <dd class="tabular-nums text-slate-800" :title="t('shell.tokenUsage.usageReportsTooltip')">{{ t('shell.tokenUsage.usageReportsValue', { count: formatInteger(primarySummary.usageReportCount) }) }}</dd>
+              <template v-if="primarySummary.usageReportCount > 0">
+                <dt class="text-slate-500">{{ $t('shell.tokenUsage.usageReports') }}</dt>
+                <dd class="tabular-nums text-slate-800" :title="t('shell.tokenUsage.usageReportsTooltip')">{{ t('shell.tokenUsage.usageReportsValue', { count: formatInteger(primarySummary.usageReportCount) }) }}</dd>
+              </template>
               <template v-if="primarySummary.missingPriceDimensions.length > 0">
                 <dt class="text-slate-500">{{ $t('shell.tokenUsage.missingPriceDimensions') }}</dt>
                 <dd class="text-slate-800">{{ primarySummary.missingPriceDimensions.join(', ') }}</dd>

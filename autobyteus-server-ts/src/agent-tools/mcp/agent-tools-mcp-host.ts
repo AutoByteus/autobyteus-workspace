@@ -1,3 +1,4 @@
+import { AgentToolsMcpToolListReads } from "./agent-tools-mcp-tool-list-reads.js";
 import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.js";
 import type { LoggingConfig } from "../../config/logging-config.js";
 import { AgentToolMcpCatalog } from "./agent-tool-mcp-catalog.js";
@@ -59,7 +60,9 @@ class DefaultAgentToolsMcpHost implements AgentToolsMcpHost {
         registry: defaultToolRegistry,
       }),
     });
+    const toolListReads = new AgentToolsMcpToolListReads();
     const dispatcher = new AgentToolsMcpMethodDispatcher({
+      toolListReads,
       catalog,
       toolExecutor: new AgentToolMcpToolExecutor({ catalog }),
       resultMapper: new AgentToolsMcpResultMapper(),
@@ -77,6 +80,7 @@ class DefaultAgentToolsMcpHost implements AgentToolsMcpHost {
       }),
     });
     this.sessionAuthorities = createAgentToolMcpSessionAuthorityFactory({
+      toolListReads,
       registry: this.registry,
       catalog,
       streams: this.streams,

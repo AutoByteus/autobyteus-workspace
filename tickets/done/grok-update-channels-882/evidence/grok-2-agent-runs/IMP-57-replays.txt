@@ -1,0 +1,19 @@
+IMP-57 Sun Dec 20 10:00:04 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 ca9b94df6b
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts --reporter=verbose
+Summary excerpt; full runner output local to /tmp/imp882-g2/IMP-57
+Case names filtered to fake-agent session replays.
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > shows a command and watched output after the input; neither a client echo nor an empty wake adds a note 61ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > keeps three goal turns distinct, answers a join before continuing and ignores a different end and duplicate signals 53ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > keeps the already-announced goal and its note when another message joins before the first answer 57ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > waits for the message sent into the gap after an input turn; Stop: false 57ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > waits for the message sent into the gap after an input turn; Stop: true 58ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > stops a goal and every joined prompt, with 0 messages 59ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > stops a goal and every joined prompt, with 1 messages 62ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > stops a goal and every joined prompt, with 2 messages 60ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > fails a input turn only when Grok's prompt ends after a refusal 54ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > fails a provider turn only when Grok's prompt ends after a refusal 57ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok self-started turns over ACP (AC-022, AC-024) > hands over a 1.x wake in one batch without cancelling it 50ms
+ Test Files  2 passed (2)
+      Tests  26 passed (26)
+   Duration  4.28s (transform 1.65s, setup 189ms, import 2.77s, tests 641ms, environment 0ms)
+exit=0

@@ -28,7 +28,7 @@ runtime".
 | `runtime-management/acp/` | ACP (neutral) | `AcpAgentProcess` (child spawn, Node↔Web stream bridge, stderr drain, exit, stop), `AcpClientConnection` (one `@agentclientprotocol/sdk` `ClientSideConnection` per process, `initialize` (90 s, `AGENT_START_TIMEOUT_MS`, the one start-up bound of every ACP agent) and the other short requests (30 s, `REQUEST_TIMEOUT_MS`; session opens keep 120 s, prompts have none), per-`sessionId` callback routing, an optional listener for notifications that carry no session (`onConnectionNotification`, used only by the discovery handshake; a run registers none, so connection-wide notifications stay dropped there), buffering for sessions still being opened; an inbound stage hands every notification to its session synchronously and in wire order, before a later frame, a response included, reaches the SDK: a `session/prompt` response can no longer overtake the notifications that preceded it), `AcpAgentCapabilities` (standard `initialize` fields + `requiredFor({restore, mcp})`), launch-profile contract, initialize-only discovery handshake, `acp-error-message.ts` |
 | `agent-execution/backends/acp/` | ACP (neutral) | `AcpAgentRunBackendFactory` (create/restore sequencing, rollback, start-time error conversion), `AcpAgentRunBackend`, `AcpAgentSession` (session state machine), `AcpPermissionBridge`, `AcpSessionUpdateConverter`, `AcpPromptBuilder`, session-profile contract |
 | `runtime-management/grok/` | Grok profile | Launch profile (command; run and discovery launches with the args and env below; on a relayed node the xAI provider relay: `GROK_XAI_API_BASE_URL` and the pass in `XAI_API_KEY` or `GROK_AUTH_PROVIDER_ACCESS_TOKEN`, see [Credential Proxy](./credential_proxy.md#provider-relays)), model normalization, and `GrokBuildCapability` (version/agent-mode probe, safe diagnostics) |
-| `agent-execution/backends/grok/` | Grok profile | Session profile (`_meta`, MCP entry, extension notifications), prompt signals (`grok-build-prompt-signals.ts`), tool projection, per-call usage, MCP readiness, `.grok/skills` materializer, factory binding |
+| `agent-execution/backends/grok/` | Grok profile | Session profile (`_meta`, MCP entry, extension notifications), prompt signals (`grok-build-prompt-signals.ts`), tool projection, call and turn usage, tool-list timeout, `.grok/skills` materializer, factory binding |
 | `llm-management/services/grok-build-model-catalog.ts` | Catalog | Handshake-based `ModelInfo[]` |
 
 Dependency rule: `backends/grok → backends/acp → runtime-management/acp →
@@ -44,9 +44,9 @@ modules.
 - **Command.** The runtime runs `grok` by default. Set `GROK_BUILD_COMMAND`
   to use a different command.
 - **Availability probe.** The probe runs `--version`, which must report
-  **1.0.41** or later by SemVer precedence (a prerelease such as
-  `1.0.41-rc.1` is below it), then checks `agent --help` for the required
-  agent-mode flags. Each command is bounded to 10 s (it starts Grok's binary, slow on a loaded machine), is
+  **1.0.48** or later by SemVer precedence (a prerelease such as
+  `1.0.48-rc.1` is below it), then checks `agent --help` for `stdio` and `--no-leader`.
+  Earlier builds can lose the instructions when the model changes. Each command is bounded to 10 s (it starts Grok's binary, slow on a loaded machine), is
   asynchronous, and opens no ACP
   session. A probe that runs past its bound is a time-out,
   `GROK_MODEL_DISCOVERY_TIMEOUT`, never `GROK_CLI_UNSUPPORTED`, and the log line
@@ -96,7 +96,7 @@ modules.
 Each run spawns its own process:
 
 ```text
-grok agent --no-leader --model <model> [--reasoning-effort <effort>] stdio
+grok agent --no-leader stdio
 ```
 
 The child inherits the server environment and adds `GROK_SUBAGENTS=0`,
@@ -138,13 +138,16 @@ used. Discovery and extension-request processes (models, billing) stay untrusted
 guidance stays intact. The system-instructions Activity records the exact
 string AutoByteus supplied.
 
-Spawning, `initialize`, opening (`new`, or restore by the agent's restore
-method), the config-option selection (none for Grok: model and effort are
-launch arguments) and the MCP readiness gate live in `AcpSessionLauncher`
-(`backends/acp/session/acp-session-launcher.ts`), shared by creation, restore
-and the reopen below. Every launch gets the run's composed instructions; Grok's
-launch ignores them, because it keeps the rules it got at `session/new`. The
-run's `AcpPreparationOwner` is the single holder of its launch, process,
+`AcpSessionLauncher` owns the sequence for a new run, restore and reopen.
+After opening the session it sends `session/set_config_option` for the
+model, then for the reasoning effort if the selected model offers any.
+The choices come from that model in the open answer's `models.availableModels`,
+with the same default as the model catalog. When the run names no effort or
+an unavailable one, the default replaces any previous effort. Grok refuses
+an unknown model and the start fails with its message. Neither choice is
+a launch argument.
+
+The run's `AcpPreparationOwner` is the single holder of its launch, process,
 connection and session: the launcher records each handle in it as soon as it
 exists, the backend reads them from it, and `AcpSessionLauncher.end` ends
 exactly what it holds then (session, then connection or process, then the
@@ -161,17 +164,19 @@ resume the run.", and the run stays active and idle with no runtime session unti
 the next turn start retries. See
 [Tool List Updates](./tool_list_updates.md).
 
-**MCP readiness gate.** The session waits up to
-15 s for `_x.ai/mcp/server_status{name:"autobyteus_agent_tools",
-status:"ready"}`. If the server is unavailable or the wait times out,
-activation fails with an error naming the server. Grok would otherwise
-continue silently without the team tools.
+**MCP readiness gate.** Before spawning the process the launcher asks the
+scoped tool server for the next successful `tools/list` for this run. A read
+during open counts; a read from before this launch does not. After setting
+model and effort it allows another 15 seconds. If the read is missing,
+`ACP_MCP_SERVER_NOT_READY` says Grok did not load its AutoByteus tools.
+If Grok exits the wait ends immediately. This works on both 1.x and 2.x,
+without relying on a vendor notification.
 
-**Restore.** Restore spawns a new process and requires a restore method; Grok
-offers `session/load`, which the shared layer prefers. It
-calls `session/load` with the stored `sessionId`, the same working
-directory, and a fresh MCP descriptor, then checks MCP readiness again. It
-does not inject the rules again, because they persist in the Grok session.
+**Restore.** A new process opens the stored session with `session/load`
+(preferred) or `session/resume`, the workspace directory and a fresh MCP
+descriptor. Every open supplies `_meta.rules` and `_meta.yoloMode` again,
+including when 2.x continues a 1.x conversation. Model, effort and the
+tool list are checked as for a new session.
 Grok replays history before the load response. Those `session/update` and
 usage frames are **dropped**, because UI history comes only from local raw
 traces. A load error or an id mismatch is terminal; there is no silent new
@@ -209,51 +214,46 @@ any → failed | closed
 
 ### Turns Grok starts itself
 
-When a background command of a Grok agent ends, Grok starts a turn of its own: it
-queues a prompt, runs it, and the agent acts on the completion, with no
-`session/prompt` from AutoByteus. The run shows that turn like a Claude run shows
-the turns the Claude CLI starts itself (autobyteus-517, GLOSSARY "Provider-started
-turn"):
+Grok can wake when a command ends, when it sees watched output, or to continue a
+goal. No client request opens that turn. A goal can produce many such turns.
 
-- **Signals.** `grok-build-prompt-signals.ts` reads two Grok notifications.
-  `_x.ai/queue/changed` with a non-empty `runningPromptId` means that prompt runs
-  now (`prompt_running`); its `runningText`, without Grok's `<system-reminder>`
-  wrapper, is the notice text. `_x.ai/session_notification` `turn_completed`
-  (`prompt_id`, `stop_reason`) ends a prompt (`prompt_completed`). A queue
-  without a running prompt says nothing.
-- **A provider turn.** In `ready`, `prompt_running` opens a turn the session
-  numbers itself (it has no client prompt): `TURN_STARTED` with `origin: "provider"`
-  (an input turn's has `origin: "input"`; autobyteus-695), then one
-  `SYSTEM_TASK_NOTIFICATION` (`sender_id: "system.grok_provider_turn"`) with Grok's
-  reminder text, for example `Background task "<id>" completed (exit code: 0)`, in
-  the same batch. The turn's reasoning, text, tool cards and per-call usage stream as
-  in any turn. It ends on its own `turn_completed`, whose `stop_reason` is classified
-  as for an input turn (see Turn end classification below). The run reads busy
-  for the whole turn.
-- **The notice is recorded.** `system.grok_provider_turn` is in the memory
-  recorder's allow-list of system notice senders, so the notice is in the run's
-  history after a reload, like Claude's background-task notice. Replayed history
-  of `session/load` still opens no turn: the session is `opening`, not `ready`.
-- **Held input.** A message sent during the turn waits for its end and is sent
-  after it (the session stays `prompting`). When the message's start was already
-  on its way as the turn opened, the backend refuses it undelivered
-  (`undeliveredRetryAsStart`; autobyteus-695): the message keeps its place, the
-  run's lifecycle (reconciled from the session's active turn) holds it, and it is
-  sent once that turn has ended, never failed.
-  See [Agent Execution](agent_execution.md) (input admission). Stop sends
-  `session/cancel` and ends the turn interrupted.
-- **A job that ends during an input turn.** Grok then ends the input prompt
-  (`turn_completed`), queues its own prompt, and only then answers the client's
-  `session/prompt`. The session marks the input prompt completed, remembers the
-  pending prompt (the latest wins) and, at the response, hands over in one batch:
-  the input turn's end, the provider turn's start and its notice. The session never
-  reads idle in between, so a held message stays held, is never failed, and no
-  second `session/prompt` goes out while one is outstanding.
-- **Not covered.** A prompt AutoByteus sends at the instant Grok wakes itself, and
-  provider content that arrives before the input prompt's response, are not
-  designed for (neither was produced by Grok in the probes). An SDK upgrade
-  reruns the connection's wire-order cases and the ACP suites: the inbound stage
-  replaces the SDK's own notification path.
+- **Identity.** The Grok profile reads `runningPromptId` from
+  `_x.ai/queue/changed` and `prompt_id` from the `turn_completed` update.
+  A client prompt has a bare UUID. Anything else is Grok's own. On 2.x the
+  running name can be `remote-turn-<uuid>` and the end
+  `task-completed-<call>#<uuid>` or `notifications-goal-<uuid>`. Match all
+  signals by the trailing UUID, or by the entire name if it has none. A
+  different end cannot close the running prompt.
+- **Notice.** An idle session opens a provider turn on Grok's own running
+  signal (`TURN_STARTED`, `origin: "provider"`). On 1.x the signal includes
+  `runningText`. On 2.x a text `user_message_chunk` follows, identified by
+  `params._meta.promptId`. Only a matching agent prompt gets a notice, once:
+  the reminder without its wrapper, “Continuing the goal: <objective>”,
+  “Background task: <title>” for a watched task, or otherwise the text as sent.
+  No text means no note. A client echo is never a note. Memory records this
+  `SYSTEM_TASK_NOTIFICATION` from `system.grok_provider_turn` for history.
+  Replayed history during `session/load` neither opens a turn nor adds a note.
+- **Joining.** While a provider turn runs, a new message is forwarded
+  immediately as another `session/prompt` in that turn. Grok answers it before
+  continuing a goal in a new turn. While an input turn runs, new messages wait
+  for its end; they can then join a provider turn or start their own. See
+  [input admission](agent_execution.md). Changed tools and their notice still
+  wait for a new input turn, when the session reopens.
+- **One end rule.** `AcpTurnPrompts` tracks unanswered messages and those
+  still waiting to run. The turn holds any Grok prompt that runs ahead of one
+  of these messages. It ends when all messages have answers and no Grok
+  prompt of that turn is running. An error answer counts as answered, not as
+  a message still waiting to run.
+- **Timing.** On 1.x, and sometimes for goals on 2.x, Grok announces its next
+  prompt after the last message ran but before its response. The session keeps
+  that prompt and its note for the next turn, publishing the end and new start
+  in one batch. If another message joins before the response, the announced
+  prompt and its note belong to the current turn instead. On 2.x a command
+  wake can also follow the response by 35–55 ms. A message sent in this gap
+  starts an input turn that can include both the wake and the message.
+- **Not covered.** Provider output for the next turn before the outstanding
+  response has not been observed. On SDK upgrade, rerun the wire-order cases
+  and ACP suites: the inbound stage replaces the SDK's own notification path.
 
 ## Turns, events, approvals, and interrupt
 
@@ -305,7 +305,8 @@ use the same projection, so an approval card matches its tool card.
 - Every permission request is always answered. On interrupt, close, or turn
   end, pending requests are answered `cancelled`.
 
-**Turn end classification.** The prompt result ends the turn as follows:
+**Turn end classification.** The last answer (or Grok's own prompt end) decides
+the outcome, except that a failure of any message fails the turn:
 
 | Prompt result | Turn outcome |
 | --- | --- |
@@ -318,15 +319,16 @@ use the same projection, so an approval card matches its tool card.
 A denial produces the fourth row because Grok ends its turn after
 `reject_once`.
 
-**Interrupt.** Interrupt answers pending permissions `cancelled` and sends
-`session/cancel`. The resulting `cancelled` stop ends the turn as
-interrupted, and the process and session stay usable. The live check
-measured 101 ms. The same holds for a turn Grok started itself: the `cancelled`
-`turn_completed` of its prompt ends it interrupted.
+**Interrupt.** Stop covers the whole turn, including joined messages. The
+session answers pending permissions `cancelled` and sends `session/cancel`.
+Grok stops only the current prompt, so the session sends it again for each
+new prompt in the same turn, not for repeats or the next turn. After an
+interruption the session stays usable. Grok does not continue a stopped
+goal on its own, but it can resume the goal after the next message.
 
 ## Token usage
 
-Grok reports usage per model call through
+Grok 1.x reports usage per model call through
 `_x.ai/session_notification{response_completed}`. Each such notification
 becomes one `TOKEN_USAGE_UPDATED` record with these fields:
 
@@ -341,11 +343,17 @@ uses the existing catalog path (`LLMFactory` pricing for `grok-4.7`), and the
 ≤200k and >200k tiers are chosen per request from that call's input plus
 cache. Grok's `costUsdTicks` stays only in `raw_usage_json`.
 
-Some usage data is deliberately left out:
+Empty responses do not establish per-call reporting. When the session
+has not reported a call with numbers (as observed on Grok 2.x), a positive
+`turn_completed.usage` produces one `grok_acp_turn` per prompt before the
+turn ends. Joined prompts share the turn ID but each has its own prompt ID
+in the usage key.
+Input includes cached tokens. This is not a single call or prompt: no
+call count, speed or context reading is inferred. A long turn can select
+a higher price tier than its individual calls would.
 
-- The prompt result and `turn_completed` totals are cross-check data only,
-  never ledger records. An aggregate turn record would select the wrong
-  price tier.
+- The prompt result is not recorded. Once call usage has been seen,
+  turn totals are ignored for the rest of that session.
 - Usage frames replayed during `session/load` are dropped.
 - A model call that an interrupt aborts in flight is not reported by Grok and
   cannot be recorded.
@@ -440,6 +448,10 @@ migrated.
 
 ## Validation
 
+- **Real versions.** `RUN_GROK_VERSIONS_E2E=1` exercises both real CLIs
+  against a local model. Use isolated temporary homes and an empty
+  environment with only the required tools and test gate. The release
+  smoke check requires both rows in addition to the signed-in checks.
 - **Default CI.** Unit suites replay sanitized real Grok 1.0.41 wire traffic
   from `tests/fixtures/grok-acp/*.jsonl` through the ACP layer and the Grok
   profile. Two e2e tests use the fake CLIs (`fake-acp-agent.mjs`,
@@ -451,7 +463,9 @@ migrated.
   (`grokProviderTurnScript`, the probes' recorded frame orders: a wake after an
   input turn, a job ending during an input turn including the hand-over gap, and
   a cancel of Grok's own prompt; notice, content, tool card, usage, end, memory
-  after a reload, held input). Both run through the real server at zero cost.
+  after a reload, joined input). Both run through the real server at zero cost.
+  The unit suite `acp-grok-turn-replay.test.ts` also scripts 2.x split notices,
+  successive goals, refusals and Stop with up to two joined messages.
 - **Opt-in live suite.**
   `tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts` runs only with
   `RUN_GROK_E2E=1` and a working `grok` command. It uses paid inference on

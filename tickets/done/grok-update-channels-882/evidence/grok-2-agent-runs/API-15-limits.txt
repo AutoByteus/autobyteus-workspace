@@ -1,0 +1,13 @@
+API-15a Sun Dec 20 08:41:46 UTC 2026 736c2e7357 Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts --reporter=verbose
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts > AvailableAgentRuntimesService > a failing or slow step gives its REQ-007 entry and the rest still arrives (AC-008) > Grok 2.x does not invent limits from missing or unrecognized plan data 1ms
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Duration  5.05s (transform 1.42s, setup 118ms, import 2.33s, tests 2.13s, environment 0ms)
+exit=0
+
+SR-014 updated DEC-016, after API-15a. NO signed-in turn executed this round. One authorized pre-merge attempt after rework (pre/post-read limits as directed; stop for near-quota, failures or unsafe conditions). Delivery must add the check to RELEASE.md alongside scripts/release_smoke.py as the signed-in 2.x gate, before each tag. A missing CLI, an unsuccessful command, a skipped row, no exact pass, or no marker means no tag and back to the Solution Designer.
+From autobyteus-server-ts, clean env, authorized sign-in and absolute GROK_BUILD_COMMAND per DEC-013/016, separate test data, no inherited provider key, GROK_DISABLE_AUTOUPDATER=1:
+  RUN_GROK_E2E=1 RUN_GROK_RELEASE_TURN=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts -t "checks one signed-in Grok 2.x instruction and turn total" --no-watch --maxWorkers=1
+Require 1 passed (the named case; unrelated live cases filtered) + GROK_RELEASE_TURN 2... marker matched, list_available_agents once, recorded = positive turn_completed total.
+The existing workspace-skill-links smoke row does not compare the ACP turn total. The new separate check does not authorize or configure an account.

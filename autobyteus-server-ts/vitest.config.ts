@@ -1,6 +1,12 @@
 import { defineConfig } from "vitest/config";
 import tsconfigPaths from "vite-tsconfig-paths";
 
+// Fail before global setup and before the worker strips *_API_KEY. The real-version suite supplies
+// its own local model, invented key and disposable installs; it must never inherit xAI login settings.
+if (process.env.RUN_GROK_VERSIONS_E2E === "1" && Object.keys(process.env).some(name => /^(XAI|GROK)_/i.test(name))) {
+  throw new Error("RUN_GROK_VERSIONS_E2E requires env -i without GROK_* or XAI_* variables.");
+}
+
 export default defineConfig({
   plugins: [tsconfigPaths({ projects: ["./tsconfig.json"] })],
   server: {

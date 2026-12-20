@@ -81,6 +81,27 @@ afterEach(async () => {
 });
 
 describe("AcpAgentSession provider-started turns (Grok Build, autobyteus-517)", () => {
+  it("applies an uncounted total before a self-started end, unless an earlier turn reported calls", async () => {
+    const total = ext("_x.ai/session_notification", { update: {
+      sessionUpdate: "turn_completed", prompt_id: WAKE, stop_reason: "end_turn",
+      usage: { inputTokens: 100, outputTokens: 20, totalTokens: 120, cachedReadTokens: 40 },
+    } });
+    for (const counted of [true, false]) {
+      const rows = inputTurn();
+      if (counted) rows.splice(2, 0, usage());
+      const harness = await start([...rows, running(WAKE, REMINDER), total]);
+      sendInput(harness);
+      await waitFor(() => ended(harness.events, providerTurnId(harness)));
+      const events = ofTurn(harness.events, providerTurnId(harness));
+      const reports = events.filter((event) => event.eventType === AgentRunEventType.TOKEN_USAGE_UPDATED);
+      expect(reports).toHaveLength(counted ? 0 : 1);
+      if (!counted) {
+        expect(reports[0]?.payload).toMatchObject({ ingestion_kind: "grok_acp_turn", reports_model_call: false });
+        expect(events.at(-1)?.eventType).toBe(AgentRunEventType.TURN_COMPLETED);
+      }
+    }
+  });
+
   it("opens a provider turn when Grok starts a prompt while idle: notice, content, tool card, usage, end (AC-001, probe 1)", async () => {
     // A finished tool's late update arrives before the wake, outside any turn: dropped (probe 1, frame 148).
     const harness = await start([...inputTurn(), toolDone("call-0"), ...providerTurn()]);
