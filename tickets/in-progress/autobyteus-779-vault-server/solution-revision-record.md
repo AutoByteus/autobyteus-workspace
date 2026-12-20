@@ -357,3 +357,9 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 ### Architecture review passed for SR-032 to SR-034 (2026-12-20)
 
 - `ARCH-REV-006`, Pass, 10/10; AR-013 resolved. The reviewer handed the delta to `/implementation_engineer`. Residual note accepted: while a run has a key problem, an `ERROR` with another cause also gets the key text; during a key problem the run can make no model call.
+
+## SR-035 (2026-12-20): refused starts, inputs and restores carry the key problem
+
+- Trigger: `/implementation_engineer`, IR-003, Design Impact (IMP-24, `43210188d3`): a team member starts on its first input and refuses by returning a result, not by throwing; its `readiness_failure` card becomes an `ERROR` without `key_problem`; the host service sends the refusal text as a rejected input; a reopen copies the restore error into `RUN_NOT_RESTORED`. All gave an application the owner's text.
+- Cause in the design: SR-032 to SR-034 traced sources one by one. Now one rule sits at the application boundary, and the key problem travels in three forms: on events (SR-034), on errors (`keyProblem` on the error or in its `cause` chain, `keyProblemOfError`), on refusal results (optional `keyProblem`, `AgentOperationResult` included).
+- Owners: `key-problem.ts` for all texts and `keyProblemOfError`; the member start (`configured-agent-execution-*`) adds the problem to its result and card; every application-facing place in `application-orchestration/services/` applies `applicationErrorText`. Intended behavior unchanged; owners keep the full text.

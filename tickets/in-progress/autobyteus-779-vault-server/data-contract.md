@@ -1,7 +1,7 @@
 # Data Contract: labelled keys, vault sharing, connected nodes, tests (autobyteus-779 part 2)
 
 - Status: `Validated` with prototypes (34 of 34 checks of C1 to C8; `https` on the node's own port with H-1 and H-2; C9 with A-1 and C-1; see [Validation](#validation)). The fields added later (`baseUrl`, `servingConfig`, `nodeName`, `lastUse`, C10 to C13) were walked through the use cases in `design-spec.md`; their first run is in the build
-- Solution revision: `SR-034` (C11: every `ERROR` of a run with a key problem; SR-033: what an application reads; SR-032: the failed turn's texts; SR-029: C1 and C2: who writes and reads; SR-028: C4, C6, C8, C11 and C13 after the architecture review; C9 and C13 new in SR-027; names on the screen only, DEC-021: "the Vault page" below is the Key Vault page)
+- Solution revision: `SR-035` (C11: errors and refusals carry the key problem too; SR-034: C11: every `ERROR` of a run with a key problem; SR-033: what an application reads; SR-032: the failed turn's texts; SR-029: C1 and C2: who writes and reads; SR-028: C4, C6, C8, C11 and C13 after the architecture review; C9 and C13 new in SR-027; names on the screen only, DEC-021: "the Vault page" below is the Key Vault page)
 - Approved requirements: `requirements-doc.md` (`Approved`, SR-005); the founder asked on 2026-12-19 for this
   contract first, then a prototype ("write down the data contract … then you validate whether this is possible").
 - Design rule: `DESIGN.md` rule 13 (contract first, prototype against the real dependencies);
@@ -360,7 +360,10 @@ An optional field beside the failed turn's `code` and `message`, on the wire and
 - **Every `ERROR` event of a run that has a key problem at that moment carries `key_problem` too**, with `message` = `keyProblemText`; diagnostic
   ones as well, because the native runtime reports a missing key as a diagnostic `ERROR` and fails the turn later (SR-034). So every reader of an
   `ERROR`, a team's too, can tell a key problem without parsing text. On the wire to team and Org windows it is the same optional field as on `TURN_FAILED`.
-- Both texts have one owner, `autobyteus-ts/src/secrets/key-problem.ts` (`keyProblemText`, `keyProblemTextForApplication`, and
+- **Errors and refusals carry it as well (SR-035)**, so no reader has to parse text: an error thrown for a key problem has `keyProblem` on itself or on
+  an error in its `cause` chain (`keyProblemOfError` finds it); a refused input or start result (`AgentOperationResult`, the start result of a team
+  member, the `REJECTED` input disposition) has an optional `keyProblem`; a member's `readiness_failure` card has it and its `ERROR` passes it on.
+- Both texts have one owner, `autobyteus-ts/src/secrets/key-problem.ts` (`keyProblemText`, `keyProblemTextForApplication`, `keyProblemOfError`, and
   `applicationErrorText(message, keyProblem)`: the application's text when there is a key problem, otherwise the message unchanged).
 - On the wire and in the record the field is named `key_problem`, is optional, and is present only when there is one. So every other failed turn looks as today.
 - **A start that is refused before there is a run** (no key when Codex or Grok starts) makes no failed turn and no record. The error's `message` is the same
