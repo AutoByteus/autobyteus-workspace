@@ -1,0 +1,9 @@
+# Implementation handoff · autobyteus-137 · tracked-imports-timeout
+
+## Test Impact Plan · before editing
+
+S = `autobyteus-server-ts`. Read repository and S instructions, DESIGN.md rules 11–12, TESTING.md test selection, machine load, isolation and rule 12, and TEST-CATALOG.md (unchanged since autobyteus-136). At `167906a658` the diff against `b2d014b1be` contains only ticket records. `pnpm test-catalog:files others` includes `S/tests/architecture/others/tracked-imports.test.ts`. Searched across tests for the case and checker; inspected the two cases, global settings and E7's file-local precedent.
+- **AC-001 / UC-001,002:** compare the exact test text with the base after removing only the local constant/comment and third argument. Keep the synchronous Python command, both cases' assertions and the ignored-file control's default limit. No process timeout (SR-003 option a).
+- **AC-002,004 / UC-001:** keep both cases in three consecutive runs, measuring each scan. Historical false reds and their phase diagnosis are in [E2–4](investigation-notes.md) and [SD-01](evidence/SD-01-measure.log); do not generate load. Use a temporary 1 ms mutation only on the scan case to check that the bound is active, then verify exact restoration. No duplicate test needed.
+- **AC-003 / UC-001,002:** `pnpm -C S test:unit` with default file scheduling, one heavy job at a time; the explicit whole-suite requirement checks real suite load. Measure the actual case, not the file total; compare failure identities with SD-01. Keep the control because it proves the checker detects a real untracked import, then accepts it after tracking.
+- **Project checks:** typechecks, catalog, licensing, artifact hygiene, cycle and secret gates. No runtime, shared harness, checker, script, dependency, contract or frontend change. No new API, E2E, build-only, conversation-order or live-provider coverage required for this local test setting. Use scratch data only.
