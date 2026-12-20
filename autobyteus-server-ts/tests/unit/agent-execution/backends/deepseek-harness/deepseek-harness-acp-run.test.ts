@@ -5,8 +5,7 @@ import { AgentDefinition } from "../../../../../src/agent-definition/domain/mode
 import type { AgentDefinitionService } from "../../../../../src/agent-definition/services/agent-definition-service.js";
 import type { SkillService } from "../../../../../src/skills/services/skill-service.js";
 import type {
-  AgentToolMcpRunSessionActivator,
-  AgentToolMcpRunSessionExposure,
+  AgentToolMcpRunSessionAuthority,
 } from "../../../../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunContext } from "../../../../../src/agent-execution/domain/agent-run-context.js";
@@ -77,6 +76,7 @@ const relayAccessStub = (options: { keyMissing?: boolean } = {}) => {
 const createFactory = (fixture: string, providerRelayAccess: ProviderRelayAccess | null) => {
   const recordFile = path.join(makeTestTempDir("dsh-record-"), "client.jsonl");
   const launches: AcpRunLaunchRequest[] = [];
+  const nextToolListRead = vi.fn(async () => {});
   const releases: Array<{ processExited: boolean }> = [];
   const processes: AcpAgentProcess[] = [];
   const spawn = AcpAgentProcess.spawn.bind(AcpAgentProcess);
@@ -101,7 +101,7 @@ const createFactory = (fixture: string, providerRelayAccess: ProviderRelayAccess
     }) } as unknown as AgentDefinitionService,
     skills: { resolveSkillScope: () => "CONFIGURED", resolveConfiguredSkillBindingsForAgent: () => [] } as unknown as SkillService,
     workspaces: { resolveWorkingDirectory: async () => makeTestTempDir("dsh-ws-") },
-    mcpSessions: { activateForRun: vi.fn(() => ({ kind: "active", descriptor: DESCRIPTOR })) } as unknown as AgentToolMcpRunSessionActivator & AgentToolMcpRunSessionExposure,
+    mcpSessions: { nextToolListRead, activateForRun: vi.fn(() => ({ kind: "active", descriptor: DESCRIPTOR })) } as unknown as AgentToolMcpRunSessionAuthority,
     skillMaterializer: {
       materializeConfiguredWorkspaceSkills: async () => ({ materializedSkills: [], effectiveRequests: [] }),
       cleanupMaterializedWorkspaceSkills: async () => undefined,
@@ -111,7 +111,7 @@ const createFactory = (fixture: string, providerRelayAccess: ProviderRelayAccess
   });
   const recorded = () => fs.existsSync(recordFile)
     ? fs.readFileSync(recordFile, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
-  return { factory, recorded, launches, releases, spawnSpy };
+  return { factory, recorded, launches, releases, spawnSpy, nextToolListRead };
 };
 
 const config = () => new AgentRunConfig({
@@ -141,14 +141,15 @@ describe("DeepSeek Harness on the shared ACP backend", () => {
 
   it("launches with the run's relay access and instructions, selects model and effort, and applies provider-call effects in the turn", async () => {
     const access = relayAccessStub();
-    const { factory, recorded, launches } = createFactory(writeCustomFixture(dshRunRows({ mode: "new" })), access);
+    const { factory, recorded, launches, nextToolListRead } = createFactory(writeCustomFixture(dshRunRows({ mode: "new" })), access);
     const backend = await factory.beginPreparation({ kind: "new", runId: "run-1", config: config() }).prepare();
     backends.push(backend);
 
     expect(access.prepareForRun).toHaveBeenCalledWith({ runId: "run-1", agentDefinitionId: "def-1" }, "deepseek", "deepseek_harness");
+    expect(nextToolListRead).not.toHaveBeenCalled();
     expect(launches).toHaveLength(1);
     expect(launches[0]).toMatchObject({
-      runId: "run-1", model: "deepseek-v4-flash", reasoningEffort: "max",
+      runId: "run-1",
       relayAccess: { baseUrl: "http://127.0.0.1:7/relay/deepseek", pass: "rp_test-pass", relayCredentialKind: "apiKey" },
     });
     expect(launches[0]!.instructions).toContain("Reviews code {name} literally.");

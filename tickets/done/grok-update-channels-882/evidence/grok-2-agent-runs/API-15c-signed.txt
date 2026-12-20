@@ -1,0 +1,28 @@
+API-15c · autobyteus-882 / 2026-12-20 12:05:13 UTC · Darwin arm64 · Node 22.23.1 · candidate 5a5f5f731b
+DEC-013 and SR-014 DEC-016. Single authorized pre-merge attempt consumed. DO NOT REPEAT. APIF-002.
+Working directory: autobyteus-server-ts in grok-2-agent-runs-882. Probes from disposable temp directory.
+Environment from env -i: HOME, USER and LOGNAME for Grok's own login; GROK_DISABLE_AUTOUPDATER=1,
+PATH=<node tools>:/usr/bin:/bin:/usr/sbin:/sbin, TMPDIR=<test temp>. No API keys, no test-vault selector.
+Python -I -B wrapper /private/tmp/882g2api/once.py: checks CLI reports major 2, captures only non-sensitive
+predicates and location; no transcript, prompts, credentials, account readings or raw provider output retained.
+Asserts valid planUsage period, complete answer, future reset, substantial headroom before the turn.
+1. node <ticket>/probes/grok-2-agent-runs/usage-limits-signed-in.mjs <absolute grok>
+2. From server, same clean env:
+GROK_BUILD_COMMAND=<absolute grok> RUN_GROK_RELEASE_TURN=1 RUN_GROK_E2E=1 GROK_RELEASE_IDENTIFY_SESSION=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts -t "checks one signed-in Grok 2.x instruction and turn total" --no-watch --maxWorkers=1
+3. Same probe immediately after, compare raw usedPercent with plain grok usage, not JSON.
+Sanitized wrapper output (session identifier, account labels and values omitted):
+Plan readable, generous quota before turn
+Turn exit: 1 one pass: False proof: False
+Failure locations {'180'}
+Usage still zero: True nondecreasing: True unchanged on-demand use: True
+plain usage success: True
+usage row: [period limit] matches: ['raw', 'fraction']
+Wrapper exit=1
+
+At line 180 the joined, trimmed text deltas did not equal the instruction-only nonce. The loop exits
+normally only on TURN_COMPLETED. Not evidence of which parts were understood: other text, no text,
+marker plus additional text and an omitted marker cannot be distinguished from the retained predicates.
+The subsequent tool and ledger assertions were NOT reached. No GROK_RELEASE_TURN proof.
+Raw and plain plan readings still cannot distinguish a fraction from a percent. U-3 remains before tag.
+No account or app settings changed. Test-only server/data cleaned; only the newly created CLI session left
+as directed. No access to existing sessions. No second turn or change to the assertion.

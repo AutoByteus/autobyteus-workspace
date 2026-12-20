@@ -1,0 +1,8 @@
+IMP-41 Sun Dec 20 08:02:38 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 364de51129
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-web test:nuxt stores/__tests__/token-usage/tokenUsageMeterStore.spec.ts --run --maxWorkers=1
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-41
+ ✓ stores/__tests__/token-usage/tokenUsageMeterStore.spec.ts (23 tests) 22ms
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Duration  7.02s (transform 3.95s, setup 6.36s, collect 169ms, tests 22ms, environment 195ms, prepare 115ms)
+exit=0

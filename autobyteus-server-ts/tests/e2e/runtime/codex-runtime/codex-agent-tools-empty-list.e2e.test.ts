@@ -1,3 +1,4 @@
+import { AgentToolsMcpToolListReads } from "../../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -42,6 +43,7 @@ const startEndpoint = async () => {
     }
   });
   const registry = new AgentToolMcpSessionRegistry();
+  const toolListReads = new AgentToolsMcpToolListReads();
   const streams = new AgentToolsMcpSessionStreams();
   const catalog = new AgentToolMcpCatalog({
     adapters: [{
@@ -57,6 +59,7 @@ const startEndpoint = async () => {
   await registerAgentToolsMcpRoutes(app, {
     registry,
     dispatcher: new AgentToolsMcpMethodDispatcher({
+      toolListReads,
       catalog,
       toolExecutor: new AgentToolMcpToolExecutor({ catalog }),
     }),
@@ -68,6 +71,7 @@ const startEndpoint = async () => {
   const address = app.server.address();
   if (!address || typeof address === "string") throw new Error("Expected a TCP port.");
   const service = new AgentToolMcpSessionService({
+    toolListReads,
     registry,
     catalog,
     streams,

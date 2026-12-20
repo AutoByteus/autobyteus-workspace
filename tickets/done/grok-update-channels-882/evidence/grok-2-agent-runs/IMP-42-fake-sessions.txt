@@ -1,0 +1,52 @@
+IMP-42 Sun Dec 20 08:03:37 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 364de51129
+bash /tmp/imp882-g2/clean python3 -B /tmp/imp882-g2/scripted_checks.py
+scripts/tests/fixtures/fake-grok-acp.mjs session/new tools/list + model,effort ok
+scripts/tests/fixtures/fake-grok-acp.mjs session/load tools/list + model,effort ok
+scripts/tests/fixtures/fake-grok-acp.mjs session/resume tools/list + model,effort ok
+autobyteus-server-ts/tests/fixtures/grok-acp/fake-grok-cli.mjs session/new tools/list + model,effort ok
+autobyteus-server-ts/tests/fixtures/grok-acp/fake-grok-cli.mjs session/load tools/list + model,effort ok
+autobyteus-server-ts/tests/fixtures/grok-acp/fake-grok-cli.mjs session/resume tools/list + model,effort ok
+recorded model selection x3
+exit=0
+
+Local harness (not a project test):
+import os, subprocess, json, pathlib, tempfile, select, threading, queue
+from http.server import BaseHTTPRequestHandler, HTTPServer
+seen=queue.Queue()
+class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        message=json.loads(self.rfile.read(int(self.headers['content-length'])))
+        seen.put((self.path,message['method']))
+        self.send_response(200); self.send_header('content-type','application/json'); self.end_headers()
+        self.wfile.write(b'{"jsonrpc":"2.0","id":1,"result":{"tools":[]}}')
+    def log_message(self,*a): pass
+with HTTPServer(('127.0.0.1',0),Handler) as server, tempfile.TemporaryDirectory() as d:
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    fixture=pathlib.Path(d)/'fake.jsonl'
+    methods=['session/new','session/load','session/resume']
+    with fixture.open('w') as f:
+        for i,m in enumerate(methods):
+            for dir,msg in [('out',dict(method=m,id=i)),('in',dict(id=i,result={'sessionId':'probe'}))]:
+                print(json.dumps(dict(dir=dir,msg=msg)),file=f)
+    for cli in ['scripts/tests/fixtures/fake-grok-acp.mjs','autobyteus-server-ts/tests/fixtures/grok-acp/fake-grok-cli.mjs']:
+        record=pathlib.Path(d)/'log'
+        with subprocess.Popen(['node',cli,'agent','--no-leader','stdio'],env={**os.environ,'FAKE_ACP_FIXTURE':str(fixture),'FAKE_ACP_RECORD':str(record)},stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as proc:
+            try:
+                def rpc(idx,method,**params):
+                    print(json.dumps(dict(jsonrpc="2.0",id=idx,method=method,params=params)),file=proc.stdin,flush=True)
+                    assert select.select([proc.stdout],[],[],5)[0]
+                    msg=json.loads(proc.stdout.readline());assert msg['id']==idx and 'result' in msg
+                for i,m in enumerate(methods):
+                    path='/'+m
+                    rpc(i,m,mcpServers=[dict(type='http',url=f'http://127.0.0.1:{server.server_port}'+path)])
+                    assert seen.get(timeout=5)==(path,'tools/list')
+                    rpc(i+10,'session/set_config_option',sessionId='probe',configId='model',value='grok-4.7')
+                    rpc(i+20,'session/set_config_option',sessionId='probe',configId='reasoning_effort',value='high')
+                    print(cli,m,'tools/list + model,effort ok')
+                if record.exists():
+                    assert sum(json.loads(line)['params'].get('value')=='grok-4.7' for line in record.read_text().splitlines())==3
+                    print('recorded model selection x3')
+                proc.stdin.close();assert proc.wait(timeout=5)==0
+            finally:
+                if proc.poll() is None: proc.kill()
+    server.shutdown()

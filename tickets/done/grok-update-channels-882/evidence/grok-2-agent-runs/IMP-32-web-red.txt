@@ -1,0 +1,16 @@
+IMP-32 Sun Dec 20 07:55:34 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 8bacc439cc
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-web test:nuxt components/settings/token-usage/analytics/__tests__/TokenUsageAnalyticsStates.spec.ts components/settings/token-usage/__tests__/TokenUsageCostBreakdown.spec.ts components/workspace/usage/__tests__/TokenUsageMeterPanel.spec.ts stores/__tests__/token-usage/tokenUsageMeterStore.spec.ts --run --maxWorkers=1
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-32
+ ✓ components/workspace/usage/__tests__/TokenUsageMeterPanel.spec.ts (24 tests) 204ms
+ ✓ stores/__tests__/token-usage/tokenUsageMeterStore.spec.ts (23 tests) 28ms
+ ✓ components/settings/token-usage/analytics/__tests__/TokenUsageAnalyticsStates.spec.ts (5 tests) 60ms
+ ❯ components/settings/token-usage/__tests__/TokenUsageCostBreakdown.spec.ts (4 tests | 1 failed) 33ms
+ FAIL  components/settings/token-usage/__tests__/TokenUsageCostBreakdown.spec.ts > TokenUsageCostBreakdown > keeps the cost details without claiming zero calls for turn totals
+AssertionError: expected 'Cost breakdownComplete estimateUsage …' to contain '2 usage reports'
+Expected: "2 usage reports"
+Received: "Cost breakdownComplete estimateUsage reportsInput breakdownTokensCostUncached / full-price input1,000$1.00Cache hits / discounted input2,000$0.2000Cache writes0price missingTotal input cost0price missingOutput breakdownTokensCostOutput tokens100$0.5000Thinking included plain0IncludedEstimated api cost0price missing"
+ ❯ components/settings/token-usage/__tests__/TokenUsageCostBreakdown.spec.ts:56:28
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 55 passed (56)
+   Duration  18.38s (transform 5.09s, setup 15.16s, collect 900ms, tests 325ms, environment 907ms, prepare 432ms)
+exit=1

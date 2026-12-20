@@ -1,3 +1,4 @@
+import { AgentToolsMcpToolListReads } from "../../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
 import fastify from "fastify";
 import { describe, expect, it, vi } from "vitest";
 import { buildAgentRunMessageSenderContext } from "../../../../src/agent-communication/domain/agent-run-message-sender.js";
@@ -96,12 +97,14 @@ describe("application-owned Agent Tools MCP routes", () => {
     );
     const capability = capabilityAssembly.complete(gateway);
     const registry = new AgentToolMcpSessionRegistry();
+    const toolListReads = new AgentToolsMcpToolListReads();
     const mcpCatalog = new AgentToolMcpCatalog({ adapters: [] });
     const app = fastify();
     const streams = new AgentToolsMcpSessionStreams();
     await registerAgentToolsMcpRoutes(app, {
       registry,
       dispatcher: new AgentToolsMcpMethodDispatcher({
+        toolListReads,
         catalog: mcpCatalog,
         toolExecutor: new AgentToolMcpToolExecutor({ catalog: mcpCatalog }),
       }),
@@ -110,6 +113,7 @@ describe("application-owned Agent Tools MCP routes", () => {
     });
     await app.ready();
     const authority = createAgentToolMcpSessionAuthorityFactory({
+      toolListReads,
       registry,
       catalog: mcpCatalog,
       streams,

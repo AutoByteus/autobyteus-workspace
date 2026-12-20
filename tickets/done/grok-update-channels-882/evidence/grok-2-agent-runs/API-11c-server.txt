@@ -1,0 +1,8 @@
+autobyteus-882 / API-REV-003 · Server setup
+cwd /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882; raw local output /private/tmp/882g2api/<id>. ANSI removed. Clean HOME and TMPDIR under that directory, PATH contains node/pnpm/npm/corepack and system binaries only.
+
+API-11c Sun Dec 20 10:13:18 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts build
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit=0

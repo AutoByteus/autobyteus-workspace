@@ -1,5 +1,5 @@
 import os from "node:os";
-import type { InitializeResponse, SessionConfigOption, SessionInfo } from "@agentclientprotocol/sdk";
+import { RequestError, type InitializeResponse, type SessionConfigOption, type SessionInfo } from "@agentclientprotocol/sdk";
 import { commandBound, deadlineCause, type ReadDeadline } from "../read-deadline.js";
 import type { AcpAgentLaunchProfile, AcpDiscoveryLaunchRequest, AcpLaunch } from "./acp-agent-launch-profile.js";
 import { AcpAgentProcess } from "./acp-agent-process.js";
@@ -118,19 +118,24 @@ export const runAcpDiscoveryHandshake = (
   }
 });
 
-/**
- * One agent extension request (an agent's own method, e.g. its billing) after `initialize`, on a short-lived process within the
- * same bound; the method name is sent as given. Starts no session, so it spends no tokens.
- */
+/** Try the next method only on JSON-RPC method-not-found, within the same process and deadline. */
 export const runAcpExtensionRequest = (
   profile: AcpAgentLaunchProfile,
-  method: string,
+  methods: readonly [string, ...string[]],
   options: AcpShortProcessOptions = {},
   relay: AcpDiscoveryLaunchRequest = NO_RELAY,
-): Promise<Record<string, unknown>> => withShortAcpProcess(profile, { ...TEMPORARY_PLACE, ...relay }, options, async (connection) => {
-  await connection.initialize();
-  return connection.extension(method, {});
-});
+): Promise<{ method: string; answer: Record<string, unknown> }> =>
+  withShortAcpProcess(profile, { ...TEMPORARY_PLACE, ...relay }, options, async (connection) => {
+    await connection.initialize();
+    for (const method of methods) {
+      try {
+        return { method, answer: await connection.extension(method, {}) };
+      } catch (error) {
+        if (!(error instanceof RequestError && error.code === -32601)) throw error;
+      }
+    }
+    throw new AcpDiscoveryError("failed", profile.agentLabel);
+  });
 
 const newestSession = (sessions: readonly SessionInfo[]): SessionInfo | null =>
   sessions.reduce<SessionInfo | null>((newest, session) =>

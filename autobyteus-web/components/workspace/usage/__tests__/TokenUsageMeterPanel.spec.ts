@@ -367,6 +367,23 @@ describe('TokenUsageMeterPanel', () => {
     expect(wrapper.get('[data-test="token-usage-primary"]').text()).not.toContain('haiku');
   });
 
+  it('shows a turn-only run with its model and cost but no prompt reading or reported calls', () => {
+    useAgentContextsStore().runs.set('run-1', buildAgentContext('run-1', 'Story Agent'));
+    upsertStandaloneRunSummary(useTokenUsageMeterStore(), buildSummary({
+      usageReportCount: 0, revision: 1, latestModelProvider: 'GROK', latestRuntimeKind: 'grok_build',
+      latestModelIdentifier: 'grok-4.7', latestPromptTokens: null, effectiveContextWindowTokens: null,
+      contextWindowUsagePercent: null,
+    }));
+    useAgentSelectionStore().setRunSelection('run-1', 'agent');
+    const wrapper = mountPanel();
+    const text = wrapper.get('[data-test="token-usage-primary"]').text();
+    expect(text).toContain('Gross input');
+    expect(text).toContain('grok-4.7');
+    expect(text).toContain('$0.0020');
+    expect(text).not.toContain('Latest prompt');
+    expect(text).not.toContain('Usage reports');
+  });
+
   it('renders the approved Token Meter hierarchy with server-owned component values', () => {
     const agentContextsStore = useAgentContextsStore();
     const selectionStore = useAgentSelectionStore();

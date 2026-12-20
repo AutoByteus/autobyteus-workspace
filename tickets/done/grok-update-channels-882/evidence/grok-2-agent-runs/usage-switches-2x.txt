@@ -1,0 +1,5 @@
+# 2.0.25, client capabilities `x.ai/generationTotals`, `x.ai/turnUsage`, `x.ai/loadSteps` on. Local stand-in, no account, 2026-12-20. One turn
+_x.ai/session_notification {"sessionUpdate":"turn_usage","usage":{"input_tokens":120,"output_tokens":40,"cache_read_input_tokens":80,"cache_creation_input_tokens":0,"reasoning_tokens":0}}
+_x.ai/session_notification {"sessionUpdate":"turn_completed","usage":{"inputTokens":200,"outputTokens":40,"totalTokens":240,"cachedReadTokens":80}}
+prompt result _meta gains "generation":{"tokens":40,"durationMs":203}
+# One more turn total, with the cached input taken out. No numbers per call

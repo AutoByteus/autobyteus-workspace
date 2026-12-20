@@ -1,0 +1,6 @@
+2.81 session/new ok
+2.84 _x.ai/mcp_initialized {"keys":["sessionId"],"ours":false}
+3.34 LIST 100 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready"}}
+4.04 LIST 101 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready"}}
+7.06 LIST 102 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready"}}
+10.68 LIST 103 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready"}}

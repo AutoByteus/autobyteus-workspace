@@ -1,0 +1,74 @@
+autobyteus-882 / API-REV-003 · GraphQL + WS selection, controls
+cwd /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882; raw local output /private/tmp/882g2api/<id>. ANSI removed. Clean HOME and TMPDIR under that directory, PATH contains node/pnpm/npm/corepack and system binaries only.
+
+API-13c Sun Dec 20 10:16:12 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts -t turns\ Grok\ starts\ itself --reporter=verbose
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > shows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003) 562ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > joins a message to Grok's own turn, and Stop cancels Grok's own turn (AC-022) 1875ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > holds during an input turn, then joins Grok's own turn at hand-over (AC-022) 1661ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > joins a message sent in the hand-over gap to Grok's own turn (AC-022) 3178ms
+ Test Files  1 passed (1)
+      Tests  4 passed | 7 skipped (11)
+   Duration  19.97s (transform 8.54s, setup 123ms, import 11.63s, tests 7.72s, environment 0ms)
+exit=0
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > shows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003) 562ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > joins a message to Grok's own turn, and Stop cancels Grok's own turn (AC-022) 1875ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > holds during an input turn, then joins Grok's own turn at hand-over (AC-022) 1661ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > joins a message sent in the hand-over gap to Grok's own turn (AC-022) 3178ms
+
+API-13a Sun Dec 20 10:16:33 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache bash -ec pnpm\ -C\ autobyteus-application-devkit\ build\;\ \(cd\ applications/brief-studio\ \&\&\ node\ ../../autobyteus-application-devkit/dist/cli.js\ pack\)\;\ node\ autobyteus-server-ts/scripts/integration-test-prerequisites.mjs\ check
+exit=1
+frontend-src/app.ts(1,34): error TS2307: Cannot find module '@autobyteus/application-frontend-sdk' or its corresponding type declarations.
+
+API-13d Sun Dec 20 10:16:41 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/integration/agent-tools/mcp/ tests/integration/application-backend/brief-studio-agent-tool-mcp tests/e2e/runtime/grok-runtime/grok-build-compaction-replay tests/e2e/runtime/grok-runtime/grok-build-runtime-replay tests/e2e/runtime/mcp-and-tool-lists/tool-list-reopen-failure tests/e2e/runtime/runtime-management/runtime-capability-graphql tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts tests/e2e/token-usage/token-usage-ledger-provider-semantics
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts (14 tests) 4502ms
+GROK_SLOW_INITIALIZE {"readMs":38136,"createMs":35123,"turnCompletedAfterCreateMs":54}
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts (11 tests) 85354ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts (25 tests) 2138ms
+ ✓ tests/e2e/token-usage/token-usage-ledger-provider-semantics.e2e.test.ts (3 tests) 161ms
+     × lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation 5ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts (3 tests) 3042ms
+     × fails the message with the plain message, touches no other run, and retries at the next message 1682ms
+ ✓ tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts (1 test) 73ms
+ ✓ tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts (3 tests) 133ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts (4 tests) 368ms
+ FAIL  tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts > Brief Studio production application Agent Tool through MCP > lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation
+AssertionError: promise rejected "Error: ENOENT: no such file or directory,… { …(4) }" instead of resolving
+Caused by: Error: ENOENT: no such file or directory, stat '/Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882/applications/brief-studio/dist/importable-package'
+ FAIL  tests/e2e/runtime/mcp-and-tool-lists/tool-list-reopen-failure.e2e.test.ts > Grok tool-list reopen failure (scripted ACP agent, real server) > fails the message with the plain message, touches no other run, and retries at the next message
+AssertionError: expected [ [ 'initialize', …(4) ] ] to deeply equal [ [ 'initialize', …(2) ] ]
+ Test Files  2 failed | 8 passed (10)
+      Tests  2 failed | 64 passed (66)
+   Duration  120.52s (transform 8.33s, setup 425ms, import 20.85s, tests 97.72s, environment 1ms)
+exit=1
+ FAIL  tests/e2e/runtime/mcp-and-tool-lists/tool-list-reopen-failure.e2e.test.ts > Grok tool-list reopen failure (scripted ACP agent, real server) > fails the message with the plain message, touches no other run, and retries at the next message
+AssertionError: expected [ [ 'initialize', …(4) ] ] to deeply equal [ [ 'initialize', …(2) ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "initialize",
+      "session/new",
++     "session/set_config_option",
++     "session/set_config_option",
+      "session/prompt",
+    ],
+  ]
+
+API-13a2 Sun Dec 20 10:26:21 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache bash -ec pnpm\ -C\ autobyteus-application-frontend-sdk\ build\;\ \(cd\ applications/brief-studio\ \&\&\ node\ ../../autobyteus-application-devkit/dist/cli.js\ pack\)\;\ node\ autobyteus-server-ts/scripts/integration-test-prerequisites.mjs\ check
+exit=0
+Integration test prerequisites are present.
+
+API-13d2 Sun Dec 20 10:26:24 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/integration/application-backend/brief-studio-agent-tool-mcp tests/e2e/runtime/mcp-and-tool-lists/tool-list-reopen-failure.e2e.test.ts --reporter=verbose
+ ✓ tests/e2e/runtime/mcp-and-tool-lists/tool-list-reopen-failure.e2e.test.ts > Grok tool-list reopen failure (scripted ACP agent, real server) > fails the message with the plain message, touches no other run, and retries at the next message 7038ms
+ ✓ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts > Brief Studio production application Agent Tool through MCP > lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation 177ms
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Duration  19.37s (transform 7.37s, setup 150ms, import 11.10s, tests 7.53s, environment 0ms)
+exit=0

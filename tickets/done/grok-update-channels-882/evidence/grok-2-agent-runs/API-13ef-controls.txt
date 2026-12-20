@@ -1,0 +1,63 @@
+autobyteus-882 / API-REV-003 · Other consumers; launch, switch and real DeepSeek Harness
+cwd /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882; raw local output /private/tmp/882g2api/<id>. ANSI removed. Clean HOME and TMPDIR under that directory, PATH contains node/pnpm/npm/corepack and system binaries only.
+
+API-13e Sun Dec 20 10:18:42 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/model-routing/model-routing-delegation tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server tests/e2e/projects/projects/delegated-copy-model-change tests/e2e/projects/projects/delegated-launch-config-defaults -t MR-02\ \|RS-06:\|RS-07:\|EX-01:\|DCM-006\|DCM-008\|in\ every\ root
+     × RS-07: a Grok start that fails after the switch became durable (the Grok process ends before the run is published) leaves a completed switch; the retry restores the Grok session and still carries the notice 6387ms
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (11 tests | 9 skipped) 17683ms
+ ✓ tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts (3 tests) 57935ms
+     × EX-01: Org members: a native target whose start fails after its instruction was written and is retried, and a Grok target; I-7 on both archived segments 120346ms
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (11 tests | 10 skipped) 4488ms
+ FAIL  tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server
+Error: Hook timed out in 60000ms.
+ FAIL  tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts > agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets > EX-01: Org members: a native target whose start fails after its instruction was written and is retried, and a Grok target; I-7 on both archive
+Error: Timed out: direct antigravity turn: turn end
+ FAIL  tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-07: a Grok start that fails after the switch became durable (the Grok process ends before the run is published) leaves a completed switch; the retry restores the Grok session
+AssertionError: the user is told: expected [ { …(11) } ] to deeply equal [ ObjectContaining{…} ]
+ Test Files  2 failed | 3 passed (5)
+      Tests  2 failed | 7 passed | 31 skipped (40)
+   Duration  299.29s (transform 7.12s, setup 250ms, import 13.45s, tests 284.77s, environment 0ms)
+exit=1
+     ✓ RS-06: Grok as the switch target: its captured instructions belong to the new file; a failed attempt leaves nothing behind and the retry completes  5203ms
+     ✓ DCM-006: Stop of a Team copy interrupts a member mid-turn and keeps its nested copy (a run of its own) and the PM and another copy running; a Team choice changes the default and each member keeps its own launch  12212ms
+     ✓ DCM-008: one member of a Team copy gets its own model: it resumes on it in the same conversation while its teammates keep theirs; with a Team choice in the same Save, the member's own choice wins  3574ms
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, one request with both choices (AC-001, AC-009, AC-012)  2826ms
+Error: Hook timed out in 60000ms.
+Error: Timed out: direct antigravity turn: turn end
+-     "message": StringContaining "publication failed after durable activation",
++     "message": "ACP_TRANSPORT_CLOSED: Grok Build stopped unexpectedly.",
++       "error_message": "ACP_TRANSPORT_CLOSED: Grok Build stopped unexpectedly.",
+Scripted endpoint only. dsh-cli:
+#!/bin/sh
+exec /private/tmp/882g2api/dsh/node_modules/.bin/node /private/tmp/882g2api/dsh/node_modules/.bin/dsh "$@"
+0.2.2-rc.1
+
+API-13f Sun Dec 20 10:23:42 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_DEEPSEEK_HARNESS_STANDALONE_E2E=1 RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 DEEPSEEK_HARNESS_COMMAND=/private/tmp/882g2api/dsh-cli pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts --no-watch --maxWorkers=1
+ ✓ tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts (6 tests) 41760ms
+ ✓ tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts (1 test) 4779ms
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Duration  57.53s (transform 7.84s, setup 177ms, import 10.25s, tests 46.54s, environment 0ms)
+exit=0
+RS-07: explicit model and effort barriers before exit. EX-01 temporary observer copy: see API-13e2-org.patch.
+
+API-13e2 Sun Dec 20 10:27:55 UTC 2026 22f7e061bf Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts tests/e2e/runtime/runtime-switch/api882-org.e2e.test.ts -t RS-07:\|EX-01:
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts (10 tests | 9 skipped) 18863ms
+ ✓ tests/e2e/runtime/runtime-switch/api882-org.e2e.test.ts (5 tests | 4 skipped) 17159ms
+ Test Files  2 passed (2)
+      Tests  2 passed | 13 skipped (15)
+   Duration  37.04s (transform 233ms, setup 150ms, import 307ms, tests 36.02s, environment 0ms)
+exit=0
+     ✓ RS-07: a Grok start that fails after the switch became durable (the Grok process ends before the run is published) leaves a completed switch; the retry restores the Grok session and still carries the notice  12183ms
+     ✓ EX-01: Org members: a native target whose start fails after its instruction was written and is retried, and a Grok target; I-7 on both archived segments  11555ms
+
+API-13e3 Sun Dec 20 11:52:49 UTC 2026 5a5f5f731b Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts -t EX-01:
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts (5 tests | 4 skipped) 18489ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Duration  19.32s (transform 139ms, setup 137ms, import 117ms, tests 18.49s, environment 0ms)
+exit=0
+     ✓ EX-01: Org members: a native target whose start fails after its instruction was written and is retried, and a Grok target; I-7 on both archived segments  11643ms

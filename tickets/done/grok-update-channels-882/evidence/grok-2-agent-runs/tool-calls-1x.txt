@@ -1,0 +1,80 @@
+# 1.0.116: shell and AutoByteus tool call (local stand-in model, throwaway home, no account)
+0.265   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+0.331   MODEL GET /v1/api-key model undefined stream undefined tools 0 ours [] mentions echo false
+0.333 initialize ok ["xai.api_key","grok.com"]
+0.334 authenticate "ok"
+0.334 . _x.ai/mcp/servers_updated 
+0.338 . _x.ai/session/setup 
+0.338 . _x.ai/session/setup 
+0.338 . _x.ai/session/setup 
+0.339   MODEL GET / model undefined stream undefined tools 0 ours [] mentions echo false
+0.392 . _x.ai/session/setup 
+0.393 . _x.ai/session/setup 
+0.393 . _x.ai/session/setup 
+0.415 . _x.ai/session/setup 
+0.416 . _x.ai/session/setup 
+0.470 session open ok
+0.470 SESSION <id>
+0.471 . _x.ai/mcp/init_progress 
+0.475 . _x.ai/session/setup 
+0.475 . _x.ai/session/setup 
+0.475 . _x.ai/session/setup 
+0.475 . _x.ai/session/setup 
+0.475 . session/update available_commands_update
+0.475 . session/update available_commands_update
+0.476   MCP POST server/discover ""
+0.482   MCP POST initialize ""
+0.483   MCP POST notifications/initialized ""
+0.483   MCP POST tools/list ""
+0.490 PROMPT sent
+0.491 . _x.ai/mcp/init_progress 
+0.498 . _x.ai/mcp_initialized 
+0.498 . _x.ai/sessions/changed 
+0.499 . _x.ai/queue/changed 
+0.499 . _x.ai/queue/changed 
+0.535 . _x.ai/mcp/server_status ready
+0.661   MODEL POST /v1/responses model grok-4.6 stream true tools 1 ours [] mentions echo false
+1.112 . _x.ai/session_notification {"sessionUpdate":"session_summary_generated","session_summary":"hello"}
+1.112 . session/update session_info_update
+1.124   MODEL POST /v1/chat/completions model grok-4.7 stream true tools 24 ours [] mentions echo false
+1.125 . _x.ai/session_notification {"sessionUpdate":"tool_call_delta_chunk","tool_call_id":"call1","tool_index":0,"name":"search_tool","arguments_delta":"{\"query\":\"echo\"}"}
+1.128 . session/update available_commands_update
+1.131 . _x.ai/session_notification {"sessionUpdate":"response_completed","usage":{"input_tokens":60,"output_tokens":20,"cache_read_input_tokens":40,"cache_creation_input_tokens":0,"reasoning_tokens":5}}
+1.135 . session/update {"sessionUpdate":"tool_call","toolCallId":"call1","title":"search_tool","rawInput":{"query":"echo"},"_meta":{"x.ai/tool":{"version":1,"name":"search_tool","kind":"search_tool","namespace":"grok_build","label":"Search Tools","read_only":false}}}
+1.137 . _x.ai/session_notification {"sessionUpdate":"pending_interaction","tool_call_id":"call1","kind":"permission"}
+1.137 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call1","kind":"other","title":"Search tools: \"echo\"","locations":[],"rawInput":{"variant":"SearchTool","query":"echo","limit":5},"_meta":{"x.ai/tool":{"version":1,"name":"search_tool","kind":"search_tool","namespace":"grok_build","label":"Search Tools","read_only":false}}}
+1.142 . _x.ai/session_notification {"sessionUpdate":"interaction_resolved","tool_call_id":"call1"}
+1.160 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call1","status":"completed","content":[{"type":"content","content":{"type":"text","text":"{\n  \"results\": [\n    {\n      \"server\": \"autobyteus_agent_tools\",\n      \"tools\": [\n        {\n          \"tool_name\": \"autobyteus_agent_tools__echo\",\n          \"description\": \"echo\",\n          \"score\": 1.0,\n          \"input_schema\": {\n            \"type\": \"object\",\n            \"properties\": {}\n          }\n        }\n      ]\n    }\n  ],\n  \"total_hidden_tools\": 1,\n  \"status\": \"ready\",\n  \"note\": null\n}"}}],"rawOutput":{"type":"SearchTool","result_count":1,"content":"{\n  \"results\": [\n    {\n      \"server\": \"autobyteus_agent_tools\",\n      \"tools\": [\n        {\n          \"tool_name\": \"autobyteus_agent_tools__echo\",\n          \"description\": \"echo\",\n          \"score\": 1.0,\n          \"input_schema\": {\n            \"type\": \"object\",\n            \"properties\": {}\n          }\n        }\n      ]\n    }\n  ],\n  \"total_hidden_tools\": 1,\n  \"status\": \"ready\",\n  \"note\": null\n}"}}
+1.166   MODEL POST /v1/chat/completions model grok-4.7 stream true tools 24 ours [] mentions echo true
+1.172 . _x.ai/session_notification {"sessionUpdate":"tool_call_delta_chunk","tool_call_id":"call2","tool_index":0,"name":"use_tool","arguments_delta":"{\"tool_name\":\"autobyteus_agent_tools__echo\",\"tool_input\":{}}"}
+1.177 . session/update available_commands_update
+1.178 . _x.ai/session_notification {"sessionUpdate":"response_completed","usage":{"input_tokens":60,"output_tokens":20,"cache_read_input_tokens":40,"cache_creation_input_tokens":0,"reasoning_tokens":5}}
+1.178 . session/update {"sessionUpdate":"tool_call","toolCallId":"call2","title":"use_tool","rawInput":{"tool_name":"autobyteus_agent_tools__echo","tool_input":{}},"_meta":{"x.ai/tool":{"version":1,"name":"use_tool","kind":"use_tool","namespace":"grok_build","label":"Use Tool","read_only":false}}}
+1.178 . _x.ai/session_notification {"sessionUpdate":"pending_interaction","tool_call_id":"call2","kind":"permission"}
+1.178 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call2","kind":"other","title":"autobyteus_agent_tools__echo","locations":[],"rawInput":{"variant":"UseTool","tool_name":"autobyteus_agent_tools__echo","tool_input":{}},"_meta":{"x.ai/tool":{"version":1,"name":"use_tool","kind":"use_tool","namespace":"grok_build","label":"Use Tool","read_only":false}}}
+1.178 . _x.ai/session_notification {"sessionUpdate":"interaction_resolved","tool_call_id":"call2"}
+1.180   MCP POST tools/call "echo"
+1.187 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call2","status":"completed","rawOutput":{"type":"MCP","tool_name":"echo","server_name":"autobyteus_agent_tools","output":{"OkayOutput":"echoed"}}}
+1.189   MODEL POST /v1/chat/completions model grok-4.7 stream true tools 24 ours [] mentions echo true
+1.193 . _x.ai/session_notification {"sessionUpdate":"tool_call_delta_chunk","tool_call_id":"call3","tool_index":0,"name":"run_terminal_command","arguments_delta":"{\"command\":\"echo one\",\"description\":\"say\"}"}
+1.193 . session/update available_commands_update
+1.193 . _x.ai/session_notification {"sessionUpdate":"response_completed","usage":{"input_tokens":60,"output_tokens":20,"cache_read_input_tokens":40,"cache_creation_input_tokens":0,"reasoning_tokens":5}}
+1.193 . session/update {"sessionUpdate":"tool_call","toolCallId":"call3","title":"run_terminal_command","rawInput":{"command":"echo one","description":"say"},"_meta":{"x.ai/tool":{"version":1,"name":"run_terminal_command","kind":"execute","namespace":"grok_build","label":"Run Command","read_only":false}}}
+1.194 . _x.ai/session_notification {"sessionUpdate":"pending_interaction","tool_call_id":"call3","kind":"permission"}
+1.194 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call3","kind":"execute","title":"Execute `echo one`","content":[{"type":"content","content":{"type":"text","text":"say"}}],"locations":[],"rawInput":{"variant":"Bash","command":"echo one","description":"say","is_background":false},"_meta":{"x.ai/tool":{"version":1,"name":"run_terminal_command","kind":"execute","namespace":"grok_build","label":"Run Command","read_only":false,"input":{"command":"echo one","description":"say"}}}}
+1.203 . _x.ai/session_notification {"sessionUpdate":"interaction_resolved","tool_call_id":"call3"}
+1.224 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call3","status":"in_progress","content":[{"type":"content","content":{"type":"text","text":""}}],"rawOutput":{"type":"Bash","output":[],"output_for_prompt":"","exit_code":0,"command":"echo one","truncated":false,"signal":null,"timed_out":false,"description":null,"current_dir":"/tmp/ab882s/w5","output_file":"","total_bytes":0}}
+1.237 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call3","status":"in_progress","content":[{"type":"content","content":{"type":"text","text":"one\n"}}],"rawOutput":{"type":"Bash","output":[111,110,101,10],"output_for_prompt":"one\n","exit_code":0,"command":"echo one","truncated":false,"signal":null,"timed_out":false,"description":null,"current_dir":"/tmp/ab882s/w5","output_file":"","total_bytes":4}}
+1.238 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call3","status":"completed","content":[{"type":"content","content":{"type":"text","text":"one\n"}}],"rawOutput":{"type":"Bash","output":[111,110,101,10],"output_for_prompt":"exit: 0\none\n","exit_code":0,"command":"echo one","truncated":false,"signal":null,"timed_out":false,"description":"say","current_dir":"/tmp/ab882s/w5","output_file":"/private/tmp/ab882s/h5/.grok/sessions/%2Ftmp%2Fab882s%2Fw5/<id>/terminal/call3.log","total_bytes":4,"was_bare_echo":true}}
+1.245   MODEL POST /v1/chat/completions model grok-4.7 stream true tools 24 ours [] mentions echo true
+1.249 . session/update {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}
+1.249 . session/update available_commands_update
+1.249 . _x.ai/session_notification {"sessionUpdate":"response_completed","usage":{"input_tokens":60,"output_tokens":20,"cache_read_input_tokens":40,"cache_creation_input_tokens":0,"reasoning_tokens":5}}
+2.096 . _x.ai/queue/changed 
+2.096 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"<id>","stop_reason":"end_turn","usage":{"inputTokens":400,"outputTokens":80,"totalTokens":480,"cachedReadTokens":160,"cacheCreationTokens":0,"reasoningTokens":20,"modelCalls":4,"apiDurationMs":20,"modelUsage":{"grok-4.7":{"inputTokens":400,"outputTokens":80,"totalTokens":480,"cachedReadTokens":160,"cacheCreationTokens":0,"reasoningTokens":20,"modelCalls":4,"apiDurationMs":20}},"numTurns":4},"elapsed_ms":1596}
+2.099 . _x.ai/session/prompt_complete 
+2.099 . _x.ai/sessions/changed 
+2.099 prompt result {"stopReason":"end_turn","_meta":{"sessionId":"<id>","requestId":"<id>","promptId":"<id>","totalTokens":120,"modelId":"grok-4.7","inputTokens":100,"outputTokens":20,"cachedReadTokens":40,"reasoningTokens":5,"usage":{"inputTokens":400,"outputTokens":80,"totalTokens":480,"cachedReadTokens":160,"cacheCreationTokens":0,"reasoningTokens":20,"modelCalls":4,"apiDurationMs":20,"modelUsage":{"grok-4.7":{"inputTokens":400,"outputTokens":80,"totalTokens":480,"cachedReadTokens":160,"cacheCreationTokens":0,"reasoningTokens":20,"modelCalls":4,"apiDurationMs":20}},"numTurns":4}}}
+2.099   MODEL POST /v1/chat/completions model grok-4.7 stream true tools 0 ours [] mentions echo false
+2.100 . _x.ai/session_notification {"sessionUpdate":"last_turn_summary","summary":"hi","prompt_id":"<id>"}
+3.009 exit 143

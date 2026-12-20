@@ -3,7 +3,7 @@
     <div class="mb-3 flex flex-wrap items-center gap-3">
       <span class="font-semibold text-slate-900">{{ $t('settings.components.settings.TokenUsageStatistics.costBreakdown') }}</span>
       <span :class="formatter.statusClass(aggregate.apiCostStatus)">{{ formatter.formatStatus(aggregate.apiCostStatus) }}</span>
-      <span class="text-slate-500">{{ $t('settings.components.settings.TokenUsageStatistics.usageReports', { count: aggregate.usageReportCount }) }}</span>
+      <span v-if="aggregate.usageReportCount > 0" class="text-slate-500">{{ $t('settings.components.settings.TokenUsageStatistics.usageReports', { count: aggregate.usageReportCount }) }}</span>
     </div>
     <div class="grid gap-4 md:grid-cols-2">
       <table class="min-w-full bg-white rounded border border-slate-100">

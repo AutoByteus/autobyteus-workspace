@@ -1,0 +1,51 @@
+autobyteus-882 / API-15d / SR-018 DEC-019 / CR-006
+2026-12-20 UTC, Darwin arm64. No account. No live gate. GROK_CONTROL reports only predicates, tool names and terminal states. No private data.
+Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882. Base for this round 5e5858a37d.
+Setup from root: pnpm -C autobyteus-server-ts prepare:shared (exit 0; runtime dependency verification OK). Existing generated Prisma client.
+All commands run via env -i HOME=$D/home TMPDIR=$D/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=$D/cache
+D=$(mktemp -d), mkdir "$D/home" "$D/tmp"; bin contains node/pnpm/npm/corepack only. CLI and Studio use additional disposable roots, invented key and loopback model.
+From autobyteus-server-ts: RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1
+with -t filters below. Skips are unselected cases, notably 1.x. Not a substitute for API-12i or release smoke.
+d1 12:16:50 exit 1 (in progress): denied is cancelled, not end_turn. After an empty answer the model was called again; the fixture had a default.
+d2 12:18:13 exit 1 (diagnostic): denied expectation fixed, answered empty again and counted requests. Even TURN_FAILED carries tool and token evidence.
+d3 12:19:42: both empty paths explicit. 'wrong ledger' adds one token to the HTTP result in the test only. Its false comparison must fail the turn proof.
+Final d3 exit=0, test tree 5a625fef26.
+
+API-15d1  -t 'release proof control'
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_CONTROL exact {"markerPresent":true,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+GROK_CONTROL before tool {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+GROK_CONTROL after marker {"markerPresent":true,"textBefore":false,"textAfter":true,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+GROK_CONTROL missing marker {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+GROK_CONTROL empty {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+GROK_CONTROL denied {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":[],"denied":["write_file"],"toolPassed":false,"totalEqual":true,"terminal":"TURN_COMPLETED","stopReason":"cancelled","passed":false}
+GROK_CONTROL no tool {"markerPresent":true,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":[],"denied":[],"toolPassed":false,"totalEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+GROK_CONTROL wrong ledger {"markerPresent":true,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":false,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+Test Files  1 failed (1)
+Tests  2 failed | 6 passed | 41 skipped (49)
+Duration  65.24s (transform 7.21s, setup 115ms, import 9.77s, tests 54.90s, environment 0ms)
+
+API-15d2  -t 'release proof control: (empty|denied)'
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_CONTROL empty {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"terminal":"TURN_FAILED","stopReason":"error","passed":false}
+Empty control agent requests 3
+GROK_CONTROL denied {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":[],"denied":["write_file"],"toolPassed":false,"totalEqual":true,"terminal":"TURN_COMPLETED","stopReason":"cancelled","passed":false}
+Test Files  1 failed (1)
+Tests  1 failed | 1 passed | 47 skipped (49)
+Duration  51.24s (transform 7.36s, setup 119ms, import 9.89s, tests 40.73s, environment 0ms)
+
+API-15d3  -t 'release proof control|Grok 2.x.*starts with AutoByteus tools'
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_AGENT 2.x instructions once; list_available_agents returned fixture; answer received
+GROK_CONTROL exact {"markerPresent":true,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+GROK_CONTROL before tool {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+GROK_CONTROL after marker {"markerPresent":true,"textBefore":false,"textAfter":true,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+GROK_CONTROL missing marker {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+GROK_CONTROL empty {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+GROK_CONTROL empty twice {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"noCallCount":true,"terminal":"TURN_FAILED","stopReason":"error","passed":false}
+GROK_CONTROL denied {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":[],"denied":["write_file"],"toolPassed":false,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"cancelled","passed":false}
+GROK_CONTROL no tool {"markerPresent":true,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":[],"denied":[],"toolPassed":false,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+GROK_CONTROL wrong ledger {"markerPresent":true,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":false,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+Test Files  1 passed (1)
+Tests  10 passed | 40 skipped (50)
+Duration  60.89s (transform 7.17s, setup 115ms, import 9.68s, tests 50.62s, environment 0ms)

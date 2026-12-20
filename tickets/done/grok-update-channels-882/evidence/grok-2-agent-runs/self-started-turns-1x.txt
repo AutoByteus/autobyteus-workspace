@@ -1,0 +1,293 @@
+# 1.0.116: turns Grok starts itself. probes/grok-2-agent-runs/self-started-turns.mjs, local stand-in model, throwaway homes, no account, 2026-12-20
+# Milliseconds since the start. U1, U2, ...: one label per uuid within a case. task_completed and task_backgrounded lines are shortened. Long texts are shortened, with the number of characters left out
+
+## after
+  1029 session/new ok
+  1846 >> session/prompt go
+  1920 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  1926 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2417    MODEL asked, answers sleep 2; echo job2 | reminders in the request: 0
+  2510 __x.ai/task_backgrounded
+  2516 tool completed [bg] sleep 2; echo job2 (cd74d469)
+  2534    MODEL asked, answers STARTED | reminders in the request: 0
+  2544 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  3654 queue/changed {"entries":[]}
+  3655 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  3660 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  3666 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  4551 queue/changed {"entries":[]}
+  4551 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 2; echo job2 | Duration: 2.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  4551 __x.ai/task_completed
+  4682    MODEL asked, answers SEEN | reminders in the request: 1
+  4690 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SEEN"}} {"paramsMeta":{"promptId":"task-completed-U2"}}
+  4962 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 11506 self-started turns announced: 1
+
+## during-answer
+   972 session/new ok
+  1896 >> session/prompt go
+  1921 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  1927 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2423    MODEL asked, answers sleep 1; echo job1 | reminders in the request: 0
+  2511 __x.ai/task_backgrounded
+  2517 tool completed [bg] sleep 1; echo job1 (f3c15fa8)
+  2535    MODEL asked, answers ANSWER | reminders in the request: 0
+  3600 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  3607 __x.ai/task_completed
+  6542 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"ANSWER"}} {"paramsMeta":{"promptId":"U1"}}
+  6739 queue/changed {"entries":[]}
+  6739 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  6739 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 1; echo job1 | Duration: 1.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  6739 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  6740 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  6806    MODEL asked, answers SEEN | reminders in the request: 1
+  6808 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SEEN"}} {"paramsMeta":{"promptId":"task-completed-U2"}}
+  6921 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 13445 self-started turns announced: 1
+
+## two
+  1032 session/new ok
+  1947 >> session/prompt go
+  1989 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  2008 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2471    MODEL asked, answers sleep 2; echo job2 | reminders in the request: 0
+  2537 __x.ai/task_backgrounded
+  2547 tool completed [bg] sleep 2; echo job2 (1c33db30)
+  2567    MODEL asked, answers sleep 2; echo job2 | reminders in the request: 0
+  2629 __x.ai/task_backgrounded
+  2642 tool completed [bg] sleep 2; echo job2 (f370f4af)
+  2673    MODEL asked, answers STARTED | reminders in the request: 0
+  2703 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  3806 queue/changed {"entries":[]}
+  3811 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":360,"otherKeys":["elapsed_ms"]}
+  3816 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  3816 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  4568 queue/changed {"entries":[]}
+  4572 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 2; echo job2 | Duration: 2.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  4572 __x.ai/task_completed
+  4663 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 2; echo job2 | Duration: 2.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  4667 __x.ai/task_completed
+  4750    MODEL asked, answers SEEN-1 | reminders in the request: 1
+  5156 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SEEN-1"}} {"paramsMeta":{"promptId":"task-completed-U2"}}
+  5239 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  5239 queue/changed {"entries":[],"runningPromptId":"task-completed-U4","runningText":"<system-reminder>\nBackground task \"U4\" completed (exit code: 0).\nDescription: sleep 2; echo job2 | Duration: 2.0s\nUse get_command_or_subagent_output(\"U4\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  5301    MODEL asked, answers SEEN-2 | reminders in the request: 2
+  5704 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SEEN-2"}} {"paramsMeta":{"promptId":"task-completed-U4"}}
+  5900 turn_completed {"prompt_id":"task-completed-U4","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 12447 self-started turns announced: 3
+
+## stop
+  1152 session/new ok
+  2085 >> session/prompt go
+  2132 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  2138 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2619    MODEL asked, answers sleep 2; echo job2 | reminders in the request: 0
+  2700 __x.ai/task_backgrounded
+  2719 tool completed [bg] sleep 2; echo job2 (6085b29e)
+  2746    MODEL asked, answers STARTED | reminders in the request: 0
+  2771 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  3660 queue/changed {"entries":[]}
+  3667 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  3670 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  3681 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  4756 queue/changed {"entries":[]}
+  4759 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 2; echo job2 | Duration: 2.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  4765 __x.ai/task_completed
+  4964    MODEL asked, answers NEVER | reminders in the request: 1
+  5761 >> session/cancel
+  5778 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"cancelled","otherKeys":["elapsed_ms"]}
+  9794 self-started turns announced: 1
+
+## next-at-once
+  1085 session/new ok
+  1903 >> session/prompt go
+  1922 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  1928 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2424    MODEL asked, answers sleep 1; echo job1 | reminders in the request: 0
+  2512 __x.ai/task_backgrounded
+  2518 tool completed [bg] sleep 1; echo job1 (881c1b68)
+  2536    MODEL asked, answers ANSWER | reminders in the request: 0
+  3599 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  3600 __x.ai/task_completed
+  5543 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"ANSWER"}} {"paramsMeta":{"promptId":"U1"}}
+  5796 queue/changed {"entries":[]}
+  5797 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  5801 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 1; echo job1 | Duration: 1.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  5801 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  5802 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  5806 >> session/prompt next
+  5819 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 1; echo job1 | Duration: 1.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  5952    MODEL asked, answers FIRST | reminders in the request: 1
+  6459 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"FIRST"}} {"paramsMeta":{"promptId":"task-completed-U2"}}
+  6538 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  6538 queue/changed {"entries":[],"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+  6672    MODEL asked, answers SECOND | reminders in the request: 1
+  7179 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SECOND"}} {"paramsMeta":{"promptId":"U4"}}
+  7346 queue/changed {"entries":[]}
+  7346 turn_completed {"prompt_id":"U4","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  7347 _x.ai/session/prompt_complete {"promptId":"U4","stopReason":"end_turn","agentResult":null}
+  7351 prompt response {"stopReason":"end_turn","promptId":"U4"}
+ 14046 self-started turns announced: 2
+
+## next-while-own
+  1093 session/new ok
+  2016 >> session/prompt go
+  2072 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  2080 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2602    MODEL asked, answers sleep 2; echo job2 | reminders in the request: 0
+  2680 __x.ai/task_backgrounded
+  2696 tool completed [bg] sleep 2; echo job2 (2b3d960a)
+  2723    MODEL asked, answers STARTED | reminders in the request: 0
+  2747 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  3683 queue/changed {"entries":[]}
+  3688 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  3702 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  3709 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  4697 queue/changed {"entries":[]}
+  4702 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 2; echo job2 | Duration: 2.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  4702 __x.ai/task_completed
+  4944    MODEL asked, answers FIRST | reminders in the request: 1
+  5706 >> session/prompt next
+  5726 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 2; echo job2 | Duration: 2.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  7949 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"FIRST"}} {"paramsMeta":{"promptId":"task-completed-U2"}}
+  8073 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  8073 queue/changed {"entries":[],"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+  8152    MODEL asked, answers SECOND | reminders in the request: 1
+  8655 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SECOND"}} {"paramsMeta":{"promptId":"U4"}}
+  8719 queue/changed {"entries":[]}
+  8719 turn_completed {"prompt_id":"U4","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  8719 _x.ai/session/prompt_complete {"promptId":"U4","stopReason":"end_turn","agentResult":null}
+  8720 prompt response {"stopReason":"end_turn","promptId":"U4"}
+ 15401 self-started turns announced: 2
+
+## next-then-stop
+  1267 session/new ok
+  2180 >> session/prompt go
+  2185 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  2192 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2335    MODEL asked, answers sleep 1; echo job1 | reminders in the request: 0
+  2360 __x.ai/task_backgrounded
+  2368 tool completed [bg] sleep 1; echo job1 (fc403d2e)
+  2370    MODEL asked, answers ANSWER | reminders in the request: 0
+  3396 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  3400 __x.ai/task_completed
+  5374 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"ANSWER"}} {"paramsMeta":{"promptId":"U1"}}
+  5804 queue/changed {"entries":[]}
+  5804 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  5809 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 1; echo job1 | Duration: 1.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  5809 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  5815 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  5818 >> session/prompt next
+  5825 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 1; echo job1 | Duration: 1.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  5943    MODEL asked, answers FIRST | reminders in the request: 1
+  6811 >> session/cancel
+  6815 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"cancelled","otherKeys":["elapsed_ms"]}
+  6815 queue/changed {"entries":[],"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+  6924    MODEL asked, answers SECOND | reminders in the request: 1
+ 10927 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SECOND"}} {"paramsMeta":{"promptId":"U4"}}
+ 11010 queue/changed {"entries":[]}
+ 11015 turn_completed {"prompt_id":"U4","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 11020 _x.ai/session/prompt_complete {"promptId":"U4","stopReason":"end_turn","agentResult":null}
+ 11021 prompt response {"stopReason":"end_turn","promptId":"U4"}
+ 17652 self-started turns announced: 2
+
+## next-stop-twice
+   665 session/new ok
+  1480 >> session/prompt go
+  1481 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  1482 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  1779    MODEL asked, answers sleep 1; echo job1 | reminders in the request: 0
+  1819 __x.ai/task_backgrounded
+  1824 tool completed [bg] sleep 1; echo job1 (0f02e75a)
+  1841    MODEL asked, answers ANSWER | reminders in the request: 0
+  2882 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2883 __x.ai/task_completed
+  4846 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"ANSWER"}} {"paramsMeta":{"promptId":"U1"}}
+  5400 queue/changed {"entries":[]}
+  5405 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  5405 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 1; echo job1 | Duration: 1.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  5412 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  5420 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  5420 >> session/prompt next
+  5440 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: sleep 1; echo job1 | Duration: 1.0s\nUse get_command_or_subagent_output(\"U2\") to see the full output.\n</system-reminder>","runningKind":"prompt"}
+  5674    MODEL asked, answers FIRST | reminders in the request: 1
+  6407 >> session/cancel
+  6409 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"cancelled","otherKeys":["elapsed_ms"]}
+  6413 queue/changed {"entries":[],"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+  6413 >> session/cancel again
+  6415 turn_completed {"prompt_id":"U4","stop_reason":"cancelled","otherKeys":["elapsed_ms"]}
+  6417 _x.ai/session/prompt_complete {"promptId":"U4","stopReason":"cancelled","agentResult":null,"cancellationCategory":"MidTurnAbort"}
+  6417 prompt response {"stopReason":"cancelled","promptId":"U4"}
+ 12935 self-started turns announced: 2
+
+## monitor
+  1282 session/new ok
+  2110 >> session/prompt go
+  2126 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  2127 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2604    MODEL asked, answers sleep 2; echo tick; sleep 2 | reminders in the request: 0
+  2673 _x.ai/task_backgrounded
+  2691 tool completed 
+  2699    MODEL asked, answers STARTED | reminders in the request: 0
+  2709 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  3370 queue/changed {"entries":[]}
+  3379 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  3386 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  3394 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  4725 queue/changed {"entries":[],"runningPromptId":"notifications-U4","runningText":"<monitor-event task_id=\"U2\">\n[tick watcher] tick\n</monitor-event>","runningKind":"prompt"}
+  4766    MODEL asked, answers SEEN-1 | reminders in the request: 0
+  4767 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SEEN-1"}} {"paramsMeta":{"promptId":"notifications-U4"}}
+  5361 turn_completed {"prompt_id":"notifications-U4","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  6798 queue/changed {"entries":[]}
+  6806 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nMonitor \"U2\" ended: [monitor ended: exited (code 0)].\nDescription: tick watcher | Duration: 4.1s\nUse get_command_or_subagent_output(\"U2\") for full output.\n\n</system-reminder>","runningKind":"prompt"}
+  6823 _x.ai/task_completed
+  7234    MODEL asked, answers SEEN-2 | reminders in the request: 0
+  7247 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SEEN-2"}} {"paramsMeta":{"promptId":"task-completed-U2"}}
+  9827 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+ 17497 self-started turns announced: 2
+
+## schedule
+   825 session/new ok
+  1638 >> session/prompt go
+  1644 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"go","position":0}]}
+  1644 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  1752    MODEL asked, answers scheduler_create | reminders in the request: 0
+  1771 tool completed 
+  1773    MODEL asked, answers STARTED | reminders in the request: 0
+  1785 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"STARTED"}} {"paramsMeta":{"promptId":"U1"}}
+  1986 queue/changed {"entries":[{"id":"U3","version":0,"kind":"prompt","text":"<system-reminder>\nScheduled task U4 (every 1 minute). Earlier iterations, if any, appear above.\nRun the task below. End with a short status: what changed or needs attention. The status is relayed to the main agent.\n\nIf this schedule is no longer relevant, run scheduler_delete(\"U4\"). If it is outdated, you can update it with scheduler_create(new_prompt, interval, \"U4\").\n</system-reminder>\n\nsay hi","position":0}]}
+  1986 queue/changed {"entries":[],"runningPromptId":"U3","runningText":"<system-reminder>\nScheduled task U4 (every 1 minute). Earlier iterations, if any, appear above.\nRun the task below. End with a short status: what changed or needs attention. The status is relayed to the main agent.\n\nIf this schedule is no longer relevant, run scheduler_delete(\"U4\"). If it is outdated, you can update it with scheduler_create(new_prompt, interval, \"U4\").\n</system-reminder>\n\nsay hi","runningKind":"prompt"}
+  1991 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system-reminder>\nScheduled task U4 (every 1 minute). Earlier iterations, if any, appear above.\nRun the task below. End with a short status: what changed or needs attention. The status is relayed to the main agent.\n\nIf this schedule is no longer relevant, run scheduler_delete(\"U4\"). If it is outdated, you can update it with scheduler_create(new_prompt, interval, \"U4\").\n</system-reminder>\n\nsay hi"},"_meta":{}} {"paramsMeta":{}}
+  2152    MODEL asked, answers RUN | reminders in the request: 0
+  2154 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"RUN"}} {"paramsMeta":{"promptId":"U3"}}
+  2323 queue/changed {"entries":[]}
+  2323 queue/changed {"entries":[]}
+  2324 turn_completed {"prompt_id":"U3","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  2329 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  2329 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  2329 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  2393 queue/changed {"entries":[]}
+  2393 queue/changed {"entries":[],"runningPromptId":"subagent-completed-U5","runningText":"<system-reminder>\nBackground subagent \"U5\" (general-purpose: \"loop: say hi (every 1 minute)\") completed successfully.\n=== Task U5 ===\nCommand: [subagent:general-purpose] loop: say hi (every 1 minute)\nStatus: completed\nDuration: 0.56s\nExit Code: 0\n\n=== Output ===\nRUN\n\n<subagent_meta>id=U5, tool_calls=0, turns=1, duration_ms=560</subagent_meta>\n\n<subagent_result>\nsubagent_id: U5\nTo continue this subagent's conversation, use resume_from=\"U5\".\n</subagent_result>\n\nCheck the subagent output using get_command_or_subagent_output(\"U5\"). If there are issues, proactively debug and fix them, do not just report it to the user.\nIf this schedule is no longer relevant, run scheduler_delete(\"U4\"). If it is outdated, you can update it with scheduler_create(new_prompt, interval, \"U4\").\n</system-reminder>","runningKind":"prompt"}
+  2473    MODEL asked, answers SEEN-1 | reminders in the request: 0
+  2473 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SEEN-1"}} {"paramsMeta":{"promptId":"subagent-completed-U5"}}
+  2533 turn_completed {"prompt_id":"subagent-completed-U5","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  9045 self-started turns announced: 1
+
+## goal-typed
+  1280 session/new ok
+  2201 >> session/prompt /goal finish the job
+  2236 queue/changed {"entries":[{"id":"U1","version":0,"kind":"prompt","text":"/goal finish the job","position":0}]}
+  2240 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"/goal finish the job","runningKind":"prompt"}
+  3715 queue/changed {"entries":[{"id":"U2","version":0,"kind":"prompt","text":"You are the Goal Plan Writer for the xAI Grok Build harness. You run ONCE at goal creation. Convert the objective into a structured plan that the implementer, the adversarial verifiers, and the classifier use as the single source of truth for \"what was supposed to happen\". The user never sees it — write for those readers, some of which run on small models: keep it short, concrete, and unambiguou [14436 more characters]","position":0}]}
+  3725 queue/changed {"entries":[],"runningPromptId":"U2","runningText":"You are the Goal Plan Writer for the xAI Grok Build harness. You run ONCE at goal creation. Convert the objective into a structured plan that the implementer, the adversarial verifiers, and the classifier use as the single source of truth for \"what was supposed to happen\". The user never sees it — write for those readers, some of which run on small models: keep it short, concrete, and unambiguou [14436 more characters]","runningKind":"prompt"}
+  3734 user_message_chunk {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"You are the Goal Plan Writer for the xAI Grok Build harness. You run ONCE at goal creation. Convert the objective into a structured plan that the implementer, the adversarial verifiers, and the classifier use as the single source of truth for \"what was supposed to happen\". The user never sees it — write for those readers, some of which run on small models: keep it short, concrete, and unambiguou [14440 more characters]"},"_meta":{}} {"paramsMeta":{}}
+  3973    MODEL asked, answers Done | reminders in the request: 0
+  4193 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Done"}} {"paramsMeta":{"promptId":"U2"}}
+  4360 queue/changed {"entries":[]}
+  4366 turn_completed {"prompt_id":"U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  4416 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Goal paused. No plan was produced. Retry with /goal resume."},"_meta":{"hostTurn":true}} {"paramsMeta":{"promptId":"U1"}}
+  4419 queue/changed {"entries":[]}
+  4427 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","otherKeys":["elapsed_ms"]}
+  4431 _x.ai/session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+  4435 prompt response {"stopReason":"end_turn","promptId":"U1"}
+ 11010 self-started turns announced: 0

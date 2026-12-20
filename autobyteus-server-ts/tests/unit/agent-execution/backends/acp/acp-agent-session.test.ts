@@ -224,6 +224,22 @@ describe("AcpAgentSession over recorded Grok traffic", () => {
     expect(fs.readFileSync(recordFile, "utf8")).toContain('"optionId":"allow-once"');
   });
 
+  it("starts with no counted calls after restore and uses only the turn total", async () => {
+    const load = readFixture("load");
+    const sessionId = fixtureSessionId("load");
+    const prompt = load.findIndex(({ msg }) => msg.method === "session/prompt");
+    expect(prompt).toBeGreaterThan(0);
+    const turn = readFixture("turn-total");
+    for (const { msg } of turn) if (msg.params) msg.params.sessionId = sessionId;
+    const harness = track(createSessionHarness({ fixture: writeCustomFixture([...load.slice(0, prompt), ...turn]) }));
+    await harness.connection.initialize();
+    await harness.session.openLoad({ sessionId, cwd: os.tmpdir(), mcpServers: [] });
+    await runTurn(harness);
+    expect(usageEvents(harness.events)).toMatchObject([{ payload: {
+      ingestion_kind: "grok_acp_turn", reported_total_tokens: 240, latest_prompt_tokens: null, reports_model_call: false,
+    } }]);
+  });
+
   it("discards history replayed by session/load and resumes the same session (AC-006)", async () => {
     const harness = track(createSessionHarness({ fixture: fixturePath("load") }));
     await harness.connection.initialize();
@@ -253,33 +269,28 @@ describe("AcpAgentSession over recorded Grok traffic", () => {
     expect(await harness.session.cancel("turn-1")).toBe(false);
   });
 
-  it("waits for Agent Tools MCP readiness, including status buffered before session/new returns", async () => {
-    const rows = handshakeRows();
-    const responseIndex = rows.findIndex((row) => row.dir === "in" && row.msg.result?.sessionId);
-    const status = (name: string, value: string): FixtureRow => ({ dir: "in", msg: {
-      jsonrpc: "2.0", method: "_x.ai/mcp/server_status", params: { sessionId: sessionIdOf(), name, status: value, reason: "x" } } });
-    const early = [...rows.slice(0, responseIndex), status("autobyteus_agent_tools", "ready"), ...rows.slice(responseIndex)];
-    const harness = track(createSessionHarness({ fixture: writeCustomFixture(early) }));
-    await openNew(harness);
-    await expect(harness.session.awaitMcpServerReady({ serverName: "autobyteus_agent_tools", timeoutMs: 1_000 })).resolves.toBeUndefined();
-  });
-
-  it("fails activation explicitly when the MCP server is unavailable (AC-005 alternate)", async () => {
-    const unavailable = [...handshakeRows(), { dir: "in" as const, msg: {
-      jsonrpc: "2.0", method: "_x.ai/mcp/server_status",
-      params: { sessionId: sessionIdOf(), name: "autobyteus_agent_tools", status: "unavailable", reason: "handshake_failed", detail: "secret http://127.0.0.1" } } }];
-    const harness = track(createSessionHarness({ fixture: writeCustomFixture(unavailable) }));
-    await openNew(harness);
-    const error = await harness.session.awaitMcpServerReady({ serverName: "autobyteus_agent_tools", timeoutMs: 2_000 }).catch((caught) => caught as Error);
-    expect(error.message).toContain("'autobyteus_agent_tools' unavailable");
-    expect(error.message).not.toContain("127.0.0.1");
-  });
-
-  it("times out MCP readiness when the agent never reports the server", async () => {
+  it("accepts a tool list read after open, and times out an absent read", async () => {
     const harness = track(createSessionHarness({ fixture: fixturePath("handshake") }));
     await openNew(harness);
-    await expect(harness.session.awaitMcpServerReady({ serverName: "autobyteus_agent_tools", timeoutMs: 50 }))
-      .rejects.toThrow("ACP_MCP_SERVER_NOT_READY");
+    let resolve!: () => void;
+    const read = new Promise<void>((done) => { resolve = done; });
+    const waiting = harness.session.awaitToolListRead(read, 15_000);
+    resolve();
+    await waiting;
+    await expect(harness.session.awaitToolListRead(new Promise(() => {}), 50))
+      .rejects.toThrow("ACP_MCP_SERVER_NOT_READY: Fake Agent did not load its AutoByteus tools within 0.05 seconds.");
+  });
+
+  it("ends the wait on session close or process exit, not the 15 second timeout", async () => {
+    for (const closeSession of [true, false]) {
+      const harness = track(createSessionHarness({ fixture: fixturePath("handshake") }));
+      await openNew(harness);
+      const waiting = harness.session.awaitToolListRead(new Promise(() => {}), 15_000);
+      const rejected = expect(waiting).rejects.toThrow(closeSession ? "ACP_SESSION_CLOSED" : "stopped unexpectedly");
+      if (closeSession) harness.session.close();
+      else await harness.connection.close();
+      await rejected;
+    }
   });
 
   it("turns an agent exit mid-turn into an interrupted turn plus a runtime error (QR-006)", async () => {

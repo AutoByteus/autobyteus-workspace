@@ -1,0 +1,7 @@
+# 1.0.116: API key, _x.ai/billing and session/new (local stand-in model, throwaway home, no account)
+ HTTP GET /v1/models auth Bearer fake
+ HTTP GET /v1/api-key auth Bearer fake
+auth methods ["xai.api_key","grok.com"] loadSession true http true models in initialize 1
+billing {"code":-32000,"message":"Authentication required","data":"Authentication required to fetch billing data"}
+ HTTP GET / auth -
+session/new "ok"

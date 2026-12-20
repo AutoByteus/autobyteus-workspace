@@ -1,0 +1,26 @@
+# Which model and reasoning effort reach the model (local stand-in, no account). Chosen: grok-4.5, effort low; Grok default: high
+== 1.0.116, new session, launch argument --reasoning-effort low
+REQUEST /v1/responses model grok-4.5 reasoning {"effort":"low","summary":"concise"}
+== 2.0.25, new session, launch argument --reasoning-effort low
+ERR warning: --reasoning-effort has no effect on Grok's background service
+REQUEST /v1/responses model grok-4.5 reasoning {"summary":"concise","effort":"high"}
+== 1.0.116, new session, session option reasoning_effort
+CURRENT [["model","grok-4.5"],["reasoning_effort","high"]]
+set {"configOptions":[{"id":"model","name":"Model","category":"model","type":"select","currentValue":"grok-4.5","options":[{"value":"grok-4.7","name":"grok-4.7"},{"value":"grok-4.5","name":"grok-4.5"}]},{"id":"reasoning_effort","name":"Reasoning Effort","categ
+REQUEST /v1/responses model grok-4.5 reasoning {"effort":"low","summary":"concise"}
+== 2.0.25, new session, session option reasoning_effort
+CURRENT [["model","grok-4.5"],["reasoning_effort","high"]]
+set {"configOptions":[{"id":"model","name":"Model","category":"model","type":"select","currentValue":"grok-4.5","options":[{"value":"grok-4.7","name":"grok-4.7"},{"value":"grok-4.5","name":"grok-4.5"}]},{"id":"reasoning_effort","name":"Reasoning Effort","categ
+REQUEST /v1/responses model grok-4.5 reasoning {"summary":"concise","effort":"low"}
+== 1.0.116 session on 1.0.116, restored, session option
+CURRENT [["model","grok-4.5"],["reasoning_effort","low"]]
+set {"configOptions":[{"id":"model","name":"Model","category":"model","type":"select","currentValue":"grok-4.5","options":[{"value":"grok-4.7","name":"grok-4.7"},{"value":"grok-4.5","name":"grok-4.5"}]},{"id":"reasoning_effort","name":"Reasoning Effort","categ
+REQUEST /v1/responses model grok-4.5 reasoning {"effort":"low","summary":"concise"}
+== 2.0.25 session on 2.0.25, restored, session option
+CURRENT [["model","grok-4.5"],["reasoning_effort","low"]]
+set {"configOptions":[{"id":"model","name":"Model","category":"model","type":"select","currentValue":"grok-4.5","options":[{"value":"grok-4.7","name":"grok-4.7"},{"value":"grok-4.5","name":"grok-4.5"}]},{"id":"reasoning_effort","name":"Reasoning Effort","categ
+REQUEST /v1/responses model grok-4.5 reasoning {"summary":"concise","effort":"low"}
+== 1.0.116 session on 2.0.25, restored, session option
+CURRENT [["model","grok-4.5"],["reasoning_effort","low"]]
+set {"configOptions":[{"id":"model","name":"Model","category":"model","type":"select","currentValue":"grok-4.5","options":[{"value":"grok-4.7","name":"grok-4.7"},{"value":"grok-4.5","name":"grok-4.5"}]},{"id":"reasoning_effort","name":"Reasoning Effort","categ
+REQUEST /v1/responses model grok-4.5 reasoning {"summary":"concise","effort":"low"}

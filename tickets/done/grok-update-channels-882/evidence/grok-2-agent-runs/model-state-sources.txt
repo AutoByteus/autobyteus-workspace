@@ -1,0 +1,28 @@
+# model-state-sources.mjs, 2026-12-20, through @agentclientprotocol/sdk 1.5.0, local stand-in, no account. model, supports efforts, efforts (* = default)
+#### grok 1.0.48 (b94d5072c95f)
+  initialize _meta.modelState [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]]
+  session/new models [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]] options [["model","grok-4.7"],["reasoning_effort","high"]]
+  session/load models [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]]
+  session/resume models [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]]
+  set reasoning_effort low -> [["model","grok-4.7"],["reasoning_effort","low"]]
+  set model grok-4.5 -> [["model","grok-4.5"],["reasoning_effort","low"]]
+  set reasoning_effort medium -> [["model","grok-4.5"],["reasoning_effort","medium"]]
+  REQUEST model grok-4.5 reasoning {"effort":"medium","summary":"concise"}
+#### grok 1.0.116 (d45bc0d81417)
+  initialize _meta.modelState [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]]
+  session/new models [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]] options [["model","grok-4.7"],["reasoning_effort","high"]]
+  session/load models [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]]
+  session/resume models [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]]
+  set reasoning_effort low -> [["model","grok-4.7"],["reasoning_effort","low"]]
+  set model grok-4.5 -> [["model","grok-4.5"],["reasoning_effort","low"]]
+  set reasoning_effort medium -> [["model","grok-4.5"],["reasoning_effort","medium"]]
+  REQUEST model grok-4.5 reasoning {"effort":"medium","summary":"concise"}
+#### grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+  initialize _meta.modelState [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]]
+  session/new models [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]] options [["model","grok-4.7"],["reasoning_effort","high"]]
+  session/load models [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]]
+  session/resume models [["grok-4.7",true,"low|high*"],["grok-4.5",true,"low|medium*|high"],["grok-plain",null,""]]
+  set reasoning_effort low -> [["model","grok-4.7"],["reasoning_effort","low"]]
+  set model grok-4.5 -> [["model","grok-4.5"],["reasoning_effort","low"]]
+  set reasoning_effort medium -> [["model","grok-4.5"],["reasoning_effort","medium"]]
+  REQUEST model grok-4.5 reasoning {"summary":"concise","effort":"medium"}

@@ -1,5 +1,6 @@
 import importlib.util
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -17,7 +18,7 @@ SERVER_DIR = Path("/repo/autobyteus-server-ts")
 
 def case_title(case) -> str:
     """A realistic full test title that contains the required substring."""
-    return f"{case.title} (suffix)"
+    return case.title if case.suite == MODULE.GROK_SUITE else f"{case.title} (suffix)"
 
 
 def report_for(cases, status="passed", overrides=None, extra=None):
@@ -61,8 +62,8 @@ def failures(rows):
 class RequiredCasesTest(unittest.TestCase):
     def test_covers_every_runtime(self) -> None:
         runtimes = {case.runtime for case in MODULE.REQUIRED_CASES}
-        self.assertEqual(runtimes, {"claude", "codex", "grok", "antigravity", "autobyteus"})
-        self.assertEqual(len(MODULE.REQUIRED_CASES), 13)
+        self.assertEqual(runtimes, {"claude", "codex", "grok", "antigravity", "autobyteus", "Grok 1.x", "Grok 2.x"})
+        self.assertEqual(len(MODULE.REQUIRED_CASES), 15)
 
     def test_titles_exist_in_the_suites(self) -> None:
         for case in MODULE.REQUIRED_CASES:
@@ -171,6 +172,41 @@ class EnvironmentTest(unittest.TestCase):
                                "ANTIGRAVITY_CLI_COMMAND": str(MODULE.AGY_FIXTURE)})
         native = MODULE.step_environment(MODULE.STEPS[2], self.SHELL, "/tmp/home")
         self.assertEqual(native, {"PATH": "/bin", "TMPDIR": "/tmp/x", "HOME": "/tmp/home"})
+
+
+    def test_real_versions_use_only_the_disposable_home_and_gate(self) -> None:
+        env = MODULE.step_environment(MODULE.STEPS[-1], dict(self.SHELL, GROK_BUILD_COMMAND="other", XAI_API_KEY="test"), "/tmp/g")
+        self.assertEqual(env, {"PATH": "/bin", "TMPDIR": "/tmp/g", "HOME": "/tmp/g", "RUN_GROK_VERSIONS_E2E": "1"})
+
+
+class GrokVersionsTest(unittest.TestCase):
+    def test_one_case_per_line_and_no_skips_even_on_extra_cases(self) -> None:
+        cases = MODULE.REQUIRED_CASES
+        one, two = [case for case in cases if case.suite == MODULE.GROK_SUITE]
+        for scenario in ([c for c in cases if c != two], [*cases, one]):
+            self.assertTrue(failures(evaluate(report_for(scenario))))
+        extra = [(MODULE.GROK_SUITE, {"title": "cross-version restore", "status": "pending"})]
+        self.assertTrue(failures(evaluate(report_for(cases, extra=extra))))
+
+    def test_reads_version_of_live_override_without_using_an_installed_cli(self) -> None:
+        fake = SCRIPTS_DIR / "tests" / "fixtures" / "fake-grok-acp.mjs"
+        with tempfile.TemporaryDirectory() as home:
+            self.assertEqual(MODULE.installed_grok_version(str(fake), home), "1.0.48")
+            self.assertIsNone(MODULE.installed_grok_version(str(Path(home) / "missing"), home))
+
+    def test_requires_verified_versions_on_every_grok_row(self) -> None:
+        rows = evaluate(report_for(MODULE.REQUIRED_CASES))
+        one = '\x1b[32mGROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}\x1b[0m\n'
+        two = 'GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}\n'
+        labelled = MODULE.grok_version_rows(rows, "2.0.26", one + two)
+        self.assertFalse(failures(labelled))
+        for name, version in [("grok", "2.0.26"), ("Grok 1.x", "1.0.116"), ("Grok 2.x", "2.0.25")]:
+            for row in labelled:
+                if row.runtime == name:
+                    self.assertIn(version, row.scenario)
+        for output in (one, two, one + one + two, one + two.replace("2.0.25", "1.0.25")):
+            self.assertTrue(failures(MODULE.grok_version_rows(rows, "1.0.116", output)))
+        self.assertTrue(failures(MODULE.grok_version_rows(rows, None, one + two)))
 
 
 class SummaryTest(unittest.TestCase):

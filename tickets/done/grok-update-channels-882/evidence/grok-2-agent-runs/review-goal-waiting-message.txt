@@ -1,0 +1,46 @@
+# Architecture review, round 6: a message the user sends while a goal runs, through the real AutoByteus server. 2026-12-20
+# Real Grok 2.0.25, local stand-in model, throwaway home, no account, Mac with load 5 to 14. Prototype of SR-016 (name rule, which prompt an input turn follows, repeated cancel)
+# in a throwaway clone of 908fa3303c: probes/grok-2-agent-runs/review-goal-waiting-message.patch (its last test is the second measurement below).
+
+## One goal, message sent in the middle of a goal's turn (3 runs; milliseconds; lines of run 2, the one that missed)
+run 1: sent in the next gap. run 3: sent in the next gap. run 2:
+  2657 user sends the message
+  3198 grok ended notifications-goal-665…
+  3204 grok runs remote-turn-c75214db…   (6 ms later; our message was not sent yet, so it stays held)
+  3966 grok ended notifications-goal-c75…
+  3987 session/prompt sent: the user's message   (21 ms later)
+  3993 grok runs remote-turn-71799dc0…
+  4028 grok runs 875aef33…: the user's message
+
+## Long goal, 25 messages, each sent 0.35 to 0.65 s after the one before
+PROBE 23192 RESULT messages sent 25 goal turns missed before each [3,0,0,0,0,1,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] ms from turn end to our send [11,13,17,19,14,21,6,17,17,16,13,19,18,16,16,17,20,16,17,17,18,17,18,14,13] ms from turn end to Grok's next turn while waiting [7,6,6,14,7,6,16,6,6,6,5,7] still waiting false 1 turns 40
+
+## Long goal, each message sent only after three goal turns in a row (the normal case)
+PROBE 49034 RESULT messages sent 17 goal turns missed before each [0,3,3,1,0,0,1,1,0,1,1,34,1,0,0,0,1] ms from turn end to our send [18,18,17,12,8,8,6,7,6,8,21,11,10,12,12,12,11] ms from turn end to Grok's next turn while waiting [5,7,7,11,6,6,6,5,4,5,10,2,0,1,1,0,1,2,1,1,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,1,0,1,1,1,4,3,4,3,3,3] still waiting true 0 turns 118
+
+## Names of the client's prompt on other accepted paths (self-started-turns.mjs; U = a bare uuid)
+### 1.0.48, the oldest accepted Grok: after
+  1302 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  1853 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  1853 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  3564 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: 
+  3875 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+### 1.0.48: next-at-once
+  1207 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2358 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  4472 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240,"otherKeys":["elapsed_ms"]}
+  4472 queue/changed {"entries":[],"runningPromptId":"task-completed-U2","runningText":"<system-reminder>\nBackground task \"U2\" completed (exit code: 0).\nDescription: 
+  4472 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  4482 queue/changed {"entries":[{"id":"U4","version":0,"kind":"prompt","text":"next","position":0}],"runningPromptId":"task-completed-U2","runningText":"<system-reminder
+  5286 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  5287 queue/changed {"entries":[],"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+  6011 turn_completed {"prompt_id":"U4","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+  6011 prompt response {"stopReason":"end_turn","promptId":"U4"}
+### 1.0.116: /compact (the stand-in gives no summary)
+  1201 queue/changed {"entries":[],"runningPromptId":"U1","runningText":"/compact","runningKind":"prompt"}
+  7845 turn_completed {"prompt_id":"U1","stop_reason":"error","otherKeys":["agent_result","error","elapsed_ms"]}
+  7846 prompt response {"code":-32603,"message":"Internal error","data":{"kind":"compact_failed","message":"degenerate summary (4 chars for ~1857 input tokens)"}}
+### 2.0.25: /compact
+  2876 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"command"}
+  2888 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","otherKeys":["elapsed_ms"]}
+  2895 prompt response {"stopReason":"end_turn","promptId":"U1"}

@@ -1,0 +1,25 @@
+IMP-48 Sun Dec 20 08:49:37 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 b45ba86821
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-48
+ ❯ tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts (4 tests | 1 failed) 3094ms
+ ❯ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts (22 tests | 6 failed) 13ms
+ FAIL  tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts > Grok usage limits over ACP > requests account usage on the same connection only for method-not-found
+AssertionError: promise rejected "UsageLimitsUnreadableError: the answer wa… { reason: '…' }" instead of resolving
+ ❯ tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts:80:63
+ ❯ tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts:80:5
+ FAIL  tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts > usage-limit parsers (recorded answers) > Grok 2.x: one weekly limit, whole percent left and an epoch-millisecond reset (AC-025)
+UsageLimitsUnreadableError: the answer was not in the expected form
+ ❯ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts:125:12
+ FAIL  tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts > usage-limit parsers (recorded answers) > Grok 2.x: monthly plan at 0% 100 used, with pay-as-you-go enabled
+ FAIL  tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts > usage-limit parsers (recorded answers) > Grok 2.x: monthly plan at 99.5% 0 used, with pay-as-you-go enabled
+ FAIL  tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts > usage-limit parsers (recorded answers) > Grok 2.x: monthly plan at 100% 0 used, with pay-as-you-go enabled
+ FAIL  tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts > usage-limit parsers (recorded answers) > Grok 2.x: monthly plan at 101% 0 used, with pay-as-you-go enabled
+UsageLimitsUnreadableError: the answer was not in the expected form
+ ❯ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts:138:12
+ FAIL  tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts > usage-limit parsers (recorded answers) > drops plans, credits, spend and vendor texts: only names, percentages, times and scopes remain (REQ-004)
+UsageLimitsUnreadableError: the answer was not in the expected form
+ ❯ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts:166:7
+ Test Files  2 failed (2)
+      Tests  7 failed | 19 passed (26)
+   Duration  6.29s (transform 1.43s, setup 164ms, import 2.41s, tests 3.11s, environment 0ms)
+exit=1

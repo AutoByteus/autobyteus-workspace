@@ -120,7 +120,7 @@ describe("Grok tool-list reopen failure (scripted ACP agent, real server)", () =
       `exec "${process.execPath}" "${FAKE_GROK_SCRIPT}" "$@"`,
       "",
     ].join("\n"), { mode: 0o755 });
-    for (const [key, value] of Object.entries({ GROK_BUILD_COMMAND: path.join(grokDir, "grok"), FAKE_ACP_REPORT_MCP_READY: "1" })) {
+    for (const [key, value] of Object.entries({ GROK_BUILD_COMMAND: path.join(grokDir, "grok") })) {
       savedEnv.set(key, process.env[key]);
       process.env[key] = value;
     }
@@ -149,9 +149,12 @@ describe("Grok tool-list reopen failure (scripted ACP agent, real server)", () =
     const a = await startRun("a", changing);
     const b = await startRun("b", other);
 
+    // This model has effort options: both selections precede a prompt, even on restore (AC-031).
+    const configured = (open: "new" | "load") => ["initialize", "session/" + open,
+      "session/set_config_option", "session/set_config_option", "session/prompt"];
     const first = await send(a, "List the files.");
     expect(shownFailures(first)).toEqual([]);
-    expect(await processesOf(a)).toEqual([["initialize", "session/new", "session/prompt"]]);
+    expect(await processesOf(a)).toEqual([configured("new")]);
 
     // The tool list changes; the next message must reopen the session, and that reopen fails.
     await graphql(`mutation($input:UpdateAgentDefinitionInput!){updateAgentDefinition(input:$input){id}}`,
@@ -165,20 +168,20 @@ describe("Grok tool-list reopen failure (scripted ACP agent, real server)", () =
       { code: expect.stringMatching(/^(RUNTIME_SESSION_REOPEN_FAILED|RUNTIME_REJECTED)$/), message: expect.stringMatching(REOPEN_FAILED) },
     ]);
     // Not sent: the reopen process stopped before `session/load`, and no process got a prompt.
-    expect(await processesOf(a)).toEqual([["initialize", "session/new", "session/prompt"], ["initialize"]]);
+    expect(await processesOf(a)).toEqual([configured("new"), ["initialize"]]);
     expect(notices((await conversation(a.runId)).slice(beforeFailure))).toEqual([]);
 
     // The other run is not touched: its first message goes to its own first process.
     const otherTurn = await send(b, "List the files.");
     expect(shownFailures(otherTurn)).toEqual([]);
-    expect(await processesOf(b)).toEqual([["initialize", "session/new", "session/prompt"]]);
+    expect(await processesOf(b)).toEqual([configured("new")]);
 
     // The next message retries the reopen; the session is loaded and the message is sent with the notice.
     const beforeRetry = (await conversation(a.runId)).length;
     const retried = await send(a, "Use the new tool now.");
     expect(shownFailures(retried)).toEqual([]);
     expect(await processesOf(a)).toEqual([
-      ["initialize", "session/new", "session/prompt"], ["initialize"], ["initialize", "session/load", "session/prompt"],
+      configured("new"), ["initialize"], configured("load"),
     ]);
     const afterRetry = (await conversation(a.runId)).slice(beforeRetry);
     expect(notices(afterRetry).map((entry) => entry.content).join("\n")).toContain(`Now available: ${BETA}.`);

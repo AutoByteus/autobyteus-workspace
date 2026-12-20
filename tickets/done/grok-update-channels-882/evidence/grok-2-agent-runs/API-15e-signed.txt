@@ -1,0 +1,19 @@
+API-15e / DEC-019 approved d3e4092c83 / Grok 2.x single signed-in turn. 2026-12-20 UTC, Darwin arm64.
+Workspace: /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882. Test code 5a625fef26 + type-only 7856706ec3.
+Preparation: clean pnpm -C autobyteus-server-ts prepare:shared succeeded. Dedicated temporary server data, workspace and temp directory.
+One-attempt runner: env -i HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" PATH=<node-tools>:/usr/bin:/bin:/usr/sbin:/sbin TMPDIR=<temp> GROK_DISABLE_AUTOUPDATER=1 python3 -I -B once.py
+No keys, credential access, config edits, or reading prior sessions. Uses existing CLI login. Raw subprocess streams in memory only. Do not retry.
+1. Verify installed Grok 2.x. node <ticket>/probes/grok-2-agent-runs/usage-limits-signed-in.mjs <absolute grok> from temporary directory.
+Require complete plan, active reset, generous quota even with the two possible scales. Exclusive reservation before dispatch.
+2. In autobyteus-server-ts only, add GROK_BUILD_COMMAND=<absolute grok> RUN_GROK_RELEASE_TURN=1 RUN_GROK_E2E=1
+node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts -t 'checks one signed-in Grok 2.x instruction and turn total' --no-watch --maxWorkers=1 --retry=0
+3. Same plan read on exit; compare raw usage with plain grok usage, not JSON. No account values, reply, arguments, or session ID retained.
+Sun Dec 20 12:28:25 UTC 2026
+Plan readable; generous headroom confirmed.
+Vitest exit: 0 one selected test passed: True one proof: True
+GROK_RELEASE_TURN 2.0.25 {"markerPresent": true, "textBefore": true, "textAfter": false, "otherText": true, "toolPassed": true, "totalEqual": true, "noCallCount": true, "passed": true, "toolNames": ["list_available_agents"], "denied": [], "terminal": "TURN_COMPLETED", "stopReason": "end_turn"}
+Post-read complete; still zero: False nondecreasing: True on-demand unchanged: True
+Plain usage succeeded: True
+Plan row compatible scales: ['raw']
+runner exit=0
+Sun Dec 20 12:29:29 UTC 2026

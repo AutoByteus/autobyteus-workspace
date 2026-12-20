@@ -58,10 +58,10 @@ const normalizedStatus = (status: string): TokenUsageApiCostStatus => (
 const mergeStatus = (
   current: TokenUsageApiCostStatus,
   next: string,
-  priorReportCount: number,
+  hasPriorUsage: boolean,
 ): TokenUsageApiCostStatus => {
   const normalized = normalizedStatus(next);
-  if (priorReportCount === 0) return normalized;
+  if (!hasPriorUsage) return normalized;
   return current === normalized ? current : 'mixed';
 };
 
@@ -97,7 +97,8 @@ const applyPersistedEventToPartialTeamAggregate = (
   const cacheCreation5mDelta = details.cache_creation_5m_input_tokens ?? 0;
   const cacheCreation1hDelta = details.cache_creation_1h_input_tokens ?? 0;
   const reasoningDelta = details.reasoning_output_tokens ?? 0;
-  const currencyMerge = summary.apiCostStatus === 'mixed' && summary.currency === null && summary.usageReportCount > 0
+  const hasPriorUsage = summary.usageReportCount > 0 || summary.totalTokens > 0;
+  const currencyMerge = summary.apiCostStatus === 'mixed' && summary.currency === null && hasPriorUsage
     ? { currency: null, mixed: true }
     : mergeCurrency(summary.currency, details.currency);
   const grossInputTokens = summary.grossInputTokens + grossInputDelta;
@@ -139,7 +140,7 @@ const applyPersistedEventToPartialTeamAggregate = (
     currency: currencyMerge.currency,
     apiCostStatus: currencyMerge.mixed
       ? 'mixed'
-      : mergeStatus(summary.apiCostStatus, details.api_cost_status, summary.usageReportCount),
+      : mergeStatus(summary.apiCostStatus, details.api_cost_status, hasPriorUsage),
     missingPriceDimensions: mergeUniqueStrings(summary.missingPriceDimensions, details.missing_price_dimensions),
     pricingPolicyKey: details.pricing_policy_key ?? summary.pricingPolicyKey,
     selectedPricingTierId: details.selected_pricing_tier_id ?? summary.selectedPricingTierId,

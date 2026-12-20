@@ -2,7 +2,7 @@ import type { IntegrationRunAccess } from "../../../credential-proxy/integration
 import type { ProviderRelayAccess } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
 import type { AgentDefinitionService } from "../../../agent-definition/services/agent-definition-service.js";
 import type { SkillService } from "../../../skills/services/skill-service.js";
-import type { AgentToolMcpRunSessionActivator, AgentToolMcpRunSessionExposure } from "../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
+import type { AgentToolMcpRunSessionActivator, AgentToolMcpRunSessionExposure, AgentToolMcpRunToolListReads } from "../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { grokBuildLaunchProfile } from "../../../runtime-management/grok/grok-build-launch-profile.js";
 import {
   AcpAgentRunBackendFactory,
@@ -16,7 +16,7 @@ export const createGrokBuildAgentRunBackendFactory = (input: Readonly<{
   definitions: AgentDefinitionService;
   skills: SkillService;
   workspaces: AcpWorkingDirectoryResolver;
-  mcpSessions: AgentToolMcpRunSessionActivator & AgentToolMcpRunSessionExposure;
+  mcpSessions: AgentToolMcpRunSessionActivator & AgentToolMcpRunSessionExposure & AgentToolMcpRunToolListReads;
   integrationRunAccess: IntegrationRunAccess | null;
   /** The relay of a relayed node's runs; on an unrelayed node Grok calls its provider itself. */
   providerRelayAccess: ProviderRelayAccess | null;

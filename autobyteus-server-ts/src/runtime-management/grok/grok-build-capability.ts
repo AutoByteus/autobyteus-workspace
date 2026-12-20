@@ -9,8 +9,8 @@ import { armProbeTimeBound } from "../probe-time-bound.js";
 import { compareRuntimeVersions, extractRuntimeVersion } from "../agent-runtimes/runtime-version.js";
 import { grokBuildCommand, grokBuildLaunchProfile, normalizeGrokBuildModels } from "./grok-build-launch-profile.js";
 
-export const GROK_BUILD_MINIMUM_VERSION = "1.0.41";
-const REQUIRED_AGENT_HELP_TOKENS = ["stdio", "--model", "--reasoning-effort", "--no-leader"];
+export const GROK_BUILD_MINIMUM_VERSION = "1.0.48";
+const REQUIRED_AGENT_HELP_TOKENS = ["stdio", "--no-leader"];
 /** Each CLI probe's bound (autobyteus-551): the probes start Grok's binary too, slow on a loaded machine. */
 const PROBE_TIMEOUT_MS = 10_000;
 const PROBE_OUTPUT_LIMIT = 64 * 1024;

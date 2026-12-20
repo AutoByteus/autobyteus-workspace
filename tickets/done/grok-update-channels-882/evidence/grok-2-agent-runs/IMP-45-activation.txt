@@ -1,0 +1,13 @@
+IMP-45 Sun Dec 20 08:15:38 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 1225b13b79
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts tests/unit/agent-execution/backends/acp/acp-missing-session.test.ts tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-45
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts (21 tests) 1441ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts (16 tests) 1419ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts (7 tests) 1121ms
+ ✓ tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts (5 tests) 189ms
+ ✓ tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts (2 tests) 20ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-missing-session.test.ts (18 tests) 4ms
+ Test Files  6 passed (6)
+      Tests  69 passed (69)
+   Duration  11.29s (transform 2.12s, setup 331ms, import 5.76s, tests 4.19s, environment 0ms)
+exit=0

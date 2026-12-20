@@ -1,3 +1,4 @@
+import { AgentToolsMcpToolListReads } from "../../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
 import { buildDefaultAgentToolMcpAdapterProviders } from "../../../../src/agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.js";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -172,6 +173,7 @@ describe("Agent Tools MCP tokenless route integration", () => {
   beforeEach(async () => {
     app = fastify();
     registry = new AgentToolMcpSessionRegistry();
+    const toolListReads = new AgentToolsMcpToolListReads();
     executeAgentToolMcpCall = vi.fn(async ({ rawArguments }: { rawArguments: Record<string, unknown> }) => {
       if (rawArguments.fail) {
         return toAgentToolMcpOperationResult({
@@ -187,6 +189,7 @@ describe("Agent Tools MCP tokenless route integration", () => {
       });
     });
     const dispatcher = new AgentToolsMcpMethodDispatcher({
+      toolListReads,
       catalog: new AgentToolMcpCatalog({ providers: buildDefaultAgentToolMcpAdapterProviders({ peerDiscovery: OFF_DISCOVERY }) }),
       toolExecutor: { executeAgentToolMcpCall } as unknown as AgentToolMcpToolExecutor,
     });
@@ -591,7 +594,9 @@ describe("Agent Tools MCP route-backed execution", () => {
     const catalog = new AgentToolMcpCatalog({ providers: [new PublishArtifactsMcpAdapterProvider()] });
     const app = fastify();
     const registry = new AgentToolMcpSessionRegistry();
+    const toolListReads = new AgentToolsMcpToolListReads();
     const dispatcher = new AgentToolsMcpMethodDispatcher({
+      toolListReads,
       catalog,
       toolExecutor: new AgentToolMcpToolExecutor({ catalog }),
     });
@@ -668,11 +673,13 @@ describe("Agent Tools MCP route-backed execution", () => {
   it("exposes configured MCP-origin tools over the official headerless client", async () => {
     const app = fastify();
     const registry = new AgentToolMcpSessionRegistry();
+    const toolListReads = new AgentToolsMcpToolListReads();
     const calls: ConfiguredMcpCall[] = [];
     const toolRegistry = new FakeToolRegistry();
     toolRegistry.register(buildMcpDefinition("db_query", "sqlite", calls));
     const catalog = new AgentToolMcpCatalog({ adapters: [], registry: toolRegistry as never });
     const dispatcher = new AgentToolsMcpMethodDispatcher({
+      toolListReads,
       catalog,
       toolExecutor: new AgentToolMcpToolExecutor({ catalog }),
     });
@@ -683,6 +690,7 @@ describe("Agent Tools MCP route-backed execution", () => {
       throw new Error("Expected Fastify to listen on a loopback TCP port.");
     }
     const service = new AgentToolMcpSessionService({
+      toolListReads,
       registry,
       catalog,
       streams,
@@ -749,10 +757,12 @@ describe("Agent Tools MCP live tool list", () => {
     const calls: string[] = [];
     const app = fastify();
     const registry = new AgentToolMcpSessionRegistry();
+    const toolListReads = new AgentToolsMcpToolListReads();
     const catalog = new AgentToolMcpCatalog({
       adapters: [toolAdapter("alpha", calls), toolAdapter("beta", calls)],
     });
     const dispatcher = new AgentToolsMcpMethodDispatcher({
+      toolListReads,
       catalog,
       toolExecutor: new AgentToolMcpToolExecutor({ catalog }),
     });
@@ -764,6 +774,7 @@ describe("Agent Tools MCP live tool list", () => {
     }
     const baseUrl = "http://127.0.0.1:" + address.port;
     const service = new AgentToolMcpSessionService({
+      toolListReads,
       registry,
       catalog,
       streams,
@@ -859,11 +870,12 @@ describe("Agent Tools MCP live tool list", () => {
   it("sends keepalive comments on a held stream and ends it when the session closes", async () => {
     const app = fastify();
     const registry = new AgentToolMcpSessionRegistry();
+    const toolListReads = new AgentToolsMcpToolListReads();
     const catalog = new AgentToolMcpCatalog({ adapters: [] });
     const streams = await registerRoutes(
       app,
       registry,
-      new AgentToolsMcpMethodDispatcher({ catalog, toolExecutor: new AgentToolMcpToolExecutor({ catalog }) }),
+      new AgentToolsMcpMethodDispatcher({ toolListReads, catalog, toolExecutor: new AgentToolMcpToolExecutor({ catalog }) }),
       new AgentToolsMcpSessionStreams({ keepaliveIntervalMs: 50 }),
     );
     await app.listen({ host: "127.0.0.1", port: 0 });

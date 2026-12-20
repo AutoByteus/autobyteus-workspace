@@ -1,3 +1,4 @@
+import type { AgentToolsMcpToolListReads } from "./agent-tools-mcp-tool-list-reads.js";
 import type { AgentToolMcpCatalog } from "./agent-tool-mcp-catalog.js";
 import type { AgentToolMcpSessionRegistry } from "./agent-tool-mcp-session-registry.js";
 import { AgentToolMcpSessionService } from "./agent-tool-mcp-session-service.js";
@@ -40,6 +41,7 @@ class ScopedSessionLedger {
     private readonly scopeIdentity: string,
     private readonly registry: AgentToolMcpSessionRegistry,
     private readonly streams: AgentToolsMcpSessionStreams,
+    private readonly toolListReads: AgentToolsMcpToolListReads,
   ) {}
 
   assertOwnsRun(runId: string): void {
@@ -64,6 +66,7 @@ class ScopedSessionLedger {
   compensateUnrecordedSession(sessionId: string): void {
     this.ownedSessions.delete(sessionId);
     this.registry.deactivateSession(sessionId);
+    this.toolListReads.closeSession(sessionId);
     this.streams.closeSession(sessionId);
   }
 
@@ -124,6 +127,7 @@ class ScopedSessionLedger {
     if (!this.ownedSessions.has(sessionId)) return false;
     const deactivated = this.registry.deactivateSession(sessionId);
     this.ownedSessions.delete(sessionId);
+    this.toolListReads.closeSession(sessionId);
     this.streams.closeSession(sessionId);
     return deactivated;
   }
@@ -158,6 +162,11 @@ implements ScopedAgentToolMcpSessionAuthority {
         this.assertOpenForExistingSessions();
         this.ledger.assertOwnsRun(input.runId);
         return this.sessionService.replaceForRun(input);
+      },
+      nextToolListRead: (runId: string) => {
+        this.assertOpenForExistingSessions();
+        this.ledger.assertOwnsRun(runId);
+        return this.sessionService.nextToolListRead(runId);
       },
       describeForRun: (runId: string) => {
         this.assertOpenForExistingSessions();
@@ -210,10 +219,11 @@ implements ScopedAgentToolMcpSessionAuthorityAssembly {
     private readonly registry: AgentToolMcpSessionRegistry,
     private readonly catalog: AgentToolMcpCatalog,
     private readonly streams: AgentToolsMcpSessionStreams,
+    private readonly toolListReads: AgentToolsMcpToolListReads,
     private readonly getLocalBaseUrl: () => string,
     private readonly assertHostOpen: () => void,
   ) {
-    this.ledger = new ScopedSessionLedger(scopeIdentity, registry, streams);
+    this.ledger = new ScopedSessionLedger(scopeIdentity, registry, streams, toolListReads);
     this.runSessions = this.ledger.runSessions;
   }
 
@@ -242,6 +252,7 @@ implements ScopedAgentToolMcpSessionAuthorityAssembly {
         registry: this.registry,
         catalog: this.catalog,
         streams: this.streams,
+        toolListReads: this.toolListReads,
         getLocalBaseUrl: this.getLocalBaseUrl,
         executionCapabilities: input.executionCapabilities,
       }),
@@ -264,6 +275,7 @@ export const createAgentToolMcpSessionAuthorityFactory = (input: Readonly<{
   registry: AgentToolMcpSessionRegistry;
   catalog: AgentToolMcpCatalog;
   streams: AgentToolsMcpSessionStreams;
+  toolListReads: AgentToolsMcpToolListReads;
   getLocalBaseUrl: () => string;
   assertHostOpen: () => void;
 }>): AgentToolMcpSessionAuthorityFactory => {
@@ -278,6 +290,7 @@ export const createAgentToolMcpSessionAuthorityFactory = (input: Readonly<{
         input.registry,
         input.catalog,
         input.streams,
+        input.toolListReads,
         input.getLocalBaseUrl,
         input.assertHostOpen,
       );

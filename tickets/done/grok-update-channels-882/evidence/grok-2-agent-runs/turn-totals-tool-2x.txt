@@ -1,0 +1,47 @@
+# 2.0.25: a turn with a tool call, then a stopped turn (local stand-in model, throwaway home, no account)
+2.608   MODEL GET /v1/api-key model undefined stream undefined tools 0 ours [] mentions echo false
+2.617   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+2.962 initialize ok ["xai.api_key","grok.com"]
+5.459   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+6.835 . _x.ai/models/update {"currentModelId":"grok-4.7","availableModels":[{"modelId":"grok-4.7","name":"grok-4.7","_meta":{"agentType":"grok-build-plan","totalContextTokens":256000}}],"_meta":{"acceptsUnlistedModelIds":true}}
+6.920   MCP POST initialize ""
+6.927   MCP POST notifications/initialized ""
+6.930   MCP GET  ""
+6.932   MCP POST tools/list ""
+6.933 session open ok
+6.933 SESSION <id>
+6.933 PROMPT sent
+6.945 . _x.ai/mcp_initialized 
+6.990 . _x.ai/queue/changed 
+6.991 . _x.ai/sessions/changed 
+7.021 . session/update available_commands_update
+7.074   MODEL POST /v1/responses model grok-4.7 stream true tools 1 ours [] mentions echo false
+7.126   MODEL POST /v1/responses model grok-4.7 stream true tools 22 ours [] mentions echo true
+7.154 . _x.ai/session_notification {"sessionUpdate":"response_completed","usage":{"input_tokens":0,"output_tokens":0,"cache_read_input_tokens":0,"cache_creation_input_tokens":0,"reasoning_tokens":0}}
+7.154 . _x.ai/session_notification {"sessionUpdate":"session_summary_generated","session_summary":"hello"}
+7.154 . session/update session_info_update
+7.155 . session/update {"sessionUpdate":"tool_call","toolCallId":"call1","title":"run_terminal_command","rawInput":{"command":"echo a","description":"x"},"_meta":{"x.ai/tool":{"version":1,"name":"run_terminal_command","kind":"execute","namespace":"grok_build","label":"Run Command","read_only":false}}}
+7.155 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call1","kind":"execute","title":"Execute `echo a`","content":[{"type":"content","content":{"type":"text","text":"x"}}],"locations":[],"rawInput":{"variant":"Bash","command":"echo a","description":"x","is_background":false},"_meta":{"x.ai/tool":{"version":1,"name":"run_terminal_command","kind":"execute","namespace":"grok_build","label":"Run Command","read_only":false,"input":{"command":"echo a","description":"x"}}}}
+7.155 . session/update available_commands_update
+7.225 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call1","status":"in_progress","content":[{"type":"content","content":{"type":"text","text":""}}],"rawOutput":{"type":"Bash","output":[],"output_for_prompt":"","exit_code":0,"command":"echo a","truncated":false,"signal":null,"timed_out":false,"description":null,"current_dir":"/private/tmp/ab882s/wm2t","output_file":"","total_bytes":0}}
+7.251 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call1","status":"in_progress","rawOutput":{"type":"Bash","output":[97,10],"output_for_prompt":"a\n","exit_code":0,"command":"","truncated":false,"signal":null,"timed_out":false,"description":null,"current_dir":"","output_file":"","total_bytes":0}}
+7.257 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call1","kind":"execute","status":"completed","title":"Execute `echo a`","content":[{"type":"content","content":{"type":"text","text":"a\n"}}],"rawInput":{"command":"echo a","description":"x"},"rawOutput":{"type":"Bash","output":[97,10],"output_for_prompt":"a\n","exit_code":0,"command":"echo a","truncated":false,"signal":null,"timed_out":false,"description":"x","current_dir":"/private/tmp/ab882s/wm2t","output_file":"","total_bytes":2,"was_bare_echo":true},"_meta":{"x.ai/tool":{"version":1,"name":"run_terminal_command","kind":"execute","namespace":"grok_build","label":"Run Command","read_only":false}}}
+7.270   MODEL POST /v1/responses model grok-4.7 stream true tools 22 ours [] mentions echo true
+7.283 . session/update {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}
+7.308 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"<id>","stop_reason":"end_turn","usage":{"inputTokens":200,"outputTokens":40,"totalTokens":240,"cachedReadTokens":80,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":29,"modelUsage":{"grok-4.7":{"inputTokens":200,"outputTokens":40,"totalTokens":240,"cachedReadTokens":80,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":29}},"numTurns":2},"elapsed_ms":363}
+7.308 . _x.ai/session/prompt_complete 
+7.309 . _x.ai/queue/changed 
+7.309 prompt result {"stopReason":"end_turn","_meta":{"sessionId":"<id>","requestId":"<id>","promptId":"<id>","totalTokens":120,"modelId":"grok-4.7","inputTokens":200,"outputTokens":40,"cachedReadTokens":80,"reasoningTokens":0,"usage":{"inputTokens":200,"outputTokens":40,"totalTokens":240,"cachedReadTokens":80,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":29,"modelUsage":{"grok-4.7":{"inputTokens":200,"outputTokens":40,"totalTokens":240,"cachedReadTokens":80,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":29}},"numTurns":2}}}
+7.309 PROMPT second to be stopped
+7.311 . _x.ai/sessions/changed 
+7.318   MODEL POST /v1/responses model grok-4.7 stream true tools 0 ours [] mentions echo false
+7.336 . _x.ai/queue/changed 
+7.345 . _x.ai/sessions/changed 
+7.361   MODEL POST /v1/responses model grok-4.7 stream true tools 22 ours [] mentions echo true
+9.811 CANCEL
+9.836 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"<id>","stop_reason":"cancelled","elapsed_ms":2524}
+9.838 . _x.ai/session/prompt_complete 
+9.838 . _x.ai/queue/changed 
+9.838 prompt result {"stopReason":"cancelled","_meta":{"sessionId":"<id>","requestId":"<id>","promptId":"<id>","totalTokens":120,"modelId":"grok-4.7","cancellationCategory":"MidTurnAbort"}}
+9.840 . _x.ai/sessions/changed 
+10.750 exit 143

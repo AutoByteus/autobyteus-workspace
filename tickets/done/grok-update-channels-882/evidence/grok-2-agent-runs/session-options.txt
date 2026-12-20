@@ -1,0 +1,66 @@
+# session-options.mjs, 2026-12-20, local stand-in, no account. Opened/set lines: option, current value, offered values. REQUEST: what the model was asked for
+#### grok 1.0.116 (d45bc0d81417)
+== new grok-4.7, options model=grok-4.5, effort=medium (only the new model lists medium)
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"effort":"medium","summary":"concise"}
+== the same session restored, options model=grok-4.7, effort=low
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|high"]]
+  set reasoning_effort low -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"effort":"low","summary":"concise"}
+== restored, model=grok-4.7, effort=medium, which it does not list
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  set reasoning_effort medium -> {"code":-32602,"message":"Invalid params","data":"unknown reasoning_effort value"}
+  REQUEST model grok-4.7 rules 1 reasoning {"effort":"low","summary":"concise"}
+== restored, model=grok-plain, effort=low, a model without efforts
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  set model grok-plain -> [["model","grok-plain","grok-4.7|grok-4.5|grok-plain"]]
+  set reasoning_effort low -> {"code":-32602,"message":"Invalid params","data":"unknown reasoning_effort value"}
+  REQUEST model grok-plain rules 1 reasoning {"summary":"concise"}
+== restored, model=grok-gone, which is not offered
+  opened [["model","grok-plain","grok-4.7|grok-4.5|grok-plain"]]
+  set model grok-gone -> {"code":-32602,"message":"Invalid params","data":"unknown model id"}
+  set reasoning_effort low -> {"code":-32602,"message":"Invalid params","data":"unknown reasoning_effort value"}
+  REQUEST model grok-plain rules 1 reasoning {"summary":"concise"}
+== new with --model grok-gone
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"effort":"high","summary":"concise"}
+#### grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+== new grok-4.7, options model=grok-4.5, effort=medium (only the new model lists medium)
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set model grok-4.5 -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|medium|high"]]
+  set reasoning_effort medium -> [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  REQUEST model grok-4.5 rules 1 reasoning {"summary":"concise","effort":"medium"}
+== the same session restored, options model=grok-4.7, effort=low
+  opened [["model","grok-4.5","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","medium","low|medium|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","high","low|high"]]
+  set reasoning_effort low -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  REQUEST model grok-4.7 rules 1 reasoning {"summary":"concise","effort":"low"}
+== restored, model=grok-4.7, effort=medium, which it does not list
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  set model grok-4.7 -> [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  set reasoning_effort medium -> {"code":-32602,"message":"Invalid params","data":"reasoning_effort does not list medium"}
+  REQUEST model grok-4.7 rules 1 reasoning {"summary":"concise","effort":"low"}
+== restored, model=grok-plain, effort=low, a model without efforts
+  opened [["model","grok-4.7","grok-4.7|grok-4.5|grok-plain"],["reasoning_effort","low","low|high"]]
+  set model grok-plain -> [["model","grok-plain","grok-4.7|grok-4.5|grok-plain"]]
+  set reasoning_effort low -> {"code":-32602,"message":"Invalid params","data":"unknown config option: reasoning_effort"}
+  REQUEST model grok-plain rules 1 reasoning {"summary":"concise"}
+== restored, model=grok-gone, which is not offered
+  opened [["model","grok-plain","grok-4.7|grok-4.5|grok-plain"]]
+  set model grok-gone -> {"code":-32602,"message":"Invalid params","data":"Cannot use this model: grok-gone. Available models: grok-4.7, grok-4.5, grok-plain"}
+  set reasoning_effort low -> {"code":-32602,"message":"Invalid params","data":"unknown config option: reasoning_effort"}
+  REQUEST model grok-plain rules 1 reasoning {"summary":"concise"}
+== new with --model grok-gone
+  opened {"code":-32603,"message":"Your API key's model list doesn't include grok-gone. Start on a model it lists, or run `grok login`."}
+
+# Are the agent's instructions (session meta `rules`) still in the model request after the model of a restored session was changed? 1 = yes
+1.0.41: new 1 | restored, model changed 0
+1.0.44: new 1 | restored, model changed 0
+1.0.48: new 1 | restored, model changed 1
+1.0.53, 1.0.60, 1.0.76, 1.0.92, 1.0.112: new 1 | restored, model changed 1
+1.0.116, 2.0.25: new session with the model set as an option 1 | restored, model changed 1 | restored again without options 1
+1.0.41: new session with another model set as an option 0 | the same model set again 1 | effort only 1

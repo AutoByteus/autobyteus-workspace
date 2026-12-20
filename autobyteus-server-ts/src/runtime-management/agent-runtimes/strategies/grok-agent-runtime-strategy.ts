@@ -9,7 +9,7 @@ import type { SignInReading } from "../agent-runtime-sign-in-reader.js";
 import { runRuntimeCommand } from "../runtime-command-runner.js";
 import { fetchRuntimeSource } from "../runtime-source-fetch.js";
 import { compareRuntimeVersions, extractRuntimeVersion, readRuntimeVersion } from "../runtime-version.js";
-import { parseGrokUsageLimits } from "../usage-limits/grok-usage-limits.js";
+import { parseGrokAccountUsage, parseGrokUsageLimits } from "../usage-limits/grok-usage-limits.js";
 
 /** `grok models` and `grok update --check` ask xAI's servers, so they get longer than a local `--version`. */
 const NETWORK_COMMAND_TIMEOUT_MS = 15_000;
@@ -58,9 +58,11 @@ export const createGrokAgentRuntimeStrategy = (): AgentRuntimeStrategy => ({
     if (result.exitCode === 0) return { state: "signedIn" };
     return { state: "unknown", detail: result.error?.message ?? `grok models exited with ${String(result.exitCode)}.` };
   },
-  /** Grok's ACP extension `_x.ai/billing` after `initialize` on a short process (no session, 0 tokens). */
-  readUsageLimits: async (_executable, _cwd, { deadline }) =>
-    parseGrokUsageLimits(await runAcpExtensionRequest(grokBuildLaunchProfile, "_x.ai/billing", { deadline }, grokNodeRelay())),
+  readUsageLimits: async (_executable, _cwd, { deadline }) => {
+    const { method, answer } = await runAcpExtensionRequest(
+      grokBuildLaunchProfile, ["_x.ai/billing", "_x.ai/account/usage"], { deadline }, grokNodeRelay());
+    return method === "_x.ai/billing" ? parseGrokUsageLimits(answer) : parseGrokAccountUsage(answer);
+  },
   updateArgv: (executable) => [executable, "update"],
   signInArgv: (executable) => [executable, "login", "--oauth"],
 });

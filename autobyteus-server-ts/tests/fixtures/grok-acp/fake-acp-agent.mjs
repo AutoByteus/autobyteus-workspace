@@ -9,13 +9,13 @@
 // Env: FAKE_ACP_FIXTURE (required), FAKE_ACP_EXIT_AT_END=1 exits after the script ends,
 // FAKE_ACP_STOP_BEFORE=<method> exits before replaying that client method,
 // FAKE_ACP_RECORD=<file> appends every client message as one JSON line,
-// FAKE_ACP_REPORT_MCP_READY=1 answers each MCP server the client configures in session/new or
-// session/load with a `_x.ai/mcp/server_status` "ready" notification, as the real Grok CLI does
-// once it has connected (recordings made without MCP servers carry none).
+// Read the supplied HTTP tool lists on open. Config choices are recorded like other requests.
+// FAKE_ACP_BILLING supplies an independent billing reply during catalog discovery.
 import fs from "node:fs";
 import readline from "node:readline";
 
 const rows = fs.readFileSync(process.env.FAKE_ACP_FIXTURE, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
+const recordedConfig = rows.some(({ dir, msg }) => dir === "out" && msg.method === "session/set_config_option");
 const idMap = new Map();
 const received = [];
 let waiter = null;
@@ -25,7 +25,14 @@ const send = (message) => process.stdout.write(`${JSON.stringify(message)}\n`);
 readline.createInterface({ input: process.stdin }).on("line", (line) => {
   if (!line.trim()) return;
   if (process.env.FAKE_ACP_RECORD) fs.appendFileSync(process.env.FAKE_ACP_RECORD, `${line}\n`);
-  received.push(JSON.parse(line));
+  const request = JSON.parse(line);
+  if (!recordedConfig && request.method === "session/set_config_option") {
+    return send({ jsonrpc: "2.0", id: request.id, result: { configOptions: [] } });
+  }
+  if (request.method === "_x.ai/billing" && process.env.FAKE_ACP_BILLING) {
+    return send({ jsonrpc: "2.0", id: request.id, result: JSON.parse(process.env.FAKE_ACP_BILLING) });
+  }
+  received.push(request);
   waiter?.();
 });
 
@@ -41,8 +48,20 @@ const take = (predicate) => new Promise((resolve) => {
 });
 
 const tick = () => new Promise((resolve) => setImmediate(resolve));
-const SESSION_OPENING_METHODS = new Set(["session/new", "session/load"]);
-const pendingMcpReady = new Map();
+const readTools = async (servers) => {
+  for (const server of servers ?? []) {
+    if (server.type !== "http") continue;
+    // Unit tests may supply an unreachable stub. Only a successful list on the actual host signals readiness.
+    await fetch(server.url, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+      signal: AbortSignal.timeout(10_000),
+    }).then((response) => response.text()).catch(() => undefined);
+  }
+};
+
+const SESSION_OPENING_METHODS = new Set(["session/new", "session/load", "session/resume"]);
 
 for (const { dir, msg, ms } of rows) {
   if (dir === "pause") {
@@ -54,9 +73,7 @@ for (const { dir, msg, ms } of rows) {
       if (process.env.FAKE_ACP_STOP_BEFORE === msg.method) process.exit(3);
       const actual = await take((candidate) => candidate.method === msg.method);
       if ("id" in msg) idMap.set(msg.id, actual.id);
-      if (process.env.FAKE_ACP_REPORT_MCP_READY === "1" && SESSION_OPENING_METHODS.has(msg.method) && "id" in msg) {
-        pendingMcpReady.set(msg.id, { servers: actual.params?.mcpServers ?? [], sessionId: actual.params?.sessionId ?? null });
-      }
+      if (SESSION_OPENING_METHODS.has(actual.method)) await readTools(actual.params?.mcpServers);
     } else {
       await take((candidate) => !("method" in candidate) && candidate.id === msg.id);
     }
@@ -64,15 +81,6 @@ for (const { dir, msg, ms } of rows) {
   }
   const outgoing = !("method" in msg) && idMap.has(msg.id) ? { ...msg, id: idMap.get(msg.id) } : msg;
   send(outgoing);
-  const ready = !("method" in msg) ? pendingMcpReady.get(msg.id) : undefined;
-  if (ready) {
-    pendingMcpReady.delete(msg.id);
-    const sessionId = msg.result?.sessionId ?? ready.sessionId;
-    for (const server of ready.servers) {
-      send({ jsonrpc: "2.0", method: "_x.ai/mcp/server_status",
-        params: { sessionId, name: server.name, source: "local", status: "ready", reason: "initialized", tools: null } });
-    }
-  }
   await tick();
 }
 

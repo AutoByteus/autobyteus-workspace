@@ -246,8 +246,7 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     await fs.symlink(FAKE_RUNTIME_CLI, path.join(claudeDir, "claude"));
     for (const [key, value] of Object.entries({ AGY_FAKE_CASE: "linked_skills", AGY_FAKE_ARGV_LOG: argvLog, AGY_FAKE_EXTRA_MODELS: `${ALT},${ALT2}`,
       CLAUDE_CODE_EXECUTABLE_PATH: path.join(claudeDir, "claude"), FAKE_RUNTIME_STATE_DIR: claudeDir,
-      GROK_BUILD_COMMAND: path.join(grokDir, "grok"), FAKE_ACP_FIXTURE: grokAcpFixturePath("cancel"), FAKE_ACP_RECORD: grokRecord,
-      FAKE_ACP_REPORT_MCP_READY: "1" })) {
+      GROK_BUILD_COMMAND: path.join(grokDir, "grok"), FAKE_ACP_FIXTURE: grokAcpFixturePath("cancel"), FAKE_ACP_RECORD: grokRecord })) {
       savedEnv.set(key, process.env[key]);
       process.env[key] = value;
     }

@@ -1,0 +1,31 @@
+Code Reviewer, failure origin of APIF-001, 2026-12-20. Real Grok 2.0.25, agent-run source of 9188a65dad.
+Temporary copy of the background case of grok-build-real-versions.e2e.test.ts, same env -i, throwaway home and local model, no account.
+Spies on AcpAgentSession.onExtNotification and onSessionUpdate log each frame and call through. The copy is removed.
+Milliseconds since the start of the case. Only the frames that matter; session and run ids left out.
+
+A. The follow-up turn ends by itself, then a next message is sent
+ 3283 _x.ai/queue/changed   runningPromptId 420501a6-1b3f-4a0d-9477-e8312ae70af1, no runningText
+ 3518 turn_completed        prompt_id 420501a6-1b3f-4a0d-9477-e8312ae70af1, end_turn, 240 tokens
+ 3543 Studio TURN_COMPLETED (input turn)
+ 6513 _x.ai/queue/changed   runningPromptId remote-turn-0b4850a1-3f24-47b1-8e21-cf1ddc535488, no runningText
+ 6514 Studio TURN_STARTED   origin provider, no notice
+ 6524 session/update        user_message_chunk "<system-reminder>\nBackground task \"541132\" completed (exit code: 0).\nDescription: bg | Duration: 3.0s\nUse Await(\"541132\") to see the full output.\n</system-reminder>", _meta.hideFromScrollback true
+ 6545 session/update        agent_message_chunk "FINISHED"
+ 6564 turn_completed        prompt_id task-completed-call_2#0b4850a1-3f24-47b1-8e21-cf1ddc535488, end_turn, 120 tokens
+ 6564 _x.ai/queue/changed   no running prompt
+      no Studio turn end
+11219 next message sent: accepted, status "running", no turn started in the 4 s watched
+15221 terminateAgentRun: pending; after 6 s the test stopped its own Grok
+21357 Studio TURN_INTERRUPTED of the follow-up turn, then ERROR ACP_TRANSPORT_CLOSED; the stop returned
+
+B. The user presses Stop while the follow-up turn runs a command
+ 5062 _x.ai/queue/changed   runningPromptId remote-turn-2acfafc0-5681-4272-98df-2047af7e1ed4
+ 5062 Studio TURN_STARTED   origin provider, no notice
+ 5077 session/update        user_message_chunk with the reminder text, as in A
+ 5103 INTERRUPT_GENERATION: accepted
+ 5118 turn_completed        prompt_id task-completed-call_8#2acfafc0-5681-4272-98df-2047af7e1ed4, cancelled, 120 tokens
+ 5119 _x.ai/queue/changed   no running prompt
+      no Studio turn end in the 9.7 s before terminateAgentRun, which also stayed pending
+
+Not usable: a third case with two background commands. Case B ran into its time limit, so its spies stayed on and broke case C.
+Not seen: two commands that end close together, a command that ends while the user's turn still runs, and other prompts Grok starts itself.

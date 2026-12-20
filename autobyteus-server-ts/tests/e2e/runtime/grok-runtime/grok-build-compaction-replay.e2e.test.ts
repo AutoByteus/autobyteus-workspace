@@ -60,10 +60,9 @@ describe("Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 rep
     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     fakeGrok = await createFakeGrokCommand();
     restoreEnv = overrideEnv({
-      GROK_BUILD_COMMAND: fakeGrok.command, FAKE_GROK_VERSION: "1.0.46", FAKE_ACP_FIXTURE: undefined,
+      GROK_BUILD_COMMAND: fakeGrok.command, FAKE_GROK_VERSION: undefined, FAKE_ACP_FIXTURE: undefined,
       FAKE_ACP_EXIT_AT_END: undefined, FAKE_ACP_STOP_BEFORE: undefined, FAKE_ACP_RECORD: undefined,
-      // Standalone runs attach Agent Tools MCP; the recordings predate that, so the fake reports it ready.
-      FAKE_ACP_REPORT_MCP_READY: "1",
+
     });
     appConfigProvider.config.setCustomAppDataDir(dataDir);
     const started = await startStudioE2eRuntimeServer();

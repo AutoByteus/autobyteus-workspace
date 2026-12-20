@@ -1,0 +1,12 @@
+IMP-56 Sun Dec 20 09:55:44 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 48b8be8e45
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-turn-prompts.test.ts tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts tests/unit/agent-execution/backends/grok/grok-build-session-profile.test.ts tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts --reporter=verbose
+Summary excerpt; full runner output local to /tmp/imp882-g2/IMP-56
+Case names filtered to the four monthly plan titles (CR-005).
+ ✓ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts > usage-limit parsers (recorded answers) > Grok 2.x: monthly plan with 0 percent used and pay-as-you-go enabled 0ms
+ ✓ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts > usage-limit parsers (recorded answers) > Grok 2.x: monthly plan with 99.5 percent used and pay-as-you-go enabled 0ms
+ ✓ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts > usage-limit parsers (recorded answers) > Grok 2.x: monthly plan with 100 percent used and pay-as-you-go enabled 0ms
+ ✓ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts > usage-limit parsers (recorded answers) > Grok 2.x: monthly plan with 101 percent used and pay-as-you-go enabled 0ms
+ Test Files  8 passed (8)
+      Tests  90 passed (90)
+   Duration  11.67s (transform 3.31s, setup 371ms, import 7.00s, tests 3.20s, environment 0ms)
+exit=0

@@ -1,0 +1,18 @@
+API-13b Sun Dec 20 08:42:54 UTC 2026 736c2e7357 Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/grok-runtime/grok-build-runtime-replay -t turns\ Grok\ starts\ itself --reporter=verbose
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > shows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003) 2557ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > holds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002) 3325ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > keeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006) 2885ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts > Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay) > turns Grok starts itself > keeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006) 4386ms
+      Tests  4 passed | 7 skipped (11)
+   Duration  24.52s (transform 7.37s, setup 120ms, import 10.31s, tests 13.58s, environment 0ms)
+exit=0
+
+API-14a Sun Dec 20 08:43:09 UTC 2026 147dd443f1 Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3661 test files in 65 groups, 718 folder lines; OK
+exit=0

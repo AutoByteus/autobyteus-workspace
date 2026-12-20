@@ -1,0 +1,55 @@
+# 1x: AutoByteus's exact launch arguments and switches; NAMES are the tools the model was offered (local stand-in, no account)
+0.217   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+0.217   NAMES 
+0.254   MODEL GET /v1/api-key model undefined stream undefined tools 0 ours [] mentions echo false
+0.254   NAMES 
+0.256 initialize ok ["xai.api_key","grok.com"]
+0.256 . _x.ai/mcp/servers_updated 
+0.259 . _x.ai/session/setup 
+0.259 . _x.ai/session/setup 
+0.260   MODEL GET / model undefined stream undefined tools 0 ours [] mentions echo false
+0.260   NAMES 
+0.307 . _x.ai/session/setup 
+0.307 . _x.ai/session/setup 
+0.307 . _x.ai/session/setup 
+0.307 . _x.ai/session/setup 
+0.326 . _x.ai/session/setup 
+0.326 . _x.ai/session/setup 
+0.382 session open ok
+0.382 SESSION <id>
+0.382 . _x.ai/session/setup 
+0.382 . _x.ai/mcp/init_progress 
+0.382 . _x.ai/session/setup 
+0.383 . _x.ai/session/setup 
+0.383 . _x.ai/session/setup 
+0.383 . session/update available_commands_update
+0.388 . session/update available_commands_update
+0.393   MCP POST server/discover ""
+0.398   MCP POST initialize ""
+0.403   MCP POST notifications/initialized ""
+0.404   MCP POST tools/list ""
+0.407 PROMPT sent
+0.408 . _x.ai/mcp/init_progress 
+0.412 . _x.ai/mcp_initialized 
+0.412 . _x.ai/sessions/changed 
+0.413 . _x.ai/queue/changed 
+0.419 . _x.ai/queue/changed 
+0.455 . _x.ai/mcp/server_status ready
+0.533   MODEL POST /v1/responses model grok-4.6 stream true tools 1 ours [] mentions echo false
+0.533   NAMES session_title
+0.685 . _x.ai/session_notification {"sessionUpdate":"session_summary_generated","session_summary":"hello"}
+0.685 . session/update session_info_update
+0.697   MODEL POST /v1/chat/completions model grok-4.7 stream true tools 24 ours [] mentions echo false
+0.698   NAMES run_terminal_command,read_file,search_replace,list_dir,grep,kill_command_or_subagent,todo_write,get_command_or_subagent_output,scheduler_create,scheduler_delete,scheduler_list,monitor,search_tool,use_tool,update_goal,enter_plan_mode,exit_plan_mode,send_feedback,web_search,image_gen,image_edit,image_to_video,reference_to_video,write
+0.699 . session/update {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}
+0.701 . session/update available_commands_update
+0.701 . _x.ai/session_notification {"sessionUpdate":"response_completed","usage":{"input_tokens":60,"output_tokens":20,"cache_read_input_tokens":40,"cache_creation_input_tokens":0,"reasoning_tokens":5}}
+1.172 . _x.ai/queue/changed 
+1.173 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"<id>","stop_reason":"end_turn","usage":{"inputTokens":100,"outputTokens":20,"totalTokens":120,"cachedReadTokens":40,"cacheCreationTokens":0,"reasoningTokens":5,"modelCalls":1,"apiDurationMs":4,"modelUsage":{"grok-4.7":{"inputTokens":100,"outputTokens":20,"totalTokens":120,"cachedReadTokens":40,"cacheCreationTokens":0,"reasoningTokens":5,"modelCalls":1,"apiDurationMs":4}},"numTurns":1},"elapsed_ms":759}
+1.173 . _x.ai/session/prompt_complete 
+1.173 . _x.ai/sessions/changed 
+1.173 prompt result {"stopReason":"end_turn","_meta":{"sessionId":"<id>","requestId":"<id>","promptId":"<id>","totalTokens":120,"modelId":"grok-4.7","inputTokens":100,"outputTokens":20,"cachedReadTokens":40,"reasoningTokens":5,"usage":{"inputTokens":100,"outputTokens":20,"totalTokens":120,"cachedReadTokens":40,"cacheCreationTokens":0,"reasoningTokens":5,"modelCalls":1,"apiDurationMs":4,"modelUsage":{"grok-4.7":{"inputTokens":100,"outputTokens":20,"totalTokens":120,"cachedReadTokens":40,"cacheCreationTokens":0,"reasoningTokens":5,"modelCalls":1,"apiDurationMs":4}},"numTurns":1}}}
+1.173   MODEL POST /v1/chat/completions model grok-4.7 stream true tools 0 ours [] mentions echo false
+1.173   NAMES 
+1.174 . _x.ai/session_notification {"sessionUpdate":"last_turn_summary","summary":"hi","prompt_id":"<id>"}
+2.082 exit 143

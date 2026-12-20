@@ -4,9 +4,9 @@ import { AcpSessionUpdateConverter } from "../../../../../src/agent-execution/ba
 import type { AcpAgentSessionProfile } from "../../../../../src/agent-execution/backends/acp/acp-agent-session-profile.js";
 
 const profile: AcpAgentSessionProfile = {
-  newSessionMeta: () => undefined,
+  sessionMeta: () => undefined,
   mcpServers: () => [],
-  mcpReadiness: () => null,
+  toolListReadTimeoutMs: null,
   projectToolCall: (snapshot) => ({
     toolName: String(snapshot.title), segmentType: "tool_call", arguments: { input: snapshot.rawInput ?? null },
     ...(snapshot.status === "completed" ? { result: snapshot.rawOutput ?? null } : {}),
