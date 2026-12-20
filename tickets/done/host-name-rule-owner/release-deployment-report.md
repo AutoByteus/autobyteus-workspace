@@ -24,3 +24,11 @@ IMP-02b and IMP-09: 3 passed / 1 failed on each of 798d94ff33 (identical to base
 ## Release decision
 
 DEC-005 and #882 hold: finalize only. No ticket branch publication under project workflow. No tag, version, release notes, packaging, publication, deployment, rollout or data migration. Frozen files and rules untouched.
+
+## Repository finalization
+
+Archived under tickets/done/host-name-rule-owner on codex/host-name-rule-owner as e754c53d07. Ticket secret scan passed, re-fetched unchanged target. First --no-ff attempt on finalize/host-name-rule-owner reported “stash failed”; HEAD still 279813a777, no second parent. Followed RELEASE.md: git update-index --refresh, checked symlink targets against HEAD and scoped status, empty tracked and staged diffs, refreshed unchanged target and retried. No user work modified.
+
+Confirmed merge 306a19e3dc2455ec61a599e3e410e7ca6fdc15f6 has second parent e754c53d07, first parent 279813a777 and tree identical to ticket before gates. Only records changed since handoff. Repeated strict pnpm check:module-cycles on 306a19e3dc against origin/personal (target/base 279813a777), same three removals, no new pairs, warnings or findings. Licensing, hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified remote SHA. User's personal checkout fast-forwarded from 279813a777 to 306a19e3dc. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 306a19e3dc restores previous paths and exports; no external rollback.
