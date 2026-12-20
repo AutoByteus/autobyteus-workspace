@@ -19,3 +19,5 @@ S=autobyteus-server-ts. Root AGENTS.md and TESTING.md (Choosing the path; Test l
 Out of scope: live provider credentials/CLI, hosting, real GitHub, UI/desktop, deployment, full scale benchmarking, untouched modules and independent namesakes. No changed behavior to cover there. NAS-80 predates scope (827 B). No rule changes or edits to frozen files or other worktrees. Stage only ticket evidence and reports.
 
 API-02b (added after API-02): same opt-in command on base sources and tests in a private mount; distinguish setup regression from impact of this sweep.
+
+API-REV-002: CRR-002 (8450287fd1) confirms API-02/02b are outside scope (urgent FU-003). Retain failed opt-in results separately; the existing gate is valid for AC-003. No new or changed test inputs.

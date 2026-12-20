@@ -18,3 +18,5 @@
 | 22:04:41 | API-06 | Completed | 5 passed, exit 0 |
 | 22:04:41 | API-07 | Started | clean clone --ticket |
 | 22:05:25 | API-07 | Completed | cycle check exit 0 |
+| 22:09:23 | API-02/02b | Started | CRR-002 origin and reuse check |
+| 22:09:23 | API-02/02b | Completed | CRR-002: both out of scope FU-003; default AC-003 proven. Only ticket documents changed since I; no reruns. |
