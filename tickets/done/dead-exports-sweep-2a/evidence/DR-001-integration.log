@@ -1,0 +1,138 @@
+# DR-001 base refresh af6bc8073c from d85ce7ef1a with b7bcceb1e8. Isolated Linux arm64, offline Corepack, private loopback, HOME, TMPDIR, SQLite and Vite scratch mounts.
+# Own paths outside ticket
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-adapter.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-executor.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-method-dispatcher.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-operation-result.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-result-mapper.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-session-streams.ts
+autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts
+autobyteus-server-ts/src/config/app-config-provider.ts
+autobyteus-server-ts/src/config/desktop-embedded-node.ts
+autobyteus-server-ts/src/config/environment-assignment-lines.ts
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts
+autobyteus-server-ts/src/config/logging-config.ts
+autobyteus-server-ts/src/config/media-default-model-settings.ts
+autobyteus-server-ts/src/config/streaming-content-flush-interval-setting.ts
+autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts
+autobyteus-server-ts/src/credential-proxy/credential-proxy-forwarder.ts
+autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts
+autobyteus-server-ts/src/credential-proxy/integration-activity-log.ts
+autobyteus-server-ts/src/credential-proxy/integration-catalog.ts
+autobyteus-server-ts/src/credential-proxy/integration-connection-service.ts
+autobyteus-server-ts/src/credential-proxy/integration-import-outcomes.ts
+autobyteus-server-ts/src/credential-proxy/integration-manifest.ts
+autobyteus-server-ts/src/credential-proxy/integration-run-access.ts
+autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts
+autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
+# Incoming paths outside ticket
+autobyteus-server-ts/src/server-addressing/runs-in-container.ts
+autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+# Both (including records):
+# Cases and gates, excerpt (exit 0)
++ pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-access/node-access-model.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route 1512ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-02 NAS-14 NAS-16 without a credential, a program or browser page on this computer gets 401 NODE_CREDENTIAL_REQUIRED on every non-exempt route 11ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-03 NAS-32 a setup code from the node's local control socket gets a desktop an owner credential, once; the node keeps its owners from before 9ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-04 an owner desktop creates a setup code for a second desktop, which gets its own owner credential 10ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-33 NAS-37 a desktop that disconnects is refused at once, its open sockets close with 4403 NODE_CREDENTIAL_REVOKED, and a new setup code connects it again 20ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-05 NAS-06 NAS-28 a phone credential works from this computer and from a network listed in AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS 7ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included 7ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-08 a phone credential is refused the owner's actions with 403 NODE_ROUTE_NOT_PERMITTED 12ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-10 a revoked phone is refused 403 REMOTE_ACCESS_DEVICE_REVOKED 9ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-12 a stranger on the owner's allowed network, without or with a made-up credential, gets 401 and nothing runs (autobyteus-436 PROBE-01 P3) 4ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-13 NAS-48 guessed setup and phone pairing codes are refused 401, and a guessed pairing grant 403 4ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-20 a paired peer's signed request passes the gate to the peer gateway 4ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-20 a peer behind a gateway at a base path (company address): the signature covers the route the node receives 20ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-21 a request claiming a peer's node ID without its signature, or signed with another node's key, gets 401 2ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-22 a replayed peer request, or one signed more than 300 s ago, gets 401 3ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-23 a peer paired before node keys (no key) gets 401 until it pairs again 2ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-24 a peer's signature opens only /rest/remote/*: elsewhere 403 NODE_ROUTE_NOT_PERMITTED 1ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-36 a request signed for another node, presented to this node, gets 401 1ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-38 a peer request whose body changed in transit gets 401 before any handler runs 1ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-37 removing a peer closes its open run-observation socket at once with 4403 PEER_UNPAIRED 10ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-26 a memory sync source credential opens the memory sync hub routes and nothing else 14ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-31 the node keeps no credential in its environment: a process it spawns sees none 22ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line 1ms
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Duration  20.64s (transform 12.07s, setup 199ms, import 17.00s, tests 2.33s, environment 0ms)
++ pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.4s
+[typecheck] server tests (tsconfig.tests.json): 845 errors, exit 2, 60.2s
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files)
+[typecheck] PASS
++ pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 81.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.1s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 45.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
++ pnpm -C autobyteus-web guard:web-boundary
+[guard:web-boundary] Passed.
++ pnpm -C autobyteus-web guard:localization-boundary
+[guard:localization-boundary] Passed.
++ pnpm -C autobyteus-web audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
++ pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-2a
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = b7bcceb1e8f260e01b3d1fe05ac5905c25da75d1
+base:      b7bcceb1e8f260e01b3d1fe05ac5905c25da75d1
+candidate: af6bc8073ca3ddb18dc628a7caeb95ec1e7b04f7 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4840 source files in 17 scopes (base), 4840 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2396; depth 1 83/663/62; depth 2 306/1961/108; depth 3 398/2511/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 473; depth 1 11/29/2; depth 2 64/300/41; depth 3 79/351/46
+  autobyteus-web: files 1663; depth 1 21/72/11; depth 2 170/981/70; depth 3 213/1233/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
++ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10043
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 126928
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
++ pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-2a
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3664 test files in 65 groups, 718 folder lines; OK
++ scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 13 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)

@@ -120,12 +120,12 @@ index a6f611e984..02515d5040 100644
 @@ -35,7 +35,7 @@ export type AgentToolMcpToolAdapterExecuteInput = {
    rawArguments: Record<string, unknown>;
  };
- 
+
 -export type AgentToolMcpConfiguredMcpCollisionPolicy =
 +type AgentToolMcpConfiguredMcpCollisionPolicy =
    | "protect_static_adapter"
    | "prefer_configured_mcp";
- 
+
 diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts
 index dad43d3d04..73a7d1c324 100644
 --- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts
@@ -133,7 +133,7 @@ index dad43d3d04..73a7d1c324 100644
 @@ -32,21 +32,21 @@ import {
  } from "./agent-tool-mcp-tool-route.js";
  import { createApplicationAgentToolMcpAdapter } from "./application-agent-tool-mcp-adapter.js";
- 
+
 -export type AgentToolsMcpToolDefinition = {
 +type AgentToolsMcpToolDefinition = {
    name: string;
@@ -141,7 +141,7 @@ index dad43d3d04..73a7d1c324 100644
    inputSchema: AgentToolsMcpInputSchema;
    outputSchema?: AgentToolsMcpOutputSchema;
  };
- 
+
 -export type AgentToolMcpSessionToolExposure = {
 +type AgentToolMcpSessionToolExposure = {
    enabledTools: string[];
@@ -149,12 +149,12 @@ index dad43d3d04..73a7d1c324 100644
    configuredMcpToolSources: ConfiguredMcpAgentToolSource[];
    diagnostics: ConfiguredMcpAgentToolSourceDiagnostic[];
  };
- 
+
 -export type AgentToolMcpCallAvailability =
 +type AgentToolMcpCallAvailability =
    | { ok: true; definition: AgentToolMcpSupportedToolDefinition; adapter: AgentToolMcpToolAdapter }
    | { ok: false; reason: "unknown_tool" | "tool_not_enabled" };
- 
+
 diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts
 index 421017806e..aa7c7c3120 100644
 --- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts
@@ -173,15 +173,15 @@ index ec0b8c26ef..738f92b730 100644
 +++ b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts
 @@ -2,10 +2,6 @@ import { createHash } from "node:crypto";
  import { normalizeStoredAgentRunId } from "../../agent-execution/identity/agent-run-id.js";
- 
+
  const AGENT_TOOL_MCP_RUN_SESSION_ID_PREFIX = "agtrun_";
 -const SHA256_BASE64URL_LENGTH = 43;
 -const RUN_SESSION_ID_PATTERN = new RegExp(
 -  `^${AGENT_TOOL_MCP_RUN_SESSION_ID_PREFIX}[A-Za-z0-9_-]{${SHA256_BASE64URL_LENGTH}}$`,
 -);
- 
+
  declare const agentToolMcpRunSessionIdBrand: unique symbol;
- 
+
 @@ -22,7 +18,3 @@ export const deriveAgentToolMcpRunSessionId = (
      .digest("base64url");
    return `${AGENT_TOOL_MCP_RUN_SESSION_ID_PREFIX}${digest}` as AgentToolMcpRunSessionId;
@@ -197,23 +197,23 @@ index 7f31c2b64a..c042cc9107 100644
 @@ -16,7 +16,7 @@ import type { ApplicationAgentToolCapability } from "../../application-agent-too
  export const AGENT_TOOLS_MCP_SERVER_NAME = "autobyteus_agent_tools";
  export const AGENT_TOOLS_MCP_TRANSPORT = "streamable_http";
- 
+
 -export type AgentToolMcpTransport = typeof AGENT_TOOLS_MCP_TRANSPORT;
 +type AgentToolMcpTransport = typeof AGENT_TOOLS_MCP_TRANSPORT;
- 
+
  export type AgentToolMcpDescriptor = {
    name: typeof AGENT_TOOLS_MCP_SERVER_NAME;
 @@ -58,13 +58,13 @@ export type AgentToolMcpSessionBaseExecutionCapabilities = Readonly<{
    applicationAgentTools: ApplicationAgentToolCapability | null;
  }>;
- 
+
 -export type AgentSessionExecutionCapabilities = Readonly<{
 +type AgentSessionExecutionCapabilities = Readonly<{
    kind: "agent";
    publishedArtifactPublisher: PublishedArtifactPublisher;
    applicationAgentTools: ApplicationAgentToolCapability | null;
  }>;
- 
+
 -export type CollaborationMemberSessionExecutionCapabilities = Readonly<{
 +type CollaborationMemberSessionExecutionCapabilities = Readonly<{
    kind: "collaboration_member";
@@ -222,10 +222,10 @@ index 7f31c2b64a..c042cc9107 100644
 @@ -113,7 +113,7 @@ export type AgentToolMcpSessionToolExposureRecord = Readonly<{
    configuredMcpToolSources?: readonly ConfiguredMcpAgentToolSource[];
  }>;
- 
+
 -export type AgentToolMcpSessionResolveFailureReason = "missing_session";
 +type AgentToolMcpSessionResolveFailureReason = "missing_session";
- 
+
  export type AgentToolMcpSessionResolveResult =
    | { ok: true; session: AgentToolMcpSession }
 diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-executor.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-executor.ts
@@ -235,7 +235,7 @@ index ff58fa2c52..97f66f4658 100644
 @@ -5,7 +5,7 @@ import type {
    AgentToolMcpToolExecutionEvent,
  } from "./agent-tool-mcp-session.js";
- 
+
 -export type ExecuteAgentToolMcpCallInput = {
 +type ExecuteAgentToolMcpCallInput = {
    session: AgentToolMcpSession;
@@ -248,21 +248,21 @@ index fb97a9ab18..32a0a7bbca 100644
 @@ -6,18 +6,18 @@ export const AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND = "static_adapter" as cons
  export const AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND = "configured_mcp_tool" as const;
  export const AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND = "application_agent_tool" as const;
- 
+
 -export type AgentToolMcpStaticAdapterToolRoute = {
 +type AgentToolMcpStaticAdapterToolRoute = {
    kind: typeof AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND;
    toolName: string;
  };
- 
+
 -export type AgentToolMcpConfiguredMcpToolRoute = ConfiguredMcpAgentToolSource & {
 +type AgentToolMcpConfiguredMcpToolRoute = ConfiguredMcpAgentToolSource & {
    kind: typeof AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND;
  };
- 
+
 -export type AgentToolMcpApplicationToolRoute = ApplicationAgentToolRoute;
 +type AgentToolMcpApplicationToolRoute = ApplicationAgentToolRoute;
- 
+
 -export type AgentToolMcpToolRoute =
 +type AgentToolMcpToolRoute =
    | AgentToolMcpStaticAdapterToolRoute
@@ -271,7 +271,7 @@ index fb97a9ab18..32a0a7bbca 100644
 @@ -36,7 +36,7 @@ export const toConfiguredMcpToolRoute = (
    kind: AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND,
  });
- 
+
 -export const cloneAgentToolMcpToolRoute = (
 +const cloneAgentToolMcpToolRoute = (
    route: AgentToolMcpToolRoute,
@@ -284,12 +284,12 @@ index 14ff3249d0..4126eaf23d 100644
 @@ -12,11 +12,11 @@ import {
    type JsonRpcResponse,
  } from "./agent-tools-mcp-result-mapper.js";
- 
+
 -export type AgentToolsMcpDispatchResult =
 +type AgentToolsMcpDispatchResult =
    | { kind: "json"; statusCode: number; body: JsonRpcResponse }
    | { kind: "empty"; statusCode: 202 };
- 
+
 -export type AgentToolsMcpMethodDispatchInput = {
 +type AgentToolsMcpMethodDispatchInput = {
    payload: unknown;
@@ -302,14 +302,14 @@ index 232308936d..2913cd9381 100644
 @@ -4,13 +4,13 @@ import {
    type AgentToolMcpOperationExecutionResult,
  } from "./agent-tool-mcp-adapter.js";
- 
+
 -export const createAgentToolsMcpSuccessOperationResult = (message: string): AgentOperationResult => ({
 +const createAgentToolsMcpSuccessOperationResult = (message: string): AgentOperationResult => ({
    accepted: true,
    code: "success",
    message,
  });
- 
+
 -export const createAgentToolsMcpErrorOperationResult = (
 +const createAgentToolsMcpErrorOperationResult = (
    message: string,
@@ -321,7 +321,7 @@ index 37e6da778e..56c64f59b0 100644
 +++ b/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-result-mapper.ts
 @@ -21,12 +21,6 @@ export type JsonRpcErrorResponse = {
  };
- 
+
  export type JsonRpcResponse = JsonRpcSuccessResponse | JsonRpcErrorResponse;
 -
 -export type McpTextContent = {
@@ -330,7 +330,7 @@ index 37e6da778e..56c64f59b0 100644
 -};
 -
  export type McpContent = Record<string, unknown> & { type: string };
- 
+
  export type McpToolResult = {
 diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-session-streams.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-session-streams.ts
 index b75c14eff6..becbfda5b7 100644
@@ -339,10 +339,10 @@ index b75c14eff6..becbfda5b7 100644
 @@ -1,7 +1,7 @@
  import type { ServerResponse } from "node:http";
  import type { FastifyReply } from "fastify";
- 
+
 -export const AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS = 15_000;
 +const AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS = 15_000;
- 
+
  const TOOLS_LIST_CHANGED_FRAME =
    'event: message\ndata: {"jsonrpc":"2.0","method":"notifications/tools/list_changed"}\n\n';
 diff --git a/autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts b/autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts
@@ -352,7 +352,7 @@ index 21aaa523e9..34a0953298 100644
 @@ -9,7 +9,7 @@ export type McpEffectiveResultSource = {
    canonicalToolName: string | null;
  };
- 
+
 -export type McpEffectiveToolResultProjection = {
 +type McpEffectiveToolResultProjection = {
    matched: boolean;
@@ -365,10 +365,10 @@ index c34bebcd2b..d48b526210 100644
 @@ -1,7 +1,7 @@
  import path from "node:path";
  import { AppConfig, AppConfigError, type AppConfigOptions } from "./app-config.js";
- 
+
 -export type AppConfigBootstrapOptions = Pick<AppConfigOptions, "appDataDir">;
 +type AppConfigBootstrapOptions = Pick<AppConfigOptions, "appDataDir">;
- 
+
  export class AppConfigProvider {
    private static instance: AppConfig | null = null;
 diff --git a/autobyteus-server-ts/src/config/desktop-embedded-node.ts b/autobyteus-server-ts/src/config/desktop-embedded-node.ts
@@ -379,9 +379,9 @@ index 2b36a0b8b6..dcce281f0e 100644
  /** Set to `1` by the desktop shell for the server it starts as the desktop's own node (also for isolated instances). */
 -export const DESKTOP_EMBEDDED_NODE_ENV = "AUTOBYTEUS_DESKTOP_EMBEDDED_NODE";
 +const DESKTOP_EMBEDDED_NODE_ENV = "AUTOBYTEUS_DESKTOP_EMBEDDED_NODE";
- 
+
  let embedded: boolean | null = null;
- 
+
 @@ -8,5 +8,3 @@ let embedded: boolean | null = null;
   * Read once from the environment the shell set.
   */
@@ -396,11 +396,11 @@ index c86731c45b..d8703f2164 100644
 -export const assignmentName = (line: string): string | null =>
 +const assignmentName = (line: string): string | null =>
    /^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=/.exec(line)?.[1] ?? null;
- 
+
 -export const linesWithEndings = (content: string): string[] =>
 +const linesWithEndings = (content: string): string[] =>
    content.match(/[^\r\n]*(?:\r\n|\r|\n|$)/g)?.filter((line) => line.length > 0) ?? [];
- 
+
 -export const splitLineEnding = (line: string): { body: string; ending: string } => {
 +const splitLineEnding = (line: string): { body: string; ending: string } => {
    const ending = line.endsWith("\r\n")
@@ -412,40 +412,40 @@ index d3903a8176..16dfef39bc 100644
 +++ b/autobyteus-server-ts/src/config/featured-catalog-items-setting.ts
 @@ -1,25 +1,25 @@
  export const FEATURED_CATALOG_ITEMS_SETTING_KEY = "AUTOBYTEUS_FEATURED_CATALOG_ITEMS";
- 
+
 -export const FEATURED_CATALOG_RESOURCE_KINDS = ["AGENT", "AGENT_TEAM"] as const;
 +const FEATURED_CATALOG_RESOURCE_KINDS = ["AGENT", "AGENT_TEAM"] as const;
- 
+
 -export type FeaturedCatalogResourceKind = (typeof FEATURED_CATALOG_RESOURCE_KINDS)[number];
 +type FeaturedCatalogResourceKind = (typeof FEATURED_CATALOG_RESOURCE_KINDS)[number];
- 
+
 -export interface FeaturedCatalogItem {
 +interface FeaturedCatalogItem {
    resourceKind: FeaturedCatalogResourceKind;
    definitionId: string;
    sortOrder: number;
  }
- 
+
 -export interface FeaturedCatalogItemsSetting {
 +interface FeaturedCatalogItemsSetting {
    version: 1;
    items: FeaturedCatalogItem[];
  }
- 
+
 -export type FeaturedCatalogItemsParseOptions = {
 +type FeaturedCatalogItemsParseOptions = {
    rejectDuplicates?: boolean;
  };
- 
+
 -export type FeaturedCatalogItemsParseResult =
 +type FeaturedCatalogItemsParseResult =
    | { ok: true; setting: FeaturedCatalogItemsSetting }
    | { ok: false; error: string };
- 
+
 @@ -60,7 +60,7 @@ const sortItems = (items: FeaturedCatalogItem[]): FeaturedCatalogItem[] =>
      })
      .map(({ item }) => item);
- 
+
 -export const createFeaturedCatalogItemsSetting = (
 +const createFeaturedCatalogItemsSetting = (
    items: FeaturedCatalogItem[],
@@ -477,9 +477,9 @@ index 1f1bec1cce..e75c330230 100644
 --- a/autobyteus-server-ts/src/config/logging-config.ts
 +++ b/autobyteus-server-ts/src/config/logging-config.ts
 @@ -2,7 +2,7 @@ export type HttpAccessLogMode = "off" | "errors" | "all";
- 
+
  export type PinoLogLevel = "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";
- 
+
 -export type ScopedLogLevelOverride = {
 +type ScopedLogLevelOverride = {
    scope: string;
@@ -488,16 +488,16 @@ index 1f1bec1cce..e75c330230 100644
 @@ -62,7 +62,7 @@ const parsePinoLogLevel = (value: string | null | undefined): PinoLogLevel | nul
    }
  };
- 
+
 -export const resolvePinoLogLevel = (value: string | null | undefined): PinoLogLevel =>
 +const resolvePinoLogLevel = (value: string | null | undefined): PinoLogLevel =>
    parsePinoLogLevel(value) ?? "info";
- 
+
  const resolveHttpAccessLogMode = (value: string | null | undefined): HttpAccessLogMode => {
 @@ -85,7 +85,7 @@ const normalizeScopeName = (value: string | null | undefined): string | null =>
    return normalized.replace(/\.+/g, ".").replace(/^\.+|\.+$/g, "");
  };
- 
+
 -export const parseScopedLogLevelOverrides = (
 +const parseScopedLogLevelOverrides = (
    value: string | null | undefined,
@@ -510,16 +510,16 @@ index 9bf283bff3..7abbabbd7d 100644
 @@ -7,7 +7,7 @@ export const DEFAULT_IMAGE_MODEL_IDENTIFIER = "gpt-image-1.5";
  export const DEFAULT_SPEECH_MODEL_IDENTIFIER = "gemini-3.8-flash-tts";
  export const DEFAULT_VIDEO_MODEL_IDENTIFIER = "gemini-omni-flash-preview";
- 
+
 -export const MEDIA_DEFAULT_MODEL_KINDS = [
 +const MEDIA_DEFAULT_MODEL_KINDS = [
    "image_edit",
    "image_generation",
    "speech_generation",
 @@ -16,7 +16,7 @@ export const MEDIA_DEFAULT_MODEL_KINDS = [
- 
+
  export type MediaDefaultModelKind = (typeof MEDIA_DEFAULT_MODEL_KINDS)[number];
- 
+
 -export type MediaDefaultModelSetting = {
 +type MediaDefaultModelSetting = {
    kind: MediaDefaultModelKind;
@@ -537,7 +537,7 @@ index b98afdebd5..295f202bec 100644
 -export const MAX_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 2_000;
 +const MIN_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 100;
 +const MAX_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 2_000;
- 
+
  const parseInterval = (rawValue: string | undefined): number | null => {
    const normalized = rawValue?.trim() ?? "";
 diff --git a/autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts b/autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts
@@ -545,7 +545,7 @@ index da50326fb2..d0076b183f 100644
 --- a/autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts
 +++ b/autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts
 @@ -2,9 +2,9 @@ import { appConfigProvider } from "./app-config-provider.js";
- 
+
  export const TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY =
    "AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS";
 -export const DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 600_000;
@@ -554,7 +554,7 @@ index da50326fb2..d0076b183f 100644
 +const DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 600_000;
 +const MIN_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 60_000;
 +const MAX_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 86_400_000;
- 
+
  const parseGracePeriod = (rawValue: string | undefined): number | null => {
    const normalized = rawValue?.trim() ?? "";
 diff --git a/autobyteus-server-ts/src/credential-proxy/credential-proxy-forwarder.ts b/autobyteus-server-ts/src/credential-proxy/credential-proxy-forwarder.ts
@@ -564,7 +564,7 @@ index 8444f89a26..c60eb85e16 100644
 @@ -20,7 +20,7 @@ export class CredentialProxyError extends Error {
    }
  }
- 
+
 -export type ForwardRequest = Readonly<{
 +type ForwardRequest = Readonly<{
    method: string;
@@ -576,7 +576,7 @@ index 8444f89a26..c60eb85e16 100644
   */
 -export type UpstreamCredential = Readonly<{ headers: Readonly<Record<string, string>>; secrets: readonly string[] }>;
 +type UpstreamCredential = Readonly<{ headers: Readonly<Record<string, string>>; secrets: readonly string[] }>;
- 
+
  /** An integration route's one credential header, from its token (revealed here, for this call only). */
  export const integrationCredential = (auth: DeliveryAuthFormat, token: SecretValue): UpstreamCredential => {
 diff --git a/autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts b/autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts
@@ -585,11 +585,11 @@ index 33a7f6b167..7439e5bbbc 100644
 +++ b/autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts
 @@ -23,10 +23,10 @@ export type DeliveryRoute = Readonly<{
  }>;
- 
+
  /** An integration's route: a delivery route whose one credential header has this format. */
 -export type IntegrationDeliveryRoute = DeliveryRoute & Readonly<{ auth: DeliveryAuthFormat }>;
 +type IntegrationDeliveryRoute = DeliveryRoute & Readonly<{ auth: DeliveryAuthFormat }>;
- 
+
  /** What a token check with the service answered. */
 -export type TokenCheck =
 +type TokenCheck =
@@ -599,10 +599,10 @@ index 33a7f6b167..7439e5bbbc 100644
 @@ -60,7 +60,7 @@ const existingGitConfigCount = (env: Readonly<Record<string, string | undefined>
    return Number.isInteger(count) && count > 0 ? count : 0;
  };
- 
+
 -export type GitHubDeliveryOrigins = Readonly<{ apiOrigin: string; gitOrigin: string }>;
 +type GitHubDeliveryOrigins = Readonly<{ apiOrigin: string; gitOrigin: string }>;
- 
+
  /** GitHub: the REST/GraphQL API (`Bearer`) and git smart-HTTP (`Basic x-access-token:<token>`). */
  export const createGitHubDeliveryDefinition = (
 diff --git a/autobyteus-server-ts/src/credential-proxy/integration-activity-log.ts b/autobyteus-server-ts/src/credential-proxy/integration-activity-log.ts
@@ -624,7 +624,7 @@ index cc16bb8931..d73b3e13e1 100644
 +++ b/autobyteus-server-ts/src/credential-proxy/integration-catalog.ts
 @@ -17,7 +17,7 @@ import { parseIntegrationSource, warnOnce, type IntegrationManifestEntry } from
  import { checkTools, type ToolCheck } from "./tool-presence.js";
- 
+
  /** An imported skill source an integration can come from: a local folder or an ACTIVE GitHub repository. */
 -export type IntegrationSource = Readonly<{
 +type IntegrationSource = Readonly<{
@@ -634,12 +634,12 @@ index cc16bb8931..d73b3e13e1 100644
 @@ -30,7 +30,7 @@ export type IntegrationSource = Readonly<{
    github: GitHubSkillSourceInfo | null;
  }>;
- 
+
 -export type IntegrationEntry = IntegrationManifestEntry & Readonly<{ source: IntegrationSource }>;
 +type IntegrationEntry = IntegrationManifestEntry & Readonly<{ source: IntegrationSource }>;
- 
+
  export type IntegrationState = "NEEDS_TOKEN" | "CONNECTED" | "NEEDS_NEWER_APP";
- 
+
 diff --git a/autobyteus-server-ts/src/credential-proxy/integration-connection-service.ts b/autobyteus-server-ts/src/credential-proxy/integration-connection-service.ts
 index 0b81548269..042634c8b1 100644
 --- a/autobyteus-server-ts/src/credential-proxy/integration-connection-service.ts
@@ -647,7 +647,7 @@ index 0b81548269..042634c8b1 100644
 @@ -15,7 +15,7 @@ export type IntegrationConnectionStatus = Readonly<{
    connectedAt: string | null;
  }>;
- 
+
 -export type IntegrationConnectionErrorCode =
 +type IntegrationConnectionErrorCode =
    | "TOKEN_REJECTED"
@@ -658,9 +658,9 @@ index 99351c8100..4a65c822e0 100644
 --- a/autobyteus-server-ts/src/credential-proxy/integration-import-outcomes.ts
 +++ b/autobyteus-server-ts/src/credential-proxy/integration-import-outcomes.ts
 @@ -6,7 +6,7 @@ import { IntegrationConnectionError } from "./integration-connection-service.js"
- 
+
  export type IntegrationSourceKind = "LOCAL_PATH" | "GITHUB_REPOSITORY";
- 
+
 -export type IntegrationCatalogErrorCode =
 +type IntegrationCatalogErrorCode =
    | "NOT_A_LINK_OR_PATH"
@@ -669,19 +669,19 @@ index 99351c8100..4a65c822e0 100644
 @@ -31,7 +31,7 @@ export class IntegrationCatalogError extends Error {
    }
  }
- 
+
 -export type ImportTarget =
 +type ImportTarget =
    | Readonly<{ kind: "GITHUB_REPOSITORY"; url: string }>
    | Readonly<{ kind: "LOCAL_PATH"; path: string }>;
- 
+
 diff --git a/autobyteus-server-ts/src/credential-proxy/integration-manifest.ts b/autobyteus-server-ts/src/credential-proxy/integration-manifest.ts
 index 9948a8c2bd..feec596c95 100644
 --- a/autobyteus-server-ts/src/credential-proxy/integration-manifest.ts
 +++ b/autobyteus-server-ts/src/credential-proxy/integration-manifest.ts
 @@ -14,7 +14,7 @@ export const warnOnce = (message: string): void => {
  };
- 
+
  /** An integration's ID: its folder name (the manifest contract). */
 -export const INTEGRATION_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
 +const INTEGRATION_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
@@ -695,10 +695,10 @@ index 4cf17e13ee..2aba4e7f71 100644
 @@ -3,7 +3,7 @@ import type { IntegrationAccessRule } from "./integration-access-rule.js";
  import type { IntegrationCatalog } from "./integration-catalog.js";
  import type { RunPassRegistry } from "./run-pass-registry.js";
- 
+
 -export type IntegrationRunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
 +type IntegrationRunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
- 
+
  /**
   * The one entry point run backends use for integrations: which integrations a run may use, with which pass, and which
 diff --git a/autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts b/autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts
@@ -707,11 +707,11 @@ index a0f22f8d86..93da881b96 100644
 +++ b/autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts
 @@ -5,7 +5,7 @@ import type { RelayCredentialKind } from "./provider-relays/provider-relay-setti
  type RunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
- 
+
  /** The provider relays a pass may call, each with the relay credential kind its calls declare. */
 -export type GrantedProviderRelays = ReadonlyMap<string, RelayCredentialKind>;
 +type GrantedProviderRelays = ReadonlyMap<string, RelayCredentialKind>;
- 
+
  /** The run a pass belongs to, the integrations it was granted when it was prepared, and its provider relays. */
  export type RunPassHolder = Readonly<{
 @@ -22,9 +22,9 @@ export type RunPassHolder = Readonly<{
@@ -720,12 +720,12 @@ index a0f22f8d86..93da881b96 100644
   */
 -export type NodePassHolder = Readonly<{ kind: "node"; providerRelays: GrantedProviderRelays }>;
 +type NodePassHolder = Readonly<{ kind: "node"; providerRelays: GrantedProviderRelays }>;
- 
+
 -export type PassHolder = RunPassHolder | NodePassHolder;
 +type PassHolder = RunPassHolder | NodePassHolder;
- 
+
  const newPass = (): string => `rp_${randomBytes(32).toString("base64url")}`;
- 
+
 diff --git a/autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts b/autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
 index 8147c922b6..0aeab02348 100644
 --- a/autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
@@ -737,7 +737,7 @@ index 8147c922b6..0aeab02348 100644
 -  isAgentToolMcpRunSessionId,
 -} from "../../../../src/agent-tools/mcp/agent-tool-mcp-run-session-id.js";
 +import { deriveAgentToolMcpRunSessionId } from "../../../../src/agent-tools/mcp/agent-tool-mcp-run-session-id.js";
- 
+
  describe("AgentToolMcpRunSessionId", () => {
    it.each([
 @@ -13,13 +10,9 @@ describe("AgentToolMcpRunSessionId", () => {
@@ -746,7 +746,7 @@ index 8147c922b6..0aeab02348 100644
      expect(expected).toHaveLength(50);
 -    expect(isAgentToolMcpRunSessionId(expected)).toBe(true);
    });
- 
+
 -  it("rejects empty canonical input and malformed route IDs", () => {
 +  it("rejects empty canonical input", () => {
      expect(() => deriveAgentToolMcpRunSessionId("   ")).toThrow("agentRunId is required");
@@ -933,12 +933,12 @@ index a6f611e984..02515d5040 100644
 @@ -35,7 +35,7 @@ export type AgentToolMcpToolAdapterExecuteInput = {
    rawArguments: Record<string, unknown>;
  };
- 
+
 -export type AgentToolMcpConfiguredMcpCollisionPolicy =
 +type AgentToolMcpConfiguredMcpCollisionPolicy =
    | "protect_static_adapter"
    | "prefer_configured_mcp";
- 
+
 diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts
 index dad43d3d04..73a7d1c324 100644
 --- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts
@@ -946,7 +946,7 @@ index dad43d3d04..73a7d1c324 100644
 @@ -32,21 +32,21 @@ import {
  } from "./agent-tool-mcp-tool-route.js";
  import { createApplicationAgentToolMcpAdapter } from "./application-agent-tool-mcp-adapter.js";
- 
+
 -export type AgentToolsMcpToolDefinition = {
 +type AgentToolsMcpToolDefinition = {
    name: string;
@@ -954,7 +954,7 @@ index dad43d3d04..73a7d1c324 100644
    inputSchema: AgentToolsMcpInputSchema;
    outputSchema?: AgentToolsMcpOutputSchema;
  };
- 
+
 -export type AgentToolMcpSessionToolExposure = {
 +type AgentToolMcpSessionToolExposure = {
    enabledTools: string[];
@@ -962,12 +962,12 @@ index dad43d3d04..73a7d1c324 100644
    configuredMcpToolSources: ConfiguredMcpAgentToolSource[];
    diagnostics: ConfiguredMcpAgentToolSourceDiagnostic[];
  };
- 
+
 -export type AgentToolMcpCallAvailability =
 +type AgentToolMcpCallAvailability =
    | { ok: true; definition: AgentToolMcpSupportedToolDefinition; adapter: AgentToolMcpToolAdapter }
    | { ok: false; reason: "unknown_tool" | "tool_not_enabled" };
- 
+
 diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts
 index 421017806e..aa7c7c3120 100644
 --- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts
@@ -986,15 +986,15 @@ index ec0b8c26ef..738f92b730 100644
 +++ b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts
 @@ -2,10 +2,6 @@ import { createHash } from "node:crypto";
  import { normalizeStoredAgentRunId } from "../../agent-execution/identity/agent-run-id.js";
- 
+
  const AGENT_TOOL_MCP_RUN_SESSION_ID_PREFIX = "agtrun_";
 -const SHA256_BASE64URL_LENGTH = 43;
 -const RUN_SESSION_ID_PATTERN = new RegExp(
 -  `^${AGENT_TOOL_MCP_RUN_SESSION_ID_PREFIX}[A-Za-z0-9_-]{${SHA256_BASE64URL_LENGTH}}$`,
 -);
- 
+
  declare const agentToolMcpRunSessionIdBrand: unique symbol;
- 
+
 @@ -22,7 +18,3 @@ export const deriveAgentToolMcpRunSessionId = (
      .digest("base64url");
    return `${AGENT_TOOL_MCP_RUN_SESSION_ID_PREFIX}${digest}` as AgentToolMcpRunSessionId;
@@ -1010,23 +1010,23 @@ index 7f31c2b64a..c042cc9107 100644
 @@ -16,7 +16,7 @@ import type { ApplicationAgentToolCapability } from "../../application-agent-too
  export const AGENT_TOOLS_MCP_SERVER_NAME = "autobyteus_agent_tools";
  export const AGENT_TOOLS_MCP_TRANSPORT = "streamable_http";
- 
+
 -export type AgentToolMcpTransport = typeof AGENT_TOOLS_MCP_TRANSPORT;
 +type AgentToolMcpTransport = typeof AGENT_TOOLS_MCP_TRANSPORT;
- 
+
  export type AgentToolMcpDescriptor = {
    name: typeof AGENT_TOOLS_MCP_SERVER_NAME;
 @@ -58,13 +58,13 @@ export type AgentToolMcpSessionBaseExecutionCapabilities = Readonly<{
    applicationAgentTools: ApplicationAgentToolCapability | null;
  }>;
- 
+
 -export type AgentSessionExecutionCapabilities = Readonly<{
 +type AgentSessionExecutionCapabilities = Readonly<{
    kind: "agent";
    publishedArtifactPublisher: PublishedArtifactPublisher;
    applicationAgentTools: ApplicationAgentToolCapability | null;
  }>;
- 
+
 -export type CollaborationMemberSessionExecutionCapabilities = Readonly<{
 +type CollaborationMemberSessionExecutionCapabilities = Readonly<{
    kind: "collaboration_member";
@@ -1035,10 +1035,10 @@ index 7f31c2b64a..c042cc9107 100644
 @@ -113,7 +113,7 @@ export type AgentToolMcpSessionToolExposureRecord = Readonly<{
    configuredMcpToolSources?: readonly ConfiguredMcpAgentToolSource[];
  }>;
- 
+
 -export type AgentToolMcpSessionResolveFailureReason = "missing_session";
 +type AgentToolMcpSessionResolveFailureReason = "missing_session";
- 
+
  export type AgentToolMcpSessionResolveResult =
    | { ok: true; session: AgentToolMcpSession }
 diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-executor.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-executor.ts
@@ -1048,7 +1048,7 @@ index ff58fa2c52..97f66f4658 100644
 @@ -5,7 +5,7 @@ import type {
    AgentToolMcpToolExecutionEvent,
  } from "./agent-tool-mcp-session.js";
- 
+
 -export type ExecuteAgentToolMcpCallInput = {
 +type ExecuteAgentToolMcpCallInput = {
    session: AgentToolMcpSession;
@@ -1061,21 +1061,21 @@ index fb97a9ab18..32a0a7bbca 100644
 @@ -6,18 +6,18 @@ export const AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND = "static_adapter" as cons
  export const AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND = "configured_mcp_tool" as const;
  export const AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND = "application_agent_tool" as const;
- 
+
 -export type AgentToolMcpStaticAdapterToolRoute = {
 +type AgentToolMcpStaticAdapterToolRoute = {
    kind: typeof AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND;
    toolName: string;
  };
- 
+
 -export type AgentToolMcpConfiguredMcpToolRoute = ConfiguredMcpAgentToolSource & {
 +type AgentToolMcpConfiguredMcpToolRoute = ConfiguredMcpAgentToolSource & {
    kind: typeof AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND;
  };
- 
+
 -export type AgentToolMcpApplicationToolRoute = ApplicationAgentToolRoute;
 +type AgentToolMcpApplicationToolRoute = ApplicationAgentToolRoute;
- 
+
 -export type AgentToolMcpToolRoute =
 +type AgentToolMcpToolRoute =
    | AgentToolMcpStaticAdapterToolRoute
@@ -1084,7 +1084,7 @@ index fb97a9ab18..32a0a7bbca 100644
 @@ -36,7 +36,7 @@ export const toConfiguredMcpToolRoute = (
    kind: AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND,
  });
- 
+
 -export const cloneAgentToolMcpToolRoute = (
 +const cloneAgentToolMcpToolRoute = (
    route: AgentToolMcpToolRoute,
@@ -1097,12 +1097,12 @@ index 14ff3249d0..4126eaf23d 100644
 @@ -12,11 +12,11 @@ import {
    type JsonRpcResponse,
  } from "./agent-tools-mcp-result-mapper.js";
- 
+
 -export type AgentToolsMcpDispatchResult =
 +type AgentToolsMcpDispatchResult =
    | { kind: "json"; statusCode: number; body: JsonRpcResponse }
    | { kind: "empty"; statusCode: 202 };
- 
+
 -export type AgentToolsMcpMethodDispatchInput = {
 +type AgentToolsMcpMethodDispatchInput = {
    payload: unknown;
@@ -1115,14 +1115,14 @@ index 232308936d..2913cd9381 100644
 @@ -4,13 +4,13 @@ import {
    type AgentToolMcpOperationExecutionResult,
  } from "./agent-tool-mcp-adapter.js";
- 
+
 -export const createAgentToolsMcpSuccessOperationResult = (message: string): AgentOperationResult => ({
 +const createAgentToolsMcpSuccessOperationResult = (message: string): AgentOperationResult => ({
    accepted: true,
    code: "success",
    message,
  });
- 
+
 -export const createAgentToolsMcpErrorOperationResult = (
 +const createAgentToolsMcpErrorOperationResult = (
    message: string,
@@ -1133,16 +1133,16 @@ index 37e6da778e..9c1dde5016 100644
 --- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-result-mapper.ts
 +++ b/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-result-mapper.ts
 @@ -22,11 +22,6 @@ export type JsonRpcErrorResponse = {
- 
+
  export type JsonRpcResponse = JsonRpcSuccessResponse | JsonRpcErrorResponse;
- 
+
 -export type McpTextContent = {
 -  type: "text";
 -  text: string;
 -};
 -
  export type McpContent = Record<string, unknown> & { type: string };
- 
+
  export type McpToolResult = {
 diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-session-streams.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-session-streams.ts
 index b75c14eff6..becbfda5b7 100644
@@ -1151,10 +1151,10 @@ index b75c14eff6..becbfda5b7 100644
 @@ -1,7 +1,7 @@
  import type { ServerResponse } from "node:http";
  import type { FastifyReply } from "fastify";
- 
+
 -export const AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS = 15_000;
 +const AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS = 15_000;
- 
+
  const TOOLS_LIST_CHANGED_FRAME =
    'event: message\ndata: {"jsonrpc":"2.0","method":"notifications/tools/list_changed"}\n\n';
 diff --git a/autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts b/autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts
@@ -1164,7 +1164,7 @@ index 21aaa523e9..34a0953298 100644
 @@ -9,7 +9,7 @@ export type McpEffectiveResultSource = {
    canonicalToolName: string | null;
  };
- 
+
 -export type McpEffectiveToolResultProjection = {
 +type McpEffectiveToolResultProjection = {
    matched: boolean;
@@ -1177,10 +1177,10 @@ index c34bebcd2b..d48b526210 100644
 @@ -1,7 +1,7 @@
  import path from "node:path";
  import { AppConfig, AppConfigError, type AppConfigOptions } from "./app-config.js";
- 
+
 -export type AppConfigBootstrapOptions = Pick<AppConfigOptions, "appDataDir">;
 +type AppConfigBootstrapOptions = Pick<AppConfigOptions, "appDataDir">;
- 
+
  export class AppConfigProvider {
    private static instance: AppConfig | null = null;
 diff --git a/autobyteus-server-ts/src/config/desktop-embedded-node.ts b/autobyteus-server-ts/src/config/desktop-embedded-node.ts
@@ -1191,9 +1191,9 @@ index 2b36a0b8b6..dcce281f0e 100644
  /** Set to `1` by the desktop shell for the server it starts as the desktop's own node (also for isolated instances). */
 -export const DESKTOP_EMBEDDED_NODE_ENV = "AUTOBYTEUS_DESKTOP_EMBEDDED_NODE";
 +const DESKTOP_EMBEDDED_NODE_ENV = "AUTOBYTEUS_DESKTOP_EMBEDDED_NODE";
- 
+
  let embedded: boolean | null = null;
- 
+
 @@ -8,5 +8,3 @@ let embedded: boolean | null = null;
   * Read once from the environment the shell set.
   */
@@ -1208,11 +1208,11 @@ index c86731c45b..d8703f2164 100644
 -export const assignmentName = (line: string): string | null =>
 +const assignmentName = (line: string): string | null =>
    /^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=/.exec(line)?.[1] ?? null;
- 
+
 -export const linesWithEndings = (content: string): string[] =>
 +const linesWithEndings = (content: string): string[] =>
    content.match(/[^\r\n]*(?:\r\n|\r|\n|$)/g)?.filter((line) => line.length > 0) ?? [];
- 
+
 -export const splitLineEnding = (line: string): { body: string; ending: string } => {
 +const splitLineEnding = (line: string): { body: string; ending: string } => {
    const ending = line.endsWith("\r\n")
@@ -1224,40 +1224,40 @@ index d3903a8176..3060a6f986 100644
 +++ b/autobyteus-server-ts/src/config/featured-catalog-items-setting.ts
 @@ -1,25 +1,25 @@
  export const FEATURED_CATALOG_ITEMS_SETTING_KEY = "AUTOBYTEUS_FEATURED_CATALOG_ITEMS";
- 
+
 -export const FEATURED_CATALOG_RESOURCE_KINDS = ["AGENT", "AGENT_TEAM"] as const;
 +const FEATURED_CATALOG_RESOURCE_KINDS = ["AGENT", "AGENT_TEAM"] as const;
- 
+
 -export type FeaturedCatalogResourceKind = (typeof FEATURED_CATALOG_RESOURCE_KINDS)[number];
 +type FeaturedCatalogResourceKind = (typeof FEATURED_CATALOG_RESOURCE_KINDS)[number];
- 
+
 -export interface FeaturedCatalogItem {
 +interface FeaturedCatalogItem {
    resourceKind: FeaturedCatalogResourceKind;
    definitionId: string;
    sortOrder: number;
  }
- 
+
 -export interface FeaturedCatalogItemsSetting {
 +interface FeaturedCatalogItemsSetting {
    version: 1;
    items: FeaturedCatalogItem[];
  }
- 
+
 -export type FeaturedCatalogItemsParseOptions = {
 +type FeaturedCatalogItemsParseOptions = {
    rejectDuplicates?: boolean;
  };
- 
+
 -export type FeaturedCatalogItemsParseResult =
 +type FeaturedCatalogItemsParseResult =
    | { ok: true; setting: FeaturedCatalogItemsSetting }
    | { ok: false; error: string };
- 
+
 @@ -60,7 +60,7 @@ const sortItems = (items: FeaturedCatalogItem[]): FeaturedCatalogItem[] =>
      })
      .map(({ item }) => item);
- 
+
 -export const createFeaturedCatalogItemsSetting = (
 +const createFeaturedCatalogItemsSetting = (
    items: FeaturedCatalogItem[],
@@ -1266,7 +1266,7 @@ index d3903a8176..3060a6f986 100644
 @@ -71,18 +71,7 @@ export const createFeaturedCatalogItemsSetting = (
    }))),
  });
- 
+
 -export const createDefaultFeaturedCatalogItemsSetting = (
 -  agentDefinitionId: string,
 -): FeaturedCatalogItemsSetting =>
@@ -1288,9 +1288,9 @@ index 1f1bec1cce..e75c330230 100644
 --- a/autobyteus-server-ts/src/config/logging-config.ts
 +++ b/autobyteus-server-ts/src/config/logging-config.ts
 @@ -2,7 +2,7 @@ export type HttpAccessLogMode = "off" | "errors" | "all";
- 
+
  export type PinoLogLevel = "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";
- 
+
 -export type ScopedLogLevelOverride = {
 +type ScopedLogLevelOverride = {
    scope: string;
@@ -1299,16 +1299,16 @@ index 1f1bec1cce..e75c330230 100644
 @@ -62,7 +62,7 @@ const parsePinoLogLevel = (value: string | null | undefined): PinoLogLevel | nul
    }
  };
- 
+
 -export const resolvePinoLogLevel = (value: string | null | undefined): PinoLogLevel =>
 +const resolvePinoLogLevel = (value: string | null | undefined): PinoLogLevel =>
    parsePinoLogLevel(value) ?? "info";
- 
+
  const resolveHttpAccessLogMode = (value: string | null | undefined): HttpAccessLogMode => {
 @@ -85,7 +85,7 @@ const normalizeScopeName = (value: string | null | undefined): string | null =>
    return normalized.replace(/\.+/g, ".").replace(/^\.+|\.+$/g, "");
  };
- 
+
 -export const parseScopedLogLevelOverrides = (
 +const parseScopedLogLevelOverrides = (
    value: string | null | undefined,
@@ -1321,16 +1321,16 @@ index 9bf283bff3..7abbabbd7d 100644
 @@ -7,7 +7,7 @@ export const DEFAULT_IMAGE_MODEL_IDENTIFIER = "gpt-image-1.5";
  export const DEFAULT_SPEECH_MODEL_IDENTIFIER = "gemini-3.8-flash-tts";
  export const DEFAULT_VIDEO_MODEL_IDENTIFIER = "gemini-omni-flash-preview";
- 
+
 -export const MEDIA_DEFAULT_MODEL_KINDS = [
 +const MEDIA_DEFAULT_MODEL_KINDS = [
    "image_edit",
    "image_generation",
    "speech_generation",
 @@ -16,7 +16,7 @@ export const MEDIA_DEFAULT_MODEL_KINDS = [
- 
+
  export type MediaDefaultModelKind = (typeof MEDIA_DEFAULT_MODEL_KINDS)[number];
- 
+
 -export type MediaDefaultModelSetting = {
 +type MediaDefaultModelSetting = {
    kind: MediaDefaultModelKind;
@@ -1348,7 +1348,7 @@ index b98afdebd5..295f202bec 100644
 -export const MAX_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 2_000;
 +const MIN_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 100;
 +const MAX_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 2_000;
- 
+
  const parseInterval = (rawValue: string | undefined): number | null => {
    const normalized = rawValue?.trim() ?? "";
 diff --git a/autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts b/autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts
@@ -1356,7 +1356,7 @@ index da50326fb2..d0076b183f 100644
 --- a/autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts
 +++ b/autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts
 @@ -2,9 +2,9 @@ import { appConfigProvider } from "./app-config-provider.js";
- 
+
  export const TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY =
    "AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS";
 -export const DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 600_000;
@@ -1365,7 +1365,7 @@ index da50326fb2..d0076b183f 100644
 +const DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 600_000;
 +const MIN_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 60_000;
 +const MAX_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 86_400_000;
- 
+
  const parseGracePeriod = (rawValue: string | undefined): number | null => {
    const normalized = rawValue?.trim() ?? "";
 diff --git a/autobyteus-server-ts/src/credential-proxy/credential-proxy-forwarder.ts b/autobyteus-server-ts/src/credential-proxy/credential-proxy-forwarder.ts
@@ -1375,7 +1375,7 @@ index 8444f89a26..c60eb85e16 100644
 @@ -20,7 +20,7 @@ export class CredentialProxyError extends Error {
    }
  }
- 
+
 -export type ForwardRequest = Readonly<{
 +type ForwardRequest = Readonly<{
    method: string;
@@ -1387,7 +1387,7 @@ index 8444f89a26..c60eb85e16 100644
   */
 -export type UpstreamCredential = Readonly<{ headers: Readonly<Record<string, string>>; secrets: readonly string[] }>;
 +type UpstreamCredential = Readonly<{ headers: Readonly<Record<string, string>>; secrets: readonly string[] }>;
- 
+
  /** An integration route's one credential header, from its token (revealed here, for this call only). */
  export const integrationCredential = (auth: DeliveryAuthFormat, token: SecretValue): UpstreamCredential => {
 diff --git a/autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts b/autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts
@@ -1396,11 +1396,11 @@ index 33a7f6b167..7439e5bbbc 100644
 +++ b/autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts
 @@ -23,10 +23,10 @@ export type DeliveryRoute = Readonly<{
  }>;
- 
+
  /** An integration's route: a delivery route whose one credential header has this format. */
 -export type IntegrationDeliveryRoute = DeliveryRoute & Readonly<{ auth: DeliveryAuthFormat }>;
 +type IntegrationDeliveryRoute = DeliveryRoute & Readonly<{ auth: DeliveryAuthFormat }>;
- 
+
  /** What a token check with the service answered. */
 -export type TokenCheck =
 +type TokenCheck =
@@ -1410,10 +1410,10 @@ index 33a7f6b167..7439e5bbbc 100644
 @@ -60,7 +60,7 @@ const existingGitConfigCount = (env: Readonly<Record<string, string | undefined>
    return Number.isInteger(count) && count > 0 ? count : 0;
  };
- 
+
 -export type GitHubDeliveryOrigins = Readonly<{ apiOrigin: string; gitOrigin: string }>;
 +type GitHubDeliveryOrigins = Readonly<{ apiOrigin: string; gitOrigin: string }>;
- 
+
  /** GitHub: the REST/GraphQL API (`Bearer`) and git smart-HTTP (`Basic x-access-token:<token>`). */
  export const createGitHubDeliveryDefinition = (
 diff --git a/autobyteus-server-ts/src/credential-proxy/integration-activity-log.ts b/autobyteus-server-ts/src/credential-proxy/integration-activity-log.ts
@@ -1435,7 +1435,7 @@ index cc16bb8931..d73b3e13e1 100644
 +++ b/autobyteus-server-ts/src/credential-proxy/integration-catalog.ts
 @@ -17,7 +17,7 @@ import { parseIntegrationSource, warnOnce, type IntegrationManifestEntry } from
  import { checkTools, type ToolCheck } from "./tool-presence.js";
- 
+
  /** An imported skill source an integration can come from: a local folder or an ACTIVE GitHub repository. */
 -export type IntegrationSource = Readonly<{
 +type IntegrationSource = Readonly<{
@@ -1445,12 +1445,12 @@ index cc16bb8931..d73b3e13e1 100644
 @@ -30,7 +30,7 @@ export type IntegrationSource = Readonly<{
    github: GitHubSkillSourceInfo | null;
  }>;
- 
+
 -export type IntegrationEntry = IntegrationManifestEntry & Readonly<{ source: IntegrationSource }>;
 +type IntegrationEntry = IntegrationManifestEntry & Readonly<{ source: IntegrationSource }>;
- 
+
  export type IntegrationState = "NEEDS_TOKEN" | "CONNECTED" | "NEEDS_NEWER_APP";
- 
+
 diff --git a/autobyteus-server-ts/src/credential-proxy/integration-connection-service.ts b/autobyteus-server-ts/src/credential-proxy/integration-connection-service.ts
 index 0b81548269..042634c8b1 100644
 --- a/autobyteus-server-ts/src/credential-proxy/integration-connection-service.ts
@@ -1458,7 +1458,7 @@ index 0b81548269..042634c8b1 100644
 @@ -15,7 +15,7 @@ export type IntegrationConnectionStatus = Readonly<{
    connectedAt: string | null;
  }>;
- 
+
 -export type IntegrationConnectionErrorCode =
 +type IntegrationConnectionErrorCode =
    | "TOKEN_REJECTED"
@@ -1469,9 +1469,9 @@ index 99351c8100..4a65c822e0 100644
 --- a/autobyteus-server-ts/src/credential-proxy/integration-import-outcomes.ts
 +++ b/autobyteus-server-ts/src/credential-proxy/integration-import-outcomes.ts
 @@ -6,7 +6,7 @@ import { IntegrationConnectionError } from "./integration-connection-service.js"
- 
+
  export type IntegrationSourceKind = "LOCAL_PATH" | "GITHUB_REPOSITORY";
- 
+
 -export type IntegrationCatalogErrorCode =
 +type IntegrationCatalogErrorCode =
    | "NOT_A_LINK_OR_PATH"
@@ -1480,19 +1480,19 @@ index 99351c8100..4a65c822e0 100644
 @@ -31,7 +31,7 @@ export class IntegrationCatalogError extends Error {
    }
  }
- 
+
 -export type ImportTarget =
 +type ImportTarget =
    | Readonly<{ kind: "GITHUB_REPOSITORY"; url: string }>
    | Readonly<{ kind: "LOCAL_PATH"; path: string }>;
- 
+
 diff --git a/autobyteus-server-ts/src/credential-proxy/integration-manifest.ts b/autobyteus-server-ts/src/credential-proxy/integration-manifest.ts
 index 9948a8c2bd..feec596c95 100644
 --- a/autobyteus-server-ts/src/credential-proxy/integration-manifest.ts
 +++ b/autobyteus-server-ts/src/credential-proxy/integration-manifest.ts
 @@ -14,7 +14,7 @@ export const warnOnce = (message: string): void => {
  };
- 
+
  /** An integration's ID: its folder name (the manifest contract). */
 -export const INTEGRATION_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
 +const INTEGRATION_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
@@ -1506,10 +1506,10 @@ index 4cf17e13ee..2aba4e7f71 100644
 @@ -3,7 +3,7 @@ import type { IntegrationAccessRule } from "./integration-access-rule.js";
  import type { IntegrationCatalog } from "./integration-catalog.js";
  import type { RunPassRegistry } from "./run-pass-registry.js";
- 
+
 -export type IntegrationRunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
 +type IntegrationRunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
- 
+
  /**
   * The one entry point run backends use for integrations: which integrations a run may use, with which pass, and which
 diff --git a/autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts b/autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts
@@ -1518,11 +1518,11 @@ index a0f22f8d86..93da881b96 100644
 +++ b/autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts
 @@ -5,7 +5,7 @@ import type { RelayCredentialKind } from "./provider-relays/provider-relay-setti
  type RunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
- 
+
  /** The provider relays a pass may call, each with the relay credential kind its calls declare. */
 -export type GrantedProviderRelays = ReadonlyMap<string, RelayCredentialKind>;
 +type GrantedProviderRelays = ReadonlyMap<string, RelayCredentialKind>;
- 
+
  /** The run a pass belongs to, the integrations it was granted when it was prepared, and its provider relays. */
  export type RunPassHolder = Readonly<{
 @@ -22,9 +22,9 @@ export type RunPassHolder = Readonly<{
@@ -1531,12 +1531,12 @@ index a0f22f8d86..93da881b96 100644
   */
 -export type NodePassHolder = Readonly<{ kind: "node"; providerRelays: GrantedProviderRelays }>;
 +type NodePassHolder = Readonly<{ kind: "node"; providerRelays: GrantedProviderRelays }>;
- 
+
 -export type PassHolder = RunPassHolder | NodePassHolder;
 +type PassHolder = RunPassHolder | NodePassHolder;
- 
+
  const newPass = (): string => `rp_${randomBytes(32).toString("base64url")}`;
- 
+
 diff --git a/autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts b/autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
 index 8147c922b6..0aeab02348 100644
 --- a/autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
@@ -1548,7 +1548,7 @@ index 8147c922b6..0aeab02348 100644
 -  isAgentToolMcpRunSessionId,
 -} from "../../../../src/agent-tools/mcp/agent-tool-mcp-run-session-id.js";
 +import { deriveAgentToolMcpRunSessionId } from "../../../../src/agent-tools/mcp/agent-tool-mcp-run-session-id.js";
- 
+
  describe("AgentToolMcpRunSessionId", () => {
    it.each([
 @@ -13,13 +10,9 @@ describe("AgentToolMcpRunSessionId", () => {
@@ -1557,7 +1557,7 @@ index 8147c922b6..0aeab02348 100644
      expect(expected).toHaveLength(50);
 -    expect(isAgentToolMcpRunSessionId(expected)).toBe(true);
    });
- 
+
 -  it("rejects empty canonical input and malformed route IDs", () => {
 +  it("rejects empty canonical input", () => {
      expect(() => deriveAgentToolMcpRunSessionId("   ")).toThrow("agentRunId is required");
