@@ -658,7 +658,13 @@ try {
     assert(secrets.length >= 4, `the fakes printed ${secrets.length} secrets`);
     const markers = [...secrets, 'FAKE-SECRET'];
     const logFiles = [];
-    const walk = async dir => { for (const entry of await fs.readdir(dir, { withFileTypes: true })) { const full = path.join(dir, entry.name); if (entry.isDirectory()) await walk(full); else logFiles.push(full); } };
+    const walk = async dir => {
+      for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) await walk(full);
+        else if (entry.isFile()) logFiles.push(full); // The running node's local control socket isn't a file.
+      }
+    };
     await walk(node.dataRoot);
     await walk(desktopNode.dataRoot);
     const corpora = { page: await page.content(), graphqlResponses: graphqlResponses.join('\n') };
