@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 |API-REV-001|Implementation handoff, direct Medium / Low, round 1|SR-003/004 + delivery addendum SR-005; IR-002; no independent reviews|N/A|Pass 97%|
 |API-REV-002|Code Reviewer CRR-003, part two|SR-010–013, ARCH-REV-003, IR-003/004; SR-014 pending|Pass 97% (part one)|Fail 86%|
+|API-REV-003|CRR-006, APIF-001 rerun|SR-014–017, IR-005/006, CRR-005/006|Fail 86%|Fail 87%|
 
 ### API-REV-001 — Explicit local Switch, remote instruction
 - First result. IR-001 work was paused, not a result. IR-002 supersedes it: AC-001…014. See implementation-handoff.md and solution-revision-record.md. Only ticket docs changed after the final test commit, for the downstream beta.
@@ -16,3 +17,8 @@
 - Medium / High. CRR-003 in code-review-report.md triggered part-two validation. Unchanged earlier Switch evidence, no prior API failure. CR-001 first tool and CR-002 early exit verified on real versions.
 - API-08/09 pre-fix reproduction/isolation and API-10–15, paths and receipts in the execution report, part two. Added real lifecycle, usage and relay checks, limits fallback and separately gated signed-in turn. No coverage removed. Official installers, disposable homes, Studio HTTP and streams, local model, no real account.
 - APIF-001: AC-022 real 2.x background reply never ends, unlike 1.x; 12e/f, 13b. Recommend focused failure-origin review, then implementation rework. Fail 86%. SR-014 replaced the earlier evidence waiver during reporting; AC-025 and the single signed-in turn are open. Rerun plan and confidence in the report. Release hold unchanged.
+
+### API-REV-003 — command wakes, joined messages, goals and real account decision
+- Medium / High, CRR-006 handoff. APIF-001 resolved, CR-001/002/004 confirmed on both real versions. API-12i 41 passed unfiltered. Changes in 22f7e061bf, e3c241d30f, 5a5f5f731b and interim API-15b f3b87475f0: see Changes and controls in the execution report, plus the API-REV-002 and interim paths. No test removed. No production changes.
+- API-13d/e setup and scripted client failures corrected and rerun. EX-01 baseline fix under Rule 9, FU-009 withdrawn. API-13i interrupted by host sleep, 13i2 full repeat green. Gates, clean clone and unsigned desktop 16 pass.
+- **New APIF-002**. One signed-in attempt under revised DEC-016: marker mismatch. Do not retry. Plan read successful but U-3 still indistinguishable. Tool and U-4 not verified on real account. See API-15c-signed.txt and Acceptance-Criteria Proof. Fail 87%, focused failure-origin review. Return to Solution Designer before any further live work. No release.

@@ -73,3 +73,40 @@
 |08:57:38|API-15b|Started||AC-025 interim: scripted Grok through offline availableAgentRuntimes GraphQL; IMP-49 covers parser, strategy, service|
 |08:58:46|API-15b|Checkpoint|Deferred|24.93 load >20. Check scripted ACP exchange first, no server.|
 |08:59:59|API-15b|Completed|Pass|Synthetic weekly read, 99.5% rounds to zero without blocking, 100% blocks despite on-demand funds, then partial and API-key reads clear the block and show no number. Use plain grok usage after authorized turn; U-3 still open.|
+|10:13:18|API-11|Started||CRR-006 rebuild for changed ACP/session and runtime consumers|
+|10:13:18|API-12|Started||APIF-001 exact 12e + 12f selection union on reviewed source; no account|
+|10:16:07|API-13|Started||DEC-018 GraphQL replay and shared ACP affected paths|
+|10:16:12|API-12|Checkpoint|Pass|12g selected 23/23, 7 filtered. Both versions end background turn.|
+|10:16:40|API-13|Checkpoint|Pass|13c four revised replays green; joining prompt required before wake end.|
+|10:19:17|API-13|Checkpoint|Needs Update|13d 64 passed; Brief Studio not packed (missing frontend SDK in 13a); stale exact ACP trace in MCP reopen test.|
+|10:20:48|API-14|Started||Global runtime offer gate, catalog, guards and typechecks after changed tests|
+|10:20:48|API-13|Checkpoint|Needs Investigation|13e RS-07 failed. Review exit-at-end fixture relative to new model and effort requests; retain durable publication boundary.|
+|10:21:22|API-11|Completed|Pass|11c prepares shared packages, generates Prisma and builds dist. Typecheck after E2E edits in API-14.|
+|10:21:22|API-10|Started||Reuse unaffected results, new plan and turn unit suites|
+|10:21:22|API-10|Completed|Pass|IR-006 supersedes overlapping controls. API-15b plan path unchanged. No schema or storage transition.|
+|10:25:05|API-13|Checkpoint|Pass|13f real dsh 7/7 local relay and refusal. 13e 7 selected passed; RS-07 fixture and EX-01 follow-up FU-009 to recheck.|
+|10:25:05|API-12|Checkpoint|Expansion|12h two joined/waiting command scenarios with/without Stop on both versions, plus 2.x goals and watch|
+|10:27:01|API-12|Checkpoint|Pass|12h eleven expansion cases green including per-prompt usage. Add guard against cleanup masking any open turn.|
+|10:27:01|API-13|Checkpoint|Pass|13a2 prepared Brief Studio; 13d2 Brief Studio and corrected AC-031 exact reopen trace 2/2.|
+|10:28:31|API-14|Checkpoint|Needs retry|13g 157 passed before 22f7e061bf tracked the new helper. Check tracked imports again. 13h 55 passed.|
+|10:29:18|API-13|Checkpoint|Pass|13e2 both selected pass incl. teardown. Org member observer patch evidence only; FU-009 outside scope.|
+|10:29:33|API-12|Checkpoint|Full pair|Unfiltered file on e3c241d30f, fresh isolated installs, all guards.|
+|10:35:12|API-12|Completed|Pass|CR-001 closed on the full real pair. CR-002 and CR-004 / APIF-001 verified. 11 added command, Stop, goal and watch journeys. No unclosed turn or owned CLI at teardown.|
+|11:48:10|API-13|Checkpoint|Interrupted|13i host slept mid-case repeatedly: 4233s vs normal ~186. Check compaction suite lifecycle and rerun clean, no timeout changes.|
+|11:49:13|API-14|Completed|Pass|API-02c/d still valid, unchanged core and script test code; NAS-80 and native-input-history exclusions stand. Same server group 410→410, accept six edges as in IMP-62: two new same-folder or type-only and four previously reviewed, no new reverse edge. Integrated strict check still required.|
+|11:50:10|API-14|Checkpoint|Further check|EX-01 diagnostic proved cause. Rule 9 baseline fix 5a5f5f731b to recheck directly and with types/catalog/cycles. No change to product or Grok suite.|
+|11:52:17|API-16|Started||Fresh Mac arm64 personal unsigned release-desktop job on test commit. No signing or distribution.|
+|11:52:27|API-13|Checkpoint|Pass|13i2 85/85 whole suite green, same timeout. 13i invalid: four host sleeps match four timed-out cases and store pollution, see receipt.|
+|11:52:27|API-16|Checkpoint|Deferred|21.59 load. Do not start clone/build. Narrow project guards first.|
+|11:54:02|API-16|Started||Fresh Mac arm64 personal unsigned release-desktop job on test commit. No signing or distribution.|
+|11:54:41|API-13|Completed|Pass|13d2 corrects 13d setup and stale option trace; 13e2 and e3 supersede timing and observer failures in 13e. Filters select related cases only. 13i2 supersedes the sleep-corrupted 13i.|
+|11:54:42|API-14|Completed|Pass|After EX-01 baseline fix only; no new runtime source or edge. Same IMP-62 disposition at 5a5f5f731b.|
+|11:55:42|API-16|Checkpoint|Pass|16a/b clone and frozen install, both metadata guards|
+|11:55:56|API-16|Checkpoint|Deferred|Clone, both metadata guards and frozen install passed. Load 36.80 after install; defer the actual mac job until safe.|
+|11:56:36|API-12j|Started||Smoke report consumer on actual 12i output only; no release command or signed-in environment|
+|11:56:57|API-12j|Completed|Pass|12j2 uses python -I because a temporary local org.py shadowed copy.py optional import in 12j. Harness only; no release command.|
+|11:56:57|API-16|Checkpoint|Started|16c load 18.77. Running documented Personal arm64 unsigned job.|
+|12:04:12|API-16|Checkpoint|Pass|16c built unsigned zip and dmg, both bundled Prisma targets present, node-pty verified in both server locations and via Electron spawn. Check clone server types.|
+|12:05:13|API-16|Completed|Pass|No checkout builds before install; unsigned Personal job only. Signing, notarization, other OS/CPU and release pipeline not tested here.|
+|12:05:13|API-15|Started||DEC-013 and SR-014 DEC-016, real login exception. Verify plan first, at most one marker turn. No raw output saved.|
+|12:07:17|API-15|Completed|Fail|APIF-002 signed-in U-6 proof fails. U-4 and tool assertions not reached; no inference about their actual values. Authorization spent. U-3 not distinguished, compare after smoke before tag per DEC-016.|
