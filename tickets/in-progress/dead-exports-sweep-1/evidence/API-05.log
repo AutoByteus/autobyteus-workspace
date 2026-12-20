@@ -1,0 +1,23 @@
+# API-05 Sun Dec 20 20:27:53 UTC 2026 version per API-01, raw output excerpt
+iso unshare --mount --propagation private bash scratch/vit API-05 tests/unit/node-access/network-admission.test.ts
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Docker marker present
+8e3ee276370f396261c56132ec0ae1c82d90a5c8ab2b8cc50869dca17c771242  autobyteus-server-ts/src/node-access/services/owner-credential-service.ts
+4c1ccd3d91587cc6c043e4d729c4d5e4d56a24480edde17a0bc494abd6efc818  autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-1/autobyteus-server-ts
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-14 admits this computer (127.0.0.0/8, ::1, IPv4-mapped loopback) 5ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-05 admits a Tailscale client only when it arrived on one of this computer's Tailscale addresses 3ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-06 admits a client of the local network this computer is on while the owner allowed it; NAS-07, NAS-11 refuse it otherwise 1ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-62 admits this computer over any of its own addresses (client = local), even while that network is not allowed 0ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > autobyteus-661 REQ-003 admits a connection the network program handed over (no address: it came on the caller socket) 0ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-28 admits a network listed in AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS 1ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NA-4 admits every arrival in a container (the published port decides) 1ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > DS-007 reads the facts again when the owner allows a network, and when a refused address arrives (at most every 5 s) 1ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > fails closed when the facts cannot be read: only this computer and the configured networks 3ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > autobyteus-736 C-3 NAS-64 NAS-65 NAS-66: admits a client inside the accepted ranges of the VPN in use, read again at once when they change; never a public, LAN or 0/0 range 5ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > autobyteus-736: a change raised while the facts are being read is read again after it (a switch's hold set and released in quick succession) 5ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  20:27:55
+   Duration  2.58s (transform 346ms, setup 425ms, import 52ms, tests 27ms, environment 0ms)
+exit 0
