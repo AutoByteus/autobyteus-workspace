@@ -503,6 +503,14 @@ export enum AgentRuntimeInstallMode {
   User = 'USER'
 }
 
+export type AgentRuntimeNewerChannel = {
+  __typename?: 'AgentRuntimeNewerChannel';
+  channel: Scalars['String']['output'];
+  infoUrl: Scalars['String']['output'];
+  switchCommand: Scalars['String']['output'];
+  version: Scalars['String']['output'];
+};
+
 export type AgentRuntimeOperationInfo = {
   __typename?: 'AgentRuntimeOperationInfo';
   command?: Maybe<Scalars['String']['output']>;
@@ -555,7 +563,9 @@ export enum AgentRuntimeUpdateState {
 
 export type AgentRuntimeUpdates = {
   __typename?: 'AgentRuntimeUpdates';
+  channel?: Maybe<Scalars['String']['output']>;
   latestVersion?: Maybe<Scalars['String']['output']>;
+  newerChannel?: Maybe<AgentRuntimeNewerChannel>;
   state: AgentRuntimeUpdateState;
 };
 
@@ -5941,7 +5951,7 @@ export type GetAgentOrgReferencedTeamQuery = { __typename?: 'Query', agentTeamDe
 export type AgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, previousVersion?: string | null, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string, reason: AgentRuntimeSkipReason } | null, account: { __typename?: 'AgentRuntimeAccount', state: AgentRuntimeAccountState }, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, state: AgentRuntimeOperationState, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
+export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, previousVersion?: string | null, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand: string, infoUrl: string } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string, reason: AgentRuntimeSkipReason } | null, account: { __typename?: 'AgentRuntimeAccount', state: AgentRuntimeAccountState }, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, state: AgentRuntimeOperationState, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
 
 export type GetAgentTeamDefinitionsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -12169,6 +12179,13 @@ export const AgentRuntimesDocument = gql`
     updates {
       state
       latestVersion
+      channel
+      newerChannel {
+        channel
+        version
+        switchCommand
+        infoUrl
+      }
     }
     previousVersion
     skippedVersion {

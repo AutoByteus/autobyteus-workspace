@@ -32,12 +32,25 @@ export interface AgentRuntimeOperation {
   error: string | null
 }
 
+/** Another channel is informational, never the target of Update. */
+export interface AgentRuntimeNewerChannel {
+  channel: string
+  version: string
+  switchCommand: string
+  infoUrl: string
+}
+
 export interface AgentRuntime {
   /** `codex_app_server`, `claude_agent_sdk`, `antigravity_cli`, `grok_build` or `deepseek_harness`. */
   runtimeKind: string
   installed: boolean
   installedVersion: string | null
-  updates: { state: AgentRuntimeUpdateState; latestVersion: string | null }
+  updates: {
+    state: AgentRuntimeUpdateState
+    latestVersion: string | null
+    channel: string | null
+    newerChannel: AgentRuntimeNewerChannel | null
+  }
   /** Node installs: the kept copy "Use previous version" returns to; null on user installs. */
   previousVersion: string | null
   /** Node installs: the version not installed until a newer one appears; null on user installs. */

@@ -22,7 +22,7 @@
               :href="runtime.installInstructionsUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="agent-runtime-line w-fit gap-1 text-blue-700 underline decoration-blue-200 underline-offset-2 hover:decoration-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+              class="agent-runtime-line" :class="externalLink"
               :data-testid="`runtime-${id}-install-link`"
             >{{ t('settings.agentRuntimes.installInstructions') }}<Icon icon="heroicons:arrow-top-right-on-square-20-solid" class="h-4 w-4 flex-shrink-0" aria-hidden="true" /><span class="sr-only">{{ ` ${t('settings.agentRuntimes.opensInBrowser')}` }}</span></a>
             <p class="-mt-1 text-gray-500" :data-testid="`runtime-${id}-restart-hint`">{{ t('settings.agentRuntimes.restartHint') }}</p>
@@ -31,7 +31,10 @@
             <span class="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.checking') }}
           </p>
           <p v-else-if="runtime.updates.state === 'UP_TO_DATE'" class="agent-runtime-line gap-1.5 text-green-700" :data-testid="`runtime-${id}-status`">
-            <span class="h-1.5 w-1.5 rounded-full bg-green-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.upToDate') }}
+            <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-green-600" aria-hidden="true"></span>
+            {{ runtime.updates.channel
+              ? t('settings.agentRuntimes.status.upToDateOnChannel', { channel: runtime.updates.channel })
+              : t('settings.agentRuntimes.status.upToDate') }}
           </p>
           <p v-else-if="newestIsSkipped(runtime)" class="agent-runtime-line gap-1.5 text-gray-600" :data-testid="`runtime-${id}-status`">
             <span class="h-1.5 w-1.5 rounded-full bg-gray-400" aria-hidden="true"></span>{{ t(runtime.skippedVersion?.reason === 'WENT_BACK' ? 'settings.agentRuntimes.status.skippedWentBack' : 'settings.agentRuntimes.status.skippedFailedCheck', { version: runtime.skippedVersion?.version ?? '' }) }}
@@ -45,6 +48,18 @@
             </p>
             <p class="-mt-1 text-gray-500" :data-testid="`runtime-${id}-check-failed-note`">{{ t('settings.agentRuntimes.status.checkFailedNote', { name }) }}</p>
           </template>
+          <div v-if="newerChannel" class="mt-1 space-y-1 break-words text-gray-500" :data-testid="`runtime-${id}-newer-channel`">
+            <p>{{ t(ownNode ? 'settings.agentRuntimes.newerChannel.hint' : 'settings.agentRuntimes.newerChannel.hintOnNode',
+              { version: newerChannel.version, channel: newerChannel.channel }) }}</p>
+            <code class="block select-text whitespace-pre-wrap font-mono text-xs text-gray-700">{{ newerChannel.switchCommand }}</code>
+            <a
+              :href="newerChannel.infoUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center"
+              :class="externalLink"
+            >{{ t('settings.agentRuntimes.newerChannel.about') }}<Icon icon="heroicons:arrow-top-right-on-square-20-solid" class="h-4 w-4 flex-shrink-0" aria-hidden="true" /><span class="sr-only">{{ ` ${t('settings.agentRuntimes.opensInBrowser')}` }}</span></a>
+          </div>
           <p v-if="updatesHere && blocked" :id="`runtime-${id}-blocked`" class="-mt-1 text-gray-500" :data-testid="`runtime-${id}-blocked`">
             {{ runtime.runningAgentCount === 1
               ? t(offersUpdate(runtime) ? 'settings.agentRuntimes.update.blocked.one' : 'settings.agentRuntimes.usePrevious.blocked.one')
@@ -172,11 +187,16 @@ const OUTCOME_TEXTS = {
 } as const
 const { t } = useLocalization()
 
+const externalLink = 'w-fit gap-1 text-blue-700 underline decoration-blue-200 underline-offset-2 hover:decoration-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 const secondaryButton = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 const primaryButton = 'inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 
 const id = computed(() => props.runtime.runtimeKind)
 const name = computed(() => agentRuntimeName(props.runtime.runtimeKind))
+const newerChannel = computed(() => {
+  const { state, newerChannel } = props.runtime.updates
+  return state === 'UP_TO_DATE' || state === 'UPDATE_AVAILABLE' ? newerChannel : null
+})
 /** On a remote node the copy says where sign-in happens: on that node. */
 const openScreen = useWindowNodeContextStore().isWindowsOwnWindow ? useOpenNodeDesktop() : null
 const ownNode = computed(() => props.nodeAccess === 'own')
