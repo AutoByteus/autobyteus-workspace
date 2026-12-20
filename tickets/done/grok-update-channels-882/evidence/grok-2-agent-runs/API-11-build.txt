@@ -1,0 +1,26 @@
+API-11a Sun Dec 20 08:19:49 UTC 2026 a7fd98742f Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts build
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:80292) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit=0
+API-12a Sun Dec 20 08:20:13 UTC 2026 ad61bad6bb Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=/private/tmp/882g2api/12a.json
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_AGENT 1.x instructions once; list_available_agents returned fixture; answer received
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_AGENT 2.x instructions once; list_available_agents returned fixture; answer received
+      Tests  2 passed (2)
+   Duration  51.13s (transform 7.47s, setup 120ms, import 9.73s, tests 40.81s, environment 0ms)
+exit=0
+API-11b Sun Dec 20 08:41:52 UTC 2026 736c2e7357 Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.8s
+[typecheck] server tests (tsconfig.tests.json): 845 errors, exit 2, 35.1s
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files)
+[typecheck] PASS
+exit=0

@@ -1,0 +1,89 @@
+autobyteus-882 / API-REV-003 · Real agents under env -i (from autobyteus-server-ts). 12h focused additions, 12i release-format unfiltered result with session close guard.
+cwd /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882; raw local output /private/tmp/882g2api/<id>. ANSI removed. Clean HOME and TMPDIR under that directory, PATH contains node/pnpm/npm/corepack and system binaries only.
+
+API-12h Sun Dec 20 10:24:42 UTC 2026 7dfb4c12db Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=/private/tmp/882g2api/12h.json -t command\ hand-over\|joining\ a\ command\ wake\|goal\|watched\ output
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts (41 tests | 30 skipped) 87200ms
+ Test Files  1 passed (1)
+      Tests  11 passed | 30 skipped (41)
+   Duration  97.94s (transform 7.92s, setup 125ms, import 10.17s, tests 87.20s, environment 0ms)
+exit=0
+
+API-12i Sun Dec 20 10:29:33 UTC 2026 e3c241d30f Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache env RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1 --reporter=default --reporter=json --outputFile.json=/private/tmp/882g2api/12i.json
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_AGENT 1.x instructions once; list_available_agents returned fixture; answer received
+GROK_TIMEOUT 1.x 15501
+GROK_EXIT 1.x start 16
+GROK_EXIT 1.x wait 121
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_AGENT 2.x instructions once; list_available_agents returned fixture; answer received
+GROK_TIMEOUT 2.x 16276
+GROK_EXIT 2.x start 15
+GROK_EXIT 2.x wait 93
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts (41 tests) 296306ms
+ Test Files  1 passed (1)
+      Tests  41 passed (41)
+   Duration  308.23s (transform 8.32s, setup 123ms, import 11.23s, tests 296.31s, environment 0ms)
+exit=0
+passed Grok 1.x starts with AutoByteus tools and answers after a tool call 2588 ms
+passed Grok 1.x restores history, instructions and model settings, then accepts model changes 34495 ms
+passed Grok 1.x resets an obsolete effort and renews a lost conversation 5371 ms
+passed Grok 1.x refuses a model not offered by Grok 452 ms
+passed Grok 1.x uses a team tool as the coordinator 4259 ms
+passed Grok 1.x projects approved file changes and shell result; denial does not run 1251 ms
+passed Grok 1.x interrupts a running shell and counts its model usage once 745 ms
+passed Grok 1.x shows a turn started by Grok when a background command ends 3980 ms
+passed Grok 1.x answers a message joining a command wake 3490 ms
+passed Grok 1.x stops a message joining a command wake 3178 ms
+passed Grok 1.x answers a message waiting at command hand-over 5073 ms
+passed Grok 1.x stops a message waiting at command hand-over 5176 ms
+passed Grok 1.x waits for a late tool read; retries a failed reopen without accepting a previous read 19040 ms
+passed Grok 1.x fails after the 15 second tool deadline and leaves no service 15563 ms
+passed Grok 1.x reports that Grok stopped during start without waiting out the deadline 114 ms
+passed Grok 1.x reports that Grok stopped during wait without waiting out the deadline 546 ms
+passed Grok 1.x routes a provider-key turn through the node's xAI relay 792 ms
+passed Grok 1.x loads workspace skills without enabling native orchestration and ignores zero usage 760 ms
+passed Grok 2.x starts with AutoByteus tools and answers after a tool call 2630 ms
+passed Grok 2.x restores history, instructions and model settings, then accepts model changes 40915 ms
+passed Grok 2.x resets an obsolete effort and renews a lost conversation 10722 ms
+passed Grok 2.x refuses a model not offered by Grok 1301 ms
+passed Grok 2.x uses a team tool as the coordinator 4982 ms
+passed Grok 2.x projects approved file changes and shell result; denial does not run 1916 ms
+passed Grok 2.x interrupts a running shell and counts its model usage once 1579 ms
+passed Grok 2.x shows a turn started by Grok when a background command ends 4659 ms
+passed Grok 2.x answers a message joining a command wake 3811 ms
+passed Grok 2.x stops a message joining a command wake 3705 ms
+passed Grok 2.x answers a message waiting at command hand-over 5646 ms
+passed Grok 2.x stops a message waiting at command hand-over 5632 ms
+passed Grok 2.x answers two joined messages before continuing a goal 2031 ms
+passed Grok 2.x stops a goal with two joined messages 2033 ms
+passed Grok 2.x shows watched output and command completion as separate notes 6754 ms
+passed Grok 2.x waits for a late tool read; retries a failed reopen without accepting a previous read 21469 ms
+passed Grok 2.x fails after the 15 second tool deadline and leaves no service 16341 ms
+passed Grok 2.x reports that Grok stopped during start without waiting out the deadline 113 ms
+passed Grok 2.x reports that Grok stopped during wait without waiting out the deadline 1372 ms
+passed Grok 2.x routes a provider-key turn through the node's xAI relay 1617 ms
+passed Grok 2.x loads workspace skills without enabling native orchestration and ignores zero usage 1502 ms
+passed Grok 2.x completes and interrupts /compact and continues after each 1999 ms
+passed restores a 1.x conversation on 2.x without duplicating instructions or retaining prompt size 9057 ms
+{'numTotalTests': 41, 'numPassedTests': 41, 'numPendingTests': 0, 'numFailedTests': 0, 'success': True}
+
+API-12j2 Sun Dec 20 11:56:46 UTC 2026 5a5f5f731b Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache python3 -I -B /private/tmp/882g2api/smoke-reader.py /private/tmp/882g2api
+Row(runtime='Grok 1.x', scenario='real CLI + local model, tool call (1.0.116)', passed=True, reason='')
+Row(runtime='Grok 2.x', scenario='real CLI + local model, tool call (2.0.25)', passed=True, reason='')
+exit=0
+import sys,json
+from pathlib import Path
+sys.path.insert(0,str(Path('scripts').resolve()))
+import release_smoke as smoke
+folder=Path(sys.argv[1])
+cases=[c for c in smoke.REQUIRED_CASES if c.suite==smoke.GROK_SUITE]
+results,errors=smoke.parse_report(json.loads((folder/'12i.json').read_text()))
+assert not errors and len(results)==41
+rows=smoke.grok_version_rows(smoke.evaluate(cases,results,{},{},{}),None,(folder/'12i').read_text())
+print(*rows,sep='\n')
+assert len(rows)==2 and all(r.passed for r in rows)

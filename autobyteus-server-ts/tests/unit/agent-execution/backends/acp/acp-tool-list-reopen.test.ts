@@ -1,3 +1,4 @@
+import { AgentToolsMcpToolListReads } from "../../../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentDefinition } from "../../../../../src/agent-definition/domain/models.js";
@@ -47,7 +48,7 @@ const createRestoredRun = async (reopenFixtures: string[], options: Readonly<{
   let spawned = 0;
   const launches: AcpRunLaunchRequest[] = [];
   const launchProfile: AcpAgentLaunchProfile = fakeAcpLaunchProfile("Fake Grok", () => ({
-    FAKE_ACP_FIXTURE: fixtures[Math.min(spawned++, fixtures.length - 1)]!, FAKE_ACP_REPORT_MCP_READY: "1",
+    FAKE_ACP_FIXTURE: fixtures[Math.min(spawned++, fixtures.length - 1)]!,
   }), { onRunLaunch: (request) => { launches.push(request); } });
   const processes: AcpAgentProcess[] = [];
   const spawn = AcpAgentProcess.spawn.bind(AcpAgentProcess);
@@ -117,6 +118,7 @@ describe("AcpAgentRunBackend tool list reopen (Grok)", () => {
     await waitFor(() => run.events.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED));
     expect(run.backend.getToolNames()).toEqual(runTools("alpha", "beta"));
     // The reopen gives the new launch the instructions the run was restored with (re-sent, not recomposed).
+    expect(run.mcpSessions.nextToolListRead).toHaveBeenCalledTimes(2);
     expect(run.launches).toHaveLength(2);
     expect(run.launches[0]!.instructions).toContain("Reviews code");
     expect(run.launches[1]!.instructions).toBe(run.launches[0]!.instructions);
@@ -155,13 +157,29 @@ describe("AcpAgentRunBackend tool list reopen (Grok)", () => {
     expect(await run.backend.interrupt("turn-1")).toMatchObject({ accepted: false, code: "NO_ACTIVE_TURN" });
     expect(await run.backend.dispatchUserInput({
       kind: "append_to_active_turn", turnId: "turn-1", message: new AgentInputUserMessage("x"),
-    })).toMatchObject({ forwarded: false, code: "UNSUPPORTED_RUNTIME_COMMAND" });
+    })).toMatchObject({ forwarded: false, code: "ACP_TURN_NOT_ACCEPTING_INPUT", undeliveredRetryAsStart: true });
     expect(run.backend.getPlatformAgentRunId()).toBe(run.sessionId);
     expect(run.backend.getToolNames()).toEqual(runTools("alpha"));
 
     expect(await run.start()).toMatchObject({ forwarded: true });
     expect(run.backend.getToolNames()).toEqual(runTools("alpha", "beta"));
     expect(run.alive()).toHaveLength(1);
+  });
+
+  it("requires a fresh read on reopen and reuses an unanswered wait after an open failure", async () => {
+    const run = await createRestoredRun([failingLoadFixture(), fixturePath("load")]);
+    const reads = new AgentToolsMcpToolListReads();
+    run.mcpSessions.nextToolListRead.mockImplementation((id) => reads.next(id));
+    // The old process's read is already in the past.
+    reads.recordRead("run-grok");
+    await run.backend.applyDefinitionTools(run.definition(["alpha", "beta"]));
+    expect(await run.start()).toMatchObject({ forwarded: false });
+    const first = reads.next("run-grok");
+    const retry = run.start();
+    await waitFor(() => run.mcpSessions.nextToolListRead.mock.calls.length === 3);
+    expect(run.mcpSessions.nextToolListRead.mock.results[2]?.value).toBe(first);
+    reads.recordRead("run-grok");
+    expect(await retry).toMatchObject({ forwarded: true });
   });
 
   it("stopping after a failed reopen ends nothing more and releases the skills", async () => {

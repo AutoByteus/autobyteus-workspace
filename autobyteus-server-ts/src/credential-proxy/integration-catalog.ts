@@ -17,7 +17,7 @@ import { parseIntegrationSource, warnOnce, type IntegrationManifestEntry } from 
 import { checkTools, type ToolCheck } from "./tool-presence.js";
 
 /** An imported skill source an integration can come from: a local folder or an ACTIVE GitHub repository. */
-export type IntegrationSource = Readonly<{
+type IntegrationSource = Readonly<{
   sourceId: string;
   kind: IntegrationSourceKind;
   /** `owner/repository`, or the folder path. */
@@ -30,7 +30,7 @@ export type IntegrationSource = Readonly<{
   github: GitHubSkillSourceInfo | null;
 }>;
 
-export type IntegrationEntry = IntegrationManifestEntry & Readonly<{ source: IntegrationSource }>;
+type IntegrationEntry = IntegrationManifestEntry & Readonly<{ source: IntegrationSource }>;
 
 export type IntegrationState = "NEEDS_TOKEN" | "CONNECTED" | "NEEDS_NEWER_APP";
 

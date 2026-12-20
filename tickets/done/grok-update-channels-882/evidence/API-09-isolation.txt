@@ -1,0 +1,25 @@
+API-09 CRR-001 P-1 2026-12-20 Darwin arm64 Node 22.23.1. 5905e6adb4 plus gate and disposable server HOME. Concurrent IR-003 product edits not exercised.
+cwd autobyteus-server-ts; ... = HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=<cache>
+env -i ... RUN_GROK_VERSIONS_E2E=1 GROK_API_KEY=<synthetic> node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1
+exit=1
+Error: RUN_GROK_VERSIONS_E2E requires env -i without GROK_* or XAI_* variables.
+env -i ... RUN_GROK_VERSIONS_E2E=1 XAI_API_KEY=<synthetic> node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1
+exit=1
+Error: RUN_GROK_VERSIONS_E2E requires env -i without GROK_* or XAI_* variables.
+env -i ... RUN_GROK_VERSIONS_E2E=1 GROK_AUTH_PROVIDER_ACCESS_TOKEN=<synthetic> node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1
+exit=1
+Error: RUN_GROK_VERSIONS_E2E requires env -i without GROK_* or XAI_* variables.
+env -i ... RUN_GROK_VERSIONS_E2E=1 GROK_XAI_API_BASE_URL=<synthetic> node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=1
+exit=1
+Error: RUN_GROK_VERSIONS_E2E requires env -i without GROK_* or XAI_* variables.
+No migration, version rows or synthetic values printed; each launch refused.
+Targeted TS API using tsconfig.tests.json getSyntacticDiagnostics and getSemanticDiagnostics (not a project typecheck), including a supplementary check of Vitest config outside that project.
+tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts 0 diagnostics
+tests/support/grok-local-model.ts 0 diagnostics
+vitest.config.ts 1 diagnostics
+2769 No overload matches this call.   The last overload gave the following error.     Object literal may only specify known properties, and 'deps' does not exist in type 'ServerOptions$1'.
+Vitest config control with unchanged 5905e6adb4 content at the same path:
+vitest.config.ts 1 diagnostics
+2769 No overload matches this call.   The last overload gave the following error.     Object literal may only specify known properties, and 'deps' does not exist in type 'ServerOptions$1'.
+root pnpm check:test-catalog
+check:test-catalog: 3661 test files in 65 groups, 718 folder lines; OK

@@ -1,3 +1,4 @@
+import type { AgentToolsMcpToolListReads } from "./agent-tools-mcp-tool-list-reads.js";
 import type { AgentToolMcpSession } from "./agent-tool-mcp-session.js";
 import type { AgentToolMcpCatalog } from "./agent-tool-mcp-catalog.js";
 import {
@@ -11,11 +12,11 @@ import {
   type JsonRpcResponse,
 } from "./agent-tools-mcp-result-mapper.js";
 
-export type AgentToolsMcpDispatchResult =
+type AgentToolsMcpDispatchResult =
   | { kind: "json"; statusCode: number; body: JsonRpcResponse }
   | { kind: "empty"; statusCode: 202 };
 
-export type AgentToolsMcpMethodDispatchInput = {
+type AgentToolsMcpMethodDispatchInput = {
   payload: unknown;
   session: AgentToolMcpSession;
   protocolVersion: string;
@@ -26,16 +27,19 @@ type JsonRpcObject = Record<string, unknown>;
 const JSON_RPC_VERSION = "2.0";
 
 export class AgentToolsMcpMethodDispatcher {
+  private readonly toolListReads: AgentToolsMcpToolListReads;
   private readonly catalog: AgentToolMcpCatalog;
   private readonly toolExecutor: AgentToolMcpToolExecutor;
   private readonly resultMapper: AgentToolsMcpResultMapper;
 
   constructor(deps: {
     catalog: AgentToolMcpCatalog;
+    toolListReads: AgentToolsMcpToolListReads;
     toolExecutor?: AgentToolMcpToolExecutor;
     resultMapper?: AgentToolsMcpResultMapper;
   }) {
     this.catalog = deps.catalog;
+    this.toolListReads = deps.toolListReads;
     this.toolExecutor = deps.toolExecutor ?? new AgentToolMcpToolExecutor({ catalog: deps.catalog });
     this.resultMapper = deps.resultMapper ?? getAgentToolsMcpResultMapper();
   }
@@ -89,9 +93,11 @@ export class AgentToolsMcpMethodDispatcher {
       return this.invalidParams(id, "tools/list params must be an object when provided.");
     }
     try {
-      return this.json(200, this.resultMapper.jsonRpcSuccess(id, {
+      const answer = this.json(200, this.resultMapper.jsonRpcSuccess(id, {
         tools: this.catalog.listMcpToolsForSession(session, protocolVersion),
       }));
+      this.toolListReads.recordRead(session.sessionId);
+      return answer;
     } catch {
       return this.internalError(id);
     }

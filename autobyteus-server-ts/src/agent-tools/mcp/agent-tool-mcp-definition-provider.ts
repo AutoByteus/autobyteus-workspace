@@ -10,7 +10,3 @@ export type AgentToolMcpSupportedToolDefinition = {
   inputSchema: AgentToolMcpInputSchemaSource;
   outputSchema?: AgentToolMcpOutputSchemaSource;
 };
-
-export type AgentToolMcpDefinitionProvider = {
-  getDefinition(): AgentToolMcpSupportedToolDefinition;
-};

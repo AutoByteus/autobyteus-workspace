@@ -9,7 +9,7 @@ export type McpEffectiveResultSource = {
   canonicalToolName: string | null;
 };
 
-export type McpEffectiveToolResultProjection = {
+type McpEffectiveToolResultProjection = {
   matched: boolean;
   result: unknown;
   isError: boolean;

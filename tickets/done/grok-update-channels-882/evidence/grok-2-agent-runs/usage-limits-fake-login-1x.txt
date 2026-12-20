@@ -1,0 +1,3 @@
+# 1.0.116: _x.ai/billing with an invented login token (local stand-in model, throwaway home, no account)
+auth methods ["grok.com"]
+ANSWER {"code":-32000,"message":"Authentication required","data":"Authentication required to fetch billing data"}

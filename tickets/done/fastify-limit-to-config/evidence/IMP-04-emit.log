@@ -1,0 +1,60 @@
+# IMP-04 | 3cf3fab978 | 2026-12-20T19:18:43Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env NODE_PATH=/home/autobyteus/workspace/.codex/worktrees/fastify-limit-to-config/autobyteus-server-ts/node_modules node /tmp/imp-140-8HJ9Sj/emit.cjs b05034e857 autobyteus-server-ts /tmp/imp-140-8HJ9Sj
+# iso: env -i scratch HOME=/tmp/imp-140-8HJ9Sj/home TMPDIR=/tmp/imp-140-8HJ9Sj/temp private loopback only, Corepack offline
+# git show base, HEAD; assert exact source replacements and test specifiers. TS transpileModule ESNext, ES2022, removeComments. Assert strict JS equality after replacing only /api/fastify-runtime-config.js with /config/fastify-runtime-config.js on four importers; compare moved module both TS & JS unchanged. diff -u:
+TS 5.9.3 | unchanged source and emit: export const SERVER_ROUTE_PARAM_MAX_LENGTH = 4_096;
+--- b05034e857:autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-server.ts
++++ HEAD:autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-server.ts
+@@ -1,6 +1,6 @@
+ import fastify, { LogController } from "fastify";
+ import { installClientConnectionClose } from "../../shutdown/client-connection-close.js";
+-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../api/fastify-runtime-config.js";
++import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../config/fastify-runtime-config.js";
+ import { getFastifyLoggerOptions } from "../../logging/runtime-logger-bootstrap.js";
+ import { registerHttpAccessLogPolicy } from "../../logging/http-access-log-policy.js";
+ import { registerAgentToolsMcpRoutes, } from "./agent-tools-mcp-routes.js";
+--- b05034e857:autobyteus-server-ts/src/compositions/build-standalone-application-server.ts
++++ HEAD:autobyteus-server-ts/src/compositions/build-standalone-application-server.ts
+@@ -3,7 +3,7 @@
+ import websocket from "@fastify/websocket";
+ import { getFastifyLoggerOptions } from "../logging/runtime-logger-bootstrap.js";
+ import { registerHttpAccessLogPolicy } from "../logging/http-access-log-policy.js";
+-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
++import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
+ import { registerStandaloneApplicationRest } from "../standalone-application-host/api/register-standalone-application-rest.js";
+ import { registerStandaloneApplicationWebSockets } from "../standalone-application-host/api/register-standalone-application-websockets.js";
+ import { registerStandaloneApplicationStaticRoutes } from "../standalone-application-host/api/standalone-application-static-routes.js";
+--- b05034e857:autobyteus-server-ts/src/compositions/build-studio-server.ts
++++ HEAD:autobyteus-server-ts/src/compositions/build-studio-server.ts
+@@ -10,7 +10,7 @@
+ import websocket from "@fastify/websocket";
+ import { getFastifyLoggerOptions } from "../logging/runtime-logger-bootstrap.js";
+ import { registerHttpAccessLogPolicy } from "../logging/http-access-log-policy.js";
+-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
++import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
+ import { registerMcpGatewayRoutes } from "../api/mcp/mcp-gateway-routes.js";
+ import { registerRemoteAccessHostGate } from "../api/security/remote-access-host-gate.js";
+ import { registerNodeAccessPlugin } from "../api/security/node-access-plugin.js";
+--- b05034e857:autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts
++++ HEAD:autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts
+@@ -1,6 +1,6 @@
+ import fastify from "fastify";
+ import { installClientConnectionClose } from "../shutdown/client-connection-close.js";
+-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
++import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
+ import { registerCredentialProxyRoutes } from "./credential-proxy-routes.js";
+ import { registerProviderRelayRoutes, } from "./provider-relays/provider-relay-proxy-routes.js";
+ export class CredentialProxyLocalServer {
+Only test import changed: autobyteus-server-ts/tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts
+Only test import changed: autobyteus-server-ts/tests/integration/application-backend/application-backend-rest-ws.integration.test.ts
+Only test import changed: autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+Only test import changed: autobyteus-server-ts/tests/unit/api/rest/app-config/application-configuration.test.ts
+Only test import changed: autobyteus-server-ts/tests/unit/api/rest/app-pages/application-link-settings-route.test.ts
+Only test import changed: autobyteus-server-ts/tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts
+Only test import changed: autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-computers.test.ts
+Only test import changed: autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts
+Only test import changed: autobyteus-server-ts/tests/unit/api/rest/app-pages/application-pages.test.ts
+Only test import changed: autobyteus-server-ts/tests/unit/api/rest/app-runtime/application-backends-execution-resource-configurations.test.ts
+Only test import changed: autobyteus-server-ts/tests/unit/api/rest/app-runtime/application-backends-prefix.test.ts
+PASS: unchanged constant, four specifier-only JS changes, eleven import-only test changes
+# exit 0

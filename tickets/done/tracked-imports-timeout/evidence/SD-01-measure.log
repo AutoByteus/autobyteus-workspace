@@ -1,0 +1,37 @@
+# autobyteus-137 measurement (Solution Designer), 2026-12-20
+base origin/personal b2d014b1be6a4b3efd1079093b5bc9690e486171; worktree /home/autobyteus/workspace/.codex/worktrees/tracked-imports-timeout
+machine: 10 cores; uptime load average ~3 during all runs
+
+## Scan alone (python3 scripts/check_repository_artifact_hygiene.py --only tracked-imports, from the repository root)
+Tracked-import check passed. Tracked files scanned: 126539   4492 ms
+Tracked-import check passed. Tracked files scanned: 126539   3263 ms
+Tracked-import check passed. Tracked files scanned: 126539   2747 ms
+
+## Phase profile (importing the script's functions)
+ls-files 0.07s, n=126539 selected=7533 filter 0.01s collect 3.08s found=0
+read 1.00s regex 1.22s specs=24521 set 0.01s bytes=54.1MB
+static 0.71s dynamic 1.32s   (each regex timed separately over the same texts)
+
+## Whole unit suite on the base (test:unit arguments: vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude "**/*.integration.test.ts"; config: forks, fileParallelism false)
+Started 12:35:33 UTC, duration 1186.81 s; load average ~3-4 on 10 cores
+Test files: 1278 (8 failed, 1265 passed, 5 skipped); tests: 11142 (8 failed, 11119 passed, 15 skipped)
+tracked-imports.test.ts in this run:
+  passed  2367 ms  finds no tracked code importing an untracked file in this repository
+  passed  78 ms  fails on tracked code importing an untracked or ignored file, and passes once it is tracked
+Failed tests (all outside this ticket's file; recorded with their base status = this run IS the base):
+  tests/architecture/others/node-access-boundaries.test.ts > names every scenario of the contract's table (NAS-01…) in at least one test
+    AssertionError: expected [ 'NAS-80' ] to deeply equal []
+  tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts > is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only
+    AssertionError: expected [ …(51) ] to deeply equal [ …(50) ]
+  tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts > is appended after every earlier migration, holds back application_storage, and classifies every earlier migration (none writes an old folder path late)
+    AssertionError: expected [ …(5) ] to deeply equal [ …(4) ]
+  tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts > is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back
+    AssertionError: expected [ …(35) ] to deeply equal [ …(34) ]
+  tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only
+    AssertionError: expected [ …(49) ] to deeply equal [ …(48) ]
+  tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts > is registered after the released migrations, before the peer provider migration, runs at startup only and holds nothing back
+    AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]
+  tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts > is registered after every released migration (only 739's sandboxes_to_computers and 770's remove_docker_desktop_computers follow it), runs at startup only and holds nothing back
+    AssertionError: expected SandboxesToComputersMigration{ …(9) } to be an instance of PeerPrivateNetworkProviderMigration
+  tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts > is registered last, after its prerequisite; startup only; holds nothing back
+    AssertionError: expected { Object (id, displayName, ...) } to be an instance of RemoveDockerDesktopComputersMigration

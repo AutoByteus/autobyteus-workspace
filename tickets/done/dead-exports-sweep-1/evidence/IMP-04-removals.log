@@ -1,0 +1,59 @@
+# IMP-04 | e89e94aae0 | 2026-12-20T20:10:49Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# AC-001/REQ-001: compare HEAD to 4452aedf72, local declaration forms per SR-003
+git grep -nE ^export (declare )?(const|function|class|type|interface|enum) (TaskSide|LateApplicationHost|StandaloneMemoryDirs|RunningRunsRestart|MCP_GATEWAY_SERVER_NAME|McpGatewayDispatchResult|McpGatewayMethodDispatchInput|MCP_GATEWAY_TOKEN_ENV_VAR|McpGatewayTokenSource|McpGatewayToken|McpGatewayToolDefinition|McpGatewayToolResolution|ExecuteMcpGatewayToolCallInput|MemoryHubConnectionInfo|MemoryHubConnectionInfoService|AccessCodeFields|NormalizedClientAddress|NodeAccessRefusalCode|HeldBackRefusalCode|LAUNCH_OWNER_CREDENTIAL_ENV_VAR|NODE_ACCESS_CLI_USAGE|CreatedAccessCode|ACCESS_CODE_REQUEST|AccessCodeParts|LocalControlSocketPath|OWNER_CREDENTIAL_PREFIX|OwnerCredentialSummary|OwnerControllerSummary)\b -- autobyteus-server-ts/src
+no match (1)
+git grep -nE ^(declare )?(const|function|class|type|interface|enum) (TaskSide|LateApplicationHost|StandaloneMemoryDirs|RunningRunsRestart|MCP_GATEWAY_SERVER_NAME|McpGatewayDispatchResult|McpGatewayMethodDispatchInput|MCP_GATEWAY_TOKEN_ENV_VAR|McpGatewayTokenSource|McpGatewayToken|McpGatewayToolDefinition|McpGatewayToolResolution|ExecuteMcpGatewayToolCallInput|MemoryHubConnectionInfo|MemoryHubConnectionInfoService|AccessCodeFields|NormalizedClientAddress|NodeAccessRefusalCode|HeldBackRefusalCode|LAUNCH_OWNER_CREDENTIAL_ENV_VAR|NODE_ACCESS_CLI_USAGE|CreatedAccessCode|ACCESS_CODE_REQUEST|AccessCodeParts|LocalControlSocketPath|OWNER_CREDENTIAL_PREFIX|OwnerCredentialSummary|OwnerControllerSummary)\b -- autobyteus-server-ts/src
+autobyteus-server-ts/src/compositions/collaboration-composition.ts:118:type TaskSide = Readonly<{
+autobyteus-server-ts/src/compositions/late-application-host.ts:9:type LateApplicationHost = Readonly<{
+autobyteus-server-ts/src/compositions/live-agent-root-of.ts:60:type StandaloneMemoryDirs = (agentRunId: string) => Promise<string | null>;
+autobyteus-server-ts/src/compositions/restart-resume-composition.ts:22:type RunningRunsRestart = Readonly<{ recorder: RunningRunRecorder; restorer: RunningRunRestorer }>;
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-method-dispatcher.ts:16:const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-method-dispatcher.ts:18:type McpGatewayDispatchResult =
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-method-dispatcher.ts:22:type McpGatewayMethodDispatchInput = {
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-token-service.ts:5:const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-token-service.ts:9:type McpGatewayTokenSource = "environment" | "node";
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-token-service.ts:11:type McpGatewayToken = Readonly<{ token: string; source: McpGatewayTokenSource }>;
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-catalog.ts:6:type McpGatewayToolDefinition = {
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-catalog.ts:12:type McpGatewayToolResolution =
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-executor.ts:9:type ExecuteMcpGatewayToolCallInput = {
+autobyteus-server-ts/src/memory-sync/hub/memory-hub-connection-info-service.ts:6:type MemoryHubConnectionInfo = {
+autobyteus-server-ts/src/memory-sync/hub/memory-hub-connection-info-service.ts:32:class MemoryHubConnectionInfoService {
+autobyteus-server-ts/src/node-access/domain/access-code.ts:12:type AccessCodeFields = Readonly<{ nodeId: string; address: string; setupCode: string; expiresAt: string }>;
+autobyteus-server-ts/src/node-access/domain/client-address.ts:3:type NormalizedClientAddress = {
+autobyteus-server-ts/src/node-access/domain/node-access-refusal.ts:5:type NodeAccessRefusalCode =
+autobyteus-server-ts/src/node-access/domain/node-access-refusal.ts:26:type HeldBackRefusalCode = "NODE_IDENTITY_NOT_MIGRATED" | "MEMORY_SYNC_NOT_MIGRATED";
+autobyteus-server-ts/src/node-access/launch-credential-intake.ts:8:const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
+autobyteus-server-ts/src/node-access/node-access-cli-command.ts:4:const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
+autobyteus-server-ts/src/node-access/services/access-code-service.ts:14:type CreatedAccessCode = Readonly<{ accessCode: string; expiresAt: string; address: string }>;
+autobyteus-server-ts/src/node-access/services/local-control-socket.ts:20:const ACCESS_CODE_REQUEST = "access-code";
+autobyteus-server-ts/src/node-access/services/local-control-socket.ts:23:type AccessCodeParts = Readonly<{ nodeId: string; address: string | null } & CreatedSetupCode>;
+autobyteus-server-ts/src/node-access/services/local-control-socket.ts:29:type LocalControlSocketPath =
+autobyteus-server-ts/src/node-access/services/owner-credential-service.ts:19:const OWNER_CREDENTIAL_PREFIX = "own_";
+autobyteus-server-ts/src/node-access/services/owner-credential-service.ts:26:type OwnerCredentialSummary = Readonly<{
+autobyteus-server-ts/src/node-access/services/owner-credential-service.ts:36:type OwnerControllerSummary = OwnerCredentialSummary & Readonly<{ current: boolean }>;
+28/28 local declarations found exactly once, in original files.
+git grep -nw -e resetMcpGatewayMethodDispatcherForTests -e resetMcpGatewayToolCatalogForTests -e resetMcpGatewayToolExecutorForTests -e resetInstance -- autobyteus-server-ts/src/mcp-gateway
+no match (1)
+git grep -nw -e imported-memory-explorer-adapter -e createImportedAgentMemoryExplorerService -e createImportedTeamMemoryExplorerService -- autobyteus-server-ts/src autobyteus-server-ts/tests
+no match (1)
+Adapter absent.
+ .../src/compositions/collaboration-composition.ts          |  2 +-
+ .../src/compositions/late-application-host.ts              |  2 +-
+ .../src/compositions/live-agent-root-of.ts                 |  2 +-
+ .../src/compositions/restart-resume-composition.ts         |  2 +-
+ .../src/mcp-gateway/mcp-gateway-method-dispatcher.ts       | 14 +++-----------
+ .../src/mcp-gateway/mcp-gateway-token-service.ts           |  6 +++---
+ .../src/mcp-gateway/mcp-gateway-tool-catalog.ts            | 12 ++----------
+ .../src/mcp-gateway/mcp-gateway-tool-executor.ts           | 10 +---------
+ .../memory-sync/hub/imported-memory-explorer-adapter.ts    |  9 ---------
+ .../memory-sync/hub/memory-hub-connection-info-service.ts  |  4 ++--
+ autobyteus-server-ts/src/node-access/domain/access-code.ts |  2 +-
+ .../src/node-access/domain/client-address.ts               |  2 +-
+ .../src/node-access/domain/node-access-refusal.ts          |  4 ++--
+ .../src/node-access/launch-credential-intake.ts            |  2 +-
+ .../src/node-access/node-access-cli-command.ts             |  2 +-
+ .../src/node-access/services/access-code-service.ts        |  2 +-
+ .../src/node-access/services/local-control-socket.ts       |  6 +++---
+ .../src/node-access/services/owner-credential-service.ts   |  6 +++---
+ 18 files changed, 28 insertions(+), 61 deletions(-)
+Only the 18 paths in SD-01; non-blank +/- lines and paths match its Trial diff. git diff --check clean.

@@ -1,0 +1,24 @@
+# IMP-09 | 863d1a9a0f | 2026-12-20T21:52:05Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# vit tests/architecture
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-143-cK8JCJ/IMP-09.log
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations 5ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed) 3ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions 78ms
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 367ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 3262ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 1613ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 70ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 85 passed (86)
+   Duration  40.31s (transform 6.35s, setup 842ms, import 9.83s, tests 27.20s, environment 1ms)
+# exit 1
+# Base result reused: git show 365188ed98:tickets/done/node-access-e2e-container-host/evidence/IMP-05b-base.excerpt.log (same base).
+# IMP-05b | 1b4121f8d3 base (private view over da42e9e3a6) | 2026-12-20T21:16:26Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+# Naming test at autobyteus-server-ts/tests/architecture/others/node-access-boundaries.test.ts:90-118. Inputs changed (git diff --name-only 1b4121f8d3 HEAD -- S/docs/design/node_access_model.md S/tests autobyteus-web scripts/tests):
+autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
+# git grep -nE NAS-[0-9]+ (base and HEAD, that test file only): no scenario IDs present in either version.

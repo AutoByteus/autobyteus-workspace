@@ -20,7 +20,7 @@ export class CredentialProxyError extends Error {
   }
 }
 
-export type ForwardRequest = Readonly<{
+type ForwardRequest = Readonly<{
   method: string;
   /** The caller's path after `/r/:pass/:integrationId/:route`, as received (still percent-encoded), with its query. */
   rawPathAndQuery: string;
@@ -92,7 +92,7 @@ export const buildUpstreamUrl = (route: DeliveryRoute, method: string, rawPathAn
  * The credential an upstream call carries: the headers set on it, and the secret values in them, which are redacted
  * from the reply. Built at the moment of forwarding and never logged.
  */
-export type UpstreamCredential = Readonly<{ headers: Readonly<Record<string, string>>; secrets: readonly string[] }>;
+type UpstreamCredential = Readonly<{ headers: Readonly<Record<string, string>>; secrets: readonly string[] }>;
 
 /** An integration route's one credential header, from its token (revealed here, for this call only). */
 export const integrationCredential = (auth: DeliveryAuthFormat, token: SecretValue): UpstreamCredential => {

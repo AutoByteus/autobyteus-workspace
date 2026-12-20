@@ -29,7 +29,7 @@ The gateway does not expose AutoByteus internal/run-dependent tools such as
 ## TS Source
 
 - `src/mcp-gateway`
-- route registration in `src/server-runtime.ts`
+- the `/mcp/gateway` HTTP routes in `src/api/mcp/mcp-gateway-routes.ts`, registered by `src/compositions/build-studio-server.ts`
 - MCP server import and proxy ownership in `src/mcp-server-management` and
   `autobyteus-ts`
 

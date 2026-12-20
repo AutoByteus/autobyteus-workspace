@@ -48,6 +48,14 @@ const inputRows = (aggregate: TokenUsageCostSummaryAggregate): string[][] => {
 };
 
 describe('TokenUsageCostBreakdown', () => {
+  it('keeps the cost details without claiming zero calls for turn totals', async () => {
+    const wrapper = mount(TokenUsageCostBreakdown, { props: { aggregate: buildAggregate({ usageReportCount: 0 }) } });
+    expect(wrapper.text()).not.toMatch(/usage reports/i);
+    expect(wrapper.text()).toContain('Total input cost');
+    await wrapper.setProps({ aggregate: buildAggregate() });
+    expect(wrapper.text()).toMatch(/usage reports/i);
+  });
+
   it('renders 5-minute and 1-hour cache-write rows with their tokens and costs', () => {
     const rows = inputRows(buildAggregate({
       cacheCreationInputTokens: 12_000,

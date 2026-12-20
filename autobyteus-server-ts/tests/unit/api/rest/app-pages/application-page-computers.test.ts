@@ -6,7 +6,7 @@
 import fastify, { type FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApplicationComputersError, type ApplicationComputer } from "@autobyteus/application-sdk-contracts";
-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
 import { registerApplicationPageRestRoutes } from "../../../../../src/api/rest/application-pages.js";
 import { ApplicationPageTokens } from "../../../../../src/application-platform/page-access/application-page-tokens.js";
 import { registerStandaloneApplicationRest } from "../../../../../src/standalone-application-host/api/register-standalone-application-rest.js";

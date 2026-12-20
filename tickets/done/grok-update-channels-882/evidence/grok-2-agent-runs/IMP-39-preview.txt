@@ -1,0 +1,10 @@
+IMP-39 Sun Dec 20 08:01:58 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.1 eff7501cd0
+bash /tmp/imp882-g2/clean nice -n15 node /tmp/imp882-g2/preview.mjs ../node_modules/.pnpm/@vitejs+plugin-vue@6.0.10_vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yam_bb82d4093af5dff50252d61c12de2158/node_modules/@vitejs/plugin-vue/dist/index.mjs
+Cost 960 Cost breakdown Complete estimate INPUT BREAKDOWN	TOKENS	COST Uncached / full-price input	700	$0.0014 Cache hits / discounted input	300	$0.0006 Cache writes	0	price missing Total input cost	1,000	$0.0020 OUTPUT BREAKDOWN	TOKENS	COST Output tokens	120	$0.0012 Thinking tokens included in output	33	included Estimated API c 960
+Analytics 1080 UTC RANGE This month Filters Tokens Cost All tracked usage Token usage analytics loaded. Full coverage Jan 31–Aug 31 · UTC Tracking since Jan 1, 2025, 00:00 UTC  TOTAL TOKENS  1.15K  1,153 exact  UNCACHED INPUT  700  Standard/cache-miss-rate input; excludes cached reads and cache writes.  CACHED INPUT  300  Input serve 1080
+cost view UTC RANGE This month Filters Tokens Cost All tracked usage Token usage analytics loaded. Full coverage Jan 31–Aug 31 · UTC Tracking since Jan
+Meter 580 Token Meter  Live server-accounted usage and estimated API price.  TPS  —  How TPS is measured  GROSS INPUT  1,000 Tokens  Cache hit 30.0%  Cost $0.0020  OUTPUT  120 Tokens  Thinking 33 tokens  Cost $0.0012  TOTAL ESTIMATE  1,153 Tokens  Estimate $0.0032  Complete estimate Input breakdown Uncached / full-price input 70 580
+calculation details expand on Enter, collapse on click
+Meter 375 Token Meter  Live server-accounted usage and estimated API price.  TPS  —  How TPS is measured  GROSS INPUT  1,000 Tokens  Cache hit 30.0%  Cost $0.0020  OUTPUT  120 Tokens  Thinking 33 tokens  Cost $0.0012  TOTAL ESTIMATE  1,153 Tokens  Estimate $0.0032  Complete estimate Input breakdown Uncached / full-price input 70 375
+calculation details expand on Enter, collapse on click
+exit=0

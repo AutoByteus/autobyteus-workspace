@@ -1,0 +1,24 @@
+IMP-44 Sun Dec 20 08:14:45 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 0eae05e15d
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts -t 'pending request|stops during'
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-44
+ ❯ tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts (21 tests | 4 failed | 17 skipped) 345ms
+     × reports that the agent stops during initialize (AC-021) 75ms
+     × reports that the agent stops during session/new (AC-021) 84ms
+     × reports that the agent stops during session/set_config_option (AC-021) 96ms
+     × keeps the cancellation reason when we release a start with a pending request 79ms
+ FAIL  tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts > AcpAgentRunBackendFactory > reports that the agent stops during initialize (AC-021)
+ FAIL  tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts > AcpAgentRunBackendFactory > reports that the agent stops during session/new (AC-021)
+ FAIL  tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts > AcpAgentRunBackendFactory > reports that the agent stops during session/set_config_option (AC-021)
+AssertionError: expected Error: ACP connection closed to match object { name: 'AgentCreationError', …(1) }
+-   "message": StringContaining "Fake Agent stopped unexpectedly.",
++   "message": "ACP connection closed",
+ ❯ tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts:189:41
+ FAIL  tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts > AcpAgentRunBackendFactory > keeps the cancellation reason when we release a start with a pending request
+AssertionError: expected Error: ACP connection closed to match object { Object (message) }
+-   "message": "AgentRun backend preparation was cancelled.",
++   "message": "ACP connection closed",
+ ❯ tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts:207:26
+ Test Files  1 failed (1)
+      Tests  4 failed | 17 skipped (21)
+   Duration  4.81s (transform 2.34s, setup 175ms, import 3.64s, tests 345ms, environment 0ms)
+exit=1

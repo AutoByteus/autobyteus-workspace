@@ -1,0 +1,7 @@
+# 2.0.25 [unified], signed in to a plan: _x.ai/account/usage after initialize. No session, no prompt, 0 tokens. 2026-12-20, two reads
+# Probe: probes/grok-2-agent-runs/usage-limits-signed-in.mjs. Account values are replaced: <...>. Field names, types and null are real
+{"kind":"planUsage","plan":<text>,"period":"weekly","usedPercent":<number, written as a fraction, "0.0" when unused>,
+ "resetsAtMs":<epoch milliseconds, within the next 7 days>,"onDemand":{"mode":<one of the three below>,"usedCents":<integer>},"partialFailure":null}
+# Names in the program (2.0.25): period weekly | monthly (shown as "Weekly limit", "Monthly limit"); onDemand limited {usedCents, limitCents} |
+# unlimited | noPersonalLimit; partialFailure has the value onDemandOnly. Only the line above was seen in an answer
+# Not shown yet: that usedPercent runs to 100, because nothing was used

@@ -1,0 +1,12 @@
+# IMP-01b-alone | f98d4dc4cd | 2026-12-20T13:01:41Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/tracked-imports.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-137-EiXuIb/home TMPDIR=/tmp/imp-137-EiXuIb/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-137-EiXuIb/IMP-01b-alone.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/tracked-imports-timeout/autobyteus-server-ts
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2316ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 70ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:01:42
+   Duration  3.36s (transform 251ms, setup 298ms, import 11ms, tests 2.39s, environment 0ms)
+# exit 0

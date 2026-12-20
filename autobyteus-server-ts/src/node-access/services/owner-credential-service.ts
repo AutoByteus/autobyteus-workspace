@@ -16,14 +16,14 @@ import type {
 import { NODE_ACCESS_REFUSALS } from "../domain/node-access-refusal.js";
 import type { OwnerCredentialRecord, OwnerCredentialStore } from "../stores/owner-credential-store.js";
 
-export const OWNER_CREDENTIAL_PREFIX = "own_";
+const OWNER_CREDENTIAL_PREFIX = "own_";
 /** The credential ID of the launch credential: the desktop that started this node process. */
 export const LAUNCH_CREDENTIAL_ID = "launch";
 
 const LAST_SEEN_INTERVAL_MS = 60_000;
 const MAX_DESKTOP_NAME_LENGTH = 120;
 
-export type OwnerCredentialSummary = Readonly<{
+type OwnerCredentialSummary = Readonly<{
   credentialId: string;
   desktopName: string;
   createdAt: string;
@@ -33,7 +33,7 @@ export type OwnerCredentialSummary = Readonly<{
 export type IssuedOwnerCredential = Readonly<{ credentialId: string; credential: string }>;
 
 /** An entry of "Controlled by" (autobyteus-661 REQ-022): an owner credential, `current` when the caller holds it. */
-export type OwnerControllerSummary = OwnerCredentialSummary & Readonly<{ current: boolean }>;
+type OwnerControllerSummary = OwnerCredentialSummary & Readonly<{ current: boolean }>;
 
 /** The launch credential as "Controlled by" shows it: this node's name, and since when this node's identity exists. */
 export type LaunchControllerFacts = Readonly<{ desktopName: string; since: string }>;

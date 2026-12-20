@@ -86,7 +86,7 @@ describe("Runtime capability GraphQL e2e", () => {
     expect(await grokRowWith({ GROK_BUILD_COMMAND: fakeGrok.command, FAKE_GROK_VERSION: "1.0.40" })).toEqual({
       runtimeKind: "grok_build",
       enabled: false,
-      reason: "Grok CLI version or agent mode is unsupported; update to 1.0.41 or later and retry.",
+      reason: "Grok CLI version or agent mode is unsupported; update to 1.0.48 or later and retry.",
     });
   }, CAPABILITY_QUERY_TIMEOUT_MS);
 });

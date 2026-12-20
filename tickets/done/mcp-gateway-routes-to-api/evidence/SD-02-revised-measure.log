@@ -1,0 +1,166 @@
+# Round 29 revised measurement (SR-003, ARCH-REV-001 AR-001), 2026-12-20
+base origin/personal fc9a8c2d015e12302a2170f15dfe9cd009eb42e8; throwaway worktree /tmp/exp-r29b
+
+## Trial diff
+ .../{mcp-gateway => api/mcp}/mcp-gateway-http-helpers.ts    | 12 +-----------
+ .../src/{mcp-gateway => api/mcp}/mcp-gateway-routes.ts      | 13 ++++++-------
+ .../src/compositions/build-studio-server.ts                 |  2 +-
+ autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts  | 12 +++++++++++-
+ .../mcp-gateway/mcp-gateway-routes.integration.test.ts      |  2 +-
+ .../unit/remote-access/remote-access-host-gate.test.ts      |  2 +-
+ 6 files changed, 21 insertions(+), 22 deletions(-)
+--- a/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-http-helpers.ts
++++ b/autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts
++import { readSingleHeader } from "../../mcp-gateway/mcp-gateway-access.js";
+-export const readSingleHeader = (value: string | string[] | undefined): string | null => {
+-  if (Array.isArray(value)) return value[0] ?? null;
+-  return value ?? null;
+-};
+-export const extractBearerToken = (authorization: string | null): string | null => {
+-  const match = authorization?.match(/^Bearer\s+(.+)$/i) ?? null;
+-  const token = match?.[1]?.trim() ?? "";
+-  return token.length > 0 ? token : null;
+-};
+--- a/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-routes.ts
++++ b/autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts
+-  readSingleHeader,
+-} from "./mcp-gateway-result-mapper.js";
+-import type { McpGatewayAccessGate, McpGatewayAccessRefusal } from "./mcp-gateway-access.js";
+-import { logRequestRefusal } from "../api/security/request-refusal.js";
++} from "../../mcp-gateway/mcp-gateway-result-mapper.js";
++import { readSingleHeader, type McpGatewayAccessGate, type McpGatewayAccessRefusal } from "../../mcp-gateway/mcp-gateway-access.js";
++import { logRequestRefusal } from "../security/request-refusal.js";
+-} from "./mcp-gateway-method-dispatcher.js";
+-import { getNodeBrowserAccess } from "../api/security/node-browser-access.js";
++} from "../../mcp-gateway/mcp-gateway-method-dispatcher.js";
++import { getNodeBrowserAccess } from "../security/node-browser-access.js";
+-} from "../api/security/remote-access-request-origin.js";
++} from "../security/remote-access-request-origin.js";
+--- a/autobyteus-server-ts/src/compositions/build-studio-server.ts
++++ b/autobyteus-server-ts/src/compositions/build-studio-server.ts
+-import { registerMcpGatewayRoutes } from "../mcp-gateway/mcp-gateway-routes.js";
++import { registerMcpGatewayRoutes } from "../api/mcp/mcp-gateway-routes.js";
+--- a/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts
++++ b/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts
+-import { extractBearerToken, readSingleHeader } from "./mcp-gateway-http-helpers.js";
++export const readSingleHeader = (value: string | string[] | undefined): string | null => {
++  if (Array.isArray(value)) return value[0] ?? null;
++  return value ?? null;
++};
++const extractBearerToken = (authorization: string | null): string | null => {
++  const match = authorization?.match(/^Bearer\s+(.+)$/i) ?? null;
++  const token = match?.[1]?.trim() ?? "";
++  return token.length > 0 ? token : null;
++};
+
+## Cycle check (committed tree)
+  autobyteus-server-ts/src: files 2396; depth 1 83/666/65 -> 83/665/64; depth 2 306/1964/109 -> 307/1966/109; depth 3 398/2514/129 -> 399/2516/129
+  total pairs: depth 1 79 -> 78; depth 2 221; depth 3 255
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: api <-> mcp-gateway
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 243 members; prior groups [242]; members that were in no cyclic group: api/mcp
+    new edge inside the group: api/mcp -> api/security  T/V/D 0/3/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:15 -> autobyteus-server-ts/src/api/security/request-refusal.ts (V)
+    new edge inside the group: api/mcp -> mcp-gateway  T/V/D 0/4/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts:2 -> autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts (V)
+    new edge inside the group: compositions -> api/mcp  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/build-studio-server.ts:17 -> autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 276 members; prior groups [275]; members that were in no cyclic group: api/mcp
+    new edge inside the group: api/mcp -> api/security  T/V/D 0/3/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:15 -> autobyteus-server-ts/src/api/security/request-refusal.ts (V)
+    new edge inside the group: api/mcp -> mcp-gateway  T/V/D 0/4/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts:2 -> autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts (V)
+    new edge inside the group: compositions -> api/mcp  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/build-studio-server.ts:17 -> autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+
+## Typecheck
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+Declaration emit (tsc -p tsconfig.build.json --declaration --emitDeclarationOnly): no error
+
+## Emitted ESM JS (ts.transpileModule, module ESNext, comments removed), base -> trial, unified diff per file
+=== autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts
+@@ -1,9 +1,10 @@
+-import { accepts, handleGatewayOptions, isGatewayJsonContentType, isSupportedGatewayRouteMethod, readSingleHeader, sendGatewayHttpError, sendGatewayMethodNotAllowed, } from "./mcp-gateway-http-helpers.js";
+-import { getMcpGatewayResultMapper, } from "./mcp-gateway-result-mapper.js";
+-import { logRequestRefusal } from "../api/security/request-refusal.js";
+-import { getMcpGatewayMethodDispatcher, } from "./mcp-gateway-method-dispatcher.js";
+-import { getNodeBrowserAccess } from "../api/security/node-browser-access.js";
+-import { createToolEndpointOriginPolicy, } from "../api/security/remote-access-request-origin.js";
++import { accepts, handleGatewayOptions, isGatewayJsonContentType, isSupportedGatewayRouteMethod, sendGatewayHttpError, sendGatewayMethodNotAllowed, } from "./mcp-gateway-http-helpers.js";
++import { getMcpGatewayResultMapper, } from "../../mcp-gateway/mcp-gateway-result-mapper.js";
++import { readSingleHeader } from "../../mcp-gateway/mcp-gateway-access.js";
++import { logRequestRefusal } from "../security/request-refusal.js";
++import { getMcpGatewayMethodDispatcher, } from "../../mcp-gateway/mcp-gateway-method-dispatcher.js";
++import { getNodeBrowserAccess } from "../security/node-browser-access.js";
++import { createToolEndpointOriginPolicy, } from "../security/remote-access-request-origin.js";
+ const MCP_GATEWAY_ROUTE = "/mcp/gateway";
+ const SUPPORTED_PROTOCOL_VERSIONS = new Set(["2025-03-26", "2025-06-18", "2025-11-25"]);
+ const DEFAULT_PROTOCOL_VERSION = "2025-03-26";
+=== autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts
+@@ -1,3 +1,4 @@
++import { readSingleHeader } from "../../mcp-gateway/mcp-gateway-access.js";
+ const ALLOWED_METHODS = "GET, POST, DELETE, OPTIONS";
+ export const handleGatewayOptions = (request, reply) => {
+     applyCorsHeaders(reply, readSingleHeader(request.headers.origin));
+@@ -8,16 +9,6 @@
+     .header("allow", ALLOWED_METHODS)
+     .send({ error: "method_not_allowed", message: "Method Not Allowed" });
+ export const sendGatewayHttpError = (reply, statusCode, error, message) => reply.code(statusCode).send({ error, message });
+-export const readSingleHeader = (value) => {
+-    if (Array.isArray(value))
+-        return value[0] ?? null;
+-    return value ?? null;
+-};
+-export const extractBearerToken = (authorization) => {
+-    const match = authorization?.match(/^Bearer\s+(.+)$/i) ?? null;
+-    const token = match?.[1]?.trim() ?? "";
+-    return token.length > 0 ? token : null;
+-};
+ export const isSupportedGatewayRouteMethod = (method) => ["GET", "POST", "DELETE"].includes(method);
+ export const isGatewayJsonContentType = (contentType) => contentType?.split(";")[0]?.trim().toLowerCase() === "application/json";
+ export const accepts = (request, allowedTypes) => {
+=== autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts
+@@ -1,5 +1,14 @@
+ import { secretsEqual } from "../node-access/domain/credential-secret.js";
+-import { extractBearerToken, readSingleHeader } from "./mcp-gateway-http-helpers.js";
++export const readSingleHeader = (value) => {
++    if (Array.isArray(value))
++        return value[0] ?? null;
++    return value ?? null;
++};
++const extractBearerToken = (authorization) => {
++    const match = authorization?.match(/^Bearer\s+(.+)$/i) ?? null;
++    const token = match?.[1]?.trim() ?? "";
++    return token.length > 0 ? token : null;
++};
+ export class McpGatewayAccessGate {
+     admission;
+     tokens;
+=== autobyteus-server-ts/src/compositions/build-studio-server.ts
+@@ -11,7 +11,7 @@
+ import { getFastifyLoggerOptions } from "../logging/runtime-logger-bootstrap.js";
+ import { registerHttpAccessLogPolicy } from "../logging/http-access-log-policy.js";
+ import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
+-import { registerMcpGatewayRoutes } from "../mcp-gateway/mcp-gateway-routes.js";
++import { registerMcpGatewayRoutes } from "../api/mcp/mcp-gateway-routes.js";
+ import { registerRemoteAccessHostGate } from "../api/security/remote-access-host-gate.js";
+ import { registerNodeAccessPlugin } from "../api/security/node-access-plugin.js";
+ import { startNodeAccess } from "./node-access-composition.js";
+
+## Exports of the changed files (whole-file check)
+api/mcp/mcp-gateway-routes.ts registerMcpGatewayRoutes: used (compositions, 2 tests); api/mcp/mcp-gateway-http-helpers.ts: all 6 exports used by the routes file; mcp-gateway-access.ts: readSingleHeader (used by api/mcp, 2 files), McpGatewayAccessGate, McpGatewayAccessRefusal used; McpGatewayAccessDecision used only in its file (already in FU-001).
+
+## Tests (every test file importing a changed src file) + the token e2e
+ Test Files  7 passed (7)
+      Tests  39 passed (39)
+files: tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts tests/unit/compositions/studio-application-profile-order.test.ts tests/unit/compositions/studio-file-watch-exit.test.ts tests/unit/compositions/studio-preclose-order.test.ts tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts tests/unit/remote-access/remote-access-host-gate.test.ts tests/e2e/mcp/mcp-gateway-token.e2e.test.ts
+
+## Found along the way (FU-002)
+src/agent-tools/mcp/agent-tools-mcp-local-access.ts:43:const readSingleHeader = (
+src/agent-tools/mcp/agent-tools-mcp-http-gate.ts:48:export const readSingleHeader = (
+src/agent-tools/mcp/agent-tools-mcp-http-gate.ts:87:const applyCorsHeaders = (reply: FastifyReply, origin: string | null): void => {
+src/api/mcp/mcp-gateway-http-helpers.ts:38:const applyCorsHeaders = (reply: FastifyReply, origin: string | null): void => {
+src/mcp-gateway/mcp-gateway-access.ts:6:export const readSingleHeader = (value: string | string[] | undefined): string | null => {

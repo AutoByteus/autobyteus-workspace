@@ -1,0 +1,166 @@
+# Round 30 proposal measurement · fastify-runtime-config to config · 2026-12-20T17:39:06Z
+base origin/personal b05034e85703167ac44083b747d2bf19f66daaf8; throwaway worktree /tmp/exp-r30 (branch exp/r30)
+
+## Candidate ranking (depth 1, smaller side first; /tmp/rank.py)
+credential-proxy -> api: 1 import (credential-proxy/credential-proxy-local-server.ts:4 SERVER_ROUTE_PARAM_MAX_LENGTH from api/fastify-runtime-config.ts) vs api -> credential-proxy 7 (GraphQL integrations/skills types, REST remote relay)
+
+## Users of api/fastify-runtime-config.ts (one export, SERVER_ROUTE_PARAM_MAX_LENGTH = 4_096)
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-server.ts:5:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../api/fastify-runtime-config.js";
+autobyteus-server-ts/src/compositions/build-standalone-application-server.ts:7:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
+autobyteus-server-ts/src/compositions/build-studio-server.ts:16:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
+autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts:4:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts:8:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/integration/application-backend/application-backend-rest-ws.integration.test.ts:13:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:47:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-config/application-configuration.test.ts:3:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-link-settings-route.test.ts:3:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts:9:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-computers.test.ts:9:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:22:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-pages.test.ts:24:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-runtime/application-backends-execution-resource-configurations.test.ts:3:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-runtime/application-backends-prefix.test.ts:3:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+non-source mentions: only test-results/ build logs (no docker/, scripts/, docs/)
+
+## Owner: config/ (imports only secret-management; every src importer already imports config: credential-proxy 3, agent-tools 4, compositions 8 files)
+config/index.ts barrel exports only AppConfig*, others imported directly (no barrel change)
+Overlap: no other server-wide Fastify router option; bodyLimit constants are per route (api/rest/*)
+
+## Trial diff
+ .../src/agent-tools/mcp/agent-tools-mcp-local-server.ts               | 2 +-
+ .../src/compositions/build-standalone-application-server.ts           | 2 +-
+ autobyteus-server-ts/src/compositions/build-studio-server.ts          | 2 +-
+ autobyteus-server-ts/src/{api => config}/fastify-runtime-config.ts    | 0
+ .../src/credential-proxy/credential-proxy-local-server.ts             | 4 ++--
+ .../application-backend-mount-route-transport.integration.test.ts     | 2 +-
+ .../application-backend-rest-ws.integration.test.ts                   | 2 +-
+ .../brief-studio-imported-package.integration.test.ts                 | 2 +-
+ .../tests/unit/api/rest/app-config/application-configuration.test.ts  | 2 +-
+ .../unit/api/rest/app-pages/application-link-settings-route.test.ts   | 2 +-
+ .../unit/api/rest/app-pages/application-owner-actions-route.test.ts   | 2 +-
+ .../tests/unit/api/rest/app-pages/application-page-computers.test.ts  | 2 +-
+ .../tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts | 2 +-
+ .../tests/unit/api/rest/app-pages/application-pages.test.ts           | 2 +-
+ .../application-backends-execution-resource-configurations.test.ts    | 2 +-
+ .../unit/api/rest/app-runtime/application-backends-prefix.test.ts     | 2 +-
+ 16 files changed, 16 insertions(+), 16 deletions(-)
+--- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-server.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-server.ts
+-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../api/fastify-runtime-config.js";
++import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../config/fastify-runtime-config.js";
+--- a/autobyteus-server-ts/src/compositions/build-standalone-application-server.ts
++++ b/autobyteus-server-ts/src/compositions/build-standalone-application-server.ts
+-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
++import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
+--- a/autobyteus-server-ts/src/compositions/build-studio-server.ts
++++ b/autobyteus-server-ts/src/compositions/build-studio-server.ts
+-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
++import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
+--- a/autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts
++++ b/autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts
+-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
++import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
+-export type CredentialProxyLocalServerRoutes = Readonly<{
++type CredentialProxyLocalServerRoutes = Readonly<{
+
+## Cycle check (committed tree)
+  autobyteus-server-ts/src: files 2397; depth 1 83/665/64 -> 83/664/63; depth 2 307/1966/109 -> 306/1963/109; depth 3 399/2516/129 -> 398/2513/129
+  total pairs: depth 1 78 -> 77; depth 2 221; depth 3 255
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: api <-> credential-proxy
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## Typecheck / declaration emit
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files) PASS (before the CredentialProxyLocalServerRoutes export drop; type-only)
+declaration emit exit 0
+
+## Emitted ESM JS (transpileModule ESNext, comments removed): only the import specifier line of the 4 importers differs; config/fastify-runtime-config.ts identical to api/fastify-runtime-config.ts
+
+## Whole-folder dead-code check (config/, credential-proxy/ root, agent-tools/mcp/, compositions/)
+touched files: only credential-proxy-local-server.ts CredentialProxyLocalServerRoutes (used at :30 only) -> in scope, export dropped in trial
+untouched siblings (follow-up):
+UNUSED-EXPORT src/config/app-config-provider.ts AppConfigBootstrapOptions
+UNUSED-EXPORT src/config/desktop-embedded-node.ts DESKTOP_EMBEDDED_NODE_ENV
+UNUSED-EXPORT src/config/desktop-embedded-node.ts resetDesktopEmbeddedNodeForTests
+UNUSED-EXPORT src/config/environment-assignment-lines.ts assignmentName
+UNUSED-EXPORT src/config/environment-assignment-lines.ts linesWithEndings
+UNUSED-EXPORT src/config/environment-assignment-lines.ts splitLineEnding
+UNUSED-EXPORT src/config/featured-catalog-items-setting.ts FEATURED_CATALOG_RESOURCE_KINDS
+UNUSED-EXPORT src/config/featured-catalog-items-setting.ts FeaturedCatalogResourceKind
+UNUSED-EXPORT src/config/featured-catalog-items-setting.ts FeaturedCatalogItem
+UNUSED-EXPORT src/config/featured-catalog-items-setting.ts FeaturedCatalogItemsSetting
+UNUSED-EXPORT src/config/featured-catalog-items-setting.ts FeaturedCatalogItemsParseOptions
+UNUSED-EXPORT src/config/featured-catalog-items-setting.ts FeaturedCatalogItemsParseResult
+UNUSED-EXPORT src/config/featured-catalog-items-setting.ts createFeaturedCatalogItemsSetting
+UNUSED-EXPORT src/config/featured-catalog-items-setting.ts createDefaultFeaturedCatalogItemsSetting
+UNUSED-EXPORT src/config/featured-catalog-items-setting.ts parseFeaturedCatalogItemsSetting
+TEST-ONLY src/config/featured-catalog-items-setting.ts serializeFeaturedCatalogItemsSetting
+UNUSED-EXPORT src/config/logging-config.ts ScopedLogLevelOverride
+UNUSED-EXPORT src/config/logging-config.ts resolvePinoLogLevel
+UNUSED-EXPORT src/config/logging-config.ts parseScopedLogLevelOverrides
+TEST-ONLY src/config/media-default-model-settings.ts DEFAULT_IMAGE_MODEL_IDENTIFIER
+TEST-ONLY src/config/media-default-model-settings.ts DEFAULT_SPEECH_MODEL_IDENTIFIER
+TEST-ONLY src/config/media-default-model-settings.ts DEFAULT_VIDEO_MODEL_IDENTIFIER
+UNUSED-EXPORT src/config/media-default-model-settings.ts MEDIA_DEFAULT_MODEL_KINDS
+UNUSED-EXPORT src/config/media-default-model-settings.ts MediaDefaultModelSetting
+TEST-ONLY src/config/streaming-content-flush-interval-setting.ts DEFAULT_STREAMING_CONTENT_FLUSH_INTERVAL_MS
+UNUSED-EXPORT src/config/streaming-content-flush-interval-setting.ts MIN_STREAMING_CONTENT_FLUSH_INTERVAL_MS
+UNUSED-EXPORT src/config/streaming-content-flush-interval-setting.ts MAX_STREAMING_CONTENT_FLUSH_INTERVAL_MS
+UNUSED-EXPORT src/config/task-execution-idle-shutdown-setting.ts DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS
+UNUSED-EXPORT src/config/task-execution-idle-shutdown-setting.ts MIN_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS
+UNUSED-EXPORT src/config/task-execution-idle-shutdown-setting.ts MAX_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS
+UNUSED-EXPORT src/credential-proxy/credential-proxy-forwarder.ts ForwardRequest
+TEST-ONLY src/credential-proxy/credential-proxy-forwarder.ts parseCallerPath
+UNUSED-EXPORT src/credential-proxy/credential-proxy-forwarder.ts UpstreamCredential
+UNUSED-EXPORT src/credential-proxy/delivery-definitions.ts IntegrationDeliveryRoute
+UNUSED-EXPORT src/credential-proxy/delivery-definitions.ts TokenCheck
+UNUSED-EXPORT src/credential-proxy/delivery-definitions.ts GitHubDeliveryOrigins
+TEST-ONLY src/credential-proxy/delivery-definitions.ts createGitHubDeliveryDefinition
+UNUSED-EXPORT src/credential-proxy/integration-activity-log.ts IntegrationActivityRecord
+UNUSED-EXPORT src/credential-proxy/integration-catalog.ts IntegrationSource
+UNUSED-EXPORT src/credential-proxy/integration-catalog.ts IntegrationEntry
+UNUSED-EXPORT src/credential-proxy/integration-connection-service.ts IntegrationConnectionErrorCode
+UNUSED-EXPORT src/credential-proxy/integration-import-outcomes.ts IntegrationCatalogErrorCode
+UNUSED-EXPORT src/credential-proxy/integration-import-outcomes.ts ImportTarget
+UNUSED-EXPORT src/credential-proxy/integration-manifest.ts INTEGRATION_ID_PATTERN
+TEST-ONLY src/credential-proxy/integration-manifest.ts parseIntegrationFolder
+UNUSED-EXPORT src/credential-proxy/integration-run-access.ts IntegrationRunIdentity
+UNUSED-EXPORT src/credential-proxy/run-pass-registry.ts GrantedProviderRelays
+UNUSED-EXPORT src/credential-proxy/run-pass-registry.ts NodePassHolder
+UNUSED-EXPORT src/credential-proxy/run-pass-registry.ts PassHolder
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-adapter.ts AgentToolMcpConfiguredMcpCollisionPolicy
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-catalog.ts AgentToolsMcpToolDefinition
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-catalog.ts AgentToolMcpSessionToolExposure
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-catalog.ts AgentToolMcpCallAvailability
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts AgentToolMcpDefinitionProvider
+TEST-ONLY src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts isAgentToolMcpRunSessionId
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-session.ts AgentToolMcpTransport
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-session.ts AgentSessionExecutionCapabilities
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-session.ts CollaborationMemberSessionExecutionCapabilities
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-session.ts AgentToolMcpSessionResolveFailureReason
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-tool-executor.ts ExecuteAgentToolMcpCallInput
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-tool-route.ts AgentToolMcpStaticAdapterToolRoute
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-tool-route.ts AgentToolMcpConfiguredMcpToolRoute
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-tool-route.ts AgentToolMcpApplicationToolRoute
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-tool-route.ts AgentToolMcpToolRoute
+UNUSED-EXPORT src/agent-tools/mcp/agent-tool-mcp-tool-route.ts cloneAgentToolMcpToolRoute
+TEST-ONLY src/agent-tools/mcp/agent-tools-mcp-local-access.ts isLoopbackHostHeader
+UNUSED-EXPORT src/agent-tools/mcp/agent-tools-mcp-method-dispatcher.ts AgentToolsMcpDispatchResult
+UNUSED-EXPORT src/agent-tools/mcp/agent-tools-mcp-method-dispatcher.ts AgentToolsMcpMethodDispatchInput
+UNUSED-EXPORT src/agent-tools/mcp/agent-tools-mcp-operation-result.ts createAgentToolsMcpSuccessOperationResult
+UNUSED-EXPORT src/agent-tools/mcp/agent-tools-mcp-operation-result.ts createAgentToolsMcpErrorOperationResult
+UNUSED-EXPORT src/agent-tools/mcp/agent-tools-mcp-result-mapper.ts McpTextContent
+UNUSED-EXPORT src/agent-tools/mcp/agent-tools-mcp-session-streams.ts AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS
+UNUSED-EXPORT src/agent-tools/mcp/mcp-effective-tool-result-projector.ts McpEffectiveToolResultProjection
+(TEST-ONLY = heuristic, to verify; compositions/ already in R29 FU-001; composeApplicationPackages/composeExtensions are production-used seams, not dead)
+
+## Tests (unit + integration importing a touched file, plus credential-proxy integration)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  4 failed | 18 passed (22)
+      Tests  8 failed | 124 passed (132)
+8 failing tests in 4 application-backend files fail identically on the base (SAME-FAILS): applications/brief-studio/dist/importable-package not built in the throwaway worktree (environment)

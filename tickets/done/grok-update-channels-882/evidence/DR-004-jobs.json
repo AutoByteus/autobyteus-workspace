@@ -1,0 +1,208 @@
+{
+  "runs": [
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 50646109821,
+      "event": "push",
+      "headBranch": "v1.5.20-beta.4",
+      "headSha": "f043c7a723a2db2ae6936820230032c139b70340",
+      "status": "completed",
+      "updatedAt": "2026-12-20T15:56:00Z",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109821",
+      "workflowName": "Android APK Release"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 50646109870,
+      "event": "push",
+      "headBranch": "v1.5.20-beta.4",
+      "headSha": "f043c7a723a2db2ae6936820230032c139b70340",
+      "status": "completed",
+      "updatedAt": "2026-12-20T15:59:15Z",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109870",
+      "workflowName": "Server Docker Release"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 50646109848,
+      "event": "push",
+      "headBranch": "v1.5.20-beta.4",
+      "headSha": "f043c7a723a2db2ae6936820230032c139b70340",
+      "status": "completed",
+      "updatedAt": "2026-12-20T16:15:55Z",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848",
+      "workflowName": "Desktop Release"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 50646109814,
+      "event": "push",
+      "headBranch": "v1.5.20-beta.4",
+      "headSha": "f043c7a723a2db2ae6936820230032c139b70340",
+      "status": "completed",
+      "updatedAt": "2026-12-20T16:29:46Z",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109814",
+      "workflowName": "iOS App Store Connect Release"
+    }
+  ],
+  "jobs": [
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109821/job/156276974644",
+      "name": "Resolve Android Release Metadata",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:48:47Z",
+      "completed_at": "2026-12-20T15:50:15Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109821/job/156277479711",
+      "name": "Build Android APK",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:50:21Z",
+      "completed_at": "2026-12-20T15:54:18Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109821/job/156278841167",
+      "name": "Publish Android APK To GitHub Release",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:54:29Z",
+      "completed_at": "2026-12-20T15:55:59Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109870/job/156276974623",
+      "name": "Resolve Release Metadata",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:49:01Z",
+      "completed_at": "2026-12-20T15:49:06Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109870/job/156277096913",
+      "name": "Build Server Image (linux/arm64)",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:49:10Z",
+      "completed_at": "2026-12-20T15:56:07Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109870/job/156277096928",
+      "name": "Build Server Image (linux/amd64)",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:49:11Z",
+      "completed_at": "2026-12-20T15:56:38Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109870/job/156279598389",
+      "name": "Publish Server Image",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:56:45Z",
+      "completed_at": "2026-12-20T15:57:15Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109870/job/156279796755",
+      "name": "Publish Server Package (linux/amd64)",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:57:35Z",
+      "completed_at": "2026-12-20T15:59:13Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109870/job/156279796798",
+      "name": "Publish Server Package (linux/arm64)",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:57:21Z",
+      "completed_at": "2026-12-20T15:59:15Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848/job/156276974899",
+      "name": "Resolve Release Metadata",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:49:03Z",
+      "completed_at": "2026-12-20T15:50:44Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848/job/156277641429",
+      "name": "Build macOS ARM64",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:50:46Z",
+      "completed_at": "2026-12-20T16:12:34Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848/job/156277641447",
+      "name": "Build Linux ARM64",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:50:48Z",
+      "completed_at": "2026-12-20T15:59:00Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848/job/156277641451",
+      "name": "Build Windows x64",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:50:46Z",
+      "completed_at": "2026-12-20T16:01:22Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848/job/156277641452",
+      "name": "Build and verify Windows Linux archive",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:50:50Z",
+      "completed_at": "2026-12-20T16:03:42Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848/job/156277641472",
+      "name": "Build macOS Intel x64",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:50:45Z",
+      "completed_at": "2026-12-20T16:09:13Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848/job/156277641505",
+      "name": "Build Linux x64",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:50:51Z",
+      "completed_at": "2026-12-20T15:59:52Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848/job/156280644056",
+      "name": "Sign authenticated Linux desktop releases",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:59:58Z",
+      "completed_at": "2026-12-20T16:02:06Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848/job/156284979478",
+      "name": "Publish GitHub Release",
+      "conclusion": "success",
+      "started_at": "2026-12-20T16:12:40Z",
+      "completed_at": "2026-12-20T16:15:54Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109814/job/156276974336",
+      "name": "Resolve iOS Release Metadata",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:48:47Z",
+      "completed_at": "2026-12-20T15:50:24Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109814/job/156277533581",
+      "name": "Build And Test iOS App",
+      "conclusion": "success",
+      "started_at": "2026-12-20T15:50:26Z",
+      "completed_at": "2026-12-20T16:19:59Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109814/job/156287468427",
+      "name": "Validate iOS Publish Secrets",
+      "conclusion": "success",
+      "started_at": "2026-12-20T16:20:14Z",
+      "completed_at": "2026-12-20T16:21:43Z"
+    },
+    {
+      "html_url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109814/job/156288082939",
+      "name": "Archive And Upload To App Store Connect",
+      "conclusion": "success",
+      "started_at": "2026-12-20T16:21:46Z",
+      "completed_at": "2026-12-20T16:29:45Z"
+    }
+  ]
+}

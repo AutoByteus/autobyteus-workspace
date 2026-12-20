@@ -1,0 +1,35 @@
+# API-02 Sun Dec 20 21:25:28 UTC 2026 ad7424c1e2, see API-01, output excerpt
+iso unshare --mount --propagation private bash scratch/vit API-02 tests/e2e/node-access/node-access-model.e2e.test.ts
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Docker marker present
+926a29e0480e0447e8ff970591e5e98d2868f9fd2bf2c0adbc329e9be6dbfdd4  autobyteus-server-ts/src/node-access/services/network-admission.ts
+70931050f35c463dd9e9b90000c1629d4de669ecb05841e6aae714ef26bad9ec  autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/node-access-e2e-container-host/autobyteus-server-ts
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route 1507ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-02 NAS-14 NAS-16 without a credential, a program or browser page on this computer gets 401 NODE_CREDENTIAL_REQUIRED on every non-exempt route 11ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-03 NAS-32 a setup code from the node's local control socket gets a desktop an owner credential, once; the node keeps its owners from before 8ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-04 an owner desktop creates a setup code for a second desktop, which gets its own owner credential 9ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-33 NAS-37 a desktop that disconnects is refused at once, its open sockets close with 4403 NODE_CREDENTIAL_REVOKED, and a new setup code connects it again 19ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-05 NAS-06 NAS-28 a phone credential works from this computer and from a network listed in AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS 6ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included 7ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-08 a phone credential is refused the owner's actions with 403 NODE_ROUTE_NOT_PERMITTED 12ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-10 a revoked phone is refused 403 REMOTE_ACCESS_DEVICE_REVOKED 7ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-12 a stranger on the owner's allowed network, without or with a made-up credential, gets 401 and nothing runs (autobyteus-436 PROBE-01 P3) 4ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-13 NAS-48 guessed setup and phone pairing codes are refused 401, and a guessed pairing grant 403 4ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-20 a paired peer's signed request passes the gate to the peer gateway 3ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-20 a peer behind a gateway at a base path (company address): the signature covers the route the node receives 20ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-21 a request claiming a peer's node ID without its signature, or signed with another node's key, gets 401 1ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-22 a replayed peer request, or one signed more than 300 s ago, gets 401 3ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-23 a peer paired before node keys (no key) gets 401 until it pairs again 2ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-24 a peer's signature opens only /rest/remote/*: elsewhere 403 NODE_ROUTE_NOT_PERMITTED 1ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-36 a request signed for another node, presented to this node, gets 401 1ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-38 a peer request whose body changed in transit gets 401 before any handler runs 1ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-37 removing a peer closes its open run-observation socket at once with 4403 PEER_UNPAIRED 9ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-26 a memory sync source credential opens the memory sync hub routes and nothing else 15ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-31 the node keeps no credential in its environment: a process it spawns sees none 23ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line 3ms
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  21:25:29
+   Duration  22.93s (transform 13.01s, setup 635ms, import 18.89s, tests 2.21s, environment 0ms)
+exit 0

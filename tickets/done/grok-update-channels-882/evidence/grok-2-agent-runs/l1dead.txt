@@ -1,0 +1,7 @@
+1.02 session/new ok
+1.03 LIST 100 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"initializing"}}
+1.05 _x.ai/mcp_initialized {"mcpToolCount":0,"elapsedMs":20}
+1.10 _x.ai/mcp/server_status {"name":"autobyteus_agent_tools","source":"local","status":"unavailable","reason":"handshake_failed","detail":"MCP server 'autobyteus_agent_tools' handshake failed: Send message error Transport [rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<xai_grok_mcp::mcp_http_client::McpHttpClient<reqwest::async_impl::client::Client>>>] er
+2.03 LIST 101 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"unavailable"}}
+5.02 LIST 102 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"unavailable"}}
+8.52 LIST 103 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"unavailable"}}

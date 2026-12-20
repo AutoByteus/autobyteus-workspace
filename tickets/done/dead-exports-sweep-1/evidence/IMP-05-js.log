@@ -1,0 +1,87 @@
+# IMP-05 | e89e94aae0 | 2026-12-20T20:11:08Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env NODE_PATH=/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-1/autobyteus-server-ts/node_modules node /tmp/imp-141-ETsf15/emit.cjs 4452aedf72 autobyteus-server-ts /tmp/imp-141-ETsf15
+# iso: env -i scratch HOME=/tmp/imp-141-ETsf15/home TMPDIR=/tmp/imp-141-ETsf15/temp private loopback only, Corepack offline
+ts.transpileModule 5.9.3, module ESNext, target ES2022, removeComments: true; git show 4452aedf72 vs HEAD; unified diff -U0
+src/compositions/collaboration-composition.ts 25818 -> 25818 identical
+src/compositions/late-application-host.ts 832 -> 832 identical
+src/compositions/live-agent-root-of.ts 2419 -> 2419 identical
+src/compositions/restart-resume-composition.ts 2609 -> 2609 identical
+src/mcp-gateway/mcp-gateway-method-dispatcher.ts 6889 -> 6681
+--- a/src/mcp-gateway/mcp-gateway-method-dispatcher.ts
++++ b/src/mcp-gateway/mcp-gateway-method-dispatcher.ts
+@@ -4 +4 @@
+-export const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
++const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
+@@ -17,3 +16,0 @@
+-    static resetInstance() {
+-        McpGatewayMethodDispatcher.instance = null;
+-    }
+@@ -143,3 +139,0 @@
+-export const resetMcpGatewayMethodDispatcherForTests = () => {
+-    McpGatewayMethodDispatcher.resetInstance();
+-};
+src/mcp-gateway/mcp-gateway-token-service.ts 2135 -> 2128
+--- a/src/mcp-gateway/mcp-gateway-token-service.ts
++++ b/src/mcp-gateway/mcp-gateway-token-service.ts
+@@ -4 +4 @@
+-export const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
++const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
+src/mcp-gateway/mcp-gateway-tool-catalog.ts 2661 -> 2475
+--- a/src/mcp-gateway/mcp-gateway-tool-catalog.ts
++++ b/src/mcp-gateway/mcp-gateway-tool-catalog.ts
+@@ -12,3 +11,0 @@
+-    static resetInstance() {
+-        McpGatewayToolCatalog.instance = null;
+-    }
+@@ -51,3 +47,0 @@
+-export const resetMcpGatewayToolCatalogForTests = () => {
+-    McpGatewayToolCatalog.resetInstance();
+-};
+src/mcp-gateway/mcp-gateway-tool-executor.ts 2802 -> 2613
+--- a/src/mcp-gateway/mcp-gateway-tool-executor.ts
++++ b/src/mcp-gateway/mcp-gateway-tool-executor.ts
+@@ -12,3 +11,0 @@
+-    static resetInstance() {
+-        McpGatewayToolExecutor.instance = null;
+-    }
+@@ -28,3 +24,0 @@
+-export const resetMcpGatewayToolExecutorForTests = () => {
+-    McpGatewayToolExecutor.resetInstance();
+-};
+src/memory-sync/hub/imported-memory-explorer-adapter.ts deleted
+src/memory-sync/hub/memory-hub-connection-info-service.ts 2028 -> 2021
+--- a/src/memory-sync/hub/memory-hub-connection-info-service.ts
++++ b/src/memory-sync/hub/memory-hub-connection-info-service.ts
+@@ -21 +21 @@
+-export class MemoryHubConnectionInfoService {
++class MemoryHubConnectionInfoService {
+src/node-access/domain/access-code.ts 1306 -> 1306 identical
+src/node-access/domain/client-address.ts 1429 -> 1429 identical
+src/node-access/domain/node-access-refusal.ts 1311 -> 1311 identical
+src/node-access/launch-credential-intake.ts 257 -> 250
+--- a/src/node-access/launch-credential-intake.ts
++++ b/src/node-access/launch-credential-intake.ts
+@@ -1 +1 @@
+-export const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
++const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
+src/node-access/node-access-cli-command.ts 1964 -> 1957
+--- a/src/node-access/node-access-cli-command.ts
++++ b/src/node-access/node-access-cli-command.ts
+@@ -3 +3 @@
+-export const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
++const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
+src/node-access/services/access-code-service.ts 1337 -> 1337 identical
+src/node-access/services/local-control-socket.ts 4952 -> 4945
+--- a/src/node-access/services/local-control-socket.ts
++++ b/src/node-access/services/local-control-socket.ts
+@@ -5 +5 @@
+-export const ACCESS_CODE_REQUEST = "access-code";
++const ACCESS_CODE_REQUEST = "access-code";
+src/node-access/services/owner-credential-service.ts 5231 -> 5224
+--- a/src/node-access/services/owner-credential-service.ts
++++ b/src/node-access/services/owner-credential-service.ts
+@@ -4 +4 @@
+-export const OWNER_CREDENTIAL_PREFIX = "own_";
++const OWNER_CREDENTIAL_PREFIX = "own_";
+PASS 8 identical; 9 differ only in 7 export keywords (6 constants, 1 class), 3 static methods, 3 reset hooks. Adapter deleted.
+# exit 0

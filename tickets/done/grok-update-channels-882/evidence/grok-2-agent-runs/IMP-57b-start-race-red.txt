@@ -1,0 +1,35 @@
+IMP-57b Sun Dec 20 10:01:17 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 d516e3fa5a
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts -t "awaits instruction publication"
+Summary excerpt; full runner output local to /tmp/imp882-g2/IMP-57b
+ FAIL  tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts > ACP: a message meeting a turn the agent started on its own (autobyteus-695, AC-005) > also reclaims a start if the agent wakes while the backend awaits instruction publication
+AssertionError: expected { Object (kind, result) } to match object { Object (kind, result) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "kind": "start_turn",
+    "result": {
+      "forwarded": false,
+-     "undeliveredRetryAsStart": true,
+    },
+  }
+
+ ❯ tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts:186:29
+    184|     const first = await t.post("during start");
+    185|     await waitFor(() => t.dispatches.length >= 1);
+    186|     expect(t.dispatches[0]).toMatchObject({ kind: "start_turn", result…
+       |                             ^
+    187|     await waitFor(() => t.sent.length === 1);
+    188|     const turn = t.ownTurnId();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  11:01:18
+   Duration  5.62s (transform 3.37s, setup 129ms, import 4.91s, tests 85ms, environment 0ms)
+
+exit=1

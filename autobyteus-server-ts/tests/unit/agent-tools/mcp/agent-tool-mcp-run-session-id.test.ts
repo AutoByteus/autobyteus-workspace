@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  deriveAgentToolMcpRunSessionId,
-  isAgentToolMcpRunSessionId,
-} from "../../../../src/agent-tools/mcp/agent-tool-mcp-run-session-id.js";
+import { deriveAgentToolMcpRunSessionId } from "../../../../src/agent-tools/mcp/agent-tool-mcp-run-session-id.js";
 
 describe("AgentToolMcpRunSessionId", () => {
   it.each([
@@ -13,13 +10,9 @@ describe("AgentToolMcpRunSessionId", () => {
     expect(deriveAgentToolMcpRunSessionId(runId)).toBe(expected);
     expect(deriveAgentToolMcpRunSessionId(`  ${runId}  `)).toBe(expected);
     expect(expected).toHaveLength(50);
-    expect(isAgentToolMcpRunSessionId(expected)).toBe(true);
   });
 
-  it("rejects empty canonical input and malformed route IDs", () => {
+  it("rejects empty canonical input", () => {
     expect(() => deriveAgentToolMcpRunSessionId("   ")).toThrow("agentRunId is required");
-    expect(isAgentToolMcpRunSessionId("agtrun_short")).toBe(false);
-    expect(isAgentToolMcpRunSessionId("agtmcp_TmXT--itZTVoGwIbMHhbErbA4_iHiFmkFIs_WLiDXbA"))
-      .toBe(false);
   });
 });

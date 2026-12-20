@@ -1,0 +1,28 @@
+running live (claude, codex, grok): tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts
+running antigravity (antigravity): tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts
+running autobyteus (autobyteus): tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
+
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      FAIL    failed: AssertionError: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not report MCP server 'autobyteus_agent_tools' ready.: expected { success: false, …(2) } to match object { success: true }
+grok        brand-new team member                    FAIL    failed: AssertionError: turn errors: {"code":"COLLABORATION_AGENT_ACTIVATION_FAILED","message":"ACP_MCP_SERVER_NOT_READY: Grok Build did not report MCP server 'autobyteus_agent_tools' ready.","error_scope":"runtime","error_effect":"terminal","turn_id":null,"occurred_at":"2026-12-20T06:26:36.268Z"}: expected
+grok        different same-named skill               FAIL    failed: AssertionError: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not report MCP server 'autobyteus_agent_tools' ready.: expected { success: false, …(2) } to match object { success: true }
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    346594bde1f10e7087a3bff5454649006bee222b
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 128s, antigravity 51s, autobyteus 22s
+result    FAIL
+CLI version grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+live.log L644 SKILL_LINKS_LIVE_MODEL grok grok-4.7
+L661, 743, 775, 797, 818: ACP_MCP_SERVER_NOT_READY. Durations 18739, 22577, 18704 ms.
+Server awaits _x.ai/mcp/server_status with name=autobyteus_agent_tools and status=ready, timeout 15000 ms.

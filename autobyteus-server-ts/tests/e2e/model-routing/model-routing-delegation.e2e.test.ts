@@ -115,9 +115,9 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
   const setPlan = (plan: Rec) => fs.writeFile(planFile, JSON.stringify(plan));
   const routerRequests = async () => (await fs.readFile(routerLog, "utf8").catch(() => "")).trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as Rec);
   const grokSessions = async () => (await fs.readFile(grokLog, "utf8").catch(() => "")).trim().split("\n").filter(Boolean)
-    .map((line) => line.split(" ")).filter((argv) => argv[0] === "agent" && argv.at(-1) === "stdio")
-    // Agent sessions only (an agent run passes --model; the runtime report's own discovery handshake passes none).
-    .filter((argv) => argv.includes("--model")).map((argv) => argv[argv.indexOf("--model") + 1]);
+    .map((line) => JSON.parse(line))
+    .filter((message) => message.method === "session/set_config_option" && message.params.configId === "model")
+    .map((message) => message.params.value as string);
   const agyModels = async () => (await fs.readFile(argvLog, "utf8").catch(() => "")).trim().split("\n").filter(Boolean).map((line) => {
     const entry = JSON.parse(line) as { argv: string[]; cwd: string };
     const index = entry.argv.indexOf("--model");
@@ -186,10 +186,10 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     usageFile = path.join(dataDir, "agy-usage.json");
     argvLog = path.join(dataDir, "agy-argv.jsonl");
     grokDir = await fs.mkdtemp(path.join(os.tmpdir(), "mr-fake-grok-"));
-    grokLog = path.join(grokDir, "grok-argv.log");
+    grokLog = path.join(grokDir, "grok-session.jsonl");
     // Catalog discovery sends initialize only, not session/new or session/prompt. Replay the recorded
     // model update at that boundary, instead of making every catalog read exhaust the discovery timeout.
-    // The full prompt recording still drives the real agent session (--model).
+    // The same recording handles a session open; discovery never sends one.
     const catalog = path.join(grokDir, "catalog.jsonl");
     const prompt = (await fs.readFile(grokAcpFixturePath("prompt"), "utf8")).trim().split("\n");
     const update = prompt.find((line) => JSON.parse(line).msg?.method === "_x.ai/models/update");
@@ -197,18 +197,15 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     // A second short process reads billing without ever opening a session. An unanswered
     // billing call would consume 8 s on each read and test a stalled provider, not the queue.
     const billing = { config: { creditUsagePercent: 10, billingPeriodEnd: new Date(Date.now() + 86_400_000).toISOString() } };
-    await fs.writeFile(catalog, [...prompt.slice(0, 2), update,
-      JSON.stringify({ dir: "out", msg: { jsonrpc: "2.0", id: 2, method: "_x.ai/billing", params: {} } }),
-      JSON.stringify({ dir: "in", msg: { jsonrpc: "2.0", id: 2, result: billing } }),
-    ].join("\n") + "\n");
-    await fs.writeFile(path.join(grokDir, "grok"), `#!/bin/sh\nprintf '%s\\n' "$*" >> "${grokLog}"\ncase " $* " in *" --model "*) ;; *) export FAKE_ACP_FIXTURE="${catalog}" ;; esac\nexec "${process.execPath}" "${FAKE_GROK_SCRIPT}" "$@"\n`, { mode: 0o755 });
+    await fs.writeFile(catalog, [...prompt.slice(0, 2), update, ...prompt.slice(2).filter((line) => line !== update)].join("\n") + "\n");
+    await fs.writeFile(path.join(grokDir, "grok"), `#!/bin/sh\nexec "${process.execPath}" "${FAKE_GROK_SCRIPT}" "$@"\n`, { mode: 0o755 });
     await setPlan({ mode: "valid", runtime: GROK, model: GROK_MODEL, reason: "Grok is signed in with limit left." });
     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     const env: Record<string, string | undefined> = {
       AGY_FAKE_CASE: "linked_skills", AGY_FAKE_ROUTER_PLAN: planFile, AGY_FAKE_ROUTER_LOG: routerLog, AGY_FAKE_USAGE_FILE: usageFile,
       AGY_FAKE_ARGV_LOG: argvLog, AGY_FAKE_EXTRA_MODELS: BLOCKED, GROK_BUILD_COMMAND: path.join(grokDir, "grok"),
-      FAKE_ACP_FIXTURE: grokAcpFixturePath("prompt"), FAKE_ACP_REPORT_MCP_READY: "1", FAKE_GROK_VERSION: undefined, FAKE_ACP_EXIT_AT_END: undefined,
-      FAKE_ACP_STOP_BEFORE: undefined, FAKE_ACP_RECORD: undefined, CODEX_APP_SERVER_COMMAND: path.join(grokDir, "missing", "codex"),
+      FAKE_ACP_FIXTURE: catalog, FAKE_ACP_BILLING: JSON.stringify(billing), FAKE_GROK_VERSION: undefined, FAKE_ACP_EXIT_AT_END: undefined,
+      FAKE_ACP_STOP_BEFORE: undefined, FAKE_ACP_RECORD: grokLog, CODEX_APP_SERVER_COMMAND: path.join(grokDir, "missing", "codex"),
       AUTOBYTEUS_MODEL_ROUTING_ENABLED: undefined, AUTOBYTEUS_MODEL_ROUTER_RUNTIME: undefined, AUTOBYTEUS_MODEL_ROUTER_MODEL: undefined,
       AUTOBYTEUS_SHOW_INTERNAL_AGENTS: undefined,
     };
@@ -295,7 +292,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     }
     expect(notes.some((note) => note.toLowerCase().includes("designer")), "the designer used its default: no line").toBe(false);
     // Team members start when first messaged: the coordinator (the designer, on its default) messages both routed members,
-    // and each starts on the router's choice (a Grok session with its --model).
+    // and each starts on the router's choice (the model set on the Grok session).
     // autobyteus-461 (TC-12, A-6): a delegated team is rooted at `/`, so its coordinator names a teammate `/engineer`; the
     // router's request may name the member under the delegation address.
     const coordinatorRunId = result.target_team_coordinator_agent_run_id as string;

@@ -18,8 +18,6 @@ export type AcpRunLaunchRequest = Readonly<{
   workingDirectory: string;
   /** The run's composed instructions; an agent that keeps them in its session ignores them. */
   instructions: string;
-  model: string | null;
-  reasoningEffort: string | null;
   /** `null` when the run does not go through a provider relay. */
   relayAccess: AcpRelayAccess | null;
 }>;

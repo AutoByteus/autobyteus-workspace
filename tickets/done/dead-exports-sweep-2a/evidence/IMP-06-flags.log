@@ -1,0 +1,35 @@
+# IMP-06 | 863d1a9a0f | 2026-12-20T21:42:12Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# R30 flags, source/test tree and within-file use of kept names
+# IMP-06 | 79a10a2c7f | 2026-12-20T21:40:42Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# R30 /tmp/r30-dead.sh src/config src/credential-proxy src/agent-tools/mcp; run in scratch copy of worktree source and tests after the edits (not pre-edit HEAD).
+# git archive 69c0216434:autobyteus-server-ts src tests; confirmed each of the 30 edited files has the same blob on disk. Full committed source/test tree identity checked after commit.
+TEST-ONLY src/agent-tools/mcp/agent-tools-mcp-local-access.ts isLoopbackHostHeader
+TEST-ONLY src/config/featured-catalog-items-setting.ts serializeFeaturedCatalogItemsSetting
+TEST-ONLY src/config/media-default-model-settings.ts DEFAULT_IMAGE_MODEL_IDENTIFIER
+TEST-ONLY src/config/media-default-model-settings.ts DEFAULT_SPEECH_MODEL_IDENTIFIER
+TEST-ONLY src/config/media-default-model-settings.ts DEFAULT_VIDEO_MODEL_IDENTIFIER
+TEST-ONLY src/config/streaming-content-flush-interval-setting.ts DEFAULT_STREAMING_CONTENT_FLUSH_INTERVAL_MS
+TEST-ONLY src/credential-proxy/credential-proxy-forwarder.ts parseCallerPath
+TEST-ONLY src/credential-proxy/delivery-definitions.ts createGitHubDeliveryDefinition
+TEST-ONLY src/credential-proxy/integration-manifest.ts parseIntegrationFolder
+Remaining: 9 TEST-ONLY (all E6), no UNUSED-EXPORT.
+# autobyteus-server-ts/src identical git tree at 69c0216434 and HEAD: 9fef1bf1d6f8711142a6d800f880fc8d61bf5db9
+# autobyteus-server-ts/tests identical git tree at 69c0216434 and HEAD: bbb71f0c36b0a26406861d4d0550a4f8a2751231
+# Within-file occurrences of each retained declaration (including definition)
+isLoopbackHostHeader: 2
+serializeFeaturedCatalogItemsSetting: 2
+DEFAULT_IMAGE_MODEL_IDENTIFIER: 3
+DEFAULT_SPEECH_MODEL_IDENTIFIER: 2
+DEFAULT_VIDEO_MODEL_IDENTIFIER: 2
+DEFAULT_STREAMING_CONTENT_FLUSH_INTERVAL_MS: 2
+parseCallerPath: 2
+createGitHubDeliveryDefinition: 2
+parseIntegrationFolder: 2
+# Round 30 script used unchanged, output sorted. No code added to the project.
+# usage: dead.sh <folder>... ; lists exports with no user outside their own file (src, tests)
+for d in "$@"; do for f in $(ls $d/*.ts); do
+  for n in $(grep -oE "^export (declare )?(async )?(const|function|class|type|interface|enum|let|abstract class) [A-Za-z0-9_]+" $f | awk '{print $NF}'); do
+    if ! grep -rlw "$n" src tests --include=*.ts --include=*.vue | grep -v "^$f$" -q; then echo "UNUSED-EXPORT $f $n"; fi
+    if ! grep -rlw "$n" src --include=*.ts | grep -v "^$f$" -q && grep -qw "$n" $f && grep -rlw "$n" tests -q 2>/dev/null; then echo "TEST-ONLY $f $n"; fi
+  done
+done; done

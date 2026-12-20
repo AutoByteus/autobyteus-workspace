@@ -14,7 +14,7 @@ import type { ExternalAgentRuntimeEntry, AutoByteusEntry } from "../../../src/av
 import { parseAntigravityUsageLimits } from "../../../src/runtime-management/agent-runtimes/usage-limits/antigravity-usage-limits.js";
 import { parseClaudeUsageLimits } from "../../../src/runtime-management/agent-runtimes/usage-limits/claude-usage-limits.js";
 import { parseCodexUsageLimits } from "../../../src/runtime-management/agent-runtimes/usage-limits/codex-usage-limits.js";
-import { parseGrokUsageLimits } from "../../../src/runtime-management/agent-runtimes/usage-limits/grok-usage-limits.js";
+import { parseGrokAccountUsage, parseGrokUsageLimits } from "../../../src/runtime-management/agent-runtimes/usage-limits/grok-usage-limits.js";
 import type { RuntimeUsageLimit, UsageLimitsReading } from "../../../src/runtime-management/agent-runtimes/usage-limits/usage-limits-reading.js";
 import { DeadlineExceededError, type ReadDeadline } from "../../../src/runtime-management/read-deadline.js";
 import type { ProviderCredentialSetting } from "../../../src/llm-management/llm-providers/domain/models.js";
@@ -295,6 +295,21 @@ describe("AvailableAgentRuntimesService", () => {
         return MODELS[kind]!;
       } }).read();
       expect(external(empty.agentRuntimes as unknown[], "antigravity_cli")!.models).toBe("unknown: Antigravity CLI model list could not be read");
+    });
+
+    it("Grok 2.x does not invent limits from missing or unrecognized plan data", async () => {
+      for (const kind of ["apiKey", "modelEndpoint", "managedByTeam", "noBillingData", "unknown", "planUsage"]) {
+        const report = await service({ strategies: [strategy(RuntimeKind.GROK_BUILD, {
+          readUsageLimits: async () => parseGrokAccountUsage({ kind }),
+        })] }).read();
+        const grok = external(report.agentRuntimes as unknown[], "grok_build")!;
+        if (kind === "unknown" || kind === "planUsage") {
+          expect(grok.limits).toMatch(/^unknown: Grok( Build)? usage limits could not be read: the answer was not in the expected form$/);
+        } else {
+          expect(grok.limits).toBe("not reported");
+        }
+        expect(grok.models).toEqual([{ id: "grok-4.7", name: "Grok 4.7", contextTokens: 256_000 }]);
+      }
     });
 
     it("limits that fail or are not reported → the service's one wording; models stay unblocked (SR-007)", async () => {

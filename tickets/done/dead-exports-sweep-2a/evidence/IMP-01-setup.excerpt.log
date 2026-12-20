@@ -1,0 +1,22 @@
+# IMP-01a | 27851dd432 | 2026-12-20T21:34:56Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# install_frozen
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+# install_frozen = iso env npm_config_store_dir=/home/autobyteus/workspace/.pnpm-store npm_config_offline=true corepack pnpm install --frozen-lockfile --ignore-scripts
+# Full setup logs in /tmp/imp-143-cK8JCJ/IMP-01*.log; expected missing app bin before IMP-03 devkit build and relink.
+Lockfile is up to date, resolution step is skipped
+Already up to date
+Done in 3.5s using pnpm v10.28.2
+# exit 0
+# IMP-01b | 27851dd432 | 2026-12-20T21:35:00Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec prisma generate
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 566ms
+# exit 0
+# IMP-01c | 27851dd432 | 2026-12-20T21:35:03Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts prepare:shared
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build: Done
+# exit 0

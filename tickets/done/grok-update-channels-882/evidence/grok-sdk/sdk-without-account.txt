@@ -1,0 +1,69 @@
+# @cursor/sdk 1.6.1, local agent, no account, 2026-12-20
+== the backend refuses the key
+186ms sdk import took 152 ms
+186ms === apiKey: none
+190ms models error ConfigurationError unauthenticated API key is required for cloud operations. Set CURSOR_API_KEY, pass apiKey, or run Cursor.auth.login().
+207ms agent created agent-<id>
+395ms run run-<id>
+410ms BACKEND h1 POST /auth/exchange_user_api_key 2B
+417ms result {"id":"run-<id>","requestId":"<id>","status":"error","error":{"message":"stand-in: no account","code":"unauthenticated"},"model":{"id":"grok-4.7"},"durationMs":208}
+417ms === apiKey: invented-key
+419ms BACKEND h1 POST /mcp 155B
+419ms MCP initialize
+427ms BACKEND h1 POST /auth/exchange_user_api_key 2B
+428ms BACKEND h1 POST /mcp 54B
+428ms MCP notifications/initialized
+434ms BACKEND h1 GET /v1/models 0B
+434ms models [{"id":"grok-4.7","displayName":"Grok 4.7"}]
+438ms BACKEND h1 POST /auth/exchange_user_api_key 2B
+439ms agent error AuthenticationError unauthenticated stand-in: no account
+439ms SEEN [
+ "h1 POST /auth/exchange_user_api_key",
+ "h1 POST /mcp",
+ "h1 GET /v1/models"
+]
+== the backend accepts the key
+168ms sdk import took 132 ms
+168ms === apiKey: none
+169ms models error ConfigurationError unauthenticated API key is required for cloud operations. Set CURSOR_API_KEY, pass apiKey, or run Cursor.auth.login().
+182ms agent created agent-<id>
+333ms run run-<id>
+349ms BACKEND h1 POST /auth/exchange_user_api_key 2B
+355ms BACKEND h1 POST /mcp 155B
+355ms MCP initialize
+363ms BACKEND h1 POST /mcp 54B
+364ms MCP notifications/initialized
+364ms BACKEND h1 POST /agent.v1.AgentService/RunSSE 43B
+375ms BACKEND h1 POST /aiserver.v1.BidiService/BidiAppend 331B
+377ms BACKEND h1 GET /mcp 0B
+377ms MCP GET
+380ms BACKEND h1 POST /auth/exchange_user_api_key 2B
+381ms BACKEND h1 POST /mcp 58B
+381ms MCP tools/list
+384ms BACKEND h1 POST /auth/exchange_user_api_key 2B
+384ms BACKEND h1 POST /aiserver.v1.BidiService/BidiAppend 331B
+387ms BACKEND h1 POST /agent.v1.AgentService/RunSSE 43B
+390ms result {"id":"run-<id>","requestId":"<id>","status":"error","error":{"message":"HTTP 401","code":"unauthenticated"},"model":{"id":"grok-4.7"},"durationMs":206}
+390ms === apiKey: invented-key
+391ms BACKEND h1 POST /aiserver.v1.BidiService/BidiAppend 331B
+392ms BACKEND h1 POST /auth/exchange_user_api_key 2B
+394ms BACKEND h1 POST /aiserver.v1.DashboardService/GetUserPrivacyMode 2B
+394ms BACKEND h1 POST /auth/exchange_user_api_key 2B
+397ms BACKEND h1 POST /aiserver.v1.BidiService/BidiAppend 331B
+397ms BACKEND h1 GET /v1/models 0B
+397ms models [{"id":"grok-4.7","displayName":"Grok 4.7"}]
+400ms BACKEND h1 POST /auth/exchange_user_api_key 2B
+401ms BACKEND h1 POST /aiserver.v1.AiService/AvailableModels 4B
+403ms BACKEND h1 POST /auth/exchange_user_api_key 2B
+404ms BACKEND h1 POST /aiserver.v1.AiService/AvailableModels 4B
+405ms agent error AuthenticationError unauthenticated [unauthenticated] stand-in: no account
+405ms SEEN [
+ "h1 POST /auth/exchange_user_api_key",
+ "h1 POST /mcp",
+ "h1 POST /agent.v1.AgentService/RunSSE",
+ "h1 POST /aiserver.v1.BidiService/BidiAppend",
+ "h1 GET /mcp",
+ "h1 POST /aiserver.v1.DashboardService/GetUserPrivacyMode",
+ "h1 GET /v1/models",
+ "h1 POST /aiserver.v1.AiService/AvailableModels"
+]

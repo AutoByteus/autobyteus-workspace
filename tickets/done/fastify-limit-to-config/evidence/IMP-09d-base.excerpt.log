@@ -1,0 +1,34 @@
+# IMP-09b/c/d | tests on git archive b05034e857 (NOT the implementation head) | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | 2026-12-20T19:22:46Z
+# /tmp/imp-140-8HJ9Sj/base: base server source excluding frozen, contract, tests, Vitest setup/config, Prisma, all scanned web and scripts/tests files; dependencies linked to worktree node_modules.
+# First two scratch runs failed at setup, no test ran. Added base test-support then base core source/package to complete the dependency closure. No edits to setup, test or contract.
+# IMP-09b | b05034e857 (base archive, run from branch 3cf3fab978) | 2026-12-20T19:21:44Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C /tmp/imp-140-8HJ9Sj/base/autobyteus-server-ts exec vitest run tests/architecture/others/node-access-boundaries.test.ts -t names every scenario --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-140-8HJ9Sj/home TMPDIR=/tmp/imp-140-8HJ9Sj/temp private loopback only, Corepack offline
+# full local log /tmp/imp-140-8HJ9Sj/IMP-09b.log
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts [ tests/architecture/others/node-access-boundaries.test.ts ]
+Error: Cannot find module '../../../test-support/test-vault/credential-environment.js' imported from /tmp/imp-140-8HJ9Sj/base/autobyteus-server-ts/tests/setup/test-environment-isolation.ts
+ Test Files  1 failed (1)
+      Tests  no tests
+# exit 1
+# IMP-09c | b05034e857 (base archive, run from branch 3cf3fab978) | 2026-12-20T19:22:20Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C /tmp/imp-140-8HJ9Sj/base/autobyteus-server-ts exec vitest run tests/architecture/others/node-access-boundaries.test.ts -t names every scenario --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-140-8HJ9Sj/home TMPDIR=/tmp/imp-140-8HJ9Sj/temp private loopback only, Corepack offline
+# full local log /tmp/imp-140-8HJ9Sj/IMP-09c.log
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts [ tests/architecture/others/node-access-boundaries.test.ts ]
+Error: Cannot find module '../../autobyteus-ts/src/secrets/test-vault-setting.js' imported from /tmp/imp-140-8HJ9Sj/base/test-support/test-vault/test-vault-selection.ts
+ Test Files  1 failed (1)
+      Tests  no tests
+# exit 1
+# IMP-09d | b05034e857 (base archive, run from branch 3cf3fab978) | 2026-12-20T19:22:29Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C /tmp/imp-140-8HJ9Sj/base/autobyteus-server-ts exec vitest run tests/architecture/others/node-access-boundaries.test.ts -t names every scenario --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-140-8HJ9Sj/home TMPDIR=/tmp/imp-140-8HJ9Sj/temp private loopback only, Corepack offline
+# full local log /tmp/imp-140-8HJ9Sj/IMP-09d.log
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+# exit 1
+# git grep on the base: NAS-80 in the contract; no test under the scanned roots names it.
+b05034e857:autobyteus-server-ts/docs/design/node_access_model.md:217:| NAS-80 | Phone or owner (autobyteus-848, N-2) | Phone or owner credential | `POST /rest/voice-input/transcribe` with an `audio/wav` body | Works: Voice Input's `transcribe` output, or the action route's codes (`EXTENSION_NOT_INSTALLED`, `EXTENSION_OFF`, `EXTENSION_BUSY`, `RECORDING_TOO_LONG`, `ACTION_FAILED`). Neither the audio nor the text is logged |
+No matches in tests.
+Same failed case and assertion in IMP-09 and IMP-09d.

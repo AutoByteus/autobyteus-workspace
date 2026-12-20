@@ -2864,7 +2864,7 @@ try {
   await fs.writeFile(fakeGrok, `#!/bin/sh\nexec "${process.execPath}" "${grokCli}" "$@"\n`, { mode: 0o755 });
   stack.acpRecord = path.join(root, 'grok-acp-client.jsonl');
   [alpha, beta] = await Promise.all([
-    serverAt('alpha', await freePort(), { GROK_BUILD_COMMAND: fakeGrok, FAKE_ACP_FIXTURE: grokPermission, FAKE_ACP_RECORD: stack.acpRecord, FAKE_ACP_REPORT_MCP_READY: '1' }),
+    serverAt('alpha', await freePort(), { GROK_BUILD_COMMAND: fakeGrok, FAKE_ACP_FIXTURE: grokPermission, FAKE_ACP_RECORD: stack.acpRecord }),
     serverAt('beta', await freePort()),
   ]);
   const mobilePage = await fetch(`${alpha.baseUrl}/mobile`);

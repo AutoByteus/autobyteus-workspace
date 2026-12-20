@@ -1,0 +1,38 @@
+# 2x: AutoByteus's exact launch arguments and switches; NAMES are the tools the model was offered (local stand-in, no account)
+1.745 ERR warning: --reasoning-effort has no effect on Grok's background service
+1.880   MODEL GET /v1/api-key model undefined stream undefined tools 0 ours [] mentions echo false
+1.881   NAMES 
+1.883   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+1.883   NAMES 
+1.915 initialize ok ["xai.api_key","grok.com"]
+4.217   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+4.217   NAMES 
+5.176 . _x.ai/models/update {"currentModelId":"grok-4.7","availableModels":[{"modelId":"grok-4.7","name":"grok-4.7","_meta":{"agentType":"grok-build-plan","totalContextTokens":256000}}],"_meta":{"acceptsUnlistedModelIds":true}}
+5.268   MCP POST initialize ""
+5.277   MCP POST notifications/initialized ""
+5.283 session open ok
+5.283 SESSION <id>
+5.286   MCP GET  ""
+5.297   MCP POST tools/list ""
+5.297 PROMPT sent
+5.297 . _x.ai/mcp_initialized 
+5.346 . _x.ai/queue/changed 
+5.347 . _x.ai/sessions/changed 
+5.373 . session/update available_commands_update
+5.430   MODEL POST /v1/responses model grok-4.7 stream true tools 1 ours [] mentions echo false
+5.430   NAMES session_title
+5.483   MODEL POST /v1/responses model grok-4.7 stream true tools 19 ours [] mentions echo true
+5.484   NAMES Shell,Glob,CreateGoal,UpdateGoal,Grep,Await,Read,Delete,StrReplace,Write,EditNotebook,TodoWrite,WebSearch,SendFeedback,GetMcpTools,ListMcpResources,FetchMcpResource,SwitchMode,CallMcpTool
+5.498 . session/update {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}
+5.498 . _x.ai/session_notification {"sessionUpdate":"session_summary_generated","session_summary":"hello"}
+5.499 . session/update session_info_update
+5.506 . session/update available_commands_update
+5.519 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"<id>","stop_reason":"end_turn","usage":{"inputTokens":100,"outputTokens":20,"totalTokens":120,"cachedReadTokens":40,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":10,"modelUsage":{"grok-4.7":{"inputTokens":100,"outputTokens":20,"totalTokens":120,"cachedReadTokens":40,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":10}},"numTurns":1},"elapsed_ms":221}
+5.519 . _x.ai/session/prompt_complete 
+5.520 . _x.ai/queue/changed 
+5.520 . _x.ai/sessions/changed 
+5.520 prompt result {"stopReason":"end_turn","_meta":{"sessionId":"<id>","requestId":"<id>","promptId":"<id>","totalTokens":120,"modelId":"grok-4.7","inputTokens":100,"outputTokens":20,"cachedReadTokens":40,"reasoningTokens":0,"usage":{"inputTokens":100,"outputTokens":20,"totalTokens":120,"cachedReadTokens":40,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":10,"modelUsage":{"grok-4.7":{"inputTokens":100,"outputTokens":20,"totalTokens":120,"cachedReadTokens":40,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":10}},"numTurns":1}}}
+5.529   MODEL POST /v1/responses model grok-4.7 stream true tools 0 ours [] mentions echo false
+5.530   NAMES 
+5.540 . _x.ai/session_notification {"sessionUpdate":"last_turn_summary","summary":"hi","prompt_id":"<id>"}
+6.419 exit 143

@@ -1,0 +1,47 @@
+# API-01 Sun Dec 20 20:24:47 UTC 2026 441ad036eba63e76d7ff00ec1f8a5dc902f8d9a5, scratch iso and vit scripts, scratch bin via corepack enable pnpm
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+#!/bin/bash
+set -eu
+D=$(dirname "$0"); id=$1; shift
+S=autobyteus-server-ts
+export HOME=$D/$id/home TMPDIR=$D/$id/tmp
+mount --bind "$D/$id/db" "$S/tests/.tmp"
+if [ "$id" = API-03 ]; then mount --bind "$D/base/$S/src" "$S/src"; fi
+if [ "$id" = API-05b ]; then mount --bind "$D/probe.ts" "$S/tests/e2e/node-access/node-access-model.e2e.test.ts"; fi
+test -e /.dockerenv && echo 'Docker marker present'
+sha256sum $S/src/node-access/services/owner-credential-service.ts $S/tests/e2e/node-access/node-access-model.e2e.test.ts
+exec pnpm -C "$S" exec vitest run "$@" --no-watch --maxWorkers=1 --reporter=verbose
+No changes after product commit outside ticket, nor in inputs other than S/src since base.
+M	autobyteus-server-ts/src/compositions/collaboration-composition.ts
+M	autobyteus-server-ts/src/compositions/late-application-host.ts
+M	autobyteus-server-ts/src/compositions/live-agent-root-of.ts
+M	autobyteus-server-ts/src/compositions/restart-resume-composition.ts
+M	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-method-dispatcher.ts
+M	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-token-service.ts
+M	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-catalog.ts
+M	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-executor.ts
+D	autobyteus-server-ts/src/memory-sync/hub/imported-memory-explorer-adapter.ts
+M	autobyteus-server-ts/src/memory-sync/hub/memory-hub-connection-info-service.ts
+M	autobyteus-server-ts/src/node-access/domain/access-code.ts
+M	autobyteus-server-ts/src/node-access/domain/client-address.ts
+M	autobyteus-server-ts/src/node-access/domain/node-access-refusal.ts
+M	autobyteus-server-ts/src/node-access/launch-credential-intake.ts
+M	autobyteus-server-ts/src/node-access/node-access-cli-command.ts
+M	autobyteus-server-ts/src/node-access/services/access-code-service.ts
+M	autobyteus-server-ts/src/node-access/services/local-control-socket.ts
+M	autobyteus-server-ts/src/node-access/services/owner-credential-service.ts
+git archive 4452aedf72 autobyteus-server-ts/src extracted to scratch/base. Test imports S/src; no dist server launched by node-access-model.
+25679ddca9fe393c24b3ba9a1bd2c47c8c4c89d6ce5cb88bd68c3a9262b45d61  /tmp/api141-psOeE5Zd/base/autobyteus-server-ts/src/node-access/services/owner-credential-service.ts
+8e3ee276370f396261c56132ec0ae1c82d90a5c8ab2b8cc50869dca17c771242  autobyteus-server-ts/src/node-access/services/owner-credential-service.ts
+4c1ccd3d91587cc6c043e4d729c4d5e4d56a24480edde17a0bc494abd6efc818  autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+| NA-4 | **A node in a container is limited by where its port is published.** Inside a container the arrival address cannot tell this computer from the local network, so admission accepts every arrival and the launcher publishes the port on this computer and, when present, the computer's Tailscale address; `--allow-local-network` publishes it on every address. | Measured: a container sees host and LAN requests from the same address. |
+  cached ??= fs.existsSync("/.dockerenv");
+  async readAdmissionFacts(): Promise<NetworkAdmissionFacts> {
+    if (this.facts.runsInContainer()) {
+      return { runsInContainer: true, tailscaleAddresses: [], localNetwork: null, vpnNetwork: null };
+    }
+111:    return snapshot.runsInContainer;
+Exact path comparison: 26/26 E10 matched (investigation-notes.md E10 vs IMP-07 per-file counts and API-02/04 cases); 226 unit/integration passes.

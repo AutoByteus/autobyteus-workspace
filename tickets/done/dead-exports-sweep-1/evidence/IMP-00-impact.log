@@ -1,0 +1,54 @@
+# IMP-00 | 6d049bd269 | 2026-12-20T20:09:59Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# pnpm --silent test-catalog:files node-access memory-sync mcp-and-tool-lists server-lifecycle restart-resume projects app-pages computers file-explorer orgs streaming teams app-runtime remote-access others migrations remote-collaboration extensions runtime-management collaboration
+# iso: env -i scratch HOME=/tmp/imp-141-ETsf15/home TMPDIR=/tmp/imp-141-ETsf15/temp private loopback only, Corepack offline
+# Group hits by module path; full local catalog selection: /tmp/imp-141-ETsf15/pick
+# git grep -nwF across tracked code outside ticket history: 28 names, reset functions and Class.resetInstance, adapter path and factories.
+# Each of the 28 names occurs in one server file only. No test hit. Web has two independent types; historical build log matches not code.
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-method-dispatcher.ts:193:export const resetMcpGatewayMethodDispatcherForTests = (): void => {
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-method-dispatcher.ts:194:  McpGatewayMethodDispatcher.resetInstance();
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-catalog.ts:76:export const resetMcpGatewayToolCatalogForTests = (): void => {
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-catalog.ts:77:  McpGatewayToolCatalog.resetInstance();
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-executor.ts:49:export const resetMcpGatewayToolExecutorForTests = (): void => {
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-executor.ts:50:  McpGatewayToolExecutor.resetInstance();
+autobyteus-server-ts/src/memory-sync/hub/imported-memory-explorer-adapter.ts:5:export const createImportedAgentMemoryExplorerService = (importRootDir: string): AgentMemoryExplorerService =>
+autobyteus-server-ts/src/memory-sync/hub/imported-memory-explorer-adapter.ts:8:export const createImportedTeamMemoryExplorerService = (importRootDir: string): TeamMemoryExplorerService =>
+autobyteus-web/stores/thisNodeAccessStore.ts:15:export interface CreatedAccessCode {
+autobyteus-web/utils/accessCode.ts:11:export interface AccessCodeFields {
+# SR-003 E10 list compared by path: 22 unit/integration (implementation)
+autobyteus-server-ts/tests/unit/node-access/access-code.test.ts node-access:
+autobyteus-server-ts/tests/unit/node-access/launch-credential-intake.test.ts node-access:
+autobyteus-server-ts/tests/unit/node-access/local-control-socket.test.ts node-access:
+autobyteus-server-ts/tests/unit/node-access/owner-credential-service.test.ts node-access:
+autobyteus-server-ts/tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts node-access:
+autobyteus-server-ts/tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts mcp-and-tool-lists:
+autobyteus-server-ts/tests/unit/mcp-gateway/mcp-gateway-tool-catalog.test.ts mcp-and-tool-lists:
+autobyteus-server-ts/tests/unit/compositions/late-application-host.test.ts server-lifecycle:
+autobyteus-server-ts/tests/unit/compositions/live-agent-root-of.test.ts server-lifecycle:
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts app-pages:
+autobyteus-server-ts/tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts app-pages:
+autobyteus-server-ts/tests/unit/api/websocket/app-pages/running-applications.test.ts app-pages:
+autobyteus-server-ts/tests/unit/api/websocket/computers/computer-desktop.test.ts computers:
+autobyteus-server-ts/tests/unit/api/websocket/computers/node-desktop.test.ts computers:
+autobyteus-server-ts/tests/unit/computers/computer-kept.test.ts computers:
+autobyteus-server-ts/tests/unit/api/websocket/file-explorer/file-explorer.test.ts file-explorer:
+autobyteus-server-ts/tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts orgs:
+autobyteus-server-ts/tests/unit/services/agent-streaming/streaming/continue-turn-command.test.ts streaming:
+autobyteus-server-ts/tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts teams:
+autobyteus-server-ts/tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts app-runtime:
+autobyteus-server-ts/tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts app-runtime:
+autobyteus-server-ts/tests/unit/remote-access/local-trust.test.ts remote-access:
+# E10: 4 e2e (API/E2E)
+autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts node-access:
+autobyteus-server-ts/tests/e2e/memory-sync/memory-sync-api.e2e.test.ts memory-sync:
+autobyteus-server-ts/tests/e2e/projects/projects/project-task-boundaries.e2e.test.ts projects:
+autobyteus-server-ts/tests/e2e/projects/projects/projects-graphql.e2e.test.ts projects:
+# Five gated references to kept exports (test typecheck)
+autobyteus-server-ts/tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts node-access:
+autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts mcp-and-tool-lists:
+autobyteus-server-ts/tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts restart-resume:
+autobyteus-server-ts/tests/e2e/integrations/github-private-repository-docker-node.e2e.test.ts extensions:
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts runtime-management:
+# Additional architecture text hit and non-suite helper/fixture references
+tests/architecture/others/projects-boundaries.test.ts
+tests/fixtures/project-task-tool-writer.mjs
+tests/helpers/node-access-test-gate.ts

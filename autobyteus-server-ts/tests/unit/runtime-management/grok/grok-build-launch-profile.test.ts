@@ -12,18 +12,16 @@ const initializeResult = (): InitializeResponse =>
 const modelState = (): unknown => (initializeResult()._meta as Record<string, unknown>).modelState;
 
 const runRequest = (overrides: Partial<AcpRunLaunchRequest> = {}): AcpRunLaunchRequest => ({
-  runId: "run-1", workingDirectory: "/tmp/ws", instructions: "Be helpful.", model: "grok-4.7", reasoningEffort: "high",
+  runId: "run-1", workingDirectory: "/tmp/ws", instructions: "Be helpful.",
   relayAccess: null, ...overrides,
 });
 
 afterEach(() => { vi.unstubAllEnvs(); });
 
 describe("grokBuildLaunchProfile", () => {
-  it("launches one non-leader ACP stdio agent with the selected model and effort, using the node’s choice of sign-in or relay", async () => {
+  it("uses the node's sign-in or relay choice with no model or effort arguments", async () => {
     expect(grokBuildLaunchProfile.relay).toEqual({ runtimeKind: "grok_build", hasOwnSignIn: true });
     expect((await grokBuildLaunchProfile.runLaunch(runRequest())).args)
-      .toEqual(["agent", "--no-leader", "--model", "grok-4.7", "--reasoning-effort", "high", "stdio"]);
-    expect((await grokBuildLaunchProfile.runLaunch(runRequest({ model: null, reasoningEffort: null }))).args)
       .toEqual(["agent", "--no-leader", "stdio"]);
     expect((await grokBuildLaunchProfile.discoveryLaunch({ relayBaseUrl: null, nodeRelayAccess: null })).args).toEqual(["agent", "--no-leader", "stdio"]);
   });
@@ -45,6 +43,7 @@ describe("grokBuildLaunchProfile", () => {
     vi.stubEnv("GROK_AUTH_PROVIDER_ACCESS_TOKEN", "user-token");
     const relay = { baseUrl: "http://127.0.0.1:5000/relay/xai", pass: "rp_pass", relayCredentialKind: "apiKey" as const };
     const apiKey = await grokBuildLaunchProfile.runLaunch(runRequest({ relayAccess: relay }));
+    expect(apiKey.args).toEqual(["agent", "--no-leader", "stdio"]);
     expect(apiKey.env).toMatchObject({ GROK_XAI_API_BASE_URL: "http://127.0.0.1:5000/relay/xai/v1", XAI_API_KEY: "rp_pass" });
     expect(apiKey.env.GROK_AUTH_PROVIDER_ACCESS_TOKEN).toBeUndefined();
     const login = await grokBuildLaunchProfile.runLaunch(runRequest({ relayAccess: { ...relay, relayCredentialKind: "loginToken" } }));

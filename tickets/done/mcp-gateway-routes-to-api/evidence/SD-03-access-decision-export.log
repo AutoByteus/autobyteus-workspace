@@ -1,0 +1,20 @@
+# SD-03 · SR-004 check: a non-exported type alias in an exported class's method signature, declaration emit (2026-12-20)
+tsc Version 5.9.3 --declaration --emitDeclarationOnly --strict --target es2022 --module nodenext
+## a.ts (shape of mcp-gateway-access.ts:9–27 after SR-004)
+type Refusal = Readonly<{ ok: false }>;
+export type Pub = Refusal;
+type Decision = Readonly<{ ok: true }> | Pub;
+export class Gate { async validate(): Promise<Decision> { return { ok: true }; } }
+## exit 0; out/a.d.ts
+type Refusal = Readonly<{
+    ok: false;
+}>;
+export type Pub = Refusal;
+type Decision = Readonly<{
+    ok: true;
+}> | Pub;
+export declare class Gate {
+    validate(): Promise<Decision>;
+}
+export {};
+## Users of McpGatewayAccessDecision (IMP-01, at 9714fcdab6): only mcp-gateway-access.ts :15 (declaration) and :27 (return type of validateRequest).

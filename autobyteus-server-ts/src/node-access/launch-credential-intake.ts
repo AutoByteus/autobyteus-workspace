@@ -5,7 +5,7 @@
  * `process.env`. Every program the node starts later (runtimes, terminal shells, application workers) inherits an
  * environment without it. Imports nothing.
  */
-export const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
+const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
 
 const held: string | null = process.env[LAUNCH_OWNER_CREDENTIAL_ENV_VAR]?.trim() || null;
 delete process.env[LAUNCH_OWNER_CREDENTIAL_ENV_VAR];

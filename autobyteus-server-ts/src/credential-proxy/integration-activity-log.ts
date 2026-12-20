@@ -8,7 +8,7 @@ const logger = createServerLogger("credential-proxy.activity");
  * The record of one proxied call (or refusal). It never holds the token, a header, a body, the query string or the
  * run pass.
  */
-export type IntegrationActivityRecord = Readonly<{
+type IntegrationActivityRecord = Readonly<{
   at: string;
   runId: string | null;
   agentDefinitionId: string | null;

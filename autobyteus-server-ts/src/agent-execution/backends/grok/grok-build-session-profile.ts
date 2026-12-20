@@ -7,22 +7,21 @@ import type {
   AcpAgentSessionProfile,
   AcpSessionEffect,
   AcpSessionEffectContext,
-  AcpMcpReadinessRequirement,
+  AcpConfigSelection,
+  AcpConfigOptionValue,
+  AcpSessionOpenAnswer,
 } from "../acp/acp-agent-session-profile.js";
-import { buildGrokBuildCallUsagePayload } from "./grok-build-call-usage.js";
+import { buildGrokBuildCallUsagePayload, buildGrokBuildTurnUsagePayload } from "./grok-build-usage.js";
 import {
   buildGrokBuildCompactionStatusPayload,
   interpretGrokCompactionUpdate,
 } from "./grok-build-compaction-status-payload.js";
-import {
-  GROK_MCP_READY_TIMEOUT_MS,
-  GROK_MCP_SERVER_STATUS_METHOD,
-  interpretGrokMcpServerStatus,
-} from "./grok-build-mcp-readiness.js";
+import { grokBuildModelEfforts } from "../../../runtime-management/grok/grok-build-launch-profile.js";
 import { projectGrokToolCall } from "./grok-build-tool-projection.js";
 import {
   GROK_QUEUE_CHANGED_METHOD,
   interpretGrokQueueChanged,
+  interpretGrokSessionUpdate,
   interpretGrokTurnCompleted,
 } from "./grok-build-prompt-signals.js";
 
@@ -34,13 +33,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 /**
  * Grok Build session concerns: `_meta.rules` carries the composed AutoByteus prompt into
  * Grok's system prompt, `_meta.yoloMode` mirrors auto-execute, Agent Tools MCP attaches over
- * HTTP, and only per-call usage, context compaction, MCP readiness and Grok's prompt signals
+ * HTTP, and only usage, context compaction and Grok's prompt signals
  * (the prompt it runs, from `_x.ai/queue/changed`, and its end, `turn_completed`) are read from
  * `_x.ai/*` traffic. The prompt signals let the session show a turn Grok starts itself
  * (a provider-started turn, e.g. after a background command ended; autobyteus-517).
  */
 export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
-  newSessionMeta: (input: Readonly<{ composedPrompt: string; autoExecuteTools: boolean }>) => ({
+  sessionMeta: (input: Readonly<{ composedPrompt: string; autoExecuteTools: boolean }>) => ({
     rules: input.composedPrompt,
     yoloMode: input.autoExecuteTools,
   }),
@@ -49,29 +48,27 @@ export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
     { type: "http", name: descriptor.name, url: descriptor.serverUrl, headers: [] },
   ],
 
-  mcpReadiness: (descriptor: AgentToolMcpDescriptor): AcpMcpReadinessRequirement | null => ({
-    serverName: descriptor.name,
-    timeoutMs: GROK_MCP_READY_TIMEOUT_MS,
-  }),
+  toolListReadTimeoutMs: 15_000,
 
   projectToolCall: projectGrokToolCall,
+
+  interpretSessionUpdate: interpretGrokSessionUpdate,
 
   interpretExtNotification: (
     method: string,
     params: Record<string, unknown>,
     context: AcpSessionEffectContext,
   ): AcpSessionEffect[] => {
-    if (method === GROK_MCP_SERVER_STATUS_METHOD) {
-      const effect = interpretGrokMcpServerStatus(params);
-      return effect ? [effect] : [];
-    }
     if (method === GROK_QUEUE_CHANGED_METHOD) {
       const effect = interpretGrokQueueChanged(params);
       return effect ? [effect] : [];
     }
     if (method === GROK_SESSION_NOTIFICATION_METHOD && isRecord(params.update)) {
       const completed = interpretGrokTurnCompleted(params.update);
-      if (completed) return [completed];
+      if (completed) {
+        const payload = buildGrokBuildTurnUsagePayload(params.update.usage, context, completed.promptId);
+        return payload ? [{ kind: "usage", payload }, completed] : [completed];
+      }
       if (params.update.sessionUpdate === "response_completed") {
         const payload = buildGrokBuildCallUsagePayload(params.update.usage, context);
         return payload ? [{ kind: "usage", payload }] : [];
@@ -79,13 +76,22 @@ export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
       const compaction = interpretGrokCompactionUpdate(params.update, params);
       if (compaction) return [compaction];
     }
-    // Announcements, settings, queue entries without a running prompt, session bookkeeping, turn summaries:
+    // Announcements, settings, queue entries without a running prompt, session bookkeeping:
     // never chat content.
     return [];
   },
 
-  // Model and effort reach Grok as launch arguments.
-  configSelection: () => [],
+  // Reapply even the default: a restored session can retain the previous model's effort.
+  configSelection: ({ model, reasoningEffort }: AcpConfigSelection, opened: AcpSessionOpenAnswer): AcpConfigOptionValue[] => {
+    if (!model) return [];
+    const choices = [{ configId: "model", value: model }];
+    const efforts = grokBuildModelEfforts(opened.models, model);
+    if (efforts) {
+      const value = reasoningEffort && efforts.values.includes(reasoningEffort) ? reasoningEffort : efforts.defaultValue;
+      choices.push({ configId: "reasoning_effort", value });
+    }
+    return choices;
+  },
 
   buildCompactionStatusPayload: buildGrokBuildCompactionStatusPayload,
 

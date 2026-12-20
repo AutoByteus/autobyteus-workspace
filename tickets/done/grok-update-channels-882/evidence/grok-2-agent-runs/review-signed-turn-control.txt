@@ -1,0 +1,17 @@
+# Code review round 7 (CRR-007), 2026-12-20. What the failed signed-in check (APIF-002) can and cannot tell
+# The unchanged test "checks one signed-in Grok 2.x instruction and turn total" of grok-build-live-runtime.e2e.test.ts at 83fc01013f,
+# with real Grok 2.0.25 and a stand-in model (tests/support/grok-local-model.ts; temporary copy that can also send text before a tool call).
+# env -i, throwaway home, invented key. No account, no signed-in session, no quota. One run per case, one after another (shared test database).
+# In every case the first model request holds the marker exactly once: AutoByteus and Grok pass the instructions on.
+
+What the model does                                              Result   Fails at   Instructions followed?
+Calls the tool, replies with exactly the marker                  Pass     -          yes; tool and recorded total are right too
+Writes a sentence, calls the tool, replies with the marker       Fail     line 180   yes
+Calls the tool, replies with the marker and one more sentence    Fail     line 180   yes, but not "exactly"
+Calls the tool, replies without the marker                       Fail     line 180   no
+Calls the tool, then gives an empty reply                        Fail     line 180   no
+Asks for another tool first; the test denies it, the turn ends   Fail     line 180   unknown
+Replies with the marker, no tool call                            Fail     line 182   only in part
+
+Line 180 is where the signed-in run failed. Five different answers fail there with the same message.
+Temporary files, the installed Grok and the two built SDK folders are removed.

@@ -1,0 +1,6 @@
+# IMP-08 | e89e94aae0 | 2026-12-20T20:12:33Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env NODE_PATH=/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-1/autobyteus-server-ts/node_modules node /tmp/imp-141-ETsf15/reach.cjs /tmp/imp-141-ETsf15 autobyteus-server-ts
+# iso: env -i scratch HOME=/tmp/imp-141-ETsf15/home TMPDIR=/tmp/imp-141-ETsf15/temp private loopback only, Corepack offline
+test-support/conversation-order TypeScript roots, relative imports through test-support, server tests and emitted server dist (ts.preProcessFile).
+Visited 720 paths including 711 built server modules. Touched modules reached: []
+# exit 0

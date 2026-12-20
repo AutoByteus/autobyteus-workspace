@@ -1,0 +1,167 @@
+# review-model-option-tools.mjs, 2026-12-20 (Architecture Reviewer, round 2). Real Grok, throwaway home, env -i, invented key, local stand-in.
+# After the model and the effort were set as session options: our tools, running without asking (yoloMode) and the instructions, new and restored.
+#### grok 1.0.48
+0.01 == new session, model and effort set
+0.26    model list sent
+0.38    model list sent
+0.40    model list sent
+0.56   opened [["model","grok-4.7","grok-4.7|grok-4.5"],["reasoning_effort","high","low|high"]]
+0.59   set model grok-4.5 [["model","grok-4.5","grok-4.7|grok-4.5"],["reasoning_effort","high","low|medium|high"]]
+0.59   set reasoning_effort low [["model","grok-4.5","grok-4.7|grok-4.5"],["reasoning_effort","low","low|medium|high"]]
+0.59    mcp tools/list
+1.37   REQUEST grok-4.5 effort low rules 1 mcp mentioned true run_terminal_command,read_file,search_replace,list_dir,grep,kill_command_or_subagent,todo_write,get_command_or_subagent_output,spawn_subag
+1.43   REQUEST grok-4.5 effort low rules 1 mcp mentioned true 
+1.44    mcp tool path use_tool tool_name,tool_input,tool_input_file,file
+1.45    mcp tools/call echo
+1.47   REQUEST grok-4.5 effort low rules 1 mcp mentioned true 
+1.47    shell ran true mcp answer seen true
+1.74   RESULT mcp calls 1 permission questions 0 prompt end_turn
+1.75 == restored, other model
+2.07    model list sent
+2.08    model list sent
+2.13    mcp tools/list
+2.15   opened [["model","grok-4.5","grok-4.7|grok-4.5"],["reasoning_effort","low","low|medium|high"]]
+2.17   set model grok-4.7 [["model","grok-4.7","grok-4.7|grok-4.5"],["reasoning_effort","low","low|high"]]
+2.17   set reasoning_effort low [["model","grok-4.7","grok-4.7|grok-4.5"],["reasoning_effort","low","low|high"]]
+2.73   REQUEST grok-4.7 effort low rules 1 mcp mentioned true run_terminal_command,read_file,search_replace,list_dir,grep,kill_command_or_subagent,todo_write,get_command_or_subagent_output,spawn_subag
+2.76   REQUEST grok-4.7 effort low rules 1 mcp mentioned true 
+2.76    mcp tool path use_tool tool_name,tool_input,tool_input_file,file
+2.77    mcp tools/call echo
+2.78   REQUEST grok-4.7 effort low rules 1 mcp mentioned true 
+2.78    shell ran true mcp answer seen true
+3.07   RESULT mcp calls 1 permission questions 0 prompt end_turn
+#### grok 1.0.116
+0.01 == new session, model and effort set
+0.25    model list sent
+0.26    model list sent
+0.27    model list sent
+0.36   opened [["model","grok-4.7","grok-4.7|grok-4.5"],["reasoning_effort","high","low|high"]]
+0.37    mcp tools/list
+0.56   set model grok-4.5 [["model","grok-4.5","grok-4.7|grok-4.5"],["reasoning_effort","high","low|medium|high"]]
+0.56   set reasoning_effort low [["model","grok-4.5","grok-4.7|grok-4.5"],["reasoning_effort","low","low|medium|high"]]
+1.34   REQUEST grok-4.5 effort low rules 1 mcp mentioned true run_terminal_command,read_file,search_replace,list_dir,grep,kill_command_or_subagent,todo_write,get_command_or_subagent_output,spawn_subag
+1.43   REQUEST grok-4.5 effort low rules 1 mcp mentioned true 
+1.43    mcp tool path use_tool tool_name,tool_input,tool_input_file,file
+1.45    mcp tools/call echo
+1.47   REQUEST grok-4.5 effort low rules 1 mcp mentioned true 
+1.47    shell ran true mcp answer seen true
+1.72   RESULT mcp calls 1 permission questions 0 prompt end_turn
+1.83 == restored, other model
+2.00    model list sent
+2.01    model list sent
+2.04    mcp tools/list
+2.08   opened [["model","grok-4.5","grok-4.7|grok-4.5"],["reasoning_effort","low","low|medium|high"]]
+2.28   set model grok-4.7 [["model","grok-4.7","grok-4.7|grok-4.5"],["reasoning_effort","low","low|high"]]
+2.28   set reasoning_effort low [["model","grok-4.7","grok-4.7|grok-4.5"],["reasoning_effort","low","low|high"]]
+2.90   REQUEST grok-4.7 effort low rules 1 mcp mentioned true run_terminal_command,read_file,search_replace,list_dir,grep,kill_command_or_subagent,todo_write,get_command_or_subagent_output,spawn_subag
+2.98   REQUEST grok-4.7 effort low rules 1 mcp mentioned true 
+2.98    mcp tool path use_tool tool_name,tool_input,tool_input_file,file
+3.00    mcp tools/call echo
+3.02   REQUEST grok-4.7 effort low rules 1 mcp mentioned true 
+3.02    shell ran true mcp answer seen true
+3.23   RESULT mcp calls 1 permission questions 0 prompt end_turn
+#### grok 2.0.25
+0.01 == new session, model and effort set
+0.39    model list sent
+0.40    model list sent
+0.97    model list sent
+0.97    model list sent
+1.34    mcp tools/list
+1.34   opened [["model","grok-4.7","grok-4.7|grok-4.5"],["reasoning_effort","high","low|high"]]
+1.36   set model grok-4.5 [["model","grok-4.5","grok-4.7|grok-4.5"],["reasoning_effort","high","low|medium|high"]]
+1.39   set reasoning_effort low [["model","grok-4.5","grok-4.7|grok-4.5"],["reasoning_effort","low","low|medium|high"]]
+2.05   REQUEST grok-4.5 effort low rules 1 mcp mentioned true Shell,Glob,CreateGoal,UpdateGoal,Grep,Await,Read,Delete,StrReplace,Write,EditNotebook,TodoWrite,WebSearch,SendFeedback,Execute,AskQuestion
+2.18   REQUEST grok-4.5 effort low rules 1 mcp mentioned true 
+2.18    mcp tool path CallMcpTool server,toolName,description,arguments
+2.24    mcp tools/call echo
+2.27   REQUEST grok-4.5 effort low rules 1 mcp mentioned true 
+2.27    shell ran true mcp answer seen true
+2.37   RESULT mcp calls 1 permission questions 0 prompt end_turn
+2.46 == restored, other model
+2.76    model list sent
+2.76    model list sent
+3.32    model list sent
+3.32    model list sent
+3.59    mcp tools/list
+3.59   opened [["model","grok-4.5","grok-4.7|grok-4.5"],["reasoning_effort","low","low|medium|high"]]
+3.61   set model grok-4.7 [["model","grok-4.7","grok-4.7|grok-4.5"],["reasoning_effort","low","low|high"]]
+3.62   set reasoning_effort low [["model","grok-4.7","grok-4.7|grok-4.5"],["reasoning_effort","low","low|high"]]
+4.25   REQUEST grok-4.7 effort low rules 1 mcp mentioned true Shell,Glob,CreateGoal,UpdateGoal,Grep,Await,Read,Delete,StrReplace,Write,EditNotebook,TodoWrite,WebSearch,SendFeedback,Execute,AskQuestion
+4.37   REQUEST grok-4.7 effort low rules 1 mcp mentioned true 
+4.37    mcp tool path CallMcpTool server,toolName,description,arguments
+4.39    mcp tools/call echo
+4.41   REQUEST grok-4.7 effort low rules 1 mcp mentioned true 
+4.42    shell ran true mcp answer seen true
+4.50   RESULT mcp calls 1 permission questions 0 prompt end_turn
+
+# review-stored-model-list.mjs: the options are checked against Grok's stored model list (a model added later is refused until the list is refreshed)
+#### grok 1.0.48
+0.01 == first start cache no cache
+0.33   initialize models grok-4.7
+0.43   opened ["grok-4.7"]
+0.44   ended, cache grok-4.7 list requests 3
+0.44 == new model offered, list late, set at once cache grok-4.7
+1.16   initialize models grok-4.7
+1.23   opened ["grok-4.7"]
+1.24   set grok-4.5 {"code":-32602,"message":"Invalid params","data":"unknown model id"}
+1.24   ended, cache grok-4.7 list requests 5
+1.24 == cache again without it cache no cache
+1.56   initialize models grok-4.7
+1.64   opened ["grok-4.7"]
+1.64   ended, cache grok-4.7 list requests 8
+1.64 == discovery only cache grok-4.7
+2.24   initialize models grok-4.7
+5.25   ended, cache grok-4.7 list requests 9
+5.25 == run after discovery cache grok-4.7
+5.85   initialize models grok-4.7
+5.94   opened ["grok-4.7"]
+5.95   set grok-4.5 {"code":-32602,"message":"Invalid params","data":"unknown model id"}
+5.95   ended, cache grok-4.7 list requests 11
+#### grok 1.0.116
+0.00 == first start cache no cache
+0.20   initialize models grok-4.7
+0.32   opened ["grok-4.7"]
+0.43   ended, cache grok-4.7 list requests 3
+0.43 == new model offered, list late, set at once cache grok-4.7
+1.00   initialize models grok-4.7
+1.11   opened ["grok-4.7"]
+1.11   set grok-4.5 {"code":-32602,"message":"Invalid params","data":"unknown model id"}
+1.21   ended, cache grok-4.7 list requests 5
+1.22 == cache again without it cache no cache
+1.42   initialize models grok-4.7
+1.49   opened ["grok-4.7"]
+1.60   ended, cache grok-4.7 list requests 8
+1.60 == discovery only cache grok-4.7
+2.08   initialize models grok-4.7
+5.19   ended, cache grok-4.7 list requests 9
+5.19 == run after discovery cache grok-4.7
+5.67   initialize models grok-4.7
+5.75   opened ["grok-4.7"]
+5.75   set grok-4.5 {"code":-32602,"message":"Invalid params","data":"unknown model id"}
+5.86   ended, cache grok-4.7 list requests 11
+#### grok 2.0.25
+0.01 == first start cache no cache
+0.33   initialize models grok-4.7
+0.96   models/update grok-4.7
+1.04   opened ["grok-4.7"]
+1.13   ended, cache no cache list requests 3
+1.13 == new model offered, list late, set at once cache no cache
+3.35   initialize models grok-4.7,grok-4.5
+5.53   models/update grok-4.7,grok-4.5
+5.60   opened ["grok-4.7","grok-4.5"]
+5.62   set grok-4.5 ok
+5.69   ended, cache no cache list requests 7
+5.69 == cache again without it cache no cache
+6.00   initialize models grok-4.7
+6.62   models/update grok-4.7
+6.69   opened ["grok-4.7"]
+6.78   ended, cache no cache list requests 10
+6.78 == discovery only cache no cache
+7.70   initialize models grok-4.7,grok-4.5
+10.71   ended, cache no cache list requests 12
+10.72 == run after discovery cache no cache
+11.66   initialize models grok-4.7,grok-4.5
+12.63   models/update grok-4.7,grok-4.5
+12.70   opened ["grok-4.7","grok-4.5"]
+12.72   set grok-4.5 ok
+12.80   ended, cache no cache list requests 16

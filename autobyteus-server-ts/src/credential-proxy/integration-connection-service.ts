@@ -15,7 +15,7 @@ export type IntegrationConnectionStatus = Readonly<{
   connectedAt: string | null;
 }>;
 
-export type IntegrationConnectionErrorCode =
+type IntegrationConnectionErrorCode =
   | "TOKEN_REJECTED"
   | "TOKEN_CHECK_FAILED"
   | "INTEGRATION_NOT_CONNECTED"

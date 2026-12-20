@@ -27,9 +27,9 @@ export type AgentRunBackendInputDispatchResult = Readonly<{
    * provider. AgentRun requeues the input at its FIFO place instead of failing it:
    * - on an `append_to_active_turn` dispatch (the turn it targeted is no longer active), it then
    *   starts the next turn (or appends into a different later turn), never the same turn again;
-   * - on a `start_turn` dispatch (autobyteus-695: the runtime runs a turn it started on its own and
-   *   cannot take a message into it), it starts a turn once that one has ended: AgentRun's lifecycle,
-   *   reconciled from the backend's snapshot before every claim, holds it while that turn runs.
+   * - on a `start_turn` dispatch that met a turn the agent started itself, the next claim
+   *   uses the live snapshot and capability. It joins that turn if supported, otherwise
+   *   waits, or starts a new turn if the agent is already idle.
    */
   undeliveredRetryAsStart?: true;
 }>;

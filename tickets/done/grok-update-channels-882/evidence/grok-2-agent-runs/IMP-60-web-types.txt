@@ -1,0 +1,10 @@
+IMP-60 Sun Dec 20 10:03:54 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 a254021cdd
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-web typecheck
+Summary excerpt; full runner output local to /tmp/imp882-g2/IMP-60
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 57.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 31.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0

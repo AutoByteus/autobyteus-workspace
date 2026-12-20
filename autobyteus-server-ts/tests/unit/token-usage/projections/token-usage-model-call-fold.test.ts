@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveCodexThreadTokenUsage } from "../../../../src/agent-execution/backends/codex/thread/codex-thread-token-usage.js";
-import { buildGrokBuildCallUsagePayload } from "../../../../src/agent-execution/backends/grok/grok-build-call-usage.js";
+import { buildGrokBuildCallUsagePayload, buildGrokBuildTurnUsagePayload } from "../../../../src/agent-execution/backends/grok/grok-build-usage.js";
 import { createTokenUsageUpdatedPayload, type TokenUsageUpdatedPayload } from "../../../../src/agent-execution/domain/agent-run-token-usage.js";
 import type { TokenUsageRunRecord } from "../../../../src/token-usage/domain/token-usage-run-record.js";
 import { emptyTrustedDimensions, type ResolvedTokenPricingPolicy } from "../../../../src/token-usage/pricing/token-pricing-policy.js";
@@ -112,11 +112,27 @@ describe("model calls, context readings and revisions in the run fold (D-4, D-6,
     expect(projectTokenUsageAnalyticsContribution(compaction!).usageReportCount).toBe(0n);
   });
 
+  it("records uncounted turns and clears the old prompt on a switch, unlike a reconciliation", () => {
+    const context = { sessionId: "g", turnId: "one", callOrdinal: 1, model: "old", hasCallUsage: false };
+    const event = (fields: Record<string, unknown>) => resolver.resolve(createTokenUsageUpdatedPayload({
+      runId: "g", payload: { ...fields, observed_at: new Date(clock++).toISOString() },
+    }));
+    const first = fold(null, event(buildGrokBuildCallUsagePayload({ input_tokens: 5, output_tokens: 1 }, context)!)).record!;
+    const total = event(buildGrokBuildTurnUsagePayload({ inputTokens: 100, outputTokens: 20, totalTokens: 120, cachedReadTokens: 40 },
+      { ...context, turnId: "two", model: "new" }, "prompt")!);
+    const alone = fold(null, total).record!;
+    expect(alone).toMatchObject({ latestRuntimeKind: "grok_build", latestModelIdentifier: "new", usageReportCount: 0n,
+      latestPromptTokens: null, tokenTotals: { accounting_total_tokens: 120n } });
+    expect(first.latestPromptTokens).toBe(5n);
+    expect(fold(first, total).record).toMatchObject({ usageReportCount: 1n, latestModelIdentifier: "new",
+      latestPromptTokens: null, tokenTotals: { accounting_total_tokens: 126n } });
+  });
+
   it("sums record revisions into roll-up summaries, keeping the host's context reading", async () => {
     const host = fold(fold(null, await codexObservation(P6_UPDATES[0]!)).record, await codexObservation(P6_UPDATES[1]!)).record!;
     const grokPayload = createTokenUsageUpdatedPayload({ runId: "grok-child", payload: {
       ...buildGrokBuildCallUsagePayload({ input_tokens: 120, output_tokens: 30, cache_read_input_tokens: 2_000,
-        cache_creation_input_tokens: 40 }, { sessionId: "grok-session", turnId: "g1", callOrdinal: 1, model: "grok-build" } as never)!,
+        cache_creation_input_tokens: 40 }, { sessionId: "grok-session", turnId: "g1", callOrdinal: 1, model: "grok-build", hasCallUsage: false })!,
       observed_at: new Date(clock++).toISOString(),
     } });
     const child = fold(null, resolver.resolve(grokPayload)).record!;

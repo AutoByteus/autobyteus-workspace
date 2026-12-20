@@ -5,11 +5,12 @@ Run it from the repository root on the merged state you will tag (RELEASE.md, "R
 
     python3 scripts/release_smoke.py
 
-It runs three server E2E suites one after another, each in its own clean environment:
+It runs four server E2E suites one after another, each in its own clean environment:
 
 - live: `workspace-skill-links-live` with the real `claude`, `codex` and `grok` CLIs on their cheapest models;
 - antigravity: E09/E10 of `agy-linked-skills-transport` with the scripted AGY CLI (no provider call);
-- autobyteus: the release smoke cases of `configured-skill-on-demand-loading` with a deterministic LLM.
+- autobyteus: the release smoke cases of `configured-skill-on-demand-loading` with a deterministic LLM;
+- grok-versions: real stable and unified CLIs with a local model and disposable homes.
 
 The verdict is fail-closed. Every required case below must appear exactly once in the vitest JSON report with
 status `passed`, and no other test may fail. A runtime that cannot run (CLI missing, not signed in) or a case with no
@@ -37,10 +38,12 @@ VITEST_BIN = SERVER_DIR / "node_modules" / ".bin" / "vitest"
 AGY_FIXTURE = SERVER_DIR / "tests" / "fixtures" / "agy-failure-cli.mjs"
 
 LIVE_SUITE = "tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts"
+GROK_SUITE = "tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts"
+GROK_LINES = ("Grok 1.x", "Grok 2.x")
 AGY_SUITE = "tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts"
 NATIVE_SUITE = "tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts"
 # The live suite groups its tests per runtime under a `describe.each` title (claude, codex, grok).
-SUITES_GROUPED_BY_RUNTIME = frozenset({LIVE_SUITE})
+SUITES_GROUPED_BY_RUNTIME = frozenset({LIVE_SUITE, GROK_SUITE})
 LIVE_RUNTIMES = ("claude", "codex", "grok")
 LIVE_PASSTHROUGH = ("CLAUDE_E2E_MODEL", "CODEX_E2E_MODEL", "GROK_E2E_MODEL", "GROK_BUILD_COMMAND")
 MODEL_LINE_RE = re.compile(r"SKILL_LINKS_LIVE_MODEL (\{[^\n]*?\})")
@@ -90,6 +93,8 @@ _LIVE_SCENARIOS = (
 REQUIRED_CASES: tuple[RequiredCase, ...] = (
     *(RequiredCase(LIVE_SUITE, runtime, title, scenario)
       for runtime in LIVE_RUNTIMES for title, scenario in _LIVE_SCENARIOS),
+    *(RequiredCase(GROK_SUITE, line, "starts with AutoByteus tools and answers after a tool call",
+                   "real CLI + local model, tool call") for line in GROK_LINES),
     RequiredCase(AGY_SUITE, "antigravity", "E09: a brand-new run of an imported agent with a configured skill",
                  "brand-new run, linked workspace"),
     RequiredCase(AGY_SUITE, "antigravity", "E10: a brand-new team member with a configured skill",
@@ -104,6 +109,7 @@ STEPS: tuple[Step, ...] = (
     Step("live", LIVE_SUITE, LIVE_RUNTIMES, scripted=False),
     Step("antigravity", AGY_SUITE, ("antigravity",), scripted=True),
     Step("autobyteus", NATIVE_SUITE, ("autobyteus",), scripted=True),
+    Step("grok-versions", GROK_SUITE, GROK_LINES, scripted=True),
 )
 
 
@@ -130,6 +136,8 @@ def step_environment(step: Step, environ: Mapping[str, str], scripted_home: str)
         env.update({key: environ[key] for key in LIVE_PASSTHROUGH if environ.get(key, "").strip()})
         return env
     env["HOME"] = scripted_home
+    if step.suite == GROK_SUITE:
+        env.update({"TMPDIR": scripted_home, "RUN_GROK_VERSIONS_E2E": "1"})
     if step.suite == AGY_SUITE:
         env.update({"RUN_AGY_FAILURE_E2E": "1", "ANTIGRAVITY_CLI_COMMAND": str(AGY_FIXTURE)})
     return env
@@ -167,6 +175,8 @@ def parse_report(report: Mapping[str, object], server_dir: Path = SERVER_DIR) ->
 def _matches(case: RequiredCase, result: TestResult) -> bool:
     if result.suite != case.suite or case.title not in result.title:
         return False
+    if case.suite == GROK_SUITE:
+        return case.title == result.title and case.runtime in result.ancestors
     return case.suite not in SUITES_GROUPED_BY_RUNTIME or case.runtime in result.ancestors
 
 
@@ -193,8 +203,10 @@ def evaluate(required: Sequence[RequiredCase], results: Sequence[TestResult], un
         else:
             rows.append(Row(case.runtime, case.scenario, True))
     for index, result in enumerate(results):
-        if index not in claimed and result.status == "failed":
-            rows.append(Row("other", result.title[:60], False, f"failed: {result.failure}"))
+        if index in claimed:
+            continue
+        if result.status == "failed" or (result.suite == GROK_SUITE and result.status != "passed"):
+            rows.append(Row("other", result.title[:60], False, f"{result.status}: {result.failure}"))
     for suite, error in suite_errors.items():
         rows.append(Row("other", Path(suite).name, False, error))
     return rows
@@ -244,6 +256,46 @@ def read_models(output: str) -> dict[str, str] | None:
     return models or None
 
 
+def installed_grok_version(command: str, home: str) -> str | None:
+    """Identify the live suite's exact executable without asking for account data."""
+    try:
+        version = subprocess.run([command, "--version"], env={"HOME": home, "TMPDIR": home, "PATH": os.environ["PATH"]},
+                                 capture_output=True, text=True, timeout=15, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    match = re.search(r"\b(\d+\.\d+\.\d+(?:-[\w.-]+)?)\b", version.stdout)
+    return match.group(1) if match else None
+
+
+def grok_version_rows(rows: Sequence[Row], installed: str | None, output: str) -> list[Row]:
+    """A missing, ambiguous or wrong-line version cannot verify a Grok row."""
+    versions: dict[str, list[str]] = {"grok": [installed] if installed else []}
+    for line in ANSI_RE.sub("", output).splitlines():
+        _, marker, data = line.partition("GROK_VERSION_ROW ")
+        if not marker:
+            continue
+        try:
+            item = json.loads(data)
+            runtime = f"Grok {item['line']}"
+            version = item["version"]
+        except (ValueError, KeyError, TypeError):
+            continue
+        if runtime in GROK_LINES and isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+(?:-[\w.-]+)?", version):
+            if runtime == f"Grok {version.split('.')[0]}.x":
+                versions.setdefault(runtime, []).append(version)
+    labelled = []
+    for row in rows:
+        if row.runtime not in ("grok", *GROK_LINES):
+            labelled.append(row)
+            continue
+        found = versions.get(row.runtime, [])
+        if len(found) != 1:
+            labelled.append(Row(row.runtime, row.scenario, False, row.reason or "missing or ambiguous Grok version"))
+        else:
+            labelled.append(Row(row.runtime, f"{row.scenario} ({found[0]})", row.passed, row.reason))
+    return labelled
+
+
 def format_summary(rows: Sequence[Row], commit: str, models: Mapping[str, str] | None,
                    durations: Mapping[str, float]) -> str:
     width = max([len(row.scenario) for row in rows] + [8])
@@ -270,7 +322,7 @@ def _git(*args: str) -> str:
 
 
 def _run_step(step: Step, env: Mapping[str, str], report: Path, log: Path) -> int:
-    command = [str(VITEST_BIN), "run", step.suite, "--no-watch", "--reporter=default", "--reporter=json",
+    command = [str(VITEST_BIN), "run", step.suite, "--no-watch", "--maxWorkers=1", "--reporter=default", "--reporter=json",
                f"--outputFile.json={report}"]
     with log.open("w") as output:
         process = subprocess.Popen(command, cwd=SERVER_DIR, env=dict(env), stdout=output, stderr=subprocess.STDOUT)
@@ -302,6 +354,8 @@ def main() -> int:
     models: dict[str, str] | None = None
     passed = False
     try:
+        installed = installed_grok_version(os.environ.get("GROK_BUILD_COMMAND", "").strip() or "grok", str(temp_root))
+        grok_output = ""
         for step in STEPS:
             scripted_home = temp_root / f"home-{step.label}"
             if step.scripted:
@@ -312,6 +366,10 @@ def main() -> int:
             exit_code = _run_step(step, step_environment(step, os.environ, str(scripted_home)), report, log)
             durations[step.label] = time.monotonic() - started
             output = log.read_text(errors="replace")
+            if step.suite == GROK_SUITE:
+                grok_output = output
+                if exit_code != 0:
+                    suite_errors[step.suite] = f"vitest exited {exit_code}"
             if step.suite == LIVE_SUITE:
                 models = read_models(output)
             if not report.exists():
@@ -329,6 +387,7 @@ def main() -> int:
                 elif not errors and not any(result.status == "failed" for result in step_results):
                     suite_errors[step.suite] = f"vitest exited {exit_code} without a failed test"
         rows = evaluate(REQUIRED_CASES, results, unavailable, suite_errors, runtime_errors)
+        rows = grok_version_rows(rows, installed, grok_output)
         guard = worktree_row(status_before, _git("status", "--porcelain"))
         if guard:
             rows.append(guard)

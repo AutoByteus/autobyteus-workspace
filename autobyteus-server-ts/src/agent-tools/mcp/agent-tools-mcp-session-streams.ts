@@ -1,7 +1,7 @@
 import type { ServerResponse } from "node:http";
 import type { FastifyReply } from "fastify";
 
-export const AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS = 15_000;
+const AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS = 15_000;
 
 const TOOLS_LIST_CHANGED_FRAME =
   'event: message\ndata: {"jsonrpc":"2.0","method":"notifications/tools/list_changed"}\n\n';

@@ -243,7 +243,7 @@ describe("Grok (ACP): a skill added mid-run", () => {
   const startGrokRun = async () => {
     const gated = gatedMaterializer(profile);
     const factory = new AcpAgentRunBackendFactory({
-      launchProfile: fakeAcpLaunchProfile("Fake Grok", () => ({ FAKE_ACP_FIXTURE: fixturePath("prompt"), FAKE_ACP_REPORT_MCP_READY: "1" })),
+      launchProfile: fakeAcpLaunchProfile("Fake Grok", () => ({ FAKE_ACP_FIXTURE: fixturePath("prompt") })),
       integrationRunAccess: null, providerRelayAccess: null,
       sessionProfile: grokBuildSessionProfile,
       definitions: { getAgentDefinitionById: vi.fn(async () => definition("code-review")) } as never,

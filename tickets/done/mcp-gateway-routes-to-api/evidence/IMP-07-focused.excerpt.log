@@ -1,0 +1,43 @@
+# IMP-07 | 2e85f5cc27 | 2026-12-20T17:02:17Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# vit tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts tests/unit/compositions/studio-application-profile-order.test.ts tests/unit/compositions/studio-file-watch-exit.test.ts tests/unit/compositions/studio-preclose-order.test.ts tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts tests/unit/remote-access/remote-access-host-gate.test.ts
+# iso: env -i scratch HOME=/tmp/imp-139-AFmNNn/home TMPDIR=/tmp/imp-139-AFmNNn/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-139-AFmNNn/IMP-07.log
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > builds and listens only after readable identity status SUCCEEDED 29ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > builds and listens only after readable identity status SUCCEEDED_WITH_WARNINGS 2ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > retains the warning-only policy for an unrelated ordinary migration failure 1ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > marks every capability pending before the runner runs and applies its answer before admission is rebuilt 2ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > starts with only custom providers held back while the readable identity migration is missing (AC-004) 2ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > starts with only custom providers held back while the readable identity migration is running (AC-004) 1ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > starts with only custom providers held back while the readable identity migration is failed (AC-004) 1ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > blocks a migration runner exception before composition construction and unwinds process resources 2ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > uses independent package admission for attachment status MISSING 2ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > uses independent package admission for attachment status NOT_RUN 1ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > uses independent package admission for attachment status RUNNING 1ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > uses independent package admission for attachment status FAILED 1ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > uses independent package admission for attachment status SUCCEEDED_WITH_WARNINGS 1ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > uses independent package admission for attachment status SUCCEEDED 1ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > cancels during prisma without concurrent cleanup or subsequent startup stages 57ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > cancels during build without concurrent cleanup or subsequent startup stages 55ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > cancels during removeEmpty without concurrent cleanup or subsequent startup stages 57ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > cancels during prepare without concurrent cleanup or subsequent startup stages 56ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > cancels during listen without concurrent cleanup or subsequent startup stages 57ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > cancels during recover without concurrent cleanup or subsequent startup stages 68ms
+ ✓ tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts > Studio app-data migration startup > cancels during background without concurrent cleanup or subsequent startup stages 64ms
+ ✓ tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts > MCP gateway route > delegates calls through an actual configured stdio MCP server 470ms
+ ✓ tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts > MCP gateway route > exposes and calls only MCP-origin tools over the official Streamable HTTP client 32ms
+ ✓ tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts > MCP gateway route > serves an SDK client in auto negotiation mode, which falls back to the 2025 handshake 13ms
+ ✓ tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts > MCP gateway route > NAS-25 needs its token from every client, this computer included, and refuses a network the node does not accept first 3ms
+ ✓ tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts > MCP gateway route > rejects missing or invalid bearer auth when a gateway token is configured 3ms
+ ✓ tests/unit/remote-access/remote-access-host-gate.test.ts > registerRemoteAccessHostGate > refuses a public name with 403 REMOTE_ACCESS_HOST_REFUSED before the handler, with or without Origin 109ms
+ ✓ tests/unit/remote-access/remote-access-host-gate.test.ts > registerRemoteAccessHostGate > logs one line naming the host, the redacted route and the setting, and no header or credential (QR-001) 2ms
+ ✓ tests/unit/remote-access/remote-access-host-gate.test.ts > registerRemoteAccessHostGate > logs a malformed Host bounded to 100 characters with non-printable characters escaped (R-5) 3ms
+ ✓ tests/unit/remote-access/remote-access-host-gate.test.ts > registerRemoteAccessHostGate > passes the node's names: classes, configured names and paired-phone hosts 6ms
+ ✓ tests/unit/remote-access/remote-access-host-gate.test.ts > registerRemoteAccessHostGate > runs before the MCP gateway hook when registered first (D1) 4ms
+ ✓ tests/unit/compositions/studio-preclose-order.test.ts > studio server preClose order > runs the client-connection close last, after the native drain and the WebSocket plugin 346ms
+ ✓ tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped 407ms
+ ✓ tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped 308ms
+ ✓ tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > closes both watchers normally (OS watches released) when the studio is closed without the exit stop 116ms
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+   Duration  26.53s (transform 10.92s, setup 409ms, import 22.21s, tests 2.30s, environment 0ms)
+# exit 0

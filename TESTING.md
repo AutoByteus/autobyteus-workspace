@@ -140,6 +140,14 @@ For example, a changed request field calls for checking its producers, validatio
 consumers and affected clients, including a caller that omits an optional field.
 It does not by itself require every unrelated server or browser journey.
 
+**Runtime offers and agent launches.** Before merging a change to the versions or channels
+AutoByteus offers, or to how it runs agents on them, start an AutoByteus agent with each
+affected real CLI. Include every supported line. Verify the instructions reach the model,
+an AutoByteus tool runs and a reply arrives. An installer check, a version query, a scripted
+CLI or a replay alone cannot prove this. Use disposable homes and a local model endpoint
+where supported. Record the exact versions. A missing download or a skipped line is not a pass.
+Find the executable checks in the runtime's [catalog group](TEST-CATALOG.md).
+
 ### Using the test catalog
 
 Every test belongs to one group of the [test catalog](TEST-CATALOG.md). A group is one product

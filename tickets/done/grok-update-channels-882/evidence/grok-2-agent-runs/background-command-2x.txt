@@ -1,0 +1,50 @@
+# 2.0.25: a background command ends and Grok starts a turn itself (local stand-in model, throwaway home, no account)
+3.059   MODEL GET /v1/api-key model undefined stream undefined tools 0 ours [] mentions echo false
+3.063   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+3.093 initialize ok ["xai.api_key","grok.com"]
+3.094 authenticate "ok"
+5.267   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+6.002 . _x.ai/models/update {"currentModelId":"grok-4.7","availableModels":[{"modelId":"grok-4.7","name":"grok-4.7","_meta":{"agentType":"grok-build-plan","totalContextTokens":256000}}],"_meta":{"acceptsUnlistedModelIds":true}}
+6.094   MCP POST initialize ""
+6.100   MCP POST notifications/initialized ""
+6.104   MCP GET  ""
+6.107   MCP POST tools/list ""
+6.107 session open ok
+6.107 SESSION <id>
+6.107 PROMPT sent
+6.121 . _x.ai/mcp_initialized 
+6.159 . _x.ai/queue/changed 
+6.160 . _x.ai/sessions/changed 
+6.187 . session/update available_commands_update
+6.237   MODEL POST /v1/responses model grok-4.7 stream true tools 1 ours [] mentions echo false
+6.290   MODEL POST /v1/responses model grok-4.7 stream true tools 19 ours [] mentions echo true
+6.314 . _x.ai/session_notification {"sessionUpdate":"response_completed","usage":{"input_tokens":0,"output_tokens":0,"cache_read_input_tokens":0,"cache_creation_input_tokens":0,"reasoning_tokens":0}}
+6.314 . _x.ai/session_notification {"sessionUpdate":"session_summary_generated","session_summary":"hello"}
+6.314 . session/update session_info_update
+6.314 . session/update {"sessionUpdate":"tool_call","toolCallId":"call1","title":"run_terminal_command","rawInput":{"command":"sleep 3; echo done","description":"bg"},"_meta":{"x.ai/tool":{"version":1,"name":"run_terminal_command","kind":"execute","namespace":"grok_build","label":"Run Command","read_only":false}}}
+6.314 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call1","kind":"execute","title":"Execute `sleep 3; echo done`","content":[{"type":"content","content":{"type":"text","text":"bg"}}],"locations":[],"rawInput":{"variant":"Bash","command":"sleep 3; echo done","description":"bg","is_background":true},"_meta":{"x.ai/tool":{"version":1,"name":"run_terminal_command","kind":"execute","namespace":"grok_build","label":"Run Command","read_only":false,"input":{"command":"sleep 3; echo done","description":"bg"}}}}
+6.320 . session/update available_commands_update
+6.359   MODEL POST /v1/responses model grok-4.7 stream true tools 19 ours [] mentions echo true
+6.360 . _x.ai/task_backgrounded task_backgrounded
+6.361 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call1","kind":"execute","status":"completed","title":"[bg] sleep 3; echo done (505994)","content":[{"type":"content","content":{"type":"text","text":"Background task 505994 started"}}],"rawInput":{"command":"sleep 3; echo done","description":"bg"},"rawOutput":{"type":"BackgroundTaskStarted","task_id":"call1","task_type":"bash","output_file":"/private/tmp/ab882s/h6/.grok/agent-host/projects/private-tmp-ab882s-w6/terminals/505994.txt","status":"running","command":"sleep 3; echo done","summary":"Background task 505994 started","retrieval_hint":"Use get_command_or_subagent_output with task_ids=[\"call1\"] when you need the output. To stop it, use kill_command_or_subagent with task_id=\"call1\".","pid":49443},"_meta":{"x.ai/tool":{"version":1,"name":"run_terminal_command","kind":"execute","namespace":"grok_build","label":"Run Command","read_only":false}}}
+6.373 . session/update {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}
+6.398 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"<id>","stop_reason":"end_turn","usage":{"inputTokens":200,"outputTokens":40,"totalTokens":240,"cachedReadTokens":80,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":31,"modelUsage":{"grok-4.7":{"inputTokens":200,"outputTokens":40,"totalTokens":240,"cachedReadTokens":80,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":31}},"numTurns":2},"elapsed_ms":284}
+6.398 . _x.ai/session/prompt_complete 
+6.399 . _x.ai/queue/changed 
+6.399 . _x.ai/sessions/changed 
+6.399 prompt result {"stopReason":"end_turn","_meta":{"sessionId":"<id>","requestId":"<id>","promptId":"<id>","totalTokens":120,"modelId":"grok-4.7","inputTokens":200,"outputTokens":40,"cachedReadTokens":80,"reasoningTokens":0,"usage":{"inputTokens":200,"outputTokens":40,"totalTokens":240,"cachedReadTokens":80,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":31,"modelUsage":{"grok-4.7":{"inputTokens":200,"outputTokens":40,"totalTokens":240,"cachedReadTokens":80,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":31}},"numTurns":2}}}
+6.411   MODEL POST /v1/responses model grok-4.7 stream true tools 0 ours [] mentions echo false
+6.421 . _x.ai/session_notification {"sessionUpdate":"last_turn_summary","summary":"hi","prompt_id":"<id>"}
+9.372 . session/update {"sessionUpdate":"tool_call_update","toolCallId":"call1","rawOutput":{"type":"Bash","output":[100,111,110,101,10],"output_for_prompt":"done\n","exit_code":0,"command":"","truncated":false,"signal":null,"timed_out":false,"description":null,"current_dir":"","output_file":"","total_bytes":0}}
+9.374 . _x.ai/task_completed task_completed
+9.386 . _x.ai/queue/changed 
+9.386 . _x.ai/sessions/changed 
+9.402 . session/update {"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"<system-reminder>\nBackground task \"505994\" completed (exit code: 0).\nDescription: bg | Duration: 3.0s\nUse Await(\"505994\") to see the full output.\n</system-reminder>"},"_meta":{"messageId":"<id>","hideFromScrollback":true}}
+9.411   MODEL POST /v1/responses model grok-4.7 stream true tools 19 ours [] mentions echo true
+9.418 . session/update {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}
+9.436 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"task-completed-call1#<id>","stop_reason":"end_turn","usage":{"inputTokens":100,"outputTokens":20,"totalTokens":120,"cachedReadTokens":40,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":6,"modelUsage":{"grok-4.7":{"inputTokens":100,"outputTokens":20,"totalTokens":120,"cachedReadTokens":40,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":6}},"numTurns":1},"elapsed_ms":54}
+9.436 . _x.ai/queue/changed 
+9.436 . _x.ai/sessions/changed 
+9.441   MODEL POST /v1/responses model grok-4.7 stream true tools 0 ours [] mentions echo false
+9.449 . _x.ai/session_notification {"sessionUpdate":"last_turn_summary","summary":"hi","prompt_id":null}
+20.151 exit 143

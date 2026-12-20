@@ -266,7 +266,7 @@ describe.runIf(ENABLED)("agent runtime switch, native runtime and stopped-run se
     serverEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
     Object.assign(serverEnv, { HOME: path.join(root, "home"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
       LMSTUDIO_HOSTS: lm.origin, ANTIGRAVITY_CLI_COMMAND: FAKE_AGY, AGY_FAKE_CASE: "linked_skills", AGY_FAKE_EXTRA_MODELS: AGY_ALT,
-      GROK_BUILD_COMMAND: grokCommand, FAKE_ACP_FIXTURE: GROK_FIXTURE, FAKE_ACP_REPORT_MCP_READY: "1" });
+      GROK_BUILD_COMMAND: grokCommand, FAKE_ACP_FIXTURE: GROK_FIXTURE });
     await launchServer();
     const native = await modelsOf(NATIVE);
     nativeModel = native.find((id) => id.startsWith(`${NATIVE_KEY}:`)) ?? "";
@@ -660,8 +660,15 @@ describe.runIf(ENABLED)("agent runtime switch, native runtime and stopped-run se
     const pending = await metadata(runId);
     const key = `runtime_switch:${runId}:${pending.pendingRuntimeSwitch.switchId}`;
 
-    // The Grok stand-in replays the handshake and ends: the session opens and the process is gone before the run is published.
-    Object.assign(serverEnv, { FAKE_ACP_FIXTURE: path.resolve("tests/fixtures/grok-acp/handshake.jsonl"), FAKE_ACP_EXIT_AT_END: "1" });
+    // Exit after both config answers (AC-031), not in preparation before the switch commits.
+    const handshake = readFileSync(path.resolve("tests/fixtures/grok-acp/handshake.jsonl"), "utf8").trimEnd();
+    const options = [3, 4].flatMap(id => [
+      { dir: "out", msg: { jsonrpc: "2.0", id, method: "session/set_config_option" } },
+      { dir: "in", msg: { jsonrpc: "2.0", id, result: { configOptions: [] } } },
+    ]);
+    const configured = path.join(root, "configured.jsonl");
+    await fs.writeFile(configured, [handshake, ...options.map(row => JSON.stringify(row))].join("\n"));
+    Object.assign(serverEnv, { FAKE_ACP_FIXTURE: configured, FAKE_ACP_EXIT_AT_END: "1" });
     await restartServer();
     const failed = await attempt(runId, "GROK-START-FAILS");
     expect(failed.completed).toBe(false);

@@ -32,21 +32,21 @@ import {
 } from "./agent-tool-mcp-tool-route.js";
 import { createApplicationAgentToolMcpAdapter } from "./application-agent-tool-mcp-adapter.js";
 
-export type AgentToolsMcpToolDefinition = {
+type AgentToolsMcpToolDefinition = {
   name: string;
   description: string;
   inputSchema: AgentToolsMcpInputSchema;
   outputSchema?: AgentToolsMcpOutputSchema;
 };
 
-export type AgentToolMcpSessionToolExposure = {
+type AgentToolMcpSessionToolExposure = {
   enabledTools: string[];
   toolRoutes: AgentToolMcpToolRouteTable;
   configuredMcpToolSources: ConfiguredMcpAgentToolSource[];
   diagnostics: ConfiguredMcpAgentToolSourceDiagnostic[];
 };
 
-export type AgentToolMcpCallAvailability =
+type AgentToolMcpCallAvailability =
   | { ok: true; definition: AgentToolMcpSupportedToolDefinition; adapter: AgentToolMcpToolAdapter }
   | { ok: false; reason: "unknown_tool" | "tool_not_enabled" };
 

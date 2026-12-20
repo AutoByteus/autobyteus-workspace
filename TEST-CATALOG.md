@@ -126,8 +126,8 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/acp/`
 
 ### `grok-runtime`: Grok Build runtime
-- Proves: The Grok Build runtime: live runtime, replay, compaction.
-- Needed when: Changes to Grok integration or shared runtime behaviour.
+- Proves: The Grok Build runtime: live runtime, replay, compaction and real stable and unified agents against a local model (see the header of `grok-build-real-versions.e2e.test.ts`).
+- Needed when: Changes to Grok integration, offered versions or channels, or shared runtime behaviour.
 - Code: `autobyteus-server-ts/src/agent-execution/backends/grok`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/runtime/grok-runtime/`

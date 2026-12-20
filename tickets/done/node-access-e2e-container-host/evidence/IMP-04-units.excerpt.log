@@ -1,0 +1,25 @@
+# IMP-04 | da42e9e3a6 | 2026-12-20T21:09:55Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# vit tests/unit/node-access/network-admission.test.ts tests/unit/private-network/private-network-resolver.test.ts
+# iso: env -i scratch HOME=/tmp/imp-142-wR7jTr/home TMPDIR=/tmp/imp-142-wR7jTr/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-142-wR7jTr/IMP-04.log
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on 10ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists 3ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 2ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 3ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code 4ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing 2ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-14 admits this computer (127.0.0.0/8, ::1, IPv4-mapped loopback) 18ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-05 admits a Tailscale client only when it arrived on one of this computer's Tailscale addresses 5ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-06 admits a client of the local network this computer is on while the owner allowed it; NAS-07, NAS-11 refuse it otherwise 3ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-62 admits this computer over any of its own addresses (client = local), even while that network is not allowed 0ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > autobyteus-661 REQ-003 admits a connection the network program handed over (no address: it came on the caller socket) 2ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-28 admits a network listed in AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS 0ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NA-4 admits every arrival in a container (the published port decides) 1ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > DS-007 reads the facts again when the owner allows a network, and when a refused address arrives (at most every 5 s) 2ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > fails closed when the facts cannot be read: only this computer and the configured networks 5ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > autobyteus-736 C-3 NAS-64 NAS-65 NAS-66: admits a client inside the accepted ranges of the VPN in use, read again at once when they change; never a public, LAN or 0/0 range 4ms
+ ✓ tests/unit/node-access/network-admission.test.ts > NetworkAdmission > autobyteus-736: a change raised while the facts are being read is read again after it (a switch's hold set and released in quick succession) 3ms
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Duration  39.94s (transform 9.00s, setup 972ms, import 31.34s, tests 72ms, environment 0ms)
+# exit 0

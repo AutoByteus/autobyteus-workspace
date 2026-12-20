@@ -25,7 +25,7 @@
 // Usage limits (autobyteus-303 `list_available_agent_runtimes`), answered from the recorded, redacted answers in
 // `tests/fixtures/usage-limits/`:
 //   Codex app-server `account/rateLimits/read`, Claude SDK control request `get_usage`, `agy -p /usage --output-format
-//   json`, Grok ACP (`grok agent --no-leader stdio`: `initialize` with its models, then `_x.ai/billing`).
+//   json`, Grok ACP (`grok agent --no-leader stdio`: `initialize` with its models, then `_x.ai/billing` or `_x.ai/account/usage`).
 //   codex-account                also `error` (account/read answers a JSON-RPC error: sign-in can't be told)
 //   codex-rate-limits            exhausted (recorded: weekly used up, no credits) | credits (same, with credits) | hang
 //   claude-usage                 recorded (default) | hang
@@ -33,6 +33,7 @@
 //   agy-models                   the `agy models` lines when signed in (default `gemini-3.8-flash-low\tGemini test`)
 //   agy-models-mode / agy-usage  hang (never ends) | fail (exit 1)        (agy-usage default: the recorded answer)
 //   grok-version-mode            hang (`grok --version` never ends)
+//   grok-account-usage           optional Grok 2.x JSON answer (billing method unavailable); default: 1.x billing
 //   grok-acp-models              JSON array of ACP `availableModels` (default one model, grok-4.7)
 // Records: <runtime>-<command>.pid (pid of a running login/update), emitted-secrets.log (every secret-looking
 // value this fake printed, so a secret scan can prove it had something to find), app-server-requests.log,
@@ -151,7 +152,7 @@ const codexAppServer = () => {
   }).on("close", () => process.exit(0));
 };
 
-/** Grok's ACP agent over stdio: `initialize` (its models in `_meta.modelState`) and the `_x.ai/billing` extension. */
+/** Grok's ACP agent over stdio: `initialize` (its models in `_meta.modelState`) and usage extensions. */
 const grokAcpAgent = () => {
   const send = (value) => out(`${JSON.stringify(value)}\n`);
   readline.createInterface({ input: process.stdin }).on("line", (line) => {
@@ -165,7 +166,11 @@ const grokAcpAgent = () => {
       return send({ jsonrpc: "2.0", id: message.id, result: { protocolVersion: 1, agentCapabilities: { loadSession: true }, authMethods: [],
         _meta: { modelState: { currentModelId: availableModels[0]?.modelId ?? null, availableModels } } } });
     }
-    if (message.method === "_x.ai/billing") return send({ jsonrpc: "2.0", id: message.id, result: JSON.parse(usageFixture("grok-billing.json")) });
+    const usage = state("grok-account-usage", "");
+    if (usage && message.method === "_x.ai/account/usage") {
+      return send({ jsonrpc: "2.0", id: message.id, result: JSON.parse(usage) });
+    }
+    if (!usage && message.method === "_x.ai/billing") return send({ jsonrpc: "2.0", id: message.id, result: JSON.parse(usageFixture("grok-billing.json")) });
     send({ jsonrpc: "2.0", id: message.id, error: { code: -32601, message: `fake grok: ${message.method} not scripted` } });
   }).on("close", () => process.exit(0));
 };
@@ -267,7 +272,7 @@ const main = async () => {
   }
   if (name === "grok") {
     if (args[0] === "agent" && args.includes("--help")) {
-      return out("Run the agent over ACP.\n\nUsage: grok agent [OPTIONS] <COMMAND>\n\nCommands:\n  stdio  Serve ACP over stdio\n\nOptions:\n  -m, --model <MODEL>\n      --reasoning-effort <EFFORT>\n      --no-leader\n");
+      return out("Run the agent over ACP.\n\nUsage: grok agent [OPTIONS] <COMMAND>\n\nCommands:\n  stdio  Serve ACP over stdio\n\nOptions:\n      --no-leader\n");
     }
     if (args[0] === "agent" && args.at(-1) === "stdio") return grokAcpAgent();
     if (joined === "models") {

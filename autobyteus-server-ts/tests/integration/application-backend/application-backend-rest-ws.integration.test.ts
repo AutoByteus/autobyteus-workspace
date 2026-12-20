@@ -10,7 +10,7 @@ import {
   ApplicationBackendNotificationHub,
   type ApplicationBackendNotificationStreamMessage,
 } from "../../../src/application-backend-api-gateway/notifications/application-backend-notification-hub.js";
-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/api/fastify-runtime-config.js";
+import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/config/fastify-runtime-config.js";
 import type { ApplicationBundle } from "../../../src/application-bundles/domain/models.js";
 import { createApplicationEngineTestRuntime } from "./application-engine-test-runtime.js";
 

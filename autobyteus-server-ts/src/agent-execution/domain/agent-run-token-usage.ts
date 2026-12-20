@@ -17,6 +17,7 @@ export type TokenUsageIngestionKind =
   | "claude_sdk_result"
   | "claude_sdk_call"
   | "grok_acp_call"
+  | "grok_acp_turn"
   | "deepseek_harness_call"
   | "deepseek_harness_compaction_call"
   | string;
@@ -225,6 +226,10 @@ const asApiCostStatus = (value: unknown): TokenUsageApiCostStatus => {
     ? status
     : "price_missing";
 };
+
+/** Unlike a reconciliation, this total represents calls for which there were no individual reports. */
+export const isUncountedCallsTurn = (payload: TokenUsageUpdatedPayload): boolean =>
+  payload.ingestion_kind === "grok_acp_turn";
 
 export const addTokenUsageQualityFlag = (
   payload: TokenUsageUpdatedPayload,

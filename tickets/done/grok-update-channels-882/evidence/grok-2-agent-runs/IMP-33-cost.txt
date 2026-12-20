@@ -1,0 +1,8 @@
+IMP-33 Sun Dec 20 07:56:12 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 db50f5724d
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-web test:nuxt components/settings/token-usage/__tests__/TokenUsageCostBreakdown.spec.ts --run --maxWorkers=1
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-33
+ ✓ components/settings/token-usage/__tests__/TokenUsageCostBreakdown.spec.ts (4 tests) 30ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  8.25s (transform 4.60s, setup 7.61s, collect 91ms, tests 30ms, environment 215ms, prepare 130ms)
+exit=0

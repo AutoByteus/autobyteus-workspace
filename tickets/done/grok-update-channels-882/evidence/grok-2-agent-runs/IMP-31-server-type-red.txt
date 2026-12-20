@@ -1,0 +1,12 @@
+IMP-31 Sun Dec 20 07:53:32 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 17d8ebd2cf
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts typecheck
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-31
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.8s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 34.7s
+tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts(92,86): error TS2353: Object literal may only specify known properties, and 'model' does not exist in type 'Readonly<{ runId: string; workingDirectory: string; instructions: string; relayAccess: Readonly<{ baseUrl: string; pass: string; relayCredentialKind: RelayCredentialKind; }> | null; }>'.
+tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts(112,96): error TS2353: Object literal may only specify known properties, and 'model' does not exist in type 'Readonly<{ runId: string; workingDirectory: string; instructions: string; relayAccess: Readonly<{ baseUrl: string; pass: string; relayCredentialKind: RelayCredentialKind; }> | null; }>'.
+[typecheck] new test file with errors: tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts (2)
+[typecheck] fewer errors than the baseline: tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts (0, baseline 2)
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+exit=1

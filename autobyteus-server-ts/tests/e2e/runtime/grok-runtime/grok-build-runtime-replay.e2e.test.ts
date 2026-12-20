@@ -65,9 +65,7 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
       FAKE_ACP_EXIT_AT_END: undefined,
       FAKE_ACP_STOP_BEFORE: undefined,
       FAKE_ACP_RECORD: undefined,
-      // Every eligible standalone run attaches Agent Tools MCP (always-on send_message_to and
-      // delegate_task); these recordings predate that, so the fake reports it ready as Grok does.
-      FAKE_ACP_REPORT_MCP_READY: "1",
+
     });
     appConfigProvider.config.setCustomAppDataDir(dataDir);
     const started = await startStudioE2eRuntimeServer();
@@ -470,25 +468,29 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
       }
     }, 60_000);
 
-    it("holds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)", async () => {
+    const expectJoined = async (messages: WsMessage[], turnId: string) => {
+      await waitFor(messages, () => endsOf(messages, turnId).length > 0, "joined prompt answered", 30_000);
+      expect(turnStarts(messages)).toHaveLength(2);
+      expect(endsOf(messages, turnId).map(m => m.type)).toEqual(["TURN_COMPLETED"]);
+      expect(textOf(messages, turnId)).toMatch(/FINISHED.*JOINED-MESSAGE-ANSWERED/s);
+      expect(messages.filter(m => m.type === "USER_MESSAGE" && m.payload.turn_id === turnId)).toHaveLength(1);
+      expect(shownFailures(messages)).toEqual([]);
+    };
+
+    it("joins a message to Grok's own turn, and Stop cancels Grok's own turn (AC-022)", async () => {
       const { rows, sessionId } = await opening();
       const script = grokProviderTurnScript(sessionId);
-      const held = await createGrokRun({ fixture: await writeFixture("provider-turn-held", [...rows, ...script.orderA(script.heldMessage(100))]), autoExecuteTools: true });
+      const run = await createGrokRun({ fixture: await writeFixture("provider-turn-join", [...rows, ...script.orderA(true)]), autoExecuteTools: true });
       try {
-        const { socket, messages } = await openAgentSocket(held.runId);
-        sendE2eSendMessageCommand(socket, { agent_run_id: held.runId, content: "Run job.sh in the background." });
+        const { socket, messages } = await openAgentSocket(run.runId);
+        sendE2eSendMessageCommand(socket, { agent_run_id: run.runId, content: "Run job.sh in the background." });
         await waitFor(messages, () => turnStarts(messages).length === 2, "Grok's own turn started");
         const turnId = String(turnStarts(messages)[1]!.payload.turn_id);
-        sendE2eSendMessageCommand(socket, { agent_run_id: held.runId, content: "Sent during Grok's own turn." });
-        await waitFor(messages, () => turnStarts(messages).length === 3, "the held message's turn", 30_000);
-        const heldTurnId = String(turnStarts(messages)[2]!.payload.turn_id);
-        await waitFor(messages, () => endsOf(messages, heldTurnId).length > 0, "the held message answered", 30_000);
-        expect(messages.indexOf(turnStarts(messages)[2]!)).toBeGreaterThan(messages.indexOf(endsOf(messages, turnId)[0]!));
-        expect(textOf(messages, heldTurnId)).toContain("HELD-MESSAGE-ANSWERED");
-        expect(shownFailures(messages)).toEqual([]);
-        expect((await held.recorded()).filter((message) => message.method === "session/prompt")).toHaveLength(2);
+        sendE2eSendMessageCommand(socket, { agent_run_id: run.runId, content: "Sent during Grok's own turn." });
+        await expectJoined(messages, turnId);
+        expect((await run.recorded()).filter((message) => message.method === "session/prompt")).toHaveLength(2);
       } finally {
-        held.restore();
+        run.restore();
       }
 
       const stopped = await createGrokRun({ fixture: await writeFixture("provider-turn-cancel", [...rows, ...script.orderC()]), autoExecuteTools: true });
@@ -507,7 +509,7 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
       }
     }, 90_000);
 
-    it("keeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006)", async () => {
+    it("holds during an input turn, then joins Grok's own turn at hand-over (AC-022)", async () => {
       const { rows, sessionId } = await opening();
       const script = grokProviderTurnScript(sessionId);
       const run = await createGrokRun({ fixture: await writeFixture("provider-turn-b", [...rows, ...script.orderB()]), autoExecuteTools: true });
@@ -516,26 +518,19 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
         sendE2eSendMessageCommand(socket, { agent_run_id: run.runId, content: "Start the job, then run long.sh." });
         await waitFor(messages, (message) => message.type === "SEGMENT_CONTENT" && String(message.payload.delta).includes("working"), "input turn running");
         sendE2eSendMessageCommand(socket, { agent_run_id: run.runId, content: "Sent during the input turn." });
-        await waitFor(messages, () => turnStarts(messages).length === 3, "the held message's turn", 30_000);
-        const [input, provider, heldTurn] = turnStarts(messages).map((message) => String(message.payload.turn_id));
-        await waitFor(messages, () => endsOf(messages, heldTurn!).length > 0, "the held message answered", 30_000);
-
+        await waitFor(messages, () => turnStarts(messages).length === 2, "Grok's own turn");
+        const [input, provider] = turnStarts(messages).map((message) => String(message.payload.turn_id));
+        await expectJoined(messages, provider!);
         const at = (message: WsMessage | undefined) => messages.indexOf(message!);
-        // Input end, then Grok's own turn and its notice, then the held message's turn only after Grok's own turn ended.
         expect(at(endsOf(messages, input!)[0])).toBeLessThan(at(turnStarts(messages)[1]));
         expect(messages.find((message) => message.type === "SYSTEM_TASK_NOTIFICATION")?.payload).toMatchObject({ turn_id: provider, content: script.notice });
-        expect(textOf(messages, provider!)).toContain("FINISHED");
-        expect(at(turnStarts(messages)[2])).toBeGreaterThan(at(endsOf(messages, provider!)[0]));
-        expect(textOf(messages, heldTurn!)).toContain("HELD-MESSAGE-ANSWERED");
-        // Never failed, and exactly one prompt per message: none went out while the first was outstanding.
-        expect(shownFailures(messages)).toEqual([]);
         expect((await run.recorded()).filter((message) => message.method === "session/prompt")).toHaveLength(2);
       } finally {
         run.restore();
       }
     }, 60_000);
 
-    it("keeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006)", async () => {
+    it("joins a message sent in the hand-over gap to Grok's own turn (AC-022)", async () => {
       const { rows, sessionId } = await opening();
       const script = grokProviderTurnScript(sessionId);
       const run = await createGrokRun({ fixture: await writeFixture("provider-turn-b-gap", [...rows, ...script.orderBGap(3_000)]), autoExecuteTools: true });
@@ -548,23 +543,17 @@ describe("Grok Build runtime over GraphQL/WebSocket (recorded Grok ACP replay)",
         await wait(1_000);
         const sentAt = messages.length;
         sendE2eSendMessageCommand(socket, { agent_run_id: run.runId, content: "Sent in the hand-over gap." });
-        await waitFor(messages, () => turnStarts(messages).length === 3, "the held message's turn", 30_000);
-        const [input, provider, heldTurn] = turnStarts(messages).map((message) => String(message.payload.turn_id));
-        await waitFor(messages, () => endsOf(messages, heldTurn!).length > 0, "the held message answered", 30_000);
-
+        await waitFor(messages, () => turnStarts(messages).length === 2, "Grok's own turn");
+        const [input, provider] = turnStarts(messages).map((message) => String(message.payload.turn_id));
+        await expectJoined(messages, provider!);
         const at = (message: WsMessage | undefined) => messages.indexOf(message!);
         // The message was accepted while the input turn was still open (the response had not arrived yet).
         const ack = messages.slice(sentAt).find((message) => message.type === "AGENT_COMMAND_ACK" && message.payload.command_type === "SEND_MESSAGE");
         expect(ack, "the message's command acknowledgement").toBeDefined();
         expect(ack!.payload.accepted).not.toBe(false);
         expect(at(ack)).toBeLessThan(at(endsOf(messages, input!)[0]));
-        // Input end and Grok's own turn in one hand-over; the held message's turn only after Grok's own turn ended.
         expect(at(endsOf(messages, input!)[0])).toBeLessThan(at(turnStarts(messages)[1]));
         expect(messages.find((message) => message.type === "SYSTEM_TASK_NOTIFICATION")?.payload).toMatchObject({ turn_id: provider, content: script.notice });
-        expect(textOf(messages, provider!)).toContain("FINISHED");
-        expect(at(turnStarts(messages)[2])).toBeGreaterThan(at(endsOf(messages, provider!)[0]));
-        expect(textOf(messages, heldTurn!)).toContain("HELD-MESSAGE-ANSWERED");
-        expect(shownFailures(messages)).toEqual([]);
         expect((await run.recorded()).filter((message) => message.method === "session/prompt")).toHaveLength(2);
       } finally {
         run.restore();

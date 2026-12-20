@@ -1,0 +1,41 @@
+# Architecture review, 2026-12-20. A session made with grok-4.7, restored with --model grok-4.5; then restored with the session option model=grok-4.5 (model-and-effort.mjs with MODEL/LOAD; local stand-in, no account)
+== old1x
+grok 1.0.41 (4220f3b224a6)
+new with --model grok-4.7
+CURRENT [["model","grok-4.7"],["reasoning_effort","high"]]
+REQUEST /v1/responses model grok-4.7 reasoning {"effort":"low","summary":"concise"}
+restored with --model grok-4.5
+CURRENT [["model","grok-4.7"],["reasoning_effort","low"]]
+REQUEST /v1/responses model grok-4.7 reasoning {"effort":"low","summary":"concise"}
+restored with --model grok-4.5, option model=grok-4.5
+CURRENT [["model","grok-4.7"],["reasoning_effort","low"]]
+REQUEST /v1/responses model grok-4.5 reasoning {"effort":"low","summary":"concise"}
+== newest1x
+grok 1.0.116 (d45bc0d81417)
+new with --model grok-4.7
+CURRENT [["model","grok-4.7"],["reasoning_effort","high"]]
+REQUEST /v1/responses model grok-4.7 reasoning {"effort":"low","summary":"concise"}
+restored with --model grok-4.5
+CURRENT [["model","grok-4.7"],["reasoning_effort","low"]]
+REQUEST /v1/responses model grok-4.7 reasoning {"effort":"low","summary":"concise"}
+restored with --model grok-4.5, option model=grok-4.5
+CURRENT [["model","grok-4.7"],["reasoning_effort","low"]]
+REQUEST /v1/responses model grok-4.5 reasoning {"effort":"low","summary":"concise"}
+== two
+grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+new with --model grok-4.7
+CURRENT [["model","grok-4.7"],["reasoning_effort","high"]]
+REQUEST /v1/responses model grok-4.7 reasoning {"summary":"concise","effort":"low"}
+restored with --model grok-4.5
+CURRENT [["model","grok-4.7"],["reasoning_effort","low"]]
+REQUEST /v1/responses model grok-4.7 reasoning {"summary":"concise","effort":"low"}
+restored with --model grok-4.5, option model=grok-4.5
+CURRENT [["model","grok-4.7"],["reasoning_effort","low"]]
+REQUEST /v1/responses model grok-4.5 reasoning {"summary":"concise","effort":"low"}
+
+# 1.0.41 (oldest accepted): instructions in the model request, new and restored with meta: 1 and 1; effort by session option, new and restored: low applied
+# First turn after a restore is a stopped /compact
+== v41
+1.913 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"<id>","stop_reason":"cancelled","elapsed_ms":1496}
+== v116
+1.803 . _x.ai/session_notification {"sessionUpdate":"turn_completed","prompt_id":"<id>","stop_reason":"cancelled","elapsed_ms":1497}

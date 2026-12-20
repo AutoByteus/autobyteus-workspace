@@ -6,7 +6,7 @@ import {
 
 export const MCP_GATEWAY_EXECUTION_SCOPE_ID = "mcp-gateway/default";
 
-export type ExecuteMcpGatewayToolCallInput = {
+type ExecuteMcpGatewayToolCallInput = {
   toolName: string;
   rawArguments: Record<string, unknown>;
 };
@@ -20,10 +20,6 @@ export class McpGatewayToolExecutor {
       McpGatewayToolExecutor.instance = new McpGatewayToolExecutor();
     }
     return McpGatewayToolExecutor.instance;
-  }
-
-  static resetInstance(): void {
-    McpGatewayToolExecutor.instance = null;
   }
 
   constructor(deps: { catalog?: McpGatewayToolCatalog } = {}) {
@@ -45,10 +41,6 @@ export class McpGatewayToolExecutor {
 
 export const getMcpGatewayToolExecutor = (): McpGatewayToolExecutor =>
   McpGatewayToolExecutor.getInstance();
-
-export const resetMcpGatewayToolExecutorForTests = (): void => {
-  McpGatewayToolExecutor.resetInstance();
-};
 
 const normalizeMcpToolResult = (value: unknown): McpToolResult => {
   if (isRecord(value) && Array.isArray(value.content)) {

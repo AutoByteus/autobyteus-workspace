@@ -3,7 +3,7 @@ import { getMemoryHubCredentialService, type MemoryHubCredentialService } from "
 import { getMemorySyncConfigService, type MemorySyncConfigService } from "../source/memory-sync-config-service.js";
 import type { MemoryHubSourceCredentialSummary } from "../shared/memory-sync-types.js";
 
-export type MemoryHubConnectionInfo = {
+type MemoryHubConnectionInfo = {
   hubEnabled: boolean;
   advertisedHubBaseUrl: string | null;
   ingestEndpointUrl: string | null;
@@ -29,7 +29,7 @@ const transportWarning = (baseUrl: string | null): string | null => {
   return null;
 };
 
-export class MemoryHubConnectionInfoService {
+class MemoryHubConnectionInfoService {
   constructor(
     private readonly configService: MemorySyncConfigService = getMemorySyncConfigService(),
     private readonly credentialService: MemoryHubCredentialService = getMemoryHubCredentialService(),

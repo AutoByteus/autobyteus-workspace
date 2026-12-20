@@ -1,0 +1,106 @@
+# IMP-07 | 863d1a9a0f | 2026-12-20T21:46:12Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/integration/agent-definition/agent-definitions/agent-definition-service-batch-mapping.integration.test.ts tests/integration/agent-definition/agent-definitions/md-centric-provider.integration.test.ts tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts tests/integration/agent-memory/user-attachment-history.integration.test.ts tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts tests/integration/application-backend/brief-studio-imported-package.integration.test.ts tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts tests/integration/application-packages/application-reinstall.integration.test.ts tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts tests/integration/credential-proxy/credential-proxy-host.integration.test.ts tests/integration/credential-proxy/integration-catalog.integration.test.ts tests/integration/credential-proxy/integration-connection-service.integration.test.ts tests/integration/credential-proxy/provider-relay-peer.integration.test.ts tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts tests/integration/projects/project-task-index-status-load.integration.test.ts tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts tests/integration/services/settings/server-settings-service.integration.test.ts tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts tests/unit/agent-execution/backends/autobyteus/autobyteus-integration-shell-environment.test.ts tests/unit/agent-execution/backends/claude/agent-tools-mcp/claude-agent-tools-mcp-materializer.test.ts tests/unit/agent-execution/backends/claude/session/build-claude-session-mcp-servers.test.ts tests/unit/agent-execution/backends/claude/session/claude-session-integration-environment.test.ts tests/unit/agent-execution/backends/codex/agent-tools-mcp/codex-agent-tools-mcp-materializer.test.ts tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts tests/unit/agent-execution/backends/shared/workspaces/registered-workspace-resolvers.test.ts tests/unit/agent-execution/shared/agent-runs/task-tool-runtime-parity.test.ts tests/unit/agent-execution/shared/projects/project-tool-runtime-parity.test.ts tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts tests/unit/agent-tools/mcp/mcp-effective-tool-result-projector.test.ts tests/unit/agent-tools/mcp/scoped-agent-tool-mcp-session-authority.test.ts tests/unit/agent-tools/media/media-tool-model-resolver.test.ts tests/unit/agent-tools/media/media-tool-parameter-schemas.test.ts tests/unit/agent-tools/project-tasks/get-project-task-tool.test.ts tests/unit/agent-tools/project-tasks/project-task-tools.test.ts tests/unit/agent-tools/project-tasks/search-project-tasks-tool.test.ts tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts tests/unit/agent-tools/team-communication/collaboration-result-contracts.test.ts tests/unit/api/graphql/collaboration/collaboration-participant-messages.test.ts tests/unit/api/graphql/converters/memory/agent-definition-converter-semantic-memory.test.ts tests/unit/api/graphql/updates/update-notifications-schema.test.ts tests/unit/api/memory/semantic-memory-workspace-access.test.ts tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts tests/unit/compositions/required-host-owners.test.ts tests/unit/compositions/studio-application-profile-order.test.ts tests/unit/compositions/studio-file-watch-exit.test.ts tests/unit/compositions/studio-preclose-order.test.ts tests/unit/config/environment-assignment-lines.test.ts tests/unit/config/logging-config.test.ts tests/unit/config/received-file-size-limit-setting.test.ts tests/unit/config/streaming-content-flush-interval-setting.test.ts tests/unit/credential-proxy/credential-proxy-core.test.ts tests/unit/credential-proxy/integration-manifest.test.ts tests/unit/credential-proxy/provider-relays.test.ts tests/unit/llm-management/gemini-configuration-service.test.ts tests/unit/logging/runtime-logger-bootstrap.test.ts tests/unit/logging/server-app-logger.test.ts tests/unit/mcp-server-management/file-provider.http-auth.test.ts tests/unit/mcp-server-management/file-provider.import.test.ts tests/unit/mcp-server-management/file-provider.preserve.test.ts tests/unit/mcp-server-management/file-provider.secret-references.test.ts tests/unit/mcp-server-management/file-provider.transport-rule.test.ts tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts tests/unit/model-routing/switch-proposals.test.ts tests/unit/projects/project-task-index-status.test.ts tests/unit/projects/project-task-local-context-files.test.ts tests/unit/projects/project-task-search.test.ts tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts tests/unit/run-history/team-member-run-view-projection-service.import.test.ts tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts tests/unit/server-addressing/server-address-candidate-service.test.ts tests/unit/server-lifecycle/app.test.ts tests/unit/services/node-access/server-setting-secret-names.test.ts tests/unit/services/settings/server-settings-service.test.ts tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts tests/unit/token-usage/team-run-token-usage-rollup.test.ts tests/unit/workspaces/semantic-memory-workspace.test.ts tests/unit/workspaces/workspace-manager.test.ts tests/unit/workspaces/workspace-registry-store.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+# Full local log /tmp/imp-143-cK8JCJ/IMP-07.log; --maxWorkers=2. Checkmarks per path:
+      2 tests/integration/agent-definition/agent-definitions/agent-definition-service-batch-mapping.integration.test.ts
+      7 tests/integration/agent-definition/agent-definitions/md-centric-provider.integration.test.ts
+      2 tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts
+     15 tests/integration/agent-memory/user-attachment-history.integration.test.ts
+     14 tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts
+      1 tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts
+      3 tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts
+      1 tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+      3 tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+      1 tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts
+      1 tests/integration/application-packages/application-reinstall.integration.test.ts
+      2 tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts
+     17 tests/integration/credential-proxy/credential-proxy-host.integration.test.ts
+     13 tests/integration/credential-proxy/integration-catalog.integration.test.ts
+      6 tests/integration/credential-proxy/integration-connection-service.integration.test.ts
+     13 tests/integration/credential-proxy/provider-relay-peer.integration.test.ts
+     13 tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts
+      3 tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts
+      2 tests/integration/services/settings/server-settings-service.integration.test.ts
+     47 tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts
+     21 tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts
+      2 tests/unit/agent-execution/backends/autobyteus/autobyteus-integration-shell-environment.test.ts
+      2 tests/unit/agent-execution/backends/claude/agent-tools-mcp/claude-agent-tools-mcp-materializer.test.ts
+      2 tests/unit/agent-execution/backends/claude/session/build-claude-session-mcp-servers.test.ts
+      3 tests/unit/agent-execution/backends/claude/session/claude-session-integration-environment.test.ts
+      2 tests/unit/agent-execution/backends/codex/agent-tools-mcp/codex-agent-tools-mcp-materializer.test.ts
+     41 tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts
+      8 tests/unit/agent-execution/backends/shared/workspaces/registered-workspace-resolvers.test.ts
+      9 tests/unit/agent-execution/shared/agent-runs/task-tool-runtime-parity.test.ts
+      9 tests/unit/agent-execution/shared/projects/project-tool-runtime-parity.test.ts
+     10 tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts
+     14 tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts
+      4 tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
+     14 tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts
+     10 tests/unit/agent-tools/mcp/mcp-effective-tool-result-projector.test.ts
+      8 tests/unit/agent-tools/mcp/scoped-agent-tool-mcp-session-authority.test.ts
+      2 tests/unit/agent-tools/media/media-tool-model-resolver.test.ts
+      6 tests/unit/agent-tools/media/media-tool-parameter-schemas.test.ts
+     15 tests/unit/agent-tools/project-tasks/get-project-task-tool.test.ts
+    107 tests/unit/agent-tools/project-tasks/project-task-tools.test.ts
+      5 tests/unit/agent-tools/project-tasks/search-project-tasks-tool.test.ts
+      8 tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts
+      6 tests/unit/agent-tools/team-communication/collaboration-result-contracts.test.ts
+     14 tests/unit/api/graphql/collaboration/collaboration-participant-messages.test.ts
+      1 tests/unit/api/graphql/converters/memory/agent-definition-converter-semantic-memory.test.ts
+      5 tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+      5 tests/unit/api/memory/semantic-memory-workspace-access.test.ts
+      4 tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts
+     10 tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts
+      7 tests/unit/compositions/required-host-owners.test.ts
+      1 tests/unit/compositions/studio-application-profile-order.test.ts
+      2 tests/unit/compositions/studio-file-watch-exit.test.ts
+      1 tests/unit/compositions/studio-preclose-order.test.ts
+     17 tests/unit/config/environment-assignment-lines.test.ts
+      5 tests/unit/config/logging-config.test.ts
+     12 tests/unit/config/received-file-size-limit-setting.test.ts
+     22 tests/unit/config/streaming-content-flush-interval-setting.test.ts
+     20 tests/unit/credential-proxy/credential-proxy-core.test.ts
+     14 tests/unit/credential-proxy/integration-manifest.test.ts
+     17 tests/unit/credential-proxy/provider-relays.test.ts
+      5 tests/unit/llm-management/gemini-configuration-service.test.ts
+      3 tests/unit/logging/runtime-logger-bootstrap.test.ts
+      3 tests/unit/logging/server-app-logger.test.ts
+      3 tests/unit/mcp-server-management/file-provider.http-auth.test.ts
+      1 tests/unit/mcp-server-management/file-provider.import.test.ts
+     10 tests/unit/mcp-server-management/file-provider.preserve.test.ts
+      5 tests/unit/mcp-server-management/file-provider.secret-references.test.ts
+      1 tests/unit/mcp-server-management/file-provider.transport-rule.test.ts
+     21 tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts
+     23 tests/unit/model-routing/switch-proposals.test.ts
+      8 tests/unit/projects/project-task-index-status.test.ts
+     18 tests/unit/projects/project-task-local-context-files.test.ts
+      9 tests/unit/projects/project-task-search.test.ts
+     16 tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts
+      1 tests/unit/run-history/team-member-run-view-projection-service.import.test.ts
+      2 tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts
+     10 tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts
+      2 tests/unit/server-addressing/server-address-candidate-service.test.ts
+      1 tests/unit/server-lifecycle/app.test.ts
+     18 tests/unit/services/node-access/server-setting-secret-names.test.ts
+     50 tests/unit/services/settings/server-settings-service.test.ts
+      2 tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts
+     19 tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+      1 tests/unit/token-usage/team-run-token-usage-rollup.test.ts
+      7 tests/unit/workspaces/semantic-memory-workspace.test.ts
+     19 tests/unit/workspaces/workspace-manager.test.ts
+      5 tests/unit/workspaces/workspace-registry-store.test.ts
+# Gated path(s) and counts:
+      1 tests/integration/projects/project-task-index-status-load.integration.test.ts
+# Run-id test, Brief Studio, failures if any, totals:
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS 501ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount 357ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > rejects unexpected Brief Studio producers without committing projection state 198ms
+ ✓ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts > Brief Studio production application Agent Tool through MCP > lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation 463ms
+ ✓ tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts > AgentToolMcpRunSessionId > derives the full SHA-256 base64url vector for run-1 2ms
+ ✓ tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts > AgentToolMcpRunSessionId > derives the full SHA-256 base64url vector for historical-run-1 0ms
+ ✓ tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts > AgentToolMcpRunSessionId > derives the full SHA-256 base64url vector for ümlaut-run 0ms
+ ✓ tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts > AgentToolMcpRunSessionId > rejects empty canonical input 0ms
+ Test Files  87 passed | 1 skipped (88)
+      Tests  894 passed | 1 skipped (895)
+   Duration  246.24s (transform 16.10s, setup 6.29s, import 183.46s, tests 32.05s, environment 6ms)
+# exit 0

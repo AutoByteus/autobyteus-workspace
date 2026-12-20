@@ -1,0 +1,28 @@
+IMP-58 Sun Dec 20 10:01:56 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 bb105d85a1
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts tests/unit/agent-execution/backends/acp/acp-session-update-converter.test.ts tests/unit/agent-execution/backends/acp/acp-call-throughput.test.ts tests/unit/agent-execution/backends/acp/acp-permission-bridge-and-prompt.test.ts tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts tests/unit/agent-execution/backends/acp/acp-turn-prompts.test.ts tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts tests/unit/agent-execution/backends/grok/grok-build-session-profile.test.ts tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.test.ts tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts tests/unit/agent-execution/agent-runs/agent-run.test.ts tests/unit/agent-execution/agent-runs/agent-run-input-row-order.test.ts tests/unit/agent-execution/agent-runs/agent-run-input-preface.test.ts tests/unit/agent-execution/input/agent-runs/agent-run-input-admission-state.test.ts tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts
+Summary excerpt; full runner output local to /tmp/imp882-g2/IMP-58
+ ✓ tests/unit/agent-execution/agent-runs/agent-run.test.ts (56 tests) 1507ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-row-order.test.ts (44 tests) 962ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts (4 tests) 306ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts (16 tests) 1294ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts (21 tests) 1140ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-preface.test.ts (9 tests) 345ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts (11 tests) 784ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts (10 tests) 857ms
+ ✓ tests/unit/agent-execution/input/agent-runs/agent-run-input-admission-state.test.ts (19 tests) 9ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts (7 tests) 843ms
+ ✓ tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.test.ts (7 tests) 705ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts (11 tests) 608ms
+ ✓ tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts (5 tests) 193ms
+ ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts (6 tests) 14ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-call-throughput.test.ts (2 tests) 95ms
+ ✓ tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts (2 tests) 38ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-session-profile.test.ts (10 tests) 6ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-session-update-converter.test.ts (16 tests) 6ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts (15 tests) 5ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-permission-bridge-and-prompt.test.ts (5 tests) 4ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-turn-prompts.test.ts (8 tests) 3ms
+ Test Files  21 passed (21)
+      Tests  284 passed (284)
+   Duration  29.41s (transform 3.77s, setup 871ms, import 16.44s, tests 9.73s, environment 1ms)
+exit=0

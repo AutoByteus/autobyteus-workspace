@@ -1,0 +1,97 @@
+# Code review round 6 (CRR-006), 2026-12-20. How a failing prompt ends inside a turn that Grok started itself
+# Real Grok 1.0.116 and 2.0.25, temporary copy of probes/grok-2-agent-runs/self-started-turns.mjs whose stand-in model answers one request with HTTP 400. env -i, throwaway homes, no account
+# Milliseconds since the start. U1, U2, ...: one label per uuid within a case. Only the frames that matter, shortened. The copy and the installed versions are removed
+# Result: a failed prompt also sends turn_completed, with stop_reason error and the same uuid as its start. A prompt waiting behind it runs next
+
+## 1.0.116, two messages join; the first one fails, the second is answered
+  1754 >> session/prompt go
+  1795 queue/changed {"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2771 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240}
+  2771 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  4135 queue/changed {"runningPromptId":"task-completed-U2","runningText":"<system-reminder>...","runningKind":"prompt"}
+  4302    MODEL asked, answers FIRST
+  5136 >> session/prompt next
+  5138 queue/changed {"runningPromptId":"task-completed-U2","runningText":"<system-reminder>...","runningKind":"prompt"}
+  5336 >> session/prompt next-2
+  5341 queue/changed {"runningPromptId":"task-completed-U2","runningText":"<system-reminder>...","runningKind":"prompt"}
+  7390 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","total":120}
+  7391 queue/changed {"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+  7539    MODEL asked, answers FAIL
+  7912 turn_completed {"prompt_id":"U4","stop_reason":"error"}
+  7912 queue/changed {"runningPromptId":"U5","runningText":"next-2","runningKind":"prompt"}
+  7918 prompt response {"code":-32603,"message":"Internal error","data":{"message":"API error (status 400 Bad Request): invalid_request_error: stand-in refuses","http_status":400}}
+  7997    MODEL asked, answers SECOND
+  8595 turn_completed {"prompt_id":"U5","stop_reason":"end_turn","total":120}
+  8597 prompt response {"stopReason":"end_turn","promptId":"U5"}
+
+## 2.0.25, two messages join; the first one fails, the second is answered
+  7332 >> session/prompt go
+  7416 queue/changed {"runningPromptId":"U1","runningKind":"prompt"}
+  7711 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240}
+  7712 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  9693 queue/changed {"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  9715    MODEL asked, answers FIRST
+ 10693 >> session/prompt next
+ 10702 queue/changed {"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+ 10895 >> session/prompt next-2
+ 10907 queue/changed {"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+ 12750 turn_completed {"prompt_id":"task-completed-call_ss3pzy#U2","stop_reason":"end_turn","total":120}
+ 12751 queue/changed {"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+ 12756 queue/changed {"runningPromptId":"U4","runningKind":"prompt"}
+ 12811    MODEL asked, answers FAIL
+ 13124 turn_completed {"prompt_id":"U4","stop_reason":"error"}
+ 13131 prompt response {"code":-32603,"message":"Internal error","data":{"message":"API error (status 400 Bad Request): invalid_request_error: stand-in refuses","http_status":400}}
+ 13137 queue/changed {"runningPromptId":"U5","runningText":"next-2","runningKind":"prompt"}
+ 13143 queue/changed {"runningPromptId":"U5","runningKind":"prompt"}
+ 13161    MODEL asked, answers SECOND
+ 13688 turn_completed {"prompt_id":"U5","stop_reason":"end_turn","total":120}
+ 13689 prompt response {"stopReason":"end_turn","promptId":"U5"}
+
+## 1.0.116, Grok's own prompt fails while a message waits; the message is answered
+  1935 >> session/prompt go
+  1976 queue/changed {"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2942 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240}
+  2952 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  4314 queue/changed {"runningPromptId":"task-completed-U2","runningText":"<system-reminder>...","runningKind":"prompt"}
+  4483    MODEL asked, answers FAIL
+  5315 >> session/prompt next
+  5317 queue/changed {"runningPromptId":"task-completed-U2","runningText":"<system-reminder>...","runningKind":"prompt"}
+  7662 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"error"}
+  7662 queue/changed {"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+  7799    MODEL asked, answers SECOND
+  8439 turn_completed {"prompt_id":"U4","stop_reason":"end_turn","total":120}
+  8445 prompt response {"stopReason":"end_turn","promptId":"U4"}
+
+## 2.0.25, Grok's own prompt fails while a message waits; the message is answered
+  6979 >> session/prompt go
+  7032 queue/changed {"runningPromptId":"U1","runningKind":"prompt"}
+  7333 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240}
+  7334 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  9301 queue/changed {"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+  9351    MODEL asked, answers FAIL
+ 10301 >> session/prompt next
+ 10308 queue/changed {"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+ 12384 queue/changed {"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+ 12385 turn_completed {"prompt_id":"task-completed-call_abez7t#U2","stop_reason":"error","total":0}
+ 12400 queue/changed {"runningPromptId":"U4","runningText":"next","runningKind":"prompt"}
+ 12460    MODEL asked, answers SECOND
+ 12985 turn_completed {"prompt_id":"U4","stop_reason":"end_turn","total":120}
+ 12986 prompt response {"stopReason":"end_turn","promptId":"U4"}
+
+## 1.0.116, Grok's own prompt fails, nothing waits. No other frame tells the user
+  1884 >> session/prompt go
+  1926 queue/changed {"runningPromptId":"U1","runningText":"go","runningKind":"prompt"}
+  2902 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240}
+  2908 prompt response {"stopReason":"end_turn","promptId":"U1"}
+  4265 queue/changed {"runningPromptId":"task-completed-U2","runningText":"<system-reminder>...","runningKind":"prompt"}
+  4433    MODEL asked, answers FAIL
+  4896 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"error"}
+
+## 2.0.25, Grok's own prompt fails, nothing waits. No other frame tells the user
+  7968 >> session/prompt go
+  8015 queue/changed {"runningPromptId":"U1","runningKind":"prompt"}
+  8396 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","total":240}
+  8397 prompt response {"stopReason":"end_turn","promptId":"U1"}
+ 10324 queue/changed {"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+ 10365    MODEL asked, answers FAIL
+ 10678 turn_completed {"prompt_id":"task-completed-call_vn1mhc#U2","stop_reason":"error","total":0}

@@ -338,6 +338,18 @@ describe('tokenUsageMeterStore', () => {
     expect(store.getStandaloneRunSummary('run-1')).toMatchObject({ revision: 10, totalTokens: 110 });
   });
 
+  it('keeps prior cost status and mixed currency across uncounted team turns', () => {
+    const store = useTokenUsageMeterStore();
+    const turn = (id: string, currency: string, api_cost_status: TeamTokenUsageDetails['api_cost_status'] = 'estimated') =>
+      store.applyTeamTokenUsage('team-run-1', id, buildTeamPayload(id, { currency, api_cost_status, reports_model_call: false }));
+    turn('a', 'USD');
+    turn('b', 'USD', 'price_missing');
+    expect(store.getTeamSummary('team-run-1')).toMatchObject({ usageReportCount: 0, totalTokens: 100, apiCostStatus: 'mixed' });
+    turn('c', 'EUR');
+    turn('d', 'USD');
+    expect(store.getTeamSummary('team-run-1')).toMatchObject({ usageReportCount: 0, totalTokens: 200, currency: null, apiCostStatus: 'mixed' });
+  });
+
   it('counts only model-call events in the live team partial aggregate (D-9)', () => {
     const store = useTokenUsageMeterStore();
     store.applyTeamTokenUsage('team-run-1', 'member-run-1', buildTeamPayload('member-run-1', {

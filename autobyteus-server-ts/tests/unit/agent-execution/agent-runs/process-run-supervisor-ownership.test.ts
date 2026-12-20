@@ -51,7 +51,7 @@ const wiredRunFileChangeService = (supervisor: ProcessRunSupervisor): unknown =>
 
 /** The host's MCP session authorities: the supervisor begins and completes the General one (autobyteus-80 SR-005). */
 const createAuthorities = () => {
-  const runSessions = Object.freeze({ activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0), replaceForRun: vi.fn(), describeForRun: vi.fn() });
+  const runSessions = Object.freeze({ activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0), replaceForRun: vi.fn(), describeForRun: vi.fn(), nextToolListRead: vi.fn() });
   const authority = { scopeIdentity: "general-process", runSessions, assertReady: vi.fn(), blockNewSessions: vi.fn(), close: vi.fn() };
   const assembly = { scopeIdentity: "general-process", runSessions, complete: vi.fn(() => authority), abort: vi.fn() };
   const factory: AgentToolMcpSessionAuthorityFactory & { authority: typeof authority; assembly: typeof assembly } = {

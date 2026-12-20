@@ -2,7 +2,7 @@
  * The refusals of the node's request gate after its Host and Origin rules (node access model §2, NA-13): network
  * admission, credential, route permission, and the revocations that close open sockets. A leaf of the project.
  */
-export type NodeAccessRefusalCode =
+type NodeAccessRefusalCode =
   | "NODE_NETWORK_REFUSED"
   | "NODE_CREDENTIAL_REQUIRED"
   | "NODE_CREDENTIAL_INVALID"
@@ -23,7 +23,7 @@ export type NodeAccessRefusalCode =
  * A credential that cannot be checked yet: the data it is checked against waits for its data migration (autobyteus-290
  * hold-back). The node answers 503 with the subsystem's code and text, as its routes did before the gate checked it.
  */
-export type HeldBackRefusalCode = "NODE_IDENTITY_NOT_MIGRATED" | "MEMORY_SYNC_NOT_MIGRATED";
+type HeldBackRefusalCode = "NODE_IDENTITY_NOT_MIGRATED" | "MEMORY_SYNC_NOT_MIGRATED";
 
 export type NodeAccessRefusal = Readonly<{
   statusCode: 401 | 403 | 503;

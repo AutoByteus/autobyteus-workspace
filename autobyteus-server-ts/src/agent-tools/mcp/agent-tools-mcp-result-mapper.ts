@@ -22,11 +22,6 @@ export type JsonRpcErrorResponse = {
 
 export type JsonRpcResponse = JsonRpcSuccessResponse | JsonRpcErrorResponse;
 
-export type McpTextContent = {
-  type: "text";
-  text: string;
-};
-
 export type McpContent = Record<string, unknown> & { type: string };
 
 export type McpToolResult = {

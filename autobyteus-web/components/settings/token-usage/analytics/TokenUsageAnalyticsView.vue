@@ -25,7 +25,7 @@
             {{ t('settings.components.settings.TokenUsageAnalytics.unavailableEmpty') }}
           </div>
         </template>
-        <template v-else-if="store.result.selectedAggregate.usageReportCount === 0">
+        <template v-else-if="store.result.selectedCostQuality.kind === 'NO_USAGE'">
           <TokenUsageAnalyticsCoverage :result="store.result" />
           <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center">
             <p class="font-semibold text-slate-900">{{ t('settings.components.settings.TokenUsageAnalytics.noTrackedUsage') }}</p>
