@@ -8,6 +8,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001, source through `3419d9633f`, handoff `7b0dd0a604`) | N/A | Fail, 9.5 overall | CR-001 to CR-004 new |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002, `f362e96c8e..306d6d04e7`, evidence `437ec70912`) | Fail, 9.5 | Pass, 9.95 | CR-001, CR-002, CR-003 resolved; CR-004 open Low (passed with) |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3 (API-REV-001, API-F01; `893692109b`, `34402f79a1`) | Pass (CRR-002) | Design Impact | CR-005 new; CR-004 still open Low |
 
 ## Revision Entries
 
@@ -65,3 +66,30 @@ None
 - Material score or classification changes: category 1 7 → 10, category 11 8 → 10; overall 9.5 → 9.95
 - Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: C-07 note for the Solution Designer; E2E/harness migration and packaged marker with API/E2E; native case comparison exercised on macOS only; live checks open until provisioning (DEC-042).
+
+### CRR-003 — API-F01 failure origin: key problem `message`
+
+- Canonical review report updated: `code-review-report.md` (section at the top)
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, API-F01 (API-04g, API-04h)
+- Relevant solution revision IDs: SR-029, SR-030, SR-031
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 9.95 (CRR-002)
+- Current authoritative result: Design Impact (CR-005)
+- What changed in the review result and why: for `KEY_REJECTED_BY_PROVIDER`, `AgentTurnFailures` keeps the provider's raw `message` (`agent-turn-failures.ts:110`), unlike the missing-key path. The direct fix would carry label and vault address into the application stream, which `design-spec.md:418` forbids; the missing-key path already does (C-07). The design must decide.
+- Supported product scenario / material-premise basis changes: none; scenario valid (C11, 401 rule).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-004 | Open, Low (passed with) | Open, Low | IR-002 | unchanged at `306d6d04e7` |
+
+- New or remaining finding IDs: CR-005 (Design Impact), CR-004 (Low)
+- Material score or classification changes: none to the round 2 scorecard (failure-origin round); round 1 review gap recorded (refusal-path `message` not traced against C11)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: none beyond the decision; the failing test API-04h is the reproduction for the later fix.

@@ -1,5 +1,62 @@
 # Code Review Report: Key Vault (autobyteus-779, part 2)
 
+## Latest Round: API/E2E Failure-Origin Review (CRR-003, round 3)
+
+The implementation review result of round 2 (CRR-002, Pass) follows below this section, unchanged except where marked "Round 3".
+
+### Review Round Meta
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Current Code Review Revision ID: `CRR-003`; Current Review Round: 3; Review Scope: `N/A` (failure-origin round); Prior Review Round Reviewed: 2 (CRR-002, Pass); Latest Authoritative Round: 3
+- Trigger: API/E2E API-REV-001 Fail (55%), API-F01; E2E changes `893692109b`, evidence and reports `34402f79a1`. Product source unchanged since `306d6d04e7`.
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`. Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (Cases, Acceptance-Criteria Proof, Preliminary Classification). API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`. Relevant API/E2E Revision IDs: API-REV-001.
+- Context: `requirements-doc.md` REQ-017, DEC-040, AC-006; `data-contract.md` C11; `design-spec.md` DS-007 and the "Where `key_problem` Travels" table (`:399-420`).
+- Failing Case IDs: API-04g, API-04h (AC-006, REQ-017, C11, DS-007; during AC-002 Use and DEC-040 Continue).
+- Exact Failing Command: from the repository root, after the server build (IMP-16 setup), no live gate: `env -i PATH="$PATH:/usr/sbin:/sbin" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts -t 'AC-002: Use'`
+- Failure Evidence Paths: `evidence/api-e2e/API-04h.log` (both pairs, own vault and connected node, assertion at test line 508), `evidence/api-e2e/API-04g.log`.
+
+### Scope
+
+- Reviewed: the failing assertion and its basis; `agent-execution/events/processors/lifecycle-status/agent-turn-failures.ts` (`fail`, `:103-117`); `ts/secrets/key-problem.ts` (`keyProblemText`, `:80-84`); the missing-key path `secret-management/resolution/secret-management-provider-api-key-resolver.ts:45`; `application-agent-streaming/services/application-agent-stream-event-projector.ts:43-46,67`.
+- Exclusions: the rest of the API/E2E suite and its changes (including the removed C8 folder-editing case in `test-vault-editing.e2e.test.ts`); they get test-code review after API/E2E passes.
+- How established: `Read` (code paths above). The failure itself was `Reproduced` by API/E2E on both nodes (API-04h); not rerun here. The evidence and the code agree exactly.
+
+### Scenario Basis
+
+- Valid supported scenario: a running native (AutoByteus) run's provider answers 401 for the run's key; C11 names "status 401 from any provider" as `KEY_REJECTED_BY_PROVIDER`. The test replaces only the provider's HTTP answer at the real Anthropic SDK's `fetch`; key selection, `RunKeys`, `AgentTurnFailures`, the stream, history replay and Continue are production paths.
+- Observed: `TURN_FAILED.key_problem` is correct (problem, keyring, label, vault) live and on replay, and Continue takes the key in use (DEC-040). The failure's `message` is the provider error ("Error in Anthropic streaming: Error: 401 …invalid x-api-key"), not the C11 English text.
+
+### Cause
+
+- `AgentTurnFailures.fail` (`agent-turn-failures.ts:106-114`) adds `key_problem` but always copies `error.message`. For a key that could not be read, that message already is `keyProblemText`, because the resolver throws `MissingApiKeyError` with it (`secret-management-provider-api-key-resolver.ts:45`). For a key the provider refused, the error comes from the SDK, so the message stays the provider's text. The two key problems reach readers without `key_problem` differently.
+- The test's expectation follows C11 ("`message` stays a complete English text for readers without this field") read with REQ-017 ("names the provider, the label and the vault, and what to do"), and the missing-key path already behaves that way.
+
+### Why this is not a Local Fix
+
+- The direct fix (message = `keyProblemText(keyProblem)` whenever there is one) would send the key label and the sharing node's name and address to applications as well: the application stream projects only `message` for `TURN_FAILED` (`application-agent-stream-event-projector.ts:43-46`). The design's "Left as it is" row (`design-spec.md:418`) keeps `application-agent-streaming` unchanged *because* "an application must not learn another node's address or a label". The missing-key path already breaks that rule today (round 1 candidate C-07, kept as a residual note, not routed).
+- So the design holds two rules that cannot both be kept: C11's complete English `message` for readers without the field, and no label or address for applications through the same `message`. Choosing between them, or splitting what an application receives, changes a design decision (a "Left as it is" owner would change). Implementation cannot settle this alone.
+
+### Finding
+
+#### CR-005 — Design Impact: what a failed turn's `message` carries for a key problem
+
+- Failing cases: API-04g, API-04h (AC-006, REQ-017, C11, DS-007).
+- Problem: for `KEY_REJECTED_BY_PROVIDER`, `message` is the provider's raw error; for the other key problems it is `keyProblemText`, which carries label and vault address to applications contrary to `design-spec.md:418`.
+- Decision needed from the Solution Designer: (1) whether `message` of a failed turn with `key_problem` is always `keyProblemText` (C11, REQ-017); (2) what the application stream's `ERROR` text is for a key problem (for example the text without label and vault, or the code only), and therefore whether `application-agent-streaming` stays "Left as it is". Then the design names the owner of each text, and implementation changes `AgentTurnFailures` (and the projector if decided), with API-04h as the failing test to turn green.
+- Classification: `Design Impact`. Recipient: Solution Designer.
+
+### Earlier Review Gap
+
+- A real gap in round 1. I read the missing-key path and wrote under C-07 that "for a key problem that message is the English text of `key-problem.ts`". I did not trace the refusal path's `message` against C11 "`message` stays a complete English text", which `agent-turn-failures.ts:110` shows directly. It was detectable in source review. Category 1 (Runtime Correctness) and the C-07 note should have raised it; the round 2 score stands as recorded, and the open question now sits in CR-005.
+
+### Classification And Recipient
+
+- `Design Impact` (CR-005) → Solution Designer, `/solution_designer`. CR-004 (Low, "like like") stays open with implementation.
+- Not affected: the rest of API-REV-001. API/E2E reports the IMP-20 excess and stale imports resolved at an unchanged baseline (API-05a,b); remaining gates are planned for the next round.
+
+---
+
+
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
@@ -220,7 +277,7 @@ None new or reclassified. The design review's premises (X-5 to X-7 Codex resume,
 
 ## Residual Risks
 
-- For the Solution Designer, not a finding (C-07): an application's agent stream gets the failed turn's `message`. For a key problem that message is the English text of `key-problem.ts`, with the sharing node's name and address and the key's label (`application-agent-stream-event-projector.ts:43-46`, `secret-management-provider-api-key-resolver.ts:45`). The design's row "Left as it is" gives as its reason that an application must not learn another node's address or a label; DS-007 puts this text in the message by design. Worth one sentence in the design on which one holds.
+- Round 3: C-07 is now part of CR-005 (Design Impact). Round 2 text: for the Solution Designer, not a finding (C-07): an application's agent stream gets the failed turn's `message`. For a key problem that message is the English text of `key-problem.ts`, with the sharing node's name and address and the key's label (`application-agent-stream-event-projector.ts:43-46`, `secret-management-provider-api-key-resolver.ts:45`). The design's row "Left as it is" gives as its reason that an application must not learn another node's address or a label; DS-007 puts this text in the message by design. Worth one sentence in the design on which one holds.
 - E2E and harness: +20 server type diagnostics and 6 stale imports (IMP-12, IMP-13, unchanged in IMP-20) must be migrated by API/E2E before any gate is green; the packaged isolated-launch marker needs a fresh desktop build (IMP-14).
 - C8 on macOS/Windows now also refuses case variants on a case-sensitive volume (over-denial, conservative). The native comparison was exercised on macOS only, not on Windows.
 - Root `AGENTS.md` and `TESTING.md` still instruct the folder test vault; on this branch that value stops a test start (`TEST_VAULT_ADDRESS_INVALID`). Live checks with real keys on step 2 stay open until the Solution Designer provisions from `deafd36340` (DEC-042).
@@ -252,6 +309,8 @@ Round 1 (`3419d9633f`):
 | Test catalog vs plan | `pnpm test-catalog:files <picked groups>` vs `git diff --name-status` | CR-003 |
 
 ## Latest Authoritative Result
+
+Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
 
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
