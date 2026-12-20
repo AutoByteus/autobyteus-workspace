@@ -1,0 +1,17 @@
+# IMP-09-nas | 2eecbdee03 | 2026-12-20T09:24:40Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/node-access-boundaries.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-133-UwVsY4/IMP-09-nas.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/autobyteus-server-ts
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations 25ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed) 6ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions 447ms
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 976ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+ ❯ tests/architecture/others/node-access-boundaries.test.ts:116:21
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  09:24:41
+   Duration  2.56s (transform 194ms, setup 230ms, import 17ms, tests 1.46s, environment 0ms)
+# exit 1

@@ -1,0 +1,8 @@
+# IMP-10b-errors | 2eecbdee03 | 2026-12-20T09:26:08Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-133-UwVsY4/errors autobyteus-server-ts /tmp/imp-133-UwVsY4/final-errors /tmp/imp-133-UwVsY4/base-errors
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+tsc -p tsconfig.tests.json --noEmit --pretty false: exit 2
+848 errors in 275 files
+8b3d06a8ab486743be42438b8fe4c9a197b54e74956a83d8548ae75e5bf03652  /tmp/imp-133-UwVsY4/final-errors
+tsconfig.tests diagnostics identical to base
+# exit 0

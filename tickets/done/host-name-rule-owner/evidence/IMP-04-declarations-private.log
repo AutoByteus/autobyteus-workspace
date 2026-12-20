@@ -1,0 +1,15 @@
+# IMP-04-declarations-private | 2eecbdee03 | 2026-12-20T09:23:05Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.build.json --emitDeclarationOnly --pretty false --outDir /tmp/imp-133-UwVsY4/dts-private; inspect emitted declarations
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+0 declaration errors; generated 2396 declarations
+src/api/security/node-browser-access.ts
+type NodeBrowserAccess = {
+type ConfiguredOrigins = {
+type ConfiguredHosts = {
+src/remote-access/services/remote-access-pairing-service.ts
+src/agent-tools/mcp/agent-tools-mcp-local-access.ts
+type AgentToolsMcpLocalAccessDecision = Readonly<{
+src/api/security/remote-access-request-host.ts
+type RequestHostPolicy = {
+type RequestHostPolicyInput = {
+# exit 0

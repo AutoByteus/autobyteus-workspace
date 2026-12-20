@@ -3,7 +3,7 @@ import { getRemoteAccessPairingService } from "../../remote-access/services/remo
 import { getNodeBrowserAccess } from "./node-browser-access.js";
 import { refuseRequest, toLoggableRequestValue, type RequestRefusal } from "./request-refusal.js";
 import { createRequestHostPolicy } from "./remote-access-request-host.js";
-import { parseRequestHostName } from "./request-host-name.js";
+import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
 
 const HOST_REFUSED: RequestRefusal = {
   statusCode: 403,

@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { parseIpNetwork, type IpNetwork } from "../../node-access/domain/ip-network.js";
-import { hostNameOfUrl, normalizeHostName } from "./request-host-name.js";
+import { hostNameOfUrl, normalizeHostName } from "../../node-access/domain/request-host-name.js";
 import { parseWebOrigin } from "./web-origin.js";
 
 const ALLOWED_ORIGINS_SETTING = "AUTOBYTEUS_ALLOWED_ORIGINS";
@@ -10,7 +10,7 @@ const ALLOWED_CLIENT_NETWORKS_SETTING = "AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS";
 const SERVER_HOST_SETTING = "AUTOBYTEUS_SERVER_HOST";
 
 /** The node's browser- and network-access settings, read once at start. */
-export type NodeBrowserAccess = {
+type NodeBrowserAccess = {
   /** Networks of `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` (CIDR) whose clients network admission accepts (NA-3). */
   readonly allowedClientNetworks: readonly IpNetwork[];
   /** Exact web origins of `AUTOBYTEUS_ALLOWED_ORIGINS`. */
@@ -21,12 +21,12 @@ export type NodeBrowserAccess = {
   readonly allowedHostSuffixes: readonly string[];
 };
 
-export type ConfiguredOrigins = {
+type ConfiguredOrigins = {
   origins: string[];
   invalidEntries: string[];
 };
 
-export type ConfiguredHosts = {
+type ConfiguredHosts = {
   names: string[];
   suffixes: string[];
   invalidEntries: string[];
@@ -75,13 +75,13 @@ export const parseConfiguredHosts = (raw: string): ConfiguredHosts => {
   return { names, suffixes, invalidEntries };
 };
 
-export type ConfiguredClientNetworks = {
+type ConfiguredClientNetworks = {
   networks: IpNetwork[];
   invalidEntries: string[];
 };
 
 /** Parses the comma-separated `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` value: IPv4 or IPv6 networks in CIDR form. */
-export const parseConfiguredClientNetworks = (raw: string): ConfiguredClientNetworks => {
+const parseConfiguredClientNetworks = (raw: string): ConfiguredClientNetworks => {
   const networks: IpNetwork[] = [];
   const invalidEntries: string[] = [];
   for (const entry of splitEntries(raw)) {

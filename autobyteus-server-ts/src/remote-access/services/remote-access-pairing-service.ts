@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { hostNameOfUrl } from "../../api/security/request-host-name.js";
+import { hostNameOfUrl } from "../../node-access/domain/request-host-name.js";
 import { normalizeNodeBaseUrl } from "./url-normalization.js";
 import { validatePairingServerBaseUrl } from "./pairing-url-policy.js";
 import {
@@ -31,7 +31,7 @@ const generateSessionId = (): string => `pss_${randomBytes(16).toString("hex")}`
 const encodePairingParam = (payload: RemoteAccessPairingPayload): string =>
   Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
 
-export const buildMobileUrlFromServerBaseUrl = (
+const buildMobileUrlFromServerBaseUrl = (
   serverBaseUrl: string,
   payload: RemoteAccessPairingPayload,
 ): string => {

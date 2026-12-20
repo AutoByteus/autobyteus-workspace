@@ -1,0 +1,11 @@
+# IMP-13-reach | 2eecbdee03 | 2026-12-20T09:29:41Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-133-UwVsY4/reach autobyteus-server-ts src/node-access/domain/request-host-name.ts src/api/security/node-browser-access.ts src/api/security/remote-access-host-gate.ts src/api/security/remote-access-request-host.ts src/remote-access/services/remote-access-pairing-service.ts src/agent-tools/mcp/agent-tools-mcp-local-access.ts
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+Conservative static reach (including type-only) via TS preProcessFile and resolveModuleName on relative server and test-support imports, from 5 conversation-order TS files; 1315 files scanned; unresolved: []
+src/node-access/domain/request-host-name.ts not reached
+src/api/security/node-browser-access.ts not reached
+src/api/security/remote-access-host-gate.ts not reached
+src/api/security/remote-access-request-host.ts not reached
+src/remote-access/services/remote-access-pairing-service.ts not reached
+src/agent-tools/mcp/agent-tools-mcp-local-access.ts not reached
+# exit 0

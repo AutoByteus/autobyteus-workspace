@@ -1,0 +1,207 @@
+Round 27 measurement: api <-> remote-access (autobyteus-server-ts/src)
+Measured 2026-12-20 by the Solution Designer in throwaway worktree /tmp/exp-r27 on origin/personal 279813a777 (Round 26 merged).
+
+THE PAIR
+- api -> remote-access: 8 files (api is the HTTP layer; it serves remote access).
+- remote-access -> api: 1 import, src/remote-access/services/remote-access-pairing-service.ts:2
+  `import { hostNameOfUrl } from "../../api/security/request-host-name.js"` (used at :180, :185 to compare a stored URL's host with a request's).
+- src/api/security/request-host-name.ts (52 lines) imports only node:net. It is the node's one rule for comparing host names:
+  normalizeHostName, hostNameOfUrl (stored/configured URLs), parseRequestHostName (Host headers). Users: api/security/node-browser-access.ts:4,
+  remote-access-host-gate.ts:6, remote-access-request-host.ts:2; agent-tools/mcp/agent-tools-mcp-local-access.ts:8; remote-access pairing
+  service :2; tests/unit/remote-access/request-host.test.ts:3.
+- Owner: node-access/domain already holds the sibling rule (client-address.ts, normalizeClientAddress: how the node normalizes a client's
+  address for admission). Host-header checks are admission (the remote-access host gate, node browser access). remote-access (5 files),
+  agent-tools (1) and api already import node-access; node-access imports none of them (counts: node-access -> remote-access 0,
+  -> agent-tools 0, -> api 0).
+
+Rejected candidates measured this round (one cut per round; reasons):
+- application-engine -> application-agent-tools (validateApplicationAgentToolResult): the worker and the host both validate the result;
+  moving the rule puts agent-tools' rule in the engine, dropping the worker check changes behaviour.
+- services -> update-notifications / agent-tools: server-settings-service is a central registry importing many modules' keys; needs a
+  registration design, not one cut.
+- agent-memory -> agent-work-journal: the memory summary builder finds the journal by its manifest path; a clean fix injects a check at
+  4 construction sites (Medium).
+- file-explorer <-> workspaces: the explorer enforces the workspace boundary itself (security); injection weakens it, moving it misplaces it.
+- credential-proxy -> api (SERVER_ROUTE_PARAM_MAX_LENGTH): one Fastify router setting shared by 4 servers; no clear owner yet.
+- api/security as a whole: imports remote-access, private-network and node-access; extracting it is multi-round.
+
+THE CUT (trial)
+- git mv src/api/security/request-host-name.ts -> src/node-access/domain/request-host-name.ts (content unchanged).
+- Import specifiers updated in the 5 importers and the test; nothing else. No compatibility re-export.
+- No workspace-package import added (the file imports only node:net): DESIGN.md rule 12 / Fresh-start build not triggered.
+- Docs naming the file: autobyteus-server-ts/docs/features/remote_access.md:14 ("`Host` parsing in `request-host-name.ts`", listed beside
+  src/api/security/remote-access-request-host.ts) -> name the new path.
+
+RESULTS (base 279813a777)
+- Cycle check (--ticket, committed trees): server d1 83/668/67 -> 83/667/66; d2 111 -> 110; d3 131 -> 130.
+  Totals: d1 81 -> 80, d2 223 -> 222, d3 257 -> 256. New pairs 0. Gone: api <-> remote-access (d1) and api/security <-> remote-access/services
+  (d2, d3). review: no finding.
+- Typecheck: production 0; tests 848 in 275 = baseline, PASS. Declaration emit: 0 errors; no remote-access .d.ts mentions api/.
+- Emitted JS (transpileModule, module ESNext, comments removed): the moved file IDENTICAL (1,668 bytes); each of the 5 importers IDENTICAL
+  apart from the import specifier.
+- Tests (13 files that import a touched file, by path, listed below): 11 passed, 1 skipped by its own gate (RUN_CODEX_E2E), 1 failed for
+  the environment (brief-studio-agent-tool-mcp.integration.test.ts:170: applications/brief-studio/dist/importable-package not built in a
+  throwaway worktree); 128 tests passed.
+
+Affected test files:
+tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts
+tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts
+tests/e2e/runtime/codex-runtime/codex-agent-tools-empty-list.e2e.test.ts
+tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts
+tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts
+tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts
+tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+tests/unit/agent-tools/mcp/agent-tools-mcp-local-access.test.ts
+tests/unit/remote-access/node-browser-access.test.ts
+tests/unit/remote-access/paired-phone-host.test.ts
+tests/unit/remote-access/pairing-auth-service.test.ts
+tests/unit/remote-access/remote-access-host-gate.test.ts
+tests/unit/remote-access/request-host.test.ts
+
+===== TRIAL DIFF =====
+ .../src/agent-tools/mcp/agent-tools-mcp-local-access.ts                 | 2 +-
+ autobyteus-server-ts/src/api/security/node-browser-access.ts            | 2 +-
+ autobyteus-server-ts/src/api/security/remote-access-host-gate.ts        | 2 +-
+ autobyteus-server-ts/src/api/security/remote-access-request-host.ts     | 2 +-
+ .../src/{api/security => node-access/domain}/request-host-name.ts       | 0
+ .../src/remote-access/services/remote-access-pairing-service.ts         | 2 +-
+ autobyteus-server-ts/tests/unit/remote-access/request-host.test.ts      | 2 +-
+ 7 files changed, 6 insertions(+), 6 deletions(-)
+diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-access.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-access.ts
+index 7f89420ebb..12d674ec5e 100644
+--- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-access.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-access.ts
+@@ -5,7 +5,7 @@ import {
+   createToolEndpointOriginPolicy,
+   type RequestOriginPolicy,
+ } from "../../api/security/remote-access-request-origin.js";
+-import { parseRequestHostName } from "../../api/security/request-host-name.js";
++import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
+
+ export type AgentToolsMcpLocalAccessDecision =
+   | Readonly<{ ok: true }>
+diff --git a/autobyteus-server-ts/src/api/security/node-browser-access.ts b/autobyteus-server-ts/src/api/security/node-browser-access.ts
+index 619a3b5fde..9530490694 100644
+--- a/autobyteus-server-ts/src/api/security/node-browser-access.ts
++++ b/autobyteus-server-ts/src/api/security/node-browser-access.ts
+@@ -1,7 +1,7 @@
+ import { isIP } from "node:net";
+ import { appConfigProvider } from "../../config/app-config-provider.js";
+ import { parseIpNetwork, type IpNetwork } from "../../node-access/domain/ip-network.js";
+-import { hostNameOfUrl, normalizeHostName } from "./request-host-name.js";
++import { hostNameOfUrl, normalizeHostName } from "../../node-access/domain/request-host-name.js";
+ import { parseWebOrigin } from "./web-origin.js";
+
+ const ALLOWED_ORIGINS_SETTING = "AUTOBYTEUS_ALLOWED_ORIGINS";
+diff --git a/autobyteus-server-ts/src/api/security/remote-access-host-gate.ts b/autobyteus-server-ts/src/api/security/remote-access-host-gate.ts
+index b20c82ea08..ca9086c9ed 100644
+--- a/autobyteus-server-ts/src/api/security/remote-access-host-gate.ts
++++ b/autobyteus-server-ts/src/api/security/remote-access-host-gate.ts
+@@ -3,7 +3,7 @@ import { getRemoteAccessPairingService } from "../../remote-access/services/remo
+ import { getNodeBrowserAccess } from "./node-browser-access.js";
+ import { refuseRequest, toLoggableRequestValue, type RequestRefusal } from "./request-refusal.js";
+ import { createRequestHostPolicy } from "./remote-access-request-host.js";
+-import { parseRequestHostName } from "./request-host-name.js";
++import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
+
+ const HOST_REFUSED: RequestRefusal = {
+   statusCode: 403,
+diff --git a/autobyteus-server-ts/src/api/security/remote-access-request-host.ts b/autobyteus-server-ts/src/api/security/remote-access-request-host.ts
+index 2cc3ec49a7..cecc830725 100644
+--- a/autobyteus-server-ts/src/api/security/remote-access-request-host.ts
++++ b/autobyteus-server-ts/src/api/security/remote-access-request-host.ts
+@@ -1,5 +1,5 @@
+ import { isIP } from "node:net";
+-import { parseRequestHostName } from "./request-host-name.js";
++import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
+
+ /** The node's allowed-host rule: which names a request may address the node by (port not compared). */
+ export type RequestHostPolicy = {
+diff --git a/autobyteus-server-ts/src/api/security/request-host-name.ts b/autobyteus-server-ts/src/node-access/domain/request-host-name.ts
+similarity index 100%
+rename from autobyteus-server-ts/src/api/security/request-host-name.ts
+rename to autobyteus-server-ts/src/node-access/domain/request-host-name.ts
+diff --git a/autobyteus-server-ts/src/remote-access/services/remote-access-pairing-service.ts b/autobyteus-server-ts/src/remote-access/services/remote-access-pairing-service.ts
+index 60b516c42f..9ef93b2f13 100644
+--- a/autobyteus-server-ts/src/remote-access/services/remote-access-pairing-service.ts
++++ b/autobyteus-server-ts/src/remote-access/services/remote-access-pairing-service.ts
+@@ -1,5 +1,5 @@
+ import { randomBytes } from "node:crypto";
+-import { hostNameOfUrl } from "../../api/security/request-host-name.js";
++import { hostNameOfUrl } from "../../node-access/domain/request-host-name.js";
+ import { normalizeNodeBaseUrl } from "./url-normalization.js";
+ import { validatePairingServerBaseUrl } from "./pairing-url-policy.js";
+ import {
+diff --git a/autobyteus-server-ts/tests/unit/remote-access/request-host.test.ts b/autobyteus-server-ts/tests/unit/remote-access/request-host.test.ts
+index 3ee67fa1bb..d23d3cc4aa 100644
+--- a/autobyteus-server-ts/tests/unit/remote-access/request-host.test.ts
++++ b/autobyteus-server-ts/tests/unit/remote-access/request-host.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it, vi } from "vitest";
+ import { createRequestHostPolicy } from "../../../src/api/security/remote-access-request-host.js";
+-import { hostNameOfUrl, parseRequestHostName } from "../../../src/api/security/request-host-name.js";
++import { hostNameOfUrl, parseRequestHostName } from "../../../src/node-access/domain/request-host-name.js";
+
+ // autobyteus-416 REQ-001…003, DEC-001 = A: the allowed-host rule.
+
+
+===== cycle-check.log =====
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 279813a7775f5eeb9ff4ff775e0f351180fa4b3e
+base:      279813a7775f5eeb9ff4ff775e0f351180fa4b3e
+candidate: 77681582eabd589d57b4a09bb0ee889594d8aebc (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4840 source files in 17 scopes (base), 4840 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2396; depth 1 83/668/67 -> 83/667/66; depth 2 306/1966/111 -> 306/1965/110; depth 3 398/2516/131 -> 398/2515/130
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 473; depth 1 11/29/2; depth 2 64/300/41; depth 3 79/351/46
+  autobyteus-web: files 1663; depth 1 21/72/11; depth 2 170/981/70; depth 3 213/1233/79
+  total pairs: depth 1 81 -> 80; depth 2 223 -> 222; depth 3 257 -> 256
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-server-ts/src depth 1: api <-> remote-access
+  gone autobyteus-server-ts/src depth 2: api/security <-> remote-access/services
+  gone autobyteus-server-ts/src depth 3: api/security <-> remote-access/services
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+===== emitted-js.log =====
+moved file: IDENTICAL (1668 bytes)
+api/security/node-browser-access.ts IDENTICAL apart from the import specifier
+api/security/remote-access-host-gate.ts IDENTICAL apart from the import specifier
+api/security/remote-access-request-host.ts IDENTICAL apart from the import specifier
+agent-tools/mcp/agent-tools-mcp-local-access.ts IDENTICAL apart from the import specifier
+remote-access/services/remote-access-pairing-service.ts IDENTICAL apart from the import specifier
+
+===== typecheck.log (tail) =====
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 53.1s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+===== tests.log (summary) =====
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts > Brief Studio production application Agent Tool through MCP > lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation
+AssertionError: promise rejected "Error: ENOENT: no such file or directory,… { …(4) }" instead of resolving
+Caused by: Error: ENOENT: no such file or directory, stat '/tmp/exp-r27/applications/brief-studio/dist/importable-package'
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'stat', path: '/tmp/exp-r27/applications/brief-studio/dist/importable-package' }
+ Test Files  1 failed | 11 passed | 1 skipped (13)
+      Tests  1 failed | 128 passed | 1 skipped (130)
