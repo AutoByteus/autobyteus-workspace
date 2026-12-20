@@ -1,0 +1,56 @@
+# SD-01 · autobyteus-142 trial on origin/personal 1b4121f8d3233d59e9ac5a3583717741a30ada62 · 2026-12-20T20:57:17Z
+Host: container (/.dockerenv present: /.dockerenv)
+
+## Trial diff (reverted after measuring; implementation makes it)
+diff --git a/autobyteus-server-ts/src/server-addressing/runs-in-container.ts b/autobyteus-server-ts/src/server-addressing/runs-in-container.ts
+index 395109504c..f4fd2e0d52 100644
+--- a/autobyteus-server-ts/src/server-addressing/runs-in-container.ts
++++ b/autobyteus-server-ts/src/server-addressing/runs-in-container.ts
+@@ -4,7 +4,9 @@ let cached: boolean | null = null;
+ 
+ /**
+  * Whether this server runs in a container (one-nodes-tab REQ-708): Docker creates `/.dockerenv` in every container.
+- * Read once per process. It decides only the loopback hint, never a request.
++ * Read once per process. It decides requests too: in a container, network admission admits every arrival (the node access
++ * model's NA-4; `NodeNetworkService.readAdmissionFacts`), and it also shapes the node's network facts, the loopback
++ * peer-address hint, the access-code address, the private-network role and which extensions are available.
+  */
+ export const runsInContainer = (): boolean => {
+   cached ??= fs.existsSync("/.dockerenv");
+diff --git a/autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts b/autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+index 6f99ac4161..2e0a5a8c5a 100644
+--- a/autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+@@ -32,6 +32,12 @@ import {
+   type StartedStudioE2eRuntimeServer,
+ } from "../helpers/studio-runtime-test-server.js";
+ 
++// The node under test is a node on a computer, not in a container, wherever the suite runs: NA-3's network admission is
++// what this suite checks. In a container a node admits every arrival (NA-4), which `tests/unit/node-access/
++// network-admission.test.ts` ("NA-4 …") and the container branch of `studio-server-http-contract.integration.test.ts`
++// cover; reading the real `/.dockerenv` here made NAS-07, NAS-11 and NAS-29 fail on every container host (autobyteus-142).
++vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false }));
++
+ const THIS_COMPUTER = "127.0.0.1";
+ const ALLOWED_NETWORK_CLIENT = "198.51.100.7";
+ const CAFE_CLIENT = "203.0.113.9";
+
+## Base (no change), Round 31 evidence: node-access-model.e2e 2 failed | 21 passed (23), also in the clean environment (tickets/done/dead-exports-sweep-1/evidence/SD-01-measure.log)
+
+## Trial, clean environment (env -i, as the suite header prescribes)
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+
+## Trial, inherited environment: the suite + NA-4 unit + HTTP contract integration + private-network resolver
+ Test Files  4 passed (4)
+      Tests  44 passed (44)
+
+## Typecheck
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files) PASS
+
+## Mutation check (trial + network-admission.ts:111 'return true', then restored): the suite must catch admitting every network
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 passed (23)
