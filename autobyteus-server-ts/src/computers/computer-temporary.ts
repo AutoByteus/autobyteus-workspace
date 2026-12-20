@@ -56,7 +56,7 @@ export class TemporaryComputers {
     relayOffer: () => Promise<Readonly<Record<string, string>>>;
     images: Readonly<{ plain: () => string | null; node: () => string | null }>;
     appDataDir: string;
-    testVault: string | null;
+    testCredentialsDir: string | null;
     isRunActive: (runId: string) => boolean;
     freePort: () => Promise<number>;
     now: () => number;
@@ -79,7 +79,7 @@ export class TemporaryComputers {
         ? "This node's release is unknown (a development build), so no server image matches it. Set AUTOBYTEUS_COMPUTER_NODE_IMAGE."
         : "This node's release does not name its desktop image (docker/system-level.json is missing or unreadable).");
     }
-    const packages = autobyteus ? await resolveAgentPackages(autobyteus.agentPackages, { appDataDir: this.deps.appDataDir, testVault: this.deps.testVault }) : [];
+    const packages = autobyteus ? await resolveAgentPackages(autobyteus.agentPackages, { appDataDir: this.deps.appDataDir, testCredentialsDir: this.deps.testCredentialsDir }) : [];
     const folders = await this.deps.sharedFolders.resolveForComputer(input.sharedFolders, this.deps.engine.applied());
     const computerId = `cmp_${randomBytes(5).toString("hex")}`;
     const folderRoot = path.join(await computersFolder(this.deps.appDataDir), computerId);

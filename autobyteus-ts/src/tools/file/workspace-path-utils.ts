@@ -8,7 +8,9 @@ let deniedRealPaths: string[] = [];
 export const configureFileToolDeniedPaths = (paths: Iterable<string>): void => {
   deniedRealPaths = [...new Set(Array.from(paths, (value) => {
     const resolved = pathModule.resolve(value);
-    try { return fs.realpathSync(resolved); } catch { return resolved; }
+    // The certificate directory and the test access file may not exist until after startup.
+    // Normalize their existing parent the same way a later request will, including a symlinked data root.
+    return resolvePhysicalCandidate(resolved);
   }))];
 };
 

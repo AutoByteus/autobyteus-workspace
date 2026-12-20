@@ -21,6 +21,19 @@ afterEach(async () => {
 });
 
 describe('trusted-local file path resolution', () => {
+  it('denies a directory created later under an aliased parent', async () => {
+    const root = await createRoot('protected-workspace-');
+    const data = path.join(root, 'data');
+    await fs.mkdir(data);
+    const alias = path.join(root, 'alias');
+    await fs.symlink(data, alias, 'junction');
+    configureFileToolDeniedPaths([path.join(alias, 'private')]);
+    await fs.mkdir(path.join(data, 'private'));
+    for (const base of [data, alias]) {
+      expect(() => resolveFileToolPath({ agentId: 'test' }, path.join(base, 'private', 'file'))).toThrow('FILE_TOOL_PATH_DENIED');
+    }
+  });
+
   it('accepts an absolute path outside the configured workspace', async () => {
     const workspace = await createRoot('autobyteus-workspace-');
     const outside = await createRoot('autobyteus-outside-');

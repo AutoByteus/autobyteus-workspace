@@ -7,13 +7,10 @@
  * integer when the contract gains something the launcher must be able to rely on.
  *
  * - 1: the isolated environment policy and the disabled update state.
- * - 2: also forwards the test-vault edit setting (`AUTOBYTEUS_EDIT_TEST_VAULT`) to the embedded
- *   server, which `pnpm isolated-app start --edit-test-vault` needs (autobyteus-779). Builds with
- *   only contract 1 stay launchable without `--edit-test-vault`.
  */
 export const ISOLATED_LAUNCH_MARKER_FILE = 'isolated-launch.json'
 
-export const ISOLATED_LAUNCH_CONTRACT = 2
+export const ISOLATED_LAUNCH_CONTRACT = 1
 
 export const ISOLATED_LAUNCH_MARKER_SOURCE_PATH = `build/isolated-launch/${ISOLATED_LAUNCH_MARKER_FILE}`
 

@@ -17,16 +17,11 @@ export type SecretVaultErrorCode =
   | "INCOMPATIBLE_FORMAT"
   | "CORRUPT_VAULT"
   | "CORRUPT_STORED_VALUE"
-  | "READ_ONLY"
   | "KEY_INDEX_MISSING"
   | "KEY_UNAVAILABLE"
   | "PROVIDER_UNKNOWN"
-  | "TEST_VAULT_LOCATION_INVALID"
-  | "TEST_VAULT_LOCATION_FORBIDDEN"
-  | "TEST_VAULT_NOT_FOUND"
-  | "TEST_VAULT_UNAVAILABLE"
-  | "TEST_VAULT_EDIT_SETTING_INVALID"
-  | "TEST_VAULT_EDIT_WITHOUT_SELECTOR";
+  | "TEST_VAULT_ADDRESS_INVALID"
+  | "TEST_VAULT_ACCESS_KEY_INVALID";
 
 export class SecretVaultError extends Error {
   /** Value-free guidance (a location, a command, a provider), when given. */

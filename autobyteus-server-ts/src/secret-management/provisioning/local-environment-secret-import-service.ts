@@ -20,8 +20,7 @@ import { openWritableVaultTarget, type WritableVaultTarget } from './writable-va
 /**
  * Decides whether a previewed import may write to its target. It resolves to
  * continue, or throws `LocalEnvironmentSecretImportError` to refuse. The
- * `secrets:import` CLI asks on a terminal; `test-vault setup` confirms only
- * its own validated test-vault target.
+ * `secrets:import` CLI asks on a terminal.
  */
 export interface LocalImportDecisionPort {
   confirm(

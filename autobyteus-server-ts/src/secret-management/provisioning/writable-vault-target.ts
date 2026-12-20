@@ -21,7 +21,7 @@ const serverAppRoot = path.resolve(
 /**
  * Migrates the database at `targetLocation`, binds Prisma to it and opens its
  * vault as the application source. `close` releases both. Used by the
- * provisioning commands (`secrets:import`, `test-vault setup`), which run as
+ * provisioning command (`secrets:import`), which runs as
  * their own processes.
  */
 export const openWritableVaultTarget = async (

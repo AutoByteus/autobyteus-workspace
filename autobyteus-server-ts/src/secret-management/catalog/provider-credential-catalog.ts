@@ -15,8 +15,7 @@ export const SEARCH_KEYRINGS = Object.freeze({
 });
 
 /**
- * Secret IDs that exist only in the test vault, for gated live checks. They are known IDs (test-vault setup and
- * status), but no consumer is ever authorized to resolve one.
+ * Keyrings only for gated live checks. No application consumer may resolve them.
  */
 export const TEST_ONLY_SECRET_IDS = Object.freeze({
   githubToken: secretId("test.github.token"),
@@ -24,7 +23,7 @@ export const TEST_ONLY_SECRET_IDS = Object.freeze({
 });
 
 /**
- * The vault entry of each integration's credential. Not a fixed ID for batch import or test-vault status: only the
+ * The vault entry of each integration's credential. Not a fixed ID for batch import or capability checks: only the
  * GitHub card stores it (`isKnownSecretId` does not accept it).
  */
 const INTEGRATION_BINDINGS: Readonly<Record<string, string>> = Object.freeze({

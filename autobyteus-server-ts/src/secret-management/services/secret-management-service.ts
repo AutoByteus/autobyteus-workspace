@@ -49,7 +49,7 @@ export class SecretManagementService {
     return this.statusOf(this.authorize(consumer));
   }
 
-  /** Value-free state of one known secret ID (test-vault status). */
+  /** Value-free state of one known secret ID (live test capability check). */
   async getStatusForSecretId(id: SecretId): Promise<SecretStorageState> {
     if (!this.catalog.isKnownSecretId(id)) throw notAuthorized();
     return this.statusOf(id);

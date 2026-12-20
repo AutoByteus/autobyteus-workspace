@@ -1,3 +1,4 @@
+import { testVaultAccessKeyPath } from "autobyteus-ts/secrets/test-shared-vault.js";
 import { nodeCertificateDirectory } from "../node-https/node-certificate.js";
 import { NativeCommandShutdown } from "../compositions/native-command-shutdown.js";
 import { composeStandaloneCredentialProxy, type StandaloneCredentialProxy } from "../compositions/standalone-credential-proxy.js";
@@ -18,7 +19,6 @@ import {
 } from "../logging/server-app-logger.js";
 import { disableEnvironmentProviderApiKeySource } from "autobyteus-ts/secrets/provider-api-key-resolver.js";
 import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime.js";
-import { selectedTestVaultPaths } from "../secret-management/secret-vault-source.js";
 import { getAppDataMigrationRunner } from "../app-data-migrations/app-data-migration-runner.js";
 import {
   resetDefaultAgentRunEventPipeline,
@@ -122,7 +122,7 @@ const initializeStandaloneProcessResources = async (
       `${databaseLocation.databasePath}-shm`,
       `${databaseLocation.databasePath}-journal`,
       nodeCertificateDirectory(appConfig.getAppDataDir()),
-      ...selectedTestVaultPaths(vaultSource),
+      testVaultAccessKeyPath(),
     ]);
     prismaInitializationStarted = true;
     await initializePrisma({ datasourceUrl: databaseLocation.databaseUrl });

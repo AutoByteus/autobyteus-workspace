@@ -49,23 +49,15 @@ describe('test-vault module graph', () => {
     expect([...graph.packages]).toContain('repository_prisma');
   });
 
-  it('keeps the server read-only test-vault entry free of Prisma, the runtime, migrations and the importer', () => {
+  it('keeps the shared-vault client free of Prisma, migrations and the importer', () => {
     assertPrismaFree(moduleGraph(
-      path.join(serverSource, 'secret-management', 'test-vault', 'read-only-test-vault.ts'),
-      { followDynamic: true },
-    ));
-  });
-
-  it('keeps the server editable test-vault entry free of Prisma, the runtime, migrations and the importer (autobyteus-779)', () => {
-    assertPrismaFree(moduleGraph(
-      path.join(serverSource, 'secret-management', 'test-vault', 'editable-test-vault.ts'),
-      { followDynamic: true },
+      path.join(workspaceRoot, 'autobyteus-ts', 'src', 'secrets', 'test-shared-vault.ts'), { followDynamic: true },
     ));
   });
 
   it('keeps the autobyteus-ts vault (format and read side) free of server and test-support code', () => {
     const graph = moduleGraph(
-      path.join(workspaceRoot, 'autobyteus-ts', 'src', 'secrets', 'vault', 'test-vault-provider-api-key-resolver.ts'),
+      path.join(workspaceRoot, 'autobyteus-ts', 'src', 'secrets', 'test-shared-vault.ts'),
       { followDynamic: true },
     );
     expect(relative(graph.files).filter((file) => !file.startsWith('autobyteus-ts/src/'))).toEqual([]);

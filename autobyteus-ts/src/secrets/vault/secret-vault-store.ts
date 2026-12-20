@@ -8,12 +8,6 @@ import type {
 
 /**
  * The encrypted-entry storage under the server's `VaultEntries`.
- *
- * Three stores implement it: the AutoByteus server's Prisma-backed application
- * vault inside its own database; the read-only store
- * (`read-only-secret-vault-store.ts`) whose writes fail with
- * `SECRET_VAULT_READ_ONLY`; and the server's editable test-vault store
- * (`editable-test-vault.ts`), which writes provider keys only.
  */
 export interface SecretVaultStore {
   readMetadata(): Promise<SecretVaultMetadataRecord | null>;
