@@ -1,0 +1,145 @@
+IMP-25-refusals | pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 --exclude "**/*.integration.test.ts" <paths in each run below>
+5318b8f813 before implementation → 5427587427 then c664113f97 (IR-004, isolated worktree on 5318b8f813; last suffix = c664113f97) | macOS Node 22.23.1 | 2026-12-20 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{ir4-red,ir4-green,ir4-green2,ir4-green-last}.txt
+
+ir4-red
+ ❯ tests/unit/application-orchestration/ir3-temp-gap.test.ts (2 tests | 2 failed) 78ms
+ FAIL  tests/unit/application-orchestration/ir3-temp-gap.test.ts > C11-probe: an application team's first input to a Codex member
+AssertionError: expected { kind: 'REJECTED', …(1) } to deeply equal { kind: 'REJECTED', …(1) }
+-   "message": "The OpenAI key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault.",
++   "message": "No OpenAI key in use. Key Vault: Synthetic Studio (https://studio.example). Choose a key in Settings → Key Vault, then continue.",
+ FAIL  tests/unit/application-orchestration/ir3-temp-gap.test.ts > C11-probe: an application team's first input to a Codex member
+AssertionError: expected 'No OpenAI key in use. Key Vault: Synt…' to be 'The OpenAI key can\'t be used. The ow…' // Object.is equality
+ FAIL  tests/unit/application-orchestration/ir3-temp-gap.test.ts > C11-probe: an application team's first input to a Codex member
+AssertionError: expected 'No OpenAI key in use. Key Vault: Synt…' to be 'The OpenAI key can\'t be used. The ow…' // Object.is equality
+ FAIL  tests/unit/application-orchestration/ir3-temp-gap.test.ts > C11-probe: an application reopens a terminated agent with a missing key
+AssertionError: expected ApplicationAgentTargetError: No OpenAI ke… { code: '…' } to match object { code: 'RUN_NOT_RESTORED', …(1) }
+-   "message": "The OpenAI key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault.",
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Duration  6.11s (transform 4.02s, setup 134ms, import 5.39s, tests 78ms, environment 0ms)
+
+ir4-green
+ ✓ tests/unit/application-orchestration/ir3-temp-gap.test.ts (2 tests) 71ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  5.43s (transform 3.39s, setup 131ms, import 4.74s, tests 71ms, environment 0ms)
+
+ir4-green2
+ ✓ tests/unit/application-orchestration/ir3-temp-gap.test.ts (2 tests) 71ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  4.94s (transform 3.26s, setup 123ms, import 4.27s, tests 71ms, environment 0ms)
+
+ir4-green-last
+ ✓ tests/unit/application-orchestration/ir3-temp-gap.test.ts (2 tests) 72ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  4.73s (transform 3.15s, setup 122ms, import 4.14s, tests 72ms, environment 0ms)
+
+Before: same generator and injected Codex start refusal as IMP-24. Two failing cases; four failures.
+After: AR-014 intentionally makes the internal disposition carry owner text and keyProblem.
+Test that exact object, then assert the short message at host.sendRunInput. Same observer and reopen assertions.
+ir4-green2 repeats with the permanent fixture additions, ir4-green-last at the final host location. Temporary test copies removed.
+Rerun the final in-process probe using this script at the ticket root after preparing dependencies:
+
+#!/bin/bash
+# At IR-004 after preparing the same workspace dependencies, from the ticket worktree root.
+# Home & TMPDIR are isolated. All inputs are synthetic; no provider contact.
+set -eu
+cd autobyteus-server-ts
+D=$(mktemp -d)
+export TMPDIR="$D/"
+mkdir "$D/ab779" "$D/home"
+cat > "$D/ab779/ir3-probe.ts" <<'PROBE'
+import { AgentCreationError } from "../../../src/agent-execution/errors.js";
+import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+import { build } from "../agent-collaboration/collaboration/ir3-temp-handle.js";
+import { createScope } from "../application-platform/ir3-temp-scope.js";
+import { setup, agentBinding } from "./ir3-temp-reopen.js";
+
+const missing: KeyProblem = { problem: "NO_KEY_IN_USE", keyring: "provider.openai.api-key",
+  vault: { name: "Synthetic Studio", address: "https://studio.example" }, label: null };
+const refuse = () => new AgentCreationError(keyProblemText(missing), missing);
+const expected = "The OpenAI key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault.";
+
+it("C11-probe: an application team's first input to a Codex member", async () => {
+  const { scope, runAccess } = createScope();
+  const f = build("agent_team", RuntimeKind.CODEX_APP_SERVER);
+  const observer = await observe(true);
+  try {
+    f.prepareNewAgentRun.mockRejectedValueOnce(refuse());
+    runAccess.access.teamRuns.resolveActiveTeamRun.mockResolvedValue({
+      postMessage: (input) => f.handle.postMessage(input),
+    });
+    const result = await scope.teamExecution.postTeamInput("team", new AgentInputUserMessage("First work"), null);
+    const card = f.publishAgentEvent.mock.calls.find(([, event]) => event.kind === "readiness_failure")![1];
+    const adapted = new CollaborationAgentPresentationEventAdapter(() => f.identity).adapt(f.identity, card);
+    if (adapted.kind !== "publish") throw new Error("Missing readiness_failure");
+    expect(adapted.message.payload.message).toBe(keyProblemText(missing));
+    observer.emitTeam(toTeamAgentEvent(adapted.event, f.identity));
+    await vi.waitFor(() => expect(observer.append).toHaveBeenCalledOnce());
+    expect(result).toEqual({ kind: "REJECTED", message: keyProblemText(missing), keyProblem: missing });
+    const host = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(), startupGate: { awaitReady: async () => undefined },
+      teamExecution: { postTeamInput: async () => result },
+      agentTargetAuthorizationService: { authorizeTarget: async () =>
+        ({ runtime: { subject: "TEAM_RUN", teamRunId: "team", targetAgentRunId: null } }) },
+    } as never);
+    await expect(host.sendRunInput("app", { address: { bindingId: "b1", memberAddress: null },
+      input: { text: "Hello" } })).rejects.toMatchObject({ message: expected });
+    expect.soft(observer.append.mock.calls[0][0].payload.errorMessage).toBe(expected);
+    expect.soft(observer.save.mock.calls[0][0].lastErrorMessage).toBe(expected);
+  } finally {
+    await observer.stop();
+    scope.abortConstruction();
+  }
+});
+
+it("C11-probe: an application reopens a terminated agent with a missing key", async () => {
+  const { scope, runAccess } = createScope();
+  runAccess.access.agentRuns.restoreAgentRun = vi.fn(async () => { throw refuse(); });
+  const { service, agentExecution } = setup(agentBinding("TERMINATED"));
+  agentExecution.restoreAgentRun = scope.agentExecution.restoreAgentRun;
+  try {
+    const error = await service.reopen("app", "b1").catch((error) => error);
+    expect(error).toMatchObject({ code: "RUN_NOT_RESTORED", message: expected });
+  } finally { scope.abortConstruction(); }
+});
+PROBE
+python3 - <<'PY'
+from pathlib import Path
+import os
+A=Path(os.environ['TMPDIR'])/'ab779'
+U=Path('tests/unit')
+out=[]
+for d,name,temp,fields in [
+('agent-collaboration/collaboration','configured-agent-execution-handle','handle','build'),
+('application-platform','application-execution-scope','scope','createScope'),
+('application-orchestration','application-run-binding-continuation-service','reopen','setup,agentBinding'),
+('application-orchestration','application-key-problem','gap.test','')]:
+ s=(U/d/(name+'.test.ts')).read_text().split('\ndescribe')[0]
+ if temp=='handle':s=s.replace('    memoryPlacement: runPartPlacement(scope),','    applicationExecutionContext: { applicationId: "app", bindingId: "binding", producer: { agentRunId: "agent-run", displayName: "Worker" } },\n    memoryPlacement: runPartPlacement(scope),')
+ if fields:s+='\nexport { '+fields+' };\n'
+ else:
+  s+='\n'+(A/'ir3-probe.ts').read_text()+'\n'
+ f=U/d/('ir3-temp-'+temp+'.ts')
+ assert not f.exists()
+ f.write_text(s)
+ out.append(str(f))
+(A/'ir3-temp-paths').write_text('\n'.join(out)+'\n')
+PY
+cleanup() {
+  python3 - <<'PY'
+from pathlib import Path
+import os
+A=Path(os.environ['TMPDIR'])/'ab779'
+for name in (A/'ir3-temp-paths').read_text().splitlines():
+ f=Path(name)
+ assert f.name.startswith('ir3-temp-') and name.startswith('tests/unit/')
+ f.unlink()
+PY
+  rm -rf "$D"
+}
+trap cleanup EXIT
+env -i HOME="$D/home" PATH="$PATH:/usr/sbin:/sbin" TMPDIR="$D/" NO_COLOR=1 pnpm exec vitest run --no-watch --maxWorkers=1 --exclude "**/*.integration.test.ts" tests/unit/application-orchestration/ir3-temp-gap.test.ts

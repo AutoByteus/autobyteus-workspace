@@ -7,6 +7,7 @@
 | IR-001 | Architecture Reviewer, [design review](design-review-report.md), round 3 | N/A | Initial Baseline | SR-029–031, ARCH-REV-003; CRR/API-REV/DR N/A | Implemented; source review required, downstream checks open |
 | IR-002 | Code Reviewer, CRR-001 round 1 | CR-001, CR-002, CR-003, CR-004 | Local Fix | SR-029–031, ARCH-REV-003, CRR-001; API-REV/DR N/A | Targeted source re-review requested |
 | IR-003 | Architecture Reviewer, ARCH-REV-006 after CRR-003 | API-F01, CR-005, AR-013; CR-004 | Design Impact | SR-032–034, ARCH-REV-004–006, CRR-002/003, API-REV-001; DR N/A | Partial implementation; IMP-24 returned to Solution Designer |
+| IR-004 | Architecture Reviewer, [ARCH-REV-007](design-review-report.md) after IR-003 | IMP-24, AR-014, CR-005, API-F01 | Design Impact resolved in implementation | SR-032–035, ARCH-REV-004–007, CRR-002/003, API-REV-001; DR N/A | Ready for independent source review, API-04h remains open |
 
 ## Revision Entries
 
@@ -33,3 +34,10 @@
 - Delta: `cd0eeb16f5` removes the repeated “like” in Vertex AI Search guidance and strengthens the test (CR-004). `398461e116` implements C11 for UC-003/008/009, REQ-003/017 and AC-002/006: both texts in TS, lifecycle and presentation contract, web strict parser, application stream and conversation mappers, both failure listeners and relay → AgentCreationError → binding creation. No intended behavior change or migration.
 - [Handoff](implementation-handoff.md) IMP-21–23: owner 401 red → green in isolated units, 47 focused and 214 adjacent server checks, TS and contract builds/tests, 45 Nuxt cases. Scope-limited type diagnostics, catalog and diff check; not a full build, type gate, rendered check or API/E2E rerun.
 - **Blocked, Design Impact (Large / High retained)**: [IMP-24](evidence/IMP-24-start-gap.log) reproduced disclosure to an application on a lazy member start (input rejection, failed binding and RUN_FAILED) and an ended agent’s reopen (RUN_NOT_RESTORED). These bypass the reviewed launch-service boundary. Return to Solution Designer before further changes. Independent source review and API-04h still required. No merge or release.
+
+### IR-004 — Refused inputs, recovery and wrapped errors
+
+- Trigger: [ARCH-REV-007](architecture-review-revision-record.md) Pass 9.95, AR-014 Low, on [SR-035](solution-revision-record.md). Previous IR-003: Design Impact, IMP-24, after SR-032–034 and ARCH-REV-004–006 (AR-013). Upstream [API-REV-001](api-e2e-revision-record.md) Fail API-F01, API-04g/h, [CRR-003](code-review-revision-record.md) CR-005. CRR-002 Pass with CR-004 fixed in IR-003. DR N/A.
+- Delta for UC-003/008/009, REQ-003/017, AC-002/006, C11: `5427587427` carries the problem through nested and aggregate errors, member activation, reservation/post, readiness ERROR, returned restore refusal, REJECTED (AR-014), Continue and switch. Projects text before application launch and input errors, RUN_NOT_RESTORED, stop, recovery and quarantine. `c664113f97` keeps input projection at the host to remove a type-only cycle. Exact locations in the [IR-004 map](implementation-handoff.md#ir-004-refused-starts-inputs-and-restore-sr-035).
+- [Checks Run](implementation-handoff.md#checks-run) IMP-25–28: the two IMP-24 cases red → green. Isolated TS, server unit/architecture and in-process integration checks; server build, both type gates, contract dist, catalog, licensing, hygiene and cycles. No baseline change.
+- **Ready for independent source review, Large / High retained.** No approval or intended behavior change. Review both IR-003 and IR-004. API-04h remains failed pending API/E2E rerun. No use of real keys, no merge or release.
