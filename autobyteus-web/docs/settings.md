@@ -840,6 +840,18 @@ below).
   newest version on its own, so a slow or failing source only marks its own
   row ("Couldn't reach the update source. <Runtime> still works."). Checking
   changes nothing.
+- **Grok update channels.** “Up to date on the stable channel” can be true
+  for Grok 1.x even when Grok 2.x is available on `unified`. If Grok names
+  no channel, the row simply says “Up to date”. For user installs on
+  `stable` or `alpha`, the row shows a note when it finds a newer version
+  on `unified`. If that lookup fails, the regular status still applies.
+  Update, automatic updates and notifications follow the installed channel.
+  AutoByteus never switches it.
+  To switch, check with your administrator first if your organization
+  manages Grok. You need to be signed in (`grok login`). Run the command
+  shown on the row, normally `grok update --channel unified`, in a terminal
+  on the computer running the node. To return to 1.x, run
+  `grok update --legacy-stable`. See [Grok's release notes](https://docs.grok.com/build/whats-new).
 - **Update** (the desktop's own node only) runs `<runtime> update` (for
   DeepSeek Harness, `npm install -g @deepseek-ai/dsh@latest`). The row
   shows the command and the vendor's latest output line. Then it shows
