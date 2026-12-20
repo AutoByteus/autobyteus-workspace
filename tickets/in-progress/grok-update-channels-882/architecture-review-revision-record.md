@@ -8,6 +8,7 @@ The latest `design-review-report.md` is authoritative. The first part of this ti
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | 1, first review of Grok 2.x agent runs | SR-006, SR-007 | N/A | Fail | 9.0; 7 (categories 5 and 8) | AR-001 to AR-005 |
 | ARCH-REV-002 | 2, SR-009 after ARCH-REV-001 and the SDK experiment | SR-008, SR-009 | Fail | Fail | 9.7; 7 (category 2) | AR-001 to AR-005 resolved; AR-006, AR-007 new |
+| ARCH-REV-003 | 3, SR-011 after ARCH-REV-002 | SR-010, SR-011 | Fail | Pass | 10.0; 9.5 (category 6) | AR-006, AR-007 resolved; AR-008 new |
 
 ## Revision Entries
 
@@ -56,4 +57,27 @@ None
 - Material classification changes: none; `Medium` / `High` confirmed
 - Score change and the resolved or new findings behind it: 9.0 to 9.7. Categories 1, 5 and 8 to 10 (AR-005, AR-002, AR-001); 10 to 9.5 (AR-004 resolved, AR-007 new); 2 from 8 to 7 (AR-003 resolved, AR-006 new)
 - Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: signed-in 2.x is unseen (U-3, U-4, U-6; DEC-013 is with the user)
+
+### ARCH-REV-003 — One effort rule, Pass
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 3; design SR-011, requirements SR-010, commit `03395ea0e8`
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff.md`, AR-006, AR-007
+- Relevant solution revision IDs: SR-010, SR-011
+- Prior authoritative decision: Fail
+- Current authoritative decision: Pass
+- What changed: every run sends its model and an effort that model offers. The new type was checked against the ACP library, the new import with the module checker (0 new reciprocal pairs)
+
+#### Prior Finding Resolution
+
+| Finding | Prior Status | Current Status | Verified In |
+| --- | --- | --- | --- |
+| AR-006 | Open, High | Resolved | Design, Data Contract, "Model and effort"; REQ-017, AC-031; `model-state-sources.txt`, `review-effort-after-model-change.txt` |
+| AR-007 | Open, Low | Resolved | Design, Change Scope and Testing |
+
+- New or remaining finding IDs: AR-008 (Low)
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 9.7 to 10.0. Category 2 from 7 to 10 (AR-006), 10 from 9.5 to 10 (AR-007), 6 from 10 to 9.5 (AR-008)
+- Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: signed-in 2.x is unseen (U-3, U-4, U-6; DEC-013 is with the user)

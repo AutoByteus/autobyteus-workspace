@@ -5,22 +5,22 @@ under `autobyteus-server-ts/src/`.
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-008)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-010)
 - Upstream Investigation Notes: `investigation-notes.md`, sections Grok 2.x Agent Runs, The Official SDK
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-009), commit `77a4ee2d10`
+- Reviewed Design Spec: `design-spec.md` (SR-011), commit `03395ea0e8`
 - Supplemental Task Artifacts Reviewed: `handoff.md`, `follow-ups.md`, `probes/grok-2-agent-runs/`, `evidence/grok-2-agent-runs/`, Case 61 in `docs/design-cases.md`
-- Relevant Solution Revision IDs: SR-006 to SR-009
+- Relevant Solution Revision IDs: SR-006 to SR-011
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-009 answers ARCH-REV-001; Grok stays on ACP (DEC-014)
-- Prior Review Round Reviewed: 1 (Fail)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: the code at `77a4ee2d10` (0 commits behind `origin/personal`, documents only since round 1); the recorded
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: SR-011 answers ARCH-REV-002; the user confirmed ACP
+- Prior Review Round Reviewed: 2 (Fail)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: the code at `03395ea0e8` (0 commits behind `origin/personal`, documents only since round 1); the recorded
   evidence; and my own runs of the real Grok 1.0.41, 1.0.48, 1.0.116 and 2.0.25 in a throwaway home under `env -i` with a local stand-in
   model, no account. Round 1: `evidence/grok-2-agent-runs/review-two-runs-2x.txt`, `review-restored-model.txt`. Round 2:
-  `review-model-option-tools.txt`, `review-effort-after-model-change.txt`
+  `review-model-option-tools.txt`, `review-effort-after-model-change.txt`. Round 3: `model-state-sources.txt` read against both
 
 ## Routing Classification Review
 
@@ -32,20 +32,20 @@ under `autobyteus-server-ts/src/`.
 
 ## Use Cases And Behavior Basis
 
-- Overall Basis Status: `Confirmed`. The approved behavior is clear; one case inside UC-015/016 is not carried by the design (AR-006)
+- Overall Basis Status: `Confirmed`. The approved behavior is clear and every case is carried by the design
 - Approved requirements / intended behavior understood: agents run on Grok 2.x as on 1.x; a start counts only when our own tool server answered the tool list; tokens counted once; model and effort apply to new and restored runs, also after the user changed the model of a stopped run; Grok older than 1.0.48 is shown as too old; real Groks run in tests before the merge
 - Relevant existing behavior and evidence confirmed: yes, at the cited lines
 - Scope guardrail confirmed: yes. Out of scope: nodes that install Grok themselves (FU-001), the compaction label (FU-003), the price step (FU-004), the vendor's SDK (FU-005)
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
 - Remaining material ambiguity: none in the behavior. U-3 (the plan's usage answer) is with the user, DEC-013
-- Use cases missing from the design: a stopped run whose model was changed and which names no effort (AR-006). All others are there
-- Statements about existing code the design relies on, opened at their lines: hold, among them "only Grok read them" (`model` and `reasoningEffort` of the launch request) and every "None" in the table of token usage readers. One statement about Grok does not: "no effort is set; the model's own default applies" (AR-006)
+- Use cases missing from the design: none
+- Statements about existing code the design relies on, opened at their lines: hold, among them "only Grok read them" (`model` and `reasoningEffort` of the launch request) and every "None" in the table of token usage readers. So do the new ones: every open names each model's efforts and default, on all three versions, and the app's model list is made from the same data
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-013, 014 | New | Pass | Pass | Pass | Confirmed | - |
-| UC-015, 016 | Changed, New | Fail | Pass | Pass | Needs Correction | AR-006 |
+| UC-015, 016 | Changed, New | Pass | Pass | Pass | Confirmed | - |
 | UC-017 | Changed | Pass | Pass | Pass | Confirmed | - |
 | UC-018 | New | Pass | Pass | Pass (unchanged code) | Confirmed | - |
 | UC-019 | Changed | Pass | Pass, signed-in numbers open (U-4) | Pass: DS-003 now reaches Settings and the Token Meter | Confirmed | - |
@@ -59,7 +59,7 @@ under `autobyteus-server-ts/src/`.
 | Artifact | Purpose And Scope Are Clear? | Linked To Relevant Core Artifacts? | Internally Complete? | Consistent With Related Core Artifacts? | Status And Approval Applicability Are Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | `probes/grok-2-agent-runs/` | Pass | Pass | Pass | Pass | Pass | - |
-| `evidence/grok-2-agent-runs/` | Pass | Pass | Pass | Pass. `session-options.txt` itself shows the kept effort of AR-006 (1.0.116, second block) | Pass | - |
+| `evidence/grok-2-agent-runs/` | Pass | Pass | Pass | Pass. `model-state-sources.txt` goes through the ACP library the server uses | Pass | - |
 | `follow-ups.md`, Case 61 | Pass | Pass | Pass | Pass | Pass | - |
 
 ## Task Design Health Assessment Verdict
@@ -77,7 +77,7 @@ under `autobyteus-server-ts/src/`.
 | --- | --- | --- | --- | --- | --- | --- |
 | Tool list read | Pass | Pass | Pass | Pass | Pass | Pass |
 | Profile `sessionMeta`, `toolListReadTimeoutMs` | Pass | Pass | Pass | Pass | Pass | Pass |
-| `AcpConfigOptionValue.onlyIfOffered`, Grok's model and effort options | Pass | Pass | Fail: no case for a run that names no effort | Fail: 1.x and 2.x keep the earlier effort | Pass | Fail (AR-006) |
+| `AcpSessionOpenAnswer`, Grok's model and effort options | Pass | Pass | Pass, five cases | Pass. The three response types of the ACP library fit the new type (checked with `tsc`) | Pass | Pass |
 | `hasCallUsage` and the choice call or turn | Pass | Pass | Pass | Pass for zeros; real numbers are compared in the first signed-in run | Pass | Pass |
 | `isUncountedCallsTurn` and the readers' table | Pass | Pass | Pass, for both kinds of run | Pass | Pass | Pass |
 | Grok turn record | Pass | Pass | Pass | Pass | Pass | Pass |
@@ -115,7 +115,7 @@ afterwards, and a reopen reads the list again. Two runs side by side keep their 
 | Need / Concern | Existing Area Was Checked? | Decision Is Sound? | New Piece Is Justified? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Who has read the list | Pass | Pass | Pass | Pass | Streams hold open responses; a different fact |
-| Setting a session option | Pass | Pass | N/A | Pass | One optional field; DeepSeek Harness unchanged |
+| Setting a session option | Pass | Pass | N/A | Pass | The hook gets the whole open answer; DeepSeek Harness sends the same as today |
 
 ## Ownership Overlap Verdict
 
@@ -123,17 +123,19 @@ afterwards, and a reopen reads the list again. Two runs side by side keep their 
 | --- | --- | --- | --- | --- |
 | The agent has its tools | `grok-build-mcp-readiness.ts:4` → tool server | One owner | Pass | - |
 | The model and the effort | `--model`, `--reasoning-effort` (`grok-build-launch-profile.ts:128-129`) and the session options | One owner: the session options | Pass. DeepSeek Harness's `runLaunch` reads neither field | - |
+| A Grok model's efforts and default | `buildReasoningSchema` (`grok-build-launch-profile.ts:48`) and the run's selection | One function, `grokBuildModelEfforts`, for both | Pass | - |
 | "Is there any usage?" | `TokenUsageAnalyticsView.vue:28` and `token-usage-analytics-aggregation-policy.ts:20` | One owner: the server's `NO_USAGE` | Pass. The page's query already reads `selectedCostQuality` | - |
 | Turn tokens | Per call, turn total | Never both in a session | Pass | - |
 
 ## Dependency Graph Verdict
 
-Module graph of the current code: `node scripts/module-cycles/check.mjs` in a throwaway clone, with all imports SR-009 plans, also the new value
-import of `isUncountedCallsTurn` in `token-usage/projections`: 0 new reciprocal folder pairs, exit 0. The checker asks for a disposition of
-one new edge inside the existing group of 410 files: `acp-session-launcher.ts -> agent-tool-mcp-session-authority.ts`, type only. The launcher's
+Module graph of the current code: `node scripts/module-cycles/check.mjs` in a throwaway clone, with the planned imports added, in two runs: those of SR-009
+(also the new value import of `isUncountedCallsTurn` in `token-usage/projections`), then the one SR-011 adds. Both: 0 new reciprocal folder pairs, exit 0. The checker asks for a disposition of
+two new edges inside the existing group of 410 files. One is `grok-build-session-profile.ts -> grok-build-launch-profile.ts` (value): a run's
+profile reads its runtime's own module, as the Grok factory (`:6`) and DeepSeek Harness's profile do; accepted. The other is `acp-session-launcher.ts -> agent-tool-mcp-session-authority.ts`, type only. The launcher's
 own factory already has that edge, so the direction is the existing one. Accepted.
 
-The planned graph is explicit: Pass.
+The planned graph is explicit: Pass, but for that one edge, which the table does not name (AR-008).
 
 | Common Dependency Break | The Change Adds Or Extends It? | Evidence | Ownership Cause And The Move That Removes It | Verdict |
 | --- | --- | --- | --- | --- |
@@ -142,7 +144,7 @@ The planned graph is explicit: Pass.
 | A lower-level module depending on a feature | No | No Grok name in `ACP/` or `MCP/` | - | Pass |
 | A boundary bypass | No | Port only | - | Pass |
 | A hidden dependency | No | Composed in `agent-tools-mcp-host.ts`, passed by constructor | - | Pass |
-| An unused or missing edge | No | - | - | Pass |
+| An unused or missing edge | Not named in the table: the profile's edge above | `design-spec.md`, Dependency Rules | None to move; the direction is right | Pass, AR-008 (wording) |
 
 Each claim in the design about imports: Pass
 
@@ -151,7 +153,7 @@ Each claim in the design about imports: Pass
 | Interface | Subject Is Clear? | Responsibility Is Singular? | Identity Shape Is Explicit? | Generic Boundary Risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `nextToolListRead(runId)` | Pass | Pass | Pass | Low | Pass |
-| `AcpConfigOptionValue`, `AcpRunLaunchRequest` | Pass | Pass | Pass | Low | Pass |
+| `configSelection(selection, opened)`, `AcpRunLaunchRequest` | Pass | Pass | Pass | Low | Pass |
 | `AcpAgentSessionProfile` changes | Pass | Pass | Pass | Low | Pass |
 | `runAcpExtensionRequest(profile, methods, …)` | Pass | Pass | Pass | Low | Pass |
 
@@ -197,7 +199,7 @@ Each domain word keeps one meaning: Pass
 | Item / Area | Piece Is Named? | Replacement Is Clear? | Scope Is Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `server_status` reading and all its types | Pass | Pass | Pass | Pass | No other user of `ACP_MCP_SERVER_UNAVAILABLE`. On 1.x an early answer becomes the 15 s failure; UC-017 allows it |
-| `--model`, `--reasoning-effort`, the two request fields, the help check | Pass | Pass | Pass, but for two tests | Pass | AR-007 (wording) |
+| `--model`, `--reasoning-effort`, the two request fields, the help check | Pass | Pass | Pass | Pass | The two tests and the replaying fake are named |
 | Grok 1.0.41 to 1.0.47 | Pass | Pass | Pass | Pass | DEC-015; the row's text comes from the same constant |
 | Dead code in the touched files | Pass | N/A | Pass | Pass | Identifier scan over the touched files: none found, the four app files included |
 
@@ -221,7 +223,7 @@ Each domain word keeps one meaning: Pass
 
 ## Design Walk Verdict
 
-Pass, except for the walk carried by AR-006, scored in its own category. Walked with the code in round 1: create, restore, reopen, a failed
+Pass. Walked with the code in round 1: create, restore, reopen, a failed
 reopen and its retry, a run ended while waiting, an unreachable tool server, an empty tool list, a relayed node, a stopped `/compact` as first
 turn after a restore, and DeepSeek Harness.
 
@@ -230,6 +232,11 @@ both, holds the instructions once, our tool is called and answers, and a shell c
 touches neither our tools nor the approval setting. With the tool list read before the options are set (1.0.116, 2.0.25) or after (1.0.48, new
 session), the tools work the same. Also walked: token usage up to Settings and the Token Meter for a run with only 2.x turns and one
 moved from 1.x; a model Grok does not offer (its message reaches the user on create, restore and reopen).
+
+Round 3, the five cases of the model and effort rule, on the evidence of both of us: an offered effort, none (the app's normal save after a
+model change), one not offered, a model without efforts, a model Grok does not offer (refused on 1.x and on 2.0.25, also where 2.x says it
+"accepts unlisted model ids"). New, loaded and resumed sessions. Sending the default after the model works on all three versions, and the
+instructions stay.
 
 ## Material Premise Validation
 
@@ -253,82 +260,65 @@ moved from 1.x; a model Grok does not offer (its message reaches the user on cre
 
 ## Review Decision
 
-`Fail`. All five findings of round 1 are resolved, and the decision for ACP with both session options is sound. One case of the new model and effort
-rule is wrong: a run that names no effort (AR-006).
+`Pass`. AR-006 and AR-007 are resolved, nothing else in the design changed, and one wording point is left (AR-008).
 
 ## Prior Findings
 
 | Finding | Status | Verified In |
 | --- | --- | --- |
 | AR-001 | Resolved | Design, "What the readers do with a turn record", against every reader of the count, the latest fields and the prompt in server and app |
-| AR-002 | Resolved | `configSelection` sends the model, then the effort; tried on three real versions. Minimum 1.0.48. The missing effort case is AR-006 |
+| AR-002 | Resolved | `configSelection` sends the model, then the effort; tried on three real versions. Minimum 1.0.48. |
 | AR-003 | Resolved by option (b) | Design Rules and Testing; requirements, DEC-013 and Boundaries; notes U-4 |
 | AR-004 | Resolved | Removal plan and file mapping; the help check asks for `stdio` and `--no-leader` |
 | AR-005 | Resolved | REQ-010 and AC-021 agree with the design |
+| AR-006 | Resolved | Design, Data Contract, "Model and effort"; REQ-017, AC-031; one rule, always sending an effort the model offers |
+| AR-007 | Resolved | Change Scope; Testing, "The fakes" |
 
 ## Findings
 
-### AR-006 — `High`, Design Impact, category 2: after a model change, Grok runs with the old model's effort
+### AR-008 — `Low`, Design Impact, category 6: one import is missing in the dependency table
 
-- Protects: REQ-017, AC-031, UC-015, UC-016. Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Problem: the design decides what happens when the run names an effort. It does not decide what happens when the run names none, and that is the normal case after a model change. The run editor saves a new model with `llmConfig: null`, which means "the target with its own defaults" (`ExistingRunConfigEditor.vue:486-488`, copies `:393`; the phone does the same, `MobileRuntimeModelRows.vue:132`), and the page then shows the new model's default effort as chosen. The design sends only the model. Grok keeps the effort of the earlier model in its session:
-
-| The stopped run had | New model | The app shows | What Grok asks the model for |
-| --- | --- | --- | --- |
-| `low` | offers `low`, default `high` | High | `low`, on 1.0.48, 1.0.116 and 2.0.25 |
-| `medium` | offers only `low`, `high` | High | `medium` on 1.0.48 and 1.0.116, a level that model does not offer; `high` on 2.0.25 |
-
-  It stays so on every later restore. The same happens on 1.x when the run names an effort the new model does not offer: `onlyIfOffered` skips it, and the old one stays. So the table's row "No effort is set; the model's own default applies" is not true, though marked as proven
-- Evidence: `review-effort-after-model-change.txt`; also `session-options.txt`, 1.0.116, second block: after `set model grok-4.7` the current value is `medium`, the offered ones are `low|high`. What the real xAI service answers to a level the model does not offer is not known; a refused request would stop every turn of that run
-- Required update: decide the effort for every restored or changed run, not only for one that names an offered value. The direct answer: when the run names no effort, or one the model does not offer, Grok's profile sends the model's own default. Grok names it in the answer of every open, new and restored, on all three versions: `models.availableModels[]._meta.reasoningEfforts[]`, `default: true`, the field AutoByteus's catalog already reads (`grok-build-launch-profile.ts`, `buildReasoningSchema`). `configSelection` gets only `configOptions` today, so say how the profile gets that answer; with a known default `onlyIfOffered` may not be needed. A model without efforts gets none, which is right on all three. Say whether a new session that names no effort is left alone. Order stays: the launcher calls, the session sends the model first, then the effort
-- I tried that answer: on all three versions, setting the default after the model gives `high` in the request. Round 1's AR-002 asked for the model option without this case; that gap is also mine
-- Add to AC-031's tests: a run with another effort than the default, stopped, the model changed and the effort left alone; once for a model that offers the old effort and once for one that does not. The request names the new model's default
-- Proportionate: one value from a hook this design already changes
-- Recommended recipient: Solution Designer
-
-### AR-007 — `Low`, Design Impact, category 10: two things in the tests that still rest on the removed arguments
-
-- Protects: REQ-017, REQ-015. Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Problem: two E2E tests find Grok's agent runs, or their model, by `--model` in the fake's arguments: `delegated-launch-config-defaults.e2e.test.ts:169-173` and `model-routing-delegation.e2e.test.ts:117-119`. And the replaying fake (`fake-acp-agent.mjs`) answers only recorded requests, so it never answers `session/set_config_option`, which every Grok run now sends. Derived consumers and "The fakes" name neither
-- Required update: name both. The tests can read the model from the recorded `session/set_config_option`
-- Recommended recipient: Solution Designer
+- Protects: REQ-017. Scope status: `Within Approved Scope`. Changes approved behavior: `No`
+- Problem: `GROK/grok-build-session-profile.ts` will import `grokBuildModelEfforts` from `RM/grok/grok-build-launch-profile.ts`. The design says so in the text, but Dependency Rules has no row for it. The edge is right and adds no cycle
+- Required update: none before implementation. Use this edge; the module checker will list it for a disposition, which is given above
+- Recommended recipient: Implementation Engineer, in passing
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | `Use Cases And Behavior Basis` | 10 | - |
-| 2 | `Data Contract And Persisted Data` | 7 | AR-006 |
+| 2 | `Data Contract And Persisted Data` | 10 | - |
 | 3 | `Data-Flow Spines` | 10 | - |
 | 4 | `Boundary Encapsulation` | 10 | - |
 | 5 | `Ownership Overlap And Reuse` | 10 | - |
-| 6 | `Dependency Graph` | 10 | - |
+| 6 | `Dependency Graph` | 9.5 | AR-008 |
 | 7 | `Interface Boundaries` | 10 | - |
 | 8 | `Shared Structures` | 10 | - |
 | 9 | `Owner-To-File Mapping` | 10 | - |
-| 10 | `Removal And Legacy` | 9.5 | AR-007 |
+| 10 | `Removal And Legacy` | 10 | - |
 | 11 | `Design Walk` | 10 | - |
 
-- Pass bar: `9.5` in every applicable category. Overall: `9.7`
+- Pass bar: `9.5` in every applicable category. Overall: `10.0` (9.95 rounded)
 
 ## Classification
 
-`Design Impact`
+N/A (Pass)
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`
 
 ## Residual Risks
 
 - **Signed-in 2.x is unseen** (U-3, U-4, U-6): the limits answer, the per-call numbers, and whether it takes an agent's instructions. DEC-013's check before the merge shows all three. Without it, the release smoke check is the first signed-in run.
-- **A model that is new in Grok's list.** With an expired sign-in Grok 1.x answers with its stored list first and gets xAI's a moment later (`grok-build-capability.ts`, P15/P16). The options are checked against the stored list: on 1.0.48 and 1.0.116 a model the stored list lacks is refused with "unknown model id" (`review-model-option-tools.txt`, last part). AutoByteus's own list comes from the same Grok, so I found no path on which the app offers a model Grok's stored list lacks, but I can't see the signed-in refresh. If it happens, the start fails with Grok's message and a second try works once the list is refreshed.
+- **A model that is new in Grok's list.** With an expired sign-in Grok 1.x answers with its stored list first and gets xAI's a moment later (`grok-build-capability.ts`, P15/P16). The options are checked against the stored list: on 1.0.48 and 1.0.116 a model the stored list lacks is refused with "unknown model id" (`review-model-option-tools.txt`, last part). AutoByteus's own list comes from the same Grok, so I found no path on which the app offers a model Grok's stored list lacks, but I can't see the signed-in refresh. If it happens, the start fails with Grok's message and a second try works once the list is refreshed. An effort the stored list lacks would become the model's default in the same case.
 - A 2.x that has to be killed (SIGKILL after 2 s) was not tested; its service has a watcher of its own. AC-021 now looks for the service too.
 - Suggestion, outside the touched files: `countOpenStreams` in `agent-tools-mcp-session-streams.ts:72` is used only by a test.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass`. AR-006 rests on a user action the app offers, not on an assumed case
-- Score: overall `9.7`; category 2 `7` (AR-006), 10 `9.5` (AR-007)
-- Notes: the questions of the handoff: the session options are the right way for the model and the effort, tools and approval survive them; the readers' table is complete; option (b) closes AR-003
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass`
+- Score: overall `10.0`; category 6 `9.5` (AR-008), all others `10`
+- Notes: DEC-013, the signed-in check, is still with the user. It does not hold implementation
