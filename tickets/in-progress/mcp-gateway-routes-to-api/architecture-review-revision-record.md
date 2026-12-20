@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1; Architecture Design Complete, reviewed under the standing user rule | SR-001, SR-002 | N/A | Fail (Design Impact) | 9.50; 8 | AR-001 (Medium), AR-002 (Low) |
+| ARCH-REV-002 | Round 2; Design Impact revision SR-003 | SR-003 | Fail | Pass | 10; 10 | AR-001, AR-002 resolved |
 
 ## Revision Entries
 
@@ -36,3 +37,34 @@ None.
 - Score change and the resolved or new findings behind it: initial 9.50 (9 applicable categories). Categories 5 and 9 are at 8 (AR-001), and category 6 is at 9.5 (AR-002).
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: `agent-tools/mcp/agent-tools-mcp-http-gate.ts` has its own `readSingleHeader` and CORS headers. That is a different endpoint in an untouched module, so at most a follow-up.
+
+### ARCH-REV-002 — The route-only HTTP helpers move with the routes: re-review, Pass
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/mcp-gateway-routes-to-api/tickets/in-progress/mcp-gateway-routes-to-api/design-review-report.md`
+- Review round and trigger: 2. The Solution Designer handed off SR-003 (`e251901509`). I reviewed against the branch head `69d6cfdad0`, which only adds wording about the lifted #882 hold and authorizes no release.
+- Triggering role, report path, and finding IDs: Solution Designer; `solution-handoff.md`; AR-001, AR-002
+- Relevant solution revision IDs: SR-003
+- Prior authoritative decision: Fail (ARCH-REV-001, 9.50)
+- Current authoritative decision: Pass
+- What changed in the review result or what baseline was established:
+  - **The design.** DEC-007 and steps 2–3 move `mcp-gateway-http-helpers.ts` to api/mcp with its 6 route-only exports. `readSingleHeader` (exported) and `extractBearerToken` (private) go into the access gate's file. The Scope Guardrail, Change Scope, overlap reason, E4, E13, AC-001 and AC-002 were updated to match.
+  - **Reproduced.** I rebuilt steps 1–5 from the design text: 7 files, 22 + / 23 −, the same changed lines as SD-02.
+    - Cycle check exactly as SD-02: depth 1 goes from 79 to 78, with 0 new pairs, and the pair is gone. 2 review entries, which are re-homed edges.
+    - Both mcp-gateway greps are empty.
+    - Build typecheck 0, declaration emit clean, and the test typecheck set is identical (848).
+    - Emitted-JS diffs per file equal AC-002.
+    - Tests: 7 files, 39 tests pass, and the redirect e2e passes on a built server. In the architecture tests, only NAS-80 fails, and it predates this change.
+    - My mechanical dead-code check equals FU-001, with nothing new.
+
+#### Prior Finding Resolution
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| AR-001 (Medium) | Resolved | DEC-007; design steps 2–3; E13 restated; my reproduction |
+| AR-002 (Low) | Resolved | Folder Boundary Check, E14, AC-001 say 2 entries (d2, d3) |
+
+- New or remaining finding IDs: none
+- Material classification changes: none. The task stays Small/Low.
+- Score change and the resolved or new findings behind it: 9.50 → 10 (9 applicable categories). AR-001 and AR-002 are resolved.
+- Recommended recipient: `/implementation_engineer`, then an independent code review before merge. An informational note goes to `/solution_designer`.
+- Remaining risks or uncertainty: FU-002 (agent-tools' parallel MCP HTTP helpers; the home of the shared header reader is decided there). NAS-80 predates this change.
