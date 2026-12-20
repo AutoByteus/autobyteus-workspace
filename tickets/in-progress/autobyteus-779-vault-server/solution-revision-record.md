@@ -374,3 +374,7 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 
 - Trigger: `/code_reviewer` CRR-005 for API-F02: Grok 2.0.x MCP readiness. Reproduced by the probe without this branch's code. Recorded in the requirements' Prerequisites; Task requested from `/project_task_manager`. AC-015 for Grok waits for it; the rest of the ticket's checks continue.
 - PRE-001 resolved, 2026-12-20: `/project_task_manager` showed it is autobyteus-882, already on `personal`. The branch lacks `7d95038b99`. Action: the implementation engineer merges current `personal` into the branch, then API/E2E rechecks AC-015 for Grok and reruns where the merge meets this ticket (credential proxy, Grok launch profile). No requirement or design change.
+
+## Evidence decision DEC-045 (2026-12-21)
+
+- Trigger: `/api_e2e_engineer`, API-08o: GitHub refuses the test token (401). Decision: accept the gap, rerun with a new token (FU-007). DEC-044's later follow-up renumbered FU-008. Requirements and design unchanged. Grok AC-015 passed on the merge (Mac 2.0.25, Linux 1.0.106), so PRE-001 is closed.
