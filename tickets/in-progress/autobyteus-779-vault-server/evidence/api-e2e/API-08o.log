@@ -1,0 +1,7 @@
+API-08o | cc3b9c8399 + E2E changes | macOS Node v22.23.1 Mon Dec 21 00:32:08 CET 2026 | env -i temporary HOME with DEC-042 file mode 0600 PATH TMPDIR AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 TMPDIR=/private/tmp/kv779-HFAiPL/gh-tmp RUN_GITHUB_PROXY_E2E=1 RUN_GROK_SCRIPTED_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts -t 'grok .recorded fake CLI'
+Full log (local): /private/tmp/kv779-HFAiPL/08o.log
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Duration  10.60s (transform 6.95s, setup 123ms, import 9.38s, tests 583ms, environment 0ms)
+exit=1
+API-08o: connectIntegration returned TOKEN_REJECTED before starting Grok. Only HTTP 401 maps to rejected in delivery-definitions.ts:122.

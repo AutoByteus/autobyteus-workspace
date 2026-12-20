@@ -1,7 +1,7 @@
 # API/E2E Execution Coverage Report — autobyteus-779 part 2
 ## Round
-**API-REV-002 — Fail, 76%, API-F02 (Grok launch).** CRR-004; task_size=Large, architectural_risk=High.
-First validation CRR-002/API-REV-001 failed at API-F01, now resolved. No base merge. See api-e2e-coverage-investigation.md,
+**Round 3 in progress — CRR-006, merge intersection.** Prior API-REV-002 Fail, 76%, API-F02 (Grok launch). CRR-004; task_size=Large, architectural_risk=High.
+First validation CRR-002/API-REV-001 failed at API-F01, now resolved. Base merged in IR-005. See api-e2e-coverage-investigation.md,
 api-e2e-test-progress.md and api-e2e-revision-record.md. Commands in the first line of each evidence/api-e2e/API-*.log;
 reused IMP evidence is one directory up. A pass of a targeted subset never counts a gated skip.
 
@@ -27,9 +27,19 @@ reused IMP evidence is one directory up. A pass of a targeted subset never count
 | API-08h,h2,h3,h4 | Logs by ID | **Fail – API-F02** | Grok catalog OK, creation refused. 08h4 ACP trace below. |
 | API-08i | API-08i.log | Not Tested | AGY direct completion and positive relay, 429. DEC-044 pending; no further attempts. |
 | API-08j | API-08j.log | Pass (1) | New node, four NO_KEY_IN_USE reasons. Not a tool call or proof of account refresh. |
-| API-02/03/04 remainder | Final runtime and relay revision needed | Next Round | Owner integrations, MCP/GitHub, upgrade, concurrent choices, team/Org, remote-delegation-two-server, sticky unrelated ERROR before next good key. |
-| API-05/06 remainder | Build and full suite against corrected runtime | Next Round | Deterministic server E2E, remaining web type and contract dist, licensing and cycles refresh, fresh desktop clone/build and IMP-14 marker retest. |
-| API-07/08 remainder | Rebuild after API-F02 | Next Round | Both locales phone and desktop menu, keyboard and navigation, full sharing UI, LAN capture, Linux isolated Docker, Codex/Grok, negative relay. No real Claude or AGY retries under current allocation. |
+| API-08h-r3 | API-08h-r3.log, same command as 08h3 after 882 merge | Pass on Mac | 2.0.25 unified, grok-4.7 real API key; TOOL_EXECUTION_SUCCEEDED and tool receipt verified. Supersedes 08h–h4. |
+| API-08k | API-08k.log (one ordered file, empty HOME and TMPDIR) | Pass, 50 | GROK_VERSION_ROW 1.0.116, 2.0.25; both GROK_AGENT lines, both routes a provider-key turn cases. |
+| API-08k2 | API-08k2.log (negative control) | Pass: expected refusal | Unreachable synthetic test selector: “Use a disposable vault only.” Exit 1 before installers, no suite skips credited. |
+| API-05h | API-05h.log | Pass | 0 production; test diagnostics 845/274 exactly at baseline; 3665 catalogued tests, hygiene pass. Resolves IMP-32 excess. |
+| API-04o | API-04o.log | Pass, 54 | Seven files: real Studio Grok replay 11, compaction replay 3, tool reopen 1, available runtimes 7, capability 4, integrations 5, admission 23. |
+| API-08l | API-08l.log | Pass | Docker buildx Linux arm64 server-package including mobile web from tracked cc3b9c8399 sources. |
+| API-08m,m2,m3 | API-08m,m2,m3 logs | Pass after probe setup fix | 08m probe tried ws as a direct dev dependency. Resolve transitive packaged ws 8.22.0. m2 no key then m3 Grok 1.0.106 real turn and tool receipt verified. |
+| API-08n,n2 | API-08n,n2 logs, API-08l-cleanup.log | Pass | Codex 0.174.0 no key then gpt-6.1-terra medium real tool receipt verified. Container and volume inventory identical to before. |
+| API-08o | API-08o.log | Not Tested | Live GitHub connection rejected at HTTP 401 before Grok script. DEC-045, FU-007; no retry. |
+| API-02d | API-02d.log | Pass | Four Linux processes, two containers. UNENCRYPTED zero bytes, WRONG_NODE at same address. Follower Three, pin Two. TLS wire 16611/24270 bytes, no synthetic markers. |
+| API-02/03/04 remainder | Separate from merger rechecks | Pending | Owner integrations, upgrade, team/Org, remote-delegation-two-server, sticky unrelated ERROR before next good key. |
+| API-05/06 remainder | Desktop packaging | Pending | Fresh desktop build and IMP-14 marker retest. Shared E2E selection to reassess per directed merge scope. |
+| API-07/08 remainder | User surface | Pending | Locales phone and desktop menu, keyboard and navigation, full sharing UI, negative relay. No real Claude, GitHub or AGY retries under current allocation. |
 | API-08 other providers | DEC-042 missing keys | Not Tested | No live Mistral, Qwen, MiniMax, LM Studio, Serper or Vertex Search; no implicit substitutions. |
 
 ## Routing Classification / Tested Builds And Environments
@@ -45,7 +55,7 @@ Round 2: SR-032–035, ARCH-REV-004–007, IR-003/004 c664113f97, 2c7eed4922, CR
 Reuse IMP-27 dist. Test commits 4aed9e40e5, cf2bda28d2, 08865b1917. 08 live gates use one copied
 0600 access file in temporary HOME and the DEC-042 loopback address, no login, no real data roots.
 
-## Preliminary Classification — API-F02
+## Historical classification — API-F02, CR-006 resolved on Mac by 882 and API-08h-r3
 
 **Requirement Gap (likely prerequisite in the existing Grok ACP integration); Solution Designer after
 focused failure-origin review by Code Reviewer.** Not a request to change UC-014, REQ-015 or AC-015.
@@ -106,20 +116,21 @@ Criticality for sign-off of the changed vault; unchanged regressions and deliver
 |---|---|---|---|
 | 001 | Yes | 02a,b and 03c metadata, 07a value-free writes, no combined Others inventory or unreadable UI | Not Proven |
 | 002 | Yes | 02b duplicate, 04h-r2 + i SDK sequence Test/Test/Test/Work/Work, no restart | Proven |
-| 003 | Yes | 02b pinned choice across reboot, 04i follows on check. Concurrent A/B pending | Not Proven |
+| 003 | Yes | 02b pinned choice across reboot; 02d concurrent A follows Three while B retains Two | Proven |
 | 004 | Yes | 07a confirmed removal with no fallback, 02b removed active key, 04d no-key restore, 04m missing-key run | Proven |
-| 005 | Yes | 02b off, on, off, denial; Linux and reachability pending | Not Proven |
+| 005 | Yes | 02b Mac, 02d Linux default off, no-other-computers reason, on with grants, incomplete and both refused when off | Proven |
 | 006 | Yes | 02c real run and marker scans on client, 04i owner stream/replay, 04m application isolation. All refusal texts not seen | Not Proven |
 | 007 | Yes | 02b real grant and refused changes, 02c DELETE followed by new run denied after 60.1s; one-click UI not exercised | Not Proven |
 | 008 | Yes | 02c success when offline and warm, restart, VAULT_NOT_REACHABLE, recover, decoy never used | Proven |
-| 009 | Yes | 02b real loopback TLS, not LAN capture or replacement endpoint | Not Proven |
+| 009 | Yes | 02d two network namespaces on private IPv4 LAN, TLS byte capture; 02b invalidated grant. Not physical Wi-Fi or public TLS | Proven |
 | 011 | Yes | 01 startup gate and 03d import/restart, not full old-release C7 upgrade | Not Proven |
 | 013 | Yes | 02a,b script and read-only node, 08a,b real server and core, 08g2 actual test instance. Check explicit offline naming on test harness | Not Proven |
-| 015 Grok | Yes | 08h–h4 activation failed on Mac, Linux not run | **Not Proven – API-F02** |
-| 015 Codex | Yes | 08g2 tool receipt Mac, 08j no-key reason. Linux pending | Not Proven |
+| 015 Grok | Yes | 08h-r3 Mac 2.0.25, 08m3 Linux 1.0.106 actual turns, 08j/m2 reasons. 08k instructions + MCP + answer both lines, synthetic relay | Proven |
+| 015 Codex | Yes | 08g2 tool receipt Mac, 08j no-key reason, Linux 08n/n2 | Proven |
 | 015 Claude | Yes | 08c–f Not Tested quota; Mac and Linux real turn deferred FU-006 | Accepted Unverified Risk — DEC-043 beta only |
 | 015 Antigravity, 016 | Yes | 08i Google 429. IMP-17 peer Gemini query case is not an AGY turn. DEC-044 needs user; relay negative still due | Not Proven |
-| 017,018 | No | 04e settings, 01 and 03c application regression subset, IMP-17 relay peer 13; UI, MCP, GitHub remaining | Not Proven |
+| 017,018 | No | 04e settings, 01 and 03c application, IMP-31 relay and MCP integrations, 04o. UI remaining | Not Proven |
+| 018 live GitHub | No | 08o Not Tested: rejected token. Real API/git and removal/stop deferred FU-007 | Accepted Unverified Risk — DEC-045 |
 | 019 | Yes | 03a–c Qwen, application read/update incl. API-21/26, not complete owner matrix or UI | Not Proven |
 | 020,021 | Yes | 07a only wide English Key Vault; full menu and locales pending | Not Proven |
 | 022 | No | Delivery-owned beta only, no merge or publication in validation | Not Proven |
@@ -281,7 +292,50 @@ this allocation. 04m covers synthetic refusals; IMP-16 covers relay; neither pro
 Recheck after quota reset before stable per FU-006. Evidence files API-08c.log to API-08f.log.
 **08i**: Not Tested AC-015 macOS/Linux Antigravity and AC-016 real positive relay; one direct gated run, CLI reported 429 Quota exceeded RESOURCE_EXHAUSTED. No further AGY provider attempts. Evidence decision requested.
 
-## Latest Authoritative Result
+## Previous result (prior to merge)
 **Fail, API-REV-002, 76%, API-F02.** Request focused failure-origin review, not passing-test review.
 DEC-044 is an independent open evidence decision, not a cause of this failure. No credentials requested.
 Next round begins at the real Grok launch on the reviewed resolution, then the remaining cases above.
+
+## Round 3 — CRR-006 merge intersection in progress
+- API-F02 disposition: CR-006 PRE-001, 882 already on personal. Merge 08450c177b (bea9be9978 +
+  02ef7b30b0 including 7d95038b99) then 58b7928b5c; implementation evidence bfd99794a4, reviewed
+  3a2186ba07. No design change from SR-035 ARCH-REV-007. Earlier result remains historical.
+- Reuse evidence/IMP-29-merge.log for reviewed build, IMP-30-launch.log for 518 targeted units,
+  IMP-31-proxy-web.log for 69 proxy and MCP cases plus 11 web, IMP-32-type.log web only and
+  IMP-33-gates.log for unchanged contract dist, generated schema, licensing and cycles. These exercise
+  the merged production code. The only new edit is the incoming real-versions E2E, not a web import.
+- API-08h-r3.log **Pass**. First run, unmodified 08865b1917 regression on merged dist. Grok 2.0.25
+  unified (public 1.0.116), grok-4.7, macOS, disposable signed-out HOME, fixed DEC-042 sharing node.
+  TOOL_EXECUTION_SUCCEEDED, FILE_CHANGE, TURN_COMPLETED, verified receipt contents. No readiness
+  refusal. Removed the test-only access file. No other paid provider, quota retries or user login.
+
+- Repair cc3b9c8399, autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts.
+  Replaced stale kind, mutation and isRelayed spy. Reject a captured selector before starting;
+  openFixtureKeyrings separately rejects testTarget, owns a migrated DB and closes it. One synthetic REST
+  key, direct → updateServerSetting API key → real relay (local xAI endpoint checks paired marker)
+  → sign-in. Both actual CLIs installed by their official installers in the temporary tree and cleaned
+  by the suite. 08k2 exercised only the precondition; expected rejection, not a substitute for 08k.
+- 04o replays recorded traffic or controls CLI responses; it proves downstream callers, not the live tool.
+  05h server and shared prerequisites rebuilt after repair and unchanged baseline; no new web import.
+- API-08o AC-018 **Not Tested** live GitHub leg: scripted Grok, DEC-042, connectIntegration returns
+  TOKEN_REJECTED (delivery-definitions.ts:122 only for provider 401; integration-connection-service.ts:112).
+  Red invocation, blocked before tool launch. 04o built server and IMP-31 prove only synthetic paths.
+  SD DEC-045 accepted live GitHub gap, 5b43008aa2; FU-007, no retry.
+
+- Linux commands and probes: see API-08l,m,n and API-02d logs. Disposable scripts under the run scratch
+  path recorded in API-02d.log, using the repository test owner attachment. Docker Desktop, local
+  autobyteus/autobyteus-server:1.5.16-beta.1 read-only /opt/autobyteus/server-package overlay; no
+  public launcher. 08m/n: bash lin.sh <grok_build or codex_app_server> <empty or launch> <case>;
+  fresh container per check. linux/probe.mjs starts the packaged dist/app.js with temporary roots, selects
+  api-key and checks server auth, model offer, actual launch, WS and the exact nonce file in a blank
+  workspace. For launch alone install DEC-042 access file via stdin to temporary private container HOME
+  and use https://host.docker.internal:29780. Server stopped 0, containers and copies removed.
+- 02d used no external credentials. lan.py and lan/lan.mjs started two containers on one private internal
+  IPv4 bridge with separate test homes for two nodes each. The sharing end forwards raw TCP on 8443 to
+  one of two built servers. Plain http sent nothing. Switching that destination to the other node before
+  connect gave WRONG_NODE; changing back allowed both grants. Measured sharing responses, forced
+  connection checks, owner-vs-node choices, refused mutation and resolved a synthetic marker with the
+  actual client. Searched the captured bytes in each direction for all three synthetic values, both
+  bearer components, authorization and shared route; no matches. Only counts retained, tmpfs dropped.
+  No physical second host, Tailscale or publicly signed reverse proxy tested.

@@ -68,3 +68,30 @@ See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md.
 | Sun Dec 20 23:52:57 CET 2026 | API-05 | Completed | Pass | 05g server, hygiene and catalog subset only; full suite after rework |
 | Sun Dec 20 23:52:57 CET 2026 | API-07 | Completed | Pass | 07a desktop browser English writes only; layout matrix next round |
 | Sun Dec 20 23:52:57 CET 2026 | API-08 | Completed | Fail | 08j deterministic no key passed, 08g2 Codex receipt; Grok API-F02 blocks AC-015; 08c-f Claude DEC-043 Not Tested; Antigravity 08i DEC-044 pending |
+| Mon Dec 21 00:14:35 CET 2026 | API-08 | Started | | CRR-006, IMP-29 build, 08h-r3 first after merge. |
+| Mon Dec 21 00:14:36 CET 2026 | API-08 | Checkpoint | | 08h-r3 grok_build API-key tool gate |
+| Mon Dec 21 00:15:13 CET 2026 | API-08 | Checkpoint | Pass | 08h-r3 MAC real Grok 2.x tool receipt, no sign-in. DEC-042 copy removed. |
+| Mon Dec 21 00:15:56 CET 2026 | API-08 | Checkpoint | | 08k local provider, disposable key, both supported Grok versions in order. |
+| Mon Dec 21 00:17:42 CET 2026 | API-08 | Checkpoint | | 08k real stable 1.0.116 instructions, tool and answer observed; remaining cases running. |
+| Mon Dec 21 00:21:20 CET 2026 | API-05 | Started | | IMP-32 excess after synthetic guard repair; recheck server and repository hygiene. |
+| Mon Dec 21 00:21:36 CET 2026 | API-08 | Checkpoint | Pass | 08k full file: 50 passed. Grok 1.0.116, 2.0.25, real CLI instructions and tools, relay and reply on both. |
+| Mon Dec 21 00:22:26 CET 2026 | API-08 | Checkpoint | | 08k2 expected refusal, synthetic unreachable selector, no file. |
+| Mon Dec 21 00:22:38 CET 2026 | API-05 | Completed | Pass | 05h server 0 production, 845 tests at 274-file baseline, hygiene and catalog pass. |
+| Mon Dec 21 00:22:44 CET 2026 | API-08 | Checkpoint | Pass | 08k2 selector refused before installers; expected Vitest exit 1. |
+| Mon Dec 21 00:22:44 CET 2026 | API-04 | Started | | 04o seven intersecting Grok/ACP, admission and credential-proxy callers, no credentials. |
+| Mon Dec 21 00:23:52 CET 2026 | API-08 | Checkpoint | | 08l Linux package preparation; inventory captured, tracked sources only. |
+| Mon Dec 21 00:26:48 CET 2026 | API-04 | Completed | Pass | 04o 54 passed, 7 files. |
+| Mon Dec 21 00:26:48 CET 2026 | API-08 | Checkpoint | | 08l buildx server-package target with tracked cc3b9c8399 sources. |
+| Mon Dec 21 00:30:17 CET 2026 | API-08 | Checkpoint | | 08m Linux grok_build empty. |
+| Mon Dec 21 00:30:34 CET 2026 | API-08 | Checkpoint | | 08m probe tried direct ws devDependency; use package's transitive ws path. No product startup or external request yet. |
+| Mon Dec 21 00:30:38 CET 2026 | API-08 | Checkpoint | | 08m2 Linux grok_build empty. |
+| Mon Dec 21 00:30:52 CET 2026 | API-08 | Checkpoint | | 08m3 Linux grok_build launch. |
+| Mon Dec 21 00:31:16 CET 2026 | API-08 | Checkpoint | | 08n Linux codex_app_server empty. |
+| Mon Dec 21 00:31:28 CET 2026 | API-08 | Checkpoint | | 08n2 Linux codex_app_server launch. |
+| Mon Dec 21 00:31:59 CET 2026 | API-08 | Checkpoint | Pass | Linux 08m2/m3 1.0.106 and 08n/n2 0.174.0 no key and real tool calls. Owned containers and copies removed. |
+| Mon Dec 21 00:32:07 CET 2026 | API-08 | Checkpoint | | 08o merged scripted Grok runtime shell + GitHub credential proxy, authorized DEC-042, read only. |
+| Mon Dec 21 00:32:47 CET 2026 | API-08 | Checkpoint | Not Tested | 08o GitHub HTTP 401 TOKEN_REJECTED, before Grok launch. Evidence decision requested. |
+| Mon Dec 21 00:34:01 CET 2026 | API-08 | Checkpoint | Not Tested | DEC-045 GitHub accepted FU-007. No retry. |
+| Mon Dec 21 00:34:01 CET 2026 | API-02 | Started | | 02d new Linux private LAN connection and wire markers; disposable synthetic nodes. |
+| Mon Dec 21 00:37:02 CET 2026 | API-02 | Completed | Pass | 02d two network namespaces, four nodes, TLS bytes 16611 up and 24270 down; no markers. |
+| Mon Dec 21 00:37:42 CET 2026 | API-06 | Started | | 06a fresh desktop build 5b43008aa2 isolated clone. |

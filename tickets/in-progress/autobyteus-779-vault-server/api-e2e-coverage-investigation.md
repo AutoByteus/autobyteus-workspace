@@ -135,3 +135,38 @@ parser unchanged since b2d014b1be. No need for a base live run (TESTING rule 9):
 setting does not exist on base. This blocks an explicit supported scenario, UC-014, not an optional
 live suite. Review whether the existing Grok adapter requires a prerequisite. See API-F02 in the report.
 The observation wrapper in temporary scratch was deleted, not committed. 08i DEC-044 requested: no retry.
+
+## CRR-006, merge intersection
+API-F02 / CR-006 PRE-001: 882 at 7d95038b99 reached this branch via 08450c177b, 58b7928b5c,
+CRR-006 3a2186ba07. SR-035 ARCH-REV-007 unchanged. Reuse IMP-29 build and IMP-30/31 intersecting units
+and proxy integrations, IMP-32 web and IMP-33 gates where untouched. Reuse API-REV-002 outside the
+credential proxy/Grok merge intersection. First 08h-r3 exact live command against built Grok 2.x.
+Then address IMP-32 real-versions excess: inspect the disposable guard, key path and launch before
+running it. No user login, no real vault, only DEC-042 for 08h; no Claude or AGY. Other open
+validation remains as in API-REV-002 pending this intersection.
+
+08h-r3 passes with installed Grok 2.0.25, grok-4.7. 08k real-version fixture: TESTING.md:143–148
+requires both lines, tool and answer. Read IMP-32 and incoming test: deleted kind plus mutation and
+non-routing spy confirmed. Use captured selector refusal before initialization, openFixtureKeyrings
+(testTarget guard and isolated migrated DB), REST addKey once for both lines, actual setting per turn
+via updateServerSetting then restore sign-in. Preserve fixture-only xAI origin and bearer assertion.
+
+08l plan: Mac activation proved, Linux proof pending. Use TESTING.md Docker server-package target
+on tracked sources only, no untracked .env, dependency folders or temp data. Plain docker run with
+a unique name and fresh data, no user volumes or public launcher, package read-only, empty CLI home,
+DEC-042 via host.docker.internal from container with its own 0600 copy only. Isolated Grok and Codex
+tool checks if the test package works. Record docker ps -a and volume ls before and after without
+writing user metadata to Git; remove only test-owned objects. No Docker AGY/Claude live.
+
+DEC-045: API-08o Not Tested. Accept real GitHub connection/proxy lifecycle gap per SD, FU-007; no retry.
+Proceed with independent new sharing transport proof (not a rerun of an unrelated pre-merge suite).
+02d AC-003/005/009: use the same read-only Linux package, synthetic keys, test-owned Docker bridge
+with two Linux node processes on separate hosts (network namespaces), plain docker run only. Capture
+only traffic between those disposable nodes via a byte-forwarding listener, scan in memory, no raw capture
+retained. Expect TLS marker-free both ways and 422 refusals for plain HTTP and wrong node. Include two
+independent connected choices and on/off. This models private LAN; not Tailscale or public deployment.
+
+API-06a new build proof for IMP-14. TESTING fresh-start conditions (scripts, generated GraphQL, Prisma).
+Separate shallow --no-local temporary clone, detached 5b43008aa2, temporary HOME. Desktop workflow:
+root guards first, frozen install, Mac ARM64 packaging, bundled Prisma + terminal, then packaged marker.
+No release keys, sign, publish, system installs, interaction with user's app, other architectures or workflow dispatch.

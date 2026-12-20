@@ -1,0 +1,7 @@
+API-08l to n2 | cc3b9c8399 | Docker desktop Mac > Linux arm64 | Mon Dec 21 00:31:59 CET 2026
+Inventory before/after, local: /private/tmp/kv779-HFAiPL/docker-{before,after} via docker ps -a --format (names, IDs, state), docker-vol-{before,after} via docker volume ls --format (names)
+docker before/after counts:        5 /        5
+identical
+docker-vol before/after counts:       20 /       20
+identical
+No probe containers remain, access file copies removed.
