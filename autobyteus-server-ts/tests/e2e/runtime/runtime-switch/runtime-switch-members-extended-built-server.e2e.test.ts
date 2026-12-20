@@ -142,7 +142,7 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
   const orgAgents = (tree: Json): Json[] => tree.rootOrg.members.flatMap((member: Json) => "agentRunId" in member ? [member] : member.members);
   const orgAgent = (tree: Json, address: string): Json => orgAgents(tree).find((member) => member.address === address)!;
 
-  type Stream = Readonly<{ path: string; send(socket: WebSocket, agentRunId: string, content: string): void; turnEnded(message: Wire, agentRunId: string): boolean; failed(message: Wire): boolean }>;
+  type Stream = Readonly<{ path: string; memberPath?: (id: string) => string; send(socket: WebSocket, agentRunId: string, content: string): void; turnEnded(message: Wire, agentRunId: string): boolean; failed(message: Wire): boolean }>;
   const agentStream = (runId: string): Stream => ({
     path: `/ws/agent/${runId}`,
     send: (socket, agentRunId, content) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }),
@@ -156,13 +156,14 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
     failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
   });
   const orgStream = (orgRunId: string): Stream => ({
+    memberPath: id => "/ws/agent/" + id + "?root_kind=agent_org&root_run_id=" + orgRunId,
     path: `/ws/agent-org/${orgRunId}`,
     send: (socket, agentRunId, content) => {
       const id = `e2e-${randomUUID()}`;
       socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: agentRunId,
         command_id: id, content, context_file_paths: [], image_urls: [], message_id: id, dedupe_key: `agent_run_input:e2e:${id}` } }));
     },
-    turnEnded: (message, agentRunId) => message.type === "ROOT_EXECUTION_EVENT" && /turn_(completed|interrupted)/i.test(JSON.stringify(message.payload)) && JSON.stringify(message.payload).includes(agentRunId),
+    turnEnded: message => message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED",
     failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
   });
   const openSocket = async (stream: Stream, label: string) => {
@@ -183,11 +184,19 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
   };
   const talk = async (stream: Stream, agentRunId: string, content: string, label: string) => {
     const { socket, messages } = await openSocket(stream, label);
-    stream.send(socket, agentRunId, content);
-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || stream.failed(m)), `${label}: turn end`, 120_000);
-    expect(messages.filter(stream.failed).map((m) => m.payload), `${label}: errors`).toEqual([]);
-    await wait(300);
-    socket.close();
+    // Org commands go to the root, but only the member's stream carries the turn (688 C-6).
+    const member = stream.memberPath ? await openSocket({ ...stream, path: stream.memberPath(agentRunId) }, label) : null;
+    const turn = member?.messages ?? messages;
+    const errors = () => (member ? [...messages, ...turn] : messages).filter(stream.failed);
+    try {
+      stream.send(socket, agentRunId, content);
+      await until(() => turn.some(m => stream.turnEnded(m, agentRunId)) || errors().length > 0, label + ": turn end", 120_000);
+      expect(errors().map(m => m.payload), label + ": errors").toEqual([]);
+      await wait(300);
+    } finally {
+      member?.socket.close();
+      socket.close();
+    }
     return messages;
   };
   /** A first message that is expected to fail: resolves with what happened instead of throwing on the server's error. */
