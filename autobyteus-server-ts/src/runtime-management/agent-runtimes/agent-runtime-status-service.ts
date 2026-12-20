@@ -17,6 +17,7 @@ export type AgentRuntimeErrorCode =
   | "AGENT_RUNTIME_AGENTS_RUNNING"
   | "AGENT_RUNTIME_SIGN_IN_UNSUPPORTED"
   | "AGENT_RUNTIME_VERSION_SKIPPED"
+  | "AGENT_RUNTIME_NO_NEWER_CHANNEL"
   | "AGENT_RUNTIME_NO_PREVIOUS_VERSION"
   | "AGENT_RUNTIMES_CLOSED";
 
@@ -187,6 +188,21 @@ export class AgentRuntimeStatusService {
   runUpdate(runtimeKind: AgentRuntimeKind): Promise<RuntimeUpdateResult> {
     const started = this.beginUpdate(runtimeKind);
     return "result" in started ? Promise.resolve(started) : started;
+  }
+
+  /** Only the page requests a switch. Never accept a command or a channel from the client. */
+  startSwitchChannel(runtimeKind: AgentRuntimeKind): void {
+    const row = this.requireIdleInstalledRow(runtimeKind);
+    const agents = this.runningAgents(row);
+    if (agents > 0) throw REFUSAL_ERRORS.AGENTS_RUNNING(agents);
+    if (!row.newerChannel || row.updateState === "checking") {
+      throw new AgentRuntimeError("AGENT_RUNTIME_NO_NEWER_CHANNEL", "There is no newer channel for this runtime.");
+    }
+    const fromVersion = row.installedVersion!;
+    const operation = this.dependencies.installer.startSwitchChannel(
+      row.strategy, row.strategy.resolveExecutable(), fromVersion, row.newerChannel,
+    );
+    void this.runChange(row, "switchChannel", operation, fromVersion);
   }
 
   /**
@@ -409,11 +425,11 @@ export class AgentRuntimeStatusService {
   }
 
   /**
-   * One rule for an update's or a return's outcome, whichever installer settled it: the row shows
+   * One rule for an update, switch or return, whichever installer settled it: the row shows
    * "from X to Y" or the installer's text, and is re-checked (the re-check keeps that result, AR-006).
    */
   private runChange(
-    row: Row, kind: "update" | "usePrevious", operation: RuntimeInstallOperation, fromVersion: string,
+    row: Row, kind: "update" | "switchChannel" | "usePrevious", operation: RuntimeInstallOperation, fromVersion: string,
   ): Promise<RuntimeUpdateResult> {
     const { command } = operation;
     row.work = operation;

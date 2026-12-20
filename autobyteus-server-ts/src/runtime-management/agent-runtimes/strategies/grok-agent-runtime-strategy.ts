@@ -23,8 +23,7 @@ const newerUnified = async (executable: string, ownLatest: string): Promise<Runt
     return {
       channel: "unified",
       version,
-      switchCommand: `${executable} update --channel unified`,
-      infoUrl: "https://docs.grok.com/build/whats-new",
+      switchArgv: [executable, "update", "--channel", "unified"],
     };
   } catch {
     return null;

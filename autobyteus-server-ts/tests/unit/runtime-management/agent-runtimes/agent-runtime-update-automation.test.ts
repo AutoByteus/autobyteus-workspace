@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { AgentRuntimeError } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
+import { UpdatePass } from "../../../../src/update-notifications/services/update-pass.js";
 import { UpdateNotificationService } from "../../../../src/update-notifications/services/update-notification-service.js";
 import { runtimeUpdateSource } from "../../../../src/update-notifications/services/runtime-update-source.js";
 import { AGY, build, CLAUDE, CODEX, deferred, GROK, settle, newest, withNewerChannel } from "./agent-runtime-status-fixtures.js";
@@ -13,7 +14,15 @@ describe("AgentRuntimeStatusService background check (DS-001, REQ-021)", () => {
       sources: [], store: { read: async () => [], write: vi.fn() }, publish: vi.fn(), now: () => new Date(),
     });
     notifications.setRuntimeSource(runtimeUpdateSource(h.service));
-    await h.service.checkInBackground(GROK);
+    const pass = new UpdatePass({
+      packages: { listGitHubSourceUpdateStates: async () => [] } as never,
+      skillSources: { listGitHubSourceUpdateStates: async () => [] } as never,
+      runtimes: h.service, notifications,
+      settings: { intervalMinutes: () => 60, isAutomatic: (kind) => kind === "AGENT_RUNTIME" },
+      checks: { isEnabled: () => true }, gate: { isBlocked: () => false },
+      now: () => new Date(), random: () => 0,
+    });
+    await pass.run();
     expect(h.row(GROK)).toMatchObject({
       updateState: "upToDate", latestVersion: "1.0.0", channel: "stable", newerChannel: withNewerChannel.newerChannel,
     });
@@ -77,6 +86,17 @@ describe("AgentRuntimeStatusService background check (DS-001, REQ-021)", () => {
 });
 
 describe("AgentRuntimeStatusService runUpdate (REQ-022)", () => {
+  it("uses only the ordinary argv when both the installed and another channel are newer", async () => {
+    const h = build({ strategies: { [GROK]: {
+      resolveExecutable: () => "grok", readLatestVersion: async () => ({ ...withNewerChannel, version: "1.0.116" }),
+    } } });
+    await h.service.checkInBackground(GROK);
+    const update = h.service.runUpdate(GROK);
+    expect(h.processes.map((process) => process.argv)).toEqual([["grok", "update"]]);
+    h.processes[0]!.exit(1, "offline");
+    await expect(update).resolves.toEqual({ result: "failed", error: "offline" });
+  });
+
   it("returns the refusals as results, without starting a process", async () => {
     const h = build({ agents: { [CODEX]: 2 }, strategies: { [AGY]: { readVersion: vi.fn(async () => null) } } });
     await checkedAll(h);

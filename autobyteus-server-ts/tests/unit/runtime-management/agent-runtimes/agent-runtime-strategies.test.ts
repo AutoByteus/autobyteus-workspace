@@ -215,8 +215,7 @@ describe("Grok (grok models, grok update --check --json)", () => {
     await expect(grok.readLatestVersion(fakeCli)).resolves.toEqual({
       version: "1.0.116", channel: "stable",
       newerChannel: {
-        channel: "unified", version: "2.0.25", switchCommand: fakeCli + " update --channel unified",
-        infoUrl: "https://docs.grok.com/build/whats-new",
+        channel: "unified", version: "2.0.25", switchArgv: [fakeCli, "update", "--channel", "unified"],
       },
     });
     expect(fetch).toHaveBeenCalledTimes(1);

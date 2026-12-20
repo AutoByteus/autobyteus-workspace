@@ -23,25 +23,24 @@ export type AgentRuntimeSignInRoute = "browser" | "commandLine" | "apiKeySetting
 export type RuntimeSkippedVersion = Readonly<{ version: string; reason: "failedCheck" | "wentBack" }>;
 
 /**
- * `update` and `usePrevious` change the installed version; `install` installs a missing runtime (node installs).
+ * `update`, `switchChannel` and `usePrevious` change the installed version; `install` installs a missing runtime (node installs).
  * `error`: the installer's text (a vendor's or package manager's own output, ANSI stripped, at most 4 KB).
  */
 export type AgentRuntimeOperation =
-  | Readonly<{ kind: "update" | "usePrevious"; state: "running"; command: string; step: string | null; fromVersion: string }>
-  | Readonly<{ kind: "update" | "usePrevious"; state: "succeeded"; command: string; fromVersion: string; toVersion: string }>
-  | Readonly<{ kind: "update" | "usePrevious"; state: "failed"; command: string; fromVersion: string; error: string }>
+  | Readonly<{ kind: "update" | "switchChannel" | "usePrevious"; state: "running"; command: string; step: string | null; fromVersion: string }>
+  | Readonly<{ kind: "update" | "switchChannel" | "usePrevious"; state: "succeeded"; command: string; fromVersion: string; toVersion: string }>
+  | Readonly<{ kind: "update" | "switchChannel" | "usePrevious"; state: "failed"; command: string; fromVersion: string; error: string }>
   | Readonly<{ kind: "install"; state: "running"; command: string; step: string | null }>
   | Readonly<{ kind: "install"; state: "succeeded"; command: string; toVersion: string }>
   | Readonly<{ kind: "install"; state: "failed"; command: string; error: string }>
   | Readonly<{ kind: "signIn"; state: "running" }>
   | Readonly<{ kind: "signIn"; state: "didNotFinish" }>;
 
-/** A newer version on a different channel. For display only, never an update target. */
+/** A newer version on a different channel. Only the user's explicit Switch action installs it. */
 export type RuntimeNewerChannel = Readonly<{
   channel: string;
   version: string;
-  switchCommand: string;
-  infoUrl: string;
+  switchArgv: readonly string[];
 }>;
 
 /** The newest version the installer can install and its channel when the vendor names it. */

@@ -140,6 +140,81 @@ describe("AgentRuntimeStatusService sign-in browser", () => {
   });
 });
 
+describe("AgentRuntimeStatusService channel switch", () => {
+  const ready = async () => {
+    const readVersion = vi.fn(async () => "1.0.0");
+    const readLatestVersion = vi.fn(async () => withNewerChannel);
+    const h = build({
+      strategies: { [GROK]: { readVersion, readLatestVersion, resolveExecutable: () => "grok" } },
+      readings: { [GROK]: { state: "signedOut" } },
+    });
+    await h.service.checkAll();
+    await settle();
+    return { ...h, readVersion, readLatestVersion };
+  };
+
+  it("switches only on request, shows progress, verifies the new version and rechecks the channel", async () => {
+    const { service, row, processes, readVersion, readLatestVersion } = await ready();
+    expect(processes).toHaveLength(0);
+    service.startSwitchChannel(GROK);
+    expect(processes).toHaveLength(1);
+    expect(processes[0]!.argv).toEqual(["grok", "update", "--channel", "unified"]);
+    expect(processes[0]!.timeoutMs).toBe(600_000);
+    processes[0]!.line = "Downloading";
+    expect(row(GROK).operation).toEqual({
+      kind: "switchChannel", state: "running", fromVersion: "1.0.0", command: "grok update --channel unified", step: "Downloading",
+    });
+    expect(() => service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_BUSY" }));
+    expect(() => service.startUpdate(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_BUSY" }));
+    expect(processes).toHaveLength(1);
+    readVersion.mockResolvedValue("2.0.25");
+    readLatestVersion.mockResolvedValue(newest("2.0.25"));
+    processes[0]!.exit(0);
+    await settle();
+    expect(row(GROK)).toMatchObject({
+      installedVersion: "2.0.25", latestVersion: "2.0.25", updateState: "upToDate", channel: null, newerChannel: null,
+      operation: { kind: "switchChannel", state: "succeeded", fromVersion: "1.0.0", toVersion: "2.0.25" },
+    });
+    expect(() => service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_NO_NEWER_CHANNEL" }));
+  });
+
+  it.each([0, 1])("keeps vendor text without a newer install (exit %i) and allows a retry", async (exitCode) => {
+    const { service, row, processes, readVersion, readLatestVersion } = await ready();
+    service.startSwitchChannel(GROK);
+    processes[0]!.exit(exitCode, "Sign in first.");
+    await settle();
+    expect(readLatestVersion).toHaveBeenCalledTimes(2);
+    expect(row(GROK)).toMatchObject({
+      installedVersion: "1.0.0", channel: "stable", newerChannel: withNewerChannel.newerChannel,
+      operation: { kind: "switchChannel", state: "failed", error: "Sign in first." },
+    });
+    service.startSwitchChannel(GROK);
+    readVersion.mockResolvedValue("2.0.25");
+    readLatestVersion.mockResolvedValue(newest("2.0.25"));
+    processes[1]!.exit(0);
+    await settle();
+    expect(row(GROK).operation).toMatchObject({ kind: "switchChannel", state: "succeeded" });
+  });
+
+  it("refuses a missing install, absent offer or running agents before starting a command", async () => {
+    expect(() => build().service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_NOT_INSTALLED" }));
+    const { service, agents, processes } = await ready();
+    expect(() => service.startSwitchChannel(CODEX)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_NO_NEWER_CHANNEL" }));
+    agents[GROK] = 2;
+    expect(() => service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_AGENTS_RUNNING" }));
+    expect(processes).toHaveLength(0);
+  });
+
+  it.each(["update", "signIn"])("does not interrupt a running %s", async (kind) => {
+    const { service, processes } = await ready();
+    if (kind === "update") service.startUpdate(GROK);
+    else await service.startSignIn(GROK);
+    expect(() => service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_BUSY" }));
+    expect(processes).toHaveLength(1);
+    await service.close();
+  });
+});
+
 describe("AgentRuntimeStatusService update", () => {
   const readyToUpdate = async (
     versions: string[], agents: Partial<Record<AgentRuntimeKind, number>> = {}, latest = versions.at(-1)!,

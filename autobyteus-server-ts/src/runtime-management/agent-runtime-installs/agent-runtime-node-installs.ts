@@ -122,6 +122,10 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
     return { version, channel: null, newerChannel: null };
   }
 
+  startSwitchChannel(): never {
+    throw new Error("Node installs do not offer a newer channel.");
+  }
+
   startUpdate(strategy: AgentRuntimeStrategy, _executable: string, _fromVersion: string, toVersion: string): RuntimeInstallOperation {
     const entry = installEntryOfKind(strategy.runtimeKind);
     return this.operation(entry.command, `install ${entry.command} ${toVersion}`, async (control) => {

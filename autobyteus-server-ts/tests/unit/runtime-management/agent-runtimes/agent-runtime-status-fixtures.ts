@@ -21,8 +21,7 @@ export const newest = (version: string): NewestVersionReading => ({ version, cha
 export const withNewerChannel: NewestVersionReading = {
   version: "1.0.0", channel: "stable",
   newerChannel: {
-    channel: "unified", version: "2.0.25", switchCommand: "grok update --channel unified",
-    infoUrl: "https://docs.grok.com/build/whats-new",
+    channel: "unified", version: "2.0.25", switchArgv: ["grok", "update", "--channel", "unified"],
   },
 };
 

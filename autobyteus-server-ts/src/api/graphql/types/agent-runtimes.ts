@@ -23,7 +23,9 @@ const SIGN_IN_ROUTE_KINDS: Readonly<Record<AgentRuntimeStatus["signInRoute"], Ag
   commandLine: AgentRuntimeSignInRouteKind.COMMAND_LINE,
   apiKeySetting: AgentRuntimeSignInRouteKind.API_KEY_SETTING,
 };
-export enum AgentRuntimeOperationKind { UPDATE = "UPDATE", INSTALL = "INSTALL", USE_PREVIOUS = "USE_PREVIOUS", SIGN_IN = "SIGN_IN" }
+export enum AgentRuntimeOperationKind {
+  UPDATE = "UPDATE", SWITCH_CHANNEL = "SWITCH_CHANNEL", INSTALL = "INSTALL", USE_PREVIOUS = "USE_PREVIOUS", SIGN_IN = "SIGN_IN",
+}
 /** USER: the user installs this node's agent runtimes (a desktop); NODE: the node installs and updates them (an image node). */
 export enum AgentRuntimeInstallModeKind { USER = "USER", NODE = "NODE" }
 export enum AgentRuntimeSkipReason { FAILED_CHECK = "FAILED_CHECK", WENT_BACK = "WENT_BACK" }
@@ -41,7 +43,6 @@ export class AgentRuntimeNewerChannel {
   @Field(() => String) channel!: string;
   @Field(() => String) version!: string;
   @Field(() => String) switchCommand!: string;
-  @Field(() => String) infoUrl!: string;
 }
 
 @ObjectType()
@@ -113,6 +114,7 @@ const OPERATION_STATES = {
 } as const;
 
 const OPERATION_KINDS = {
+  switchChannel: AgentRuntimeOperationKind.SWITCH_CHANNEL,
   update: AgentRuntimeOperationKind.UPDATE, install: AgentRuntimeOperationKind.INSTALL,
   usePrevious: AgentRuntimeOperationKind.USE_PREVIOUS, signIn: AgentRuntimeOperationKind.SIGN_IN,
 } as const;
@@ -143,7 +145,11 @@ const toAgentRuntime = (status: AgentRuntimeStatus): AgentRuntime => ({
     state: UPDATE_STATES[status.updateState],
     latestVersion: status.latestVersion,
     channel: status.channel,
-    newerChannel: status.newerChannel,
+    newerChannel: status.newerChannel && {
+      channel: status.newerChannel.channel,
+      version: status.newerChannel.version,
+      switchCommand: status.newerChannel.switchArgv.join(" "),
+    },
   },
   previousVersion: status.previousVersion,
   skippedVersion: status.skippedVersion && {
@@ -206,6 +212,12 @@ export class AgentRuntimesResolver {
   @Mutation(() => Boolean)
   async updateAgentRuntime(@Arg("runtimeKind", () => String) runtimeKind: string): Promise<boolean> {
     await withRuntimeErrors(() => getAgentRuntimeStatusService().startUpdate(requireAgentRuntimeKind(runtimeKind)));
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  async switchAgentRuntimeChannel(@Arg("runtimeKind", () => String) runtimeKind: string): Promise<boolean> {
+    await withRuntimeErrors(() => getAgentRuntimeStatusService().startSwitchChannel(requireAgentRuntimeKind(runtimeKind)));
     return true;
   }
 

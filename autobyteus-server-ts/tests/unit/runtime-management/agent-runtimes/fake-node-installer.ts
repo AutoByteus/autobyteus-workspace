@@ -21,6 +21,10 @@ export class FakeNodeInstaller implements AgentRuntimeInstaller {
     if (!version) throw new Error("offline");
     return newest(version);
   }
+  startSwitchChannel(): never {
+    throw new Error("Node installs do not offer a newer channel.");
+  }
+
   startUpdate(strategy: AgentRuntimeStrategy, ...args: unknown[]) { return this.start("update", strategy, `install ${strategy.runtimeKind} ${String(args[2])}`, args); }
   startInstall(strategy: AgentRuntimeStrategy) { return this.installsAllowed ? this.start("install", strategy, `install ${strategy.runtimeKind}`, []) : null; }
   startUsePrevious(strategy: AgentRuntimeStrategy) { return this.start("usePrevious", strategy, `use ${strategy.runtimeKind}`, []); }
