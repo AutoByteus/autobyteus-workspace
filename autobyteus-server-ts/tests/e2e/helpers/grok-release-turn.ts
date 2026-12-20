@@ -16,7 +16,7 @@ export function releaseAgent() {
 
 type Usage = { getAgentRunTokenUsageSummary: { totalTokens: number; usageReportCount: number } };
 
-type Graphql = (query: string, variables: object) => Promise<Usage>;
+type Graphql = (query: string, variables: { id: string }) => Promise<Usage>;
 
 async function matchesLedger(graphql: Graphql, id: string, totals: number[]) {
   // A missing vendor report is not evidence that the two sides both counted zero.
