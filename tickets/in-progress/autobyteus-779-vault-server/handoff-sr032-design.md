@@ -1,4 +1,4 @@
-# Handoff: design delta SR-032, autobyteus-779 part 2 (Key Vault)
+# Handoff: design delta SR-032 and SR-033, autobyteus-779 part 2 (Key Vault)
 
 - Package `autobyteus-779-vault-server`; result `Architecture Design Complete` (delta after code review CRR-003, CR-005); `Large`, `High` as before; approved behavior unchanged
 - Trigger: the failed turn's `message` for a key the provider refused was the provider's raw error (API-REV-001 API-F01, reproduction API-04h). The C11 text in its place would reach applications with a label and the sharing node's name and address
@@ -20,3 +20,7 @@ Product source unchanged since `306d6d04e7`; E2E changes `893692109b`; code revi
 ## Next
 
 Review of this delta. On Pass, implementation changes `AgentTurnFailures`, `key-problem.ts` and the application projector; API-04h is the failing reproduction.
+
+## SR-033 (after ARCH-REV-004, AR-013)
+
+All five places where an application reads a run's error are named in "Where `key_problem` Travels", each with its rule: the live stream, the conversation read back, `RUN_FAILED` and `lastErrorMessage` (through the run and team failure listeners), and a refused start. The `ERROR` that fails a turn now carries `key_problem` with the same `message` (`AgentTurnFailures`), so the failure listeners need no text parsing. One function, `applicationErrorText` in `key-problem.ts`. Test line extended.

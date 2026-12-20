@@ -342,3 +342,9 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
   3. owner of both texts: `autobyteus-ts/src/secrets/key-problem.ts`. `application-agent-streaming` is no longer "left as it is".
 - Changed: C11; design "Where `key_problem` Travels", Off-Spine Concerns, test line.
 - Review: to `/architecture_reviewer` for this delta; `/code_reviewer` gets the answer to its question.
+
+## SR-033 (2026-12-20): every place an application reads a run's error
+
+- Trigger: `ARCH-REV-004`, Fail 9.8, AR-013 (Medium, Design Impact): SR-032 named the live stream only; the conversation read back and `RUN_FAILED`/`lastErrorMessage` also give an application the label and the node; the `ERROR` path has no `key_problem`.
+- Decided: the `ERROR` that fails a turn carries `key_problem` and the same `message` (set by `AgentTurnFailures`); one function `applicationErrorText` in `key-problem.ts`, used at the live projector, the conversation mapper, the run and team failure listeners, and the launch of an application's run. Intended behavior unchanged.
+- Changed: C11; design "Where `key_problem` Travels" and its test line.

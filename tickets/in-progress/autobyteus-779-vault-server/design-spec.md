@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-032` (C11 texts after CRR-003; SR-029 revised for ARCH-REV-002)
+- Current solution revision ID: `SR-033` (every place an application reads a run's error, ARCH-REV-004; SR-032: C11 texts after CRR-003; SR-029 revised for ARCH-REV-002)
 - Approved requirements: `requirements-doc.md`, approved by the founder on 2026-12-19 (`SR-005`), changed since with his words up to `SR-026`; DEC-038 to DEC-040 decided by the Solution Designer within that direction
 - Behavior-defining supplement: the Product Team's design, revision 20 (`915ede80`), `ui-ux-spec.md` and `ui-copy.md`; passed the Solution Designer's check, accepted by the founder, 2026-12-20: "wonderful i tested pass. now you can continue your job"; integrated as `44d4652f`: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/vault-settings-779/`
 - User approval of the design: the founder accepted the data model on 2026-12-20 ("if you think that the relationship is clean, then that's fine"); no further approval asked for
@@ -415,10 +415,14 @@ Each hop rebuilds the failure field by field, so each one is named. The field is
 | Written to the run's record | `agent-memory/domain/memory-recording-models.ts`, `store/external-runtime-memory-writer.ts`, the recorder and accumulator that fill it, `ts/memory/models/raw-trace-item.ts` | pass on |
 | Read back | `agent-memory/domain/models.ts`, `services/raw-trace-record-normalizer.ts`, `agent-execution/turn-failures/turn-failure-records.ts`, `run-history/projection/{historical-replay-event-types,history-run-events}.ts`, `projection/transformers/turn-failure-replay-placement.ts` | pass on |
 | Web | `services/agentStreaming/protocol/messageTypes.ts` and its parser, `handlers/turnFailureHandler.ts`, the presentation projector and history window, `types/segments.ts`, `TurnFailureSegment.vue`, `demo/world/historyFrames.ts` | show it |
-| Application | `application-agent-streaming/services/application-agent-stream-event-projector.ts` (single agent and team member) | with a key problem, `ERROR.message` is `keyProblemTextForApplication`: no label, node name or address (rule 13, C11). Any other place where a run's start or turn error reaches an application uses the same function |
+| Run's `ERROR` | `agent-execution/events/processors/lifecycle-status/agent-turn-failures.ts` | the `ERROR` it turns into a failed turn gets the same `key_problem` and `message` (C11); it already knows the run's key problem |
+| Application, live | `application-agent-streaming/services/application-agent-stream-event-projector.ts` (single agent and team member) | `ERROR.message` = `applicationErrorText(message, key_problem)` |
+| Application, read back | `application-agent-communication/services/application-agent-conversation-mapper.ts` (`turn_failure`) | the same, from the stored record's `key_problem` |
+| Application, run failed | `agent-execution/services/agent-run-service.ts` and `agent-team-execution/services/team-run-service.ts` (the failure listeners that fill `errorMessage`), so `application-run-observer-service.ts` stores and sends `RUN_FAILED` and `lastErrorMessage` without label, node name or address | the same, from the `ERROR`'s `key_problem` |
+| Application, start refused | `application-orchestration/services/application-run-binding-launch-service.ts` (`startAgent`, `startAgentTeam`) | a start refused for a key problem throws an error that carries the `KeyProblem`; the launch answers the application with `keyProblemTextForApplication` |
 | Left as it is | `application-orchestration`, `model-routing/services/switch-proposals.ts`, `run-events/detectors/usage-limit-detector.ts` | no change |
 
-One test sends a failure with a key problem through each live path and through write and reopen. Its `message` is `keyProblemText`, also for a key the provider refused (API-04h); an application stream gets the text without label, node name and address.
+One test sends a failure with a key problem through each live path and through write and reopen. Its `message` is `keyProblemText`, also for a key the provider refused (API-04h); an application sees no label, node name or address in the live stream, a conversation read back, `RUN_FAILED`, `lastErrorMessage` or a refused start, for a missing and a refused key, for a single agent and a team member; the owner's window keeps the full text.
 
 ## Interface Boundary Mapping
 

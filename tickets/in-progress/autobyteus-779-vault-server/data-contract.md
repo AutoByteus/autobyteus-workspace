@@ -1,7 +1,7 @@
 # Data Contract: labelled keys, vault sharing, connected nodes, tests (autobyteus-779 part 2)
 
 - Status: `Validated` with prototypes (34 of 34 checks of C1 to C8; `https` on the node's own port with H-1 and H-2; C9 with A-1 and C-1; see [Validation](#validation)). The fields added later (`baseUrl`, `servingConfig`, `nodeName`, `lastUse`, C10 to C13) were walked through the use cases in `design-spec.md`; their first run is in the build
-- Solution revision: `SR-032` (C11: the failed turn's texts; SR-029: C1 and C2: who writes and reads; SR-028: C4, C6, C8, C11 and C13 after the architecture review; C9 and C13 new in SR-027; names on the screen only, DEC-021: "the Vault page" below is the Key Vault page)
+- Solution revision: `SR-033` (C11: what an application reads; SR-032: the failed turn's texts; SR-029: C1 and C2: who writes and reads; SR-028: C4, C6, C8, C11 and C13 after the architecture review; C9 and C13 new in SR-027; names on the screen only, DEC-021: "the Vault page" below is the Key Vault page)
 - Approved requirements: `requirements-doc.md` (`Approved`, SR-005); the founder asked on 2026-12-19 for this
   contract first, then a prototype ("write down the data contract … then you validate whether this is possible").
 - Design rule: `DESIGN.md` rule 13 (contract first, prototype against the real dependencies);
@@ -355,8 +355,12 @@ An optional field beside the failed turn's `code` and `message`, on the wire and
 - **`message` is always the complete English text of the key problem** (`keyProblemText`) when `key_problem` is present, for readers without this field:
   what is wrong, which vault, what to do. The provider's own error text is not passed on; the node's log keeps it (SR-032).
 - **An application gets another text** (rule 13: no label, no node name, no address): "The {provider} key can't be used. The owner of this AutoByteus
-  can fix it in Settings → Key Vault." Same for all six problems. The application stream's `ERROR` keeps only `message`.
-- Both texts have one owner, `autobyteus-ts/src/secrets/key-problem.ts` (`keyProblemText`, `keyProblemTextForApplication`).
+  can fix it in Settings → Key Vault." Same for all six problems. This holds everywhere an application reads a run's error (SR-033): the live stream's
+  `ERROR`, a conversation read back (`TURN_FAILURE`), `RUN_FAILED` and the binding's `lastErrorMessage`, and a refused start.
+- **A run's `ERROR` event carries `key_problem` too**, with the same `message`, when it is the error that fails a turn while the run has a key problem.
+  So every reader of an `ERROR` can tell a key problem without parsing text.
+- Both texts have one owner, `autobyteus-ts/src/secrets/key-problem.ts` (`keyProblemText`, `keyProblemTextForApplication`, and
+  `applicationErrorText(message, keyProblem)`: the application's text when there is a key problem, otherwise the message unchanged).
 - On the wire and in the record the field is named `key_problem`, is optional, and is present only when there is one. So every other failed turn looks as today.
 - **A start that is refused before there is a run** (no key when Codex or Grok starts) makes no failed turn and no record. The error's `message` is the same
   English text, with provider, label, vault and what to do, where the app shows start errors today.
