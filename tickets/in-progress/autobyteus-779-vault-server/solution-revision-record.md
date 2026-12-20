@@ -353,3 +353,7 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 
 - Trigger: `ARCH-REV-005`, Fail 9.8, AR-013 narrowed: a native team member reports a missing key as a diagnostic `ERROR`, which the team listener turns into `RUN_FAILED`; the team's `ERROR` form had no `key_problem`.
 - Decided (the reviewer's option 1): the lifecycle-status transformer gives every `ERROR` of a run with a key problem `key_problem` and `keyProblemText`; the team hops (`TeamAgentErrorDetails`, the presentation adapter, the presentation contract's `errorCommon`) pass it on. The team listener is not narrowed, so `RUN_FAILED` keeps its present reach. Intended behavior unchanged.
+
+### Architecture review passed for SR-032 to SR-034 (2026-12-20)
+
+- `ARCH-REV-006`, Pass, 10/10; AR-013 resolved. The reviewer handed the delta to `/implementation_engineer`. Residual note accepted: while a run has a key problem, an `ERROR` with another cause also gets the key text; during a key problem the run can make no model call.
