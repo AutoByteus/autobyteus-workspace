@@ -1,5 +1,7 @@
 # Delivery · autobyteus-882 / grok-update-channels-882
 
+**Final — DR-004: [v1.5.20-beta.4](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.20-beta.4) published and verified.** Earlier holds are historical. See [final release evidence](release-deployment-report.md#dr-004--release-resumed-under-sr-020--dec-021).
+
 Medium / Low direct (independent reviews N/A); DR-001. [Handoff](handoff-summary.md) and [documentation sync](docs-sync-report.md) complete. RELEASE.md a7ebaa88b0. SR-005 DEC-008: “please write in the requirements that we need to release a new beta for this and check it.” No stable release, separate deployment, live settings changes, founder installation or paid calls. No persisted-data transition.
 
 ## Verification
@@ -257,3 +259,68 @@ The three previously failing live Grok starts now pass, along with the other ten
 The post-smoke limits read returned no usable plan answer; no assertion of unchanged pay-as-you-go use. The before value was memory-only and is no longer available for comparison. No account data or session IDs recorded. The extra signed-in instruction/tool/total test was not dispatched. No retry or waiver. AC-030 blocked; AC-015 and AC-016 pending. No version bump, tag, workflow, deployment, rollback or published artifact. Retain both worktrees; no repository rollback. Resume only after connectivity returns and Solution Designer resolves DEC-020 evidence and retry scope. Classify as external connectivity and incomplete release evidence, not a local product defect. Re-fetch before any push and run all applicable gates before the one authorized beta.
 
 Connectivity intermittent: both installer scripts and GitHub API later returned 200 but SSH timed out again. After successful fetch the user's personal checkout fast-forwarded to 7d95038b99 with identical status and uncommitted diff hash. Local generated SDK dist moved aside. No further account checks.
+
+## DR-004 — release resumed under SR-020 / DEC-021
+
+Same package and code as DR-003. The only changes after merge 7d95038b99 were ticket records, then the release version itself. Hold receipts 98ef6b2277 / 1bf4482b23 and DEC-021 a81282fd1a pushed on personal. Only the unfinished release gates resumed. The user's checkout was fast-forwarded, including after the release commit at f043c7a723, with local status and diff hash preserved. RELEASE.md as of a8485b2853 applies.
+
+### AC-030 — passed
+
+Both real installer downloads were required **before** fresh account checks. The first account-free preflight stopped during the stable download (connection resets and DNS failure); waited for connectivity and completed both real vendor installs in private homes, including the stable installer's fallback. Verified 1.0.116 and 2.0.25 unified. No quota spent on install checks.
+
+The DEC-021 replacement read proves **no pay-as-you-go use for DR-003**. For this release run, the probe from probes/grok-2-agent-runs/usage-limits-signed-in.mjs against the installed CLI in a clean environment from a new temp folder returned a complete plan with sufficient headroom under DEC-020. The private 0600 baseline stayed outside the repo and was deleted on comparison. The signed-in checks used existing logins, no API credentials or login changes.
+
+Fresh python3 scripts/release_smoke.py summary (exit 0; no skips, waivers or model overrides):
+~~~
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    a81282fd1a8ec5a6f256cd191fcb7c84a70491a3
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 116s, antigravity 18s, autobyteus 8s, grok-versions 386s
+result    PASS
+~~~
+
+One separate signed-in Grok 2.0.25 instruction/tool/turn check **passed**, exit 0, one selected test, one proof. Instruction marker present, exactly one successful list_available_agents, no denial, TURN_COMPLETED/end_turn. Stored tokens matched Grok's total, no invented model-call count. Complete post-read, pay-as-you-go use unchanged. No further repeat. Command from autobyteus-server-ts (clean HOME login, temporary working data, CLI updater disabled):
+
+~~~bash
+env -i HOME="$HOME" USER="$USER" LOGNAME="$USER" PATH="$node_path:/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="$dir" GROK_DISABLE_AUTOUPDATER=1 GROK_BUILD_COMMAND="$(command -v grok)" RUN_GROK_RELEASE_TURN=1 RUN_GROK_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts -t 'checks one signed-in Grok 2.x instruction and turn total' --no-watch --maxWorkers=1 --retry=0
+~~~
+
+### AC-015 — repository and publication
+
+The unchanged integrated product's prior verification, external catalog checks and build stand. Rechecked licensing and path hygiene, prebuild, clean tree, admin inspection and next-beta on the refreshed target. Secret Gate passed through a81282fd1a (147 commits since previous tag), again on the bump alone and the full 148-commit release. Used bash scripts/desktop-release.sh beta --branch finalize/grok-2-agent-runs-882 --no-push with per-command read-only canonical URL normalization for the official github.com-ryan alias. Trust witness 50530924957 attempt 1 (signer 2be8978256); migration recorder unchanged. No action notices. Only autobyteus-web/package.json changed in the release commit.
+
+After fetch confirmed origin/personal still a81282fd1a, pushed personal then one annotated tag [v1.5.20-beta.4](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.20-beta.4), object 9bf852a477540a6bb1f106bb03e1813ed1d70f24. Remote target and peeled tag f043c7a723a2db2ae6936820230032c139b70340 include both parts (346594bde1 and 7d95038b99). No stable tag, separate deployment or change to installed products. Never move or delete the tag. Recovery: revert the affected merge on personal and release a new authorized version; desktop updates never downgrade. Docker users can pin a previous version.
+
+All four tag workflows were watched together. **22/22 jobs succeeded on attempt one**, none missing, failed, cancelled or skipped. [Run and job receipts](evidence/DR-004-jobs.json) · [30 published files and WSL manifest](evidence/DR-004-assets.json).
+
+- [Desktop 50646109848](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109848): nine jobs. Both macOS architectures (DMG, ZIP and blockmaps), both Linux AppImages and signed records, Windows EXE, WSL manifest and two parts, four versioned updater feeds. Signed records verified against the repository public key and release sizes/digests. Both Linux feeds include block map sizes. WSL part sizes (1,900,000,000 and 915,555,034 bytes) and digests matched GitHub and the manifest; both SHA-256s and joined digest matched build job 156277641452. This is a manifest/job comparison, not a local reassembly: stopped the optional full download on the slow link after verifying published metadata.
+- [Server 50646109870](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109870): six jobs. Docker version and beta tags match sha256:43387bebd48418138d285c0d71ed50eb5a582d91a6009402fc0f18125f15570e (linux/amd64, linux/arm64); latest unchanged. Both server archive signatures over their records and the corresponding asset sizes/digests verified. All six server files uploaded by 15:59:10 UTC before the first desktop updater file at 16:15:52 UTC.
+- [Android 50646109821](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109821): three jobs. Signed APK and checksum uploaded. Download digest verified against GitHub and the checksum.
+- [iOS 50646109814](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50646109814): four jobs. Archive/upload job 156288082939 reported “UPLOAD SUCCEEDED with no errors” at 16:29:34 UTC. TestFlight upload only; no assertion of App Store review or availability.
+
+GitHub prerelease, not a draft. Transient TLS read timeout during post-publication signature download resolved by fetching the public records again and verifying digests before signature checks. No workflow rerun or second tag.
+
+### AC-016 — published macOS beta passed
+
+Downloaded AutoByteus_personal_macos-arm64-1.5.20-beta.4.zip from this release. SHA-256 22ba8766699b7740fb98be356fd84cad035d2819b14a9768548608f7ee16ae8d matched the asset, version matched Info.plist, codesign --verify --deep --strict passed. Unpacked outside Applications with ditto. Launched only this copy (isolated contract 2) with the repository's isolated-app CLI, disposable data root, env -i, throwaway HOME and PATH containing only the disposable stable install, Node and system tools. No user login, API key, production data or installed app.
+
+Inspected the isolated renderer over its loopback control port. The collapsed-strip selector was absent; opened Settings by its visible label, then Agent Runtimes. Initial stable status without the optional note during slow connectivity (direct unified GET took 13.7s versus a 10s optional lookup). Used Check again after the public endpoint answered. [Visible Grok row](evidence/DR-004-grok-offer.png): installed 1.0.116, Not signed in, “Up to date on the stable channel”, “Version 2.0.25 is on the unified channel.” and enabled “Switch to 2.0.25”. Did not sign in or switch. Isolated stop used its forced fallback on its own process group, removed data, released both ports and left no instance. Verified Grok still 1.0.116 stable.
+
+AC-015, AC-016 and AC-030 passed. Release hold resolved, no unverified criteria or waiver. Final checkout and worktree disposition are in the external receipt alongside the archived records.

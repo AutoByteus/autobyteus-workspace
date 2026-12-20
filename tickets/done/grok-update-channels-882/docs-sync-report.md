@@ -1,5 +1,7 @@
 # Documentation sync · autobyteus-882
 
+**Final — DR-004: [v1.5.20-beta.4](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.20-beta.4) published and verified.** Earlier holds are historical. See [final release evidence](release-deployment-report.md#dr-004--release-resumed-under-sr-020--dec-021).
+
 SR-005 / IR-002 / API-REV-001, Medium / Low, direct. Bootstrap and integrated origin/personal d206c7f151 at d197a291e0; no incoming commits. Strict cycles clean. Pass, see release-deployment-report.md.
 
 | Document | Disposition | Knowledge verified against the integrated change |
