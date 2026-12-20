@@ -32,7 +32,7 @@ import { ref } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import TokenUsageAnalyticsView from './token-usage/analytics/TokenUsageAnalyticsView.vue';
 import TokenUsageRunDetailsView from './token-usage/TokenUsageRunDetailsView.vue';
-import { pageSides, tabButton, tabList } from '~/components/settings/settingsStyles';
+import { pageSides, tabButton, tabList } from '~/components/settings/styles/settingsStyles';
 
 const { t } = useLocalization();
 const activeView = ref<'analytics' | 'runs'>('analytics');

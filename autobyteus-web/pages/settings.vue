@@ -347,7 +347,7 @@ import {
   SETTINGS_NAVIGATION_MIN_WIDTH,
   useSettingsNavigationResize,
 } from '~/composables/useSettingsNavigationResize';
-import { pageSpace } from '~/components/settings/settingsStyles';
+import { pageSpace } from '~/components/settings/styles/settingsStyles';
 
 // autobyteus-732 (SR-009): Settings shows without the navigation, in the default layout, so entered applications
 // kept there stay alive while it is open.

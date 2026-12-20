@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { LocalePreferenceMode, LocalizedOption } from '~/localization/runtime/types';
-import { pageText, pageTitle } from '~/components/settings/settingsStyles';
+import { pageText, pageTitle } from '~/components/settings/styles/settingsStyles';
 
 const { preferenceMode, resolvedLocale, setPreference, t } = useLocalization();
 

@@ -209,7 +209,7 @@ import {
   canSignInHere, canUpdateHere, isBlockedByAgents, isChangingVersion, isGoingBack, isInstalling, isSigningIn, isSwitching, isUpdating,
   newerChannelOf, newestIsSkipped, offersSignIn, offersSwitch, offersUpdate, offersUsePrevious, updateFailed, type AgentRuntimeNodeAccess,
 } from './agentRuntimesPresentation'
-import { primaryButton, secondaryButton } from '~/components/settings/settingsStyles'
+import { primaryButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
 
 const props = defineProps<{ runtime: AgentRuntime; deepSeekKey?: string | null; nodeAccess: AgentRuntimeNodeAccess; installMode: AgentRuntimeInstallMode | null }>()
 const emit = defineEmits<{

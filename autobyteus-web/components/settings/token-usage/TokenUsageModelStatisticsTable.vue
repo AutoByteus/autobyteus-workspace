@@ -45,7 +45,7 @@
 import { useLocalization } from '~/composables/useLocalization';
 import type { TokenUsageRuntimeModelStatisticsRow } from '~/types/tokenUsageRunStatistics';
 import { createTokenUsageStatisticsFormatter } from './tokenUsageStatisticsUi';
-import { tableHead } from '~/components/settings/settingsStyles';
+import { tableHead } from '~/components/settings/styles/settingsStyles';
 
 defineProps<{
   rows: TokenUsageRuntimeModelStatisticsRow[];

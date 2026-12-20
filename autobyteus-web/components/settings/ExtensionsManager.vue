@@ -105,7 +105,7 @@ import { PRIVATE_NETWORK_ROLE, type ExtensionItem } from '~/types/extensions';
 import { useNodeAccessStore } from '~/stores/nodeAccessStore';
 import { useNodeStore } from '~/stores/nodeStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
-import { pageText, pageTitle } from '~/components/settings/settingsStyles';
+import { pageText, pageTitle } from '~/components/settings/styles/settingsStyles';
 
 /** Settings → Extensions: the extensions of this window's node (REQ-001, REQ-011), managed with its owner credential (REQ-005). */
 const { t, resolvedLocale } = useLocalization();

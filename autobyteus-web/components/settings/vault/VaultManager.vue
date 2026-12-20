@@ -49,7 +49,7 @@ import { provideKeyVault } from '~/stores/keyVaultStore'
 import { useProviderApiKeySectionRuntime } from '~/components/settings/providerApiKey/useProviderApiKeySectionRuntime'
 import VaultKeysTab from './VaultKeysTab.vue'
 import VaultOtherSecretsTab from './VaultOtherSecretsTab.vue'
-import { pageSides, tabButton, tabList } from '../settingsStyles'
+import { pageSides, tabButton, tabList } from '../styles/settingsStyles'
 import { secondaryButton } from './vaultStyles'
 
 const TABS = ['keys', 'other'] as const

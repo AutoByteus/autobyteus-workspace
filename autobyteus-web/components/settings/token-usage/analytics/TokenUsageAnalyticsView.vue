@@ -52,7 +52,7 @@ import TokenUsageAnalyticsCoverage from './TokenUsageAnalyticsCoverage.vue';
 import TokenUsageAnalyticsSummaryCards from './TokenUsageAnalyticsSummaryCards.vue';
 import TokenUsageBreakdown from './TokenUsageBreakdown.vue';
 import TokenUsageTrendChart from './TokenUsageTrendChart.vue';
-import { pageSides, secondaryButton } from '~/components/settings/settingsStyles';
+import { pageSides, secondaryButton } from '~/components/settings/styles/settingsStyles';
 
 const { t } = useLocalization();
 const store = useTokenUsageAnalyticsStore();

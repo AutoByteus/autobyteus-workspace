@@ -118,7 +118,7 @@ import AgentRuntimesNowSection from './AgentRuntimesNowSection.vue'
 import ModelRoutingStatusStrip from './ModelRoutingStatusStrip.vue'
 import ModelRoutingSetup from './ModelRoutingSetup.vue'
 import ModelRoutingDecisions from './ModelRoutingDecisions.vue'
-import { pageText, pageTitle } from '~/components/settings/settingsStyles'
+import { pageText, pageTitle } from '~/components/settings/styles/settingsStyles'
 
 const TABS = ['setup', 'decisions', 'runtimes'] as const
 type Tab = typeof TABS[number]

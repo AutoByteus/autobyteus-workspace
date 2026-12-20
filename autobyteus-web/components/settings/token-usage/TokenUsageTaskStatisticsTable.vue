@@ -204,7 +204,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import type { TokenUsageSortDirection, TokenUsageTaskSortKey, TokenUsageTaskStatisticsRow } from '~/types/tokenUsageRunStatistics';
 import TokenUsageCostBreakdown from './TokenUsageCostBreakdown.vue';
 import { createTokenUsageStatisticsFormatter, shortId } from './tokenUsageStatisticsUi';
-import { tableHead } from '~/components/settings/settingsStyles';
+import { tableHead } from '~/components/settings/styles/settingsStyles';
 
 const props = defineProps<{ rows: TokenUsageTaskStatisticsRow[] }>();
 

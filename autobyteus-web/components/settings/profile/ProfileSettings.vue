@@ -60,7 +60,7 @@ import PersonAvatar from '~/components/common/PersonAvatar.vue';
 import { useFileUploadStore } from '~/stores/fileUploadStore';
 import { usePersonProfileStore } from '~/stores/personProfileStore';
 import { useLocalization } from '~/composables/useLocalization';
-import { pageText, pageTitle, removeButton, secondaryButton } from '~/components/settings/settingsStyles';
+import { pageText, pageTitle, removeButton, secondaryButton } from '~/components/settings/styles/settingsStyles';
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 

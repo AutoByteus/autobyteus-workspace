@@ -92,7 +92,7 @@ import AgentRuntimeRow from './AgentRuntimeRow.vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
 import { isOwnNodeWindow } from '~/utils/ownNodeWindow'
-import { pageTitle, secondaryButton } from '~/components/settings/settingsStyles'
+import { pageTitle, secondaryButton } from '~/components/settings/styles/settingsStyles'
 
 const { t } = useLocalization()
 const nodeStore = useNodeStore()

@@ -77,7 +77,7 @@ import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useLocalization } from '~/composables/useLocalization';
 import { useAppFontSizeStore } from '~/stores/appFontSizeStore';
-import { pageText, pageTitle, secondaryButton } from '~/components/settings/settingsStyles';
+import { pageText, pageTitle, secondaryButton } from '~/components/settings/styles/settingsStyles';
 
 const { t } = useLocalization();
 const appFontSizeStore = useAppFontSizeStore();

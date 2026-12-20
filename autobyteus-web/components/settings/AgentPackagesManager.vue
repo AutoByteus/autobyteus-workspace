@@ -147,7 +147,7 @@ import type {
 import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
 import { useSkillNamesStore } from '~/stores/skillNamesStore'
 import GitHubConnectionLine from '~/components/github/GitHubConnectionLine.vue'
-import { pageText, pageTitle, primaryButton, removeButton, secondaryButton } from '~/components/settings/settingsStyles'
+import { pageText, pageTitle, primaryButton, removeButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
 
 const store = useAgentPackagesStore()
 const { $t } = useNuxtApp()

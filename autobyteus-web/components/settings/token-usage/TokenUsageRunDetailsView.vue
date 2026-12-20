@@ -91,7 +91,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import { useTokenUsageRunStatisticsStore } from '~/stores/tokenUsageRunStatistics';
 import TokenUsageModelStatisticsTable from './TokenUsageModelStatisticsTable.vue';
 import TokenUsageTaskStatisticsTable from './TokenUsageTaskStatisticsTable.vue';
-import { pageSides, primaryButton } from '~/components/settings/settingsStyles';
+import { pageSides, primaryButton } from '~/components/settings/styles/settingsStyles';
 
 const store = useTokenUsageRunStatisticsStore();
 const { t } = useLocalization();
