@@ -28,7 +28,7 @@ runtime".
 | `runtime-management/acp/` | ACP (neutral) | `AcpAgentProcess` (child spawn, Node↔Web stream bridge, stderr drain, exit, stop), `AcpClientConnection` (one `@agentclientprotocol/sdk` `ClientSideConnection` per process, `initialize` (90 s, `AGENT_START_TIMEOUT_MS`, the one start-up bound of every ACP agent) and the other short requests (30 s, `REQUEST_TIMEOUT_MS`; session opens keep 120 s, prompts have none), per-`sessionId` callback routing, an optional listener for notifications that carry no session (`onConnectionNotification`, used only by the discovery handshake; a run registers none, so connection-wide notifications stay dropped there), buffering for sessions still being opened; an inbound stage hands every notification to its session synchronously and in wire order, before a later frame, a response included, reaches the SDK: a `session/prompt` response can no longer overtake the notifications that preceded it), `AcpAgentCapabilities` (standard `initialize` fields + `requiredFor({restore, mcp})`), launch-profile contract, initialize-only discovery handshake, `acp-error-message.ts` |
 | `agent-execution/backends/acp/` | ACP (neutral) | `AcpAgentRunBackendFactory` (create/restore sequencing, rollback, start-time error conversion), `AcpAgentRunBackend`, `AcpAgentSession` (session state machine), `AcpPermissionBridge`, `AcpSessionUpdateConverter`, `AcpPromptBuilder`, session-profile contract |
 | `runtime-management/grok/` | Grok profile | Launch profile (command; run and discovery launches with the args and env below; on a relayed node the xAI provider relay: `GROK_XAI_API_BASE_URL` and the pass in `XAI_API_KEY` or `GROK_AUTH_PROVIDER_ACCESS_TOKEN`, see [Credential Proxy](./credential_proxy.md#provider-relays)), model normalization, and `GrokBuildCapability` (version/agent-mode probe, safe diagnostics) |
-| `agent-execution/backends/grok/` | Grok profile | Session profile (`_meta`, MCP entry, extension notifications), prompt signals (`grok-build-prompt-signals.ts`), tool projection, per-call usage, MCP readiness, `.grok/skills` materializer, factory binding |
+| `agent-execution/backends/grok/` | Grok profile | Session profile (`_meta`, MCP entry, extension notifications), prompt signals (`grok-build-prompt-signals.ts`), tool projection, call and turn usage, tool-list timeout, `.grok/skills` materializer, factory binding |
 | `llm-management/services/grok-build-model-catalog.ts` | Catalog | Handshake-based `ModelInfo[]` |
 
 Dependency rule: `backends/grok → backends/acp → runtime-management/acp →
@@ -44,9 +44,9 @@ modules.
 - **Command.** The runtime runs `grok` by default. Set `GROK_BUILD_COMMAND`
   to use a different command.
 - **Availability probe.** The probe runs `--version`, which must report
-  **1.0.41** or later by SemVer precedence (a prerelease such as
-  `1.0.41-rc.1` is below it), then checks `agent --help` for the required
-  agent-mode flags. Each command is bounded to 10 s (it starts Grok's binary, slow on a loaded machine), is
+  **1.0.48** or later by SemVer precedence (a prerelease such as
+  `1.0.48-rc.1` is below it), then checks `agent --help` for `stdio` and `--no-leader`.
+  Earlier builds can lose the instructions when the model changes. Each command is bounded to 10 s (it starts Grok's binary, slow on a loaded machine), is
   asynchronous, and opens no ACP
   session. A probe that runs past its bound is a time-out,
   `GROK_MODEL_DISCOVERY_TIMEOUT`, never `GROK_CLI_UNSUPPORTED`, and the log line
@@ -96,7 +96,7 @@ modules.
 Each run spawns its own process:
 
 ```text
-grok agent --no-leader --model <model> [--reasoning-effort <effort>] stdio
+grok agent --no-leader stdio
 ```
 
 The child inherits the server environment and adds `GROK_SUBAGENTS=0`,
@@ -138,13 +138,16 @@ used. Discovery and extension-request processes (models, billing) stay untrusted
 guidance stays intact. The system-instructions Activity records the exact
 string AutoByteus supplied.
 
-Spawning, `initialize`, opening (`new`, or restore by the agent's restore
-method), the config-option selection (none for Grok: model and effort are
-launch arguments) and the MCP readiness gate live in `AcpSessionLauncher`
-(`backends/acp/session/acp-session-launcher.ts`), shared by creation, restore
-and the reopen below. Every launch gets the run's composed instructions; Grok's
-launch ignores them, because it keeps the rules it got at `session/new`. The
-run's `AcpPreparationOwner` is the single holder of its launch, process,
+`AcpSessionLauncher` owns the sequence for a new run, restore and reopen.
+After opening the session it sends `session/set_config_option` for the
+model, then for the reasoning effort if the selected model offers any.
+The choices come from that model in the open answer's `models.availableModels`,
+with the same default as the model catalog. When the run names no effort or
+an unavailable one, the default replaces any previous effort. Grok refuses
+an unknown model and the start fails with its message. Neither choice is
+a launch argument.
+
+The run's `AcpPreparationOwner` is the single holder of its launch, process,
 connection and session: the launcher records each handle in it as soon as it
 exists, the backend reads them from it, and `AcpSessionLauncher.end` ends
 exactly what it holds then (session, then connection or process, then the
@@ -161,17 +164,19 @@ resume the run.", and the run stays active and idle with no runtime session unti
 the next turn start retries. See
 [Tool List Updates](./tool_list_updates.md).
 
-**MCP readiness gate.** The session waits up to
-15 s for `_x.ai/mcp/server_status{name:"autobyteus_agent_tools",
-status:"ready"}`. If the server is unavailable or the wait times out,
-activation fails with an error naming the server. Grok would otherwise
-continue silently without the team tools.
+**MCP readiness gate.** Before spawning the process the launcher asks the
+scoped tool server for the next successful `tools/list` for this run. A read
+during open counts; a read from before this launch does not. After setting
+model and effort it allows another 15 seconds. If the read is missing,
+`ACP_MCP_SERVER_NOT_READY` says Grok did not load its AutoByteus tools.
+If Grok exits the wait ends immediately. This works on both 1.x and 2.x,
+without relying on a vendor notification.
 
-**Restore.** Restore spawns a new process and requires a restore method; Grok
-offers `session/load`, which the shared layer prefers. It
-calls `session/load` with the stored `sessionId`, the same working
-directory, and a fresh MCP descriptor, then checks MCP readiness again. It
-does not inject the rules again, because they persist in the Grok session.
+**Restore.** A new process opens the stored session with `session/load`
+(preferred) or `session/resume`, the workspace directory and a fresh MCP
+descriptor. Every open supplies `_meta.rules` and `_meta.yoloMode` again,
+including when 2.x continues a 1.x conversation. Model, effort and the
+tool list are checked as for a new session.
 Grok replays history before the load response. Those `session/update` and
 usage frames are **dropped**, because UI history comes only from local raw
 traces. A load error or an id mismatch is terminal; there is no silent new
@@ -326,7 +331,7 @@ measured 101 ms. The same holds for a turn Grok started itself: the `cancelled`
 
 ## Token usage
 
-Grok reports usage per model call through
+Grok 1.x reports usage per model call through
 `_x.ai/session_notification{response_completed}`. Each such notification
 becomes one `TOKEN_USAGE_UPDATED` record with these fields:
 
@@ -341,11 +346,15 @@ uses the existing catalog path (`LLMFactory` pricing for `grok-4.7`), and the
 ≤200k and >200k tiers are chosen per request from that call's input plus
 cache. Grok's `costUsdTicks` stays only in `raw_usage_json`.
 
-Some usage data is deliberately left out:
+Empty responses do not establish per-call reporting. When the session
+has not reported a call with numbers (as observed on Grok 2.x), a positive
+`turn_completed.usage` produces one `grok_acp_turn` before the turn ends.
+Input includes cached tokens. This is not a single call or prompt: no
+call count, speed or context reading is inferred. A long turn can select
+a higher price tier than its individual calls would.
 
-- The prompt result and `turn_completed` totals are cross-check data only,
-  never ledger records. An aggregate turn record would select the wrong
-  price tier.
+- The prompt result is not recorded. Once call usage has been seen,
+  turn totals are ignored for the rest of that session.
 - Usage frames replayed during `session/load` are dropped.
 - A model call that an interrupt aborts in flight is not reported by Grok and
   cannot be recorded.
@@ -440,6 +449,10 @@ migrated.
 
 ## Validation
 
+- **Real versions.** `RUN_GROK_VERSIONS_E2E=1` exercises both real CLIs
+  against a local model. Use isolated temporary homes and an empty
+  environment with only the required tools and test gate. The release
+  smoke check requires both rows in addition to the signed-in checks.
 - **Default CI.** Unit suites replay sanitized real Grok 1.0.41 wire traffic
   from `tests/fixtures/grok-acp/*.jsonl` through the ACP layer and the Grok
   profile. Two e2e tests use the fake CLIs (`fake-acp-agent.mjs`,

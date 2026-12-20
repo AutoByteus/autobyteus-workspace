@@ -89,8 +89,7 @@ describe("the dsh launch profile", () => {
     const profile = createDeepSeekHarnessLaunchProfile(() => home);
     expect(profile.relay).toEqual({ relayId: "deepseek", runtimeKind: "deepseek_harness", use: "always" });
     const launch = await profile.runLaunch({
-      runId: "run-1", workingDirectory: "/work/repo/sub", instructions: "Be terse.", model: "deepseek-v4-flash",
-      reasoningEffort: "max", relayAccess: RELAY_ACCESS,
+      runId: "run-1", workingDirectory: "/work/repo/sub", instructions: "Be terse.", relayAccess: RELAY_ACCESS,
     });
     expect(launch.args).toEqual(["--profile", "acp"]);
     expect(launch.env).toMatchObject({
@@ -109,7 +108,7 @@ describe("the dsh launch profile", () => {
 
   it("refuses a run launch without relay access", async () => {
     const profile = createDeepSeekHarnessLaunchProfile(() => new DeepSeekHarnessHome(tempRoot()));
-    await expect(profile.runLaunch({ runId: "run-1", workingDirectory: "/w", instructions: "", model: null, reasoningEffort: null, relayAccess: null }))
+    await expect(profile.runLaunch({ runId: "run-1", workingDirectory: "/w", instructions: "", relayAccess: null }))
       .rejects.toThrow("ACP_LAUNCH_INVALID");
   });
 
