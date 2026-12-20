@@ -32,3 +32,5 @@ Every `ERROR` of a run that has a key problem at that moment, diagnostic ones to
 ## SR-035 (after IR-003, IMP-24)
 
 A team member's start on first input, the input refusal and a reopen gave applications the owner's text. Instead of naming sources one at a time, the design now has one rule at the application boundary (every application-facing text from a run's error, refusal or rejection goes through `applicationErrorText`) and three carriers of the key problem: events (SR-034), errors (`keyProblem` on the error or its `cause` chain, read by `keyProblemOfError`), and refusal results (optional `keyProblem`, `AgentOperationResult` included). Rows added: "Member start, owner side" and "Application, every refusal or error from a run" (host service inputs, continuation `RUN_NOT_RESTORED`, run control, recovery, reentry). Test line extended.
+
+Route (SR-035): Architecture Design Complete, Large/High, sent to `/architecture_reviewer` on 2026-12-20.
