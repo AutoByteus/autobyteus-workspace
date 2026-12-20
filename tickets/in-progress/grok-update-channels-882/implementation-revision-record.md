@@ -7,6 +7,7 @@
 | IR-001 | Solution Designer, initial [handoff](handoff.md) | N/A | Initial Baseline | SR-001, SR-002 | Medium / Low; direct API/E2E |
 | IR-002 | Solution Designer, [user revision](solution-revision-record.md) at d29fddc2ee | N/A | Requirement Gap | SR-003, SR-004 | Medium / Low; direct API/E2E |
 | IR-003 | Solution Designer SR-010/011, ARCH-REV-003 and CRR-001 | CR-001 | Requirement Gap | SR-006–012 | Medium / High; full Code Review |
+| IR-004 | Code Reviewer, CRR-002 | CR-002, CR-003 | Local Fix | SR-010–012, ARCH-REV-003 | Medium / High; Code Review recheck |
 
 ## IR-001 — Distinguish the installed channel from an optional switch
 
@@ -28,3 +29,10 @@
 - Basis: [SR-006–012](solution-revision-record.md), approved SR-010 and design SR-011; [ARCH-REV-003](design-review-report.md) Pass after rounds 1–2, AR-008 accepted. Task now Medium / High. Part-two API-REV and DR N/A. REQ-009–017, UC-013–024, AC-017–031; REQ-008 release hold preserved.
 - Cause and change: 2.x never sent the old server status message. c09a8543ca observes our own tool-list response, restores meta/options and effort, records uncounted turn totals, fixes readers, negotiates limits and updates fakes. 17d8ebd2cf and 364de51129 require named real-version smoke rows. aa9e2d7a34 through 9613ab06ae cover the views, docs, corrected fixtures, retry and Claude controls and shrink the server type baseline. No change to Switch.
 - [Checks and limits](implementation-handoff.md#checks-run): IMP-31 and IMP-32 initially failed; corrected and passed IMP-37 and IMP-33. Production type errors zero, selected unit cases green, rendered component evidence IMP-39. Real-version validation, integration, signed-in questions and release remain downstream. No user account accessed.
+
+## IR-004 — Report Grok stopping during activation
+
+- Trigger: [Code Reviewer round 2](code-review-report.md), [CRR-002](code-review-revision-record.md), Fail on IR-003. CR-002 High and CR-003 Low, Local Fix. Current: fixed locally, pending reviewer recheck. SR-010/011, SR-012 hold; ARCH-REV-003. No new API-REV or DR.
+- REQ-010 / UC-017 / AC-021: pending SDK requests hid the session's terminal error. 0eae05e15d reproduces this during initialize, session/new and session/set_config_option, with explicit release as a control. 1225b13b79 retains that error in AcpAgentSession and selects it in AcpSessionLauncher.open; a deliberate shutdown uses the caller's cancellation reason. The same launcher handles restore and reopen.
+- Cleanup: corrected token-usage-run-record-state and removed the obsolete GitHub skills harness comment; removed the unused factory test option and shrank that test baseline (9188a65dad).
+- [Checks](implementation-handoff.md#ir-004-checks--cr-002003): IMP-44 four red cases before the fix; IMP-45 69 passed; IMP-46 production types clean, test baseline down one; IMP-47 catalog OK. Return to Code Reviewer. CR-001 and real 1.x/2.x evidence still pending; release hold unchanged.
