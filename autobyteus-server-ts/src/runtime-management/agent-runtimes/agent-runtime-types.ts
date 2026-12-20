@@ -36,6 +36,21 @@ export type AgentRuntimeOperation =
   | Readonly<{ kind: "signIn"; state: "running" }>
   | Readonly<{ kind: "signIn"; state: "didNotFinish" }>;
 
+/** A newer version on a different channel. For display only, never an update target. */
+export type RuntimeNewerChannel = Readonly<{
+  channel: string;
+  version: string;
+  switchCommand: string;
+  infoUrl: string;
+}>;
+
+/** The newest version the installer can install and its channel when the vendor names it. */
+export type NewestVersionReading = Readonly<{
+  version: string;
+  channel: string | null;
+  newerChannel: RuntimeNewerChannel | null;
+}>;
+
 /** One row of the page, as the status service holds it. `installedVersion` is null iff not installed. */
 export type AgentRuntimeStatus = Readonly<{
   runtimeKind: AgentRuntimeKind;
@@ -43,6 +58,8 @@ export type AgentRuntimeStatus = Readonly<{
   installedVersion: string | null;
   updateState: AgentRuntimeUpdateState;
   latestVersion: string | null;
+  channel: string | null;
+  newerChannel: RuntimeNewerChannel | null;
   /** Node installs: the kept copy "Use previous version" returns to; null on user installs. */
   previousVersion: string | null;
   /** Node installs: the version not installed until a newer one appears; null on user installs. */

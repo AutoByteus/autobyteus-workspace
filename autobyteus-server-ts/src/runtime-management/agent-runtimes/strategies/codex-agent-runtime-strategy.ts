@@ -47,7 +47,7 @@ export const createCodexAgentRuntimeStrategy = (dependencies: Readonly<{
     // Tags look like "rust-v0.163.0".
     const version = extractRuntimeVersion(tag);
     if (!version) throw new Error("Codex release has no version.");
-    return version;
+    return { version, channel: null, newerChannel: null };
   },
   /** Codex's own `account/read` through the app-server; the rule application launch readiness has always used. */
   async readSignIn(_executable, cwd, options = {}): Promise<SignInReading> {

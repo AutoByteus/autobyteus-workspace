@@ -1,13 +1,29 @@
 import { describe, expect, it, vi } from "vitest";
 import { AgentRuntimeError } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
+import { UpdateNotificationService } from "../../../../src/update-notifications/services/update-notification-service.js";
 import { runtimeUpdateSource } from "../../../../src/update-notifications/services/runtime-update-source.js";
-import { AGY, build, CLAUDE, CODEX, deferred, GROK, settle } from "./agent-runtime-status-fixtures.js";
+import { AGY, build, CLAUDE, CODEX, deferred, GROK, settle, newest, withNewerChannel } from "./agent-runtime-status-fixtures.js";
 
 const checkedAll = async (h: ReturnType<typeof build>) => { await h.service.checkAll(); await settle(); };
 
 describe("AgentRuntimeStatusService background check (DS-001, REQ-021)", () => {
+  it("shows another channel on the row but creates neither a notification nor an automatic update candidate", async () => {
+    const h = build({ strategies: { [GROK]: { readLatestVersion: async () => withNewerChannel } } });
+    const notifications = new UpdateNotificationService({
+      sources: [], store: { read: async () => [], write: vi.fn() }, publish: vi.fn(), now: () => new Date(),
+    });
+    notifications.setRuntimeSource(runtimeUpdateSource(h.service));
+    await h.service.checkInBackground(GROK);
+    expect(h.row(GROK)).toMatchObject({
+      updateState: "upToDate", latestVersion: "1.0.0", channel: "stable", newerChannel: withNewerChannel.newerChannel,
+    });
+    expect(await notifications.listNotifications()).toEqual([]);
+    expect(await notifications.listAutomationCandidates("AGENT_RUNTIME", 0)).toEqual([]);
+    expect(h.processes).toHaveLength(0);
+  });
+
   it("reads installed and newest versions only, never the sign-in, and announces when done", async () => {
-    const h = build({ strategies: { [CODEX]: { readLatestVersion: vi.fn(async () => "1.2.0") } } });
+    const h = build({ strategies: { [CODEX]: { readLatestVersion: vi.fn(async () => newest("1.2.0")) } } });
     const listener = vi.fn();
     h.service.setUpdateStateListener(listener);
     await h.service.checkInBackground(CODEX);
@@ -100,7 +116,7 @@ describe("AgentRuntimeStatusService runUpdate (REQ-022)", () => {
 describe("runtime update source for the notifications (AR-005)", () => {
   it("maps each runtime's facts: not checked keeps the record, not installed drops it, a failed check keeps the known latest unknown", async () => {
     const h = build({ strategies: {
-      [CODEX]: { readLatestVersion: vi.fn(async () => "1.4.0") },
+      [CODEX]: { readLatestVersion: vi.fn(async () => newest("1.4.0")) },
       [CLAUDE]: { readLatestVersion: vi.fn(async () => { throw new Error("offline"); }) },
       [AGY]: { readVersion: vi.fn(async () => null) },
     } });

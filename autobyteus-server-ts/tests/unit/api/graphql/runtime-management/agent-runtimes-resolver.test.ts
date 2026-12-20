@@ -26,7 +26,7 @@ const strategy = (runtimeKind: AgentRuntimeKind, version: string | null): AgentR
   installInstructionsUrl: `https://install.example/${runtimeKind}`,
   resolveExecutable: () => `/usr/local/bin/${runtimeKind}`,
   readVersion: async () => version,
-  readLatestVersion: async () => "2.0.0",
+  readLatestVersion: async () => ({ version: "2.0.0", channel: null, newerChannel: null }),
   readSignIn: async () => ({ state: "signedIn" }),
   readUsageLimits: async () => ({ state: "not_reported" }),
   updateArgv: (executable) => [executable, "update"],
@@ -64,7 +64,7 @@ describe("AgentRuntimesResolver", () => {
     const [codex, grok] = resolver.agentRuntimes();
     expect(codex).toMatchObject({
       runtimeKind: "codex_app_server", installed: true, installedVersion: "1.0.0",
-      updates: { state: "UPDATE_AVAILABLE", latestVersion: "2.0.0" },
+      updates: { state: "UPDATE_AVAILABLE", latestVersion: "2.0.0", channel: null, newerChannel: null },
       account: { state: "SIGNED_OUT" }, signInRoute: "BROWSER", runningAgentCount: 0, operation: null,
     });
     expect(grok).toMatchObject({
@@ -112,7 +112,7 @@ describe("AgentRuntimesResolver on node installs (autobyteus-344 C-7)", () => {
   it("maps previous and skipped versions and the USE_PREVIOUS operation; refuses without a previous copy", async () => {
     let settle!: (outcome: RuntimeInstallOutcome) => void;
     const installer: AgentRuntimeInstaller = {
-      readNewestVersion: async () => "2.0.0",
+      readNewestVersion: async () => ({ version: "2.0.0", channel: null, newerChannel: null }),
       startUpdate: () => { throw new Error("not used"); },
       startInstall: () => null,
       startUsePrevious: () => ({

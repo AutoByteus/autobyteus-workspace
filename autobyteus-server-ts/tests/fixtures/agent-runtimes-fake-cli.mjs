@@ -11,6 +11,7 @@
 //   codex-update-to              version `codex update` installs (default 0.163.0)
 //   claude-update                upToDate (exit 0, version unchanged) | fail   (default upToDate)
 //   agy-update                   fail (exit 1, coloured error) | succeed        (default fail)
+//   grok-channel                 stable | alpha | none (default none; opt in only with vendor sources stubbed)
 //   grok-latest                  latest version `grok update --check --json` reports (default = installed)
 //   <codex|grok>-login           write `complete` to let a waiting login finish signed in
 //   codex-models                 comma-separated model ids for app-server `model/list` (default gpt-5.6-luna)
@@ -274,7 +275,8 @@ const main = async () => {
     }
     if (joined === "update --check --json") {
       const latest = state("grok-latest", version());
-      return out(`${JSON.stringify({ currentVersion: version(), latestVersion: latest, updateAvailable: latest !== version(), installer: "internal", channel: "stable", autoUpdate: null, error: null })}\n`);
+      const channel = state("grok-channel", "none");
+      return out(`${JSON.stringify({ currentVersion: version(), latestVersion: latest, updateAvailable: latest !== version(), installer: "internal", channel: channel === "none" ? undefined : channel, autoUpdate: null, error: null })}\n`);
     }
     if (joined === "login --oauth") {
       recordPid("login");

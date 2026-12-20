@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { AgentRuntimeInstaller, RuntimeInstallOperation, RuntimeInstallOutcome } from "./agent-runtime-installer.js";
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
+import type { NewestVersionReading } from "./agent-runtime-types.js";
 import { OPERATION_TIMEOUT_MS, RuntimeProcessOperation } from "./runtime-process-operation.js";
 import { compareRuntimeVersions } from "./runtime-version.js";
 
@@ -18,7 +19,7 @@ export class UserInstalls implements AgentRuntimeInstaller {
     private readonly createProcess: CreateRuntimeProcess = (argv, options) => new RuntimeProcessOperation(argv, options),
   ) {}
 
-  readNewestVersion(strategy: AgentRuntimeStrategy, executable: string): Promise<string> {
+  readNewestVersion(strategy: AgentRuntimeStrategy, executable: string): Promise<NewestVersionReading> {
     return strategy.readLatestVersion(executable);
   }
 

@@ -108,7 +108,9 @@ const createFakes = async ownedRoot => {
   for (const dir of [binDir, stateDir, path.join(stateDir, 'claude-config')]) await fs.mkdir(dir, { recursive: true });
   for (const name of ['codex', 'claude', 'agy', 'grok']) await fs.symlink(fakeCli, path.join(binDir, name));
   const sourcesFile = path.join(stateDir, 'vendor-sources.json');
+  await fs.writeFile(path.join(stateDir, 'grok-channel'), 'stable');
   const sources = {
+    grok: { status: 200, body: '2.0.25' },
     codex: { status: 200, body: 'rust-v0.163.0' },
     claude: { status: 503, body: 'Service Unavailable' },
     antigravity: { status: 200, body: JSON.stringify({ version: '1.4.3' }), delayMs: 6000 },

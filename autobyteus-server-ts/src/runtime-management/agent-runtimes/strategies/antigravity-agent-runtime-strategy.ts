@@ -37,7 +37,7 @@ export const createAntigravityAgentRuntimeStrategy = (): AgentRuntimeStrategy =>
     const manifest = JSON.parse(await fetchRuntimeSource(url)) as { version?: unknown };
     const version = typeof manifest.version === "string" ? extractRuntimeVersion(manifest.version) : null;
     if (!version) throw new Error("Antigravity manifest has no version.");
-    return version;
+    return { version, channel: null, newerChannel: null };
   },
   /** `agy models` through model discovery, which already classifies the signed-out answer. */
   async readSignIn(_executable, _cwd, options = {}): Promise<SignInReading> {

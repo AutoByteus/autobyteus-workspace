@@ -1,5 +1,5 @@
 import type { ReadDeadline } from "../read-deadline.js";
-import type { AgentRuntimeKind, AgentRuntimeSignInRoute } from "./agent-runtime-types.js";
+import type { AgentRuntimeKind, AgentRuntimeSignInRoute, NewestVersionReading } from "./agent-runtime-types.js";
 import type { SignInReading } from "./agent-runtime-sign-in-reader.js";
 import type { UsageLimitsReading } from "./usage-limits/usage-limits-reading.js";
 
@@ -26,8 +26,8 @@ export interface AgentRuntimeStrategy {
   resolveExecutable(): string;
   /** The installed full version (`x.y.z` and any prerelease), read fresh; null when the runtime cannot be run (not installed). */
   readVersion(executable: string, options?: RuntimeReadOptions): Promise<string | null>;
-  /** The newest full version from the vendor's own source (DEC-002); throws when it cannot be read. */
-  readLatestVersion(executable: string): Promise<string>;
+  /** Throws if the vendor's own newest version is unreadable, not if another channel is unavailable. */
+  readLatestVersion(executable: string): Promise<NewestVersionReading>;
   /** The runtime's own sign-in report; never reads credentials. */
   readSignIn(executable: string, cwd: string, options?: RuntimeReadOptions): Promise<SignInReading>;
   /**

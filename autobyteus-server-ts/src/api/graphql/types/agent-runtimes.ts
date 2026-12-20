@@ -37,9 +37,19 @@ registerEnumType(AgentRuntimeInstallModeKind, { name: "AgentRuntimeInstallMode" 
 registerEnumType(AgentRuntimeSkipReason, { name: "AgentRuntimeSkipReason" });
 
 @ObjectType()
+export class AgentRuntimeNewerChannel {
+  @Field(() => String) channel!: string;
+  @Field(() => String) version!: string;
+  @Field(() => String) switchCommand!: string;
+  @Field(() => String) infoUrl!: string;
+}
+
+@ObjectType()
 export class AgentRuntimeUpdates {
   @Field(() => AgentRuntimeUpdateStateKind) state!: AgentRuntimeUpdateStateKind;
   @Field(() => String, { nullable: true }) latestVersion!: string | null;
+  @Field(() => String, { nullable: true }) channel!: string | null;
+  @Field(() => AgentRuntimeNewerChannel, { nullable: true }) newerChannel!: AgentRuntimeNewerChannel | null;
 }
 
 @ObjectType()
@@ -129,7 +139,12 @@ const toAgentRuntime = (status: AgentRuntimeStatus): AgentRuntime => ({
   runtimeKind: status.runtimeKind,
   installed: status.installed,
   installedVersion: status.installedVersion,
-  updates: { state: UPDATE_STATES[status.updateState], latestVersion: status.latestVersion },
+  updates: {
+    state: UPDATE_STATES[status.updateState],
+    latestVersion: status.latestVersion,
+    channel: status.channel,
+    newerChannel: status.newerChannel,
+  },
   previousVersion: status.previousVersion,
   skippedVersion: status.skippedVersion && {
     version: status.skippedVersion.version,

@@ -4,7 +4,7 @@ import type { AgentRuntimeSignInReader, SignInReading } from "./agent-runtime-si
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
 import type {
   AgentRuntimeAccountState, AgentRuntimeKind, AgentRuntimeOperation, AgentRuntimeStatus, AgentRuntimeUpdateState,
-  RuntimeSkippedVersion, RuntimeUpdateRefusal, RuntimeUpdateResult, RuntimeUpdateState,
+  RuntimeNewerChannel, RuntimeSkippedVersion, RuntimeUpdateRefusal, RuntimeUpdateResult, RuntimeUpdateState,
 } from "./agent-runtime-types.js";
 import { OPERATION_TIMEOUT_MS, RuntimeProcessOperation } from "./runtime-process-operation.js";
 import { compareRuntimeVersions } from "./runtime-version.js";
@@ -49,6 +49,8 @@ type Row = {
   installedVersion: string | null;
   updateState: AgentRuntimeUpdateState;
   latestVersion: string | null;
+  channel: string | null;
+  newerChannel: RuntimeNewerChannel | null;
   accountState: AgentRuntimeAccountState;
   operation: AgentRuntimeOperation | null;
   /** The running operation's work: a sign-in process or an installer operation. */
@@ -102,6 +104,8 @@ export class AgentRuntimeStatusService {
       installedVersion: null,
       updateState: "notChecked",
       latestVersion: null,
+      channel: null,
+      newerChannel: null,
       accountState: "notApplicable",
       operation: null,
       work: null,
@@ -135,6 +139,8 @@ export class AgentRuntimeStatusService {
         installedVersion: row.installedVersion,
         updateState: row.updateState,
         latestVersion: row.latestVersion,
+        channel: row.channel,
+        newerChannel: row.newerChannel,
         previousVersion: copies?.previousVersion ?? null,
         skippedVersion: copies?.skipped ?? null,
         accountState: row.accountState,
@@ -214,19 +220,11 @@ export class AgentRuntimeStatusService {
     if (!current()) return;
     row.installedVersion = version;
     row.installed = version !== null;
-    if (!row.installed || !executable) {
+    if (version === null || !executable) {
       this.markNotInstalled(row);
     } else {
-      try {
-        const latest = await this.dependencies.installer.readNewestVersion(row.strategy, executable);
-        if (!current()) return;
-        row.latestVersion = latest;
-        row.updateState = compareRuntimeVersions(latest, version!) > 0 ? "updateAvailable" : "upToDate";
-      } catch {
-        if (!current()) return;
-        row.latestVersion = null;
-        row.updateState = "checkFailed";
-      }
+      await this.checkNewest(row, executable, version, current);
+      if (!current()) return;
     }
     this.finishCheck(row);
   }
@@ -316,26 +314,34 @@ export class AgentRuntimeStatusService {
     if (!current()) return;
     row.installedVersion = version;
     row.installed = version !== null;
-    if (!row.installed || !executable) {
+    if (version === null || !executable) {
       this.markNotInstalled(row);
       this.finishCheck(row);
       return;
     }
-    const installedVersion = row.installedVersion!;
-    const latest = this.dependencies.installer.readNewestVersion(row.strategy, executable).then((version) => {
-      if (!current()) return;
-      row.latestVersion = version;
-      row.updateState = compareRuntimeVersions(version, installedVersion) > 0 ? "updateAvailable" : "upToDate";
-    }, () => {
-      if (!current()) return;
-      row.latestVersion = null;
-      row.updateState = "checkFailed";
-    });
+    const latest = this.checkNewest(row, executable, version, current);
     const account = this.readSignIn(row).then((reading) => {
       if (current()) row.accountState = accountStateOf(reading);
     });
     // The installed version is known: the caller settles now; the rest finishes on its own.
     void Promise.all([latest, account]).then(() => { if (current()) this.finishCheck(row); });
+  }
+
+  private async checkNewest(row: Row, executable: string, installedVersion: string, current: () => boolean): Promise<void> {
+    try {
+      const reading = await this.dependencies.installer.readNewestVersion(row.strategy, executable);
+      if (!current()) return;
+      row.updateState = compareRuntimeVersions(reading.version, installedVersion) > 0 ? "updateAvailable" : "upToDate";
+      row.latestVersion = reading.version;
+      row.channel = reading.channel;
+      row.newerChannel = reading.newerChannel;
+    } catch {
+      if (!current()) return;
+      row.updateState = "checkFailed";
+      row.latestVersion = null;
+      row.channel = null;
+      row.newerChannel = null;
+    }
   }
 
   /** The runtime's executable and installed version; the version is null when it cannot be read. */
@@ -362,6 +368,8 @@ export class AgentRuntimeStatusService {
   private markNotInstalled(row: Row): void {
     row.updateState = "notChecked";
     row.latestVersion = null;
+    row.channel = null;
+    row.newerChannel = null;
     row.accountState = "notApplicable";
     if (row.operation?.state === "running") return;
     const operation = this.dependencies.installer.startInstall(row.strategy);
