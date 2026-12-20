@@ -2,6 +2,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentDefinition } from "../../../../../src/agent-definition/domain/models.js";
 import { AgentRun } from "../../../../../src/agent-execution/domain/agent-run.js";
+import { PendingSystemInstructionEvent } from "../../../../../src/agent-execution/events/pending-system-instruction-event.js";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunContext } from "../../../../../src/agent-execution/domain/agent-run-context.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-execution/domain/agent-run-event.js";
@@ -168,6 +169,27 @@ describe("ACP: a message meeting a turn the agent started on its own (autobyteus
     expect(textOf(t.delivered, agentTurnId)).toMatch(/ANSWER-ONE[\s\S]*ANSWER-TWO/);
     expect(t.backend.inputCapabilities.activeTurnAppend).toBe("unsupported");
     expect([...first, ...second].some((fact) => fact.kind === "failed")).toBe(false);
+  });
+
+  it("also reclaims a start if the agent wakes while the backend awaits instruction publication", async () => {
+    const t = await startRun([...ownTurn(), ...inputTurn(99, "dc4dff41-349b-458e-9974-d346d74e6c11", "ANSWER")]);
+    const publish = PendingSystemInstructionEvent.prototype.publishOnce;
+    vi.spyOn(PendingSystemInstructionEvent.prototype, "publishOnce").mockImplementationOnce(async function (
+      this: PendingSystemInstructionEvent, runId, listeners,
+    ) {
+      await publish.call(this, runId, listeners);
+      await t.connection().extension("_test/begin_own_turn", {});
+      await waitFor(() => t.ownTurnId() !== "");
+    });
+    const first = await t.post("during start");
+    await waitFor(() => t.dispatches.length >= 1);
+    expect(t.dispatches[0]).toMatchObject({ kind: "start_turn", result: { forwarded: false, undeliveredRetryAsStart: true } });
+    await waitFor(() => t.sent.length === 1);
+    const turn = t.ownTurnId();
+    await t.connection().extension("_test/end_own_turn", {});
+    await waitFor(() => first.some((fact) => fact.kind === "completed"));
+    expect(forwardedTurnOf(first)).toBe(turn);
+    expect(textOf(t.delivered, turn)).toContain("ANSWER");
   });
 
   it("reclaims an append as a start when the targeted turn ends before dispatch", async () => {
