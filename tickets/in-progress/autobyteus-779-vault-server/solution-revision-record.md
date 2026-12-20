@@ -364,3 +364,8 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 - Cause in the design: SR-032 to SR-034 traced sources one by one. Now one rule sits at the application boundary, and the key problem travels in three forms: on events (SR-034), on errors (`keyProblem` on the error or in its `cause` chain, `keyProblemOfError`), on refusal results (optional `keyProblem`, `AgentOperationResult` included).
 - Owners: `key-problem.ts` for all texts and `keyProblemOfError`; the member start (`configured-agent-execution-*`) adds the problem to its result and card; every application-facing place in `application-orchestration/services/` applies `applicationErrorText`. Intended behavior unchanged; owners keep the full text.
 - Review (SR-035): ARCH-REV-007 Pass, 9.95. AR-014 (Low): the application's REJECTED disposition is made in `application-platform/execution/application-execution-scope.ts` (`mapInputDisposition`). Implementation carries `keyProblem` through it and lists it; no design change. Note: the error carrier needs `cause` kept; `ApplicationAgentTargetError` and `describeActivationFailure` are named in the rows and the test. The reviewer handed off to `/implementation_engineer`.
+
+## Evidence decision DEC-043 (2026-12-20)
+
+- Trigger: `/api_e2e_engineer`, API-08f (cf2bda28d2): AC-015 Claude tool turn stopped by the Anthropic account's spending limit.
+- Decision: accept the gap for the beta; rerun after the reset (FU-006). Requirements and design unchanged. Decided by the Solution Designer within the direction; the founder informed. Route: Evidence Decision to `/api_e2e_engineer`.
