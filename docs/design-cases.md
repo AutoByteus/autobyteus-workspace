@@ -796,3 +796,12 @@ Principle 11 (dependency direction; list every planned edge).
 - **What it missed:** the left-out edge made the new folder reach back up into `llm/`, which already sits in a depth-3 cyclic group of `autobyteus-ts`; the architecture reviewer ran the module-cycles checker on a simulation of the planned imports and the group grew from 9 to 10 members. Moving the type down to the folder that applies it: no finding.
 - **The fix (SR-004):** the type lives in `llm/utils/image-fit/image-send-limits.ts`; the Claude value stays with the Claude rows; the sanitizer's model input is a structural type, so it needs no edge to `models.ts`; the design lists every planned import, type-only ones included, and names `pnpm check:module-cycles` as the check.
 - **Notice it by:** when a new low-level folder needs a type, put the type in that folder and let the higher modules import it, not the other way round. List type-only imports in the dependency table: the cycle checker counts them.
+
+### Case 61: A Version Offered That Nobody Had Run (autobyteus-882, SR-006)
+
+Principle 1 (trace through the real dependency); see also Case 21.
+
+- **The design said (SR-004):** the Agent Runtimes page offers **Switch to 2.0.25** for Grok, a new major version. "Agent runs on Grok 2.x" were listed as out of scope, with a follow-up.
+- **What it missed:** offering a version says that AutoByteus works with it. No agent could start on Grok 2.x, because AutoByteus waited for a message that 2.x no longer sends. Every automated test passed: the fake Grok always sent that message. The release smoke check found it, after the merge.
+- **The fix (SR-006, SR-007):** agents run on the real Grok 1.x and 2.x in a test before the merge, with a local server playing the model, so no account is needed. The readiness fact comes from AutoByteus's own tool server.
+- **Notice it by:** when a change offers, installs or recommends another version of a dependency, walk the use cases on that version with the real program first. When "works with it" is out of scope, the offer is out of scope too. Ask of each fake: which real version says this, and is it the one we offer?

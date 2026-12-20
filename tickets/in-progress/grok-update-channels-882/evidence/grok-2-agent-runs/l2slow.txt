@@ -1,0 +1,10 @@
+2.79   MCP POST initialize 2025-11-25
+2.80   MCP POST notifications/initialized 
+2.81   MCP GET  
+2.81   MCP POST tools/list 
+2.81 session/new ok
+2.83 _x.ai/mcp_initialized {"keys":["sessionId"],"ours":false}
+3.33 LIST 100 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready"}}
+4.06 LIST 101 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready"}}
+7.01 LIST 102 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready"}}
+10.51 LIST 103 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready"}}

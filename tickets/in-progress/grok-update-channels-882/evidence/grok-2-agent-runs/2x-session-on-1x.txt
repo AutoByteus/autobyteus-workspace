@@ -1,0 +1,7 @@
+# 2.0.25 session opened on 1.0.116 (local stand-in model, throwaway home, no account)
+0.307   MODEL GET /v1/models model undefined stream undefined tools 0 ours [] mentions echo false
+0.363   MODEL GET /v1/api-key model undefined stream undefined tools 0 ours [] mentions echo false
+0.371 initialize ok ["xai.api_key","grok.com"]
+0.378 . _x.ai/mcp/servers_updated 
+0.381 session open {"code":-32603,"message":"Path not found.","data":{"detail":"No such file or directory (os error 2)","code":"FS_NOT_FOUND"}}
+0.388 SESSION <id>

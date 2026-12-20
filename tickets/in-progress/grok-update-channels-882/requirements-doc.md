@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-005`
+- Current solution revision ID: `SR-006`
 - Package identifier: `grok-update-channels-882`
 - Request / ticket: Task autobyteus-882
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -15,7 +15,13 @@
   click update. That's it." The rest was approved as SR-001 by the Solution Designer within the direction, user informed
   The beta release (SR-005): `User`, 2026-12-20: "please write in the requirements that we need to release a new beta for
   this and check it."
-- Exact approved requirements baseline: SR-005
+- **Second part, Grok 2.x agent runs (SR-006): `User`, 2026-12-20,** in the same conversation: "Ok, ok, then we do the fix
+  in this ticket. […] You do analysis and update the design. Yeah, increase the scope of this ticket." The tests before the
+  merge: "why in the testing phase it's not found. Increase your writing requirements such as the testing must include
+  that." The Task's description carries the same decision and the list to verify. Details within it: the Solution Designer
+- Exact approved requirements baseline: SR-006
+- State of the parts: the first part (UC-001 to UC-011) is built, validated and merged to `personal`. The second part
+  (UC-013 to UC-024) is what is built now. The beta (UC-012) waits for it
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -28,6 +34,15 @@
 - Observable success: with Grok 1.x on `stable`, the row reads "Up to date on the stable channel", below it "Version
   2.0.25 is on the unified channel.", and has the button **Switch to 2.0.25**. One click switches. Nothing switches
   without that click.
+
+### Second part: Grok 2.x agent runs
+
+- Problem: no AutoByteus agent starts on Grok 2.x. Each start ends after 15 seconds with `ACP_MCP_SERVER_NOT_READY`.
+  The new button **Switch to 2.0.25** moves users to exactly that version. Grok 2.x also differs in smaller ways that would
+  lose a conversation's instructions, the chosen reasoning effort, the token counts and the usage limits ([cause](investigation-notes.md#grok-2x-agent-runs)).
+- Desired outcome: an agent behaves on Grok 2.x as on Grok 1.x, and 1.x keeps working as it does.
+- Our tests did not find it, because none of them ran an agent on a real Grok 2.x. From now on a version that AutoByteus
+  offers must have run AutoByteus agents before the change that offers it is merged.
 
 ## Use Cases
 
@@ -47,12 +62,28 @@ Shared evidence: [investigation notes](investigation-notes.md). All are supporte
 | UC-009 | User | Codex, Claude, Antigravity, DeepSeek Harness rows | As today | As today | Passing through | The same | Same as current |
 | UC-010 | User | Opens the page of another node whose user installs Grok there | As UC-001 and UC-002, without the button: that window can't update there either | UC-005 | Changed | "Up to date" | The note gives the command to run on that node's computer |
 | UC-011 | User | Presses Switch to <version> on the Grok row, on the desktop's own node | The row shows the running command and its latest line, then "Switched from X to Y."; the row is checked again and follows the new channel | Grok refuses or fails (not signed in, not allowed by the organization, no network): "Couldn't switch. Version X is unchanged." with Grok's own message; the button is there to try again. Agents of that runtime are running: the button can't be pressed and the reason shows. Another operation runs on the row: refused | New | No current supported behavior; the user runs the command in a terminal | As described |
+| UC-013 | User | Starts a new agent on Grok 2.x | The agent starts, has its AutoByteus tools and its instructions, and answers | UC-017 | New | Fails after 15 s | As described |
+| UC-014 | User, Agent | A Team or Org member, or a delegated task agent, starts on Grok 2.x | As UC-013, with its team tools | UC-017 | New | Fails after 15 s | As described |
+| UC-015 | User | Restores a conversation, or continues one whose tools changed, on the Grok version that made it | It continues with its history, tools and instructions | UC-017; a conversation Grok no longer has: as today | Changed on 2.x | 1.x works; 2.x fails after 15 s | Works on both |
+| UC-016 | User | Continues, on Grok 2.x, a conversation made on Grok 1.x (after Switch) | The same as UC-015; nothing is lost | UC-017 | New | Fails after 15 s; its instructions would be lost | As described |
+| UC-017 | System | Grok can't read AutoByteus's tools, or ends while starting | The start fails within 15 s of the opened session and says why. An agent never runs without its tools | - | Changed | 1.x: fails. 2.x: always fails | Both fail only when the tools really weren't read |
+| UC-018 | User | Works with an agent on Grok 2.x: tool calls, approve or deny, stop, a background command that ends later, compaction | As on Grok 1.x | As on 1.x | New | Not reachable | As described |
+| UC-019 | User | Looks at the token usage of a Grok run | Every finished turn's tokens are counted once | A stopped turn for which Grok reports nothing is not counted, as today | Changed on 2.x | On 2.x only zeros would be recorded | Right totals on both |
+| UC-020 | User | Looks at Grok's usage limits (Settings, Model Routing) on 2.x | The same facts as on 1.x: how much is left and when it resets | Not readable: the row says so, as today for any runtime. Never a guessed number | Changed on 2.x | "Could not be read" | As described |
+| UC-021 | User | Runs Grok agents on a node whose provider keys are relayed | As UC-013, with either Grok version installed there | UC-017 | Changed on 2.x | 2.x fails after 15 s | Works |
+| UC-022 | User | Everything on Grok 1.x | As today | As today | Passing through | Works | Same as current |
+| UC-023 | User | DeepSeek Harness agents, which share the agent connection code | As today | As today | Passing through | Works | Same as current |
+| UC-024 | Operational | A change that offers a runtime version, or touches how agents run on Grok, is prepared for merge and for release | Real agents ran on the real Grok versions before the merge, and again before the tag | A failing check: no merge, no tag | New | Only fakes and the release smoke check with the one installed version | As described |
+
+A conversation made on 2.x can't be opened on 1.x after going back. Grok 1.x answers that it does not have it, and the
+existing lost-conversation handling applies. That is Grok's own limit.
 
 ### Rejected Or Unclear Scenarios
 
 | Scenario | Validity | Why It Is Not A Use Case | Evidence |
 | --- | --- | --- | --- |
 | Claude on its `stable` channel gets such a note | Not a defect | That channel applies only to a user who set it; Claude's default is the newest | Investigation, "The same defect in the other runtimes?" |
+| Automatically going back to 1.x when 2.x fails | Not supported | AutoByteus never switches by itself (REQ-004) | Task |
 | `enterprise` or another channel gets the note | Not supported | Such a channel is chosen by an organization. The row still names it | Vendor docs: an organization needs its admin first |
 
 ## Scope Guardrail
@@ -60,7 +91,9 @@ Shared evidence: [investigation notes](investigation-notes.md). All are supporte
 ### Out Of Scope
 
 - An automatic switch, a switch from a notification, a button that goes back to 1.x, and editing Grok's settings files.
-- Grok 2.x on nodes that install their own runtimes (FU-001), and live agent runs on Grok 2.x (FU-002).
+- Offering Grok 2.x on nodes that install their own runtimes (FU-001). An agent runs there on 2.x if someone installed it.
+- Making use of new Grok 2.x features.
+- Releasing anything from `personal` before this part is merged and its checks passed.
 - Announcing another channel's version in notifications.
 - A stable release, a deployment, and installing the beta on the founder's computer: he updates when he wants.
 
@@ -70,7 +103,7 @@ Shared evidence: [investigation notes](investigation-notes.md). All are supporte
 
 ### Preserved Behavior Boundary
 
-UC-003, UC-004, UC-006, UC-007, UC-008, UC-009. No stored data and no migration.
+UC-003, UC-004, UC-006 to UC-009, UC-022, UC-023. No stored data changes form and there is no migration.
 
 ### Prerequisites
 
@@ -91,8 +124,17 @@ a `Requirement Gap`.
 | REQ-004 | AutoByteus switches a channel only when the user presses the Switch button. Update, automatic updates and notifications keep following the own channel | UC-006, 007 | Must | Deliberate choices stay | - | Task |
 | REQ-005 | Other runtimes' rows, and nodes that install their own runtimes, stay as they are | UC-008, 009 | Must | Scope | - | Task |
 | REQ-007 | Pressing Switch runs the vendor's own switch command once, for that runtime, under the same rules as Update: not while its agents run, not while another operation runs, progress on the row, success only when a newer version then runs, otherwise the vendor's message and the version unchanged | UC-011 | Must | The user wants one click, no terminal | The command needs no input (founder's terminal); its signed-out refusal changes nothing (`Reproduced`) | User, 2026-12-20; DEC-003 |
-| REQ-008 | After the ticket passed its validation and is merged into `personal`, a new **beta** that contains it is released as `RELEASE.md` describes, and the published beta is checked. Not a stable release | UC-012 | Must | The user wants the change in a beta | N/A | User, 2026-12-20; DEC-008 |
+| REQ-008 | After **both parts** passed their validation and are merged into `personal`, one new **beta** that contains them is released as `RELEASE.md` describes, and the published beta is checked. Until then nothing is released from `personal`. Not a stable release | UC-012 | Must | The user wants the change in a beta | N/A | User, 2026-12-20; DEC-008 |
 | REQ-006 | The new texts exist in English and Chinese, and the documents explain the channel, the note and the switch, including that the switch needs a signed-in account | UC-001, 002, 010 | Must | Project convention | - | Task ("explain cause") |
+| REQ-009 | An agent on Grok, 1.x or 2.x, counts as started only when Grok has read AutoByteus's tool list. AutoByteus decides this from what its own tool server saw, not from a Grok message | UC-013 to 016, 021, 022 | Must | It is the only fact that is right on both versions; Grok's messages are missing or wrong | `Reproduced` on both versions, tools reachable, unreachable and slow | Task; DEC-010 |
+| REQ-010 | When Grok has not read the list 15 s after the session opened, or ends before, the start fails with a message that Grok did not load its AutoByteus tools | UC-017 | Must | An agent without its tools looks fine and does the wrong thing | `Reproduced` | Task |
+| REQ-011 | A restored or continued conversation keeps the agent's instructions and its tool-approval setting, also across the change from 1.x to 2.x | UC-015, 016 | Must | Otherwise the agent silently loses its role | `Reproduced`: lost without, kept with | Task ("restored sessions") |
+| REQ-012 | On Grok 2.x, tool calls and their results, approve and deny, stop, turns Grok starts itself, skills, switched-off Grok tools and compaction behave and show as on 1.x | UC-018 | Must | The user must not notice the version | `Reproduced` with a local model | Task |
+| REQ-017 | The model and the reasoning effort chosen for a run apply on both Grok versions, for new and restored conversations | UC-013 to 016, 022 | Must | 2.x ignores the effort as AutoByteus gives it today, and only prints a warning | `Reproduced`: ignored today, applied through the session option on both versions | Task ("compatibility"); found in this investigation |
+| REQ-013 | Each finished Grok turn's tokens are recorded once, with the numbers Grok reports for it. On 1.x nothing changes. Where Grok 2.x reports only the turn's total, the total is recorded, and no number of model calls or context fill is claimed | UC-019 | Must | Zeros would be wrong usage and cost | `Reproduced`: per-call zeros, right totals | Within the direction; DEC-011 |
+| REQ-014 | On Grok 2.x the usage limits are read with the question 2.x answers. An answer AutoByteus does not recognise shows as "could not be read", never as a number | UC-020 | Must | Task names usage limits | The question exists; its answer for a signed-in plan is not seen yet (DEC-013) | Task |
+| REQ-015 | **Before this ticket is merged, real AutoByteus agents run on the real Grok 1.x and the real Grok 2.x**, the newest of each line AutoByteus offers, in an automated test that stays in the repository. It needs no account: the test plays the model. A fake Grok is no proof that a Grok version works. `TESTING.md` gets the general rule: a runtime version that AutoByteus offers to install or switch to has run AutoByteus agents before the change is merged | UC-024, and through it UC-013 to 019, 021, 022 | Must | The user asked why testing missed it; it was left to the last check before the release | `Reproduced`: both real versions run whole turns against a local model | User, 2026-12-20; DEC-012 |
+| REQ-016 | The release smoke check covers Grok 1.x and Grok 2.x, and names the version of each row | UC-024, 012 | Must | It ran only the version that happened to be installed | - | Task |
 
 ## Acceptance Criteria
 
@@ -113,10 +155,26 @@ a `Requirement Gap`.
 | AC-013 | REQ-007 | UC-011 | Agents of that runtime run; or an update, switch or sign-in runs on the row; or no newer channel is known | Nothing starts. With agents: the button is disabled with "Switch unavailable while N agents are running." | The server refuses too, whatever the page shows | Server unit, page test |
 | AC-015 | REQ-008 | UC-012 | The change is merged and the release guide's checks pass | A new beta is published from a state that contains this ticket, with the checks and artifacts `RELEASE.md` names | A failed check or job is handled as the guide says; the result names what is missing | Release report |
 | AC-016 | REQ-008 | UC-012 | The beta is published | The published macOS app, started with its own throwaway data and home and a Grok 1.x there, shows "Up to date on the stable channel", the note and the Switch button | If that start is not possible safely, the result says so and shows that the released code contains the change | Check of the downloaded beta, never over the founder's installed app, data or `~/.grok` |
+| AC-017 | REQ-009, 015 | UC-013 | A new agent on real Grok 1.x and on real Grok 2.x | It starts, its first request to the model offers the AutoByteus tools and holds the instructions, it calls one AutoByteus tool and answers | - | E2E on both real versions |
+| AC-018 | REQ-009, 015 | UC-014 | A Team with a Grok member, both versions | The member starts and uses a team tool | - | E2E on both real versions |
+| AC-019 | REQ-009, 011, 015 | UC-015 | Stop and restore on the same version; and a definition change that gives the run a new tool | History, instructions and tools are there; the new tool is there after the next message | A conversation Grok does not have: as today | E2E on both real versions |
+| AC-020 | REQ-011, 015 | UC-016 | A conversation started on real 1.x, restored with real 2.x | The next model request holds the earlier messages and the instructions exactly once | - | E2E |
+| AC-021 | REQ-010, 015 | UC-017 | The tool server can't be reached from Grok | The start fails after 15 s, the message says Grok did not load its AutoByteus tools, no Grok process stays | Grok ends early: fails at once. A late read (under 15 s) still starts | E2E on both real versions; unit for the early end, the late read, and a reopen that must not count the old process's read |
+| AC-022 | REQ-012, 015 | UC-018 | Shell command, file write, file edit, AutoByteus tool; approve one, deny one; stop a running command; a background command that ends after the turn | Names, arguments, results, states and the self-started turn are shown as on 1.x | - | E2E on both real versions |
+| AC-031 | REQ-017, 015 | UC-013, 015, 016 | A run with a model and an effort that are not Grok's defaults, new and restored | The model request names that model and that effort | The model offers no effort levels: none is sent, the run starts | E2E on both real versions; unit |
+| AC-023 | REQ-012 | UC-018 | `/compact` on 2.x, finished and stopped | Compaction shows started and completed, or ended without it; the run goes on | The label may say "automatic" for a manual one (FU-003) | E2E on real 2.x |
+| AC-024 | REQ-013, 015 | UC-019 | Turns with one and with several model calls; a stopped turn; a restore | The run's tokens equal what the model stand-in reported, on both versions; nothing is counted twice; a zero report creates no record | On 2.x no model-call count and no context fill is shown | E2E on both real versions; unit |
+| AC-025 | REQ-014 | UC-020 | Usage limits with 2.x signed in to a plan | Remaining percent and reset time as Grok gives them | No plan, an API key or an unknown answer: the existing "not reported" or "could not be read" texts | Unit with the recorded, cleaned answer; one signed-in read (DEC-013) |
+| AC-026 | REQ-009, 015 | UC-021 | The relayed-node launch with a provider key, both versions | A run starts and a turn goes through the relay | The relay with a login token was never proven with a real account, on 1.x too (known limit of autobyteus-581) | E2E on both real versions with a local relay target |
+| AC-027 | REQ-009 | UC-022, 023 | The existing Grok and DeepSeek Harness tests | Pass; the recorded Grok 1.x behavior is unchanged | - | Existing unit, replay and E2E tests |
+| AC-028 | REQ-015 | UC-024 | The test of REQ-015 runs against the state before the fix | It fails on 2.x with the reported error and passes on 1.x | - | Recorded once by the implementer |
+| AC-029 | REQ-015 | UC-024 | Someone changes what AutoByteus offers, or how Grok agents run | `TESTING.md` holds the rule and the test catalog leads to this test; the fake Grok reads the tool list like the real one and has a 2.x form | - | Review of the documents; catalog guard |
+| AC-030 | REQ-016, 008 | UC-024 | The release smoke check | Rows for Grok 1.x and 2.x with their versions; all pass; at least the installed version runs with its real sign-in | A failing or missing row: no tag | Smoke summary in the release report |
 | AC-014 | REQ-004 | UC-007, 011 | Automatic updates are on and unified is newer | The switch command never runs by itself | - | Server unit |
 
 ## UI, Interaction, And Experience Requirements
 
+- Second part: no new UI; only the failure message of REQ-010 is new text, a server message in English like the one it replaces.
 - Applicable: `Yes`; no separate UI/UX supplement: one button and its texts in an existing row, in its existing style.
   The user asked for the simplest possible UI: no dialog, no link, no command text where the button is.
 - Texts (normative):
@@ -146,7 +204,8 @@ a `Requirement Gap`.
 
 ## Data Continuity And Acceptable Loss
 
-- Persisted or external data affected: `No`.
+- Persisted or external data affected: first part `No`. Second part: token records of Grok 2.x runs get a new value in an
+  existing text field and use an existing scope (`per_turn`). No column, no migration, old records are read as before.
 
 ## External Contracts And Dependencies
 
@@ -155,6 +214,9 @@ a `Requirement Gap`.
 | `grok update --check --json` | `channel` on 1.x, absent on 2.x | Probe | If it disappears: plain "Up to date", as today |
 | `https://x.ai/cli/unified/latest` | Plain version text | Probe; the vendor's own unified config uses this source | If it moves: no note (REQ-003) |
 | `grok update --channel unified` | Switches a signed-in account without asking anything; otherwise refuses and changes nothing | Founder's terminal; probe | A successful switch can't be tested here without an account |
+| Grok reads the MCP tool list (`tools/list`) of each server given at session open and restore | On 1.x and 2.x | Probes | If a later Grok reads it only on first use, the start fails with the clear message, and REQ-015's test shows it before a merge |
+| Grok `_x.ai/account/usage` (2.x), `_x.ai/billing` (1.x) | Usage limits | Probes; 2.x has no `_x.ai/billing` | The 2.x plan answer is not documented |
+| Grok `turn_completed` usage | The turn's total | Probes, fixtures | The real xAI service behind 2.x is not seen yet; the release smoke check shows it at the latest |
 
 ## Supplemental Artifacts
 
@@ -175,12 +237,19 @@ None.
 | DEC-006 | Ask "Are you sure?" first? | No. The label says it, the user asked for one click, and `grok update --legacy-stable` goes back | Solution Designer | Decided |
 | DEC-008 | Release? | The Task allowed none. The user now asks for a beta and for checking it. This approves one beta release for this ticket; no stable release, no change to live data, no paid call | User | Decided |
 | DEC-007 | Command text where there is no button? | Only for another node whose user installs Grok there: that window can't update it either, so it gives the command | Solution Designer | Decided |
+| DEC-009 | Fix Grok 2.x runs here or in a ticket of their own? | Here. The button offers 2.x, so the ticket is complete only when 2.x works | User | Decided |
+| DEC-010 | How does AutoByteus know that Grok has its tools? | Its own tool server sees Grok ask for the list. Rejected: waiting for another Grok message (`mcp_initialized`, `mcp/list` say "ready" even when the server can't be reached), or starting without a check. One rule for both versions, so there is nothing to choose by version | Solution Designer | Decided |
+| DEC-011 | Which token numbers on 2.x? | The turn's total, because 2.x reports zeros per call. The cost estimate takes its price step from the whole turn, so a long turn above 200k tokens can be estimated too high (FU-004). Better than zero | Solution Designer | Decided |
+| DEC-012 | What must testing include? | A real agent run on every Grok line AutoByteus offers, before the merge, without an account. The signed-in check stays in the release smoke check, as the second net and not the first | User | Decided |
+| DEC-013 | May one signed-in check run on the founder's Grok 2.x before the merge? | Recommended: yes. It reads the usage limits (no tokens) and runs one short agent turn (subscription quota). It shows the plan's answer, which nothing else can, and the real token numbers. It changes no setting. Without it: the limits stay "could not be read" on 2.x and become a follow-up, and the first signed-in run is the release smoke check | User | Asked 2026-12-20; a permission for a check, so the work goes on meanwhile |
 | DEC-004 | Hide the note for a user who went back to 1.x on purpose? | No. It only informs, and only on this page. Reading the vendor's private settings to hide it adds a dependency for little | Solution Designer | Decided |
 
 ## Traceability
 
 REQ-001 → AC-001, 003, 004 · REQ-002 → AC-001, 002, 006, 009 · REQ-003 → AC-004, 005 · REQ-004 → AC-002, 007 ·
-REQ-005 → AC-008 · REQ-006 → AC-009, 010 and the documents · REQ-008 → AC-015, 016 · REQ-007 → AC-011, 012, 013 (REQ-004 also → AC-014)
+REQ-005 → AC-008 · REQ-006 → AC-009, 010 and the documents · REQ-008 → AC-015, 016 · REQ-007 → AC-011, 012, 013 (REQ-004 also → AC-014) ·
+REQ-009 → AC-017, 018, 019, 026, 027 · REQ-010 → AC-021 · REQ-011 → AC-019, 020 · REQ-012 → AC-022, 023 · REQ-013 → AC-024 ·
+REQ-014 → AC-025 · REQ-015 → AC-017 to 022, 024, 026, 028, 029, 031 · REQ-016 → AC-030 · REQ-017 → AC-031
 
 ## Readiness Check
 

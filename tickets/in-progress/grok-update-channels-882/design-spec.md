@@ -1,0 +1,366 @@
+# Design Spec
+
+## Solution And Approval Basis
+
+- Current solution revision ID: `SR-007`
+- Approved requirements baseline: SR-006 (user, 2026-12-20, quoted in the requirements)
+- This spec is the second part, Grok 2.x agent runs. The first part (channel status, Switch button) is built and merged;
+  its design is this file at commit `d82f742a4e`, under `tickets/done/grok-update-channels-882/`
+- Behavior-defining supplements: none
+- User approval of the design: `Not required`
+- Design status: `Ready`
+- Investigation notes: [Grok 2.x Agent Runs](investigation-notes.md#grok-2x-agent-runs)
+- Authorities read (2026-12-20): `references/design-principles.md`, root `DESIGN.md`, `docs/design-cases.md` (titles; Cases 3, 4, 21, 45)
+- Conflicts or discrepancies: none
+
+## Current-State Read
+
+Grok and DeepSeek Harness share one ACP layer. `AcpSessionLauncher` starts the process, opens the session and waits for
+readiness; `AcpAgentSession` holds the open session; a profile per agent says what is special. The shared layer names no
+agent (`acp-layer-neutrality.test.ts`). AutoByteus runs its own MCP tool server, with one session per run.
+
+The structure is right. Three facts are taken from the wrong place: "Grok has our tools" from a Grok message, the effort
+from a launch argument, the tokens only from per-call reports.
+
+Paths are under `autobyteus-server-ts/src/`. `ACP/` = `agent-execution/backends/acp/`, `GROK/` = `agent-execution/backends/grok/`,
+`MCP/` = `agent-tools/mcp/`, `RM/` = `runtime-management/`.
+
+## Task Size And Architectural Risk
+
+- Task size: `Medium`. About 18 source files in existing owners and one small new one, plus tests, fixtures and documents.
+- Architectural risk: `High`. Every Grok run starts through the changed step, on 1.x too; the shared layer also serves
+  DeepSeek Harness; the tool server gets a new port; usage records get a new source. A mistake stops all Grok agents or
+  miscounts tokens.
+- Escalation trigger: a need to choose by Grok version, to store something new, or to start a run without the tool check.
+
+## Intended Change
+
+1. A Grok run is ready when AutoByteus's own tool server has answered that run's tool list request.
+2. The session meta (instructions, approval setting) goes with every open, not only the first.
+3. The effort is set through the session option Grok offers.
+4. A Grok turn's total is recorded when Grok gives no per-call numbers.
+5. Usage limits ask the question the installed Grok knows.
+6. Real Grok 1.x and 2.x run AutoByteus agents in a test before the merge.
+
+Nothing here asks which version runs.
+
+## Change Scope
+
+- In scope: UC-013 to UC-022, UC-024.
+- Derived consumers: the fake Groks (both), every test that sets `FAKE_ACP_REPORT_MCP_READY`, the MCP run-session stub, token
+  usage readers of `grok_build` records (UC-019), the two readers of Grok's usage limits (Settings, Model Routing).
+- Deliberately left alone: 1.x per-call usage; tool projection, prompt signals, compaction mapping, sign-in and
+  missing-session rules (all proven on 2.x); DeepSeek Harness behavior; the price calculator; Claude, Codex, Antigravity.
+- Follow-ups: FU-001, FU-003, FU-004.
+
+## Terminology
+
+**Tool list read**: the moment AutoByteus's MCP tool server has answered a run's `tools/list`. Code only, no glossary entry.
+
+## Use Cases And Production Paths
+
+| UC ID | Status | Current Path | Target Path | Spine |
+| --- | --- | --- | --- | --- |
+| UC-013, 014 | New | Factory → launcher `open(new)` → wait for a Grok message → fails | The same, waiting for the tool list read | DS-001 |
+| UC-015, 016 | Changed | Restore or reopen → launcher `open(restore)` without meta | The same with the session meta and the effort option | DS-001 |
+| UC-017 | Changed | 15 s, then an error | The same limit; process end ends the wait at once | DS-001, DS-002 |
+| UC-018 | New | Profile's projections | Unchanged code, now reachable | - |
+| UC-019 | Changed | `response_completed` → record | Plus `turn_completed` total when no per-call numbers exist | DS-003 |
+| UC-020 | Changed | Strategy → `_x.ai/billing` | Strategy → the first question Grok knows → its parser | DS-004 |
+| UC-021 | Changed | As UC-013, launch through the relay | The same | DS-001 |
+| UC-022, 023 | Passing through | The same path | Same results; DeepSeek Harness asks for no tool list read and has no meta | DS-001 |
+| UC-024 | New | - | Real-Grok suite; `TESTING.md`, `RELEASE.md` | Testing below |
+
+## Task Design Health Assessment
+
+- Change posture: `Bug Fix`
+- Current design issue found: `Yes`
+- Structural triggers: *a fact taken from a neighbour of its owner* (Design Case 59): whether the tools were read is known by
+  our tool server. *Duplicated control*: the effort has two ways (launch argument, session option). Both resolved here.
+- Root cause classification: `Wrong Owner` for the readiness fact
+- Refactor needed now: `No` beyond the replacement itself. `acp-agent-session.ts` gets smaller.
+
+## Data Contract
+
+In memory, plus one new value in stored token records.
+
+**Tool list read (MCP port, `MCP/agent-tool-mcp-session-authority.ts`):**
+
+```ts
+export interface AgentToolMcpRunToolListReads {
+  /**
+   * Resolves when the run's agent has next been given its tool list. Never rejects: the caller bounds the wait.
+   * Take it before the agent process starts, so the read of an earlier process never counts.
+   */
+  nextToolListRead(runId: string): Promise<void>;
+}
+```
+
+**Profile (`ACP/acp-agent-session-profile.ts`):**
+
+```ts
+/** The `_meta` of every session open (new, load, resume); undefined when the agent takes none. */
+sessionMeta(input: Readonly<{ composedPrompt: string; autoExecuteTools: boolean }>): Record<string, unknown> | undefined;
+/** How long after the session opened the agent may take to read its AutoByteus tools; null: the agent reads them while opening. */
+toolListReadTimeoutMs: number | null;   // Grok 15_000, DeepSeek Harness null
+```
+
+`AcpSessionEffectContext` gains `hasCallUsage: boolean`: an earlier usage effect of this session reported a model call.
+
+**Grok turn record** (`TOKEN_USAGE_UPDATED`), from `turn_completed.usage`:
+
+| Field | Value |
+| --- | --- |
+| `idempotency_key` | `grok_build:<sessionId>:<turnId>:turn:<prompt_id>` |
+| `ingestion_kind`, `usage_scope` | `grok_acp_turn` (new value), `per_turn` (exists) |
+| `reports_model_call`, `call_sequence` | `false`, `null`: no call count, no speed |
+| `input_token_semantic` | `gross_includes_cache` (exists) |
+| `reported_input_tokens`, `reported_output_tokens`, `reported_total_tokens` | `inputTokens`, `outputTokens`, `totalTokens` |
+| `cache_read_input_tokens`, `cache_creation_input_tokens`, `reasoning_output_tokens` | `cachedReadTokens`, `cacheCreationTokens`, `reasoningTokens` |
+| `latest_prompt_tokens` and the context fields | `null`: the total is not one prompt |
+| other identity fields, `raw_usage_json` | As the per-call record |
+
+Rules: a `response_completed` whose input, output and cache counts are all zero creates no record. A turn total creates one only
+when `hasCallUsage` is false and it has a positive token count.
+
+**Usage limits:** `runAcpExtensionRequest(profile, methods, …)` takes the methods in order and returns `{ method, answer }` of the
+first the agent knows (JSON-RPC `-32601` → next one, same process; any other failure → as today).
+
+| `_x.ai/account/usage` `kind` | Reading |
+| --- | --- |
+| `apiKey`, `modelEndpoint`, `noBillingData`, `managedByTeam` | `not_reported` |
+| `planUsage` | One limit "Billing period", as 1.x, from the recorded real answer (DEC-013) |
+| anything else, or a plan answer without the expected fields | `unexpectedUsageAnswer()` |
+
+### Data Contract Validation
+
+| UC ID | Step | Served? |
+| --- | --- | --- |
+| UC-013 to 016, 021 | The read arrives before or after the session answer: the promise is taken before the process starts, so both work | Yes |
+| UC-015 reopen | The old process is gone before the new promise is taken | Yes |
+| UC-017 | Nothing resolves → the session's limit or the process end rejects | Yes |
+| UC-019, 1.x | Per-call numbers come first in each turn, so `hasCallUsage` is true at `turn_completed` | Yes |
+| UC-019, 1.x after a restore, first turn a stopped `/compact` | 1.0.116 sends no usage there | Yes |
+| UC-019, 2.x | Zero report ignored, total recorded; stopped turn has no usage → no record | Yes |
+| UC-023 | No timeout, no meta, no turn total | Yes |
+
+Checked against both real Groks with a local stand-in model (notes). The plan answer is not checked: U-3.
+
+## Persisted Data / State Transition Decision
+
+`No Transition Needed`: one new text value in `ingestion_kind`, whose type is an open string in every reader; `per_turn` and
+`gross_includes_cache` are in use. Old rows are read unchanged. An older AutoByteus reads the new rows through the same general
+path. Grok's own session files are Grok's.
+
+## Data-Flow Spine Inventory
+
+| Spine | Scope | Use Cases | Start | End | Governing Owner |
+| --- | --- | --- | --- | --- | --- |
+| DS-001 | Primary | UC-013 to 017, 021 to 023 | Create, restore or reopen a run | Session ready, or a clear start error | `AcpSessionLauncher` |
+| DS-002 | Bounded local, in DS-001 | UC-017 | Grok's `tools/list` | The launcher's wait ends | `AgentToolsMcpToolListReads` |
+| DS-003 | Return/Event | UC-019 | `turn_completed` | Token record | `AcpAgentSession` (when), Grok profile (what) |
+| DS-004 | Primary | UC-020 | Usage limits read | Row or routing facts | Grok runtime strategy |
+
+**DS-001:** `AcpAgentRunBackendFactory -> AcpSessionLauncher.open -> [nextToolListRead taken] -> AcpAgentProcess -> session/new|load|resume with sessionMeta -> applyConfigSelection (effort) -> session.awaitToolListRead -> ready`
+
+**DS-002:** `Grok -> MCP route -> AgentToolsMcpMethodDispatcher.dispatchToolsList (answered) -> AgentToolsMcpToolListReads.recordRead -> promise`
+
+**DS-003:** `Grok -> AcpAgentSession.onExtNotification -> Grok profile [usage?, prompt_completed] -> applyEffects -> usage record -> turn end`. The usage
+effect stands before `prompt_completed` in the same list, so it lands in its turn, for input turns and for turns Grok starts itself.
+
+**DS-004:** `AvailableAgentRuntimes / Agent Runtimes -> Grok strategy.readUsageLimits -> runAcpExtensionRequest([billing, account/usage]) -> the method's parser`
+
+The wait, in full:
+
+```ts
+// launcher, before the process starts
+const readLimitMs = sessionProfile.toolListReadTimeoutMs;
+const toolListRead = readLimitMs === null ? null : this.deps.toolListReads.nextToolListRead(request.runId);
+// … process, session open, applyConfigSelection …
+if (toolListRead && readLimitMs !== null) await session.awaitToolListRead(toolListRead, readLimitMs);
+```
+
+`awaitToolListRead` ends with the first of: the read; the limit, counted from now (`ACP_MCP_SERVER_NOT_READY: <agent> did not load its
+AutoByteus tools within 15 seconds.`); the session's teardown with its reason. It clears its timer in all three.
+
+## Ownership Map
+
+```text
+AgentToolsMcpToolListReads (MCP/agent-tools-mcp-tool-list-reads.ts; new, one per host)
+- Decides: nothing; it knows the next read of a session's tool list
+- Holds: at most one pending promise per MCP session
+- Creates: the promise in `next(sessionId)` (an already pending one is returned again)
+- Told by: the dispatcher, after a successful `tools/list` answer; the ledger, when the session is closed (drops it)
+- Does not own: time limits, agents, streams
+
+AcpSessionLauncher (existing, modified)
+- Decides: the order of a start. After: the wait is taken before the process exists
+- Does not own: what a read is (tool server), how long is allowed (profile)
+
+AcpAgentSession (existing, modified)
+- Holds: after, one pending wait it rejects at teardown, instead of the status map and waiter set; and `hasCallUsage`
+- Does not own: any agent's message about tools
+
+Grok profile and call usage (GROK/; existing, modified)
+- Decides: session meta, the effort option, which numbers become a record
+- After: no reading of `_x.ai/mcp/server_status`
+
+Grok runtime strategy (RM/agent-runtimes/strategies/; existing, modified)
+- Decides: which questions Grok may know, and the parser of each
+```
+
+## Off-Spine Concerns And Reuse Check
+
+| Need | Existing holder | Decision |
+| --- | --- | --- |
+| Per-session state of the tool server, dropped with the session | `agent-tools-mcp-session-streams.ts` | Same pattern in a file of its own: streams answer "who listens", this answers "who has read". Nothing is shared but the key |
+| Seeing tool calls | `AgentToolMcpToolExecutionObserver` | Not usable: it reports calls, and an agent may never call |
+| Setting a session option | `configSelection`, used by DeepSeek Harness | Reuse the hook |
+| Turn-scoped token records | `per_turn` (Claude) | Reuse the general path, not Claude's reconciler |
+
+## Ownership Overlap Check
+
+| Pass | Item | Owners | Verdict | What Changes |
+| --- | --- | --- | --- | --- |
+| 1 | "The agent has its tools" | Grok message, tool server | One owner: the tool server | The Grok message is no longer read |
+| 1 | The effort | Launch argument, session option | One owner: the session option, on both versions | The argument and `AcpRunLaunchRequest.reasoningEffort` go (only Grok read it) |
+| 1 | The model | `--model`, session option `model` | One owner: `--model`. Works on both; the restored session keeps its own, as today | None |
+| 1 | Turn tokens | Per call, turn total | Never both in one session: `hasCallUsage` decides in one place | - |
+| 2 | Fake Grok for server tests and for the smoke script's tests | Two files, two languages of use | Separate, as today; both learn to read the tool list | - |
+| 3 | Nothing new | - | - | Settled |
+
+## Dependency Rules
+
+| From | To | Kind |
+| --- | --- | --- |
+| `MCP/agent-tools-mcp-method-dispatcher.ts`, `agent-tool-mcp-session-service.ts`, `scoped-agent-tool-mcp-session-authority.ts`, `agent-tools-mcp-host.ts` | `MCP/agent-tools-mcp-tool-list-reads.ts` | Same folder |
+| `ACP/session/acp-session-launcher.ts`, `ACP/backend/acp-agent-run-backend-factory.ts`, the Grok and DeepSeek Harness factories | `AgentToolMcpRunToolListReads` from `MCP/agent-tool-mcp-session-authority.ts` | Type; the folder edge exists |
+| Grok strategy | `grok-account-usage` parser in `RM/agent-runtimes/usage-limits/grok-usage-limits.ts` | Exists |
+
+Check: `pnpm check:module-cycles`. Forbidden: a Grok name or version in `ACP/` or `MCP/`; the tool server importing agent execution for
+this; a version comparison anywhere in the Grok run path.
+
+## Interface Boundaries
+
+| Interface | Change |
+| --- | --- |
+| `AgentToolMcpRunSessionAuthority` | Also extends `AgentToolMcpRunToolListReads`. Codex and Antigravity keep their narrower ports and see nothing |
+| Scoped authority's `nextToolListRead` | Same guards as `describeForRun`: open authority, and the run belongs to the scope |
+| `AcpAgentSessionProfile` | `newSessionMeta` → `sessionMeta`; `mcpReadiness` → `toolListReadTimeoutMs` |
+| `AcpRunLaunchRequest` | Loses `reasoningEffort` |
+| `runAcpExtensionRequest` | One method → an ordered, non-empty list; returns the method too. One production caller |
+
+## Target File Mapping
+
+| Path | Change | Responsibility |
+| --- | --- | --- |
+| `MCP/agent-tools-mcp-tool-list-reads.ts` | Create | The owner above, about 30 lines |
+| `MCP/agent-tool-mcp-session-authority.ts`, `agent-tool-mcp-session-service.ts`, `scoped-agent-tool-mcp-session-authority.ts` | Modify | The port; run ID → session ID; drop on close (both close paths of the ledger) |
+| `MCP/agent-tools-mcp-method-dispatcher.ts`, `agent-tools-mcp-host.ts` | Modify | Record the read after a successful answer; compose |
+| `ACP/acp-agent-session-profile.ts` | Modify | The contract; `AcpMcpServerStatus`, `mcp_status`, `AcpMcpReadinessRequirement` go |
+| `ACP/session/acp-agent-session.ts` | Modify | One bounded wait; `hasCallUsage`, set when a usage effect with `reports_model_call` is applied |
+| `ACP/session/acp-session-launcher.ts` | Modify | Take the read first; meta on new, load and resume; no effort in the launch |
+| `ACP/backend/acp-agent-run-backend-factory.ts`, `GROK/grok-build-agent-run-backend-factory.ts`, `agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts` | Modify | The port's type; hand it to the launcher |
+| `GROK/grok-build-session-profile.ts` | Modify | Meta, limit, effort option, turn total |
+| `GROK/grok-build-call-usage.ts` | Modify | Ignore an empty call report; build the turn record. Rename to `grok-build-usage.ts`, as it is no longer only calls |
+| `GROK/grok-build-mcp-readiness.ts` | Delete | - |
+| `agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.ts` | Modify | The two renamed members |
+| `RM/acp/acp-agent-launch-profile.ts`, `RM/grok/grok-build-launch-profile.ts` | Modify | No effort in the launch |
+| `RM/acp/acp-discovery-handshake.ts` | Modify | The ordered methods |
+| `RM/agent-runtimes/strategies/grok-agent-runtime-strategy.ts`, `usage-limits/grok-usage-limits.ts` | Modify | Both questions; the second parser |
+| `agent-execution/domain/agent-run-token-usage.ts` | Modify | `"grok_acp_turn"` in the named kinds |
+| `docs/modules/grok_build_runtime.md`, `agent_tools_mcp_server.md`, `token_usage.md`, `agent_runtimes.md` | Modify | Readiness, restore, effort, usage, limits, the two versions |
+| `TESTING.md`, test catalog | Modify | The rule of REQ-015; API/E2E owns the wording |
+| `RELEASE.md`, `scripts/release_smoke.py` and its tests | Modify | REQ-016; delivery owns the wording of the guide |
+| `docs/design-cases.md` | Modify (done) | Case 61 |
+
+## Legacy Removal Policy And Removal Plan
+
+| Item To Remove | Why | Replaced By |
+| --- | --- | --- |
+| Reading `_x.ai/mcp/server_status`, its file, effect, status type, map, waiters and tests | Missing on 2.x; a second source for one fact | The tool list read |
+| `ACP_MCP_SERVER_UNAVAILABLE` | Came from that message. The tool server is ours and local, so this early answer was rare; the 15 s failure covers it | `ACP_MCP_SERVER_NOT_READY` with a clearer text |
+| `--reasoning-effort` in the launch | Does nothing on 2.x | The session option, on both |
+| `FAKE_ACP_REPORT_MCP_READY` | The fake claimed what the real Grok does not say | The fake reads the tool list |
+
+Kept compatibility paths: none. `_x.ai/billing` and `_x.ai/account/usage` are two supported vendor versions, not a legacy path.
+
+## Testing
+
+**The real-Grok suite (REQ-015).** New `autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts`, gate
+`RUN_GROK_VERSIONS_E2E=1`. No account, no quota:
+
+- It installs the newest `stable` and the newest `unified` Grok with the vendor's scripts into two throwaway homes, as
+  `probes/grok-channels-probe.sh` does, and prints both versions. A failed download fails the suite; it never skips a version.
+- The server under test runs under `env -i` with `GROK_BUILD_COMMAND` at that Grok, `XAI_API_KEY` set to an invented value and
+  `GROK_XAI_API_BASE_URL` at the stand-in.
+- The stand-in (`tests/support/`) plays `/v1/models` with effort levels, `/v1/chat/completions` (1.x) and `/v1/responses` (2.x) from a list of
+  scripted answers, and keeps the requests. `probes/grok-2-agent-runs/agent-session-local-model.mjs` and `model-and-effort.mjs` are working starts.
+- Cases: AC-017 to AC-024, AC-026, AC-031, each on both versions; AC-020 goes from one to the other. The team case uses one
+  Grok member; a second scripted runtime is not needed.
+- It is the proof before the merge, required in this ticket's validation, and again before each tag through the smoke check.
+
+**The fakes.** Both fake Groks read the MCP tool list of the session they open, as the real one does, and by default send no
+`server_status`. They get a 2.x form: no `server_status`, zero call report, turn totals. The fixtures' README says from which
+real version each form was taken.
+
+**Unit, named because they are easy to miss:** a read that comes before the session answer; a reopen while an old promise is
+pending; a session closed while waited for; DeepSeek Harness never asks; the usage effect stands before the turn end in a
+turn Grok started itself; `hasCallUsage` survives turns and starts false after a restore.
+
+**The release smoke check (REQ-016).** Today's signed-in Grok rows stay and print the version. Added: the real-Grok suite's two
+versions as rows of their own. They cost no quota.
+
+## Concrete Examples
+
+```json
+{"ingestion_kind":"grok_acp_turn","usage_scope":"per_turn","reports_model_call":false,"input_token_semantic":"gross_includes_cache",
+ "reported_input_tokens":200,"cache_read_input_tokens":80,"reported_output_tokens":40,"reported_total_tokens":240,"latest_prompt_tokens":null}
+```
+
+Avoid: `if (version.major >= 2) skipReadiness()`. The agent would start without its tools when the server can't be reached, and the next
+Grok version would need another branch.
+
+## Change Sequence
+
+1. The stand-in and the suite's first case, run against the unchanged code: 1.x passes, 2.x fails (AC-028).
+2. Tool list read, launcher, session, profiles, removal. 3. Meta on restore. 4. Effort. 5. Usage. 6. Limits.
+7. The rest of the suite, fakes, documents, smoke check.
+
+## Key Tradeoffs
+
+- The tool list read proves that Grok got the list, not that it keeps it. In the probes the first request always offered the
+  tools. The suite checks exactly that on each new version.
+- On 2.x a long turn's estimated cost can be too high, because its price step comes from the whole turn (FU-004).
+- The suite downloads two Groks (about a minute). It needs the network, so it is gated and not in the quick checks.
+
+## Risks
+
+- **2.x plan usage limits** depend on one signed-in read. Until then `planUsage` falls into "could not be read": true, and no
+  guess. The row is built to take the parser when the answer is known.
+- The vendor changes 2.x often. The suite always takes the newest, so a change shows there first, at the latest before a tag.
+- 2.x starts a background service and is slower to start. The 15 s count only after the session has opened, whose own limit is
+  unchanged.
+
+## Design Walk
+
+| Walk | Result | What Changed |
+| --- | --- | --- |
+| UC-013, 014, 021 on both versions | Pass | - |
+| UC-015 reopen after a tool change | Fixed | The promise is taken before the new process; a pending one from a failed attempt is reused, so none piles up |
+| UC-016 | Fixed | The meta goes with load and resume too |
+| UC-017: unreachable, slow, early end, run ended while waiting | Pass | Teardown rejects the wait; the promise itself never rejects, so nothing is left unhandled |
+| UC-018 effort and model | Fixed | Found here that 2.x ignores the launch argument (REQ-017) |
+| UC-019 on 1.x, 2.x, after restore, stopped, self-started turn | Pass | - |
+| UC-020 | Pass with U-3 | Unknown answers give no number |
+| UC-022, 023 | Pass | DeepSeek Harness: `null` and `undefined` as today |
+| Overlap, dependencies, inventory, claims | Pass | The effort's second way removed |
+
+## Guidance For Implementation
+
+- Reproductions: the probes under `probes/grok-2-agent-runs/`, for example
+  `env -i PATH=/usr/bin:/bin HOME=<new folder> XAI_API_KEY=fake-key NOAUTH=1 node agent-session-local-model.mjs <grok> <folder> 25`.
+- Never use `~/.grok`, the installed `grok` or the shell's real `GROK_API_KEY`: always `env -i` and a throwaway home.
+- A session that offers no `reasoning_effort` option, or not the chosen value, gets none set and starts, as 1.x behaves today.
+- Keep `acp-agent-session.ts` and the other touched files under 500 lines.
+- `planUsage`: do not write a parser from the names in the notes. It is added when the recorded answer is in the ticket.

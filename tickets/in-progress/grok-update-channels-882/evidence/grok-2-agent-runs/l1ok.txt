@@ -1,0 +1,11 @@
+1.02 session/new ok
+1.03 LIST 100 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"initializing"}}
+1.04   MCP POST server/discover 
+1.05   MCP POST initialize 2025-11-25
+1.06   MCP POST notifications/initialized 
+1.06   MCP POST tools/list 
+1.07 _x.ai/mcp_initialized {"mcpToolCount":1,"elapsedMs":40}
+1.11 _x.ai/mcp/server_status {"name":"autobyteus_agent_tools","source":"local","status":"ready","reason":"initialized","tools":null}
+2.03 LIST 101 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready","tools":[{"name":"echo","description":"echo","enabled":true}]}}
+5.02 LIST 102 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready","tools":[{"name":"echo","description":"echo","enabled":true}]}}
+8.52 LIST 103 keys result ours {"name":"autobyteus_agent_tools","source":"local","type":"stdio","command":"","session":{"enabled":true,"status":"ready","tools":[{"name":"echo","description":"echo","enabled":true}]}}

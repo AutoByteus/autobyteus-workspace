@@ -1,0 +1,6 @@
+# The marker "RULE-MARKER-882" stands for the instructions; count in the request the model got
+1.x session on 1.x, meta sent again: 1
+2.x session on 2.x, meta sent again: 1
+1.x session on 2.x, no meta: 0
+1.x session on 2.x, meta sent: 1
+new session on 2.x, meta sent: 1
