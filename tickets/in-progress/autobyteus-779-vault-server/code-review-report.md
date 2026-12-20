@@ -12,16 +12,16 @@
 - Design Review Report Reviewed As Context: `design-review-report.md`, round 3 (`ARCH-REV-003`, Pass)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: ARCH-REV-003
-- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-001) and evidence IMP-01 to IMP-14
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-002) and evidence IMP-01 to IMP-20
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Trigger: implementation handoff IR-001 (Large / High), source `b2d014b1be..3419d9633f`, handoff and evidence `7b0dd0a604`. Both steps: Keys `deafd36340`; Sharing `da871dfc91`, cutover `942a2393e1`, `28a8486a23`, fixtures `4059af41a8`, `3419d9633f`
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review` (round 1 was `Full Review`). Evidence: `f362e96c8e..306d6d04e7` changes production code only in the two files of CR-001 and CR-004 (`workspace-path-utils.ts`, `vertex-ai-search-strategy.ts`); the rest is the tests named by CR-002, `TEST-CATALOG.md` (CR-003) and one test title (baseline fix `306d6d04e7`). No spine, shared interface or data shape changed.
+- Trigger: round 2, implementation handoff IR-002 (Local Fix for CRR-001), fixes `80655e0a32`, `5798316a1d`, baseline fix `306d6d04e7`, evidence `437ec70912`. Round 1: IR-001 (Large / High), source `b2d014b1be..3419d9633f`, handoff `7b0dd0a604`; both steps: Keys `deafd36340`; Sharing `da871dfc91`, cutover `942a2393e1`, `28a8486a23`, fixtures `4059af41a8`, `3419d9633f`
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 
 ## Routing Classification Review
 
@@ -34,7 +34,8 @@
 ## Review Scope
 
 - Changed implementation and behavior reviewed: the focus areas the handoff asked for (admission, pin-before-write, C2/C6 concurrency, C7 interruption, C8 protection, run and relay lifecycle, Settings) and every design spine with a code path.
-- Files / areas reviewed (code read at `3419d9633f`):
+- Round 2: the IR-002 diff in full (9 files) and evidence IMP-15 to IMP-20. Round 1 files below were read at `3419d9633f`; outside the two fixed files they are unchanged at `306d6d04e7`.
+- Files / areas reviewed:
   - `autobyteus-ts/src/secrets/`: `shared-vault-https.ts`, `shared-vault-client.ts`, `shared-vault-messages.ts`, `vault-access-key.ts`, `test-shared-vault.ts`, `provider-api-key-resolver.ts`, `key-problem.ts`; `llm/api/provider-client.ts`, `llm/base.ts`, `llm/errors/refused-api-key.ts`, `openai-compatible-llm.ts`; `tools/file/workspace-path-utils.ts`
   - server: `api/security/node-access-gate.ts`, `node-route-permissions.ts`, `node-access/domain/*`, `compositions/node-access-composition.ts`, `private-network/private-network-listener.ts`, `node-https/*`, `api/rest/vault/*`, `key-vault/*`, `secret-management/{entries,keyrings,sharing}/*`, `run-keys.ts`, `vault-owners.ts`, `secret-vault-runtime.ts`, `secret-vault-source.ts`, `services/secret-management-service.ts`, `resolution/*`, `app-data-migrations/{migrations/label-saved-keys,domain}/*` and the registry, `credential-proxy/{credential-proxy-host,run-pass-revocation}.ts`, `credential-proxy/provider-relays/{provider-relay-access,provider-relay-proxy-routes,runtime-auth-setting,provider-relays}.ts`, `compositions/{build-studio-server,key-vault-composition,standalone-credential-proxy}.ts`, `server-runtime.ts`, `standalone-application-host/*`, Codex `thread/{codex-relay-provider,codex-unresumable-thread,codex-thread-manager,codex-thread-notification-handler}.ts`, `backend/codex-thread-bootstrapper.ts`, `agent-execution/domain/turn-failure-payload.ts`, `application-agent-streaming/services/application-agent-stream-event-projector.ts`, `key-vault/other-secrets.ts`
   - web: `stores/keyVaultStore.ts`, `pages/settings.vue` (section links), the `key_problem` hops by search
@@ -57,7 +58,7 @@
 | UC-005, 006, 010 | Confirmed | `setSharing` makes the certificate first (`key-vault.ts:91-99`, `node-certificate.ts:39`); access key `vak_<secret>.<fingerprint>` shown once, hash stored (`vault-sharing.ts:57-65`); revoke publishes to the gate (`:74-80`); `lastUse` at most hourly (`:101-108`) | – |
 | UC-007 | Confirmed | connect = one list over the pinned socket, saved only after a good answer; choices kept whose key exists; address-only change keeps the access key and requires the fingerprint (`node-keyrings.ts:50-63`, `client.connect(!accessKey)`) | – |
 | UC-008, 009 | Confirmed | `SecretManagementService.resolveKey` → `NodeKeyrings.resolve` → `SharedVaultClient.resolve`; 60 s list, 30 s back-off only with held keys, 24 h, 5 s deadline, refusal drops all, ask once more (`shared-vault-client.ts:54-178`) | – |
-| UC-013 | Confirmed with CR-001 | address only, access key from a 0600 owner file, no symlink (`test-shared-vault.ts:14-39`); real app data folder ignores it (`secret-vault-source.ts:64`); 409 `VAULT_SET_BY_TEST_ADDRESS` (`key-vault.ts:69-73`); file-tool denial: see CR-001 | – |
+| UC-013 | Confirmed (CR-001 resolved in round 2) | address only, access key from a 0600 owner file, no symlink (`test-shared-vault.ts:14-39`); real app data folder ignores it (`secret-vault-source.ts:64`); 409 `VAULT_SET_BY_TEST_ADDRESS` (`key-vault.ts:69-73`); file-tool denial follows on-disk case on macOS/Windows (`workspace-path-utils.ts:27-30`) | – |
 | UC-014, 015 | Confirmed | `routeFor` by C9 or C1 (`provider-relay-access.ts:161-174`); run pass, key taken at launch (`:214-251`); proxy swaps pass for the run's key, notes a refusal from 400/401 text (`provider-relay-proxy-routes.ts:164-203`); Codex provider name per key, unsubscribe before resume, answer checked (`codex-relay-provider.ts`, `codex-thread-manager.ts:259-291`) | – |
 | UC-016 | Confirmed | `LabelSavedKeysMigration`: Claude setting, index, old settings; break on failure; index read back before removal (`label-saved-keys-migration.ts:33-91`, registry `liveKeyringIndexWriter`) | – |
 | UC-017, 018 | Confirmed | single entries through `VaultEntries` (`secret-management-service.ts:58-72`); relayed calls per call through the peer forwarder (`provider-relay-proxy-routes.ts:119-136`) | – |
@@ -79,10 +80,10 @@
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Independent Trigger | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | The file-tool denial compares paths case-sensitively; macOS and Windows file systems do not | S-01 | an agent asks `read_file` for `~/.autobyteus-test/VAULT-ACCESS-KEY` or `<data>/NODE-CERTIFICATE/node.pem` | `resolvePhysicalCandidate` keeps the caller's case (`fs.realpathSync` JS does not canonicalize case: checked, `/tmp/x/LOWER-FILE` → `/private/tmp/x/LOWER-FILE`); `isWithin` misses; the file is read | `workspace-path-utils.ts:17-29,58-60`; `fs.realpathSync.native` returns the on-disk case | Promote | This ticket | C8 names these paths and this ticket changed this normalization (IMP-10/11). CR-001 |
-| C-02 | Unchanged tests of picked groups fail against the reviewed commit | S-02 | run of the test file | `provider-relay.integration.test.ts`: 5 failed (host now takes `runKeys` from the vault runtime while the test passes only `management`; text "Settings → API Keys"); `server-runtime-app-data-migration-gate.test.ts`: 2 failed (denied path list now has the two C8 paths); `studio-preclose-order.test.ts`: 1 failed (HTTPS port hook last) | commands under Checks Run | Promote | This ticket | CR-002 |
-| C-03 | Tests changed in groups the Test Impact Plan did not pick | catalog rule (TESTING.md "Using the test catalog") | diff vs plan | `skills`, `extensions`, `app-pages`, `ts-agent` changed; `ts-tools` named only under Impact updates | Test Plan rows below | Promote | This ticket | CR-003 |
-| C-04 | `VertexAISearchStrategy` error text names `VERTEX_AI_SEARCH_SERVING_CONFIG`, a setting this ticket removed | C7 (setting removed), C1 `servingConfig` | owner saves a short serving config in Key Vault; a search runs | `search-provisioning-service.ts:25` → `vertex-ai-search-strategy.ts:18-21` tells the owner to fix a setting that no longer exists | code | Promote | This ticket | CR-004 |
+| C-01 | The file-tool denial compares paths case-sensitively; macOS and Windows file systems do not | S-01 | an agent asks `read_file` for `~/.autobyteus-test/VAULT-ACCESS-KEY` or `<data>/NODE-CERTIFICATE/node.pem` | `resolvePhysicalCandidate` keeps the caller's case (`fs.realpathSync` JS does not canonicalize case: checked, `/tmp/x/LOWER-FILE` → `/private/tmp/x/LOWER-FILE`); `isWithin` misses; the file is read | `workspace-path-utils.ts:17-29,58-60`; `fs.realpathSync.native` returns the on-disk case | Promote | This ticket | C8 names these paths and this ticket changed this normalization (IMP-10/11). CR-001, resolved round 2 |
+| C-02 | Unchanged tests of picked groups fail against the reviewed commit | S-02 | run of the test file | `provider-relay.integration.test.ts`: 5 failed (host now takes `runKeys` from the vault runtime while the test passes only `management`; text "Settings → API Keys"); `server-runtime-app-data-migration-gate.test.ts`: 2 failed (denied path list now has the two C8 paths); `studio-preclose-order.test.ts`: 1 failed (HTTPS port hook last) | commands under Checks Run | Promote | This ticket | CR-002, resolved round 2 |
+| C-03 | Tests changed in groups the Test Impact Plan did not pick | catalog rule (TESTING.md "Using the test catalog") | diff vs plan | `skills`, `extensions`, `app-pages`, `ts-agent` changed; `ts-tools` named only under Impact updates | Test Plan rows below | Promote | This ticket | CR-003, resolved round 2 |
+| C-04 | `VertexAISearchStrategy` error text names `VERTEX_AI_SEARCH_SERVING_CONFIG`, a setting this ticket removed | C7 (setting removed), C1 `servingConfig` | owner saves a short serving config in Key Vault; a search runs | `search-provisioning-service.ts:25` → `vertex-ai-search-strategy.ts:18-21` tells the owner to fix a setting that no longer exists | code | Promote | This ticket | CR-004: setting name gone in round 2; the new text reads "like like" (still open, Low) |
 | C-05 | `shared-vault-client.ts` and `test-shared-vault.ts` import `vault/secret-vault-types.js` and `vault/windows-exclusive-acl.js`; the Dependency Rules forbid `ts/secrets/vault/**` except ID types | design Dependency Rules | – | both are leaves (no `node:sqlite`, no store): `secret-vault-types` imports only `key-problem` types; the ACL helper only `node:os`/`child_process` | import read | Reject | – | the rule's reason ("a client needs no local vault") holds; the error type is the shared failure shape the server reads |
 | C-06 | `secret-management/vault-owners.ts` imports `remote-access/services/computer-name.js` | design Dependency Rules | – | leaf service for the C4 caller name header; no reverse edge (checker: 0 new pairs) | checker output | Reject | – | needed by C4 `x-autobyteus-node-name`; not a back edge |
 | C-07 | Application stream projects the turn failure `message`, which for a key problem now holds `keyProblemText` (node name, address, label) while the design's "Left as it is" row says "an application must not learn another node's address or a label" | design "Where `key_problem` Travels" | application run on a connected node; sharing node asleep | `application-agent-stream-event-projector.ts:43-46` | code; DS-007 also puts the English text of `key-problem.ts` in the message by design | Reject as a finding | – | the design itself sends this text as the message (DS-007); the row's reason reads as about the structured field. Noted for the Solution Designer under Residual Risks |
@@ -94,7 +95,7 @@
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | CR-001 (C8 denial bypassed by letter case on macOS/Windows). Otherwise traced: pin before write (`shared-vault-https.ts:47-56`, request on the checked socket through `createConnection` with no `agent`, H-1 avoided; one 5 s deadline; 401/403/404 mapped; 4 MB cap); gate (`node-access-gate.ts:61-73`: skip only for the two registered reads on our own TLS socket, forwarded `https` keeps admission and needs `x-forwarded-proto: https`, permission `vault_client` only there, `node-route-permissions.ts:136`); BL-2 (`node-https-port.ts`: first byte, 5 s wait and handshake limit, waiting sockets closed at `preClose`, TLS socket mapped to its raw socket for the private-network caller); C6 (`shared-vault-client.ts`); C2 (`KeyVault` serializes page commands and `view`, so a rename write cannot undo a disconnect or a choice); C7 (`label-saved-keys-migration.ts`); RunKeys and relay lifecycle (release with the pass at both run managers, standalone too); Codex resume three steps | CR-001 |
+| Runtime correctness | 1 | Pass | Round 2: CR-001 resolved. `resolvePhysicalCandidate` now resolves the existing ancestor with `fs.realpathSync.native` and lower-cases the whole physical path on `darwin`/`win32`, for denied paths at configuration and for each request alike, so the not-yet-created suffix (`node-certificate/` before first sharing) is folded too; the returned path keeps the caller's form. Over-denial on a case-sensitive APFS volume is conservative and acceptable. Test covers both paths before and after creation plus an allowed sibling (`workspace-path-utils.test.ts:37-58`, red then green in IMP-15). Round 1 trace: pin before write (`shared-vault-https.ts:47-56`, request on the checked socket through `createConnection` with no `agent`, H-1 avoided; one 5 s deadline; 401/403/404 mapped; 4 MB cap); gate (`node-access-gate.ts:61-73`: skip only for the two registered reads on our own TLS socket, forwarded `https` keeps admission and needs `x-forwarded-proto: https`, permission `vault_client` only there, `node-route-permissions.ts:136`); BL-2 (`node-https-port.ts`: first byte, 5 s wait and handshake limit, waiting sockets closed at `preClose`, TLS socket mapped to its raw socket for the private-network caller); C6 (`shared-vault-client.ts`); C2 (`KeyVault` serializes page commands and `view`, so a rename write cannot undo a disconnect or a choice); C7 (`label-saved-keys-migration.ts`); RunKeys and relay lifecycle (release with the pass at both run managers, standalone too); Codex resume three steps | – |
 | Implementation matches approved behavior-defining supplemental artifacts | 1 | Pass | C1–C13 fields and refusals match (`key-vault-routes.ts:14-53`, `shared-vault-routes.ts:5`); Product Design DC-01 link kept; IMP-04/08 rendered | – |
 | Data contract followed | 2 | Pass | C1 index (`keyring-index.ts`, `own-keyrings.ts`), C2 (`vault-connection-store.ts`), C3 hashes only, 0600 file (`vault-sharing-file.ts`), C4 messages parsed strictly (`shared-vault-messages.ts`), C6 memory only, C8, C9 settings (`runtime-auth-setting.ts`), C11 (`key-problem.ts`, `refused-api-key.ts`), C13 codes | – |
 | Approved persisted-data transition decision followed | 2 | Pass | `Migration Required`: one migration last in the registry; Claude setting first; index written once (`labelSavedKeys` skips when present); old settings removed only after the index is read back (`liveKeyringIndexWriter.hasIndex` reads `list()`); failure → FAILED, retried; `KEY_INDEX_MISSING` without the index (`own-keyrings.ts:222-238`); no tolerant reader | – |
@@ -119,10 +120,10 @@
 | Patch-on-patch complexity control | 9 | Pass | `28a8486a23` reshapes (serialized `view`, strictly later `addedAt`) rather than wrapping | – |
 | Relevant test scenarios and assertions | 11 | Pass | added unit/integration tests target the AC rows of the plan (wire bytes, wrong certificate, gate, 5 s, migration cases, RunKeys) per IMP-06/10/11 | – |
 | Test fixtures/helpers reusable and coherent | 11 | Pass | `stub-provider-client.ts`, `provider-relay-access-double.ts` | – |
-| No stale tests retained in changed scope | 11 | Fail | CR-002: unchanged unit/integration tests of picked groups fail on `3419d9633f`; E2E stale state is API/E2E's (below) | CR-002 |
-| Test Plan And Placement: tests changed outside the picked groups | 11 | Fail | `skills`: `tests/unit/agent-execution/backends/skills/mid-run-workspace-skills.test.ts`; `extensions`: `tests/unit/integrations/github/github-access-rule.test.ts` (plan names `extensions` as unaffected); `app-pages`: `components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts`, `utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts`; `ts-agent`: `tests/integration/agent/output-limit-recovery-flow.test.ts`, `tests/unit/agent/loop/llm-phase-summary-output-limit.test.ts` (the `clientPromise` search hit, labelled `ts-llm` in the plan); `ts-tools`: `tests/unit/tools/file/workspace-path-utils.test.ts` (named in Impact updates only) | CR-003 |
+| No stale tests retained in changed scope | 11 | Pass | Round 2: CR-002 resolved. `provider-relay.integration` now builds a real `RunKeys` over the service double and asserts both a held key surviving removal and the node pass refusing with the Key Vault text (`provider-relay.integration.test.ts:46-60,132,190-196`); migration gate lists both C8 paths; pre-close order ends with `node-https-port`. IMP-16: the 8 cases pass; IMP-17/18: picked groups' integration layer run after `test:integration:prepare` (22 files, 91 passed, 39 gated skips) plus further owners; 118 unaffected results of my 121-file unit run reused. E2E stale state is API/E2E's (below) | – |
+| Test Plan And Placement: tests changed outside the picked groups | 11 | Pass | Round 2: CR-003 resolved; the handoff picks `skills`, `extensions`, `app-pages`, `ts-agent`, `ts-tools` (and `context-files`, `user-files`, `agent-definitions`, `app-catalog`, `updates`) with decisions; IMP-19 maps all 126 present changed test paths to a picked group. Round 1 observation: `skills`: `tests/unit/agent-execution/backends/skills/mid-run-workspace-skills.test.ts`; `extensions`: `tests/unit/integrations/github/github-access-rule.test.ts` (plan names `extensions` as unaffected); `app-pages`: `components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts`, `utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts`; `ts-agent`: `tests/integration/agent/output-limit-recovery-flow.test.ts`, `tests/unit/agent/loop/llm-phase-summary-output-limit.test.ts` (the `clientPromise` search hit, labelled `ts-llm` in the plan); `ts-tools`: `tests/unit/tools/file/workspace-path-utils.test.ts` (named in Impact updates only) | – |
 | Test Plan And Placement: added/moved/renamed tests in their group's folder | 11 | Pass | added tests sit in `node-access`, `migrations`, `ts-other`, `ts-llm`, `codex-runtime` and web `settings` folders; `pnpm check:test-catalog` OK (IMP-12: 3658 files, 65 groups) | – |
-| Test Plan And Placement: catalog entries and check | 11 | Pass | no new group needed; check OK. Whether "a Settings section rename" should name `app-pages` in "Changes that reach other features" is part of CR-003 | – |
+| Test Plan And Placement: catalog entries and check | 11 | Pass | no new group needed; check OK (IMP-20: 3658). Round 2 added to "Changes that reach other features": `skills` for Codex thread configuration (item 1) and `app-pages` for a Settings section rename (item 3) | – |
 | API/E2E readiness | 11 | Pass with recorded blockers for API/E2E | the server type gate (+20, all E2E/harness, IMP-13) and hygiene (6 stale E2E imports, IMP-12) are E2E files API/E2E agreed to own after review; their exact list is in IMP-13; the packaged marker needs a fresh build (IMP-14). These do not need implementation changes | – |
 
 ## Source File Size And Structure Audit (If Applicable)
@@ -145,13 +146,13 @@ Nonempty lines, changed implementation source only (tests, fixtures, generated e
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | old GraphQL key mutations, folder test vault, `pnpm test-vault`, `--edit-test-vault`, `CLAUDE_AGENT_SDK_AUTH_MODE`, `QWEN_BASE_URL`, `VERTEX_AI_SEARCH_SERVING_CONFIG` readers removed. `section=api-keys` → Key Vault is approved by Product Design DC-01 |
 | No legacy old-behavior retention | Pass | no tolerant reader of the old key form (C7) |
-| Dead code removed in touched files | Pass | old test vault modules and forms removed; CR-004 is a stale text in an untouched file of the removed setting |
+| Dead code removed in touched files | Pass | old test vault modules and forms removed; the removed setting's name is gone from the Vertex text (CR-004) |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
 | Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
 | --- | --- | --- | --- | --- |
-| `autobyteus-ts/src/tools/search/vertex-ai-search-strategy.ts:19` text "VERTEX_AI_SEARCH_SERVING_CONFIG must include …" | DormantPath (text) | the setting is removed by C7; the value comes from the key's `servingConfig` | it tells the owner to change a setting that no longer exists | CR-004 |
+| none open | – | round 1 item (`VERTEX_AI_SEARCH_SERVING_CONFIG` text) removed in `80655e0a32` | – | – |
 
 ## Docs-Impact Verdict
 
@@ -167,7 +168,7 @@ None new or reclassified. The design review's premises (X-5 to X-7 Codex resume,
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Runtime Correctness And Behavioral Fidelity | 7 | CR-001 (High) |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 | – |
 | 2 | Data Contract And Data-Model Tightness | 10 | – |
 | 3 | Data-Flow Spine Clarity And Preservation | 10 | – |
 | 4 | Ownership Clarity And Boundary Encapsulation | 10 | – |
@@ -177,85 +178,86 @@ None new or reclassified. The design review's premises (X-5 to X-7 Codex resume,
 | 8 | Naming Quality And Local Readability | 10 | – |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | – |
 | 10 | Cleanup Completeness | 9.5 | CR-004 (Low) |
-| 11 | Tests And API/E2E Readiness | 8 | CR-002 (Medium), CR-003 (Low) |
+| 11 | Tests And API/E2E Readiness | 10 | – |
 
-- Overall: 9.5 / 10 (average, one decimal). Below the pass bar in categories 1 and 11.
+- Overall: 9.95 / 10 (average). Every category at or above 9.2; one open Low (CR-004, category 10).
+- Round 1: overall 9.5; category 1 = 7 (CR-001), 10 = 9.5 (CR-004), 11 = 8 (CR-002, CR-003).
 
 ## Findings
 
-### CR-001 — High, category 1: the C8 file-tool denial is bypassed by letter case on macOS and Windows
+### CR-001 — High, category 1: the C8 file-tool denial is bypassed by letter case on macOS and Windows — Resolved (round 2)
 
-- Protects: data contract C8 ("the file tools of every node refuse `~/.autobyteus-test/vault-access-key` and the node's own `node-certificate/`"), AC-013; candidate C-01, scenario S-01.
-- Problem: `resolvePhysicalCandidate` (`autobyteus-ts/src/tools/file/workspace-path-utils.ts:20-29`) uses `fs.realpathSync`, whose JavaScript form keeps the caller's letter case on a case-insensitive file system, and `isWithin` (`:17-18`) compares strings exactly. On macOS (APFS default) and Windows, `read_file` of `~/.autobyteus-test/VAULT-ACCESS-KEY` or `<app-data>/Node-Certificate/node.pem` opens the protected file. Checked on this Mac: `fs.realpathSync('/tmp/x/LOWER-FILE')` → `/private/tmp/x/LOWER-FILE` for an existing `lower-file`; `fs.realpathSync.native` returns `/private/tmp/x/lower-file`. The access key file reads every key of the sharing node; `node.pem` holds the node's private key. This ticket put both paths behind this check and changed its normalization (IMP-10/11), so the gap is this ticket's.
-- Required action: make the comparison follow the file system: resolve the existing ancestor with `fs.realpathSync.native` (on-disk case) on both sides and compare case-insensitively on `darwin`/`win32` (as `secret-vault-source.ts:34-37` already does for the data folder). Add a case-variant test for both denied paths next to the alias test in `ts-tools`. Small and local.
-- Classification: `Local Fix`, implementation.
+- Round 1 problem: `resolvePhysicalCandidate` used `fs.realpathSync` (keeps the caller's case) and `isWithin` compared exactly, so `~/.autobyteus-test/VAULT-ACCESS-KEY` or `<app-data>/NODE-CERTIFICATE/node.pem` passed the C8 denial on macOS and Windows.
+- Round 2 verification (`80655e0a32`): `workspace-path-utils.ts:27` resolves the existing ancestor with `fs.realpathSync.native`; `:30` lower-cases the physical path on `darwin`/`win32`. Both sides of the comparison go through the same function (`configureFileToolDeniedPaths` and each request), so a missing suffix compares folded on both sides. The tool still receives the caller's normalized path. The added case-variant test covers both C8 paths before and after creation and an allowed sibling; it was red before the fix (IMP-15) and passes in my run.
 
-### CR-002 — Medium, category 11: unchanged tests of picked groups fail on the reviewed commit
+### CR-002 — Medium, category 11: unchanged tests of picked groups fail on the reviewed commit — Resolved (round 2)
 
-- Protects: TESTING.md "Choosing the path" step 3-4 and the skill rule that existing tests asserting replaced behavior are rewritten in this ticket; candidate C-02, scenario S-02.
-- Problem (run on `3419d9633f` with `autobyteus-ts` rebuilt, isolated HOME):
-  - `autobyteus-server-ts/tests/integration/credential-proxy/provider-relay.integration.test.ts` (`node-access`): 5 of its cases fail with `ProviderRelayKeyMissingError … Caused by: SECRET_VAULT_UNAVAILABLE`. The test passes a `management` double to `createCredentialProxyHost`, but the host now takes `runKeys` from the process vault runtime (`credential-proxy-host.ts:142`), so the run's key is never read from the double. Line 177 still expects "Save it in Settings → API Keys."
-  - `autobyteus-server-ts/tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts` (`migrations`): 2 cases fail; the expected denied-path list lacks `node-certificate` and the access key file (`server-runtime.ts:143-144`).
-  - `autobyteus-server-ts/tests/unit/compositions/studio-preclose-order.test.ts` (`server-lifecycle`): 1 case fails; the pre-close order now ends with the HTTPS port's hook (`node-https-port.ts:59-62`), installed after the client connection close as `client-connection-close.ts` and the design intend. The test still expects the old three hooks.
-  - The integration files of the picked groups were not run here (machine load 27, integration prerequisites not built); only `provider-relay.integration` was.
-  The handoff's checks (IMP-01, 06, 10, 11) ran focused selections; these files were not among them.
-- Required action: update these tests to the approved behavior (pass a `RunKeys` over the double into the host; the Key Vault text; the two C8 paths; the pre-close order with the HTTPS port last). Then run the unit and integration layers of the picked groups (`pnpm test-catalog:files <groups>`, server one file at a time) and record the result in the handoff; fix any other stale case the run shows.
-- Classification: `Local Fix`, implementation (unit and integration tests; E2E stays with API/E2E).
+- Round 1 problem: `provider-relay.integration` (5 cases), `server-runtime-app-data-migration-gate` (2), `studio-preclose-order` (1) asserted replaced behavior; the picked groups' integration layer had not been run.
+- Round 2 verification (`5798316a1d`): each test now asserts the approved behavior (real `RunKeys` over the service double, held key survives removal, node pass and a fresh run refuse with the Key Vault text; both C8 paths; HTTPS port hook last). IMP-16: the 8 cases pass. IMP-17/18: integration prerequisites built, 22 integration files of the selection run (91 passed, 39 gated skips) plus further owner files; my 118 unaffected unit results reused; the GitHub unit file misplaced in my integration list and the two live probes reclassified. IMP-17 also exposed a base-branch guard miss (`NAS-79/80` shorthand), fixed as a separate TESTING rule 9 baseline title fix `306d6d04e7`; guard passes.
 
-### CR-003 — Low, category 11: Test Impact Plan misses five groups the diff changed
+### CR-003 — Low, category 11: Test Impact Plan misses five groups the diff changed — Resolved (round 2)
 
-- Protects: TESTING.md "Using the test catalog" (the reviewer compares picked groups with the diff; fix the plan, and the catalog when it was wrong); candidate C-03.
-- Problem: tests changed in `skills` (Codex thread config `provider` field), `extensions` (vault text, although the plan names `extensions` unaffected), `app-pages` (Settings → Key Vault link and `section=vault`), `ts-agent` (`clientPromise` → `providerClient`, listed as `ts-llm`), and `ts-tools` (only under Impact updates). Paths in the Test Plan row above.
-- Required action: add these groups and their decisions to the handoff's Test Impact Plan. Check whether TEST-CATALOG.md "Changes that reach other features" should name `app-pages` for a Settings section rename and `skills` for a Codex thread config change; correct it in this ticket if so.
-- Classification: `Local Fix`, implementation.
+- Round 2 verification: the handoff's plan now picks `skills`, `extensions`, `app-pages`, `ts-agent`, `ts-tools` with per-test decisions, and lists the groups it leaves out with reasons; IMP-19 maps all 126 present changed test paths to a picked group. `TEST-CATALOG.md` "Changes that reach other features" now names `skills` (Codex thread configuration) and `app-pages` (Settings section rename); catalog check passes (IMP-20).
 
-### CR-004 — Low, category 10: an error text names the removed setting `VERTEX_AI_SEARCH_SERVING_CONFIG`
+### CR-004 — Low, category 10: an error text names the removed setting — Open (Low), passed with
 
-- Protects: C7 (the setting moves into the key's `servingConfig` and is removed); candidate C-04.
-- Problem: `autobyteus-ts/src/tools/search/vertex-ai-search-strategy.ts:19-20` says "VERTEX_AI_SEARCH_SERVING_CONFIG must include a full serving config path …". The value now comes from the Vertex AI Search key's serving config in Key Vault (`search-provisioning-service.ts:17-26`), and `KeyVault` accepts any non-empty value (`key-vault.ts:235-236`), so the owner can reach this text and be told to change a setting that no longer exists. `vertex-ai-search-strategy.test.ts:84` asserts it.
-- Required action: name the Key Vault field ("The Vertex AI Search serving config must be a full path like …") and update the test.
+- Round 1 problem: `vertex-ai-search-strategy.ts` told the owner to fix `VERTEX_AI_SEARCH_SERVING_CONFIG`, a setting C7 removed.
+- Round 2: the setting name is gone; the text now points to Key Vault. It reads "…must be a full path like like 'projects/…'" (`autobyteus-ts/src/tools/search/vertex-ai-search-strategy.ts:20`, doubled "like"); the test asserts only the prefix, so it does not catch it.
+- Required action: drop the second "like". One word; fold it into the next implementation change of this ticket (any API/E2E-driven source fix, or before delivery). Does not block executable coverage.
 - Classification: `Local Fix`, implementation.
 
 ## Follow-ups
 
-- Follow-ups this review added: None. (The same case-sensitive comparison protects the database files in the denied list; CR-001's fix covers them in the same function.)
+- Follow-ups this review added: None.
 
 ## Classification
 
-- `Local Fix` (implementation): CR-001, CR-002, CR-003, CR-004. No Design Impact or Requirement Gap.
+- Round 2: no open `High` or `Medium`. One open `Low`: CR-004 (`Local Fix`, implementation), passed with. No Design Impact or Requirement Gap.
 
 ## Recommended Recipient
 
-- Implementation Engineer, `/implementation_engineer` (source review identifies implementation-owned Local Fixes before executable coverage).
+- API/E2E Engineer, `/api_e2e_engineer` (pass), then `/implementation_engineer` (informational).
 
 ## Residual Risks
 
 - For the Solution Designer, not a finding (C-07): an application's agent stream gets the failed turn's `message`. For a key problem that message is the English text of `key-problem.ts`, with the sharing node's name and address and the key's label (`application-agent-stream-event-projector.ts:43-46`, `secret-management-provider-api-key-resolver.ts:45`). The design's row "Left as it is" gives as its reason that an application must not learn another node's address or a label; DS-007 puts this text in the message by design. Worth one sentence in the design on which one holds.
-- E2E and harness: +20 server type diagnostics and 6 stale imports (IMP-12, IMP-13) must be migrated by API/E2E before any gate is green; the packaged isolated-launch marker needs a fresh desktop build (IMP-14).
+- E2E and harness: +20 server type diagnostics and 6 stale imports (IMP-12, IMP-13, unchanged in IMP-20) must be migrated by API/E2E before any gate is green; the packaged isolated-launch marker needs a fresh desktop build (IMP-14).
+- C8 on macOS/Windows now also refuses case variants on a case-sensitive volume (over-denial, conservative). The native comparison was exercised on macOS only, not on Windows.
 - Root `AGENTS.md` and `TESTING.md` still instruct the folder test vault; on this branch that value stops a test start (`TEST_VAULT_ADDRESS_INVALID`). Live checks with real keys on step 2 stay open until the Solution Designer provisions from `deafd36340` (DEC-042).
 - Not exercised here: two machines over a LAN, Docker published port, Windows certificate ACLs, real Codex/Claude/Grok/Antigravity runs, release upgrade of a real vault.
 
 ## Checks Run
 
-macOS, Node 22.23.1, 2026-12-20, isolated `HOME=/tmp/cr779c/home`, synthetic values only, no real vault read.
+macOS, Node 22.23.1, 2026-12-20, isolated `HOME` under `/tmp`, synthetic values only, no real vault read.
+
+Round 2 (`306d6d04e7`; machine load 38 on 10 cores, so only the narrowest run):
+
+| Check | Command / Method | Result |
+| --- | --- | --- |
+| Changed `autobyteus-ts` tests | `pnpm -C autobyteus-ts exec vitest run tests/unit/tools/file/workspace-path-utils.test.ts tests/unit/tools/search/vertex-ai-search-strategy.test.ts --maxWorkers=1` | 2 files, 17 passed |
+| Diff read | `git diff f362e96c8e 306d6d04e7` (9 files) | CR-001 to CR-003 resolved; CR-004 text typo |
+| Server tests | reused IMP-16 (8 formerly failing cases pass), IMP-17/18 (selected unit and integration layers), IMP-20 (cycles 0 new pairs, catalog check, gates unchanged at +20 E2E/harness) | accepted: commands, commits and counts recorded |
+
+Round 1 (`3419d9633f`):
 
 | Check | Command / Method | Result |
 | --- | --- | --- |
 | Module graph | `pnpm check:module-cycles --ticket` on `7b0dd0a604` | exit 0; 0 new reciprocal pairs; 7 in-group notes dispositioned above |
 | Build | `pnpm -C autobyteus-ts build` | OK |
 | Focused server tests (search hits) | `pnpm exec vitest run tests/integration/credential-proxy/provider-relay.integration.test.ts tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts tests/unit/config/app-config.test.ts tests/unit/integrations/github/github-access-rule.test.ts` | 1 file failed (5 cases, CR-002), 2 passed, 1 skipped (gated) |
-| Server unit, whole suite | `pnpm test:unit` | stopped after 154 files: machine load 37 on 10 cores (TESTING.md "Machine load"); one failure seen (`server-runtime-app-data-migration-gate.test.ts`, CR-002) |
-| Narrow server unit set | 121 files: the ticket's changed unit tests plus unchanged unit tests that name a changed owner, one worker | 2 files failed, 119 passed; 3 of 1496 cases failed: migration gate (2), `studio-preclose-order` (1), both CR-002 |
-| Server integration, picked groups | 24 files: changed integration tests plus unchanged ones naming a changed owner | not run: load 27 and `test:integration:prepare` outputs missing; left to CR-002's required run |
+| Server unit, whole suite | `pnpm test:unit` | stopped after 154 files: machine load 37 on 10 cores (TESTING.md "Machine load"); one failure seen (CR-002) |
+| Narrow server unit set | 121 files: the ticket's changed unit tests plus unchanged unit tests that name a changed owner, one worker | 2 files failed, 119 passed; 3 of 1496 cases failed (CR-002) |
+| Server integration, picked groups | 24 candidate files | not run (load 27, prerequisites missing); run by implementation in IMP-17 |
 | Case handling | `node -e` with `fs.realpathSync` and `fs.realpathSync.native` on a temp file | CR-001 evidence |
 | Test catalog vs plan | `pnpm test-catalog:files <picked groups>` vs `git diff --name-status` | CR-003 |
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.5/10; category 1 = 7 (CR-001), category 10 = 9.5 (CR-004), category 11 = 8 (CR-002, CR-003)
-- Recommended Recipient: `/implementation_engineer`
-- Notes: the architecture of both steps holds: pin before write, the admission exception, C6 rules, C2 ordering, C7 ordering and retry, run and relay lifecycle and the Codex resume steps read correctly. The four fixes are local. After them: source review again (targeted), then API/E2E.
+- Score: overall 9.95/10; category 10 = 9.5 (CR-004, Low); all others 10
+- Passed with: CR-004 (Low, doubled "like" in the Vertex AI Search error text)
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: round 2 resolves CR-001 to CR-003; the architecture verdict of round 1 stands. API/E2E owns the E2E/harness migration (IMP-12/13), the packaged marker (IMP-14) and step 2 live checks after provisioning (DEC-042).
