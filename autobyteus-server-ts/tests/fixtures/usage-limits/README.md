@@ -11,3 +11,8 @@ removed; the values are the probe values the requirements' acceptance criteria n
 | `claude-get-usage.json` | SDK `usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET({skipBehaviors:true})` (P-02) |
 | `antigravity-usage.json` | `agy -p "/usage" --output-format json` (P-03) |
 | `grok-billing.json` | Grok ACP `_x.ai/billing` (P-04) |
+
+## Grok 2.x (autobyteus-882)
+
+`grok-plan-usage.json` follows the signed-in Grok 2.0.25 ACP `_x.ai/account/usage` field
+shape. The plan, usage, reset and pay-as-you-go values are invented, not account data.

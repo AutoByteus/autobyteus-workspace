@@ -1,0 +1,9 @@
+{
+  "kind": "planUsage",
+  "plan": "example-plan",
+  "period": "weekly",
+  "usedPercent": 37.5,
+  "resetsAtMs": 1801833255876,
+  "onDemand": { "mode": "limited", "usedCents": 75, "limitCents": 300 },
+  "partialFailure": null
+}
