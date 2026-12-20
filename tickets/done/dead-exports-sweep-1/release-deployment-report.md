@@ -22,3 +22,9 @@ I compared the diff, implementation checks and API Cases and Acceptance-Criteria
 ## Release decision
 
 DEC-006 finalize only. No ticket branch publication under project workflow. No tag, version, release notes, packaging, publication, deployment, rollout or data migration. No frozen or rule files touched.
+
+## Repository finalization
+
+Archived under tickets/done/dead-exports-sweep-1 on codex/dead-exports-sweep-1 as 4db81bbef2. Ticket secret scan passed. Re-fetched unchanged target, merged --no-ff on finalize/dead-exports-sweep-1 as e603518d5b2e389875c33993536d1fa5749617f5. Confirmed second parent 4db81bbef2, first parent 4452aedf72 and tree identical to ticket before gates. Only records changed since handoff. Repeated strict pnpm check:module-cycles on e603518d5b against origin/personal (target/base 4452aedf72), same removals and totals, zero new pairs and no findings. Licensing, hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified remote SHA. User's personal checkout fast-forwarded from 4452aedf72 to e603518d5b. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 e603518d5b restores the removed file, reset hooks and exports. No external rollback.
