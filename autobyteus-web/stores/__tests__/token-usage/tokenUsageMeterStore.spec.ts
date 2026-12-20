@@ -340,7 +340,7 @@ describe('tokenUsageMeterStore', () => {
 
   it('keeps prior cost status and mixed currency across uncounted team turns', () => {
     const store = useTokenUsageMeterStore();
-    const turn = (id: string, currency: string, api_cost_status = 'estimated') =>
+    const turn = (id: string, currency: string, api_cost_status: TeamTokenUsageDetails['api_cost_status'] = 'estimated') =>
       store.applyTeamTokenUsage('team-run-1', id, buildTeamPayload(id, { currency, api_cost_status, reports_model_call: false }));
     turn('a', 'USD');
     turn('b', 'USD', 'price_missing');

@@ -1,5 +1,6 @@
 import importlib.util
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -186,6 +187,12 @@ class GrokVersionsTest(unittest.TestCase):
             self.assertTrue(failures(evaluate(report_for(scenario))))
         extra = [(MODULE.GROK_SUITE, {"title": "cross-version restore", "status": "pending"})]
         self.assertTrue(failures(evaluate(report_for(cases, extra=extra))))
+
+    def test_reads_version_of_live_override_without_using_an_installed_cli(self) -> None:
+        fake = SCRIPTS_DIR / "tests" / "fixtures" / "fake-grok-acp.mjs"
+        with tempfile.TemporaryDirectory() as home:
+            self.assertEqual(MODULE.installed_grok_version(str(fake), home), "1.0.48")
+            self.assertIsNone(MODULE.installed_grok_version(str(Path(home) / "missing"), home))
 
     def test_requires_verified_versions_on_every_grok_row(self) -> None:
         rows = evaluate(report_for(MODULE.REQUIRED_CASES))
