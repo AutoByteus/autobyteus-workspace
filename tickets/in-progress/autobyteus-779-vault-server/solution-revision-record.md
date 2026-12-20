@@ -348,3 +348,8 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 - Trigger: `ARCH-REV-004`, Fail 9.8, AR-013 (Medium, Design Impact): SR-032 named the live stream only; the conversation read back and `RUN_FAILED`/`lastErrorMessage` also give an application the label and the node; the `ERROR` path has no `key_problem`.
 - Decided: the `ERROR` that fails a turn carries `key_problem` and the same `message` (set by `AgentTurnFailures`); one function `applicationErrorText` in `key-problem.ts`, used at the live projector, the conversation mapper, the run and team failure listeners, and the launch of an application's run. Intended behavior unchanged.
 - Changed: C11; design "Where `key_problem` Travels" and its test line.
+
+## SR-034 (2026-12-20): every ERROR of a run with a key problem carries it
+
+- Trigger: `ARCH-REV-005`, Fail 9.8, AR-013 narrowed: a native team member reports a missing key as a diagnostic `ERROR`, which the team listener turns into `RUN_FAILED`; the team's `ERROR` form had no `key_problem`.
+- Decided (the reviewer's option 1): the lifecycle-status transformer gives every `ERROR` of a run with a key problem `key_problem` and `keyProblemText`; the team hops (`TeamAgentErrorDetails`, the presentation adapter, the presentation contract's `errorCommon`) pass it on. The team listener is not narrowed, so `RUN_FAILED` keeps its present reach. Intended behavior unchanged.

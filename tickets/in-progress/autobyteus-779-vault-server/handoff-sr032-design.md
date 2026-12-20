@@ -24,3 +24,7 @@ Review of this delta. On Pass, implementation changes `AgentTurnFailures`, `key-
 ## SR-033 (after ARCH-REV-004, AR-013)
 
 All five places where an application reads a run's error are named in "Where `key_problem` Travels", each with its rule: the live stream, the conversation read back, `RUN_FAILED` and `lastErrorMessage` (through the run and team failure listeners), and a refused start. The `ERROR` that fails a turn now carries `key_problem` with the same `message` (`AgentTurnFailures`), so the failure listeners need no text parsing. One function, `applicationErrorText` in `key-problem.ts`. Test line extended.
+
+## SR-034 (after ARCH-REV-005)
+
+Every `ERROR` of a run that has a key problem at that moment, diagnostic ones too, carries `key_problem` and `message` = `keyProblemText`; set by the lifecycle-status transformer, which already asks `keyProblemOf(runId)` for each event. The team hops are in the table: `TeamAgentErrorDetails`, the presentation adapter's `ERROR`, and the presentation contract's `errorCommon` (optional field). The team listener stays as it is.
