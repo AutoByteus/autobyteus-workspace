@@ -11,11 +11,11 @@
 - Bootstrap result: done; blocker: none
 - Second part (from SR-006): workspace `/Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882`, branch
   `codex/autobyteus-882-grok-2-agent-runs`, base `origin/personal` @ `d82f742a4e` (the merged first part)
-- Current solution revision ID: `SR-011`
+- Current solution revision ID: `SR-014`
 - Authorities read (2026-12-20): `references/requirements-engineering.md`, `finding-the-cause.md`, `ticket-scope.md`,
   `project-documents.md`, `handoff.md`; design gate: `references/design-principles.md`, root `DESIGN.md`
   For the second part all were read again, with `TESTING.md` and `RELEASE.md`
-- Investigation status: complete, except U-3, U-4 and U-6, which need a signed-in account
+- Investigation status: complete, except the scale in U-3, and U-4 and U-6. The signed-in turn shows them
 
 ## Initial Request And Clarifications
 
@@ -148,7 +148,7 @@ The user asked on 2026-12-20 whether Grok's official SDK is much easier to integ
 
 | ID | Description | Handling |
 | --- | --- | --- |
-| U-3 | The signed-in plan answer of `_x.ai/account/usage` | DEC-013; REQ-014 forbids guessing |
+| U-3 | The signed-in plan answer of `_x.ai/account/usage`: **read on 2026-12-20** (user's permission, DEC-013; `usage-limits-signed-in-2x.txt`). Still open: that `usedPercent` runs to 100, since it was 0 | After the signed-in turns, compare the value with `grok usage`, before the tag |
 | U-4 | Whether the real xAI service makes 2.x report numbers per call. 2.x reports only calls that use a tool, so with numbers the design's rule would lose the last call of each turn (AR-003; my earlier note was wrong) | The first signed-in run compares; a difference returns to design |
 | U-6 | Whether a signed-in 2.x accepts an agent's instructions, as it does with an API key | The first signed-in run |
 | U-5 | A later Grok may read the tool list only on first use | Then starts fail with the clear message, and the new test shows it before a merge |
@@ -245,6 +245,7 @@ None. Update facts live in memory and are read again by each check.
 | `probes/grok-sdk/sdk-without-account.mjs`, `evidence/grok-sdk/sdk-without-account.txt` | What the official SDK does without an account | Current |
 | `probes/grok-2-agent-runs/review-two-runs-2x.mjs`, `evidence/grok-2-agent-runs/review-*.txt` | The Architecture Reviewer's own runs | Reviewer's |
 | `probes/grok-2-agent-runs/usage-limits-fake-login.mjs` | Usage limits with an invented login | Current |
+| `probes/grok-2-agent-runs/usage-limits-signed-in.mjs` | The plan's usage limits from a signed-in Grok, 0 tokens, texts masked | Current; needs the user's permission |
 | `probes/grok-2-agent-runs/acp-mcp-probe-fake-key.mjs`, `acp-mcp-probe-signed-in.mjs` | Grok's messages with the tool server reachable and not | Current; the second needs a signed-in Grok |
 | `evidence/grok-2-agent-runs/*.txt` | Their outputs, session IDs removed; each names its case in the first line | Current |
 

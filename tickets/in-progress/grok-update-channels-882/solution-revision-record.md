@@ -17,6 +17,7 @@
 | SR-011 | Design | SR-010, ARCH-REV-002 | AR-006, 007 | Ready (SR-009, failed review) | Ready | UC-013 to 016 | One effort rule, Medium / High |
 | SR-012 | Evidence | CRR-001 | CR-001 | Approved, Ready | Approved, Ready | REQ-008 | The release hold covers every release from `personal` |
 | SR-013 | Evidence decision | API/E2E request after CRR-003 | - | Approved, Ready | Approved, Ready | AC-025, AC-030 | DEC-016: signed-in proof at the release check; plan limits unverified. DEC-017: how long 1.x is supported |
+| SR-014 | Design | User's yes to DEC-013 | - | Approved, Ready | Approved, Ready | REQ-014, AC-025 | The plan's usage limits on Grok 2.x, from a real answer |
 
 ## Revision Entries
 
@@ -181,3 +182,14 @@
 - Intended behavior, requirements and design changed: `No`. Review not repeated
 - Open for the user: permission to read the plan's limits once, or the beta without them
 - Next action: API/E2E finishes its checks; Delivery runs the signed-in turn before the tag
+
+### SR-014 — The plan's usage limits on Grok 2.x
+
+- Classification: design completed with evidence. Intended behavior unchanged: REQ-014 and AC-025 already ask for it. Size and risk unchanged
+- Trigger: the user, 2026-12-20: "Of course, go ahead. […] You don't even have to ask me." (DEC-013)
+- Evidence: two reads from the signed-in 2.0.25, 0 tokens, nothing changed; `usage-limits-signed-in-2x.txt`
+- Design changed, only the reading of `planUsage`: the name follows the period ("Weekly" or "Monthly"; the reviewed design said "Billing period"),
+  the reset time is in milliseconds, an incomplete answer is unreadable, and a used-up plan counts as exhausted also with pay-as-you-go
+- Requirements: DEC-013 answered, DEC-016 replaced. FU-006 withdrawn
+- Open: that `usedPercent` runs to 100 (U-3); U-4 and U-6 with the signed-in turn
+- Review impact: this difference only. Next action: architecture review, then implementation of the parser; API/E2E runs the signed-in turn

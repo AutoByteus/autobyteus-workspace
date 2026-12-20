@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-011` (after ARCH-REV-002; the changes are listed in the revision record)
+- Current solution revision ID: `SR-014` (SR-011, which passed ARCH-REV-003, plus the plan's usage limits)
 - Approved requirements baseline: SR-010 (approval in the requirements' Document Status)
 - This spec is the second part, Grok 2.x agent runs. The first part (channel status, Switch button) is built and merged;
   its design is this file at commit `d82f742a4e`, under `tickets/done/grok-update-channels-882/`
@@ -180,8 +180,16 @@ first the agent knows (JSON-RPC `-32601` → next one, same process; any other f
 | `_x.ai/account/usage` `kind` | Reading |
 | --- | --- |
 | `apiKey`, `modelEndpoint`, `noBillingData`, `managedByTeam` | `not_reported` |
-| `planUsage` | One limit "Billing period", as 1.x, from the recorded real answer (DEC-013) |
-| anything else, or a plan answer without the expected fields | `unexpectedUsageAnswer()` |
+| `planUsage` | One limit for the whole runtime. Name: `weekly` → "Weekly", `monthly` → "Monthly" (the words of the other runtimes). Remaining: 100 − `usedPercent`, with `wholeRemainingPercent`. Reset: `resetsAtMs`, which is in **milliseconds** (`toIsoTime` takes seconds). Exhausted: `usedPercent` ≥ 100 |
+| `planUsage` with another `period`, without a number in `usedPercent` or `resetsAtMs`, or with `partialFailure` not `null` | `unexpectedUsageAnswer()`: an incomplete answer may carry a placeholder 0, which would read as "100% left" |
+| anything else | `unexpectedUsageAnswer()` |
+
+The recorded form is in `evidence/grok-2-agent-runs/usage-limits-signed-in-2x.txt`. `plan` and `onDemand` (pay-as-you-go) are dropped. A used-up
+plan counts as exhausted also when pay-as-you-go is on, as on 1.x: Model Routing must not start spending money by itself. Codex differs
+(DEC-007) because its credits are already paid.
+
+That `usedPercent` runs to 100 is taken from its name and from 1.x's `creditUsagePercent`; the read showed only 0. It is proven before the
+tag: after the signed-in turns, the value is compared with what `grok usage` shows. A difference comes back to design.
 
 ### Data Contract Validation
 
@@ -197,7 +205,7 @@ first the agent knows (JSON-RPC `-32601` → next one, same process; any other f
 | UC-015, 016, model changed while stopped | Set after the open, then the effort against the new model's list | Yes |
 | UC-023 | No timeout, no meta, no turn total | Yes |
 
-Checked against both real Groks with a local stand-in model (notes). The plan answer is not checked: U-3.
+Checked against both real Groks with a local stand-in model (notes). The plan answer was read from a signed-in 2.0.25; its scale is open (U-3).
 
 ## Persisted Data / State Transition Decision
 
@@ -407,8 +415,7 @@ Grok version would need another branch.
 - **Signed-in 2.x and instructions.** The vendor refuses an agent's instructions in its SDK for outside accounts. For ACP it documents
   them, without a condition, and with an API key they work. With a signed-in account nobody has seen it. The first signed-in run
   shows it; a refusal stops the beta.
-- **2.x plan usage limits** depend on one signed-in read. Until then `planUsage` falls into "could not be read": true, and no
-  guess. The row is built to take the parser when the answer is known.
+- **2.x plan usage limits:** the scale of `usedPercent` is proven only before the tag (U-3). On a scale to 1, the page would show about 99% left.
 - The vendor changes 2.x often. The suite always takes the newest, so a change shows there first, at the latest before a tag.
 - 2.x starts a background service and is slower to start. The 15 s count only after the session has opened, whose own limit is
   unchanged.
@@ -426,7 +433,7 @@ Grok version would need another branch.
 | UC-015 to 018, effort and model | Fixed | 2.x ignores the effort argument; restored sessions ignore the model argument (AR-002); the old model's effort must not survive a model change (AR-006) |
 | UC-015 on the oldest accepted Grok | Fixed | 1.0.41 lost the instructions on a model change; the minimum is 1.0.48 |
 | UC-019 on 1.x, 2.x, after restore, stopped, self-started turn, up to the pages | Fixed | The readers (AR-001) |
-| UC-020 | Pass with U-3 | Unknown answers give no number |
+| UC-020 | Pass; scale open (U-3) | Weekly and monthly plans read; incomplete and unknown answers give no number |
 | UC-022, 023 | Pass | DeepSeek Harness: `null` and `undefined` as today, and its option list unchanged |
 | Overlap, dependencies, inventory, claims | Pass | The second way for model and effort removed, with its help check (AR-004) |
 
@@ -439,4 +446,6 @@ Grok version would need another branch.
 - `probes/grok-2-agent-runs/model-state-sources.mjs` shows where each answer names the efforts and defaults.
 - Discovery keeps its own launch; it names no model and no effort today.
 - Keep `acp-agent-session.ts` and the other touched files under 500 lines.
-- `planUsage`: do not write a parser from the names in the notes. It is added when the recorded answer is in the ticket.
+- `planUsage`: the parser follows the recorded answer. The fixture uses invented numbers (for example 37.5 used), never the user's. Test: weekly,
+  monthly, used up with pay-as-you-go on, `partialFailure` set, each missing field, unknown period. Update the Grok row in
+  `docs/modules/agent_runtimes.md`.
