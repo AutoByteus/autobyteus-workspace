@@ -319,3 +319,7 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 - Trigger: `/implementation_engineer`: the design asked the implementer to fill a sharing node from the real test vault; the review's handoff forbids using that vault for implementation checks.
 - Design: the sequence of step 2 corrected. The build uses made-up keys only; step 1 becomes a commit of its own; filling a sharing node with real keys runs from that commit, only after the founder's word. Intended behavior, contract and owners unchanged; no new review round.
 - Requirements: DEC-042, `Needs user`, asked in the Solution Designer's chat.
+
+### DEC-042 decided (2026-12-20)
+
+- The founder, asked whether the test keys may be copied once into a separate test instance on this Mac: "当然您可以作为组合的试验,当然您可以作为组合的评论。" Read as yes; the dictation is garbled after "当然您可以", so the reading was said back to him. Nothing has been copied yet: the step needs step 1's commit.
