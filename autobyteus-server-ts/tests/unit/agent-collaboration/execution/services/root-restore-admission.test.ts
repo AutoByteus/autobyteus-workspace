@@ -1,3 +1,5 @@
+import { keyProblemText } from "autobyteus-ts/secrets/key-problem.js";
+import { keyProblems, wrappedRefusal } from "../../../../helpers/key-problem-fixtures.js";
 import { describe, expect, it, vi } from "vitest";
 import { TeamRunService } from "../../../../../src/agent-team-execution/services/team-run-service.js";
 import { AgentOrgRunService } from "../../../../../src/agent-org-execution/services/agent-org-run-service.js";
@@ -33,6 +35,13 @@ const orgs = (input: Readonly<{ cataloged?: boolean; restore?: () => Promise<unk
 };
 
 describe("the restore admission of a stopped team or org root (SR-078, CR-461-069)", () => {
+  it.each(keyProblems)("keeps $problem with the owner's Team restore refusal", async (keyProblem) => {
+    const { service } = teams({ restore: async () => { throw wrappedRefusal(keyProblem); } });
+    await expect(service.restoreForInput("team")).resolves.toEqual({
+      accepted: false, code: "TEAM_RUN_NOT_RESTORABLE", message: keyProblemText(keyProblem), keyProblem,
+    });
+  });
+
   it("a team root: base's token-usage reason first, then the catalog's; nothing is read when admitted", async () => {
     await expect(teams({ tokenUsage: tokenUsagePending }).service.restoreRefusal("team")).resolves.toMatchObject({ accepted: false,
       code: "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED" });

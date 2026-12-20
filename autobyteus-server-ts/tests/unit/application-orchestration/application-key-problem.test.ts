@@ -1,3 +1,7 @@
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
+import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { CollaborationAgentPresentationEventAdapter } from "../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-event-adapter.js";
+import { appText, keyProblems, wrappedRefusal } from "../../helpers/key-problem-fixtures.js";
 import { describe, expect, it, vi } from "vitest";
 import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { createCollaborationMemberExecutionIdentity, createTeamRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
@@ -27,11 +31,6 @@ import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 const execution = createCollaborationMemberExecutionIdentity({
   root: createTeamRootExecutionIdentity("team"), memberAddress: "/worker", agentRunId: "agent",
 });
-const cases: KeyProblem[] = (["NO_KEY_IN_USE", "KEY_REJECTED_BY_PROVIDER"] as const).map((problem) => ({
-  problem, keyring: "provider.anthropic.api-key", label: problem === "NO_KEY_IN_USE" ? null : "Private label",
-  vault: { name: "Office node", address: "https://office.example" },
-}));
-const appText = "The Anthropic key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault.";
 const expectPrivate = (value: unknown) =>
   expect(JSON.stringify(value)).not.toMatch(/Private label|Office node|office\.example|key_problem|keyProblem|raw refusal/);
 
@@ -109,11 +108,60 @@ const observe = async (team: boolean) => {
       if (!team) return onAgent(event);
       onTeam({ eventSourceType: TeamRunEventSourceType.AGENT, execution, payload: toTeamAgentEvent(presentation(event), execution) });
     },
+    emitTeam(payload: ReturnType<typeof toTeamAgentEvent>) {
+      onTeam({ eventSourceType: TeamRunEventSourceType.AGENT, execution, payload });
+    },
     save, append, stop: () => observer.detachBinding(binding.bindingId),
   };
 };
 
-describe.each(cases)("C11: $problem", (problem) => {
+describe.each(keyProblems)("C11: $problem", (problem) => {
+  it("publishes the owner's readiness ERROR but stores and sends only application text", async () => {
+    const adapted = new CollaborationAgentPresentationEventAdapter(() => execution).adapt(execution, {
+      kind: "readiness_failure", code: "AGENT_RUN_ACTIVATION_FAILED", message: keyProblemText(problem), keyProblem: problem,
+    });
+    if (adapted.kind !== "publish") throw new Error("Missing readiness failure");
+    expect(adapted.message).toMatchObject({ type: "ERROR", payload: { message: keyProblemText(problem), key_problem: problem } });
+    const event = toTeamAgentEvent(adapted.event, execution);
+    expect(new ApplicationAgentStreamEventProjector().projectTeam(event)).toBeNull();
+    const observer = await observe(true);
+    try {
+      observer.emitTeam(event);
+      await vi.waitFor(() => expect(observer.append).toHaveBeenCalledOnce());
+      expect(observer.append.mock.calls[0][0]).toMatchObject({ family: "RUN_FAILED", payload: { errorMessage: appText } });
+      expect(observer.save.mock.calls[0][0]).toMatchObject({ status: "FAILED", lastErrorMessage: appText });
+      expectPrivate([observer.save.mock.calls, observer.append.mock.calls]);
+    } finally {
+      await observer.stop();
+    }
+  });
+
+  it.each([false, true])("protects the first and later inputs, returned or thrown (team=%s)", async (team) => {
+    const runtime = team ? { subject: "TEAM_RUN", teamRunId: "team", members: [], targetAgentRunId: "member" }
+      : { subject: "AGENT_RUN", agentRunId: "agent" };
+    const start = async () => ({ bindingId: "binding", runtime });
+    const post = vi.fn().mockResolvedValue({ kind: "REJECTED", message: keyProblemText(problem), keyProblem: problem });
+    const host = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(), startupGate: { awaitReady: async () => undefined },
+      availabilityService: { requireApplicationActive: async () => undefined },
+      runBindingLaunchService: { startAgentRunBinding: start, startAgentTeamRunBinding: start },
+      runObserverService: { attachBinding: async () => true },
+      agentTargetAuthorizationService: { authorizeTarget: async () => ({ runtime }) },
+      agentExecution: { postAgentInput: post }, teamExecution: { postTeamInput: post },
+    } as never);
+    const input = { text: "First work" };
+    const send = () => host.sendRunInput("app", { address: { bindingId: "binding", memberAddress: null }, input });
+    const launch = { initialInput: input } as never;
+    await expect(team ? host.startAgentTeam("app", launch) : host.startAgent("app", launch)).rejects.toMatchObject({ message: appText });
+    await expect(send()).rejects.toMatchObject({ message: appText });
+    post.mockRejectedValueOnce(wrappedRefusal(problem));
+    const error = await send().catch((cause: unknown) => cause);
+    expect(error).toMatchObject({ message: appText });
+    expect(error).not.toHaveProperty("cause");
+    expect(error).not.toHaveProperty("keyProblem");
+    expect(post).toHaveBeenCalledTimes(3);
+  });
+
   it("keeps the owner's messages and gives applications the short text live and on both conversation reads", () => {
     const events = runEvents(problem, true);
     const failed = events.find((e) => e.eventType === Type.TURN_FAILED)!;

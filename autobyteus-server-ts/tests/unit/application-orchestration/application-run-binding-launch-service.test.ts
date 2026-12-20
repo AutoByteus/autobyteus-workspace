@@ -427,7 +427,7 @@ describe("C11: a start refused by the run's relay", () => {
     expect(refused).toMatchObject({ name: "AgentCreationError", keyProblem, message: keyProblemText(keyProblem) });
     const { service, agentRunService, teamRunService, bindingStore } = buildService();
     agentRunService.createAgentRun.mockRejectedValueOnce(refused);
-    teamRunService.createTeamRun.mockRejectedValueOnce(refused);
+    teamRunService.createTeamRun.mockRejectedValueOnce(new AggregateError([refused], "Member start failed"));
     for (const start of [
       () => service.startAgentRunBinding(applicationId, buildAgentInput()),
       () => service.startAgentTeamRunBinding(applicationId, buildTeamInput()),

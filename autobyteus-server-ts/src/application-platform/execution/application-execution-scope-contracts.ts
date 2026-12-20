@@ -1,3 +1,4 @@
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { CollaborationMemberExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { ApplicationExecutionProducer } from "@autobyteus/application-sdk-contracts";
@@ -47,7 +48,7 @@ export type ApplicationTeamLaunchResult = Readonly<{
 
 export type ApplicationExecutionInputDisposition =
   | Readonly<{ kind: "ACCEPTED" }>
-  | Readonly<{ kind: "REJECTED"; message: string | null }>
+  | Readonly<{ kind: "REJECTED"; message: string | null; keyProblem?: KeyProblem }>
   | Readonly<{ kind: "NOT_AVAILABLE" }>;
 
 export type ResolvedApplicationAgentExecutionTarget =

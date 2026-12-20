@@ -1,3 +1,5 @@
+import { keyProblemOfError, keyProblemText } from "autobyteus-ts/secrets/key-problem.js";
+import { keyProblems, wrappedRefusal } from "../../helpers/key-problem-fixtures.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgentProviderFactoryBuilder } from "../../../src/agent-execution/providers/agent-provider-factory-builder.js";
 import type { AgentRunExecutionProfile } from "../../../src/agent-execution/runtime/agent-run-execution-profile.js";
@@ -191,6 +193,21 @@ describe("ApplicationExecutionScope (autobyteus-80)", () => {
     scope.abortConstruction();
   });
 
+  it.each(keyProblems)("keeps $problem on an internal agent or member rejection (AR-014)", async (keyProblem) => {
+    const { scope, runAccess } = createScope();
+    const message = wrappedRefusal(keyProblem).message;
+    const post = async () => ({ accepted: false, message, keyProblem });
+    runAccess.access.agentRuns.resolveAgentRun.mockResolvedValue({ postUserMessage: post });
+    runAccess.access.teamRuns.resolveActiveTeamRun.mockResolvedValue({ postMessage: post });
+    const rejected = { kind: "REJECTED", message, keyProblem };
+    try {
+      await expect(scope.agentExecution.postAgentInput("agent", {} as never)).resolves.toEqual(rejected);
+      await expect(scope.teamExecution.postTeamInput("team", {} as never, "member")).resolves.toEqual(rejected);
+    } finally {
+      scope.abortConstruction();
+    }
+  });
+
   it("UC-010: maps restore-aware Agent and Team input without changing target or errors", async () => {
     const { scope, runAccess } = createScope();
     const agentFailure = new Error("agent post failed");
@@ -313,6 +330,20 @@ describe("ApplicationExecutionScope (autobyteus-80)", () => {
       runAccess.live.set("run-2", "application");
       await scope.agentExecution.restoreAgentRun("run-2");
       expect(access.agentRuns.restoreAgentRun).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(keyProblems)("preserves $problem when turning a Team restore refusal into an error", async (keyProblem) => {
+      const { scope, runAccess } = createScope();
+      const access = runAccess.access as never as { teamRuns: Record<string, ReturnType<typeof vi.fn>> };
+      access.teamRuns.restoreForInput = vi.fn(async () => ({
+        accepted: false, code: "TEAM_RUN_NOT_RESTORABLE", message: keyProblemText(keyProblem), keyProblem,
+      }));
+      try {
+        const error = await scope.teamExecution.restoreTeamRunForInput("team").catch((error: unknown) => error);
+        expect(keyProblemOfError(error)).toEqual(keyProblem);
+      } finally {
+        scope.abortConstruction();
+      }
     });
 
     it("turns a team's restore refusal into an error with its text", async () => {

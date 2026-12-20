@@ -1,6 +1,5 @@
 import { DEFAULT_QWEN_BASE_URL } from "autobyteus-ts/llm/qwen-provider-config.js";
-import { keyProblemText } from "autobyteus-ts/secrets/key-problem.js";
-import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
+import { keyProblemOfError, keyProblemText } from "autobyteus-ts/secrets/key-problem.js";
 import type { SecretConsumerIdentity } from "../../secret-management/domain/secret-id.js";
 import type { DeliveryRoute } from "../delivery-definitions.js";
 import type { RelayCredentialKind } from "./provider-relay-settings.js";
@@ -179,6 +178,6 @@ export const providerRelayBaseUrl = (proxyBaseUrl: string, relayId: string): str
 
 /** Why a relay has no key on this node: the key problem's own words (C11), else that the vault gave no answer. */
 export const providerRelayKeyErrorText = (relay: Pick<ProviderRelay, "providerName">, error: unknown): string => {
-  const problem = error instanceof SecretVaultError ? error.keyProblem : undefined;
+  const problem = keyProblemOfError(error);
   return problem ? keyProblemText(problem) : `The ${relay.providerName} key could not be read from this node's Key Vault.`;
 };

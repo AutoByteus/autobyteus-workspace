@@ -1,3 +1,5 @@
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
+
 /** A delivered message's text when the sender named the receiver by its run ID (REQ-009, contract §2: today's text). */
 export const MESSAGE_DELIVERED_TEXT = "Message delivered.";
 
@@ -11,6 +13,8 @@ export interface AgentOperationResult {
   accepted: boolean;
   code?: string;
   message?: string;
+  /** A key problem on an input refused before a run could start (C11). */
+  keyProblem?: KeyProblem;
   turnId?: string | null;
   platformAgentRunId?: string | null;
   agentRunId?: string | null;

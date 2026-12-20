@@ -103,3 +103,18 @@ export const readKeyProblem = (value: unknown): KeyProblem | null => {
     : null;
   return { problem, keyring: value.keyring, label: typeof value.label === 'string' ? value.label : null, vault };
 };
+
+/** Follow wrapped run errors and cleanup failures without parsing messages or looping on a shared cause. */
+export const keyProblemOfError = (error: unknown): KeyProblem | null => {
+  const pending = new Set([error]);
+  for (const item of pending) {
+    if (!isRecord(item)) continue;
+    const problem = readKeyProblem(item.keyProblem);
+    if (problem) return problem;
+    if (item.cause !== undefined) pending.add(item.cause);
+    if (item instanceof AggregateError) {
+      for (const failure of item.errors) pending.add(failure);
+    }
+  }
+  return null;
+};

@@ -1,3 +1,5 @@
+import { noticePostOutcomeOf } from "../../../../../src/agent-collaboration/execution/domain/agent-runtime-switch-request.js";
+import { keyProblems, wrappedRefusal } from "../../../../helpers/key-problem-fixtures.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONTINUE_TEXT } from "../../../../../src/agent-execution/domain/continue-notice-text.js";
 import { FailedTurnContinuation } from "../../../../../src/agent-collaboration/execution/services/failed-turn-continuation.js";
@@ -34,6 +36,12 @@ describe("FailedTurnContinuation", () => {
     claims = new TurnFailureClaims(new AgentRunMemoryRecorder());
   });
   afterEach(() => run.cleanup());
+
+  it.each(keyProblems)("keeps $problem on the refused Continue notice", async (keyProblem) => {
+    const message = wrappedRefusal(keyProblem).message;
+    const post = noticePostOutcomeOf({ accepted: false, message, keyProblem });
+    await expect(click(targetOf({ post }))).resolves.toEqual({ outcome: "not_accepted", reason: message, keyProblem });
+  });
 
   it("Continue posts the notice, and an accepted post marks the failure continued", async () => {
     const target = targetOf();

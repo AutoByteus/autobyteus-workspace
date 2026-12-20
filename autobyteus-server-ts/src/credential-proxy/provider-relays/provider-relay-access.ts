@@ -1,6 +1,4 @@
-import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
-import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
-import { keyProblemText } from "autobyteus-ts/secrets/key-problem.js";
+import { keyProblemOfError, keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { RunKeys } from "../../secret-management/run-keys.js";
 import type { SecretManagementService } from "../../secret-management/services/secret-management-service.js";
 import type { RunPassRegistry } from "../run-pass-registry.js";
@@ -74,7 +72,7 @@ export class ProviderRelayKeyMissingError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "ProviderRelayKeyMissingError";
-    if (options?.cause instanceof SecretVaultError) this.keyProblem = options.cause.keyProblem;
+    this.keyProblem = keyProblemOfError(options?.cause) ?? undefined;
   }
 }
 

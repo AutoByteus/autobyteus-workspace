@@ -1,3 +1,4 @@
+import { keyProblemOfError, keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { createServerLogger } from "../../../logging/server-app-logger.js";
 import { storedFileDamageOf } from "../../../run-history/store/stored-file-damaged-error.js";
 import { TokenUsageCapabilityUnavailableError, type TokenUsageCapability } from "../../../token-usage/providers/token-usage-capability.js";
@@ -5,7 +6,7 @@ import { TokenUsageCapabilityUnavailableError, type TokenUsageCapability } from 
 const logger = createServerLogger("agent-collaboration.root-restore");
 
 /** A stopped team or org root that may not be restored: base's reason code and text, as its restore answered them. */
-export type RootRestoreRefusal = Readonly<{ accepted: false; code: string; message: string }>;
+export type RootRestoreRefusal = Readonly<{ accepted: false; code: string; message: string; keyProblem?: KeyProblem }>;
 
 /**
  * Base's restore admission of a stored team or org root (autobyteus-461 SR-078, CR-461-069), asked before its stored file
@@ -33,6 +34,10 @@ export const rootRestoreRefusal = async (input: Readonly<{
  */
 export const unrestorableRoot = (input: Readonly<{ kind: "Team run" | "AgentOrg run"; code: string; runId: string; error: unknown }>): RootRestoreRefusal => {
   logger.warn("ROOT_NOT_RESTORABLE", { kind: input.kind, runId: input.runId, detail: input.error instanceof Error ? input.error.message : String(input.error) });
+  const keyProblem = keyProblemOfError(input.error);
+  if (keyProblem) {
+    return Object.freeze({ accepted: false as const, code: input.code, message: keyProblemText(keyProblem), keyProblem });
+  }
   const damaged = storedFileDamageOf(input.error);
   const reason = damaged
     ? `its ${damaged.what} (${damaged.fileName}) is damaged${damaged.line === null ? "" : ` at line ${damaged.line}`}. Its files were left unchanged; start a new run, or repair or remove that file.`

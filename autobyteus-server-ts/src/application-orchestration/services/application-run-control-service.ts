@@ -1,3 +1,4 @@
+import { applicationFailureText } from "./application-run-errors.js";
 import type { ApplicationEngineStatus } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationAgentToolCallLifecycle } from "../../application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
@@ -9,8 +10,6 @@ import type { ApplicationStopMarks } from "../stores/application-stop-marks-stor
 import type { ApplicationExecutionEventDispatchService } from "./application-execution-event-dispatch-service.js";
 import type { ApplicationOrchestrationHostService } from "./application-orchestration-host-service.js";
 import type { ApplicationComputerRemoval } from "../domain/application-computer-removal.js";
-
-const message = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
 /**
  * Enter and Stop of an application (autobyteus-732, DS-001, DS-003): the only writer of record C (stopped by the user).
@@ -64,18 +63,18 @@ export class ApplicationRunControlService {
         try {
           await this.dependencies.orchestrationHost.endRunBinding(applicationId, binding.bindingId, "application_stopped");
         } catch (error) {
-          failures.push(message(error));
+          failures.push(applicationFailureText(error));
         }
       }
       for (const failure of await this.dependencies.computers.removeAll(applicationId, "application_stopped")) {
         failures.push(failure.computerId
-          ? `Computer ${failure.computerId} was not removed: ${message(failure.error)}`
-          : `The application's computers could not be listed: ${message(failure.error)}`);
+          ? `Computer ${failure.computerId} was not removed: ${applicationFailureText(failure.error)}`
+          : `The application's computers could not be listed: ${applicationFailureText(failure.error)}`);
       }
       try {
         await this.dependencies.launcher.stop(applicationId);
       } catch (error) {
-        failures.push(message(error));
+        failures.push(applicationFailureText(error));
       }
 
       const status = controller.getStatus(applicationId);

@@ -1,3 +1,4 @@
+import { keyProblemOfError } from "autobyteus-ts/secrets/key-problem.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
 import type { AgentRunInputOptions } from "../../agent-execution/input/agent-run-input-contract.js";
@@ -42,14 +43,21 @@ export class TeamMemberRuntimeSwitch {
     const prepared = await control.tryPrepareTerminationIfQuiescent();
     if (!prepared) return { kind: "not_quiet" };
     const stopped = await prepared.commit().finish();
-    if (!stopped.accepted) return { kind: "failed", reason: stopped.message ?? stopped.code ?? "the member did not stop" };
+    if (!stopped.accepted) return {
+      kind: "failed", reason: stopped.message ?? stopped.code ?? "the member did not stop",
+      ...(stopped.keyProblem ? { keyProblem: stopped.keyProblem } : {}),
+    };
     let committed;
     try {
       committed = await this.dependencies.committer.commit({ memberAddress: member.address, from: request.from, pendingSwitch: request.pendingSwitch },
         { runtimeKind: request.launch.runtimeKind, ...validation.selection, continuation: validation.continuation, ...(request.cause ? { cause: request.cause } : {}) });
     } catch (error) {
       if (error instanceof MemberAlreadySwitchedError) return { kind: "already_switched" };
-      return { kind: "failed", reason: error instanceof Error ? error.message : String(error) };
+      const keyProblem = keyProblemOfError(error);
+      return {
+        kind: "failed", reason: error instanceof Error ? error.message : String(error),
+        ...(keyProblem ? { keyProblem } : {}),
+      };
     }
     const launch = committed.launchConfiguration;
     control.replaceSelection({ runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier, llmConfig: launch.llmConfig,
