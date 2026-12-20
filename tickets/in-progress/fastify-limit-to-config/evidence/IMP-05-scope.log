@@ -1,0 +1,92 @@
+# IMP-05 | 3cf3fab978 | 2026-12-20T19:18:55Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# AC-001 and E11: git diff, follow history, search source + tests and exported declarations
+ .../src/agent-tools/mcp/agent-tools-mcp-local-server.ts               | 2 +-
+ .../src/compositions/build-standalone-application-server.ts           | 2 +-
+ autobyteus-server-ts/src/compositions/build-studio-server.ts          | 2 +-
+ autobyteus-server-ts/src/{api => config}/fastify-runtime-config.ts    | 0
+ .../src/credential-proxy/credential-proxy-local-server.ts             | 4 ++--
+ .../application-backend-mount-route-transport.integration.test.ts     | 2 +-
+ .../application-backend-rest-ws.integration.test.ts                   | 2 +-
+ .../brief-studio-imported-package.integration.test.ts                 | 2 +-
+ .../tests/unit/api/rest/app-config/application-configuration.test.ts  | 2 +-
+ .../unit/api/rest/app-pages/application-link-settings-route.test.ts   | 2 +-
+ .../unit/api/rest/app-pages/application-owner-actions-route.test.ts   | 2 +-
+ .../tests/unit/api/rest/app-pages/application-page-computers.test.ts  | 2 +-
+ .../tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts | 2 +-
+ .../tests/unit/api/rest/app-pages/application-pages.test.ts           | 2 +-
+ .../application-backends-execution-resource-configurations.test.ts    | 2 +-
+ .../unit/api/rest/app-runtime/application-backends-prefix.test.ts     | 2 +-
+ 16 files changed, 16 insertions(+), 16 deletions(-)
+Old file absent.
+3cf3fab978 refactor(config): move the shared Fastify route parameter limit out of api
+R100	autobyteus-server-ts/src/api/fastify-runtime-config.ts	autobyteus-server-ts/src/config/fastify-runtime-config.ts
+48a66844f9 feat(applications): add hosted application platform architecture
+A	autobyteus-server-ts/src/api/fastify-runtime-config.ts
+grep -rnE from ['"](\.\./)+api/ autobyteus-server-ts/src/credential-proxy
+no matches
+git grep -n api/fastify-runtime-config -- autobyteus-server-ts/src autobyteus-server-ts/tests
+no matches
+b05034e857:autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts:12:export type CredentialProxyLocalServerRoutes = Readonly<{
+b05034e857:autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts:30:  constructor(private readonly routeDependencies: (server: CredentialProxyLocalServer) => CredentialProxyLocalServerRoutes) {
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-server.ts:5:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../config/fastify-runtime-config.js";
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-server.ts:34:      routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH },
+autobyteus-server-ts/src/compositions/build-standalone-application-server.ts:7:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
+autobyteus-server-ts/src/compositions/build-standalone-application-server.ts:22:    routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH },
+autobyteus-server-ts/src/compositions/build-studio-server.ts:16:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
+autobyteus-server-ts/src/compositions/build-studio-server.ts:372:      routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH },
+autobyteus-server-ts/src/config/fastify-runtime-config.ts:1:export const SERVER_ROUTE_PARAM_MAX_LENGTH = 4_096;
+autobyteus-server-ts/src/credential-proxy/credential-proxy-host.ts:9:import { CredentialProxyLocalServer } from "./credential-proxy-local-server.js";
+autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts:4:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
+autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts:12:type CredentialProxyLocalServerRoutes = Readonly<{
+autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts:30:  constructor(private readonly routeDependencies: (server: CredentialProxyLocalServer) => CredentialProxyLocalServerRoutes) {
+autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts:31:    this.app = fastify({ logger: false, routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts:8:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts:176:    app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/integration/application-backend/application-backend-rest-ws.integration.test.ts:13:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/integration/application-backend/application-backend-rest-ws.integration.test.ts:353:    app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:47:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:862:    app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/unit/api/rest/app-config/application-configuration.test.ts:3:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-config/application-configuration.test.ts:15:  const app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-link-settings-route.test.ts:3:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-link-settings-route.test.ts:9:  const app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts:9:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts:54:    app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-computers.test.ts:9:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-computers.test.ts:31:    app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:22:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:87:    app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-pages.test.ts:24:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-pages/application-pages.test.ts:87:    app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/unit/api/rest/app-runtime/application-backends-execution-resource-configurations.test.ts:3:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-runtime/application-backends-execution-resource-configurations.test.ts:14:  const app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/unit/api/rest/app-runtime/application-backends-prefix.test.ts:3:import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
+autobyteus-server-ts/tests/unit/api/rest/app-runtime/application-backends-prefix.test.ts:34:    const app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+autobyteus-server-ts/tests/unit/api/rest/app-runtime/application-backends-prefix.test.ts:64:    const app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
+Other exported names and their production consumers:
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-host.ts:11:import { AgentToolsMcpLocalServer } from "./agent-tools-mcp-local-server.js";
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-host.ts:49:  private readonly localServer: AgentToolsMcpLocalServer;
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-host.ts:73:    this.localServer = new AgentToolsMcpLocalServer({
+autobyteus-server-ts/src/credential-proxy/credential-proxy-host.ts:9:import { CredentialProxyLocalServer } from "./credential-proxy-local-server.js";
+autobyteus-server-ts/src/credential-proxy/credential-proxy-host.ts:95:  const server = new CredentialProxyLocalServer((self) => {
+autobyteus-server-ts/src/index.ts:4:  buildStudioServer,
+autobyteus-server-ts/src/index.ts:5:  type StudioServer,
+autobyteus-server-ts/src/server-runtime.ts:32:import { buildStudioServer } from "./compositions/build-studio-server.js";
+autobyteus-server-ts/src/server-runtime.ts:206:  let applicationRuntime!: Awaited<ReturnType<typeof buildStudioServer>>["applicationRuntime"];
+autobyteus-server-ts/src/server-runtime.ts:207:  let restartResumer!: Awaited<ReturnType<typeof buildStudioServer>>["restartResume"]["resumer"];
+autobyteus-server-ts/src/server-runtime.ts:209:  let runningRunRestorer!: Awaited<ReturnType<typeof buildStudioServer>>["restartResume"]["runningRuns"]["restorer"];
+autobyteus-server-ts/src/server-runtime.ts:210:  let extensions!: Awaited<ReturnType<typeof buildStudioServer>>["extensions"];
+autobyteus-server-ts/src/server-runtime.ts:213:    const studioServer = await buildStudioServer({ appConfig: config, loggingConfig, listen: { host: options.host, port: options.port },
+autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts:26:import { buildStandaloneApplicationServer } from "../compositions/build-standalone-application-server.js";
+autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts:323:    app = await buildStandaloneApplicationServer({
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-local-server.ts: 113 nonempty lines
+export class AgentToolsMcpLocalServer {
+autobyteus-server-ts/src/compositions/build-standalone-application-server.ts: 53 nonempty lines
+export const buildStandaloneApplicationServer = async (input: {
+autobyteus-server-ts/src/compositions/build-studio-server.ts: 444 nonempty lines
+export type StudioServer = Readonly<{
+export const buildStudioServer = async (input: {
+autobyteus-server-ts/src/config/fastify-runtime-config.ts: 1 nonempty lines
+export const SERVER_ROUTE_PARAM_MAX_LENGTH = 4_096;
+autobyteus-server-ts/src/credential-proxy/credential-proxy-local-server.ts: 63 nonempty lines
+export class CredentialProxyLocalServer {
