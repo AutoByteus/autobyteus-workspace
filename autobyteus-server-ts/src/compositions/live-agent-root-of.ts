@@ -57,7 +57,7 @@ export const liveAgentRootOf = (resolved: ResolvedRoot, launchChanged: LaunchCha
 };
 
 /** Where an agent of a standalone run keeps its traces, from its stored location; `null` when the run has none. */
-export type StandaloneMemoryDirs = (agentRunId: string) => Promise<string | null>;
+type StandaloneMemoryDirs = (agentRunId: string) => Promise<string | null>;
 
 /**
  * One agent of a root as the continuation acts on it (autobyteus-83 SR-014): the second use of this file's per-kind

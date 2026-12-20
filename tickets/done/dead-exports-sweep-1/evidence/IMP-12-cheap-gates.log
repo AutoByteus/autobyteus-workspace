@@ -1,0 +1,29 @@
+# IMP-12a | e89e94aae0 | 2026-12-20T20:12:38Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm check:test-catalog
+# iso: env -i scratch HOME=/tmp/imp-141-ETsf15/home TMPDIR=/tmp/imp-141-ETsf15/temp private loopback only, Corepack offline
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-1
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3664 test files in 65 groups, 718 folder lines; OK
+# exit 0
+# IMP-12b | e89e94aae0 | 2026-12-20T20:12:45Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 scripts/check_licensing.py
+# iso: env -i scratch HOME=/tmp/imp-141-ETsf15/home TMPDIR=/tmp/imp-141-ETsf15/temp private loopback only, Corepack offline
+Licensing is consistent.
+Tracked files scanned: 10043
+# exit 0
+# IMP-12c | e89e94aae0 | 2026-12-20T20:12:48Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 scripts/check_repository_artifact_hygiene.py
+# iso: env -i scratch HOME=/tmp/imp-141-ETsf15/home TMPDIR=/tmp/imp-141-ETsf15/temp private loopback only, Corepack offline
+Repository artifact hygiene check passed.
+Tracked files scanned: 126813
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+# IMP-12d | e89e94aae0 | 2026-12-20T20:12:53Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash scripts/check_secrets.sh 4452aedf72..HEAD
+# iso: env -i scratch HOME=/tmp/imp-141-ETsf15/home TMPDIR=/tmp/imp-141-ETsf15/temp private loopback only, Corepack offline
+secret gate: scanning 5 commit(s) in 4452aedf72..HEAD
+secret gate: PASS (no secrets found)
+# exit 0

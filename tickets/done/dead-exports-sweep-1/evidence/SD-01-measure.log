@@ -1,0 +1,220 @@
+# Round 31 proposal measurement · dead-exports sweep part 1 (the confirmed lists of Rounds 27–29) · 2026-12-20T19:51:12Z
+base origin/personal 4452aedf72b287adb90d2fb36a465a7dfbedc974; throwaway worktree /tmp/exp-r31 (branch exp/r31)
+
+## Why now
+Single-import cycle cuts are used up: the remaining 1-edge pairs each need a design change (rank scan): config->secret-management (credential alias names in the generic-settings policy), services->update-notifications (central settings registry), skills->workspaces (singleton default), file-explorer<->workspaces (path rules), agent-memory->agent-work-journal (journal file names), application-engine->application-agent-tools (duplicate result validation), launch-preferences<->agent-team-execution (AgentLaunchConfiguration, 31+ importers). Natural pause for the sweep the PTM recorded.
+
+## Items re-verified on this base (git grep -lw over S/src and S/tests, outside the declaring file; repo-wide outside S: only autobyteus-web's own declarations of AccessCodeFields and CreatedAccessCode, not imports)
+R27 FU-003 (node-access, 13 exports), R28 FU-002 (memory-sync/hub: dead file imported-memory-explorer-adapter.ts, 2 exports), R29 FU-001 (mcp-gateway 9 exports + 3 dead reset functions; compositions 4 types): every item: outside users none.
+New in measurement: the 3 classes' static resetInstance() (method-dispatcher :44, tool-catalog :29, tool-executor :25) are called only by the 3 dead reset functions -> dead with them.
+
+## Trial diff
+ .../src/compositions/collaboration-composition.ts          |  2 +-
+ .../src/compositions/late-application-host.ts              |  2 +-
+ .../src/compositions/live-agent-root-of.ts                 |  2 +-
+ .../src/compositions/restart-resume-composition.ts         |  2 +-
+ .../src/mcp-gateway/mcp-gateway-method-dispatcher.ts       | 14 +++-----------
+ .../src/mcp-gateway/mcp-gateway-token-service.ts           |  6 +++---
+ .../src/mcp-gateway/mcp-gateway-tool-catalog.ts            | 12 ++----------
+ .../src/mcp-gateway/mcp-gateway-tool-executor.ts           | 10 +---------
+ .../memory-sync/hub/imported-memory-explorer-adapter.ts    |  9 ---------
+ .../memory-sync/hub/memory-hub-connection-info-service.ts  |  4 ++--
+ autobyteus-server-ts/src/node-access/domain/access-code.ts |  2 +-
+ .../src/node-access/domain/client-address.ts               |  2 +-
+ .../src/node-access/domain/node-access-refusal.ts          |  4 ++--
+ .../src/node-access/launch-credential-intake.ts            |  2 +-
+ .../src/node-access/node-access-cli-command.ts             |  2 +-
+ .../src/node-access/services/access-code-service.ts        |  2 +-
+ .../src/node-access/services/local-control-socket.ts       |  6 +++---
+ .../src/node-access/services/owner-credential-service.ts   |  6 +++---
+ 18 files changed, 28 insertions(+), 61 deletions(-)
+diff --git a/autobyteus-server-ts/src/compositions/collaboration-composition.ts b/autobyteus-server-ts/src/compositions/collaboration-composition.ts
+-export type TaskSide = Readonly<{
++type TaskSide = Readonly<{
+diff --git a/autobyteus-server-ts/src/compositions/late-application-host.ts b/autobyteus-server-ts/src/compositions/late-application-host.ts
+-export type LateApplicationHost = Readonly<{
++type LateApplicationHost = Readonly<{
+diff --git a/autobyteus-server-ts/src/compositions/live-agent-root-of.ts b/autobyteus-server-ts/src/compositions/live-agent-root-of.ts
+-export type StandaloneMemoryDirs = (agentRunId: string) => Promise<string | null>;
++type StandaloneMemoryDirs = (agentRunId: string) => Promise<string | null>;
+diff --git a/autobyteus-server-ts/src/compositions/restart-resume-composition.ts b/autobyteus-server-ts/src/compositions/restart-resume-composition.ts
+-export type RunningRunsRestart = Readonly<{ recorder: RunningRunRecorder; restorer: RunningRunRestorer }>;
++type RunningRunsRestart = Readonly<{ recorder: RunningRunRecorder; restorer: RunningRunRestorer }>;
+diff --git a/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-method-dispatcher.ts b/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-method-dispatcher.ts
+-export const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
++const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
+-export type McpGatewayDispatchResult =
++type McpGatewayDispatchResult =
+-export type McpGatewayMethodDispatchInput = {
++type McpGatewayMethodDispatchInput = {
+-  static resetInstance(): void {
+-    McpGatewayMethodDispatcher.instance = null;
+-  }
+-export const resetMcpGatewayMethodDispatcherForTests = (): void => {
+-  McpGatewayMethodDispatcher.resetInstance();
+-};
+diff --git a/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-token-service.ts b/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-token-service.ts
+-export const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
++const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
+-export type McpGatewayTokenSource = "environment" | "node";
++type McpGatewayTokenSource = "environment" | "node";
+-export type McpGatewayToken = Readonly<{ token: string; source: McpGatewayTokenSource }>;
++type McpGatewayToken = Readonly<{ token: string; source: McpGatewayTokenSource }>;
+diff --git a/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-catalog.ts b/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-catalog.ts
+-export type McpGatewayToolDefinition = {
++type McpGatewayToolDefinition = {
+-export type McpGatewayToolResolution =
++type McpGatewayToolResolution =
+-  static resetInstance(): void {
+-    McpGatewayToolCatalog.instance = null;
+-  }
+-export const resetMcpGatewayToolCatalogForTests = (): void => {
+-  McpGatewayToolCatalog.resetInstance();
+-};
+diff --git a/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-executor.ts b/autobyteus-server-ts/src/mcp-gateway/mcp-gateway-tool-executor.ts
+-export type ExecuteMcpGatewayToolCallInput = {
++type ExecuteMcpGatewayToolCallInput = {
+-  static resetInstance(): void {
+-    McpGatewayToolExecutor.instance = null;
+-  }
+-export const resetMcpGatewayToolExecutorForTests = (): void => {
+-  McpGatewayToolExecutor.resetInstance();
+-};
+diff --git a/autobyteus-server-ts/src/memory-sync/hub/imported-memory-explorer-adapter.ts b/autobyteus-server-ts/src/memory-sync/hub/imported-memory-explorer-adapter.ts
+deleted file mode 100644
+-import { MemoryFileStore } from "../../agent-memory/store/memory-file-store.js";
+-import { AgentMemoryExplorerService } from "../../agent-memory/services/agent-memory-explorer-service.js";
+-import { TeamMemoryExplorerService } from "../../agent-memory/services/team-memory-explorer-service.js";
+-export const createImportedAgentMemoryExplorerService = (importRootDir: string): AgentMemoryExplorerService =>
+-  new AgentMemoryExplorerService(new MemoryFileStore(importRootDir, { warnOnMissingFiles: false }), importRootDir);
+-export const createImportedTeamMemoryExplorerService = (importRootDir: string): TeamMemoryExplorerService =>
+-  new TeamMemoryExplorerService(importRootDir);
+diff --git a/autobyteus-server-ts/src/memory-sync/hub/memory-hub-connection-info-service.ts b/autobyteus-server-ts/src/memory-sync/hub/memory-hub-connection-info-service.ts
+-export type MemoryHubConnectionInfo = {
++type MemoryHubConnectionInfo = {
+-export class MemoryHubConnectionInfoService {
++class MemoryHubConnectionInfoService {
+diff --git a/autobyteus-server-ts/src/node-access/domain/access-code.ts b/autobyteus-server-ts/src/node-access/domain/access-code.ts
+-export type AccessCodeFields = Readonly<{ nodeId: string; address: string; setupCode: string; expiresAt: string }>;
++type AccessCodeFields = Readonly<{ nodeId: string; address: string; setupCode: string; expiresAt: string }>;
+diff --git a/autobyteus-server-ts/src/node-access/domain/client-address.ts b/autobyteus-server-ts/src/node-access/domain/client-address.ts
+-export type NormalizedClientAddress = {
++type NormalizedClientAddress = {
+diff --git a/autobyteus-server-ts/src/node-access/domain/node-access-refusal.ts b/autobyteus-server-ts/src/node-access/domain/node-access-refusal.ts
+-export type NodeAccessRefusalCode =
++type NodeAccessRefusalCode =
+-export type HeldBackRefusalCode = "NODE_IDENTITY_NOT_MIGRATED" | "MEMORY_SYNC_NOT_MIGRATED";
++type HeldBackRefusalCode = "NODE_IDENTITY_NOT_MIGRATED" | "MEMORY_SYNC_NOT_MIGRATED";
+diff --git a/autobyteus-server-ts/src/node-access/launch-credential-intake.ts b/autobyteus-server-ts/src/node-access/launch-credential-intake.ts
+-export const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
++const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
+diff --git a/autobyteus-server-ts/src/node-access/node-access-cli-command.ts b/autobyteus-server-ts/src/node-access/node-access-cli-command.ts
+-export const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
++const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
+diff --git a/autobyteus-server-ts/src/node-access/services/access-code-service.ts b/autobyteus-server-ts/src/node-access/services/access-code-service.ts
+-export type CreatedAccessCode = Readonly<{ accessCode: string; expiresAt: string; address: string }>;
++type CreatedAccessCode = Readonly<{ accessCode: string; expiresAt: string; address: string }>;
+diff --git a/autobyteus-server-ts/src/node-access/services/local-control-socket.ts b/autobyteus-server-ts/src/node-access/services/local-control-socket.ts
+-export const ACCESS_CODE_REQUEST = "access-code";
++const ACCESS_CODE_REQUEST = "access-code";
+-export type AccessCodeParts = Readonly<{ nodeId: string; address: string | null } & CreatedSetupCode>;
++type AccessCodeParts = Readonly<{ nodeId: string; address: string | null } & CreatedSetupCode>;
+-export type LocalControlSocketPath =
++type LocalControlSocketPath =
+diff --git a/autobyteus-server-ts/src/node-access/services/owner-credential-service.ts b/autobyteus-server-ts/src/node-access/services/owner-credential-service.ts
+-export const OWNER_CREDENTIAL_PREFIX = "own_";
++const OWNER_CREDENTIAL_PREFIX = "own_";
+-export type OwnerCredentialSummary = Readonly<{
++type OwnerCredentialSummary = Readonly<{
+-export type OwnerControllerSummary = OwnerCredentialSummary & Readonly<{ current: boolean }>;
++type OwnerControllerSummary = OwnerCredentialSummary & Readonly<{ current: boolean }>;
+
+## Cycle check (committed tree)
+  autobyteus-server-ts/src: files 2397 -> 2396; depth 1 83/664/63 -> 83/663/62; depth 2 306/1963/109 -> 306/1961/108; depth 3 398/2513/129 -> 398/2511/128
+  total pairs: depth 1 77 -> 76; depth 2 221 -> 220; depth 3 255 -> 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-server-ts/src depth 1: agent-memory <-> memory-sync
+  gone autobyteus-server-ts/src depth 2: agent-memory/services <-> memory-sync/hub
+  gone autobyteus-server-ts/src depth 3: agent-memory/services <-> memory-sync/hub
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## Typecheck / declaration emit
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files) PASS
+declaration emit (tsconfig.build.json) exit 0
+
+## Emitted ESM JS (transpileModule ESNext, comments removed), base -> trial, per modified file
+=== src/compositions/collaboration-composition.ts
+(identical)
+=== src/compositions/late-application-host.ts
+(identical)
+=== src/compositions/live-agent-root-of.ts
+(identical)
+=== src/compositions/restart-resume-composition.ts
+(identical)
+=== src/mcp-gateway/mcp-gateway-method-dispatcher.ts
+-export const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
++const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
+-    static resetInstance() {
+-        McpGatewayMethodDispatcher.instance = null;
+-    }
+-export const resetMcpGatewayMethodDispatcherForTests = () => {
+-    McpGatewayMethodDispatcher.resetInstance();
+-};
+=== src/mcp-gateway/mcp-gateway-token-service.ts
+-export const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
++const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
+=== src/mcp-gateway/mcp-gateway-tool-catalog.ts
+-    static resetInstance() {
+-        McpGatewayToolCatalog.instance = null;
+-    }
+-export const resetMcpGatewayToolCatalogForTests = () => {
+-    McpGatewayToolCatalog.resetInstance();
+-};
+=== src/mcp-gateway/mcp-gateway-tool-executor.ts
+-    static resetInstance() {
+-        McpGatewayToolExecutor.instance = null;
+-    }
+-export const resetMcpGatewayToolExecutorForTests = () => {
+-    McpGatewayToolExecutor.resetInstance();
+-};
+=== src/memory-sync/hub/memory-hub-connection-info-service.ts
+-export class MemoryHubConnectionInfoService {
++class MemoryHubConnectionInfoService {
+=== src/node-access/domain/access-code.ts
+(identical)
+=== src/node-access/domain/client-address.ts
+(identical)
+=== src/node-access/domain/node-access-refusal.ts
+(identical)
+=== src/node-access/launch-credential-intake.ts
+-export const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
++const LAUNCH_OWNER_CREDENTIAL_ENV_VAR = "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL";
+=== src/node-access/node-access-cli-command.ts
+-export const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
++const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
+=== src/node-access/services/access-code-service.ts
+(identical)
+=== src/node-access/services/local-control-socket.ts
+-export const ACCESS_CODE_REQUEST = "access-code";
++const ACCESS_CODE_REQUEST = "access-code";
+=== src/node-access/services/owner-credential-service.ts
+-export const OWNER_CREDENTIAL_PREFIX = "own_";
++const OWNER_CREDENTIAL_PREFIX = "own_";
+
+## Whole-file check of the touched files after the trial
+No export without an outside user. Exports used outside only by tests: MCP_GATEWAY_EXECUTION_SCOPE_ID, ACCESS_CODE_PREFIX, localControlSocketPath, LAUNCH_CREDENTIAL_ID (production values used in their files; tests assert against them: keep); resetMemoryHubConnectionInfoServiceForTests (memory-hub-connection-info-service.ts:59, a ForTests hook: Round 27 FU-002's pattern question, not this round).
+
+## Tests: every unit/integration/architecture test importing a touched file, plus 4 e2e (node-access-model, memory-sync-api, projects-graphql, project-task-boundaries)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 25 passed (26)
+      Tests  2 failed | 280 passed (282)
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+Base (origin/personal) run of node-access-model.e2e: same 2 failures; also in a clean environment (env -i, as the test's header says): same 2.
+Cause: src/node-access/services/network-admission.ts:111 'return snapshot.runsInContainer;' admits every client network when the node runs in a container (by design); this measurement host is a container, so 203.0.113.9 is admitted (200) and NAS-29's refusal line is missing. Environment; the test does not pin runsInContainer -> follow-up.
+Contract check: S/docs/design/node_access_model.md:118 NA-4 "A node in a container ... admission accepts every arrival" (the launcher limits publication). The admission is by design; the e2e suite assumes a node not in a container (runsInContainer read from /.dockerenv via remote-access/services/node-network-service.ts:121–178), so it cannot pass on a container host. Also: S/src/server-addressing/runs-in-container.ts's doc comment says the flag "decides only the loopback hint, never a request" — stale since NA-4 admission reads it.

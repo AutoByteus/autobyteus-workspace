@@ -13,13 +13,13 @@ import {
   getMcpGatewayToolExecutor,
 } from "./mcp-gateway-tool-executor.js";
 
-export const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
+const MCP_GATEWAY_SERVER_NAME = "autobyteus_mcp_gateway";
 
-export type McpGatewayDispatchResult =
+type McpGatewayDispatchResult =
   | { kind: "json"; statusCode: number; body: JsonRpcResponse }
   | { kind: "empty"; statusCode: 202 };
 
-export type McpGatewayMethodDispatchInput = {
+type McpGatewayMethodDispatchInput = {
   payload: unknown;
   protocolVersion: string;
 };
@@ -39,10 +39,6 @@ export class McpGatewayMethodDispatcher {
       McpGatewayMethodDispatcher.instance = new McpGatewayMethodDispatcher();
     }
     return McpGatewayMethodDispatcher.instance;
-  }
-
-  static resetInstance(): void {
-    McpGatewayMethodDispatcher.instance = null;
   }
 
   constructor(deps: {
@@ -189,10 +185,6 @@ export class McpGatewayMethodDispatcher {
 
 export const getMcpGatewayMethodDispatcher = (): McpGatewayMethodDispatcher =>
   McpGatewayMethodDispatcher.getInstance();
-
-export const resetMcpGatewayMethodDispatcherForTests = (): void => {
-  McpGatewayMethodDispatcher.resetInstance();
-};
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

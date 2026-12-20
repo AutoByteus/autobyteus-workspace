@@ -19,7 +19,7 @@ import { RunningRunRecorder } from "../restart-resume/running-run-recorder.js";
 import { RunningRunRestorer } from "../restart-resume/running-run-restorer.js";
 
 /** autobyteus-638: the running-run record's writer and the restorer that takes it at startup and brings the runs back. */
-export type RunningRunsRestart = Readonly<{ recorder: RunningRunRecorder; restorer: RunningRunRestorer }>;
+type RunningRunsRestart = Readonly<{ recorder: RunningRunRecorder; restorer: RunningRunRestorer }>;
 
 export type RestartResume = Readonly<{ recorder: BusyRunRecorder; resumer: RestartResumer; runningRuns: RunningRunsRestart }>;
 
