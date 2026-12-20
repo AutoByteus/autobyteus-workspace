@@ -1,0 +1,22 @@
+# IMP-02 | 31574e7414 | 2026-12-20T23:10:14Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# small IMP-02
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-146-7WQNWxHW/IMP-02.log
+# small IMP-02 = iso env RUN_PROJECT_INDEX_STATUS_LOAD=1 TEST_STATUS_LOAD_PROJECTS=4 TEST_STATUS_LOAD_TASKS=50 TEST_STATUS_LOAD_OUT=/tmp/imp-146-7WQNWxHW/IMP-02.json pnpm -C autobyteus-server-ts exec vitest run tests/integration/projects/project-task-index-status-load.integration.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# git diff 02ef7b30b0 HEAD -- . :!tickets/in-progress/project-index-load-suite-setup : empty; base and worktree blob IDs:
+bd71c45e4da9beea06df1b5717b2c78184ecb0a7
+bd71c45e4da9beea06df1b5717b2c78184ecb0a7
+ FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
+Error: The process ProjectTaskService is created by the composition (composeCollaboration).
+ ❯ getProjectTaskService src/projects/services/project-task-service.ts:471:25
+ ❯ reset tests/integration/projects/project-task-index-status-load.integration.test.ts:33:95
+ ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts:50:5
+ FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
+TypeError: Cannot read properties of undefined (reading 'index')
+ ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts:83:16
+ Test Files  1 failed (1)
+      Tests  1 skipped (1)
+   Duration  7.15s (transform 4.56s, setup 366ms, import 6.03s, tests 8ms, environment 0ms)
+# exit 1
+# Empty scratch TMPDIR before. This run's only new index-status-load-* folder, index-status-load-JiYzhw, was removed. Count remaining:
+0

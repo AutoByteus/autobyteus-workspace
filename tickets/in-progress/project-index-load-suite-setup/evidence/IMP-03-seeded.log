@@ -1,0 +1,45 @@
+# IMP-03 | 31574e7414 | 2026-12-20T23:10:28Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# DI-001: compare git archive 02ef7b30b0 -- autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts to that file with SD-12 applied in scratch.
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+# git grep -nw seeded 02ef7b30b0 -- autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+02ef7b30b0:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts:38:  const seeded = { ms: 0, projects: 0, tasks: 0 };
+02ef7b30b0:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts:64:      seeded.projects++;
+02ef7b30b0:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts:65:      seeded.tasks += TASKS;
+02ef7b30b0:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts:78:    seeded.ms = Date.now() - started;
+02ef7b30b0:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts:103:      projects: PROJECTS, tasksPerProject: TASKS, seedingMs: seeded.ms, states,
+# SD-12 test blob and all occurrences of seeded
+53c3d97f122d4552865fda631622a0926eba46ca
+55:  const seeded = { ms: 0, projects: 0, tasks: 0 };
+81:      seeded.projects++;
+82:      seeded.tasks += TASKS;
+95:    seeded.ms = Date.now() - started;
+130:      projects: PROJECTS, tasksPerProject: TASKS, seedingMs: seeded.ms, states,
+# TypeScript AST references: isolated syntax walk of both versions.
+const ts = require('typescript');
+const fs = require('node:fs');
+for (const name of process.argv.slice(2)) {
+  const file = ts.createSourceFile(name, fs.readFileSync(name,'utf8'), ts.ScriptTarget.Latest, true);
+  console.log(name);
+  function visit(n) {
+    if (ts.isIdentifier(n) && n.text === "seeded") {
+      const p = n.parent;
+      const use = ts.isPropertyAccessExpression(p) ? p.parent : p;
+      console.log(file.getLineAndCharacterOfPosition(n.getStart()).line + 1, ts.SyntaxKind[use.kind], use.getText());
+    }
+    ts.forEachChild(n,visit);
+  }
+  visit(file);
+}
+autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+38 VariableDeclaration seeded = { ms: 0, projects: 0, tasks: 0 }
+64 PostfixUnaryExpression seeded.projects++
+65 BinaryExpression seeded.tasks += TASKS
+78 BinaryExpression seeded.ms = Date.now() - started
+103 PropertyAssignment seedingMs: seeded.ms
+/tmp/imp-146-7WQNWxHW/SD-12/autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+55 VariableDeclaration seeded = { ms: 0, projects: 0, tasks: 0 }
+81 PostfixUnaryExpression seeded.projects++
+82 BinaryExpression seeded.tasks += TASKS
+95 BinaryExpression seeded.ms = Date.now() - started
+130 PropertyAssignment seedingMs: seeded.ms
+# Only .ms is observed; projects and tasks are initialized and incremented but never read outside their own updates. JSON gets PROJECTS and TASKS directly.
