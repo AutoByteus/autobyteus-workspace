@@ -43,7 +43,6 @@ export async function runtimeFixture(root: string, adapter: "codex" | "claude" |
     process.env.GROK_BUILD_COMMAND = wrapper;
     process.env.FAKE_ACP_FIXTURE = path.join(fixtures, "handshake.jsonl");
     process.env.FAKE_ACP_RECORD = path.join(root, "acp.jsonl");
-    // Every run configures the Agent Tools MCP server; the fake agent reports it ready as Grok does.
   }
   const factory = adapter === "grok" ? createGrokBuildAgentRunBackendFactory({ definitions: definitions as never, skills, workspaces, mcpSessions: mcpSessions as never }) : null;
   return {

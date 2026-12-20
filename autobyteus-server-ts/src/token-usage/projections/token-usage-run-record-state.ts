@@ -124,9 +124,9 @@ export const tokenUsageObservationContributes = (payload: TokenUsageUpdatedPaylo
   payload.reports_model_call || TOKEN_USAGE_TOKEN_FIELDS.some((field) => (payload[field] ?? 0) > 0);
 
 /**
- * Applies one admitted observation (D-4, D-9): totals iff it contributes; one model call iff
- * `reports_model_call`; latest runtime/model iff it is the latest model call; the latest context
- * reading iff it carries one. Every save advances `revision`, the live freshness key.
+ * Only contributions add tokens; only reported calls increment the call count. A latest
+ * uncounted turn also sets the runtime and model and clears the previous context reading.
+ * Every save advances `revision`, the live freshness key.
  */
 export const applyTokenUsageContribution = (input: {
   record: TokenUsageRunRecord;

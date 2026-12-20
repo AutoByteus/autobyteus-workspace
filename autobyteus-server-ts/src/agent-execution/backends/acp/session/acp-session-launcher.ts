@@ -173,15 +173,16 @@ export class AcpSessionLauncher {
         owner.providerCalls = this.deps.providerRelayAccess!.observe(request.runId, (observation) => session.onProviderCall(observation));
       }
       assertAccepting();
-      if (session.state === "failed") {
-        throw new Error(`ACP_SESSION_FAILED: ${launchProfile.agentLabel} stopped during activation.`);
-      }
+      if (session.failure) throw session.failure;
       return Object.freeze({ sessionId });
     } catch (error) {
       if (error instanceof SavedRuntimeSessionMissingError) throw error;
       const notSignedIn = sessionProfile.notSignedInStartError?.(error);
       if (notSignedIn) throw notSignedIn;
-      const message = describeAcpActivationError(launchProfile.agentLabel, error);
+      // A pending SDK request only reports a closed connection. Keep a deliberate stop's
+      // cancellation reason; otherwise use the same failure as the tool-list wait.
+      if (session.state === "closed") assertAccepting();
+      const message = describeAcpActivationError(launchProfile.agentLabel, session.failure ?? error);
       throw message ? new AgentCreationError(message) : error;
     }
   }

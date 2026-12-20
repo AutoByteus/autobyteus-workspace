@@ -92,6 +92,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   private readonly bridge = new AcpPermissionBridge();
   private rejectToolListRead: ((error: Error) => void) | null = null;
   private hasCallUsage = false;
+  private terminalError: Error | null = null;
   private readonly idleTimeoutMs: number;
   private readonly unsubscribeClose: () => void;
   /**
@@ -110,6 +111,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   }
 
   get state(): AcpSessionState { return this.currentState; }
+  get failure(): Error | null { return this.terminalError; }
   get sessionId(): string | null { return this.id; }
   get activeTurnId(): string | null { return this.converter.activeTurnId; }
   /** Who started the active turn (autobyteus-695): a start is refused into the agent's own turn, never failed. */
@@ -425,7 +427,8 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   private fail(failure: AcpSessionFailure): void {
     if (this.currentState === "failed" || this.currentState === "closed") return;
     this.currentState = "failed";
-    this.teardown(new Error(`${failure.code}: ${failure.message}`));
+    this.terminalError = new Error(`${failure.code}: ${failure.message}`);
+    this.teardown(this.terminalError);
     this.clearPrompts();
     this.options.emit([
       ...this.converter.interruptTurn(),
