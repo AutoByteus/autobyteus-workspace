@@ -322,4 +322,4 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 
 ### DEC-042 decided (2026-12-20)
 
-- The founder, asked whether the test keys may be copied once into a separate test instance on this Mac: "当然您可以作为组合的试验,当然您可以作为组合的评论。" Read as yes; the dictation is garbled after "当然您可以", so the reading was said back to him. Nothing has been copied yet: the step needs step 1's commit.
+- The founder, asked whether the test keys may be copied once into a separate test instance on this Mac: "Of course, you can copy the test keys into the testing instance. No worries." (A dictated Chinese answer just before it was garbled.) Nothing has been copied yet; it is done when API/E2E needs it.
