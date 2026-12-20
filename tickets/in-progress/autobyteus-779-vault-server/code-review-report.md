@@ -1,6 +1,75 @@
 # Code Review Report: Key Vault (autobyteus-779, part 2)
 
-## Latest Round: API/E2E Failure-Origin Review (CRR-003, round 3)
+## Latest Round: Implementation Review (CRR-004, round 4)
+
+Rounds 3 (failure origin) and 1–2 (implementation review) follow below; their findings are resolved here.
+
+### Review Round Meta
+
+- Review Entry Point: `Implementation Review`
+- Current Code Review Revision ID: `CRR-004`; Current Review Round: 4; Prior Review Round Reviewed: 3 (CRR-003, Design Impact CR-005); Latest Authoritative Round: 4
+- Review Scope: `Full Re-Audit` of the delta (the change spans many owners beyond the prior findings' files and adds a shared field to data shapes: `AgentOperationResult`, input dispositions, team and presentation `ERROR` details). Structural checks rerun for the delta; unchanged round 1–2 evidence carried forward for code outside it.
+- Trigger: IR-003 and IR-004 together; source `a9d72ae6f6..c664113f97` (`cd0eeb16f5`, `398461e116`, `5427587427`, `c664113f97`), handoff and evidence `2c7eed4922` (IMP-24 to IMP-28)
+- Design basis: SR-032 to SR-035 (`data-contract.md` C11; `design-spec.md` "Where `key_problem` Travels"), ARCH-REV-004 to ARCH-REV-007 (Pass; AR-014 Low: `mapInputDisposition`)
+- Relevant Implementation Revision IDs: IR-003, IR-004. API/E2E: API-REV-001 (API-F01 open until rerun). Delivery: N/A.
+
+### Scope
+
+- Read the whole source delta (35 server source files, `key-problem.ts`, presentation and team-stream contracts, four web protocol files) and its tests.
+- Exclusions: API/E2E test files (test-code review after API/E2E passes); `design-review-report.md` and `architecture-review-revision-record.md` show uncommitted reviewer edits in the worktree, not part of this review.
+
+### Behavior Checked Against SR-032 to SR-035
+
+| Rule | Code | Result |
+| --- | --- | --- |
+| Failed turn: `message` = `keyProblemText` with a key problem; provider text only to the node log | `agent-turn-failures.ts:106-111` (redacted `console.warn`, the folder's convention) | Pass |
+| Every `ERROR` (diagnostic too) of a run with a key problem carries `key_problem` and the owner text; `details` dropped; the native error answer's content replaced | `lifecycle-status-event-transformer.ts:49-54,72-81`; problem read once per `ERROR`/error answer and passed to `AgentTurnFailures` (the only events that make a failure, `agent-turn-failures.ts:61-70`) | Pass |
+| Team, Org and web carry the field | `collaboration-agent-presentation-adapter.ts`, `agent-presentation-message-projector.ts`, `team-agent-event.ts`, `agent-run-event-message-mapper.ts`, contracts `src` + tracked `dist`, web `messageParser`/`messageTypes`/`teamStreamDtoAdapters` | Pass |
+| Application, live stream and read back | projector `TURN_FAILED` (agent and member), conversation mapper (`TURN_FAILURE` both forms) use `applicationErrorText`. Raw runtime `ERROR`, `ASSISTANT_COMPLETE` and segment-end metadata are not projected to applications; a native error answer is not stored as assistant memory (`llm-response-pipeline.ts:38`) | Pass |
+| `RUN_FAILED`, `lastErrorMessage` | `agent-run-service.ts:296` (canonical failure observer now keeps the turn's key problem until its error status, `agent-run-canonical-failure-observer.ts:18-31`), `team-run-service.ts:376-380` | Pass |
+| Refused start, input, Continue, switch, restore | `keyProblemOfError` (cause chain, `AggregateError`, cycle-safe) at activation (`describeActivationFailure`), relay start (`AgentCreationError.keyProblem`), team restore (`unrestorableRoot`, `cause: restored`), member switch; app boundary in one file `application-run-errors.ts` (`applicationFailureText`, `throwApplicationRunError`) used by host (`requireAcceptedInput`, all four input paths), launch, continuation (`RUN_NOT_RESTORED`, Continue, switch), control, recovery, reentry; `mapInputDisposition` passes `keyProblem` (AR-014) | Pass |
+| No other application sink left | search of `application-*` sources for raw `error.message`: the rest are worker, package, readiness or dispatch errors, none carries a run's key problem (`getProviderCredentialSetting` lists status, does not throw one) | Pass |
+| Owner keeps the full text | activation card, `AgentOperationResult.message`, restore refusal `message` = `keyProblemText` | Pass |
+
+### Prior Findings
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| CR-005 (Design Impact) | Resolved in source; API-04h rerun by API/E2E pending | SR-032–035 implemented as above; IMP-25 reproduced both bypasses red, then green |
+| CR-004 (Low) | Resolved | `cd0eeb16f5`: "must be a full path like 'projects/…'" |
+
+### Structure
+
+- Dependencies: new edges point from features to `autobyteus-ts/secrets/key-problem.ts` (shared leaf) and within `application-orchestration/services`; the scope keeps input mapping at the host (`c664113f97`) to avoid a file cycle. IMP-28: 0 new reciprocal pairs, same group notes. Pass.
+- Ownership: both texts and `keyProblemOfError` live only in `key-problem.ts`; the application boundary rule lives in one file. No duplicated text logic. Pass.
+- Size: no changed source file crosses 500 lines (largest delta `application-orchestration-host-service.ts`, net smaller).
+
+### Checks Run (round 4)
+
+macOS, Node 22, isolated `HOME`, synthetic values; load 6.6.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| `autobyteus-ts` | `vitest run tests/unit/secrets/key-problem.test.ts tests/unit/tools/search/vertex-ai-search-strategy.test.ts --maxWorkers=1` | 22 passed |
+| Server, changed tests plus `tests/unit/application-agent-streaming` and `tests/unit/agent-execution/events` | `vitest run <files> --maxWorkers=1` | 24 files, 302 passed |
+| Gates | reused IMP-28 (build, both type gates at baseline, catalog, hygiene, licensing, contract dist, cycles) | accepted |
+
+### Residual Risks (round 4)
+
+- `RunKeys.problemOf` stays set from a failed lookup or refusal until the run's next good key request. An unrelated `ERROR` of that run in between (for example before the next turn's first model call) is shown as the key problem and loses its own text. This follows SR-034's "a run that has a key problem at that moment"; worth an API/E2E look, not a finding.
+- If a native run's error status ever arrives after the microtask that follows `TURN_COMPLETED`, `RUN_FAILED` carries no text (null), not private text.
+- API-04h must be rerun by API/E2E with the owner and application assertions (first and later inputs, Continue, reopen), as the handoff asks. Step 2 live checks stay open (DEC-042).
+
+### Latest Result (round 4)
+
+- Review Decision: `Pass`; Supported Product Scenario Gate: `Pass`; Material-Premise Gate: `Pass`
+- Score: overall 10/10; every category 10; no open findings
+- Recommended Recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
+
+---
+
+
+## Round 3: API/E2E Failure-Origin Review (CRR-003) — CR-005 resolved in round 4
 
 The implementation review result of round 2 (CRR-002, Pass) follows below this section, unchanged except where marked "Round 3".
 
@@ -310,7 +379,7 @@ Round 1 (`3419d9633f`):
 
 ## Latest Authoritative Result
 
-Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
+Round 4 (CRR-004): `Pass`, 10/10, no open findings, recipient `/api_e2e_engineer` (section at the top). Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
 
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`

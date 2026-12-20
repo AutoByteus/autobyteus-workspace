@@ -9,6 +9,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001, source through `3419d9633f`, handoff `7b0dd0a604`) | N/A | Fail, 9.5 overall | CR-001 to CR-004 new |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002, `f362e96c8e..306d6d04e7`, evidence `437ec70912`) | Fail, 9.5 | Pass, 9.95 | CR-001, CR-002, CR-003 resolved; CR-004 open Low (passed with) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3 (API-REV-001, API-F01; `893692109b`, `34402f79a1`) | Pass (CRR-002) | Design Impact | CR-005 new; CR-004 still open Low |
+| CRR-004 | `code-review-report.md` | Implementation Review, round 4 (IR-003 + IR-004, `a9d72ae6f6..c664113f97`, evidence `2c7eed4922`) | Design Impact (CRR-003) | Pass, 10 | CR-004, CR-005 resolved |
 
 ## Revision Entries
 
@@ -93,3 +94,31 @@ None
 - Material score or classification changes: none to the round 2 scorecard (failure-origin round); round 1 review gap recorded (refusal-path `message` not traced against C11)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: none beyond the decision; the failing test API-04h is the reproduction for the later fix.
+
+### CRR-004 — IR-003/IR-004: key problem texts for owners and applications
+
+- Canonical review report updated: `code-review-report.md` (section at the top)
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Full Re-Audit` of the delta (many owners beyond the prior findings; shared data shapes gain `keyProblem`)
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md` (IR-003, IR-004), IMP-24 to IMP-28; CR-004, CR-005
+- Relevant solution revision IDs: SR-032, SR-033, SR-034, SR-035
+- Relevant architecture-review revision IDs: ARCH-REV-004 to ARCH-REV-007
+- Relevant implementation revision IDs: IR-003, IR-004
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Design Impact (CRR-003)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: owner `message` is `keyProblemText` on every failed turn and `ERROR` with a key problem; applications get `keyProblemTextForApplication` at every sink the design lists, through one boundary file; errors and refusals carry `keyProblem` (cause chain). Vertex text fixed.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-004 | Open, Low | Resolved | IR-003, `cd0eeb16f5` | text and test read; 22 passed |
+| CR-005 | Design Impact | Resolved in source | SR-032–035, IR-003/IR-004 | code read per sink; 302 server cases passed; API-04h rerun pending with API/E2E |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 10 9.5 → 10; overall 10
+- Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
+- Remaining risks or uncertainty: a stale `RunKeys` problem relabels an unrelated `ERROR` until the next good key request (per SR-034); API-04h rerun; live step 2 (DEC-042).
