@@ -8,6 +8,7 @@
 | SR-002 | Design | SR-001 approved | N/A | N/A | Ready | The same | Design complete, Medium / Low |
 | SR-003 | Requirements | User's answer, 2026-12-20 | N/A | Approved | Approved | UC-001, 002, 010, 011; REQ-002, 004, 007; AC-001, 002, 009 to 014; DEC-003, 005 to 007 | A button switches the channel |
 | SR-004 | Design | SR-003 approved; Implementation Engineer's routing question | N/A | Ready | Ready | The same | The switch reuses the update path, Medium / Low |
+| SR-005 | Requirements | User, 2026-12-20 | N/A | Approved | Approved | UC-012, REQ-008, AC-015, AC-016, DEC-008 | Release a new beta and check it |
 
 ## Revision Entries
 
@@ -59,3 +60,12 @@
   once, on this revision, when the load allows
 - Remaining gaps: a successful switch with a real account stays untested (FU-002)
 - Next action: implementation
+
+### SR-005 — Release a new beta and check it
+
+- Classification: `Requirement Gap` (user addition)
+- Trigger: the user, 2026-12-20: "please write in the requirements that we need to release a new beta for this and check it."
+- Prior and current status: requirements `Approved`; design `Ready`, unchanged
+- Intended behavior changed: `No` for the software. The Task's "no release" is replaced by one approved beta
+- Approval: the user, quoted in the requirements' Document Status
+- Downstream impact: delivery only. Implementation and API/E2E go on with SR-004

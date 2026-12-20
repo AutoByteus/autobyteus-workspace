@@ -3,7 +3,7 @@
 ## Solution And Approval Basis
 
 - Current solution revision ID: `SR-004`
-- Approved requirements baseline: SR-003; the Switch button approved by the user on 2026-12-20 (quoted in the requirements)
+- Approved requirements baseline: SR-005, which adds only the beta release (REQ-008, for delivery) to SR-003; the Switch button approved by the user on 2026-12-20 (quoted in the requirements)
 - Built so far: SR-002 in commits `3f675ad8ea` to `9adfc722dd`. [The delta from it](#delta-from-sr-002) is what to build now
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
