@@ -16,6 +16,7 @@
 | SR-010 | Requirements | ARCH-REV-002; user confirms ACP | AR-006 | Approved | Approved | REQ-017, AC-031, DEC-014 | The effort of a run that names none |
 | SR-011 | Design | SR-010, ARCH-REV-002 | AR-006, 007 | Ready (SR-009, failed review) | Ready | UC-013 to 016 | One effort rule, Medium / High |
 | SR-012 | Evidence | CRR-001 | CR-001 | Approved, Ready | Approved, Ready | REQ-008 | The release hold covers every release from `personal` |
+| SR-013 | Evidence decision | API/E2E request after CRR-003 | - | Approved, Ready | Approved, Ready | AC-025, AC-030 | DEC-016: signed-in proof at the release check; plan limits unverified. DEC-017: how long 1.x is supported |
 
 ## Revision Entries
 
@@ -169,3 +170,14 @@
   to hold other Tasks' releases too
 - Intended behavior, requirements and design changed: `No`. CR-001 closes with the second part
 - Next action: none; implementation goes on with SR-011
+
+### SR-013 — What proves the signed-in behavior of Grok 2.x
+
+- Classification: `Evidence Decision`
+- Trigger: API/E2E's request after CRR-003 (AC-025, U-4, U-6); the user has not answered DEC-013, and no answer is no permission
+- Decided (DEC-016): the instructions, the tool call and the token total are proven by the signed-in turn of the release smoke check,
+  before any tag. The plan's limits stay unverified and are reported so. Validation and merge do not wait
+- Also recorded: DEC-017, the user's answer on how long Grok 1.x is supported
+- Intended behavior, requirements and design changed: `No`. Review not repeated
+- Open for the user: permission to read the plan's limits once, or the beta without them
+- Next action: API/E2E finishes its checks; Delivery runs the signed-in turn before the tag
