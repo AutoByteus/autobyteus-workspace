@@ -8,6 +8,7 @@
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review of part two, IR-003; user's request | Fail | Fail | CR-001, CR-002, CR-003 |
 | CRR-003 | [code-review-report.md](code-review-report.md) | Implementation Review, recheck of the fix in IR-004 | Fail | Pass | CR-001, CR-002, CR-003 |
 | CRR-004 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review of APIF-001 | Pass | Fail | CR-004, CR-001 |
+| CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review of the plan limits only, IR-005 | Fail (part two) | Pass for the plan limits; part two stays Fail | CR-005, CR-004, CR-001 |
 
 ## Revision Entries
 
@@ -123,3 +124,31 @@
 - Earlier review gap: yes. The recorded file showed an unusual end name and the dropped note; I checked only the order of the frames
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: two commands that end close together, and a command that ends during the user's turn, not seen on 2.x
+
+### CRR-005 — The plan limits on Grok 2.x pass source review
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 5
+- Review scope: `Targeted Delta Review` of `d18d07e4b7..4dcbd1db93`, the plan limits only (REQ-014, UC-020, AC-025)
+- Triggering role, report path, and finding or case IDs: Implementation Engineer; [implementation-handoff.md](implementation-handoff.md), IR-005
+- Relevant solution revision IDs: SR-010, SR-014
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: N/A for this change
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` for part two (CRR-004); this change was not reviewed before
+- Current authoritative result: `Pass` for the plan limits. Part two stays `Fail` because of CR-004
+- What changed in the review result and why: the parser follows each rule of the design, and each rule has a test that failed before the change or guards a refusal
+- Supported product scenario / material-premise basis changes: the form of the plan answer is now known from a signed-in read; its scale is still open (U-3)
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open with part two | Unchanged | IR-005 | Not touched by this change |
+| CR-004 | Open | Unchanged, with the Solution Designer | IR-005 | Not touched by this change |
+
+- New or remaining finding IDs: CR-005 (`Low`, test titles); CR-004, CR-001
+- Material score or classification changes: category 11 from 10 to 9.5
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the scale of `usedPercent` (U-3), to be proven before the tag; no monthly, used-up or partial answer was ever seen
