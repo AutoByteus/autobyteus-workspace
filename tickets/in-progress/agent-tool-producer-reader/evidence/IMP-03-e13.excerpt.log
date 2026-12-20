@@ -1,0 +1,51 @@
+# IMP-03-e13 | 4023b9a12c | 2026-12-20T08:09:41Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts tests/unit/application-orchestration/application-run-ownership-service.test.ts tests/unit/application-agent-tools/application-agent-tool-worker-invoker.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/integration/application-platform/application-removed-never-opened-reconciliation.integration.test.ts tests/unit/application-orchestration/application-availability-service.test.ts tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-132-C2ZKQc/home TMPDIR=/tmp/imp-132-C2ZKQc/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-132-C2ZKQc/IMP-03-e13.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 26 tests/architecture/others/application-framework-boundaries.test.ts
+# 01 tests/integration/application-platform/application-removed-never-opened-reconciliation.integration.test.ts
+# 03 tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts
+# 16 tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts
+# 14 tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts
+# 05 tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts
+# 02 tests/unit/application-agent-tools/application-agent-tool-worker-invoker.test.ts
+# 04 tests/unit/application-orchestration/application-availability-service.test.ts
+# 06 tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts
+# 17 tests/unit/application-orchestration/application-run-ownership-service.test.ts
+ ✓ tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts > Application-owned Studio run-model configuration integration > keeps a normally launched Application AGENT locked through startup-ready reentry, then releases it after termination 69ms
+ ✓ tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts > Application-owned Studio run-model configuration integration > keeps a normally launched Application TEAM locked through startup-ready reentry, then releases it after termination 66ms
+ ✓ tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts > Application-owned Studio run-model configuration integration > fails a stopped update closed when Application startup ownership recovery fails 35ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > awaits startup recovery before consulting ownership evidence 3ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > fails closed without reading ownership evidence when startup recovery fails 1ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > keeps a verified ATTACHED binding Application-owned 1ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > keeps a verified TERMINATING binding Application-owned 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > keeps a verified FAILED binding Application-owned 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > releases a verified TERMINATED binding even before lookup cleanup 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > releases a verified ORPHANED binding even before lookup cleanup 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > uses canonical provenance while a nonterminal Team lookup is being rebuilt 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > fails closed when lookup and canonical provenance disagree 1ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > fails closed for a missing or identity-mismatched referenced binding 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > authorizes an exact attached standalone producer and returns immutable caller provenance 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > rejects a standalone producer with wrong application identity evidence 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > rejects a standalone producer with wrong binding identity evidence 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > rejects a standalone producer with wrong run identity evidence 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > rejects a non-attached producer even though historical ownership remains readable 0ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > authorizes configured and dynamically spawned Team members through live Team topology 1ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts > ApplicationRunOwnershipService > rejects mismatched or stale Team producer identity without dispatch 1ms
+ ✓ tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts > ApplicationAgentToolGateway validation, stale-route, and failure behavior > rejects a stale fingerprint before ownership or worker dispatch 15ms
+ ✓ tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts > ApplicationAgentToolGateway validation, stale-route, and failure behavior > rejects invalid and oversized raw inputs without worker dispatch 24ms
+ ✓ tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts > ApplicationAgentToolGateway validation, stale-route, and failure behavior > accepts all result forms while returning a defensive clone 12ms
+ ✓ tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts > ApplicationAgentToolGateway validation, stale-route, and failure behavior > rejects an oversized worker result and invokes the worker exactly once 13ms
+ ✓ tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts > ApplicationAgentToolGateway validation, stale-route, and failure behavior > sanitizes an unexpected worker failure and never retries 8ms
+ ✓ tests/unit/application-orchestration/application-availability-service.test.ts > ApplicationAvailabilityService > tracks active and quarantined applications from the catalog snapshot 3ms
+ ✓ tests/unit/application-orchestration/application-availability-service.test.ts > ApplicationAvailabilityService > keeps a catalog-active app active when startup recovery reports NO_PERSISTED_STATE 0ms
+ ✓ tests/unit/application-orchestration/application-availability-service.test.ts > ApplicationAvailabilityService > reconciles persisted-known applications back into quarantined ownership during live catalog refresh 0ms
+ ✓ tests/unit/application-orchestration/application-availability-service.test.ts > ApplicationAvailabilityService > keeps persisted-only apps quarantined after a recovered startup reconciliation 0ms
+ ✓ tests/integration/application-platform/application-removed-never-opened-reconciliation.integration.test.ts > live reconciliation after removing a never-opened application (autobyteus-732, SR-011) > shows no quarantined app for a removed app that was never opened, and keeps an opened one quarantined 49ms
+ Test Files  10 passed (10)
+      Tests  94 passed (94)
+   Start at  08:09:42
+   Duration  23.73s (transform 5.38s, setup 756ms, import 10.04s, tests 10.86s, environment 1ms)
+# exit 0

@@ -1,0 +1,9 @@
+# IMP-00a-cache | 0b59fc1ac8 | 2026-12-20T08:05:26Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env npm_config_store_dir=/root/.local/share/pnpm/store npm_config_offline=true corepack pnpm install --frozen-lockfile --ignore-scripts
+# iso: env -i scratch HOME=/tmp/imp-132-C2ZKQc/home TMPDIR=/tmp/imp-132-C2ZKQc/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-132-C2ZKQc/IMP-00a-cache.log
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +1687
+ ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode. The missing package may be downloaded from https://registry.npmjs.org/@jimp/core/-/core-2.3.1.tgz.
+# exit 1

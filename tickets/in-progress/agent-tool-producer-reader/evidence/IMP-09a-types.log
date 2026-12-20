@@ -1,0 +1,37 @@
+# IMP-09a-types | 4023b9a12c | 2026-12-20T08:17:11Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-132-C2ZKQc/probe autobyteus-server-ts /tmp/imp-132-C2ZKQc/probe.js
+# iso: env -i scratch HOME=/tmp/imp-132-C2ZKQc/home TMPDIR=/tmp/imp-132-C2ZKQc/temp private loopback only, Corepack offline
+ts 5.9.3 tsconfig.build.json + virtual in-memory probe (no emit), diagnostics: 1
+import type { ApplicationRunOwnershipReader as Current, ApplicationRunOwnershipService } from "./application-orchestration/services/application-run-ownership-service.js";
+import type { ApplicationAgentToolExecutionIdentity, ApplicationAgentToolProducerReader } from "./application-agent-tools/domain/application-agent-tool-route.js";
+import type { LiveApplicationRunOwnershipReader } from "./runtime-management/domain/application-owned-run.js";
+import type { ApplicationAgentToolCaller } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationAgentToolGateway } from "./application-agent-tools/services/application-agent-tool-gateway.js";
+import type { ApplicationAvailabilityService } from "./application-orchestration/services/application-availability-service.js";
+type Old = LiveApplicationRunOwnershipReader & Readonly<{
+  requireLiveApplicationToolProducer(
+    identity: ApplicationAgentToolExecutionIdentity,
+  ): Promise<ApplicationAgentToolCaller>;
+}>;
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+type Input = ConstructorParameters<typeof ApplicationAgentToolGateway>[0];
+type Availability = Pick<ApplicationAvailabilityService,"requireApplicationActive">;
+type Producer = "requireLiveApplicationToolProducer";
+declare const x: Current, y: Old, a: ApplicationAvailabilityService, o: ApplicationRunOwnershipService;
+const both: Equal<Current,Old> = true;
+const fwd: Current = y, rev: Old = x;
+const keys: Equal<keyof Current, keyof Old> = true;
+const live: Equal<Current["hasLiveRunOwnership"],Old["hasLiveRunOwnership"]> = true;
+const producer: Equal<Current[Producer], Old[Producer]> = true;
+const member: Equal<ApplicationAgentToolProducerReader[Producer], Old[Producer]> = true;
+const reader: Equal<Input["ownership"],ApplicationAgentToolProducerReader> = true;
+const readerKeys: Equal<keyof Input["ownership"],Producer> = true;
+const availEquals: Equal<Input["availability"],Readonly<Availability>> = true;
+const availMethod: Equal<Input["availability"]["requireApplicationActive"],Availability["requireApplicationActive"]> = true;
+const availKeys: Equal<keyof Input["availability"],"requireApplicationActive"> = true;
+const availOK: Input["availability"] = a, readerOK: Input["ownership"] = o;
+const bad: Equal<ReturnType<Current[Producer]>, Promise<number>> = true;
+src/imp-producer-reader-probe.ts 29 7 TS2322 Type 'true' is not assignable to type 'false'.
+PASS exact combined reader, both assignments, both member types, gateway key sets, producer and availability signatures and service fit
+PASS control: Promise<number> produced the sole TS2322 on the last line
+# exit 0

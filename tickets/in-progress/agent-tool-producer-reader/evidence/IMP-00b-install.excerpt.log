@@ -1,0 +1,23 @@
+# IMP-00b-install | 0b59fc1ac8 | 2026-12-20T08:06:30Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# fetch_frozen: env -i PATH=... HOME=/tmp/imp-132-C2ZKQc/home TMPDIR=/tmp/imp-132-C2ZKQc/temp COREPACK_HOME=/tmp/imp-132-C2ZKQc/cache COREPACK_ENABLE_NETWORK=0 NO_COLOR=1 npm_config_store_dir=/root/.local/share/pnpm/store corepack pnpm install --frozen-lockfile --ignore-scripts
+# Exception to usual iso header: registry access enabled for this install only; no lifecycle scripts.
+# Excerpt; full local log: /tmp/imp-132-C2ZKQc/IMP-00b-install.log
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +1687
+
+   ╭───────────────────────────────────────────────╮
+   │                                               │
+   │     Update available! 10.28.2 → 12.30.1.      │
+   │     Changelog: https://pnpm.io/v/12.30.1      │
+   │   To update, run: corepack use pnpm@12.30.1   │
+   │                                               │
+   ╰───────────────────────────────────────────────╯
+
+Progress: resolved 1687, reused 1660, downloaded 23, added 1687, done
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-application-devkit/dist/cli.js'
+
+Done in 51.9s using pnpm v10.28.2
+# exit 0
