@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { UserInstalls } from "../../../../src/runtime-management/agent-runtimes/user-installs.js";
-import { CLAUDE, FakeProcess, strategy } from "./agent-runtime-status-fixtures.js";
+import { CLAUDE, FakeProcess, strategy, newest } from "./agent-runtime-status-fixtures.js";
 
 /** autobyteus-344 UC-013: the user's own installs update with the vendor's command; nothing is installed or kept. */
 const harness = () => {
@@ -10,14 +10,14 @@ const harness = () => {
     processes.push(process);
     return process as never;
   });
-  const claude = strategy(CLAUDE, { readLatestVersion: vi.fn(async () => "2.1.304") });
+  const claude = strategy(CLAUDE, { readLatestVersion: vi.fn(async () => newest("2.1.304")) });
   return { installs, processes, claude };
 };
 
 describe("UserInstalls", () => {
   it("reads the newest version from the vendor's source and runs the vendor's update command", async () => {
     const h = harness();
-    expect(await h.installs.readNewestVersion(h.claude, "/opt/bin/claude")).toBe("2.1.304");
+    expect(await h.installs.readNewestVersion(h.claude, "/opt/bin/claude")).toEqual(newest("2.1.304"));
     const operation = h.installs.startUpdate(h.claude, "/opt/bin/claude", "2.1.302");
     expect(h.processes[0]!.argv).toEqual(["/opt/bin/claude", "update"]);
     expect(operation.command).toBe("claude update");

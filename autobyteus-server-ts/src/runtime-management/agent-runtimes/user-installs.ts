@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { AgentRuntimeInstaller, RuntimeInstallOperation, RuntimeInstallOutcome } from "./agent-runtime-installer.js";
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
+import type { NewestVersionReading, RuntimeNewerChannel } from "./agent-runtime-types.js";
 import { OPERATION_TIMEOUT_MS, RuntimeProcessOperation } from "./runtime-process-operation.js";
 import { compareRuntimeVersions } from "./runtime-version.js";
 
@@ -18,13 +19,24 @@ export class UserInstalls implements AgentRuntimeInstaller {
     private readonly createProcess: CreateRuntimeProcess = (argv, options) => new RuntimeProcessOperation(argv, options),
   ) {}
 
-  readNewestVersion(strategy: AgentRuntimeStrategy, executable: string): Promise<string> {
+  readNewestVersion(strategy: AgentRuntimeStrategy, executable: string): Promise<NewestVersionReading> {
     return strategy.readLatestVersion(executable);
   }
 
-  /** Installed only when the vendor command exits 0 and a newer version than `fromVersion` then runs. */
   startUpdate(strategy: AgentRuntimeStrategy, executable: string, fromVersion: string): RuntimeInstallOperation {
-    const argv = strategy.updateArgv(executable);
+    return this.runVendorCommand(strategy, executable, fromVersion, strategy.updateArgv(executable));
+  }
+
+  startSwitchChannel(
+    strategy: AgentRuntimeStrategy, executable: string, fromVersion: string, newerChannel: RuntimeNewerChannel,
+  ): RuntimeInstallOperation {
+    return this.runVendorCommand(strategy, executable, fromVersion, newerChannel.switchArgv);
+  }
+
+  /** Installed only when the vendor command exits 0 and a newer version than `fromVersion` then runs. */
+  private runVendorCommand(
+    strategy: AgentRuntimeStrategy, executable: string, fromVersion: string, argv: readonly string[],
+  ): RuntimeInstallOperation {
     const command = commandLabel(argv);
     const process = this.createProcess(argv, { timeoutMs: OPERATION_TIMEOUT_MS });
     const finished = process.finished.then(async (result): Promise<RuntimeInstallOutcome> => {

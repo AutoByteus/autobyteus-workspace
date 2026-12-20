@@ -1,0 +1,8 @@
+IMP-19 Sun Dec 20 05:32:00 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 abeb3fc266
+bash /tmp/imp882-work/ir2/clean env NUXT_TEST=true nice -n15 pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts --maxWorkers=1
+[excerpt]
+✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 100ms
+Test Files  1 passed (1)
+Tests  8 passed (8)
+Duration  402ms (transform 44ms, setup 99ms, collect 14ms, tests 100ms, environment 0ms, prepare 41ms)
+exit=0

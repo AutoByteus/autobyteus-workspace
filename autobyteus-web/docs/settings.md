@@ -840,6 +840,22 @@ below).
   newest version on its own, so a slow or failing source only marks its own
   row ("Couldn't reach the update source. <Runtime> still works."). Checking
   changes nothing.
+- **Grok update channels.** “Up to date on the stable channel” can be true
+  for Grok 1.x even when Grok 2.x is available on `unified`. If Grok names
+  no channel, the row simply says “Up to date”. For user installs on
+  `stable` or `alpha`, the row shows a note when it finds a newer version
+  on `unified`. If that lookup fails, the regular status still applies.
+  Update, automatic updates and notifications follow the installed channel.
+- **Switch to 2.0.25** (example). On the desktop's own node, click the
+  button to switch to the version shown. Only this action runs
+  `grok update --channel unified`. You need to be signed in (`grok login`);
+  check with your administrator first if your organization manages Grok.
+  Finish running Grok agents and any other operation on the row first.
+  The row shows progress, then checks the version again. If Grok refuses,
+  the row shows its message and you can try again. In a remote window,
+  run the command shown in a terminal on that node's computer instead.
+  AutoByteus never switches channels automatically. To return to 1.x, run
+  `grok update --legacy-stable`. See [Grok's release notes](https://docs.grok.com/build/whats-new).
 - **Update** (the desktop's own node only) runs `<runtime> update` (for
   DeepSeek Harness, `npm install -g @deepseek-ai/dsh@latest`). The row
   shows the command and the vendor's latest output line. Then it shows
@@ -896,7 +912,7 @@ below).
   running, and every 10 s otherwise. The 10 s read also refreshes running-agent
   counts, so a blocked Update becomes available by itself. Reading never starts
   work, and rebinding the window starts over with the new node. Completed
-  updates and sign-ins are announced in a polite live region. Views:
+  updates, switches and sign-ins are announced in a polite live region. Views:
   `components/settings/agent-runtimes/` (`AgentRuntimesManager`,
   `AgentRuntimeRow`). Copy: `localization/messages/{en,zh-CN}/agentRuntimesSettings.ts`.
 - **Privacy.** No sign-in URL, code, token or account detail reaches the page,

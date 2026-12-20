@@ -51,7 +51,8 @@ if (args === '--version') {
   else if (mode === 'usage-signed-out') { process.stderr.write('Please sign in token=abc\\n'); process.exitCode = 1; }
   else out(require('node:fs').readFileSync(process.env.FAKE_USAGE_FILE, 'utf8'));
 } else if (args === 'update --check --json') {
-  if (mode === 'grok-check-error') out(JSON.stringify({ latestVersion: null, error: 'offline' }));
+  if (mode === 'grok-check-error') out(JSON.stringify({ latestVersion: '1.0.116', channel: 'stable', error: 'offline' }));
+  else if (mode === 'grok-channel') out(JSON.stringify({ channel: process.env.FAKE_CHANNEL ?? 'stable', latestVersion: '1.0.116', updateAvailable: false }));
   else out(JSON.stringify({ currentVersion: '1.0.62', latestVersion: '1.0.63', updateAvailable: true, error: null }));
 } else {
   process.exitCode = 9;
@@ -152,7 +153,7 @@ describe("Codex sign-in (account/read, the rule application readiness has always
     const fetchLatestReleaseTag = vi.fn(async () => "rust-v0.164.0");
     const strategy = createCodexAgentRuntimeStrategy({ codexClientManager: { beginAcquire: vi.fn() } as never,
       githubClient: { fetchLatestReleaseTag } });
-    await expect(strategy.readLatestVersion("codex")).resolves.toBe("0.164.0");
+    await expect(strategy.readLatestVersion("codex")).resolves.toEqual({ version: "0.164.0", channel: null, newerChannel: null });
     expect(fetchLatestReleaseTag).toHaveBeenCalledExactlyOnceWith("openai", "codex");
     expect(fetchMock).not.toHaveBeenCalled();
     fetchLatestReleaseTag.mockResolvedValueOnce("nightly");
@@ -187,12 +188,12 @@ describe("Claude sign-in (claude auth status --json)", () => {
     const claude = createClaudeAgentRuntimeStrategy();
 
     let fetchMock = stubFetch("2.1.304\n");
-    await expect(claude.readLatestVersion("claude")).resolves.toBe("2.1.304");
+    await expect(claude.readLatestVersion("claude")).resolves.toEqual({ version: "2.1.304", channel: null, newerChannel: null });
     expect(fetchMock.mock.calls[0]?.[0]).toBe("https://downloads.claude.ai/claude-code-releases/latest");
 
     await writeFile(path.join(configDir, "settings.json"), JSON.stringify({ autoUpdatesChannel: "stable" }), "utf8");
     fetchMock = stubFetch("2.1.300");
-    await expect(claude.readLatestVersion("claude")).resolves.toBe("2.1.300");
+    await expect(claude.readLatestVersion("claude")).resolves.toEqual({ version: "2.1.300", channel: null, newerChannel: null });
     expect(fetchMock.mock.calls[0]?.[0]).toBe("https://downloads.claude.ai/claude-code-releases/stable");
   });
 });
@@ -207,12 +208,65 @@ describe("Grok (grok models, grok update --check --json)", () => {
     await expect(createGrokAgentRuntimeStrategy().readSignIn(fakeCli, "/w")).resolves.toEqual(expected);
   });
 
+  it("reports stable and the newer unified version without changing the Grok update", async () => {
+    useFake("GROK_BUILD_COMMAND", "grok-channel");
+    const fetch = stubFetch("2.0.25\n");
+    const grok = createGrokAgentRuntimeStrategy();
+    await expect(grok.readLatestVersion(fakeCli)).resolves.toEqual({
+      version: "1.0.116", channel: "stable",
+      newerChannel: {
+        channel: "unified", version: "2.0.25", switchArgv: [fakeCli, "update", "--channel", "unified"],
+      },
+    });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith("https://x.ai/cli/unified/latest", {
+      headers: { "User-Agent": "AutoByteus" }, signal: expect.any(AbortSignal),
+    });
+    expect(grok.updateArgv("grok")).toEqual(["grok", "update"]);
+  });
+
+  it("also checks unified on alpha and compares with the channel latest, not the installed version", async () => {
+    useFake("GROK_BUILD_COMMAND", "grok-channel");
+    vi.stubEnv("FAKE_CHANNEL", " alpha ");
+    stubFetch("2.0.0-rc.1");
+    const grok = createGrokAgentRuntimeStrategy();
+    await expect(grok.readLatestVersion(fakeCli)).resolves.toMatchObject({
+      channel: "alpha", newerChannel: { version: "2.0.0-rc.1" },
+    });
+    for (const version of ["1.0.116", "1.0.115"]) {
+      stubFetch(version);
+      await expect(grok.readLatestVersion(fakeCli)).resolves.toEqual({ version: "1.0.116", channel: "alpha", newerChannel: null });
+    }
+  });
+
+  it.each(["unified", "preview", " "])("does not fetch for channel %j", async (channel) => {
+    useFake("GROK_BUILD_COMMAND", "grok-channel");
+    vi.stubEnv("FAKE_CHANNEL", channel);
+    const fetch = stubFetch("3.0.0");
+    await expect(createGrokAgentRuntimeStrategy().readLatestVersion(fakeCli)).resolves.toEqual({
+      version: "1.0.116", channel: channel.trim() || null, newerChannel: null,
+    });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(["http", "timeout", "invalid"])("keeps the own channel when unified fails: %s", async (failure) => {
+    useFake("GROK_BUILD_COMMAND", "grok-channel");
+    const fetch = failure === "http" ? stubFetch("2.0.25", 503) : stubFetch("no version");
+    if (failure === "timeout") fetch.mockRejectedValueOnce(new DOMException("timed out", "TimeoutError"));
+    await expect(createGrokAgentRuntimeStrategy().readLatestVersion(fakeCli)).resolves.toEqual({
+      version: "1.0.116", channel: "stable", newerChannel: null,
+    });
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it("reads the newest version from Grok's own check, and fails when it reports an error", async () => {
     useFake("GROK_BUILD_COMMAND", "");
     const grok = createGrokAgentRuntimeStrategy();
-    await expect(grok.readLatestVersion(fakeCli)).resolves.toBe("1.0.63");
+    const fetch = stubFetch("3.0.0");
+    await expect(grok.readLatestVersion(fakeCli)).resolves.toEqual({ version: "1.0.63", channel: null, newerChannel: null });
     vi.stubEnv("FAKE_RUNTIME_MODE", "grok-check-error");
     await expect(grok.readLatestVersion(fakeCli)).rejects.toThrow();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 
@@ -255,7 +309,7 @@ else if (arg === 'models') {
 
     const fetchMock = stubFetch(JSON.stringify({ version: "1.4.3", url: "https://example.invalid/cli.tar.gz" }));
     if (antigravityManifestUrl(process.platform, process.arch)) {
-      await expect(strategy.readLatestVersion(agy)).resolves.toBe("1.4.3");
+      await expect(strategy.readLatestVersion(agy)).resolves.toEqual({ version: "1.4.3", channel: null, newerChannel: null });
       expect(fetchMock).toHaveBeenCalledOnce();
     }
   });

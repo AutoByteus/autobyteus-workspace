@@ -70,7 +70,7 @@ const strategy = (runtimeKind: AgentRuntimeKind, overrides: StrategyOverrides = 
   installInstructionsUrl: "https://install.example",
   resolveExecutable: () => `/usr/local/bin/${runtimeKind}`,
   readVersion: async () => "1.0.0",
-  readLatestVersion: async () => "1.0.0",
+  readLatestVersion: async () => ({ version: "1.0.0", channel: null, newerChannel: null }),
   readSignIn: async (): Promise<SignInReading> => ({ state: "signedIn" }),
   readUsageLimits: async () => LIMITS[runtimeKind](),
   updateArgv: (executable) => [executable, "update"],

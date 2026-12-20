@@ -4,7 +4,7 @@ import { getApolloClient } from '~/utils/apolloClient'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { AgentRuntimes } from '~/graphql/queries/agentRuntimesQueries'
 import {
-  CancelAgentRuntimeSignIn, CheckAgentRuntimes, StartAgentRuntimeSignIn, UpdateAgentRuntime, UseAgentRuntimePreviousVersion,
+  CancelAgentRuntimeSignIn, CheckAgentRuntimes, StartAgentRuntimeSignIn, SwitchAgentRuntimeChannel, UpdateAgentRuntime, UseAgentRuntimePreviousVersion,
 } from '~/graphql/mutations/agentRuntimesMutations'
 import type { AgentRuntime, AgentRuntimeInstallMode } from '~/types/agentRuntimes'
 
@@ -18,6 +18,8 @@ export type AgentRuntimeAnnouncement =
   | { kind: 'checked' }
   | { kind: 'updated'; runtimeKind: string; version: string }
   | { kind: 'updateFailed'; runtimeKind: string }
+  | { kind: 'switched'; runtimeKind: string; version: string }
+  | { kind: 'switchFailed'; runtimeKind: string }
   | { kind: 'installed'; runtimeKind: string; version: string }
   | { kind: 'installFailed'; runtimeKind: string }
   | { kind: 'wentBack'; runtimeKind: string; version: string }
@@ -32,14 +34,24 @@ export const isRowChecking = (runtime: AgentRuntime) =>
 const isBusy = (runtimes: AgentRuntime[]) =>
   runtimes.some((runtime) => isRowChecking(runtime) || runtime.operation?.state === 'RUNNING')
 
-/** Finished checks, updates and sign-ins between two readings. */
+/** Finished checks, version changes and sign-ins between two readings. */
 const announcementsBetween = (before: AgentRuntime[], after: AgentRuntime[]): AgentRuntimeAnnouncement[] => {
   const previous = new Map(before.map((runtime) => [runtime.runtimeKind, runtime]))
   const done: AgentRuntimeAnnouncement[] = []
   for (const runtime of after) {
     const was = previous.get(runtime.runtimeKind)
-    if (was?.operation?.state !== 'RUNNING') continue
     const operation = runtime.operation
+    // A vendor can refuse before the first poll, so a switch need not have been seen running.
+    if (operation?.kind === 'SWITCH_CHANNEL') {
+      if (was?.operation?.kind === operation.kind && was.operation.state === operation.state) continue
+      if (operation.state === 'SUCCEEDED') {
+        done.push({ kind: 'switched', runtimeKind: runtime.runtimeKind, version: operation.toVersion ?? '' })
+      } else if (operation.state === 'FAILED') {
+        done.push({ kind: 'switchFailed', runtimeKind: runtime.runtimeKind })
+      }
+      continue
+    }
+    if (was?.operation?.state !== 'RUNNING') continue
     if (operation && operation.kind !== 'SIGN_IN' && was.operation.kind === operation.kind) {
       const version = operation.toVersion ?? ''
       if (operation.state === 'SUCCEEDED') {
@@ -178,10 +190,9 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     /** Reads the rows (and keeps polling) without starting a check. */
     refresh,
     update: (runtimeKind: string) => act(UpdateAgentRuntime, runtimeKind),
+    switchChannel: (runtimeKind: string) => act(SwitchAgentRuntimeChannel, runtimeKind),
     usePrevious: (runtimeKind: string) => act(UseAgentRuntimePreviousVersion, runtimeKind),
     signIn: (runtimeKind: string) => act(StartAgentRuntimeSignIn, runtimeKind),
     cancelSignIn: (runtimeKind: string) => act(CancelAgentRuntimeSignIn, runtimeKind),
   }
 }
-
-export type AgentRuntimesState = ReturnType<typeof useAgentRuntimes>

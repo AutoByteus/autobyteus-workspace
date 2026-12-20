@@ -4,9 +4,9 @@ import {
 } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
 import { isSignInBrowserAvailable } from "../../../../src/runtime-management/agent-runtimes/sign-in-browser-availability.js";
 import type { SignInReading } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
-import type { AgentRuntimeKind } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
+import type { AgentRuntimeKind, NewestVersionReading } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
 import { UserInstalls } from "../../../../src/runtime-management/agent-runtimes/user-installs.js";
-import { AGY, build, CLAUDE, CODEX, deferred, GROK, settle, strategy } from "./agent-runtime-status-fixtures.js";
+import { AGY, build, CLAUDE, CODEX, deferred, GROK, settle, strategy, newest, withNewerChannel } from "./agent-runtime-status-fixtures.js";
 
 describe("AgentRuntimeStatusService checks", () => {
   it("lists the four runtimes in order and never starts work when read", () => {
@@ -17,11 +17,11 @@ describe("AgentRuntimeStatusService checks", () => {
   });
 
   it("settles once installed versions are read; newest versions and sign-in arrive per runtime, independently", async () => {
-    const claudeLatest = deferred<string>();
-    const grokLatest = deferred<string>();
+    const claudeLatest = deferred<NewestVersionReading>();
+    const grokLatest = deferred<NewestVersionReading>();
     const { service, row, read } = build({
       strategies: {
-        [CODEX]: { readVersion: vi.fn(async () => "0.163.0"), readLatestVersion: vi.fn(async () => "0.163.0") },
+        [CODEX]: { readVersion: vi.fn(async () => "0.163.0"), readLatestVersion: vi.fn(async () => newest("0.163.0")) },
         [CLAUDE]: { readVersion: vi.fn(async () => "2.1.302"), readLatestVersion: vi.fn(() => claudeLatest.promise) },
         [AGY]: { readVersion: vi.fn(async () => null) },
         [GROK]: { readVersion: vi.fn(async () => "1.0.62"), readLatestVersion: vi.fn(() => grokLatest.promise) },
@@ -45,18 +45,47 @@ describe("AgentRuntimeStatusService checks", () => {
     expect(row(GROK)).toMatchObject({ updateState: "checkFailed", installedVersion: "1.0.62", latestVersion: null });
     expect(row(CLAUDE).updateState).toBe("checking");
 
-    claudeLatest.resolve("2.1.304");
+    claudeLatest.resolve(newest("2.1.304"));
     await settle();
     expect(row(CLAUDE)).toMatchObject({ updateState: "updateAvailable", latestVersion: "2.1.304", accountState: "unknown" });
     expect(read).toHaveBeenCalledWith(CODEX, { cwd: "/home/user" });
     expect(read).not.toHaveBeenCalledWith(AGY, expect.anything());
   });
 
+  it("replaces the full channel reading on each check, including failure, recovery and removal", async () => {
+    const readVersion = vi.fn<() => Promise<string | null>>().mockResolvedValue("1.0.0");
+    const readLatestVersion = vi.fn(async () => withNewerChannel);
+    const { service, row } = build({ strategies: { [GROK]: { readVersion, readLatestVersion } } });
+    const check = async () => { await service.checkAll(); await settle(); return row(GROK); };
+    const current = { updateState: "upToDate", latestVersion: "1.0.0", channel: "stable", newerChannel: withNewerChannel.newerChannel };
+    expect(await check()).toMatchObject(current);
+    readLatestVersion.mockResolvedValueOnce({ ...withNewerChannel, newerChannel: null });
+    expect(await check()).toMatchObject({ ...current, newerChannel: null });
+    expect(await check()).toMatchObject(current);
+    readLatestVersion.mockRejectedValueOnce(new Error("own check failed"));
+    const cleared = { latestVersion: null, channel: null, newerChannel: null };
+    expect(await check()).toMatchObject({ ...cleared, updateState: "checkFailed" });
+    expect(await check()).toMatchObject(current);
+    readVersion.mockResolvedValueOnce(null);
+    expect(await check()).toMatchObject({ ...cleared, updateState: "notChecked", installed: false });
+  });
+
+  it("offers the own newest version even when the other channel has a newer one", async () => {
+    const { service, row } = build({ strategies: {
+      [GROK]: { readLatestVersion: async () => ({ ...withNewerChannel, version: "1.0.116" }) },
+    } });
+    await service.checkAll();
+    await settle();
+    expect(row(GROK)).toMatchObject({
+      updateState: "updateAvailable", latestVersion: "1.0.116", channel: "stable", newerChannel: withNewerChannel.newerChannel,
+    });
+  });
+
   it("shows full versions and offers the release of an installed prerelease, by SemVer precedence (AC-002)", async () => {
     const { service, row } = build({
       strategies: {
-        [CLAUDE]: { readVersion: vi.fn(async () => "0.2.2-rc.1"), readLatestVersion: vi.fn(async () => "0.2.2") },
-        [GROK]: { readVersion: vi.fn(async () => "0.2.2-rc.1"), readLatestVersion: vi.fn(async () => "0.2.2-rc.1") },
+        [CLAUDE]: { readVersion: vi.fn(async () => "0.2.2-rc.1"), readLatestVersion: vi.fn(async () => newest("0.2.2")) },
+        [GROK]: { readVersion: vi.fn(async () => "0.2.2-rc.1"), readLatestVersion: vi.fn(async () => newest("0.2.2-rc.1")) },
       },
     });
     await service.checkAll();
@@ -111,6 +140,81 @@ describe("AgentRuntimeStatusService sign-in browser", () => {
   });
 });
 
+describe("AgentRuntimeStatusService channel switch", () => {
+  const ready = async () => {
+    const readVersion = vi.fn(async () => "1.0.0");
+    const readLatestVersion = vi.fn(async () => withNewerChannel);
+    const h = build({
+      strategies: { [GROK]: { readVersion, readLatestVersion, resolveExecutable: () => "grok" } },
+      readings: { [GROK]: { state: "signedOut" } },
+    });
+    await h.service.checkAll();
+    await settle();
+    return { ...h, readVersion, readLatestVersion };
+  };
+
+  it("switches only on request, shows progress, verifies the new version and rechecks the channel", async () => {
+    const { service, row, processes, readVersion, readLatestVersion } = await ready();
+    expect(processes).toHaveLength(0);
+    service.startSwitchChannel(GROK);
+    expect(processes).toHaveLength(1);
+    expect(processes[0]!.argv).toEqual(["grok", "update", "--channel", "unified"]);
+    expect(processes[0]!.timeoutMs).toBe(600_000);
+    processes[0]!.line = "Downloading";
+    expect(row(GROK).operation).toEqual({
+      kind: "switchChannel", state: "running", fromVersion: "1.0.0", command: "grok update --channel unified", step: "Downloading",
+    });
+    expect(() => service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_BUSY" }));
+    expect(() => service.startUpdate(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_BUSY" }));
+    expect(processes).toHaveLength(1);
+    readVersion.mockResolvedValue("2.0.25");
+    readLatestVersion.mockResolvedValue(newest("2.0.25"));
+    processes[0]!.exit(0);
+    await settle();
+    expect(row(GROK)).toMatchObject({
+      installedVersion: "2.0.25", latestVersion: "2.0.25", updateState: "upToDate", channel: null, newerChannel: null,
+      operation: { kind: "switchChannel", state: "succeeded", fromVersion: "1.0.0", toVersion: "2.0.25" },
+    });
+    expect(() => service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_NO_NEWER_CHANNEL" }));
+  });
+
+  it.each([0, 1])("keeps vendor text without a newer install (exit %i) and allows a retry", async (exitCode) => {
+    const { service, row, processes, readVersion, readLatestVersion } = await ready();
+    service.startSwitchChannel(GROK);
+    processes[0]!.exit(exitCode, "Sign in first.");
+    await settle();
+    expect(readLatestVersion).toHaveBeenCalledTimes(2);
+    expect(row(GROK)).toMatchObject({
+      installedVersion: "1.0.0", channel: "stable", newerChannel: withNewerChannel.newerChannel,
+      operation: { kind: "switchChannel", state: "failed", error: "Sign in first." },
+    });
+    service.startSwitchChannel(GROK);
+    readVersion.mockResolvedValue("2.0.25");
+    readLatestVersion.mockResolvedValue(newest("2.0.25"));
+    processes[1]!.exit(0);
+    await settle();
+    expect(row(GROK).operation).toMatchObject({ kind: "switchChannel", state: "succeeded" });
+  });
+
+  it("refuses a missing install, absent offer or running agents before starting a command", async () => {
+    expect(() => build().service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_NOT_INSTALLED" }));
+    const { service, agents, processes } = await ready();
+    expect(() => service.startSwitchChannel(CODEX)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_NO_NEWER_CHANNEL" }));
+    agents[GROK] = 2;
+    expect(() => service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_AGENTS_RUNNING" }));
+    expect(processes).toHaveLength(0);
+  });
+
+  it.each(["update", "signIn"])("does not interrupt a running %s", async (kind) => {
+    const { service, processes } = await ready();
+    if (kind === "update") service.startUpdate(GROK);
+    else await service.startSignIn(GROK);
+    expect(() => service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_BUSY" }));
+    expect(processes).toHaveLength(1);
+    await service.close();
+  });
+});
+
 describe("AgentRuntimeStatusService update", () => {
   const readyToUpdate = async (
     versions: string[], agents: Partial<Record<AgentRuntimeKind, number>> = {}, latest = versions.at(-1)!,
@@ -121,7 +225,7 @@ describe("AgentRuntimeStatusService update", () => {
       strategies: {
         [CLAUDE]: {
           readVersion: vi.fn(async () => (queue.length > 1 ? queue.shift()! : queue[0]!)),
-          readLatestVersion: vi.fn(async () => latest),
+          readLatestVersion: vi.fn(async () => newest(latest)),
         },
       },
     });

@@ -71,7 +71,7 @@ export const createClaudeAgentRuntimeStrategy = (dependencies: Readonly<{
   async readLatestVersion() {
     const version = extractRuntimeVersion(await fetchRuntimeSource(`${RELEASES_URL}/${await readUpdateChannel()}`));
     if (!version) throw new Error("Claude release source has no version.");
-    return version;
+    return { version, channel: null, newerChannel: null };
   },
   /**
    * `claude auth status --json`. Signed out prints `{"loggedIn": false, …}` and exits 1, so the JSON is read whatever

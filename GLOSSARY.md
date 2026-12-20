@@ -777,6 +777,12 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   the user's `~/.dsh` is never used. Its **dsh provider route** is dsh's own name
   for its route to DeepSeek's API (`deepseek-official`), held only as
   `DSH_PROVIDER_ROUTE`.
+- **Update channel (agent runtime):** the vendor's release line an installed
+  agent runtime follows (Grok Build: `stable`, `alpha`, `unified`, …).
+  "Up to date" is always about this channel. A **newer channel** is another
+  channel on which the vendor has a newer version. AutoByteus shows it and
+  switches to it only when the user presses **Switch to &lt;version&gt;**.
+  It is not AutoByteus's own beta channel (Settings → Updates).
 - **Node installs** (autobyteus-344): a node that runs the AutoByteus server
   image installs and updates its own agent runtimes (`agentRuntimeInstallMode`
   `NODE`); elsewhere the user installs them (**user installs**, `USER`). Say

@@ -7,7 +7,7 @@ import { CODEX_LATEST_RELEASE_URL, codexLatestReleaseResponse } from "./github-h
 
 /**
  * Shared pieces of the Settings → Agent Runtimes server E2E files (ticket runtime-lifecycle-review): the scripted
- * runtime CLIs (`tests/fixtures/agent-runtimes-fake-cli.mjs`), a stub for the three vendor latest-version web
+ * runtime CLIs (`tests/fixtures/agent-runtimes-fake-cli.mjs`), a stub for the four vendor latest-version web
  * sources inside the test process, and the `agentRuntimes` GraphQL document.
  *
  * The fake CLIs are created by each test file in `vi.hoisted` (the Antigravity command is read when its module
@@ -110,6 +110,7 @@ export const isProcessAlive = (pid: number | null): boolean => {
 
 /** Codex's newest version comes from GitHub's latest-release redirect (quota-free, update-checks-and-auto-updates). */
 export const CODEX_RELEASES_URL = CODEX_LATEST_RELEASE_URL;
+export const GROK_UNIFIED_URL = "https://x.ai/cli/unified/latest";
 export const CLAUDE_RELEASES_URL = "https://downloads.claude.ai/claude-code-releases/latest";
 export const ANTIGRAVITY_MANIFEST_PREFIX = "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/";
 
@@ -117,13 +118,14 @@ export const ANTIGRAVITY_MANIFEST_PREFIX = "https://antigravity-cli-auto-updater
 type SourceAnswer = { status: number; body: string };
 
 /**
- * Replaces `fetch` inside this test process for the three vendor sources only; every other URL (the test's own
+ * Replaces `fetch` inside this test process for the four vendor sources only; every other URL (the test's own
  * requests to the server) goes to the real `fetch`. Each answer can be changed between checks, and the
  * Antigravity manifest can be held back to make that row slow.
  */
 export const installVendorSourceStub = () => {
   const realFetch = globalThis.fetch;
-  const answers: Record<"codex" | "claude" | "antigravity", SourceAnswer> = {
+  const answers: Record<"codex" | "claude" | "antigravity" | "grok", SourceAnswer> = {
+    grok: { status: 200, body: "2.0.25\n" },
     codex: { status: 302, body: "rust-v0.163.0" },
     claude: { status: 200, body: "2.1.304\n" },
     antigravity: { status: 200, body: JSON.stringify({ version: "1.4.3", url: "https://example.invalid/agy.tar.gz", sha256: "0" }) },
@@ -134,6 +136,7 @@ export const installVendorSourceStub = () => {
   const respond = (answer: SourceAnswer) => new Response(answer.body, { status: answer.status });
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (url === GROK_UNIFIED_URL) { requests.push(url); return respond(answers.grok); }
     if (url === CODEX_RELEASES_URL) {
       requests.push(url);
       return answers.codex.status === 302 ? codexLatestReleaseResponse(answers.codex.body) : respond(answers.codex);
@@ -159,7 +162,7 @@ export const installVendorSourceStub = () => {
 export const AGENT_RUNTIMES_QUERY = `query AgentRuntimes {
   agentRuntimes {
     runtimeKind installed installedVersion
-    updates { state latestVersion }
+    updates { state latestVersion channel newerChannel { channel version switchCommand } }
     account { state }
     signInRoute installInstructionsUrl runningAgentCount
     operation { kind state command step fromVersion toVersion error }
@@ -171,7 +174,10 @@ export type AgentRuntimeRow = {
   runtimeKind: string;
   installed: boolean;
   installedVersion: string | null;
-  updates: { state: string; latestVersion: string | null };
+  updates: {
+    state: string; latestVersion: string | null; channel: string | null;
+    newerChannel: { channel: string; version: string; switchCommand: string } | null;
+  };
   account: { state: string };
   signInRoute: string;
   installInstructionsUrl: string;
@@ -204,7 +210,7 @@ export const createGraphqlClient = (url: URL, realFetch: typeof fetch) => {
     const result = await post(AGENT_RUNTIMES_QUERY);
     return (result.data.agentRuntimes as AgentRuntimeRow[]).map((row) => row.runtimeKind);
   };
-  const mutate = (field: "checkAgentRuntimes" | "updateAgentRuntime" | "startAgentRuntimeSignIn" | "cancelAgentRuntimeSignIn", runtimeKind?: string) =>
+  const mutate = (field: "checkAgentRuntimes" | "updateAgentRuntime" | "switchAgentRuntimeChannel" | "startAgentRuntimeSignIn" | "cancelAgentRuntimeSignIn", runtimeKind?: string) =>
     post(runtimeKind === undefined
       ? `mutation { ${field} }`
       : `mutation Action($runtimeKind: String!) { ${field}(runtimeKind: $runtimeKind) }`, runtimeKind === undefined ? undefined : { runtimeKind });

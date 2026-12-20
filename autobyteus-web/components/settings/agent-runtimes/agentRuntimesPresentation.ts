@@ -20,13 +20,14 @@ const runs = (runtime: AgentRuntime, kind: AgentRuntimeOperationKind) =>
   runtime.operation?.kind === kind && runtime.operation.state === 'RUNNING'
 
 export const isUpdating = (runtime: AgentRuntime) => runs(runtime, 'UPDATE')
+export const isSwitching = (runtime: AgentRuntime) => runs(runtime, 'SWITCH_CHANNEL')
 export const isGoingBack = (runtime: AgentRuntime) => runs(runtime, 'USE_PREVIOUS')
 export const isInstalling = (runtime: AgentRuntime) => runs(runtime, 'INSTALL')
 export const isSigningIn = (runtime: AgentRuntime) => runs(runtime, 'SIGN_IN')
 
-/** An update, an install or a return is changing the installed version. */
+/** An update, switch, install or return is changing the installed version. */
 export const isChangingVersion = (runtime: AgentRuntime) =>
-  isUpdating(runtime) || isGoingBack(runtime) || isInstalling(runtime)
+  isUpdating(runtime) || isSwitching(runtime) || isGoingBack(runtime) || isInstalling(runtime)
 
 export const updateFailed = (runtime: AgentRuntime) =>
   runtime.operation?.kind === 'UPDATE' && runtime.operation.state === 'FAILED'
@@ -40,13 +41,21 @@ export const offersUpdate = (runtime: AgentRuntime) =>
   runtime.installed && !isChangingVersion(runtime) && !newestIsSkipped(runtime)
   && (runtime.updates.state === 'UPDATE_AVAILABLE' || updateFailed(runtime))
 
+/** While checking, the server may still have the previous channel reading. */
+export const newerChannelOf = (runtime: AgentRuntime) =>
+  runtime.installed && (runtime.updates.state === 'UP_TO_DATE' || runtime.updates.state === 'UPDATE_AVAILABLE')
+    ? runtime.updates.newerChannel : null
+
+export const offersSwitch = (runtime: AgentRuntime) =>
+  !!newerChannelOf(runtime) && !isChangingVersion(runtime)
+
 /** Use previous version is offered when the node keeps a previous copy (node installs). */
 export const offersUsePrevious = (runtime: AgentRuntime) =>
   runtime.installed && runtime.previousVersion !== null && !isChangingVersion(runtime)
 
-/** Update and Use previous version stay visible but do nothing while that runtime has running agents (DEC-003). */
+/** Version actions stay visible but do nothing while that runtime has running agents (DEC-003). */
 export const isBlockedByAgents = (runtime: AgentRuntime) =>
-  (offersUpdate(runtime) || offersUsePrevious(runtime)) && runtime.runningAgentCount > 0
+  runtime.runningAgentCount > 0 && (offersUpdate(runtime) || offersSwitch(runtime) || offersUsePrevious(runtime))
 
 /** Sign in is offered for a signed-out runtime whose own login runs in the browser (Codex, Grok). */
 export const offersSignIn = (runtime: AgentRuntime) =>

@@ -1,0 +1,28 @@
+IMP-13 Sun Dec 20 05:16:56 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 d84bb0d968
+bash /tmp/imp882-work/clean nice -n15 pnpm -C autobyteus-web exec tsc --project /tmp/imp882-work/focus.json
+exit=0
+{
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "target": "es2022",
+    "moduleResolution": "bundler",
+    "module": "esnext",
+    "paths": {
+      "~/*": [
+        "./autobyteus-web/*"
+      ]
+    }
+  },
+  "files": [
+    "./autobyteus-web/types/agentRuntimes.ts",
+    "./autobyteus-web/components/settings/agent-runtimes/agentRuntimesPresentation.ts",
+    "./autobyteus-web/graphql/queries/agentRuntimesQueries.ts",
+    "./autobyteus-web/localization/messages/en/agentRuntimesSettings.ts",
+    "./autobyteus-web/localization/messages/zh-CN/agentRuntimesSettings.ts",
+    "./autobyteus-web/generated/graphql.ts"
+  ]
+}
+
+Focused tsc configuration above maps ~ to the web root; the first attempt without this alias could not resolve the presentation import.

@@ -9,7 +9,7 @@ export type AgentRuntimeAccountState = 'CHECKING' | 'SIGNED_IN' | 'SIGNED_OUT' |
  */
 export type AgentRuntimeSignInRoute = 'BROWSER' | 'COMMAND_LINE' | 'API_KEY_SETTING'
 /** `INSTALL`: the node installs a missing runtime; `USE_PREVIOUS`: it returns to the kept previous version. */
-export type AgentRuntimeOperationKind = 'UPDATE' | 'INSTALL' | 'USE_PREVIOUS' | 'SIGN_IN'
+export type AgentRuntimeOperationKind = 'UPDATE' | 'SWITCH_CHANNEL' | 'INSTALL' | 'USE_PREVIOUS' | 'SIGN_IN'
 export type AgentRuntimeOperationState = 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'DID_NOT_FINISH'
 
 /** USER: the user installs this node's agent runtimes (a desktop); NODE: the node installs and updates them (an image node). */
@@ -21,7 +21,7 @@ export interface AgentRuntimeSkippedVersion {
   reason: 'FAILED_CHECK' | 'WENT_BACK'
 }
 
-/** A running or finished update, install, return or sign-in. `step`: the installer's latest line; `error`: its failure text. */
+/** A running or finished update, switch, install, return or sign-in. `step`: the installer's latest line; `error`: its failure text. */
 export interface AgentRuntimeOperation {
   kind: AgentRuntimeOperationKind
   state: AgentRuntimeOperationState
@@ -32,12 +32,24 @@ export interface AgentRuntimeOperation {
   error: string | null
 }
 
+/** The target of an explicit Switch, never of Update. */
+export interface AgentRuntimeNewerChannel {
+  channel: string
+  version: string
+  switchCommand: string
+}
+
 export interface AgentRuntime {
   /** `codex_app_server`, `claude_agent_sdk`, `antigravity_cli`, `grok_build` or `deepseek_harness`. */
   runtimeKind: string
   installed: boolean
   installedVersion: string | null
-  updates: { state: AgentRuntimeUpdateState; latestVersion: string | null }
+  updates: {
+    state: AgentRuntimeUpdateState
+    latestVersion: string | null
+    channel: string | null
+    newerChannel: AgentRuntimeNewerChannel | null
+  }
   /** Node installs: the kept copy "Use previous version" returns to; null on user installs. */
   previousVersion: string | null
   /** Node installs: the version not installed until a newer one appears; null on user installs. */

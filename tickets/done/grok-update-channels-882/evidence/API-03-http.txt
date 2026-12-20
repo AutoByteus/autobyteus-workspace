@@ -1,0 +1,49 @@
+API-03b Sun Dec 20 05:41:17 UTC 2026 c647ce605e Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=1 --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts
+c647ce605e with durable tests committed e838c652e2; full local log /tmp/api882/03b
+AR-01 lists the five runtimes and checks each on its own: one source failing, one slow, one not installed (AC-001, AC-002, AC-005, AC-006, AC-009, QR-002) 542ms
+AR-02 Check again re-reads every row; the source that failed recovers (AC-002, SCN-A1) 157ms
+AR-03 Update runs the vendor's updater with progress, then 'Updated from X to Y.' that the automatic re-check keeps (AC-003, AR-006) 2350ms
+AR-04 Update that exits 0 without a newer version is a failure with the vendor's text, version unchanged (AC-003) 738ms
+AR-05 Update failure shows the vendor's message without terminal codes; Try again runs it again; busy is refused (AC-003) 3248ms
+AR-06 refuses what the page never offers, with codes and safe messages 14ms
+AR-07 Sign in starts the runtime's own login, passes nothing of it to the client, and ends Signed in (AC-007, AC-011) 382ms
+AR-08 Cancel stops the login process and returns the row to Sign in (AC-007 cancel, QR-003) 216ms
+AR-09 a runtime installed later appears on the next check; a login that never finishes times out, even ignoring SIGTERM (AC-005, AC-007 time-out, QR-003) 9234ms
+AR-10 Codex with no OpenAI sign-in required shows no account state (DEC-008); a signed-in Grok reads Signed in 156ms
+[AR-11] scanned 342 API responses, 415 stdout/stderr writes, 12 data files; markers 6; hits 0
+AR-11 no sign-in URL, code or account detail appears in any API response, log or data file (AC-011, REQ-008) 158ms
+AR-13 the web's AgentRuntimes document reads the rows and the node's sign-in browser fact, which polls and sign-ins never change (remote-node-runtime-sign-in REQ-002, QR-002) 167ms
+AR-14 shows a prerelease as it is and orders it by SemVer precedence: update available, updated to the release, newer than the latest (autobyteus-393 AC-001, AC-002, AC-005) 2458ms
+AR-882 separates Grok's own check and Update from the optional unified version (autobyteus-882 AC-001…005) 1373ms
+AR-12 closing the server stops a running vendor process (QR-003, SCN-A4) 104ms
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Duration  33.28s (transform 7.46s, setup 126ms, import 9.86s, tests 22.82s, environment 0ms)
+exit=0
+API-03c Sun Dec 20 05:58:41 UTC 2026 97591aaf51 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache bash -ec pnpm\ -C\ autobyteus-application-devkit\ build\;\ \(cd\ applications/brief-studio\ \&\&\ node\ ../../autobyteus-application-devkit/dist/cli.js\ pack\)\;\ node\ autobyteus-server-ts/scripts/integration-test-prerequisites.mjs\ check
+Integration test prerequisites are present.
+exit=0
+API-03d Sun Dec 20 05:58:44 UTC 2026 97591aaf51 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache env DEEPSEEK_HARNESS_COMMAND=/tmp/api882/not-installed/dsh pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=1 --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts tests/unit/e2e-helpers --exclude \*\*/agent-runtimes-fake-dispose.test.ts
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-01 lists the four runtimes and AutoByteus' keyed
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-02 leaves out signed-out and missing runtimes and
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-03 slow steps end at their own deadlines: the ans
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-04 over Agent Tools MCP: a Codex run whose defini
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-06 discovered providers are asked on every read:
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-05 no provider key or account value in any respon
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-01 Application launch readiness for Co
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-02 Application launch readiness for Cl
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalon
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member coun
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-20 (AC-018, AC-005 runtimes, AR-007): th
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtim
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-22 (AC-020, REQ-022, REQ-009): with runt
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-01 starts the login on a runtime no check has read, reading only its inst
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-02 a login that ends without signing in says so, and the next one starts
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-03 still refuses a runtime that is not installed, and starts no login 9ms
+ Test Files  15 passed (15)
+      Tests  54 passed (54)
+   Duration  142.02s (transform 7.08s, setup 599ms, import 16.71s, tests 123.06s, environment 1ms)
+exit=0

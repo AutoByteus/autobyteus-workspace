@@ -1,0 +1,19 @@
+== stable install
+grok 1.0.116 (d45bc0d81417)
+grok update --check --json:
+{"currentVersion":"1.0.116","latestVersion":"1.0.116","updateAvailable":false,"installer":"internal","channel":"stable","autoUpdate":null,"error":null}
+[exit 0]
+== unified install
+grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+grok update --check --json:
+{"currentVersion":"2.0.25","installedVersion":"2.0.25","latestVersion":"2.0.25","updateAvailable":false}
+[exit 0]
+== public unified version: 2.0.25
+== stable install, switching without a signed-in account
+Error: can't switch to the unified channel: unknown channel "unified". If this is unexpected, sign in with `grok login` and try again.
+grok 1.0.116 (d45bc0d81417) [stable]
+== unified install, going back to stable
+Updated to 1.0.116.
+Switched to stable (1.0.116).
+Removed <probe>/unified/.local/bin/cursor-agent, which started the unified build.
+grok 1.0.116 (d45bc0d81417) [stable]

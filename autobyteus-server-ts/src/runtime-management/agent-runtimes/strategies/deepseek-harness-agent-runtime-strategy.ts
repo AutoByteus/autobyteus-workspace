@@ -38,7 +38,7 @@ export const createDeepSeekHarnessAgentRuntimeStrategy = (dependencies: Readonly
       const result = await runRuntimeCommand("npm", ["view", DEEPSEEK_HARNESS_NPM_PACKAGE, "version"], NETWORK_COMMAND_TIMEOUT_MS);
       const version = result.exitCode === 0 ? extractRuntimeVersion(result.stdout) : null;
       if (!version) throw new Error(`npm view ${DEEPSEEK_HARNESS_NPM_PACKAGE} gave no version.`);
-      return version;
+      return { version, channel: null, newerChannel: null };
     },
     /** The vault's value-free status of the DeepSeek key. */
     async readSignIn(): Promise<SignInReading> {

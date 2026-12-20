@@ -46,6 +46,13 @@ const open = async (input: Parameters<typeof harness>[0] = {}) => {
 };
 
 describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
+  it("reads Grok from npm without user-install channel information", async () => {
+    const { installs, strategyOf } = await open({ newest: { grok: "1.0.116" } });
+    await expect(installs.readNewestVersion(strategyOf("grok"))).resolves.toEqual({
+      version: "1.0.116", channel: null, newerChannel: null,
+    });
+  });
+
   it("writes the five shims at open: image copies run directly with their self-update switch; a missing one exits 127", async () => {
     const { shim, imageBin, run } = await open({ images: { claude: "2.1.340", codex: "0.177.4" } });
     const claude = fs.readFileSync(shim("claude"), "utf8");

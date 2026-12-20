@@ -67,6 +67,7 @@
             :node-access="nodeAccess"
             :install-mode="installMode"
             @update="state.update(runtime.runtimeKind)"
+            @switch-channel="state.switchChannel(runtime.runtimeKind)"
             @use-previous="state.usePrevious(runtime.runtimeKind)"
             @sign-in="state.signIn(runtime.runtimeKind)"
             @cancel-sign-in="state.cancelSignIn(runtime.runtimeKind)"
@@ -128,6 +129,8 @@ const announcementText = (item: AgentRuntimeAnnouncement): string => {
     case 'checked': return t('settings.agentRuntimes.announce.checked')
     case 'updated': return t('settings.agentRuntimes.announce.updated', { name: agentRuntimeName(item.runtimeKind), version: item.version })
     case 'updateFailed': return t('settings.agentRuntimes.announce.updateFailed', { name: agentRuntimeName(item.runtimeKind) })
+    case 'switched': return t('settings.agentRuntimes.announce.switched', { name: agentRuntimeName(item.runtimeKind), version: item.version })
+    case 'switchFailed': return t('settings.agentRuntimes.announce.switchFailed', { name: agentRuntimeName(item.runtimeKind) })
     case 'installed': return t('settings.agentRuntimes.announce.installed', { name: agentRuntimeName(item.runtimeKind), version: item.version })
     case 'installFailed': return t('settings.agentRuntimes.announce.installFailed', { name: agentRuntimeName(item.runtimeKind) })
     case 'goBackFailed': return t('settings.agentRuntimes.announce.goBackFailed', { name: agentRuntimeName(item.runtimeKind) })

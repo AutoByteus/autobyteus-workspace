@@ -4,14 +4,31 @@ import { runAcpExtensionRequest } from "../../acp/acp-discovery-handshake.js";
 import { grokNodeRelay } from "../../grok/grok-build-capability.js";
 import { commandTimeout } from "../../read-deadline.js";
 import type { AgentRuntimeStrategy } from "../agent-runtime-strategy.js";
+import type { RuntimeNewerChannel } from "../agent-runtime-types.js";
 import type { SignInReading } from "../agent-runtime-sign-in-reader.js";
 import { runRuntimeCommand } from "../runtime-command-runner.js";
-import { extractRuntimeVersion, readRuntimeVersion } from "../runtime-version.js";
+import { fetchRuntimeSource } from "../runtime-source-fetch.js";
+import { compareRuntimeVersions, extractRuntimeVersion, readRuntimeVersion } from "../runtime-version.js";
 import { parseGrokUsageLimits } from "../usage-limits/grok-usage-limits.js";
 
 /** `grok models` and `grok update --check` ask xAI's servers, so they get longer than a local `--version`. */
 const NETWORK_COMMAND_TIMEOUT_MS = 15_000;
 const SIGNED_OUT_ANSWER = "You are not authenticated.";
+
+/** The unified channel is a manual choice. Its availability never decides whether Grok can update. */
+const newerUnified = async (executable: string, ownLatest: string): Promise<RuntimeNewerChannel | null> => {
+  try {
+    const version = extractRuntimeVersion(await fetchRuntimeSource("https://x.ai/cli/unified/latest"));
+    if (!version || compareRuntimeVersions(version, ownLatest) <= 0) return null;
+    return {
+      channel: "unified",
+      version,
+      switchArgv: [executable, "update", "--channel", "unified"],
+    };
+  } catch {
+    return null;
+  }
+};
 
 export const createGrokAgentRuntimeStrategy = (): AgentRuntimeStrategy => ({
   runtimeKind: RuntimeKind.GROK_BUILD,
@@ -23,12 +40,14 @@ export const createGrokAgentRuntimeStrategy = (): AgentRuntimeStrategy => ({
   async readLatestVersion(executable) {
     const result = await runRuntimeCommand(executable, ["update", "--check", "--json"], NETWORK_COMMAND_TIMEOUT_MS);
     if (result.exitCode !== 0) throw new Error("grok update --check failed.");
-    const answer = JSON.parse(result.stdout) as { latestVersion?: unknown; error?: unknown };
+    const answer = JSON.parse(result.stdout) as { latestVersion?: unknown; channel?: unknown; error?: unknown };
     const version = answer.error == null && typeof answer.latestVersion === "string"
       ? extractRuntimeVersion(answer.latestVersion)
       : null;
     if (!version) throw new Error("grok update --check gave no latest version.");
-    return version;
+    const channel = typeof answer.channel === "string" ? answer.channel.trim() || null : null;
+    const newerChannel = channel === "stable" || channel === "alpha" ? await newerUnified(executable, version) : null;
+    return { version, channel, newerChannel };
   },
   /** `grok models` prints "You are not authenticated." (exit 0) when signed out. */
   async readSignIn(executable, _cwd, options = {}): Promise<SignInReading> {

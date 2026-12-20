@@ -8,6 +8,7 @@ import {
 } from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
 import type { AgentRuntimeStrategy } from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
+import { build, GROK, settle, withNewerChannel } from "../../../runtime-management/agent-runtimes/agent-runtime-status-fixtures.js";
 import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-enum.js";
 import { UserInstalls } from "../../../../../src/runtime-management/agent-runtimes/user-installs.js";
 import type { AgentRuntimeInstaller, RuntimeInstallOutcome } from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-installer.js";
@@ -26,7 +27,7 @@ const strategy = (runtimeKind: AgentRuntimeKind, version: string | null): AgentR
   installInstructionsUrl: `https://install.example/${runtimeKind}`,
   resolveExecutable: () => `/usr/local/bin/${runtimeKind}`,
   readVersion: async () => version,
-  readLatestVersion: async () => "2.0.0",
+  readLatestVersion: async () => ({ version: "2.0.0", channel: null, newerChannel: null }),
   readSignIn: async () => ({ state: "signedIn" }),
   readUsageLimits: async () => ({ state: "not_reported" }),
   updateArgv: (executable) => [executable, "update"],
@@ -64,7 +65,7 @@ describe("AgentRuntimesResolver", () => {
     const [codex, grok] = resolver.agentRuntimes();
     expect(codex).toMatchObject({
       runtimeKind: "codex_app_server", installed: true, installedVersion: "1.0.0",
-      updates: { state: "UPDATE_AVAILABLE", latestVersion: "2.0.0" },
+      updates: { state: "UPDATE_AVAILABLE", latestVersion: "2.0.0", channel: null, newerChannel: null },
       account: { state: "SIGNED_OUT" }, signInRoute: "BROWSER", runningAgentCount: 0, operation: null,
     });
     expect(grok).toMatchObject({
@@ -109,11 +110,33 @@ describe("AgentRuntimesResolver on node installs (autobyteus-344 C-7)", () => {
     expect(resolver.agentRuntimeInstallMode()).toBe("USER");
   });
 
+  it("derives the switch command from the server reading and maps the operation and refusals", async () => {
+    const h = build({ strategies: { [GROK]: { readLatestVersion: async () => withNewerChannel } } });
+    handle = configureAgentRuntimeStatusService(h.service);
+    const resolver = new AgentRuntimesResolver();
+    const grok = () => resolver.agentRuntimes().find((row) => row.runtimeKind === GROK)!;
+    await resolver.checkAgentRuntimes();
+    await settle();
+    expect(grok().updates.newerChannel).toEqual({
+      version: "2.0.25", channel: "unified", switchCommand: "grok update --channel unified",
+    });
+    await expect(resolver.switchAgentRuntimeChannel("codex_app_server")).rejects.toMatchObject({
+      extensions: { code: "AGENT_RUNTIME_NO_NEWER_CHANNEL" },
+    });
+    await expect(resolver.switchAgentRuntimeChannel(GROK)).resolves.toBe(true);
+    expect(grok().operation).toMatchObject({ kind: "SWITCH_CHANNEL", state: "RUNNING", command: "grok update --channel unified" });
+    expect(h.processes).toHaveLength(1);
+    h.processes[0]!.exit(1, "Sign in first.");
+    await settle();
+    expect(grok().operation).toMatchObject({ kind: "SWITCH_CHANNEL", state: "FAILED", error: "Sign in first." });
+  });
+
   it("maps previous and skipped versions and the USE_PREVIOUS operation; refuses without a previous copy", async () => {
     let settle!: (outcome: RuntimeInstallOutcome) => void;
     const installer: AgentRuntimeInstaller = {
-      readNewestVersion: async () => "2.0.0",
+      readNewestVersion: async () => ({ version: "2.0.0", channel: null, newerChannel: null }),
       startUpdate: () => { throw new Error("not used"); },
+      startSwitchChannel: () => { throw new Error("not used"); },
       startInstall: () => null,
       startUsePrevious: () => ({
         command: "use codex 0.9.0", latestLine: () => null, cancel: () => settle({ result: "failed", error: "Cancelled." }),

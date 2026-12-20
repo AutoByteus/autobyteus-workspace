@@ -3,7 +3,7 @@ import type {
   AgentRuntimeInstaller, RuntimeCopies, RuntimeInstallOperation, RuntimeInstallOutcome,
 } from "../agent-runtimes/agent-runtime-installer.js";
 import type { AgentRuntimeStrategy } from "../agent-runtimes/agent-runtime-strategy.js";
-import type { AgentRuntimeKind } from "../agent-runtimes/agent-runtime-types.js";
+import type { AgentRuntimeKind, NewestVersionReading } from "../agent-runtimes/agent-runtime-types.js";
 import { runRuntimeCommand, SHORT_COMMAND_TIMEOUT_MS } from "../agent-runtimes/runtime-command-runner.js";
 import { fetchRuntimeSource } from "../agent-runtimes/runtime-source-fetch.js";
 import { compareRuntimeVersions, extractRuntimeVersion } from "../agent-runtimes/runtime-version.js";
@@ -117,8 +117,13 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
     await this.applyNodePin().catch((error: unknown) => console.warn("AGENT_RUNTIME_PRIVATE_NODE_FAILED", error));
   }
 
-  readNewestVersion(strategy: AgentRuntimeStrategy): Promise<string> {
-    return this.readNewest(installEntryOfKind(strategy.runtimeKind));
+  async readNewestVersion(strategy: AgentRuntimeStrategy): Promise<NewestVersionReading> {
+    const version = await this.readNewest(installEntryOfKind(strategy.runtimeKind));
+    return { version, channel: null, newerChannel: null };
+  }
+
+  startSwitchChannel(): never {
+    throw new Error("Node installs do not offer a newer channel.");
   }
 
   startUpdate(strategy: AgentRuntimeStrategy, _executable: string, _fromVersion: string, toVersion: string): RuntimeInstallOperation {

@@ -10,7 +10,12 @@ export const AgentRuntimes = gql`
       runtimeKind
       installed
       installedVersion
-      updates { state latestVersion }
+      updates {
+        state
+        latestVersion
+        channel
+        newerChannel { channel version switchCommand }
+      }
       previousVersion
       skippedVersion { version reason }
       account { state }

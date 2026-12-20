@@ -1,0 +1,56 @@
+API-02a Sun Dec 20 05:43:07 UTC 2026 e838c652e2 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache pnpm check:test-catalog
+check:test-catalog: 3660 test files in 65 groups, 718 folder lines; OK
+exit=0
+API-02b Sun Dec 20 05:43:09 UTC 2026 e838c652e2 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache pnpm check:module-cycles --ticket
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit=0
+API-02c Sun Dec 20 05:43:14 UTC 2026 e838c652e2 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache node --test scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs
+# pass 116
+# fail 0
+exit=0
+API-02d Sun Dec 20 05:43:28 UTC 2026 e838c652e2 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache pnpm -C autobyteus-ts exec vitest run tests/unit/others --maxWorkers=1
+      Tests  4 passed (4)
+exit=0
+API-02 baseline exclusions Sun Dec 20 05:47:58 UTC 2026 e256b0f2db Darwin arm64
+Previously tracked 880 F-003, F-005 (autobyteus-827); no pass credit.
+git grep -l NAS-80 or nas_80 -- excluding tickets
+d206c7f151:autobyteus-server-ts/docs/design/node_access_model.md
+HEAD:autobyteus-server-ts/docs/design/node_access_model.md
+git diff --name-only 90da83f64f..HEAD -- test-support/native-input-history autobyteus-server-ts/tests/integration/standalone-agent-run-root/native* autobyteus-web/services/agentCollaboration/* autobyteus-server-ts/tests/architecture/others/node-access-boundaries.test.ts
+       0
+Prior receipt at 2efb35bbc6 (880)
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+fatal: path 'autobyteus-web/services/agentCollaboration/agentRunCollaborationChildHydration.ts' does not exist in '90da83f64f'
+fatal: path 'autobyteus-web/services/agentCollaboration/agentRunCollaborationChildHydration.ts' does not exist in 'HEAD'
+fatal: path 'autobyteus-server-ts/tests/integration/standalone-agent-run-root/native-compaction-root-fixture.ts' does not exist in '90da83f64f'
+fatal: path 'autobyteus-server-ts/tests/integration/standalone-agent-run-root/native-compaction-root-fixture.ts' does not exist in 'HEAD'
+API-02e Sun Dec 20 06:01:07 UTC 2026 869afe7f98 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=1 --no-watch --reporter=verbose tests/unit/secret-management/others tests/unit/setup/ tests/unit/test-setup/ tests/architecture/others tests/integration/others --exclude \*\*/node-access-boundaries.test.ts --exclude \*\*/web-generated-graphql-current.test.ts
+ Test Files  21 passed (21)
+      Tests  117 passed (117)
+   Duration  30.49s (transform 2.97s, setup 1.50s, import 7.63s, tests 17.97s, environment 1ms)
+exit=0
+API-02f Sun Dec 20 06:01:39 UTC 2026 869afe7f98 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache pnpm -C autobyteus-web test:nuxt scripts/__tests__/others tests/integration/others --run --maxWorkers=1
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+   Duration  13.63s (transform 3.88s, setup 10.94s, collect 63ms, tests 732ms, environment 683ms, prepare 479ms)
+exit=0
+API-02g Sun Dec 20 06:01:57 UTC 2026 869afe7f98 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache pnpm test:conversation-order --maxWorkers=1
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  186.06s (transform 6.64s, setup 9.23s, collect 6.23s, tests 169.33s, environment 471ms, prepare 315ms)
+exit=0
+API-02 final staging 2026-12-20 Darwin arm64 869afe7f98 + 17 ticket files
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 126377
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10034

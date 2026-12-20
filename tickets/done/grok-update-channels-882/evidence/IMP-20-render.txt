@@ -1,0 +1,29 @@
+IMP-20 Sun Dec 20 05:32:17 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.1 abeb3fc266
+bash /tmp/imp882-work/ir2/clean nice -n15 node /tmp/imp882-work/ir2/preview.mjs ../node_modules/.pnpm/@vitejs+plugin-vue@6.0.10_vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yam_bb82d4093af5dff50252d61c12de2158/node_modules/@vitejs/plugin-vue/dist/index.mjs
+wide 1152 Up to date on the stable channel Version 2.0.25 is on the unified channel.
+no link/command; switch tab focus Switch to 2.0.25
+one Switch on Enter Switching… grok update --channel unified · Downloading
+failure Couldn't switch. Version 1.0.116 is unchanged.
+
+Sign in with grok login and try again.
+retry succeeded Switched from 1.0.116 to 2.0.25. button gone
+compact 980 Update available (version 1.0.116) Version 2.0.25 is on the unified channel.
+no link/command; switch tab focus Switch to 2.0.25
+Update stays separate
+narrow 360 已是 stable 渠道的最新版本 版本 2.0.25 在 unified 渠道上提供。如需切换，请在该节点的计算机终端中运行：
+command exact, no switch, widths { width: 188, scroll: 188, select: 'text' }
+remote 390 Up to date on the stable channel Version 2.0.25 is on the unified channel. To switch, run this in a terminal on that node's computer:
+command exact, no switch, widths { width: 218, scroll: 218, select: 'text' }
+zh 375 已是 stable 渠道的最新版本 unified 渠道上有版本 2.0.25。
+no link/command; switch tab focus 切换到 2.0.25
+one Switch on Enter 正在切换… grok update --channel unified · Downloading
+failure 切换失败。版本 1.0.116 未改变。
+
+Sign in with grok login and try again.
+retry succeeded 已从 1.0.116 切换到 2.0.25。 button gone
+blocked 1100 Up to date on the stable channel Version 2.0.25 is on the unified channel.
+no link/command; switch tab focus Switch to 2.0.25
+blocked; no mutation on Enter
+exit=0
+
+AgentRuntimesManager via Vite with project Vue, Tailwind, icons and locales. Local preview only: intercepted network, synthetic node state and Apollo, real click, keyboard and selection in throwaway Chrome. Screenshots: IMP-20-<case>.png.

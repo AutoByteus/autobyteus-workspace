@@ -3,7 +3,7 @@ import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enu
 import { AgentRuntimeStatusService } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
 import type { AgentRuntimeStrategy } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import type { SignInReading } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
-import type { AgentRuntimeKind, AgentRuntimeStatus } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
+import type { AgentRuntimeKind, AgentRuntimeStatus, NewestVersionReading } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
 import type { RuntimeProcessResult } from "../../../../src/runtime-management/agent-runtimes/runtime-process-operation.js";
 import type { AgentRuntimeInstaller } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-installer.js";
 import { UserInstalls } from "../../../../src/runtime-management/agent-runtimes/user-installs.js";
@@ -16,6 +16,14 @@ export const CODEX = RuntimeKind.CODEX_APP_SERVER as AgentRuntimeKind;
 export const CLAUDE = RuntimeKind.CLAUDE_AGENT_SDK as AgentRuntimeKind;
 export const AGY = RuntimeKind.ANTIGRAVITY_CLI as AgentRuntimeKind;
 export const GROK = RuntimeKind.GROK_BUILD as AgentRuntimeKind;
+
+export const newest = (version: string): NewestVersionReading => ({ version, channel: null, newerChannel: null });
+export const withNewerChannel: NewestVersionReading = {
+  version: "1.0.0", channel: "stable",
+  newerChannel: {
+    channel: "unified", version: "2.0.25", switchArgv: ["grok", "update", "--channel", "unified"],
+  },
+};
 
 export const deferred = <T>() => {
   let resolve!: (value: T) => void;
@@ -50,7 +58,7 @@ export const strategy = (runtimeKind: AgentRuntimeKind, input: FakeStrategyInput
   installInstructionsUrl: `https://install.example/${runtimeKind}`,
   resolveExecutable: () => `/bin/${runtimeKind}`,
   readVersion: vi.fn(async () => "1.0.0"),
-  readLatestVersion: vi.fn(async () => "1.0.0"),
+  readLatestVersion: vi.fn(async () => newest("1.0.0")),
   readSignIn: vi.fn(async () => ({ state: "signedIn" }) as SignInReading),
   readUsageLimits: vi.fn(async () => ({ state: "not_reported" }) as const),
   updateArgv: (executable) => [executable, "update"],

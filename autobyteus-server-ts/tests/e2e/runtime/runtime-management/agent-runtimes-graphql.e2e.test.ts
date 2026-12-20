@@ -13,7 +13,7 @@
  * Prerequisites: none. The four runtime CLIs are `tests/fixtures/agent-runtimes-fake-cli.mjs`, linked as
  * codex/claude/agy/grok in a temp folder and selected through the existing overrides (`CODEX_APP_SERVER_COMMAND`,
  * `CLAUDE_CODE_EXECUTABLE_PATH`, `ANTIGRAVITY_CLI_COMMAND`, `GROK_BUILD_COMMAND`). Their signed-out answers are the
- * real CLIs' own. The three vendor web sources are stubbed inside the test process; no network, no account.
+ * real CLIs' own. The four vendor web sources are stubbed inside the test process; no network, no account.
  * The 10-minute operation time-out is shortened to 6 s for this file (the real value is asserted).
  *
  * Command (resolved temp HOME, TESTING.md):
@@ -29,7 +29,7 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
 import { initializeRuntimeLoggerBootstrap } from "../../../../src/logging/runtime-logger-bootstrap.js";
 import type { LoggingConfig } from "../../../../src/config/logging-config.js";
 import {
-  createGraphqlClient, fakeRuntimeState, installVendorSourceStub, isProcessAlive, CLAUDE_RELEASES_URL, CODEX_RELEASES_URL,
+  createGraphqlClient, fakeRuntimeState, installVendorSourceStub, isProcessAlive, CLAUDE_RELEASES_URL, CODEX_RELEASES_URL, GROK_UNIFIED_URL,
   type AgentRuntimeRow,
 } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
@@ -213,7 +213,7 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     expect(failed.operation).toMatchObject({ kind: "UPDATE", command: "claude update", fromVersion: "2.1.200", toVersion: null, step: null });
     expect(failed.operation!.error).toContain("Claude is up to date!");
     expect(failed.installedVersion).toBe("2.1.200");
-    expect(failed.updates).toEqual({ state: "UPDATE_AVAILABLE", latestVersion: "2.1.304" });
+    expect(failed.updates).toEqual({ state: "UPDATE_AVAILABLE", latestVersion: "2.1.304", channel: null, newerChannel: null });
   }, 60_000);
 
   it("AR-05 Update failure shows the vendor's message without terminal codes; Try again runs it again; busy is refused (AC-003)", async () => {
@@ -399,8 +399,91 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     states.set("codex-version", "0.171.0-rc.1");
     await client.mutate("checkAgentRuntimes");
     const ahead = await waitRow(CODEX, "newer prerelease checked", (r) => r.updates.state !== "CHECKING" && r.installedVersion === "0.171.0-rc.1");
-    expect(ahead.updates).toEqual({ state: "UP_TO_DATE", latestVersion: "0.170.0" });
+    expect(ahead.updates).toEqual({ state: "UP_TO_DATE", latestVersion: "0.170.0", channel: null, newerChannel: null });
   }, 60_000);
+
+  it("AR-882 separates Grok's own check and Update from the optional unified version (autobyteus-882 AC-001…005)", async () => {
+    const executable = path.join(fake.binDir, "grok");
+    process.env.GROK_BUILD_COMMAND = executable;
+    const checks = () => sources.requests.filter((url) => url === GROK_UNIFIED_URL).length;
+    const recheck = async (label: string, expectedRequests: number) => {
+      const before = (await row(GROK)).checkedAt;
+      const count = checks();
+      expect(await client.mutate("checkAgentRuntimes")).toEqual({ data: { checkAgentRuntimes: true } });
+      const result = await waitRow(GROK, label, (r) => r.checkedAt !== null && r.checkedAt !== before
+        && r.updates.state !== "CHECKING" && r.account.state !== "CHECKING");
+      expect(checks() - count, label).toBe(expectedRequests);
+      return result.updates;
+    };
+    const hint = {
+      channel: "unified", version: "2.0.25", switchCommand: executable + " update --channel unified",
+    };
+    const current = { state: "UP_TO_DATE", latestVersion: "1.0.62", channel: "stable", newerChannel: hint };
+    states.set("grok-channel", "stable");
+    expect(await recheck("stable", 1)).toEqual(current);
+    states.set("grok-latest", "unavailable");
+    expect(await recheck("own check failed", 0)).toEqual({
+      state: "CHECK_FAILED", latestVersion: null, channel: null, newerChannel: null,
+    });
+    states.set("grok-latest", "1.0.62");
+    expect(await recheck("recovered", 1)).toEqual(current);
+
+    const unified = sources.answers.grok;
+    for (const answer of [{ status: 503, body: "Service Unavailable" }, { status: 200, body: "no version" }]) {
+      sources.answers.grok = answer;
+      expect(await recheck(answer.body, 1)).toEqual({ ...current, newerChannel: null });
+    }
+    sources.answers.grok = unified;
+    states.set("grok-channel", "none");
+    expect(await recheck("unnamed", 0)).toEqual({ ...current, channel: null, newerChannel: null });
+
+    states.set("grok-channel", "alpha");
+    states.set("grok-latest", "1.0.63");
+    expect(await recheck("alpha update", 1)).toEqual({
+      state: "UPDATE_AVAILABLE", latestVersion: "1.0.63", channel: "alpha", newerChannel: hint,
+    });
+    expect(await client.mutate("updateAgentRuntime", GROK)).toEqual({ data: { updateAgentRuntime: true } });
+    const updated = await waitRow(GROK, "alpha installed", (r) => r.operation?.state === "SUCCEEDED"
+      && r.installedVersion === "1.0.63" && r.updates.state === "UP_TO_DATE");
+    expect(updated.updates).toEqual({ ...current, channel: "alpha", latestVersion: "1.0.63" });
+    const updates = (states.read("cli-calls.log") ?? "").split("\n").filter((line) => line.includes(" grok update")
+      && !line.endsWith(" grok update --check --json"));
+    expect(updates).toEqual([expect.stringMatching(/ grok update$/)]);
+
+    const switchNow = () => client.mutate("switchAgentRuntimeChannel", GROK);
+    const command = "grok update --channel unified";
+    const switches = () => (states.read("cli-calls.log") ?? "").split("\n").filter((line) => line.endsWith(" " + command));
+    expect(switches()).toHaveLength(0);
+    const before = (await row(GROK)).checkedAt;
+    expect(await switchNow()).toEqual({ data: { switchAgentRuntimeChannel: true } });
+    const refused = await waitRow(GROK, "refused and rechecked", (r) => r.operation?.state === "FAILED"
+      && r.checkedAt !== before && !!r.updates.newerChannel);
+    expect(refused.operation).toMatchObject({
+      kind: "SWITCH_CHANNEL", command, fromVersion: "1.0.63", error: expect.stringContaining("unknown channel"),
+    });
+    expect(refused.installedVersion).toBe("1.0.63");
+    expect(refused.updates).toEqual(updated.updates);
+    expect(switches()).toHaveLength(1);
+
+    states.set("grok-switch", "succeed");
+    states.set("grok-switch-finish", "wait");
+    expect(await switchNow()).toEqual({ data: { switchAgentRuntimeChannel: true } });
+    try {
+      const busy = await waitRow(GROK, "switching", (r) => r.operation?.step === "Installing Grok 2.0.25");
+      expect(busy.operation).toMatchObject({ kind: "SWITCH_CHANNEL", state: "RUNNING", command });
+      await expectCode(switchNow(), "AGENT_RUNTIME_BUSY");
+      await expectCode(client.mutate("updateAgentRuntime", GROK), "AGENT_RUNTIME_BUSY");
+    } finally {
+      states.set("grok-switch-finish", "complete");
+    }
+    const switched = await waitRow(GROK, "switched and rechecked", (r) => r.operation?.state === "SUCCEEDED"
+      && r.checkedAt !== refused.checkedAt && r.updates.state === "UP_TO_DATE");
+    expect(switched.operation).toMatchObject({ kind: "SWITCH_CHANNEL", command, fromVersion: "1.0.63", toVersion: "2.0.25" });
+    expect(switched.installedVersion).toBe("2.0.25");
+    expect(switched.updates).toEqual({ state: "UP_TO_DATE", latestVersion: "2.0.25", channel: null, newerChannel: null });
+    await expectCode(switchNow(), "AGENT_RUNTIME_NO_NEWER_CHANNEL");
+    expect(switches()).toHaveLength(2);
+  });
 
   it("AR-12 closing the server stops a running vendor process (QR-003, SCN-A4)", async () => {
     states.set("codex-account", "signedOut");

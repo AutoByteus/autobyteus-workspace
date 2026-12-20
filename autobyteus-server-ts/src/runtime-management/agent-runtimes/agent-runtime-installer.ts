@@ -1,5 +1,5 @@
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
-import type { AgentRuntimeKind, RuntimeSkippedVersion } from "./agent-runtime-types.js";
+import type { AgentRuntimeKind, NewestVersionReading, RuntimeNewerChannel, RuntimeSkippedVersion } from "./agent-runtime-types.js";
 
 /**
  * How one operation ended, already verified by the installer: `installed` names the version now active, read as
@@ -27,9 +27,13 @@ export type RuntimeCopies = Readonly<{ previousVersion: string | null; skipped: 
  * the node's installs (AutoByteus installs, checks and switches copies). The status service knows only this port.
  */
 export interface AgentRuntimeInstaller {
-  /** The newest version this installer can install; throws when it cannot be read. */
-  readNewestVersion(strategy: AgentRuntimeStrategy, executable: string): Promise<string>;
+  /** The newest installable version and any channel information; throws if the version is unreadable. */
+  readNewestVersion(strategy: AgentRuntimeStrategy, executable: string): Promise<NewestVersionReading>;
   startUpdate(strategy: AgentRuntimeStrategy, executable: string, fromVersion: string, toVersion: string): RuntimeInstallOperation;
+  /** Only a switch requested by the user, using the offer from this runtime's latest check. */
+  startSwitchChannel(
+    strategy: AgentRuntimeStrategy, executable: string, fromVersion: string, newerChannel: RuntimeNewerChannel,
+  ): RuntimeInstallOperation;
   /** Null on user installs, or when installs are not allowed now. */
   startInstall(strategy: AgentRuntimeStrategy): RuntimeInstallOperation | null;
   /** Called only when `copiesOf(kind).previousVersion` is not null. */

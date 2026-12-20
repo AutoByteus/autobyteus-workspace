@@ -11,15 +11,26 @@ vi.mock('~/stores/nodeStore', () => ({
   useNodeStore: () => ({ getEntryById: (id: string) => ({ name: id === 'embedded-local' ? 'Embedded Node' : 'Docker Node' }) }),
 }))
 
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import AgentRuntimesManager from '../AgentRuntimesManager.vue'
 import { BUSY_POLL_MS, IDLE_POLL_MS } from '~/composables/settings/useAgentRuntimes'
 import type { AgentRuntime } from '~/types/agentRuntimes'
+
+const updates = (state: AgentRuntime['updates']['state'], latestVersion: string | null): AgentRuntime['updates'] =>
+  ({ state, latestVersion, channel: null, newerChannel: null })
+
+const stable: AgentRuntime['updates'] = {
+  state: 'UP_TO_DATE', latestVersion: '1.0.116', channel: 'stable',
+  newerChannel: {
+    channel: 'unified', version: '2.0.25', switchCommand: 'grok update --channel unified',
+  },
+}
 
 const runtime = (runtimeKind: string, overrides: Partial<AgentRuntime> = {}): AgentRuntime => ({
   runtimeKind,
   installed: true,
   installedVersion: '1.0.0',
-  updates: { state: 'UP_TO_DATE', latestVersion: '1.0.0' },
+  updates: updates('UP_TO_DATE', '1.0.0'),
   previousVersion: null,
   skippedVersion: null,
   account: { state: 'SIGNED_IN' },
@@ -33,10 +44,10 @@ const runtime = (runtimeKind: string, overrides: Partial<AgentRuntime> = {}): Ag
 
 /** One of each state: Codex signed out, Claude behind, Antigravity check failed, Grok not installed. */
 const baseline = (): AgentRuntime[] => [
-  runtime('codex_app_server', { installedVersion: '0.163.0', updates: { state: 'UP_TO_DATE', latestVersion: '0.163.0' }, account: { state: 'SIGNED_OUT' } }),
-  runtime('claude_agent_sdk', { installedVersion: '2.1.302', updates: { state: 'UPDATE_AVAILABLE', latestVersion: '2.1.304' } }),
-  runtime('antigravity_cli', { installedVersion: '1.4.3', updates: { state: 'CHECK_FAILED', latestVersion: null }, account: { state: 'UNKNOWN' } }),
-  runtime('grok_build', { installed: false, installedVersion: null, updates: { state: 'NOT_CHECKED', latestVersion: null }, account: { state: 'NOT_APPLICABLE' }, checkedAt: null }),
+  runtime('codex_app_server', { installedVersion: '0.163.0', updates: updates('UP_TO_DATE', '0.163.0'), account: { state: 'SIGNED_OUT' } }),
+  runtime('claude_agent_sdk', { installedVersion: '2.1.302', updates: updates('UPDATE_AVAILABLE', '2.1.304') }),
+  runtime('antigravity_cli', { installedVersion: '1.4.3', updates: updates('CHECK_FAILED', null), account: { state: 'UNKNOWN' } }),
+  runtime('grok_build', { installed: false, installedVersion: null, updates: updates('NOT_CHECKED', null), account: { state: 'NOT_APPLICABLE' }, checkedAt: null }),
 ]
 
 let current: AgentRuntime[]
@@ -103,6 +114,140 @@ describe('AgentRuntimesManager', () => {
     expect(textOf(get('runtime-antigravity_cli-installed'))).toContain('Version 1.4.3')
     expect(textOf(get('runtime-antigravity_cli-signin'))).toBe('Sign-in unknown')
     expect(textOf(get('agent-runtimes-checked'))).toBe('Checked just now')
+  })
+
+  it('names the current channel and offers a one-click switch only while the result is current', async () => {
+    current = [runtime('grok_build', { installedVersion: '1.0.116', updates: stable })]
+    await mountPage()
+    const status = () => textOf(get('runtime-grok_build-status'))
+    const note = 'runtime-grok_build-newer-channel'
+    expect(status()).toBe('Up to date on the stable channel')
+    expect(get(note).text()).toBe('Version 2.0.25 is on the unified channel.')
+    expect(get(note).find('a, code').exists()).toBe(false)
+    expect(get('runtime-grok_build-switch').text()).toBe('Switch to 2.0.25')
+    expect(has('runtime-grok_build-update')).toBe(false)
+
+    set('grok_build', { updates: { ...stable, state: 'CHECKING' } })
+    await poll()
+    expect(status()).toBe('Checking for updates…')
+    expect(has(note)).toBe(false)
+    expect(has('runtime-grok_build-switch')).toBe(false)
+    set('grok_build', { updates: { ...stable, newerChannel: null } })
+    await poll(BUSY_POLL_MS)
+    expect(status()).toBe('Up to date on the stable channel')
+    expect(has(note)).toBe(false)
+    expect(has('runtime-grok_build-switch')).toBe(false)
+    set('grok_build', { updates: updates('CHECK_FAILED', null) })
+    await poll()
+    expect(status()).toBe('Check failed')
+    expect(has(note)).toBe(false)
+    expect(has('runtime-grok_build-switch')).toBe(false)
+    set('grok_build', { installedVersion: '2.0.25', updates: updates('UP_TO_DATE', '2.0.25') })
+    await poll()
+    expect(status()).toBe('Up to date')
+    expect(has(note)).toBe(false)
+    expect(has('runtime-grok_build-switch')).toBe(false)
+  })
+
+  it('offers the ordinary update first and does not switch when Update is pressed', async () => {
+    current = [runtime('grok_build', { updates: { ...stable, state: 'UPDATE_AVAILABLE' } })]
+    await mountPage()
+    expect(textOf(get('runtime-grok_build-status'))).toBe('Update available (version 1.0.116)')
+    expect(get('runtime-grok_build-newer-channel').text()).toContain('2.0.25')
+    expect(get('runtime-grok_build-actions').findAll('button').map(button => button.text())).toEqual(['Update', 'Switch to 2.0.25'])
+    io.mutate.mockClear()
+    await get('runtime-grok_build-update').trigger('click')
+    await flushPromises()
+    expect(mutations()).toEqual([{ name: 'UpdateAgentRuntime', variables: { runtimeKind: 'grok_build' } }])
+  })
+
+  it('keeps the command only on a remote window, with no switch action', async () => {
+    Object.assign(node, { isEmbeddedWindow: false, entryId: 'docker-1' })
+    current = [runtime('grok_build', { installedVersion: '1.0.116', updates: stable })]
+    await mountPage()
+    const note = get('runtime-grok_build-newer-channel')
+    expect(note.get('p').text()).toBe("Version 2.0.25 is on the unified channel. To switch, run this in a terminal on that node's computer:")
+    expect(note.get('code').text()).toBe('grok update --channel unified')
+    expect(has('runtime-grok_build-switch')).toBe(false)
+    const prior = localizationRuntime.preferenceMode.value
+    try {
+      await localizationRuntime.setPreference('zh-CN')
+      await flushPromises()
+      expect(note.get('p').text()).toBe('版本 2.0.25 在 unified 渠道上提供。如需切换，请在该节点的计算机终端中运行：')
+      expect(note.get('code').text()).toBe('grok update --channel unified')
+    } finally {
+      await localizationRuntime.setPreference(prior)
+    }
+  })
+
+  it.each(['en', 'zh-CN'] as const)('switches on one click, shows refusal, retries and announces the result (%s)', async (locale) => {
+    const zh = locale === 'zh-CN'
+    const prior = localizationRuntime.preferenceMode.value
+    const action = 'runtime-grok_build-switch'
+    const running: AgentRuntime['operation'] = {
+      kind: 'SWITCH_CHANNEL', state: 'RUNNING', command: 'grok update --channel unified',
+      step: 'Downloading', fromVersion: '1.0.116', toVersion: null, error: null,
+    }
+    current = [runtime('grok_build', { installedVersion: '1.0.116', updates: stable, account: { state: 'SIGNED_OUT' } })]
+    try {
+      await localizationRuntime.setPreference(locale)
+      await mountPage()
+      expect(textOf(get('runtime-grok_build-status'))).toBe(zh ? '已是 stable 渠道的最新版本' : 'Up to date on the stable channel')
+      expect(get('runtime-grok_build-newer-channel').text()).toBe(zh ? 'unified 渠道上有版本 2.0.25。' : 'Version 2.0.25 is on the unified channel.')
+      expect(get(action).text()).toBe(zh ? '切换到 2.0.25' : 'Switch to 2.0.25')
+      io.mutate.mockClear()
+      // The vendor can refuse before the first poll sees progress.
+      set('grok_build', { operation: { ...running, state: 'FAILED', step: null, error: 'Sign in first.' } })
+      await get(action).trigger('click')
+      await flushPromises()
+      expect(mutations()).toEqual([{ name: 'SwitchAgentRuntimeChannel', variables: { runtimeKind: 'grok_build' } }])
+      expect(get('runtime-grok_build-update-failed').text()).toContain(zh
+        ? '切换失败。版本 1.0.116 未改变。' : "Couldn't switch. Version 1.0.116 is unchanged.")
+      expect(get('runtime-grok_build-update-error').text()).toBe('Sign in first.')
+      expect(get('agent-runtimes-announce').text()).toBe(zh ? 'Grok Build 切换失败。' : 'Grok Build could not switch.')
+      set('grok_build', { operation: running })
+      await get(action).trigger('click')
+      await flushPromises()
+      expect(mutations()).toHaveLength(2)
+      expect(has(action)).toBe(false)
+      expect(get('runtime-grok_build-switching').text()).toBe(zh ? '正在切换…' : 'Switching…')
+      expect(get('runtime-grok_build-switching').attributes('disabled')).toBeDefined()
+      expect(textOf(get('runtime-grok_build-progress'))).toBe('grok update --channel unified · Downloading')
+      set('grok_build', {
+        installedVersion: '2.0.25', updates: updates('UP_TO_DATE', '2.0.25'),
+        operation: { ...running, state: 'SUCCEEDED', step: null, toVersion: '2.0.25' },
+      })
+      await poll(BUSY_POLL_MS)
+      expect(get('runtime-grok_build-updated').text()).toBe(zh ? '已从 1.0.116 切换到 2.0.25。' : 'Switched from 1.0.116 to 2.0.25.')
+      expect(get('agent-runtimes-announce').text()).toBe(zh ? 'Grok Build 已切换到 2.0.25。' : 'Grok Build switched to 2.0.25.')
+      expect(has(action)).toBe(false)
+      expect(has('runtime-grok_build-newer-channel')).toBe(false)
+    } finally {
+      await localizationRuntime.setPreference(prior)
+    }
+  })
+
+  it('blocks switching for running agents, sign-in or another version change', async () => {
+    current = [runtime('grok_build', { updates: stable, runningAgentCount: 1 })]
+    await mountPage()
+    io.mutate.mockClear()
+    const action = 'runtime-grok_build-switch'
+    expect(get(action).attributes('aria-disabled')).toBe('true')
+    expect(get(action).attributes('aria-describedby')).toBe('runtime-grok_build-switch-blocked')
+    expect(get('runtime-grok_build-switch-blocked').text()).toBe('Switch unavailable while 1 agent is running.')
+    await get(action).trigger('click')
+    set('grok_build', { runningAgentCount: 3 })
+    await poll()
+    expect(get('runtime-grok_build-switch-blocked').text()).toBe('Switch unavailable while 3 agents are running.')
+    const operation = { state: 'RUNNING', command: null, step: null, fromVersion: null, toVersion: null, error: null } as const
+    set('grok_build', { runningAgentCount: 0, operation: { ...operation, kind: 'SIGN_IN' } })
+    await poll()
+    expect(get(action).attributes('disabled')).toBeDefined()
+    await get(action).trigger('click')
+    set('grok_build', { operation: { ...operation, kind: 'UPDATE', command: 'grok update' } })
+    await poll(BUSY_POLL_MS)
+    expect(has(action)).toBe(false)
+    expect(mutations()).toEqual([])
   })
 
   it('points a missing runtime to its install page and says to restart AutoByteus, with no action', async () => {
@@ -196,7 +341,7 @@ describe('AgentRuntimesManager', () => {
 
     set('claude_agent_sdk', {
       installedVersion: '2.1.304',
-      updates: { state: 'UP_TO_DATE', latestVersion: '2.1.304' },
+      updates: updates('UP_TO_DATE', '2.1.304'),
       operation: { kind: 'UPDATE', state: 'SUCCEEDED', command: 'claude update', step: null, fromVersion: '2.1.302', toVersion: '2.1.304', error: null },
     })
     await poll(BUSY_POLL_MS)
@@ -346,7 +491,7 @@ describe('AgentRuntimesManager', () => {
       expect(textOf(get('runtime-grok_build-install-hint'))).toBe('Installing…')
       expect(get('runtime-grok_build-outcome').find('[role="progressbar"]').attributes('aria-label')).toBe('Grok Build: Installing…')
       set('grok_build', {
-        installed: true, installedVersion: '1.0.112', updates: { state: 'UP_TO_DATE', latestVersion: '1.0.112' }, account: { state: 'SIGNED_OUT' },
+        installed: true, installedVersion: '1.0.112', updates: updates('UP_TO_DATE', '1.0.112'), account: { state: 'SIGNED_OUT' },
         operation: { kind: 'INSTALL', state: 'SUCCEEDED', command: 'install grok_build', step: null, fromVersion: null, toVersion: '1.0.112', error: null },
       })
       await poll(BUSY_POLL_MS)
@@ -366,7 +511,7 @@ describe('AgentRuntimesManager', () => {
     })
 
     it('goes back to the previous version, then shows the skipped newest version without Update', async () => {
-      set('claude_agent_sdk', { installedVersion: '2.1.304', updates: { state: 'UP_TO_DATE', latestVersion: '2.1.304' }, previousVersion: '2.1.302' })
+      set('claude_agent_sdk', { installedVersion: '2.1.304', updates: updates('UP_TO_DATE', '2.1.304'), previousVersion: '2.1.302' })
       await mountPage()
       const usePrevious = get('runtime-claude_agent_sdk-use-previous')
       expect(usePrevious.text()).toBe('Use previous version (2.1.302)')
@@ -384,7 +529,7 @@ describe('AgentRuntimesManager', () => {
 
       set('claude_agent_sdk', {
         installedVersion: '2.1.302', previousVersion: null,
-        updates: { state: 'UP_TO_DATE', latestVersion: '2.1.304' },
+        updates: updates('UP_TO_DATE', '2.1.304'),
         skippedVersion: { version: '2.1.304', reason: 'WENT_BACK' },
         operation: { kind: 'USE_PREVIOUS', state: 'SUCCEEDED', command: 'use claude 2.1.302', step: null, fromVersion: '2.1.304', toVersion: '2.1.302', error: null },
       })
@@ -397,7 +542,7 @@ describe('AgentRuntimesManager', () => {
     it('names a version skipped after a failed check, offers no Update for it, and announces a failed return', async () => {
       set('claude_agent_sdk', {
         installedVersion: '2.1.302', previousVersion: '2.1.300',
-        updates: { state: 'UPDATE_AVAILABLE', latestVersion: '2.1.304' },
+        updates: updates('UPDATE_AVAILABLE', '2.1.304'),
         skippedVersion: { version: '2.1.304', reason: 'FAILED_CHECK' },
       })
       await mountPage()
@@ -414,7 +559,7 @@ describe('AgentRuntimesManager', () => {
     })
 
     it('keeps Use previous version inert while that runtime has running agents', async () => {
-      set('claude_agent_sdk', { installedVersion: '2.1.304', updates: { state: 'UP_TO_DATE', latestVersion: '2.1.304' }, previousVersion: '2.1.302', runningAgentCount: 1 })
+      set('claude_agent_sdk', { installedVersion: '2.1.304', updates: updates('UP_TO_DATE', '2.1.304'), previousVersion: '2.1.302', runningAgentCount: 1 })
       await mountPage()
       io.mutate.mockClear()
       const usePrevious = get('runtime-claude_agent_sdk-use-previous')
@@ -428,7 +573,7 @@ describe('AgentRuntimesManager', () => {
   it('checks again on request, polls fast while rows check, and announces when all are done', async () => {
     await mountPage()
     io.mutate.mockClear()
-    set('claude_agent_sdk', { updates: { state: 'CHECKING', latestVersion: null } })
+    set('claude_agent_sdk', { updates: updates('CHECKING', null) })
     await get('agent-runtimes-check-again').trigger('click')
     await flushPromises()
     expect(mutations()).toEqual([{ name: 'CheckAgentRuntimes', variables: undefined }])
@@ -439,7 +584,7 @@ describe('AgentRuntimesManager', () => {
     expect(has('agent-runtimes-checked')).toBe(false)
 
     const queries = io.query.mock.calls.length
-    set('claude_agent_sdk', { updates: { state: 'UPDATE_AVAILABLE', latestVersion: '2.1.304' } })
+    set('claude_agent_sdk', { updates: updates('UPDATE_AVAILABLE', '2.1.304') })
     await poll(BUSY_POLL_MS)
     expect(io.query.mock.calls.length).toBe(queries + 1)
     expect(get('agent-runtimes-check-again').text()).toBe('Check again')

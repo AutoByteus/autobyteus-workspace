@@ -4,7 +4,7 @@ import type {
 } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-installer.js";
 import type { AgentRuntimeStrategy } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
-import { deferred } from "./agent-runtime-status-fixtures.js";
+import { deferred, newest } from "./agent-runtime-status-fixtures.js";
 
 export type Started = Readonly<{ what: "update" | "install" | "usePrevious"; kind: AgentRuntimeKind; args: unknown[]; settle(outcome: RuntimeInstallOutcome): void; cancel: ReturnType<typeof vi.fn> }>;
 
@@ -16,11 +16,15 @@ export class FakeNodeInstaller implements AgentRuntimeInstaller {
   installsAllowed = true;
   listener: ((kind: AgentRuntimeKind) => void) | null = null;
 
-  async readNewestVersion(strategy: AgentRuntimeStrategy): Promise<string> {
+  async readNewestVersion(strategy: AgentRuntimeStrategy) {
     const version = this.newest.get(strategy.runtimeKind);
     if (!version) throw new Error("offline");
-    return version;
+    return newest(version);
   }
+  startSwitchChannel(): never {
+    throw new Error("Node installs do not offer a newer channel.");
+  }
+
   startUpdate(strategy: AgentRuntimeStrategy, ...args: unknown[]) { return this.start("update", strategy, `install ${strategy.runtimeKind} ${String(args[2])}`, args); }
   startInstall(strategy: AgentRuntimeStrategy) { return this.installsAllowed ? this.start("install", strategy, `install ${strategy.runtimeKind}`, []) : null; }
   startUsePrevious(strategy: AgentRuntimeStrategy) { return this.start("usePrevious", strategy, `use ${strategy.runtimeKind}`, []); }

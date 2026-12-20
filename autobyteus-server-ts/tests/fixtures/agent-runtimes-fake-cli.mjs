@@ -11,6 +11,9 @@
 //   codex-update-to              version `codex update` installs (default 0.163.0)
 //   claude-update                upToDate (exit 0, version unchanged) | fail   (default upToDate)
 //   agy-update                   fail (exit 1, coloured error) | succeed        (default fail)
+//   grok-channel                 stable | alpha | none (default none; opt in only with vendor sources stubbed)
+//   grok-switch                  refuse (default) | succeed; grok-unified-version defaults to 2.0.25
+//   grok-switch-finish           wait to hold a successful switch in progress; complete to release it
 //   grok-latest                  latest version `grok update --check --json` reports (default = installed)
 //   <codex|grok>-login           write `complete` to let a waiting login finish signed in
 //   codex-models                 comma-separated model ids for app-server `model/list` (default gpt-5.6-luna)
@@ -272,9 +275,29 @@ const main = async () => {
       if (state("grok-account", "signedOut") === "signedOut") return out("You are not authenticated.\n\nDefault model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n");
       return out("Default model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n");
     }
+    if (joined === "update") {
+      write("grok-version", state("grok-latest", version()));
+      return out("Updated.\n");
+    }
     if (joined === "update --check --json") {
       const latest = state("grok-latest", version());
-      return out(`${JSON.stringify({ currentVersion: version(), latestVersion: latest, updateAvailable: latest !== version(), installer: "internal", channel: "stable", autoUpdate: null, error: null })}\n`);
+      const channel = state("grok-channel", "none");
+      return out(`${JSON.stringify({ currentVersion: version(), latestVersion: latest, updateAvailable: latest !== version(), installer: "internal", channel: channel === "none" ? undefined : channel, autoUpdate: null, error: null })}\n`);
+    }
+    if (joined === "update --channel unified") {
+      recordPid("switch");
+      if (state("grok-switch", "refuse") !== "succeed") {
+        err("can't switch to the unified channel: unknown channel \"unified\". If this is unexpected, sign in with `grok login` and try again.\n");
+        process.exitCode = 1;
+        return;
+      }
+      const unified = state("grok-unified-version", "2.0.25");
+      out(`Installing Grok ${unified}\n`);
+      if (state("grok-switch-finish", "") === "wait") await waitFor("grok-switch-finish");
+      write("grok-version", unified);
+      write("grok-latest", unified);
+      write("grok-channel", "none");
+      return;
     }
     if (joined === "login --oauth") {
       recordPid("login");
