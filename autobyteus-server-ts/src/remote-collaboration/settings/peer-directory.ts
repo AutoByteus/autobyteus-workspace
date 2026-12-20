@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import type { ClientRevocationListener, ClientRevocationSource } from "../../node-access/domain/credential-verification.js";
 import { NODE_ACCESS_REFUSALS } from "../../node-access/domain/node-access-refusal.js";
-import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normalization.js";
+import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
 import type { PeerVerificationKey } from "../channel/node-key-peer-verifier.js";
 import type { PeerNode, PeerRelation } from "../domain/peer-node.js";
 import { RemoteCollaborationSettingsError } from "../domain/remote-collaboration-settings-error.js";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isIpv6LinkLocal, isIpv6UniqueLocal } from "../../../src/remote-access/services/ip-address-ranges.js";
+import { isIpv6LinkLocal, isIpv6UniqueLocal } from "../../../src/server-addressing/ip-address-ranges.js";
 
 describe("IPv6 address ranges", () => {
   it("recognises fc00::/7 as unique local", () => {

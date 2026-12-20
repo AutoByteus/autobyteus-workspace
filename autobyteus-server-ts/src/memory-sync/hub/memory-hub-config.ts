@@ -1,4 +1,4 @@
-import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normalization.js";
+import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
 
 export const MEMORY_SYNC_REST_PREFIX = "/rest/memory-sync/v1";
 export const MEMORY_SYNC_HEALTH_PATH = `${MEMORY_SYNC_REST_PREFIX}/health`;

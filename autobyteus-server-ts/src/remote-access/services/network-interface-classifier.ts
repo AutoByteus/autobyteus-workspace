@@ -5,7 +5,7 @@ import {
   isIpv4Private,
   isIpv4TailscaleRange,
   parseIpv4Address,
-} from "./ip-address-ranges.js";
+} from "../../server-addressing/ip-address-ranges.js";
 
 /** One IPv4 or IPv6 address of one interface, as `os.networkInterfaces()` reports it. */
 export type InterfaceAddress = {

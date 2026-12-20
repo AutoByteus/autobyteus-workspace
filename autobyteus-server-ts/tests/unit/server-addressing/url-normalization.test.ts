@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeNodeBaseUrl } from "../../../src/remote-access/services/url-normalization.js";
+import { normalizeNodeBaseUrl } from "../../../src/server-addressing/url-normalization.js";
 
 describe("remote access URL normalization", () => {
   it("strips mobile shell paths and preserves deployment base paths", () => {

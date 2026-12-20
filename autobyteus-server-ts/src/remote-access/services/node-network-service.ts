@@ -29,7 +29,7 @@ import {
 } from "./network-interface-classifier.js";
 import { isPhoneUnreachableLocalOnlyHost } from "./pairing-url-policy.js";
 import { readTailscaleServeStatus } from "./tailscale-serve-status.js";
-import { normalizeNodeBaseUrl } from "./url-normalization.js";
+import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
 
 const NETWORK_ID_PATTERN = /^(?:gw_[0-9a-f]{16}|this-computer)$/;
 

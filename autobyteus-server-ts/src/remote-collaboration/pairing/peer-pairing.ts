@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { generateOneTimeCode, hashSecret } from "../../node-access/domain/credential-secret.js";
 import type { ClientIdentity } from "../../node-access/domain/client-identity.js";
-import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normalization.js";
+import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
 import { routeOf, type NetworkMachine, type PeerRoute } from "../channel/peer-connector.js";
 import type { PeerPairingClient } from "../channel/peer-pairing-client.js";
 import type { PeerNode, PeerRelation } from "../domain/peer-node.js";

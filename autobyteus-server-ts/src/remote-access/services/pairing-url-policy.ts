@@ -1,5 +1,5 @@
 import { RemoteAccessError } from "../domain/models.js";
-import { normalizeNodeBaseUrl, RemoteAccessUrlError } from "./url-normalization.js";
+import { normalizeNodeBaseUrl, RemoteAccessUrlError } from "../../server-addressing/url-normalization.js";
 import {
   isIpv4LinkLocal,
   isIpv4LoopbackOrUnspecified,
@@ -7,7 +7,7 @@ import {
   isIpv4TailscaleRange,
   parseIpv4Address,
   type Ipv4Octets,
-} from "./ip-address-ranges.js";
+} from "../../server-addressing/ip-address-ranges.js";
 
 export type PairingUrlTransportSecurity = "https" | "trusted_private_http";
 

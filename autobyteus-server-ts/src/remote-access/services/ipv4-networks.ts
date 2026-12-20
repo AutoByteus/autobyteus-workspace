@@ -1,4 +1,4 @@
-import { parseIpv4Address } from "./ip-address-ranges.js";
+import { parseIpv4Address } from "../../server-addressing/ip-address-ranges.js";
 
 /**
  * IPv4 networks as numbers (autobyteus-736, the VPN facts): parsing `a.b.c.d/n`, containment, and the two set
