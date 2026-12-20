@@ -46,14 +46,15 @@ afterEach(async () => { for (const backend of backends.splice(0)) await backend.
 const tempDir = makeTestTempDir;
 afterAll(removeTestTempDirs);
 
-const launchProfileFor = (fixture: string, recordFile: string): AcpAgentLaunchProfile =>
+const launchProfileFor = (fixture: string, recordFile: string, exitAtEnd = false): AcpAgentLaunchProfile =>
   fakeAcpLaunchProfile("Fake Agent", () => ({
-    FAKE_ACP_FIXTURE: fixture, FAKE_ACP_RECORD: recordFile,
+    FAKE_ACP_FIXTURE: fixture, FAKE_ACP_RECORD: recordFile, FAKE_ACP_EXIT_AT_END: exitAtEnd ? "1" : "0",
   }));
 
 const createFactory = (fixture: string, options: {
   skillScope?: "CONFIGURED" | "ALL_INSTALLED"; skillMaterializer?: unknown;
   integrationRunAccess?: IntegrationRunAccess;
+  exitAtEnd?: boolean;
   /** The memory folder, and the retired `semanticMemoryEnabled` key a definition file may still hold (ignored). */
   semanticMemory?: { memoryDir: string; storedKey?: boolean };
 } = {}) => {
@@ -62,7 +63,7 @@ const createFactory = (fixture: string, options: {
   // Every run has an Agent Tools MCP session, so every session configures the server.
   const mcpSessions = { nextToolListRead: vi.fn(async () => {}), activateForRun: vi.fn(() => ({ kind: "active", descriptor: DESCRIPTOR })) };
   const factory = new AcpAgentRunBackendFactory({
-    launchProfile: launchProfileFor(fixture, recordFile),
+    launchProfile: launchProfileFor(fixture, recordFile, options.exitAtEnd),
     sessionProfile: grokBuildSessionProfile,
     definitions: { getAgentDefinitionById: async () => Object.assign(new AgentDefinition({
       id: "def-1", name: "Reviewer", role: "Code reviewer", description: "Reviews code", toolNames: [],
@@ -176,6 +177,36 @@ describe("AcpAgentRunBackendFactory", () => {
       .toEqual([AGENT_TOOLS_MCP_SERVER]);
   });
 
+  it.each(["initialize", "session/new", "session/set_config_option"])(
+    "reports that the agent stops during %s (AC-021)", async (method) => {
+      // End on the request itself, before the scripted agent sends any answer.
+      const rows = readFixture("handshake");
+      rows.push({ dir: "out", msg: { method: "session/set_config_option" } });
+      const last = rows.findIndex((row) => row.dir === "out" && row.msg.method === method);
+      const { factory, recorded } = createFactory(writeCustomFixture(rows.slice(0, last + 1)), { exitAtEnd: true });
+      const operation = factory.beginPreparation({ kind: "new", config: config(), runId: "run-1" });
+      try {
+        await expect(operation.prepare()).rejects.toMatchObject({
+          name: "AgentCreationError", message: expect.stringContaining("Fake Agent stopped unexpectedly."),
+        });
+        expect(recorded().at(-1).method).toBe(method);
+      } finally {
+        await operation.release();
+      }
+    });
+
+  it("keeps the cancellation reason when we release a start with a pending request", async () => {
+    const { factory, recorded } = createFactory(writeCustomFixture(readFixture("handshake").slice(0, 1)));
+    const operation = factory.beginPreparation({ kind: "new", config: config(), runId: "run-1" });
+    const result = operation.prepare().catch((error: unknown) => error);
+    try {
+      await waitFor(() => recorded().some((message) => message.method === "initialize"));
+    } finally {
+      await operation.release();
+    }
+    expect(await result).toMatchObject({ message: "AgentRun backend preparation was cancelled." });
+  });
+
   const answeringNew = (error: Record<string, unknown>) => {
     const rows = readFixture("handshake");
     const newIndex = rows.findIndex((row) => row.dir === "out" && row.msg.method === "session/new");
@@ -202,7 +233,7 @@ describe("AcpAgentRunBackendFactory", () => {
 
   it("reports a missing HTTP MCP capability explicitly instead of failing obscurely (AC-016)", async () => {
     const rows = withInitialize(readFixture("handshake"), (result) => { result.agentCapabilities.mcpCapabilities = {}; });
-    const { factory, recorded } = createFactory(writeCustomFixture(rows), { fixtureReportsMcp: true });
+    const { factory, recorded } = createFactory(writeCustomFixture(rows));
     await expect(factory.beginPreparation({ kind: "new", config: config(), runId: "run-1" }).prepare()).rejects.toThrow(new AgentCreationError(
       "ACP_AGENT_CAPABILITY_MISSING: Fake Agent does not support HTTP MCP servers."));
     expect(recorded().some((message) => message.method === "session/new")).toBe(false);
