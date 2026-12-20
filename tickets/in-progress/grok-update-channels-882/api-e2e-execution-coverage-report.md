@@ -238,3 +238,33 @@ Cleanup: removed the fresh clone, moved generated SDK, devkit and Brief Studio d
 **Broader validation: Blocked. API-REV-004: Blocked.** Medium / High. DEC-019's user decision is already requested by the Solution Designer. No action on the account until a new explicit decision. No login, limits, session, release or delivery operation attempted. Release hold unchanged. No handoff while awaiting the decision.
 
 Cleanup: real-version suite closed Studio, local model and Grok, removed disposable roots and asserted no open turns or test-owned Grok process remained. Removed this round’s throwaway home, raw logs and generated untracked SDK dist folders.
+
+## API-REV-005 · DEC-019 user decision d3e4092c83
+Medium / High. Only API-15e reopened. API-REV-004's repository score 88%, broader validation Required now that explicit approval was received. No product or test changes.
+### Cases
+|Case|AC|Command / environment|Result|Evidence|Notes|
+|---|---|---|---|---|---|
+|API-15e|017,024,025 / U-6,4,3|One signed-in real Grok 2.0.25 turn between two plan reads. CLI login, env -i, updater disabled, no keys, disposable Studio, no retries. See exact invocation in receipt.|Pass|API-15e-signed.txt: one proof, markerPresent, toolPassed, totalEqual, noCallCount, raw only; Vitest and runner exit 0.|Headroom confirmed before sending. No change in on-demand use. No prior session opened.|
+
+### Acceptance-Criteria Proof — final part two
+API-15e supersedes the block in API-REV-004. In [API-15e-signed.txt](evidence/grok-2-agent-runs/API-15e-signed.txt) read the single GROK_RELEASE_TURN line followed by the post-read and scale comparison:
+- **AC-017 / UC-013 / U-6 Pass.** Real Grok 2.0.25, signed in. The instructions-only marker occurred in reply text. Other text preceded it, none followed. Exactly one successful list_available_agents; no denials. Clean end_turn. The corrected probe distinguishes these facts independently. API-15c remains a failed check of unknown cause; nothing was read back from it.
+- **AC-024 / UC-019 / U-4 Pass.** The GraphQL run ledger matched the one positive raw turn_completed total before Studio's conversion. No model-call count. Combined with API-12i and the existing projection evidence, this closes the real-service gap.
+- **AC-025 / UC-020 / U-3 Pass.** The post-turn read was nonzero. Only the raw usedPercent matched the CLI's printed plan percentage within its display precision; not a fraction or either complement. This settles the 0–100 interpretation without retaining values. No further scale read is needed under DEC-016. Existing API-15b, IMP-49/56 cover presentation, exhaustion and fallback. Plan read before and after; on-demand usage unchanged.
+- Carry forward the API-REV-003 Acceptance-Criteria Proof and Cases for AC-018–023, 026–029, 031, plus API-REV-004's changes and controls. Reuse unchanged product evidence, including the 41-case real pair on that tree, not a claim that the expanded file was run unfiltered. No source, test, or build-input changes since API-REV-004. CR-001/002/004 and APIF-001 resolved. CR-006 fixed, APIF-002 evidence gap closed under DEC-019. No pre-merge criterion outstanding.
+- **Delivery only:** AC-030 Not Tested here; release report must include the installed signed-in version and both supported real CLI rows. Require the dedicated instruction/tool/total check at every release, in addition to the signed-in skills row (not equivalent). Add the requirement to RELEASE.md. Missing/skipped/failed proof blocks tagging. Carry the release hold, integrated-base checks and post-merge AC-015/016 to Delivery. No deployment, merge or tag in API/E2E.
+
+### Final confidence and result
+|Category|After broader execution|Reason and residual|
+|---|---:|---|
+|AC proof|98%|All pre-merge criteria including the actual signed-in turn. Release-specific proof belongs to Delivery.|
+|Changed boundary|99%|Real process, model-facing protocol, MCP, WS and HTTP ledger; the CLI versions can change.|
+|Integration realism|97%|Real service corroborates the local pair. Fault injection and relayed upstream remain local.|
+|Environment|98%|Actual login with isolated Studio and unchanged on-demand usage, plus both disposable installs. Other plans by fixture.|
+|Failure and recovery|98%|Earlier lifecycle coverage plus all seven reviewer controls and extra negatives. First failed reply is intentionally not recoverable.|
+|User surface|96%|Reused Vue, stream and settings checks. No claim for a published artifact.|
+|Durable coverage|97%|One shared test of all three independent outcomes. Release guide enforcement still belongs to Delivery.|
+|Mean|98%|683/7 rounded.|
+
+**API-REV-005 Pass**, Medium / High. Broader validation Required and completed. Request proportional test-code review of the cumulative durable test paths listed under API-REV-003 Changes and controls and API-REV-004 Acceptance-Criteria Proof. No new durable paths this round. Retest on integration where the two sides meet; origin/personal had advanced to b2d014b1be, still based on d82f742a4e. No inference of an integrated pass.
+Cleanup: test server, run and workspace closed by the harness. Removed temporary runner, generated untracked SDK dist folders and disposable files. No settings changes or existing sessions opened. Left only the new CLI session in place; no identifiers, conversation or account values recorded. Permission for this one attempt consumed.

@@ -27,3 +27,7 @@
 - Medium / High. SR-018 after CRR-007. Correction: DEC-013 permitted only reading limits, not API-15c. That case stays failed. APIF-002 origin remains unclear. No account or session access this round.
 - CR-006 Local Fix: 5a625fef26, 7856706ec3. Paths and evidence in the execution report API-REV-004. API-15d3: all seven requested controls plus two negatives and the ordinary first case passed against real Grok 2.0.25 with a local model. API-14j green after narrowing the query variable type. Reuse earlier unchanged coverage. No product changes.
 - Blocked 88%. API-15e Not Tested, U-4/U-6 and signed-in tool proof open pending explicit user decision via Solution Designer. U-3 remains before tag. No handoff, merge or release.
+
+### API-REV-005 — DEC-019 signed-in proof
+- Medium / High, SR-018 approval d3e4092c83. Reopened API-15e only. No software changes; reuse API-REV-003/004 as in the final report. One authorized signed-in turn passed all three predicates, with other text before the marker. Nonzero plain usage matched raw only; U-3 settled. U-4/U-6 proven. On-demand unchanged. Evidence API-15e-signed.txt.
+- CR-006 fixed, APIF-002 evidence gap closed, original API-15c remains Fail without attribution. No repeat. Pass 98%, broader validation Required and complete. Proportional cumulative test review next. Release hold unchanged; Delivery owns integrated checks and AC-030, AC-015/016.

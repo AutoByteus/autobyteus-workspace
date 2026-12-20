@@ -118,3 +118,5 @@
 |12:22:24|API-14j|Checkpoint|j1 TS2345|No production errors; narrow GraphQL input to actual id variable, rerun server gate. Other guards pass.|
 |12:23:39|API-14j|Completed|Pass|j2 PASS 0 production errors, 845 baseline unchanged. No new reciprocal pairs.|
 |12:23:39|API-15e|Deferred|Not Tested|DEC-019: pending user decision via Solution Designer, no signed-in test or session inspection.|
+|12:26:45|API-15e|Started||DEC-019 approval at d3e4092c83. Prepare dependencies, gate on plan quota. One test only.|
+|12:29:38|API-15e|Completed|Pass|Grok 2.0.25: marker with preceding text, one tool, ledger equal. Plain usage nonzero matches raw only. No on-demand change.|
