@@ -67,7 +67,7 @@ Deliberately left alone (Keep): the checker script (DEC-002); `vitest.config.ts`
 
 ## Use Cases And Production Paths (Mandatory)
 
-- UC-001: `pnpm test:unit` → the file → case 1 → `spawnSync(python3 … --only tracked-imports)` → assertions; only the time vitest allows changes. A hang or a scan past 60 s still fails the case.
+- UC-001: `pnpm test:unit` → the file → case 1 → `spawnSync(python3 … --only tracked-imports)` → assertions; only the time vitest allows changes. A scan that finishes past 60 s still fails the case. The bound does not stop a scan that never finishes: `spawnSync` blocks the event loop, so vitest reports the timeout only after the child returns (ARCH-REV-001 AR-001, SR-003).
 - UC-002: unchanged.
 
 ## Task Design Health Assessment (Mandatory)

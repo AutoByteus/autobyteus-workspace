@@ -19,7 +19,7 @@
 
 | ID | Kind · status | Actor and trigger | Current behavior (evidence) | Desired | Validity · basis |
 | --- | --- | --- | --- | --- | --- |
-| UC-001 | Test · Changed | `test:unit` (or the file alone) runs the repository case | Fails "Test timed out in 5000ms" while the scan passes (E2, E3) | Passes; a scan slower than the bound, or a hang, still fails | Task text |
+| UC-001 | Test · Changed | `test:unit` (or the file alone) runs the repository case | Fails "Test timed out in 5000ms" while the scan passes (E2, E3) | Passes; a scan that finishes after the bound still fails (vitest reports the timeout once the synchronous scan returns; a scan that never returns is not stopped, SR-003) | Task text |
 | UC-002 | Test · Passing through | The control case builds a temporary repository with an ignored import | Fails then passes as designed (E1) | Unchanged | Task text |
 
 ### Rejected Or Unclear Scenarios
@@ -74,7 +74,7 @@
 
 ## Quality And Non-Functional Requirements
 
-- A passing run is not slowed: vitest's timeout only ends a run that has not finished.
+- A passing run is not slowed: vitest's timeout only fails a case whose run took longer than the bound.
 
 ## Data Continuity And Acceptable Loss
 
@@ -98,7 +98,7 @@ None behaviour-defining. Evidence: SD-01.
 | --- | --- | --- |
 | DEC-001 | The Task's direction: a bound sized to the scan with its reason stated, or a faster scan; keep the assertions and the control case; no rule-file change (TESTING.md already allows a heavy test its own timeout, E5). | Project Task Manager (Task text) · Applies |
 | DEC-002 | **Bound, not a faster scan.** The scan's time is about one third reading 7,533 files (54 MB) and two thirds regular expressions (E4); a faster checker would edit `scripts/**`, a build input that also runs in the desktop release's metadata job (E6), so it needs the fresh-start build proof, while the failure is the test's bound against its own CPU-bound work, the case TESTING.md assigns to the test (E5). The repository fixed the same failure the same way in autobyteus-426 (E7). A faster checker remains possible later; nothing here prevents it. | Solution Designer · Decided |
-| DEC-003 | **The value: 60 s.** Observed alone: 2.7–4.9 s here, 8.7 s and 11.0 s in earlier runs (E3); in the whole unit suite on the base: 2.4 s on a quiet machine (E9); the slow figures come with other agents' load. The repository's scan grows with every tracked file (126,539 tracked, 7,533 scanned now). 60 s is more than five times the slowest observation and still ends a hang within a minute; the whole-source scans' 30 s (E7) covers a 2 s scan, this one is up to 11 s. | Solution Designer · Decided |
+| DEC-003 | **The value: 60 s.** Observed alone: 2.7–4.9 s here, 8.7 s and 11.0 s in earlier runs (E3); in the whole unit suite on the base: 2.4 s on a quiet machine (E9); the slow figures come with other agents' load. The repository's scan grows with every tracked file (126,539 tracked, 7,533 scanned now). 60 s is more than five times the slowest observation; it fails a scan that finishes later than that, and does not stop one that never finishes (SR-003: no hang of the checker has been seen, and adding `spawnSync`'s own `timeout` for one would be defensive machinery for an unobserved case, DESIGN.md "Speculative defensive machinery"); the whole-source scans' 30 s (E7) covers a 2 s scan, this one is up to 11 s. | Solution Designer · Decided |
 | DEC-004 | No fresh-start proof: only a server test file changes (no item of TESTING.md "Fresh-start build" "When" list). | Solution Designer · Decided |
 | DEC-005 | Standing user rules: architecture review, code review, finalization without asking, no release (the #882 release hold also stands). Tell the Project Task Manager the merge commit. | User · Applies |
 
