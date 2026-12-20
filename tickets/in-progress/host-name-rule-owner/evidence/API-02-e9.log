@@ -1,0 +1,65 @@
+# API-02-e9 Sun Dec 20 09:34:41 UTC 2026 Linux arm64 Node 22.23.5 pnpm 10.28.2 5b34c5d57a, iso as API-01
+# RUN_CODEX_E2E unset (env -i)
++ iso pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts tests/e2e/runtime/codex-runtime/codex-agent-tools-empty-list.e2e.test.ts tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts --maxWorkers=1 --no-watch --reporter=verbose
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/autobyteus-server-ts
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP tokenless route integration > serves headerless initialize, tools, resources, ping, notifications, SSE, and calls 167ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP tokenless route integration > advertises send_message_to outputSchema for negotiated MCP 2025-06-18 6ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP tokenless route integration > advertises send_message_to outputSchema for negotiated MCP 2025-11-25 6ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP tokenless route integration > is consumable by the official SDK over the real loopback listener without headers 57ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP tokenless route integration > serves an SDK client in auto negotiation mode, which falls back to the 2025 handshake 18ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP tokenless route integration > admits locally before lookup, ignores arbitrary Authorization, and preserves protocol errors 6ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP tokenless route integration > deletes inactive records, returns redacted 404, and reactivates the same route with fresh context 7ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP tokenless route integration > preserves tool errors, malformed input handling, and local OPTIONS without Authorization CORS 4ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP route-backed execution > publishes artifacts through an active tokenless run without leaking route identity 12ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP route-backed execution > exposes configured MCP-origin tools over the official headerless client 14ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP live tool list > holds the GET stream and sends tools/list_changed when the run's tools are replaced 4011ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP live tool list > sends keepalive comments on a held stream and ends it when the session closes 57ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP live tool list > refuses a removed tool from the next request on, and serves an empty list 12ms
+ ✓ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP live tool list > lets the official SDK client receive tools/list_changed and re-list 111ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy 219ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential 14ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (nat) only outside containers (AC-B15) 7ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (mirrored) only outside containers (AC-B15) 5ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way 16ms
+ ✓ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts > Brief Studio production application Agent Tool through MCP > lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation 350ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > GET /rest/node-desktop requires a starter to report a node desktop 147ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > streams the WSL starter desktop over its private socket (AC-B14) 21ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-01 streams the node desktop to the owner's desktop in either mode 10ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses every other query with 4400 before any desktop connection (AC-003) 20ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > answers 4404 NODE_DESKTOP_UNAVAILABLE on a node without a node desktop 6ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-12 NAS-10 refuses invalid, revoked and disabled phone credentials before any desktop connection (AC-005) 31ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021) 214ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021) 29ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012) 45ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends open phone streams at once when Phone Access is turned off (AC-012) 31ms
+ ✓ tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts > application-owned Agent Tools MCP routes > isolates exact applications, preserves tokenless session liveness through lane quiesce, and deactivates exact runs 118ms
+ ↓ tests/e2e/runtime/codex-runtime/codex-agent-tools-empty-list.e2e.test.ts > Codex app-server with an empty Agent Tools list (no model use) > accepts enabled_tools: [] and connects to the Agent Tools endpoint
+ ✓ tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts > preserves members[].settings through the native tool 32ms
+ ✓ tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts > scripted codex_app_server lists, validates and calls with members[].settings over Agent Tools MCP 125ms
+ ✓ tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts > scripted claude_agent_sdk lists, validates and calls with members[].settings over Agent Tools MCP 27ms
+ Test Files  6 passed | 1 skipped (7)
+      Tests  34 passed | 1 skipped (35)
+   Start at  09:34:42
+   Duration  18.99s (transform 5.82s, setup 567ms, import 10.78s, tests 5.96s, environment 0ms)
+exit 0
+# E9 inventory: investigation-notes.md vs IMP-08 per-file counts and API-02 verbose output
+# API-02 10 tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts
+# API-02 5 tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts
+# API-02 skipped tests/e2e/runtime/codex-runtime/codex-agent-tools-empty-list.e2e.test.ts
+# API-02 14 tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts
+# API-02 1 tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts
+# API-02 3 tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts
+# API-02 1 tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+# IMP-08 18 tests/unit/agent-tools/mcp/agent-tools-mcp-local-access.test.ts
+# IMP-08 4 tests/unit/remote-access/node-browser-access.test.ts
+# IMP-08 4 tests/unit/remote-access/paired-phone-host.test.ts
+# IMP-08 15 tests/unit/remote-access/pairing-auth-service.test.ts
+# IMP-08 5 tests/unit/remote-access/remote-access-host-gate.test.ts
+# IMP-08 49 tests/unit/remote-access/request-host.test.ts
+# PASS: disjoint, complete. 129 passes, 1 gated skip.
+# Post-suite scratch check Sun Dec 20 09:36:40 UTC 2026, after all test processes exited. Relative paths only, no fixture contents.
+d autobyteus-phone-access-routes-P9lss1/remote-access
+f autobyteus-phone-access-routes-P9lss1/remote-access/paired-devices.json
+# Phone routes test, paired device service and store unchanged from 279813a777.
+# Removed entire owned scratch root; absence verified.

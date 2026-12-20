@@ -1,0 +1,19 @@
+# Coverage investigation · autobyteus-133 / Task 98 Round 27
+2026-12-20 · Small / Low · 279813a777 → 1996a82c1b → 2eecbdee03 → review 5b34c5d57a. S = autobyteus-server-ts.
+
+## Independent Group Pick
+Recorded before opening the implementation handoff. Root AGENTS.md, TESTING.md, S/AGENTS.md and TEST-CATALOG.md unchanged since Round 26. Reviewed approved requirements, design, two diffs and E9. Searched across layers including gated tests for all six paths, three helper names, private exports, host and paired-phone behavior. Direct hits match E9's 13 files. Ran pnpm test-catalog:files for groups below.
+- **node-access / remote-access**: keep E9 request-host (only import updated), node-browser-access, paired-phone-host, pairing-auth-service, remote-access-host-gate, phone-access-running-routes. Check parser normalization and rejection, configured names and origins, session start, expiry, exchange, revocation. Include request-origin-and-phone-routes E2E outside E9 for actual Studio Host/Origin checks on HTTP and WS with paired phone. Credential proxy has separate host logic.
+- **agent-tools / mcp-and-tool-lists / app-runtime / codex-runtime**: keep MCP local access unit, agent-tools-mcp-routes, application-agent-tools-mcp-routes, delegation-runtime-schema, Brief Studio agent-tool MCP with built worker/package and Codex empty list collected under its own disabled gate. Include studio-agent-tools-listener for assembled listener isolation. No change to tool sets, clients, provider behavior or generic MCP protocol.
+- **computers**: keep node-desktop-routes E2E, permissions and stream closure on revocation. No actual desktop infrastructure changes. **phone / desktop-shell / remote-collaboration**: server-facing access only. No UI, pairing display, peer-directory or address list changes. No need for installed apps, peer clients or browser.
+- **others**: keep module graph, exact two-stage diff/emit, architecture, baseline and cheap gates. Investigate NAS-80 via previously reviewed base evidence. Other groups unaffected: policy, route and stored formats unchanged. No new durable tests needed for unchanged helper and import-only test adjustment.
+
+## Union and execution plan
+Approved SR-001/004, SR-002 design, E1–14, ARCH-REV-001/002, IR-001/002, CRR-001. DI-001 resolved by separate export change. SR-003 reports NAS-80; SR-005 addresses AR-001/002 via records FU-002/003. No other behavioral supplement, earlier validation or merge. No legacy or persistence transition. Union includes whole remote-access unit folder, tracked imports and peer client (IMP-08), plus peer-host-refused E2E for typed propagation. Reuse unchanged product outputs per policy, not SD-01 or design trials.
+Root/S instructions, manifests, integration prerequisites and suite setup: prepared server worker and Brief Studio bundle, temporary app data, test-owned listeners. Vitest --no-watch --maxWorkers=1, env -i, scratch HOME and TMPDIR, offline Corepack, private network namespace with only loopback. Peer suite only: provide required lvh.me loopback resolution using scratch hosts file in private mount namespace (Node lookup confirmed; no external DNS or host changes). No user nodes, credentials or provider. Retain filtered evidence and remove scratch.
+| ID | Trace | Plan |
+|---|---|---|
+| API-01 | UC-001–003 REQ-001–004 AC-001–003 | Check IMP-01–15 where present, two-stage exact diff, emit, test and architecture evidence including NAS-80 base equivalence and built prerequisites. |
+| API-02 | UC-002/003 REQ-002/003 AC-003 | E9 four integration and three E2E files including gated Codex (unset per AC-003). Reconcile per-file against IMP-08. |
+| API-03 | UC-002/003 REQ-002/003 AC-003 | Studio request-origin-and-phone-routes, studio-agent-tools-listener, peer-host-refused under isolated loopback. |
+| API-04 | UC-001 REQ-001/003 AC-001/003 | Committed ticket graph, web boundary and localization guard/audit. |
