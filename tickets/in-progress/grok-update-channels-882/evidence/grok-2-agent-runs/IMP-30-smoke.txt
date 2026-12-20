@@ -1,0 +1,8 @@
+IMP-30 Sun Dec 20 07:53:27 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 17d8ebd2cf
+bash /tmp/imp882-g2/clean python3 -B scripts/tests/test_release_smoke.py
+..........................
+----------------------------------------------------------------------
+Ran 26 tests in 0.007s
+
+OK
+exit=0

@@ -1,0 +1,15 @@
+IMP-28 Sun Dec 20 07:52:14 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 c09a8543ca
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts tests/unit/agent-execution/backends/grok/grok-build-session-profile.test.ts tests/unit/agent-tools/mcp/scoped-agent-tool-mcp-session-authority.test.ts tests/unit/token-usage/projections/token-usage-model-call-fold.test.ts tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-28
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts (17 tests) 906ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts (16 tests) 1286ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts (10 tests) 850ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts (6 tests) 661ms
+ ✓ tests/unit/agent-tools/mcp/scoped-agent-tool-mcp-session-authority.test.ts (8 tests) 9ms
+ ✓ tests/unit/token-usage/projections/token-usage-model-call-fold.test.ts (6 tests) 12ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-session-profile.test.ts (10 tests) 6ms
+ ✓ tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts (4 tests) 3137ms
+ Test Files  8 passed (8)
+      Tests  77 passed (77)
+   Duration  14.99s (transform 1.94s, setup 381ms, import 6.62s, tests 6.87s, environment 0ms)
+exit=0

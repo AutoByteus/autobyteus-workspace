@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, initial [handoff](handoff.md) | N/A | Initial Baseline | SR-001, SR-002 | Medium / Low; direct API/E2E |
 | IR-002 | Solution Designer, [user revision](solution-revision-record.md) at d29fddc2ee | N/A | Requirement Gap | SR-003, SR-004 | Medium / Low; direct API/E2E |
+| IR-003 | Solution Designer SR-010/011, ARCH-REV-003 and CRR-001 | CR-001 | Requirement Gap | SR-006–012 | Medium / High; full Code Review |
 
 ## IR-001 — Distinguish the installed channel from an optional switch
 
@@ -20,3 +21,10 @@
 - Why: the user requested the simplest possible local switch instead of a terminal instruction. SR-003/004 affect REQ-002,004,006,007, UC-001,002,006,007,010,011 and AC-001,002,007,009–014. Preserve own-channel checks, Update, automation and other rows.
 - Delta: 4a6e341e42 adds server-owned switch arguments, mutation, guard and operation through the existing vendor installer, plus unit cases and a deterministic CLI fixture. 3a078f9e85 changes the web operation, generated client, demo inventory, settings state, row, messages and page tests. abeb3fc266 updates the glossary and settings/runtime docs. 5544672581 removes an unused type. 05c0f679f7 corrects the typed notification fixture.
 - [Checks](implementation-handoff.md#checks-run): IMP-14 reproduced the missing action; server and page cases now pass. IMP-20 exercised local, remote, blocked, failure and retry states. IMP-23 found a missing pair of nulls in the Claude test fixture; IMP-26 and IMP-27 pass after the fix. Both project type gates match their existing test baselines. No account, paid run or release. Integrated checks remain downstream; [FU-001/002](follow-ups.md) unchanged.
+
+## IR-003 — Restore agent runs after the Grok switch
+
+- Prior: IR-001/002 merged in 346594bde1; independent [CRR-001](code-review-report.md) Fail, CR-001 High Requirement Gap. Current: implemented, ready for full code review; no independent pass or release. P-1 guard ca72345964, P-2 [before-change result](evidence/API-08-base.txt) 5905e6adb4, P-3 no SDK output tracked.
+- Basis: [SR-006–012](solution-revision-record.md), approved SR-010 and design SR-011; [ARCH-REV-003](design-review-report.md) Pass after rounds 1–2, AR-008 accepted. Task now Medium / High. Part-two API-REV and DR N/A. REQ-009–017, UC-013–024, AC-017–031; REQ-008 release hold preserved.
+- Cause and change: 2.x never sent the old server status message. c09a8543ca observes our own tool-list response, restores meta/options and effort, records uncounted turn totals, fixes readers, negotiates limits and updates fakes. 17d8ebd2cf and 364de51129 require named real-version smoke rows. aa9e2d7a34 through 9613ab06ae cover the views, docs, corrected fixtures, retry and Claude controls and shrink the server type baseline. No change to Switch.
+- [Checks and limits](implementation-handoff.md#checks-run): IMP-31 and IMP-32 initially failed; corrected and passed IMP-37 and IMP-33. Production type errors zero, selected unit cases green, rendered component evidence IMP-39. Real-version validation, integration, signed-in questions and release remain downstream. No user account accessed.

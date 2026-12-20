@@ -1,0 +1,21 @@
+IMP-29 Sun Dec 20 07:52:37 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 c09a8543ca
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts tests/unit/agent-execution/backends/acp/acp-session-update-converter.test.ts tests/unit/agent-execution/backends/acp/acp-missing-session.test.ts tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts tests/unit/agent-execution/backends/grok/grok-build-runtime-registration.test.ts tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.test.ts tests/unit/agent-execution/backends/skills/mid-run-workspace-skills.test.ts tests/unit/agent-execution/backends/skills/workspace-skill-link-regression.test.ts tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts tests/unit/agent-tools/mcp/agent-tools-mcp-host.test.ts tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts tests/unit/runtime-management/grok/grok-build-launch-profile.test.ts tests/unit/runtime-management/grok/grok-build-capability.test.ts
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-29
+ ✓ tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts (14 tests) 14ms
+ ✓ tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts (9 tests) 52ms
+ ✓ tests/unit/agent-execution/backends/skills/mid-run-workspace-skills.test.ts (6 tests) 322ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts (2 tests) 493ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts (11 tests) 763ms
+ ✓ tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts (5 tests) 185ms
+ ✓ tests/unit/agent-execution/backends/skills/workspace-skill-link-regression.test.ts (15 tests) 266ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-session-update-converter.test.ts (16 tests) 6ms
+ ✓ tests/unit/runtime-management/grok/grok-build-capability.test.ts (10 tests) 15856ms
+ ✓ tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.test.ts (7 tests) 732ms
+ ✓ tests/unit/runtime-management/grok/grok-build-launch-profile.test.ts (7 tests) 5ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-runtime-registration.test.ts (6 tests) 11ms
+ ✓ tests/unit/agent-tools/mcp/agent-tools-mcp-host.test.ts (2 tests) 111ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-missing-session.test.ts (18 tests) 3ms
+ Test Files  14 passed (14)
+      Tests  128 passed (128)
+   Duration  34.01s (transform 4.09s, setup 505ms, import 13.16s, tests 18.82s, environment 1ms)
+exit=0
