@@ -10,6 +10,7 @@
 | CRR-004 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review of APIF-001 | Pass | Fail | CR-004, CR-001 |
 | CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review of the plan limits only, IR-005 | Fail (part two) | Pass for the plan limits; part two stays Fail | CR-005, CR-004, CR-001 |
 | CRR-006 | [code-review-report.md](code-review-report.md) | Implementation Review of the turns Grok starts itself, IR-006 | Fail (part two) | Pass | CR-004, CR-005, CR-001 |
+| CRR-007 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review of APIF-002, the signed-in check | Pass | Fail, `Unclear` | CR-006, CR-001, CR-002, CR-004 |
 
 ## Revision Entries
 
@@ -182,3 +183,32 @@
 - Material score or classification changes: category 1 from 7 to 10, category 11 from 9.5 to 10; overall 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no real Grok has run on this code; signed-in instructions, token numbers and the scale of the plan limits are not proven
+
+### CRR-007 — The signed-in check failed, and it can't say why
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `API/E2E Failure-Origin Review`, round 7
+- Review scope: the origin of APIF-002 only
+- Triggering role, report path, and finding or case IDs: API/E2E; [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), APIF-002, API-15c
+- Relevant solution revision IDs: SR-014 (DEC-016)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-006)
+- Current authoritative result: `Fail`, cause `Unclear`. The source keeps its `Pass`
+- What changed in the review result and why: the turn completed, but its text was not exactly the marker. The same test passes with a stand-in model, and five different replies fail at the same line
+- Supported product scenario / material-premise basis changes: None. U-6 stays open
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open until the real runs pass | Closed | API-REV-003 | API-12i, 41 of 41 |
+| CR-002 | Resolved | Confirmed on real Grok | API-REV-003 | API-12i |
+| CR-004 | Resolved in the code | Confirmed on real Grok | API-REV-003 | API-12i |
+
+- New or remaining finding IDs: CR-006 (`Medium`, the test)
+- Material score or classification changes: none for the source; APIF-002 `Unclear`, CR-006 `Local Fix` of API/E2E
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: instructions, tool call and token total on a signed-in 2.x (U-4, U-6); the scale of the plan limits (U-3)

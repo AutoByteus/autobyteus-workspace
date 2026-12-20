@@ -1,12 +1,12 @@
 # Code Review Report — autobyteus-882
 
-This report covers **part two**, agent runs on Grok 2.x. **Result of round 6: `Pass`.** The turns that Grok starts itself now end, show their note and take messages (IR-006, SR-017), so CR-004 is resolved in the code. The real 1.x and 2.x runs are still to come.
+This report covers **part two**, agent runs on Grok 2.x. **Round 7: the one signed-in check failed (APIF-002), and its cause is `Unclear`.** The check can't tell whether the real service ignored the agent's instructions or only added words. No defect in the product code is shown. The source still has the `Pass` of round 6, and the real 1.x and 2.x runs without an account pass.
 
-Earlier rounds: 1, the merged Switch change; 2 and 3, the full review of part two and its fix; 4, the cause of APIF-001 in the design; 5, the plan limits. The [revision record](code-review-revision-record.md) has all results.
+Earlier rounds: 1, the merged Switch change; 2 and 3, the full review of part two and its fix; 4, the cause of APIF-001 in the design; 5, the plan limits; 6, the turns Grok starts itself, `Pass`. The [revision record](code-review-revision-record.md) has all results.
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review` (rounds 1 to 3, 5 and 6); `API/E2E Failure-Origin Review` (round 4)
+- Review Entry Point: `Implementation Review` (rounds 1 to 3, 5 and 6); `API/E2E Failure-Origin Review` (rounds 4 and 7)
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md), SR-017
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md), as cited by the design
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
@@ -20,14 +20,15 @@ Earlier rounds: 1, the merged Switch change; 2 and 3, the full review of part tw
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-003 to IR-006
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-006`
-- Current Review Round: 6
-- Review Scope: round 6, a `Full Re-Audit` of the turns in an ACP session (UC-018, AC-022, DEC-018): every structural check and the whole scorecard. Round 5, a `Targeted Delta Review` of the plan limits only (REQ-014, UC-020, AC-025). Round 4, the origin of APIF-001 only. Round 3 was a `Targeted Delta Review` of CR-002 and CR-003; everything else is carried from the full review in CRR-002
+- Current Code Review Revision ID: `CRR-007`
+- Current Review Round: 7
+- Review Scope: round 7, the origin of APIF-002 only. Round 6, a `Full Re-Audit` of the turns in an ACP session (UC-018, AC-022, DEC-018): every structural check and the whole scorecard. Round 5, a `Targeted Delta Review` of the plan limits only (REQ-014, UC-020, AC-025). Round 4, the origin of APIF-001 only. Round 3 was a `Targeted Delta Review` of CR-002 and CR-003; everything else is carried from the full review in CRR-002
 - Review Scope Evidence (round >1): for round 6, `7e24ce3b11..a254021cdd` changes how a turn ends and takes messages, and adds to the profile's interface. Nothing in the source or tests changed after the last test run (`bb105d85a1`), except documents. The start of a run, usage records, limits and pages are unchanged and carried. For round 5, `d18d07e4b7..4dcbd1db93` changes one parser, one row in a document, two test files and one fixture with its README. No interface, data shape or import used elsewhere changed, and nothing in `autobyteus-server-ts` changed after `4dcbd1db93`. For round 3, `c4639074bf..3e825a0e91` changes 6 files outside the ticket: the launcher and session named in CR-002, the two comments of CR-003, one test file and its type baseline. No interface used by other modules, no data shape and no new import changed
-- Trigger: Implementation Engineer, IR-006; in round 5 IR-005; in round 4 API/E2E, API-REV-002, Fail
-- Prior Review Round Reviewed: CRR-005
-- Latest Authoritative Round: 6
+- Trigger: API/E2E, API-REV-003, Fail; in round 6 Implementation Engineer, IR-006; in round 5 IR-005; in round 4 API/E2E, API-REV-002, Fail
+- Prior Review Round Reviewed: CRR-006
+- Latest Authoritative Round: 7; 6 for the source
 - Coverage reports: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
+- Failing case of round 7: APIF-002 (API-15c), "checks one signed-in Grok 2.x instruction and turn total", `grok-build-live-runtime.e2e.test.ts:180`. UC-013, AC-017, U-6. Command and masked results: [API-15c](evidence/grok-2-agent-runs/API-15c-signed.txt)
 - Failing case of round 4: APIF-001 (API-12, cases 12e and 12f): "shows a turn started by Grok when a background command ends", Grok 2.x. UC-018, AC-022
 - Command: the header of `grok-build-real-versions.e2e.test.ts` with `-t 'background command'`
 - Failure evidence: [API-12](evidence/grok-2-agent-runs/API-12-versions.txt) and my own run, [review-self-started-2x](evidence/grok-2-agent-runs/review-self-started-2x.txt)
@@ -45,7 +46,7 @@ Earlier rounds: 1, the merged Switch change; 2 and 3, the full review of part tw
 - Changed implementation and behavior reviewed: `git diff d82f742a4e 947fc06afa -- . ':!tickets'` (91 files, +1167/−426), read in full in round 2; `c4639074bf..3e825a0e91` in round 3; `d18d07e4b7..4dcbd1db93` in round 5; `7e24ce3b11..a254021cdd` in round 6 (11 source files and documents, 8 test files)
 - Files / areas reviewed: tool-list reads, session authority and dispatcher; ACP launcher, session and profiles; Grok profile, usage, launch, capability and limits; DeepSeek profile; usage record; web meter and settings; smoke script; documents; every changed test and fixture
 - Explicit exclusions: the suite with real Grok (API/E2E), accounts and live data. The Switch code is unchanged since round 1
-- Checks I ran: in round 6, one probe of failing prompts with real Grok 1.0.116 and 2.0.25, the stand-in model and throwaway homes ([result](evidence/grok-2-agent-runs/review-failing-prompts.txt)); no tests, because IMP-55 to IMP-62 cover the change. In round 2, one temporary unit probe of an early end (CR-002), since removed. In round 3 none: IMP-44 and IMP-45 cover the fix. In round 5 none: IMP-48 to IMP-54 cover the change. In round 4, one temporary copy of the failing case with real Grok 2.0.25, the local model and a throwaway home, since removed. All results below are recorded ones that I read
+- Checks I ran: in round 7, the failed test, unchanged, seven times with real Grok 2.0.25 and a stand-in model, without an account ([result](evidence/grok-2-agent-runs/review-signed-turn-control.txt)). I used no signed-in session and no quota. In round 6, one probe of failing prompts with real Grok 1.0.116 and 2.0.25, the stand-in model and throwaway homes ([result](evidence/grok-2-agent-runs/review-failing-prompts.txt)); no tests, because IMP-55 to IMP-62 cover the change. In round 2, one temporary unit probe of an early end (CR-002), since removed. In round 3 none: IMP-44 and IMP-45 cover the fix. In round 5 none: IMP-48 to IMP-54 cover the change. In round 4, one temporary copy of the failing case with real Grok 2.0.25, the local model and a throwaway home, since removed. All results below are recorded ones that I read
 
 ## Use Cases And Behavior Basis
 
@@ -97,6 +98,8 @@ Earlier rounds: 1, the merged Switch change; 2 and 3, the full review of part tw
 | C-13 | If a failed prompt sent no end, the next message in the same turn would not be noticed, and Stop would miss it | S-5 | The model refuses one of two waiting messages | None: a failed prompt sends its end too, with the right name | My probe on both versions | Reject | | Not reachable |
 | C-14 | Grok's reaction and the answer to a joined message could run together into one text | S-5 | A message joins | None: the token report at the end of each prompt closes the text | `acp-session-update-converter.ts`, `usage` | Reject | | Correct |
 | C-15 | A turn of Grok's own that fails is shown as completed, without a reason | S-5 | The model refuses, or the plan is used up | The user sees the note and then nothing | My probe; the same code before this ticket | Promote | Follow-up | FU-008. The same on 1.x before this ticket |
+| C-16 | The real service may not follow an agent's instructions on a signed-in 2.x | S-1 | A signed-in user starts an agent | An agent without its role | APIF-002 fits this, and also a reply with extra words | Hold for Evidence | This ticket | U-6 stays open. No score, no change to the code |
+| C-17 | The signed-in check can't name the cause of its failure | Engineering contract: the check is the only proof of U-4 and U-6 | One turn was allowed | Five different replies fail at the same line; the checks behind it never ran | My control runs | Promote | This ticket | CR-006 |
 
 ## Structural / Design Checks
 
@@ -229,9 +232,30 @@ Pass bar 9.2 in every category. Overall 10. All categories were scored again in 
 
 ## Findings
 
-No open finding lowers a score. CR-001 stays open until the real runs pass.
+No finding lowers a score of the source: the test of CR-006 was written after the source review.
 
-### CR-004 (`High`) — resolved in the code
+### APIF-002 — cause `Unclear`
+
+- **What is known:** the signed-in turn completed, and its text was not exactly the marker. No content was kept, on purpose.
+- **What I ruled out:** a broken test or a fault on our side in the normal case. With a stand-in model the same test passes completely, and the first model request holds the instructions once.
+- **What stays open:** whether the real service gave the model the instructions. A sentence before or after the marker would fail in the same way, and models often write one before a tool call.
+- **Not proven, not failed:** the tool call and the token total on that turn (U-4). Those checks stand behind the failed line.
+- Not an earlier review gap: the source review could not see how the real service answers. U-6 was open from the start.
+
+### CR-006 — `Medium`: the signed-in check can't say why it failed
+
+- Protects: DEC-016, which uses this one turn to prove U-4 and U-6. Candidate C-17
+- `grok-build-live-runtime.e2e.test.ts:178-191` compares all text of the turn with the marker. It stops there, so the tool and the tokens are not checked any more. A denied tool call looks the same as ignored instructions
+- It also asks for more than U-6: the marker stands only in the instructions, so a reply that holds it already shows that they arrived
+- Required action, before any further signed-in turn: check instructions, tool and tokens separately and report each one, also when another fails. Keep only facts without content: marker present, other text before or after it, tool names, denied calls, stop reason, total equal or not. Prove the new test with the stand-in cases of my control
+- The result of API-15c stays a `Fail`. A new oracle doesn't turn it into a pass
+- Classification and owner: `Local Fix`, API/E2E, after the Solution Designer's decision
+
+### CR-001 — closed
+
+The full real suite passes on 1.0.116 and 2.0.25, 41 of 41 (API-12i). CR-002 and CR-004 are confirmed there too.
+
+### CR-004 (`High`) — resolved, also on real Grok
 
 On Grok 2.x a turn that Grok started itself never ended, and its note was missing ([details in round 4](code-review-revision-record.md), [frames](evidence/grok-2-agent-runs/review-self-started-2x.txt)).
 
@@ -239,7 +263,7 @@ On Grok 2.x a turn that Grok started itself never ended, and its note was missin
 - **Note:** it is taken from its own message and shown once, in the right turn.
 - **A command that ends during the user's turn:** the next turn waits with its note, or, when a message is sent into the gap, the turn holds both.
 - Two of the three decisions I asked for in round 4 went further than my finding: goals also start turns (AR-009), and a waiting message could be overtaken again and again (AR-010). Both are covered.
-- Still to prove on real 1.x and 2.x by API/E2E: APIF-001 and the new cases.
+- Proven on real 1.x and 2.x: APIF-001 and the new cases (API-12i).
 
 ### CR-005 (`Low`) — resolved
 
@@ -259,37 +283,40 @@ Grok ending at `initialize`, `session/new` or the model and effort step now give
 
 The comment in `token-usage-run-record-state.ts` now describes uncounted turns correctly. The one in `github-skill-runtime-harness.ts` is gone.
 
-### CR-001 — starts are proven, stays open with part two
-
-Agents now start on real 1.x and 2.x (API-12). CR-001 closes when the other part-two criteria pass too. It lowers no score.
-
 ## Follow-ups
 
 - Follow-ups this review added: FU-008, a turn of Grok's own that fails is shown as completed. Not urgent
 
 ## Classification
 
-None, `Pass`.
+- APIF-002: `Unclear`
+- CR-006: `Local Fix`, API/E2E
 
 ## Recommended Recipient
 
-`/api_e2e_engineer`, and `/implementation_engineer` for information.
+`/solution_designer`: a failed signed-in check comes back to the Solution Designer (DEC-016), and the allowed turn is spent. The decision is how to get the missing proof:
+
+1. **Read only the last reply of that one test session**, if the user agrees. It costs no quota and may answer U-6 at once.
+2. **One more signed-in turn**, newly authorized, after CR-006 is fixed. It is the only way that also proves the tool call and U-4. I recommend this one; option 1 can come first.
+3. **Leave the proof to the release check, before the tag.** Then a merge happens with U-6 unknown, and a real failure is found late.
+
+If the instructions really don't arrive, the next step is a design change, not a fix in the code.
 
 ## Residual Risks
 
-- Nothing of this fix has run through the real server with a real Grok yet. The architecture review's stress run used a prototype, not this code.
+- If the real service doesn't pass on the instructions, every agent of a signed-in 2.x user runs without its role, and nothing in the app shows it.
 - A later Grok could name the start and the end of a prompt without a common uuid. Then the turn would hang again; the real suite must fail when any turn stays open.
-- A goal created by a signed-in model, its instructions and its token numbers were never seen (U-4, U-6).
+- A goal created by a signed-in model was never seen. Instructions and token numbers on a signed-in 2.x are not proven (U-4, U-6).
 - The scale of the plan's `usedPercent` is not proven (U-3). A monthly plan, a used-up plan and a partial answer were never seen either.
 - While a long goal runs and messages only join, a run gets no new tools. The design accepts that; Codex is the same.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`, round 6
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`. The wrong premise of round 4 is corrected in SR-015 to SR-017
-- Score: overall `10`, every category `10`
-- Failure Origin: N/A in this round
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: CR-001 closes only with the real 1.x and 2.x runs. The hold on every release from `personal` (SR-012) stays. This review authorizes no merge, release or deployment
+- Review Decision: `Fail`, cause `Unclear` (APIF-002). The source keeps its `Pass` of CRR-006
+- Review Entry Point: `API/E2E Failure-Origin Review`, round 7
+- Supported Product Scenario Gate: `Pass` (S-1)
+- Material-Premise Gate: `Unclear`: that a signed-in 2.x gives the model the agent's instructions (U-6)
+- Score: unchanged from round 6, overall `10`
+- Failure Origin: `Unclear`; the check can't separate the possible causes (CR-006)
+- Recommended Recipient: `/solution_designer`
+- Notes: no merge. The hold on every release from `personal` (SR-012) stays. No further signed-in turn and no look into the session without a new decision
