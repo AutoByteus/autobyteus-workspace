@@ -157,7 +157,7 @@ describe("AcpAgentRunBackend tool list reopen (Grok)", () => {
     expect(await run.backend.interrupt("turn-1")).toMatchObject({ accepted: false, code: "NO_ACTIVE_TURN" });
     expect(await run.backend.dispatchUserInput({
       kind: "append_to_active_turn", turnId: "turn-1", message: new AgentInputUserMessage("x"),
-    })).toMatchObject({ forwarded: false, code: "UNSUPPORTED_RUNTIME_COMMAND" });
+    })).toMatchObject({ forwarded: false, code: "ACP_TURN_NOT_ACCEPTING_INPUT", undeliveredRetryAsStart: true });
     expect(run.backend.getPlatformAgentRunId()).toBe(run.sessionId);
     expect(run.backend.getToolNames()).toEqual(runTools("alpha"));
 

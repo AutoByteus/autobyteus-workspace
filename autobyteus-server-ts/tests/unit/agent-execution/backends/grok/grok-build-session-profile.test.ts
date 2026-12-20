@@ -22,7 +22,7 @@ describe("grokBuildSessionProfile", () => {
       .flatMap((row) => grokBuildSessionProfile.interpretExtNotification(row.msg.method, row.msg.params, { ...context, hasCallUsage: true }));
     // The client prompt's own signals (autobyteus-517): the session takes them as the input prompt's id and its end.
     expect(all.map((effect) => effect.kind)).toEqual(["prompt_running", "usage", "usage", "prompt_completed"]);
-    expect(all[0]).toMatchObject({ kind: "prompt_running", promptId: "17b384a6-9ff9-4855-adb3-6071c8ae08d1" });
+    expect(all[0]).toMatchObject({ kind: "prompt_running", startedByAgent: false, promptId: "17b384a6-9ff9-4855-adb3-6071c8ae08d1" });
     expect(all[3]).toEqual({ kind: "prompt_completed", promptId: "17b384a6-9ff9-4855-adb3-6071c8ae08d1", stopReason: "end_turn" });
     const effects = all.filter((effect) => effect.kind === "usage");
     expect(effects[0]).toEqual({ kind: "usage", payload: expect.objectContaining({
@@ -76,7 +76,7 @@ describe("grokBuildSessionProfile", () => {
     it("reads a running prompt Grok queued itself, with its reminder text without the wrapper as the notice", () => {
       expect(grokBuildSessionProfile.interpretExtNotification("_x.ai/queue/changed", { sessionId: "s-1", entries: [],
         runningPromptId: "task-completed-f60f", runningText: reminder, runningKind: "prompt" }, context)).toEqual([{
-        kind: "prompt_running", promptId: "task-completed-f60f", notice: {
+        kind: "prompt_running", startedByAgent: true, promptId: "task-completed-f60f", notice: {
           content: "Background task \"f60f\" completed (exit code: 0).\nUse get_command_or_subagent_output(\"f60f\") to see the full output.",
           senderId: GROK_PROVIDER_TURN_NOTICE_SENDER_ID,
         },
@@ -86,10 +86,10 @@ describe("grokBuildSessionProfile", () => {
     it("keeps text without a wrapper as it is, and gives no notice without text", () => {
       expect(grokBuildSessionProfile.interpretExtNotification("_x.ai/queue/changed",
         { sessionId: "s-1", runningPromptId: "p-1", runningText: "  Run the suite.  " }, context))
-        .toEqual([{ kind: "prompt_running", promptId: "p-1", notice: { content: "Run the suite.", senderId: GROK_PROVIDER_TURN_NOTICE_SENDER_ID } }]);
+        .toEqual([{ kind: "prompt_running", startedByAgent: true, promptId: "p-1", notice: { content: "Run the suite.", senderId: GROK_PROVIDER_TURN_NOTICE_SENDER_ID } }]);
       expect(grokBuildSessionProfile.interpretExtNotification("_x.ai/queue/changed",
         { sessionId: "s-1", runningPromptId: "p-2", runningText: "<system-reminder>\n</system-reminder>" }, context))
-        .toEqual([{ kind: "prompt_running", promptId: "p-2", notice: null }]);
+        .toEqual([{ kind: "prompt_running", startedByAgent: true, promptId: "p-2", notice: null }]);
     });
 
     it("reports nothing for a queue without a running prompt", () => {

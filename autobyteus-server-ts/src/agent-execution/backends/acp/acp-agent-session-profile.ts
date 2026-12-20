@@ -1,4 +1,4 @@
-import type { McpServer, SessionConfigOption } from "@agentclientprotocol/sdk";
+import type { McpServer, SessionConfigOption, SessionNotification } from "@agentclientprotocol/sdk";
 import type { AgentToolMcpDescriptor } from "../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import type { ProviderCallObservation } from "../../../credential-proxy/provider-relays/provider-call-observation.js";
 import type { AgentSegmentType } from "../../domain/agent-segment.js";
@@ -49,8 +49,9 @@ export type AcpSessionEffect =
   /** `details` are the agent's own fields, read back only by the profile's payload builder. */
   | Readonly<{ kind: "compaction"; phase: AcpCompactionPhase; eventId: string | null; details: Record<string, unknown> }>
   | Readonly<{ kind: "activity" }>
-  /** `notice` is shown only when the prompt opens a provider-started turn; null when the agent gave no text. */
-  | Readonly<{ kind: "prompt_running"; promptId: string; notice: AcpPromptNotice | null }>
+  /** The prompt notice can travel with the running signal or follow it separately. */
+  | Readonly<{ kind: "prompt_running"; promptId: string; startedByAgent: boolean; notice: AcpPromptNotice | null }>
+  | Readonly<{ kind: "prompt_notice"; promptId: string; notice: AcpPromptNotice }>
   | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string }>;
 
 /**
@@ -101,6 +102,7 @@ export interface AcpAgentSessionProfile {
   /** Time to read the tool list after configuration; null when the agent reads it during open. */
   readonly toolListReadTimeoutMs: number | null;
   projectToolCall(snapshot: AcpToolCallSnapshot): AcpToolCallProjection;
+  interpretSessionUpdate?(notification: SessionNotification): AcpSessionEffect[];
   interpretExtNotification(
     method: string,
     params: Record<string, unknown>,

@@ -1,42 +1,61 @@
-import type { AcpSessionEffect } from "../acp/acp-agent-session-profile.js";
+import type { SessionNotification } from "@agentclientprotocol/sdk";
+import type { AcpPromptNotice, AcpSessionEffect } from "../acp/acp-agent-session-profile.js";
 import { GROK_PROVIDER_TURN_NOTICE_SENDER_ID } from "../../domain/system-task-notification-senders.js";
 
-/** Grok's prompt queue: `runningPromptId` names the prompt it runs now (the client's, or one it queued itself). */
 export const GROK_QUEUE_CHANGED_METHOD = "_x.ai/queue/changed";
 
-const SYSTEM_REMINDER = /^<system-reminder>([\s\S]*)<\/system-reminder>$/;
+const TRAILING_UUID = /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 const nonEmptyString = (value: unknown): string | null =>
   typeof value === "string" && value.trim().length > 0 ? value : null;
 
-/** Grok's text for the running prompt without its `<system-reminder>` wrapper; null when there is no text. */
-const noticeText = (runningText: unknown): string | null => {
-  const text = nonEmptyString(runningText)?.trim();
-  if (!text) return null;
-  const inner = SYSTEM_REMINDER.exec(text)?.[1]?.trim() ?? text;
-  return inner.length > 0 ? inner : null;
+/** A client prompt is a bare UUID. Grok can give its own prompt different prefixes in each frame. */
+const identity = (value: unknown) => {
+  const name = nonEmptyString(value);
+  if (!name) return null;
+  const uuid = TRAILING_UUID.exec(name)?.[0];
+  return { promptId: uuid ?? name, startedByAgent: name !== uuid };
 };
 
-/**
- * `_x.ai/queue/changed` with a running prompt (Grok Build 1.0.88, probes of autobyteus-517):
- * `{ runningPromptId: "task-completed-<task>", runningKind: "prompt", runningText: "<system-reminder>…</system-reminder>" }`
- * for a prompt Grok queued itself, or the client prompt's own id and text. A queue without a running prompt says nothing.
- */
+/** Keep the reason for waking up, not instructions surrounding a goal or a watched task. */
+const noticeText = (text: string): string => {
+  const reminder = /^<system-reminder>([\s\S]*)<\/system-reminder>$/.exec(text);
+  if (reminder) return reminder[1]!.trim();
+  if (text.startsWith('<system_notification source="goal">')) {
+    const objective = /<objective>([\s\S]*?)<\/objective>/.exec(text)?.[1]?.trim();
+    if (objective) return `Continuing the goal: ${objective}`;
+  }
+  if (text.startsWith("<system_notification>")) {
+    const task = /<task>([\s\S]*?)<\/task>/.exec(text)?.[1];
+    const title = task && /^title:[ \t]*(.+)$/m.exec(task)?.[1]?.trim();
+    if (title) return `Background task: ${title}`;
+  }
+  return text;
+};
+
+const noticeFor = (value: unknown): AcpPromptNotice | null => {
+  const text = nonEmptyString(value)?.trim();
+  const content = text && noticeText(text);
+  return content ? { content, senderId: GROK_PROVIDER_TURN_NOTICE_SENDER_ID } : null;
+};
+
 export const interpretGrokQueueChanged = (params: Record<string, unknown>): AcpSessionEffect | null => {
-  const promptId = nonEmptyString(params.runningPromptId);
-  if (!promptId) return null;
-  const content = noticeText(params.runningText);
-  return {
-    kind: "prompt_running",
-    promptId,
-    notice: content ? { content, senderId: GROK_PROVIDER_TURN_NOTICE_SENDER_ID } : null,
-  };
+  const prompt = identity(params.runningPromptId);
+  if (!prompt) return null;
+  return { kind: "prompt_running", ...prompt, notice: prompt.startedByAgent ? noticeFor(params.runningText) : null };
 };
 
-/** `_x.ai/session_notification` `turn_completed`: `{ prompt_id, stop_reason }` of the prompt that ended. */
+/** Grok 2.x sends the note separately. The prompt id belongs to params, not update._meta. */
+export const interpretGrokSessionUpdate = ({ update, _meta }: SessionNotification): AcpSessionEffect[] => {
+  if (update.sessionUpdate !== "user_message_chunk" || update.content?.type !== "text") return [];
+  const prompt = identity(_meta?.promptId);
+  if (!prompt?.startedByAgent) return [];
+  const notice = noticeFor(update.content.text);
+  return notice ? [{ kind: "prompt_notice", promptId: prompt.promptId, notice }] : [];
+};
+
 export const interpretGrokTurnCompleted = (update: Record<string, unknown>): Extract<AcpSessionEffect, { kind: "prompt_completed" }> | null => {
-  if (update.sessionUpdate !== "turn_completed") return null;
-  const promptId = nonEmptyString(update.prompt_id);
+  const prompt = identity(update.prompt_id);
   const stopReason = nonEmptyString(update.stop_reason);
-  return promptId && stopReason ? { kind: "prompt_completed", promptId, stopReason } : null;
+  return prompt && stopReason ? { kind: "prompt_completed", promptId: prompt.promptId, stopReason } : null;
 };

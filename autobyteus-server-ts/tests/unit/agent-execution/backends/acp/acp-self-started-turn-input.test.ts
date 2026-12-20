@@ -19,10 +19,8 @@ import {
 } from "./acp-fake-agent-harness.js";
 
 /**
- * autobyteus-695 AC-005 (REQ-003, BEH-004): Grok Build (ACP) cannot take a message into a running turn. A message
- * whose turn start meets a turn the agent started on its own is refused undelivered; it keeps its FIFO place, is
- * refused at most once per agent turn, and starts its own turn once that turn has ended. What holds it meanwhile is
- * AgentRun's lifecycle, reconciled from the backend's snapshot before every claim (SR-003, CRR-001 CR-001).
+ * AC-022: a Grok turn can open after admission claimed a start. Its refusal keeps
+ * the message at the front for an append. An append racing the end retries as a start.
  *
  * Real AgentRun + real AcpAgentRunBackend + AcpAgentSession over the fake ACP agent, which replays the recorded
  * `load` handshake and then a script. The agent's own turn opens and ends only when the test asks for it
@@ -105,6 +103,7 @@ const startRun = async (script: FixtureRow[]) => {
   const delivered: AgentRunEvent[] = [];
   run.subscribeToEvents((event) => { delivered.push(event); });
   const dispatches: Array<{ kind: string; result: unknown }> = [];
+  const sent: string[] = [];
   const dispatch = backend.dispatchUserInput.bind(backend);
   /** Runs before the backend receives the first dispatched message: the agent's own turn opens in between. */
   let beforeFirstDispatch: (() => Promise<void>) | null = null;
@@ -114,6 +113,7 @@ const startRun = async (script: FixtureRow[]) => {
     if (before) await before();
     const result = await dispatch(input);
     dispatches.push({ kind: input.kind, result });
+    if (result.forwarded) sent.push(input.message.content);
     const after = afterFirstDispatch; afterFirstDispatch = null;
     if (after) await after();
     return result;
@@ -128,7 +128,7 @@ const startRun = async (script: FixtureRow[]) => {
     return facts;
   };
   return {
-    run, backend, delivered, dispatches, holdDelivery, releaseDelivery: () => releaseDelivery(), connection, ownTurnId, post,
+    run, backend, delivered, dispatches, sent, holdDelivery, releaseDelivery: () => releaseDelivery(), connection, ownTurnId, post,
     setBeforeFirstDispatch: (hook: () => Promise<void>) => { beforeFirstDispatch = hook; },
     setAfterFirstDispatch: (hook: () => Promise<void>) => { afterFirstDispatch = hook; },
   };
@@ -141,50 +141,56 @@ const textOf = (events: AgentRunEvent[], turnId: string) => events
   .map((event) => String(event.payload.delta ?? "")).join("");
 
 describe("ACP: a message meeting a turn the agent started on its own (autobyteus-695, AC-005)", () => {
-  it("is refused once, keeps its place before a later message, and starts its turn after the agent's turn ends", async () => {
-    const t = await startRun([...ownTurn(), ...inputTurn(99, "p-one", "ANSWER-ONE"), ...inputTurn(100, "p-two", "ANSWER-TWO")]);
+  it("reclaims a refused start as an append and forwards both messages in FIFO order", async () => {
+    const t = await startRun([...ownTurn(), ...inputTurn(99, "dc4dff41-349b-458e-9974-d346d74e6c11", "ANSWER-ONE"), ...inputTurn(100, "dc4dff41-349b-458e-9974-d346d74e6c22", "ANSWER-TWO")]);
     let agentTurnId = "";
+    expect(t.backend.inputCapabilities.activeTurnAppend).toBe("unsupported");
     t.setBeforeFirstDispatch(async () => {
-      t.holdDelivery(); // AgentRun learns of the agent's turn only later (AR-001)
+      t.holdDelivery(); // AgentRun has to use the live snapshot before it receives the turn start.
       await t.connection().extension("_test/begin_own_turn", {});
       await waitFor(() => t.ownTurnId() !== "");
       agentTurnId = t.ownTurnId();
     });
 
     const first = await t.post("first message");
-    await waitFor(() => t.dispatches.length === 1);
-    expect(t.dispatches[0]).toEqual({ kind: "start_turn", result: {
-      forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: "The agent is running a turn it started on its own.",
-      turnId: null, undeliveredRetryAsStart: true } });
+    await waitFor(() => t.dispatches.length >= 1);
+    expect(t.dispatches[0]).toMatchObject({ kind: "start_turn", result: {
+      forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", undeliveredRetryAsStart: true } });
+    expect(t.backend.inputCapabilities.activeTurnAppend).toBe("supported");
     const second = await t.post("second message");
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    // Refused once: nothing is dispatched again, and the later message does not overtake, while the agent's turn runs.
-    expect(t.dispatches).toHaveLength(1);
-    expect([...first, ...second].some((fact) => fact.kind === "failed")).toBe(false);
-    expect(t.run.getInputStateSnapshot().entries.map((entry) => entry.state)).toEqual(["queued", "queued"]);
-
     t.releaseDelivery();
-    await waitFor(() => t.delivered.some((event) => event.eventType === AgentRunEventType.TURN_STARTED && event.payload.turn_id === agentTurnId));
-    expect(t.delivered.find((event) => event.eventType === AgentRunEventType.TURN_STARTED && event.payload.turn_id === agentTurnId)?.payload.origin).toBe("provider");
-    expect(t.dispatches).toHaveLength(1);
-
+    await waitFor(() => t.sent.length === 2);
+    expect(t.sent).toEqual(["first message", "second message"]);
+    expect(t.dispatches.map((entry) => entry.kind)).toEqual(["start_turn", "append_to_active_turn", "append_to_active_turn"]);
     await t.connection().extension("_test/end_own_turn", {});
-    await waitFor(() => first.some((fact) => fact.kind === "completed") && second.some((fact) => fact.kind === "completed"), 10_000);
-    expect(t.dispatches.map((entry) => [entry.kind, (entry.result as { forwarded: boolean }).forwarded]))
-      .toEqual([["start_turn", false], ["start_turn", true], ["start_turn", true]]);
-    const firstTurn = forwardedTurnOf(first)!;
-    const secondTurn = forwardedTurnOf(second)!;
-    expect(new Set([firstTurn, secondTurn, agentTurnId]).size).toBe(3);
-    expect(textOf(t.delivered, firstTurn)).toContain("ANSWER-ONE");
-    expect(textOf(t.delivered, secondTurn)).toContain("ANSWER-TWO");
-    // FIFO: the first message's turn started before the second's.
-    const startIndex = (turnId: string) => t.delivered.findIndex((event) => event.eventType === AgentRunEventType.TURN_STARTED && event.payload.turn_id === turnId);
-    expect(startIndex(firstTurn)).toBeLessThan(startIndex(secondTurn));
+    await waitFor(() => [first, second].every((facts) => facts.some((fact) => fact.kind === "completed")));
+    expect([forwardedTurnOf(first), forwardedTurnOf(second)]).toEqual([agentTurnId, agentTurnId]);
+    expect(textOf(t.delivered, agentTurnId)).toMatch(/ANSWER-ONE[\s\S]*ANSWER-TWO/);
+    expect(t.backend.inputCapabilities.activeTurnAppend).toBe("unsupported");
     expect([...first, ...second].some((fact) => fact.kind === "failed")).toBe(false);
-  }, 30_000);
+  });
+
+  it("reclaims an append as a start when the targeted turn ends before dispatch", async () => {
+    const t = await startRun([...ownTurn(), ...inputTurn(99, "dc4dff41-349b-458e-9974-d346d74e6c11", "ANSWER-ONE")]);
+    await t.connection().extension("_test/begin_own_turn", {});
+    await waitFor(() => t.ownTurnId() !== "");
+    const agentTurnId = t.ownTurnId();
+    t.setBeforeFirstDispatch(async () => {
+      await t.connection().extension("_test/end_own_turn", {});
+      await waitFor(() => t.ownTurnId() === "");
+    });
+    const first = await t.post("first message");
+    await waitFor(() => first.some((fact) => fact.kind === "completed"));
+    expect(t.dispatches).toMatchObject([
+      { kind: "append_to_active_turn", result: { forwarded: false, undeliveredRetryAsStart: true } },
+      { kind: "start_turn", result: { forwarded: true } },
+    ]);
+    expect(t.sent).toEqual(["first message"]);
+    expect(forwardedTurnOf(first)).not.toBe(agentTurnId);
+  });
 
   it("does not wait when the agent's turn has already ended by the time the refusal is applied", async () => {
-    const t = await startRun([...ownTurn(), ...inputTurn(99, "p-one", "ANSWER-ONE")]);
+    const t = await startRun([...ownTurn(), ...inputTurn(99, "dc4dff41-349b-458e-9974-d346d74e6c11", "ANSWER-ONE")]);
     let agentTurnId = "";
     t.setBeforeFirstDispatch(async () => {
       await t.connection().extension("_test/begin_own_turn", {});

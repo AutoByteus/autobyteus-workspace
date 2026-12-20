@@ -21,6 +21,7 @@ import { projectGrokToolCall } from "./grok-build-tool-projection.js";
 import {
   GROK_QUEUE_CHANGED_METHOD,
   interpretGrokQueueChanged,
+  interpretGrokSessionUpdate,
   interpretGrokTurnCompleted,
 } from "./grok-build-prompt-signals.js";
 
@@ -50,6 +51,8 @@ export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
   toolListReadTimeoutMs: 15_000,
 
   projectToolCall: projectGrokToolCall,
+
+  interpretSessionUpdate: interpretGrokSessionUpdate,
 
   interpretExtNotification: (
     method: string,

@@ -133,7 +133,7 @@ describe("usage-limit parsers (recorded answers)", () => {
     [99.5, 0, false],
     [100, 0, true],
     [101, 0, true],
-  ] as const)("Grok 2.x: monthly plan at %s%% used, with pay-as-you-go enabled", (usedPercent, remainingPercent, exhausted) => {
+  ] as const)("Grok 2.x: monthly plan with %s percent used and pay-as-you-go enabled", (usedPercent, remainingPercent, exhausted) => {
     const answer = { ...json("grok-plan-usage.json"), period: "monthly", usedPercent };
     expect(parseGrokAccountUsage(answer)).toMatchObject({
       limits: [{ name: "Monthly", remainingPercent, exhausted, appliesTo: { kind: "runtime" } }],
