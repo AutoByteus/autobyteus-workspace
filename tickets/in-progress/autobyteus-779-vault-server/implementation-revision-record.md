@@ -8,6 +8,7 @@
 | IR-002 | Code Reviewer, CRR-001 round 1 | CR-001, CR-002, CR-003, CR-004 | Local Fix | SR-029–031, ARCH-REV-003, CRR-001; API-REV/DR N/A | Targeted source re-review requested |
 | IR-003 | Architecture Reviewer, ARCH-REV-006 after CRR-003 | API-F01, CR-005, AR-013; CR-004 | Design Impact | SR-032–034, ARCH-REV-004–006, CRR-002/003, API-REV-001; DR N/A | Partial implementation; IMP-24 returned to Solution Designer |
 | IR-004 | Architecture Reviewer, [ARCH-REV-007](design-review-report.md) after IR-003 | IMP-24, AR-014, CR-005, API-F01 | Design Impact resolved in implementation | SR-032–035, ARCH-REV-004–007, CRR-002/003, API-REV-001; DR N/A | Ready for independent source review, API-04h remains open |
+| IR-005 | Solution Designer, PRE-001 following [CRR-005](code-review-report.md) | CR-006, API-F02, API-08h–08h4 | Prerequisite satisfied on base; merge | SR-035, ARCH-REV-007 unchanged, CRR-004/005, API-REV-002, DR N/A | Source review requested; Grok E2E and server test gate open |
 
 ## Revision Entries
 
@@ -41,3 +42,10 @@
 - Delta for UC-003/008/009, REQ-003/017, AC-002/006, C11: `5427587427` carries the problem through nested and aggregate errors, member activation, reservation/post, readiness ERROR, returned restore refusal, REJECTED (AR-014), Continue and switch. Projects text before application launch and input errors, RUN_NOT_RESTORED, stop, recovery and quarantine. `c664113f97` keeps input projection at the host to remove a type-only cycle. Exact locations in the [IR-004 map](implementation-handoff.md#ir-004-refused-starts-inputs-and-restore-sr-035).
 - [Checks Run](implementation-handoff.md#checks-run) IMP-25–28: the two IMP-24 cases red → green. Isolated TS, server unit/architecture and in-process integration checks; server build, both type gates, contract dist, catalog, licensing, hygiene and cycles. No baseline change.
 - **Ready for independent source review, Large / High retained.** No approval or intended behavior change. Review both IR-003 and IR-004. API-04h remains failed pending API/E2E rerun. No use of real keys, no merge or release.
+
+### IR-005 — Base refresh for PRE-001
+
+- Trigger: Solution Designer `bea9be9978` following [CRR-005](code-review-revision-record.md) CR-006, [API-REV-002](api-e2e-revision-record.md) Fail 76%, API-F02 (API-08h–08h4), UC-014, REQ-015, AC-015. Previous implementation CRR-004 Pass 10/10, CR-004/005 closed. API-REV-002 resolved API-F01. No new SR or ARCH-REV (current SR-035 / ARCH-REV-007); DR N/A.
+- Delta: `08450c177b` merges `02ef7b30b0` into `bea9be9978` to take autobyteus-882 (`7d95038b99`). Four hand resolutions preserve the nullable proxy integrations, mandatory relay routes, vault auth and session-side model/effort with AutoByteus tool-list reads. `58b7928b5c` restores the now-consumed PassHolder export and exercises a relayed Grok handshake. No parallel runtime fix. See [handoff](implementation-handoff.md#ir-005-bring-autobyteus-882-into-the-ticket-pre-001) for each path and the post-merge rerun plan.
+- Checks IMP-29–33: build, 518 focused server units, 69 in-process integrations, 11 Nuxt cases, web typecheck, codegen, contracts, catalog, licensing, hygiene and integrated cycles pass. **Server test gate fails** by one in the incoming Grok real-versions E2E (TS2367); production zero. API/E2E must update the test's vault guard and synthetic credential setup. No test baseline edits.
+- **Ready for independent merge/source review, Large / High retained.** Grok live acceptance remains open pending API/E2E. No operator data, release, target-branch change or deployment.
