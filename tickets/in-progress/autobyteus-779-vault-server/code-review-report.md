@@ -1,6 +1,57 @@
 # Code Review Report: Key Vault (autobyteus-779, part 2)
 
-## Latest Round: API/E2E Failure-Origin Review (CRR-005, round 5)
+## Latest Round: Implementation Review of the Merge Intersection (CRR-006, round 6)
+
+Earlier rounds follow below.
+
+### Review Round Meta
+
+- Review Entry Point: `Implementation Review`; Current Code Review Revision ID: `CRR-006`; Current Review Round: 6; Prior Round: 5 (CRR-005, prerequisite CR-006); Latest Authoritative Round: 6
+- Review Scope: `Targeted Delta Review` of the post-merge intersection: merge `08450c177b` (parents `bea9be9978` + `02ef7b30b0`, which includes autobyteus-882 `7d95038b99` and 137 to 143), follow-up `58b7928b5c`, evidence `bfd99794a4` (IMP-29 to IMP-33). Incoming changes outside the intersection were reviewed in their own tickets.
+- Trigger: IR-005 for PRE-001 (CRR-005 CR-006, API-F02): the prerequisite is the already merged 882 fix. Design: SR-035 / ARCH-REV-007 unchanged.
+
+### Intersection
+
+Merge base `b2d014b1be`. Files changed on both sides: 17 (9 source, 7 tests, `TEST-CATALOG.md`). No conflict markers remain.
+
+| Area | Merged result | Result |
+| --- | --- | --- |
+| `acp-session-launcher.ts` | 882's open flow kept as is (`toolListReads.nextToolListRead`, `awaitToolListRead`, session-side `applyConfigSelection`, `session.failure`); this ticket's relay step kept: `relayAccessOfRun` → `prepareRunProviderRelay` (keeps `keyProblem` on `AgentCreationError`), refusal without a proxy only for an agent with no own sign-in | Pass |
+| `acp-agent-launch-profile.ts`, Grok launch profile and capability | `AcpProviderRelay = { runtimeKind, hasOwnSignIn }`; Grok `args: agent --no-leader stdio` (882: model and effort only through session options) with this ticket's relay environment (own xAI variables removed, relay address and pass) | Pass |
+| Grok usage limits (882) | read through `grokNodeRelay()`, but `available-agent-runtimes-service.ts:288` already returns `not_reported` when the runtime uses an API key, so no billing read goes through the relay | Pass |
+| `credential-proxy-local-server.ts` | 143 made the routes type file-local; this ticket's nullable `integrations` kept (relay-only hosts) | Pass |
+| `build-studio-server.ts`, `integration-connection-service.ts`, `agent-run-input-contract.ts` | both sides' additions kept (vault sharing, HTTPS port, Key Vault page; "key vault" text; `keyProblem` on refusals) | Pass |
+| `run-pass-registry.ts` (`58b7928b5c`) | `PassHolder` exported again: 143 narrowed it, this ticket's consumer needs it; build caught it | Pass |
+| `TokenUsageAnalyticsView.vue` | 882's `NO_USAGE` condition with this ticket's border without shadow | Pass |
+| `grok-build-mcp-readiness.ts` | removed by 882 (readiness by the agent-tool MCP endpoint's tool-list read), which resolves CR-006's cause | Pass |
+
+### Checks Run (round 6)
+
+macOS, Node 22, isolated `HOME`, one worker, load 10.5.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Conflict markers | `git grep -E '^(<<<<<<<|>>>>>>>) '` outside tickets | none |
+| Intersection unit tests | the changed unit tests of both sides and `58b7928b5c`, plus `tests/unit/agent-execution/backends/{grok,acp}`, `tests/unit/runtime-management/grok`, `tests/unit/credential-proxy` | 28 files, 286 passed |
+| Build, gates, integration | reused IMP-29 to IMP-33 (518 unit, 69 integration, 11 Nuxt; web gate, codegen, contract dist, catalog, guards, cycles) | accepted |
+
+### Findings
+
+- None. CR-006 (prerequisite) is satisfied in source by autobyteus-882 through this merge; it stays open for evidence until API/E2E reruns the live Grok case (API-08h first).
+
+### For API/E2E (not source findings)
+
+- Server type gate +1 (846/275 vs 845/274): `tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts`, incoming from 882 unchanged. `:245` compares the vault source `kind` with `"test"`, which no longer exists (`secret-vault-source.ts:49`: `"application"` with optional `testTarget`), so its "disposable vault only" guard never fires at run time. `:575` calls the removed `saveProviderApiKey`; `:576` mocks `isRelayed`, which no longer chooses the route (`provider-relay-access.ts` `routeFor` and the auth choice). Restore the guard through `testTarget` before running it, and select the Grok API-key choice and key instead.
+
+### Latest Result (round 6)
+
+- Review Decision: `Pass`; Score 10/10, every category 10; no open source findings
+- Recommended Recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
+
+---
+
+
+## Round 5: API/E2E Failure-Origin Review (CRR-005)
 
 The round 4 implementation review (CRR-004, Pass) and earlier rounds follow below.
 
@@ -416,7 +467,7 @@ Round 1 (`3419d9633f`):
 
 ## Latest Authoritative Result
 
-Round 5 (CRR-005, failure-origin): `Requirement Gap` (prerequisite, Grok 2.0 MCP readiness), CR-006, recipient `/solution_designer` (section at the top). Round 4 (CRR-004): `Pass`, 10/10, no open findings, recipient `/api_e2e_engineer` (section at the top). Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
+Round 6 (CRR-006): `Pass`, 10/10, merge intersection; CR-006 satisfied in source by autobyteus-882, live rerun pending; recipient `/api_e2e_engineer` (section at the top). Round 5 (CRR-005, failure-origin): `Requirement Gap` (prerequisite, Grok 2.0 MCP readiness), CR-006, recipient `/solution_designer` (section at the top). Round 4 (CRR-004): `Pass`, 10/10, no open findings, recipient `/api_e2e_engineer` (section at the top). Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
 
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`

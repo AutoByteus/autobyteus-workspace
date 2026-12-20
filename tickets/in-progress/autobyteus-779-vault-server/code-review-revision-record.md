@@ -11,6 +11,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3 (API-REV-001, API-F01; `893692109b`, `34402f79a1`) | Pass (CRR-002) | Design Impact | CR-005 new; CR-004 still open Low |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4 (IR-003 + IR-004, `a9d72ae6f6..c664113f97`, evidence `2c7eed4922`) | Design Impact (CRR-003) | Pass, 10 | CR-004, CR-005 resolved |
 | CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review, round 5 (API-REV-002, API-F02; evidence `492b7a0797`) | Pass (CRR-004) | Requirement Gap (prerequisite) | CR-006 new |
+| CRR-006 | `code-review-report.md` | Implementation Review, round 6 (IR-005 merge intersection; `08450c177b`, `58b7928b5c`, evidence `bfd99794a4`) | Requirement Gap (CRR-005) | Pass, 10 | CR-006 satisfied in source (882), live rerun pending |
 
 ## Revision Entries
 
@@ -148,3 +149,30 @@ None (no open findings after CRR-004).
 - Material score or classification changes: none (failure-origin round)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: whether Grok 2.0 offers another per-server signal is not known; the probe saw none in 25 s without a prompt.
+
+### CRR-006 — IR-005 merge intersection (PRE-001 by autobyteus-882)
+
+- Canonical review report updated: `code-review-report.md` (section at the top)
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review` of the 17 files changed on both sides of merge `08450c177b`, and `58b7928b5c`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md` (IR-005), IMP-29 to IMP-33; CR-006
+- Relevant solution revision IDs: SR-035 (PRE-001 records)
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Requirement Gap, prerequisite (CRR-005)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: the merge keeps 882's tool-list readiness and session-side model selection with this ticket's per-run relay routing; usage limits stay off for an API-key choice; 143's narrowed exports reconciled (`PassHolder`).
+- Supported product scenario / material-premise basis changes: readiness premise now 882's tool-list read
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-006 | Open, prerequisite | Satisfied in source; live evidence pending | PRE-001, autobyteus-882 `7d95038b99`, IR-005 | merged launcher read; 286 intersection cases passed; API-08h rerun with API/E2E |
+
+- New or remaining finding IDs: none in source
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
+- Remaining risks or uncertainty: incoming `grok-build-real-versions.e2e.test.ts` (+1 type gate) has an inert disposable-vault guard and removed mutation; API/E2E owns it. Live Grok 2.x through the relay not yet proven.
