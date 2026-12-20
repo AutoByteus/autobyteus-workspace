@@ -31,7 +31,7 @@ index bd71c45e4d..53c3d97f12 100644
 +import { releaseComposedProjectTaskService } from "../../helpers/explicit-host-collaborators.js";
  import { createFakeEmbeddingIndex } from "../../helpers/fake-embedding-model.js";
  import { withTaskRunResources } from "../../helpers/task-run-resources.js";
- 
+
 @@ -30,8 +34,21 @@ const PROJECTS = Number(env["TEST_STATUS_LOAD_PROJECTS"] ?? 20);
  const TASKS = Number(env["TEST_STATUS_LOAD_TASKS"] ?? 1000);
  const FIRST_LOAD_BUDGET_MS = 1000;
@@ -52,11 +52,11 @@ index bd71c45e4d..53c3d97f12 100644
 +  await getProjectService().listProjects();
 +  return performance.now() - started;
 +};
- 
+
  describe.runIf(enabled)("Embedding section status load (QR-001)", () => {
    let root: string, tasks: ProjectTaskService, search: ProjectTaskSearchService, fake: Awaited<ReturnType<typeof createFakeEmbeddingIndex>>;
 @@ -80,12 +97,13 @@ describe.runIf(enabled)("Embedding section status load (QR-001)", () => {
- 
+
    afterAll(async () => {
      releaseProjectTaskSearchService();
 -    await fake.index.shutdown();
@@ -66,7 +66,7 @@ index bd71c45e4d..53c3d97f12 100644
 +    if (root) await fs.rm(root, { recursive: true, force: true });
      appConfigProvider.resetForTests(); reset();
    });
- 
+
 -  it(`answers the first load within ${FIRST_LOAD_BUDGET_MS} ms and every refresh within ${REFRESH_BUDGET_MS} ms`, async () => {
 +  it(`answers the first load within ${FIRST_LOAD_BUDGET_MS} ms (in a container: no slower than the Projects list) and every refresh within ${REFRESH_BUDGET_MS} ms`, async () => {
      const poll = async () => {

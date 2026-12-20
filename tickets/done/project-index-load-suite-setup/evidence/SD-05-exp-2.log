@@ -92,39 +92,38 @@ migrations/
   └─ 20261009120000_token_meter_context_readings/
     └─ migration.sql
 
-(node:54195) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:54438) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001) > answers the first load within 1000 ms and every refresh within 300 ms
-INDEX_STATUS_LOAD {"projects":20,"tasksPerProject":1000,"seedingMs":62806,"states":{"needsUpdate":3,"ready":17},"firstLoadMs":1126,"refreshMs":[22,26,25,26,23,24,23,21,26,24],"medianRefreshMs":24,"maxRefreshMs":26,"firstLoadBudgetMs":1000,"refreshBudgetMs":300,"container":true,"projectsListMs":[1200,985,985],"medianProjectsListMs":985,"hostLoadAverage":{"before":[2.88,3.13,3.09],"after":[2.89,3.12,3.09]},"node":"v22.23.5","platform":"linux-arm64","cpus":10}
+INDEX_STATUS_LOAD {"projects":20,"tasksPerProject":1000,"seedingMs":66796,"states":{"needsUpdate":3,"ready":17},"firstLoadMs":1070,"refreshMs":[24,22,24,24,24,23,23,25,22,23],"medianRefreshMs":24,"maxRefreshMs":25,"firstLoadBudgetMs":1000,"refreshBudgetMs":300,"container":true,"projectsListBeforeMs":1191,"projectsListMs":[1064,1333,993],"medianProjectsListMs":1064,"hostLoadAverage":{"before":[3.34,3.18,3.11],"after":[3.15,3.14,3.1]},"node":"v22.23.5","platform":"linux-arm64","cpus":10}
 
 stdout | tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
 Platform detection: Windows=false
 App root directory: /home/autobyteus/workspace/.codex/worktrees/project-index-load-suite-setup/autobyteus-server-ts
-App data directory: /tmp/index-status-load-YHszs3
+App data directory: /tmp/index-status-load-5awQMG
 
 stdout | tests/integration/projects/project-task-index-status-load.integration.test.ts
 AgentFactory (Singleton) initialized.
 
- ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts (1 test | 1 failed) 68034ms
-     × answers the first load within 1000 ms and every refresh within 300 ms 4544ms
+ ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts (1 test | 1 failed) 73317ms
+     × answers the first load within 1000 ms and every refresh within 300 ms 5894ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001) > answers the first load within 1000 ms and every refresh within 300 ms
-AssertionError: expected 1126.4602089999971 to be less than 1000
- ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts:124:22
-    122|     if (env["TEST_STATUS_LOAD_OUT"]) await fs.writeFile(env["TEST_STAT…
-    123|     expect(states).toEqual({ ready: PROJECTS - 3, needsUpdate: 3 });
-    124|     expect(first.ms).toBeLessThan(FIRST_LOAD_BUDGET_MS);
+AssertionError: expected 1069.8128339999967 to be less than 1000
+ ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts:125:22
+    123|     if (env["TEST_STATUS_LOAD_OUT"]) await fs.writeFile(env["TEST_STAT…
+    124|     expect(states).toEqual({ ready: PROJECTS - 3, needsUpdate: 3 });
+    125|     expect(first.ms).toBeLessThan(FIRST_LOAD_BUDGET_MS);
        |                      ^
-    125|     expect(Math.max(...runs)).toBeLessThan(REFRESH_BUDGET_MS);
-    126|   }, 120_000);
+    126|     expect(Math.max(...runs)).toBeLessThan(REFRESH_BUDGET_MS);
+    127|   }, 120_000);
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed (1)
       Tests  1 failed (1)
-   Start at  22:41:41
-   Duration  75.29s (transform 4.62s, setup 238ms, import 6.30s, tests 68.03s, environment 0ms)
-
+   Start at  22:44:38
+   Duration  80.88s (transform 4.62s, setup 208ms, import 6.66s, tests 73.32s, environment 0ms)

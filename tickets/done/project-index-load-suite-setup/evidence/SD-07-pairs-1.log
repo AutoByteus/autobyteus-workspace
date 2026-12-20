@@ -99,4 +99,3 @@ migrations/
       Tests  1 passed (1)
    Start at  22:49:51
    Duration  86.28s (transform 4.42s, setup 216ms, import 6.27s, tests 79.05s, environment 0ms)
-
