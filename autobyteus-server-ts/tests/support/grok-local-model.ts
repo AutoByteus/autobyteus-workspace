@@ -12,16 +12,18 @@ type Answer = string | { name: string; args: Record<string, unknown> };
 export type ModelStep = Answer | ((request: ModelRequest) => Answer);
 export const offeredTools = (request: ModelRequest) => (request.tools ?? []).map(t => t.name ?? t.function?.name);
 
-const models = ["grok-4.7", "grok-4.5"].map(id => ({
-  id, object: "model", name: id, context_window: 256000, supports_reasoning_effort: true, reasoning_effort: "high",
-  reasoning_efforts: [{ id: "low", value: "low", label: "Low" }, { id: "high", value: "high", label: "High", default: true }],
+const models = ["grok-4.7", "grok-4.5", "grok-plain"].map(id => ({
+  id, object: "model", name: id, context_window: 256000, supports_reasoning_effort: id !== "grok-plain",
+  ...(id === "grok-plain" ? {} : { reasoning_effort: "high",
+  reasoning_efforts: (id === "grok-4.5" ? ["low", "medium", "high"] : ["low", "high"])
+    .map(e => ({ id: e, value: e, label: e, default: e === "high" })) }),
 }));
 
-const chat = (res: ServerResponse, model: string, id: string, answer: Answer) => {
+const chat = (res: ServerResponse, model: string, id: string, answer: Answer, zero: boolean) => {
   const chunk = (delta: object, finish_reason: string | null = null) => {
     res.write("data: " + JSON.stringify({
       id, object: "chat.completion.chunk", created: 1, model, choices: [{ index: 0, delta, finish_reason }],
-      usage: finish_reason ? { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120,
+      usage: finish_reason ? zero ? { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 } : { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120,
         prompt_tokens_details: { cached_tokens: 40 }, completion_tokens_details: { reasoning_tokens: 5 } } : undefined,
     }) + "\n\n");
   };
@@ -36,7 +38,7 @@ const chat = (res: ServerResponse, model: string, id: string, answer: Answer) =>
   res.end("data: [DONE]\n\n");
 };
 
-const responses = (res: ServerResponse, model: string, id: string, answer: Answer) => {
+const responses = (res: ServerResponse, model: string, id: string, answer: Answer, zero: boolean) => {
   let seq = 0;
   const event = (type: string, data: object) => {
     res.write("event: " + type + "\ndata: " + JSON.stringify({ type, sequence_number: seq++, ...data }) + "\n\n");
@@ -61,14 +63,16 @@ const responses = (res: ServerResponse, model: string, id: string, answer: Answe
   }
   event("response.output_item.done", { output_index: 0, item });
   event("response.completed", { response: { ...response, status: "completed", output: [item],
-    usage: { input_tokens: 100, output_tokens: 20, total_tokens: 120,
+    usage: zero ? { input_tokens: 0, output_tokens: 0, total_tokens: 0 } : { input_tokens: 100, output_tokens: 20, total_tokens: 120,
       input_tokens_details: { cached_tokens: 40 }, output_tokens_details: { reasoning_tokens: 5 } } } });
   res.end();
 };
 
-export async function startGrokLocalModel() {
+export async function startGrokLocalModel(relayKey: string) {
+  const relayCalls: boolean[] = [];
   const requests: ModelRequest[] = [];
   const steps: ModelStep[] = [];
+  const options = { zero: false, holdSummary: false };
   let sequence = 0;
   const server = createServer(async (req, res) => {
     if (req.method === "GET") {
@@ -83,11 +87,12 @@ export async function startGrokLocalModel() {
       const request = JSON.parse(body) as ModelRequest;
       // Title and other side requests have no agent tool set; never spend a turn's next step on them.
       const agent = offeredTools(request).some(name => name === "use_tool" || name === "CallMcpTool");
-      if (agent) requests.push(request);
+      if (agent) { requests.push(request); relayCalls.push(req.headers.authorization === "Bearer " + relayKey); }
       const step = agent ? steps.shift() : undefined;
       const answer = typeof step === "function" ? step(request) : step ?? "Local model";
       res.writeHead(200, { "content-type": "text/event-stream" });
-      stream(res, request.model, String(++sequence), answer);
+      if (!agent && options.holdSummary) return;
+      stream(res, request.model, String(++sequence), answer, options.zero);
     } catch (error) {
       res.destroy(error as Error);
     }
@@ -97,7 +102,7 @@ export async function startGrokLocalModel() {
   const addr = server.address();
   if (!addr || typeof addr === "string") throw new Error("Missing model listen address");
   return {
-    url: "http://127.0.0.1:" + addr.port + "/v1", requests, steps,
+    url: "http://127.0.0.1:" + addr.port + "/v1", requests, steps, relayCalls, options,
     close: async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); },
   };
 }

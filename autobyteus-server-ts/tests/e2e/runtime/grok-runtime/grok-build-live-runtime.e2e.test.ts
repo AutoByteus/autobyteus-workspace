@@ -8,6 +8,7 @@ import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+import { AcpAgentSession } from "../../../../src/agent-execution/backends/acp/session/acp-agent-session.js";
 import { AgentRunInputPrefaceDispatch } from "../../../../src/agent-execution/domain/agent-run-input-preface-dispatch.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
@@ -126,6 +127,53 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
   } }>(`query($runId: String!) { getAgentRunResumeConfig(runId: $runId) {
     isActive metadataConfig { runtimeKind runtimeReference { runtimeKind sessionId } }
   } }`, { runId }).then((result) => result.getAgentRunResumeConfig);
+
+  // Release-only proof (DEC-016). Do not ask for plan limits. Capture the number before Studio maps usage.
+  it.runIf(process.env.RUN_GROK_RELEASE_TURN === "1")("checks one signed-in Grok 2.x instruction and turn total", async () => {
+    const version = spawnSync(grokCommand, ["--version"], { encoding: "utf8" }).stdout.match(/\bgrok (2\.\d+\.\d+)\b/)?.[1];
+    expect(version, "Select a signed-in Grok 2.x CLI for this release check").toBeTruthy();
+    const marker = "PROOF-" + randomUUID();
+    const agentDefinitionId = await createDefinition("grok-release-turn",
+      "Call list_dir once for the current directory. Do not call other tools. Then reply with exactly " + marker, []);
+    const workspaceRootPath = await fs.mkdtemp(path.join(dataDir, "release-turn-"));
+    await fs.writeFile(path.join(workspaceRootPath, "sample.txt"), "Local listing fixture.");
+    const created = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string } }>(
+      "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
+      { input: { agentDefinitionId, workspaceRootPath, llmModelIdentifier: modelIdentifier, autoExecuteTools: false,
+        runtimeKind: "grok_build" } });
+    const { success, message, runId } = created.createAgentRun;
+    expect(success, message).toBe(true);
+    cleanup.push(() => graphql("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: runId }));
+    const { socket, messages } = await openSocket("/ws/agent/" + runId);
+    const totals: number[] = [];
+    const original = AcpAgentSession.prototype.onExtNotification;
+    const spy = vi.spyOn(AcpAgentSession.prototype, "onExtNotification")
+      .mockImplementation(function(this: AcpAgentSession, method, params) {
+        const update = params.update as { sessionUpdate?: string; usage?: { totalTokens?: number } } | undefined;
+        if (method === "_x.ai/session_notification" && update?.sessionUpdate === "turn_completed") {
+          totals.push(Number(update.usage?.totalTokens));
+        }
+        original.call(this, method, params);
+      });
+    try {
+      sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: "Perform the directory check in your instructions." });
+      await vi.waitFor(() => expect(messages.some(m => m.type === "TURN_COMPLETED")).toBe(true),
+        { interval: 200, timeout: STEP_TIMEOUT_MS });
+      expect(textSince(messages, 0).trim() === marker).toBe(true);
+      const tools = messages.filter(m => m.type === "TOOL_EXECUTION_STARTED");
+      expect(tools.map(m => m.payload.tool_name)).toEqual(["list_dir"]);
+      expect(messages.some(m => m.type === "TOOL_EXECUTION_SUCCEEDED"
+        && m.payload.invocation_id === tools[0].payload.invocation_id)).toBe(true);
+      expect(totals).toHaveLength(1);
+      expect(Number.isSafeInteger(totals[0]) && totals[0] > 0).toBe(true);
+      await vi.waitFor(async () => {
+        const data = await graphql<{ getAgentRunTokenUsageSummary: { totalTokens: number; usageReportCount: number } }>(
+          "query($id:String!){getAgentRunTokenUsageSummary(runId:$id){totalTokens usageReportCount}}", { id: runId });
+        expect(data.getAgentRunTokenUsageSummary).toEqual({ totalTokens: totals[0], usageReportCount: 0 });
+      }, { timeout: 5000 });
+      console.info("GROK_RELEASE_TURN", version, "marker matched, list_dir once, recorded = turn_completed", totals[0]);
+    } finally { spy.mockRestore(); }
+  }, STEP_TIMEOUT_MS + 120_000);
 
   it("runs a standalone Grok agent through tools, approvals, interrupt, stop and exact restore (AC-003/004/006/008/009)", async () => {
     const marker = `GROKMARK-${randomUUID().slice(0, 8)}`;
