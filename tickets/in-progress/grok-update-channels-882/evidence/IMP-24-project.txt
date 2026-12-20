@@ -1,0 +1,22 @@
+IMP-24 Sun Dec 20 05:35:43 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 5544672581
+pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog .
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3660 test files in 65 groups, 718 folder lines; OK
+exit=0
+
+IMP-24 Sun Dec 20 05:35:45 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 5544672581
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10034
+exit=0
+
+IMP-24 Sun Dec 20 05:35:47 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 5544672581
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 126336
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0

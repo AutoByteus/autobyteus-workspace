@@ -1,0 +1,8 @@
+IMP-22 Sun Dec 20 05:33:39 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 5544672581
+bash /tmp/imp882-work/ir2/clean nice -n15 pnpm -C autobyteus-server-ts typecheck
+[excerpt]
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.1s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 35.5s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+exit=0

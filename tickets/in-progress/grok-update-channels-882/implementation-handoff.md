@@ -2,65 +2,83 @@
 
 ## Upstream Artifact Package
 
-[Handoff](handoff.md) · [Approved requirements](requirements-doc.md) SR-001 · [Investigation](investigation-notes.md) · [Design](design-spec.md) SR-002 · [History](solution-revision-record.md).
-The [isolated probe](probes/grok-channels-probe.sh) and [observations](evidence/grok-channels-probe-20261220.txt) inform the tests. No separate UI spec. Design review/report and architecture revision N/A (direct); no rework trigger.
+[Handoff](handoff.md) · [Approved requirements](requirements-doc.md) SR-003 · [Investigation](investigation-notes.md) · [Design](design-spec.md) SR-004 · [History](solution-revision-record.md).
+The [isolated probe](probes/grok-channels-probe.sh) and [observations](evidence/grok-channels-probe-20261220.txt) inform the tests. The UI table is in the requirements. Architecture review N/A (direct).
 
 ## Current Implementation Summary
 
-Initial · [IR-001](implementation-revision-record.md) · SR-001/002. ARCH-REV, CRR, API-REV, DR and findings: N/A.
-The newest version stays the version the installer can install. The row can also say which channel that is and describe a manual alternative. The alternative cannot be selected by Update or by a background pass.
+[IR-002](implementation-revision-record.md) replaces the local manual-only alternative in IR-001. Trigger: the user's request for one click via Solution Designer (Requirement Gap SR-003 and revised design SR-004, d29fddc2ee). No review findings or reports; ARCH-REV, CRR, API-REV and DR: N/A.
+
+**Switch to 2.0.25** on the desktop's own node asks the server to run Grok's switch once. The server obtains the command from its own channel reading, checks the installed version after it runs and refreshes the row. A remote window gets the command instead of the button. Update, notifications and automatic updates continue to follow the installed channel.
 
 ## Routing Classification
 
-**Medium / Low, confirmed** ([design classification](design-spec.md#task-size-and-architectural-risk)). One strategy owns the extra public read, existing owners carry the result, and the sole GraphQL client changes alongside its server. No new action, storage, vendor settings, permissions, coordination or deployment boundary. Direct API/E2E; lightweight implementation self-review completed below. No escalation trigger.
+**Medium / Low, confirmed** ([design classification](design-spec.md#task-size-and-architectural-risk)). Existing strategy, process runner, refusal rules, row operation, client and verification. Only an explicit user action can request the additional operation. No new automatic action, permission model, persistent state, vendor configuration writer or deployment boundary. Direct API/E2E after lightweight self-review; no escalation trigger.
 
 ## Reviewed Behavior Implementation Trace
 
 | UC | Actual path and result | Checks |
 | --- | --- | --- |
-| 001, 002 | Open / Check again → checkAgentRuntimes → check → UserInstalls → Grok strategy. A nonblank own channel is retained, and only stable or alpha triggers a public unified read. Compare to own latest, not installed. AgentRuntimeUpdates → AgentRuntimes query → AgentRuntimeRow keeps Update tied to own latest. | IMP-01–04,07 |
-| 003, 004 | Missing/blank channel skips fetch. Unknown channel is named without fetch. A failed own check clears both facts and latestVersion; successful retry restores them. Removal clears them too. | IMP-02,03 |
-| 005 | Grok's newerUnified isolates HTTP, timeout and unusable answer failures. Only the note is absent, even after prior success. | IMP-02,03 |
-| 006 | updateAgentRuntime → UserInstalls.startUpdate → existing updateArgv; still just grok update. No switch mutation or button. | IMP-02,03,07 |
-| 007 | checkInBackground → same checkNewest → row with note. listUpdateStates stays unchanged. Real notification service sees no notification or automation candidate for a newer alternative alone. | IMP-02 |
-| 008, 009 | Other strategies and AgentRuntimeNodeInstalls return their usual versions, both extra fields null. npm stays the node source for Grok. | IMP-02,03 |
-| 010 | AgentRuntimeRow uses the same node-access distinction as the sign-in hint. Remote wording, selectable command and vendor link in English and Chinese. | IMP-03,05,07 |
+| 001, 002 | Open / Check again → checkAgentRuntimes → check → UserInstalls → Grok strategy. A nonblank own channel is retained, and only stable or alpha triggers a public unified read. Compare to own latest, not installed. AgentRuntimeUpdates → AgentRuntimes query → AgentRuntimeRow keeps Update tied to own latest. Offers Switch separately where the window can update. | IMP-15–17,20 |
+| 003, 004 | Missing/blank channel skips fetch. Unknown channel is named without fetch. A failed own check clears both facts and latestVersion; successful retry restores them. Removal clears them too. | IMP-15,16 |
+| 005 | Grok's newerUnified isolates HTTP, timeout and unusable answer failures. Only the offer disappears, even after prior success. | IMP-15,16 |
+| 006 | updateAgentRuntime → UserInstalls.startUpdate → existing updateArgv; still just grok update. | IMP-15,16,20 |
+| 007 | checkInBackground → same checkNewest → row with note. listUpdateStates stays unchanged. Reconciliation and the automatic update pass never treat a newer alternative as an update. | IMP-15,16 |
+| 008, 009 | Other strategies and AgentRuntimeNodeInstalls return their usual versions, both extra fields null. npm stays the node source for Grok. No offer means no switch. | IMP-15,16 |
+| 010 | A remote window on a user-installed runtime shows selectable command text from GraphQL, no link or button. | IMP-16,18,20 |
+| 011 | Manager → useAgentRuntimes → switchAgentRuntimeChannel(runtimeKind) → status service requires idle, installed, no active agents and a current offer. No offer or a check in progress: AGENT_RUNTIME_NO_NEWER_CHANNEL. UserInstalls executes the server's switchArgv through runVendorCommand. Success requires exit 0 and a newer version. runChange handles progress, result and recheck. The localized row announces outcomes including quick refusals and allows retry when the offer returns. | IMP-14–21 |
 
 Scope Guardrail respected: yes. Implementation checks are not executable validation sign-off.
 
 ## Key Files Or Areas
 
-- 3f675ad8ea: server runtime-management/agent-runtimes types, ports, strategies, UserInstalls, status service; runtime-management/agent-runtime-installs node installer; api/graphql/types/agent-runtimes.ts. Unit coverage and scripted CLI/source fixtures.
-- 552ad1183f: web types, query and generated/graphql.ts, AgentRuntimeRow.vue, en/zh-CN catalogs and AgentRuntimesManager.spec.ts.
-- d84bb0d968: GLOSSARY.md, server docs/modules/agent_runtimes.md, web docs/settings.md.
+- 3f675ad8ea → 4a6e341e42: server runtime-management/agent-runtimes types, ports, strategies, UserInstalls and status service; runtime-management/agent-runtime-installs node installer; api/graphql/types/agent-runtimes.ts. Unit coverage and scripted CLI/source fixtures.
+- 552ad1183f → 3a078f9e85: web types, query, mutation, generated/graphql.ts, demo operation inventory, AgentRuntimeRow.vue, AgentRuntimesManager.vue, presentation, composable, en/zh-CN catalogs and AgentRuntimesManager.spec.ts. 5544672581 drops one unreferenced type alias.
+- d84bb0d968 → abeb3fc266: GLOSSARY.md, server docs/modules/agent_runtimes.md, web docs/settings.md.
 
 ## Important Assumptions
 
-The vendor names a channel on 1.x and may omit it on 2.x.
+The vendor names a channel on 1.x and may omit it on 2.x. There is no account preflight: Grok makes the sign-in and organization decision.
 
 ## Known Risks
 
-An extra request can delay the Grok result by the existing 10 s source timeout. An executable override appears literally in the displayed command. The user decides whether to run it. Signed-in switching and signed-in 2.x runs were not exercised; see [FU-001/002](follow-ups.md) for node installs and live coverage.
+The optional source may delay the Grok result by the existing 10 s timeout. An executable override appears literally in the remote command. Signed-in switching and signed-in 2.x runs were not exercised; see [FU-001/002](follow-ups.md) for node installs and live coverage.
 
 ## Task Design Health Assessment Implementation Check
 
-Bug Fix / Shared Structure Looseness / Refactor Needed Now, matched. The reproduction lost the channel at the bare string return. All strategies and both installers now return NewestVersionReading; a single generation-guarded checkNewest replaces both comparison blocks. Foreground sign-in still proceeds independently. Design impact: N/A.
+Bug Fix / Shared Structure Looseness / Refactor Needed Now, matched. The reproduction lost the channel at the bare string return. All strategies and both installers now return NewestVersionReading; a single generation-guarded checkNewest replaces both comparison blocks. Foreground sign-in still proceeds independently. The explicit switch and Update share the same vendor command runner and verification rule. No further design impact.
 
 ## Legacy / Compatibility Removal Check
 
-- Self-review: compared changed owners and consumers with DS-001/002. Read both success/failure paths, sign-in timing, clearing, generation checks, update argv, notification inputs, node registry reads, GraphQL nullability, generated diff and page states. Only the strategy knows the channel rules. The query carries the four display fields; the service never passes them to an installer action.
-- No compatibility union, adapter, retained duplicate or dead item in scope. No new unrelated dead code finding. Shared structures remain tight. Checked exported declarations against production references. Shared principles reapplied; no deviation. Largest hand-written production file: status service 462 nonblank lines, largest production delta 54 lines. Generated GraphQL refreshed by the existing generator; no manual edits.
+- Self-review against SR-004: traced success, failure, stale reads, refresh, absent offer, active agents, sign-in, exact argv, notification and automatic inputs, node registry reads, GraphQL nullability and inputs, generated diff, localized page states and keyboard actions. Only the Grok strategy names the target channel. The mutation takes runtime kind only; no executable, version, flags, channel or command from the client.
+- Removed the temporary infoUrl, vendor link and manual-only local copy. No compatibility union, adapter, parallel service or obsolete display path. Export/use search found the unused AgentRuntimesState alias; removed it. No unrelated dead code finding. Rechecked project design principles and file sizes: largest authored production file 477 nonblank lines (status service); largest authored production delta 74 lines against base. Generated GraphQL refreshed by the existing generator; no manual edits.
 
 ## Persisted Data Transition Check
 
-Not Affected ([decision](design-spec.md#persisted-data--state-transition-decision)). In memory only; no DTO persistence, schema migration or fallback.
+Not Affected ([decision](design-spec.md#persisted-data--state-transition-decision)). In memory only; no AutoByteus persistence, schema migration or fallback. Only Grok's own explicit command changes its installation.
 
 ## Environment Or Dependency Notes
 
-Darwin arm64, Node 22.23.1, pnpm 10.28.2 at workspace root, 2026-12-20. Frozen install, server prebuild and Nuxt prepare. The first collection attempts before full setup lacked axios, then the Prisma client; workspace install and Prisma generation fixed setup before IMP-01. Codegen used codegen:local --schema-file with buildGraphqlSchema and the same printSchema as the architecture check. No running app required.
+Darwin arm64, Node 22.23.1, pnpm 10.28.2 at workspace root (preview logged 10.28.1 under web), 2026-12-20. Frozen install, server prebuild and Nuxt prepare. The first collection attempts before full setup lacked axios, then the Prisma client; workspace install and Prisma generation fixed setup before IMP-01. Codegen used codegen:local --schema-file with buildGraphqlSchema and the same printSchema as the architecture check. No running app required.
 Checks marked clean used a fresh temporary HOME/TMPDIR and env -i with PATH and Corepack cache only (plus explicit test flags). No account, private artifact, installed runtime, vendor call, live app, paid call, release or deployment. Test fixtures never need real credentials.
 
 ## Test Impact Plan
+
+### IR-002 change plan (SR-003/004, before editing d29fddc2ee)
+
+Retain group selection below. Cross-cuts 3, 5 and 7 also cover the Switch operation, button and fake, and the unreachable Settings mutation list for the mobile demo (build-release, ios-app, web-shell). Searched all catalog files with rg -l for infoUrl, newerChannel, switchCommand, removed About texts, AgentRuntime{Operation,Installer,StatusService,NodeInstalls,Row,NewerChannel}, UserInstalls, useAgentRuntimes, manager, presentation, mutations, queries, catalogs, CLI, Grok strategy, previous-version/update actions and guard helpers, unreachable-operations (39 hits, only mobileBuildChecks additional to the 107 below). No new catalog folder needed. Self-review search: rg AgentRuntimesState across the repository (excluding tickets) found just the unused type export; Stale / Remove, no test reads it.
+
+| Case | Group | Decision | AC | Reason |
+| --- | --- | --- | --- | --- |
+| agent-runtime-strategies and status fixtures, agent-runtimes-resolver and fake-node-installer | runtime-management | Needs Update | 001,008,011,013 | Server owns argument array, resolver derives command, new installer method |
+| AgentRuntimesManager manual-only assertions, local and remote | runtime-management | Replace | 001–002,009–010 | Short note and one-click switch locally, command remotely, remove link assertions |
+| Service, installer, resolver and page switch behavior | runtime-management | Add | 010–013 | User-only action, guard order, once, progress and announcement, unchanged-version failure, retry and re-check |
+| Automated check and ordinary update with alternate channel | runtime-management, updates | Add | 007,014 | Never run the switch through notifications or automation |
+| CLI fixture; downstream browser/GraphQL scenarios | runtime-management, #7 users | Needs Update | 001,009–013 | Script switch success and signed-out refusal, API/E2E owns executable journeys |
+| NotificationCenter.automation.spec.ts runtime fixture | updates | Needs Update | 008,014 | IMP-23 found missing channel and newerChannel in the typed Claude row. Set both null. Notification assertions remain valid. |
+| mobileBuildChecks, read-only cases, node rollback, other search hits and remaining previously selected cases | All above | Still Valid | 003–008,014 | Add unreachable demo operation to settings inventory, not demo behavior. No contract change to ordinary update, sign-in or node actions. |
+
+### IR-001
 
 Planned on e6d7042db2 before editing code. TEST-CATALOG.md → pnpm --silent test-catalog:files (all 65 group IDs; includes gated files).
 
@@ -99,7 +117,32 @@ Selection: IMP-01–13. The all-catalog search covered 3,660 files (107 path hit
 
 ## Checks Run
 
-Environment above. Exact command arguments appear in the named receipts under evidence/; the clean wrapper is equivalent to env -i PATH=… HOME=<temp> TMPDIR=<temp> COREPACK_HOME=<cache>. Raw logs and transient fixture scripts under /tmp/imp882-work/ on this machine. Only the recorded excerpts and synthetic preview images are needed. No base merge; base origin/personal d206c7f151. Server sources unchanged since 3f675ad8ea, UI and generated code unchanged since 552ad1183f.
+Environment above. Exact command arguments appear in the named receipts under evidence/; the clean wrapper is equivalent to env -i PATH=… HOME=<temp> TMPDIR=<temp> COREPACK_HOME=<cache>. Raw logs and transient fixture scripts under /tmp/imp882-work/ir2/ on this machine. Only the recorded excerpts and synthetic preview images are needed. No base merge; base origin/personal d206c7f151.
+
+### IR-002 — current
+
+The server is unchanged since 4a6e341e42. After the UI tests the only web changes were documentation, an unused type deletion (no callers) and the separate notification test fixture. IMP-26 checks all web types after both edits; IMP-27 replaces the notification portion of IMP-16. No baseline file changed. 181 automated tests across IMP-15/16/17/19 with IMP-27 counted in place of its original 11. No downstream suites counted here.
+
+| ID | Command / steps | Commit | Code and criteria | Result | Receipt and marker |
+| --- | --- | --- | --- | --- | --- |
+| IMP-14 | Clean server Vitest, status service -t "switches only on request" | d29fddc2ee + reproduction | AC-011 | Fail (expected red) | IMP-14-switch-red.txt: service.startSwitchChannel is not a function |
+| IMP-15 | Clean server Vitest, nine files per receipt, one worker | 4a6e341e42 | Strategies, installers, foreground/background, resolver, rollback, automation, fake disposal; AC-001–008,011–014 | Pass | IMP-15-server.txt: 130 passed |
+| IMP-16 | Clean web test:nuxt manager, read-only composable, catalogs, notification center, one worker | 3a078f9e85 | Row, updates, state changes, remote copy, locales AC-001–005,008–014 | Pass | IMP-16-page.txt: 42 passed; see IMP-27 |
+| IMP-17 | Clean server Vitest web-generated-graphql-current | abeb3fc266 | Generated schema and client | Pass | IMP-17-graphql.txt: 1 passed |
+| IMP-18 | Web guard:web-boundary, guard:localization-boundary, audit:localization-literals (clean) | abeb3fc266 | UI boundaries and AC-010 | Pass | IMP-18-web-guards.txt: both Passed; zero unresolved findings |
+| IMP-19 | Clean NUXT_TEST=true web Vitest mobileBuildChecks.spec.ts | abeb3fc266 | Source operation coverage, including mutation inventory; not demo build | Pass | IMP-19-demo.txt: 8 passed |
+| IMP-20 | Headless Chrome component preview and interactions below | abeb3fc266 | AC-001,002,009–013 | Pass | IMP-20-render.txt: one Switch, distinct Update, exact remote selection, blocked key; ten IMP-20-*.png screenshots |
+| IMP-21 | Run fake switch in throwaway HOME twice; inspect exit and version check | abeb3fc266 | CLI fixture AC-011,012 | Pass | IMP-21-switch-fake.txt: refusal 1, retry 0, 1.0.116 → 2.0.25, channel absent |
+| IMP-22 | Clean pnpm -C autobyteus-server-ts typecheck | 5544672581 | Server source, consumers, tests | Pass | IMP-22-server-types.txt: 0 production; test baseline matched (848 in 275 files) |
+| IMP-23 | Clean pnpm -C autobyteus-web typecheck (IMP-10 resumed) | 5544672581 | All four web projects | Fail, corrected at 05c0f679f7 | IMP-23-web-types.txt: TS2739 in NotificationCenter.automation.spec.ts; added the two null fields to Claude fixture |
+| IMP-24 | pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py | 5544672581 | Test map, source tree; no new paths in later fixture edit | Pass | IMP-24-project.txt: 3,660 test files; all exit=0 |
+| IMP-25 | pnpm check:module-cycles --ticket | 5544672581 | Committed sources; later fixture edit has no changes to imports | Pass | IMP-25-cycles.txt: 0 new reciprocal folder pairs, no finding |
+| IMP-26 | Clean pnpm -C autobyteus-web typecheck | 05c0f679f7 | All four web projects, including cross-package tests | Pass | IMP-26-web-types-fixed.txt: 0 production; test baseline matched (85 in 35 files) |
+| IMP-27 | Clean web test:nuxt NotificationCenter.automation.spec.ts --run --maxWorkers=1 | 05c0f679f7 | Corrected fixture; notification actions AC-008,014 | Pass | IMP-27-notifications.txt: 11 passed |
+
+### IR-001 — history
+
+See 9adfc722dd for the complete original handoff. Do not treat the manual-only UI, original schema or deferred typecheck below as current. IMP-02's runtime-version and available-agent-runtimes-service cases and IMP-11's source stub behavior were unchanged.
 
 | ID | Command / steps | Commit | Code and criteria | Result | Receipt and marker |
 | --- | --- | --- | --- | --- | --- |
@@ -119,15 +162,15 @@ Environment above. Exact command arguments appear in the named receipts under ev
 
 ## Frontend Rendered-Result Check
 
-Inspected the adjacent status, install link, sign-in hints and action controls against the normative UI table in SR-001. Used a single-component Settings page fixture in headless Chrome (TESTING.md fixture-page approach, not the full app probe). Vite with project Vue plugin, actual Manager, Row, composable, locale catalogs, icons and Tailwind, synthetic Apollo and node stores. Browser networking blocked; the external link was inspected, not followed.
+Inspected against the normative UI table in SR-003. Vite component fixture in isolated headless Chrome with the real Manager, Row, composable, project Vue plugin, locale catalogs, icons and Tailwind. Mocked Apollo and window/node stores, external network intercepted. IMP-20 records actions and visible text. Not the full browser probe or a packaged desktop.
 
-- Own window: 1152 px current, 980 px with own update too. Compared to a channel-less row. The neutral note stays under the status and the only update target is 1.x. Clicked Update and verified the normal UpdateAgentRuntime mutation.
-- Remote: 390 px English and 360 px Chinese, stacked. Long executable override wraps, link focus ring visible via Tab, triple-click selection matches full command at all widths. Check again hides the previous note and disables itself while checking.
-- No visual defect requiring further changes. Temporary preview setup needed a synthetic origin for locale storage and fresh responses on each poll, not changes to the product. Not a verification of native or packaged rendering.
+- Desktop local, English (1152 px) and Chinese (375 px): compared status, note and actions with adjacent controls. No extra link, dialog or command by the button. Tab focused Switch. Enter sent one switch, displayed progress with the command and latest line, then a refusal with unchanged version and the vendor's message. Clicked retry. Success announced both versions; the refreshed row no longer offered Switch.
+- 980 px: ordinary Update remained distinct and sent its own mutation. At 1100 px with agents running, the reason was visible and Enter on the blocked button sent nothing.
+- Remote 390 px English and 360 px Chinese: no button. Selected the exact text of the command; even the long executable wrapped within the row. No visual or interaction defect required another iteration.
 
 ## Downstream Coverage Hints And Executable Validation Still Required
 
-- **Outstanding gate:** pnpm -C autobyteus-web typecheck. Shared machine load remained over the TESTING.md limit at final checks. IMP-13 is a narrow alternative, not a pass for this gate.
-- API/E2E owns scripted GraphQL (including updating the harness selection/type for its assertions), end-to-end page/phone coverage, broader selected and others groups, demo build and applicable fresh-start checks for generated/**. No integrated server, mobile build, packaged app or API/E2E run here.
+- API/E2E owns scripted GraphQL (update the harness selection/type and mutation for its assertions), end-to-end page/phone coverage, broader selected and others groups, demo build and applicable fresh-start checks for generated/** including unsigned desktop build. No integrated server, mobile build, packaged app or API/E2E run here. IMP-26 closes the deferred Nuxt gate. Run the server prebuild when needed to regenerate untracked SDK dist outputs.
 - Set the fake's grok-channel file to stable or alpha **only with the vendor stub installed**; none or missing simulates no channel. Set grok-latest to control the own latest. Server installVendorSourceStub().answers.grok accepts status/body; GROK_UNIFIED_URL is in the recorded requests. The browser fixture uses sources.grok. Assert separate latestVersion and newerChannel, no extra GET on unnamed channel, own-only Update, and failure/recovery.
-- Real signed-out 1.x before/after and 2.x checks: use the probe and the design's isolation rules. Any real Grok and its server must use env -i and fresh test-owned homes, paths and data. Never use the founder's installs, account, private screenshots, running app or ~/.grok. No paid calls, release or deployment. No real switch requested.
+- Scripted grok-switch defaults to refusal; succeed moves the current/latest version to grok-unified-version (default 2.0.25) and clears the named channel. To assert progress, set grok-switch-finish to wait before starting a success and then write complete. Assert one switch command on explicit action, no automatic switch.
+- Real signed-out 1.x before/after, refusal and 2.x checks: use the probe and the design's isolation rules. Any real Grok and its server must use env -i and fresh test-owned homes, paths and data. Never use the founder's installs, account, private screenshots, running app or ~/.grok. No signed-in switch, paid calls, release or deployment.

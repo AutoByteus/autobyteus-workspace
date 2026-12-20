@@ -1,0 +1,7 @@
+IMP-21 Sun Dec 20 05:33:07 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 abeb3fc266
+bash /tmp/imp882-work/ir2/clean bash /tmp/imp882-work/ir2/switch-fake
+scripted refusal 1 can't switch to the unified channel: unknown channel "unified". If this is unexpected, sign in with `grok login` and try again.
+retry 0 1.0.116 => 2.0.25 channel absent
+exit=0
+
+Link only the scripted CLI under throwaway HOME. Set stable, 1.0.116, run update --channel unified with default refusal, confirm check unchanged; set grok-switch=succeed, repeat, assert current, latest and no channel.

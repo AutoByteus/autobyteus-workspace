@@ -1,0 +1,16 @@
+IMP-15 Sun Dec 20 05:29:03 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4a6e341e42
+bash /tmp/imp882-work/ir2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts tests/unit/runtime-management/agent-runtimes/user-installs.test.ts tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts --no-watch --maxWorkers=1
+[excerpt]
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (32 tests) 72ms
+✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (27 tests) 18897ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (38 tests) 2543ms
+✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 356ms
+✓ tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts (2 tests) 125ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (10 tests) 23ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (10 tests) 19ms
+✓ tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts (6 tests) 15ms
+✓ tests/unit/runtime-management/agent-runtimes/user-installs.test.ts (3 tests) 4ms
+Test Files  9 passed (9)
+Tests  130 passed (130)
+Duration  30.34s (transform 3.07s, setup 372ms, import 6.74s, tests 22.06s, environment 0ms)
+exit=0
