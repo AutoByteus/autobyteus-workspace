@@ -1,0 +1,89 @@
+API-07a Sun Dec 20 05:45:56 UTC 2026 e256b0f2db Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache git clone --no-local --depth 1 --single-branch --no-tags /Users/normy/autobyteus_org/autobyteus-worktrees/grok-update-channels-882 /tmp/api882/clone
+exit=0
+API-07b Sun Dec 20 05:47:19 UTC 2026 e256b0f2db Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache bash /tmp/api882/fresh
+e256b0f2db4c778f70c82704efc6f40bb3c477b4
+set -eu
+cd /tmp/api882/clone
+git rev-parse HEAD
+git status --porcelain
+python3 scripts/check_repository_artifact_hygiene.py
+python3 scripts/check_licensing.py
+pnpm install --frozen-lockfile
+Repository artifact hygiene check passed.
+Done in 8.5s using pnpm v10.28.2
+exit=0
+Licensing and lockfile, fresh clone:
+Tracked files scanned: 126360
+Licensing is consistent.
+Tracked files scanned: 10034
+Lockfile is up to date, resolution step is skipped
+API-07c Sun Dec 20 05:47:33 UTC 2026 e256b0f2db Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache bash /tmp/api882/mac
+e256b0f2db4c778f70c82704efc6f40bb3c477b4
+set -eu
+cd /tmp/api882/clone
+git rev-parse HEAD
+ulimit -n 65536 || ulimit -n 10240 || true
+set -x
+(cd autobyteus-web && NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64)
+ENGINES_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path '*/@prisma/engines' | head -n1)"
+test -n "$ENGINES_DIR"
+echo "Prisma engines dir: $ENGINES_DIR"
+test -f "$ENGINES_DIR/schema-engine-darwin-arm64"
+CLIENT_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path '*/node_modules/.prisma/client' | head -n1)"
+test -n "$CLIENT_DIR"
+echo "Prisma client dir: $CLIENT_DIR"
+test -f "$CLIENT_DIR/libquery_engine-darwin-arm64.dylib.node"
+node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root autobyteus-web/resources/server \
+  --platform darwin \
+  --arch arm64
+APP_SERVER_ROOT="$(find autobyteus-web/electron-dist -path '*/AutoByteus.app/Contents/Resources/server' -type d -print -quit)"
+test -n "$APP_SERVER_ROOT"
+node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root "$APP_SERVER_ROOT" \
+  --platform darwin \
+  --arch arm64
+if [ "$(node -p 'process.platform')" = "darwin" ] && [ "$(node -p 'process.arch')" = "arm64" ]; then
+  APP_BUNDLE="${APP_SERVER_ROOT%/Contents/Resources/server}"
+  ELECTRON_RUN_AS_NODE=1 "$APP_BUNDLE/Contents/MacOS/AutoByteus" \
+    autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+    --server-root "$APP_SERVER_ROOT" \
+    --platform darwin \
+    --arch arm64 \
+    --spawn-probe
+else
+  echo "Skipping ARM64 Electron Node terminal spawn probe on host $(node -p 'process.platform + \"/\" + process.arch')"
+fi
+Observed:
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 45.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+ℹ vite v7.3.7 building client environment for production...
+ℹ vite v7.3.7 building ssr environment for production...
+ℹ vite v7.3.7 building client environment for production...
+ℹ vite v7.3.7 building ssr environment for production...
+vite v7.3.7 building client environment for production...
+vite v7.3.7 building client environment for production...
+  • packaging       platform=darwin arch=arm64 electron=42.11.16 appOutDir=electron-dist/mac-arm64
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.3.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.3.zip
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.3.dmg.blockmap
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.3.zip.blockmap
++ echo 'Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines'
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
++ echo 'Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client'
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
++ node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/resources/server --platform darwin --arch arm64
++ node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server --platform darwin --arch arm64
++ autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server --platfor
+[terminal-runtime] ok: node-pty spawn probe
+exit=0
+  • skipped macOS code signing  reason=identity explicitly is set to null

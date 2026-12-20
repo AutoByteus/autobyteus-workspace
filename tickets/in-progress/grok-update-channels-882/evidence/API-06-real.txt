@@ -1,0 +1,31 @@
+Prior base: d206c7f151 via git archive autobyteus-server-ts and web package.json, linked identical dependencies from 04a. Probe scripts install as probes/grok-channels-probe.sh in disposable env -i HOME; never use a real profile.
+API-06a Sun Dec 20 05:44:09 UTC 2026 e838c652e2 Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache pnpm -C /tmp/api882/base/autobyteus-server-ts build:full
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit=0
+06b setup stopped before HTTP: macOS symlink argv guard; 06c used canonical paths. HOME, TMPDIR, data, server CWD, owner credentials disposable; restricted PATH test node plus system only, auto-updater off. For each launch: node dist/app.js --host 127.0.0.1 --port <ephemeral> --data-dir <owned>; checkAgentRuntimes then poll agentRuntimes until checkedAt changes.
+API-06c Sun Dec 20 05:44:58 UTC 2026 e256b0f2db Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache python3 /tmp/api882/real.py stable unified
+2026-12-20T05:44:58.962225+00:00 stable https://x.ai/cli/install.sh
+2026-12-20T05:45:08.759060+00:00 grok 1.0.116 (d45bc0d81417)
+2026-12-20T05:45:09.631012+00:00 vendor own check {'currentVersion': '1.0.116', 'latestVersion': '1.0.116', 'updateAvailable': False, 'installer': 'internal', 'channel': 'stable', 'autoUpdate': None, 'error': None}
+2026-12-20T05:45:09.631820+00:00 base-stable /private/tmp/api882/base/autobyteus-server-ts http://127.0.0.1:52627
+2026-12-20T05:45:13.000141+00:00 base-stable {'runtimeKind': 'grok_build', 'installedVersion': '1.0.116', 'checkedAt': '2026-12-20T05:45:12.882Z', 'account': {'state': 'SIGNED_OUT'}, 'updates': {'state': 'UP_TO_DATE', 'latestVersion': '1.0.116'}, 'operation': None}
+2026-12-20T05:45:13.002721+00:00 base schema {'__type': {'fields': [{'name': 'state'}, {'name': 'latestVersion'}]}}
+2026-12-20T05:45:13.078710+00:00 server stopped 0
+2026-12-20T05:45:13.079572+00:00 head-stable /Users/normy/autobyteus_org/autobyteus-worktrees/grok-update-channels-882/autobyteus-server-ts http://127.0.0.1:52658
+2026-12-20T05:45:16.723655+00:00 head-stable {'runtimeKind': 'grok_build', 'installedVersion': '1.0.116', 'checkedAt': '2026-12-20T05:45:16.565Z', 'account': {'state': 'SIGNED_OUT'}, 'updates': {'state': 'UP_TO_DATE', 'latestVersion': '1.0.116', 'channel': 'stable', 'newerChannel': {'channel': 'unified', 'version': '2.0.25', 'switchCommand': '/private/tmp/api882/tmp0r_qnlg0/stable/.grok/bin/grok update --channel unified'}}, 'operation': None}
+2026-12-20T05:45:16.723950+00:00 explicit switchAgentRuntimeChannel once, no account
+2026-12-20T05:45:18.278305+00:00 after refusal recheck {'runtimeKind': 'grok_build', 'installedVersion': '1.0.116', 'checkedAt': '2026-12-20T05:45:18.014Z', 'account': {'state': 'SIGNED_OUT'}, 'updates': {'state': 'UP_TO_DATE', 'latestVersion': '1.0.116', 'channel': 'stable', 'newerChannel': {'channel': 'unified', 'version': '2.0.25', 'switchCommand': '/private/tmp/api882/tmp0r_qnlg0/stable/.grok/bin/grok update --channel unified'}}, 'operation': {'kind': 'SWITCH_CHANNEL', 'state': 'FAILED', 'fromVersion': '1.0.116', 'toVersion': None, 'command': 'grok update --channel unified', 'error': 'Error: can\'t switch to the unified channel: unknown channel "unified". If this is unexpected, sign in with `grok login` and try again.'}}
+2026-12-20T05:45:18.340641+00:00 verified after refusal grok 1.0.116 (d45bc0d81417) [stable]
+2026-12-20T05:45:18.416631+00:00 server stopped 0
+2026-12-20T05:45:18.417116+00:00 unified https://x.ai/cli/unified/install.sh
+2026-12-20T05:45:43.845187+00:00 grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+2026-12-20T05:45:44.338871+00:00 vendor own check {'currentVersion': '2.0.25', 'installedVersion': '2.0.25', 'latestVersion': '2.0.25', 'updateAvailable': False}
+2026-12-20T05:45:44.341103+00:00 head-unified /Users/normy/autobyteus_org/autobyteus-worktrees/grok-update-channels-882/autobyteus-server-ts http://127.0.0.1:52763
+2026-12-20T05:45:47.207476+00:00 head-unified {'runtimeKind': 'grok_build', 'installedVersion': '2.0.25', 'checkedAt': '2026-12-20T05:45:47.098Z', 'account': {'state': 'SIGNED_OUT'}, 'updates': {'state': 'UP_TO_DATE', 'latestVersion': '2.0.25', 'channel': None, 'newerChannel': None}, 'operation': None}
+2026-12-20T05:45:47.283573+00:00 server stopped 0
+2026-12-20T05:45:47.434625+00:00 removed owned installs, homes, data
+exit=0

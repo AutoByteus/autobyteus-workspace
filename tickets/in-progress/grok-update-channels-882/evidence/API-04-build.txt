@@ -1,0 +1,23 @@
+API-04a Sun Dec 20 05:39:57 UTC 2026 c647ce605e Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache pnpm -C autobyteus-server-ts build
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit=0
+API-04b Sun Dec 20 05:40:35 UTC 2026 c647ce605e Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache bash autobyteus-ios/scripts/prepare-demo-web.sh --build
+ℹ ✓ built in 24.18s
+✔ Client built in 24186ms
+ℹ ✓ built in 9ms
+✔ Server built in 45ms
+The demo answers all 283 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/grok-update-channels-882/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /Users/normy/autobyteus_org/autobyteus-worktrees/grok-update-channels-882/autobyteus-ios/DemoWeb ( 13M).
+exit=0
+API-04c Sun Dec 20 05:55:44 UTC 2026 e256b0f2db Darwin arm64 node v22.23.1 pnpm 10.28.2
+env -i PATH=system HOME=/tmp/api882/home TMPDIR=/tmp/api882/tmp COREPACK_HOME=cache pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.8s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 33.6s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+exit=0

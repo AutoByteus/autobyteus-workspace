@@ -1,0 +1,46 @@
+# API/E2E test progress
+|UTC 2026-12-20|Case|Event|Result|Note|
+|---|---|---|---|---|
+|05:20:23|API-01|Started||Confirm IR-001 results|
+|05:20:34|API-01|Completed|Pass|3f675ad8ea server, 552ad1183f web, d84bb0d968 checks; no product delta|
+|05:20:34|API-03|Started||Durable scripted HTTP and browser cases|
+|05:23:17|API-04|Started||Assess build and typecheck capacity per TESTING.md|
+|05:23:17|API-04|Checkpoint||Above limit since IMP-10; request decision while narrowing cases|
+|05:23:56|API-03|Checkpoint||Restored copies of IR-001 SDK builds; running focused GraphQL AR-882|
+|05:24:50|API-03|Checkpoint||Paused by Solution Designer for SR-003. Terminated focused vitest process group 84618 during startup; exit 143; no outcome.|
+|05:24:50|API-04|Checkpoint||No substitute evidence accepted. All heavy checks held for SR-003 and load ≤20.|
+|05:39:57|API-04|Checkpoint||Resumed on IR-002 c647ce605e; 9.40 load, no other heavy run. Start current server build.|
+|05:40:35|API-01b|Started||Compare IR-002 evidence|
+|05:40:35|API-01b|Completed|Pass|IR-002 supersedes 01; IMP-23 corrected by 26/27|
+|05:40:35|API-04|Checkpoint|Pass|Current server built; sanitized bootstrap passed. Start demo.|
+|05:41:17|API-04|Checkpoint|Pass|Demo 283 operations; await typecheck after HTTP test changes|
+|05:41:17|API-03|Checkpoint||Run scripted HTTP suite after adding channel and switch case|
+|05:41:52|API-05|Started||Extend real Nuxt two-node journey, localized remote note and local refusal/retry|
+|05:41:58|API-03|Checkpoint|Pass|15 HTTP tests including explicit switch, refusal and ordinary Update|
+|05:41:58|API-05|Checkpoint||Run against 04a and local Nuxt|
+|05:42:27|API-06|Started||Prepare base and current disposable servers, signed-out CLI installs only|
+|05:43:07|API-02|Started||Catalog, cycles, others and project checks|
+|05:43:55|API-02|Checkpoint|Pass|Catalog, ticket cycles, 116 script and 4 core tests passed|
+|05:44:09|API-06|Checkpoint||Base from git archive d206c7f151 server + web package.json; unchanged installed dependencies (symlink) and Prisma from 04a|
+|05:44:33|API-05|Checkpoint||05a cases passed except ARP-10 opened special socket as a file, harness only. Fix traversal; repeat entire probe.|
+|05:44:58|API-06|Checkpoint||06a base built, 06b base did not start: app.ts argv guard vs macOS /tmp symlink. Resolve /private/tmp, new homes.|
+|05:45:27|API-06|Checkpoint|Pass|Signed out 1.0.116 base has no fields; current names stable and offers 2.0.25 unified.|
+|05:45:56|API-06|Completed|Pass|All three processes stopped and disposable installations removed; signed-out only|
+|05:45:56|API-07|Started||Fresh macOS ARM64 unsigned local release workflow|
+|05:47:58|API-07|Checkpoint|Pass|Clone and frozen install passed, local unsigned ARM64 packaging now running|
+|05:49:21|API-07|Checkpoint|Pass|ARM64 fresh typecheck: zero production errors, baseline 85 test errors unchanged, continuing packaging|
+|05:53:33|API-05|Checkpoint||Repeat two-node probe on e256b0f2db|
+|05:53:41|API-07|Completed|Pass|Frozen clean install, macOS ARM64 only; CI signing and other platforms not tested, no publication.|
+|05:55:44|API-04|Checkpoint||Server test baseline after durable additions|
+|05:56:04|API-05|Checkpoint||05b all actions passed; summary incorrectly counted captured result text as a verdict. Rename evidence key, rerun.|
+|05:56:35|API-04|Completed|Pass|Current server + shared packages and mobile demo; baseline checked after durable additions|
+|05:56:59|API-05|Checkpoint||05c all cases rerun after metadata only commit 3487477c00.|
+|05:58:41|API-03|Checkpoint||Brief Studio for running agents. Reuse 04a and 04b server and frontend SDK builds.|
+|05:58:55|API-05|Completed|Pass|05a scanner, 05b evidence naming fixed; 05c 12 passed. ARP-08 Linux headless only N/A. Zero browser errors or secret hits.|
+|05:58:55|API-03|Checkpoint|Pass|Brief Studio packed, integration test prerequisites present. Run shared scripted regressions.|
+|06:00:45|API-07|Checkpoint||SR-005 documentation-only; carry AC-015/016 to Delivery after merge. No change to pre-merge checks.|
+|06:01:07|API-02|Checkpoint||Server and web others, conversation-order|
+|06:01:18|API-03|Completed|Pass|AR-882 own update, optional failure, retry and busy refusals; fake sources installed, no vendor network|
+|06:02:00|API-02|Checkpoint|Pass|117 server others passed; web regressions starting.|
+|06:03:10|API-02|Checkpoint|Pass|18 web others passed. Conversation-order in progress.|
+|06:05:14|API-02|Completed|Pass|Selected other checks; NAS-80 and native-input-history stale on base, excluded, not passed. Unrelated Vue and empty synthetic manifest warnings.|

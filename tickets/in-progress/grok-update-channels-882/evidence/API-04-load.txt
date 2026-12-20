@@ -1,0 +1,18 @@
+API-04 load check, Darwin arm64 9adfc722dd, uptime and active Node processes
+Sun Dec 20 05:23:17 UTC 2026
+ 6:23  up 3 days, 10:46, 7 users, load averages: 49.70 38.04 30.96
+TESTING.md 426–438: one-minute load >20; heavy jobs deferred. Prior 05:18 UTC see IMP-10.
+Subsequent heavy starts permitted once load allowed on SR-003/004. Sampled uptime from base build onward (2026-12-20 local).
+ 6:44  up 3 days, 11:07, 7 users, load averages: 16.08 18.95 23.41
+ 6:44  up 3 days, 11:07, 7 users, load averages: 12.95 17.99 22.94
+ 6:44  up 3 days, 11:08, 7 users, load averages: 11.65 17.28 22.54
+ 6:45  up 3 days, 11:09, 7 users, load averages: 8.44 15.33 21.45
+ 6:47  up 3 days, 11:10, 7 users, load averages: 8.29 13.04 19.89
+ 6:53  up 3 days, 11:16, 7 users, load averages: 8.65 9.68 15.78
+ 6:55  up 3 days, 11:18, 7 users, load averages: 6.43 8.34 14.37
+ 6:56  up 3 days, 11:19, 7 users, load averages: 14.07 10.75 14.95
+ 6:58  up 3 days, 11:21, 7 users, load averages: 9.84 9.92 14.00
+ 6:58  up 3 days, 11:21, 7 users, load averages: 9.84 9.92 14.00
+ 7:01  up 3 days, 11:24, 7 users, load averages: 8.70 9.51 13.19
+ 7:01  up 3 days, 11:24, 7 users, load averages: 7.60 9.13 12.92
+ 7:01  up 3 days, 11:25, 7 users, load averages: 7.51 9.02 12.79
