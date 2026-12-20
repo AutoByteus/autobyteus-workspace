@@ -1,4 +1,5 @@
-import { requireAcceptedInput } from "./application-run-errors.js";
+import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
+import { throwApplicationRunError } from "./application-run-errors.js";
 import { toPublicApplicationAgentBinding, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import {
   ApplicationAgentTargetError,
@@ -40,6 +41,7 @@ import type { TeamRunHistoryService } from "../../run-history/services/team-run-
 import type {
   ApplicationAgentExecution,
   ApplicationExecutionConversationRuns,
+  ApplicationExecutionInputDisposition,
   ApplicationExecutionMemoryLookup,
   ApplicationPublishedArtifactAccess,
   ResolvedApplicationAgentExecutionTarget,
@@ -64,6 +66,15 @@ export type ApplicationRunRemoval = Pick<AgentRunHistoryService, "deleteApplicat
   & Pick<TeamRunHistoryService, "deleteApplicationTeamRun">;
 
 const cloneBinding = (binding: ApplicationAgentBindingRecord): ApplicationAgentBindingRecord => structuredClone(binding);
+
+/** Initial and later inputs, for agents and Team members, share this boundary. */
+const requireAcceptedInput = async (runId: string, post: Promise<ApplicationExecutionInputDisposition>): Promise<void> => {
+  const result = await post.catch(throwApplicationRunError);
+  if (result.kind === "NOT_AVAILABLE") throw new Error(`Application runtime '${runId}' is not available.`);
+  if (result.kind === "REJECTED") {
+    throw new Error(applicationErrorText(result.message, result.keyProblem) ?? "Application runtime rejected the input.");
+  }
+};
 
 export class ApplicationOrchestrationHostService {
   constructor(
