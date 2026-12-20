@@ -5,7 +5,7 @@ import type {
   AgentToolMcpToolExecutionEvent,
 } from "./agent-tool-mcp-session.js";
 
-export type ExecuteAgentToolMcpCallInput = {
+type ExecuteAgentToolMcpCallInput = {
   session: AgentToolMcpSession;
   toolName: string;
   rawArguments: Record<string, unknown>;

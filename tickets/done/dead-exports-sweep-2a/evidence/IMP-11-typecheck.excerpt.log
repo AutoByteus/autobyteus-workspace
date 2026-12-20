@@ -1,0 +1,11 @@
+# IMP-11 | 863d1a9a0f | 2026-12-20T21:52:47Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-web typecheck
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+# Full local log /tmp/imp-143-cK8JCJ/IMP-11.log
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 80.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 42.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0

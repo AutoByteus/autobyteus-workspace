@@ -4,13 +4,13 @@ import {
   type AgentToolMcpOperationExecutionResult,
 } from "./agent-tool-mcp-adapter.js";
 
-export const createAgentToolsMcpSuccessOperationResult = (message: string): AgentOperationResult => ({
+const createAgentToolsMcpSuccessOperationResult = (message: string): AgentOperationResult => ({
   accepted: true,
   code: "success",
   message,
 });
 
-export const createAgentToolsMcpErrorOperationResult = (
+const createAgentToolsMcpErrorOperationResult = (
   message: string,
   code = "tool_execution_failed",
 ): AgentOperationResult => ({

@@ -1,0 +1,82 @@
+# IMP-00 | 27851dd432 | 2026-12-20T21:37:29Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# pnpm --silent test-catalog:files (all groups for lookup); git grep -nwF with 59 names + 7 deleted names over tracked code outside tickets and test-results
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+# Design step 1 checked against SD-01 flags and local refs. 59/59 confined to their declaring server file in S/src and S/tests.
+# Deleted names, before removal (server occurrences):
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts:14
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts:5
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts:6
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts:7
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts:26
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts:28
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-result-mapper.ts:25
+autobyteus-server-ts/src/config/desktop-embedded-node.ts:12
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts:74
+autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts:4
+autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts:16
+autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts:21
+autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts:22
+# The only test references are import + three calls in the one run-session-id test. Separate non-server names, not imports of these server exports:
+autobyteus-web/components/agents/AgentList.vue
+autobyteus-web/components/agentTeams/AgentTeamList.vue
+autobyteus-web/components/settings/FeaturedCatalogItemsCard.vue
+autobyteus-web/electron/logger.ts
+autobyteus-web/electron/server/serverRuntimeEnv.ts
+autobyteus-web/utils/catalog/featuredCatalogItems.ts
+autobyteus-web/utils/catalog/__tests__/llm-providers/featuredCatalogItems.spec.ts
+scripts/development/development-runtime.mjs
+test-support/live-e2e/test-runtime-bootstrap.mjs
+# Module paths: 279 test-tree hits; 98 unit/integration paths, 181 others retained (by layer):
+      4 app-data-migrations
+    170 e2e
+      3 fixtures
+      2 helpers
+      1 release
+      1 setup
+# Selected catalog groups and counts for SD-01-test-files.txt (98 paths):
+      1 acp-runtime
+      3 agent-definitions
+      4 agent-runs
+     16 agent-tools
+      1 app-catalog
+      6 app-runtime
+      1 autobyteus-runtime
+      3 claude-runtime
+      2 codex-runtime
+      2 collaboration
+      4 context-files
+      2 llm-providers
+      6 mcp-and-tool-lists
+      3 memory
+      1 migrations
+     11 node-access
+      1 orgs
+      1 others
+      5 projects
+      1 remote-collaboration
+      1 restart-resume
+      2 run-history
+     12 server-lifecycle
+      2 settings
+      1 token-usage
+      1 updates
+      1 user-files
+      4 workspaces
+# Local: /tmp/imp-143-cK8JCJ/local, SD-01-test-files.txt minus the API/WS group below. API/E2E: these 10 real API/WebSocket integration boundaries.
+tests/integration/agent/agent-status-websocket.integration.test.ts
+tests/integration/api/collaboration/team-communication-api.integration.test.ts
+tests/integration/api/rest/context-files/context-files.integration.test.ts
+tests/integration/api/rest/context-files/context-file-size-limits.integration.test.ts
+tests/integration/api/rest/context-files/draft-context-files-universal.integration.test.ts
+tests/integration/api/rest/context-files/upload-file.integration.test.ts
+tests/integration/api/rest/orgs/agent-org-context-files.integration.test.ts
+tests/integration/api/rest/restart-resume/workspace-content-after-restart.integration.test.ts
+tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts
+tests/integration/api/user-files/run-file-changes-api.integration.test.ts
+# Derivation and registry users retained:
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts:16:export const deriveAgentToolMcpRunSessionId = (
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session-registry.ts:13:  deriveAgentToolMcpRunSessionId,
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session-registry.ts:36:    const sessionId = deriveAgentToolMcpRunSessionId(owner.runId);
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session-registry.ts:67:    const current = this.sessions.get(sessionId as AgentToolMcpRunSessionId);
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session-registry.ts:80:    const session = this.sessions.get(sessionId as AgentToolMcpRunSessionId) ?? null;
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session-registry.ts:87:    return this.sessions.get(sessionId as AgentToolMcpRunSessionId) ?? null;

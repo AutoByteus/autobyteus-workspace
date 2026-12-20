@@ -1,0 +1,7 @@
+I=36b7702df1; S Vitest; excerpt, API-01 final harness, Team MCP lifecycle
+iso API-04 corepack pnpm -C autobyteus-server-ts exec vitest run tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+ ✓ tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts > supported Team Agent Tools MCP lifecycle integration > keeps a rejected member session active, deletes it before accepted Team stop, and restores the same route with fresh live state twice 235ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  8.41s (transform 5.15s, setup 287ms, import 6.93s, tests 235ms, environment 0ms)
+exit 0

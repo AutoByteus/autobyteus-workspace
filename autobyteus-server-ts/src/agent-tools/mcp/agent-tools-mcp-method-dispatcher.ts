@@ -12,11 +12,11 @@ import {
   type JsonRpcResponse,
 } from "./agent-tools-mcp-result-mapper.js";
 
-export type AgentToolsMcpDispatchResult =
+type AgentToolsMcpDispatchResult =
   | { kind: "json"; statusCode: number; body: JsonRpcResponse }
   | { kind: "empty"; statusCode: 202 };
 
-export type AgentToolsMcpMethodDispatchInput = {
+type AgentToolsMcpMethodDispatchInput = {
   payload: unknown;
   session: AgentToolMcpSession;
   protocolVersion: string;

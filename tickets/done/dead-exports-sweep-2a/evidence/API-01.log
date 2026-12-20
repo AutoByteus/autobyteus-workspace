@@ -1,0 +1,45 @@
+36b7702df1897e2281167100783c48113b8a9c8c
+No non-ticket delta after 863d1a9a0f; src/tests clean
+Server dist/app.js and Brief Studio importable-package present
+  10 /tmp/api143-5uy7y42F/api
+  88 /tmp/api143-5uy7y42F/local
+  98 total
+diff SD-01 vs IMP-07 file counts + IMP-00 API rows empty
+98
+#!/bin/bash
+set -eu
+d=$(dirname "$0")/$1; shift
+mkdir -p "$d"/{home,tmp,data,vite}
+exec env -i PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME="$d/home" TMPDIR="$d/tmp" COREPACK_HOME=/root/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 NO_COLOR=1 unshare -mn --propagation private bash -ec '
+ip link set lo up
+mount --bind "$1/data" autobyteus-server-ts/tests/.tmp
+mount --bind "$1/vite" autobyteus-server-ts/node_modules/.vite
+shift
+exec "$@"
+' iso "$d" "$@"
+RTNETLINK answers: Operation not permitted
+First setup probe failed before Vitest (network namespace lacked NET_ADMIN). Final harness:
+#!/bin/bash
+set -eu
+d=$(dirname "$0")/$1; shift
+mkdir -p "$d"/{home,tmp,data,vite}
+exec env -i PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME="$d/home" TMPDIR="$d/tmp" COREPACK_HOME=/root/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 NO_COLOR=1 unshare -Urnm --propagation private bash -ec '
+ip link set lo up
+mount --bind "$1/data" autobyteus-server-ts/tests/.tmp
+mount --bind "$1/vite" autobyteus-server-ts/node_modules/.vite
+shift
+exec "$@"
+' iso "$d" "$@"
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+tunl0@NONE       DOWN           0.0.0.0 <NOARP>
+gre0@NONE        DOWN           0.0.0.0 <NOARP>
+gretap0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+erspan0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+ip_vti0@NONE     DOWN           0.0.0.0 <NOARP>
+ip6_vti0@NONE    DOWN           :: <NOARP>
+sit0@NONE        DOWN           0.0.0.0 <NOARP>
+ip6tnl0@NONE     DOWN           :: <NOARP>
+ip6gre0@NONE     DOWN           :: <NOARP>
+v22.23.5
+10.28.2
+Linux aarch64

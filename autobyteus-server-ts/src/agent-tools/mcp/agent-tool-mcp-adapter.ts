@@ -35,7 +35,7 @@ export type AgentToolMcpToolAdapterExecuteInput = {
   rawArguments: Record<string, unknown>;
 };
 
-export type AgentToolMcpConfiguredMcpCollisionPolicy =
+type AgentToolMcpConfiguredMcpCollisionPolicy =
   | "protect_static_adapter"
   | "prefer_configured_mcp";
 

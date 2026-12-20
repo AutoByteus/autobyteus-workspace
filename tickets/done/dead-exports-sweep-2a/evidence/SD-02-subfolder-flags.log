@@ -1,0 +1,20 @@
+SD-02 (2026-12-20): flags in the subfolders of Round 32's three folders, on origin/personal b7bcceb1e8
+Tool: /tmp/rank-dead.py (same rules as /tmp/r30-dead.sh, one pass over S/src and S/tests, recursive). It reproduces Round 32's 73 root-level flags exactly.
+Why: /tmp/r30-dead.sh scans only <folder>/*.ts, so SR-002's sibling check of the credential-proxy subfolders scanned no file.
+
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-settings.ts ProviderRelaySettingsError
+TEST-ONLY src/credential-proxy/provider-relays/provider-relay-settings.ts parseRelayedNodeSettings
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-refusals.ts RelayReplyMarker
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-access.ts ProviderRelayRoute
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-access.ts RelayedRuntimeStatus
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relays.ts ProviderRelayStreamReaderKind
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relays.ts RelayCredentialSource
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relays.ts ProviderOriginMap
+TEST-ONLY src/credential-proxy/provider-relays/provider-relays.ts createProviderRelayTable
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts RelayedProviderCall
+UNUSED-EXPORT src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts ProviderRelayActivityRecord
+UNUSED-EXPORT src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts RelayedCallRequest
+UNUSED-EXPORT src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts RelayedCallReply
+UNUSED-EXPORT src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts ConfiguredMcpAgentToolSourceDiagnosticCode
+UNUSED-EXPORT src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts resolveExecutionAgentId
+UNUSED-EXPORT src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts ResolveConfiguredMcpAgentToolSourcesInput

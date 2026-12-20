@@ -14,7 +14,7 @@ export const warnOnce = (message: string): void => {
 };
 
 /** An integration's ID: its folder name (the manifest contract). */
-export const INTEGRATION_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
+const INTEGRATION_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
 /** A prerequisite is a tool name checked on `PATH`, never a path or a command line. */
 const TOOL_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._+-]*$/;
 const MANIFEST_FIELDS = new Set(["name", "description", "token", "prerequisites"]);

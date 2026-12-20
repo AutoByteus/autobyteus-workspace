@@ -2,7 +2,7 @@ export type HttpAccessLogMode = "off" | "errors" | "all";
 
 export type PinoLogLevel = "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";
 
-export type ScopedLogLevelOverride = {
+type ScopedLogLevelOverride = {
   scope: string;
   level: PinoLogLevel;
 };
@@ -62,7 +62,7 @@ const parsePinoLogLevel = (value: string | null | undefined): PinoLogLevel | nul
   }
 };
 
-export const resolvePinoLogLevel = (value: string | null | undefined): PinoLogLevel =>
+const resolvePinoLogLevel = (value: string | null | undefined): PinoLogLevel =>
   parsePinoLogLevel(value) ?? "info";
 
 const resolveHttpAccessLogMode = (value: string | null | undefined): HttpAccessLogMode => {
@@ -85,7 +85,7 @@ const normalizeScopeName = (value: string | null | undefined): string | null => 
   return normalized.replace(/\.+/g, ".").replace(/^\.+|\.+$/g, "");
 };
 
-export const parseScopedLogLevelOverrides = (
+const parseScopedLogLevelOverrides = (
   value: string | null | undefined,
 ): ScopedLogLevelOverride[] => {
   const normalized = normalizeOptionalString(value);

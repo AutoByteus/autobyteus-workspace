@@ -5,7 +5,7 @@ import type { RelayCredentialKind } from "./provider-relays/provider-relay-setti
 type RunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
 
 /** The provider relays a pass may call, each with the relay credential kind its calls declare. */
-export type GrantedProviderRelays = ReadonlyMap<string, RelayCredentialKind>;
+type GrantedProviderRelays = ReadonlyMap<string, RelayCredentialKind>;
 
 /** The run a pass belongs to, the integrations it was granted when it was prepared, and its provider relays. */
 export type RunPassHolder = Readonly<{
@@ -22,9 +22,9 @@ export type RunPassHolder = Readonly<{
  * The relayed node's own pass (C1 set): its shared processes (Codex app-servers, model discovery) call the relays
  * with it. It belongs to no run and holds no integration.
  */
-export type NodePassHolder = Readonly<{ kind: "node"; providerRelays: GrantedProviderRelays }>;
+type NodePassHolder = Readonly<{ kind: "node"; providerRelays: GrantedProviderRelays }>;
 
-export type PassHolder = RunPassHolder | NodePassHolder;
+type PassHolder = RunPassHolder | NodePassHolder;
 
 const newPass = (): string => `rp_${randomBytes(32).toString("base64url")}`;
 

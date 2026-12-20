@@ -7,7 +7,7 @@ export const DEFAULT_IMAGE_MODEL_IDENTIFIER = "gpt-image-1.5";
 export const DEFAULT_SPEECH_MODEL_IDENTIFIER = "gemini-3.8-flash-tts";
 export const DEFAULT_VIDEO_MODEL_IDENTIFIER = "gemini-omni-flash-preview";
 
-export const MEDIA_DEFAULT_MODEL_KINDS = [
+const MEDIA_DEFAULT_MODEL_KINDS = [
   "image_edit",
   "image_generation",
   "speech_generation",
@@ -16,7 +16,7 @@ export const MEDIA_DEFAULT_MODEL_KINDS = [
 
 export type MediaDefaultModelKind = (typeof MEDIA_DEFAULT_MODEL_KINDS)[number];
 
-export type MediaDefaultModelSetting = {
+type MediaDefaultModelSetting = {
   kind: MediaDefaultModelKind;
   settingKey: string;
   fallbackModelIdentifier: string;

@@ -16,7 +16,7 @@ import type { ApplicationAgentToolCapability } from "../../application-agent-too
 export const AGENT_TOOLS_MCP_SERVER_NAME = "autobyteus_agent_tools";
 export const AGENT_TOOLS_MCP_TRANSPORT = "streamable_http";
 
-export type AgentToolMcpTransport = typeof AGENT_TOOLS_MCP_TRANSPORT;
+type AgentToolMcpTransport = typeof AGENT_TOOLS_MCP_TRANSPORT;
 
 export type AgentToolMcpDescriptor = {
   name: typeof AGENT_TOOLS_MCP_SERVER_NAME;
@@ -58,13 +58,13 @@ export type AgentToolMcpSessionBaseExecutionCapabilities = Readonly<{
   applicationAgentTools: ApplicationAgentToolCapability | null;
 }>;
 
-export type AgentSessionExecutionCapabilities = Readonly<{
+type AgentSessionExecutionCapabilities = Readonly<{
   kind: "agent";
   publishedArtifactPublisher: PublishedArtifactPublisher;
   applicationAgentTools: ApplicationAgentToolCapability | null;
 }>;
 
-export type CollaborationMemberSessionExecutionCapabilities = Readonly<{
+type CollaborationMemberSessionExecutionCapabilities = Readonly<{
   kind: "collaboration_member";
   publishedArtifactPublisher: PublishedArtifactPublisher;
   applicationAgentTools: ApplicationAgentToolCapability | null;
@@ -113,7 +113,7 @@ export type AgentToolMcpSessionToolExposureRecord = Readonly<{
   configuredMcpToolSources?: readonly ConfiguredMcpAgentToolSource[];
 }>;
 
-export type AgentToolMcpSessionResolveFailureReason = "missing_session";
+type AgentToolMcpSessionResolveFailureReason = "missing_session";
 
 export type AgentToolMcpSessionResolveResult =
   | { ok: true; session: AgentToolMcpSession }

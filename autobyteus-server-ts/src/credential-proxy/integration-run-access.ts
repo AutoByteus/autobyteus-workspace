@@ -3,7 +3,7 @@ import type { IntegrationAccessRule } from "./integration-access-rule.js";
 import type { IntegrationCatalog } from "./integration-catalog.js";
 import type { RunPassRegistry } from "./run-pass-registry.js";
 
-export type IntegrationRunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
+type IntegrationRunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
 
 /**
  * The one entry point run backends use for integrations: which integrations a run may use, with which pass, and which
