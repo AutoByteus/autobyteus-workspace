@@ -632,7 +632,7 @@ The same key with a new value keeps its name and continues. On a relayed node th
 Two steps for review (DEC-007), each working by itself:
 
 1. **Keys.** `VaultEntries` out of the service; `OwnKeyrings`, migration, import; `KeyVault`, page API, `RunKeys`; settings moved; runtimes with API key (Codex, Claude, Grok, Antigravity) and the standalone host's proxy; key problem; web: Key Vault (API keys, Others), Agent Runtimes, narrow Settings, common layout. The live tests still use the test vault folder here: its opener (read-only or editable) builds the index from the folder's entries and the same settings with the migration's function; read-only keeps it in memory. This goes with the test vault in step 2.
-2. **Sharing.** `node-https`; gate; `VaultSharing`; client; `NodeKeyrings` connected; tab Sharing; then tests and launcher to the address, and the test vault code removed last. The live tests then need a sharing node: an isolated instance whose keys the implementer fills from the present test vault before the code that reads it goes.
+2. **Sharing.** `node-https`; gate; `VaultSharing`; client; `NodeKeyrings` connected; tab Sharing; then tests and launcher to the address, and the test vault code removed last. The build and its own checks use made-up keys only, also for sharing and for the test setup that reads a vault address. **Putting real keys into a sharing node for live tests is not part of the build (SR-031, DEC-042):** it is a separate step that needs the founder's word and runs from step 1's commit, which can still read the present test vault. So step 1 is a commit of its own, named in the implementation handoff, and the old reader can be removed without waiting. Until that step is done, live checks with real keys on step 2 are open, not passed.
 
 ## Key Tradeoffs
 
@@ -648,7 +648,7 @@ Two steps for review (DEC-007), each working by itself:
 | Antigravity with a tool call not proved (429); continuing one conversation after a change between sign-in and key not tried, also for Grok | API/E2E with a working key; a refusal to continue goes to the same session renewal |
 | Docker's published port, certificate on Windows | first checks of step 2 |
 | Overlap with autobyteus-219 | the Project Task Manager is told; the later merge adapts |
-| No release from `personal` before the Grok fix of autobyteus-882 | goes to delivery with the handoff |
+| Beta (REQ-022): the hold for the Grok 2.x fix of autobyteus-882 | lifted; the Project Task Manager, 2026-12-20: Grok checks passed, `v1.5.20-beta.4` shipped. The release guide's own checks still apply |
 | A second `AUTOBYTEUS_…_AUTH` value in an environment overrides the page | as for every server setting today; the page shows the effective value |
 
 ## Design Walk (Mandatory)

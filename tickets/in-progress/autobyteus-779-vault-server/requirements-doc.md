@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-029` (part 2; part 1 ended at its own SR-009)
+- Current solution revision ID: `SR-031` (part 2; part 1 ended at its own SR-009)
 - Package identifier: `autobyteus-779-vault-server`
 - Request / ticket: autobyteus-779 (Project Task Manager), reopened 2026-12-16; scope set by the founder in the Solution Designer's chat on 2026-12-18 and 2026-12-19
 - Requested by: the founder, directly; Task delegated by `/project_task_manager`
@@ -125,6 +125,7 @@ None.
 | REQ-019 | The tab Others lists, for each application, MCP server and integration of this node, every secret it has by the name its owner gives it, says whether a value is saved, and lets the owner save a new value. The value is never shown. Adding and removing stay where the owner is set up. A custom provider's key can be changed the same way in the tab API keys, where the provider is. | 019 | Must | See and change every secret in one place | Proofline declares two secret fields (F-27) | Founder; DEC-031 |
 | REQ-020 | On a narrow screen Settings shows one thing at a time. The settings menu is closed behind one slim bar that names the current page and opens the menu. In Key Vault, API keys and Others first show their list over the full width; choosing an entry opens it as its own page with Back to the list, also by the browser's or phone's own Back. Nothing scrolls inside something that scrolls. Wide windows stay as they are. | 020 | Must | Usable on a phone | At 390 × 760 the settings menu takes 288 px and the provider list another 288 px, each with its own scrolling, so the chosen provider starts at the lower edge (F-28) | Founder; DEC-033 |
 | REQ-021 | All settings pages except Local Tools, MCP Servers and Server Settings share one layout: the same start beside the menu and at the top, a white background, no frame around the whole page, one kind of title, the same buttons. Their content and functions stay. Local Tools, MCP Servers (with MCP Gateway and their forms) and the four pages of Server Settings keep the look they have in the app today; only a server opened from Key Vault → Others is scrolled to and marked, and the Web Search card moves from Basics to Key Vault. | 020 | Must | Settings looks like one product | Text starts between 0 and 261 px from the menu; pages differ in frame, width and background | Founder; DEC-035, DEC-036 |
+| REQ-022 | When the whole ticket is merged into `personal`, a beta is released that contains it, by `RELEASE.md`. Its notes say under "What you need to do" what users must do, for example update every node that shares keys or takes them from another node. No stable release. | All | Must | The founder wants to use it in a real build | N/A | Founder, 2026-12-20: "This ticket needs a beta release please write in the requirement" |
 
 ## Acceptance Criteria
 
@@ -150,6 +151,7 @@ None.
 | AC-019 | 019 | 019 | An application with two secret fields, one of them not set; an MCP server with two; GitHub; a custom provider. Save a new value for each | Each secret has its own named row; the owner uses the new value from its next use; the other values stay | A GitHub token or custom provider key that its service refuses is not saved | UI + check of the value each owner reads, with marker values; no value in any answer |
 | AC-020 | 020 | 020 | 390 × 844 and 360 × 640: open every settings page from the menu; in Key Vault open a provider and an entry of Others, change a value, go back by the bar and by the browser's Back; open a link to one provider | Each page starts right below the bar; one vertical scroll area per screen; Back leads to the list at the place it was left; nothing is wider than the screen | With the keyboard open the field being typed in stays visible; 768 px and wider: as before | UI, both languages |
 | AC-021 | 021 | 020 | Click through all settings pages from the menu, at 1512 × 859 and 390 px | Each starts at the same place on white, without a frame around the page; Local Tools, MCP Servers and Server Settings look as in today's app | Every function of each page works as before | UI, both languages; the existing tests of each page |
+| AC-022 | 022 | All | The ticket is merged and the release guide's checks pass | A published beta contains the merge, with its desktop files, Docker image and notes complete; an update from the beta before it keeps all saved keys | A check fails: no beta until it is solved; no stable in any case | Release report; the published beta |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -233,6 +235,8 @@ The Product Team's design, revision 20 (see UI requirements).
 | DEC-038 | Which key do a relayed node's runs and an agent's tools use? | REQ-003 fixes the key for a run | Fix it there too; take the key in use at each call | **A relayed node's calls take the relay node's key in use at each call, as today** (UC-018): the relay node does not know the runs of the other node, and nodes of different versions must work together. **Image, audio, video and web search tools take the key in use at each call:** each call stands alone, so accounts do not mix inside a conversation's model calls | Solution Designer | Decided 2026-12-20 |
 | DEC-039 | A stopped Codex conversation continues with another key or back with the sign-in | Codex refuses another provider for an existing conversation, and OpenAI refuses saved reasoning of another organization (F-32, F-33) | Refuse; let it fail; renew the Codex session | **Renew the session as for a lost one** (autobyteus-599): same run, the agent continues in a fresh Codex session and is told where its earlier conversation is. The other runtimes keep their session | Solution Designer | Decided 2026-12-20 |
 | DEC-040 | What does a run do after the provider refused its key? | The failed-turn card says "Update the key or choose another one … then continue" (accepted UI); a run that kept its key would fail again | Keep the refused key until the run stops; take the key in use at the next call | **Take the key in use now at the next call.** A refused key is of no use to keep, and "Continue" then does what the card says | Solution Designer | Decided 2026-12-20 |
+| DEC-041 | Is this ticket released? | Until now: no release without the founder's word | No release; beta; stable | **One beta after the whole ticket is merged** (both build steps). A stable still needs his word | Founder: "This ticket needs a beta release" | Decided 2026-12-20 |
+| DEC-042 | Where do live tests get real keys between the removal of the test vault folder and the day the founder's own node shares its keys? | The folder's reader goes away (REQ-013). His desktop can share only after it has this ticket's beta, and the beta's checks need real keys | Copy the test keys once into a separate test instance on this Mac, which shares them; the founder types them into it himself | **Recommended: the one-time copy**, after his word: on this Mac only, no value shown or logged, the present test vault unchanged, the instance removed when his own node has taken over | Founder (real keys) | `Needs user`, asked 2026-12-20; the build does not wait |
 | DEC-006 | What happens during an outage? | Runs stop or not | Stop at once; memory copy; disk copy | Memory copy up to 24 hours, never disk | Solution Designer | Decided |
 | DEC-007 | In what order is it built? | Reviewable size | One block; two steps | (1) Vault page, labelled keys, Antigravity; (2) sharing, connecting nodes, tests. One repository | Solution Designer | Decided |
 | DEC-008 | New repository | — | — | Not needed any more (DEC-004) | — | Closed |
@@ -261,6 +265,7 @@ The Product Team's design, revision 20 (see UI requirements).
 | 019 | 019 | 019 |
 | 020 | 020 | 020 |
 | 021 | 020 | 021 |
+| 022 | All | 022 |
 
 ## Architecture Phase Input
 

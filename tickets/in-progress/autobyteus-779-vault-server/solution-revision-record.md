@@ -302,3 +302,20 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 ### Architecture review passed (2026-12-20)
 
 - `ARCH-REV-003`, Pass, 10/10, for SR-029; no open finding. The reviewer handed the package to `/implementation_engineer`. `origin/personal` was then at `b2d014b1be`, 12 commits after this worktree's base.
+
+## SR-030 (2026-12-20): this ticket ends with a beta release
+
+- Trigger: the founder: "This ticket needs a beta release please write in the requirement".
+- Requirements: REQ-022, AC-022, DEC-041. His words are the approval. It replaces "no release without the founder's word" for one beta; a stable still needs his word.
+- Contract and design: unchanged, except the risk line on the release hold. The Grok 2.x fix of autobyteus-882 is merged (`7d95038b99`); whether the hold is lifted is checked by delivery before the tag.
+- Review impact: none; nothing in the software changes. `/implementation_engineer` is informed, so that the handoffs and `release-notes.md` carry it.
+
+### Release hold lifted (2026-12-20)
+
+- The Project Task Manager: the hold of autobyteus-882 on `personal` is lifted, Grok checks passed, `v1.5.20-beta.4` shipped; this authorizes no new release. The beta of this ticket rests on the founder's own word (REQ-022, DEC-041), after the whole ticket is merged.
+
+## SR-031 (2026-12-20): real keys for live tests are a separate step, not the implementer's
+
+- Trigger: `/implementation_engineer`: the design asked the implementer to fill a sharing node from the real test vault; the review's handoff forbids using that vault for implementation checks.
+- Design: the sequence of step 2 corrected. The build uses made-up keys only; step 1 becomes a commit of its own; filling a sharing node with real keys runs from that commit, only after the founder's word. Intended behavior, contract and owners unchanged; no new review round.
+- Requirements: DEC-042, `Needs user`, asked in the Solution Designer's chat.
