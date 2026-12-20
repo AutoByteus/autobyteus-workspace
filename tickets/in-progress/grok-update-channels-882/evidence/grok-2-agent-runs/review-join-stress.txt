@@ -1,0 +1,90 @@
+# Architecture review round 7 (ARCH-REV-007), 2026-12-20. Prototype of SR-017 (join-own-turn-prototype.patch on 908fa3303c) through the real AutoByteus server
+# Real Grok 1.0.48 (the oldest supported) and 2.0.25, local stand-in model, throwaway home, no account. Case K1: probes/grok-2-agent-runs/review-join-stress-case.ts
+# Milliseconds. >> and <<: what the session sends and gets answered. app: what the app receives. One label per uuid within a case
+
+## 2.0.25, K1: for 40 s of one long goal, bursts of 1 to 3 messages at random moments, 19 Stops at random moments, some with a message directly after Stop. Then the goal completes
+# sent = ran: every message reached Grok. rowsOutsideTheirTurn: message rows before their turn's start or after its end. slowStop: longest time from Stop to the turn's end, ms
+ 44166 RESULT {"sent":136,"ran":136,"rows":136,"rowsOutsideTheirTurn":0,"stops":19,"late":5,"slowStop":865,"open":0,"errors":0,"failed":0,"turns":52,"interrupted":19,"mostInOneTurn":20}
+
+## 2.0.25, K1, one moment: Stop with several messages in the turn, and a message 13 ms after Stop
+ 40085 USER sends ASK-134
+ 40087 >> session/prompt ASK-134
+ 40088    app: USER_MESSAGE U211  ASK-134
+ 40248 grok ended U213 end_turn
+ 40249 grok runs U214
+ 40249 << answer end_turn
+ 40337 USER presses Stop
+ 40337 >> session/cancel 
+ 40350 USER sends LATE-135
+ 40366 grok ended U214 cancelled
+ 40366 << answer cancelled
+ 40369 grok runs U215
+ 40369 >> session/cancel 
+ 40445 grok ended U215 cancelled
+ 40446 grok runs U216
+ 40446 >> session/cancel 
+ 40446 << answer cancelled
+ 40522 grok ended U216 cancelled
+ 40523 grok runs U217
+ 40523 >> session/cancel 
+
+## 1.0.48: a command ended, the user writes while Grok reacts to it
+    21 USER sends HOLD go
+    28 >> session/prompt HOLD go
+    37    app: TURN_STARTED U1 input 
+    37    app: USER_MESSAGE U1  HOLD go
+    37 grok runs U2
+   808 grok ended U2 end_turn
+   809 << answer end_turn
+   811    app: TURN_COMPLETED U1  
+  2421 grok runs task-completed-U3
+  2431    app: TURN_STARTED U4 provider 
+  2431    app: SYSTEM_TASK_NOTIFICATION U4  Background task "01a292d7-b2b5-7d72-b999-fd3bdef3f
+  2932 USER sends NEXT
+  2934 >> session/prompt NEXT
+  2936    app: USER_MESSAGE U4  NEXT
+  4919 grok ended task-completed-U3 end_turn
+  4919 grok runs U5
+  5189 grok ended U5 end_turn
+  5190 << answer end_turn
+  5191    app: TURN_COMPLETED U4  
+  5994 USER sends LATER
+  5996 >> session/prompt LATER
+  5997    app: TURN_STARTED U6 input 
+  5997    app: USER_MESSAGE U6  LATER
+  5997 grok runs U7
+  6242 grok ended U7 end_turn
+  6242 << answer end_turn
+  6243    app: TURN_COMPLETED U6  
+
+## 1.0.48: the same, then Stop, then another message
+    22 USER sends HOLD go
+    24 >> session/prompt HOLD go
+    27    app: TURN_STARTED U1 input 
+    27    app: USER_MESSAGE U1  HOLD go
+    31 grok runs U2
+   650 grok ended U2 end_turn
+   651 << answer end_turn
+   652    app: TURN_COMPLETED U1  
+  2423 grok runs task-completed-U3
+  2425    app: TURN_STARTED U4 provider 
+  2425    app: SYSTEM_TASK_NOTIFICATION U4  Background task "01a292d7-cd59-7221-9f6a-82f797c32
+  2926 USER sends NEXT
+  2928 >> session/prompt NEXT
+  2929    app: USER_MESSAGE U4  NEXT
+  3131 USER presses Stop
+  3132 >> session/cancel 
+  3134 grok ended task-completed-U3 cancelled
+  3135 grok runs U5
+  3135 >> session/cancel 
+  3135 grok ended U5 cancelled
+  3136 << answer cancelled
+  3141    app: TURN_INTERRUPTED U4  
+  4646 USER sends LATER
+  4649 >> session/prompt LATER
+  4652    app: TURN_STARTED U6 input 
+  4652    app: USER_MESSAGE U6  LATER
+  4652 grok runs U7
+  4917 grok ended U7 end_turn
+  4918 << answer end_turn
+  4919    app: TURN_COMPLETED U6  

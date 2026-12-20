@@ -5,18 +5,18 @@ under `autobyteus-server-ts/src/`.
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-010)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-017: AC-022 and DEC-018 changed, the rest as SR-010)
 - Upstream Investigation Notes: `investigation-notes.md`, sections Grok 2.x Agent Runs, The Official SDK
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-016), commit `908fa3303c`. Round 6 reviews only the difference to SR-015: the answer to AR-009. Everything else below stands from rounds 1 to 5
+- Reviewed Design Spec: `design-spec.md` (SR-017), commit `ac396eae43`. Round 7 reviews only the difference to SR-016: the answer to AR-010. Everything else below stands from rounds 1 to 6
 - Supplemental Task Artifacts Reviewed: `handoff.md`, `follow-ups.md`, `probes/grok-2-agent-runs/`, `evidence/grok-2-agent-runs/`, Case 61 in `docs/design-cases.md`
-- Relevant Solution Revision IDs: SR-006 to SR-016
+- Relevant Solution Revision IDs: SR-006 to SR-017
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-006`
-- Current Review Round: 6
-- Trigger: SR-016, for AR-009
-- Prior Review Round Reviewed: 5 (Fail)
-- Latest Authoritative Round: 6
+- Current Architecture Review Revision ID: `ARCH-REV-007`
+- Current Review Round: 7
+- Trigger: SR-017, for AR-010
+- Prior Review Round Reviewed: 6 (Fail)
+- Latest Authoritative Round: 7
 - Current-State Evidence Basis: the code at `03395ea0e8` (0 commits behind `origin/personal`, documents only since round 1); the recorded
   evidence; and my own runs of the real Grok 1.0.41, 1.0.48, 1.0.116 and 2.0.25 in a throwaway home under `env -i` with a local stand-in
   model, no account. Round 1: `evidence/grok-2-agent-runs/review-two-runs-2x.txt`, `review-restored-model.txt`. Round 2:
@@ -24,7 +24,8 @@ under `autobyteus-server-ts/src/`.
   Round 4: `usage-limits-signed-in-2x.txt`, the parser and its readers at `5e26a184d5`, and Grok 2.0.25's own `usage` command, signed out.
   Round 5: both `self-started-turns-*.txt` and my own runs, `review-self-started-names.txt` (probe `review-self-started-names.mjs`).
   Round 6: a prototype of SR-016 in a throwaway clone, run through the real AutoByteus server with real Grok 2.0.25: `review-goal-waiting-message.txt`,
-  `probes/grok-2-agent-runs/review-goal-waiting-message.patch`
+  `probes/grok-2-agent-runs/review-goal-waiting-message.patch`. Round 7: the designer's prototype of SR-017 with a stress case of mine, real Grok 1.0.48 and 2.0.25:
+  `review-join-stress.txt`, `probes/grok-2-agent-runs/review-join-stress-case.ts`
 
 ## Routing Classification Review
 
@@ -36,14 +37,14 @@ under `autobyteus-server-ts/src/`.
 
 ## Use Cases And Behavior Basis
 
-- Overall Basis Status: `Confirmed`. The approved behavior is clear. The design misses how a message gets to the agent while a goal runs (UC-018, AR-010)
+- Overall Basis Status: `Confirmed`. DEC-018 (a message joins the turn Grok runs by itself) is decided by the Solution Designer within REQ-012, with the user informed, and says what changes for the user: Stop now ends that message too. Claude and Codex runs work the same way
 - Approved requirements / intended behavior understood: agents run on Grok 2.x as on 1.x; a start counts only when our own tool server answered the tool list; tokens counted once; model and effort apply to new and restored runs, also after the user changed the model of a stopped run; Grok older than 1.0.48 is shown as too old; real Groks run in tests before the merge
 - Relevant existing behavior and evidence confirmed: yes, at the cited lines
 - Scope guardrail confirmed: yes. Out of scope: nodes that install Grok themselves (FU-001), the compaction label (FU-003), the price step (FU-004), the vendor's SDK (FU-005)
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
 - Remaining material ambiguity: none in the behavior. Of U-3 (the plan's usage answer) only the scale of `usedPercent` is open
-- Use cases missing from the design: none as a whole; within UC-018, the waiting message during a goal is there, but its step doesn't hold in AutoByteus
+- Use cases missing from the design: none
 - Statements about existing code the design relies on, opened at their lines: hold, among them "only Grok read them" (`model` and `reasoningEffort` of the launch request) and every "None" in the table of token usage readers. So do the new ones: every open names each model's efforts and default, on all three versions, and the app's model list is made from the same data
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Review Status | Required Action |
@@ -51,7 +52,7 @@ under `autobyteus-server-ts/src/`.
 | UC-013, 014 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-015, 016 | Changed, New | Pass | Pass | Pass | Confirmed | - |
 | UC-017 | Changed | Pass | Pass | Pass | Confirmed | - |
-| UC-018 | Changed | Pass, but for a message during a goal | Pass. Rounds 1 to 4 had accepted "prompt signals proven on 2.x" wrongly | DS-005: Pass. The waiting message's path into the run is missing | Wrong in one case | AR-010 |
+| UC-018 | Changed | Pass | Pass. Rounds 1 to 4 had accepted "prompt signals proven on 2.x" wrongly | Pass: DS-005, and DS-006 for a message during Grok's own turn | Confirmed | - |
 | UC-019 | Changed | Pass | Pass, signed-in numbers open (U-4) | Pass: DS-003 now reaches Settings and the Token Meter | Confirmed | - |
 | UC-020 | Changed | Pass | Pass, answer read from a signed-in 2.0.25; scale open (U-3) | Pass | Confirmed | - |
 | UC-021 | Changed | Pass | Pass | Pass | Confirmed | - |
@@ -86,6 +87,7 @@ under `autobyteus-server-ts/src/`.
 | `isUncountedCallsTurn` and the readers' table | Pass | Pass | Pass, for both kinds of run | Pass | Pass | Pass |
 | Grok turn record | Pass | Pass | Pass | Pass | Pass | Pass |
 | Grok's prompt signals: one identity, `startedByAgent`, `prompt_notice`, what a note shows | Pass | Pass: the uuid at the end, no list of kinds | Pass | Pass. I checked every start and end in the three evidence files with a script: each start finds its end. The client's prompt is a bare uuid on 1.0.48 too, and for `/compact` | Pass | Pass |
+| The prompts of one turn (`AcpTurnPrompts`): messages sent, run, answered; the prompt that runs; the next one | Pass | Pass: one per turn; the turn is over when every message is answered and no prompt of Grok's own runs | Pass | Pass: 136 messages and 19 Stops on 2.0.25, commands on 1.0.48 and 2.0.25 (`review-join-stress.txt`) | Pass | Pass |
 | Usage limits answer | Pass | Pass | Pass | Pass: recorded real answer. The scale is proven before the tag, with a return to design | Pass | Pass |
 
 ## Persisted-Data Transition Verdict
@@ -103,6 +105,7 @@ under `autobyteus-server-ts/src/`.
 | DS-003 | Return/Event | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-004 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-005 | Return/Event | Pass | Pass | Pass: the profile knows names and text, the session decides about turns | Pass | Pass | Pass | N/A | Pass. Its mapping is judged under Data Contract |
+| DS-006 | Primary | Pass | Pass | Pass: the backend says what it takes, `AgentRun` claims, the session sends | Pass | Pass | Pass | N/A | Pass |
 
 **The reopen (DS-001), checked with a real 2.x.** 2.x starts a background service, which the design mentions only for its start time. If it
 outlived the process, "the old process is gone before the new promise is taken" would be false. It does not: each Grok process has its
@@ -114,13 +117,14 @@ afterwards, and a reopen reads the list again. Two runs side by side keep their 
 | Boundary / Owner | Entry Point Is Clear? | Internals Stay Internal? | Bypass Risk Is Controlled? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Agent Tools MCP session authority | Pass | Pass | Pass | Pass | The launcher sees only the port; the read owner stays inside `MCP/` |
-| `AcpAgentSession` | Pass | Pass | Pass | Pass | The repeated `session/cancel` is rightly here: it follows from the turn, not from Grok's names |
+| `AcpAgentSession` | Pass | Pass | Pass | Pass | The repeated `session/cancel` is rightly here: it follows from the turn, not from Grok's names. `AcpTurnPrompts` stays inside the session; the backend asks only for the turn's origin |
 
 ## Existing Capability / Subsystem Reuse Verdict
 
 | Need / Concern | Existing Area Was Checked? | Decision Is Sound? | New Piece Is Justified? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Who has read the list | Pass | Pass | Pass | Pass | Streams hold open responses; a different fact |
+| A message into a running turn | Pass | Pass: `append_to_active_turn`, with `undeliveredRetryAsStart` and the input rows | N/A | Pass | `AgentRun` reads `inputCapabilities` at each claim (`agent-run.ts:364`), and nothing else reads it. So a getter is enough |
 | Setting a session option | Pass | Pass | N/A | Pass | The hook gets the whole open answer; DeepSeek Harness sends the same as today |
 
 ## Ownership Overlap Verdict
@@ -131,6 +135,7 @@ afterwards, and a reopen reads the list again. Two runs side by side keep their 
 | The model and the effort | `--model`, `--reasoning-effort` (`grok-build-launch-profile.ts:128-129`) and the session options | One owner: the session options | Pass. DeepSeek Harness's `runLaunch` reads neither field | - |
 | A Grok model's efforts and default | `buildReasoningSchema` (`grok-build-launch-profile.ts:48`) and the run's selection | One function, `grokBuildModelEfforts`, for both | Pass | - |
 | "Is there any usage?" | `TokenUsageAnalyticsView.vue:28` and `token-usage-analytics-aggregation-policy.ts:20` | One owner: the server's `NO_USAGE` | Pass. The page's query already reads `selectedCostQuality` | - |
+| When a turn is over | `ActivePrompt` and `PendingProviderPrompt` with two end rules (`acp-agent-session.ts`) | One rule in `AcpTurnPrompts` | Pass | - |
 | Turn tokens | Per call, turn total | Never both in a session | Pass | - |
 
 ## Dependency Graph Verdict
@@ -140,6 +145,8 @@ Module graph of the current code: `node scripts/module-cycles/check.mjs` in a th
 two new edges inside the existing group of 410 files. One is `grok-build-session-profile.ts -> grok-build-launch-profile.ts` (value): a run's
 profile reads its runtime's own module, as the Grok factory (`:6`) and DeepSeek Harness's profile do; accepted. The other is `acp-session-launcher.ts -> agent-tool-mcp-session-authority.ts`, type only. The launcher's
 own factory already has that edge, so the direction is the existing one. Accepted.
+
+SR-017 adds one file, `ACP/session/acp-turn-prompts.ts`. It imports two types the session already imports, and only the session imports it: no new edge between modules.
 
 The planned graph is explicit: Pass, but for that one edge, which the table does not name (AR-008, closed).
 
@@ -162,6 +169,7 @@ Each claim in the design about imports: Pass
 | `configSelection(selection, opened)`, `AcpRunLaunchRequest` | Pass | Pass | Pass | Low | Pass |
 | `AcpAgentSessionProfile` changes | Pass | Pass | Pass | Low | Pass |
 | `interpretSessionUpdate?(notification)`, `prompt_running.startedByAgent`, `prompt_notice` | Pass | Pass | Pass | Low: optional, no Grok word; DeepSeek Harness has neither | Pass |
+| `AcpAgentSession.joinTurn(turnId, prompt): boolean` | Pass | Pass | Pass: the turn it was claimed for | Low: false means nothing was sent | Pass |
 | `runAcpExtensionRequest(profile, methods, …)` | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: Pass
@@ -193,6 +201,7 @@ Each domain word keeps one meaning: Pass
 | File | Singular And Clear? | Matches The Intended Owner? | Re-Tightened? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `MCP/agent-tools-mcp-tool-list-reads.ts` | Pass | Pass | N/A | Pass | - |
+| `ACP/session/acp-turn-prompts.ts` | Pass | Pass | Pass: taken out of the session file | Pass | About 50 lines, no events, no sending |
 | All modified files listed | Pass | Pass | N/A | Pass | Room to watch: `tokenUsageMeterStore.ts` has 496 lines |
 
 ## Subsystem / Folder / File Placement Verdict
@@ -208,6 +217,7 @@ Each domain word keeps one meaning: Pass
 | `server_status` reading and all its types | Pass | Pass | Pass | Pass | No other user of `ACP_MCP_SERVER_UNAVAILABLE`. On 1.x an early answer becomes the 15 s failure; UC-017 allows it |
 | `--model`, `--reasoning-effort`, the two request fields, the help check | Pass | Pass | Pass | Pass | The two tests and the replaying fake are named |
 | Grok 1.0.41 to 1.0.47 | Pass | Pass | Pass | Pass | DEC-015; the row's text comes from the same constant |
+| Holding a message until Grok's own turn has ended | Pass | Pass | Not complete: three more texts state the old rule | Pass | AR-011 (Low) |
 | Dead code in the touched files | Pass | N/A | Pass | Pass | Identifier scan over the touched files: none found, the four app files included |
 
 ## Legacy / Backward-Compatibility Verdict
@@ -230,7 +240,7 @@ Each domain word keeps one meaning: Pass
 
 ## Design Walk Verdict
 
-Fail for one case of UC-018 (round 6, AR-010). The rest passes. Walked with the code in round 1: create, restore, reopen, a failed
+Pass. Walked with the code in round 1: create, restore, reopen, a failed
 reopen and its retry, a run ended while waiting, an unreachable tool server, an empty tool list, a relayed node, a stopped `/compact` as first
 turn after a restore, and DeepSeek Harness.
 
@@ -274,7 +284,24 @@ Round 5, turns that Grok starts itself, with the code of `acp-agent-session.ts` 
 | DeepSeek Harness | No signals, no hook | Yes |
 | A goal on 2.x: its turns, notes, ends, an empty turn, Stop | One identity per turn (SR-016). Seen with the prototype: every turn opened and ended | Yes |
 | Watched output (`/loop`) | Same rule; the note shows the title | Yes |
-| **A message sent while a goal runs** | It is held until the goal's turn ends. Then Grok's next turn usually opens first, and the message is held again | **No, AR-010** |
+| A message sent while a goal runs | Held in SR-016, see round 7 | Yes, with SR-017 |
+
+Round 7, a message during a turn Grok started itself, from `AgentRun.claimNext` to the answer, with the code and the prototype:
+
+| Case | Result with SR-017 | Holds? |
+| --- | --- | --- |
+| One message, or several in bursts, at random moments of a goal | Claimed as an append, sent at once, run in order. 136 of 136 ran, each shown inside its turn, and no turn stayed open | Yes |
+| The turn ends between claim and send | `joinTurn` refuses, `notInto` keeps the message out of that turn, the turn's end drains it into the next | Yes |
+| The message was claimed as a start, and Grok was faster | Refused as today; the next claim sees the running turn and joins it | Yes |
+| A message held during the user's own turn, 1.x hand-over | The batch opens Grok's turn; the message joins it. It waits for one turn at most | Yes |
+| Stop, with up to four messages in the turn, at random moments | One cancel per prompt; 19 of 19 turns ended, at the latest after 0.9 s | Yes |
+| A message directly after Stop | Not claimed while Stop runs, or refused by the session; it starts its own turn afterwards | Yes |
+| A refused message while Grok's prompt runs | The turn goes on and ends with Grok's prompt, as failed | Yes, by the rule. The prototype misses it in an input turn, see Residual Risks |
+| Permission during the message's prompt, idle timer, process end, close | The turn is `prompting` until it is over, so all work as in an input turn | Yes |
+| New tools of the run | Not with a joined message; the notice waits too (`tool-list-update-service.ts:131`) | Yes, as designed |
+| A skill notice or a teammate's message | The same admission, so it joins as well | Yes; the document says otherwise (AR-011) |
+| Grok 1.0.48 | Queues the message and runs it next, with and without Stop | Yes |
+| DeepSeek Harness, 1.x without a message | Over at the answer; over at the end of Grok's prompt | Yes, as today |
 
 ## Material Premise Validation
 
@@ -313,7 +340,7 @@ Round 5, turns that Grok starts itself, with the code of `acp-agent-session.ts` 
 - Support evidence: `review-goal-waiting-message.txt`. Grok starts the next goal turn mostly 4 to 7 ms after the end; our message needs 6 to 21 ms, on a nearly empty database
 - Lifecycle preconditions and consequence: at least two goal turns in a row. Of 17 messages sent in the middle of a goal, 10 missed at least one further turn and one missed 34. Nothing limits it
 - Reachability: `Reachable`
-- Review consequence: AR-010
+- Review consequence: AR-010, resolved in SR-017: the message no longer waits for the turn's end
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -323,7 +350,7 @@ Round 5, turns that Grok starts itself, with the code of `acp-agent-session.ts` 
 
 ## Review Decision
 
-`Fail`, `Design Impact`. AR-009 is resolved and all of SR-016 is right, but for one claim: a message sent while a goal runs does not land in the goal's next turn. It can wait for many.
+`Pass`. AR-010 is resolved: a message sent while Grok runs a turn of its own is sent at once and answered next. One `Low` finding, AR-011, for the implementation to fix in passing.
 
 ## Prior Findings
 
@@ -337,24 +364,22 @@ Round 5, turns that Grok starts itself, with the code of `acp-agent-session.ts` 
 | AR-006 | Resolved | Design, Data Contract, "Model and effort"; REQ-017, AC-031; one rule, always sending an effort the model offers |
 | AR-007 | Resolved | Change Scope; Testing, "The fakes" |
 | AR-009 | Resolved | Design, "One name", "What the note shows"; its walk and tests; both evidence files; the prototype run |
+| AR-010 | Resolved | Requirements AC-022, DEC-018; design, "A message joins Grok's own turn", "What one turn holds", DS-006, walk and tests; `join-own-turn.txt`; my stress run |
 | AR-008 | Closed | Implemented as accepted: `grok-build-session-profile.ts` uses the edge. Only the table row is missing, nothing to do |
 
 CR-004 of the source review: resolved by SR-015 and SR-016.
 
 ## Findings
 
-### `AR-010` — High — A message sent while a goal runs can wait without limit
+### `AR-011` — Low — Three more places state the rule that SR-017 removes
 
-- Category: Design Walk
-- Classification: `Design Impact`
-- Protects: REQ-012, UC-018, AC-022 "the next message runs" (MP-003)
-- Where: design, Data Contract, *A goal*: "A message sent meanwhile lands in the next one by the rule above"; the walk row "A message sent at the goal's start"
-- Evidence: the probe sends the message itself, at once after a response. In AutoByteus the message waits in `AgentRun` until the turn has ended and its events are processed. Through the real server, 10 of 17 messages missed at least one further goal turn, one missed 34 (some of them short): `review-goal-waiting-message.txt`
-- Consequence: who comes first is chance, and mostly Grok does. A goal's turn can take minutes, so the user's correction waits for several of them, or until the goal is done. The way out is Stop, which the user is not told. SR-016 makes this visible: before it, the run just hung
-- Not the cause: the rule which prompt an input turn follows. It works once the message is sent
-- Required update: decide how a held message gets in front of the goal's next turn for certain, and who drives it. A sound base is proven on both versions (`next-while-own`, `goal-next`): Grok accepts `session/prompt` while its own prompt runs, queues it and runs it directly after. So the message can be sent during the goal's turn instead of after it. That needs: who decides it (`AgentRun` claims, the backend says what it can take, the session sends), what the two turns are then (the session can end Grok's turn and open the input turn in one batch, as it does today the other way round), what Stop does with the queued message, and that DeepSeek Harness stays as it is. Another solution is fine if it gives the same certainty
-- If the wait shall stay as it is, that is a product decision: then it belongs in the requirements, with the user's approval
-- Tests: through the server, with a goal of several turns and a message sent in the middle of one; not only a session replay
+- Category: Removal And Legacy
+- Classification: `Design Impact`, documents and comments only
+- Protects: UC-018, DEC-018
+- Where: design, Removal plan, the row "Holding a message until Grok's own turn has ended". It names `agent_execution.md`, `grok_build_runtime.md` and two unit tests
+- Missing: `autobyteus-server-ts/docs/modules/skill_update_notices.md:114-115` (a notice comes "as the next turn on Antigravity, ACP and Grok"); the comments in `agent-execution/input/agent-run-input-contract.ts:29-31` and `agent-run-input-admission-state.ts:225-227` ("cannot take a message into it", "holds it until that turn ends"); and the refusal code expected in `acp-tool-list-reopen.test.ts:160`, which is only in the handoff message
+- Consequence: the behavior is right, but the next reader finds two rules
+- Update: the implementation changes these texts together with the named ones. `AgentRun`'s code stays as it is. No new design round
 
 ## Review Scorecard
 
@@ -369,24 +394,28 @@ CR-004 of the source review: resolved by SR-015 and SR-016.
 | 7 | `Interface Boundaries` | 10 | - |
 | 8 | `Shared Structures` | 10 | - |
 | 9 | `Owner-To-File Mapping` | 10 | - |
-| 10 | `Removal And Legacy` | 10 | - |
-| 11 | `Design Walk` | 7 | AR-010 |
+| 10 | `Removal And Legacy` | 9.5 | AR-011 |
+| 11 | `Design Walk` | 10 | - |
 
-- Pass bar: `9.5` in every applicable category. Overall: `9.7`
+- Pass bar: `9.5` in every applicable category. Overall: `10.0` (9.95)
 
 ## Classification
 
-`Design Impact`
+N/A (`Pass`)
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`
 
 ## Residual Risks
 
-- The table in the investigation notes that lists the probes has a displaced cell: the evidence of "Background command that ends later" now stands in the next row. Please fix it in passing.
+- **Where the prototype falls short of the design.** The design's rules are right; don't copy these three points from `join-own-turn-prototype.patch`, and give each a unit test:
+  1. `onPromptCompleted` ends only a turn of Grok's own. In an input turn (a message sent into the gap on 2.x) whose message is refused while Grok's prompt runs, nothing ends the turn. The rule is one for both kinds.
+  2. The class counts a refused message as still to run. After it, Grok's next own prompt joins the old turn instead of opening a new one. The turn still ends.
+  3. A message can join while Grok's next prompt is already announced but the last answer is still missing. That prompt then belongs to the running turn, so its note must be shown there; the prototype drops it.
+- While a long goal runs and messages only join, a run gets no new tools until the goal ends or the user presses Stop. The design says so; Codex is the same.
 - A goal created by a signed-in model is not proven; the stand-in chose the tool. The frames are Grok's own.
-- `ACP/session/acp-agent-session.ts` has 484 lines (442 without empty ones) before this change; the 500-line limit needs watching.
+- `ACP/session/acp-agent-session.ts` gets smaller with SR-017, but the note of 2.x is not in the prototype yet; the 500-line limit needs watching.
 - **Signed-in 2.x is seen only in part.** The usage answer is known. Open until the signed-in turn (DEC-016): the instructions (U-6), the token numbers (U-4) and the scale of `usedPercent` (U-3).
 - **How to prove the scale.** Compare the raw `usedPercent` with the percentage in the text `grok usage` prints, not with `grok usage --json`, which may print the same raw field and would prove nothing. Don't compare the page either: it rounds the remaining part down, so 0.3 used already shows 99% left on either scale.
 - `partialFailure` has one known value, `onDemandOnly`. Perhaps only the pay-as-you-go part is missing then and the plan's number is good. "Could not be read" is the safe reading; if users see it often, look at a real answer.
@@ -396,7 +425,7 @@ CR-004 of the source review: resolved by SR-015 and SR-016.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`, `Design Impact`, AR-010 (High)
-- Material-Premise Gate: `Pass` (MP-003 is reachable and measured)
-- Score: overall `9.7`; category 11 `7`, all others `10`
-- Notes: confirmed and unchanged by AR-010: the name rule, the notes' texts, which prompt an input turn follows, the repeated cancel, the plan's usage limits
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass` (MP-003 is reachable and served by SR-017)
+- Score: overall `10.0` (9.95); category 10 `9.5` (AR-011), all others `10`
+- Notes: the next recipient is `/implementation_engineer`. AR-011 is fixed in passing

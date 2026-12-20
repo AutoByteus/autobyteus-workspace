@@ -12,6 +12,7 @@ The latest `design-review-report.md` is authoritative. The first part of this ti
 | ARCH-REV-004 | 4, SR-014: the plan's usage limits | SR-012 to SR-014 | Pass | Pass | 10.0; 10 | AR-008 closed |
 | ARCH-REV-005 | 5, SR-015: turns Grok starts itself | SR-015 | Pass | Fail | 9.7; 7 (category 2) | AR-009 new |
 | ARCH-REV-006 | 6, SR-016: every turn Grok starts itself | SR-016 | Fail | Fail | 9.7; 7 (category 11) | AR-009 resolved; AR-010 new |
+| ARCH-REV-007 | 7, SR-017: a message joins the turn Grok started itself | SR-017 | Fail | Pass | 10.0; 9.5 (category 10) | AR-010 resolved; AR-011 new (Low) |
 
 ## Revision Entries
 
@@ -151,3 +152,25 @@ None
 - Score change and the resolved or new findings behind it: 9.7, unchanged. Category 2 from 7 to 10 (AR-009), 11 from 10 to 7 (AR-010)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: a goal created by a signed-in model; U-3's scale, U-4 and U-6 as before
+
+### ARCH-REV-007 — A message joins the turn Grok started itself
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 7; only the difference SR-016 to SR-017, commit `ac396eae43`
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff.md`, AR-010
+- Relevant solution revision IDs: SR-017
+- Prior authoritative decision: Fail
+- Current authoritative decision: Pass
+- What changed: a message is sent into Grok's own turn at once, by the dispatch Claude and Codex use; one rule in `AcpTurnPrompts` says when a turn is over. AC-022 and DEC-018 changed within REQ-012. I ran the designer's prototype with a stress case of mine: 136 messages and 19 Stops at random moments of a goal on 2.0.25, and the command cases on 1.0.48
+
+#### Prior Finding Resolution
+
+| Finding | Prior Status | Current Status | Verified In |
+| --- | --- | --- | --- |
+| AR-010 | Open, High | Resolved | Design, Data Contract, DS-006, walk and tests; `join-own-turn.txt`; `review-join-stress.txt` |
+
+- New or remaining finding IDs: AR-011 (Low): three more texts state the old rule
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 9.7 to 10.0. Category 11 from 7 to 10 (AR-010), 10 from 10 to 9.5 (AR-011)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: three points where the prototype falls short of the design, listed in the report; the 2.x note is not prototyped; U-3's scale, U-4 and U-6 as before
