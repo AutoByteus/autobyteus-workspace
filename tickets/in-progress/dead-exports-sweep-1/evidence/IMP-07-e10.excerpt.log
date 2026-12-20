@@ -1,0 +1,32 @@
+# IMP-07 | e89e94aae0 | 2026-12-20T20:11:20Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# vit tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts tests/unit/api/websocket/app-pages/running-applications.test.ts tests/unit/api/websocket/computers/computer-desktop.test.ts tests/unit/api/websocket/computers/node-desktop.test.ts tests/unit/api/websocket/file-explorer/file-explorer.test.ts tests/unit/compositions/late-application-host.test.ts tests/unit/compositions/live-agent-root-of.test.ts tests/unit/computers/computer-kept.test.ts tests/unit/mcp-gateway/mcp-gateway-tool-catalog.test.ts tests/unit/node-access/access-code.test.ts tests/unit/node-access/launch-credential-intake.test.ts tests/unit/node-access/local-control-socket.test.ts tests/unit/node-access/owner-credential-service.test.ts tests/unit/remote-access/local-trust.test.ts tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts tests/unit/services/agent-streaming/streaming/continue-turn-command.test.ts tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+# iso: env -i scratch HOME=/tmp/imp-141-ETsf15/home TMPDIR=/tmp/imp-141-ETsf15/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-141-ETsf15/IMP-07.log
+# Passed test counts by path (verbose checkmarks). Verified exact E10 path set.
+      5 tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts
+      7 tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts
+      6 tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts
+      2 tests/unit/api/websocket/app-pages/running-applications.test.ts
+      8 tests/unit/api/websocket/computers/computer-desktop.test.ts
+      5 tests/unit/api/websocket/computers/node-desktop.test.ts
+      3 tests/unit/api/websocket/file-explorer/file-explorer.test.ts
+      1 tests/unit/compositions/late-application-host.test.ts
+     16 tests/unit/compositions/live-agent-root-of.test.ts
+     20 tests/unit/computers/computer-kept.test.ts
+      2 tests/unit/mcp-gateway/mcp-gateway-tool-catalog.test.ts
+      6 tests/unit/node-access/access-code.test.ts
+      1 tests/unit/node-access/launch-credential-intake.test.ts
+      4 tests/unit/node-access/local-control-socket.test.ts
+      7 tests/unit/node-access/owner-credential-service.test.ts
+     12 tests/unit/remote-access/local-trust.test.ts
+      8 tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts
+     39 tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts
+     10 tests/unit/services/agent-streaming/streaming/continue-turn-command.test.ts
+     43 tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts
+      2 tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts
+     19 tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+ ✓ tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts > MCP gateway route > NAS-25 needs its token from every client, this computer included, and refuses a network the node does not accept first 3ms
+ Test Files  22 passed (22)
+      Tests  226 passed (226)
+   Duration  23.63s (transform 6.35s, setup 1.47s, import 12.89s, tests 5.14s, environment 1ms)
+# exit 0

@@ -1,0 +1,26 @@
+# IMP-09 | e89e94aae0 | 2026-12-20T20:12:03Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# vit tests/architecture
+# iso: env -i scratch HOME=/tmp/imp-141-ETsf15/home TMPDIR=/tmp/imp-141-ETsf15/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-141-ETsf15/IMP-09.log
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations 22ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed) 5ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions 395ms
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 1059ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 5627ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2486ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 85ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 85 passed (86)
+   Duration  75.69s (transform 9.43s, setup 1.03s, import 13.95s, tests 57.02s, environment 1ms)
+# exit 1
+# Reuse: tickets/done/fastify-limit-to-config/evidence/IMP-09-architecture.excerpt.log
+# IMP-09 | 3cf3fab978 | 2026-12-20T19:20:33Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+      Tests  1 failed | 85 passed (86)
+git diff --exit-code 3cf3fab978 4452aedf72 -- autobyteus-server-ts/docs/design/node_access_model.md autobyteus-server-ts/tests autobyteus-web scripts/tests
+# exit 0: contract and scanned test trees identical.
+git diff --exit-code 4452aedf72 HEAD -- autobyteus-server-ts/docs/design/node_access_model.md autobyteus-server-ts/tests autobyteus-web scripts/tests
+# exit 0: contract and scanned test trees identical.
+# NAS-80 (Voice Input) naming failure on personal before this change; tracked by autobyteus-827 B.

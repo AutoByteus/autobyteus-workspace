@@ -1,0 +1,50 @@
+# IMP-06 | e89e94aae0 | 2026-12-20T20:11:55Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 /tmp/imp-141-ETsf15/readers.py /tmp/imp-141-ETsf15 autobyteus-server-ts
+# iso: env -i scratch HOME=/tmp/imp-141-ETsf15/home TMPDIR=/tmp/imp-141-ETsf15/temp private loopback only, Corepack offline
+Whole-file reader check: collect declared exports and match named import clauses resolving to the file in tracked server src/tests. Review dynamic import references separately.
+Build produced declarations for all 17 surviving files; 0 direct named declaration exports of the 28. No declaration for removed file.
+Max nonempty lines: (439, 'src/compositions/collaboration-composition.ts')
+Collaboration src 2 tests 1 e.g. src/compositions/build-studio-server.ts
+composeCollaboration src 2 tests 0 e.g. src/compositions/build-studio-server.ts
+composeTaskSide src 2 tests 2 e.g. src/compositions/build-studio-server.ts
+createLateApplicationHost src 2 tests 1 e.g. src/compositions/build-studio-server.ts
+LaunchChanged src 2 tests 0 e.g. src/compositions/failed-turn-continuation-composition.ts
+agentInputTargetOf src 2 tests 4 e.g. src/compositions/collaboration-composition.ts
+liveAgentRootOf src 1 tests 1 e.g. src/compositions/run-events-composition.ts
+RestartResume src 1 tests 0 e.g. src/compositions/build-studio-server.ts
+composeRestartResume src 1 tests 0 e.g. src/compositions/build-studio-server.ts
+McpGatewayMethodDispatcher src 1 tests 1 e.g. src/api/mcp/mcp-gateway-routes.ts
+getMcpGatewayMethodDispatcher src 1 tests 0 e.g. src/api/mcp/mcp-gateway-routes.ts
+McpGatewayTokenFromEnvironmentError src 1 tests 0 e.g. src/api/rest/mcp-gateway-token.ts
+McpGatewayTokenService src 3 tests 0 e.g. src/api/rest/mcp-gateway-token.ts
+McpGatewayToolCatalog src 2 tests 2 e.g. src/mcp-gateway/mcp-gateway-method-dispatcher.ts
+getMcpGatewayToolCatalog src 2 tests 0 e.g. src/mcp-gateway/mcp-gateway-method-dispatcher.ts
+MCP_GATEWAY_EXECUTION_SCOPE_ID src 0 tests 2 e.g. tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts
+McpGatewayToolExecutor src 1 tests 1 e.g. src/mcp-gateway/mcp-gateway-method-dispatcher.ts
+getMcpGatewayToolExecutor src 1 tests 0 e.g. src/mcp-gateway/mcp-gateway-method-dispatcher.ts
+getMemoryHubConnectionInfoService src 1 tests 0 e.g. src/api/graphql/types/memory-sync.ts
+resetMemoryHubConnectionInfoServiceForTests src 0 tests 1 e.g. tests/e2e/memory-sync/memory-sync-api.e2e.test.ts
+ACCESS_CODE_PREFIX src 0 tests 1 e.g. tests/unit/node-access/access-code.test.ts
+accessCodeAddressOf src 1 tests 0 e.g. src/node-access/services/access-code-service.ts
+formatAccessCode src 3 tests 1 e.g. src/computers/computer-kept.ts
+readAccessCode src 1 tests 6 e.g. src/node-access/node-access-cli-command.ts
+isLoopbackClientAddress src 2 tests 1 e.g. src/agent-tools/mcp/agent-tools-mcp-local-access.ts
+normalizeClientAddress src 4 tests 1 e.g. src/compositions/private-network-composition.ts
+NODE_ACCESS_REFUSALS src 9 tests 6 e.g. src/api/security/node-access-gate.ts
+NodeAccessRefusal src 2 tests 0 e.g. src/api/security/node-access-gate.ts
+heldBackRefusal src 2 tests 0 e.g. src/memory-sync/hub/memory-hub-credential-service.ts
+webSocketCloseCodeFor src 2 tests 0 e.g. src/api/security/open-socket-registry.ts
+launchCredential src 1 tests 0 e.g. src/compositions/node-access-composition.ts
+runNodeAccessCli src 1 tests 1 e.g. src/node-access-cli.ts
+AccessCodeService src 2 tests 1 e.g. src/api/rest/node-access.ts
+NoReachableAddressError src 1 tests 0 e.g. src/api/rest/node-access.ts
+LocalControlSocket src 1 tests 2 e.g. src/compositions/node-access-composition.ts
+localControlSocketPath src 0 tests 1 e.g. tests/unit/node-access/local-control-socket.test.ts
+requestAccessCodeParts src 1 tests 3 e.g. src/node-access/node-access-cli-command.ts
+IssuedOwnerCredential src 1 tests 0 e.g. src/node-access/services/setup-code-service.ts
+LAUNCH_CREDENTIAL_ID src 0 tests 1 e.g. tests/unit/node-access/owner-credential-service.test.ts
+LaunchControllerFacts src 2 tests 0 e.g. src/api/rest/node-access.ts
+OwnerCredentialService src 3 tests 2 e.g. src/api/rest/node-access.ts
+Exports with no named imports: []
+Named imports only in tests: ['MCP_GATEWAY_EXECUTION_SCOPE_ID', 'resetMemoryHubConnectionInfoServiceForTests', 'ACCESS_CODE_PREFIX', 'localControlSocketPath', 'LAUNCH_CREDENTIAL_ID']
+# exit 0
