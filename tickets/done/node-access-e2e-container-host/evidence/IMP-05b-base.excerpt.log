@@ -1,0 +1,31 @@
+# IMP-05b | 1b4121f8d3 base (private view over da42e9e3a6) | 2026-12-20T21:16:26Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-142-wR7jTr/basecheck autobyteus-server-ts autobyteus-server-ts/src/server-addressing/runs-in-container.ts autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts 1b4121f8d3 /tmp/imp-142-wR7jTr run
+# iso: env -i scratch HOME=/tmp/imp-142-wR7jTr/home TMPDIR=/tmp/imp-142-wR7jTr/temp private loopback only, Corepack offline
+# Full local log /tmp/imp-142-wR7jTr/IMP-05b.log. Two red cases only, normal timeouts.
+# git diff --name-only 1b4121f8d3 HEAD -- . :!tickets/in-progress/node-access-e2e-container-host
+autobyteus-server-ts/src/server-addressing/runs-in-container.ts
+autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+# Only these two files differ. Private read-only mounts of git archive 1b4121f8d3 -- autobyteus-server-ts/src/server-addressing/runs-in-container.ts autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts, checked by blob IDs. No base mounts in the normal tree.
+set -eu
+S=$1; F=$2; M=$3; base=$4; D=$5; action=$6
+findmnt --noheadings --output PROPAGATION --target "$PWD" || :
+mount --make-rprivate /
+for file in "$F" "$M"; do
+  mount --bind "$D/base/$file" "$file"
+  mount -o remount,bind,ro "$file"
+  test "$(git hash-object "$file")" = "$(git rev-parse "$base:$file")"
+  echo "# $base:$file matches $(git hash-object "$file")"
+done
+test "$action" != probe || exit 0
+exec pnpm -C "$S" exec vitest run tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/node-access-boundaries.test.ts -t 'keeps the complete current TS/JS/Vue tree|names every scenario' --no-watch --maxWorkers=1 --reporter=verbose
+# 1b4121f8d3:autobyteus-server-ts/src/server-addressing/runs-in-container.ts matches 395109504c554263c0de7b6ac446ac7d127574c5
+# 1b4121f8d3:autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts matches 6f99ac416126b8feaf95f0950781f6ed8bf79a6b
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 1733ms
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 1288ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed | 28 skipped (30)
+   Duration  4.71s (transform 313ms, setup 234ms, import 538ms, tests 3.02s, environment 0ms)
+# exit 1
+# Outside that invocation, git hash-object for both files and network-admission.ts matches HEAD.

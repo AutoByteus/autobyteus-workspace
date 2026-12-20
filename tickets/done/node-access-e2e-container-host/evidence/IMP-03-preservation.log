@@ -1,0 +1,51 @@
+# IMP-03 | da42e9e3a6 | 2026-12-20T21:09:59Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env NODE_PATH=/home/autobyteus/workspace/.codex/worktrees/node-access-e2e-container-host/autobyteus-server-ts/node_modules node /tmp/imp-142-wR7jTr/assert.cjs 1b4121f8d3 autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts autobyteus-server-ts/src/server-addressing/runs-in-container.ts autobyteus-server-ts/src/node-access/services/network-admission.ts
+# iso: env -i scratch HOME=/tmp/imp-142-wR7jTr/home TMPDIR=/tmp/imp-142-wR7jTr/temp private loopback only, Corepack offline
+git show 1b4121f8d3 vs HEAD · TypeScript 5.9.3 ts.transpileModule, ESNext target ES2022, removeComments: true
+autobyteus-server-ts/src/server-addressing/runs-in-container.ts: identical emitted JS; 151 bytes; SHA256 9379aaa358be73e8859cd67123022e18a781c2c4a5e570b069036f60edd5e625
+import fs from "node:fs";
+let cached = null;
+export const runsInContainer = () => {
+    cached ??= fs.existsSync("/.dockerenv");
+    return cached;
+};
+autobyteus-server-ts/src/node-access/services/network-admission.ts: source identical. No mutation in implementation.
+autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts: added only 4 comment lines, the exact resolver mock and a blank line. Removing these six lines returns the byte-identical base suite.
+SHA256 before 4c1ccd3d91587cc6c043e4d729c4d5e4d56a24480edde17a0bc494abd6efc818; after 70931050f35c463dd9e9b90000c1629d4de669ecb05841e6aae714ef26bad9ec
+Retained it() cases: 23; retained expect() calls: 94
+Suite JS minus the one mock statement equals base JS. All test bodies and assertions unchanged.
+# exit 0
+# git diff 1b4121f8d3 HEAD -- . :!tickets/in-progress/node-access-e2e-container-host; git diff --check; compare to the Trial diff of SD-01.
+ autobyteus-server-ts/src/server-addressing/runs-in-container.ts     | 4 +++-
+ .../tests/e2e/node-access/node-access-model.e2e.test.ts             | 6 ++++++
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+# Exact SD-01 patch: yes. No other changes outside this ticket's records.
+# Verification code (scratch, static inspection only):
+const [B,M,F,N]=process.argv.slice(2);
+const ts=require('typescript');
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const crypto=require('node:crypto');
+const show=(commit,path)=>execFileSync('git',['show',commit+':'+path],{encoding:'utf8'});
+const hash=text=>crypto.createHash('sha256').update(text).digest('hex');
+const emit=src=>ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,removeComments:true}}).outputText;
+console.log('git show '+B+' vs HEAD · TypeScript '+ts.version+' ts.transpileModule, ESNext target ES2022, removeComments: true');
+const oldJS=emit(show(B,F)),newJS=emit(show('HEAD',F));
+assert.equal(oldJS,newJS);
+console.log(F+': identical emitted JS; '+Buffer.byteLength(oldJS)+' bytes; SHA256 '+hash(newJS));
+console.log(newJS.trimEnd());
+assert.equal(show(B,N),show('HEAD',N));
+console.log(N+': source identical. No mutation in implementation.');
+const before=show(B,M),after=show('HEAD',M);
+const mock=show(B,'autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts').split('\n').find(l=>l.startsWith('vi.mock("../../../src/server-addressing/runs-in-container.js"'));
+assert(mock);
+const lines=after.split('\n'),pos=lines.indexOf(mock);
+assert(pos>0 && lines.slice(pos-4,pos).every(l=>l.startsWith('// ')));
+assert.equal(lines[pos+1],'');
+lines.splice(pos-4,6);
+assert.equal(lines.join('\n'),before);
+console.log(M+': added only 4 comment lines, the exact resolver mock and a blank line. Removing these six lines returns the byte-identical base suite.');
+console.log('SHA256 before '+hash(before)+'; after '+hash(after));
+console.log('Retained it() cases: '+(after.match(/^\s*it\(/gm)||[]).length+'; retained expect() calls: '+(after.match(/\bexpect\(/g)||[]).length);
+assert.equal(emit(after).replace(mock+'\n',''),emit(before));
+console.log('Suite JS minus the one mock statement equals base JS. All test bodies and assertions unchanged.');

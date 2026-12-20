@@ -1,0 +1,29 @@
+# API-05 Sun Dec 20 21:27:41 UTC 2026 ad7424c1e2, see API-01, output excerpt
+iso unshare --mount --propagation private bash scratch/vit API-05 tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Docker marker present
+926a29e0480e0447e8ff970591e5e98d2868f9fd2bf2c0adbc329e9be6dbfdd4  autobyteus-server-ts/src/node-access/services/network-admission.ts
+60e4f27a079f811e1b14f8543aef09e62cdd429dff624a869eb2f43d3bbb9465  autobyteus-server-ts/tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/node-access-e2e-container-host/autobyteus-server-ts
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > serves GraphQL at POST /graphql and no GraphiQL page 21ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > opens POST /graphql to the owner's credential, refuses a network the node does not admit, and serves no GraphiQL page 19ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > answers MCP gateway preflights for a configured origin and rejects foreign and unlisted localhost origins 9ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > adds the studio CORS plugin's headers to MCP gateway requests 4ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  21:27:41
+   Duration  20.67s (transform 14.16s, setup 224ms, import 18.55s, tests 569ms, environment 0ms)
+exit 0
+# Unmodified test branch, no model suite imported:
+      headers: { "content-type": "application/json", ...owner },
+      payload: typenameQuery,
+    });
+    // NA-3 outside a container: a network the node was not told to admit is refused. NA-4 in a container: the arrival
+    // address cannot tell this computer from the local network, so admission accepts every arrival and the port's
+    // publishing decides (docs/design/node_access_model.md; autobyteus-546 A4, FU-500-14's container run).
+    if (runsInContainer()) {
+      expect(notAdmitted.statusCode).toBe(200);
+    } else {
+      expect(notAdmitted.statusCode).toBe(403);
+      expect(notAdmitted.json()).toMatchObject({ code: "NODE_NETWORK_REFUSED" });
+    }
