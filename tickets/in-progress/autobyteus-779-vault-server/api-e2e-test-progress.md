@@ -48,3 +48,23 @@ See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md.
 | Sun Dec 20 23:41:16 CET 2026 | API-08 | Checkpoint | | 08e haiku HTTP 400; 08f isolate reason with filtered words only |
 | Sun Dec 20 23:41:16 CET 2026 | API-08 | Checkpoint | | 08f claude_agent_sdk API-key tool gate |
 | Sun Dec 20 23:41:44 CET 2026 | API-08 | Checkpoint | Not Tested | 08f identifies Claude provider usage limits HTTP 400. Request evidence decision, no more Claude calls |
+| Sun Dec 20 23:42:02 CET 2026 | API-08 | Checkpoint | | 08g codex_app_server API-key tool gate |
+| Sun Dec 20 23:43:50 CET 2026 | API-08 | Checkpoint | Not Tested | DEC-043 accepts Claude 08c-f beta gap Mac/Linux, FU-006. 08g Codex catalog fails before launch; create empty CODEX_HOME before spawning. |
+| Sun Dec 20 23:43:51 CET 2026 | API-08 | Checkpoint | | 08g2 codex_app_server API-key tool gate |
+| Sun Dec 20 23:44:11 CET 2026 | API-08 | Checkpoint | | 08h grok_build API-key tool gate |
+| Sun Dec 20 23:45:06 CET 2026 | API-08 | Checkpoint | | 08g2 Codex success gpt-6.1-terra medium tool receipt; 08h Grok declined create, collect reason tags at launch before a turn. |
+| Sun Dec 20 23:45:07 CET 2026 | API-08 | Checkpoint | | 08h2 grok_build API-key tool gate |
+| Sun Dec 20 23:46:02 CET 2026 | API-08 | Checkpoint | | 08h2 grok-4.20-0309-non-reasoning offered but refused before launch. Compare existing grok-build-live-runtime preferred 4.7 or first offered. |
+| Sun Dec 20 23:46:02 CET 2026 | API-08 | Checkpoint | | 08h3 grok_build API-key tool gate |
+| Sun Dec 20 23:47:17 CET 2026 | API-08 | Checkpoint | | 08h3 ready failure default Grok; 08h4 status-only observation of ACP startup. |
+| Sun Dec 20 23:47:18 CET 2026 | API-08 | Checkpoint | | 08h4 grok_build API-key tool gate |
+| Sun Dec 20 23:48:00 CET 2026 | API-08 | Checkpoint | Fail | 08h4 ACP_MCP_SERVER_NOT_READY. Grok 2.0.25 (public 1.0.116) reports _x.ai/mcp_initialized only. Remove observer. Check independent AGY for 429 or tool receipt. |
+| Sun Dec 20 23:48:01 CET 2026 | API-08 | Checkpoint | | 08i antigravity_cli API-key tool gate |
+| Sun Dec 20 23:49:43 CET 2026 | API-08 | Checkpoint | Not Tested | 08i single AGY attempt, CLI logs Google 429 RESOURCE_EXHAUSTED; no retry. AC-015 Mac and Linux and AC-016 tool outcome require SD decision. |
+| Sun Dec 20 23:50:01 CET 2026 | API-05 | Checkpoint | | 05g server type, hygiene and catalog after latest runtime guard. |
+| Sun Dec 20 23:51:38 CET 2026 | API-05 | Checkpoint | | 05g server at baseline, hygiene and catalog pass. Retain small diagnostic whitelist only. |
+| Sun Dec 20 23:51:38 CET 2026 | API-08 | Checkpoint | | 08j deterministic missing auth after diagnostic cleanup, no paid gates. |
+| Sun Dec 20 23:52:57 CET 2026 | API-04 | Completed | Pass | 04h first, 04i,m,n owner and application, conversation order; remainder next round |
+| Sun Dec 20 23:52:57 CET 2026 | API-05 | Completed | Pass | 05g server, hygiene and catalog subset only; full suite after rework |
+| Sun Dec 20 23:52:57 CET 2026 | API-07 | Completed | Pass | 07a desktop browser English writes only; layout matrix next round |
+| Sun Dec 20 23:52:57 CET 2026 | API-08 | Completed | Fail | 08j deterministic no key passed, 08g2 Codex receipt; Grok API-F02 blocks AC-015; 08c-f Claude DEC-043 Not Tested; Antigravity 08i DEC-044 pending |

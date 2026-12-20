@@ -122,3 +122,16 @@ actual nonce file in a new workspace, not a model's claim. First prove missing k
 
 08d reached the selected Claude launch but observed an error. Add only known code, event types,
 reason keywords and status numbers to separate a refused provider from a tool or proxy fault.
+
+08g: explicitly setting CODEX_HOME to a nonexistent directory makes the model catalog unavailable;
+create the directory to match a fresh home. 08h–h3: creation fails on two offered Grok models, including
+the default from grok-build-live-runtime. "AgentCreationError" and "ready" after ~27s suggest
+acp-agent-session.ts:173, 15s MCP readiness. Check the exact error code; instrument just method,
+status and presence of MCP (not payloads or credentials) in throwaway CLI pass-through on supported host.
+
+08h4 Reproduced: the session/new request carried one MCP server, Grok returned _x.ai/mcp_initialized
+but never _x.ai/mcp/server_status. Result ACP_MCP_SERVER_NOT_READY. Session profile and readiness
+parser unchanged since b2d014b1be. No need for a base live run (TESTING rule 9): the new API-key
+setting does not exist on base. This blocks an explicit supported scenario, UC-014, not an optional
+live suite. Review whether the existing Grok adapter requires a prerequisite. See API-F02 in the report.
+The observation wrapper in temporary scratch was deleted, not committed. 08i DEC-044 requested: no retry.
