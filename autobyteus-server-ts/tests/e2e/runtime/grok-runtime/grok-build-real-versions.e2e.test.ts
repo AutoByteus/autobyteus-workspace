@@ -28,6 +28,7 @@ import { AcpClientConnection } from "../../../../src/runtime-management/acp/acp-
 import { AgentToolsMcpMethodDispatcher } from "../../../../src/agent-tools/mcp/agent-tools-mcp-method-dispatcher.js";
 import { AgentToolsMcpLocalServer } from "../../../../src/agent-tools/mcp/agent-tools-mcp-local-server.js";
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
+import { expectClosed, providerTurns } from "../../helpers/grok-provider-turns.js";
 import { offeredTools, startGrokLocalModel } from "../../../support/grok-local-model.js";
 
 import { closeLiveServerVault, initializeLiveServerVault } from "../../../../../test-support/test-vault/live-server-vault.js";
@@ -139,7 +140,10 @@ async function turn(runId: string, content: string, options: TurnOptions = {}) {
       const error = frames.find(f => f.type === "ERROR" || f.type === "TURN_FAILED"
         || (f.type === "AGENT_COMMAND_ACK" && f.payload.accepted === false));
       if (error) throw new Error(JSON.stringify(error.payload));
-      if (frames.filter(f => f.type === (options.interruptOn ? "TURN_INTERRUPTED" : "TURN_COMPLETED")).length >= (options.ends ?? 1)) return frames;
+      if (frames.filter(f => f.type === (options.interruptOn ? "TURN_INTERRUPTED" : "TURN_COMPLETED")).length >= (options.ends ?? 1)) {
+        expectClosed(frames);
+        return frames;
+      }
       if (Date.now() > deadline) throw new Error("Missing turn end: " + frames.map(f => f.type).slice(-16).join(","));
       await new Promise(resolve => setTimeout(resolve, 40));
     }
@@ -219,6 +223,13 @@ async function checkRequest(runId: string, marker: string, modelId: string, effo
 }
 
 if (enabled) {
+  // A WS client can disconnect before a late provider wake. Session cleanup must not hide a missing turn end.
+  const unclosed: string[] = [];
+  const close = AcpAgentSession.prototype.close;
+  const guard = vi.spyOn(AcpAgentSession.prototype, "close").mockImplementation(function(this: AcpAgentSession) {
+    if (this.activeTurnId) unclosed.push(this.activeTurnId);
+    return close.call(this);
+  });
   beforeAll(async () => {
     root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "grok-versions-")));
     vi.stubEnv("HOME", root);
@@ -237,7 +248,10 @@ if (enabled) {
   afterAll(async () => {
     try {
       await server?.fastify.close();
+      expect(unclosed, "Open Grok turns at session teardown").toEqual([]);
+      if (root) await noAgent();
     } finally {
+      guard.mockRestore();
       await closeLiveServerVault();
       vi.unstubAllEnvs();
       await model?.close();
@@ -424,6 +438,9 @@ for (const { line, installer } of versions) {
         if (forced) console.warn("GROK_TEST_CLEANUP", line, "forced stop after 6000ms");
       }
     }, 75_000);
+
+    providerTurns({ unified, model: () => model, host: () => server.mainUrl.host, stop, tokens,
+      start: async () => runAgent(await definition(name(), "Provider turn test")) });
 
     it("waits for a late tool read; retries a failed reopen without accepting a previous read", async () => {
       const marker = randomUUID();

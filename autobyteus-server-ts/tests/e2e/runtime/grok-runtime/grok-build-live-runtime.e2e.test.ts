@@ -145,6 +145,10 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     expect(success, message).toBe(true);
     cleanup.push(() => graphql("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: runId }));
     const { socket, messages } = await openSocket("/ws/agent/" + runId);
+    if (process.env.GROK_RELEASE_IDENTIFY_SESSION === "1") {
+      const current = await resumeConfig(runId);
+      console.info("GROK_TEST_SESSION", current.metadataConfig.runtimeReference.sessionId);
+    }
     const totals: number[] = [];
     const original = AcpAgentSession.prototype.onExtNotification;
     const spy = vi.spyOn(AcpAgentSession.prototype, "onExtNotification")
@@ -171,7 +175,9 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
         }
         await wait(100);
       }
-      expect(textSince(messages, 0).trim() === marker).toBe(true);
+      const reply = messages.filter(m => m.type === "SEGMENT_CONTENT" && m.payload.segment_type === "text")
+        .map(m => String(m.payload.delta ?? "")).join("");
+      expect(reply.trim() === marker).toBe(true);
       const tools = messages.filter(m => m.type === "TOOL_EXECUTION_STARTED");
       expect(tools.map(m => m.payload.tool_name)).toEqual(["list_available_agents"]);
       expect(messages.some(m => m.type === "TOOL_EXECUTION_SUCCEEDED"
@@ -249,11 +255,19 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     expect(textSince(messages, from)).toContain("DONE-A");
     expect(stepA.some((m) => m.type === "ERROR")).toBe(false);
     const usageA = stepA.filter((m) => m.type === "TOKEN_USAGE_UPDATED");
-    expect(usageA.length).toBeGreaterThanOrEqual(2);
-    expect(usageA.map((m) => m.payload.call_sequence)).toEqual(usageA.map((_, index) => index + 1));
-    for (const usage of usageA) {
-      expect(usage.payload).toMatchObject({ runtime_kind: "grok_build", ingestion_kind: "grok_acp_call",
-        usage_scope: "per_call", model_identifier: modelIdentifier });
+    const unified = /grok 2[.]/.test(spawnSync(grokCommand, ["--version"], { encoding: "utf8" }).stdout);
+    if (unified) {
+      expect(usageA).toHaveLength(1);
+      expect(usageA[0]!.payload).toMatchObject({ runtime_kind: "grok_build", ingestion_kind: "grok_acp_turn",
+        usage_scope: "per_turn", model_identifier: modelIdentifier, reports_model_call: false, call_sequence: null });
+      expect(usageA[0]!.payload.reported_total_tokens).toBeGreaterThan(0);
+    } else {
+      expect(usageA.length).toBeGreaterThanOrEqual(2);
+      expect(usageA.map((m) => m.payload.call_sequence)).toEqual(usageA.map((_, index) => index + 1));
+      for (const usage of usageA) {
+        expect(usage.payload).toMatchObject({ runtime_kind: "grok_build", ingestion_kind: "grok_acp_call",
+          usage_scope: "per_call", model_identifier: modelIdentifier });
+      }
     }
 
     // Step B — denied run_bash; the agent continues and the turn completes (AC-004 deny).
@@ -344,12 +358,13 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
       summary = (await graphql<{ getAgentRunTokenUsageSummary: { usageReportCount: number; latestRuntimeKind: string | null;
         apiCostStatus: string } }>(`query($runId: String!) { getAgentRunTokenUsageSummary(runId: $runId) {
         usageReportCount latestRuntimeKind apiCostStatus } }`, { runId })).getAgentRunTokenUsageSummary;
-      if (summary.usageReportCount >= usageA.length + 3) break;
+      if (unified ? summary.latestRuntimeKind === "grok_build" : summary.usageReportCount >= usageA.length + 3) break;
       await wait(250);
     }
     expect(summary).toMatchObject({ latestRuntimeKind: "grok_build", apiCostStatus: "estimated" });
+    if (unified) expect(summary?.usageReportCount).toBe(0);
     console.info("GROK_LIVE_STANDALONE", JSON.stringify({ runId, sessionId, usageRows: summary?.usageReportCount,
-      stepAUsageCalls: usageA.length, interruptLatencyMs }));
+      stepAUsageRows: usageA.length, interruptLatencyMs }));
   }, 900_000);
 
   it("shows the turn Grok starts itself when its background command ends: notice, reply, end, kept in history (autobyteus-517 AC-005)", async () => {
@@ -401,7 +416,7 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
       kind: "system_task_notification", senderId: "system.grok_provider_turn" })]));
   }, 600_000);
 
-  it("keeps messages sent during the turn Grok starts itself queued in order, sends them when it ends and answers both (autobyteus-695 AC-005)", async () => {
+  it("answers two joined messages in order within Grok's own turn (AC-022)", async () => {
     const tag = `GRK695_${randomUUID().slice(0, 8)}`;
     const workspace = await fs.mkdtemp(path.join(dataDir, "provider-turn-input-ws-"));
     await fs.writeFile(path.join(workspace, "job.sh"), `sleep 8\necho ${tag}_JOB\n`);
@@ -425,7 +440,7 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     const providerStart = await waitFor(messages, 0, (m) => m.type === "TURN_STARTED" && m.payload.turn_id !== inputTurnId,
       "Grok's own TURN_STARTED");
     const turnId = providerStart.payload.turn_id;
-    // Two messages the moment Grok runs its own turn: ACP cannot add them to it, so they wait, in order.
+    // Two messages the moment Grok runs its own turn: they join it, in order.
     const providerStartIndex = messages.indexOf(providerStart);
     sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: `Reply with exactly ${tag}_ONE and nothing else.` });
     sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: `Reply with exactly ${tag}_TWO and nothing else.` });
@@ -433,13 +448,10 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
       && m.payload.turn_id === turnId, "Grok's own turn end");
     const text = () => messages.filter((m) => m.type === "SEGMENT_CONTENT" || m.type === "SEGMENT_CONTENT_BATCH")
       .flatMap((m) => m.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(m.payload.items) ? m.payload.items as Array<Record<string, unknown>> : [m.payload])
-      .filter((item) => item.turn_id !== turnId && item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
+      .filter((item) => item.turn_id === turnId && item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
     const ownEndIndex = messages.indexOf(ownEnd);
-    await waitFor(messages, ownEndIndex, () => text().includes(`${tag}_ONE`) && text().includes(`${tag}_TWO`), "both replies (text segments)");
-    // Both message turns end, then the run is idle.
-    const messageEnds = () => messages.slice(ownEndIndex + 1).filter((m) => m.type === "TURN_COMPLETED" && m.payload.turn_id !== turnId);
-    await waitFor(messages, ownEndIndex, () => messageEnds().length >= 2, "both message turns ended");
-    await waitFor(messages, messages.indexOf(messageEnds()[1]!), (m) => m.type === "AGENT_STATUS" && m.payload.status === "idle", "idle after");
+    expect(ownEnd.type).toBe("TURN_COMPLETED");
+    await waitFor(messages, ownEndIndex, (m) => m.type === "AGENT_STATUS" && m.payload.status === "idle", "idle after");
     const startsAfter = messages.slice(providerStartIndex + 1).filter((m) => m.type === "TURN_STARTED").map((m) => m.payload.turn_id);
     const failed = messages.filter((m) => /RUNTIME_REJECTED|AGENT_RUN_INPUT_[A-Z_]+|AGENT_RUN_NOT_ACCEPTING|"kind":"failed"/u.test(JSON.stringify(m.payload)));
     console.info("GROK_LIVE_PROVIDER_TURN_INPUT", JSON.stringify({ runId, providerTurn: turnId, ownEndIndex,
@@ -447,14 +459,9 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
       errors: messages.filter((m) => m.type === "ERROR").map((m) => m.payload), failed: failed.map((m) => m.type), text: text().slice(-300) }));
     expect(messages.filter((m) => m.type === "ERROR").map((m) => m.payload)).toEqual([]);
     expect(failed.map((m) => m.type)).toEqual([]);
-    // Sent as new turns after Grok's own turn ended, the first message first: each message's turn carries its reply.
-    expect(startsAfter.every((id) => id !== turnId)).toBe(true);
-    const [firstTurn, secondTurn] = messageEnds().map((m) => m.payload.turn_id);
-    const textOfTurn = (id: unknown) => messages.filter((m) => m.type === "SEGMENT_CONTENT" || m.type === "SEGMENT_CONTENT_BATCH")
-      .flatMap((m) => m.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(m.payload.items) ? m.payload.items as Array<Record<string, unknown>> : [m.payload])
-      .filter((item) => item.turn_id === id && item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
-    expect(textOfTurn(firstTurn), "the first message's turn answers it").toContain(`${tag}_ONE`);
-    expect(textOfTurn(secondTurn), "the second message's turn answers it").toContain(`${tag}_TWO`);
+    expect(startsAfter).toEqual([]);
+    expect(text()).toContain(tag + "_ONE");
+    expect(text().indexOf(tag + "_TWO")).toBeGreaterThan(text().indexOf(tag + "_ONE"));
   }, 600_000);
 
   it("answers a message claimed while the run looked idle when Grok starts its own turn during the claim (autobyteus-695 AC-005, late)", async () => {
@@ -492,10 +499,9 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
       "Grok's own TURN_STARTED");
     const text = () => messages.filter((m) => m.type === "SEGMENT_CONTENT" || m.type === "SEGMENT_CONTENT_BATCH")
       .flatMap((m) => m.type === "SEGMENT_CONTENT_BATCH" && Array.isArray(m.payload.items) ? m.payload.items as Array<Record<string, unknown>> : [m.payload])
-      .filter((item) => item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
+      .filter((item) => item.turn_id === providerStart.payload.turn_id && item.segment_type === "text").map((item) => String(item.delta ?? "")).join("");
     await waitFor(messages, sentIndex, () => text().includes(`${tag}_ONE`), "the reply to the message");
-    const replyEnd = await waitFor(messages, sentIndex, (m) => m.type === "TURN_COMPLETED" && m.payload.turn_id !== providerStart.payload.turn_id
-      && m.payload.turn_id !== inputTurnId, "the message's turn end");
+    const replyEnd = await waitFor(messages, sentIndex, (m) => m.type === "TURN_COMPLETED" && m.payload.turn_id === providerStart.payload.turn_id, "joined turn end");
     await waitFor(messages, messages.indexOf(replyEnd), (m) => m.type === "AGENT_STATUS" && m.payload.status === "idle", "idle after");
     const failed = messages.filter((m) => /RUNTIME_REJECTED|AGENT_RUN_INPUT_[A-Z_]+|AGENT_RUN_NOT_ACCEPTING|"kind":"failed"/u.test(JSON.stringify(m.payload)));
     const providerStartedDuringClaim = messages.indexOf(providerStart) > sentIndex;

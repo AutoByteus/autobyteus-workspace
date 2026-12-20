@@ -9,7 +9,7 @@ export type ModelRequest = {
   reasoning?: { effort?: string };
 };
 type Answer = string | { name: string; args: Record<string, unknown> };
-export type ModelStep = Answer | ((request: ModelRequest) => Answer);
+export type ModelStep = Answer | ((request: ModelRequest) => Answer | Promise<Answer>);
 export const offeredTools = (request: ModelRequest) => (request.tools ?? []).map(t => t.name ?? t.function?.name);
 
 const models = ["grok-4.7", "grok-4.5", "grok-plain"].map(id => ({
@@ -89,7 +89,8 @@ export async function startGrokLocalModel(relayKey: string) {
       const agent = offeredTools(request).some(name => name === "use_tool" || name === "CallMcpTool");
       if (agent) { requests.push(request); relayCalls.push(req.headers.authorization === "Bearer " + relayKey); }
       const step = agent ? steps.shift() : undefined;
-      const answer = typeof step === "function" ? step(request) : step ?? "Local model";
+      const answer = typeof step === "function" ? await step(request) : step ?? "Local model";
+      if (res.destroyed) return;
       res.writeHead(200, { "content-type": "text/event-stream" });
       if (!agent && options.holdSummary) return;
       stream(res, request.model, String(++sequence), answer, options.zero);
