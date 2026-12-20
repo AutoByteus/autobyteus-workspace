@@ -1,3 +1,5 @@
 # Follow-ups · autobyteus-133 · host-name-rule-owner
 
-None recorded.
+| ID | Urgency | Finding | Evidence | Suggested owner | Sent |
+| --- | --- | --- | --- | --- | --- |
+| FU-001 | **Urgent** (a failing architecture test on origin/personal) | `S/tests/architecture/others/node-access-boundaries.test.ts:90` "names every scenario of the contract's table (NAS-01…) in at least one test" fails on origin/personal `279813a777`: scenario `NAS-80` (`S/docs/design/node_access_model.md:217`, `POST /rest/voice-input/transcribe` by a phone or owner credential), added by autobyteus-848 in `261f365aeb` (`tickets/done/phone-dictation-848/`), is named by no test (`grep -rln "NAS-80" S/tests S/src` is empty). It fails the same way without this ticket's change, so it is not part of Round 27 (ticket-scope: found along the way). Fix: name `NAS-80` in the test that covers the transcribe route for phone and owner credentials (or add one). | ARCH-REV-001 (`design-review-report.md`); Solution Designer's grep, 2026-12-20 | The autobyteus-848 owners / the Project Task Manager's choice | To /project_task_manager, 2026-12-20 (at once, urgent) |
