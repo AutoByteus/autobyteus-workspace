@@ -1,0 +1,19 @@
+# IMP-09b-order | 3198f11ab7 | 2026-12-20T12:07:11Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm test:conversation-order --maxWorkers=2
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-136-p9CSuL/IMP-09b-order.log
+
+> autobyteus-workspace@ test:conversation-order /home/autobyteus/workspace/.codex/worktrees/address-helpers-owner
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/conversation-order/vitest.config.mts --run --maxWorkers=2
+
+
+[guard:web-boundary] Passed.
+ RUN  v3.2.7 /home/autobyteus/workspace/.codex/worktrees/address-helpers-owner/autobyteus-web
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 265ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4438ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 37383ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  12:07:16
+   Duration  55.96s (transform 12.86s, setup 25.13s, collect 14.67s, tests 42.09s, environment 3.52s, prepare 870ms)
+# exit 0

@@ -1,0 +1,37 @@
+# IMP-02-exports | 6e56abe599 | 2026-12-20T11:50:54Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-136-p9CSuL/export-check /tmp/imp-136-p9CSuL 160544bea6
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+Root-level git grep -nwE of E14/15 symbols in tracked non-ticket code (not Markdown, test-results or generated assets); only identifier occurrences expected inside defining source files except RemoteAccessUrlError.
+MEMORY_SYNC_REST_PREFIX memory-hub-config.ts:3 memory-hub-config.ts:4 memory-hub-config.ts:5 memory-hub-config.ts:22
+MEMORY_SYNC_HEALTH_PATH memory-hub-config.ts:4 memory-hub-config.ts:19
+MEMORY_SYNC_BATCHES_PATH memory-hub-config.ts:5 memory-hub-config.ts:16
+ipv4NetworkCovers ipv4-networks.ts:39 ipv4-networks.ts:48 ipv4-networks.ts:49 ipv4-networks.ts:55 ipv4-networks.ts:56 ipv4-networks.ts:68
+MirroredWsl network-interface-classifier.ts:59 network-interface-classifier.ts:68 network-interface-classifier.ts:113 network-interface-classifier.ts:132
+VpnAdmissionSource node-network-service.ts:40 node-network-service.ts:110 node-network-service.ts:196
+PairingUrlTransportSecurity pairing-url-policy.ts:12 pairing-url-policy.ts:16
+PairingServerBaseUrlPolicyDecision pairing-url-policy.ts:14 pairing-url-policy.ts:88
+PairingServerBaseUrlPolicyOptions pairing-url-policy.ts:20 pairing-url-policy.ts:87
+isTrustedPrivateHttpHost pairing-url-policy.ts:69 pairing-url-policy.ts:128
+PAIR_ADDRESSES_MAX peer-pairing.ts:31 peer-pairing.ts:155
+PAIR_ADDRESS_PROBE_TIMEOUT_MS peer-pairing.ts:33 peer-pairing.ts:449
+PairCaller peer-pairing.ts:52 peer-pairing.ts:288 peer-pairing.ts:380
+PendingPairRequest peer-pairing.ts:76 peer-pairing.ts:96 peer-pairing.ts:336 privateNetworkNodesStore.ts:43 privateNetworkNodesStore.ts:85 privateNetworkNodesStore.ts:200
+  Independent interface declared by autobyteus-web/stores/privateNetworkNodesStore.ts : not a server import
+OutstandingPairRequest peer-pairing.ts:87 peer-pairing.ts:341 privateNetworkNodesStore.ts:44 privateNetworkNodesStore.ts:86 privateNetworkNodesStore.ts:200
+  Independent interface declared by autobyteus-web/stores/privateNetworkNodesStore.ts : not a server import
+PairedPeerInput peer-directory.ts:55 peer-directory.ts:116
+RemoteAccessUrlError pairing-url-policy.ts:2 pairing-url-policy.ts:93 url-normalization.ts:1 url-normalization.ts:4 url-normalization.ts:21 url-normalization.ts:28 url-normalization.ts:31
+resetClientFacingUrlResolverForTests client-facing-url-resolver.ts:88
+Non-standard loads, barrel and dynamic paths:
+160544bea6:autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts:7:vi.mock("../../../src/remote-access/services/remote-access-pairing-service.js", () => ({
+Path scan: 67 matches; direct test files: 17
+Server package private and public surface:
+  "private": true,
+export { startServer, type ServerOptions } from "./app.js";
+export { startConfiguredServer } from "./server-runtime.js";
+} from "./compositions/build-studio-server.js";
+} from "./standalone-application-host/start-standalone-application-host.js";
+} from "./standalone-application-host/config/standalone-application-host-config.js";
+} from "./application-platform/launch-configuration/application-standalone-package-validator.js";
+} from "./standalone-application-host/standalone-application-configuration.js";
+# exit 0

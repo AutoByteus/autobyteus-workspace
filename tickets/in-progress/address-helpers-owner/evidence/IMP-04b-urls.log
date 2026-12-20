@@ -1,0 +1,7 @@
+# IMP-04b-urls | e6e2ca9a7a | 2026-12-20T11:55:14Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-136-p9CSuL/behavior autobyteus-server-ts /tmp/imp-136-p9CSuL 160544bea6 e6e2ca9a7a
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+Invalid pairing results: [["REMOTE_ACCESS_PAIRING_URL_INVALID","RemoteAccessError",400,"Server base URL is required."],["REMOTE_ACCESS_PAIRING_URL_INVALID","RemoteAccessError",400,"Server base URL must use http or https."],["REMOTE_ACCESS_PAIRING_URL_INVALID","RemoteAccessError",400,"Invalid server base URL: http://[xyz"]]
+160544bea6 PASS: 3 invalid normalizations (name+message) and pairing translations; 3 policy refusals; 4 valid URLs; 3 coercion controls (TypeError, generic Error fallback, non-Error identity); 4 memory-hub endpoint assertions
+e6e2ca9a7a PASS: 3 invalid normalizations (name+message) and pairing translations; 3 policy refusals; 4 valid URLs; 3 coercion controls (TypeError, generic Error fallback, non-Error identity); 4 memory-hub endpoint assertions
+# exit 0

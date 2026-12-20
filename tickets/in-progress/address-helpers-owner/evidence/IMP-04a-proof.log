@@ -1,0 +1,34 @@
+# IMP-04a-proof | e6e2ca9a7a | 2026-12-20T11:54:29Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-136-p9CSuL/proof autobyteus-server-ts /tmp/imp-136-p9CSuL 160544bea6 e6e2ca9a7a
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+Verified exact diff path set; TypeScript 5.9.3 ESNext target/module, comments removed. Bytes 160544bea6 -> e6e2ca9a7a
+src/server-addressing/server-address-candidate-service.ts 5025 -> 4977 specifier only nonempty 150
+src/remote-access/services/client-facing-url-resolver.ts 2749 -> 2771 specifier only nonempty 77
+src/remote-access/services/node-network-service.ts 7182 -> 7204 specifier only nonempty 218
+src/remote-access/services/remote-access-pairing-service.ts 6466 -> 6488 specifier only nonempty 195
+src/remote-access/services/pairing-url-policy.ts 4220 -> 4264 specifier only nonempty 132
+src/remote-access/services/ipv4-networks.ts 2719 -> 2741 specifier only nonempty 55
+src/remote-access/services/network-interface-classifier.ts 4617 -> 4639 specifier only nonempty 177
+src/memory-sync/hub/memory-hub-config.ts 1111 -> 1106 specifier only nonempty 17
+src/remote-collaboration/pairing/peer-pairing.ts 20869 -> 20864 specifier only nonempty 491
+src/remote-collaboration/settings/peer-directory.ts 8110 -> 8105 specifier only nonempty 225
+src/server-addressing/ip-address-ranges.ts 1430 -> 1430 identical nonempty 53
+src/server-addressing/url-normalization.ts 1437 -> 1437 identical nonempty 32
+tests/unit/server-addressing/ip-address-ranges.test.ts 798 -> 793 specifier only nonempty 12
+tests/unit/server-addressing/url-normalization.test.ts 1541 -> 1536 specifier only nonempty 34
+Documentation: exact line 24 delta verified.
+PASS: both helpers byte-identical; 12 relative specifiers in 10 src files plus 2 test imports; documentation only otherwise.
+git log --follow R100	autobyteus-server-ts/src/remote-access/services/ip-address-ranges.ts	autobyteus-server-ts/src/server-addressing/ip-address-ranges.ts
+git log --follow R100	autobyteus-server-ts/src/remote-access/services/url-normalization.ts	autobyteus-server-ts/src/server-addressing/url-normalization.ts
+git log --follow R093	autobyteus-server-ts/tests/unit/remote-access/ip-address-ranges.test.ts	autobyteus-server-ts/tests/unit/server-addressing/ip-address-ranges.test.ts
+git log --follow R093	autobyteus-server-ts/tests/unit/remote-access/url-normalization.test.ts	autobyteus-server-ts/tests/unit/server-addressing/url-normalization.test.ts
+No back import from server-addressing to remote-access and no reference to old paths in src/tests/docs.
+Review: replaced imports at 160544bea6
+160544bea6:src/memory-sync/hub/memory-hub-config.ts:1:import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normalization.js";
+160544bea6:src/remote-collaboration/pairing/peer-pairing.ts:4:import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normalization.js";
+160544bea6:src/remote-collaboration/settings/peer-directory.ts:4:import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normalization.js";
+Review: replaced imports at e6e2ca9a7a
+e6e2ca9a7a:src/memory-sync/hub/memory-hub-config.ts:1:import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
+e6e2ca9a7a:src/remote-collaboration/pairing/peer-pairing.ts:4:import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
+e6e2ca9a7a:src/remote-collaboration/settings/peer-directory.ts:4:import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
+# exit 0
