@@ -17,7 +17,7 @@ export class VertexAISearchStrategy extends SearchStrategy {
     const normalizedPath = VertexAISearchStrategy.normalizeServingConfigPath(servingConfig);
     if (!normalizedPath.includes('/servingConfigs/')) {
       throw new Error(
-        "The Vertex AI Search serving config in Key Vault must be a full path like like " +
+        "The Vertex AI Search serving config in Key Vault must be a full path like " +
         "'projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/servingConfigs/{servingConfig}'."
       );
     }
