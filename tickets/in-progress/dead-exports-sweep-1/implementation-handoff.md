@@ -1,0 +1,11 @@
+# Implementation handoff · autobyteus-141 · Round 31
+
+## Test Impact Plan
+
+Before source edits, at SR-003 (`6d049bd269`, same source as `4452aedf72`). [IMP-00](evidence/IMP-00-impact.log) lists the catalog command, search and selected paths. The 22 + 4 match [investigation E10](investigation-notes.md) by path, including the vault test's same-named path. No test imports a name being removed. Keep all tests unchanged. This corrects the public surface of private server modules, not a feature; adding a runtime test for a missing TypeScript export would not test a user action.
+
+- UC-001: check declaration forms, remaining consumers, absence of the removed hooks and adapter, exact diff and committed-tree module pairs. UC-002: compare emitted ES modules per file and compile declarations; run server and web typecheck gates, including the test projects.
+- `node-access`, `mcp-and-tool-lists`, `memory-sync`: verify existing admission/credential and gateway consumers and the memory hub path. Run E10's 21 unit files and one focused gateway integration (imports the three edited classes) after integration preparation. Include the same E10 consumers in `remote-access`, `app-pages`, `computers`, `file-explorer`, `orgs`, `teams`, `streaming`.
+- Composition files: pick `server-lifecycle`, `app-runtime`, `projects`, `migrations`, `remote-collaboration` (catalog rule 9), `collaboration` and `restart-resume`. E10 exercises the roots and standalone hosts. The four edits are type visibility only; no startup, service assembly, data migration, remote or restart changes justify running unrelated suites.
+- `others`: architecture suite (includes projects path hit), catalog, licensing, artifact and secret checks. API/E2E owns E10's four end-to-end files (node access, memory sync and two projects, including helper/fixture users); compare node access on base too on container hosts. Do not mask failures.
+- Five gated hits including `extensions` and `runtime-management` use retained values/functions only: typecheck, no Docker/live/agy run here. All other groups lack both a changed behavior and a removed-name consumer; no tool exposure, settings, API, UI, platform or build input changes. Do not expand to unrelated or live runs.
