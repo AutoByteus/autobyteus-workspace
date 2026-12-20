@@ -84,7 +84,3 @@ export const buildDefaultClientFacingUrlContext = (
   ...context,
   localFallbackBaseUrl: context.localFallbackBaseUrl ?? appConfigProvider.config.getBaseUrl(),
 });
-
-export const resetClientFacingUrlResolverForTests = (): void => {
-  singleton = null;
-};

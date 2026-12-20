@@ -1,8 +1,8 @@
 import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
 
-export const MEMORY_SYNC_REST_PREFIX = "/rest/memory-sync/v1";
-export const MEMORY_SYNC_HEALTH_PATH = `${MEMORY_SYNC_REST_PREFIX}/health`;
-export const MEMORY_SYNC_BATCHES_PATH = `${MEMORY_SYNC_REST_PREFIX}/batches`;
+const MEMORY_SYNC_REST_PREFIX = "/rest/memory-sync/v1";
+const MEMORY_SYNC_HEALTH_PATH = `${MEMORY_SYNC_REST_PREFIX}/health`;
+const MEMORY_SYNC_BATCHES_PATH = `${MEMORY_SYNC_REST_PREFIX}/batches`;
 
 export const normalizeMemoryHubBaseUrl = (value: string | null | undefined): string | null => {
   const normalized = String(value ?? "").trim();

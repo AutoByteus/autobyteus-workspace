@@ -37,7 +37,7 @@ const NETWORK_ID_PATTERN = /^(?:gw_[0-9a-f]{16}|this-computer)$/;
  * autobyteus-736 C-3: the VPN the routed network provider in use accepts connections from (`null`: none in use), asked
  * when admission reads its facts; set by the private network's composition.
  */
-export type VpnAdmissionSource = () => Promise<Readonly<{ acceptedRanges: readonly string[] }> | null>;
+type VpnAdmissionSource = () => Promise<Readonly<{ acceptedRanges: readonly string[] }> | null>;
 
 /** The facts this service reads from the computer; replaced in tests. */
 export type NodeNetworkFactsSource = {

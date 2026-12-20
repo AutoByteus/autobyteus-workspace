@@ -28,9 +28,9 @@ const OUTSTANDING_PAIR_REQUESTS_MAX = 20;
 const NODE_ID_PATTERN = /^srv_[A-Za-z0-9_-]{32,}$/;
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 /** At most this many addresses of an asking node are probed (they are asked at once, each within the probe bound). */
-export const PAIR_ADDRESSES_MAX = 8;
+const PAIR_ADDRESSES_MAX = 8;
 /** One address of an asking node answers within this bound, so the pair message is answered within its own. */
-export const PAIR_ADDRESS_PROBE_TIMEOUT_MS = 5_000;
+const PAIR_ADDRESS_PROBE_TIMEOUT_MS = 5_000;
 /** autobyteus-27: bounds on a refusal's details, which come from another node. */
 const PAIR_FAILURE_MESSAGE_MAX = 300;
 const PAIR_FAILURES_ACCEPTED_MAX = 16;
@@ -49,7 +49,7 @@ const ERROR_CODES: Readonly<Record<RemoteCollaborationSettingsErrorCode, true>> 
  * The machine and account the private network proved for the connection a message came on, and the network provider
  * it came through (stamped by this node); `null` otherwise.
  */
-export type PairCaller = Readonly<{ provider: string; machine: string; account: string | null }> | null;
+type PairCaller = Readonly<{ provider: string; machine: string; account: string | null }> | null;
 
 /**
  * This node's private network as pairing reads it (the `private-network` role, read at use): where other machines
@@ -73,7 +73,7 @@ export type PairingPrivateNetwork = Readonly<{
 }>;
 
 /** A pair request waiting for this node's owner (contract §1): who asks, and where the acceptance goes. */
-export type PendingPairRequest = Readonly<{
+type PendingPairRequest = Readonly<{
   id: string;
   nodeId: string;
   name: string;
@@ -84,7 +84,7 @@ export type PendingPairRequest = Readonly<{
 }>;
 
 /** A pair request this node sent and that waits for the other owner (`declined` once rejected). */
-export type OutstandingPairRequest = Readonly<{ requestId: string; address: string; state: "waiting" | "declined"; createdAt: string }>;
+type OutstandingPairRequest = Readonly<{ requestId: string; address: string; state: "waiting" | "declined"; createdAt: string }>;
 
 export type PairOutcome = Readonly<{ state: "paired"; peer: PeerNode }> | Readonly<{ state: "waiting"; requestId: string }>;
 

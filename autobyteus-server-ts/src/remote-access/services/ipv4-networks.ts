@@ -36,7 +36,7 @@ export const ipv4NetworkContains = (network: Ipv4Network, address: number): bool
   ((address & MASKS[network.prefix]!) >>> 0) === network.base;
 
 /** Whether `inner` lies wholly inside `outer`. */
-export const ipv4NetworkCovers = (outer: Ipv4Network, inner: Ipv4Network): boolean =>
+const ipv4NetworkCovers = (outer: Ipv4Network, inner: Ipv4Network): boolean =>
   outer.prefix <= inner.prefix && ipv4NetworkContains(outer, inner.base);
 
 /** RFC 1918: the only ranges a VPN's accepted ranges may lie in. */

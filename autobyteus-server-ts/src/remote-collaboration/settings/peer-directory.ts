@@ -52,7 +52,7 @@ const uniqueName = (wanted: string, taken: readonly string[]): string => {
 };
 
 /** A peer as pairing saves it (contract §1): its key, where this node reaches it, its machine and its network provider, whose node it is. */
-export type PairedPeerInput = Readonly<{
+type PairedPeerInput = Readonly<{
   nodeId: string;
   name: string;
   publicKey: string;
