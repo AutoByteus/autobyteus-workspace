@@ -100,7 +100,7 @@ install the newest version instead (see [Node Installs](#node-installs)).
 | Codex | app-server `account/read`: account → signed in; `requiresOpenaiAuth === false` → not required (page shows "–"); otherwise signed out | The tag `github.com/openai/codex/releases/latest` redirects to (`rust-v` stripped; no REST API quota, GitHub's `web` gate) | `codex update` | `codex login` |
 | Claude | `claude auth status --json`, JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | No: command-line hint |
 | Antigravity | `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | No: command-line hint |
-| Grok | `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update` | `grok login --oauth` |
+| Grok | `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
 | DeepSeek Harness | the vault's value-free status of `provider.deepseek.api-key` (the key the credential proxy adds to its model calls): configured → signed in ("API key set"), missing → signed out ("API key not set") | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → API Keys |
 
 For Grok user installs the check's `latestVersion` is the only version used
@@ -122,10 +122,10 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   starts work.
   Each row's `updates` has the update state, `latestVersion` and two nullable
   fields: `channel` (which channel the latest version belongs to) and
-  `newerChannel` (display-only `channel`, `version`, `switchCommand` and
-  `infoUrl`). Checks replace these together. A failed check or missing
+  `newerChannel` (`channel`, `version`, `switchCommand` for display).
+  Checks replace these together. A failed check or missing
   runtime clears them; a pending check may retain them but the page hides
-  them. See [the manual switch](../../../autobyteus-web/docs/settings.md#settings-agent-runtimes).
+  them. See [Switch and its sign-in requirement](../../../autobyteus-web/docs/settings.md#settings-agent-runtimes).
 - `agentRuntimeSignInBrowserAvailable: Boolean!` — whether this node's
   runtimes' own logins can open a browser on this node's desktop. Read only;
   fixed for the server's lifetime.
@@ -137,6 +137,14 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   by an automatic re-check of that runtime that keeps the result. A failure,
   or exit 0 with the same version (for example Homebrew's "Claude is up to
   date!"), gives `FAILED` with the vendor's output.
+- `switchAgentRuntimeChannel(runtimeKind: String!): Boolean!` — starts the
+  channel switch only at the user's request. The server uses the argument
+  list on its own row, not a command, channel or version from the client.
+  The runtime must be installed, idle, have no running agents and have a
+  current offer. The same installer as Update reports progress and requires
+  exit 0 and a newer installed version for success. Grok decides whether
+  the account may switch. A re-check keeps the result, including Grok's
+  message if it refused. No notification or automatic pass starts a switch.
 - `startAgentRuntimeSignIn(runtimeKind)` / `cancelAgentRuntimeSignIn(runtimeKind)`
   — Codex and Grok only. A runtime that no check has read yet has only its
   installed version read first, so a caller that never checks (an application's
@@ -153,20 +161,23 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   `toVersion`). The version left is skipped.
 - Each row also carries `previousVersion` (the version **Use previous version**
   returns to, node installs only) and `skippedVersion` (`version`, `reason`
-  `FAILED_CHECK` or `WENT_BACK`). Operations are `UPDATE`, `INSTALL` (node
+  `FAILED_CHECK` or `WENT_BACK`). Operations are `UPDATE`, `SWITCH_CHANNEL`, `INSTALL` (node
   installs installing a missing runtime), `USE_PREVIOUS` and `SIGN_IN`.
 - Refusals carry `extensions.code`: `AGENT_RUNTIME_AGENTS_RUNNING`,
   `AGENT_RUNTIME_BUSY`, `AGENT_RUNTIME_NOT_INSTALLED`,
   `AGENT_RUNTIME_SIGN_IN_UNSUPPORTED`, `AGENT_RUNTIME_UNKNOWN` (only the five
   external runtime kinds are accepted), `AGENT_RUNTIME_VERSION_SKIPPED` (the
-  newest version is the skipped one), `AGENT_RUNTIME_NO_PREVIOUS_VERSION`.
+  newest version is the skipped one), `AGENT_RUNTIME_NO_PREVIOUS_VERSION`,
+  `AGENT_RUNTIME_NO_NEWER_CHANNEL` (no current offer).
 
 Remote and Docker node windows read the same query and run the same
 operations on the node: a login started there opens in the node's own browser
 (on a Docker node its VNC Chromium). The web client offers Sign in on a remote
 node only when `agentRuntimeSignInBrowserAvailable` is true. It offers Update
 and **Use previous version** on the desktop's own node, and in any window of a
-node whose `agentRuntimeInstallMode` is `NODE`.
+node whose `agentRuntimeInstallMode` is `NODE`. The desktop's own node
+offers **Switch** when a newer channel is known. A remote window shows
+the command instead, and node installs never offer a newer channel.
 
 ## Background Checks And Automatic Updates
 
