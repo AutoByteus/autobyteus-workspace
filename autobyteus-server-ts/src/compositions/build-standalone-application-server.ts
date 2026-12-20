@@ -4,7 +4,7 @@ import websocket from "@fastify/websocket";
 import type { LoggingConfig } from "../config/logging-config.js";
 import { getFastifyLoggerOptions } from "../logging/runtime-logger-bootstrap.js";
 import { registerHttpAccessLogPolicy } from "../logging/http-access-log-policy.js";
-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
+import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
 import type { ApplicationPlatformRuntime } from "../application-platform/runtime/application-platform-runtime.js";
 import type { StandaloneApplicationSelection } from "../standalone-application-host/domain/standalone-application-selection.js";
 import { registerStandaloneApplicationRest } from "../standalone-application-host/api/register-standalone-application-rest.js";

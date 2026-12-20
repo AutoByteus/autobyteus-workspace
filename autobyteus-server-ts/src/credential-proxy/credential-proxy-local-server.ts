@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
 import fastify, { type FastifyInstance } from "fastify";
 import { installClientConnectionClose } from "../shutdown/client-connection-close.js";
-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../api/fastify-runtime-config.js";
+import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../config/fastify-runtime-config.js";
 import { registerCredentialProxyRoutes, type CredentialProxyRouteDependencies } from "./credential-proxy-routes.js";
 import {
   registerProviderRelayRoutes,
@@ -9,7 +9,7 @@ import {
 } from "./provider-relays/provider-relay-proxy-routes.js";
 
 /** The dependencies of the listener's two route families: integrations (`/r/…`) and provider relays (`/relay/…`). */
-export type CredentialProxyLocalServerRoutes = Readonly<{
+type CredentialProxyLocalServerRoutes = Readonly<{
   integrations: CredentialProxyRouteDependencies;
   relays: ProviderRelayRouteDependencies;
 }>;

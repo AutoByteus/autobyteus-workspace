@@ -1,6 +1,6 @@
 import fastify from "fastify";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
 import { registerApplicationExecutionResourceRoutes } from "../../../../../src/api/rest/application-execution-resources.js";
 import { ApplicationLaunchConfigurationError } from "../../../../../src/application-platform/launch-configuration/application-launch-configuration-diagnostics.js";
 
