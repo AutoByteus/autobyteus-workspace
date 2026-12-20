@@ -1,0 +1,20 @@
+# IMP-02-negative | f98d4dc4cd | 2026-12-20T13:02:01Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# bash /tmp/imp-137-EiXuIb/control: temporary 1 ms mutation, then iso pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/tracked-imports.test.ts -t "finds no tracked code importing an untracked file in this repository" --no-watch --maxWorkers=1 --reporter=verbose; restore and cmp.
+# iso: env -i scratch HOME=/tmp/imp-137-EiXuIb/home TMPDIR=/tmp/imp-137-EiXuIb/temp private loopback only, Corepack offline
+const REPOSITORY_SCAN_TIMEOUT_MS = 1;
+diff --git a/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts b/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+index 2213dbe32f..d3caa150df 100644
+--- a/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+@@ -21 +21 @@ const runCheck = (cwd: string) => spawnSync("python3", [SCRIPT, "--only", "track
+-const REPOSITORY_SCAN_TIMEOUT_MS = 60_000;
++const REPOSITORY_SCAN_TIMEOUT_MS = 1;
+ × tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2292ms
+   → Test timed out in 1ms.
+Error: Test timed out in 1ms.
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Duration  3.15s (transform 147ms, setup 186ms, import 10ms, tests 2.29s, environment 0ms)
+mutation vitest exit 1
+Restored HEAD bytes exactly; no mutation staged or left in worktree.
+# exit 0

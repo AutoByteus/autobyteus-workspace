@@ -1,0 +1,37 @@
+# IMP-03-unit | f98d4dc4cd | 2026-12-20T13:02:05Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts test:unit --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-137-EiXuIb/home TMPDIR=/tmp/imp-137-EiXuIb/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-137-EiXuIb/IMP-03-unit.log
+> vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude "**/*.integration.test.ts" --reporter=verbose
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/tracked-imports-timeout/autobyteus-server-ts
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2268ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 70ms
+ × tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts > RemoveDockerDesktopComputersMigration (20261211_remove_docker_desktop_computers) > is registered last, after its prerequisite; startup only; holds nothing back 12ms
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 930ms
+ × tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261019_delegated_copy_own_file_complete_v1 > is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only 12ms
+ × tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts > ApplicationShortFoldersMigration (20261204_application_short_folders) > is appended after every earlier migration, holds back application_storage, and classifies every earlier migration (none writes an old folder path late) 9ms
+ × tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts > PeerPrivateNetworkProviderMigration (20261206_peer_private_network_provider) > is registered after every released migration (only 739's sandboxes_to_computers and 770's remove_docker_desktop_computers follow it), runs at startup only and holds nothing back 10ms
+ × tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts > ExtensionPrivateNetworkTailscaleIdMigration (20261206_extension_private_network_tailscale_id) > is registered after the released migrations, before the peer provider migration, runs at startup only and holds nothing back 11ms
+ × tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts > 20261015_collaborators_to_delegated_runs_v1 > is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only 11ms
+ × tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts > the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b) > is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back 10ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+ FAIL  tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts > ApplicationShortFoldersMigration (20261204_application_short_folders) > is appended after every earlier migration, holds back application_storage, and classifies every earlier migration (none writes an old folder path late)
+AssertionError: expected [ …(5) ] to deeply equal [ …(4) ]
+ FAIL  tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts > 20261015_collaborators_to_delegated_runs_v1 > is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only
+AssertionError: expected [ …(51) ] to deeply equal [ …(50) ]
+ FAIL  tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261019_delegated_copy_own_file_complete_v1 > is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only
+AssertionError: expected [ …(49) ] to deeply equal [ …(48) ]
+ FAIL  tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts > the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b) > is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back
+AssertionError: expected [ …(35) ] to deeply equal [ …(34) ]
+ FAIL  tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts > ExtensionPrivateNetworkTailscaleIdMigration (20261206_extension_private_network_tailscale_id) > is registered after the released migrations, before the peer provider migration, runs at startup only and holds nothing back
+AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]
+ FAIL  tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts > PeerPrivateNetworkProviderMigration (20261206_peer_private_network_provider) > is registered after every released migration (only 739's sandboxes_to_computers and 770's remove_docker_desktop_computers follow it), runs at startup only and holds nothing back
+AssertionError: expected SandboxesToComputersMigration{ …(9) } to be an instance of PeerPrivateNetworkProviderMigration
+ FAIL  tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts > RemoveDockerDesktopComputersMigration (20261211_remove_docker_desktop_computers) > is registered last, after its prerequisite; startup only; holds nothing back
+AssertionError: expected { Object (id, displayName, ...) } to be an instance of RemoveDockerDesktopComputersMigration
+ Test Files  8 failed | 1265 passed | 5 skipped (1278)
+      Tests  8 failed | 11119 passed | 15 skipped (11142)
+   Start at  13:02:05
+   Duration  1124.41s (transform 31.56s, setup 53.93s, import 600.03s, tests 300.11s, environment 75ms)
+# exit 1

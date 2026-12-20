@@ -1,0 +1,27 @@
+# IMP-00-scope | f98d4dc4cd | 2026-12-20T13:01:56Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 /tmp/imp-137-EiXuIb/proof b2d014b1be f98d4dc4cd autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts tickets/in-progress/tracked-imports-timeout
+# iso: env -i scratch HOME=/tmp/imp-137-EiXuIb/home TMPDIR=/tmp/imp-137-EiXuIb/temp private loopback only, Corepack offline
+5	1	autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+Only planned test file outside ticket. Removing the exact 4 design lines and restoring case 1's closing line reproduces the base bytes.
+Command, runCheck, assertions and complete control case byte-identical; named 60_000 ms bound on first it only. Worktree bytes equal HEAD.
+diff --git a/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts b/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+index 5dec089211..2213dbe32f 100644
+--- a/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+@@ -16,4 +16,8 @@ const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../
+ const SCRIPT = join(REPOSITORY_ROOT, "scripts", "check_repository_artifact_hygiene.py");
+ const runCheck = (cwd: string) => spawnSync("python3", [SCRIPT, "--only", "tracked-imports"], { cwd, encoding: "utf8" });
++// The repository case scans every tracked source file of the checkout synchronously (about 3–11 s alone, growing
++// with the repository and the machine's load), past vitest's default 5 s; the bound is the work's, not a timing
++// assertion.
++const REPOSITORY_SCAN_TIMEOUT_MS = 60_000;
+
+ describe("tracked imports", () => {
+@@ -27,5 +31,5 @@ describe("tracked imports", () => {
+     expect(result.stdout + result.stderr).toContain("Tracked-import check passed.");
+     expect(result.status).toBe(0);
+-  });
++  }, REPOSITORY_SCAN_TIMEOUT_MS);
+
+   it("fails on tracked code importing an untracked or ignored file, and passes once it is tracked", () => {
+# exit 0
