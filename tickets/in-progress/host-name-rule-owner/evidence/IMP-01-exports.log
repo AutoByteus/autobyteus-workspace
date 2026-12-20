@@ -1,0 +1,72 @@
+# IMP-01-exports | 2fc5e4bea2 | 2026-12-20T09:05:12Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-133-UwVsY4/export-check autobyteus-server-ts 279813a777
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+# private server; public entry point
+autobyteus-server-ts private: true exports: undefined main: dist/index.js
+export { startServer, type ServerOptions } from "./app.js";
+export { startConfiguredServer } from "./server-runtime.js";
+export {
+  buildStudioServer,
+  type StudioServer,
+} from "./compositions/build-studio-server.js";
+export {
+  startStandaloneApplicationHost,
+  type StandaloneApplicationHostHandle,
+} from "./standalone-application-host/start-standalone-application-host.js";
+export type {
+  StandaloneApplicationHostConfig,
+  StandaloneApplicationHostConfigInput,
+} from "./standalone-application-host/config/standalone-application-host-config.js";
+export {
+  validateStandaloneApplicationPackage,
+} from "./application-platform/launch-configuration/application-standalone-package-validator.js";
+export {
+  configureStandaloneApplication,
+  type StandaloneConfigurationChange,
+  type StandaloneConfigurationResult,
+} from "./standalone-application-host/standalone-application-configuration.js";
+# TS 5.9.3 export declarations; git grep -nwE across tracked non-ticket, non-Markdown files, excluding own file. Names in test descriptions are not imports.
+request-host-name.ts:29 normalizeHostName 1 other files 1 in src
+request-host-name.ts:36 hostNameOfUrl 3 other files 2 in src
+request-host-name.ts:45 parseRequestHostName 5 other files 4 in src
+remote-access-host-gate.ts:25 registerRemoteAccessHostGate 2 other files 1 in src
+remote-access-request-host.ts:5 RequestHostPolicy 1 other files 0 in src
+   autobyteus-server-ts/tests/unit/remote-access/request-host.test.ts 45:describe("RequestHostPolicy", () => {
+remote-access-request-host.ts:10 RequestHostPolicyInput 0 other files 0 in src
+remote-access-request-host.ts:32 createRequestHostPolicy 2 other files 1 in src
+node-browser-access.ts:13 NodeBrowserAccess 0 other files 0 in src
+node-browser-access.ts:24 ConfiguredOrigins 0 other files 0 in src
+node-browser-access.ts:29 ConfiguredHosts 0 other files 0 in src
+node-browser-access.ts:41 parseConfiguredOrigins 1 other files 0 in src
+   autobyteus-server-ts/tests/unit/remote-access/node-browser-access.test.ts 5:  parseConfiguredOrigins,
+node-browser-access.ts:62 parseConfiguredHosts 1 other files 0 in src
+   autobyteus-server-ts/tests/unit/remote-access/node-browser-access.test.ts 4:  parseConfiguredHosts,
+node-browser-access.ts:78 ConfiguredClientNetworks 0 other files 0 in src
+node-browser-access.ts:84 parseConfiguredClientNetworks 0 other files 0 in src
+node-browser-access.ts:130 getNodeBrowserAccess 6 other files 5 in src
+node-browser-access.ts:135 resetNodeBrowserAccessForTests 3 other files 0 in src
+   autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tools-mcp-local-access.test.ts 6:import { resetNodeBrowserAccessForTests } from "../../../../src/api/security/node-browser-access.js";
+   autobyteus-server-ts/tests/unit/remote-access/node-browser-access.test.ts 6:  resetNodeBrowserAccessForTests,
+   autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts 14:const { resetNodeBrowserAccessForTests } = await import("../../../src/api/security/node-browser-access.js");
+remote-access-pairing-service.ts:34 buildMobileUrlFromServerBaseUrl 0 other files 0 in src
+remote-access-pairing-service.ts:47 RemoteAccessPairingService 2 other files 0 in src
+   autobyteus-server-ts/tests/unit/remote-access/paired-phone-host.test.ts 6:import { RemoteAccessPairingService } from "../../../src/remote-access/services/remote-access-pairing-service.js";
+   autobyteus-server-ts/tests/unit/remote-access/pairing-auth-service.test.ts 7:import { RemoteAccessPairingService } from "../../../src/remote-access/services/remote-access-pairing-service.js";
+remote-access-pairing-service.ts:208 getRemoteAccessPairingService 3 other files 2 in src
+remote-access-pairing-service.ts:213 resetRemoteAccessPairingServiceForTests 2 other files 0 in src
+   autobyteus-server-ts/tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts 33:import { resetRemoteAccessPairingServiceForTests } from "../../../src/remote-access/services/remote-access-pairing-service
+   autobyteus-server-ts/tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts 18:import { resetRemoteAccessPairingServiceForTests } from "../../../src/remote-access/services/remote-access-pairing-service
+agent-tools-mcp-local-access.ts:10 AgentToolsMcpLocalAccessDecision 0 other files 0 in src
+agent-tools-mcp-local-access.ts:18 AgentToolsMcpLocalAccessGate 12 other files 6 in src
+agent-tools-mcp-local-access.ts:37 isLoopbackHostHeader 1 other files 0 in src
+   autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tools-mcp-local-access.test.ts 4:  isLoopbackHostHeader,
+# Files with wildcard, namespace or dynamic loads on these paths (including multiline)
+autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts vi.mock("../../../src/remote-access/services/remote-access-pairing-service.js", () => ({
+  getRemoteAccessPairingService: () => ({
+    isPai
+autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts import("../../../src/api/security/remote-access-host-gate.js")
+autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts import("../../../src/api/security/node-browser-access.js")
+# In-memory control: delete export keyword only for two never-imported values. ESNext target and module, comments removed.
+parseConfiguredClientNetworks 3958 -> 3951 bytes: only export removed; AC-002 specifier-only would fail
+buildMobileUrlFromServerBaseUrl 6467 -> 6460 bytes: only export removed; AC-002 specifier-only would fail
+# exit 0
