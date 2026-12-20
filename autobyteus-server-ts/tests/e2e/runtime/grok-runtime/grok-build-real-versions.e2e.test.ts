@@ -28,6 +28,7 @@ import { AcpClientConnection } from "../../../../src/runtime-management/acp/acp-
 import { AgentToolsMcpMethodDispatcher } from "../../../../src/agent-tools/mcp/agent-tools-mcp-method-dispatcher.js";
 import { AgentToolsMcpLocalServer } from "../../../../src/agent-tools/mcp/agent-tools-mcp-local-server.js";
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
+import { releaseAgent, releaseTurn } from "../../helpers/grok-release-turn.js";
 import { expectClosed, providerTurns } from "../../helpers/grok-provider-turns.js";
 import { offeredTools, startGrokLocalModel } from "../../../support/grok-local-model.js";
 
@@ -293,6 +294,50 @@ for (const { line, installer } of versions) {
         await graphql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: runId });
       }
     }, 120_000);
+
+    if (unified) it.each([
+      "exact", "before tool", "after marker", "missing marker", "empty", "empty twice", "denied", "no tool", "wrong ledger",
+    ])("release proof control: %s", async scenario => {
+      const { marker, instructions, toolNames } = releaseAgent();
+      const workspaceRootPath = await fs.mkdtemp(path.join(root, "proof-"));
+      const id = await definition(name(), instructions, toolNames);
+      const run = await runAgent(id, { workspaceRootPath, autoExecuteTools: false });
+      try {
+        const denied = scenario === "denied";
+        const failed = scenario === "empty twice";
+        const tool = !denied && scenario !== "no tool";
+        if (denied) {
+          model.steps.push({ name: "Write", args: { path: path.join(workspaceRootPath, "denied.txt"), contents: "test" } });
+        } else {
+          if (tool) model.steps.push({ ...mcp(true, "list_available_agents"),
+            preface: scenario === "before tool" ? "I will check." : undefined });
+          // Grok 2.0.25 retries an empty answer. Exercise both a default reply and another empty reply.
+          if (failed) model.steps.push("", "");
+          else if (scenario === "empty") model.steps.push("");
+          else model.steps.push(scenario === "missing marker" ? "Finished."
+            : scenario === "after marker" ? marker + " Done." : marker);
+        }
+        // Only the negative ledger control changes the reader, after the real HTTP result.
+        const badLedger = async (query: string, variables: object) => {
+          const result = await graphql<{ getAgentRunTokenUsageSummary: { totalTokens: number; usageReportCount: number } }>(query, variables);
+          result.getAgentRunTokenUsageSummary.totalTokens++;
+          return result;
+        };
+        const proof = await releaseTurn(server.mainUrl.host, run, marker, scenario === "wrong ledger" ? badLedger : graphql, 40000);
+        console.info("GROK_CONTROL", scenario, JSON.stringify(proof));
+        if (failed || scenario === "empty") expect(model.requests).toHaveLength(3);
+        expect(JSON.stringify(model.requests[0]).split(marker)).toHaveLength(2);
+        expect(proof).toEqual({
+          markerPresent: !failed && !["empty", "missing marker", "denied"].includes(scenario),
+          textBefore: scenario === "before tool", textAfter: scenario === "after marker",
+          otherText: ["before tool", "after marker", "missing marker", "empty"].includes(scenario),
+          toolNames: tool ? ["list_available_agents"] : [], denied: denied ? ["write_file"] : [],
+          toolPassed: tool, totalEqual: scenario !== "wrong ledger", noCallCount: true,
+          terminal: failed ? "TURN_FAILED" : "TURN_COMPLETED", stopReason: denied ? "cancelled" : failed ? "error" : "end_turn",
+          passed: ["exact", "before tool", "after marker"].includes(scenario),
+        });
+      } finally { await stop(run); }
+    }, 75000);
 
     it("restores history, instructions and model settings, then accepts model changes", async () => {
       const marker = randomUUID();

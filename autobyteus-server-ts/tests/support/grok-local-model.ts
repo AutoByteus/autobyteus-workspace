@@ -8,7 +8,7 @@ export type ModelRequest = {
   reasoning_effort?: string;
   reasoning?: { effort?: string };
 };
-type Answer = string | { name: string; args: Record<string, unknown> };
+type Answer = string | { name: string; args: Record<string, unknown>; preface?: string };
 export type ModelStep = Answer | ((request: ModelRequest) => Answer | Promise<Answer>);
 export const offeredTools = (request: ModelRequest) => (request.tools ?? []).map(t => t.name ?? t.function?.name);
 
@@ -45,24 +45,32 @@ const responses = (res: ServerResponse, model: string, id: string, answer: Answe
   };
   const response = { id, object: "response", created_at: 1, model };
   event("response.created", { response: { ...response, status: "in_progress", output: [] } });
-  const item = typeof answer === "string"
-    ? { id: "msg_" + id, type: "message", role: "assistant", status: "completed",
-      content: [{ type: "output_text", text: answer, annotations: [] }] }
-    : { id: "fc_" + id, type: "function_call", call_id: "call_" + id, name: answer.name,
-      arguments: JSON.stringify(answer.args), status: "completed" };
-  const pos = { item_id: item.id, output_index: 0 };
-  if (typeof answer === "string") {
-    event("response.output_item.added", { output_index: 0, item: { ...item, status: "in_progress", content: [] } });
+  const output: object[] = [];
+  const text = (value: string) => {
+    const item = { id: "msg_" + id, type: "message", role: "assistant", status: "completed",
+      content: [{ type: "output_text", text: value, annotations: [] }] };
+    const pos = { item_id: item.id, output_index: output.length };
+    event("response.output_item.added", { output_index: pos.output_index, item: { ...item, status: "in_progress", content: [] } });
     event("response.content_part.added", { ...pos, content_index: 0, part: { type: "output_text", text: "", annotations: [] } });
-    event("response.output_text.delta", { ...pos, content_index: 0, delta: answer });
-    event("response.output_text.done", { ...pos, content_index: 0, text: answer });
+    event("response.output_text.delta", { ...pos, content_index: 0, delta: value });
+    event("response.output_text.done", { ...pos, content_index: 0, text: value });
+    event("response.output_item.done", { output_index: pos.output_index, item });
+    output.push(item);
+  };
+  if (typeof answer === "string") {
+    text(answer);
   } else {
-    event("response.output_item.added", { output_index: 0, item: { ...item, status: "in_progress", arguments: "" } });
+    if (answer.preface) text(answer.preface);
+    const item = { id: "fc_" + id, type: "function_call", call_id: "call_" + id, name: answer.name,
+      arguments: JSON.stringify(answer.args), status: "completed" };
+    const pos = { item_id: item.id, output_index: output.length };
+    event("response.output_item.added", { output_index: pos.output_index, item: { ...item, status: "in_progress", arguments: "" } });
     event("response.function_call_arguments.delta", { ...pos, delta: item.arguments });
     event("response.function_call_arguments.done", { ...pos, arguments: item.arguments });
+    event("response.output_item.done", { output_index: pos.output_index, item });
+    output.push(item);
   }
-  event("response.output_item.done", { output_index: 0, item });
-  event("response.completed", { response: { ...response, status: "completed", output: [item],
+  event("response.completed", { response: { ...response, status: "completed", output,
     usage: zero ? { input_tokens: 0, output_tokens: 0, total_tokens: 0 } : { input_tokens: 100, output_tokens: 20, total_tokens: 120,
       input_tokens_details: { cached_tokens: 40 }, output_tokens_details: { reasoning_tokens: 5 } } } });
   res.end();
