@@ -1,3 +1,4 @@
+import { AgentToolsMcpToolListReads } from "../../../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentDefinition } from "../../../../../src/agent-definition/domain/models.js";
@@ -163,6 +164,22 @@ describe("AcpAgentRunBackend tool list reopen (Grok)", () => {
     expect(await run.start()).toMatchObject({ forwarded: true });
     expect(run.backend.getToolNames()).toEqual(runTools("alpha", "beta"));
     expect(run.alive()).toHaveLength(1);
+  });
+
+  it("requires a fresh read on reopen and reuses an unanswered wait after an open failure", async () => {
+    const run = await createRestoredRun([failingLoadFixture(), fixturePath("load")]);
+    const reads = new AgentToolsMcpToolListReads();
+    run.mcpSessions.nextToolListRead.mockImplementation((id) => reads.next(id));
+    // The old process's read is already in the past.
+    reads.recordRead("run-grok");
+    await run.backend.applyDefinitionTools(run.definition(["alpha", "beta"]));
+    expect(await run.start()).toMatchObject({ forwarded: false });
+    const first = reads.next("run-grok");
+    const retry = run.start();
+    await waitFor(() => run.mcpSessions.nextToolListRead.mock.calls.length === 3);
+    expect(run.mcpSessions.nextToolListRead.mock.results[2]?.value).toBe(first);
+    reads.recordRead("run-grok");
+    expect(await retry).toMatchObject({ forwarded: true });
   });
 
   it("stopping after a failed reopen ends nothing more and releases the skills", async () => {
