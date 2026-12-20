@@ -1,12 +1,12 @@
 # Handoff: Grok 2.x agent runs (autobyteus-882, second part)
 
-- Package: `grok-update-channels-882`; current revision SR-009 (requirements SR-008)
+- Package: `grok-update-channels-882`; current revision SR-011 (requirements SR-010)
 - Classification: `Architecture Design Complete`; task size `Medium`, architectural risk `High`
   (reasons: [design-spec.md](design-spec.md#task-size-and-architectural-risk))
-- Route: independent architecture review, round 2 after ARCH-REV-001, `/architecture_reviewer`
+- Route: independent architecture review, round 3 after ARCH-REV-002, `/architecture_reviewer`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), Task autobyteus-882
   in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
-- Approval: requirements SR-006 by the user; SR-008 by the Solution Designer within the direction, user informed. Both in the
+- Approval: requirements SR-006 by the user; SR-008 and SR-010 by the Solution Designer within the direction, user informed. All in the
   requirements' Document Status
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882` (no `pnpm install` yet)
 - Branch: `codex/autobyteus-882-grok-2-agent-runs`; base `origin/personal` @ `d82f742a4e`; finalization target `origin/personal`
@@ -24,7 +24,8 @@ also found: instructions lost when a 1.x conversation continues on 2.x, the chos
 zero, and a removed usage-limits question. Everything else works on 2.x as it is.
 
 The user then asked to try Grok's official SDK and to switch in this ticket if it is much easier. Tried; it is not (DEC-014), so the
-ACP design goes on. The same round resolves ARCH-REV-001; the table in the revision record's SR-009 says where.
+ACP design goes on. The user confirmed ACP. ARCH-REV-001 and 002 are resolved; the tables in the revision
+record's SR-009 and SR-011 say where.
 
 ## Constraints
 
@@ -43,8 +44,7 @@ ACP design goes on. The same round resolves ARCH-REV-001; the table in the revis
 
 ## For The Review
 
-New since round 1: the readers of a turn record, model and effort as session options with the options carried from set to set, and the
-minimum of 1.0.48 with its reason.
+New since round 2: the rule for the effort, and `configSelection` with the open's whole answer.
 
 ## Files
 
@@ -54,4 +54,4 @@ minimum of 1.0.48 with its reason.
 
 ## Next
 
-Review the design against SR-008, then implementation by the team's rules.
+Review the design against SR-010, then implementation by the team's rules.

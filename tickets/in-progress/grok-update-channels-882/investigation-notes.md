@@ -11,7 +11,7 @@
 - Bootstrap result: done; blocker: none
 - Second part (from SR-006): workspace `/Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882`, branch
   `codex/autobyteus-882-grok-2-agent-runs`, base `origin/personal` @ `d82f742a4e` (the merged first part)
-- Current solution revision ID: `SR-009`
+- Current solution revision ID: `SR-011`
 - Authorities read (2026-12-20): `references/requirements-engineering.md`, `finding-the-cause.md`, `ticket-scope.md`,
   `project-documents.md`, `handoff.md`; design gate: `references/design-principles.md`, root `DESIGN.md`
   For the second part all were read again, with `TESTING.md` and `RELEASE.md`
@@ -96,6 +96,7 @@ Real programs, throwaway homes, `env -i`, local model stand-in, no account. All 
 | 2.x conversation on 1.x | `FS_NOT_FOUND`, which our lost-session handling already covers | `2x-session-on-1x` |
 | **Reasoning effort** | 2.x prints "`--reasoning-effort` has no effect on Grok's background service" and uses its default. Set as the session option `reasoning_effort`, it works on both, new and restored | `model-and-effort` |
 | **Model** | `--model` counts only for a new session. A restored one keeps its own model on 1.0.41, 1.0.116 and 2.0.25 (found by the Architecture Reviewer). The session option `model` works everywhere, but **1.0.41 and 1.0.44 then drop the instructions**; 1.0.48 and later keep them | `review-restored-model`, `session-options` |
+| **Effort after a model change** | 1.0.48 and 1.0.116 keep the old effort, even one the new model does not offer; 2.0.25 keeps it when the new model offers it. Each model's efforts and default are in `models.availableModels[]._meta` of the answers to new, load and resume, also through the ACP library | `review-effort-after-model-change`, `model-state-sources` |
 | Values Grok does not offer | Unknown model, or an effort the model does not list: refused with `-32602`, nothing changes. After a model change the answer names the new model's efforts. `--model` with an unknown model: 1.x silently takes another, 2.x refuses the session | `session-options` |
 | Switches for more usage | `x.ai/turnUsage`, `x.ai/generationTotals` give one more turn total, nothing per call | `usage-switches-2x` |
 | **Token usage** | 2.x sends `response_completed` only for calls that use a tool, **with zeros**. `turn_completed` carries the right total (input includes cached, number of calls). A stopped turn without a finished call carries none, on both. On 1.x the per-call reports add up to the total | `turn-totals-*` |
@@ -240,6 +241,7 @@ None. Update facts live in memory and are read again by each check.
 | `probes/grok-2-agent-runs/agent-session-local-model.mjs` | A whole agent session with a real Grok and a local stand-in model: tools, approvals, stop, restore, totals | Current |
 | `probes/grok-2-agent-runs/model-and-effort.mjs` | Which model and effort reach the model | Current |
 | `probes/grok-2-agent-runs/session-options.mjs` | Every case of setting model and effort on an open session, and whether the instructions stay | Current |
+| `probes/grok-2-agent-runs/model-state-sources.mjs` | Which answers name each model's efforts and default | Current |
 | `probes/grok-sdk/sdk-without-account.mjs`, `evidence/grok-sdk/sdk-without-account.txt` | What the official SDK does without an account | Current |
 | `probes/grok-2-agent-runs/review-two-runs-2x.mjs`, `evidence/grok-2-agent-runs/review-*.txt` | The Architecture Reviewer's own runs | Reviewer's |
 | `probes/grok-2-agent-runs/usage-limits-fake-login.mjs` | Usage limits with an invented login | Current |

@@ -13,6 +13,8 @@
 | SR-007 | Design | SR-006 approved | N/A | Ready (SR-004, built) | Ready | The same | Second part's design, Medium / High |
 | SR-008 | Requirements | User's question about the official SDK; ARCH-REV-001 | AR-001 to 005 | Approved | Approved | UC-022; REQ-010, 013, 017; AC-021, 024, 031; DEC-013 to 015 | Stay on ACP; model change on stopped runs; oldest Grok 1.0.48 |
 | SR-009 | Design | SR-008, ARCH-REV-001 | AR-001 to 005 | Ready (SR-007, failed review) | Ready | UC-015 to 019, 022 | All five findings resolved, Medium / High |
+| SR-010 | Requirements | ARCH-REV-002; user confirms ACP | AR-006 | Approved | Approved | REQ-017, AC-031, DEC-014 | The effort of a run that names none |
+| SR-011 | Design | SR-010, ARCH-REV-002 | AR-006, 007 | Ready (SR-009, failed review) | Ready | UC-013 to 016 | One effort rule, Medium / High |
 
 ## Revision Entries
 
@@ -131,3 +133,27 @@
 | Residual: when the 15 s start; 2.x's background service | Worded exactly; AC-021 looks for the service too | Data Contract; AC-021 |
 
 - Next action: architecture review, round 2
+
+### SR-010 — A run without an effort uses its model's default
+
+- Classification: `Refinement` (requirements)
+- Trigger: ARCH-REV-002 AR-006; the user, 2026-12-20: "let's keep the ACP solution right?"
+- Prior and current status: requirements `Approved`
+- Canonical sections changed: REQ-017, AC-031, DEC-014 (confirmed by the user)
+- Intended behavior changed: `No`: the app already shows this default; now it is also what Grok uses
+- Approval: the Solution Designer, within the direction
+
+### SR-011 — Design after ARCH-REV-002
+
+- Classification: `Design Impact`
+- Trigger: `design-review-report.md`, round 2, Fail
+- Prior status: design `Ready` (SR-009); current: `Ready`
+- Task size / risk: `Medium` / `High`, unchanged
+
+| Finding | Resolution | Where in `design-spec.md` |
+| --- | --- | --- |
+| AR-006 | One rule for new and restored runs: the named effort if the model offers it, otherwise the model's default, always sent. The profile gets the open's whole answer, where Grok names the defaults. `onlyIfOffered` and carrying options from set to set are gone, so the shared session changes less than in SR-009 | Data Contract, "Model and effort" |
+| AR-007 | The two E2E tests and the replaying fake are named, with what they read instead | Change Scope; Testing, "The fakes" |
+
+- A new session without an effort is not left alone: one rule is simpler, and the app shows that default for it too
+- Next action: architecture review, round 3

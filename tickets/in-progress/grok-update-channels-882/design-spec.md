@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-009` (after ARCH-REV-001; the changes are listed in the revision record)
-- Approved requirements baseline: SR-008 (approval in the requirements' Document Status)
+- Current solution revision ID: `SR-011` (after ARCH-REV-002; the changes are listed in the revision record)
+- Approved requirements baseline: SR-010 (approval in the requirements' Document Status)
 - This spec is the second part, Grok 2.x agent runs. The first part (channel status, Switch button) is built and merged;
   its design is this file at commit `d82f742a4e`, under `tickets/done/grok-update-channels-882/`
 - Behavior-defining supplements: none
@@ -48,7 +48,8 @@ Nothing in the run path asks which version runs; the existing version gate only 
 ## Change Scope
 
 - In scope: UC-013 to UC-022, UC-024.
-- Derived consumers: the fake Groks (both), every test that sets `FAKE_ACP_REPORT_MCP_READY`, the MCP run-session stub, the
+- Derived consumers: the fake Groks (both), every test that sets `FAKE_ACP_REPORT_MCP_READY`, the two E2E tests that find Grok's runs or
+  their model by `--model` (`model-routing-delegation`, also in its shell wrapper, and `delegated-launch-config-defaults`), the MCP run-session stub, the
   readers of token usage (decided one by one under Data Contract), the two readers of Grok's usage limits (Settings, Model Routing).
 - Deliberately left alone: 1.x per-call usage; tool projection, prompt signals, compaction mapping, sign-in and
   missing-session rules (all proven on 2.x); DeepSeek Harness behavior; the price calculator; Claude, Codex, Antigravity.
@@ -89,25 +90,33 @@ In memory, plus one new value in stored token records.
 **Model and effort (`ACP/acp-agent-session-profile.ts`):**
 
 ```ts
-export type AcpConfigOptionValue = Readonly<{
-  configId: string;
-  value: string;
-  /** Leave the option as it is when the session does not offer this value now, instead of failing the start. */
-  onlyIfOffered?: true;
-}>;
+/** The agent's answer to a session open (new, load or resume). Fields outside ACP are the agent's own; only its profile reads them. */
+export type AcpSessionOpenAnswer = Readonly<{ configOptions?: readonly SessionConfigOption[] | null; [agentField: string]: unknown }>;
+
+/** The config options that select the run's model and effort, in the order to set them. */
+configSelection(selection: AcpConfigSelection, opened: AcpSessionOpenAnswer): AcpConfigOptionValue[];
 ```
 
-Grok's `configSelection` returns the model, then the effort with `onlyIfOffered` (each only when the run names one).
-`AcpAgentSession.applyConfigSelection` sends them in order. It starts with the options of the open's answer and takes the options
-of each `set_config_option` answer for the next value, because the efforts belong to the model just set. DeepSeek Harness's list
-is unchanged.
+Only the second parameter changes: the whole answer instead of its `configOptions`. DeepSeek Harness reads `opened.configOptions ?? []` and
+returns what it returns today. `applyConfigSelection` still sends the list in order.
 
-| Case (both versions, proven) | Result |
+Grok names every model's efforts and default in each open's answer, `models.availableModels[]._meta`, for new, loaded and resumed sessions
+on 1.0.48, 1.0.116 and 2.0.25, and the ACP library passes it on (`model-state-sources.txt`). It is the same data AutoByteus's model list
+is made from. So `grok-build-launch-profile.ts` gets one function, `grokBuildModelEfforts(modelState, model)`, that returns the values and
+the default (the first value when none is marked), and `buildReasoningSchema` uses it too. What the app shows and what is sent can't differ.
+
+Grok's `configSelection` is then one rule for new and restored runs: **the model, and the effort the run names if the model offers it,
+otherwise the model's default.**
+
+| Case (all on the three real versions) | Sent |
 | --- | --- |
-| New session; restored with the same model | The set is a no-op or sets it; the instructions stay |
-| Restored, another model chosen, with other effort levels | Both apply; the instructions stay once (from 1.0.48) |
-| The new model has no efforts, or not this one | No effort is set; the model's own default applies |
-| Grok does not offer the model | Grok refuses (`-32602`) and the start fails with its message. Before, 1.x ran silently on another model |
+| The run names an effort the model offers | Model, that effort |
+| The run names none. The app saves this when the user picks another model, and shows the new model's default | Model, the model's default. Without it Grok keeps the old model's effort (AR-006) |
+| The run names one the model does not offer | Model, the model's default |
+| The model has no efforts | Model only |
+| The model is not in the answer | Model only. Grok refuses it (`-32602`) and the start fails with its message. Before, 1.x ran silently on another model |
+
+The instructions, our tools and the approval setting stay (from 1.0.48).
 
 **Tool list read (MCP port, `MCP/agent-tool-mcp-session-authority.ts`):**
 
@@ -260,7 +269,8 @@ Grok runtime strategy (RM/agent-runtimes/strategies/; existing, modified)
 | --- | --- | --- |
 | Per-session state of the tool server, dropped with the session | `agent-tools-mcp-session-streams.ts` | Same pattern in a file of its own: streams answer "who listens", this answers "who has read". Nothing is shared but the key |
 | Seeing tool calls | `AgentToolMcpToolExecutionObserver` | Not usable: it reports calls, and an agent may never call |
-| Setting a session option | `configSelection`, used by DeepSeek Harness | Reuse the hook; one optional field |
+| Setting a session option | `configSelection`, used by DeepSeek Harness | Reuse the hook; it gets the whole open answer |
+| The efforts and default of a Grok model | `buildReasoningSchema` (model list) | One function for both, beside it |
 | "Is there any usage?" for a period | The server's `NO_USAGE` | Reuse; the page stops deciding it itself |
 | Turn-scoped token records | `per_turn` (Claude) | Reuse the general path, not Claude's reconciler |
 
@@ -292,7 +302,7 @@ this; a version comparison anywhere in the Grok run path.
 | `AgentToolMcpRunSessionAuthority` | Also extends `AgentToolMcpRunToolListReads`. Codex and Antigravity keep their narrower ports and see nothing |
 | Scoped authority's `nextToolListRead` | Same guards as `describeForRun`: open authority, and the run belongs to the scope |
 | `AcpAgentSessionProfile` | `newSessionMeta` → `sessionMeta`; `mcpReadiness` → `toolListReadTimeoutMs` |
-| `AcpConfigOptionValue` | Gains `onlyIfOffered` |
+| `configSelection` | Second parameter: the open's answer instead of its `configOptions` |
 | `AcpRunLaunchRequest` | Loses `model` and `reasoningEffort` |
 | `runAcpExtensionRequest` | One method → an ordered, non-empty list; returns the method too. One production caller |
 
@@ -304,14 +314,14 @@ this; a version comparison anywhere in the Grok run path.
 | `MCP/agent-tool-mcp-session-authority.ts`, `agent-tool-mcp-session-service.ts`, `scoped-agent-tool-mcp-session-authority.ts` | Modify | The port; run ID → session ID; drop on close (both close paths of the ledger) |
 | `MCP/agent-tools-mcp-method-dispatcher.ts`, `agent-tools-mcp-host.ts` | Modify | Record the read after a successful answer; compose |
 | `ACP/acp-agent-session-profile.ts` | Modify | The contract; `AcpMcpServerStatus`, `mcp_status`, `AcpMcpReadinessRequirement` go |
-| `ACP/session/acp-agent-session.ts` | Modify | One bounded wait; `hasCallUsage`, set when a usage effect with `reports_model_call` is applied; options carried from set to set |
+| `ACP/session/acp-agent-session.ts` | Modify | One bounded wait; `hasCallUsage`, set when a usage effect with `reports_model_call` is applied; `applyConfigSelection` takes the open's answer |
 | `ACP/session/acp-session-launcher.ts` | Modify | Take the read first; meta on new, load and resume; no model or effort in the launch |
 | `ACP/backend/acp-agent-run-backend-factory.ts`, `GROK/grok-build-agent-run-backend-factory.ts`, `agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts` | Modify | The port's type; hand it to the launcher |
 | `GROK/grok-build-session-profile.ts` | Modify | Meta, limit, model and effort options, turn total |
 | `GROK/grok-build-call-usage.ts` | Modify | Ignore an empty call report; build the turn record. Rename to `grok-build-usage.ts`, as it is no longer only calls |
 | `GROK/grok-build-mcp-readiness.ts` | Delete | - |
-| `agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.ts` | Modify | The two renamed members |
-| `RM/acp/acp-agent-launch-profile.ts`, `RM/grok/grok-build-launch-profile.ts` | Modify | No model or effort in the launch |
+| `agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.ts` | Modify | The two renamed members; `configSelection` reads the options from the answer |
+| `RM/acp/acp-agent-launch-profile.ts`, `RM/grok/grok-build-launch-profile.ts` | Modify | No model or effort in the launch; the latter: `grokBuildModelEfforts` |
 | `RM/grok/grok-build-capability.ts` | Modify | Minimum `1.0.48`; the help check asks only for what AutoByteus uses: `stdio`, `--no-leader` |
 | `RM/acp/acp-discovery-handshake.ts` | Modify | The ordered methods |
 | `RM/agent-runtimes/strategies/grok-agent-runtime-strategy.ts`, `usage-limits/grok-usage-limits.ts` | Modify | Both questions; the second parser |
@@ -346,18 +356,20 @@ Kept compatibility paths: none. `_x.ai/billing` and `_x.ai/account/usage` are tw
   `GROK_XAI_API_BASE_URL` at the stand-in.
 - The stand-in (`tests/support/`) plays `/v1/models` with effort levels, `/v1/chat/completions` (1.x) and `/v1/responses` (2.x) from a list of
   scripted answers, and keeps the requests. `probes/grok-2-agent-runs/agent-session-local-model.mjs` and `model-and-effort.mjs` are working starts.
-- Cases: AC-017 to AC-024, AC-026, AC-031 (with the model changed between stop and restore), each on both versions; AC-020 goes from one to the other. The team case uses one
+- Cases: AC-017 to AC-024, AC-026, AC-031 (with the model changed between stop and restore: effort named; effort left alone, once with a new model that offers
+  the old effort and once with one that does not), each on both versions; AC-020 goes from one to the other. The team case uses one
   Grok member; a second scripted runtime is not needed.
 - It is the proof before the merge, required in this ticket's validation, and again before each tag through the smoke check.
 
-**The fakes.** Both fake Groks read the MCP tool list of the session they open, as the real one does, and by default send no
+**The fakes.** Both fake Groks answer `session/set_config_option`, which every Grok run now sends; the replaying one
+(`fake-acp-agent.mjs`) answers only recorded requests today. The two E2E tests that read `--model` read the model from the recorded
+`session/set_config_option` instead; an agent run differs from discovery by its `session/new`, `load` or `resume`. Both fake Groks read the MCP tool list of the session they open, as the real one does, and by default send no
 `server_status`. They get a 2.x form: no `server_status`, zero call report, turn totals. The fixtures' README says from which
 real version each form was taken.
 
 **Unit, named because they are easy to miss:** a read that comes before the session answer; a reopen while an old promise is
 pending; a session closed while waited for; DeepSeek Harness never asks; the usage effect stands before the turn end in a
-turn Grok started itself; `hasCallUsage` survives turns and starts false after a restore; an effort checked against the options
-of the model just set; a run fold of 1.x calls followed by a 2.x turn (model, runtime, cleared prompt) and of 2.x turns only;
+turn Grok started itself; `hasCallUsage` survives turns and starts false after a restore; the five cases of model and effort; a run fold of 1.x calls followed by a 2.x turn (model, runtime, cleared prompt) and of 2.x turns only;
 a Claude result still leaves the latest model and prompt alone. **Pages:** each reader of the table, for a count of 0 with tokens.
 
 **The release smoke check (REQ-016).** Today's signed-in Grok rows stay and print the version. Added: the real-Grok suite's two
@@ -411,7 +423,7 @@ Grok version would need another branch.
 | UC-015 reopen after a tool change | Fixed | The promise is taken before the new process; a pending one from a failed attempt is reused, so none piles up |
 | UC-016 | Fixed | The meta goes with load and resume too |
 | UC-017: unreachable, slow, early end, run ended while waiting | Pass | Teardown rejects the wait; the promise itself never rejects, so nothing is left unhandled |
-| UC-015 to 018, effort and model | Fixed | 2.x ignores the effort argument; restored sessions ignore the model argument (AR-002); the old model's effort list must not judge the new model's effort |
+| UC-015 to 018, effort and model | Fixed | 2.x ignores the effort argument; restored sessions ignore the model argument (AR-002); the old model's effort must not survive a model change (AR-006) |
 | UC-015 on the oldest accepted Grok | Fixed | 1.0.41 lost the instructions on a model change; the minimum is 1.0.48 |
 | UC-019 on 1.x, 2.x, after restore, stopped, self-started turn, up to the pages | Fixed | The readers (AR-001) |
 | UC-020 | Pass with U-3 | Unknown answers give no number |
@@ -424,6 +436,7 @@ Grok version would need another branch.
   `env -i PATH=/usr/bin:/bin HOME=<new folder> XAI_API_KEY=fake-key NOAUTH=1 node agent-session-local-model.mjs <grok> <folder> 25`.
 - Never use `~/.grok`, the installed `grok` or the shell's real `GROK_API_KEY`: always `env -i` and a throwaway home.
 - `probes/grok-2-agent-runs/session-options.mjs` shows every model and effort case against a real Grok.
+- `probes/grok-2-agent-runs/model-state-sources.mjs` shows where each answer names the efforts and defaults.
 - Discovery keeps its own launch; it names no model and no effort today.
 - Keep `acp-agent-session.ts` and the other touched files under 500 lines.
 - `planUsage`: do not write a parser from the names in the notes. It is added when the recorded answer is in the ticket.
