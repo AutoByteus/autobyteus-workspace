@@ -44,7 +44,7 @@ import { ApplicationExecutionContext } from "../../../src/application-orchestrat
 import { ApplicationExecutionEventJournalStore } from "../../../src/application-orchestration/stores/application-execution-event-journal-store.js";
 import { ApplicationRunBindingStore } from "../../../src/application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../../src/application-orchestration/stores/application-run-lookup-store.js";
-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/api/fastify-runtime-config.js";
+import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/config/fastify-runtime-config.js";
 import { registerApplicationPageRestRoutes } from "../../../src/api/rest/application-pages.js";
 import { ApplicationPageTokens } from "../../../src/application-platform/page-access/application-page-tokens.js";
 import { registerApplicationAvailabilityRoutes } from "../../../src/api/rest/application-availability.js";

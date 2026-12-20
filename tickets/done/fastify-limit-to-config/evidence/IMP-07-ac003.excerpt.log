@@ -1,0 +1,42 @@
+# IMP-07 | 3cf3fab978 | 2026-12-20T19:19:19Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# vit tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts tests/integration/application-backend/application-backend-rest-ws.integration.test.ts tests/integration/application-backend/brief-studio-imported-package.integration.test.ts tests/integration/application-backend/standalone-application-server.integration.test.ts tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts tests/integration/credential-proxy/credential-proxy-host.integration.test.ts tests/integration/credential-proxy/provider-relay.integration.test.ts tests/integration/credential-proxy/provider-relay-peer.integration.test.ts tests/unit/api/rest/app-config/application-configuration.test.ts tests/unit/api/rest/app-pages/application-link-settings-route.test.ts tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts tests/unit/api/rest/app-pages/application-page-computers.test.ts tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts tests/unit/api/rest/app-pages/application-pages.test.ts tests/unit/api/rest/app-runtime/application-backends-execution-resource-configurations.test.ts tests/unit/api/rest/app-runtime/application-backends-prefix.test.ts tests/unit/compositions/studio-application-profile-order.test.ts tests/unit/compositions/studio-file-watch-exit.test.ts tests/unit/compositions/studio-preclose-order.test.ts tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+# iso: env -i scratch HOME=/tmp/imp-140-8HJ9Sj/home TMPDIR=/tmp/imp-140-8HJ9Sj/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-140-8HJ9Sj/IMP-07.log
+# Per file: counts of individual passing test lines followed by all 8 worker/package cases and refusal samples.
+      1 tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts
+      2 tests/integration/application-backend/application-backend-rest-ws.integration.test.ts
+      3 tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+      2 tests/integration/application-backend/standalone-application-server.integration.test.ts
+      2 tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts
+     17 tests/integration/credential-proxy/credential-proxy-host.integration.test.ts
+      5 tests/integration/credential-proxy/provider-relay.integration.test.ts
+     13 tests/integration/credential-proxy/provider-relay-peer.integration.test.ts
+      5 tests/unit/api/rest/app-config/application-configuration.test.ts
+      4 tests/unit/api/rest/app-pages/application-link-settings-route.test.ts
+      4 tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts
+      6 tests/unit/api/rest/app-pages/application-page-computers.test.ts
+      7 tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts
+      8 tests/unit/api/rest/app-pages/application-pages.test.ts
+      5 tests/unit/api/rest/app-runtime/application-backends-execution-resource-configurations.test.ts
+      2 tests/unit/api/rest/app-runtime/application-backends-prefix.test.ts
+      1 tests/unit/compositions/studio-application-profile-order.test.ts
+      2 tests/unit/compositions/studio-file-watch-exit.test.ts
+      1 tests/unit/compositions/studio-preclose-order.test.ts
+     21 tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts
+      2 tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts
+     19 tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS 479ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount 403ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > rejects unexpected Brief Studio producers without committing projection state 180ms
+ ✓ tests/integration/application-backend/application-backend-rest-ws.integration.test.ts > Application backend REST/WS integration > starts the app worker through the REST boundary and streams backend notifications over websocket 318ms
+ ✓ tests/integration/application-backend/application-backend-rest-ws.integration.test.ts > Application backend REST/WS integration > keeps the REST boundary app-scoped by taking application identity from the route, not the body 168ms
+ ✓ tests/integration/credential-proxy/credential-proxy-host.integration.test.ts > credential proxy host > refuses a non-loopback Host header 5ms
+ ✓ tests/integration/credential-proxy/credential-proxy-host.integration.test.ts > credential proxy host > refuses a revoked pass 5ms
+ ✓ tests/integration/credential-proxy/provider-relay.integration.test.ts > DeepSeek provider relay > refuses a revoked pass: the run's pass ends with its relay grant (AC-009, AR-008) 6ms
+ ✓ tests/integration/application-backend/standalone-application-server.integration.test.ts > standalone application server > selects one current package, exposes only its confined surface, and leaves package bytes immutable 198ms
+ ✓ tests/integration/application-backend/standalone-application-server.integration.test.ts > standalone application server > fails before server construction for invalid roots and missing explicit selections 6ms
+ ✓ tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts > Application backend mount route transport integration > round-trips structured JSON route bodies through /backend/routes/* 445ms
+ Test Files  22 passed (22)
+      Tests  132 passed (132)
+   Duration  51.82s (transform 11.94s, setup 1.23s, import 40.31s, tests 6.54s, environment 1ms)
+# exit 0

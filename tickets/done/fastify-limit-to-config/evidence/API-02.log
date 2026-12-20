@@ -1,0 +1,156 @@
+# API-02 Sun Dec 20 19:30:36 UTC 2026 4cc2382832 iso as API-01; iso unshare --mount --propagation private bash scratch/run
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+F=tests/integration/application-backend/standalone-application-server.integration.test.ts
+mount --bind "$D/db" autobyteus-server-ts/tests/.tmp
+mount --bind "$D/probe.ts" autobyteus-server-ts/$F
+exec pnpm -C autobyteus-server-ts exec vitest run "$F" --no-watch --maxWorkers=1 --reporter=verbose
+import { createHash } from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
+import WebSocket from "ws";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApplicationBackendNotificationHub } from "../../../src/application-backend-api-gateway/notifications/application-backend-notification-hub.js";
+import { buildStandaloneApplicationServer } from "../../../src/compositions/build-standalone-application-server.js";
+import { resolveStandaloneApplicationHostConfig } from "../../../src/standalone-application-host/config/standalone-application-host-config.js";
+import { StandaloneApplicationSelectionService } from "../../../src/standalone-application-host/services/standalone-application-selection-service.js";
+
+const BRIEF_PACKAGE_ROOT = path.resolve(
+  process.cwd(),
+  "..",
+  "applications/brief-studio/dist/importable-package",
+);
+import { channel } from "node:diagnostics_channel";
+import { startStudioE2eRuntimeServer } from "../../e2e/helpers/studio-runtime-test-server.js";
+it("API140 four Fastify router boundaries and standalone HTTP", async () => {
+  const ch=channel("fastify.initialization");
+  const servers:any[]=[];
+  const capture=({fastify}:any)=>{
+    servers.push(fastify);
+    if(new Error().stack?.includes("credential-proxy-local-server")) {
+      fastify.post("/_limit140/:probe", async ()=>({ok:true}));
+    }
+  };
+  ch.subscribe(capture);
+  let studio:any, standalone:any;
+  try {
+    studio=await startStudioE2eRuntimeServer();
+    const config = resolveStandaloneApplicationHostConfig({
+      packageRoot: BRIEF_PACKAGE_ROOT,
+      localApplicationId: "brief-studio",
+      appDataDir: path.join(process.env.TMPDIR!, "app140"),
+      port: 0,
+    });
+    const { selection } = await new StandaloneApplicationSelectionService().resolve(config);
+    expect(selection).toMatchObject({
+      packageId: "standalone",
+      localApplicationId: "brief-studio",
+    });
+    expect(selection.applicationId).toMatch(/^bundle-app__/);
+    expect(path.relative(BRIEF_PACKAGE_ROOT, selection.entryHtmlPath)).toBe(
+      path.join("applications", "brief-studio", "ui", "index.html"),
+    );
+
+    const lifecycle = {
+      getState: vi.fn(() => "ready"),
+      getFailure: vi.fn(() => null),
+      awaitReady: vi.fn(async () => undefined),
+      stop: vi.fn(async () => undefined),
+    };
+    const gateway = {
+      enterApplication: vi.fn(async (applicationId: string) => ({
+        applicationId,
+        state: "ready",
+        ready: true,
+      })),
+      invokeApplicationQuery: vi.fn(async (
+        applicationId: string,
+        queryName: string,
+        requestContext: { applicationId: string },
+        input: unknown,
+      ) => ({ applicationId, queryName, requestContext, input })),
+      invokeApplicationCommand: vi.fn(),
+      executeApplicationGraphql: vi.fn(),
+      routeApplicationRequest: vi.fn(),
+      connectApplicationWebSocket: vi.fn(),
+    };
+    const notificationHub = new ApplicationBackendNotificationHub();
+    const app = await buildStandaloneApplicationServer({
+      selection,
+      applicationRuntime: {
+        lifecycle,
+        rest: {
+          assets: { resolveUiAsset: vi.fn() },
+          backend: gateway,
+          availability: { reloadAndReenter: vi.fn() },
+          executionResources: {},
+        },
+        realtime: {
+          backend: gateway,
+          notifications: notificationHub,
+          agentCommunication: { connect: vi.fn() },
+        },
+        hostManagement: {
+          catalogReconciliation: {},
+        },
+      } as never,
+      loggingConfig: {
+        pinoLogLevel: "silent",
+        httpAccessLogMode: "off",
+        includeNoisyHttpAccessRoutes: false,
+        scopedLogLevelOverrides: [],
+      },
+    });
+    standalone=app;
+    const url=await app.listen({host:"127.0.0.1",port:0});
+    const owner=(pattern:string)=>servers.find(s=>s.hasRoute({method:"POST",url:pattern}));
+    const tools=owner("/mcp/agent-tools/:sessionId");
+    const proxy=owner("/r/*");
+    expect(Boolean(tools)).toBe(true);
+    expect(Boolean(proxy)).toBe(true);
+    expect(new Set([tools,proxy,studio.fastify,app]).size).toBe(4);
+    const check=(name:string,server:any,method:string,prefix:string,suffix:string,key:string)=>{
+      const matches=[4095,4096,4097,12].map(n=>{
+        const str="a".repeat(n);
+        const found=server.findRoute({method,url:prefix+str+suffix});
+        return found?.params?.[key]===str;
+      });
+      console.log("API140",name,"4095/4096/4097/12",matches.join(","));
+      expect(matches,name).toEqual([true,true,false,true]);
+    };
+    check("Studio",studio.fastify,"GET","/rest/applications/","/page","applicationId");
+    check("AgentTools",tools,"POST","/mcp/agent-tools/","","sessionId");
+    check("Proxy-probe",proxy,"POST","/_limit140/","","probe");
+    check("Standalone",app,"POST","/_autobyteus/backend/queries/","","queryName");
+    for(const n of [4096,4097,12]){
+      const query="b".repeat(n);
+      const res=await fetch(url+"/_autobyteus/backend/queries/"+query,{method:"POST",headers:{"content-type":"application/json"},body:"{}",signal:AbortSignal.timeout(5000)});
+      const body=await res.json();
+      console.log("API140 HTTP",n,res.status,body.code??body.result?.queryName?.length);
+      expect(res.status).toBe(n===4097?414:200);
+      if(n===4097) expect(body.code).toBe("FST_ERR_MAX_PARAM_LENGTH");
+      else expect(body.result?.queryName===query).toBe(true);
+    }
+    expect(gateway.invokeApplicationQuery).toHaveBeenCalledTimes(2);
+  } finally {
+    ch.unsubscribe(capture);
+    await standalone?.close();
+    await studio?.fastify.close();
+  }
+},120000);
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/fastify-limit-to-config/autobyteus-server-ts
+API140 Studio 4095/4096/4097/12 true,true,false,true
+API140 AgentTools 4095/4096/4097/12 true,true,false,true
+API140 Proxy-probe 4095/4096/4097/12 true,true,false,true
+API140 Standalone 4095/4096/4097/12 true,true,false,true
+API140 HTTP 4096 200 4096
+API140 HTTP 4097 414 FST_ERR_MAX_PARAM_LENGTH
+API140 HTTP 12 200 12
+ ✓ tests/integration/application-backend/standalone-application-server.integration.test.ts > API140 four Fastify router boundaries and standalone HTTP 480ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:30:37
+   Duration  16.36s (transform 10.87s, setup 318ms, import 14.58s, tests 481ms, environment 0ms)
+exit 0

@@ -2,7 +2,7 @@ import type { AddressInfo } from "node:net";
 import fastify, { LogController, type FastifyInstance } from "fastify";
 import { installClientConnectionClose } from "../../shutdown/client-connection-close.js";
 import type { LoggingConfig } from "../../config/logging-config.js";
-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../api/fastify-runtime-config.js";
+import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../config/fastify-runtime-config.js";
 import { getFastifyLoggerOptions } from "../../logging/runtime-logger-bootstrap.js";
 import { registerHttpAccessLogPolicy } from "../../logging/http-access-log-policy.js";
 import {

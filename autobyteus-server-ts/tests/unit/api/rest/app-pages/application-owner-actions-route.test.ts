@@ -6,7 +6,7 @@
  */
 import fastify, { type FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/api/fastify-runtime-config.js";
+import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../../src/config/fastify-runtime-config.js";
 import { registerApplicationAvailabilityRoutes } from "../../../../../src/api/rest/application-availability.js";
 import { registerApplicationConfigurationRoutes } from "../../../../../src/api/rest/application-configuration.js";
 import { registerApplicationExecutionResourceRoutes } from "../../../../../src/api/rest/application-execution-resources.js";
