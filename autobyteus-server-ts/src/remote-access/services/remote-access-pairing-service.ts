@@ -31,7 +31,7 @@ const generateSessionId = (): string => `pss_${randomBytes(16).toString("hex")}`
 const encodePairingParam = (payload: RemoteAccessPairingPayload): string =>
   Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
 
-export const buildMobileUrlFromServerBaseUrl = (
+const buildMobileUrlFromServerBaseUrl = (
   serverBaseUrl: string,
   payload: RemoteAccessPairingPayload,
 ): string => {

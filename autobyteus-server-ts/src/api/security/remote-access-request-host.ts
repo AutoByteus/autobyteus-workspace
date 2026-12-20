@@ -2,12 +2,12 @@ import { isIP } from "node:net";
 import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
 
 /** The node's allowed-host rule: which names a request may address the node by (port not compared). */
-export type RequestHostPolicy = {
+type RequestHostPolicy = {
   /** `true` for a missing `Host` (behaves as before) and for an allowed host; `false` for a malformed or other host. */
   isAllowed(hostHeader: string | undefined): Promise<boolean>;
 };
 
-export type RequestHostPolicyInput = {
+type RequestHostPolicyInput = {
   readonly allowedHostNames: ReadonlySet<string>;
   readonly allowedHostSuffixes: readonly string[];
   /** Asked only when no class or configured name matches. */
