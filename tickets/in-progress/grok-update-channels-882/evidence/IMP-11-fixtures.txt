@@ -1,0 +1,11 @@
+IMP-11 Sun Dec 20 05:17:26 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 d84bb0d968
+bash /tmp/imp882-work/clean bash /tmp/imp882-work/sources
+fake channel default => absent
+fake channel stable => stable
+fake channel alpha => alpha
+fake channel none => absent
+unified 2.0.25 from browser fixture only; real fetch disabled
+unified 2.0.25 and 503 from server fixture only; real fetch disabled
+exit=0
+
+Symlink only the fake CLI in a disposable home. Vary grok-channel, parse update --check --json. Replace fetch with a throwing stub before importing each vendor fixture; verify server success and HTTP 503 are intercepted too.

@@ -1,0 +1,9 @@
+IMP-01 Sun Dec 20 05:05:08 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 e6d7042db2
+bash /tmp/imp882-work/clean pnpm -C autobyteus-server-ts exec vitest run tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts -t "reports stable" --no-watch --maxWorkers=1
+[excerpt]
+FAIL  tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > reports stable and the newer unified version without changing the Grok update
+AssertionError: expected '1.0.116' to deeply equal { version: '1.0.116', …(2) }
+Tests  1 failed | 30 skipped (31)
+exit=1
+
+Base e6d7042db2 with just the stable reproduction added, before any product changes. The test fetch is stubbed.

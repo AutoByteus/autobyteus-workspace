@@ -1,0 +1,10 @@
+IMP-03 Sun Dec 20 05:09:39 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 552ad1183f
+bash /tmp/imp882-work/clean nice -n15 pnpm -C autobyteus-web test:nuxt components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts localization/messages/__tests__/agentRuntimesSettingsCatalog.spec.ts composables/settings/__tests__/useAgentRuntimes.readOnly.spec.ts --run --maxWorkers=1
+[excerpt]
+✓ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (25 tests) 167ms
+✓ composables/settings/__tests__/useAgentRuntimes.readOnly.spec.ts (2 tests) 3ms
+✓ localization/messages/__tests__/agentRuntimesSettingsCatalog.spec.ts (2 tests) 2ms
+Test Files  3 passed (3)
+Tests  29 passed (29)
+Duration  11.75s (transform 4.19s, setup 10.14s, collect 267ms, tests 172ms, environment 491ms, prepare 285ms)
+exit=0

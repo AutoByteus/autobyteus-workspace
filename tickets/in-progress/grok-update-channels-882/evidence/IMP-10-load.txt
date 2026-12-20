@@ -1,0 +1,4 @@
+IMP-10 Sun Dec 20 05:18:06 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 d84bb0d968
+pnpm -C autobyteus-web typecheck — not started; required downstream gate
+ 6:18  up 3 days, 10:41, 7 users, load averages: 41.26 32.51 27.33
+TESTING.md: postpone heavy jobs above 20 on this shared machine. Ran the focused tsc check (IMP-13) instead; this does not verify the whole Nuxt project.

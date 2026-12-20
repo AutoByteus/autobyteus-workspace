@@ -1,0 +1,18 @@
+IMP-02 Sun Dec 20 05:08:05 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 3f675ad8ea
+bash /tmp/imp882-work/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts tests/unit/runtime-management/agent-runtimes/runtime-version.test.ts tests/unit/runtime-management/agent-runtimes/user-installs.test.ts tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts --no-watch --maxWorkers=1
+[excerpt]
+✓ tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts (24 tests) 2125ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (38 tests) 2474ms
+✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (27 tests) 18224ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (26 tests) 55ms
+✓ tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts (5 tests) 10ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (10 tests) 23ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (9 tests) 19ms
+✓ tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts (2 tests) 123ms
+✓ tests/unit/runtime-management/agent-runtimes/user-installs.test.ts (3 tests) 4ms
+✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 315ms
+✓ tests/unit/runtime-management/agent-runtimes/runtime-version.test.ts (18 tests) 4ms
+Test Files  11 passed (11)
+Tests  164 passed (164)
+Duration  32.65s (transform 3.15s, setup 431ms, import 7.53s, tests 23.38s, environment 1ms)
+exit=0
