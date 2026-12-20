@@ -196,5 +196,3 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     cancelSignIn: (runtimeKind: string) => act(CancelAgentRuntimeSignIn, runtimeKind),
   }
 }
-
-export type AgentRuntimesState = ReturnType<typeof useAgentRuntimes>
