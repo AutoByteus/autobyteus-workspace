@@ -3,7 +3,7 @@
 ## Solution And Approval Basis
 
 - Requirements: requirements-doc.md, **Approved** SR-001, revised SR-003 (UC-001–002, REQ-001–003, AC-001–003, DEC-001–007). Task autobyteus-139.
-- Evidence: investigation-notes.md E1–E15. Design: SR-002; revised SR-003 for ARCH-REV-001 (AR-001 Design Impact, AR-002 wording), 2026-12-20 UTC, Solution Designer.
+- Evidence: investigation-notes.md E1–E16. Design: SR-002; revised SR-003 for ARCH-REV-001 (AR-001 Design Impact, AR-002 wording); SR-004 for implementation's DI-001, 2026-12-20 UTC, Solution Designer.
 - Authorities: design-principles.md, repository `DESIGN.md` (rule 12 checked: not triggered, E10), ticket-scope.md; precedents Rounds 27 and 28 (a file moved to its owner).
 
 ## Current-State Read
@@ -26,7 +26,7 @@
 | E14 | mcp-gateway-http-helpers.ts; SD-02 | 6 of 8 helpers route-only; 2 shared with the access gate; revised trial: pair gone, 2 review entries (d2, d3), typecheck baseline, JS diffs as AC-002, 7 files 39 tests pass | Move the route-only helpers too; the 2 shared ones to the gate (DEC-007) |
 | E15 | agent-tools/mcp | Parallel copies of the same helpers | FU-002 |
 | E11 | mcp_gateway.md:31–32 | Stale registration line | Correct it |
-| E12 | whole-folder check | Dead code only in untouched siblings | FU-001 (DEC-005) |
+| E12, E16 | whole-folder check; IMP-01, SD-03 | Dead code in untouched siblings, and one dead export in the now-touched access gate | Access gate's export removed here; the rest FU-001 (DEC-005) |
 
 ## Data Contract
 
@@ -42,7 +42,7 @@
 2. (SR-003) `git mv autobyteus-server-ts/src/mcp-gateway/mcp-gateway-http-helpers.ts autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts`; in it:
    - add `import { readSingleHeader } from "../../mcp-gateway/mcp-gateway-access.js";` after the Fastify type import;
    - delete `readSingleHeader` (:23–26) and `extractBearerToken` (:28–32); the other 6 exports, `ALLOWED_METHODS` and `applyCorsHeaders` unchanged.
-3. (SR-003) `S/src/mcp-gateway/mcp-gateway-access.ts`: delete `import { extractBearerToken, readSingleHeader } from "./mcp-gateway-http-helpers.js";` and, after the `McpGatewayTokenService` type import, add the two functions with their bodies unchanged: `export const readSingleHeader` and `const extractBearerToken` (module-private; only the gate uses it).
+3. (SR-003) `S/src/mcp-gateway/mcp-gateway-access.ts`: delete `import { extractBearerToken, readSingleHeader } from "./mcp-gateway-http-helpers.js";` and, after the `McpGatewayTokenService` type import, add the two functions with their bodies unchanged: `export const readSingleHeader` and `const extractBearerToken` (module-private; only the gate uses it). (SR-004) At `:15`, `export type McpGatewayAccessDecision = …` becomes `type McpGatewayAccessDecision = …`; the type stays (E16).
 4. Users:
    - `S/src/compositions/build-studio-server.ts:17`: `"../mcp-gateway/mcp-gateway-routes.js"` → `"../api/mcp/mcp-gateway-routes.js"`;
    - `S/tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts:15` and `S/tests/unit/remote-access/remote-access-host-gate.test.ts:15`: `"../../../src/mcp-gateway/mcp-gateway-routes.js"` → `"../../../src/api/mcp/mcp-gateway-routes.js"`.
@@ -56,7 +56,7 @@
 | --- | --- | --- |
 | `S/src/mcp-gateway/mcp-gateway-routes.ts` → `S/src/api/mcp/mcp-gateway-routes.ts` | Rename; import lines only (step 1) | REQ-001 |
 | `S/src/mcp-gateway/mcp-gateway-http-helpers.ts` → `S/src/api/mcp/mcp-gateway-http-helpers.ts` | Rename; one import added, two functions removed (step 2) | REQ-001, DEC-007 |
-| `S/src/mcp-gateway/mcp-gateway-access.ts` | Helpers import replaced by the two functions (step 3) | REQ-001, DEC-007 |
+| `S/src/mcp-gateway/mcp-gateway-access.ts` | Helpers import replaced by the two functions; `McpGatewayAccessDecision` no longer exported (step 3) | REQ-001, DEC-007, DEC-005 |
 | `S/src/compositions/build-studio-server.ts` | Import path (:17) | REQ-001 |
 | `S/tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts` | Import path (:15) | REQ-002 |
 | `S/tests/unit/remote-access/remote-access-host-gate.test.ts` | Import path (:15) | REQ-002 |
@@ -113,7 +113,8 @@ Deliberately left alone (Keep): `api/rest/mcp-gateway-token.ts`; the rest of mcp
 
 - Removed: the old path (no re-export).
 - Removed: `extractBearerToken`'s export (one user, now in its file); the helpers file's copies of the two functions (no duplicate left).
-- Dead code: none in the moved files, `mcp-gateway-access.ts` apart from `McpGatewayAccessDecision` (already FU-001) or `build-studio-server.ts` (E12, SD-02 export check); untouched siblings → FU-001 (DEC-005).
+- Removed (SR-004): `McpGatewayAccessDecision`'s `export` (used only in its file; the type stays, E16).
+- Dead code: after that, none in the touched files (E12, SD-02 export check, E16); untouched siblings → FU-001 (DEC-005).
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
