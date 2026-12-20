@@ -1,0 +1,91 @@
+IMP-23-checks | Changed-file TS diagnostics (commands below); pnpm check:test-catalog; git diff --check 2171debf16 HEAD
+398461e116 (IR-003 staged work at 2171debf16, incl. cd0eeb16f5) | macOS Node 22.23.1 | 2026-12-20 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{ir3-type,ir3-base,ir3-catalog}.txt
+
+ir3-type
+src/agent-collaboration/execution/events/agent-presentation-event.ts: 0
+src/agent-collaboration/execution/events/agent-presentation-message-projector.ts: 0
+src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.ts: 0
+src/agent-execution/backends/shared/run-provider-relay.ts: 0
+src/agent-execution/errors.ts: 0
+src/agent-execution/events/agent-run-canonical-failure-observer.ts: 0
+src/agent-execution/events/processors/lifecycle-status/agent-turn-failures.ts: 0
+src/agent-execution/events/processors/lifecycle-status/lifecycle-status-event-transformer.ts: 0
+src/agent-execution/services/agent-run-service.ts: 0
+src/agent-team-execution/domain/team-agent-event.ts: 0
+src/agent-team-execution/services/team-run-service.ts: 0
+src/application-agent-communication/services/application-agent-conversation-mapper.ts: 0
+src/application-agent-streaming/services/application-agent-stream-event-projector.ts: 0
+src/application-orchestration/services/application-run-binding-launch-service.ts: 0
+src/credential-proxy/provider-relays/provider-relay-access.ts: 0
+src/services/agent-streaming/agent-run-event-message-mapper.ts: 0
+tests/unit/agent-execution/events/agent-runs/turn-failures.test.ts: 0
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts: 5
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts(252,37): error TS2339: Property 'teamConfigs' does not exist on type 'ApplicationTeamRunLaunch'.
+  Property 'teamConfigs' does not exist on type '{ kind: "AGENT_TEAM"; mode: "preset"; launchPreset: ApplicationTeamRunPreset; }'.
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts(255,11): error TS2741: Property 'runtimeKind' is missing in type '{ memberAddress: string; agentDefinitionId: string; displayName: string; workspaceRootPath: string; llmModelIdentifier: string; autoExecuteTools: false; }' but required in type 'Readonly<{ memberAddress: string; displayName: string; agentDefinitionId: string; llmModelIdentifier: string; autoExecuteTools: boolean; workspaceRootPath: string; llmConfig?: Record<string, unknown> | null | undefined; runtimeKind: string; }>'.
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts(263,11): error TS2741: Property 'runtimeKind' is missing in type '{ memberAddress: string; agentDefinitionId: string; displayName: string; workspaceRootPath: string; llmModelIdentifier: string; autoExecuteTools: false; }' but required in type 'Readonly<{ memberAddress: string; displayName: string; agentDefinitionId: string; llmModelIdentifier: string; autoExecuteTools: boolean; workspaceRootPath: string; llmConfig?: Record<string, unknown> | null | undefined; runtimeKind: string; }>'.
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts(292,37): error TS2339: Property 'teamConfigs' does not exist on type 'ApplicationTeamRunLaunch'.
+  Property 'teamConfigs' does not exist on type '{ kind: "AGENT_TEAM"; mode: "preset"; launchPreset: ApplicationTeamRunPreset; }'.
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts(294,9): error TS2322: Type '{ memberAddress: string; displayName: string; agentDefinitionId: string; workspaceRootPath: string; llmModelIdentifier: string; autoExecuteTools: false; }[]' is not assignable to type 'readonly Readonly<{ memberAddress: string; displayName: string; agentDefinitionId: string; llmModelIdentifier: string; autoExecuteTools: boolean; workspaceRootPath: string; llmConfig?: Record<string, unknown> | null | undefined; runtimeKind: string; }>[]'.
+  Property 'runtimeKind' is missing in type '{ memberAddress: string; displayName: string; agentDefinitionId: string; workspaceRootPath: string; llmModelIdentifier: string; autoExecuteTools: false; }' but required in type 'Readonly<{ memberAddress: string; displayName: string; agentDefinitionId: string; llmModelIdentifier: string; autoExecuteTools: boolean; workspaceRootPath: string; llmConfig?: Record<string, unknown> | null | undefined; runtimeKind: string; }>'.
+tests/unit/application-orchestration/application-key-problem.test.ts: 0
+
+ir3-base
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts: 5
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts(246,37): error TS2339: Property 'teamConfigs' does not exist on type 'ApplicationTeamRunLaunch'.
+  Property 'teamConfigs' does not exist on type '{ kind: "AGENT_TEAM"; mode: "preset"; launchPreset: ApplicationTeamRunPreset; }'.
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts(249,11): error TS2741: Property 'runtimeKind' is missing in type '{ memberAddress: string; agentDefinitionId: string; displayName: string; workspaceRootPath: string; llmModelIdentifier: string; autoExecuteTools: false; }' but required in type 'Readonly<{ memberAddress: string; displayName: string; agentDefinitionId: string; llmModelIdentifier: string; autoExecuteTools: boolean; workspaceRootPath: string; llmConfig?: Record<string, unknown> | null | undefined; runtimeKind: string; }>'.
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts(257,11): error TS2741: Property 'runtimeKind' is missing in type '{ memberAddress: string; agentDefinitionId: string; displayName: string; workspaceRootPath: string; llmModelIdentifier: string; autoExecuteTools: false; }' but required in type 'Readonly<{ memberAddress: string; displayName: string; agentDefinitionId: string; llmModelIdentifier: string; autoExecuteTools: boolean; workspaceRootPath: string; llmConfig?: Record<string, unknown> | null | undefined; runtimeKind: string; }>'.
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts(286,37): error TS2339: Property 'teamConfigs' does not exist on type 'ApplicationTeamRunLaunch'.
+  Property 'teamConfigs' does not exist on type '{ kind: "AGENT_TEAM"; mode: "preset"; launchPreset: ApplicationTeamRunPreset; }'.
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts(288,9): error TS2322: Type '{ memberAddress: string; displayName: string; agentDefinitionId: string; workspaceRootPath: string; llmModelIdentifier: string; autoExecuteTools: false; }[]' is not assignable to type 'readonly Readonly<{ memberAddress: string; displayName: string; agentDefinitionId: string; llmModelIdentifier: string; autoExecuteTools: boolean; workspaceRootPath: string; llmConfig?: Record<string, unknown> | null | undefined; runtimeKind: string; }>[]'.
+  Property 'runtimeKind' is missing in type '{ memberAddress: string; displayName: string; agentDefinitionId: string; workspaceRootPath: string; llmModelIdentifier: string; autoExecuteTools: false; }' but required in type 'Readonly<{ memberAddress: string; displayName: string; agentDefinitionId: string; llmModelIdentifier: string; autoExecuteTools: boolean; workspaceRootPath: string; llmConfig?: Record<string, unknown> | null | undefined; runtimeKind: string; }>'.
+
+ir3-catalog
+check:test-catalog: 3658 test files in 65 groups, 717 folder lines; OK
+
+Both TS commands exit 1. Not the project gate: five diagnostics in one older test. Before and after differ only by the six imports at the top. No baseline edit. git diff --check on committed delta: 0. No production source >435 non-blank lines or with >220 changes in this round.
+
+cd autobyteus-server-ts && nice -n 10 node -e '
+const ts = require("typescript");
+const path = require("node:path");
+const cp = require("node:child_process");
+const root = process.cwd();
+const paths = [...cp.execSync("git diff --name-only --relative 2171debf16 -- src tests/unit", {encoding:"utf8"}).trim().split("\n"),"tests/unit/application-orchestration/application-key-problem.test.ts"];
+const conf = ts.getParsedCommandLineOfConfigFile(path.join(root,"tsconfig.tests.json"), {}, {...ts.sys,onUnRecoverableConfigFileDiagnostic:console.error});
+const p = ts.createProgram([...new Set(paths), ...conf.fileNames.filter(f=>f.endsWith(".d.ts"))],conf.options);
+for (const name of new Set(paths)) {
+  const f=p.getSourceFile(name);
+  if (!f) throw Error(name);
+  const errors = [...p.getSyntacticDiagnostics(f),...p.getSemanticDiagnostics(f)];
+  console.log(name+": "+errors.length);
+  if (errors.length) {
+    console.log(ts.formatDiagnostics(errors,{getCurrentDirectory:()=>root,getCanonicalFileName:n=>n,getNewLine:()=>"\n"}));
+    process.exitCode = 1;
+  }
+}
+'
+
+cd autobyteus-server-ts && nice -n 10 node -e '
+const ts = require("typescript");
+const path = require("node:path");
+const cp = require("node:child_process");
+const root = process.cwd();
+const paths = ["tests/unit/application-orchestration/application-run-binding-launch-service.test.ts"];
+const conf = ts.getParsedCommandLineOfConfigFile(path.join(root,"tsconfig.tests.json"), {}, {...ts.sys,onUnRecoverableConfigFileDiagnostic:console.error});
+const host = ts.createCompilerHost(conf.options);
+const read = host.readFile.bind(host);
+host.readFile = (name) => path.resolve(name) === path.resolve(paths[0]) ? cp.execSync("git show 2171debf16:autobyteus-server-ts/"+paths[0],{encoding:"utf8"}) : read(name);
+const p = ts.createProgram([...paths, ...conf.fileNames.filter(f=>f.endsWith(".d.ts"))],conf.options, host);
+for (const name of new Set(paths)) {
+  const f=p.getSourceFile(name);
+  if (!f) throw Error(name);
+  const errors = [...p.getSyntacticDiagnostics(f),...p.getSemanticDiagnostics(f)];
+  console.log(name+": "+errors.length);
+  if (errors.length) {
+    console.log(ts.formatDiagnostics(errors,{getCurrentDirectory:()=>root,getCanonicalFileName:n=>n,getNewLine:()=>"\n"}));
+    process.exitCode = 1;
+  }
+}
+'

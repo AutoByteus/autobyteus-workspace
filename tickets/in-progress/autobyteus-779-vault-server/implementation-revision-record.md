@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, [design review](design-review-report.md), round 3 | N/A | Initial Baseline | SR-029–031, ARCH-REV-003; CRR/API-REV/DR N/A | Implemented; source review required, downstream checks open |
 | IR-002 | Code Reviewer, CRR-001 round 1 | CR-001, CR-002, CR-003, CR-004 | Local Fix | SR-029–031, ARCH-REV-003, CRR-001; API-REV/DR N/A | Targeted source re-review requested |
+| IR-003 | Architecture Reviewer, ARCH-REV-006 after CRR-003 | API-F01, CR-005, AR-013; CR-004 | Design Impact | SR-032–034, ARCH-REV-004–006, CRR-002/003, API-REV-001; DR N/A | Partial implementation; IMP-24 returned to Solution Designer |
 
 ## Revision Entries
 
@@ -25,3 +26,10 @@
 - **CR-002** (`5798316a1d`, REQ-003/017, C8, NA-3). Updated server tests `provider-relay.integration` (RunKeys shares the management double; held run vs missing current key), `server-runtime-app-data-migration-gate` (both C8 paths) and `studio-preclose-order` (pending handovers last). All 8 reported failures pass. Separate test-name-only baseline fix `306d6d04e7`: NAS-80 now named explicitly in the existing NAS-79/80 voice-input case; no change to voice behavior or assertions.
 - **CR-003** (`5798316a1d` and handoff). Updated Test Impact Plan for all five missing groups plus catalog search hits. `TEST-CATALOG.md` now calls out app-pages for Settings section renames and skills for Codex thread config.
 - Validation and limits: [Checks Run](implementation-handoff.md#checks-run) IMP-15–20. Selected unit and in-process integration layers, prepared dependencies, no enabled live gates. No new UI. Real Windows case behavior, live tests, packaging and cross-system API/E2E remain open. No baseline changes; old E2E/harness errors still require API/E2E action after source review.
+
+### IR-003 — Owner/application error texts and refused-start boundary
+
+- Trigger: [API-REV-001](api-e2e-revision-record.md) Fail API-F01 (API-04g/h), [CRR-003](code-review-revision-record.md) Design Impact CR-005. Prior source [CRR-002](code-review-report.md) Pass (9.95, CR-004 Low). SR-032–034; [ARCH-REV-004–006](architecture-review-revision-record.md), AR-013, round 6 Pass. DR N/A.
+- Delta: `cd0eeb16f5` removes the repeated “like” in Vertex AI Search guidance and strengthens the test (CR-004). `398461e116` implements C11 for UC-003/008/009, REQ-003/017 and AC-002/006: both texts in TS, lifecycle and presentation contract, web strict parser, application stream and conversation mappers, both failure listeners and relay → AgentCreationError → binding creation. No intended behavior change or migration.
+- [Handoff](implementation-handoff.md) IMP-21–23: owner 401 red → green in isolated units, 47 focused and 214 adjacent server checks, TS and contract builds/tests, 45 Nuxt cases. Scope-limited type diagnostics, catalog and diff check; not a full build, type gate, rendered check or API/E2E rerun.
+- **Blocked, Design Impact (Large / High retained)**: [IMP-24](evidence/IMP-24-start-gap.log) reproduced disclosure to an application on a lazy member start (input rejection, failed binding and RUN_FAILED) and an ended agent’s reopen (RUN_NOT_RESTORED). These bypass the reviewed launch-service boundary. Return to Solution Designer before further changes. Independent source review and API-04h still required. No merge or release.
