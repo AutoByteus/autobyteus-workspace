@@ -93,7 +93,7 @@ const isStoredKey = (value: unknown): value is StoredKey => isRecord(value)
   && typeof value.id === "string" && KEY_ID.test(value.id)
   && typeof value.label === "string"
   && typeof value.entryId === "string"
-  && (value.addedAt === null || typeof value.addedAt === "string")
+  && (value.addedAt === null || (typeof value.addedAt === "string" && Number.isFinite(Date.parse(value.addedAt))))
   && isOptionalText(value.baseUrl) && isOptionalText(value.servingConfig);
 const isStoredKeyring = (value: unknown): value is StoredKeyring => isRecord(value)
   && Array.isArray(value.keys) && value.keys.every(isStoredKey)

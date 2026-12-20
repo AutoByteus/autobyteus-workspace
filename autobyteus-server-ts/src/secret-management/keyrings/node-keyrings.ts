@@ -80,6 +80,11 @@ export class NodeKeyrings {
     const conn = await this.current();
     if (!conn) return { vault: { kind: "own", state: "READY" }, keyrings: own.map(([id, ring]) => keyringSummary(id, ring)) };
     const { keyrings, ...details } = await conn.client.list(check);
+    if (!this.testTarget && details.state === "READY" && details.name !== conn.saved.nodeName) {
+      const updated = { ...conn.saved, nodeName: details.name };
+      await this.store.save(updated);
+      conn.saved = updated;
+    }
     const ownKeysUnused = details.state === "READY" ? own
       .filter(([id, ring]) => ring.keys.length && !keyrings.some(item => item.id === id && item.keys.length))
       .map(([id]) => id) : [];

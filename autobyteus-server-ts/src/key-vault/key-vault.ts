@@ -56,10 +56,14 @@ export class KeyVault {
   private lastChange: Promise<unknown> = Promise.resolve();
 
   // An owner can act in two windows. A connect may take five seconds; sharing must not start meanwhile.
-  private change<T>(work: (keys: NodeKeyrings) => Promise<T>): Promise<T> {
-    const next = this.lastChange.then(() => work(this.deps.keyrings()));
+  private serialized<T>(work: () => Promise<T>): Promise<T> {
+    const next = this.lastChange.then(work);
     this.lastChange = next.catch(() => undefined);
     return next;
+  }
+
+  private change<T>(work: (keys: NodeKeyrings) => Promise<T>): Promise<T> {
+    return this.serialized(() => work(this.deps.keyrings()));
   }
 
   private editable(): void {
@@ -122,7 +126,7 @@ export class KeyVault {
         const options = available.filter(ring => ring.id.startsWith(prefix));
         if (options.length === 1) await this.useItsServiceWhenNoneChosen(options[0]!.id);
       }
-      return this.view();
+      return this.page();
     });
   }
 
@@ -130,11 +134,16 @@ export class KeyVault {
     return this.change(async keys => {
       this.editable();
       await keys.disconnect();
-      return this.view();
+      return this.page();
     });
   }
 
-  async view(check = false): Promise<KeyVaultView> {
+  view(check = false): Promise<KeyVaultView> {
+    // A list can tell us the other node was renamed. Persisting that must not race a disconnect or a choice.
+    return this.serialized(() => this.page(check));
+  }
+
+  private async page(check = false): Promise<KeyVaultView> {
     const { state } = await this.deps.health();
     if (state !== "READY") return this.ownView(state, []);
     try {

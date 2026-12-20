@@ -47,6 +47,13 @@ export class OwnKeyrings {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  // A connected node compares this timestamp to invalidate a cached value. Two serialized changes
+  // can finish in the same clock tick (and a system clock can move backwards).
+  private replacedAt(key: StoredKey): string {
+    const now = this.now().getTime();
+    return new Date(key.addedAt === null ? now : Math.max(now, Date.parse(key.addedAt) + 1)).toISOString();
+  }
+
   /** Every keyring that has a key. Without an index, `KEY_INDEX_MISSING`: the labelling of the saved keys has failed. */
   async list(): Promise<KeyringIndex["keyrings"]> {
     return (await this.readIndex()).keyrings;
@@ -94,7 +101,7 @@ export class OwnKeyrings {
         ...key,
         ...facts,
         label: input.label === undefined ? key.label : checkedLabel(current, input.label, keyId),
-        addedAt: valueChanged ? this.now().toISOString() : key.addedAt,
+        addedAt: valueChanged ? this.replacedAt(key) : key.addedAt,
       };
       return {
         result: changed,
@@ -166,7 +173,7 @@ export class OwnKeyrings {
         const current = next.keyrings[keyring];
         const existing = current?.keys.find(({ entryId }) => entryId === keyring);
         const key: StoredKey = existing
-          ? { ...existing, addedAt: this.now().toISOString() }
+          ? { ...existing, addedAt: this.replacedAt(existing) }
           : {
               id: newKeyId(),
               label: freeFirstKeyLabel(current),

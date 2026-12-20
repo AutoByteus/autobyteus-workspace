@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { once } from "node:events";
+import http from "node:http";
 import https from "node:https";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, it, expect } from "vitest";
@@ -86,18 +87,32 @@ describe("address-selected test keys (C8)", () => {
         ? { node: { name: "Synthetic" }, keyrings: [{ id, keys: [{ ...key, id: "one" }], inUse: "one" }] }
         : { ...key, keyId: "one", value: marker }));
     });
-    server.listen(0, "127.0.0.1");
-    await once(server, "listening");
+    const provider = http.createServer((req, res) => {
+      req.resume();
+      const accepted = req.headers.authorization === "Bearer " + marker;
+      res.writeHead(accepted ? 204 : 401).end();
+    });
     try {
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+      provider.listen(0, "127.0.0.1");
+      await once(provider, "listening");
       const address = "https://127.0.0.1:" + (server.address() as AddressInfo).port;
       const source = select(address);
       const client = new SharedVaultClient(source.testTarget!, async () => "Here");
       const resolved = await client.resolve(id);
-      const providerAccepts = (input: string) => input === marker;
-      expect(providerAccepts(resolved.value.revealToTrustedConsumer())).toBe(true);
+      const endpoint = "http://127.0.0.1:" + (provider.address() as AddressInfo).port;
+      const callProvider = (token: string) => fetch(endpoint, {
+        method: "POST", headers: { authorization: "Bearer " + token, connection: "close" },
+      });
+      expect((await callProvider("wrong")).status).toBe(401);
+      expect((await callProvider(resolved.value.revealToTrustedConsumer())).status).toBe(204);
       expect(JSON.stringify(source).includes(bearer)).toBe(false);
       expect(JSON.stringify(resolved).includes(marker)).toBe(false);
       expect(seen).toEqual(["GET /rest/vault/shared/keyrings", "POST /rest/vault/shared/read"]);
-    } finally { server.close(); }
+    } finally {
+      provider.close();
+      server.close();
+    }
   });
 });

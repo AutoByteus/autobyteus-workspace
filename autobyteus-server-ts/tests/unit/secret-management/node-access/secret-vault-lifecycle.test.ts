@@ -17,6 +17,10 @@ import { readVaultAccessKey } from 'autobyteus-ts/secrets/vault-access-key.js';
 import { VaultRequestError } from 'autobyteus-ts/secrets/shared-vault-https.js';
 import { VaultSharing } from '../../../../src/secret-management/sharing/vault-sharing.js';
 import { VaultSharingFile } from '../../../../src/secret-management/sharing/vault-sharing-file.js';
+import { KeyVault } from '../../../../src/key-vault/key-vault.js';
+import { KeyVaultRefusal } from '../../../../src/key-vault/key-vault-refusal.js';
+import { NodeCertificate } from '../../../../src/node-https/node-certificate.js';
+import { OwnKeyrings } from '../../../../src/secret-management/keyrings/own-keyrings.js';
 import { NodeKeyrings } from '../../../../src/secret-management/keyrings/node-keyrings.js';
 import { VaultConnectionStore } from '../../../../src/secret-management/keyrings/vault-connection-store.js';
 import { RunKeys } from '../../../../src/secret-management/run-keys.js';
@@ -234,17 +238,88 @@ describe('one-database secret vault lifecycle', () => {
     expect(reopened.verify(bearer).ok).toBe(false);
   });
 
+  const pageFor = (keyrings: NodeKeyrings) => new KeyVault({
+    keyrings: () => keyrings,
+    health: () => owners.service.getHealth(),
+    gemini: { activateWhenNoneChosen: async () => {} },
+    search: { useWhenNoneChosen: async () => {} },
+    checkQwenKey: async ({ baseUrl }) => {
+      if (baseUrl !== 'https://region.invalid/v1') throw new KeyVaultRefusal('QWEN_KEY_REFUSED', 'Refused');
+    },
+    certificate: new NodeCertificate(directory),
+    sharing: new VaultSharing(new VaultSharingFile(directory), () => owners.ownKeyrings, async () => 'Studio'),
+    network: async () => ({
+      computerName: 'Studio', wslNetworking: null, runsInContainer: false, configuredBaseUrl: null,
+      tailscale: null, vpnAddresses: [], localNetwork: null,
+    }),
+    readSetting: () => undefined,
+  });
+
+  it('keeps the previous Qwen pair after a failed check, including an edit of just its address', async () => {
+    await owners.ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    const page = pageFor(owners.keyrings);
+    const id = 'provider.qwen.api-key';
+    const baseUrl = 'https://region.invalid/v1';
+    const other = 'https://other.invalid/v1';
+    const refused = { code: 'QWEN_KEY_REFUSED' };
+    await expect(page.addKey(id, { label: 'Work', value: marker, baseUrl: other })).rejects.toMatchObject(refused);
+    expect((await page.view()).keyrings).toEqual([]);
+    const ring = await page.addKey(id, { label: 'Work', value: marker, baseUrl });
+    for (const edit of [{ baseUrl: other }, { baseUrl: other, value: 'another' }]) {
+      await expect(page.changeKey(id, ring.inUse!, edit)).rejects.toMatchObject(refused);
+      const saved = await owners.keyrings.resolve(id);
+      expect(saved.baseUrl).toBe(baseUrl);
+      expect(saved.value.revealToTrustedConsumer() === marker).toBe(true);
+    }
+    expect(JSON.stringify(await page.view()).includes(marker)).toBe(false);
+  });
+
+  it('changes the cache version even for updates and imports in the same clock tick, but not a rename', async () => {
+    const keys = new OwnKeyrings(owners.entries, () => new Date(5000));
+    await keys.labelSavedKeys(KEYRING_IDS, {});
+    const put = () => keys.importSavedKeys([{ keyring, value }], []);
+    const current = async () => (await keys.list())[keyring]!.keys[0]!;
+    await put();
+    const first = await current();
+    await put();
+    const second = await current();
+    const renamed = await keys.update(keyring, first.id, { label: 'Studio' });
+    const replaced = await keys.update(keyring, first.id, { value: SecretValue.fromString('replacement') });
+    expect(renamed.addedAt).toBe(second.addedAt);
+    expect(new Set([first.addedAt, second.addedAt, replaced.addedAt]).size).toBe(3);
+  });
+
+  it('never persists or lets the page replace a test address, its selection or sharing mode', async () => {
+    const { entries, ownKeyrings } = owners;
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    const store = new VaultConnectionStore(entries);
+    const address = 'https://test.invalid';
+    const access = readVaultAccessKey('vak_' + 's'.repeat(43) + '.' + 'f'.repeat(43))!;
+    const page = pageFor(new NodeKeyrings(ownKeyrings, store,
+      target => new SharedVaultClient(target, async () => 'Here', async () => ({
+        node: { name: 'Renamed' }, keyrings: [],
+      })), { address, nodeName: 'Test', access }));
+    expect((await page.view()).vault).toMatchObject({ kind: 'connected', address, name: 'Renamed' });
+    for (const command of [() => page.connect(address), () => page.disconnect(), () => page.setSharing(true),
+      () => page.useKey(keyring, 'a')]) {
+      await expect(command()).rejects.toMatchObject({ code: 'VAULT_SET_BY_TEST_ADDRESS' });
+    }
+    expect(await store.read()).toBeNull();
+    expect((await page.sharing()).sharing).toBe(false);
+  });
+
   it('persists only a verified connection and local choices, returns to following and never substitutes an own key', async () => {
     const { ownKeyrings, entries } = owners;
     await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
     await ownKeyrings.add(keyring, { label: 'Local', value });
     const store = new VaultConnectionStore(entries);
     const remote = { id: keyring, inUse: 'a', keys: ['a', 'b'].map(id => ({ id, label: id, addedAt: null })) };
+    let nodeName = 'Studio';
     const newRings = () => new NodeKeyrings(ownKeyrings, store, target => new SharedVaultClient(target,
       async () => 'Here', async request => {
         if (request.address.includes('invalid')) throw new VaultRequestError('WRONG_NODE');
         if (request.read) return { ...remote.keys[0], keyId: request.read.keyId, value: 'synthetic-other-node' };
-        return { node: { name: 'Studio' }, keyrings: [remote] };
+        return { node: { name: nodeName }, keyrings: [remote] };
       }));
     const keys = newRings();
     const secret = 'vak_' + 's'.repeat(43) + '.' + 'f'.repeat(43);
@@ -258,13 +333,22 @@ describe('one-database secret vault lifecycle', () => {
     expect((await store.read())?.address).toBe('https://other');
     await keys.connect('https://other:443');
     expect((await keys.list())[0]).toMatchObject({ choice: 'b', inUse: 'a' });
+    nodeName = 'Studio renamed';
     remote.keys.pop();
     await keys.view(true);
+    expect(await store.read()).toMatchObject({ nodeName, keyChoices: { [keyring]: 'b' } });
     await expect(keys.resolve(keyring)).rejects.toMatchObject({ keyProblem: { problem: 'KEY_REMOVED' } });
     await keys.use(keyring, 'a');
     expect((await store.read())?.keyChoices).toEqual({});
-    await keys.disconnect();
+    const page = pageFor(keys);
+    await expect(page.setSharing(true)).rejects.toMatchObject({ code: 'VAULT_SHARING_AND_CONNECTION' });
+    nodeName = 'New name';
+    const [checked, disconnected] = await Promise.all([page.view(true), page.disconnect()]);
+    expect(checked.vault).toMatchObject({ name: nodeName });
+    expect(disconnected.vault.kind).toBe('own');
     expect(await store.read()).toBeNull();
+    await page.setSharing(true);
+    await expect(page.connect('https://other', secret)).rejects.toMatchObject({ code: 'VAULT_SHARING_AND_CONNECTION' });
     expect(await keys.describe(keyring)).toEqual({ label: 'Local' });
   });
 
