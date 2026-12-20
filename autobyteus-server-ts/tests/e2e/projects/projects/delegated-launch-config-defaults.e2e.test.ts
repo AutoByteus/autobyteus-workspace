@@ -167,10 +167,11 @@ suite("Delegated copies honor agent and team launch defaults in every root (real
     const index = entry.argv.indexOf("--model");
     return { runId: /([^/]+)\/agy-project$/.exec(entry.cwd)?.[1] ?? entry.cwd, model: index >= 0 ? entry.argv[index + 1] ?? null : null };
   });
-  /** Fake Grok agent sessions (`grok agent … stdio`) so far, with their `--model`. */
+  /** Fake Grok agent sessions (`grok agent … stdio`) so far, with their selected model. */
   const grokSessions = async () => (await fs.readFile(grokLog, "utf8").catch(() => "")).trim().split("\n").filter(Boolean)
-    .map((line) => line.split(" ")).filter((argv) => argv[0] === "agent" && argv.at(-1) === "stdio")
-    .map((argv) => ({ model: argv.includes("--model") ? argv[argv.indexOf("--model") + 1] : null }));
+    .map((line) => JSON.parse(line))
+    .filter((message) => message.method === "session/set_config_option" && message.params.configId === "model")
+    .map((message) => ({ model: message.params.value as string }));
   const terminate = async (kind: Kind, rootId: string) => {
     const result = kind === "agent"
       ? (await graphql(`mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}`, { id: rootId })).terminateAgentRun
@@ -188,14 +189,14 @@ suite("Delegated copies honor agent and team launch defaults in every root (real
     await fs.mkdir(workspace);
     argvLog = path.join(dataDir, "agy-argv.jsonl");
     grokDir = await fs.mkdtemp(path.join(os.tmpdir(), "dlc-fake-grok-"));
-    grokLog = path.join(grokDir, "grok-argv.log");
+    grokLog = path.join(grokDir, "grok-session.jsonl");
     missingCodex = path.join(grokDir, "missing", "codex");
-    await fs.writeFile(path.join(grokDir, "grok"), `#!/bin/sh\nprintf '%s\\n' "$*" >> "${grokLog}"\nexec "${process.execPath}" "${FAKE_GROK_SCRIPT}" "$@"\n`, { mode: 0o755 });
+    await fs.writeFile(path.join(grokDir, "grok"), `#!/bin/sh\nexec "${process.execPath}" "${FAKE_GROK_SCRIPT}" "$@"\n`, { mode: 0o755 });
     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     const env: Record<string, string | undefined> = {
       AGY_FAKE_CASE: "linked_skills", AGY_FAKE_ARGV_LOG: argvLog, AGY_FAKE_EXTRA_MODELS: ALT,
-      GROK_BUILD_COMMAND: path.join(grokDir, "grok"), FAKE_ACP_FIXTURE: grokAcpFixturePath("prompt"), FAKE_ACP_REPORT_MCP_READY: "1",
-      FAKE_GROK_VERSION: undefined, FAKE_ACP_EXIT_AT_END: undefined, FAKE_ACP_STOP_BEFORE: undefined, FAKE_ACP_RECORD: undefined,
+      GROK_BUILD_COMMAND: path.join(grokDir, "grok"), FAKE_ACP_FIXTURE: grokAcpFixturePath("prompt"),
+      FAKE_GROK_VERSION: undefined, FAKE_ACP_EXIT_AT_END: undefined, FAKE_ACP_STOP_BEFORE: undefined, FAKE_ACP_RECORD: grokLog,
       CODEX_APP_SERVER_COMMAND: missingCodex,
     };
     for (const [key, value] of Object.entries(env)) {

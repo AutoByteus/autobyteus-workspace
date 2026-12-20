@@ -25,3 +25,10 @@ The `compaction-*` files come from the grok-compaction-analysis probes. Each one
 session id, and the recorded traffic. Notifications this layer ignores (`_x.ai/queue/changed`,
 `_x.ai/sessions/changed`, `available_commands_update`) are omitted, and the probe's cancel
 action is written as the client's `session/cancel`.
+
+The replay agent reads the supplied HTTP tool lists on open and acknowledges session config
+choices unless the recording scripts them itself. A recording's version describes the captured
+frames, not the current fake CLI version. The 1.x prompt recording reports per-call usage.
+`turn-total.jsonl` is a reduced Grok 2.0.25 tool turn (local stand-in, autobyteus-882,
+`turn-totals-tool-2x.txt`): zero call report, then a positive total and no MCP status.
+Append it after the open and substitute the fixture session ID.

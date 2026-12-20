@@ -3,23 +3,23 @@ import { grokBuildSessionProfile } from "../../../../../src/agent-execution/back
 import { GROK_PROVIDER_TURN_NOTICE_SENDER_ID } from "../../../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { readFixture } from "../acp/acp-fake-agent-harness.js";
 
-const context = { sessionId: "s-1", turnId: "t-1", callOrdinal: 3, model: "grok-4.7" };
+const context = { sessionId: "s-1", turnId: "t-1", hasCallUsage: false, callOrdinal: 3, model: "grok-4.7" };
 
 describe("grokBuildSessionProfile", () => {
   it("injects the composed prompt as rules and mirrors auto-execute as yoloMode, nothing else", () => {
-    expect(grokBuildSessionProfile.newSessionMeta({ composedPrompt: "You are X", autoExecuteTools: true }))
+    expect(grokBuildSessionProfile.sessionMeta({ composedPrompt: "You are X", autoExecuteTools: true }))
       .toEqual({ rules: "You are X", yoloMode: true });
   });
 
   it("always attaches Agent Tools MCP over HTTP, even with an empty list, and requires its readiness", () => {
     const descriptor = { name: "autobyteus_agent_tools" as const, transport: "streamable_http" as const, serverUrl: "http://h/mcp", enabledTools: [] };
     expect(grokBuildSessionProfile.mcpServers(descriptor)).toEqual([{ type: "http", name: "autobyteus_agent_tools", url: "http://h/mcp", headers: [] }]);
-    expect(grokBuildSessionProfile.mcpReadiness(descriptor)).toEqual({ serverName: "autobyteus_agent_tools", timeoutMs: 15_000 });
+    expect(grokBuildSessionProfile.toolListReadTimeoutMs).toBe(15_000);
   });
 
   it("turns response_completed into one per-call usage payload, reports its prompt's signals, and ignores turn totals and bookkeeping", () => {
     const all = readFixture("prompt").filter((row) => row.dir === "in" && typeof row.msg.method === "string" && row.msg.method.startsWith("_x.ai/"))
-      .flatMap((row) => grokBuildSessionProfile.interpretExtNotification(row.msg.method, row.msg.params, context));
+      .flatMap((row) => grokBuildSessionProfile.interpretExtNotification(row.msg.method, row.msg.params, { ...context, hasCallUsage: true }));
     // The client prompt's own signals (autobyteus-517): the session takes them as the input prompt's id and its end.
     expect(all.map((effect) => effect.kind)).toEqual(["prompt_running", "usage", "usage", "prompt_completed"]);
     expect(all[0]).toMatchObject({ kind: "prompt_running", promptId: "17b384a6-9ff9-4855-adb3-6071c8ae08d1" });
@@ -33,13 +33,41 @@ describe("grokBuildSessionProfile", () => {
     }) });
   });
 
-  it("reports MCP server readiness and unavailability", () => {
-    expect(grokBuildSessionProfile.interpretExtNotification("_x.ai/mcp/server_status",
-      { sessionId: "s-1", name: "autobyteus_agent_tools", status: "ready", reason: "initialized" }, context))
-      .toEqual([{ kind: "mcp_status", server: "autobyteus_agent_tools", status: "ready", detail: "initialized" }]);
-    expect(grokBuildSessionProfile.interpretExtNotification("_x.ai/mcp/server_status",
-      { sessionId: "s-1", name: "autobyteus_agent_tools", status: "unavailable", reason: "handshake_failed" }, context)[0])
-      .toMatchObject({ status: "unavailable" });
+  it("sets the chosen model first, then its valid effort or the same default the catalog shows", () => {
+    const opened = { models: { availableModels: [
+      { modelId: "plain" },
+      { modelId: "next", _meta: { supportsReasoningEffort: true, reasoningEfforts: [
+        { value: "low" }, { value: "high", default: true },
+      ] } },
+      { modelId: "first", _meta: { supportsReasoningEffort: true, reasoningEfforts: [{ id: "low" }] } },
+    ] } };
+    const choose = (model: string, reasoningEffort: string | null) =>
+      grokBuildSessionProfile.configSelection({ model, reasoningEffort }, opened);
+    const model = { configId: "model", value: "next" };
+    expect(choose("next", "low")).toEqual([model, { configId: "reasoning_effort", value: "low" }]);
+    for (const effort of [null, "medium"]) {
+      expect(choose("next", effort)).toEqual([model, { configId: "reasoning_effort", value: "high" }]);
+    }
+    expect(choose("first", null)[1]?.value).toBe("low");
+    for (const value of ["plain", "missing"]) expect(choose(value, "low")).toEqual([{ configId: "model", value }]);
+  });
+
+  it("ignores zero responses and uses a positive turn total only without per-call reporting", () => {
+    const read = (update: Record<string, unknown>, hasCallUsage = false) =>
+      grokBuildSessionProfile.interpretExtNotification("_x.ai/session_notification", { update }, { ...context, hasCallUsage });
+    const usage = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+    expect(read({ sessionUpdate: "response_completed", usage })).toEqual([]);
+    expect(read({ sessionUpdate: "response_completed", usage: { ...usage, cache_read_input_tokens: 4 } })).toHaveLength(1);
+    const end = { sessionUpdate: "turn_completed", prompt_id: "p", stop_reason: "end_turn", usage: {
+      inputTokens: 200, outputTokens: 40, totalTokens: 240, cachedReadTokens: 80, cacheCreationTokens: 0, reasoningTokens: 12,
+    } };
+    expect(read(end)).toMatchObject([{ kind: "usage", payload: {
+      idempotency_key: "grok_build:s-1:t-1:turn:p", reports_model_call: false, call_sequence: null,
+      reported_input_tokens: 200, cache_read_input_tokens: 80, reported_output_tokens: 40, reported_total_tokens: 240,
+      reasoning_output_tokens: 12, input_token_semantic: "gross_includes_cache", latest_prompt_tokens: null,
+    } }, { kind: "prompt_completed" }]);
+    expect(read(end, true)).toMatchObject([{ kind: "prompt_completed" }]);
+    expect(read({ ...end, usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 } })).toHaveLength(1);
   });
 
   describe("prompt signals (autobyteus-517, probe frames)", () => {

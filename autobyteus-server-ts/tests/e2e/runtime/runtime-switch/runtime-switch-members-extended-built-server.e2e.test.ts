@@ -117,7 +117,7 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
     server = await startBuiltTestServer({
       runtimeRoot,
       environment: { HOME: path.join(runtimeRoot, "isolated-home"), LMSTUDIO_HOSTS: lm.origin, ANTIGRAVITY_CLI_COMMAND: FAKE_AGY, AGY_FAKE_CASE: "linked_skills",
-        GROK_BUILD_COMMAND: path.join(runtimeRoot, "fake-grok"), FAKE_ACP_FIXTURE: GROK_FIXTURE, FAKE_ACP_REPORT_MCP_READY: "1" },
+        GROK_BUILD_COMMAND: path.join(runtimeRoot, "fake-grok"), FAKE_ACP_FIXTURE: GROK_FIXTURE },
     });
     await gql("mutation($providerId: String!, $runtimeKind: String) { reloadProviderModelCatalog(providerId: $providerId, runtimeKind: $runtimeKind) { llmModels { modelIdentifier } } }", { providerId: "LMSTUDIO", runtimeKind: NATIVE });
   };

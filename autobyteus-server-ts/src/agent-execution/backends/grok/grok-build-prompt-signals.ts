@@ -34,7 +34,7 @@ export const interpretGrokQueueChanged = (params: Record<string, unknown>): AcpS
 };
 
 /** `_x.ai/session_notification` `turn_completed`: `{ prompt_id, stop_reason }` of the prompt that ended. */
-export const interpretGrokTurnCompleted = (update: Record<string, unknown>): AcpSessionEffect | null => {
+export const interpretGrokTurnCompleted = (update: Record<string, unknown>): Extract<AcpSessionEffect, { kind: "prompt_completed" }> | null => {
   if (update.sessionUpdate !== "turn_completed") return null;
   const promptId = nonEmptyString(update.prompt_id);
   const stopReason = nonEmptyString(update.stop_reason);

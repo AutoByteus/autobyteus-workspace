@@ -478,7 +478,7 @@ suite("Runtime shells use GitHub through the credential proxy (live GitHub)", ()
       "",
     ].join("\n"), { mode: 0o755 });
     const restoreEnv = overrideEnv({ GROK_BUILD_COMMAND: fake.command, GROK_SHELL_PROBE_OUT: out, FAKE_GROK_VERSION: undefined,
-      FAKE_ACP_FIXTURE: grokAcpFixturePath("prompt"), FAKE_ACP_REPORT_MCP_READY: "1" });
+      FAKE_ACP_FIXTURE: grokAcpFixturePath("prompt") });
     try {
       const mark = (await activitySince(0)).count;
       const runId = await startRun(agent, RuntimeKind.GROK_BUILD, "grok-4.7", path.join(dataDir, "workspace-grok-scripted"), true);

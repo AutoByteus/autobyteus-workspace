@@ -47,7 +47,7 @@ const createRestoredRun = async (reopenFixtures: string[], options: Readonly<{
   let spawned = 0;
   const launches: AcpRunLaunchRequest[] = [];
   const launchProfile: AcpAgentLaunchProfile = fakeAcpLaunchProfile("Fake Grok", () => ({
-    FAKE_ACP_FIXTURE: fixtures[Math.min(spawned++, fixtures.length - 1)]!, FAKE_ACP_REPORT_MCP_READY: "1",
+    FAKE_ACP_FIXTURE: fixtures[Math.min(spawned++, fixtures.length - 1)]!,
   }), { onRunLaunch: (request) => { launches.push(request); } });
   const processes: AcpAgentProcess[] = [];
   const spawn = AcpAgentProcess.spawn.bind(AcpAgentProcess);
@@ -117,6 +117,7 @@ describe("AcpAgentRunBackend tool list reopen (Grok)", () => {
     await waitFor(() => run.events.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED));
     expect(run.backend.getToolNames()).toEqual(runTools("alpha", "beta"));
     // The reopen gives the new launch the instructions the run was restored with (re-sent, not recomposed).
+    expect(run.mcpSessions.nextToolListRead).toHaveBeenCalledTimes(2);
     expect(run.launches).toHaveLength(2);
     expect(run.launches[0]!.instructions).toContain("Reviews code");
     expect(run.launches[1]!.instructions).toBe(run.launches[0]!.instructions);

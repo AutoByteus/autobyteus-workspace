@@ -13,6 +13,7 @@ import type { SkillService } from "../../../../skills/services/skill-service.js"
 import type {
   AgentToolMcpRunSessionActivator,
   AgentToolMcpRunSessionExposure,
+  AgentToolMcpRunToolListReads,
 } from "../../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import type { AgentToolMcpDescriptor } from "../../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import {
@@ -53,7 +54,7 @@ export type AcpAgentRunBackendFactoryDependencies = Readonly<{
   definitions: AgentDefinitionService;
   skills: SkillService;
   workspaces: AcpWorkingDirectoryResolver;
-  mcpSessions: AgentToolMcpRunSessionActivator & AgentToolMcpRunSessionExposure;
+  mcpSessions: AgentToolMcpRunSessionActivator & AgentToolMcpRunSessionExposure & AgentToolMcpRunToolListReads;
   skillMaterializer: WorkspaceSkillMaterializer;
   instructionCapture?: SystemInstructionCaptureService;
   /** The agents' semantic memory folders; the process instance by default. */
@@ -85,6 +86,7 @@ type PreparedRun = Readonly<{
 export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
   constructor(private readonly deps: AcpAgentRunBackendFactoryDependencies) {
     this.launcher = new AcpSessionLauncher({
+      toolListReads: deps.mcpSessions,
       launchProfile: deps.launchProfile, sessionProfile: deps.sessionProfile,
       integrationRunAccess: deps.integrationRunAccess, providerRelayAccess: deps.providerRelayAccess,
     });

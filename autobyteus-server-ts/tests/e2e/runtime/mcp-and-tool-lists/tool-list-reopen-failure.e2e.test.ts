@@ -120,7 +120,7 @@ describe("Grok tool-list reopen failure (scripted ACP agent, real server)", () =
       `exec "${process.execPath}" "${FAKE_GROK_SCRIPT}" "$@"`,
       "",
     ].join("\n"), { mode: 0o755 });
-    for (const [key, value] of Object.entries({ GROK_BUILD_COMMAND: path.join(grokDir, "grok"), FAKE_ACP_REPORT_MCP_READY: "1" })) {
+    for (const [key, value] of Object.entries({ GROK_BUILD_COMMAND: path.join(grokDir, "grok") })) {
       savedEnv.set(key, process.env[key]);
       process.env[key] = value;
     }

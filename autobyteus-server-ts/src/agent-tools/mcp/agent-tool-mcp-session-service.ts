@@ -1,3 +1,4 @@
+import type { AgentToolsMcpToolListReads } from "./agent-tools-mcp-tool-list-reads.js";
 import {
   AGENT_TOOLS_MCP_SERVER_NAME,
   AGENT_TOOLS_MCP_TRANSPORT,
@@ -23,6 +24,7 @@ type AgentToolMcpSessionServiceDeps = {
   registry: AgentToolMcpSessionRegistry;
   catalog: AgentToolMcpCatalog;
   streams: AgentToolsMcpSessionStreams;
+  toolListReads: AgentToolsMcpToolListReads;
   getLocalBaseUrl: () => string;
   executionCapabilities: AgentToolMcpSessionBaseExecutionCapabilities;
 };
@@ -30,6 +32,7 @@ type AgentToolMcpSessionServiceDeps = {
 export class AgentToolMcpSessionService {
   private readonly registry: AgentToolMcpSessionRegistry;
   private readonly catalog: AgentToolMcpCatalog;
+  private readonly toolListReads: AgentToolsMcpToolListReads;
   private readonly streams: AgentToolsMcpSessionStreams;
   private readonly getLocalBaseUrl: () => string;
   private readonly executionCapabilities: AgentToolMcpSessionBaseExecutionCapabilities;
@@ -53,6 +56,7 @@ export class AgentToolMcpSessionService {
     this.registry = deps.registry;
     this.catalog = deps.catalog;
     this.streams = deps.streams;
+    this.toolListReads = deps.toolListReads;
     this.getLocalBaseUrl = deps.getLocalBaseUrl;
     this.executionCapabilities = Object.freeze({
       publishedArtifactPublisher:
@@ -118,6 +122,10 @@ export class AgentToolMcpSessionService {
     });
     this.streams.notifyToolsChanged(session.sessionId);
     return buildDescriptor(session, localBaseUrl);
+  }
+
+  nextToolListRead(runId: string): Promise<void> {
+    return this.toolListReads.next(this.requireSession(runId).sessionId);
   }
 
   describeForRun(runId: string): AgentToolMcpDescriptor {

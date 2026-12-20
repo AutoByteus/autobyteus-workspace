@@ -4,6 +4,7 @@ import { deepSeekHarnessModelEntries } from "../../../runtime-management/deepsee
 import { DSH_PROVIDER_ROUTE } from "../../../runtime-management/deepseek-harness/deepseek-harness-identity.js";
 import type {
   AcpAgentSessionProfile,
+  AcpSessionOpenAnswer,
   AcpConfigOptionValue,
   AcpConfigSelection,
 } from "../acp/acp-agent-session-profile.js";
@@ -35,19 +36,20 @@ export const deepSeekHarnessConfigSelection = (
  * relay's reports of dsh's model calls (dsh sends no extension notifications).
  */
 export const deepSeekHarnessSessionProfile: AcpAgentSessionProfile = Object.freeze({
-  newSessionMeta: () => undefined,
+  sessionMeta: () => undefined,
 
   mcpServers: (descriptor: AgentToolMcpDescriptor): McpServer[] => [
     { type: "http", name: descriptor.name, url: descriptor.serverUrl, headers: [] },
   ],
 
-  mcpReadiness: () => null,
+  toolListReadTimeoutMs: null,
 
   projectToolCall: projectDeepSeekHarnessToolCall,
 
   interpretExtNotification: () => [],
 
-  configSelection: deepSeekHarnessConfigSelection,
+  configSelection: (selection: AcpConfigSelection, opened: AcpSessionOpenAnswer) =>
+    deepSeekHarnessConfigSelection(selection, opened.configOptions ?? []),
 
   interpretProviderCall: interpretDeepSeekHarnessProviderCall,
 

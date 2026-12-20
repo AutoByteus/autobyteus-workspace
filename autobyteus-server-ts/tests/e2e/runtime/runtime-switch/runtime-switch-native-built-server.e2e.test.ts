@@ -266,7 +266,7 @@ describe.runIf(ENABLED)("agent runtime switch, native runtime and stopped-run se
     serverEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
     Object.assign(serverEnv, { HOME: path.join(root, "home"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
       LMSTUDIO_HOSTS: lm.origin, ANTIGRAVITY_CLI_COMMAND: FAKE_AGY, AGY_FAKE_CASE: "linked_skills", AGY_FAKE_EXTRA_MODELS: AGY_ALT,
-      GROK_BUILD_COMMAND: grokCommand, FAKE_ACP_FIXTURE: GROK_FIXTURE, FAKE_ACP_REPORT_MCP_READY: "1" });
+      GROK_BUILD_COMMAND: grokCommand, FAKE_ACP_FIXTURE: GROK_FIXTURE });
     await launchServer();
     const native = await modelsOf(NATIVE);
     nativeModel = native.find((id) => id.startsWith(`${NATIVE_KEY}:`)) ?? "";

@@ -1,3 +1,4 @@
+import { AgentToolsMcpToolListReads } from "../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -305,6 +306,7 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
     }));
 
     const sessionRegistry = new AgentToolMcpSessionRegistry();
+    const toolListReads = new AgentToolsMcpToolListReads();
     const mcpCatalog = new AgentToolMcpCatalog({ adapters: [] });
     app = fastify();
     const streams = new AgentToolsMcpSessionStreams();
@@ -312,6 +314,7 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
       streams,
       registry: sessionRegistry,
       dispatcher: new AgentToolsMcpMethodDispatcher({
+        toolListReads,
         catalog: mcpCatalog,
         toolExecutor: new AgentToolMcpToolExecutor({ catalog: mcpCatalog }),
       }),
@@ -319,6 +322,7 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
     });
     await app.ready();
     const sessionService = new AgentToolMcpSessionService({
+      toolListReads,
       registry: sessionRegistry,
       catalog: mcpCatalog,
       streams,

@@ -28,3 +28,16 @@ export const parseGrokUsageLimits = (answer: unknown): UsageLimitsReading => {
     ...(usedPercent === null ? { note: "Grok does not report how much of the period is used." } : {}),
   };
 };
+
+/** Do not infer a percentage or reset date from an unverified plan shape. */
+export const parseGrokAccountUsage = (answer: unknown): UsageLimitsReading => {
+  switch (asRecord(answer)?.kind) {
+    case "apiKey":
+    case "modelEndpoint":
+    case "noBillingData":
+    case "managedByTeam":
+      return { state: "not_reported" };
+    default:
+      throw unexpectedUsageAnswer();
+  }
+};

@@ -53,9 +53,15 @@ export interface AgentToolMcpRunSessionDeactivator {
   deactivateForRun(runId: string): number;
 }
 
+export interface AgentToolMcpRunToolListReads {
+  /** Take before spawning the agent. Resolves on its next tool list read; the caller bounds the wait. */
+  nextToolListRead(runId: string): Promise<void>;
+}
+
 export interface AgentToolMcpRunSessionAuthority
   extends AgentToolMcpRunSessionActivator,
     AgentToolMcpRunSessionExposure,
+    AgentToolMcpRunToolListReads,
     AgentToolMcpRunSessionDeactivator {}
 
 export interface ScopedAgentToolMcpSessionAuthorityAssembly {

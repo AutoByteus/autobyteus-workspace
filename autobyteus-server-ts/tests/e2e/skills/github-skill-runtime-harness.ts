@@ -33,7 +33,7 @@ export async function runtimeFixture(root: string, adapter: "codex" | "claude" |
       return { data: [{ skills: discoverCurrent ? [{ name: "api-writer", enabled: true, path: skills.getSkill("api-writer")!.rootPath }] : [] }] };
     } }), release: async () => {} }),
   } as never) : adapter === "claude" ? new ClaudeSessionBootstrapper(workspaces as never, getClaudeWorkspaceSkillMaterializer(), definitions as never, skills) : null;
-  const envKeys = ["GROK_BUILD_COMMAND", "FAKE_ACP_FIXTURE", "FAKE_ACP_RECORD", "FAKE_ACP_REPORT_MCP_READY"];
+  const envKeys = ["GROK_BUILD_COMMAND", "FAKE_ACP_FIXTURE", "FAKE_ACP_RECORD"];
   const saved = envKeys.map(key => process.env[key]);
   if (adapter === "grok") {
     const fixtures = fileURLToPath(new URL("../../fixtures/grok-acp/", import.meta.url));
@@ -44,7 +44,6 @@ export async function runtimeFixture(root: string, adapter: "codex" | "claude" |
     process.env.FAKE_ACP_FIXTURE = path.join(fixtures, "handshake.jsonl");
     process.env.FAKE_ACP_RECORD = path.join(root, "acp.jsonl");
     // Every run configures the Agent Tools MCP server; the fake agent reports it ready as Grok does.
-    process.env.FAKE_ACP_REPORT_MCP_READY = "1";
   }
   const factory = adapter === "grok" ? createGrokBuildAgentRunBackendFactory({ definitions: definitions as never, skills, workspaces, mcpSessions: mcpSessions as never }) : null;
   return {

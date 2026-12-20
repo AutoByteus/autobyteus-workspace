@@ -1,3 +1,4 @@
+import { AgentToolsMcpToolListReads } from "../../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
 import { buildDefaultAgentToolMcpAdapterProviders } from "../../../../src/agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.js";
 import { describe, expect, it, vi } from "vitest";
 import { BaseTool } from "autobyteus-ts/tools/base-tool.js";
@@ -60,6 +61,7 @@ const buildService = (
   applicationAgentTools: ApplicationAgentToolCapability | null = null,
   streams: AgentToolsMcpSessionStreams = new AgentToolsMcpSessionStreams(),
 ) => new AgentToolMcpSessionService({
+  toolListReads: new AgentToolsMcpToolListReads(),
   registry,
   catalog,
   streams,

@@ -31,8 +31,6 @@ export type AcpToolCallProjection = Readonly<{
   error?: string;
 }>;
 
-export type AcpMcpServerStatus = "ready" | "unavailable" | "pending";
-
 /** Provider-reported phase of a context compaction. */
 export type AcpCompactionPhase = "started" | "completed" | "failed" | "cancelled";
 
@@ -48,7 +46,6 @@ export type AcpPromptNotice = Readonly<{ content: string; senderId: string }>;
  */
 export type AcpSessionEffect =
   | Readonly<{ kind: "usage"; payload: Record<string, unknown> }>
-  | Readonly<{ kind: "mcp_status"; server: string; status: AcpMcpServerStatus; detail: string | null }>
   /** `details` are the agent's own fields, read back only by the profile's payload builder. */
   | Readonly<{ kind: "compaction"; phase: AcpCompactionPhase; eventId: string | null; details: Record<string, unknown> }>
   | Readonly<{ kind: "activity" }>
@@ -76,10 +73,16 @@ export type AcpSessionEffectContext = Readonly<{
   turnId: string | null;
   /** One-based ordinal the next usage effect of this turn would take. */
   callOrdinal: number;
+  /** This session has already reported per-call token counts. */
+  hasCallUsage: boolean;
   model: string;
 }>;
 
-export type AcpMcpReadinessRequirement = Readonly<{ serverName: string; timeoutMs: number }>;
+/** Only the profile reads agent-specific fields from a new, loaded or resumed session. */
+export type AcpSessionOpenAnswer = Readonly<{
+  configOptions?: readonly SessionConfigOption[] | null;
+  [agentField: string]: unknown;
+}>;
 
 /** The run's model and reasoning effort, as the session applies them through config options. */
 export type AcpConfigSelection = Readonly<{ model: string | null; reasoningEffort: string | null }>;
@@ -92,10 +95,11 @@ export type AcpConfigOptionValue = Readonly<{ configId: string; value: string }>
  * suppression, event emission and when effects apply.
  */
 export interface AcpAgentSessionProfile {
-  newSessionMeta(input: Readonly<{ composedPrompt: string; autoExecuteTools: boolean }>): Record<string, unknown> | undefined;
+  /** Sent with every open, including load and resume. */
+  sessionMeta(input: Readonly<{ composedPrompt: string; autoExecuteTools: boolean }>): Record<string, unknown> | undefined;
   mcpServers(descriptor: AgentToolMcpDescriptor): McpServer[];
-  /** Readiness the session must observe before activation completes, if the agent reports it. */
-  mcpReadiness(descriptor: AgentToolMcpDescriptor): AcpMcpReadinessRequirement | null;
+  /** Time to read the tool list after configuration; null when the agent reads it during open. */
+  readonly toolListReadTimeoutMs: number | null;
   projectToolCall(snapshot: AcpToolCallSnapshot): AcpToolCallProjection;
   interpretExtNotification(
     method: string,
@@ -103,7 +107,7 @@ export interface AcpAgentSessionProfile {
     context: AcpSessionEffectContext,
   ): AcpSessionEffect[];
   /** The config options that select the run's model and effort among the session's offered options (in order). */
-  configSelection(selection: AcpConfigSelection, configOptions: readonly SessionConfigOption[]): AcpConfigOptionValue[];
+  configSelection(selection: AcpConfigSelection, opened: AcpSessionOpenAnswer): AcpConfigOptionValue[];
   /** Effects of one provider call of the run; agents whose calls go through no provider relay have none. */
   interpretProviderCall?(observation: ProviderCallObservation, context: AcpSessionEffectContext): AcpSessionEffect[];
   /** Runtime identity of compaction statuses; profiles without it produce no compaction events. */

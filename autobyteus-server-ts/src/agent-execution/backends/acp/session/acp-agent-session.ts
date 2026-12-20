@@ -9,7 +9,6 @@ import {
   type RequestPermissionResponse,
   type ResumeSessionRequest,
   type ResumeSessionResponse,
-  type SessionConfigOption,
   type SessionNotification,
 } from "@agentclientprotocol/sdk";
 import { AgentRunEventType, type AgentRunEvent } from "../../../domain/agent-run-event.js";
@@ -20,8 +19,7 @@ import type { ProviderCallObservation } from "../../../../credential-proxy/provi
 import type {
   AcpAgentSessionProfile,
   AcpConfigSelection,
-  AcpMcpReadinessRequirement,
-  AcpMcpServerStatus,
+  AcpSessionOpenAnswer,
   AcpPromptNotice,
   AcpSessionEffect,
 } from "../acp-agent-session-profile.js";
@@ -55,8 +53,6 @@ export type AcpAgentSessionOptions = Readonly<{
   /** Frame receipt clock in milliseconds for model-call timing; defaults to `Date.now`. */
   now?: () => number;
 }>;
-
-type McpWaiter = Readonly<{ serverName: string; resolve: () => void; reject: (error: Error) => void }>;
 
 /**
  * The agent's prompt behind the active turn, as its `prompt_running` / `prompt_completed` signals report it, by the
@@ -94,8 +90,8 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   private pendingProviderPrompt: PendingProviderPrompt | null = null;
   private readonly converter: AcpSessionUpdateConverter;
   private readonly bridge = new AcpPermissionBridge();
-  private readonly mcpStatuses = new Map<string, Readonly<{ status: AcpMcpServerStatus }>>();
-  private readonly mcpWaiters = new Set<McpWaiter>();
+  private rejectToolListRead: ((error: Error) => void) | null = null;
+  private hasCallUsage = false;
   private readonly idleTimeoutMs: number;
   private readonly unsubscribeClose: () => void;
   /**
@@ -125,7 +121,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     this.transition("created", "opening_new");
     const response = await this.options.connection.newSession(request);
     this.id = response.sessionId;
-    // Flushes frames the connection buffered while the id was unknown (e.g. MCP status).
+    // Flushes frames the connection buffered while the id was unknown.
     this.options.connection.registerSession(response.sessionId, this);
     this.finishOpening("opening_new");
     return response;
@@ -152,28 +148,29 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   }
 
   /** Selects the run's model and effort among the options the open session offers, in the profile's order. */
-  async applyConfigSelection(selection: AcpConfigSelection, configOptions: readonly SessionConfigOption[]): Promise<void> {
+  async applyConfigSelection(selection: AcpConfigSelection, opened: AcpSessionOpenAnswer): Promise<void> {
     const sessionId = this.requireReady();
-    for (const { configId, value } of this.options.profile.configSelection(selection, configOptions)) {
+    for (const { configId, value } of this.options.profile.configSelection(selection, opened)) {
       await this.options.connection.setSessionConfigOption({ sessionId, configId, value });
     }
   }
 
-  awaitMcpServerReady(requirement: AcpMcpReadinessRequirement): Promise<void> {
-    const label = this.options.connection.agentLabel;
-    return new Promise<void>((resolve, reject) => {
-      let timer: ReturnType<typeof setTimeout> | null = null;
-      const waiter: McpWaiter = {
-        serverName: requirement.serverName,
-        resolve: () => { if (timer) clearTimeout(timer); this.mcpWaiters.delete(waiter); resolve(); },
-        reject: (error) => { if (timer) clearTimeout(timer); this.mcpWaiters.delete(waiter); reject(error); },
-      };
-      this.mcpWaiters.add(waiter);
-      timer = setTimeout(() => waiter.reject(new Error(
-        `ACP_MCP_SERVER_NOT_READY: ${label} did not report MCP server '${requirement.serverName}' ready.`)),
-      requirement.timeoutMs);
-      this.settleMcpWaiter(waiter);
+  /** A read during open already counts. Bound only the remaining wait, and stop on teardown. */
+  async awaitToolListRead(read: Promise<void>, timeoutMs: number): Promise<void> {
+    this.requireReady();
+    let timer: ReturnType<typeof setTimeout>;
+    const stopped = new Promise<never>((_, reject) => {
+      this.rejectToolListRead = reject;
+      timer = setTimeout(() => reject(new Error(
+        `ACP_MCP_SERVER_NOT_READY: ${this.options.connection.agentLabel} did not load its AutoByteus tools within ${timeoutMs / 1000} seconds.`)),
+      timeoutMs);
     });
+    try {
+      await Promise.race([read, stopped]);
+    } finally {
+      clearTimeout(timer!);
+      this.rejectToolListRead = null;
+    }
   }
 
   /** Starts an input turn and sends the prompt; the turn ends through the prompt result. */
@@ -276,20 +273,17 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   }
 
   private effectContext(sessionId: string) {
-    return { sessionId, turnId: this.converter.activeTurnId, callOrdinal: this.callOrdinal, model: this.options.model };
+    return { sessionId, turnId: this.converter.activeTurnId, callOrdinal: this.callOrdinal, hasCallUsage: this.hasCallUsage, model: this.options.model };
   }
 
   /**
-   * MCP readiness and the agent's prompt signals apply at any time; usage, compaction and activity only within a turn
+   * The agent's prompt signals apply at any time; usage, compaction and activity only within a turn
    * (`session/load` replays are dropped).
    */
   private applyEffects(sessionId: string, effects: readonly AcpSessionEffect[]): void {
     let active = false;
     for (const effect of effects) {
-      if (effect.kind === "mcp_status") {
-        this.mcpStatuses.set(effect.server, { status: effect.status });
-        for (const waiter of [...this.mcpWaiters]) this.settleMcpWaiter(waiter);
-      } else if (effect.kind === "prompt_running") {
+      if (effect.kind === "prompt_running") {
         this.onPromptRunning(effect.promptId, effect.notice);
       } else if (effect.kind === "prompt_completed") {
         this.onPromptCompleted(effect.promptId, effect.stopReason);
@@ -300,6 +294,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
       } else if (effect.kind === "compaction") {
         this.options.emit(this.converter.compaction(sessionId, effect));
       } else {
+        if (effect.payload.reports_model_call === true) this.hasCallUsage = true;
         this.options.emit(this.converter.usage(this.withCallThroughput(effect.payload)));
         this.callOrdinal += 1;
       }
@@ -445,16 +440,9 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   private teardown(reason: Error): void {
     this.clearIdleTimer();
     this.bridge.cancelAll();
-    for (const waiter of [...this.mcpWaiters]) waiter.reject(reason);
+    this.rejectToolListRead?.(reason);
     this.unsubscribeClose();
     if (this.id) this.options.connection.unregisterSession(this.id);
-  }
-
-  private settleMcpWaiter(waiter: McpWaiter): void {
-    const status = this.mcpStatuses.get(waiter.serverName)?.status;
-    if (status === "ready") waiter.resolve();
-    else if (status === "unavailable") waiter.reject(new Error(
-      `ACP_MCP_SERVER_UNAVAILABLE: ${this.options.connection.agentLabel} reported MCP server '${waiter.serverName}' unavailable.`));
   }
 
   private finishOpening(from: "opening_new" | "opening_load" | "opening_resume"): void {

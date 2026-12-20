@@ -12,18 +12,16 @@ const initializeResult = (): InitializeResponse =>
 const modelState = (): unknown => (initializeResult()._meta as Record<string, unknown>).modelState;
 
 const runRequest = (overrides: Partial<AcpRunLaunchRequest> = {}): AcpRunLaunchRequest => ({
-  runId: "run-1", workingDirectory: "/tmp/ws", instructions: "Be helpful.", model: "grok-4.7", reasoningEffort: "high",
+  runId: "run-1", workingDirectory: "/tmp/ws", instructions: "Be helpful.",
   relayAccess: null, ...overrides,
 });
 
 afterEach(() => { vi.unstubAllEnvs(); });
 
 describe("grokBuildLaunchProfile", () => {
-  it("launches one non-leader ACP stdio agent with the selected model and effort, relayed only on a relayed node", async () => {
+  it("launches one non-leader ACP stdio agent without model or effort arguments, relayed only on a relayed node", async () => {
     expect(grokBuildLaunchProfile.relay).toEqual({ relayId: "xai", runtimeKind: "grok_build", use: "whenRelayed" });
     expect((await grokBuildLaunchProfile.runLaunch(runRequest())).args)
-      .toEqual(["agent", "--no-leader", "--model", "grok-4.7", "--reasoning-effort", "high", "stdio"]);
-    expect((await grokBuildLaunchProfile.runLaunch(runRequest({ model: null, reasoningEffort: null }))).args)
       .toEqual(["agent", "--no-leader", "stdio"]);
     expect((await grokBuildLaunchProfile.discoveryLaunch({ relayBaseUrl: null, nodeRelayAccess: null })).args).toEqual(["agent", "--no-leader", "stdio"]);
   });

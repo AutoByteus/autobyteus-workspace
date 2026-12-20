@@ -73,7 +73,7 @@ const startRun = async (script: FixtureRow[]) => {
     return loadSession.call(this, request);
   });
   const factory = new AcpAgentRunBackendFactory({
-    launchProfile: fakeAcpLaunchProfile("Fake Grok", () => ({ FAKE_ACP_FIXTURE: fixture, FAKE_ACP_REPORT_MCP_READY: "1" })),
+    launchProfile: fakeAcpLaunchProfile("Fake Grok", () => ({ FAKE_ACP_FIXTURE: fixture })),
     sessionProfile: grokBuildSessionProfile,
     definitions: { getAgentDefinitionById: async () => new AgentDefinition({
       id: "def-1", name: "Builder", role: "Engineer", description: "Builds", instructions: "Build.", toolNames: [] }) } as never,

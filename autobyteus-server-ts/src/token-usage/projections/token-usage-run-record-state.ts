@@ -1,6 +1,7 @@
-import type {
-  TokenUsageApiCostStatus,
-  TokenUsageUpdatedPayload,
+import {
+  isUncountedCallsTurn,
+  type TokenUsageApiCostStatus,
+  type TokenUsageUpdatedPayload,
 } from "../../agent-execution/domain/agent-run-token-usage.js";
 import { summarizeCacheState } from "../domain/token-usage-component-basis.js";
 import {
@@ -135,8 +136,9 @@ export const applyTokenUsageContribution = (input: {
   const { record, payload, marker } = input;
   const isLatest = compareAdmissionMarkers(marker, record.latestObservation) >= 0;
   const contributes = tokenUsageObservationContributes(payload);
-  const latestCall = isLatest && payload.reports_model_call;
-  const latestReading = isLatest && payload.latest_prompt_tokens !== null;
+  const uncountedTurn = isUncountedCallsTurn(payload);
+  const latestCall = isLatest && (payload.reports_model_call || uncountedTurn);
+  const latestReading = isLatest && (payload.latest_prompt_tokens !== null || uncountedTurn);
   const identitySummary: TokenUsageIdentitySummary = {
     runtimeKinds: mergeDistinctValueWith(record.identitySummary.runtimeKinds, payload.runtime_kind),
     modelProviders: mergeDistinctValueWith(record.identitySummary.modelProviders, payload.model_provider),

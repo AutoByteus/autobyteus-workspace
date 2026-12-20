@@ -1,3 +1,4 @@
+import { AgentToolsMcpToolListReads } from "../../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
 import { assertAgentTeamAddress } from "../../../../src/agent-collaboration/domain/agent-team-address.js";
 import { afterEach, expect, it, vi } from "vitest";
 import fastify from "fastify";
@@ -64,12 +65,13 @@ it.each([RuntimeKind.CODEX_APP_SERVER, RuntimeKind.CLAUDE_AGENT_SDK])(
     const parse = observeParser();
     const app = fastify();
     const registry = new AgentToolMcpSessionRegistry();
+    const toolListReads = new AgentToolsMcpToolListReads();
     const streams = new AgentToolsMcpSessionStreams();
     const catalog = new AgentToolMcpCatalog({ providers: [new TaskDelegationToolsMcpAdapterProvider(() => service)] });
     const client = new Client({ name: runtimeKind, version: "1.0.0" });
     try {
       await registerAgentToolsMcpRoutes(app, {
-        registry, dispatcher: new AgentToolsMcpMethodDispatcher({ catalog }),
+        registry, dispatcher: new AgentToolsMcpMethodDispatcher({ toolListReads, catalog }),
         localAccessGate: new AgentToolsMcpLocalAccessGate(), streams,
       });
       const { sessionId } = registry.activateSession({

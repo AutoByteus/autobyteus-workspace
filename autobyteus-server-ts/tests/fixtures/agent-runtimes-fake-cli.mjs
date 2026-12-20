@@ -267,7 +267,7 @@ const main = async () => {
   }
   if (name === "grok") {
     if (args[0] === "agent" && args.includes("--help")) {
-      return out("Run the agent over ACP.\n\nUsage: grok agent [OPTIONS] <COMMAND>\n\nCommands:\n  stdio  Serve ACP over stdio\n\nOptions:\n  -m, --model <MODEL>\n      --reasoning-effort <EFFORT>\n      --no-leader\n");
+      return out("Run the agent over ACP.\n\nUsage: grok agent [OPTIONS] <COMMAND>\n\nCommands:\n  stdio  Serve ACP over stdio\n\nOptions:\n      --no-leader\n");
     }
     if (args[0] === "agent" && args.at(-1) === "stdio") return grokAcpAgent();
     if (joined === "models") {
