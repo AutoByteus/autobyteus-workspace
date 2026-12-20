@@ -22,3 +22,9 @@ I checked Cases and Acceptance-Criteria Proof in api-e2e-execution-coverage-repo
 ## Release decision
 
 DEC-006: finalize only. No ticket branch publication under project workflow. No tag, version, release notes, packaging, publication, deployment, rollout or data migration. Frozen files and rules untouched.
+
+## Repository finalization
+
+Archived under tickets/done/fastify-limit-to-config on codex/fastify-limit-to-config as a1ecae5c5e. Ticket secret scan passed. After re-fetching the unchanged target, merged --no-ff on finalize/fastify-limit-to-config as c12c641d810f27dde867e2cfc894f3c87f3dcc6f. Confirmed second parent a1ecae5c5e, first parent b05034e857 and tree identical to ticket before gates. Only records changed since handoff. Repeated strict pnpm check:module-cycles on c12c641d81 against origin/personal (target/base b05034e857), same removal and totals, zero new pairs and no findings. Licensing, hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified remote SHA. User's personal checkout fast-forwarded from b05034e857 to c12c641d81. Two transient symlink status entries matched HEAD and were clean on scoped checks. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 c12c641d81 restores previous paths and export; no external rollback.
