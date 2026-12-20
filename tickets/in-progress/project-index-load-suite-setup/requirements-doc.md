@@ -27,7 +27,7 @@
 
 ### In Scope
 
-- `S/tests/integration/projects/project-task-index-status-load.integration.test.ts` only: the reset through the existing helper, the `afterAll` guard, the per-host first-load check with its measurement and stated allowance, the header comment and the test name.
+- `S/tests/integration/projects/project-task-index-status-load.integration.test.ts` only: the reset through the existing helper, the `afterAll` guard, the per-host first-load check with its measurement and stated allowance, the header comment and the test name; and the two write-only seeding counters `seeded.projects`, `seeded.tasks` removed (dead code in the touched file, SR-003).
 
 ### Out Of Scope
 

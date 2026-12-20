@@ -12,7 +12,7 @@
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- **task_size: Small.** One test file, 42+/8− (`evidence/SD-12-final-trial.diff`).
+- **task_size: Small.** One test file, 42+/8− (`evidence/SD-12-final-trial.diff`) plus step 9 (−2 lines, 1 changed).
 - **architectural_risk: Low.** No production code; one existing helper and one existing product function reused; the gated suite does not run in routine gates.
 - **Route:** Small/Low matches the direct rule. The user requires the Architecture Reviewer first, then an independent code review.
 
@@ -22,7 +22,7 @@
 
 ## Intended Change
 
-File `S/tests/integration/projects/project-task-index-status-load.integration.test.ts` (S = `autobyteus-server-ts`). The exact change is `evidence/SD-12-final-trial.diff`; implement it as written.
+File `S/tests/integration/projects/project-task-index-status-load.integration.test.ts` (S = `autobyteus-server-ts`). The exact change is `evidence/SD-12-final-trial.diff` plus step 9 (SR-003); implement it as written.
 
 1. Imports: `ProjectTaskService` only from `project-task-service.js` (drop `getProjectTaskService`, `releaseProjectTaskServiceProcessInstance`); add `runsInContainer` from `../../../src/server-addressing/runs-in-container.js` and `releaseComposedProjectTaskService` from `../../helpers/explicit-host-collaborators.js`.
 2. `reset()`: `releaseComposedProjectTaskService()` in place of `releaseProjectTaskServiceProcessInstance(getProjectTaskService())` (REQ-001, DEC-001).
@@ -32,12 +32,13 @@ File `S/tests/integration/projects/project-task-index-status-load.integration.te
 6. Result JSON adds `container`, `projectsListMs`, `firstLoadsMs`, `medianProjectsListMs`, `medianFirstLoadMs`, `containerFirstLoadAllowance`, `containerNoiseFloorMs`.
 7. Assertions: states unchanged; container: `median(firstLoads) <= max(median(list) * 1.25, median(list) + 50)`; otherwise `first.ms < FIRST_LOAD_BUDGET_MS` (unchanged); refresh max < 300 (unchanged) (REQ-003, REQ-004).
 8. Header comment: QR-001 per host, as in the trial; the test name adds "(in a container: no slower than the Projects list)".
+9. **SR-003 (DI-001):** `seeded` keeps only `ms`: `const seeded = { ms: 0 };`, and the two write-only updates `seeded.projects++;` and `seeded.tasks += TASKS;` in the seeding loop are deleted. Nothing reads them (the result JSON takes `PROJECTS` and `TASKS`; IMP-03), dead since the suite was added (`8469d4bcf5`); principle 17 removes dead code in a touched file. No output, assertion or backlog change.
 
 ## Change Scope (Mandatory)
 
 | File | Change | Requirement |
 | --- | --- | --- |
-| The suite | Steps 1–8 | REQ-001–004 |
+| The suite | Steps 1–9 | REQ-001–004; step 9 principle 17 |
 
 Keep: every production file; every other test; budgets; TESTING.md (second question: `q2-gated-suite-check.md`, wording to the Project Task Manager). Follow-ups: FU-001 (desktop budget on the Mac), FU-002 (the gated-suite run rule, pending its wording decision).
 
@@ -72,7 +73,7 @@ Keep: every production file; every other test; budgets; TESTING.md (second quest
 
 ## Change / Refactor Sequence
 
-1. One commit with steps 1–8.
+1. One commit with steps 1–9.
 2. AC-001 (base and change at 4 × 50), AC-002 (mutation, restore, hash), AC-003 (full size alone, JSON), AC-005 (typecheck). One heavy job at a time.
 
 ## DESIGN.md Rule 12 Obligations
