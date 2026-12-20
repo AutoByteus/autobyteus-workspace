@@ -34,6 +34,30 @@ describe('trusted-local file path resolution', () => {
     }
   });
 
+  it.each([
+    ['.autobyteus-test/vault-access-key', '.autobyteus-test/VAULT-ACCESS-KEY'],
+    ['node-certificate', 'NODE-CERTIFICATE/node.pem'],
+  ])('protects %s across case variants, including before creation', async (protectedPath, variant) => {
+    const root = await createRoot('protected-case-');
+    const target = path.join(root, protectedPath);
+    configureFileToolDeniedPaths([target]);
+    const resolveVariant = () => resolveFileToolPath({ agentId: 'test' }, variant, root);
+    const check = () => {
+      if (process.platform === 'darwin' || process.platform === 'win32') {
+        expect(resolveVariant).toThrow('FILE_TOOL_PATH_DENIED');
+      } else {
+        expect(resolveVariant()).toBe(path.join(root, variant));
+      }
+    };
+    check();
+    const file = protectedPath === 'node-certificate' ? path.join(target, 'node.pem') : target;
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, 'placeholder');
+    check();
+    expect(() => resolveFileToolPath({ agentId: 'test' }, file)).toThrow('FILE_TOOL_PATH_DENIED');
+    expect(resolveFileToolPath({ agentId: 'test' }, target + '-public')).toBe(target + '-public');
+  });
+
   it('accepts an absolute path outside the configured workspace', async () => {
     const workspace = await createRoot('autobyteus-workspace-');
     const outside = await createRoot('autobyteus-outside-');

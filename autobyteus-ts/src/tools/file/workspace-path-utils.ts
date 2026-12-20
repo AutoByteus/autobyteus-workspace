@@ -24,8 +24,10 @@ const resolvePhysicalCandidate = (candidate: string): string => {
     if (parent === existingAncestor) break;
     existingAncestor = parent;
   }
-  const realAncestor = fs.realpathSync(existingAncestor);
-  return pathModule.resolve(realAncestor, pathModule.relative(existingAncestor, candidate));
+  const realAncestor = fs.realpathSync.native(existingAncestor);
+  const physical = pathModule.resolve(realAncestor, pathModule.relative(existingAncestor, candidate));
+  // The missing suffix has no on-disk spelling yet. Fold it too, on both sides of the comparison.
+  return process.platform === 'darwin' || process.platform === 'win32' ? physical.toLowerCase() : physical;
 };
 
 const RELATIVE_PATH_ERROR =
