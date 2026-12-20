@@ -1,0 +1,10 @@
+IMP-49 Sun Dec 20 08:50:03 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4dcbd1db93
+bash /tmp/imp882-g2/clean nice -n15 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts
+Summary excerpt; full local build and runner output: /tmp/imp882-g2/IMP-49
+ ✓ tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts (4 tests) 2999ms
+ ✓ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts (22 tests) 10ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts (25 tests) 2128ms
+ Test Files  3 passed (3)
+      Tests  51 passed (51)
+   Duration  9.61s (transform 1.89s, setup 193ms, import 3.61s, tests 5.14s, environment 0ms)
+exit=0

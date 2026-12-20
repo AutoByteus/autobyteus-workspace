@@ -4,32 +4,34 @@ Part two. The Switch implementation (IR-001/002) is merged. Historical handoff a
 
 ## Upstream Artifact Package
 
-- [Solution handoff](handoff.md), [approved requirements](requirements-doc.md) SR-010, [investigation](investigation-notes.md), [design](design-spec.md) SR-011, [solution history](solution-revision-record.md) including SR-012 (hold on every release from personal), [follow-ups](follow-ups.md). No separate UI spec; AC-024 and the design's reader table govern the views.
-- High-risk route: [architecture report](design-review-report.md) and [rounds](architecture-review-revision-record.md), ARCH-REV-003 Pass, AR-008 Low accepted import. [Code review](code-review-report.md) and [rounds](code-review-revision-record.md), CRR-001 Fail, CR-001 High Requirement Gap. CRR-002 Fail, Local Fix CR-002/003, c4639074bf. CR-001 is fixed in source but still needs review pass and real validation. The fix is part two, not a change to Switch. P-1: [API-09](evidence/API-09-isolation.txt), ca72345964, gated Grok/XAI settings rejected before setup; P-2: API-08 below; P-3: no SDK output in the commit.
+- [Solution handoff](handoff.md), [approved requirements](requirements-doc.md) SR-010, [investigation](investigation-notes.md), [design](design-spec.md) SR-014, [solution history](solution-revision-record.md) including SR-012 (hold on every release from personal) and SR-014 replacing SR-013’s evidence decision, [follow-ups](follow-ups.md). No separate UI spec; AC-024 and the design's reader table govern the views.
+- [Architecture report](design-review-report.md) and [rounds](architecture-review-revision-record.md): ARCH-REV-003 Pass and ARCH-REV-004 Pass on the SR-014 plan delta. [Sanitized shape](evidence/grok-2-agent-runs/usage-limits-signed-in-2x.txt), no account values in the fixture. [Code review](code-review-report.md) and [rounds](code-review-revision-record.md): CRR-003 Pass for IR-003/004 (a7fd98742f), CR-002/003 resolved. CR-001 still needs full real-version evidence. [API-REV-002](api-e2e-revision-record.md) Fail, CRR-004 Fail (dfc596938f) on APIF-001 / CR-004, Design Impact for background turns. This is separate from the plan delta and remains open.
 
 ## Current Implementation Summary
 
-Rework [IR-004](implementation-revision-record.md), SR-006–012, ARCH-REV-001–003, CRR-001/002, current findings CR-002/003. The launcher now reports an unexpected stop at any point in activation, distinct from a start AutoByteus cancels. No part-two API-REV or DR yet. Grok readiness now comes from the actual MCP list request. Every open reapplies the agent's instructions, approval policy, model and applicable effort. The runtime can report tokens without claiming a count of calls, and asks for limits by the method the CLI understands. The release checker requires both Grok lines as well as installed-version live results.
+Rework [IR-005](implementation-revision-record.md), SR-010 requirements / SR-014 design, ARCH-REV-004. Evidence-driven design completion, not a local fix. Complete Grok account plan answers yield runtime-wide weekly or monthly limits; partial answers never invent a percentage. The launcher now reports an unexpected stop at any point in activation, distinct from a start AutoByteus cancels. No part-two DR yet. Grok readiness now comes from the actual MCP list request. Every open reapplies the agent's instructions, approval policy, model and applicable effort. The runtime can report tokens without claiming a count of calls, and asks for limits by the method the CLI understands. The release checker requires both Grok lines as well as installed-version live results. Validation remains blocked by APIF-001.
 
 ## Routing Classification
 
-**Medium / High, confirmed → Code Review (delta after full review)**, also explicitly requested by the user. [Design classification](design-spec.md#task-size-and-architectural-risk): within the existing ACP, MCP and usage owners, but on every Grok start, a shared DeepSeek path, and the token accounting path. No escalation trigger: no vendor-version branch in a run, new storage or bypass of tool readiness. Direct-route self-review N/A. No pass claimed for CR-001.
+**Medium / High, confirmed → Code Review (SR-014 delta)**, also explicitly requested by the user. [Design classification](design-spec.md#task-size-and-architectural-risk): within the existing ACP, MCP and usage owners, but on every Grok start, a shared DeepSeek path, and the token accounting path. No escalation trigger: no vendor-version branch in a run, new storage or bypass of tool readiness. No additional dependency or interface in IR-005. Direct-route self-review N/A. No pass claimed for CR-001.
 
 ## Reviewed Behavior Implementation Trace
 
 | UC | Implementation path | Evidence and limits |
 | --- | --- | --- |
-| 013, 014, 017, 021 | DS-001/002. Run factory → AcpSessionLauncher takes the scoped next read before spawn. MCP host/dispatcher signals only a valid tools/list, even empty; session service maps run to session and the ledger forgets both kinds of closed sessions. After options, wait at most 15 s, interrupted by close or exit. | IMP-28/29/34/45. Real timeout, process cleanup, teams and relay still to validate. |
+| 013, 014, 017, 021 | DS-001/002. Run factory → AcpSessionLauncher takes the scoped next read before spawn. MCP host/dispatcher signals only a valid tools/list, even empty; session service maps run to session and the ledger forgets both kinds of closed sessions. After options, wait at most 15 s, interrupted by close or exit. | IMP-28/29/34/45. See API-REV-002 for partial real evidence; full validation remains downstream. |
 | 015, 016, 022 | Launcher sends sessionMeta on new/load/resume. Grok selects model first, then offered effort or the selected model's default from the open answer. No effort on models without one. A refused model fails the start. | IMP-28/29/34/42. Cross-version restore still needs real CLIs. |
 | 023 | DeepSeek Harness reads the same configOptions from the open answer. No meta and no list wait. | IMP-29/34. |
-| 018 | Tool projection, approval, stop, skills and compaction behavior preserved; provider-started prompt completes after the usage effect. | IMP-28/29; real vendor paths outstanding. |
+| 018 | Tool projection, approval, stop, skills and compaction behavior preserved; the usage effect precedes a recognized provider turn completion. | IMP-28/29; APIF-001 / CR-004: real 2.x follow-up never ends. Separate design recovery required. |
 | 019 | DS-003. AcpAgentSession tracks positive call reports across turns of that session. Grok profile ignores empty calls and emits a positive turn total only without call usage, before completion. New session starts fresh. Record projection updates model/runtime and clears stale prompt/context, unlike a Claude remainder. Meter, analytics, cost breakdown and team store distinguish zero calls from no usage. | IMP-28/32/33/34/39/41. |
-| 020 | DS-004. Strategy tries billing then account/usage on method-not-found only, same process and deadline. Settings and routing share it. No data or unknown answers are not numbers. | IMP-28/34. No signed-in plan example yet. |
+| 020 | DS-004. Only method-not-found advances from billing to account/usage on the existing connection. parseGrokAccountUsage validates the plan, formats the epoch-millisecond reset and rounds down remaining percentage. Only raw usedPercent ≥ 100 blocks the whole runtime, even with pay-as-you-go. Non-plan answers stay not reported; incomplete or unknown data throws the classified unreadable error. | IMP-48/49. Real scale check pending U-3. |
 | 024 | Paired real-CLI suite started by API/E2E. Release smoke runs that suite once, checks an exact case per version, rejects missing/duplicate/failed/skipped results and ambiguous versions, labels installed Grok too. | API-08/09, IMP-30/40/42; not a release smoke run. |
 
 Within approved scope: Yes. Existing Switch and channel discovery unchanged.
 
 ## Key Files Or Areas
+
+IR-005: b45ba86821 adds synthetic grok-plan-usage.json, provenance and parser/ACP cases. 4dcbd1db93 changes only the account parser in grok-usage-limits.ts and the Grok row in docs/modules/agent_runtimes.md. No change to 1.x billing, session behavior, plan spending, Settings components or model blocking policy. No data transition, new edge, dead parser branch or file-size pressure.
 
 IR-004: 0eae05e15d adds the factory regression and release control. 1225b13b79 keeps the terminal error AcpAgentSession already creates for the list wait. AcpSessionLauncher.open uses it across initialize, new/load/resume, config and the wait without reading SDK strings. On intentional close, it checks the caller’s cancellation instead. Lost session and sign-in errors still go through their own classification. CR-003: clarified projection rules and removed obsolete readiness commentary in the GitHub skills harness. No new import edges, storage or UI changes.
 
@@ -44,7 +46,7 @@ A successful list is evidence of delivery, not proof the first request offers to
 
 ## Known Risks
 
-- DEC-013 open. No signed-in checks without approval. Without a recorded planUsage shape, return “could not be read” rather than guessing (U-3). Verify instructions marker and turn total before beta (U-6/U-4).
+- U-3: the field shape is known; the scale is not proven. DEC-013/016 authorize API/E2E’s one pre-merge signed-in tool turn on plan quota only, plus limits reads. U-4/U-6 and the percentage check remain downstream. No user account accessed by implementation.
 - [FU-001–005](follow-ups.md): server-image install channel, signed-in switch proof, 2.x manual compact label, price tier on a long total, and official SDK viability remain separate. Existing sessions with a now-unavailable model will surface Grok's refusal, not silently change model.
 
 ## Task Design Health Assessment Implementation Check
@@ -108,7 +110,7 @@ Unselected:
 
 ### AC-028 — baseline before any production change (P-2)
 
-[API-08](evidence/API-08-base.txt), fixture/evidence commit 5905e6adb4; I verified the receipt and no source diff from d82f742a4e. API/E2E ran the first case under env -i with a local model. Grok 1.0.116 carried instructions once, called list_available_agents and answered; 2.0.25 failed in createAgentRun with ACP_MCP_SERVER_NOT_READY. Expected red: 1 pass, 1 fail, 71.16 s. This reproduces CRR-001 / CR-001. No independent code review pass yet.
+[API-08](evidence/API-08-base.txt), fixture/evidence commit 5905e6adb4; I verified the receipt and no source diff from d82f742a4e. API/E2E ran the first case under env -i with a local model. Grok 1.0.116 carried instructions once, called list_available_agents and answered; 2.0.25 failed in createAgentRun with ACP_MCP_SERVER_NOT_READY. Expected red: 1 pass, 1 fail, 71.16 s. This reproduces CRR-001 / CR-001. At that point there was no independent code review pass.
 
 ### Updates and selections
 
@@ -122,6 +124,16 @@ Planned on c4639074bf before changes. Local Fix, CR-002/003. Retain the IR-003 c
 - acp-runtime, grok-runtime, agent-runs (UC-017, AC-021): Add real scripted process exits with requests pending in acp-agent-run-backend-factory, plus a deliberate release control. Remove a stale fixtureReportsMcp option at the same factory. Existing readiness, auth, refusal, lost session, close and timeout cases Still Valid.
 - deepseek-runtime, restart-resume, skills, runtime-management (AC-019/027): shared startup/reopen, DeepSeek and neutrality cases Still Valid. No change to a running agent's error event or unrelated restart notice/model routing matches.
 - token-usage and skills: CR-003 only comments, no behavior changed, reuse IMP-28/29/34. Real paired and broader cases remain with API/E2E.
+
+### IR-005 — Test Impact Plan for SR-014
+
+Planned on d18d07e4b7 before edits. Keep the cumulative catalog selection above. This delta changes only UC-020 / REQ-014 / AC-025: runtime-management and grok-runtime (parser, strategy and existing available-runtimes consumer), settings and routing read the same normalized fields. Cross-cut 10 (runtime availability): other runtime groups and app-config Still Valid, since no interface, routing policy, CLI version, start or registration is changed.
+
+Searched tests and fake CLIs for parseGrokAccountUsage, parseGrokUsageLimits, _x.ai/account/usage, planUsage, grok-billing.json and grok-usage-limits. No moved/removed owner. Decisions:
+- usage-limit-parsers.test.ts: Add weekly/monthly, raw exhaustion vs rounded display, pay-as-you-go, omissions, malformed and partial answers, privacy and reset units. Invent a plan fixture from the sanitized field shapes.
+- grok-usage-limits-acp.test.ts: Needs Update to exercise the valid plan on the same connection in addition to the non-plan case; keep missing plan fields unreadable.
+- available-agent-runtimes-service.test.ts and agent-runtimes-fake-cli.mjs: Still Valid; unknown and incomplete answers, 1.x billing and model blocking rules are unchanged. Rerun the service unit cases.
+- Unaffected consumers and broader real checks stay downstream. No live call, APIF-001 work or change to the reviewer's probe.
 
 ## Checks Run
 
@@ -161,9 +173,25 @@ Same clean test setup, server Vitest single worker. No base merge. Exact argumen
 
 Read the two corrected comments against the implementation. No fixtureReportsMcp references remain. IR-004 supersedes overlapping test results in IMP-28/29/34 and the prior server type gate. No other change to the checked paths; reuse prior unrelated results. No browser, real Grok, API/E2E or release checks this round.
 
+### IR-005 checks — SR-014
+
+Same Darwin arm64, Node 22.23.1 / pnpm 10.28.2, disposable env for tests and compilers. The focused run used only invented plan data, the existing CLI fake and recorded shapes. The checkout already held another investigation's probe and SDK builds, so the two typechecks used a detached checkout of the exact source commit to avoid interfering with them.
+
+| ID / receipt | Commit | Command or steps and affected code | AC | Result / look for |
+| --- | --- | --- | --- | --- |
+| [IMP-48](evidence/grok-2-agent-runs/IMP-48-limits-red.txt) | b45ba86821 | Server vitest run, plan parser and fake ACP tests, before production edit | 025 | Expected fail: 7 failures, 19 pass. Complete plan still threw UsageLimitsUnreadableError. |
+| [IMP-49](evidence/grok-2-agent-runs/IMP-49-limits.txt) | 4dcbd1db93 | Same plus available-agent-runtimes-service | 025 | Pass 51: 22 parser, 4 ACP, 25 service. Weekly 37.5 used → 62 remaining. Monthly 99.5 and 100 used both show 0 left; only the second is exhausted. Reset preserves 876 ms. |
+| [IMP-50](evidence/grok-2-agent-runs/IMP-50-setup.txt) | 4dcbd1db93 | Detached checkout, frozen offline install without lifecycle scripts | setup | Exit 0. Unbuilt application devkit bin warnings only; not a packaging check. |
+| [IMP-51](evidence/grok-2-agent-runs/IMP-51-server-types.txt) | 4dcbd1db93 | Server pnpm typecheck | 025 | Pass, production 0; existing test baseline 845/274 |
+| [IMP-52](evidence/grok-2-agent-runs/IMP-52-web-types.txt) | 4dcbd1db93 | Web pnpm typecheck incl. cross-package consumers | 025 | Pass, production 0; existing test baseline 85/35 |
+| [IMP-53](evidence/grok-2-agent-runs/IMP-53-repo.txt) | 4dcbd1db93 | pnpm check:test-catalog; Python licensing and artifact hygiene | 029 | Pass 3,662 test files / 65 groups, exit 0 each |
+| [IMP-54](evidence/grok-2-agent-runs/IMP-54-cycles.txt) | 4dcbd1db93 | pnpm check:module-cycles --ticket | architecture | Pass. Ticket mode vs origin/personal 279813a777, base d82f742a4e. Zero new reciprocal pairs, same four edges already accepted under IMP-36, none from this delta |
+
+No base merge here. Target personal has advanced since d82f742a4e. Check the integrated tree after refresh. No real Grok, account, live model, signed-in or E2E run by implementation. The limits change cannot resolve APIF-001; [API/E2E](api-e2e-execution-coverage-report.md) still owns that evidence after separate review and recovery.
+
 ## Frontend Rendered-Result Check
 
-IR-004: no frontend changes. Shared server activation error only; IMP-39 remains applicable.
+IR-004 and IR-005: no frontend changes. Server activation error and normalized readings only; IMP-39 remains applicable for token accounting. The new plan data still needs the signed-in comparison, not a visual inference from rounded amounts.
 
 IMP-39, AC-024. Rendered the actual Vue components, adjacent cards, controls and localized English copy in an isolated headless Chrome page with component Tailwind CSS and synthetic store data. Blocked external requests. Inspected totals, spacing, label omission, table alignment and controls directly. No new UI elements or copy.
 
@@ -173,11 +201,11 @@ IMP-39, AC-024. Rendered the actual Vue components, adjacent cards, controls and
 
 ## Downstream Coverage Hints And Executable Validation Still Required
 
-1. **Code Reviewer first.** Recheck CR-002/003 from c4639074bf. CRR-002 accepted IMP-36 and P-1/2/3. Do not close CR-001 without the real-version results.
+1. **Code Reviewer first.** Review SR-014 delta d18d07e4b7..4dcbd1db93 against REQ-014 / AC-025. APIF-001 (UC-018, AC-022) is not part of this design pass and not fixed here. Keep its failure-origin review and recovery separate. CRR-003 covered the prior code, not this new reading.
 2. **API/E2E after review** owns the rest of the real-version suite and stand-in, TESTING.md and catalog guidance (AC-029). Run both latest lines together under env -i in throwaway homes as gated above. No real credentials, founder installs, private sessions or paid calls. Preserve the exact case titles and GROK_VERSION_ROW interface. No skipped line or download failure can pass.
 3. Before merge: prove AC-017–024,026,031, including first request and tool use, team, new/restore/changed tools, 1.x → 2.x history with instructions once, explicit/default model-effort transitions, refusal, missing conversation, timeout/early exit and no 2.x service left behind, background/tool/permission/stop/skill/compact flows, real token reconciliation, zero and mixed reads and relay. Recheck AC-027 Grok and DeepSeek plus affected host/session integrations, scripted selectors, other runtimes and user journeys. AC-028 red is already captured. Reuse unchanged checks.
-4. AC-025: plan data requires an approved signed-in reading. Keep U-3/U-4/U-6 and DEC-013 visible; do not infer a parser or substitute a provider. Compare the first authorized 2.x signed-in tool turn with its marker and total.
+4. AC-025 / DEC-016: API/E2E runs one signed-in Grok 2.x turn with a tool before merge only with unused plan quota (no pay-as-you-go). Verify marker, tool and recorded total. Then compare raw usedPercent with the text of grok usage, not its JSON or the rounded Settings display. If still zero, compare again after smoke turns before tag. A discrepancy goes to design. Do not tag without proof.
 
 ## Delivery After Merge
 
-**Hold every release from personal** pending checks and merge of this part (SR-012). Delivery owns RELEASE.md and AC-030: both real lines and installed signed-in rows with versions, no missing or failed row before tag. Include first signed-in checks if not already done. Then REQ-008, AC-015/016: one new beta for both parts and verification of the published beta. No stable release or deployment. Nothing merged, released or published by implementation.
+**Hold every release from personal** pending checks and merge of this part (SR-012). Delivery owns RELEASE.md and AC-030: both real lines and installed signed-in rows with versions, no missing or failed row before tag. Confirm DEC-016 evidence, including U-3, before the tag. Then REQ-008, AC-015/016: one new beta for both parts and verification of the published beta. No stable release or deployment. Nothing merged, released or published by implementation.

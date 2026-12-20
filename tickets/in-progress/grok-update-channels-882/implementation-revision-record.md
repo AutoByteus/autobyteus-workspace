@@ -8,6 +8,7 @@
 | IR-002 | Solution Designer, [user revision](solution-revision-record.md) at d29fddc2ee | N/A | Requirement Gap | SR-003, SR-004 | Medium / Low; direct API/E2E |
 | IR-003 | Solution Designer SR-010/011, ARCH-REV-003 and CRR-001 | CR-001 | Requirement Gap | SR-006–012 | Medium / High; full Code Review |
 | IR-004 | Code Reviewer, CRR-002 | CR-002, CR-003 | Local Fix | SR-010–012, ARCH-REV-003 | Medium / High; Code Review recheck |
+| IR-005 | Solution Designer SR-014, ARCH-REV-004 | None in this delta | Design completion | SR-010/014, CRR-003, API-REV-002, CRR-004 | Medium / High; Code Review of AC-025 |
 
 ## IR-001 — Distinguish the installed channel from an optional switch
 
@@ -36,3 +37,10 @@
 - REQ-010 / UC-017 / AC-021: pending SDK requests hid the session's terminal error. 0eae05e15d reproduces this during initialize, session/new and session/set_config_option, with explicit release as a control. 1225b13b79 retains that error in AcpAgentSession and selects it in AcpSessionLauncher.open; a deliberate shutdown uses the caller's cancellation reason. The same launcher handles restore and reopen.
 - Cleanup: corrected token-usage-run-record-state and removed the obsolete GitHub skills harness comment; removed the unused factory test option and shrank that test baseline (9188a65dad).
 - [Checks](implementation-handoff.md#ir-004-checks--cr-002003): IMP-44 four red cases before the fix; IMP-45 69 passed; IMP-46 production types clean, test baseline down one; IMP-47 catalog OK. Return to Code Reviewer. CR-001 and real 1.x/2.x evidence still pending; release hold unchanged.
+
+## IR-005 — Read Grok 2.x plan limits
+
+- Trigger: [SR-014](solution-revision-record.md), [ARCH-REV-004](design-review-report.md) Pass, evidence-driven completion of the design. Requirements SR-010 unchanged (REQ-014, UC-020, AC-025). No new local finding. Medium / High.
+- Prior [CRR-003](code-review-revision-record.md) Pass on IR-004. API-REV-002 and CRR-004 Fail (APIF-001 / CR-004, Design Impact on AC-022) remain separate. CR-001 stays open. DR-001/002 relate to part one; no release authorized by this round.
+- b45ba86821: invented fixture values following the sanitized signed-in plan shape, parser and fake ACP tests. 4dcbd1db93: parseGrokAccountUsage and Grok's runtime docs row. Require an explicit null partialFailure, known period and numeric values, preserve reset milliseconds and decide exhaustion on the raw percentage. Ignore on-demand spend and plan identity.
+- [Checks](implementation-handoff.md#ir-005-checks--sr-014): IMP-48 red on valid plans, IMP-49 51 green, IMP-50–54 project checks. Ready for Code Reviewer on this delta only. DEC-016: actual percentage scale U-3 still to be compared with the CLI text before tag; signed-in checks U-4/U-6 downstream.
