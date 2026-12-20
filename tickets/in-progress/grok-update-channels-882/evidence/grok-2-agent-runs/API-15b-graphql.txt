@@ -1,0 +1,18 @@
+API-15b · IR-005 4dcbd1db93 at CRR-005 1613dadd14 + tests f3b87475f0. Root of ticket worktree. Only invented account data. Raw logs /private/tmp/882g2api/15{prep,cli,b}.
+API-15prep Sun Dec 20 08:57:38 UTC 2026 1613dadd14 Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts prepare:source
+exit=0
+Lightweight control: link scripted grok in throwaway bin, send JSON-RPC initialize, _x.ai/billing, _x.ai/account/usage with default then fixture grok-account-usage; assert -32601 on unavailable route and fixture match on available account route.
+API-15cli Sun Dec 20 08:58:46 UTC 2026 1613dadd14 Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache python3 - /Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882/autobyteus-server-ts/tests/fixtures/agent-runtimes-fake-cli.mjs
+default 1.x billing OK
+synthetic 2.x fallback OK
+exit=0
+API-15b Sun Dec 20 08:58:51 UTC 2026 1613dadd14 Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i HOME=/private/tmp/882g2api/home TMPDIR=/private/tmp/882g2api/tmp PATH=/private/tmp/882g2api/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=cache pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts -t AAR-01\ \|AAR-882\  --reporter=verbose
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009) 6547ms
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-882 reads Grok 2.x limits without confusing rounded zero with exhaustion or using on-demand credit 16140ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 5 skipped (7)
+   Duration  37.02s (transform 8.13s, setup 141ms, import 11.31s, tests 25.05s, environment 0ms)
+exit=0

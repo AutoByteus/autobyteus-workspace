@@ -70,3 +70,6 @@
 |08:43:35|API-13|Completed|Next Round|Targeted 13b four background replay controls pass, seven filtered; full replay, MCP, changed integrations and DeepSeek E2E await fix.|
 |08:43:35|API-14|Completed|Pass|Global rule 736c2e7357, catalog 147dd443f1. Final project guards after fix.|
 |08:45:07|API-15|Superseded|Next Round|SR-014 updated DEC-016 after the check: plan evidence now required, one authorized signed-in attempt reserved until after rework.|
+|08:57:38|API-15b|Started||AC-025 interim: scripted Grok through offline availableAgentRuntimes GraphQL; IMP-49 covers parser, strategy, service|
+|08:58:46|API-15b|Checkpoint|Deferred|24.93 load >20. Check scripted ACP exchange first, no server.|
+|08:59:59|API-15b|Completed|Pass|Synthetic weekly read, 99.5% rounds to zero without blocking, 100% blocks despite on-demand funds, then partial and API-key reads clear the block and show no number. Use plain grok usage after authorized turn; U-3 still open.|

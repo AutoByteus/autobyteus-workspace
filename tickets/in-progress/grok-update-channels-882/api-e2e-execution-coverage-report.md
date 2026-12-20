@@ -130,3 +130,12 @@ Durable changes: TESTING.md (736c2e7357); TEST-CATALOG.md, server tests/e2e/runt
 Next Round after APIF-001 and the SR-014 parser: run affected controls first, then full unfiltered real versions file, full Grok replay, ACP/MCP/DeepSeek scripted and standalone, delegated and switch cases, settings and others, web guards, typechecks, ticket module cycles, clean-clone gates and applicable unsigned build. Reuse unchanged evidence. No live CLI substitution. One approved signed-in attempt remains unspent; use the amended DEC-016 pre/post limit checks with plan-quota safeguard, isolate application data, no inherited keys, no account values in logs. Failure returns to Solution Designer. API-15-limits.txt names the dedicated check for Delivery to require in RELEASE.md before tagging; current smoke's skill-link row alone is insufficient.
 
 **Authoritative result: Fail 86%, API-REV-002, APIF-001. Request focused failure-origin review, not test-code approval.**
+
+## Interim evidence after API-REV-002 · AC-025 only
+CRR-005 reviewed IR-005 (4dcbd1db93). This checkpoint is not a new whole-package result. CR-004 / APIF-001 still blocks the package. No live check or real plan values. Case API-15b will be reused on the next handoff if inputs are unchanged.
+
+|ID|AC / surface|Steps|Result|Evidence and look for|Notes|
+|---|---|---|---|---|---|
+|API-15b|025 scripted subset only|prepare:source; env -i, scripted Studio GraphQL AAR-01 and AAR-882, HTTP stubs|Pass|API-15b-graphql.txt: 2 passed, 5 filtered. IMP-49: 51 passed. Tests f3b87475f0.|Synthetic weekly read, 99.5% rounds to zero without blocking, 100% blocks despite on-demand funds, then partial and API-key reads clear the block and show no number. Use plain grok usage after authorized turn; U-3 still open.|
+
+Durable changes under autobyteus-server-ts/tests: e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts and fixtures/agent-runtimes-fake-cli.mjs. AAR-01 still covers the unmodified default 1.x billing response; AAR-882 opts into a 2.x answer, checks the returned model and verifies no plan identity or spending detail reaches the row. Recheck types with the next candidate. Preserve the authorized signed-in turn for the reviewed fix; follow SR-014 DEC-016 and ARCH-REV-004's plain-text comparison rule, not JSON or page display. AC-025 overall is not yet verified.
