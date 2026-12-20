@@ -338,6 +338,11 @@ write for direct updates. Once the lease is terminal or absent, the unchanged
 General per-identity transition lane decides final eligibility. Ownership
 failures remain fail-closed as a query error or mutation `INTERNAL_ERROR`.
 
+The agent tool gateway uses a separate check on the same service:
+`requireLiveApplicationToolProducer` verifies that the route's producer belongs
+to an `ATTACHED` binding. The gateway's reader type, `ApplicationAgentToolProducerReader`,
+lives beside the route identity in `application-agent-tools/domain/application-agent-tool-route.ts`.
+
 ## Event Ingress, Dispatch, And Published Artifacts
 
 Runtime-visible lifecycle events use the application-owned orchestration journal, not the removed application-session journal. Published artifacts use the shared published-artifact subsystem and only cross the application boundary through best-effort live relay plus app-owned query/reconciliation.

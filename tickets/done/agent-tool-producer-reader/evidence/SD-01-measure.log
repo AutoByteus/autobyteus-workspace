@@ -62,7 +62,7 @@ index 1da5dea74b..d9c2a5652c 100644
 @@ -17,6 +18,11 @@ export type ApplicationAgentToolExecutionIdentity = Readonly<{
        }>;
  }>;
- 
+
 +/** The live agent that produced a tool call, for its route's identity (application orchestration supplies it). */
 +export type ApplicationAgentToolProducerReader = Readonly<{
 +  requireLiveApplicationToolProducer(identity: ApplicationAgentToolExecutionIdentity): Promise<ApplicationAgentToolCaller>;
@@ -91,7 +91,7 @@ index 51203eb9fe..2f535d94f6 100644
  import type { ApplicationAgentToolCallLifecycle } from "./application-agent-tool-call-lifecycle.js";
  import type { ApplicationAgentToolPayloadValidator } from "./application-agent-tool-payload-validator.js";
  import type { ApplicationAgentToolWorkerInvoker } from "./application-agent-tool-worker-invoker.js";
- 
+
 +/** Whether the tool's application is active; throws when it is not (application orchestration supplies it). */
 +type ApplicationAgentToolAvailability = Readonly<{
 +  requireApplicationActive(applicationId: string): Promise<void>;
@@ -122,14 +122,14 @@ index e66b72512d..a69398df95 100644
 @@ -17,11 +18,7 @@ import type {
    LiveApplicationRunOwnershipReader,
  } from "../../runtime-management/domain/application-owned-run.js";
- 
+
 -export type ApplicationRunOwnershipReader = LiveApplicationRunOwnershipReader & Readonly<{
 -  requireLiveApplicationToolProducer(
 -    identity: ApplicationAgentToolExecutionIdentity,
 -  ): Promise<ApplicationAgentToolCaller>;
 -}>;
 +export type ApplicationRunOwnershipReader = LiveApplicationRunOwnershipReader & ApplicationAgentToolProducerReader;
- 
+
  const NONTERMINAL_STATUSES = new Set<ApplicationAgentBindingStatus>([
    "ATTACHED",
 diff --git a/autobyteus-server-ts/tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts b/autobyteus-server-ts/tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts

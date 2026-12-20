@@ -225,7 +225,7 @@
   - `application-removed-never-opened-reconciliation.integration.test.ts`;
   - `application-availability-service.test.ts`;
   - `application-execution-event-journal-recovery.test.ts`.
-  
+
   These 4 files: 37 tests passed.
 - `brief-studio-agent-tool-mcp`, `brief-studio-imported-package` and the MCP routes integration: 3 files, 5 tests passed.
 - **Building them:**
