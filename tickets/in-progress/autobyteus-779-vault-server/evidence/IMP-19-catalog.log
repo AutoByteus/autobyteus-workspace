@@ -1,0 +1,36 @@
+IR-002 / IMP-19 | catalog and owner hits | 306d6d04e7 | 2026-12-20 macOS Node 22.23.1
+pnpm test-catalog:files autobyteus-runtime codex-runtime claude-runtime antigravity-runtime acp-runtime grok-runtime deepseek-runtime node-access llm-providers settings migrations server-lifecycle app-runtime app-config runtime-management agent-runs streaming run-history teams orgs collaboration phone conversation-view stream-contracts agent-tools mcp-and-tool-lists projects remote-collaboration ts-llm ts-other desktop-shell build-release compaction memory restart-resume computers others skills extensions app-pages ts-agent ts-tools user-files context-files agent-definitions app-catalog updates
+Full catalog output (local): /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/cr-groups-full
+Selection: 47 groups; 2956 file entries; 1137 server-unit, 110 server-integration
+Mapping currently present changed tests from git diff --name-only b2d014b1be 306d6d04e7 into the picked files
+126 present; 126 mapped; missing: []
+Mapped groups: agent-runs=4, antigravity-runtime=2, app-config=3, app-pages=2, app-runtime=4, autobyteus-runtime=1, build-release=5, codex-runtime=15, compaction=1, computers=3, conversation-view=1, deepseek-runtime=1, desktop-shell=2, extensions=2, llm-providers=7, mcp-and-tool-lists=1, migrations=10, node-access=15, others=3, runtime-management=8, server-lifecycle=3, settings=7, skills=1, streaming=1, ts-agent=2, ts-llm=14, ts-other=6, ts-tools=2
+Review owner set (CRR-001) classification; groups: Counter({'server-unit': 122, 'server-integration': 23})
+121-unit review cohort: focus reruns: ['autobyteus-server-ts/tests/unit/compositions/studio-preclose-order.test.ts', 'autobyteus-server-ts/tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts', 'autobyteus-server-ts/tests/unit/secret-management/node-access/test-shared-vault.test.ts']
+Unchanged review cohort reused (including gated cases as skips): 118
+24 other paths, after fixing substring selection:
+IMP-17 | autobyteus-server-ts/tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-startup.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/agent-execution/claude-runtime/claude-agent-run-backend-factory.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/agent-execution/codex-runtime/codex-segment-turn-rejection-logging.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/agent-execution/codex-runtime/codex-thread-bootstrapper.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/application-backend/application-configuration-worker.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/application-backend/brief-package-team-prompt.integration.test.ts
+IMP-11 reuse | autobyteus-server-ts/tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/application-configuration/application-configuration-service.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/application-packages/application-reinstall.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/credential-proxy/credential-proxy-host.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/credential-proxy/integration-connection-service.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/credential-proxy/provider-relay-peer.integration.test.ts
+IMP-16 | autobyteus-server-ts/tests/integration/credential-proxy/provider-relay.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts
+gated probe, not run | autobyteus-server-ts/tests/integration/runtime-execution/codex-app-server/thread/codex-long-turn-cadence.probe.test.ts
+gated probe, not run | autobyteus-server-ts/tests/integration/runtime-execution/codex-app-server/thread/codex-raw-vs-backend-cadence.probe.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/runtime-execution/codex-app-server/thread/codex-thread-manager.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/runtime-execution/codex-app-server/thread/codex-thread.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts
+IMP-17 | autobyteus-server-ts/tests/integration/services/settings/server-settings-service.integration.test.ts
+IMP-16 | autobyteus-server-ts/tests/unit/integrations/github/node-github-token.test.ts
+Additional changed-owner/unit and integration selectors (outside 121 + 24): 63 file paths. See IMP-16 to IMP-18 for names/results.

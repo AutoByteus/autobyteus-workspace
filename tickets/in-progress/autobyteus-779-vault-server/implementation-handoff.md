@@ -1,17 +1,19 @@
 # Implementation Handoff: Key Vault (autobyteus-779, part 2)
 
-**IR-001 · Initial implementation for independent source review. Large / High.** Source and fixtures end at `3419d9633f`. The two implementation steps are complete. This is **not** a green branch: the server test gate fails on 20 new E2E/harness diagnostics and artifact hygiene on six stale E2E imports. Both require E2E edits after review. The desktop packaging check also saw a stale 16 Dec bundle (IMP-14). No baseline changed; no release or live-key validation claimed.
+**IR-002 · Local Fix for targeted independent source review. Large / High confirmed.** Source and fixtures through `306d6d04e7`. CRR-001 referenced below. The two implementation steps are complete. This is **not** a green branch: the server test gate fails on 20 new E2E/harness diagnostics and artifact hygiene on six stale E2E imports. Both require E2E edits after review. The desktop packaging check also saw a stale 16 Dec bundle (IMP-14). No baseline changed; no release or live-key validation claimed.
 
 ## Upstream Artifact Package
 
 - Ticket files: [requirements](requirements-doc.md), [investigation](investigation-notes.md), [solution history](solution-revision-record.md), [design](design-spec.md), [data contract C1–C13](data-contract.md).
 - Architecture review selected: [review](design-review-report.md), [revision record](architecture-review-revision-record.md), ARCH-REV-003 Pass for SR-029. Later decisions SR-030/031 and DEC-042 govern release and real-key handling; they supersede the earlier hold/provisioning instructions.
 - Product Design revision 20 (`915ede80`, accepted files integrated at `44d4652f`): `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/vault-settings-779/{ui-ux-spec.md,ui-copy.md}`.
-- Rework reports and triggering findings: N/A. [Implementation revision record](implementation-revision-record.md), IR-001. CRR, API-REV and DR: N/A.
+- Rework: [code review](code-review-report.md) and [code review history](code-review-revision-record.md), CRR-001 Fail (`f362e96c8e`), CR-001–004. [Implementation revisions](implementation-revision-record.md), IR-002. API-REV and DR: N/A.
 
 ## Current Implementation Summary
 
 Keys replaces three provider write paths with one labelled keyring owner and selects keys per run. Sharing adds a read-only HTTPS client identity, a per-node vault choice and per-keyring overrides. Both the server and direct TS test clients use that transport. Settings, runtime launch and turn failures now use the same choice. Earlier test folders are not a runtime fallback.
+
+IR-002 corrects C8 physical path comparison and the Vertex AI Search guidance. It also brings launch/relay fixtures and the catalog up to date; see IR-002 in the revision record. No change of intended behavior, boundary, persistence decision or routing; no new rendered surface. IMP-04/08 remain applicable.
 
 ## Routing Classification
 
@@ -59,7 +61,7 @@ Scope Guardrail: **Yes**. Key files and areas above. No integration of the base 
 
 - Local macOS, Node 22.23.1. Checks used synthetic data, isolated HOME and loopback; no founder account or live vault. The committed address cutover intentionally makes the old root AGENTS/TESTING folder instructions obsolete. API/E2E and Delivery must sync testing instructions and project docs (including NA-3) under their ownership. Do **not** run the old folder commands on step 2.
 - SSR/browser, SQLite, host launch, credential transport and persistence changed together. A local render and narrow checks do not substitute for independent review, post-merge gates, live providers or release testing. No confidence score or real-system pass claimed.
-- Type gates and hygiene remain blockers to integration until the E2E owner migrates old call sites. `origin/personal` advanced; this ticket-only result does not cover its intersection. Generated untracked application SDK dist outputs are not source changes.
+- Type gates and hygiene remain blockers to integration until the E2E owner migrates old call sites. `origin/personal` advanced; this ticket-only result does not cover its intersection. Generated untracked SDK, devkit and Brief Studio dist outputs are not source changes.
 
 ## Test Impact Plan
 
@@ -78,6 +80,12 @@ Picked groups:
 | `app-config` | launch readiness follows runtime availability | 10 |
 | `runtime-management` | `auth` of C9, sign-in state, capabilities | 10 |
 | the seven `*-runtime` groups | launch forms, resume in Codex, availability | 3, 10 |
+| `skills` | Codex thread configuration used to refresh workspace skills | 1, 3 |
+| `extensions` | GitHub access rule names where a credential is saved | 3 |
+| `app-pages` | application launch notices deep-link to Settings → Key Vault | 3, 10 |
+| `ts-agent` | summary and output-limit test clients construct the provider handle | 3 |
+| `ts-tools` | file-tool denials and Vertex AI Search serving config | 3, 6 |
+| `context-files`, `user-files` | check unchanged file access and boundaries after changed protected storage paths | 6 |
 | `agent-runs` | release of a run's keys, failed turns | 1, 4 |
 | `streaming`, `run-history`, `teams`, `orgs`, `collaboration`, `phone`, `conversation-view` | `key_problem` through each hop | 4 |
 | `stream-contracts` | strict `TURN_FAILED` schema gets an optional field | 3 |
@@ -87,12 +95,15 @@ Picked groups:
 | `ts-llm`, `ts-other` | provider clients, key resolver, shared vault client | 7 |
 | `desktop-shell`, `build-release` | isolated launcher, launch marker, root scripts | 7 |
 | `compaction`, `memory`, `restart-resume`, `computers` | the name search hits them: provider client tests, the turn failure record, live Claude runs | 4 |
+| `agent-definitions`, `app-catalog`, `updates` | additional changed-owner hits in avatar, application reinstall and runtime rollback fixtures; unchanged behaviors | 1, 3 |
 | `others` | reads the whole code base | — |
 
 Unaffected areas:
 
-- No key, run failure, startup, setting or launch is read there: `user-files`, `context-files`, `extensions`, and the
-  other groups of `TEST-CATALOG.md` not named above. The name search below found no test in them.
+- No definition or package format, application SDK or installation-flow change: `agent-packages`, `app-sdks`.
+- No change to navigation outside Settings, shell, updater or native packaging logic: `web-shell`, `ios-app`, `android-app`.
+- No change to editor, run options, usage calculations, task scheduling, journals or memory sync: `composer`, `run-settings`, `runtime-switch`, `background-tasks`, `token-usage`, `work-journal`, `ts-memory`, `memory-sync`.
+- No change to workspace, explorer, remote registration, terminal or messaging operations: `workspaces`, `file-explorer`, `remote-access`, `terminal`, `message-gateway`.
 
 Search: `git grep -lE "<name>" -- ':!tickets' ':!*.md' ':!*/dist/*' ':!*/generated/*'`
 
@@ -108,7 +119,8 @@ Search: `git grep -lE "<name>" -- ':!tickets' ':!*.md' ':!*/dist/*' ':!*/generat
 | `edit-test-vault`, `pnpm test-vault`, `selectedTestVaultPaths` | 9 server tests, `provider-api-key-resolver` (ts), 5 launcher and desktop tests |
 | `ProviderAPIKeyManager`, `WebSearchConfigurationCard` | 11 web specs |
 | `new SecretManagementService`, `openReadOnlyTestVault` | 10 server tests |
-| `clientPromise` | 12 `autobyteus-ts` tests |
+| `clientPromise` | 12 `autobyteus-ts` tests, including two `ts-agent` cases |
+| CRR-001 owner-hit search, IR-002 | `git grep -lE` for service, relay, thread, startup, gate and migration owners plus changed tests; reconstructed 121 + 24 candidates from CRR-001, reclassified the GitHub unit file and the two probes; compared with `pnpm test-catalog:files` and the full diff. |
 
 Coverage decisions:
 
@@ -121,7 +133,18 @@ Coverage decisions:
 | `claude-sdk-client`, `-session-opening`, `-spawn-environment` | `claude-runtime` | Needs Update | REQ-015 | two forms: sign-in and relay |
 | live Claude tests with `CLAUDE_AGENT_SDK_AUTH_MODE` | own groups | Needs Update | REQ-015 | `AUTOBYTEUS_CLAUDE_AUTH` |
 | `grok-build-launch-profile`, `relayed-launch-shapes` | `grok-runtime`, `node-access` | Needs Update | REQ-015 | the route decides |
-| the `clientPromise` tests | `ts-llm` | Needs Update | REQ-003 | one `provider-client.ts` |
+| `mid-run-workspace-skills.test.ts` | `skills` | Needs Update | REQ-015 | Codex thread provider added |
+| `github-access-rule.test.ts` | `extensions` | Needs Update | REQ-001,019 | vault location in guidance |
+| component and utility `ApplicationLaunchReadinessNotice` specs | `app-pages` | Needs Update | REQ-001,020 | vault section name and destination |
+| `output-limit-recovery-flow`, `llm-phase-summary-output-limit` | `ts-agent` | Needs Update | REQ-003 | use the provider handle |
+| `workspace-path-utils`, server `test-shared-vault` | `ts-tools`, `node-access` | Add | AC-013 | case variants of both C8 paths, before and after creation, plus an allowed sibling |
+| `vertex-ai-search-strategy` | `ts-tools` | Needs Update | REQ-001,012 | short serving config must point to the current field, not a retired setting |
+| `provider-relay.integration` | `node-access` | Needs Update | REQ-003,017 | same RunKeys for launch and call, current node key vs held key |
+| `server-runtime-app-data-migration-gate`, `studio-preclose-order` | `migrations`, `server-lifecycle` | Needs Update | AC-013,009 | full C8 path set, HTTPS cleanup order |
+| `voice-input-routes.test.ts` title | `extensions` | Needs Update | NAS-79/80 preserved | the existing joint case must literally name each scenario for the architecture guard (baseline fix) |
+| Agent definition avatar, runtime rollback notification and application reinstall | `agent-definitions`, `updates`, `app-catalog` | Still Valid | preserved | unaffected owner construction cases found by CRR-001 search |
+| Other cases in added groups | above | Still Valid | preserved | no change to unrelated tool, file, prompt or app behavior |
+| the remaining `clientPromise` tests | `ts-llm` | Needs Update | REQ-003 | one `provider-client.ts` |
 | `ProviderAPIKeyManager`, `WebSearchConfigurationCard`, `providerApiKey/*`, `settings.spec` | `llm-providers`, `settings` | Replace | REQ-001, 020, 021 | the Key Vault page |
 | test-vault tests, launcher tests for `--edit-test-vault` | `node-access`, `desktop-shell` | Stale / Remove (step 2) | REQ-013 | a test uses a vault address |
 | index rules, changes one after another, write failure leaves both unchanged | `node-access` | Add | AC-001, 002, 004 | `OwnKeyrings` |
@@ -136,17 +159,22 @@ Coverage decisions:
 | a marker value in no log, event, answer, file or process environment | `node-access` | Add | REQ-008 | security |
 | test setting on the real app data folder; the two denied paths | `node-access` | Add (step 2) | REQ-013 | C8 |
 
+### IR-002 rerun plan (before edits)
+
+CRR-001 on `3419d9633f`: rerun the three failing server files, file-tool boundary, affected TS tools and unrun in-process cases naming changed owners. Reuse unchanged unit and integration results (including reviewer passes). No live, probe, API or E2E run here. IMP-01–09 still valid for their exercised code. IMP-10/11 denial checks need rerun; remaining cases still valid. Recheck IMP-12/13/14 cheap gates; packaging limitation unchanged. CR-003 adds the missed groups and corrects catalog triggers.
+
 ### Impact updates
 
 - E2E authoring/execution stays with API/E2E after review; no baseline adjustments. Their pre-review guidance: include real-e2e-provider-capabilities.e2e.test.ts:223 (old Claude environment selection), live-e2e-harness.ts:1191 (must use providerRelay; passing no args would choose sign-in) and :1300 (getSearchConfig preflight), plus the files and exact diagnostics in IMP-02. Replace Qwen .env repair with C13 POST/PATCH failures and persistence of the previous pair across restart. The credential-proxy GitHub fixture needs createVaultOwners, service and entries.close(). Replace editable test E2E at step 2.
 - Step 2 covers the registered node TLS listener, admission decisions, transport, selection cache and synthetic sharing persistence in node-access and ts-other, plus client launcher and setup groups. No real test vault is read, converted or provisioned (SR-031).
 
 - C8 expanded the search to `git grep -nE 'testVault:|TEST_VAULT_EDIT_LAUNCH|edit-test-vault|open-test-vault|synthetic-test-vault|isolatedLaunchContract'` across tests, launch scripts and setup. **Needs Update**: `computers` unit and run-binding-deletion integration fixtures (protected test credentials directory), `desktop-shell` marker integration and environment tests (contract 1), `ts-other` resolver and shared live helpers (address). **Replace**: server E2E fixture consumers in IMP-12/13; test-vault-editing E2E now tests read-only addresses instead (API/E2E to author). **Add**: `ts-tools` workspace-path-utils missing-path symlink case, C8 denial and local provider stand-in; `node-access` page exclusivity, rename/disconnect, Qwen refusal and same-tick invalidation. Retain all other cases in the picked groups not expressly replaced or retired, including single-secret and existing relay behavior. Removed AC-010/012 not targeted; transport targets AC-005–009.
-- Selected implementation checks: IMP-01–14 below. Coverage recommendations (Continue, live/reopen, leakage across processes, release) remain independent work where not exercised in the listed checks.
+- Selected implementation checks: IMP-01–14 for IR-001, IMP-15 onward for IR-002. Coverage recommendations (Continue, live/reopen, leakage across processes, release) remain independent work where not exercised in the listed checks.
 
 ## Implementation checkpoints
 
 - **Keys: `deafd36340`** is the step 1 code snapshot that can still read the old folder. Provisioning real keys is a separate operator step for the Solution Designer when API/E2E asks (founder approved DEC-042, not performed by implementation). Live checks with real keys on step 2 remain **open**. Earlier isolated migration-order test repair `2435819d10`. Catalog cleanup `f5015d4289`, then style leaf `7772becce3` to break the Token Usage reciprocal dependency. Remaining step-1 test-vault dependency goes with the reader removal (IMP-12).
+- **IR-002**: `80655e0a32` file-tool matching and search text; `5798316a1d` test fixtures and catalog; `306d6d04e7` baseline scenario name.
 - **Sharing: `da871dfc91`**, address cutover `942a2393e1`, C2 persistence and C6 invalidation `28a8486a23`, affected tests and packaged marker source `4059af41a8`, `3419d9633f`.
 - Designer SR-031, after ARCH-REV-003 (SR-029) and SR-030. Large / High, independent source review required. Delivery: one beta after the whole ticket is merged; stable only on the founder's word. Include the node update and the changed Claude auto + inherited ANTHROPIC_API_KEY (now sign-in) under "What you need to do". No merge or release during implementation.
 
@@ -170,12 +198,24 @@ macOS, Node 22.23.1, 2026-12-20, isolated HOME and synthetic inputs. Initial wor
 | IMP-12 | 28a8486a23 | Catalog 3658 files OK, licensing, localization, web boundary and icons pass. Module check initially refused dirty tree; committed retry no new reciprocal pairs (dispositions below). Hygiene **fails** on 6 stale E2E imports; no production hit. | evidence/IMP-12-guards.log |
 | IMP-13 | 28a8486a23 → 4059af41a8 | **Server type gate FAIL** on final TS source (ran gate directly against already-built dependencies without prebuild). Initial 870 incl. two non-E2E fixture errors corrected in IMP-11. Final: 0 production errors; 868/288 vs 848/275 baseline, +20 all E2E/harness. This supersedes, does not add to, IMP-02. Exact diagnostics included. | evidence/IMP-13-typecheck.log |
 | IMP-14 | 4059af41a8 → 3419d9633f | Web gate directly against prepared types: stale marker test import failed first. Corrected marker JSON and desktop fixture; **gate rerun PASS, 0 production / 85 test errors at baseline**. Marker integration **failed** only for existing unpacked 1.5.19-beta.2 (16 Dec) advertising contract 2. Three source/resource/lifecycle assertions passed. No editing old build artifacts or weakening the check. | evidence/IMP-14-desktop.log |
+| IMP-15 | f362e96c8e → 80655e0a32 | CR-001/004. New C8 and Vertex assertions first: 3 failed as expected (both path cases, 1 serving config). After fix, TS file/search and ts-agent 140 passed, file/search in-process integrations 89 passed. Native comparison and missing suffix folding exercised on macOS, not Windows. | evidence/IMP-15-tools.log |
+| IMP-16 | 5798316a1d | CR-002. Run-held relay (all 5), startup gate (21), pre-close (1), C8 (4), GitHub (3) passed, 34 total. These fixtures need only shared types; first compiled changed TS paths. Full server + shared builds, sanitized smoke and integration prerequisites subsequently passed. | evidence/IMP-16-recheck.log |
+| IMP-17 | 5798316a1d → 306d6d04e7 | CR-002. After preparation, 22 server integration files (91 passed cases, 39 skipped); 27 additional unit/architecture files (361 passed, one failed). The name guard expects each NAS ID literally; the existing owner/phone GET + POST case on base used “NAS-79/80”, so NAS-80 was invisible. Corrected only the title in separate TESTING rule 9 baseline fix, reran that guard: 1 passed. | evidence/IMP-17-server.log |
+| IMP-18 | 5798316a1d (TS), 306d6d04e7 | Further affected paths beyond owner hits: provider clients/refusal 239 passed, 6 skipped; server launch, composition and adjacent owners 192 passed, 1 skipped; host, run and catalog integrations 55 passed, 21 skipped; native→web Codex projection 2 passed. | evidence/IMP-18-coverage.log |
+| IMP-19 | 306d6d04e7 | CR-003. Updated two cross-feature triggers and compared 47 picked groups against test changes. All 126 present changed test paths map to a picked group. IR-001 removed the obsolete provider form spec/folder; its prior group is llm-providers. | evidence/IMP-19-catalog.log |
+| IMP-20 | 306d6d04e7 | Rechecked prepared workspace. Web type gate PASS (0 production, tests 85/35 baseline). Server type gate **FAIL** (0 production; 868/288 vs 848/275), exactly the same 20 E2E/harness lines as IMP-13. Catalog (3658) and licensing pass; hygiene **fails** on exactly the same six E2E imports. Ticket cycles: 0 new pairs, identical seven group notes. | evidence/IMP-20-gates.log |
 
 Commands, exercised test paths and temporary full-output locations are in the evidence excerpts. Screenshots are from macOS Chrome on 2026-12-20. Test counts overlap on purpose; do not sum them. Final type gates used the checked-in gate scripts sequentially with lower priority, no build, after shared preparation. During sustained high machine load, restricted rebuilds and reruns to affected checks (TESTING, machine load). No packaged rebuild. Base merged this round: **No**.
 
-### Module cycle dispositions (IMP-12)
+### IR-002 selection and reuse
 
-Ticket mode, target `origin/personal` at `4452aedf72`, merge base `b2d014b1be`, source `28a8486a23`. Later changes were tests and a JSON resource only. Seven group notes, no new reciprocal folder pairs:
+- Compared `git diff --name-only 3419d9633f 306d6d04e7`: production changes only in TS file-tool path matching and Vertex validation text. All other changes are the catalog and focused fixtures (plus review records). No baseline merge. No changed server entry point, UI, launcher or schema since IR-001. Reused the unaffected results per TESTING “Rerun by impact”: IMP-01 (including workspace skills and GitHub rules), IMP-03 (both app readiness specs), IMP-04/06–09, and unchanged cases of IMP-10/11. Rechecked path enforcement and affected units/integrations plus type and repository gates. Prior failed or skipped cases are not credited.
+- Catalog union (IMP-19) is a candidate list, **not** a claim of running 2,956 entries. Applied TESTING steps 2–4: selected changed tests, direct owner hits and callers exercising changed launch/turn, secret, Settings or storage paths. Examples: real loopback provider relay + fake provider, actual startup/pre-close hooks, vault SQLite consumers, registered file tools, search drivers, run and host lifecycle, Claude and Codex session paths. Excluded tests exercising unrelated behavior in the same groups. API/E2E owns broader journeys and live/system gates.
+- CRR-001 121-unit selection: reused 118 files from its successful results at `3419d9633f`, reran the two failing files and C8. Its “24 integrations” included one GitHub unit file (IMP-16) and two gated live Codex probes (not run). Of the 21 integration files, one prior unchanged computer fixture (IMP-11), relay rerun (IMP-16), 19 files selected in IMP-17, including live-gated skips. Beyond this set IMP-17/18 exercised additional cases from the catalog. See IMP-19 for mapping. No live gates enabled, no credentials handled. Retain the C-07 application-stream note in CRR-001 for the Solution Designer; it was not an implementation finding.
+
+### Module cycle dispositions (IMP-12, IMP-20)
+
+Ticket mode, target `origin/personal` at `4452aedf72`, merge base `b2d014b1be`, source `28a8486a23`. Rechecked in IR-002 at `306d6d04e7` with the same target and base; the seven group notes were identical. Seven group notes, no new reciprocal folder pairs:
 
 - Server files (409→416): runtime launchers now depend on the shared relay decision and Codex session helpers. Keep those edges: no second runtime-kind policy, pass preparation is per run, not at import time. Launch and shutdown exercised in IMP-01/06.
 - TS files (2 remaining): lazy test resolver → provider-secret-id; the opposite edge is type-only for ProviderApiKeySlot. Keep shared naming instead of duplicating the mapping. IMP-10 includes vault graph.
