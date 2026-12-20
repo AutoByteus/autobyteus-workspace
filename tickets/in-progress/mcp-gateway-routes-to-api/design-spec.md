@@ -151,4 +151,4 @@ Deliberately left alone (Keep): `api/rest/mcp-gateway-token.ts`; the rest of mcp
 - Server tests need `pnpm exec prisma generate` and `pnpm prepare:shared` (from `autobyteus-server-ts`). `mcp-http-redirect-and-transport.e2e.test.ts` needs the server built (`TEST_SERVER_BUILD_REQUIRED` otherwise). Never commit `dist/`.
 - The cycle check reads committed trees: commit first, then `node scripts/module-cycles/check.mjs --ticket`; read its review block.
 - Emitted JS: `ts.transpileModule` with `module: ESNext`, comments removed (a `.cjs` script with `NODE_PATH` at the server's `node_modules`).
-- No user nodes or real data; no release, publish, version or tag (release hold for #882). Do not touch `codex/user-file-stale-etag`, its worktree, or `app-data-migrations/frozen/`.
+- No user nodes or real data; no release, publish, version or tag (the lifted #882 hold authorizes none). Do not touch `codex/user-file-stale-etag`, its worktree, or `app-data-migrations/frozen/`.
