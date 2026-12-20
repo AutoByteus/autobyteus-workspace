@@ -1,0 +1,180 @@
+# Round 28 measurement (Solution Designer), 2026-12-20
+base origin/personal 160544bea6c6755c5d4c3c3cc00d5919a6e8d6f4; throwaway worktree /tmp/exp-r28
+
+## Candidate ranking (rank.py, smallest direction first; earlier rejections in prior SD-01 logs)
+- remote-access -> server-addressing: 1 import (node-network-service.ts:9 runsInContainer); reverse server-addressing -> remote-access: server-address-candidate-service.ts:3-11 (ip-address-ranges, url-normalization)
+- Variant A, move server-addressing/runs-in-container.ts out: REJECTED. autobyteus-server-ts/docker/wsl/check-archive.sh:40 imports ./dist/server-addressing/runs-in-container.js, so the move edits docker/** (a TESTING.md:330 build input) and the WSL layer: Server Docker build-only run and the Windows Linux archive check (Linux x64 + Docker) would be required.
+- Variant B, move remote-access/services/{ip-address-ranges,url-normalization}.ts to server-addressing/: SELECTED (below).
+- Variant C, same files to utils/: graph result 80->79, review no finding; not selected: url-normalization carries node-surface knowledge (reserved segments mobile/rest/graphql/ws), the server's URL owner is server-addressing (docs/features/memory_sync.md:380 'URL candidates: src/server-addressing/').
+- Others looked at and set aside this round: agent-collaboration -> token-usage (root-restore-admission instanceof on TokenUsageCapabilityUnavailableError; 20+ test stubs), agent-definition -> agent-org-definition (org-owned source index used by 3 providers), skills <-> workspaces (singleton default reaches WorkspaceManager; needs composition binding), config -> secret-management (credential alias names in setting policy; 8 reverse imports).
+
+## Commit 1 (move, contents byte-identical)
+6da7989c21 exp: move address helpers to server-addressing
+ autobyteus-server-ts/src/memory-sync/hub/memory-hub-config.ts         | 2 +-
+ .../src/remote-access/services/client-facing-url-resolver.ts          | 2 +-
+ autobyteus-server-ts/src/remote-access/services/ipv4-networks.ts      | 2 +-
+ .../src/remote-access/services/network-interface-classifier.ts        | 2 +-
+ .../src/remote-access/services/node-network-service.ts                | 2 +-
+ autobyteus-server-ts/src/remote-access/services/pairing-url-policy.ts | 4 ++--
+ .../src/remote-access/services/remote-access-pairing-service.ts       | 2 +-
+ autobyteus-server-ts/src/remote-collaboration/pairing/peer-pairing.ts | 2 +-
+ .../src/remote-collaboration/settings/peer-directory.ts               | 2 +-
+ .../services => server-addressing}/ip-address-ranges.ts               | 0
+ .../src/server-addressing/server-address-candidate-service.ts         | 4 ++--
+ .../services => server-addressing}/url-normalization.ts               | 0
+ .../tests/unit/remote-access/ip-address-ranges.test.ts                | 2 +-
+ .../tests/unit/remote-access/url-normalization.test.ts                | 2 +-
+ 14 files changed, 14 insertions(+), 14 deletions(-)
+
+### cycle check (commit 1)
+  total pairs: depth 1 80 -> 79; depth 2 222 -> 221; depth 3 256 -> 255
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-server-ts/src depth 1: remote-access <-> server-addressing
+  gone autobyteus-server-ts/src depth 2: remote-access/services <-> server-addressing
+  gone autobyteus-server-ts/src depth 3: remote-access/services <-> server-addressing
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 77 members; prior groups [77]; members that were in no cyclic group: none
+    new edge inside the group: memory-sync -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/memory-sync/hub/memory-hub-config.ts:1 -> autobyteus-server-ts/src/server-addressing/url-normalization.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 242 members; prior groups [242]; members that were in no cyclic group: none
+    new edge inside the group: memory-sync/hub -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/memory-sync/hub/memory-hub-config.ts:1 -> autobyteus-server-ts/src/server-addressing/url-normalization.ts (V)
+    new edge inside the group: remote-collaboration/pairing -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/pairing/peer-pairing.ts:4 -> autobyteus-server-ts/src/server-addressing/url-normalization.ts (V)
+    new edge inside the group: remote-collaboration/settings -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/settings/peer-directory.ts:4 -> autobyteus-server-ts/src/server-addressing/url-normalization.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 275 members; prior groups [275]; members that were in no cyclic group: none
+    new edge inside the group: memory-sync/hub -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/memory-sync/hub/memory-hub-config.ts:1 -> autobyteus-server-ts/src/server-addressing/url-normalization.ts (V)
+    new edge inside the group: remote-collaboration/pairing -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/pairing/peer-pairing.ts:4 -> autobyteus-server-ts/src/server-addressing/url-normalization.ts (V)
+    new edge inside the group: remote-collaboration/settings -> server-addressing  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/settings/peer-directory.ts:4 -> autobyteus-server-ts/src/server-addressing/url-normalization.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+
+(run at commit 2 2804f4c98b; commit 1 gave the same totals, removed pairs and the same 3 review entries)
+
+### Review entries: disposition
+Each of the 3 'new edge inside the group' entries replaces the importer's only edge to remote-access (base: memory-sync/hub/memory-hub-config.ts:1, remote-collaboration/pairing/peer-pairing.ts:4, remote-collaboration/settings/peer-directory.ts:4 each imported remote-access/services/url-normalization.js and nothing else from remote-access); depth-1 server edges 667 -> 666, no new pair.
+
+### Emitted ESM JS, base -> commit 1 (ts.transpileModule, module ESNext, comments removed)
+DIFF autobyteus-server-ts/src/memory-sync/hub/memory-hub-config.ts (1111 -> 1106 bytes; 1 line(s))
+  -import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normalization.js";
+  +import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
+DIFF autobyteus-server-ts/src/remote-access/services/client-facing-url-resolver.ts (2749 -> 2771 bytes; 1 line(s))
+  -import { normalizeNodeBaseUrl } from "./url-normalization.js";
+  +import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
+DIFF autobyteus-server-ts/src/remote-access/services/ipv4-networks.ts (2719 -> 2741 bytes; 1 line(s))
+  -import { parseIpv4Address } from "./ip-address-ranges.js";
+  +import { parseIpv4Address } from "../../server-addressing/ip-address-ranges.js";
+DIFF autobyteus-server-ts/src/remote-access/services/network-interface-classifier.ts (4617 -> 4639 bytes; 1 line(s))
+  -import { isIpv4LinkLocal, isIpv4Private, isIpv4TailscaleRange, parseIpv4Address, } from "./ip-address-ranges.js";
+  +import { isIpv4LinkLocal, isIpv4Private, isIpv4TailscaleRange, parseIpv4Address, } from "../../server-addressing/ip-address-ranges.js";
+DIFF autobyteus-server-ts/src/remote-access/services/node-network-service.ts (7182 -> 7204 bytes; 1 line(s))
+  -import { normalizeNodeBaseUrl } from "./url-normalization.js";
+  +import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
+DIFF autobyteus-server-ts/src/remote-access/services/pairing-url-policy.ts (4220 -> 4264 bytes; 2 line(s))
+  -import { normalizeNodeBaseUrl, RemoteAccessUrlError } from "./url-normalization.js";
+  +import { normalizeNodeBaseUrl, RemoteAccessUrlError } from "../../server-addressing/url-normalization.js";
+  -import { isIpv4LinkLocal, isIpv4LoopbackOrUnspecified, isIpv4Private, isIpv4TailscaleRange, parseIpv4Address, } from "./ip-address-ranges.js";
+  +import { isIpv4LinkLocal, isIpv4LoopbackOrUnspecified, isIpv4Private, isIpv4TailscaleRange, parseIpv4Address, } from "../../server-addressing/ip-address-ranges.js";
+DIFF autobyteus-server-ts/src/remote-access/services/remote-access-pairing-service.ts (6466 -> 6488 bytes; 1 line(s))
+  -import { normalizeNodeBaseUrl } from "./url-normalization.js";
+  +import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
+DIFF autobyteus-server-ts/src/remote-collaboration/pairing/peer-pairing.ts (20869 -> 20864 bytes; 1 line(s))
+  -import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normalization.js";
+  +import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
+DIFF autobyteus-server-ts/src/remote-collaboration/settings/peer-directory.ts (8110 -> 8105 bytes; 1 line(s))
+  -import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normalization.js";
+  +import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
+IDENTICAL autobyteus-server-ts/src/server-addressing/ip-address-ranges.ts (1430 bytes)
+DIFF autobyteus-server-ts/src/server-addressing/server-address-candidate-service.ts (5025 -> 4977 bytes; 2 line(s))
+  -import { isIpv4LinkLocal, isIpv4Private, isIpv4TailscaleRange, isIpv6LinkLocal, isIpv6UniqueLocal, parseIpv4Address, } from "../remote-access/services/ip-address-ranges.js";
+  +import { isIpv4LinkLocal, isIpv4Private, isIpv4TailscaleRange, isIpv6LinkLocal, isIpv6UniqueLocal, parseIpv4Address, } from "./ip-address-ranges.js";
+  -import { normalizeNodeBaseUrl } from "../remote-access/services/url-normalization.js";
+  +import { normalizeNodeBaseUrl } from "./url-normalization.js";
+IDENTICAL autobyteus-server-ts/src/server-addressing/url-normalization.ts (1437 bytes)
+
+## Commit 2 (whole-file check over every touched src file)
+ .../src/memory-sync/hub/memory-hub-config.ts                 |  6 +++---
+ .../src/remote-access/services/client-facing-url-resolver.ts |  4 ----
+ .../src/remote-access/services/ipv4-networks.ts              |  2 +-
+ .../remote-access/services/network-interface-classifier.ts   |  2 +-
+ .../src/remote-access/services/node-network-service.ts       |  2 +-
+ .../src/remote-access/services/pairing-url-policy.ts         | 12 ++++++------
+ .../src/remote-collaboration/pairing/peer-pairing.ts         | 10 +++++-----
+ .../src/remote-collaboration/settings/peer-directory.ts      |  2 +-
+ .../src/server-addressing/url-normalization.ts               |  2 +-
+ 9 files changed, 19 insertions(+), 23 deletions(-)
+
+### Emitted ESM JS, commit 1 -> commit 2
+DIFF autobyteus-server-ts/src/memory-sync/hub/memory-hub-config.ts (1106 -> 1085 bytes; 3 line(s))
+  -export const MEMORY_SYNC_REST_PREFIX = "/rest/memory-sync/v1";
+  +const MEMORY_SYNC_REST_PREFIX = "/rest/memory-sync/v1";
+  -export const MEMORY_SYNC_HEALTH_PATH = `${MEMORY_SYNC_REST_PREFIX}/health`;
+  +const MEMORY_SYNC_HEALTH_PATH = `${MEMORY_SYNC_REST_PREFIX}/health`;
+  -export const MEMORY_SYNC_BATCHES_PATH = `${MEMORY_SYNC_REST_PREFIX}/batches`;
+  +const MEMORY_SYNC_BATCHES_PATH = `${MEMORY_SYNC_REST_PREFIX}/batches`;
+DIFF autobyteus-server-ts/src/remote-access/services/client-facing-url-resolver.ts (2771 -> 2686 bytes; 4 line(s))
+  -export const resetClientFacingUrlResolverForTests = () => {
+  +
+  -    singleton = null;
+  +
+  -};
+  +
+  -
+  +
+DIFF autobyteus-server-ts/src/remote-access/services/ipv4-networks.ts (2741 -> 2734 bytes; 1 line(s))
+  -export const ipv4NetworkCovers = (outer, inner) => outer.prefix <= inner.prefix && ipv4NetworkContains(outer, inner.base);
+  +const ipv4NetworkCovers = (outer, inner) => outer.prefix <= inner.prefix && ipv4NetworkContains(outer, inner.base);
+IDENTICAL autobyteus-server-ts/src/remote-access/services/network-interface-classifier.ts (4639 bytes)
+IDENTICAL autobyteus-server-ts/src/remote-access/services/node-network-service.ts (7204 bytes)
+DIFF autobyteus-server-ts/src/remote-access/services/pairing-url-policy.ts (4264 -> 4164 bytes; 3 line(s))
+  -import { normalizeNodeBaseUrl, RemoteAccessUrlError } from "../../server-addressing/url-normalization.js";
+  +import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
+  -export const isTrustedPrivateHttpHost = (hostname) => {
+  +const isTrustedPrivateHttpHost = (hostname) => {
+  -        if (error instanceof RemoteAccessUrlError || error instanceof TypeError || error instanceof Error) {
+  +        if (error instanceof Error) {
+DIFF autobyteus-server-ts/src/remote-collaboration/pairing/peer-pairing.ts (20864 -> 20850 bytes; 2 line(s))
+  -export const PAIR_ADDRESSES_MAX = 8;
+  +const PAIR_ADDRESSES_MAX = 8;
+  -export const PAIR_ADDRESS_PROBE_TIMEOUT_MS = 5_000;
+  +const PAIR_ADDRESS_PROBE_TIMEOUT_MS = 5_000;
+IDENTICAL autobyteus-server-ts/src/remote-collaboration/settings/peer-directory.ts (8105 bytes)
+DIFF autobyteus-server-ts/src/server-addressing/url-normalization.ts (1437 -> 1430 bytes; 1 line(s))
+  -export class RemoteAccessUrlError extends Error {
+  +class RemoteAccessUrlError extends Error {
+
+### Checks at commit 2
+typecheck: production 0; tests 848 in 275 files (baseline 848 in 275) PASS (also PASS at commit 1)
+declaration emit (tsc -p tsconfig.build.json --declaration --emitDeclarationOnly): no error
+whole-file export re-check at commit 2: no export unused outside its file except the two ...ForTests hooks below
+remaining test hooks in touched files: resetRemoteAccessPairingServiceForTests (R27 DEC-007, FU-002 pattern), resetServerAddressCandidateServiceForTests (1 test file uses it)
+
+### Tests (17 files, every test file importing a touched src file), --maxWorkers=2
+tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+tests/e2e/memory-sync/memory-sync-api.e2e.test.ts
+tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts
+tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts
+tests/unit/remote-access/client-facing-url-resolver.test.ts
+tests/unit/remote-access/ip-address-ranges.test.ts
+tests/unit/remote-access/network-interface-classifier.test.ts
+tests/unit/remote-access/node-network-service.test.ts
+tests/unit/remote-access/paired-phone-host.test.ts
+tests/unit/remote-access/pairing-auth-service.test.ts
+tests/unit/remote-access/pairing-url-policy.test.ts
+tests/unit/remote-access/remote-access-host-gate.test.ts
+tests/unit/remote-access/url-normalization.test.ts
+tests/unit/remote-access/vpn-facts.test.ts
+tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts
+tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts
+tests/unit/server-addressing/server-address-candidate-service.test.ts
+ Test Files  17 passed (17)
+      Tests  172 passed (172)
+
+## Addendum (SR-001, after the proposal): the two unit tests follow the code
+git mv tests/unit/remote-access/{ip-address-ranges,url-normalization}.test.ts -> tests/unit/server-addressing/ (the folder already holds listen-address.test.ts and server-address-candidate-service.test.ts); each file tests only the moved helper; its import specifier keeps the same depth (../../../src/server-addressing/...).
+vitest run tests/unit/server-addressing/ip-address-ranges.test.ts tests/unit/server-addressing/url-normalization.test.ts --maxWorkers=2
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+Other references to the old test paths: only historical build logs under test-results/ (packaging output, not inputs).

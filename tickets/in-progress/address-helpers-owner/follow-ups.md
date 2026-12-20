@@ -1,0 +1,5 @@
+# Follow-ups · autobyteus-136 · address-helpers-owner
+
+| ID | Urgency | Finding | Evidence | Owner | Sent |
+| --- | --- | --- | --- | --- | --- |
+| FU-001 | Not urgent | Design principle 10 (one owner per rule): the Tailscale IPv4 range is encoded twice, `S/src/node-access/domain/ip-network.ts:28–32` `TAILSCALE_NETWORKS` (CIDR `100.64.0.0/10`, plus `fd7a:115c:a1e0::/48`) and `ip-address-ranges.ts` `isIpv4TailscaleRange` (octets `100.64/10`); `S/src/remote-access/services/network-interface-classifier.ts` uses both (:95/:106 and :115/:144). Exists on the base; Round 28 moves `ip-address-ranges.ts` to `server-addressing` without changing it. Fix: one owner of the range (e.g. `isIpv4TailscaleRange` reads the CIDR set, or the set is built from the range), with the classifier, candidate service, pairing URL policy and admission tests run. | investigation-notes.md E17; design-spec "Ownership Overlap Check" | A later Task 98 round or the node-access / server-addressing owner; the Project Task Manager's choice | Pending: sent when the ticket leaves the team |
