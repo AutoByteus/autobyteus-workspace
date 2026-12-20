@@ -1,0 +1,128 @@
+# IMP-05 | 863d1a9a0f | 2026-12-20T21:42:14Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env NODE_PATH=/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-2a/autobyteus-server-ts/node_modules node /tmp/imp-143-cK8JCJ/emit.cjs 1b4121f8d3 autobyteus-server-ts /tmp/imp-143-cK8JCJ
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+ts.transpileModule 5.9.3, module ESNext, target ES2022, removeComments: true; git show 1b4121f8d3 vs HEAD; unified diff -U0
+src/agent-tools/mcp/agent-tool-mcp-adapter.ts 206 -> 206 identical
+src/agent-tools/mcp/agent-tool-mcp-catalog.ts 11817 -> 11817 identical
+src/agent-tools/mcp/agent-tool-mcp-definition-provider.ts 11 -> 11 identical
+src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts 742 -> 488
+--- a/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts
++++ b/src/agent-tools/mcp/agent-tool-mcp-run-session-id.ts
+@@ -4,2 +3,0 @@
+-const SHA256_BASE64URL_LENGTH = 43;
+-const RUN_SESSION_ID_PATTERN = new RegExp(`^${AGENT_TOOL_MCP_RUN_SESSION_ID_PREFIX}[A-Za-z0-9_-]{${SHA256_BASE64URL_LENGTH}}$`);
+@@ -13 +10,0 @@
+-export const isAgentToolMcpRunSessionId = (value) => RUN_SESSION_ID_PATTERN.test(value);
+src/agent-tools/mcp/agent-tool-mcp-session.ts 1654 -> 1654 identical
+src/agent-tools/mcp/agent-tool-mcp-tool-executor.ts 2217 -> 2217 identical
+src/agent-tools/mcp/agent-tool-mcp-tool-route.ts 2495 -> 2488
+--- a/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts
++++ b/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts
+@@ -13 +13 @@
+-export const cloneAgentToolMcpToolRoute = (route) => route.kind === AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND
++const cloneAgentToolMcpToolRoute = (route) => route.kind === AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND
+src/agent-tools/mcp/agent-tools-mcp-method-dispatcher.ts 6885 -> 6885 identical
+src/agent-tools/mcp/agent-tools-mcp-operation-result.ts 682 -> 668
+--- a/src/agent-tools/mcp/agent-tools-mcp-operation-result.ts
++++ b/src/agent-tools/mcp/agent-tools-mcp-operation-result.ts
+@@ -2 +2 @@
+-export const createAgentToolsMcpSuccessOperationResult = (message) => ({
++const createAgentToolsMcpSuccessOperationResult = (message) => ({
+@@ -7 +7 @@
+-export const createAgentToolsMcpErrorOperationResult = (message, code = "tool_execution_failed") => ({
++const createAgentToolsMcpErrorOperationResult = (message, code = "tool_execution_failed") => ({
+src/agent-tools/mcp/agent-tools-mcp-result-mapper.ts 1633 -> 1633 identical
+src/agent-tools/mcp/agent-tools-mcp-session-streams.ts 3181 -> 3174
+--- a/src/agent-tools/mcp/agent-tools-mcp-session-streams.ts
++++ b/src/agent-tools/mcp/agent-tools-mcp-session-streams.ts
+@@ -1 +1 @@
+-export const AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS = 15_000;
++const AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS = 15_000;
+src/agent-tools/mcp/mcp-effective-tool-result-projector.ts 4951 -> 4951 identical
+src/config/app-config-provider.ts 1631 -> 1631 identical
+src/config/desktop-embedded-node.ts 278 -> 195
+--- a/src/config/desktop-embedded-node.ts
++++ b/src/config/desktop-embedded-node.ts
+@@ -1 +1 @@
+-export const DESKTOP_EMBEDDED_NODE_ENV = "AUTOBYTEUS_DESKTOP_EMBEDDED_NODE";
++const DESKTOP_EMBEDDED_NODE_ENV = "AUTOBYTEUS_DESKTOP_EMBEDDED_NODE";
+@@ -4 +3,0 @@
+-export const resetDesktopEmbeddedNodeForTests = () => { embedded = null; };
+src/config/environment-assignment-lines.ts 1784 -> 1763
+--- a/src/config/environment-assignment-lines.ts
++++ b/src/config/environment-assignment-lines.ts
+@@ -1,3 +1,3 @@
+-export const assignmentName = (line) => /^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=/.exec(line)?.[1] ?? null;
+-export const linesWithEndings = (content) => content.match(/[^\r\n]*(?:\r\n|\r|\n|$)/g)?.filter((line) => line.length > 0) ?? [];
+-export const splitLineEnding = (line) => {
++const assignmentName = (line) => /^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=/.exec(line)?.[1] ?? null;
++const linesWithEndings = (content) => content.match(/[^\r\n]*(?:\r\n|\r|\n|$)/g)?.filter((line) => line.length > 0) ?? [];
++const splitLineEnding = (line) => {
+src/config/featured-catalog-items-setting.ts 4526 -> 4278
+--- a/src/config/featured-catalog-items-setting.ts
++++ b/src/config/featured-catalog-items-setting.ts
+@@ -2 +2 @@
+-export const FEATURED_CATALOG_RESOURCE_KINDS = ["AGENT", "AGENT_TEAM"];
++const FEATURED_CATALOG_RESOURCE_KINDS = ["AGENT", "AGENT_TEAM"];
+@@ -28 +28 @@
+-export const createFeaturedCatalogItemsSetting = (items) => ({
++const createFeaturedCatalogItemsSetting = (items) => ({
+@@ -36,8 +36 @@
+-export const createDefaultFeaturedCatalogItemsSetting = (agentDefinitionId) => createFeaturedCatalogItemsSetting([
+-    {
+-        resourceKind: "AGENT",
+-        definitionId: agentDefinitionId,
+-        sortOrder: 10,
+-    },
+-]);
+-export const parseFeaturedCatalogItemsSetting = (rawValue, options = {}) => {
++const parseFeaturedCatalogItemsSetting = (rawValue, options = {}) => {
+src/config/logging-config.ts 3912 -> 3898
+--- a/src/config/logging-config.ts
++++ b/src/config/logging-config.ts
+@@ -45 +45 @@
+-export const resolvePinoLogLevel = (value) => parsePinoLogLevel(value) ?? "info";
++const resolvePinoLogLevel = (value) => parsePinoLogLevel(value) ?? "info";
+@@ -64 +64 @@
+-export const parseScopedLogLevelOverrides = (value) => {
++const parseScopedLogLevelOverrides = (value) => {
+src/config/media-default-model-settings.ts 1654 -> 1647
+--- a/src/config/media-default-model-settings.ts
++++ b/src/config/media-default-model-settings.ts
+@@ -8 +8 @@
+-export const MEDIA_DEFAULT_MODEL_KINDS = [
++const MEDIA_DEFAULT_MODEL_KINDS = [
+src/config/streaming-content-flush-interval-setting.ts 1395 -> 1381
+--- a/src/config/streaming-content-flush-interval-setting.ts
++++ b/src/config/streaming-content-flush-interval-setting.ts
+@@ -4,2 +4,2 @@
+-export const MIN_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 100;
+-export const MAX_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 2_000;
++const MIN_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 100;
++const MAX_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 2_000;
+src/config/task-execution-idle-shutdown-setting.ts 1437 -> 1416
+--- a/src/config/task-execution-idle-shutdown-setting.ts
++++ b/src/config/task-execution-idle-shutdown-setting.ts
+@@ -3,3 +3,3 @@
+-export const DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 600_000;
+-export const MIN_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 60_000;
+-export const MAX_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 86_400_000;
++const DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 600_000;
++const MIN_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 60_000;
++const MAX_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 86_400_000;
+src/credential-proxy/credential-proxy-forwarder.ts 6954 -> 6954 identical
+src/credential-proxy/delivery-definitions.ts 3492 -> 3492 identical
+src/credential-proxy/integration-activity-log.ts 644 -> 644 identical
+src/credential-proxy/integration-catalog.ts 8712 -> 8712 identical
+src/credential-proxy/integration-connection-service.ts 5105 -> 5105 identical
+src/credential-proxy/integration-import-outcomes.ts 3840 -> 3840 identical
+src/credential-proxy/integration-manifest.ts 5972 -> 5965
+--- a/src/credential-proxy/integration-manifest.ts
++++ b/src/credential-proxy/integration-manifest.ts
+@@ -13 +13 @@
+-export const INTEGRATION_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
++const INTEGRATION_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
+src/credential-proxy/integration-run-access.ts 1459 -> 1459 identical
+src/credential-proxy/run-pass-registry.ts 2362 -> 2362 identical
+PASS 17 identical; 12 differ only in 20 export keywords and these statements: RUN_SESSION_ID_PATTERN, SHA256_BASE64URL_LENGTH, createDefaultFeaturedCatalogItemsSetting, isAgentToolMcpRunSessionId, resetDesktopEmbeddedNodeForTests.
+# exit 0

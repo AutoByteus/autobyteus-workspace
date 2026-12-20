@@ -1,0 +1,31 @@
+# IMP-13-web-boundary | 863d1a9a0f | 2026-12-20T21:55:07Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-web guard:web-boundary
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+
+> autobyteus@1.5.20-beta.4 guard:web-boundary /tmp/imp-143-cK8JCJ/clean/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+# exit 0
+# IMP-13-localization-boundary | 863d1a9a0f | 2026-12-20T21:55:07Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-web guard:localization-boundary
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+
+> autobyteus@1.5.20-beta.4 guard:localization-boundary /tmp/imp-143-cK8JCJ/clean/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+# exit 0
+# IMP-13-localization-literals | 863d1a9a0f | 2026-12-20T21:55:08Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-web audit:localization-literals
+# iso: env -i scratch HOME=/tmp/imp-143-cK8JCJ/home TMPDIR=/tmp/imp-143-cK8JCJ/temp private loopback only, Corepack offline
+
+> autobyteus@1.5.20-beta.4 audit:localization-literals /tmp/imp-143-cK8JCJ/clean/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:40269) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/imp-143-cK8JCJ/clean/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/imp-143-cK8JCJ/clean/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+# exit 0

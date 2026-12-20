@@ -1,0 +1,119 @@
+# IMP-04 | 863d1a9a0f | 2026-12-20T21:42:12Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# AC-001 compare 1b4121f8d3 to HEAD, anchored forms in src, removed names in src/tests, corrected trial, and scope
+git grep -nE ^export (declare )?(const|function|class|type|interface|enum) (AgentToolMcpConfiguredMcpCollisionPolicy|AgentToolMcpCallAvailability|AgentToolMcpSessionToolExposure|AgentToolsMcpToolDefinition|AgentSessionExecutionCapabilities|AgentToolMcpSessionResolveFailureReason|AgentToolMcpTransport|CollaborationMemberSessionExecutionCapabilities|ExecuteAgentToolMcpCallInput|AgentToolMcpApplicationToolRoute|AgentToolMcpConfiguredMcpToolRoute|AgentToolMcpStaticAdapterToolRoute|AgentToolMcpToolRoute|cloneAgentToolMcpToolRoute|AgentToolsMcpDispatchResult|AgentToolsMcpMethodDispatchInput|createAgentToolsMcpErrorOperationResult|createAgentToolsMcpSuccessOperationResult|AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS|McpEffectiveToolResultProjection|AppConfigBootstrapOptions|DESKTOP_EMBEDDED_NODE_ENV|assignmentName|linesWithEndings|splitLineEnding|FEATURED_CATALOG_RESOURCE_KINDS|FeaturedCatalogItem|FeaturedCatalogItemsParseOptions|FeaturedCatalogItemsParseResult|FeaturedCatalogItemsSetting|FeaturedCatalogResourceKind|createFeaturedCatalogItemsSetting|parseFeaturedCatalogItemsSetting|ScopedLogLevelOverride|parseScopedLogLevelOverrides|resolvePinoLogLevel|MEDIA_DEFAULT_MODEL_KINDS|MediaDefaultModelSetting|MAX_STREAMING_CONTENT_FLUSH_INTERVAL_MS|MIN_STREAMING_CONTENT_FLUSH_INTERVAL_MS|DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS|MAX_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS|MIN_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS|ForwardRequest|UpstreamCredential|GitHubDeliveryOrigins|IntegrationDeliveryRoute|TokenCheck|IntegrationActivityRecord|IntegrationEntry|IntegrationSource|IntegrationConnectionErrorCode|ImportTarget|IntegrationCatalogErrorCode|INTEGRATION_ID_PATTERN|IntegrationRunIdentity|GrantedProviderRelays|NodePassHolder|PassHolder)\b -- autobyteus-server-ts/src
+no match (1)
+git grep -nE ^(declare )?(const|function|class|type|interface|enum) (AgentToolMcpConfiguredMcpCollisionPolicy|AgentToolMcpCallAvailability|AgentToolMcpSessionToolExposure|AgentToolsMcpToolDefinition|AgentSessionExecutionCapabilities|AgentToolMcpSessionResolveFailureReason|AgentToolMcpTransport|CollaborationMemberSessionExecutionCapabilities|ExecuteAgentToolMcpCallInput|AgentToolMcpApplicationToolRoute|AgentToolMcpConfiguredMcpToolRoute|AgentToolMcpStaticAdapterToolRoute|AgentToolMcpToolRoute|cloneAgentToolMcpToolRoute|AgentToolsMcpDispatchResult|AgentToolsMcpMethodDispatchInput|createAgentToolsMcpErrorOperationResult|createAgentToolsMcpSuccessOperationResult|AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS|McpEffectiveToolResultProjection|AppConfigBootstrapOptions|DESKTOP_EMBEDDED_NODE_ENV|assignmentName|linesWithEndings|splitLineEnding|FEATURED_CATALOG_RESOURCE_KINDS|FeaturedCatalogItem|FeaturedCatalogItemsParseOptions|FeaturedCatalogItemsParseResult|FeaturedCatalogItemsSetting|FeaturedCatalogResourceKind|createFeaturedCatalogItemsSetting|parseFeaturedCatalogItemsSetting|ScopedLogLevelOverride|parseScopedLogLevelOverrides|resolvePinoLogLevel|MEDIA_DEFAULT_MODEL_KINDS|MediaDefaultModelSetting|MAX_STREAMING_CONTENT_FLUSH_INTERVAL_MS|MIN_STREAMING_CONTENT_FLUSH_INTERVAL_MS|DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS|MAX_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS|MIN_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS|ForwardRequest|UpstreamCredential|GitHubDeliveryOrigins|IntegrationDeliveryRoute|TokenCheck|IntegrationActivityRecord|IntegrationEntry|IntegrationSource|IntegrationConnectionErrorCode|ImportTarget|IntegrationCatalogErrorCode|INTEGRATION_ID_PATTERN|IntegrationRunIdentity|GrantedProviderRelays|NodePassHolder|PassHolder)\b -- autobyteus-server-ts/src
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-adapter.ts:38:type AgentToolMcpConfiguredMcpCollisionPolicy =
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts:35:type AgentToolsMcpToolDefinition = {
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts:42:type AgentToolMcpSessionToolExposure = {
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts:49:type AgentToolMcpCallAvailability =
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts:19:type AgentToolMcpTransport = typeof AGENT_TOOLS_MCP_TRANSPORT;
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts:61:type AgentSessionExecutionCapabilities = Readonly<{
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts:67:type CollaborationMemberSessionExecutionCapabilities = Readonly<{
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts:116:type AgentToolMcpSessionResolveFailureReason = "missing_session";
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-executor.ts:8:type ExecuteAgentToolMcpCallInput = {
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts:9:type AgentToolMcpStaticAdapterToolRoute = {
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts:14:type AgentToolMcpConfiguredMcpToolRoute = ConfiguredMcpAgentToolSource
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts:18:type AgentToolMcpApplicationToolRoute = ApplicationAgentToolRoute;
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts:20:type AgentToolMcpToolRoute =
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts:39:const cloneAgentToolMcpToolRoute = (
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-method-dispatcher.ts:15:type AgentToolsMcpDispatchResult =
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-method-dispatcher.ts:19:type AgentToolsMcpMethodDispatchInput = {
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-operation-result.ts:7:const createAgentToolsMcpSuccessOperationResult = (message: strin
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-operation-result.ts:13:const createAgentToolsMcpErrorOperationResult = (
+autobyteus-server-ts/src/agent-tools/mcp/agent-tools-mcp-session-streams.ts:4:const AGENT_TOOLS_MCP_STREAM_KEEPALIVE_INTERVAL_MS = 15_000;
+autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts:12:type McpEffectiveToolResultProjection = {
+autobyteus-server-ts/src/config/app-config-provider.ts:4:type AppConfigBootstrapOptions = Pick<AppConfigOptions, "appDataDir">;
+autobyteus-server-ts/src/config/desktop-embedded-node.ts:2:const DESKTOP_EMBEDDED_NODE_ENV = "AUTOBYTEUS_DESKTOP_EMBEDDED_NODE";
+autobyteus-server-ts/src/config/environment-assignment-lines.ts:1:const assignmentName = (line: string): string | null =>
+autobyteus-server-ts/src/config/environment-assignment-lines.ts:4:const linesWithEndings = (content: string): string[] =>
+autobyteus-server-ts/src/config/environment-assignment-lines.ts:7:const splitLineEnding = (line: string): { body: string; ending: string } => {
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts:3:const FEATURED_CATALOG_RESOURCE_KINDS = ["AGENT", "AGENT_TEAM"] as const;
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts:5:type FeaturedCatalogResourceKind = (typeof FEATURED_CATALOG_RESOURCE_KINDS)[
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts:7:interface FeaturedCatalogItem {
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts:13:interface FeaturedCatalogItemsSetting {
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts:18:type FeaturedCatalogItemsParseOptions = {
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts:22:type FeaturedCatalogItemsParseResult =
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts:63:const createFeaturedCatalogItemsSetting = (
+autobyteus-server-ts/src/config/featured-catalog-items-setting.ts:74:const parseFeaturedCatalogItemsSetting = (
+autobyteus-server-ts/src/config/logging-config.ts:5:type ScopedLogLevelOverride = {
+autobyteus-server-ts/src/config/logging-config.ts:65:const resolvePinoLogLevel = (value: string | null | undefined): PinoLogLevel =>
+autobyteus-server-ts/src/config/logging-config.ts:88:const parseScopedLogLevelOverrides = (
+autobyteus-server-ts/src/config/media-default-model-settings.ts:10:const MEDIA_DEFAULT_MODEL_KINDS = [
+autobyteus-server-ts/src/config/media-default-model-settings.ts:19:type MediaDefaultModelSetting = {
+autobyteus-server-ts/src/config/streaming-content-flush-interval-setting.ts:6:const MIN_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 100;
+autobyteus-server-ts/src/config/streaming-content-flush-interval-setting.ts:7:const MAX_STREAMING_CONTENT_FLUSH_INTERVAL_MS = 2_000;
+autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts:5:const DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 600_000;
+autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts:6:const MIN_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 60_000;
+autobyteus-server-ts/src/config/task-execution-idle-shutdown-setting.ts:7:const MAX_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 86_400_000;
+autobyteus-server-ts/src/credential-proxy/credential-proxy-forwarder.ts:23:type ForwardRequest = Readonly<{
+autobyteus-server-ts/src/credential-proxy/credential-proxy-forwarder.ts:95:type UpstreamCredential = Readonly<{ headers: Readonly<Record<string,
+autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts:26:type IntegrationDeliveryRoute = DeliveryRoute & Readonly<{ auth: DeliveryAu
+autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts:29:type TokenCheck =
+autobyteus-server-ts/src/credential-proxy/delivery-definitions.ts:63:type GitHubDeliveryOrigins = Readonly<{ apiOrigin: string; gitOrigin: strin
+autobyteus-server-ts/src/credential-proxy/integration-activity-log.ts:11:type IntegrationActivityRecord = Readonly<{
+autobyteus-server-ts/src/credential-proxy/integration-catalog.ts:20:type IntegrationSource = Readonly<{
+autobyteus-server-ts/src/credential-proxy/integration-catalog.ts:33:type IntegrationEntry = IntegrationManifestEntry & Readonly<{ source: Integr
+autobyteus-server-ts/src/credential-proxy/integration-connection-service.ts:18:type IntegrationConnectionErrorCode =
+autobyteus-server-ts/src/credential-proxy/integration-import-outcomes.ts:9:type IntegrationCatalogErrorCode =
+autobyteus-server-ts/src/credential-proxy/integration-import-outcomes.ts:34:type ImportTarget =
+autobyteus-server-ts/src/credential-proxy/integration-manifest.ts:17:const INTEGRATION_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
+autobyteus-server-ts/src/credential-proxy/integration-run-access.ts:6:type IntegrationRunIdentity = Readonly<{ runId: string; agentDefinitionId:
+autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts:8:type GrantedProviderRelays = ReadonlyMap<string, RelayCredentialKind>;
+autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts:25:type NodePassHolder = Readonly<{ kind: "node"; providerRelays: GrantedProvider
+autobyteus-server-ts/src/credential-proxy/run-pass-registry.ts:27:type PassHolder = RunPassHolder | NodePassHolder;
+59/59 local declarations found exactly once, in original files.
+Max source nonempty lines: (342, 'src/agent-tools/mcp/agent-tool-mcp-catalog.ts')
+git grep -nw -e resetDesktopEmbeddedNodeForTests -e createDefaultFeaturedCatalogItemsSetting -e AgentToolMcpDefinitionProvider -e McpTextContent -e isAgentToolMcpRunSessionId -e RUN_SESSION_ID_PATTERN -e SHA256_BASE64URL_LENGTH -- autobyteus-server-ts/src autobyteus-server-ts/tests
+no match (1)
+ .../src/agent-tools/mcp/agent-tool-mcp-adapter.ts  |  2 +-
+ .../src/agent-tools/mcp/agent-tool-mcp-catalog.ts  |  6 ++---
+ .../mcp/agent-tool-mcp-definition-provider.ts      |  4 ----
+ .../mcp/agent-tool-mcp-run-session-id.ts           |  8 -------
+ .../src/agent-tools/mcp/agent-tool-mcp-session.ts  |  8 +++----
+ .../mcp/agent-tool-mcp-tool-executor.ts            |  2 +-
+ .../agent-tools/mcp/agent-tool-mcp-tool-route.ts   | 10 ++++----
+ .../mcp/agent-tools-mcp-method-dispatcher.ts       |  4 ++--
+ .../mcp/agent-tools-mcp-operation-result.ts        |  4 ++--
+ .../mcp/agent-tools-mcp-result-mapper.ts           |  5 ----
+ .../mcp/agent-tools-mcp-session-streams.ts         |  2 +-
+ .../mcp/mcp-effective-tool-result-projector.ts     |  2 +-
+ .../src/config/app-config-provider.ts              |  2 +-
+ .../src/config/desktop-embedded-node.ts            |  4 +---
+ .../src/config/environment-assignment-lines.ts     |  6 ++---
+ .../src/config/featured-catalog-items-setting.ts   | 27 +++++++---------------
+ autobyteus-server-ts/src/config/logging-config.ts  |  6 ++---
+ .../src/config/media-default-model-settings.ts     |  4 ++--
+ .../streaming-content-flush-interval-setting.ts    |  4 ++--
+ .../config/task-execution-idle-shutdown-setting.ts |  6 ++---
+ .../credential-proxy/credential-proxy-forwarder.ts |  4 ++--
+ .../src/credential-proxy/delivery-definitions.ts   |  6 ++---
+ .../credential-proxy/integration-activity-log.ts   |  2 +-
+ .../src/credential-proxy/integration-catalog.ts    |  4 ++--
+ .../integration-connection-service.ts              |  2 +-
+ .../integration-import-outcomes.ts                 |  4 ++--
+ .../src/credential-proxy/integration-manifest.ts   |  2 +-
+ .../src/credential-proxy/integration-run-access.ts |  2 +-
+ .../src/credential-proxy/run-pass-registry.ts      |  6 ++---
+ .../mcp/agent-tool-mcp-run-session-id.test.ts      | 11 ++-------
+ 30 files changed, 61 insertions(+), 98 deletions(-)
+Corrected trial vs HEAD (src and tests) byte-identical; only the 30 approved paths outside ticket records.
+diff --git a/autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts b/autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
+index 8147c922b6..0aeab02348 100644
+--- a/autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts
+@@ -2,4 +2 @@ import { describe, expect, it } from "vitest";
+-import {
+-  deriveAgentToolMcpRunSessionId,
+-  isAgentToolMcpRunSessionId,
+-} from "../../../../src/agent-tools/mcp/agent-tool-mcp-run-session-id.js";
++import { deriveAgentToolMcpRunSessionId } from "../../../../src/agent-tools/mcp/agent-tool-mcp-run-session-id.js";
+@@ -16 +12,0 @@ describe("AgentToolMcpRunSessionId", () => {
+-    expect(isAgentToolMcpRunSessionId(expected)).toBe(true);
+@@ -19 +15 @@ describe("AgentToolMcpRunSessionId", () => {
+-  it("rejects empty canonical input and malformed route IDs", () => {
++  it("rejects empty canonical input", () => {
+@@ -21,3 +16,0 @@ describe("AgentToolMcpRunSessionId", () => {
+-    expect(isAgentToolMcpRunSessionId("agtrun_short")).toBe(false);
+-    expect(isAgentToolMcpRunSessionId("agtmcp_TmXT--itZTVoGwIbMHhbErbA4_iHiFmkFIs_WLiDXbA"))
+-      .toBe(false);
