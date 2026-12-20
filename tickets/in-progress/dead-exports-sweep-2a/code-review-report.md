@@ -1,6 +1,42 @@
 # Code Review Report — autobyteus-143 / Task 98 Round 32 `dead-exports-sweep-2a`
 
-## CRR-001: Implementation Review of IR-001 (latest authoritative result)
+## CRR-002: API/E2E Failure-Origin Review of API-REV-001 (API-02, API-02b) (latest authoritative result)
+
+### Failure Context
+
+- **Trigger:** API-REV-001 failed (92.50%) only on API-02 and API-02b. These are the separately enabled gated run of `tests/integration/projects/project-task-index-status-load.integration.test.ts`:
+  - command: `RUN_PROJECT_INDEX_STATUS_LOAD=1 TEST_STATUS_LOAD_PROJECTS=4 TEST_STATUS_LOAD_TASKS=50`, under `env -i`, with `--maxWorkers=2`;
+  - API-02 ran it on the reviewed tree `36b7702df1` (product commit `863d1a9a0f`), API-02b on the base `1b4121f8d3`.
+- **Everything else passed:**
+  - the ordinary selection of 98 files: 976 tests, 1 gated;
+  - MCP lifecycle, JSON-RPC and integrations GraphQL: 8/8;
+  - cycles (API-07): 76/220/254, 0 new pairs;
+  - AC-001 and AC-002 proven.
+- **Observed on both trees, with the same frames:**
+  - `beforeAll` (`:50`) calls `reset()` (`:33`), which calls `getProjectTaskService()`. That throws "The process ProjectTaskService is created by the composition (composeCollaboration)." at `src/projects/services/project-task-service.ts:471`.
+  - `afterAll` (`:83`) then throws `Cannot read properties of undefined (reading 'index')`, because `fake` was never set.
+
+### What I Checked
+
+- **The scenario is not this ticket's.** The test covers the Settings status poll of project embeddings (QR-001). This ticket changes no file under `src/projects`, the test itself, or `tests/helpers/task-run-resources.ts`.
+- **The one shared file has no effect.** The only touched file the test imports is `src/config/app-config-provider.ts`. Its change narrows one export, and its emitted JavaScript is identical (IMP-05). The failure happens in the projects getter, not in configuration.
+- **The cause is older than the base.**
+  - The getter has thrown before composition since `6107590026` (2026-11-17, autobyteus-500 FU-011), which is an ancestor of `1b4121f8d3`.
+  - The test was last changed in `fc2be1fc89` (2026-11-11), before that. Its `reset()` was written when the getter created the instance on demand.
+  - The test builds its own `ProjectTaskService`, so calling the process getter there is stale setup. The unit test next to it uses `freshProcessTaskService` instead.
+- **The two runs match.** Same inputs, `git diff` of the test empty, same errors and frames.
+
+### Classification
+
+- **Origin:** a pre-existing problem unrelated to this change. It is a stale gated test fixture that a product refactor broke on the base.
+- **Not** an implementation defect, not a review gap, and not caused by this change. Source review could not have caught it: the ticket does not reach that code.
+- **AC-003 holds.** The affected default suites pass, and this load test stays skipped by default (its existing gate). The gated run is out of this ticket's scope.
+- **Follow-up:** **FU-003, urgent**, because the test fails on the base commit. It records the fix and the cause behind it: a gated suite runs in no routine gate, so a refactor broke it unseen, as with Round 21's contract stories.
+- **Routing:** return to `/api_e2e_engineer` to record API-02 and API-02b as out of scope (FU-003). No test change on this ticket. Urgent FU-003 goes to `/solution_designer`.
+
+CRR-001 below is unchanged and still the source review result.
+
+## CRR-001: Implementation Review of IR-001
 
 ### Review Round Meta
 
