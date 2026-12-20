@@ -5,20 +5,20 @@
 - Upstream Requirements Doc: `tickets/in-progress/project-index-load-suite-setup/requirements-doc.md` (SR-001, Approved; DEC-002 decided by the Project Task Manager)
 - Upstream Investigation Notes: `tickets/in-progress/project-index-load-suite-setup/investigation-notes.md` (E1–E11)
 - Upstream Solution Revision Record: `tickets/in-progress/project-index-load-suite-setup/solution-revision-record.md`
-- Reviewed Design Spec: `tickets/in-progress/project-index-load-suite-setup/design-spec.md` (SR-002, commit `1041f1362c`)
+- Reviewed Design Spec: `tickets/in-progress/project-index-load-suite-setup/design-spec.md` (SR-003, commit `8e1c936660`; SR-002 reviewed in round 1)
 - Supplemental Task Artifacts Reviewed:
   - `solution-handoff.md`;
   - `follow-ups.md` (FU-001, FU-002);
   - `evidence/SD-12-final-trial.diff` and `SD-13-timings-table.md`;
   - QR-001 and DEC-012 in `tickets/done/search-model-settings/requirements-doc.md:164`, `:201`.
   - `q2-gated-suite-check.md` was read for context only. It is not for implementation, and its wording goes to the user through the Project Task Manager.
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Relevant Solution Revision IDs: SR-001, SR-002, SR-003
 - Architecture Review Revision Record: `tickets/in-progress/project-index-load-suite-setup/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: Architecture Design Complete. Task autobyteus-146 (standalone), Small/Low, reviewed under the standing user rule.
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: the Design Impact revision SR-003, for the Implementation Engineer's DI-001 (`451572bb76`, `evidence/IMP-03-seeded.log`): the write-only seeding counters. Small/Low.
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, Pass 10)
+- Latest Authoritative Round: 2
 - Current-State Evidence Basis:
   - base `origin/personal` `02ef7b30b0`;
   - my own runs in a throwaway worktree (removed) on this container host (`/.dockerenv`, 10 CPUs, load average about 2.9): base, then the exact trial diff applied with `git apply`;
@@ -143,7 +143,13 @@
 
 ## Removal / Decommission Completeness Verdict
 
-`Pass`. The old getter call and its two imports are removed (AC-001 grep empty), with no fallback.
+`Pass`.
+- The old getter call and its two imports are removed (AC-001 grep empty), with no fallback.
+- **Round 2 (SR-003, step 9).** `seeded` keeps only `ms`, and the write-only `seeded.projects++` and `seeded.tasks += TASKS` are deleted. Nothing read them: the result JSON takes `PROJECTS` and `TASKS`.
+- **My miss in round 1.** I did not run my whole-file check on this touched test file. `--noUnusedLocals` cannot see write-only properties anyway; implementation's DI-001 caught them.
+- **Round-2 check of the final file (SD-12 plus step 9):**
+  - a TypeScript AST scan finds no unread local and no property that is written but never read (`seeded.ms` is the only written property, and it is read into `seedingMs`);
+  - `tsc --noUnusedLocals --noUnusedParameters` reports nothing for the file.
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -176,6 +182,10 @@
   - The per-pair ratios were 0.82–1.27, which confirms DEC-003's choice of medians.
 - **AC-004 (by diff):** the non-container branch asserts `first.ms < FIRST_LOAD_BUDGET_MS`; the refresh and states assertions are unchanged.
 - **AC-005:** only the suite file changes. Build typecheck 0, and the test typecheck has 845 errors before and after, with an identical set.
+- **Round 2:** I applied SD-12 plus step 9 (1 file, 43 + / 11 −).
+  - The typecheck is at its baseline (845, identical set; build 0).
+  - The 4 × 50 run passes: container true; medians 13 ms (list) and 16 ms (first load); `seedingMs` still reported.
+  - Step 9 removes only statements, so the measurements are unchanged and the full-size result of round 1 stands.
 
 ## Material Premise Validation
 
@@ -187,11 +197,11 @@ None.
 
 ## Review Decision
 
-`Pass`.
+`Pass` (round 2).
 
 ## Findings
 
-None.
+None. DI-001 (implementation's) is resolved by SR-003.
 
 ## Review Scorecard
 
@@ -223,7 +233,7 @@ N/A (Pass).
 
 - **The allowance's margin.** It rests on one host's measurements: ratios of 1.03–1.09 against an allowance of 1.25. Single pairs spread from 0.82 to 1.27. A more heavily loaded container host could approach the margin. The JSON reports every read, so a failure there can be read directly.
 - **The desktop branch now does one Projects list read before the first load.** It is measured but not asserted. Because the store has no in-memory cache, the first load is still a full backlog read. The 1 s check on a desktop host is FU-001 (Mac team).
-- **Temp folders.** A failed base run leaves an `index-status-load-*` temporary folder, because base's `afterAll` throws before removing it. I removed the one from my own base run. An older one, from 22:28, remains in `/tmp`; it is not from this review.
+- **Temp folders.** A failed base run leaves an `index-status-load-*` temporary folder, because base's `afterAll` throws before removing it. I removed the one from my own base run. As of round 2 none remain.
 
 ## Latest Authoritative Result
 
@@ -231,6 +241,7 @@ N/A (Pass).
 - Material-Premise Gate: `Pass`
 - Score: 10/10 (7 applicable categories)
 - Notes:
+  - Round 2: SR-003 removes the 2 write-only counters. The final file's AST scan and the unused-name check are clean, and the typecheck and the small run pass.
   - Reproduced on this container host:
     - base fails as reported;
     - the change passes at 4 × 50 and at full size (median ratio 1.09);
