@@ -323,3 +323,12 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 ### DEC-042 decided (2026-12-20)
 
 - The founder, asked whether the test keys may be copied once into a separate test instance on this Mac: "Of course, you can copy the test keys into the testing instance. No worries." (A dictated Chinese answer just before it was garbled.) Nothing has been copied yet; it is done when API/E2E needs it.
+
+### DEC-042 carried out (2026-12-20)
+
+- Asked by `/api_e2e_engineer` (AC-013, AC-015, AC-016). Done by the Solution Designer; nothing was printed, logged or sent that holds a value.
+- Test sharing node: built from `ff5de9e28c` (code review CRR-002) in its own worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-test-sharing-node`; data `~/.autobyteus-test/sharing-node/` (0700), listening on `127.0.0.1:29780` only; start again with `~/.autobyteus-test/start-sharing-node.sh`. No owner credential is kept.
+- Copied with the reader of step 1's commit `deafd36340`, through the node's own Key Vault API (label "Default"): the 11 entries the test vault has (OpenAI, Anthropic, DeepSeek, Grok, Kimi, GLM, Gemini AI Studio, Gemini Vertex Express, SerpApi, `test.github.token`, `test.tavily.api-key`). The test vault is unchanged. Not in it, so not there: Mistral, Qwen, MiniMax, LM Studio, Serper, Vertex AI Search.
+- Sharing on; one access key "Tests on this Mac" in `~/.autobyteus-test/vault-access-key` (0600).
+- Checked: every key read back through the real HTTPS sharing connection with the test client equals the test vault's (11 of 11); a Docker node reaches `https://host.docker.internal:29780`; no key pattern in the node's logs. Scripts: `probes/dec042-*.mjs`.
+- Until the founder's own node shares (after the beta): the worktree and the data stay; FU-005 removes them.
