@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-010`
+- Current solution revision ID: `SR-017`
 - Package identifier: `grok-update-channels-882`
 - Request / ticket: Task autobyteus-882
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -23,7 +23,9 @@
   2026-12-20. The user's words: "just check whether it's much easier to integrate. If it's much easier to integrate, we do
   refactoring in these tickets." It is not (DEC-014), so Grok stays on ACP. REQ-010 and REQ-017 were made exact; DEC-015 is new. The user
   confirmed ACP the same day: "let's keep the ACP solution". SR-010 says which effort a run uses that names none
-- Exact approved requirements baseline: SR-010
+- **A message during a turn Grok started itself (SR-017, DEC-018): the Solution Designer, within the direction,** user informed on 2026-12-20. The user had pointed at how
+  Claude handles such turns ("Maybe you'll learn something from there"). Only AC-022 and DEC-018 change
+- Exact approved requirements baseline: SR-017
 - State of the parts: the first part (UC-001 to UC-011) is built, validated and merged to `personal`. The second part
   (UC-013 to UC-024) is what is built now. The beta (UC-012) waits for it
 - Behavior-defining supplements: none
@@ -165,7 +167,7 @@ a `Requirement Gap`.
 | AC-019 | REQ-009, 011, 015 | UC-015 | Stop and restore on the same version; and a definition change that gives the run a new tool | History, instructions and tools are there; the new tool is there after the next message | A conversation Grok does not have: as today | E2E on both real versions |
 | AC-020 | REQ-011, 015 | UC-016 | A conversation started on real 1.x, restored with real 2.x | The next model request holds the earlier messages and the instructions exactly once | - | E2E |
 | AC-021 | REQ-010, 015 | UC-017 | The tool server can't be reached from Grok | The start fails after 15 s, the message says Grok did not load its AutoByteus tools, no Grok process stays, also not 2.x's background service | Grok ends early: fails at once and says that Grok stopped. A late read (under 15 s) still starts | E2E on both real versions; unit for the early end, the late read, and a reopen that must not count the old process's read |
-| AC-022 | REQ-012, 015 | UC-018 | Shell command, file write, file edit, AutoByteus tool; approve one, deny one; stop a running command; a background command that ends after the turn | Names, arguments, results, states and the self-started turn, with its note and its end, are shown as on 1.x; the next message runs | A command that ends during the user's turn while another message waits: the message is answered and the turn ends; Stop stops it | E2E on both real versions |
+| AC-022 | REQ-012, 015 | UC-018 | Shell command, file write, file edit, AutoByteus tool; approve one, deny one; stop a running command; a background command that ends after the turn | Names, arguments, results, states and the self-started turn, with its note and its end, are shown as on 1.x; the next message runs. **A message sent while Grok runs a turn of its own, also in the middle of a goal, joins that turn and is answered before Grok's next own turn; a goal then goes on** | A command that ends during the user's turn while another message waits: the message is answered and the turn ends; Stop stops it, and a message that joined the turn too | E2E on both real versions, through the server; a goal on 2.x |
 | AC-031 | REQ-017, 015 | UC-013, 015, 016 | A run with a model and an effort that are not Grok's defaults: new, restored, and restored after the user chose another model with other effort levels | The model request names that model and that effort and holds the instructions once | The run names no effort (what the app saves after a model change), or one the new model does not offer: the request names the new model's default, never the old model's effort. The model has no efforts: none is sent. Grok does not offer the model: the start fails with Grok's message | E2E on both real versions; unit |
 | AC-023 | REQ-012 | UC-018 | `/compact` on 2.x, finished and stopped | Compaction shows started and completed, or ended without it; the run goes on | The label may say "automatic" for a manual one (FU-003) | E2E on real 2.x |
 | AC-024 | REQ-013, 015 | UC-019 | Turns with one and with several model calls; a stopped turn; a restore | The run's tokens equal what the model stand-in reported, on both versions; nothing is counted twice; a zero report creates no record | A run or period with only 2.x usage shows its tokens, cost, model and runtime, in Settings and in the Token Meter. No model-call count and no context fill is shown for it, and a run that came from 1.x no longer shows its old prompt size | E2E on both real versions; unit; page tests |
@@ -251,6 +253,7 @@ None.
 | DEC-015 | Which is the oldest Grok AutoByteus accepts? | 1.0.48 instead of 1.0.41. On 1.0.41 and 1.0.44, changing the model of a conversation makes Grok drop the agent's instructions without a word; 1.0.48 and later keep them. Rejected: a special path for versions from September, or the silent loss. The row already tells such a user to update | Solution Designer | Decided |
 | DEC-016 | What proves the signed-in behavior of Grok 2.x, and when? (Evidence decision for AC-025 and the design's U-3, U-4 and U-6) | With the user's yes (DEC-013): **one signed-in Grok 2.x turn with a tool call before the merge,** by API/E2E. It shows that the instructions are accepted, that the recorded tokens equal Grok's total, and, read afterwards, the plan's limits. If the plan's use still shows as 0, its scale is proven after the release smoke check's turns, before the tag. A failure comes back to the Solution Designer: no tag. Only plan quota: never when the plan is used up, because pay-as-you-go would cost money. Replaces the first version (no account access), recorded in SR-013 | Solution Designer | Decided |
 | DEC-017 | How long does AutoByteus support Grok 1.x? | While Grok offers it as its `stable` version (1.0.116 on 2026-12-20). Nothing new is built for 1.x only. When `stable` becomes 2.x, a later Task requires 2.x and deletes the 1.x code and tests (FU-007). No change to this ticket's behavior | User, 2026-12-20: "if they still offer stable but then that's fine" | Decided |
+| DEC-018 | What happens to a message sent while Grok runs a turn of its own? | It joins that turn at once, on both versions, and Grok answers it next. Until now it was held until that turn ended (autobyteus-695). During a goal of Grok 2.x that could mean waiting for many turns, because Grok starts the next one faster than we can send (ARCH-REV-006). It is how Claude and Codex runs already work, so it is also the same for the user everywhere. Consequence: Stop ends the turn with the message in it; before, the held message ran after Stop. Rejected: keep the wait, since the user's correction may come too late | Solution Designer, within REQ-012; user informed | Decided |
 | DEC-004 | Hide the note for a user who went back to 1.x on purpose? | No. It only informs, and only on this page. Reading the vendor's private settings to hide it adds a dependency for little | Solution Designer | Decided |
 
 ## Traceability

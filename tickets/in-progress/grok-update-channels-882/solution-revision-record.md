@@ -20,6 +20,7 @@
 | SR-014 | Design | User's yes to DEC-013 | - | Approved, Ready | Approved, Ready | REQ-014, AC-025 | The plan's usage limits on Grok 2.x, from a real answer |
 | SR-015 | Design | CRR-004, APIF-001 | CR-004 | Approved, Ready | Approved, Ready | UC-018, AC-022 | Turns Grok starts itself on 2.x: one name per prompt, the note, Stop |
 | SR-016 | Design | ARCH-REV-005 | AR-009 | Ready (SR-015, failed review) | Ready | UC-018 | The same for every kind of such turn, goals included; what a note shows |
+| SR-017 | Requirements, Design | ARCH-REV-006; user's hint at Claude | AR-010 | Ready (SR-016, failed review) | Approved, Ready | UC-018, AC-022, DEC-018 | A message joins the turn Grok started itself |
 
 ## Revision Entries
 
@@ -235,3 +236,23 @@
 - Requirements unchanged: REQ-012 already says "turns Grok starts itself". No approval needed
 - Size and risk unchanged: `Medium` / `High`. Architecture review again, for this difference
 - Lesson recorded: `docs/design-cases.md`, Case 21
+
+### SR-017 — A message joins the turn Grok started itself
+
+- Classification: `Design Impact`, accepted, with a small change of intended behavior (DEC-018). My probe sent its message directly to Grok; AutoByteus holds it first
+- Trigger: `design-review-report.md`, ARCH-REV-006, AR-010 (High). The user pointed at Claude's self-started turns the same day; the solution is Claude's rule
+- Evidence: a prototype through the real server, real 1.0.116 and 2.0.25, no account: `evidence/grok-2-agent-runs/join-own-turn.txt`
+
+| Question of AR-010 | Decision |
+| --- | --- |
+| How a message surely gets in | It is sent during Grok's own turn; Grok queues it and runs it next. 0 of 36 overtaken, before 10 of 17 |
+| Who decides | The ACP backend says it takes a message while the agent's own turn runs; `AgentRun` claims it by the existing `append_to_active_turn`, unchanged; the session sends it |
+| How one turn ends and the other opens | There is no second turn: the message joins the running one, which ends when every message is answered and no prompt of Grok's runs in it |
+| Stop | Ends the whole turn with its messages, as with Claude and Codex; `session/cancel` repeated for each prompt |
+| DeepSeek Harness | Unchanged: it has no turns of its own |
+
+- Why not a hand-over into a turn for the message, as suggested: it needs a new kind of dispatch and turn change in `AgentRun`. Joining exists, is what three other runtimes do, and one rule replaces two
+- Requirements: AC-022 and DEC-018. Approved by the Solution Designer within REQ-012, user informed. It replaces autobyteus-695's rule for Grok that such a message waits
+- Design sections: Intended Change, Data Contract with its validation, DS-006, Ownership, Reuse, Overlap, Interfaces, File Mapping, Removal, Testing, Design Walk, Guidance
+- Also corrected: the misplaced evidence cell in the investigation notes
+- Size and risk unchanged: `Medium` / `High`. Architecture review again, for this difference

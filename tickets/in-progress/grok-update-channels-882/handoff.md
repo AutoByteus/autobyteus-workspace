@@ -1,12 +1,12 @@
 # Handoff: Grok 2.x agent runs (autobyteus-882, second part)
 
-- Package: `grok-update-channels-882`; current revision SR-016 (requirements SR-010)
+- Package: `grok-update-channels-882`; current revision SR-017 (requirements SR-017)
 - Classification: `Architecture Design Complete`; task size `Medium`, architectural risk `High`
   (reasons: [design-spec.md](design-spec.md#task-size-and-architectural-risk))
-- Route: independent architecture review of the difference SR-015 to SR-016, `/architecture_reviewer`
+- Route: independent architecture review of the difference SR-016 to SR-017, `/architecture_reviewer`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), Task autobyteus-882
   in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
-- Approval: requirements SR-006 by the user; SR-008 and SR-010 by the Solution Designer within the direction, user informed. All in the
+- Approval: requirements SR-006 by the user; SR-008, SR-010 and SR-017 by the Solution Designer within the direction, user informed. All in the
   requirements' Document Status
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/grok-2-agent-runs-882` (no `pnpm install` yet)
 - Branch: `codex/autobyteus-882-grok-2-agent-runs`; base `origin/personal` @ `d82f742a4e`; finalization target `origin/personal`
@@ -44,9 +44,10 @@ record's SR-009 and SR-011 say where.
 
 ## For The Review
 
-AR-009 (ARCH-REV-005): the name rule of SR-015 missed goals. The revision record's SR-016 answers each point. New in the design, "Turns Grok starts itself" under Data
-Contract: the table of reasons, *One name* (a rule without a list), *What the note shows*, *A goal*; then the walk's goal rows and the testing paragraph. The effects, the hook
-and the Stop rule are as reviewed. Nothing of CR-004 is implemented yet. The plan's usage limits (SR-014) are, in the same worktree.
+AR-010 (ARCH-REV-006): a message sent while a goal runs could wait without end. The revision record's SR-017 answers each point. New in the requirements: AC-022, DEC-018. New in the design:
+under Data Contract "A message joins Grok's own turn" and "What one turn holds, and when it ends", with validation rows; DS-006; `AcpTurnPrompts` in ownership, files and tests; the removal rows; the walk.
+Names, notes and the repeated cancel are as reviewed. Nothing of CR-004 is implemented yet; a prototype with server cases is in `probes/grok-2-agent-runs/join-own-turn-prototype.patch`.
+The plan's usage limits (SR-014) are implemented, in the same worktree.
 
 ## Files
 

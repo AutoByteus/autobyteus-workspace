@@ -1,0 +1,268 @@
+# A message sent while Grok runs a turn of its own joins that turn. Prototype of SR-017 through the real AutoByteus server, 2026-12-20
+# Real Grok 1.0.116 and 2.0.25, local stand-in model, throwaway home, no account. probes/grok-2-agent-runs/join-own-turn-prototype.patch, on 908fa3303c
+# Milliseconds. >> and <<: what the session sends and gets answered. app: what the app receives. U1, U2, ...: one label per uuid within a case
+
+## 1.0.116: a command ended, the user writes while Grok reacts to it
+    22 USER sends HOLD go
+    29 >> session/prompt HOLD go
+    32    app: TURN_STARTED U1 input 
+    32    app: USER_MESSAGE U1  HOLD go
+    33 grok runs U2
+   896 grok ended U2 end_turn
+   897 << answer end_turn
+   899    app: TURN_COMPLETED U1  
+  2487 grok runs task-completed-U3
+  2490    app: TURN_STARTED U4 provider 
+  2490    app: SYSTEM_TASK_NOTIFICATION U4  Background task "<id>
+  2991 USER sends NEXT
+  3004 >> session/prompt NEXT
+  3006    app: USER_MESSAGE U4  NEXT
+  5013 grok ended task-completed-U3 end_turn
+  5013 grok runs U5
+  5298 grok ended U5 end_turn
+  5299 << answer end_turn
+  5300    app: TURN_COMPLETED U4  
+  6102 USER sends LATER
+  6106 >> session/prompt LATER
+  6108    app: TURN_STARTED U6 input 
+  6108    app: USER_MESSAGE U6  LATER
+  6109 grok runs U7
+  6370 grok ended U7 end_turn
+  6371 << answer end_turn
+  6372    app: TURN_COMPLETED U6  
+
+## 1.0.116: the same, then Stop, then another message
+    22 USER sends HOLD go
+    24 >> session/prompt HOLD go
+    25    app: TURN_STARTED U1 input 
+    25    app: USER_MESSAGE U1  HOLD go
+    25 grok runs U2
+   513 grok ended U2 end_turn
+   514 << answer end_turn
+   515    app: TURN_COMPLETED U1  
+  2380 grok runs task-completed-U3
+  2383    app: TURN_STARTED U4 provider 
+  2383    app: SYSTEM_TASK_NOTIFICATION U4  Background task "<id>
+  2885 USER sends NEXT
+  2891 >> session/prompt NEXT
+  2893    app: USER_MESSAGE U4  NEXT
+  3099 USER presses Stop
+  3100 >> session/cancel 
+  3104 grok ended task-completed-U3 cancelled
+  3105 grok runs U5
+  3105 >> session/cancel 
+  3110 grok ended U5 cancelled
+  3110 << answer cancelled
+  3115    app: TURN_INTERRUPTED U4  
+  4621 USER sends LATER
+  4628 >> session/prompt LATER
+  4631    app: TURN_STARTED U6 input 
+  4631    app: USER_MESSAGE U6  LATER
+  4632 grok runs U7
+  4909 grok ended U7 end_turn
+  4909 << answer end_turn
+  4910    app: TURN_COMPLETED U6  
+
+## 2.0.25: a command ended, the user writes while Grok reacts to it
+    23 USER sends HOLD go
+    25 >> session/prompt HOLD go
+    25    app: TURN_STARTED U1 input 
+    25    app: USER_MESSAGE U1  HOLD go
+    69 grok runs U2
+   525 grok ended U2 end_turn
+   525 << answer end_turn
+   538    app: TURN_COMPLETED U1  
+  2432 grok runs remote-turn-U3
+  2432    app: TURN_STARTED U4 provider 
+  2935 USER sends NEXT
+  2942 >> session/prompt NEXT
+  2945    app: USER_MESSAGE U4  NEXT
+  4826 grok ended task-completed-call_43#U3 end_turn
+  4827 grok runs U5
+  5000 grok ended U5 end_turn
+  5000 << answer end_turn
+  5012    app: TURN_COMPLETED U4  
+  5817 USER sends LATER
+  5819 >> session/prompt LATER
+  5820    app: TURN_STARTED U6 input 
+  5820    app: USER_MESSAGE U6  LATER
+  5836 grok runs U7
+  6005 grok ended U7 end_turn
+  6006 << answer end_turn
+  6017    app: TURN_COMPLETED U6  
+
+## 2.0.25: the same, then Stop, then another message
+    23 USER sends HOLD go
+    24 >> session/prompt HOLD go
+    25    app: TURN_STARTED U1 input 
+    25    app: USER_MESSAGE U1  HOLD go
+    72 grok runs U2
+   522 grok ended U2 end_turn
+   523 << answer end_turn
+   538    app: TURN_COMPLETED U1  
+  2408 grok runs remote-turn-U3
+  2408    app: TURN_STARTED U4 provider 
+  2909 USER sends NEXT
+  2912 >> session/prompt NEXT
+  2914    app: USER_MESSAGE U4  NEXT
+  3119 USER presses Stop
+  3119 >> session/cancel 
+  3144 grok ended task-completed-call_54#U3 cancelled
+  3145 grok runs U5
+  3145 >> session/cancel 
+  3190 grok ended U5 cancelled
+  3190 << answer cancelled
+  3195    app: TURN_INTERRUPTED U4  
+  4702 USER sends LATER
+  4743 >> session/prompt LATER
+  4744    app: TURN_STARTED U6 input 
+  4744    app: USER_MESSAGE U6  LATER
+  4757 grok runs U7
+  4941 grok ended U7 end_turn
+  4941 << answer end_turn
+  4954    app: TURN_COMPLETED U6  
+
+## 2.0.25: a goal. One message, the goal goes on, two messages, the goal goes on and completes
+    23 USER sends HOLD go
+    29 >> session/prompt HOLD go
+    47    app: TURN_STARTED U1 input 
+    47    app: USER_MESSAGE U1  HOLD go
+    82 grok runs U2
+   585 grok ended U2 end_turn
+   589 << answer end_turn
+   604 grok runs remote-turn-U3
+   619    app: TURN_COMPLETED U1  
+   619    app: TURN_STARTED U4 provider 
+   997 grok ended notifications-goal-U3 end_turn
+  1017 grok runs remote-turn-U5
+  1017    app: TURN_COMPLETED U4  
+  1017    app: TURN_STARTED U6 provider 
+  1060 USER sends FIX-1
+  1062 >> session/prompt FIX-1
+  1063    app: USER_MESSAGE U6  FIX-1
+  1375 grok ended notifications-goal-U5 end_turn
+  1375 grok runs U7
+  1733 grok ended U7 end_turn
+  1734 << answer end_turn
+  1750    app: TURN_COMPLETED U6  
+  1755 grok runs remote-turn-U8
+  1755    app: TURN_STARTED U9 provider 
+  2111 grok ended notifications-goal-U8 end_turn
+  2118 grok runs remote-turn-U10
+  2130    app: TURN_COMPLETED U9  
+  2130    app: TURN_STARTED U11 provider 
+  2465 grok ended notifications-goal-U10 end_turn
+  2471 grok runs remote-turn-U12
+  2484    app: TURN_COMPLETED U11  
+  2484    app: TURN_STARTED U13 provider 
+  2514 USER sends FIX-2
+  2515 >> session/prompt FIX-2
+  2516    app: USER_MESSAGE U13  FIX-2
+  2545 USER sends FIX-3
+  2547 >> session/prompt FIX-3
+  2548    app: USER_MESSAGE U13  FIX-3
+  2815 grok ended notifications-goal-U12 end_turn
+  2816 grok runs U14
+  3164 grok ended U14 end_turn
+  3164 << answer end_turn
+  3183 grok runs U15
+  3514 grok ended U15 end_turn
+  3516 << answer end_turn
+  3534    app: TURN_COMPLETED U13  
+  3537 grok runs remote-turn-U16
+  3537    app: TURN_STARTED U17 provider 
+  3881 grok ended notifications-goal-U16 end_turn
+  3897 grok runs remote-turn-U18
+  3907    app: TURN_COMPLETED U17  
+  3907    app: TURN_STARTED U19 provider 
+  4202 grok ended notifications-goal-U18 end_turn
+  4218    app: TURN_COMPLETED U19  
+
+## 2.0.25: a goal, two messages, Stop. Then another message: answered, and the goal goes on
+    21 USER sends HOLD go
+    23 >> session/prompt HOLD go
+    24    app: TURN_STARTED U1 input 
+    24    app: USER_MESSAGE U1  HOLD go
+    62 grok runs U2
+   478 grok ended U2 end_turn
+   478 << answer end_turn
+   495    app: TURN_COMPLETED U1  
+   495 grok runs remote-turn-U3
+   495    app: TURN_STARTED U4 provider 
+   668 grok ended notifications-goal-U3 end_turn
+   675 grok runs remote-turn-U5
+   687    app: TURN_COMPLETED U4  
+   687    app: TURN_STARTED U6 provider 
+   697 USER sends FIX-1
+   697 USER sends FIX-2
+   699 >> session/prompt FIX-2
+   700    app: USER_MESSAGE U6  FIX-2
+   700 >> session/prompt FIX-1
+   705    app: USER_MESSAGE U6  FIX-1
+   710 USER presses Stop
+   710 >> session/cancel 
+   742 grok ended notifications-goal-U5 cancelled
+   768 grok runs U7
+   769 >> session/cancel 
+   790 grok ended U7 cancelled
+   791 << answer cancelled
+   822 grok runs U8
+   822 >> session/cancel 
+   845 grok ended U8 cancelled
+   846 << answer cancelled
+   846    app: TURN_INTERRUPTED U6  
+  4849 USER sends AFTER
+  4852 >> session/prompt AFTER
+  4854    app: TURN_STARTED U9 input 
+  4854    app: USER_MESSAGE U9  AFTER
+  4872 grok runs U10
+  5041 grok ended U10 end_turn
+  5042 << answer end_turn
+  5053    app: TURN_COMPLETED U9  
+  5060 grok runs remote-turn-U11
+  5061    app: TURN_STARTED U12 provider 
+  5248 grok ended notifications-goal-U11 end_turn
+  5259 grok runs remote-turn-U13
+  5267    app: TURN_COMPLETED U12  
+  5267    app: TURN_STARTED U14 provider 
+  5432 grok ended notifications-goal-U13 end_turn
+  5439 grok runs remote-turn-U15
+  5446    app: TURN_COMPLETED U14  
+  5446    app: TURN_STARTED U16 provider 
+  5450 USER presses Stop
+  5451 >> session/cancel 
+  5487 grok ended notifications-goal-U15 cancelled
+  5488    app: TURN_INTERRUPTED U16  
+
+## 2.0.25: 36 messages at random moments of a long goal (last lines)
+ 38214 grok ended notifications-goal-U174 end_turn
+ 38214 grok runs U176
+ 38610 grok ended U176 end_turn
+ 38611 grok runs remote-turn-U177
+ 38611 << answer end_turn
+ 38635    app: TURN_COMPLETED U175  
+ 38635    app: TURN_STARTED U178 provider 
+ 39005 grok ended notifications-goal-U177 end_turn
+ 39019    app: TURN_COMPLETED U178  
+ 39031 grok runs remote-turn-U179
+ 39031    app: TURN_STARTED U180 provider 
+ 39112 USER sends ASK-35
+ 39113 >> session/prompt ASK-35
+ 39114    app: USER_MESSAGE U180  ASK-35
+ 39360 grok ended notifications-goal-U179 end_turn
+ 39360 grok runs U181
+ 39730 grok ended U181 end_turn
+ 39731 grok runs remote-turn-U182
+ 39731 << answer end_turn
+ 39751    app: TURN_COMPLETED U180  
+ 39751    app: TURN_STARTED U183 provider 
+ 40118 grok ended notifications-goal-U182 end_turn
+ 40123 grok runs remote-turn-U184
+ 40140 USER sends ASK-36
+ 40145    app: TURN_COMPLETED U183  
+ 40145    app: TURN_STARTED U185 provider 
+ 40149 >> session/prompt ASK-36
+ 40152    app: USER_MESSAGE U185  ASK-36
+ 40487 grok ended notifications-goal-U184 end_turn
+ 40488 grok runs U186
+ 40488 RESULT messages 36 Grok turns that started between sending and running [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] ms [219,345,341,353,251,226,244,196,260,324,266,247,220,219,258,273,269,323,330,311,236,219,247,313,353,388,228,396,254,351,252,357,249,310,248,348]

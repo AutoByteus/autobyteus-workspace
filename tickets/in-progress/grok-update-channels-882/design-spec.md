@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-016` (SR-014, which passed ARCH-REV-004, plus the turns Grok starts itself, corrected after ARCH-REV-005)
+- Current solution revision ID: `SR-017` (SR-016, whose name rule and notes passed ARCH-REV-006, plus: a message joins Grok's own turn)
 - Approved requirements baseline: SR-010 (approval in the requirements' Document Status)
 - This spec is the second part, Grok 2.x agent runs. The first part (channel status, Switch button) is built and merged;
   its design is this file at commit `d82f742a4e`, under `tickets/done/grok-update-channels-882/`
@@ -27,7 +27,7 @@ Paths are under `autobyteus-server-ts/src/`. `ACP/` = `agent-execution/backends/
 
 ## Task Size And Architectural Risk
 
-- Task size: `Medium`. About 23 source files in existing owners (four of them in the app) and one small new one, plus tests, fixtures and documents.
+- Task size: `Medium`. About 23 source files in existing owners (four of them in the app) and two small new ones, plus tests, fixtures and documents.
 - Architectural risk: `High`. Every Grok run starts through the changed step, on 1.x too; the shared layer also serves
   DeepSeek Harness; the tool server gets a new port; usage records get a new source. A mistake stops all Grok agents or
   miscounts tokens.
@@ -42,6 +42,7 @@ Paths are under `autobyteus-server-ts/src/`. `ACP/` = `agent-execution/backends/
 5. Usage limits ask the question the installed Grok knows.
 6. Real Grok 1.x and 2.x run AutoByteus agents in a test before the merge.
 7. The oldest accepted Grok is 1.0.48.
+8. Every turn Grok starts itself begins, shows why, and ends; a message sent meanwhile joins it and is answered next.
 
 Nothing in the run path asks which version runs; the existing version gate only gets a new number.
 
@@ -198,7 +199,7 @@ tag: after the signed-in turns, the value is compared with what `grok usage` sho
 | It runs: `_x.ai/queue/changed` `runningPromptId` | `<kind>-<uuid>` | `remote-turn-<uuid>` |
 | It ended: `turn_completed` `prompt_id` | The same | `<kind>…<uuid>`, the same uuid |
 | Its text | `runningText` in the first frame | `session/update` `user_message_chunk`, 7-50 ms later; its `params._meta.promptId` is the name of the end |
-| A command ends during the user's turn | Announced before that turn's response: handed over in one batch | Announced 35-55 ms **after** the response |
+| A command ends during the user's turn | Announced before that turn's response: handed over in one batch | Announced 35-55 ms **after** the response; a goal's next turn sometimes in the same millisecond before it |
 | The prompt the client sent | A bare uuid | A bare uuid |
 
 What starts one, and the names seen:
@@ -226,7 +227,7 @@ closes nothing. Checked on every prompt of the 28 recorded cases: each start fin
 *The note.* New optional profile hook `interpretSessionUpdate?(notification): AcpSessionEffect[]`. Grok's answers `prompt_notice` only for a text
 `user_message_chunk` whose `_meta.promptId` is one of Grok's own prompts. Every other frame gives nothing, so a user message never becomes a
 note. The session calls the hook where it already accepts a frame (in a turn, not during `session/load`'s replay), and shows the note when the
-active turn runs that prompt. The converter keeps dropping the frame itself.
+active turn runs that prompt. A note of the next prompt, announced already, is kept for its turn. The converter keeps dropping the frame itself.
 
 *What the note shows.* Grok writes these texts for its model. The note tells the user why the agent woke, so it never shows instructions to the model:
 
@@ -239,19 +240,38 @@ active turn runs that prompt. The converter keeps dropping the frame itself.
 
 Each turn of a goal has this note. No length limit: the objective is what the user or the agent set.
 
-*Which prompt an input turn follows* (`onPromptRunning`). On 2.x a message that waited is sent into the 35-55 ms gap. Grok then runs its own prompt first
-and the message after it, both before it answers our `session/prompt`. Our turn holds both, in that order; splitting it is impossible, because
-it has already started. Rule: an input turn follows the prompt Grok runs until the client's own prompt has run, however many of Grok's come first. So it
-takes the new prompt when it has none yet, or when its current one was started by the agent and has ended; it is then not completed. After that, a different prompt is pending
-for the hand-over, as today. Two consequences:
+*A message joins Grok's own turn (AR-010).* Grok takes a `session/prompt` while its own prompt runs, queues it and runs it directly after, before anything it
+would start itself. So AutoByteus sends a message into Grok's own turn at once, as it does with Claude and Codex, through the same existing dispatch `append_to_active_turn`.
+Holding the message until that turn ends, as today, is wrong: Grok starts a goal's next turn 4-7 ms later and we need 6-21 ms.
 
-- The note of Grok's own prompt is shown in this turn too, from either frame.
-- **Stop** means the whole turn. Grok cancels only the prompt that runs. When the turn is being stopped and moves on to its next prompt, the session
-  sends `session/cancel` again. Without it the message runs on, and a second Stop joins the first and does nothing.
+| Step | Who |
+| --- | --- |
+| Says whether the running turn takes a message | `AcpAgentRunBackend.inputCapabilities`, now a getter: `activeTurnAppend` is `supported` exactly while the session's active turn is the agent's own |
+| Claims the message for that turn | `AgentRun`, unchanged |
+| Sends it | `AcpAgentSession.joinTurn(turnId, prompt): boolean`. False when that turn is no longer active or is being stopped. Then nothing was sent, and the backend answers `undeliveredRetryAsStart`: the message keeps its place and goes into the next turn |
+| Shows it | `AgentRunInputRowLedger`, unchanged: in the running turn, at its forward |
 
-*A goal* makes such turns one after the other, 6-18 ms apart, until the model ends the goal. Each is its own turn. A message sent meanwhile lands in the next
-one by the rule above, and the goal goes on after it. Stop ends the goal's turn and Grok doesn't go on with the goal by itself; with a waiting message
-this needs the second `session/cancel` too. The goal itself stays open in Grok: after the next message Grok answers, it goes on. All of it seen on 2.0.25.
+While a turn runs that a message started, a further message is held until it ends, as today. If Grok then starts a turn of its own first, the message joins that one, so it
+waits for one turn at most. DeepSeek Harness has no turns of its own, so its capability stays `unsupported`.
+
+*What one turn holds, and when it ends.* One rule for both kinds of turn, in a small class of its own, `AcpTurnPrompts`:
+
+- A turn holds its messages and every prompt Grok starts itself before the last of them has run. The note of each such prompt is shown in that turn.
+- **The turn is over when every message is answered and no prompt of Grok's own runs in it.** Claude's turns end by the same rule.
+- A prompt Grok starts after the last message has run belongs to the next turn. When it is announced before that message's answer (1.x always, 2.x sometimes), it waits with its
+  note and opens its turn in the same batch, as today.
+- The turn ends with the outcome of its last answer, or as failed when one of its messages failed.
+
+This covers the case of SR-015 too: on 2.x a message sent into the 35-55 ms gap runs after Grok's own prompt, and its turn holds both.
+
+**Stop** means the whole turn, with the messages that joined it, as with Claude and Codex. Grok cancels only the prompt that runs. When the turn is being stopped and moves on to its
+next prompt, the session sends `session/cancel` again, for each of them. Without it the message runs on, and a second Stop joins the first and does nothing.
+
+*A goal* makes turns of Grok's own one after the other, 4-18 ms apart, until the model ends the goal. Each is a turn. A message joins the one that runs: Grok answers it next, then the
+goal goes on in a new turn. After Stop Grok doesn't go on by itself, but the goal stays open: after the next message Grok answers, it goes on. All of it seen on 2.0.25.
+
+*New tools of a run* still come at the next turn a message starts, because that is where the session reopens. A message that joins a turn doesn't bring them, as with Codex; the
+notice about them waits with them.
 
 ### Data Contract Validation
 
@@ -267,7 +287,10 @@ this needs the second `session/cancel` too. The goal itself stays open in Grok: 
 | UC-015, 016, model changed while stopped | Set after the open, then the effort against the new model's list | Yes |
 | UC-018, a command ends after the turn, or during it; two close together; one during Grok's own turn | 2.x: each prompt has its own uuid in all three frames, in the same order in every case (`self-started-turns-2x.txt`) | Yes |
 | UC-018, Stop of Grok's own turn | The end comes with the same uuid and `cancelled` | Yes |
-| UC-018, a message that waited | One turn: the note, Grok's reaction, the answer. The response comes after both | Yes |
+| UC-018, a message sent into the gap | One turn: the note, Grok's reaction, the answer. The response comes after both | Yes |
+| UC-018, a message during Grok's own turn, through the real server | Sent at once, answered next, the turn ends with the answer: both versions (`join-own-turn`) | Yes |
+| UC-018, 36 messages at random moments of a long goal, through the real server | No turn of Grok's came before any of them; before, 10 of 17 were overtaken (ARCH-REV-006) | Yes |
+| UC-018, a message claimed as that turn ends | `joinTurn` refuses, or Grok runs it next or after one more turn of its own; the turn stays open until the answer in each case | Yes |
 | UC-018, the same, with Stop | Cancel, then cancel again when the message's prompt runs: ended both in 4 of 4 runs, on both versions (`next-stop-twice`) | Yes |
 | UC-018, a goal: turns in a row, an empty one, a message meanwhile, Stop | Start and end share the uuid in every case (`goal*`); the walk has the steps | Yes |
 | UC-018, watched output | Its end has the form of a finished command, its text another; the note table covers it (`output`) | Yes |
@@ -290,6 +313,7 @@ path. Grok's own session files are Grok's.
 | DS-002 | Bounded local, in DS-001 | UC-017 | Grok's `tools/list` | The launcher's wait ends | `AgentToolsMcpToolListReads` |
 | DS-003 | Return/Event | UC-019 | `turn_completed` | Token record | `AcpAgentSession` (when), Grok profile (what) |
 | DS-004 | Primary | UC-020 | Usage limits read | Row or routing facts | Grok runtime strategy |
+| DS-006 | Primary | UC-018 | A message during Grok's own turn | Its answer, and the turn's end | `AcpAgentSession` (`AcpTurnPrompts`) |
 | DS-005 | Return/Event | UC-018 | `queue/changed`, `user_message_chunk`, `turn_completed` | Turn start, note, turn end | `AcpAgentSession` (turns), Grok profile (names, text) |
 
 **DS-001:** `AcpAgentRunBackendFactory -> AcpSessionLauncher.open -> [nextToolListRead taken] -> AcpAgentProcess -> session/new|load|resume with sessionMeta -> applyConfigSelection (model, then effort) -> session.awaitToolListRead -> ready`
@@ -302,6 +326,8 @@ effect stands before `prompt_completed` in the same list, so it lands in its tur
 **DS-004:** `AvailableAgentRuntimes / Agent Runtimes -> Grok strategy.readUsageLimits -> runAcpExtensionRequest([billing, account/usage]) -> the method's parser`
 
 **DS-005:** `Grok -> AcpAgentSession.onExtNotification / onSessionUpdate -> Grok prompt signals [prompt_running | prompt_notice | prompt_completed, one identity] -> AcpAgentSession turn rules -> converter -> run events`
+
+**DS-006:** `AgentRun.postUserMessage -> claimNext [append_to_active_turn, by the backend's capability] -> AcpAgentRunBackend.dispatchUserInput -> AcpAgentSession.joinTurn -> session/prompt -> Grok's queue -> answer -> AcpTurnPrompts.isOver -> turn end -> the message is completed`
 
 The wait, in full:
 
@@ -335,6 +361,11 @@ AcpAgentSession (existing, modified)
 - Holds: after, one pending wait it rejects at teardown, instead of the status map and waiter set; and `hasCallUsage`
 - Does not own: any agent's message about tools
 
+AcpTurnPrompts (ACP/session/acp-turn-prompts.ts; new, one per active turn, created by the session)
+- Decides: whether a prompt belongs to this turn or the next, and when the turn is over
+- Holds: messages sent, run and answered; the prompt that runs; the agent's next prompt with its note
+- Does not own: sending, cancelling, events, the turn's ID
+
 Grok profile and call usage (GROK/; existing, modified)
 - Decides: session meta, the model and effort options, which numbers become a record
 - After: no reading of `_x.ai/mcp/server_status`
@@ -352,6 +383,7 @@ Grok runtime strategy (RM/agent-runtimes/strategies/; existing, modified)
 | Setting a session option | `configSelection`, used by DeepSeek Harness | Reuse the hook; it gets the whole open answer |
 | The efforts and default of a Grok model | `buildReasoningSchema` (model list) | One function for both, beside it |
 | "Is there any usage?" for a period | The server's `NO_USAGE` | Reuse; the page stops deciding it itself |
+| Getting a message into a running turn | `append_to_active_turn`, used by Claude, Codex and native AutoByteus | Reuse; `AgentRun` and the input rows unchanged |
 | Turn-scoped token records | `per_turn` (Claude) | Reuse the general path, not Claude's reconciler |
 
 ## Ownership Overlap Check
@@ -361,6 +393,7 @@ Grok runtime strategy (RM/agent-runtimes/strategies/; existing, modified)
 | 1 | "The agent has its tools" | Grok message, tool server | One owner: the tool server | The Grok message is no longer read |
 | 1 | The model and the effort | Launch arguments, session options | One owner: the session options, for new and restored sessions. `--model` is ignored on a restored session, `--reasoning-effort` on 2.x | Both arguments go, and with them `model` and `reasoningEffort` of `AcpRunLaunchRequest` (only Grok read them) |
 | 1 | Turn tokens | Per call, turn total | Never both in one session: `hasCallUsage` decides in one place | - |
+| 1 | Which prompts a turn holds and when it ends | Two prompt kinds with their own end rules, and the pending prompt, in the session | One rule in `AcpTurnPrompts` | `ActivePrompt`, `PendingProviderPrompt` and `finishTurn` go |
 | 2 | Fake Grok for server tests and for the smoke script's tests | Two files, two languages of use | Separate, as today; both learn to read the tool list | - |
 | 3 | Nothing new | - | - | Settled |
 
@@ -384,6 +417,7 @@ this; a version comparison anywhere in the Grok run path.
 | `AcpAgentSessionProfile` | `newSessionMeta` → `sessionMeta`; `mcpReadiness` → `toolListReadTimeoutMs` |
 | `configSelection` | Second parameter: the open's answer instead of its `configOptions` |
 | `AcpAgentSessionProfile` | New optional `interpretSessionUpdate`; `AcpSessionEffect` as under Data Contract |
+| `AgentRunBackend.inputCapabilities` | Type unchanged. The ACP backend answers by the turn that runs; `AgentRun` already asks at each claim |
 | `AcpRunLaunchRequest` | Loses `model` and `reasoningEffort` |
 | `runAcpExtensionRequest` | One method → an ordered, non-empty list; returns the method too. One production caller |
 
@@ -395,7 +429,9 @@ this; a version comparison anywhere in the Grok run path.
 | `MCP/agent-tool-mcp-session-authority.ts`, `agent-tool-mcp-session-service.ts`, `scoped-agent-tool-mcp-session-authority.ts` | Modify | The port; run ID → session ID; drop on close (both close paths of the ledger) |
 | `MCP/agent-tools-mcp-method-dispatcher.ts`, `agent-tools-mcp-host.ts` | Modify | Record the read after a successful answer; compose |
 | `ACP/acp-agent-session-profile.ts` | Modify | The contract; `AcpMcpServerStatus`, `mcp_status`, `AcpMcpReadinessRequirement` go |
-| `ACP/session/acp-agent-session.ts` | Modify | One bounded wait; `hasCallUsage`, set when a usage effect with `reports_model_call` is applied; `applyConfigSelection` takes the open's answer. Turns Grok starts itself: which prompt an input turn follows, the note, the repeated cancel |
+| `ACP/session/acp-agent-session.ts` | Modify | One bounded wait; `hasCallUsage`, set when a usage effect with `reports_model_call` is applied; `applyConfigSelection` takes the open's answer. `joinTurn`, the note, the repeated cancel; the turn's end from `AcpTurnPrompts`. Gets smaller (484 to about 475 lines) |
+| `ACP/session/acp-turn-prompts.ts` | Create | The owner above, about 50 lines |
+| `ACP/backend/acp-agent-run-backend.ts` | Modify | The capability getter; the append dispatch. The refusal of a start during the agent's own turn stays, for the race: the message then joins that turn |
 | `ACP/session/acp-session-launcher.ts` | Modify | Take the read first; meta on new, load and resume; no model or effort in the launch |
 | `ACP/backend/acp-agent-run-backend-factory.ts`, `GROK/grok-build-agent-run-backend-factory.ts`, `agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts` | Modify | The port's type; hand it to the launcher |
 | `GROK/grok-build-session-profile.ts` | Modify | Meta, limit, model and effort options, turn total |
@@ -419,6 +455,8 @@ this; a version comparison anywhere in the Grok run path.
 
 | Item To Remove | Why | Replaced By |
 | --- | --- | --- |
+| Holding a message until Grok's own turn has ended (autobyteus-695 for ACP), its two unit tests' expectations and its text in `agent_execution.md` and `grok_build_runtime.md` | Its reason, "cannot take a message into a running turn", is not true of Grok, and a goal can hold a message without end | The message joins the turn |
+| `ActivePrompt`, `PendingProviderPrompt`, `finishTurn` in the session | Two rules for one question | `AcpTurnPrompts` |
 | Reading `_x.ai/mcp/server_status`, its file, effect, status type, map, waiters and tests | Missing on 2.x; a second source for one fact | The tool list read |
 | `ACP_MCP_SERVER_UNAVAILABLE` | Came from that message. The tool server is ours and local, so this early answer was rare; the 15 s failure covers it | `ACP_MCP_SERVER_NOT_READY` with a clearer text |
 | `--model` and `--reasoning-effort` in the launch, the two request fields, both words in the help check, the two fakes' help texts (`fake-grok-cli.mjs:11`, `agent-runtimes-fake-cli.mjs:270`, `scripts/tests/fixtures/fake-grok-acp.mjs:15`) and the documented launch line | Ignored on restored sessions, or on 2.x | The session options |
@@ -454,14 +492,19 @@ pending; a session closed while waited for; DeepSeek Harness never asks; the usa
 turn Grok started itself; `hasCallUsage` survives turns and starts false after a restore; the five cases of model and effort; a run fold of 1.x calls followed by a 2.x turn (model, runtime, cleared prompt) and of 2.x turns only;
 a Claude result still leaves the latest model and prompt alone. **Pages:** each reader of the table, for a count of 0 with tokens.
 
+**`AcpTurnPrompts` by itself:** a message answered before Grok's own prompt ended; a refused message (error answer) while Grok's prompt runs: the turn ends with that prompt, as failed; two messages;
+the next prompt announced before the last answer, with its note coming before and after that answer; a repeat of the same announcement; an agent without prompt signals (DeepSeek Harness).
+`acp-self-started-turn-input.test.ts`: the refused start joins the running turn; a later message doesn't overtake it; the turn that ended in between.
+
 **Turns Grok starts itself.** Session replays with the real frames and names of 2.x, taken from `self-started-turns-2x.txt`: after the turn; during the turn;
 two close together; stopped; a message that waited; the same with Stop (two `session/cancel`, the turn ends interrupted). **A goal:** three turns in a row, each with its note and end;
-a message sent meanwhile, after which the goal goes on; Stop alone; Stop with that message; an empty turn. **Watched output:** its note. Each ends `ready`, with the note shown once,
+a message that joins, after which the goal goes on; Stop alone; Stop with one and with two joined messages; an empty turn. **Watched output:** its note. Each ends `ready`, with the note shown once,
 the next message running, and the total of every prompt recorded. The name rule by itself: every name in both evidence files, and an invented kind (`new-kind-<uuid>`), which must work too.
 The note texts: each row of the table, also an objective of several lines. Controls: another uuid closes nothing; a `user_message_chunk` of the client's prompt
 gives no note; on 1.x the hand-over of one batch stays, and a Stop there doesn't cancel the prompt handed over. Both real Groks in the suite: the
 command after the turn, with its note, its end and a next message; a message that waited. On 2.x also a goal (the local model calls `CreateGoal`): note, end, a next message, Stop;
-and watched output with its note. The suite also fails when any turn stays open at its end, whatever its name. The fakes get the 2.x form of these frames.
+and watched output with its note. **A message during Grok's own turn, through the server:** on both versions in the middle of its reaction to a command, with and without Stop; on 2.x in the middle of
+a goal of several turns, then two messages, each answered before Grok's next own turn, and the goal goes on. Working cases: `join-own-turn-prototype.patch`. The suite also fails when any turn stays open at its end, whatever its name. The fakes get the 2.x form of these frames.
 
 **The release smoke check (REQ-016).** Today's signed-in Grok rows stay and print the version. Added: the real-Grok suite's two
 versions as rows of their own. They cost no quota.
@@ -507,7 +550,8 @@ Grok version would need another branch.
 
 ## Design Walk
 
-Walked again for SR-016, only for UC-018's turns that Grok starts itself, with frames from the real versions: seventeen cases on 2.0.25, eleven on 1.0.116.
+Walked again for SR-017, only for UC-018's turns that Grok starts itself: with frames from the real versions (seventeen cases on 2.0.25, eleven on 1.0.116), and the message during such a turn
+through the real server with a prototype of this design. The walk for SR-016 took the probe's own sending for AutoByteus's and missed that `AgentRun` holds the message (AR-010).
 The walk for SR-015 knew only background commands and so missed goals (AR-009). The one before it had called these signals proven from a recording in which
 every ID was replaced by the same `<id>`.
 
@@ -517,9 +561,12 @@ every ID was replaced by the same `<id>`.
 | Note | `user_message_chunk` for `notifications-goal-U2` → identity U2, the active prompt → `Continuing the goal: finish the job` | Shown once |
 | End, then the next one 6-18 ms later | `turn_completed notifications-goal-U2` → equal → `ready` at once; `remote-turn-U4` opens the next | Two turns |
 | Empty turn | Starts and ends as `remote-turn-U11`, no text, no total | Opens and ends, no note, no tokens |
+| A message in the middle of a goal's turn, through the server | `claimNext` → append → `joinTurn` → `session/prompt`; U5 (Grok's) ends, one message unanswered, so the turn stays; U7 (the message) runs, is answered → over; `remote-turn-U8` opens the next turn | Answered next in 36 of 36; the goal goes on |
+| Two messages in one turn | Both queued; run one after the other; the turn ends with the second answer | Pass |
+| The message arrives as the turn ends | `joinTurn` false → back to its place → the next turn, or a start Grok runs after its own prompt | Pass |
 | A message sent at the goal's start | Input turn takes U2 (Grok's), shows its note; U2 ends; takes U4 (bare uuid); response ends it; `remote-turn-U5` opens a new turn | The message is answered, the goal goes on |
 | Stop, nothing waiting | `session/cancel` → U2 ends `cancelled` → interrupted, `ready` | No further goal turn in 6.6 s |
-| Stop with that message waiting | `session/cancel` → U2 ends → U4 runs while `cancelling` → `session/cancel` again → response `cancelled` | Interrupted; no further goal turn in 6 s, 2 of 2 runs |
+| Stop with messages in the turn | `session/cancel` → U2 ends → U4 runs while `cancelling` → `session/cancel` again → answered `cancelled`; the same for a second message | Interrupted, `ready`; no further goal turn. One message on both versions, two on 2.x |
 
 The whole design, walked earlier:
 
@@ -548,6 +595,8 @@ The whole design, walked earlier:
 - `planUsage`: the parser follows the recorded answer. The fixture uses invented numbers (for example 37.5 used), never the user's. Test: weekly,
   monthly, used up with pay-as-you-go on, `partialFailure` set, each missing field, unknown period. Update the Grok row in
   `docs/modules/agent_runtimes.md`.
+- SR-017: `probes/grok-2-agent-runs/join-own-turn-prototype.patch` is a working prototype of the turn rule, the join and the server cases. It is a probe, not finished code: it lacks the 2.x note
+  (`prompt_notice`), the documentation and the changed unit tests. Change `docs/modules/agent_execution.md` (the paragraph "A runtime that cannot take a message …") and `grok_build_runtime.md` ("Held input").
 - SR-016: `probes/grok-2-agent-runs/self-started-turns.mjs` shows every case against a real Grok; its first lines name the cases. No list of name kinds in the code. Keep the `session/cancel` repeat in the session, not in the
   profile; a failed repeat must not raise an unhandled rejection. Correct `docs/modules/grok_build_runtime.md`, "Turns Grok starts itself": the names, the note, the gap,
   and the first half of its "Not covered".
