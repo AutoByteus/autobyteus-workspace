@@ -1,0 +1,34 @@
+IMP-14-desktop | cd autobyteus-web && DOTENV_CONFIG_PATH=/dev/null nice -n 10 node ./scripts/typecheck.mjs (prebuilt dependencies); pnpm -C autobyteus-web test:nuxt tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts --run --maxWorkers=1 from root; repeat web gate
+webcheckfinal 4059af41a8; marker and webcheckfinal2 3419d9633f | macOS Node 22.23.1 | 2026-12-20 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{webcheckfinal,marker,webcheckfinal2}.txt
+
+webcheckfinal
+[typecheck] Nuxt app (tsconfig.json): 60 errors, exit 2, 56.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 30.9s
+tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts(13,3): error TS2305: Module '"../../../scripts/electron-launch/appExecutable.mjs"' has no exported member 'TEST_VAULT_EDIT_LAUNCH_CONTRACT'.
+[typecheck] new test file with errors: tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts (1)
+[typecheck] production errors: 0; test-file errors: 86 in 36 files (baseline 85 in 35 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+
+marker
+ ❯ tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts (4 tests | 1 failed) 8ms
+   ✓ isolated-launch capability marker packaging > commits the marker with the current contract 1ms
+   ✓ isolated-launch capability marker packaging > ships the marker to <resources>/isolated-launch.json for every desktop target 0ms
+   ✓ isolated-launch capability marker packaging > advertises only the contract the isolated-app lifecycle uses 0ms
+ FAIL  tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts > isolated-launch capability marker packaging > is present in packaged output
+AssertionError: expected { isolatedLaunchContract: 2 } to deeply equal { isolatedLaunchContract: 1 }
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Duration  9.35s (transform 5.32s, setup 8.76s, collect 23ms, tests 8ms, environment 232ms, prepare 141ms)
+
+webcheckfinal2
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 53.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 31.9s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+Packaged output present before work: electron-dist/mac-arm64, sibling AutoByteus_personal_macos-arm64-1.5.19-beta.2.dmg, dated 2026-12-16. Not rebuilt or changed here.

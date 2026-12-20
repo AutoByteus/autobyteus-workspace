@@ -1,0 +1,197 @@
+# Implementation Handoff: Key Vault (autobyteus-779, part 2)
+
+**IR-001 · Initial implementation for independent source review. Large / High.** Source and fixtures end at `3419d9633f`. The two implementation steps are complete. This is **not** a green branch: the server test gate fails on 20 new E2E/harness diagnostics and artifact hygiene on six stale E2E imports. Both require E2E edits after review. The desktop packaging check also saw a stale 16 Dec bundle (IMP-14). No baseline changed; no release or live-key validation claimed.
+
+## Upstream Artifact Package
+
+- Ticket files: [requirements](requirements-doc.md), [investigation](investigation-notes.md), [solution history](solution-revision-record.md), [design](design-spec.md), [data contract C1–C13](data-contract.md).
+- Architecture review selected: [review](design-review-report.md), [revision record](architecture-review-revision-record.md), ARCH-REV-003 Pass for SR-029. Later decisions SR-030/031 and DEC-042 govern release and real-key handling; they supersede the earlier hold/provisioning instructions.
+- Product Design revision 20 (`915ede80`, accepted files integrated at `44d4652f`): `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/vault-settings-779/{ui-ux-spec.md,ui-copy.md}`.
+- Rework reports and triggering findings: N/A. [Implementation revision record](implementation-revision-record.md), IR-001. CRR, API-REV and DR: N/A.
+
+## Current Implementation Summary
+
+Keys replaces three provider write paths with one labelled keyring owner and selects keys per run. Sharing adds a read-only HTTPS client identity, a per-node vault choice and per-keyring overrides. Both the server and direct TS test clients use that transport. Settings, runtime launch and turn failures now use the same choice. Earlier test folders are not a runtime fallback.
+
+## Routing Classification
+
+- **Large / High confirmed**, design “Task Size And Architectural Risk.” Shared TS, server, standalone app host, web, desktop launch and presentation contract changes include persisted user data, authentication, process boundaries and network admission.
+- Route: **Code Review**; lightweight direct-route self-review N/A. No new design impact. The red E2E-only checks are downstream work, not permission to change the contract or keep old interfaces.
+
+## Reviewed Behavior Implementation Trace
+
+Paths rooted at `autobyteus-server-ts/src/` unless prefixed TS (`autobyteus-ts/src/`) or web (`autobyteus-web/`). Results below describe production code, not API/E2E acceptance.
+
+| UC | Approved behavior | Implemented path | Evidence / limits |
+| --- | --- | --- | --- |
+| 001 | One Key Vault page; no login tokens | web `pages/settings.vue` → `components/settings/vault/VaultManager.vue` → `stores/keyVaultStore.ts` → `services/keyVaultApi.ts` → `api/rest/vault/key-vault-routes.ts` → `key-vault/key-vault.ts` | IMP-03,04,07; C13 health states, no values in the list |
+| 002, 004 | Label, add, rename, replace, remove | `KeyVault` → `secret-management/keyrings/{node-keyrings,own-keyrings,keyring-index}.ts` → `entries/vault-entries.ts`; Qwen probes the pair before write; first active Gemini/search choice through its service | IMP-01,11: refused pair unchanged; no implicit selection on removal; same-tick changes invalidate cache |
+| 003 | Choose locally or follow; keep a running run's choice | `NodeKeyrings.use` → C1 or C2; `secret-management/run-keys.ts` shared across lookups, released on stop; TS `llm/api/provider-client.ts`, `llm/base.ts`, `llm/errors/refused-api-key.ts` → note refusal | IMP-01,04,06,11; live Continue matrix open |
+| 005, 006, 010 | Enable sharing; create, rename and revoke access; last use | `VaultSharingTab` → `KeyVault` → `secret-management/sharing/vault-sharing{,-file}.ts`; `node-https/`, `api/security/node-access-gate.ts`, `api/rest/vault/shared-vault-routes.ts` | IMP-06–08,11; one-time display, hash, permission for list/read only |
+| 007 | Connect/change/disconnect after verification | `NodeKeyrings` → TS `secrets/{vault-access-key,shared-vault-https,shared-vault-client}.ts` → `vault-connection-store.ts`; page refresh persists changed node name in order with choices/disconnect | IMP-06,08,11; verified socket, failed change not saved |
+| 008, 009 | Shared reads, bounded outage cache and explicit key problem | `SecretManagementService` → `NodeKeyrings` → `SharedVaultClient`; memory-only 60 s / 30 s / 24 h; TS `secrets/key-problem.ts` → `agent-execution/.../agent-turn-failures.ts`, presentation contract, history replay and web `TurnFailureSegment.vue` | IMP-01,03,06; restart and end-to-end live/history propagation need independent validation |
+| 011, 012 | Removed by DEC-032/003 | No copy-to-vault or company-vault feature | Not applicable |
+| 013 | Address-selected tests | TS `secrets/test-shared-vault.ts`, `provider-api-key-resolver.ts`, server `secret-vault-source.ts`, `test-support/test-vault/`, launcher and Electron env. Local app DB stays; C8 source is fixed. File tools deny the access file and node certificate directory, even when created later under an aliased parent | IMP-09–11 synthetic only; IMP-12/13 legacy E2E fixtures pending |
+| 014, 015 | Four runtime settings; relayed Antigravity | `credential-proxy/provider-relays/{runtime-auth-setting,provider-relay-access,provider-relay-proxy-routes}.ts` → `routeFor`, `agent-execution/backends/shared/run-provider-relay.ts`, runtime launch profiles, Codex thread reopen, Antigravity Gemini relay, `compositions/standalone-credential-proxy.ts`; web Agent Runtimes | IMP-01,03,04; address/pass instead of provider key. Real SDKs and tools open |
+| 016 | Preserve existing keys | Startup `app-data-migrations/migrations/label-saved-keys/` → `OwnKeyrings.labelSavedKeys` | C7 below, IMP-01,11 |
+| 017, 018 | Preserve single-entry consumers and other relays | `SecretManagementService` → `VaultEntries` for MCP/app/integration, existing peer handler → `resolveForUse` per call for relay | IMP-01,10; full regression downstream |
+| 019 | Others delegates to existing owners | `VaultOtherSecretsTab.vue` → `key-vault/other-secrets.ts` → application, MCP, integration services | IMP-03/04; owner refusal and reopen coverage downstream |
+| 020 | Responsive navigation and Settings layout | web `pages/settings.vue`, `composables/settings/`, shared styles, `VaultSideMenu` and adjacent Settings pages; REQ-020/021 | IMP-03,04,07,08; limitations below |
+| All | REQ-022 beta | Delivery only after merge and release gates | Open, not an implementation action |
+
+Scope Guardrail: **Yes**. Key files and areas above. No integration of the base branch, live credential handling, API/E2E authoring, deployment or release in this round.
+
+## Task Design Health Assessment Implementation Check
+
+- Larger Requirement; Duplicated Policy Or Coordination; **Refactor Needed Now**. Matched: Yes. The atomic key-and-facts writer, shared provider route decision, one launch form for key access and removal of the repeated relayed-kind list address the four specified issues. Design Impact: N/A.
+
+## Legacy / Compatibility Removal Check
+
+- No compatibility wrappers, dual readers or legacy behavior left in production. Removed old provider mutations/forms, old settings outside the migration, folder test reader, writer, CLI and edit flag. No personal files removed. Stale E2E **callers** are listed below, not supported product paths.
+- Dead code removed in touched paths; no additional off-ticket follow-up identified (existing FU-001–004 stand). Shared structures kept separate (owner, connection, shared summaries, secret values, run access). Shared principles reapplied; no principle exception.
+- Size check against `b2d014b1be` (nonempty source, excluding generated/dist/tests/tickets): no changed source >500. >220 churn reviewed: `KeyVault` commands split from request validation/probes, Others, TLS and storage; `OwnKeyrings` separated from index format/entry I/O; web `keyVaultStore` coordinates a page, with transport/types and tab rendering separate; `AboutSettingsManager.vue` shrank, mostly reindent (15+/21− ignoring whitespace).
+
+## Persisted Data Transition Check
+
+**Migration Required**, C7 and design “Migration Plan.” `20261220_label_saved_keys` follows `20261216_remove_old_model_routing_logs` in the registry and released order. Claude explicit API-key mode first, then an encrypted index over existing entries (Default, in use, original entry IDs, Qwen/Vertex facts), then settings cleanup. No Prisma migration or old-form service read. On failure startup records it, retries and without an index reports KEY_INDEX_MISSING. IMP-01/11: empty/existing entries, two Gemini modes, write failure, retries, unchanged encrypted entries. No transition deviation. C2 data stays encrypted locally; no shared values on disk. A downgrade does not see new keys or selections; a key first added in the old build after indexing is not reimported automatically. Recheck migration date/order against the integrated base before release.
+
+## Important Assumptions, Known Risks And Environment
+
+- Local macOS, Node 22.23.1. Checks used synthetic data, isolated HOME and loopback; no founder account or live vault. The committed address cutover intentionally makes the old root AGENTS/TESTING folder instructions obsolete. API/E2E and Delivery must sync testing instructions and project docs (including NA-3) under their ownership. Do **not** run the old folder commands on step 2.
+- SSR/browser, SQLite, host launch, credential transport and persistence changed together. A local render and narrow checks do not substitute for independent review, post-merge gates, live providers or release testing. No confidence score or real-system pass claimed.
+- Type gates and hygiene remain blockers to integration until the E2E owner migrates old call sites. `origin/personal` advanced; this ticket-only result does not cover its intersection. Generated untracked application SDK dist outputs are not source changes.
+
+## Test Impact Plan
+
+Written on 2026-12-20, on commit `76164b693f`, before changing code.
+
+Picked groups:
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `node-access` | secrets, credential proxy, relays, the request gate, new routes | — |
+| `llm-providers` | provider key saves leave GraphQL; Qwen address; custom provider key | 3, 5 |
+| `settings` | Settings pages, search configuration, server settings | 5 |
+| `migrations` | new migration `label-saved-keys` | 6, 9 |
+| `server-lifecycle` | startup order, listener, composition | 9 |
+| `app-runtime` | standalone host gets the proxy; constructs run owners | 1, 9 |
+| `app-config` | launch readiness follows runtime availability | 10 |
+| `runtime-management` | `auth` of C9, sign-in state, capabilities | 10 |
+| the seven `*-runtime` groups | launch forms, resume in Codex, availability | 3, 10 |
+| `agent-runs` | release of a run's keys, failed turns | 1, 4 |
+| `streaming`, `run-history`, `teams`, `orgs`, `collaboration`, `phone`, `conversation-view` | `key_problem` through each hop | 4 |
+| `stream-contracts` | strict `TURN_FAILED` schema gets an optional field | 3 |
+| `agent-tools` | web search takes key and serving config from the vault | 3 |
+| `mcp-and-tool-lists` | one secret of an MCP server saved from the Key Vault page | — |
+| `projects`, `remote-collaboration` | startup e2e; relayed nodes | 9 |
+| `ts-llm`, `ts-other` | provider clients, key resolver, shared vault client | 7 |
+| `desktop-shell`, `build-release` | isolated launcher, launch marker, root scripts | 7 |
+| `compaction`, `memory`, `restart-resume`, `computers` | the name search hits them: provider client tests, the turn failure record, live Claude runs | 4 |
+| `others` | reads the whole code base | — |
+
+Unaffected areas:
+
+- No key, run failure, startup, setting or launch is read there: `user-files`, `context-files`, `extensions`, and the
+  other groups of `TEST-CATALOG.md` not named above. The name search below found no test in them.
+
+Search: `git grep -lE "<name>" -- ':!tickets' ':!*.md' ':!*/dist/*' ':!*/generated/*'`
+
+| Name Or Owner | Tests Found |
+| --- | --- |
+| `CLAUDE_AGENT_SDK_AUTH_MODE` | 25: live Claude, computers, restart, run-events and model-routing e2e; `claude-sdk-client`, `-session-opening`, `-spawn-environment`, `relayed-launch-shapes`; two web live cases |
+| `QWEN_BASE_URL` | `qwen-configuration-lifecycle-graphql`, `autobyteus-native-output-limit-live`, `app-config`, `llm-provider-service`, `qwen-provider-config` |
+| `VERTEX_AI_SEARCH_SERVING_CONFIG` | `vertex-ai-search-strategy` |
+| `saveProviderApiKey`, `setProviderApiKey` | 8 server e2e, 2 server unit, 4 web specs, 2 browser probes |
+| `saveQwenConfiguration`, `qwenSetupStatus` | 1 server e2e, 2 server unit, 3 web specs |
+| `saveGeminiAiStudio`, `saveGeminiVertexExpress` | `provider-secret-lifecycle-graphql`, `llm-provider`, `llmProviderConfigStore` |
+| `whenRelayed`, `RELAYED_RUNTIME_KINDS` | `grok-build-launch-profile` |
+| `edit-test-vault`, `pnpm test-vault`, `selectedTestVaultPaths` | 9 server tests, `provider-api-key-resolver` (ts), 5 launcher and desktop tests |
+| `ProviderAPIKeyManager`, `WebSearchConfigurationCard` | 11 web specs |
+| `new SecretManagementService`, `openReadOnlyTestVault` | 10 server tests |
+| `clientPromise` | 12 `autobyteus-ts` tests |
+
+Coverage decisions:
+
+| Test Path Or Case | Group | Decision | Behavior / AC IDs | Reason |
+| --- | --- | --- | --- | --- |
+| `secret-vault-lifecycle`, the five integration tests that build `SecretManagementService` | `node-access`, `app-config`, `mcp-and-tool-lists` | Needs Update | REQ-018 | built from `VaultEntries` and `NodeKeyrings` |
+| `provider-secret-lifecycle-graphql`, `server-restart-secret-lifecycle`, `qwen-configuration-lifecycle-graphql` | `node-access`, `llm-providers` | Replace | REQ-001, 002 | keys are saved through `/rest/vault` |
+| the other e2e that call `saveProviderApiKey` | own groups | Needs Update | — | only their setup step |
+| `llm-provider-service`, `llm-provider` (GraphQL) | `llm-providers` | Needs Update | REQ-001 | built-in key saves and Qwen setup removed; a custom provider's new key added |
+| `claude-sdk-client`, `-session-opening`, `-spawn-environment` | `claude-runtime` | Needs Update | REQ-015 | two forms: sign-in and relay |
+| live Claude tests with `CLAUDE_AGENT_SDK_AUTH_MODE` | own groups | Needs Update | REQ-015 | `AUTOBYTEUS_CLAUDE_AUTH` |
+| `grok-build-launch-profile`, `relayed-launch-shapes` | `grok-runtime`, `node-access` | Needs Update | REQ-015 | the route decides |
+| the `clientPromise` tests | `ts-llm` | Needs Update | REQ-003 | one `provider-client.ts` |
+| `ProviderAPIKeyManager`, `WebSearchConfigurationCard`, `providerApiKey/*`, `settings.spec` | `llm-providers`, `settings` | Replace | REQ-001, 020, 021 | the Key Vault page |
+| test-vault tests, launcher tests for `--edit-test-vault` | `node-access`, `desktop-shell` | Stale / Remove (step 2) | REQ-013 | a test uses a vault address |
+| index rules, changes one after another, write failure leaves both unchanged | `node-access` | Add | AC-001, 002, 004 | `OwnKeyrings` |
+| migration: none, one, all entries, Gemini with two, the three settings, failure between steps | `migrations` | Add | AC-011 | C7 |
+| `RunKeys`: model change, compaction, refusal, late refusal, failed lookup | `node-access` | Add | AC-003 | REQ-003 |
+| refusal rule with the recorded answers of F-41 | `ts-llm` | Add | REQ-017 | C11 |
+| Codex resume: same key, other key, key to sign-in, sign-in to key, new tools during the run | `codex-runtime` | Add | REQ-015 | DEC-039 |
+| Continue after a key problem, per runtime | own groups | Add | REQ-017 | DS-007 |
+| `key_problem` live and reopened, one agent, team and Org | `streaming`, `run-history`, `stream-contracts` | Add | REQ-017 | every hop |
+| bytes on the wire, also with a wrong fingerprint; 5 s limit; 60 s, 30 s and 24 h rules | `ts-other`, `node-access` | Add (step 2) | AC-005 to 009 | C4, C6 |
+| gate cases for `vault_client`; no connection left open at close | `node-access`, `server-lifecycle` | Add (step 2) | AC-009 | NA-3 |
+| a marker value in no log, event, answer, file or process environment | `node-access` | Add | REQ-008 | security |
+| test setting on the real app data folder; the two denied paths | `node-access` | Add (step 2) | REQ-013 | C8 |
+
+### Impact updates
+
+- E2E authoring/execution stays with API/E2E after review; no baseline adjustments. Their pre-review guidance: include real-e2e-provider-capabilities.e2e.test.ts:223 (old Claude environment selection), live-e2e-harness.ts:1191 (must use providerRelay; passing no args would choose sign-in) and :1300 (getSearchConfig preflight), plus the files and exact diagnostics in IMP-02. Replace Qwen .env repair with C13 POST/PATCH failures and persistence of the previous pair across restart. The credential-proxy GitHub fixture needs createVaultOwners, service and entries.close(). Replace editable test E2E at step 2.
+- Step 2 covers the registered node TLS listener, admission decisions, transport, selection cache and synthetic sharing persistence in node-access and ts-other, plus client launcher and setup groups. No real test vault is read, converted or provisioned (SR-031).
+
+- C8 expanded the search to `git grep -nE 'testVault:|TEST_VAULT_EDIT_LAUNCH|edit-test-vault|open-test-vault|synthetic-test-vault|isolatedLaunchContract'` across tests, launch scripts and setup. **Needs Update**: `computers` unit and run-binding-deletion integration fixtures (protected test credentials directory), `desktop-shell` marker integration and environment tests (contract 1), `ts-other` resolver and shared live helpers (address). **Replace**: server E2E fixture consumers in IMP-12/13; test-vault-editing E2E now tests read-only addresses instead (API/E2E to author). **Add**: `ts-tools` workspace-path-utils missing-path symlink case, C8 denial and local provider stand-in; `node-access` page exclusivity, rename/disconnect, Qwen refusal and same-tick invalidation. Retain all other cases in the picked groups not expressly replaced or retired, including single-secret and existing relay behavior. Removed AC-010/012 not targeted; transport targets AC-005–009.
+- Selected implementation checks: IMP-01–14 below. Coverage recommendations (Continue, live/reopen, leakage across processes, release) remain independent work where not exercised in the listed checks.
+
+## Implementation checkpoints
+
+- **Keys: `deafd36340`** is the step 1 code snapshot that can still read the old folder. Provisioning real keys is a separate operator step for the Solution Designer when API/E2E asks (founder approved DEC-042, not performed by implementation). Live checks with real keys on step 2 remain **open**. Earlier isolated migration-order test repair `2435819d10`. Catalog cleanup `f5015d4289`, then style leaf `7772becce3` to break the Token Usage reciprocal dependency. Remaining step-1 test-vault dependency goes with the reader removal (IMP-12).
+- **Sharing: `da871dfc91`**, address cutover `942a2393e1`, C2 persistence and C6 invalidation `28a8486a23`, affected tests and packaged marker source `4059af41a8`, `3419d9633f`.
+- Designer SR-031, after ARCH-REV-003 (SR-029) and SR-030. Large / High, independent source review required. Delivery: one beta after the whole ticket is merged; stable only on the founder's word. Include the node update and the changed Claude auto + inherited ANTHROPIC_API_KEY (now sign-in) under "What you need to do". No merge or release during implementation.
+
+## Checks Run
+
+macOS, Node 22.23.1, 2026-12-20, isolated HOME and synthetic inputs. Initial working-tree checks are grouped at their resulting checkpoint, with their affected reruns identified in the excerpts.
+
+| Check | Revision | Scope and result | Evidence |
+| --- | --- | --- | --- |
+| IMP-01 | deafd36340 | Changed server units and migrations. Concurrent initial shards hit SQLite setup locks. Serial runs: focus2 219 passed; focus3 158 files passed / 4 skipped, two failures fixed and both rerun (focus4 59 passed). After fixture changes focus5 18 passed files and one failed, then focus6 all 5 DeepSeek cases passed. | evidence/IMP-01-unit.log |
+| IMP-02 | deafd36340 | Server typecheck **failed**: production 0, tests 859/279 vs baseline 848/275, all 11 additions in E2E/harness; API/E2E confirmed it needs reviewed handoff before editing tests. | evidence/IMP-02-typecheck.log |
+| IMP-03 | deafd36340 | Nuxt settings, catalog, guards and typecheck. Initial failures and reruns in excerpt; last provider/vault 25 passed. Web typecheck PASS, production 0, tests unchanged baseline 85/35. Icons bundle rebuilt after discovering missing menu icon; guard:web-boundary, guard:localization-boundary, audit:localization-literals, icons:check all 0. | evidence/IMP-03-web.log |
+| IMP-04 | deafd36340 | Isolated local built server + Nuxt dev, headless Chrome via playwright-core. 1512×859 and 390 wide, also 920 and Chinese. Opened Settings sections, added/saved/renamed/switched artificial keys and inspected selected runtime label, followed Open Key Vault and Back. Checked 11 adjacent pages wide/narrow for overflow. Missing narrow menu icon corrected by regeneration; checked again. | evidence/IMP-04-{two,choice,menu,linked,zh,gemini}.png (selected keys, runtime label, narrow navigation, provider link, locale, Gemini) |
+| IMP-05 | f5015d4289 | Catalog now OK after retiring empty folder. Licensing, hygiene, contract dist, tracked imports and generated GraphQL checks 0; cycles failed on test vault and Token Usage reciprocal imports, see checkpoints above. | evidence/IMP-05-guards.log |
+| IMP-06 | da871dfc91 | TS and server builds, runtime deps and sanitized smoke pass. TS secrets 7 files/42 tests (some tests since retired by C8); node gate, certificate, raw wire, wrong certificate, shutdown, timeout and SQLite. First TLS case hit test teardown timeout (42 passed, 1 failed); fixed relay socket cleanup and reran both affected files: 17 passed. AC-003,005–009. | evidence/IMP-06-sharing.log |
+| IMP-07 | da871dfc91 | Sharing Nuxt spec 12 passed. Icons current. Web typecheck PASS 0 production / 85 test errors at baseline, before desktop cutover. AC-001,005–007,020. | evidence/IMP-07-web.log |
+| IMP-08 | da871dfc91 | Two isolated built servers and Nuxt previews on loopback, Chrome 1512×859 and 390×844, see rendered check. Connect with incomplete access key, correct it, confirm read-only label, turn off, revoke, disconnect. AC-005,007,020. **Pass** for preview only. | evidence/IMP-08-{badkey,sharedmobile,off}.png: incomplete input, Default in use with no edit affordance, refused change when sharing is off |
+| IMP-09 | 942a2393e1 | Node launcher tests 55 passed; Electron server environment 19 passed. C8/AC-013, no editable mode. | evidence/IMP-09-launch.log |
+| IMP-10 | 942a2393e1 before final path fix | C8 TS/server builds and smoke **pass** at this checkpoint, TS tests 35 passed. Server focused 39/40 files, 383/384 cases; file-tool denial under a symlinked parent **failed**, fixed and rerun IMP-11. | evidence/IMP-10-address.log |
+| IMP-11 | 942a2393e1 → 28a8486a23 → 4059af41a8 | TS alias guard 9 passed; recompiled the file-tool dependency alone. Affected server rerun 23 passed including denial of both paths, timeout, C8 pinned fake server and local HTTP provider (wrong 401, selected 204). After adding Qwen refusal, sharing exclusivity, C2 rename + disconnect and C8 fixed selection: 22 passed. TLS + computer-manager integration after fixture type fixes: 11 passed. AC-001–009,013. | evidence/IMP-11-owners.log |
+| IMP-12 | 28a8486a23 | Catalog 3658 files OK, licensing, localization, web boundary and icons pass. Module check initially refused dirty tree; committed retry no new reciprocal pairs (dispositions below). Hygiene **fails** on 6 stale E2E imports; no production hit. | evidence/IMP-12-guards.log |
+| IMP-13 | 28a8486a23 → 4059af41a8 | **Server type gate FAIL** on final TS source (ran gate directly against already-built dependencies without prebuild). Initial 870 incl. two non-E2E fixture errors corrected in IMP-11. Final: 0 production errors; 868/288 vs 848/275 baseline, +20 all E2E/harness. This supersedes, does not add to, IMP-02. Exact diagnostics included. | evidence/IMP-13-typecheck.log |
+| IMP-14 | 4059af41a8 → 3419d9633f | Web gate directly against prepared types: stale marker test import failed first. Corrected marker JSON and desktop fixture; **gate rerun PASS, 0 production / 85 test errors at baseline**. Marker integration **failed** only for existing unpacked 1.5.19-beta.2 (16 Dec) advertising contract 2. Three source/resource/lifecycle assertions passed. No editing old build artifacts or weakening the check. | evidence/IMP-14-desktop.log |
+
+Commands, exercised test paths and temporary full-output locations are in the evidence excerpts. Screenshots are from macOS Chrome on 2026-12-20. Test counts overlap on purpose; do not sum them. Final type gates used the checked-in gate scripts sequentially with lower priority, no build, after shared preparation. During sustained high machine load, restricted rebuilds and reruns to affected checks (TESTING, machine load). No packaged rebuild. Base merged this round: **No**.
+
+### Module cycle dispositions (IMP-12)
+
+Ticket mode, target `origin/personal` at `4452aedf72`, merge base `b2d014b1be`, source `28a8486a23`. Later changes were tests and a JSON resource only. Seven group notes, no new reciprocal folder pairs:
+
+- Server files (409→416): runtime launchers now depend on the shared relay decision and Codex session helpers. Keep those edges: no second runtime-kind policy, pass preparation is per run, not at import time. Launch and shutdown exercised in IMP-01/06.
+- TS files (2 remaining): lazy test resolver → provider-secret-id; the opposite edge is type-only for ProviderApiKeySlot. Keep shared naming instead of duplicating the mapping. IMP-10 includes vault graph.
+- Server folder depths 1, 2 and 3: keep the key-vault/REST orchestration edges to existing secret owners, settings and credential proxy through composition (design X-8); status/event paths read RunKeys, not the underlying entries. No reciprocal owner for provider writes.
+- Web depths 2 and 3: unchanged groups. Keep shared settings localization, rendering formats and typed REST client dependencies. Token Usage styles moved to a leaf instead of introducing a pair. Re-evaluate the groups during integrated delivery.
+
+## Frontend Rendered-Result Check
+
+- Product Design revision 20 and C13. Reviewed current Settings pages, field controls, typography, spacing, focus states, confirmation dialogs, localization and icon bundle. Inspected the actual dev UI using built `dist/app.js --host 127.0.0.1 --port <free> --data-dir <tmp>` per instance plus `nuxt dev --host 127.0.0.1 --port <free> --dotenv /dev/null --no-fork` and disposable node access. Fresh Chrome contexts, no desktop user instance. Preview processes stopped, temp server data removed.
+- IMP-04: Settings slim bar/menu and Back, keys list, add/rename/select, Gemini, model list and runtime deep-link/label. Checked hierarchy, adjacent settings alignment and overflow wide/narrow, including Chinese. Regenerated the missing mobile menu icon and verified opening the menu again.
+- IMP-08: in two windows on different nodes, enabled sharing, created one-time access key, left the tab, checked incomplete retry and a successful connection over loopback HTTPS. Checked the second node could see the selected OpenAI label but not edit; first showed last use. Confirmed turning off, failed change retaining the saved credential, revoked access, disconnect confirmation and return to own switches. No marker or bearer pattern found in the four preview logs. Only non-secret views retained.
+- Limits: not a full 360×640 sweep or accessibility audit; not every refusal, offline/locked state, locale, populated Others, real failed turn, native device or packaged window was rendered. No assertion about real provider acceptance from a model list.
+
+## Downstream Coverage Hints And Executable Validation Still Required
+
+- The API/E2E engineer confirmed durable E2E edits wait for independent review and its own initial investigation. Use IMP-02,12,13 for exact stale consumers. Replace `synthetic-test-vault`, `open-test-vault`, editable/read-only vault setup with made-up address fixtures; migrate the plain computer input to `testCredentialsDir`, the DeepSeek check to C8 and the server-settings cache assertion to `buildClaudeSignInSpawnEnvironment`. Test saving Qwen by C13 POST/PATCH including a 422 and unchanged pair after restart, not old GraphQL repair. Update Claude env switches, preflight search and GitHub ownership noted in the plan. Typechecking does not find string mutations or launcher behavior. Do not raise a baseline.
+- Rerun both project typecheck commands with preparation, tracked imports and hygiene after E2E updates. Rebuild the isolated desktop from this branch in an appropriate environment, then repeat the packaged marker assertion (IMP-14) and validate the isolated test address. Current stale output is not evidence about the new build. Recheck fresh-start builds, mobile demo build, packaging and module cycles on integration.
+- Independent coverage: all retained ACs, especially local vs shared choice over restart, outage/expiry and refusal vs held runs, strict marker non-disclosure in disk/logs/events/child environments, two machines over a LAN, admitted gateway, Windows certificate ACLs, Docker published port, Others save refusals, C7 released-data upgrade/retry. For each runtime exercise Continue after missing → selected, refused → replaced, refused → other key. Cover model change/compaction, Codex concurrent app-server and real sign-in transitions, relayed Antigravity tool calls and failure replay for agent/team/Org and phone.
+- **Live checks with real keys on step 2 remain OPEN.** Only Solution Designer provisions the dedicated test node once from **`deafd36340`**, when API/E2E asks (SR-031, DEC-042). No such copy by implementation. Delivery owns REQ-022: one beta containing the whole merged ticket after all gates pass, including desktop, Docker, notes and update proof. No stable.

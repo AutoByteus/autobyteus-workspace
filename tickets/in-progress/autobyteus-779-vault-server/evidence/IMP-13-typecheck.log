@@ -1,0 +1,39 @@
+IMP-13-typecheck | cd autobyteus-server-ts && nice -n 10 node ./scripts/typecheck.mjs (no rebuild; prepared deps of IMP-10/11)
+servercheck3 28a8486a23 first attempt; servercheck4 4059af41a8 final | macOS Node 22.23.1 | 2026-12-20 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{servercheck3,servercheck4}.txt
+
+servercheck3
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.2s
+[typecheck] server tests (tsconfig.tests.json): 870 errors, exit 2, 40.3s
+tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts(130,7): error TS2353: Object literal may only specify known properties, and 'testVault' does not exist in type 'Readonly<{ docker: Pick<ComputerDocker, "exec" | "remove" | "start" | "stop" | "removeVolume" | "startContainer" | "containerExists" | "imagePresent" | "pullImage">; ... 17 more ...; idleMinutes?: number | undefined; }>'.
+tests/unit/node-access/node-https-port.test.ts(73,47): error TS2345: Argument of type 'string | NonSharedBuffer' is not assignable to parameter of type 'Buffer<ArrayBufferLike>'.
+[typecheck] production errors: 0; test-file errors: 870 in 290 files (baseline 848 in 275 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+
+servercheck4
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.6s
+[typecheck] server tests (tsconfig.tests.json): 868 errors, exit 2, 44.8s
+[typecheck] production errors: 0; test-file errors: 868 in 288 files (baseline 848 in 275 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+
+servercheck4: all 20 added diagnostics (test baselines unchanged)
+tests/e2e/applications/app-config/application-configuration.e2e.test.ts(57,42): error TS2307: Cannot find module '../../../../../test-support/test-vault/synthetic-test-vault.js' or its corresponding type declarations.
+tests/e2e/computers/computer-live.e2e.test.ts(65,39): error TS2307: Cannot find module 'autobyteus-ts/secrets/vault/open-test-vault.js' or its corresponding type declarations.
+tests/e2e/computers/plain-computer-live.e2e.test.ts(97,40): error TS2353: Object literal may only specify known properties, and 'testVault' does not exist in type 'Readonly<{ appDataDir: string; testCredentialsDir: string | null; home?: string | undefined; platform?: Platform | undefined; }>'.
+tests/e2e/computers/plain-computer-live.e2e.test.ts(104,5): error TS2353: Object literal may only specify known properties, and 'testVault' does not exist in type 'Readonly<{ docker: Pick<ComputerDocker, "exec" | "remove" | "start" | "stop" | "removeVolume" | "startContainer" | "containerExists" | "imagePresent" | "pullImage">; ... 17 more ...; idleMinutes?: number | undefined; }>'.
+tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts(69,39): error TS2307: Cannot find module 'autobyteus-ts/secrets/vault/open-test-vault.js' or its corresponding type declarations.
+tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts(194,52): error TS2345: Argument of type 'SecretVaultRepository' is not assignable to parameter of type 'VaultEntries'.
+tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts(266,18): error TS2339: Property 'close' does not exist on type 'SecretManagementService'.
+tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts(14,3): error TS2305: Module '"../../../src/llm-management/llm-providers/services/llm-provider-service.js"' has no exported member 'QWEN_CONFIGURATION_REPAIR_REQUIRED'.
+tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts(15,3): error TS2305: Module '"../../../src/llm-management/llm-providers/services/llm-provider-service.js"' has no exported member 'QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED'.
+tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts(16,3): error TS2305: Module '"../../../src/llm-management/llm-providers/services/llm-provider-service.js"' has no exported member 'QwenConfigurationError'.
+tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts(529,64): error TS2345: Argument of type '"saveQwenConfiguration"' is not assignable to parameter of type 'keyof LlmProviderService'.
+tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts(40,42): error TS2307: Cannot find module '../../../../../test-support/test-vault/synthetic-test-vault.js' or its corresponding type declarations.
+tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts(38,42): error TS2307: Cannot find module '../../../../../test-support/test-vault/synthetic-test-vault.js' or its corresponding type declarations.
+tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts(43,42): error TS2307: Cannot find module '../../../../../test-support/test-vault/synthetic-test-vault.js' or its corresponding type declarations.
+tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts(218,9): error TS2367: This comparison appears to be unintentional because the types '"application"' and '"test"' have no overlap.
+tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts(17,42): error TS2307: Cannot find module '../../../../../test-support/test-vault/synthetic-test-vault.js' or its corresponding type declarations.
+tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts(19,39): error TS2307: Cannot find module '../../../../src/secret-management/test-vault/read-only-test-vault.js' or its corresponding type declarations.
+tests/e2e/server-settings/server-settings-graphql.e2e.test.ts(23,10): error TS2724: '"../../../src/runtime-management/claude/client/claude-sdk-spawn-environment.js"' has no exported member named 'buildClaudeSdkSpawnEnvironment'. Did you mean 'buildClaudeSignInSpawnEnvironment'?
+../test-support/live-e2e/live-e2e-harness.ts(1191,32): error TS2554: Expected 0 arguments, but got 1.
+../test-support/live-e2e/live-e2e-harness.ts(1192,7): error TS2322: Type '"agentRuntime"' is not assignable to type '"llm" | "llmMetadata" | "search" | "media" | "providerRelay" | "mcpServer" | "applicationConfiguration" | "integration"'.
