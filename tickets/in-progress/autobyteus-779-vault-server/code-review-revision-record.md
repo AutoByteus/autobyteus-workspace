@@ -10,6 +10,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002, `f362e96c8e..306d6d04e7`, evidence `437ec70912`) | Fail, 9.5 | Pass, 9.95 | CR-001, CR-002, CR-003 resolved; CR-004 open Low (passed with) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3 (API-REV-001, API-F01; `893692109b`, `34402f79a1`) | Pass (CRR-002) | Design Impact | CR-005 new; CR-004 still open Low |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4 (IR-003 + IR-004, `a9d72ae6f6..c664113f97`, evidence `2c7eed4922`) | Design Impact (CRR-003) | Pass, 10 | CR-004, CR-005 resolved |
+| CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review, round 5 (API-REV-002, API-F02; evidence `492b7a0797`) | Pass (CRR-004) | Requirement Gap (prerequisite) | CR-006 new |
 
 ## Revision Entries
 
@@ -122,3 +123,28 @@ None
 - Material score or classification changes: category 10 9.5 → 10; overall 10
 - Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: a stale `RunKeys` problem relabels an unrelated `ERROR` until the next good key request (per SR-034); API-04h rerun; live step 2 (DEC-042).
+
+### CRR-005 — API-F02 failure origin: Grok 2.0 MCP readiness
+
+- Canonical review report updated: `code-review-report.md` (section at the top); probe `evidence/code-review/CRR-005-grok-mcp-probe.{mjs,log}`
+- Review entry point and round: API/E2E Failure-Origin Review, round 5
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, API-F02 (API-08h to API-08h4)
+- Relevant solution revision IDs: SR-035 (latest known)
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10 (CRR-004)
+- Current authoritative result: Requirement Gap (prerequisite), CR-006
+- What changed in the review result and why: Grok 2.0.25 sends no `_x.ai/mcp/server_status` and an empty `_x.ai/mcp_initialized` for working and failed MCP servers alike (reproduced without AutoByteus); the unchanged Grok adapter requires the per-server status, so no Grok run starts. Outside Key Vault, blocks AC-015.
+- Supported product scenario / material-premise basis changes: premise "Grok reports per-server MCP readiness through `_x.ai/mcp/server_status`" no longer holds for Grok 2.0.x.
+
+#### Prior Finding Resolution
+
+None (no open findings after CRR-004).
+
+- New or remaining finding IDs: CR-006 (prerequisite)
+- Material score or classification changes: none (failure-origin round)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: whether Grok 2.0 offers another per-server signal is not known; the probe saw none in 25 s without a prompt.

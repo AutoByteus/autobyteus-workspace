@@ -1,6 +1,43 @@
 # Code Review Report: Key Vault (autobyteus-779, part 2)
 
-## Latest Round: Implementation Review (CRR-004, round 4)
+## Latest Round: API/E2E Failure-Origin Review (CRR-005, round 5)
+
+The round 4 implementation review (CRR-004, Pass) and earlier rounds follow below.
+
+### Review Round Meta
+
+- Review Entry Point: `API/E2E Failure-Origin Review`; Current Code Review Revision ID: `CRR-005`; Current Review Round: 5; Review Scope: `N/A`; Prior Round: 4 (CRR-004, Pass); Latest Authoritative Round: 5
+- Trigger: API-REV-002 Fail (76%), API-F02 (UC-014, REQ-015, AC-015, Grok Build); E2E commits `4aed9e40e5`, `cf2bda28d2`, `08865b1917`; evidence `492b7a0797`
+- Reviewed: `api-e2e-execution-coverage-report.md` (Cases, Acceptance-Criteria Proof, API-F02), `api-e2e-revision-record.md`; evidence `API-08h` to `API-08h4`
+- Failing case: API-08h to API-08h4: `createAgentRun` fails before any prompt with `AgentCreationError` `ACP_MCP_SERVER_NOT_READY` on two offered models (including `grok-4.7`)
+- Failing command (from the root, after the server build, fresh `ISO_HOME` with only the DEC-042 0600 file): `env -i HOME="$ISO_HOME" PATH="$PATH:/usr/sbin:/sbin" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_VAULT_TOOL_E2E=grok_build pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts -t 'AC-015: a live'`
+
+### Scenario Basis
+
+- Valid supported scenario: AC-015 asks for a real Grok Build tool turn with a Key Vault key through the relay. Starting a run hands Grok the run's agent-tool MCP server at `session/new`; the run waits for that server's readiness (`grok-build-session-profile.ts:52-55`, 15 s).
+
+### Cause (Reproduced)
+
+- The readiness rule accepts only Grok's per-server notification `_x.ai/mcp/server_status` (`grok-build-mcp-readiness.ts:3-23`, `grok-build-session-profile.ts:60-63`). Recorded Grok 1.0.41 traffic sends it after `_x.ai/mcp_initialized` (`tests/fixtures/grok-acp/mcp.jsonl`, `mcp2.jsonl`).
+- Grok 2.0.25 (installed; `grok --version`: "2.0.25 (d45bc0d81417, public 1.0.116) [unified]") never sends it. A direct probe with no AutoByteus server involved (`evidence/code-review/CRR-005-grok-mcp-probe.mjs`, output in `.log` beside it): Grok completes `initialize`, `notifications/initialized` and `tools/list` against a working HTTP MCP server, then sends `_x.ai/mcp_initialized` with **empty** params and no `server_status`. For an unreachable server it sends exactly the same. So the aggregate notification cannot tell a usable server from a failed one, as API/E2E suspected, and the current readiness rule can never be met on this Grok version.
+- Not caused by this ticket: the ticket changes only comments and the relay route in `runtime-management/grok/` (`grok-build-launch-profile.ts`, `grok-build-capability.ts`); the adapter files `grok-build-mcp-readiness.ts` and `grok-build-session-profile.ts` are unchanged since autobyteus-387. The probe uses no code of this branch, so every Grok run with an MCP server fails the same way on the base commit with Grok 2.0.25, whatever its sign-in.
+- Not detectable in source review: it depends on the external CLI's newer protocol; the code matched the recorded 1.0.41 behavior.
+
+### Classification
+
+- CR-006. Ticket Scope: **prerequisite**. (1) The ticket cannot reach AC-015 for Grok while this stays: no Grok run starts. (2) The functionality is the Grok Build runtime's MCP readiness, not Key Vault. Routed as `Requirement Gap` naming a prerequisite, as `ticket-scope.md` requires; no Local Fix.
+- Also urgent beyond this ticket: with Grok 2.0.x every Grok Build run with agent tools fails to start on any build that has this adapter, including released ones.
+- Suggested prerequisite Task: "Grok Build MCP readiness on Grok 2.0.x: Grok 2.0.25 no longer sends `_x.ai/mcp/server_status`, and `_x.ai/mcp_initialized` has empty params for working and unreachable servers alike. Decide a readiness proof that holds on 1.0.41+ and 2.0.x (for example another per-server signal of 2.0, or AutoByteus's own MCP endpoint observing the session's `initialize`/`tools/list`), record new 2.0.25 fixtures, and keep the refusal for a server that is really not ready." Evidence: the probe and log above, API-08h4.
+- Other API-REV-002 results are not reviewed here (API-F01 resolved by API/E2E; Claude DEC-043 and Antigravity DEC-044 are Solution Designer decisions).
+
+### Latest Result (round 5)
+
+- Decision: `Requirement Gap` (prerequisite), CR-006; recipient `/solution_designer`. No score change (failure-origin round).
+
+---
+
+
+## Round 4: Implementation Review (CRR-004)
 
 Rounds 3 (failure origin) and 1–2 (implementation review) follow below; their findings are resolved here.
 
@@ -379,7 +416,7 @@ Round 1 (`3419d9633f`):
 
 ## Latest Authoritative Result
 
-Round 4 (CRR-004): `Pass`, 10/10, no open findings, recipient `/api_e2e_engineer` (section at the top). Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
+Round 5 (CRR-005, failure-origin): `Requirement Gap` (prerequisite, Grok 2.0 MCP readiness), CR-006, recipient `/solution_designer` (section at the top). Round 4 (CRR-004): `Pass`, 10/10, no open findings, recipient `/api_e2e_engineer` (section at the top). Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
 
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
