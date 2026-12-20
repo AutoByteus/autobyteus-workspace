@@ -21,6 +21,7 @@
 | SR-015 | Design | CRR-004, APIF-001 | CR-004 | Approved, Ready | Approved, Ready | UC-018, AC-022 | Turns Grok starts itself on 2.x: one name per prompt, the note, Stop |
 | SR-016 | Design | ARCH-REV-005 | AR-009 | Ready (SR-015, failed review) | Ready | UC-018 | The same for every kind of such turn, goals included; what a note shows |
 | SR-017 | Requirements, Design | ARCH-REV-006; user's hint at Claude | AR-010 | Ready (SR-016, failed review) | Approved, Ready | UC-018, AC-022, DEC-018 | A message joins the turn Grok started itself |
+| SR-018 | Evidence decision | CRR-007 | APIF-002, CR-006 | Approved, Ready | Approved, Ready; DEC-019's turn waits for the user | AC-017, AC-024; U-4, U-6 | Correct the signed-in check, then ask the user for one more turn |
 
 ## Revision Entries
 
@@ -256,3 +257,11 @@
 - Design sections: Intended Change, Data Contract with its validation, DS-006, Ownership, Reuse, Overlap, Interfaces, File Mapping, Removal, Testing, Design Walk, Guidance
 - Also corrected: the misplaced evidence cell in the investigation notes
 - Size and risk unchanged: `Medium` / `High`. Architecture review again, for this difference
+
+### SR-018 — The signed-in check on Grok 2.x has to say what failed
+
+- Classification: `Evidence Decision` (DEC-019). Requirements' behavior and design unchanged
+- Trigger: `code-review-report.md`, CRR-007: APIF-002 (cause unclear), CR-006 (Medium)
+- Decided now: the corrected check, proven without an account. Open with the user: one more signed-in turn. Nobody runs it before his answer
+- Correction: DEC-013 recorded the user's yes as covering a signed-in turn. He had been asked only about reading the limits. The turn of API-15c ran on that wrong record; told to the user
+- Still open after it: U-3, the scale of `usedPercent`, after the release smoke check and before the tag (DEC-016). Delivery requires marker, tool and token total at every release (REQ-016)

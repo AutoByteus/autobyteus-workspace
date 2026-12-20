@@ -1,9 +1,9 @@
 # Handoff: Grok 2.x agent runs (autobyteus-882, second part)
 
-- Package: `grok-update-channels-882`; current revision SR-017 (requirements SR-017)
-- Classification: `Architecture Design Complete`; task size `Medium`, architectural risk `High`
+- Package: `grok-update-channels-882`; current revision SR-018 (requirements' behavior SR-017)
+- Classification: `Evidence Decision`; the design is complete; task size `Medium`, architectural risk `High`
   (reasons: [design-spec.md](design-spec.md#task-size-and-architectural-risk))
-- Route: independent architecture review of the difference SR-016 to SR-017, `/architecture_reviewer`
+- Route: DEC-019, `/api_e2e_engineer`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), Task autobyteus-882
   in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Approval: requirements SR-006 by the user; SR-008, SR-010 and SR-017 by the Solution Designer within the direction, user informed. All in the
@@ -30,7 +30,7 @@ record's SR-009 and SR-011 say where.
 ## Constraints
 
 - Never touch the founder's installed tools, `~/.grok`, accounts, settings or sessions. No paid calls.
-- Signed-in Grok: the founder allowed the check (DEC-013). One small turn and reads of the limits, plan quota only, no settings changed.
+- Signed-in Grok: the founder allowed reading the limits (DEC-013). A signed-in turn before the merge needs his new yes (DEC-019).
 - The shell has a real `GROK_API_KEY`: run every real Grok under `env -i` in a throwaway home.
 - **Nothing is released from `personal`** until this part is merged and its checks passed. Then one beta for both parts (REQ-008).
 - No stored column, no migration. The Task's screenshots are private.
@@ -42,12 +42,15 @@ record's SR-009 and SR-011 say where.
 - A signed-in Grok 2.x was not run by us beyond opening a session. Open until then: does it accept an agent's instructions (U-6), and
   do recorded tokens equal its total (U-4). The signed-in check or the release smoke check shows both, before the beta.
 
-## For The Review
+## Now: evidence decision DEC-019 (SR-018)
 
-AR-010 (ARCH-REV-006): a message sent while a goal runs could wait without end. The revision record's SR-017 answers each point. New in the requirements: AC-022, DEC-018. New in the design:
-under Data Contract "A message joins Grok's own turn" and "What one turn holds, and when it ends", with validation rows; DS-006; `AcpTurnPrompts` in ownership, files and tests; the removal rows; the walk.
-Names, notes and the repeated cancel are as reviewed. Nothing of CR-004 is implemented yet; a prototype with server cases is in `probes/grok-2-agent-runs/join-own-turn-prototype.patch`.
-The plan's usage limits (SR-014) are implemented, in the same worktree.
+For API/E2E, after CRR-007. The signed-in turn of API-15c failed and can't say why (APIF-002, CR-006).
+
+1. Correct the check as CR-006 and DEC-019 say: instructions, tool call and recorded total reported separately, each also when another fails; facts without content.
+2. Prove it with the real Grok 2.0.25 and the stand-in model, with all cases of `evidence/grok-2-agent-runs/review-signed-turn-control.txt`. No account.
+3. Stop there. **No signed-in turn, and no reading of the failed session, until the Solution Designer passes on the user's yes.**
+
+The design and source are reviewed (ARCH-REV-007, CRR-006); the real-Grok suite passes 41 of 41.
 
 ## Files
 
@@ -57,4 +60,4 @@ The plan's usage limits (SR-014) are implemented, in the same worktree.
 
 ## Next
 
-Review the difference against REQ-012 and AC-022, then implementation, source review and API/E2E. Nothing is released from `personal` meanwhile (REQ-008).
+API/E2E corrects and proves the check; the Solution Designer brings the user's answer. Then the turn, source and test review, delivery. Nothing is released from `personal` meanwhile (REQ-008).
