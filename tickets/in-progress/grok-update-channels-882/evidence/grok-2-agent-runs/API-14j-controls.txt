@@ -1,0 +1,55 @@
+autobyteus-882 / API-14j / 2026-12-20 UTC, worktree root and isolated environment as API-15d-controls.txt; no live tests.
+
+5a625fef26 pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.6s
+[typecheck] server tests (tsconfig.tests.json): 846 errors, exit 2, 35.6s
+tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts(145,62): error TS2345: Argument of type '<T>(query: string, variables?: Record<string, unknown>) => Promise<T>' is not assignable to parameter of type 'Graphql'.
+[typecheck] new test file with errors: tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts (1)
+[typecheck] production errors: 0; test-file errors: 846 in 275 files (baseline 845 in 274 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+exit=1
+
+5a625fef26 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/architecture/others/tracked-imports.test.ts
+Test Files  1 passed (1)
+Tests  2 passed (2)
+Duration  3.34s (transform 84ms, setup 115ms, import 5ms, tests 2.72s, environment 0ms)
+exit=0
+
+5a625fef26 pnpm check:test-catalog
+check:test-catalog: 3664 test files in 65 groups, 718 folder lines; OK
+exit=0
+
+5a625fef26 python3 scripts/check_licensing.py
+Licensing is consistent.
+exit=0
+
+5a625fef26 python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+exit=0
+
+5a625fef26 pnpm check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 160544bea6c6755c5d4c3c3cc00d5919a6e8d6f4
+base:      d82f742a4e5769a69608786a3532fdec05cca519
+candidate: 5a625fef267fc238ea14489ca1cd9ff75c161519 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit=0
+
+7856706ec3 pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.3s
+[typecheck] server tests (tsconfig.tests.json): 845 errors, exit 2, 32.5s
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files)
+[typecheck] PASS
+exit=0
+
+7856706ec3 pnpm check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 160544bea6c6755c5d4c3c3cc00d5919a6e8d6f4
+base:      d82f742a4e5769a69608786a3532fdec05cca519
+candidate: 7856706ec33f6e003963fece7cc81f7d6c837d11 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit=0

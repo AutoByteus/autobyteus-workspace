@@ -22,3 +22,8 @@
 - Medium / High, CRR-006 handoff. APIF-001 resolved, CR-001/002/004 confirmed on both real versions. API-12i 41 passed unfiltered. Changes in 22f7e061bf, e3c241d30f, 5a5f5f731b and interim API-15b f3b87475f0: see Changes and controls in the execution report, plus the API-REV-002 and interim paths. No test removed. No production changes.
 - API-13d/e setup and scripted client failures corrected and rerun. EX-01 baseline fix under Rule 9, FU-009 withdrawn. API-13i interrupted by host sleep, 13i2 full repeat green. Gates, clean clone and unsigned desktop 16 pass.
 - **New APIF-002**. One signed-in attempt under revised DEC-016: marker mismatch. Do not retry. Plan read successful but U-3 still indistinguishable. Tool and U-4 not verified on real account. See API-15c-signed.txt and Acceptance-Criteria Proof. Fail 87%, focused failure-origin review. Return to Solution Designer before any further live work. No release.
+
+### API-REV-004 — DEC-019 local controls, awaiting user decision
+- Medium / High. SR-018 after CRR-007. Correction: DEC-013 permitted only reading limits, not API-15c. That case stays failed. APIF-002 origin remains unclear. No account or session access this round.
+- CR-006 Local Fix: 5a625fef26, 7856706ec3. Paths and evidence in the execution report API-REV-004. API-15d3: all seven requested controls plus two negatives and the ordinary first case passed against real Grok 2.0.25 with a local model. API-14j green after narrowing the query variable type. Reuse earlier unchanged coverage. No product changes.
+- Blocked 88%. API-15e Not Tested, U-4/U-6 and signed-in tool proof open pending explicit user decision via Solution Designer. U-3 remains before tag. No handoff, merge or release.

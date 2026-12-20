@@ -110,3 +110,11 @@
 |12:05:13|API-16|Completed|Pass|No checkout builds before install; unsigned Personal job only. Signing, notarization, other OS/CPU and release pipeline not tested here.|
 |12:05:13|API-15|Started||DEC-013 and SR-014 DEC-016, real login exception. Verify plan first, at most one marker turn. No raw output saved.|
 |12:07:17|API-15|Completed|Fail|APIF-002 signed-in U-6 proof fails. U-4 and tool assertions not reached; no inference about their actual values. Authorization spent. U-3 not distinguished, compare after smoke before tag per DEC-016.|
+|12:15:15|API-15d|Started||DEC-019 controls only. Prepare shared packages; no account.|
+|12:18:08|API-15d|Checkpoint|d1 6/8|2.0.25: denied writes stop as cancelled; empty model reply yielded other text. Isolate retries.|
+|12:19:35|API-15d|Checkpoint|d2 1/2|Empty retry confirmed: 3 requests, error and TURN_FAILED; tool and total still provable. Denied/cancelled confirmed.|
+|12:20:55|API-15d|Completed|Pass|d3 real Grok 2.0.25, 10 selected passed; seven controls, repeated empty, wrong ledger and existing tool case.|
+|12:21:04|API-14j|Started||Server type gate, tracked imports and project checks on 5a625fef26.|
+|12:22:24|API-14j|Checkpoint|j1 TS2345|No production errors; narrow GraphQL input to actual id variable, rerun server gate. Other guards pass.|
+|12:23:39|API-14j|Completed|Pass|j2 PASS 0 production errors, 845 baseline unchanged. No new reciprocal pairs.|
+|12:23:39|API-15e|Deferred|Not Tested|DEC-019: pending user decision via Solution Designer, no signed-in test or session inspection.|
