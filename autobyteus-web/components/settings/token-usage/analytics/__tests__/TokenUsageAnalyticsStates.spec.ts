@@ -173,6 +173,18 @@ describe('TokenUsageAnalytics controls and coherent states', () => {
     expect(storeSlot.store.fetch).toHaveBeenCalledTimes(2); // mount retry plus explicit Retry
   });
 
+  it('shows analytics when there are turn totals but no reported model calls', () => {
+    storeSlot.store = createStore({
+      result: analyticsResult({
+        selectedAggregate: aggregate({ totalTokens: 240, grossInputTokens: 200, outputTokens: 40, usageReportCount: 0 }),
+      }),
+    });
+    const view = mount(TokenUsageAnalyticsView, { global: { stubs: viewStubs } });
+    expect(view.text()).not.toContain('No tracked token usage');
+    expect(view.find('[data-test="trend"]').exists()).toBe(true);
+    expect(view.find('[data-test="breakdown"]').exists()).toBe(true);
+  });
+
   it('distinguishes unavailable, covered-empty, and populated partial states without mixing surfaces', () => {
     storeSlot.store = createStore({
       result: analyticsResult({
