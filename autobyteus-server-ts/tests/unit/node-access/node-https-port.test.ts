@@ -70,7 +70,7 @@ describe("node HTTPS handover and vault admission", () => {
       const node = net.connect(port, host);
       cleanup.push(() => { node.destroy(); client.destroy(); });
       for (const socket of [node, client]) {
-        socket.on("data", chunk => bytes.push(chunk));
+        socket.on("data", chunk => bytes.push(Buffer.from(chunk)));
         socket.on("error", () => { node.destroy(); client.destroy(); });
       }
       client.pipe(node).pipe(client);
