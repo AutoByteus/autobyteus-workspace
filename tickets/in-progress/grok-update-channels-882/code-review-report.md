@@ -1,32 +1,34 @@
 # Code Review Report — autobyteus-882
 
-This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full review (IR-003) and failed on CR-002. Round 3 rechecked the fix (IR-004) and passes. Round 1 covered part one, the merged Switch change. Round 4 is the failure-origin review of APIF-001, found by API/E2E on real Grok 2.0.25: the cause is in the design, so part two no longer passes. Round 5 reviews only the plan limits on 2.x (IR-005, SR-014): this change passes, and part two still waits for CR-004. The [revision record](code-review-revision-record.md) has all results.
+This report covers **part two**, agent runs on Grok 2.x. **Result of round 6: `Pass`.** The turns that Grok starts itself now end, show their note and take messages (IR-006, SR-017), so CR-004 is resolved in the code. The real 1.x and 2.x runs are still to come.
+
+Earlier rounds: 1, the merged Switch change; 2 and 3, the full review of part two and its fix; 4, the cause of APIF-001 in the design; 5, the plan limits. The [revision record](code-review-revision-record.md) has all results.
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review` (rounds 1 to 3 and 5); `API/E2E Failure-Origin Review` (round 4)
-- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md), SR-010
+- Review Entry Point: `Implementation Review` (rounds 1 to 3, 5 and 6); `API/E2E Failure-Origin Review` (round 4)
+- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md), SR-017
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md), as cited by the design
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
-- Design Spec Reviewed As Context: [design-spec.md](design-spec.md), SR-014
+- Design Spec Reviewed As Context: [design-spec.md](design-spec.md), SR-017
 - Supplemental Task Artifacts Reviewed As Context: `evidence/grok-2-agent-runs/` (turn totals, stop, background command, session options); [follow-ups.md](follow-ups.md)
-- Relevant Solution Revision IDs: SR-006 to SR-014
+- Relevant Solution Revision IDs: SR-006 to SR-017
 - Design Review Report Reviewed As Context: [design-review-report.md](design-review-report.md)
 - Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Relevant Architecture Review Revision IDs: ARCH-REV-001 to ARCH-REV-004
-- Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md), IR-005
+- Relevant Architecture Review Revision IDs: ARCH-REV-001 to ARCH-REV-007
+- Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md), IR-006
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
-- Relevant Implementation Revision IDs: IR-003 to IR-005
+- Relevant Implementation Revision IDs: IR-003 to IR-006
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: 5
-- Review Scope: round 5, a `Targeted Delta Review` of the plan limits only (REQ-014, UC-020, AC-025). Round 4, the origin of APIF-001 only. Round 3 was a `Targeted Delta Review` of CR-002 and CR-003; everything else is carried from the full review in CRR-002
-- Review Scope Evidence (round >1): for round 5, `d18d07e4b7..4dcbd1db93` changes one parser, one row in a document, two test files and one fixture with its README. No interface, data shape or import used elsewhere changed, and nothing in `autobyteus-server-ts` changed after `4dcbd1db93`. For round 3, `c4639074bf..3e825a0e91` changes 6 files outside the ticket: the launcher and session named in CR-002, the two comments of CR-003, one test file and its type baseline. No interface used by other modules, no data shape and no new import changed
-- Trigger: Implementation Engineer, IR-005; in round 4 API/E2E, API-REV-002, Fail
-- Prior Review Round Reviewed: CRR-004
-- Latest Authoritative Round: 5 for the plan limits; 4 for part two
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: 6
+- Review Scope: round 6, a `Full Re-Audit` of the turns in an ACP session (UC-018, AC-022, DEC-018): every structural check and the whole scorecard. Round 5, a `Targeted Delta Review` of the plan limits only (REQ-014, UC-020, AC-025). Round 4, the origin of APIF-001 only. Round 3 was a `Targeted Delta Review` of CR-002 and CR-003; everything else is carried from the full review in CRR-002
+- Review Scope Evidence (round >1): for round 6, `7e24ce3b11..a254021cdd` changes how a turn ends and takes messages, and adds to the profile's interface. Nothing in the source or tests changed after the last test run (`bb105d85a1`), except documents. The start of a run, usage records, limits and pages are unchanged and carried. For round 5, `d18d07e4b7..4dcbd1db93` changes one parser, one row in a document, two test files and one fixture with its README. No interface, data shape or import used elsewhere changed, and nothing in `autobyteus-server-ts` changed after `4dcbd1db93`. For round 3, `c4639074bf..3e825a0e91` changes 6 files outside the ticket: the launcher and session named in CR-002, the two comments of CR-003, one test file and its type baseline. No interface used by other modules, no data shape and no new import changed
+- Trigger: Implementation Engineer, IR-006; in round 5 IR-005; in round 4 API/E2E, API-REV-002, Fail
+- Prior Review Round Reviewed: CRR-005
+- Latest Authoritative Round: 6
 - Coverage reports: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
-- Failing case: APIF-001 (API-12, cases 12e and 12f): "shows a turn started by Grok when a background command ends", Grok 2.x. UC-018, AC-022
+- Failing case of round 4: APIF-001 (API-12, cases 12e and 12f): "shows a turn started by Grok when a background command ends", Grok 2.x. UC-018, AC-022
 - Command: the header of `grok-build-real-versions.e2e.test.ts` with `-t 'background command'`
 - Failure evidence: [API-12](evidence/grok-2-agent-runs/API-12-versions.txt) and my own run, [review-self-started-2x](evidence/grok-2-agent-runs/review-self-started-2x.txt)
 - Delivery Revision Record Reviewed: [delivery-revision-record.md](delivery-revision-record.md), DR-001 and DR-002, for the release hold
@@ -40,17 +42,17 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `git diff d82f742a4e 947fc06afa -- . ':!tickets'` (91 files, +1167/−426), read in full in round 2; `c4639074bf..3e825a0e91` in round 3; `d18d07e4b7..4dcbd1db93` in round 5
+- Changed implementation and behavior reviewed: `git diff d82f742a4e 947fc06afa -- . ':!tickets'` (91 files, +1167/−426), read in full in round 2; `c4639074bf..3e825a0e91` in round 3; `d18d07e4b7..4dcbd1db93` in round 5; `7e24ce3b11..a254021cdd` in round 6 (11 source files and documents, 8 test files)
 - Files / areas reviewed: tool-list reads, session authority and dispatcher; ACP launcher, session and profiles; Grok profile, usage, launch, capability and limits; DeepSeek profile; usage record; web meter and settings; smoke script; documents; every changed test and fixture
-- Explicit exclusions: real Grok, accounts and live data. The Switch code is unchanged since round 1
-- Checks I ran: in round 2, one temporary unit probe of an early end (CR-002), since removed. In round 3 none: IMP-44 and IMP-45 cover the fix. In round 5 none: IMP-48 to IMP-54 cover the change. In round 4, one temporary copy of the failing case with real Grok 2.0.25, the local model and a throwaway home, since removed. All results below are recorded ones that I read
+- Explicit exclusions: the suite with real Grok (API/E2E), accounts and live data. The Switch code is unchanged since round 1
+- Checks I ran: in round 6, one probe of failing prompts with real Grok 1.0.116 and 2.0.25, the stand-in model and throwaway homes ([result](evidence/grok-2-agent-runs/review-failing-prompts.txt)); no tests, because IMP-55 to IMP-62 cover the change. In round 2, one temporary unit probe of an early end (CR-002), since removed. In round 3 none: IMP-44 and IMP-45 cover the fix. In round 5 none: IMP-48 to IMP-54 cover the change. In round 4, one temporary copy of the failing case with real Grok 2.0.25, the local model and a throwaway home, since removed. All results below are recorded ones that I read
 
 ## Use Cases And Behavior Basis
 
 - Approved requirements basis understood: yes, UC-013 to UC-024, REQ-009 to REQ-017
-- Design spec's use cases and production paths verified against the implementation: yes, except UC-018 on 2.x (CR-004)
-- Design review report and round confirmed: ARCH-REV-003, Pass
-- Behavior-basis status: `Confirmed`. The requirement for APIF-001 is clear (AC-022); the design's premise for it is wrong
+- Design spec's use cases and production paths verified against the implementation: yes
+- Design review report and round confirmed: ARCH-REV-007, Pass
+- Behavior-basis status: `Confirmed`. AC-022 now also says that a message joins Grok's own turn (DEC-018)
 - Changed or newly discovered behavior, if any: none
 - Remaining material ambiguity, if any: none for this review. The form of the plan answer is known (SR-014); only the scale of `usedPercent` is open (U-3), with an owner and a stop before the tag
 
@@ -59,7 +61,7 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 | UC-013, 014 | Confirmed | Launcher takes the read → spawn → open with `rules` → model, then effort → wait for the run's own `tools/list` → ready. No version check | |
 | UC-015, 016 | Confirmed | The same steps for load and resume; instructions are sent again as session `_meta`. A reopen ends the old process first and takes a new read | |
 | UC-017 | Confirmed | Not read: 15 s, then the new message. Grok ends at any step of the start: at once, "stopped unexpectedly". A start that we end ourselves keeps its own reason | |
-| UC-018 | Wrong on 2.x for a turn that Grok starts itself | Its end is never recognized and its notice is missing. Tools, approvals, stop of a normal turn and compaction work (API-12) | [CR-004](#findings) |
+| UC-018 | Confirmed | Queue message → one name per prompt (its last uuid) → a turn opens → the note comes with it (1.x) or after it (2.x) → its end is recognized → the turn ends. A message sent meanwhile goes to Grok at once; the turn ends when every message is answered and no prompt of Grok's own runs. Stop cancels each prompt of the turn | [How it was checked](#structural--design-checks) |
 | UC-019 | Confirmed | Zero reports are ignored; `turn_completed` adds the total before the turn ends, unless this session already reported a call. Record, meter and settings show it without a call count | |
 | UC-020 | Confirmed | `_x.ai/billing`, then `_x.ai/account/usage` on "method not found" only, over the same connection → `parseGrokAccountUsage` → one limit for the whole runtime → Settings and Model Routing. The plan answer is read since IR-005 | |
 | UC-021 | Confirmed | Relay launch is unchanged apart from the removed model and effort arguments | |
@@ -73,6 +75,7 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 | S-1 | UC-013 to 016 | User | Grok user | Start or continue an agent | New agent, restore, changed tools | Normal | As above | The agent has its tools and instructions | REQ-009, REQ-011 | Supported Normal Scenario | Use |
 | S-2 | UC-017 | System | Grok process | Grok ends while starting | Any agent start | Edge | Process ends → pending request or wait fails → start fails | Fails at once and says that Grok stopped | REQ-010, AC-021 | Supported Explicit Edge Scenario | Use |
 | S-3 | UC-019 | User | Grok 2.x user | See the tokens of a run | Token Meter, Settings | Normal | `turn_completed` → usage record → page | Right totals, nothing counted twice | REQ-013; real 2.0.25 frames | Supported Normal Scenario | Use |
+| S-5 | UC-018 | User, system | Grok user | Goes on working while Grok reacts to a finished command or works on a goal | Message box, Stop | Normal | As UC-018 above | The turn ends; the message is answered next; Stop stops all of it | AC-022, DEC-018; 28 recorded real cases | Supported Normal Scenario | Use |
 | S-4 | UC-020 | User | Grok 2.x user with a plan | See what is left and when it resets | Settings, Model Routing | Normal | As UC-020 above | Right numbers; a used-up plan blocks Grok's models; never a guessed number | REQ-014, AC-025; signed-in read of 2.0.25 | Supported Normal Scenario | Use |
 
 ### Candidate Finding And Mechanism Gate
@@ -83,20 +86,23 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 | C-2 | Two comments still describe replaced behavior | Engineering contract: cleanup | | Misleads the next reader | Code | Promote | This ticket | CR-003, resolved |
 | C-3 | `awaitToolListRead` gives another text if Grok is already gone when it starts | S-2 | As C-1 | Only between the last option answer and the next line of code | Code | Reject as its own finding | | CR-002's fix covers it |
 | C-4 | A total that arrives after the turn would be lost | S-3 | Frame order | None: `turn_completed` comes before the prompt's answer | `turn-totals-2x`, `turn-totals-tool-2x`, `stop-2x`; API-12 counts 360 tokens once | Reject | | Not reachable |
-| C-9 | On 2.x the end of a turn that Grok starts itself is not recognized, and its notice is dropped | UC-018 | A background command ends after the turn | The run stays "running"; the next message and Stop wait | API-12; `review-self-started-2x.txt` | Promote | This ticket | CR-004 |
+| C-9 | On 2.x the end of a turn that Grok starts itself is not recognized, and its notice is dropped | UC-018 | A background command ends after the turn | The run stays "running"; the next message and Stop wait | API-12; `review-self-started-2x.txt` | Promote | This ticket | CR-004, resolved |
 | C-5 | A reused read could be answered by an old Grok | S-1 | Reopen after a failed one | The old process has ended before the new read is taken; its 2.x service ends with it | `AcpSessionLauncher.end`; ARCH-REV-003 | Reject | | AC-021 still checks the service on real Grok |
 | C-6 | The price step is chosen from a whole turn's input | S-3 | A long turn | The estimate can be too high | Code | Already recorded | Follow-up | FU-004 |
 | C-7 | Settings could say "no usage" for a 2.x-only period | S-3 | Only 2.x used | None: the server's rule needs zero reports and zero tokens | `token-usage-analytics-aggregation-policy.ts:21` | Reject | | Correct |
 | C-8 | A failed Grok suite could be overwritten by a later result in the smoke script | UC-024 | The suite fails | None: an error is only replaced by another error | `release_smoke.py`, `main()` | Reject | | Correct |
 | C-10 | The plan's percentage could run to 1 instead of 100 | S-4 | A plan with some use | About 99% left would show for a used-up plan | Only 0 was seen; U-3 | Already recorded | This ticket | Owned by DEC-016: compared with the text of `grok usage` before the tag. The code follows the design |
 | C-11 | At 99.5% used the page shows 0% left, but the models stay open | S-4 | A nearly used-up plan | Intended: the display rounds down, blocking uses the exact value | `agent_runtimes.md`; same rule for every runtime | Reject | | Correct |
-| C-12 | The titles of the four monthly cases print their values in the wrong place | Engineering contract: a test's name says what it proves | | "monthly plan at 99.5% 0 used": a failing case is hard to read | IMP-48 | Promote | This ticket | CR-005 |
+| C-12 | The titles of the four monthly cases print their values in the wrong place | Engineering contract: a test's name says what it proves | | "monthly plan at 99.5% 0 used": a failing case is hard to read | IMP-48 | Promote | This ticket | CR-005, resolved |
+| C-13 | If a failed prompt sent no end, the next message in the same turn would not be noticed, and Stop would miss it | S-5 | The model refuses one of two waiting messages | None: a failed prompt sends its end too, with the right name | My probe on both versions | Reject | | Not reachable |
+| C-14 | Grok's reaction and the answer to a joined message could run together into one text | S-5 | A message joins | None: the token report at the end of each prompt closes the text | `acp-session-update-converter.ts`, `usage` | Reject | | Correct |
+| C-15 | A turn of Grok's own that fails is shown as completed, without a reason | S-5 | The model refuses, or the plan is used up | The user sees the note and then nothing | My probe; the same code before this ticket | Promote | Follow-up | FU-008. The same on 1.x before this ticket |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | UC-018 on 2.x: a turn that Grok starts itself never ends. UC-020 on 2.x is right (round 5) | CR-004 |
+| Runtime correctness | 1 | Pass | UC-018 follows the design on both versions; see round 6 below | None |
 | Approved behavior-defining artifacts | 1 | Pass | The 15 s message matches the design; no new UI | None |
 | Data contract followed | 2 | Pass | `grok_acp_turn`: `per_turn`, gross input, no call, no prompt size. Matches the real 2.x numbers | None |
 | Persisted-data decision followed | 2 | Pass | No migration, as decided | None |
@@ -105,29 +111,31 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 | Data-flow spine preserved | 3 | Pass | DS-001 and DS-002 as designed | None |
 | Off-spine concern clarity | 3 | Pass | The read tracker only records; it decides nothing | None |
 | Task design health assessment preserved | 4 | Pass | The readiness messages, their types and the waiter list are gone | None |
-| Ownership boundaries | 4 | Pass | The tool server owns the read, the session the wait and its timer, the profile the limit | None |
+| Ownership boundaries | 4 | Pass | The tool server owns the read, the session the wait and its timer, the profile the limit. Grok's names and texts stay in the Grok profile; `AcpTurnPrompts` decides what a turn holds; the session sends and cancels | None |
 | Existing capability reuse | 4 | Pass | Uses the existing option step and run-session authority | None |
-| Repeated coordination ownership | 4 | Pass | One place waits, for new, restore and reopen | None |
+| Repeated coordination ownership | 4 | Pass | One place waits, for new, restore and reopen. One rule ends turns of both kinds | None |
 | No unjustified duplication | 4 | Pass | None found | None |
 | Empty indirection | 4 | Pass | None found | None |
 | Authoritative Boundary Rule | 4 | Pass | The launcher uses the run-scoped port, not the host's tracker | None |
-| Dependency graph | 5 | Pass | IMP-36: 0 new reciprocal pairs; the file group shrinks from 410 to 409 | None; see the note below |
+| Dependency graph | 5 | Pass | IMP-36 and IMP-62: 0 new reciprocal pairs; the file group stays at 410 | None; see the note below |
 | Visible dependencies | 5 | Pass | The tracker is passed in at the host | None |
 | API boundary clarity | 6 | Pass | `nextToolListRead(runId)`; ordered limit methods | None |
 | Separation of concerns | 7 | Pass | Each file keeps one owner | None |
 | File placement | 7 | Pass | One new source file, beside the dispatcher | None |
 | Layout judgment | 7 | Pass | Unchanged | None |
 | Naming | 8 | Pass | `sessionMeta`, `toolListReadTimeoutMs`, `grok-build-usage.ts` say what they are | None |
-| Patch-on-patch control | 9 | Pass | The old wait was replaced, not wrapped | None |
-| Test scenarios and assertions | 11 | Pass | Early, late and missing reads, scope, reopen, mixed usage, Claude and DeepSeek controls. Early ends at each step and a deliberate stop, with a run that failed before the fix (IMP-44) | None |
+| Patch-on-patch control | 9 | Pass | The old wait and the two old rules for a turn's end were replaced, not wrapped | None |
+| Test scenarios and assertions | 11 | Pass | Early, late and missing reads, scope, reopen, mixed usage, Claude and DeepSeek controls. Early ends at each step and a deliberate stop, with a run that failed before the fix (IMP-44). Turns of Grok's own: see round 6 | None |
 | Fixtures and structure | 11 | Pass | Both fakes read the real tool list; the 2.x turn is cut from a real one | None |
 | No stale or compatibility tests | 11 | Pass | `FAKE_ACP_REPORT_MCP_READY` is gone from all code | None |
 | Plan: tests outside picked groups | 11 | Pass | None found | None |
-| Plan: added, moved or renamed tests | 11 | Pass | One new test file, in the `grok-runtime` folder | None |
+| Plan: added, moved or renamed tests | 11 | Pass | One new test file in round 2 and three in round 6, in the folders of their groups | None |
 | Plan: catalog | 11 | Pass | IMP-35: 3,661 files, OK. `TESTING.md` and catalog text belong to API/E2E (AC-029) | None |
 | API/E2E readiness | 11 | Pass | Safe to run: the suite refuses inherited `GROK_*` and `XAI_*` settings | None |
 
 **IMP-36, the four new edges.** Accepted: launcher → session authority is a type, in the same direction as the factory. Grok profile → launch profile carries the one effort rule (AR-008). The other two come from renaming the usage file.
+
+**IMP-62, two more edges.** Accepted: the session uses `AcpTurnPrompts`, which was taken out of it, and that class uses one type of the profile contract. Nothing points back.
 
 **Open points of round 1.** P-1 (clean environment is checked), P-2 (before the fix, 1.0.116 passes and 2.0.25 fails) and P-3 (no build output in the commit) are done.
 
@@ -149,6 +157,21 @@ This report covers **part two**, agent runs on Grok 2.x. Round 2 was the full re
 - The Test Impact Plan names the two changed test files; nothing outside it was touched.
 - `origin/personal` has moved on, but none of its changed files touch this parser, Grok, the service that reads the limits or `agent_runtimes.md`.
 
+**Round 6, the turns Grok starts itself.**
+
+| Design rule | Code | Test |
+| --- | --- | --- |
+| One name per prompt: the uuid it ends with, else the whole name | `grok-build-prompt-signals.ts`, `identity`. The session still compares for equality | All known kinds and an invented one; another end closes nothing |
+| The note is shown once, in its turn, without instructions to the model | `noticeText`, `takeNotice`. A user's own message never becomes a note | Each kind of text; note before and after the hand-over; echo of a user message |
+| A message joins Grok's own turn | Capability by the running turn → `joinTurn` → `session/prompt` | Two messages keep their order; goal goes on afterwards |
+| It isn't lost when the turn ends or starts at that moment | `undeliveredRetryAsStart` on both ways; a second check directly before sending | Turn starts before and during the send (red in IMP-57b), turn ends before it |
+| A turn ends when all messages are answered and no prompt of Grok's own runs | `AcpTurnPrompts.isOver`, for both kinds of turn | Answered early, refused, two messages, agent without such signals |
+| Stop covers the whole turn | `session/cancel` again for each next prompt of the turn, not for the next turn | 0, 1 and 2 joined messages; 1.x hand-over is not cancelled |
+
+- The three gaps the architecture review found in the prototype are closed, each with a test.
+- Recorded checks: 284 server tests in 21 files pass (IMP-58), and 22 limits tests (IMP-56); 0 production type errors, baselines unchanged (IMP-59, IMP-60); catalog, licenses and file hygiene OK (IMP-61).
+- The end-to-end suites still expect that a message waits. API/E2E changes them, as the handoff says. Nothing here has run against the real server yet.
+
 ## Source File Size And Structure Audit
 
 No changed source file is over 500 non-empty lines, and no change is over 220 lines. The largest:
@@ -157,7 +180,10 @@ No changed source file is over 500 non-empty lines, and no change is over 220 li
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `tokenUsageMeterStore.ts` | 460 | +5/−4 | Pass | Pass | Pass | Pass | None | None |
 | `TokenUsageMeterPanel.vue` | 457 | +4/−2 | Pass | Pass | Pass | Pass | None | None |
-| `acp-agent-session.ts` | 442 | +30/−39 | Pass | Pass | Pass | Pass | None | None |
+| `acp-agent-session.ts` | 435 | +69/−75 in round 6 | Pass | Pass | Pass | Pass | None | None |
+| `agent-run-input-admission-state.ts` | 486 | comments only | Pass | Pass | Pass | Pass | None | None |
+| `acp-agent-run-backend.ts` | 286 | +45/−17 in round 6 | Pass | Pass | Pass | Pass | None | None |
+| `acp-turn-prompts.ts` (new) | 67 | +77/−0 | Pass | Pass | Pass | Pass | None | None |
 | `agent-run-token-usage.ts` | 391 | +5/−0 | Pass | Pass | Pass | Pass | None | None |
 | `release_smoke.py` | 353 | +65/−6 | Pass | Pass | Pass | Pass | None | None |
 | `acp-session-launcher.ts` | 225 | +24/−20 | Pass | Pass | Pass | Pass | None | None |
@@ -169,25 +195,25 @@ No changed source file is over 500 non-empty lines, and no change is over 220 li
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | Both Grok lines use one path |
 | No legacy old-behavior retention in changed scope | Pass | `_x.ai/billing` first is the approved 1.x method, not a leftover |
-| Dead code removed in the touched files and modules | Pass | `grok-build-mcp-readiness.ts` and its types are deleted |
+| Dead code removed in the touched files and modules | Pass | `grok-build-mcp-readiness.ts` and its types are deleted; in round 6 `ActivePrompt`, `PendingProviderPrompt`, `finishTurn` and the rule that a message waits, also in comments and documents (AR-011) |
 
 Dead / Obsolete / Legacy Items Requiring Removal: None.
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`, done for the server documents
-- Why: start, usage and limits changed. `grok_build_runtime.md`, `agent_tools_mcp_server.md`, `token_usage.md` and `agent_runtimes.md` match the code
+- Why: start, usage and limits changed. `grok_build_runtime.md`, `agent_tools_mcp_server.md`, `token_usage.md`, `agent_runtimes.md`, `agent_execution.md` and `skill_update_notices.md` match the code
 - Files or areas likely affected: `TESTING.md` and the catalog (API/E2E), `RELEASE.md` (Delivery)
 
 ## Additional Material Premise Validation
 
-None beyond the gate above. The design's premises were checked in ARCH-REV-003.
+None beyond the gate above. The design's premises were checked in ARCH-REV-003 and ARCH-REV-007.
 
 ## Review Scorecard (Mandatory)
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-004 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | |
@@ -197,43 +223,27 @@ None beyond the gate above. The design's premises were checked in ARCH-REV-003.
 | 8 | `Naming Quality And Local Readability` | 10 | |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | |
 | 10 | `Cleanup Completeness` | 10 | |
-| 11 | `Tests And API/E2E Readiness` | 9.5 | CR-005 |
+| 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Pass bar 9.2 in every category. Overall 9.7. The table is for part two as a whole. The plan limits alone (round 5) have 10 in every category except 11, which has 9.5 (CR-005): overall 10, rounded, and Pass.
+Pass bar 9.2 in every category. Overall 10. All categories were scored again in round 6 for the changed turn path; category 1 rises because CR-004 is resolved, category 11 because CR-005 is.
 
 ## Findings
 
-### CR-005 — `Low`, category 11: four test titles print their values in the wrong place
+No open finding lowers a score. CR-001 stays open until the real runs pass.
 
-- Protects: the testing rule that a test's name says what it proves. Candidate C-12
-- `usage-limit-parsers.test.ts`, the monthly cases: the title `monthly plan at %s%% used, …` prints "monthly plan at 99.5% 0 used, …" (IMP-48). The assertions are right
-- Required action: let the title name the values, for example "monthly plan, 99.5 used, 0 left". It doesn't block; do it with the next change to this ticket's tests
-- Classification and owner: `Local Fix`, Implementation Engineer
+### CR-004 (`High`) — resolved in the code
 
-### CR-004 — `High`, category 1: on Grok 2.x a turn that Grok starts itself never ends
+On Grok 2.x a turn that Grok started itself never ended, and its note was missing ([details in round 4](code-review-revision-record.md), [frames](evidence/grok-2-agent-runs/review-self-started-2x.txt)).
 
-- Protects: UC-018, REQ-012, AC-022 ("the self-started turn [is] shown as on 1.x"). Candidate C-9, APIF-001
-- **What the user sees:** a background command ends and Grok answers, but the run stays "running". The next message is accepted and waits. **Stop** doesn't end the turn, and ending the run hangs. The only way out in the code is the five-minute idle limit, which fails the run. The note "Background task … completed", shown on 1.x, is missing too
-- **Cause of the missing end:** 2.x names this prompt differently at its start and at its end. The end is accepted only when both names are equal (`acp-agent-session.ts`, `onPromptCompleted`), and `grok-build-prompt-signals.ts` passes both on unchanged
+- **End:** the Grok profile now gives each prompt one name, the uuid that both its start and its end carry. The shared session still compares for equality.
+- **Note:** it is taken from its own message and shown once, in the right turn.
+- **A command that ends during the user's turn:** the next turn waits with its note, or, when a message is sent into the gap, the turn holds both.
+- Two of the three decisions I asked for in round 4 went further than my finding: goals also start turns (AR-009), and a waiting message could be overtaken again and again (AR-010). Both are covered.
+- Still to prove on real 1.x and 2.x by API/E2E: APIF-001 and the new cases.
 
-  | | Start, `runningPromptId` | End, `prompt_id` |
-  | --- | --- | --- |
-  | 1.x | `task-completed-<task>` | the same |
-  | 2.x | `remote-turn-<uuid>` | `task-completed-<tool call>#<the same uuid>` |
+### CR-005 (`Low`) — resolved
 
-  It is the same when the user stops the turn: the end says `cancelled`, again with the second name. A user's own prompt has equal names on both versions
-- **Cause of the missing note:** 1.x sends its text as `runningText` with the start. 2.x sends none there. The same text follows about 10 ms later as a `user_message_chunk`, marked `hideFromScrollback`, which the shared converter drops
-- **The hanging Stop is a result, not a second defect:** it waits for the end that was not recognized
-- **Origin:** the design. It left the prompt signals alone as "proven on 2.x" (`design-spec.md:54-55`), and the investigation says the turn is "announced as on 1.x" and that the extra user message frame is ignored (`investigation-notes.md:91`). Neither holds. The implementation did what the design says. The test is right
-- **Not from this ticket's new code:** the signals work on 1.x and are unchanged; 2.x only became reachable now. It still belongs here, because AC-022 does
-- Required action, for the design:
-  1. Decide in the Grok signals how the two names are matched. The shared uuid is the only link seen. Keep the equality check in the shared session, so an unrelated end closes nothing
-  2. Decide how the note reaches the turn. Its text now comes in a standard message after the turn has started, so the shared session or its profile needs a path for it. It must not turn every user message frame into a note
-  3. Cover the order when the command ends while the user's turn still runs: the next turn is then held back until that turn has ended, and the note may arrive before it opens
-- Tests needed: the two names matching, a different uuid not matching, a stopped turn, the note shown once, the next message running afterwards; a 2.x replay recording with the real names; the real pair again. Two commands that end close together have not been seen on 2.x
-- Classification and owner: `Design Impact`, Solution Designer. The name match alone would be a small local fix; the note needs a new path in the shared ACP layer, which the approved design rules out
-
-**Earlier review gap, mine.** `background-command-2x.txt` already showed the end's name with a `#`, the queue message without its content, and the reminder text in a user message frame. In round 2 I checked only the order of the frames and confirmed UC-018. I should have asked for the missing queue content, because the session compares the names. That the two names differ was not visible in the recorded files.
+The four titles now read "monthly plan with 99.5 percent used and pay-as-you-go enabled" (IMP-56).
 
 ### CR-002 (`High`) — resolved
 
@@ -255,32 +265,31 @@ Agents now start on real 1.x and 2.x (API-12). CR-001 closes when the other part
 
 ## Follow-ups
 
-- Follow-ups this review added: None
+- Follow-ups this review added: FU-008, a turn of Grok's own that fails is shown as completed. Not urgent
 
 ## Classification
 
-- Plan limits (round 5): none, `Pass`
-- Part two (CR-004): `Design Impact`
+None, `Pass`.
 
 ## Recommended Recipient
 
-- Plan limits (round 5): `/api_e2e_engineer`, and `/implementation_engineer` for information
-- CR-004 (round 4): `/solution_designer`, already sent. After the design change: architecture review, implementation, source review, then API/E2E.
+`/api_e2e_engineer`, and `/implementation_engineer` for information.
 
 ## Residual Risks
 
-- The full real 1.x and 2.x suite has not passed in one run yet; API/E2E repeats it after the fix.
-- A signed-in 2.x was never seen taking instructions or reporting tokens (U-4, U-6).
-- The scale of the plan's `usedPercent` is not proven, because the plan was unused when it was read (U-3). A monthly plan, a used-up plan and a partial answer were never seen either; their names come from the program.
+- Nothing of this fix has run through the real server with a real Grok yet. The architecture review's stress run used a prototype, not this code.
+- A later Grok could name the start and the end of a prompt without a common uuid. Then the turn would hang again; the real suite must fail when any turn stays open.
+- A goal created by a signed-in model, its instructions and its token numbers were never seen (U-4, U-6).
+- The scale of the plan's `usedPercent` is not proven (U-3). A monthly plan, a used-up plan and a partial answer were never seen either.
+- While a long goal runs and messages only join, a run gets no new tools. The design accepts that; Codex is the same.
 
 ## Latest Authoritative Result
 
-- Review Decision for the plan limits (IR-005, round 5): `Pass`
-- Review Decision for part two: still `Fail`, because of CR-004 (round 4)
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`, round 6
 - Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass` for the plan limits. `Fail` for CR-004: the design's premise that the prompt signals are proven on 2.x is wrong
-- Score: overall `9.7`; category 1 `7` (CR-004), category 11 `9.5` (CR-005), all others `10`
-- Failure Origin of CR-004: the design, with an earlier review gap
-- Recommended Recipient: `/api_e2e_engineer` for the plan limits
-- Notes: the hold on every release from `personal` (SR-012) stays. This review authorizes no merge, release or deployment
+- Material-Premise Gate: `Pass`. The wrong premise of round 4 is corrected in SR-015 to SR-017
+- Score: overall `10`, every category `10`
+- Failure Origin: N/A in this round
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: CR-001 closes only with the real 1.x and 2.x runs. The hold on every release from `personal` (SR-012) stays. This review authorizes no merge, release or deployment

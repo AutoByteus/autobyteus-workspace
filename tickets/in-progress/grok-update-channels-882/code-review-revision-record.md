@@ -9,6 +9,7 @@
 | CRR-003 | [code-review-report.md](code-review-report.md) | Implementation Review, recheck of the fix in IR-004 | Fail | Pass | CR-001, CR-002, CR-003 |
 | CRR-004 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review of APIF-001 | Pass | Fail | CR-004, CR-001 |
 | CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review of the plan limits only, IR-005 | Fail (part two) | Pass for the plan limits; part two stays Fail | CR-005, CR-004, CR-001 |
+| CRR-006 | [code-review-report.md](code-review-report.md) | Implementation Review of the turns Grok starts itself, IR-006 | Fail (part two) | Pass | CR-004, CR-005, CR-001 |
 
 ## Revision Entries
 
@@ -152,3 +153,32 @@
 - Material score or classification changes: category 11 from 10 to 9.5
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the scale of `usedPercent` (U-3), to be proven before the tag; no monthly, used-up or partial answer was ever seen
+
+### CRR-006 — Grok's own turns end and take messages; part two passes source review
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 6
+- Review scope: `Full Re-Audit` of the turns in an ACP session, `7e24ce3b11..a254021cdd`; the rest of part two is unchanged and carried
+- Triggering role, report path, and finding or case IDs: Implementation Engineer; [implementation-handoff.md](implementation-handoff.md), IR-006; CR-004, CR-005, APIF-001
+- Relevant solution revision IDs: SR-015 to SR-017
+- Relevant architecture-review revision IDs: ARCH-REV-005 to ARCH-REV-007
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` for part two (CRR-004); `Pass` for the plan limits (CRR-005)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: start, note and end of a prompt now share one name; a message joins Grok's own turn; one rule ends every turn; Stop covers the whole turn
+- Supported product scenario / material-premise basis changes: AC-022 and DEC-018 now say that a message joins such a turn, also during a goal
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open with part two | Open until the real 1.x and 2.x runs pass | API-REV-002 | Source review can't close it |
+| CR-004 | Open | Resolved in the code; API/E2E repeats APIF-001 | SR-015 to SR-017, IR-006 | Code of the Grok signals, session and `AcpTurnPrompts`; IMP-57, IMP-57b, IMP-58; my probe of failing prompts |
+| CR-005 | Open | Resolved | IR-006 | IMP-56 |
+
+- New or remaining finding IDs: CR-001. Follow-up FU-008
+- Material score or classification changes: category 1 from 7 to 10, category 11 from 9.5 to 10; overall 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: no real Grok has run on this code; signed-in instructions, token numbers and the scale of the plan limits are not proven
