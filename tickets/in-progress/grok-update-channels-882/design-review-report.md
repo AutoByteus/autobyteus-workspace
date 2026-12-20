@@ -8,19 +8,20 @@ under `autobyteus-server-ts/src/`.
 - Upstream Requirements Doc: `requirements-doc.md` (SR-010)
 - Upstream Investigation Notes: `investigation-notes.md`, sections Grok 2.x Agent Runs, The Official SDK
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-011), commit `03395ea0e8`
+- Reviewed Design Spec: `design-spec.md` (SR-014), commit `5e26a184d5`. Round 4 reviews only the difference to SR-011: the plan's usage limits on 2.x. Everything else below stands from rounds 1 to 3
 - Supplemental Task Artifacts Reviewed: `handoff.md`, `follow-ups.md`, `probes/grok-2-agent-runs/`, `evidence/grok-2-agent-runs/`, Case 61 in `docs/design-cases.md`
-- Relevant Solution Revision IDs: SR-006 to SR-011
+- Relevant Solution Revision IDs: SR-006 to SR-014
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
-- Trigger: SR-011 answers ARCH-REV-002; the user confirmed ACP
-- Prior Review Round Reviewed: 2 (Fail)
-- Latest Authoritative Round: 3
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: SR-014: the signed-in answer is known (DEC-013)
+- Prior Review Round Reviewed: 3 (Pass)
+- Latest Authoritative Round: 4
 - Current-State Evidence Basis: the code at `03395ea0e8` (0 commits behind `origin/personal`, documents only since round 1); the recorded
   evidence; and my own runs of the real Grok 1.0.41, 1.0.48, 1.0.116 and 2.0.25 in a throwaway home under `env -i` with a local stand-in
   model, no account. Round 1: `evidence/grok-2-agent-runs/review-two-runs-2x.txt`, `review-restored-model.txt`. Round 2:
-  `review-model-option-tools.txt`, `review-effort-after-model-change.txt`. Round 3: `model-state-sources.txt` read against both
+  `review-model-option-tools.txt`, `review-effort-after-model-change.txt`. Round 3: `model-state-sources.txt` read against both.
+  Round 4: `usage-limits-signed-in-2x.txt`, the parser and its readers at `5e26a184d5`, and Grok 2.0.25's own `usage` command, signed out
 
 ## Routing Classification Review
 
@@ -38,7 +39,7 @@ under `autobyteus-server-ts/src/`.
 - Scope guardrail confirmed: yes. Out of scope: nodes that install Grok themselves (FU-001), the compaction label (FU-003), the price step (FU-004), the vendor's SDK (FU-005)
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
-- Remaining material ambiguity: none in the behavior. U-3 (the plan's usage answer) is with the user, DEC-013
+- Remaining material ambiguity: none in the behavior. Of U-3 (the plan's usage answer) only the scale of `usedPercent` is open
 - Use cases missing from the design: none
 - Statements about existing code the design relies on, opened at their lines: hold, among them "only Grok read them" (`model` and `reasoningEffort` of the launch request) and every "None" in the table of token usage readers. So do the new ones: every open names each model's efforts and default, on all three versions, and the app's model list is made from the same data
 
@@ -49,7 +50,7 @@ under `autobyteus-server-ts/src/`.
 | UC-017 | Changed | Pass | Pass | Pass | Confirmed | - |
 | UC-018 | New | Pass | Pass | Pass (unchanged code) | Confirmed | - |
 | UC-019 | Changed | Pass | Pass, signed-in numbers open (U-4) | Pass: DS-003 now reaches Settings and the Token Meter | Confirmed | - |
-| UC-020 | Changed | Pass | Pass, plan answer open (U-3) | Pass | Confirmed | - |
+| UC-020 | Changed | Pass | Pass, answer read from a signed-in 2.0.25; scale open (U-3) | Pass | Confirmed | - |
 | UC-021 | Changed | Pass | Pass | Pass | Confirmed | - |
 | UC-022, 023 | Passing through | Pass | Pass | Pass | Confirmed | - |
 | UC-024 | New | Pass | Pass | Pass | Confirmed | - |
@@ -81,7 +82,7 @@ under `autobyteus-server-ts/src/`.
 | `hasCallUsage` and the choice call or turn | Pass | Pass | Pass | Pass for zeros; real numbers are compared in the first signed-in run | Pass | Pass |
 | `isUncountedCallsTurn` and the readers' table | Pass | Pass | Pass, for both kinds of run | Pass | Pass | Pass |
 | Grok turn record | Pass | Pass | Pass | Pass | Pass | Pass |
-| Usage limits answer | Pass | Pass | Pass | Plan answer open, not guessed | Pass | Pass |
+| Usage limits answer | Pass | Pass | Pass | Pass: recorded real answer. The scale is proven before the tag, with a return to design | Pass | Pass |
 
 ## Persisted-Data Transition Verdict
 
@@ -135,7 +136,7 @@ two new edges inside the existing group of 410 files. One is `grok-build-session
 profile reads its runtime's own module, as the Grok factory (`:6`) and DeepSeek Harness's profile do; accepted. The other is `acp-session-launcher.ts -> agent-tool-mcp-session-authority.ts`, type only. The launcher's
 own factory already has that edge, so the direction is the existing one. Accepted.
 
-The planned graph is explicit: Pass, but for that one edge, which the table does not name (AR-008).
+The planned graph is explicit: Pass, but for that one edge, which the table does not name (AR-008, closed).
 
 | Common Dependency Break | The Change Adds Or Extends It? | Evidence | Ownership Cause And The Move That Removes It | Verdict |
 | --- | --- | --- | --- | --- |
@@ -144,7 +145,7 @@ The planned graph is explicit: Pass, but for that one edge, which the table does
 | A lower-level module depending on a feature | No | No Grok name in `ACP/` or `MCP/` | - | Pass |
 | A boundary bypass | No | Port only | - | Pass |
 | A hidden dependency | No | Composed in `agent-tools-mcp-host.ts`, passed by constructor | - | Pass |
-| An unused or missing edge | Not named in the table: the profile's edge above | `design-spec.md`, Dependency Rules | None to move; the direction is right | Pass, AR-008 (wording) |
+| An unused or missing edge | Not named in the table: the profile's edge above | `design-spec.md`, Dependency Rules | None to move; the direction is right | Pass |
 
 Each claim in the design about imports: Pass
 
@@ -238,6 +239,18 @@ model change), one not offered, a model without efforts, a model Grok does not o
 "accepts unlisted model ids"). New, loaded and resumed sessions. Sending the default after the model works on all three versions, and the
 instructions stay.
 
+Round 4, the plan's usage limits (UC-020), walked from Grok's answer to Settings and Model Routing:
+
+| Case | Result | Holds? |
+| --- | --- | --- |
+| Weekly or monthly plan, partly used | One limit for every Grok model, remaining rounded down, reset time from milliseconds | Yes. `toIsoTime` multiplies by 1000, so the parser must convert, as the design says |
+| Used up, pay-as-you-go off or on | Exhausted; Model Routing blocks Grok's models until the reset (`available-agent-runtimes-service.ts:123`) | Yes, the same as 1.x (`grok-usage-limits.ts:25`) |
+| A missing field, unknown period, `partialFailure` set, unknown kind | "Could not be read", never a number | Yes, REQ-014 |
+| No plan, API key, team | "Not reported" | Unchanged |
+
+"Weekly" is the word Claude's and Codex's limits already use. No code in server or app reads a limit's name as a key, so the new names need no
+other change.
+
 ## Material Premise Validation
 
 ### `MP-001` — 2.x gives real numbers for calls that use a tool, and no report for the last call of a turn
@@ -256,11 +269,11 @@ instructions stay.
 
 | Item | Why It Matters | Required Action | Status |
 | --- | --- | --- | --- |
-| U-3, the plan's usage answer | AC-025 | DEC-013, asked by the Solution Designer | Open; the design handles it without guessing |
+| U-3, whether `usedPercent` runs to 100 | AC-025; on a scale to 1 a used-up plan would show about 99% left and block nothing | DEC-016: compare after the signed-in turns, before the tag | Open, with an owner and a stop: no tag without it |
 
 ## Review Decision
 
-`Pass`. AR-006 and AR-007 are resolved, nothing else in the design changed, and one wording point is left (AR-008).
+`Pass`. The difference from SR-011 is right and complete. No new finding.
 
 ## Prior Findings
 
@@ -273,15 +286,11 @@ instructions stay.
 | AR-005 | Resolved | REQ-010 and AC-021 agree with the design |
 | AR-006 | Resolved | Design, Data Contract, "Model and effort"; REQ-017, AC-031; one rule, always sending an effort the model offers |
 | AR-007 | Resolved | Change Scope; Testing, "The fakes" |
+| AR-008 | Closed | Implemented as accepted: `grok-build-session-profile.ts` uses the edge. Only the table row is missing, nothing to do |
 
 ## Findings
 
-### AR-008 — `Low`, Design Impact, category 6: one import is missing in the dependency table
-
-- Protects: REQ-017. Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Problem: `GROK/grok-build-session-profile.ts` will import `grokBuildModelEfforts` from `RM/grok/grok-build-launch-profile.ts`. The design says so in the text, but Dependency Rules has no row for it. The edge is right and adds no cycle
-- Required update: none before implementation. Use this edge; the module checker will list it for a disposition, which is given above
-- Recommended recipient: Implementation Engineer, in passing
+None open.
 
 ## Review Scorecard
 
@@ -292,14 +301,14 @@ instructions stay.
 | 3 | `Data-Flow Spines` | 10 | - |
 | 4 | `Boundary Encapsulation` | 10 | - |
 | 5 | `Ownership Overlap And Reuse` | 10 | - |
-| 6 | `Dependency Graph` | 9.5 | AR-008 |
+| 6 | `Dependency Graph` | 10 | - |
 | 7 | `Interface Boundaries` | 10 | - |
 | 8 | `Shared Structures` | 10 | - |
 | 9 | `Owner-To-File Mapping` | 10 | - |
 | 10 | `Removal And Legacy` | 10 | - |
 | 11 | `Design Walk` | 10 | - |
 
-- Pass bar: `9.5` in every applicable category. Overall: `10.0` (9.95 rounded)
+- Pass bar: `9.5` in every applicable category. Overall: `10.0`
 
 ## Classification
 
@@ -311,7 +320,9 @@ N/A (Pass)
 
 ## Residual Risks
 
-- **Signed-in 2.x is unseen** (U-3, U-4, U-6): the limits answer, the per-call numbers, and whether it takes an agent's instructions. DEC-013's check before the merge shows all three. Without it, the release smoke check is the first signed-in run.
+- **Signed-in 2.x is seen only in part.** The usage answer is known. Open until the signed-in turn (DEC-016): the instructions (U-6), the token numbers (U-4) and the scale of `usedPercent` (U-3).
+- **How to prove the scale.** Compare the raw `usedPercent` with the percentage in the text `grok usage` prints, not with `grok usage --json`, which may print the same raw field and would prove nothing. Don't compare the page either: it rounds the remaining part down, so 0.3 used already shows 99% left on either scale.
+- `partialFailure` has one known value, `onDemandOnly`. Perhaps only the pay-as-you-go part is missing then and the plan's number is good. "Could not be read" is the safe reading; if users see it often, look at a real answer.
 - **A model that is new in Grok's list.** With an expired sign-in Grok 1.x answers with its stored list first and gets xAI's a moment later (`grok-build-capability.ts`, P15/P16). The options are checked against the stored list: on 1.0.48 and 1.0.116 a model the stored list lacks is refused with "unknown model id" (`review-model-option-tools.txt`, last part). AutoByteus's own list comes from the same Grok, so I found no path on which the app offers a model Grok's stored list lacks, but I can't see the signed-in refresh. If it happens, the start fails with Grok's message and a second try works once the list is refreshed. An effort the stored list lacks would become the model's default in the same case.
 - A 2.x that has to be killed (SIGKILL after 2 s) was not tested; its service has a watcher of its own. AC-021 now looks for the service too.
 - Suggestion, outside the touched files: `countOpenStreams` in `agent-tools-mcp-session-streams.ts:72` is used only by a test.
@@ -320,5 +331,5 @@ N/A (Pass)
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `10.0`; category 6 `9.5` (AR-008), all others `10`
-- Notes: DEC-013, the signed-in check, is still with the user. It does not hold implementation
+- Score: overall `10.0`, every category `10`
+- Notes: the parser for `planUsage` can be built. U-3's scale, U-4 and U-6 hold the tag, not the implementation
