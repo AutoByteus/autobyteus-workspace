@@ -61,3 +61,72 @@ All owned probe backends, browsers and temporary real installs stopped or remove
 **Pass, 97% for AC-001…014.** Medium / Low, test review Not Required — direct low-risk route. No outstanding ticket validation failure. API-05c replaces 05a/b; 06c replaces initial setup. API-07 at e256b0f2db is reusable: only one browser evidence key changed later; no imports, product or build changes.
 
 **Pending for Delivery, not scored:** SR-005 / UC-012 / REQ-008 / DEC-008. AC-015 one new beta after validation, merge to personal and release checks. AC-016 verify the downloaded published macOS beta on isolated Grok 1.x in a throwaway home and data directory: stable current status, unified note and Switch. If unsafe to start, document why and show released-code evidence. Local unsigned packaging is not this verification. No stable release, deployment, account access, live data change or paid call.
+
+---
+
+# Part two · API-REV-002 · controlling validation for agent runs
+Medium / High · SR-010–013, ARCH-REV-003, IR-003/004, CRR-003. Base d82f742a4e, source 9188a65dad; reviewed a7fd98742f, decision ad61bad6bb. Darwin arm64, Node 22.23.1, pnpm 10.28.2, worktree root unless noted; extracts under evidence/grok-2-agent-runs/; raw logs /private/tmp/882g2api/<suffix>. Prior Cases and scores apply only to the Switch package.
+
+## Cases
+|ID|AC / surface|Steps|Result|Evidence and look for|Notes|
+|---|---|---|---|---|---|
+|API-08|028|Before production changes run both real lines|Pass|../API-08-base.txt 1.0.116 pass, 2.0.25 ACP_MCP_SERVER_NOT_READY|Required red|
+|API-09|isolation|Invented variable presence|Pass|../API-09-isolation.txt four refusals|P-1|
+|API-10|017–025,027,029–031|implementation-handoff Checks Run commands|Pass|IMP-28/29/34,45 sessions and failures; 33/38/39/41 views incl. Chrome; 40 smoke unit; 42 scripted reads; 46 types|IR-004 controls overlapping results; IMP-31/32/44 corrected, no credit to failed cases|
+|API-12|017–024,026,031|From server directory run header command; filtered iterations b–f, see receipt|Fail|API-12-versions.txt SIGNALS, GROK_TEST_CLEANUP, Missing turn end; 12f 7 passed 1 failed|12e and 12f 2.x follow-up never ends, normal stop stalls. APIF-001. Earlier iterations superseded per investigation. Rerun full suite after correction.|
+|API-15|025, U-4, U-6|15a available agent runtimes; IMP-28 strategy. Delivery instructions in receipt|Next Round|API-15-limits.txt 25 passed incl. Grok 2.x does not invent limits|SR-014 replaces previous DEC-016. Fallback passed; plan NOT VERIFIED. Authorized turn not spent.|
+|API-11|server|11a build and 11b typecheck|Pass|API-11-build.txt bootstrap smoke passed, 0 prod, 845 baseline unchanged|No fresh clone or release proof this round; rerun clean build on fixed candidate.|
+|API-13|022,027|13b recorded 1.x turns Grok starts itself|Next Round|API-13-replay.txt 4 passed; IMP-29/34/45 unit DeepSeek|Targeted 13b four background replay controls pass, seven filtered; full replay, MCP, changed integrations and DeepSeek E2E await fix.|
+|API-14|029|14a pnpm check:test-catalog|Pass|API-13-replay.txt 3661 test files / 65 groups OK; IMP-42 fake new/load/resume|Global rule 736c2e7357, catalog 147dd443f1. Final project guards after fix.|
+
+## Preliminary classification — APIF-001, Fail (AC-022, UC-018)
+
+Grok 2.0.25 starts its follow-up after the background command, answers and reports usage. Studio **never ends that turn** in the observed 40 s. Even terminateAgentRun stalls. 1.0.116 completes it in under 5 s. This blocks merge. No release.
+
+Reproduce from autobyteus-server-ts after prepare:source. Use a fresh temporary directory for HOME and TMPDIR under env -i, Node and system tools only. Follow grok-build-real-versions.e2e.test.ts header with -t 'background command' or run the entire file. No signed-in check needed. The model scripts Shell / run_terminal_command with block_until_ms 0, sleep 3; echo finished, then STARTED and FINISHED. Expected two distinct turn starts with matching ends and 360 total tokens. Evidence: API-12-versions.txt, 12e and 12f. Only test-generated events, no user data.
+
+- 12e: three agent requests, ACP 240 + 120 with end_turn twice. WebSocket after the first TURN_COMPLETED has a second TURN_STARTED, content and TOKEN_USAGE_UPDATED but no second TURN_COMPLETED. 12f repeats it; terminateAgentRun still pending after another 6 s. Only then did bounded fixture cleanup stop its own process.
+- 12f SIGNALS: 1.x matches running and completed prompt IDs twice. 2.x input matches, but the follow-up queue runningPromptId is remote-turn-<uuid> and the turn_completed prompt_id is task-completed-call_20#<same uuid>. Also no runningText on the 2.x queue. Check the user-facing notice, not just the end. GraphQL still reports 360, 0 usage reports, null latest prompt. The model does not manufacture these ACP events or the identifiers.
+- Suspect a product defect in translating Grok prompt identity into shared session signals. grok-build-prompt-signals.ts passes the differing identifiers through; acp-agent-session.ts onPromptCompleted requires equality to finish a provider turn. Replayed 1.x controls pass (13b). Recommend Implementation Engineer after independent failure-origin review. Do not waive identity checks or close unrelated turns. Recheck Stop, a next input, history, notice, matching and nonmatching events, and the final total.
+
+## Acceptance-Criteria Proof (part two)
+Individual positive results below are scoped observations from filtered runs b–f, not a pass of the complete pair. API-12-versions.txt lists counts, test titles and commands in 1.x then 2.x order. 12b–d also show fixture failures superseded as recorded in investigation; a skipped case has no credit.
+
+|AC|Case|Observed proof / gap|
+|---|---|---|
+|017|12a/f|Pass locally. GROK_AGENT twice, Peer returned through list_available_agents, instructions once, reply. CR-001's original readiness failure is closed by the real CLI results, not a claim that the package passes. Signed-in acceptance U-6 Next Round.|
+|018|12e|Pass both real coordinators, commands on Team stream, get_handoff_rules succeeds and reply arrives on member stream.|
+|019|12d/e|Pass same-line history, instructions, definition change and next-message reopen; blocked read forces failure, retry gets new tool and peer. Missing conversations renew on same run with different session ID.|
+|020|12b|Pass cross-version restore: earlier question retained, marker once, prompt size cleared.|
+|021|12d/e|Pass. Late read and reopen with retry; actual offline tool path. GROK_TIMEOUT 15493/16377 ms from start, 15 s deadline. GROK_EXIT start 16/13 ms, wait 121/79 ms after process stop, message Grok Build stopped unexpectedly. No surviving processes under the suite root after each failure. CR-002 confirmed for both lines.|
+|022|12d/e/f,13b|FAIL APIF-001. Team, MCP, approved write/edit, denied shell, shell output, interrupted command, skills and disabled tools pass; 1.x follow-up ends; 2.x does not.|
+|023|12e|Pass real 2.x /compact success and interrupted, paired compacting→compacted or failed, continued on same run.|
+|024|12b/d/e/f,10|Local counts correct. Tool 240, stopped 120, restore 240, zero no revision, SIGNALS background total 360 once, report count 3 vs 0; after 1→2 historical count 1 but no prompt size. IMP-33/39/41 and unaffected 32 assertions cover Meter and Settings. Recheck after turn-end fix; U-4 still open.|
+|025|15a|NOT VERIFIED. Non-plan/API key/not reported and unknown/incomplete/could not be read pass. New plan parser, scale and signed-in evidence Next Round under SR-014, not waived.|
+|026|12d|Pass both real CLIs, local node relay enabled at route selection, real Studio credential proxy, fixture vault bearer verified on upstream model request, no login-token claim.|
+|027|10,13|Not proven in full. 1.x follow-up replays green; IMP-29/34/45 unit evidence. Broader integrations next round.|
+|028|08|Pass. Baseline 1.x works and 2.x fails at readiness as reported.|
+|029|14|Pass rule and catalog discovery, IMP-42 artificial list reads, IMP-40 smoke guards.|
+|030|Delivery|Not Tested here. Signed-in release smoke and full version rows required before tagging. AC-015/016 and release hold remain with Delivery.|
+|031|12d/e/f|Pass both lines: medium on 4.5 on create and restore, low explicitly selected, changed to 4.7 with old effort offered and not offered, obsolete effort reset high, plain no effort, unknown model refused with Grok text.|
+
+## Confidence and broader validation
+Required: a valid 1.x replay and scripted ACP are insufficient to establish the actual vendor's queue traffic. The real-CLI diagnostic changed the outcome. Browser evidence for rendering is reused from IMP-39. No desktop shell behavior changed. No fresh package proof on this failed revision.
+
+|Category|Repository|After broader checks|Reason / improvement|
+|---|---:|---:|---|
+|AC proof|70%|76%|One direct failure plus open plan, regressions and authorized turn|
+|Directness|80%|96%|Real Studio through HTTP, WS, ACP, MCP and GraphQL; add plan|
+|Integration realism|79%|93%|Real processes, local model and relay upstream; signed-in service outstanding|
+|Environment|80%|93%|Separate homes, fresh latest installs; no signed-in test yet|
+|Recovery|60%|67%|Readiness and reopen verified but follow-up and termination stuck|
+|User surface|88%|91%|Real streams, component checks and Chrome; verify background notice|
+|Durable coverage|80%|86%|Failing regression retained; need full-file green run and release proof|
+|Arithmetic mean|77%|86%|Rounded. Below gate.|
+
+## Scope and next round
+Durable changes: TESTING.md (736c2e7357); TEST-CATALOG.md, server tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts, tests/support/grok-local-model.ts, tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts and tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts (147dd443f1). 2f6c19744b limits the latter to the requested AutoByteus tool in the new separately gated case, after typecheck 11b. Rerun types. No deletion. No migration or legacy shim; old rows and conversations consumed through normal readers. Emergency diagnostics removed. Studio closed; no Grok processes remained. No founder installs, data, credentials or signed-in calls used. Generated SDK outputs moved out, raw logs and temporary tooling in /private/tmp/882g2api.
+
+Next Round after APIF-001 and the SR-014 parser: run affected controls first, then full unfiltered real versions file, full Grok replay, ACP/MCP/DeepSeek scripted and standalone, delegated and switch cases, settings and others, web guards, typechecks, ticket module cycles, clean-clone gates and applicable unsigned build. Reuse unchanged evidence. No live CLI substitution. One approved signed-in attempt remains unspent; use the amended DEC-016 pre/post limit checks with plan-quota safeguard, isolate application data, no inherited keys, no account values in logs. Failure returns to Solution Designer. API-15-limits.txt names the dedicated check for Delivery to require in RELEASE.md before tagging; current smoke's skill-link row alone is insufficient.
+
+**Authoritative result: Fail 86%, API-REV-002, APIF-001. Request focused failure-origin review, not test-code approval.**

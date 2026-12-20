@@ -48,3 +48,25 @@
 |07:46:08|API-08|Completed|Pass (expected red)|AC-028 confirmed on unchanged product: 1.0.116 passed, 2.0.25 ACP_MCP_SERVER_NOT_READY. API-08-base.txt at 5905e6adb4.|
 |07:46:08|API-09|Started||CRR-001 P-1. Verify refusal before server/setup with invented variable presence only.|
 |07:47:02|API-09|Completed|Pass|P-1: 4 invented inputs refused before global setup; added suite and model 0 targeted TS diagnostics; config-only supplemental diagnostic identical before and after. Catalog OK. API-09-isolation.txt.|
+
+### Part two · formal validation (UTC 2026-12-20)
+|Time|Case|Event|Result|Note|
+|---|---|---|---|---|
+|08:19:49|API-15|Started||Asked Solution Designer for evidence decision on AC-025; no signed-in permission|
+|08:19:49|API-10|Started||IR-003 and IR-004 checks and scope|
+|08:19:49|API-11|Started||Build current server, shared packages, prerequisites|
+|08:19:49|API-12|Started||Recheck CR-001 with previously red real-version pair|
+|08:24:26|API-10|Completed|Pass|IR-004 controls overlapping results; IMP-31/32/44 corrected, no credit to failed cases|
+|08:24:26|API-12|Checkpoint|Pass|12a CR-001 reproduction turned green both lines. Expanding pair.|
+|08:24:26|API-15|Checkpoint|Decision|DEC-016 accepted risk only. Prepare signed-in marker/total gate without running. No plan access.|
+|08:31:02|API-13|Started||ACP, MCP, Grok and DeepSeek regression. Prepare exact documented dsh in disposable prefix.|
+|08:32:11|API-14|Started||Global runtime offer gate and catalog mapping|
+|08:36:18|API-12|Checkpoint|Fixture corrections|12d real restore and effort settings, relayed calls, failed reopen + retry passed on both. Missing sessions renew per autobyteus-599, not refused. Correct this test and Write contents. Check 2.x background wait and process disposal independently.|
+|08:39:41|API-12|Checkpoint|Fail|12e only 2.x background end absent after 40 s. All 15 other selected tests green. Probe prompt IDs and totals, test teardown.|
+|08:41:46|API-12|Completed|Fail|12e and 12f 2.x follow-up never ends, normal stop stalls. APIF-001. Earlier iterations superseded per investigation. Rerun full suite after correction.|
+|08:42:05|API-15|Completed|Accepted Unverified Risk|DEC-016: no signed-in test; AC-025 plan NOT VERIFIED. Release marker prepared but not executed.|
+|08:42:54|API-11|Completed|Pass|No fresh clone or release proof this round; rerun clean build on fixed candidate.|
+|08:42:54|API-13|Checkpoint|Focused rerun|Compare AC-022 failure to recorded Grok background turns before reroute.|
+|08:43:35|API-13|Completed|Next Round|Targeted 13b four background replay controls pass, seven filtered; full replay, MCP, changed integrations and DeepSeek E2E await fix.|
+|08:43:35|API-14|Completed|Pass|Global rule 736c2e7357, catalog 147dd443f1. Final project guards after fix.|
+|08:45:07|API-15|Superseded|Next Round|SR-014 updated DEC-016 after the check: plan evidence now required, one authorized signed-in attempt reserved until after rework.|
