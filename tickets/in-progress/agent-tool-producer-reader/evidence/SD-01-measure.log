@@ -1,0 +1,221 @@
+Round 26 measurement: application-agent-tools <-> application-orchestration (autobyteus-server-ts/src)
+Measured 2026-12-20 by the Solution Designer in throwaway worktree /tmp/exp-r26, rebased on origin/personal d82f742a4e
+(first trialled on 5063272bc2 on 2026-12-16; none of the 200 commits in between touch these files).
+
+THE PAIR
+- application-orchestration -> application-agent-tools: 4 imports (ownership service -> route domain; catalog-transition, reentry and
+  run-control services -> catalog and call-lifecycle types). Orchestration drives the application's agent tools.
+- application-agent-tools -> application-orchestration: 2 type-only imports, both in application-agent-tool-gateway.ts:
+  :9  ApplicationAvailabilityService, used only as Pick<…, "requireApplicationActive"> (called at :34);
+  :10 ApplicationRunOwnershipReader, of which the gateway calls only requireLiveApplicationToolProducer (:52-53).
+- The misplaced piece: orchestration's ApplicationRunOwnershipReader = LiveApplicationRunOwnershipReader (runtime-management, used by the
+  studio run model config) & { requireLiveApplicationToolProducer(identity: ApplicationAgentToolExecutionIdentity): Promise<ApplicationAgentToolCaller> }.
+  That second member is agent-tools' need, typed with agent-tools' own ApplicationAgentToolExecutionIdentity, declared in orchestration.
+
+THE CUT (trial)
+1. application-agent-tools/domain/application-agent-tool-route.ts declares, next to ApplicationAgentToolExecutionIdentity:
+     /** The live agent that produced a tool call, for its route's identity (application orchestration supplies it). */
+     export type ApplicationAgentToolProducerReader = Readonly<{
+       requireLiveApplicationToolProducer(identity: ApplicationAgentToolExecutionIdentity): Promise<ApplicationAgentToolCaller>;
+     }>;
+   (ApplicationAgentToolCaller from @autobyteus/application-sdk-contracts: a NEW workspace-package import in this file -> DESIGN.md rule 12 /
+   TESTING.md Fresh-start build applies; agent-tools already imports that package in 7 files.)
+2. application-agent-tool-gateway.ts: both orchestration imports removed; `ownership: ApplicationAgentToolProducerReader` (from the route file it
+   already imports) and `availability: ApplicationAgentToolAvailability`, a module-private
+   `Readonly<{ requireApplicationActive(applicationId: string): Promise<void> }>` with a doc comment.
+3. application-orchestration/services/application-run-ownership-service.ts:
+   `export type ApplicationRunOwnershipReader = LiveApplicationRunOwnershipReader & ApplicationAgentToolProducerReader;`
+   (imported from the route file it already imports; ApplicationAgentToolExecutionIdentity and ApplicationAgentToolCaller stay used by the class).
+4. Tests: two gateway stubs drop `hasLiveRunOwnership: vi.fn(async () => true)`, which the gateway never called and which is now an excess
+   property: tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts:42 and
+   tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts:89.
+- No file edge added: the gateway and the ownership service already import the route file. Diff: 5 files, 16 insertions, 11 deletions.
+
+RESULTS (base d82f742a4e)
+- Cycle check (--ticket, committed trees): server d1 83/669/68 -> 83/668/67; d2 112 -> 111; d3 132 -> 131.
+  Totals: d1 82 -> 81, d2 224 -> 223, d3 258 -> 257. New pairs 0. Gone: application-agent-tools <-> application-orchestration at d1, and
+  application-agent-tools/services <-> application-orchestration/services at d2 and d3 (its only cause). review: no finding.
+- Typecheck: production 0; tests 848 in 275 = baseline, PASS. (Without step 4: 850 in 276, the two excess-property errors.)
+- Declaration emit: 0 errors; no application-agent-tools .d.ts mentions application-orchestration.
+- Type probe (src, removed after): old vs new ApplicationRunOwnershipReader mutually assignable, both members Equal; the new producer reader's
+  method Equal to the old member; the gateway's availability input Equal to the old Pick; only the negative control errors.
+- Emitted JS (transpileModule as ES modules, module ESNext, comments removed): IDENTICAL for all 3 source files.
+- Tests: the 8 test files naming these files + tests/unit/application-agent-tools: 8 of 9 files, 84 of 85 tests passed.
+  The 1 failure is environmental: brief-studio-agent-tool-mcp.integration.test.ts:170 needs applications/brief-studio/dist/importable-package,
+  not built in a throwaway worktree (same as Round 23; validation runs it on a built bundle).
+- Whole-file export check: every export of the 3 source files has users (producer reader 2, identity 2, route 6, clone 2, gateway 6,
+  ownership reader 1, ownership service 5).
+
+NOT IN SCOPE
+- application-engine <-> application-orchestration (the engine's port would re-state 16 host-service methods; not a one-step cut).
+
+===== TRIAL DIFF =====
+diff --git a/autobyteus-server-ts/src/application-agent-tools/domain/application-agent-tool-route.ts b/autobyteus-server-ts/src/application-agent-tools/domain/application-agent-tool-route.ts
+index 1da5dea74b..d9c2a5652c 100644
+--- a/autobyteus-server-ts/src/application-agent-tools/domain/application-agent-tool-route.ts
++++ b/autobyteus-server-ts/src/application-agent-tools/domain/application-agent-tool-route.ts
+@@ -1,3 +1,4 @@
++import type { ApplicationAgentToolCaller } from "@autobyteus/application-sdk-contracts";
+ import type { AgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
+ import type {
+   ApplicationAgentToolDeclarationSnapshot,
+@@ -17,6 +18,11 @@ export type ApplicationAgentToolExecutionIdentity = Readonly<{
+       }>;
+ }>;
+ 
++/** The live agent that produced a tool call, for its route's identity (application orchestration supplies it). */
++export type ApplicationAgentToolProducerReader = Readonly<{
++  requireLiveApplicationToolProducer(identity: ApplicationAgentToolExecutionIdentity): Promise<ApplicationAgentToolCaller>;
++}>;
++
+ export type ApplicationAgentToolRoute = Readonly<{
+   kind: "application_agent_tool";
+   identity: ApplicationAgentToolExecutionIdentity;
+diff --git a/autobyteus-server-ts/src/application-agent-tools/services/application-agent-tool-gateway.ts b/autobyteus-server-ts/src/application-agent-tools/services/application-agent-tool-gateway.ts
+index 51203eb9fe..2f535d94f6 100644
+--- a/autobyteus-server-ts/src/application-agent-tools/services/application-agent-tool-gateway.ts
++++ b/autobyteus-server-ts/src/application-agent-tools/services/application-agent-tool-gateway.ts
+@@ -1,23 +1,27 @@
+ import type { ApplicationAgentToolResult } from "@autobyteus/application-sdk-contracts";
+ import type {
++  ApplicationAgentToolProducerReader,
+   ApplicationAgentToolRoute,
+ } from "../domain/application-agent-tool-route.js";
+ import {
+   ApplicationAgentToolError,
+   applicationAgentToolSafeFailure,
+ } from "../domain/application-agent-tool-errors.js";
+-import type { ApplicationAvailabilityService } from "../../application-orchestration/services/application-availability-service.js";
+-import type { ApplicationRunOwnershipReader } from "../../application-orchestration/services/application-run-ownership-service.js";
+ import type { ApplicationAgentToolCatalog } from "./application-agent-tool-catalog.js";
+ import type { ApplicationAgentToolCallLifecycle } from "./application-agent-tool-call-lifecycle.js";
+ import type { ApplicationAgentToolPayloadValidator } from "./application-agent-tool-payload-validator.js";
+ import type { ApplicationAgentToolWorkerInvoker } from "./application-agent-tool-worker-invoker.js";
+ 
++/** Whether the tool's application is active; throws when it is not (application orchestration supplies it). */
++type ApplicationAgentToolAvailability = Readonly<{
++  requireApplicationActive(applicationId: string): Promise<void>;
++}>;
++
+ export class ApplicationAgentToolGateway {
+   constructor(private readonly dependencies: Readonly<{
+-    availability: Pick<ApplicationAvailabilityService, "requireApplicationActive">;
++    availability: ApplicationAgentToolAvailability;
+     catalog: ApplicationAgentToolCatalog;
+-    ownership: ApplicationRunOwnershipReader;
++    ownership: ApplicationAgentToolProducerReader;
+     payloadValidator: ApplicationAgentToolPayloadValidator;
+     lifecycle: ApplicationAgentToolCallLifecycle;
+     workerInvoker: ApplicationAgentToolWorkerInvoker;
+diff --git a/autobyteus-server-ts/src/application-orchestration/services/application-run-ownership-service.ts b/autobyteus-server-ts/src/application-orchestration/services/application-run-ownership-service.ts
+index e66b72512d..a69398df95 100644
+--- a/autobyteus-server-ts/src/application-orchestration/services/application-run-ownership-service.ts
++++ b/autobyteus-server-ts/src/application-orchestration/services/application-run-ownership-service.ts
+@@ -4,6 +4,7 @@ import type {
+ } from "@autobyteus/application-sdk-contracts";
+ import type {
+   ApplicationAgentToolExecutionIdentity,
++  ApplicationAgentToolProducerReader,
+ } from "../../application-agent-tools/domain/application-agent-tool-route.js";
+ import type { ApplicationAgentBindingRecord } from "../domain/models.js";
+ import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
+@@ -17,11 +18,7 @@ import type {
+   LiveApplicationRunOwnershipReader,
+ } from "../../runtime-management/domain/application-owned-run.js";
+ 
+-export type ApplicationRunOwnershipReader = LiveApplicationRunOwnershipReader & Readonly<{
+-  requireLiveApplicationToolProducer(
+-    identity: ApplicationAgentToolExecutionIdentity,
+-  ): Promise<ApplicationAgentToolCaller>;
+-}>;
++export type ApplicationRunOwnershipReader = LiveApplicationRunOwnershipReader & ApplicationAgentToolProducerReader;
+ 
+ const NONTERMINAL_STATUSES = new Set<ApplicationAgentBindingStatus>([
+   "ATTACHED",
+diff --git a/autobyteus-server-ts/tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts b/autobyteus-server-ts/tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts
+index 120c3d3359..510b740018 100644
+--- a/autobyteus-server-ts/tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts
+@@ -86,7 +86,6 @@ describe("application-owned Agent Tools MCP routes", () => {
+           bindingId: identity.bindingId,
+           agentRunId: identity.producer.agentRunId,
+         })),
+-        hasLiveRunOwnership: vi.fn(async () => true),
+       },
+       payloadValidator: new ApplicationAgentToolPayloadValidator(),
+       lifecycle,
+diff --git a/autobyteus-server-ts/tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts b/autobyteus-server-ts/tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts
+index fd0cf6ad71..8bdb823d44 100644
+--- a/autobyteus-server-ts/tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts
++++ b/autobyteus-server-ts/tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts
+@@ -39,7 +39,6 @@ const buildHarness = () => {
+     catalog,
+     ownership: {
+       requireLiveApplicationToolProducer: ownership,
+-      hasLiveRunOwnership: vi.fn(async () => true),
+     },
+     payloadValidator: new ApplicationAgentToolPayloadValidator(),
+     lifecycle,
+
+===== cycle-check.log =====
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = d82f742a4e5769a69608786a3532fdec05cca519
+base:      d82f742a4e5769a69608786a3532fdec05cca519
+candidate: 509615a159dd4f65cac4191a567fd89cf8189b8c (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4840 source files in 17 scopes (base), 4840 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2396; depth 1 83/669/68 -> 83/668/67; depth 2 306/1967/112 -> 306/1966/111; depth 3 398/2517/132 -> 398/2516/131
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 473; depth 1 11/29/2; depth 2 64/300/41; depth 3 79/351/46
+  autobyteus-web: files 1663; depth 1 21/72/11; depth 2 170/981/70; depth 3 213/1233/79
+  total pairs: depth 1 82 -> 81; depth 2 224 -> 223; depth 3 258 -> 257
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-server-ts/src depth 1: application-agent-tools <-> application-orchestration
+  gone autobyteus-server-ts/src depth 2: application-agent-tools/services <-> application-orchestration/services
+  gone autobyteus-server-ts/src depth 3: application-agent-tools/services <-> application-orchestration/services
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+===== typecheck.log =====
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.1s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 62.7s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+===== type-probe.log =====
+src/r26-probe.ts(17,14): error TS2322: Type 'true' is not assignable to type 'false'.
+
+===== emitted-js.log =====
+autobyteus-server-ts/src/application-agent-tools/domain/application-agent-tool-route.ts IDENTICAL (ESM, 525 bytes)
+autobyteus-server-ts/src/application-agent-tools/services/application-agent-tool-gateway.ts IDENTICAL (ESM, 1975 bytes)
+autobyteus-server-ts/src/application-orchestration/services/application-run-ownership-service.ts IDENTICAL (ESM, 5189 bytes)
+
+===== tests.log (summary) =====
+     × lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts > Brief Studio production application Agent Tool through MCP > lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation
+AssertionError: promise rejected "Error: ENOENT: no such file or directory,… { …(4) }" instead of resolving
+Caused by: Error: ENOENT: no such file or directory, stat '/tmp/exp-r26/applications/brief-studio/dist/importable-package'
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'stat', path: '/tmp/exp-r26/applications/brief-studio/dist/importable-package' }
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 84 passed (85)
