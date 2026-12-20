@@ -178,3 +178,30 @@ M	test-support/live-e2e/live-e2e-harness.ts
 ## Latest Authoritative Result
 **Fail**, API-REV-001, API-F01. Not proven: AC-001,003–009,011,013,015–022 as above. No evidence exception
 requested; DEC-042 provisioned the live setup. Focused failure-origin review by /code_reviewer, not successful-test review.
+
+## Round 2 in progress — c4731c8965
+Prior result API-REV-001. Evidence below supersedes round 1 only as rerun.
+
+**04h-r2** (API-04h-r2.log, same command as 04h, macOS Node 22, IMP-27 dist): 2 passed without test changes. API-F01 original raw text resolved, application extensions not yet proven.
+
+**04i–m**: API-04i.log owner WS ERROR and TURN_FAILED both passed; API-04j.log first application 401 passed. 04k/l missing launch initially exercises only requireRunnable, not a run (04k/l logs, page routes redacted). 04m.log 4 passed with removal after attach, first and subsequent failures, Continue, binding lastErrorMessage and reopen on agent and member. Reuse 25–27 probes for Codex activation/refused restore paths.
+
+**02c** API-02c.log: AC-006/007/008 built Studio native to SDK loopback. Three remote calls (warm, down, recovered), cold restart failure and ACCESS_KEY_REFUSED after 60.1s, no fallback, marker-free logs/DB/workspace. **04n** API-04n.log: 85 passed, 3 integration files plus web boundary, warnings for duplicate imports/Vue inject and absent scratch memory; no failures.
+
+**05c,d**: 05c new test diagnostics (unknown GraphQL results), 05d typed without baseline change and regenerated schema matches. No new server diagnostics.
+
+**05e,f**: initial preflight failed at first GraphQL request, before any provider operation. Giving the child
+Vitest process the synthetic test node's launch owner for its loopback port alone makes the no-key preflight pass.
+**Interim gate:** 04h and app recovery green, but AC-013/015/016 and UI unproven, confidence below 90%.
+Broader proof required (API-06/07/08); start with repository-resident live and browser probes while closing 05.
+
+**08a,b**: DEC-042, isolated access file only, 08a OpenAI live server harness preflight and pong 2 passed, 08b DeepSeek Flash direct TypeScript 1 passed. No tool or relay proof implied. See API-08a,b logs.
+
+**API-08c–f — AC-015 / Claude paid tool: Not Tested (usage quota), evidence decision requested.**
+08c deterministic fresh-node auth query: four API-key choices have NO_KEY_IN_USE. 08d–f with
+DEC-042, isolated HOME, no Claude login, real Haiku and throwaway workspace. 08d reached an error,
+08e HTTP 400, 08f identified the refusal: “You have reached your specified API usage limits”.
+Actual test invocations red, no successful tool call, not proof of product failure. No more Claude calls on
+this allocation. 04m covers synthetic refusals; IMP-16 covers relay; neither proves a real tool finished.
+Options: provision another test allocation via Solution Designer, schedule recheck after quota reset, or
+accept unverified risk for Claude only. Evidence files API-08c.log to API-08f.log. Other runtimes still to check.

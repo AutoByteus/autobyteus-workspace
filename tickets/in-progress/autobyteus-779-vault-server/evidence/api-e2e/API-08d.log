@@ -1,0 +1,7 @@
+API-08d | 4aed9e40e5 + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:40:06 CET 2026 | env -i temporary HOME with DEC-042 file mode 0600 PATH TMPDIR AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_VAULT_TOOL_E2E=claude_agent_sdk pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts -t 'AC-015: a live'
+Full log (local): /private/tmp/kv779-HFAiPL/08d.log
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Duration  7.57s (transform 187ms, setup 136ms, import 124ms, tests 6.81s, environment 0ms)
+exit=1
+AssertionError: claude_agent_sdk failed: expected true to be false // Object.is equality

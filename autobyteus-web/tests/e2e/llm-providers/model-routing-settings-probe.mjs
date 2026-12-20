@@ -309,8 +309,12 @@ try {
   node.env.AUTOBYTEUS_ALLOWED_ORIGINS = frontendUrl; // the node accepts its frontend's origin (autobyteus-416)
   await startNode(node);
   for (const [providerId, apiKey] of Object.entries(KEYS)) {
-    const saved = await gql(node, 'mutation($p:String!,$k:String!){ saveProviderApiKey(providerId:$p, apiKey:$k){ apiKeyConfigured } }', { p: providerId, k: apiKey });
-    assert(saved.saveProviderApiKey.apiKeyConfigured, `${providerId} key saved`);
+    const response = await fetch(node.url + '/rest/vault/keyrings/provider.' + providerId.toLowerCase() + '.api-key/keys', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ label: 'Probe', value: apiKey }),
+    });
+    const ring = await response.json();
+    assert(response.status === 201 && ring.inUse === ring.keys[0].id, providerId + ' key saved and in use');
   }
   // A second node: every CLI signed out (Grok missing) and no key.
   remoteFakes = await createFakes(path.join(ownedRoot, 'remote'), false);

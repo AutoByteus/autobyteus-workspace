@@ -46,6 +46,7 @@ import type { SecretManagementService } from '../../autobyteus-server-ts/src/sec
 import { initializeLiveServerVault } from '../test-vault/live-server-vault.js';
 import { createGeminiRuntimeResolver } from '../../autobyteus-server-ts/src/llm-management/services/gemini-runtime-resolver-adapter.js';
 import { getGeminiConfigurationService } from '../../autobyteus-server-ts/src/llm-management/services/gemini-configuration-service.js';
+import { attachOwnerCredential } from '../node-access/owner-credential-attachment.mjs';
 import { createProviderOnlyProxy } from '../../autobyteus-server-ts/src/credential-proxy/credential-proxy-host.js';
 import { ClaudeSdkClient } from '../../autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.js';
 import { AgentDefinition } from '../../autobyteus-server-ts/src/agent-definition/domain/models.js';
@@ -1223,6 +1224,7 @@ export class LiveE2eScenarioExecution {
 
 export class LiveE2eHarness {
   private constructor(
+    private readonly detachOwner: () => void,
     private readonly runtimeRoot: string,
     private readonly serverUrl: string,
     private readonly management: SecretManagementService,
@@ -1231,6 +1233,9 @@ export class LiveE2eHarness {
   static async open(): Promise<LiveE2eHarness> {
     const runtimeRoot = runtimeRootFromEnvironment();
     const serverUrl = serverUrlFromEnvironment();
+    const owner = process.env.AUTOBYTEUS_TEST_SERVER_OWNER;
+    delete process.env.AUTOBYTEUS_TEST_SERVER_OWNER;
+    if (!owner) throw new Error('TEST_SERVER_OWNER_REQUIRED');
     const expectedDatabaseTarget = databaseTargetFromEnvironment();
     await resetSecretVaultRuntimeForTests();
     const runtime = await withoutAmbientTestDatabaseUrls(async () => {
@@ -1250,7 +1255,8 @@ export class LiveE2eHarness {
       });
       return getSecretVaultRuntime();
     });
-    return new LiveE2eHarness(runtimeRoot, serverUrl, runtime.requireService());
+    const management = runtime.requireService();
+    return new LiveE2eHarness(attachOwnerCredential(serverUrl, owner), runtimeRoot, serverUrl, management);
   }
 
   async preflight(scenarioId: string): Promise<LiveE2ePreflight> {
@@ -1367,6 +1373,7 @@ export class LiveE2eHarness {
   }
 
   async close(): Promise<void> {
+    this.detachOwner();
     await resetSecretVaultRuntimeForTests();
     appConfigProvider.resetForTests();
     void this.runtimeRoot;

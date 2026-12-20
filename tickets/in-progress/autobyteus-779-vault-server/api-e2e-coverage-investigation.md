@@ -94,3 +94,31 @@ Before opening live gates review test-owned HOME lifetimes (notably computer-des
 owner attachment to the live harness child, relay activity assumptions, and the Gemini gate. Complete the old
 browser write probes (provider-api-key-save, model-list-journeys, model-routing-settings); comments and test
 setup changes are not UI coverage. Do not mix the designated sharing service into deterministic runs.
+
+## Round 2 — CRR-004
+Reopen API-04h unmodified first. CRR-003 classified API-F01 (CR-005) Design Impact.
+SR-032–035, ARCH-REV-004–007, IR-003/004, CRR-004 (c4731c8965; source through c664113f97) preserve
+REQ-017 and specify C11 owner ERROR and TURN_FAILED vs application-safe text. Include application-orchestration,
+app-runtime, app-pages, teams, agent-runs, run-history, streaming and collaboration paths. Check the owner and
+application sides of first and later input, missing and refused, agent/member, Continue, reopen and RUN_FAILED;
+replace the bounded IMP-25 probes with durable scenarios where practical. SR-034 retains the problem up to the
+next good key request. Reuse unchanged evidence (no merge) incl. IMP-21,22,25–28; remaining cases as planned.
+DEC-042 already provisioned; never use the retired folder.
+
+04k/l: requireRunnableConfiguration checks all declared resources before launch (host capability validator,
+API_KEY_REQUIRED). Removing the key before that step tests preflight only. To reach the designed missing-key
+run, start without initialInput (SDK optional), remove on the remote node after attach, then send through the app.
+
+AC-006–008 refinement: use built servers, Anthropic SDK at a loopback SSE endpoint, local decoy key, sharing
+node stop/restart on the same port, cold client, 60s actual revocation wait, and scan both client roots and logs.
+
+05e: parent startBuiltTestServer attaches its synthetic node owner only in the parent's process. First
+preflight GraphQL request fails from a different Vitest process, before any provider call. Give the worker
+that throwaway launch identity only for the run's loopback origin, using the project attachment helper; do not
+relax the node gate, change production, read any provider from the environment, or emit its credential.
+
+AC-015: one explicit runtime gate per paid turn with no user CLI HOME. Require the exact launch and an
+actual nonce file in a new workspace, not a model's claim. First prove missing key status using the same node path.
+
+08d reached the selected Claude launch but observed an error. Add only known code, event types,
+reason keywords and status numbers to separate a refused provider from a tool or proxy fault.

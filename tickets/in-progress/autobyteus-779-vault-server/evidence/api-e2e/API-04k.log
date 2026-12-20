@@ -1,0 +1,18 @@
+API-04k | c4731c8965 + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:26:45 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/04k.log
+ ❯ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests | 2 failed) 4683ms
+     ✓ agent: refused on first and later inputs, Continue and reopen  829ms
+     × agent: missing on first and later inputs, Continue and reopen 72ms
+     ✓ team member: refused on first and later inputs, Continue and reopen  823ms
+     × team member: missing on first and later inputs, Continue and reopen 65ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts > C11 application key failures through Studio > agent: missing on first and later inputs, Continue and reopen
+AssertionError: [private page route]/backend/queries/launchProbeAgentRun undefined: expected 500 to be 200 // Object.is equality
+ ❯ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts:148:31
+ FAIL  tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts > C11 application key failures through Studio > team member: missing on first and later inputs, Continue and reopen
+AssertionError: [private page route]/backend/queries/launchProbeRun undefined: expected 500 to be 200 // Object.is equality
+ ❯ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts:148:31
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Duration  14.45s (transform 7.10s, setup 115ms, import 9.24s, tests 4.68s, environment 0ms)
+exit=1
