@@ -1,0 +1,102 @@
+# Round 29 measurement (Solution Designer), 2026-12-20
+base origin/personal fc9a8c2d015e12302a2170f15dfe9cd009eb42e8; throwaway worktree /tmp/exp-r29
+
+## Candidates (rank.py on this base, 65 server d1 pairs; smallest direction first)
+- api <-> mcp-gateway: api -> mcp-gateway 1 file (api/rest/mcp-gateway-token.ts: owner REST route, registered inside registerRestRoutes, instanceof McpGatewayTokenFromEnvironmentError); mcp-gateway -> api 3 lines, all in mcp-gateway/mcp-gateway-routes.ts (:16 request-refusal, :21 node-browser-access, :25 remote-access-request-origin, all api/security).
+- Main-server route registration (compositions/build-studio-server.ts): registerRestRoutes, registerWebsocketRoutes, registerGraphql, registerMobileWebStaticRoutes, registerNodeAccessPlugin, registerRemoteAccessHostGate all come from api/; registerMcpGatewayRoutes (:17, :394) is the only one from a feature module.
+- SELECTED: git mv src/mcp-gateway/mcp-gateway-routes.ts src/api/mcp/mcp-gateway-routes.ts (api's folders are by protocol: graphql, rest, websocket, static, security).
+- Variant api root (src/api/mcp-gateway-routes.ts): same totals, same kind of review entry (the api root node joins the group); not chosen (api's protocol-folder layout).
+- Variant move api/security out of api (12 files; 16 api importers, 5 outside, 26 tests): multi-file, Medium; not this round.
+- Not selected (unchanged from earlier rounds): agent-collaboration->token-usage, skills<->workspaces, agent-definition->agent-org-definition, config->secret-management; logging->api is one direction only (no pair).
+
+## Trial diff
+ .../src/{mcp-gateway => api/mcp}/mcp-gateway-routes.ts     | 14 +++++++-------
+ .../src/compositions/build-studio-server.ts                |  2 +-
+ .../mcp-gateway/mcp-gateway-routes.integration.test.ts     |  2 +-
+ .../unit/remote-access/remote-access-host-gate.test.ts     |  2 +-
+ 4 files changed, 10 insertions(+), 10 deletions(-)
+-} from "./mcp-gateway-http-helpers.js";
++} from "../../mcp-gateway/mcp-gateway-http-helpers.js";
+-} from "./mcp-gateway-result-mapper.js";
+-import type { McpGatewayAccessGate, McpGatewayAccessRefusal } from "./mcp-gateway-access.js";
+-import { logRequestRefusal } from "../api/security/request-refusal.js";
++} from "../../mcp-gateway/mcp-gateway-result-mapper.js";
++import type { McpGatewayAccessGate, McpGatewayAccessRefusal } from "../../mcp-gateway/mcp-gateway-access.js";
++import { logRequestRefusal } from "../security/request-refusal.js";
+-} from "./mcp-gateway-method-dispatcher.js";
+-import { getNodeBrowserAccess } from "../api/security/node-browser-access.js";
++} from "../../mcp-gateway/mcp-gateway-method-dispatcher.js";
++import { getNodeBrowserAccess } from "../security/node-browser-access.js";
+-} from "../api/security/remote-access-request-origin.js";
++} from "../security/remote-access-request-origin.js";
+-import { registerMcpGatewayRoutes } from "../mcp-gateway/mcp-gateway-routes.js";
++import { registerMcpGatewayRoutes } from "../api/mcp/mcp-gateway-routes.js";
+-import { registerMcpGatewayRoutes } from "../../../src/mcp-gateway/mcp-gateway-routes.js";
++import { registerMcpGatewayRoutes } from "../../../src/api/mcp/mcp-gateway-routes.js";
+-const { registerMcpGatewayRoutes } = await import("../../../src/mcp-gateway/mcp-gateway-routes.js");
++const { registerMcpGatewayRoutes } = await import("../../../src/api/mcp/mcp-gateway-routes.js");
+
+## Cycle check (committed tree)
+  autobyteus-server-ts/src: files 2396; depth 1 83/666/65 -> 83/665/64; depth 2 306/1964/109 -> 307/1966/109; depth 3 398/2514/129 -> 399/2516/129
+  total pairs: depth 1 79 -> 78; depth 2 221; depth 3 255
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: api <-> mcp-gateway
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 243 members; prior groups [242]; members that were in no cyclic group: api/mcp
+    new edge inside the group: api/mcp -> api/security  T/V/D 0/3/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:16 -> autobyteus-server-ts/src/api/security/request-refusal.ts (V)
+    new edge inside the group: api/mcp -> mcp-gateway  T/V/D 1/3/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:2 -> autobyteus-server-ts/src/mcp-gateway/mcp-gateway-http-helpers.ts (V)
+    new edge inside the group: compositions -> api/mcp  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/build-studio-server.ts:17 -> autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 276 members; prior groups [275]; members that were in no cyclic group: api/mcp
+    new edge inside the group: api/mcp -> api/security  T/V/D 0/3/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:16 -> autobyteus-server-ts/src/api/security/request-refusal.ts (V)
+    new edge inside the group: api/mcp -> mcp-gateway  T/V/D 1/3/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:2 -> autobyteus-server-ts/src/mcp-gateway/mcp-gateway-http-helpers.ts (V)
+    new edge inside the group: compositions -> api/mcp  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/build-studio-server.ts:17 -> autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+
+### Review entry disposition
+api/mcp is the new folder that holds the moved file; its three edges are the file's own edges re-homed (mcp-gateway -> api/security became api/mcp -> api/security; the file's imports of its former siblings became api/mcp -> mcp-gateway; compositions -> mcp-gateway (routes) became compositions -> api/mcp). The cyclic group gains the folder and loses no file's edge; no folder pair forms; depth-1 edges 666 -> 665.
+
+## Emitted ESM JS (ts.transpileModule, module ESNext, comments removed), base -> trial
+DIFF autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts (6236 -> 6272 bytes; 6 line(s))
+  -import { accepts, handleGatewayOptions, isGatewayJsonContentType, isSupportedGatewayRouteMethod, readSingleHeader, sendGatewayHttpError, sendGatewayMethodNotAllowed, } from "./mcp-gateway-http-helpers.js";
+  +import { accepts, handleGatewayOptions, isGatewayJsonContentType, isSupportedGatewayRouteMethod, readSingleHeader, sendGatewayHttpError, sendGatewayMethodNotAllowed, } from "../../mcp-gateway/mcp-gateway-http-helpers.js";
+  -import { getMcpGatewayResultMapper, } from "./mcp-gateway-result-mapper.js";
+  +import { getMcpGatewayResultMapper, } from "../../mcp-gateway/mcp-gateway-result-mapper.js";
+  -import { logRequestRefusal } from "../api/security/request-refusal.js";
+  +import { logRequestRefusal } from "../security/request-refusal.js";
+  -import { getMcpGatewayMethodDispatcher, } from "./mcp-gateway-method-dispatcher.js";
+  +import { getMcpGatewayMethodDispatcher, } from "../../mcp-gateway/mcp-gateway-method-dispatcher.js";
+  -import { getNodeBrowserAccess } from "../api/security/node-browser-access.js";
+  +import { getNodeBrowserAccess } from "../security/node-browser-access.js";
+  -import { createToolEndpointOriginPolicy, } from "../api/security/remote-access-request-origin.js";
+  +import { createToolEndpointOriginPolicy, } from "../security/remote-access-request-origin.js";
+DIFF autobyteus-server-ts/src/compositions/build-studio-server.ts (25996 -> 25992 bytes; 1 line(s))
+  -import { registerMcpGatewayRoutes } from "../mcp-gateway/mcp-gateway-routes.js";
+  +import { registerMcpGatewayRoutes } from "../api/mcp/mcp-gateway-routes.js";
+
+## Typecheck: production 0; tests 848 in 275 (baseline 848 in 275) PASS. Declaration emit: no error.
+
+## Tests (every test file importing a touched src file; the e2e helper tests/e2e/helpers/studio-runtime-test-server.ts imports build-studio-server)
+tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts, tests/unit/compositions/studio-application-profile-order.test.ts, tests/unit/compositions/studio-file-watch-exit.test.ts, tests/unit/compositions/studio-preclose-order.test.ts, tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts, tests/unit/remote-access/remote-access-host-gate.test.ts
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+Through the studio server (/mcp/gateway): tests/e2e/mcp/mcp-gateway-token.e2e.test.ts passed; tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts failed TEST_SERVER_BUILD_REQUIRED (needs a built server; environment cause in this throwaway worktree).
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 4 passed (6)
+
+## Whole-folder dead-code check (every file of each touched folder: src/api/mcp, src/mcp-gateway, src/compositions)
+moved file: one export, registerMcpGatewayRoutes, used by compositions and 2 tests; build-studio-server.ts: no unused export.
+untouched siblings, exports nothing outside their file imports:
+  src/mcp-gateway: mcp-gateway-access.ts McpGatewayAccessDecision; mcp-gateway-method-dispatcher.ts MCP_GATEWAY_SERVER_NAME, McpGatewayDispatchResult, McpGatewayMethodDispatchInput; mcp-gateway-token-service.ts MCP_GATEWAY_TOKEN_ENV_VAR, McpGatewayTokenSource, McpGatewayToken; mcp-gateway-tool-catalog.ts McpGatewayToolDefinition, McpGatewayToolResolution; mcp-gateway-tool-executor.ts ExecuteMcpGatewayToolCallInput
+  src/mcp-gateway dead functions (called by nothing in src or tests): resetMcpGatewayMethodDispatcherForTests (method-dispatcher :193), resetMcpGatewayToolCatalogForTests (tool-catalog :76), resetMcpGatewayToolExecutorForTests (tool-executor :49)
+  src/compositions: collaboration-composition.ts TaskSide; late-application-host.ts LateApplicationHost; live-agent-root-of.ts StandaloneMemoryDirs; restart-resume-composition.ts RunningRunsRestart
+  -> follow-up (files this round does not touch), as Round 27 FU-003 and Round 28 FU-002.
+
+## Docs
+docs/modules/mcp_gateway.md:31-32 'TS Source': '- src/mcp-gateway' and '- route registration in src/server-runtime.ts' (stale: registration is in compositions/build-studio-server.ts:394) -> name the routes file's new path and its registration.
