@@ -1,0 +1,13 @@
+API-05b | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:28:32 CET 2026 | env -i temporary HOME, PATH, TMPDIR python3 scripts/check_repository_artifact_hygiene.py && pnpm check:test-catalog && python3 scripts/check_licensing.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 126639
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-provider-discussion
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3657 test files in 65 groups, 717 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10081
+exit=0

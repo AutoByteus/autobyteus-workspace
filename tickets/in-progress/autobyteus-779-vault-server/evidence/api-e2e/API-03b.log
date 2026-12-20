@@ -1,0 +1,7 @@
+API-03b | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:13:48 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/secret-management/node-access/provider-secret-lifecycle-graphql.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/03b.log
+ ✓ tests/e2e/secret-management/node-access/provider-secret-lifecycle-graphql.e2e.test.ts (6 tests) 3507ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  4.17s (transform 130ms, setup 127ms, import 49ms, tests 3.51s, environment 0ms)
+exit=0

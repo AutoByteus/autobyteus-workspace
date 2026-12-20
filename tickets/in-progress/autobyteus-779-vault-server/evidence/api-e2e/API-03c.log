@@ -1,0 +1,16 @@
+API-03c | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:14:19 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/applications/app-config/application-configuration.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/03c.log
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests) 39814ms
+     ✓ API-20a refuses invalid declarations with the field named, and imports valid packages (AC-001)  1641ms
+     ✓ API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002)  2924ms
+     ✓ API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)  1533ms
+     ✓ API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008)  3049ms
+     ✓ API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)  1358ms
+     ✓ API-26 shared provider keys leave application secrets writable and removable locally  7053ms
+     ✓ API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008)  7488ms
+     ✓ API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package removal takes both (AC-010, AC-011, AC-012)  6638ms
+     ✓ API-31 a deleted application folder is gone (package reload and single-application reload), and a package folder that is gone takes the package's secrets (AC-010, MP-B01, MP-B02)  4603ms
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Duration  40.52s (transform 141ms, setup 125ms, import 80ms, tests 39.81s, environment 0ms)
+exit=0

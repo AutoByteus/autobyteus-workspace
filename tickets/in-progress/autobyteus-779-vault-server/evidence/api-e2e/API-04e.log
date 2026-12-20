@@ -1,0 +1,13 @@
+API-04e | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:22:36 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/server-settings/server-settings-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/04e.log
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts (6 tests) 94881ms
+     ✓ AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009)  6951ms
+     ✓ AAR-02 leaves out signed-out and missing runtimes and providers without a key; marks a sign-in it could not check (REQ-002, REQ-007)  594ms
+     ✓ AAR-03 slow steps end at their own deadlines: the answer arrives within 20 s, the hung processes are stopped and the next read works (AC-008, AC-011)  17323ms
+     ✓ AAR-04 over Agent Tools MCP: a Codex run whose definition lists the tool gets the same report; one whose definition does not, does not; several readers at once share one read and all get Codex (AC-002, AC-012, AC-013)  52732ms
+     ✓ AAR-06 discovered providers are asked on every read: LM Studio answering is listed, not answering is left out; a keyed custom endpoint not answering is listed with its models unknown (AC-007, REQ-002, REQ-007)  12843ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts (13 tests) 116ms
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Duration  109.27s (transform 8.60s, setup 192ms, import 13.47s, tests 95.00s, environment 0ms)
+exit=0

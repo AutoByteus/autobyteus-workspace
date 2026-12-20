@@ -1,0 +1,96 @@
+# API/E2E Coverage Investigation — autobyteus-779 Key Vault
+
+## Investigation Meta
+Round 1, Large / High, reviewed; ff5de9e28c (product through 306d6d04e7; base b2d014b1be). No prior part-2 validation.
+See requirements-doc, investigation-notes, solution-revision-record (SR-029–031), design-spec and data-contract C1–13,
+product-design-request and product-design-review-1, design-review-report and architecture-review-revision-record (ARCH-REV-003),
+implementation-handoff and implementation-revision-record (IR-002), code-review-report and code-review-revision-record (CRR-002),
+follow-ups (all .md here). Part 1 exercised a different product; its results do not carry over.
+
+## Independent Group Pick
+Based on the ticket diff, names in gated and ungated tests and TEST-CATALOG.md kinds 1,3–7,9,10.
+The provisional step-1 impact list was visible during an earlier consultation; this pick precedes reading IR-002's plan.
+
+- node-access, remote-access, remote-collaboration, server-lifecycle, projects, migrations, computers: HTTPS, sharing, certificates, startup, data, mounts.
+- llm-providers, settings, agent-tools, mcp-and-tool-lists, extensions, app-config, app-pages, app-runtime: vault, search, owners, links and runtime readiness.
+- runtime-management, all seven *-runtime, runtime-switch, run-settings, agent-runs, skills, restart-resume, compaction, memory: key selection and run ownership.
+- teams, orgs, collaboration, streaming, run-history, phone, conversation-view, stream-contracts: reporting and replay.
+- user-files, context-files, file-explorer: protection of test access and node certificate paths.
+- desktop-shell, web-shell, build-release: launcher, layout, localization, packaging.
+- ts-llm, ts-other, ts-tools: resolvers, shared client and search; others mandatory.
+- All groups consuming the shared server bootstrap: full deterministic server E2E after stale cases are addressed.
+
+Union with IR-002 §Test Impact Plan: add ts-agent (provider handle), agent-definitions, app-catalog, updates (changed owner fixtures);
+retain my extra groups for consumer-level checks, not new feature scope. Remaining exclusions follow that plan: agent-packages
+and app-sdks have no format changes; ios-app and android-app have no native changes; composer, background-tasks, token-usage,
+work-journal, ts-memory and memory-sync have no changed data; workspaces, terminal and message-gateway have no operation changes.
+
+## Current Requirement And Design Basis / Supported Scenarios And Real Usage
+DS-001–010; see cases below (same-number UC/AC unless named). No company vault or connected-node copying (010/012 criteria removed).
+REQ-022 belongs to delivery after merge, not a local release. CR-004 wording with implementation; C-07 is not a decision to change messages.
+## Changed Behavior Summary / Changed Surface And Boundary Classification
+C1–4,6–13: labelled keys, HTTPS read-only sharing, per-run and node choice, failures and recovery replace singleton saves.
+Touches persistent storage, application and agent owners, network admission, credential transport, runtime launch and process environment,
+REST/GraphQL, stream history, desktop launch and Settings including phone navigation.
+## Project Execution Discovery
+Root AGENTS.md, DESIGN.md rules 9/11/12, TESTING.md (layers, catalog, fresh build, clean env, Rule 9), TEST-CATALOG.md,
+server and web AGENTS.md, root and package scripts, test-support/live-e2e/test-runtime-bootstrap.mjs, tests/setup/test-launch-credential.ts.
+Node 22, pnpm 10; server dist prepared by IMP-16/17, no product change after. Start built servers with helper, loopback and per-test roots.
+Run via env -i PATH, resolved temporary HOME and TMPDIR; no ambient credentials. Root folder-based instruction obsolete (C8).
+## Persisted Data Transition Coverage Basis
+C7 migration required (not dual read); verify Default, in use, region, serving config and runtime setting, failure retention. Remaining single
+entries directly usable; test folder retired, never migrated here. C2 saved choices reopen, C6 held values do not.
+## Existing Durable Coverage Inventory / Durable Coverage To Update, Remove And Add
+- Keep affected unit/integration paths in IR-002 §Checks Run that still exercise current code (API-01); C8 denials, runtime and migration tests.
+- IMP-12/13/20 and name search: replace test-vault-selection and test-vault-editing (folder, editable mode, CLI and refusals removed by C8)
+  with built-node sharing + fixed test-address coverage. Keep environment-key-source but use a sharing server and no SQLite in plain script.
+- Replace provider and Qwen GraphQL write assertions (including obsolete .env repair) with C13; preserve catalog, persistence, refusal,
+  value safety and custom-provider coverage. Update server-restart, removed-provider, runtime, delegation and DeepSeek setups.
+- Application API-26: read-only local vault via selector no longer possible, prove local application access with shared provider keys;
+  API-28 still tests locked vault. Native Anthropic fixtures need own keys. GitHub test now uses vault owners; computer and Codex
+  fixtures cannot open a test folder. Claude sign-in/relay and search preflight replace removed runtime and GraphQL paths.
+- Update web provider and model-list/routing probes for replacement Settings. No product compatibility or baseline edits.
+## Planned Cases
+| ID | Boundary, use cases, intended proof |
+|---|---|
+| API-01 | Reuse unchanged IMP-15–19 checks incl. AC-011,013,015,017,018: file protection, runtime owners, NAS, migration and regression evidence; inspect logs first |
+| API-02 | UC-001–010,013 (AC-001–009,013,017): two built servers; owner CRUD, duplicate, activate, pinned HTTPS, connected choice, restart, refusal, outage and revocation; synthetic markers; client script and fixed address |
+| API-03 | UC-002/004/016/017/019: Qwen endpoint and Gemini/search, provider, restart/import and Others, marker leakage, MCP/app/GitHub/custom reads |
+| API-04 | UC-003/008/014–018: run-held key, Continue and failure live/reopen, host relay; scripted endpoints, server E2E and conversation-order |
+| API-05 | typechecks, catalog, hygiene, licensing, codegen, contract dist, cycles; full deterministic server E2E for shared gate and harness |
+| API-06 | fresh desktop release workflow clone, marker integration, packaged launch and stop, no real app data |
+| API-07 | UC-001–007/019/020: Settings CRUD, dialogs, sharing, Others, deep links, Back, keyboard/overflow and layout in both languages on 360,390,1512 widths |
+| API-08 | AC-005/006/009/013/015/016: private LAN/container transport, real provider gates via designated sharing instance, tool calls and relay |
+## Desktop Application Validation Plan / Live Environment And Fixture Plan
+Use isolated worktree build for desktop and browser for width probes. Use only owned test roots, stop children, delete credentials
+and scan markers before evidence capture. DEC-042 requested from Solution Designer, no live use until arranged.
+## Not Tested / Infeasible / Deferred
+Signing, publishing and other platforms' packaging are release-runner work. No user data. No implicit passes for gated skips.
+## Ambiguities Or Reroute Triggers / Investigation Decision
+Proceed. A supported product failure returns to review with evidence; work still pending will be listed. No validation result yet.
+
+API-04 refinement: in-process studio fixture skips startup migrations, so label its own synthetic DB before accepting writes.
+DeepSeek Harness's previous per-call replacement and removal assertions contradict REQ-003. The run must keep A until
+stop and take C on restore; the no-key restore remains refused. C8 cannot supply a Claude login token; the Docker
+relay's dedicated new local vault has none, assert login-token refusal independently of Gemini availability.
+DEC-042 carried out by Solution Designer: designated local address 127.0.0.1:29780; use the approved owner-only file
+in isolated HOME for gated checks. Do not copy the provider database or use this credential for deterministic suites.
+
+API-04b fixture correction: initializeLiveServerVault() targets the process-wide migrated test DB by default.
+The second Anthropic fixture saw the first one's label (409 VAULT_LABEL_TAKEN). Use the repository's migrated
+database helper and explicit per-suite database location for all synthetic in-process writers; never relax the rejection.
+
+API-04f: TFC-01 and the observed TURN_FAILED after the sixth SDK request require the test to wait for Error,
+not idle, before Continue. Also compare the failed frame with its historical projection and C11 message.
+
+API-04g: the six request checks, Continue, and projection reached C11's text assertion but TURN_FAILED.message
+was raw provider error JSON. Repeat on the same local setup and with a separate sharing node, a different
+synthetic first value there and an explicit connection check following Use (not a one-minute cache test).
+Compare both messages to the production C11 English formatter; do not infer web card behavior.
+
+## Round 1 disposition
+API-F01 is a reproduced execution failure. Preserve 04h with the actual formatter, first rerun it on rework.
+Before opening live gates review test-owned HOME lifetimes (notably computer-desktop-live's hoisted HOME),
+owner attachment to the live harness child, relay activity assumptions, and the Gemini gate. Complete the old
+browser write probes (provider-api-key-save, model-list-journeys, model-routing-settings); comments and test
+setup changes are not UI coverage. Do not mix the designated sharing service into deterministic runs.

@@ -1,0 +1,12 @@
+API-03d | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:15:15 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts tests/e2e/secret-management/node-access/removed-remote-provider-leftover-startup.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/03d.log
+ ✓ tests/e2e/secret-management/node-access/removed-remote-provider-leftover-startup.e2e.test.ts (1 test) 6073ms
+     ✓ starts normally, keeps other providers working, lists the host key as deletable custom data, and leaves the vault row inert  6072ms
+ ✓ tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts (1 test) 4573ms
+     ✓ ignores every implicit redirect, previews read-only, imports transactionally, reopens the explicit database, and a restarted server opens its data folder's own (autobyteus-623)  4572ms
+ ✓ tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts (1 test) 4678ms
+     ✓ materializes the immutable template, migrates, and reopens value-free  4678ms
+ Test Files  3 passed (3)
+      Tests  3 passed (3)
+   Duration  16.34s (transform 250ms, setup 194ms, import 219ms, tests 15.32s, environment 0ms)
+exit=0
