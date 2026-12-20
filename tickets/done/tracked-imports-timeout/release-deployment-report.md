@@ -22,3 +22,9 @@ I checked Cases and Acceptance-Criteria Proof in api-e2e-execution-coverage-repo
 ## Release decision
 
 DEC-005 and #882 hold: finalize only. No ticket branch publication under project workflow. No tag, version, release notes, packaging, publication, deployment, rollout or data migration. Frozen files and rules untouched.
+
+## Repository finalization
+
+Archived under tickets/done/tracked-imports-timeout on codex/tracked-imports-timeout as e5987839ee. Ticket secret scan passed. After re-fetching the unchanged target, merged --no-ff on finalize/tracked-imports-timeout as 37c4c0451d72403511b198f7228825b1ec037573. Confirmed second parent e5987839ee, first parent b2d014b1be and tree identical to ticket before gates. Only records changed since handoff. Repeated strict pnpm check:module-cycles on 37c4c0451d against origin/personal (target/base b2d014b1be), unchanged 79/221/255, no new pairs or findings. Licensing, hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified remote SHA. User's personal checkout fast-forwarded from b2d014b1be to 37c4c0451d. Three transient symlink status entries matched HEAD and were clean on scoped checks. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 37c4c0451d restores Vitest's default for the repository case; no external rollback.
