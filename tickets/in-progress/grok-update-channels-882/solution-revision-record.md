@@ -15,6 +15,7 @@
 | SR-009 | Design | SR-008, ARCH-REV-001 | AR-001 to 005 | Ready (SR-007, failed review) | Ready | UC-015 to 019, 022 | All five findings resolved, Medium / High |
 | SR-010 | Requirements | ARCH-REV-002; user confirms ACP | AR-006 | Approved | Approved | REQ-017, AC-031, DEC-014 | The effort of a run that names none |
 | SR-011 | Design | SR-010, ARCH-REV-002 | AR-006, 007 | Ready (SR-009, failed review) | Ready | UC-013 to 016 | One effort rule, Medium / High |
+| SR-012 | Evidence | CRR-001 | CR-001 | Approved, Ready | Approved, Ready | REQ-008 | The release hold covers every release from `personal` |
 
 ## Revision Entries
 
@@ -157,3 +158,14 @@
 
 - A new session without an effort is not left alone: one rule is simpler, and the app shows that default for it too
 - Next action: architecture review, round 3
+
+### SR-012 — The hold covers every release from `personal`
+
+- Classification: evidence-only clarification
+- Trigger: `code-review-report.md`, CRR-001 CR-001 (part one lets a user switch to a Grok no agent can start on), which asks to confirm it
+- Confirmed: REQ-008 already says "nothing is released from `personal`" until both parts are merged and validated. That means every beta
+  and stable release, of any ticket, because the Switch button is on `personal` since `346594bde1`. Source: the founder's decision in the Task
+- Checked on 2026-12-20: no tag contains `346594bde1`; the newest release, `v1.5.20-beta.3`, is older. The Project Task Manager was asked
+  to hold other Tasks' releases too
+- Intended behavior, requirements and design changed: `No`. CR-001 closes with the second part
+- Next action: none; implementation goes on with SR-011
