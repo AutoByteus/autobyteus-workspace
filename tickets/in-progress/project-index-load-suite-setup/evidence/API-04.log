@@ -1,0 +1,55 @@
+API-04; fc9c737e44; API-01 harness
+iso API-04 env TEST_STATUS_LOAD_OUT=/tmp/api146-7epxYJ79/API-04/timings.json RUN_PROJECT_INDEX_STATUS_LOAD=1 corepack pnpm -C autobyteus-server-ts exec vitest run tests/integration/projects/project-task-index-status-load.integration.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+Sun Dec 20 23:35:41 UTC 2026
+ 23:35:41 up 3 days, 23:43,  0 user,  load average: 4.13, 3.79, 3.40
+Other test/build process names (preflight):
+end preflight
+INDEX_STATUS_LOAD {"projects":20,"tasksPerProject":1000,"seedingMs":66200,"states":{"needsUpdate":3,"ready":17},"firstLoadMs":1601,"refreshMs":[27,24,25,25,25,24,25,26,25,26],"medianRefreshMs":25,"maxRefreshMs":27,"firstLoadBudgetMs":1000,"refreshBudgetMs":300,"container":true,"projectsListMs":[1472,1322,1574],"firstLoadsMs":[1601,1669,1432],"medianProjectsListMs":1472,"medianFirstLoadMs":1601,"containerFirstLoadAllowance":1.25,"containerNoiseFloorMs":50,"hostLoadAverage":{"before":[3.88,3.84,3.45],"after":[3.98,3.86,3.46]},"node":"v22.23.5","platform":"linux-arm64","cpus":10}
+ ✓ tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001) > answers the first load within 1000 ms (in a container: no slower than the Projects list) and every refresh within 300 ms 9325ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  84.00s (transform 4.58s, setup 269ms, import 6.42s, tests 76.30s, environment 0ms)
+exit 0
+leftover index-status-load-* count: 0
+suite hash after exit and HEAD:
+66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+Sun Dec 20 23:37:06 UTC 2026
+ 23:37:06 up 3 days, 23:44,  0 user,  load average: 3.98, 3.86, 3.46
+API-04 timing JSON audit: recompute from raw report fields (samples rounded to ms)
+import json,sys,statistics
+from pathlib import Path
+for name in sys.argv[1:]:
+ f=Path(name)
+ d=json.loads(f.read_text())
+ print(f.name)
+ assert d['projects']==20 and d['tasksPerProject']==1000 and d['container'] is True
+ assert d['states']=={'ready':17,'needsUpdate':3}
+ assert d['seedingMs']>0
+ assert d['containerFirstLoadAllowance']==1.25 and d['containerNoiseFloorMs']==50
+ assert d['firstLoadBudgetMs']==1000 and d['refreshBudgetMs']==300
+ assert len(d['hostLoadAverage']['before'])==len(d['hostLoadAverage']['after'])==3
+ a,b=d['projectsListMs'],d['firstLoadsMs']
+ assert len(a)==len(b)==3
+ l,h=statistics.median(a),statistics.median(b)
+ assert d['firstLoadMs']==b[0] and d['medianProjectsListMs']==l and d['medianFirstLoadMs']==h
+ r=d['refreshMs']
+ assert len(r)==10 and d['maxRefreshMs']==max(r) and d['medianRefreshMs']==sorted(r)[5]
+ limit=max(1.25*l,l+50)
+ print('20 × 1,000; 17 ready, 3 needsUpdate. Values computed from rounded JSON; suite asserts on raw times.')
+ print('List:',a,'First:',b,'Paired ratios:',[round(y/x,3) for x,y in zip(a,b)])
+ print('Median list %d; median first %d; ratio %.4f; limit %.2f; margin %.2f ms'%(l,h,h/l,limit,limit-h))
+ print('Refreshes',r,'; max',max(r),'ms; host load',d['hostLoadAverage'])
+ print('Budget comparison on rounded samples:',h<=limit and max(r)<300)
+IMP-07-timings.json
+20 × 1,000; 17 ready, 3 needsUpdate. Values computed from rounded JSON; suite asserts on raw times.
+List: [1056, 1015, 1440] First: [1297, 1234, 1298] Paired ratios: [1.228, 1.216, 0.901]
+Median list 1056; median first 1297; ratio 1.2282; limit 1320.00; margin 23.00 ms
+Refreshes [27, 24, 22, 23, 22, 20, 22, 22, 22, 22] ; max 27 ms; host load {'before': [3.34, 2.96, 2.88], 'after': [3.05, 2.92, 2.86]}
+Budget comparison on rounded samples: True
+API-04-timings.json
+20 × 1,000; 17 ready, 3 needsUpdate. Values computed from rounded JSON; suite asserts on raw times.
+List: [1472, 1322, 1574] First: [1601, 1669, 1432] Paired ratios: [1.088, 1.262, 0.91]
+Median list 1472; median first 1601; ratio 1.0876; limit 1840.00; margin 239.00 ms
+Refreshes [27, 24, 25, 25, 25, 24, 25, 26, 25, 26] ; max 27 ms; host load {'before': [3.88, 3.84, 3.45], 'after': [3.98, 3.86, 3.46]}
+Budget comparison on rounded samples: True
