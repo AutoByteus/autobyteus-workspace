@@ -77,7 +77,7 @@ index 7f89420ebb..12d674ec5e 100644
  } from "../../api/security/remote-access-request-origin.js";
 -import { parseRequestHostName } from "../../api/security/request-host-name.js";
 +import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
- 
+
  export type AgentToolsMcpLocalAccessDecision =
    | Readonly<{ ok: true }>
 diff --git a/autobyteus-server-ts/src/api/security/node-browser-access.ts b/autobyteus-server-ts/src/api/security/node-browser-access.ts
@@ -91,7 +91,7 @@ index 619a3b5fde..9530490694 100644
 -import { hostNameOfUrl, normalizeHostName } from "./request-host-name.js";
 +import { hostNameOfUrl, normalizeHostName } from "../../node-access/domain/request-host-name.js";
  import { parseWebOrigin } from "./web-origin.js";
- 
+
  const ALLOWED_ORIGINS_SETTING = "AUTOBYTEUS_ALLOWED_ORIGINS";
 diff --git a/autobyteus-server-ts/src/api/security/remote-access-host-gate.ts b/autobyteus-server-ts/src/api/security/remote-access-host-gate.ts
 index b20c82ea08..ca9086c9ed 100644
@@ -103,7 +103,7 @@ index b20c82ea08..ca9086c9ed 100644
  import { createRequestHostPolicy } from "./remote-access-request-host.js";
 -import { parseRequestHostName } from "./request-host-name.js";
 +import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
- 
+
  const HOST_REFUSED: RequestRefusal = {
    statusCode: 403,
 diff --git a/autobyteus-server-ts/src/api/security/remote-access-request-host.ts b/autobyteus-server-ts/src/api/security/remote-access-request-host.ts
@@ -114,7 +114,7 @@ index 2cc3ec49a7..cecc830725 100644
  import { isIP } from "node:net";
 -import { parseRequestHostName } from "./request-host-name.js";
 +import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
- 
+
  /** The node's allowed-host rule: which names a request may address the node by (port not compared). */
  export type RequestHostPolicy = {
 diff --git a/autobyteus-server-ts/src/api/security/request-host-name.ts b/autobyteus-server-ts/src/node-access/domain/request-host-name.ts
@@ -141,9 +141,9 @@ index 3ee67fa1bb..d23d3cc4aa 100644
  import { createRequestHostPolicy } from "../../../src/api/security/remote-access-request-host.js";
 -import { hostNameOfUrl, parseRequestHostName } from "../../../src/api/security/request-host-name.js";
 +import { hostNameOfUrl, parseRequestHostName } from "../../../src/node-access/domain/request-host-name.js";
- 
+
  // autobyteus-416 REQ-001…003, DEC-001 = A: the allowed-host rule.
- 
+
 
 ===== cycle-check.log =====
 module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
