@@ -2,7 +2,7 @@ import {
   AgentRunEventType,
   type AgentRunEvent,
 } from "../../../domain/agent-run-event.js";
-import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
+import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { resolveAgentRunErrorEvidence } from "../../../domain/agent-run-error-evidence.js";
 import { turnFailedEvent } from "../../../domain/turn-failure-payload.js";
 import { turnFailedOf } from "../../../turn-failures/turn-failure-records.js";
@@ -46,10 +46,15 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
 
       // A failure comes before the event that triggers it, so it is queued for storing before the event that ends the
       // turn reaches the stream sequence (autobyteus-83 DS-002/DS-003).
-      const failures = this.failuresOf(input, state, event);
+      const errorAnswer = event.eventType === AgentRunEventType.ASSISTANT_COMPLETE && event.payload.is_error === true;
+      const keyProblem = event.eventType === AgentRunEventType.ERROR || errorAnswer
+        ? this.keyProblemOf(input.runContext.runId) : null;
+      // Observe the original text for the node log, never forward it as a key problem's message or details.
+      const failures = this.failuresOf(input, state, event, keyProblem);
+      const outgoing = keyProblem ? this.withKeyProblem(event, keyProblem) : event;
 
       if (TERMINAL_EVENT_TYPES.has(event.eventType)) {
-        output.push(...failures, event);
+        output.push(...failures, outgoing);
         if (event.eventType === AgentRunEventType.ERROR) {
           state.observeError(resolveAgentRunErrorEvidence(event));
         } else {
@@ -60,9 +65,19 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
       }
 
       state.observeEvent(event);
-      output.push(...failures, this.buildStatusEvent(input.runContext.runId, state, input.runContext.config.memoryDir), event);
+      output.push(...failures, this.buildStatusEvent(input.runContext.runId, state, input.runContext.config.memoryDir), outgoing);
     }
     return output;
+  }
+
+  private withKeyProblem(event: AgentRunEvent, problem: KeyProblem): AgentRunEvent {
+    const message = keyProblemText(problem);
+    if (event.eventType === AgentRunEventType.ASSISTANT_COMPLETE) {
+      // The native runtime also repeats the diagnostic as the content of its error answer.
+      return { ...event, payload: { ...event.payload, content: message } };
+    }
+    const { details: _details, ...payload } = event.payload;
+    return { ...event, payload: { ...payload, message, key_problem: problem } };
   }
 
   /** The `TURN_FAILED` events this event makes (`AgentTurnFailures`); a new failure opens in the lifecycle state. */
@@ -70,6 +85,7 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
     input: AgentRunEventTransformerInput,
     state: AgentTurnLifecycleState,
     event: AgentRunEvent,
+    keyProblem: KeyProblem | null,
   ): AgentRunEvent[] {
     const { runtimeKind, llmModelIdentifier } = input.runContext.config;
     const observed = state.failures.observe({
@@ -77,7 +93,7 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
       activeTurnId: state.failableTurnId,
       turnEnded: (turnId) => state.hasTurnCompleted(turnId),
       launch: { runtimeKind, llmModelIdentifier },
-      keyProblem: () => this.keyProblemOf(input.runContext.runId),
+      keyProblem,
     });
     return observed.map(({ failure, classification }) => {
       if (!classification) state.declareTurnFailure(failure.turn_id);

@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
+import { describe, expect, it, vi } from "vitest";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
 import { AgentRunContext } from "../../../../../src/agent-execution/domain/agent-run-context.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-execution/domain/agent-run-event.js";
@@ -12,7 +13,7 @@ import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-
 // autobyteus-83 DS-002: the turn lifecycle decides once per turn that it failed, from the events of every runtime's
 // failure shape, and emits one TURN_FAILED before the event that triggered it.
 
-const createHarness = (lifecycleState = new AgentTurnLifecycleState()) => {
+const createHarness = (lifecycleState = new AgentTurnLifecycleState(), keyProblemOf: () => KeyProblem | null = () => null) => {
   const runContext = new AgentRunContext({
     runId: "run-1",
     config: new AgentRunConfig({
@@ -25,7 +26,7 @@ const createHarness = (lifecycleState = new AgentTurnLifecycleState()) => {
     }),
     runtimeContext: null,
   });
-  const pipeline = new AgentRunEventPipeline([], [], [new LifecycleStatusEventTransformer(() => null)]);
+  const pipeline = new AgentRunEventPipeline([], [], [new LifecycleStatusEventTransformer(keyProblemOf)]);
   const event = (eventType: AgentRunEventType, payload: Record<string, unknown>): AgentRunEvent =>
     ({ eventType, runId: "run-1", payload, statusHint: null });
   const idle = { availability: "active", phase: "idle", currentTurn: { kind: "NONE" } } as const;
@@ -271,5 +272,53 @@ describe("a failed turn (autobyteus-83)", () => {
       expect(readTurnFailedPayload(make(bad))).toBeNull();
     }
     expect(readTurnFailedPayload({ eventType: AgentRunEventType.ERROR, payload: base })).toBeNull();
+  });
+});
+
+describe("C11: the owner's failed turn and every ERROR while the problem is current", () => {
+  it.each([null, { name: "Studio", address: "https://studio.example" }])("native 401, vault %j", async (vault) => {
+    const problem: KeyProblem = {
+      keyring: "provider.anthropic.api-key", problem: "KEY_REJECTED_BY_PROVIDER", label: "Work", vault,
+    };
+    const { event, process } = createHarness(undefined, () => problem);
+    await process([event(AgentRunEventType.TURN_STARTED, started("turn"))]);
+    const raw = "Error in Anthropic streaming: Error: 401 invalid x-api-key";
+    const diagnostic = await process([event(AgentRunEventType.ERROR, diagnosticError("turn", "LLM_ERROR", raw))]);
+    const answer = await process([event(AgentRunEventType.ASSISTANT_COMPLETE, { is_error: true, content: raw })]);
+    const expected = { key_problem: problem, message: keyProblemText(problem), code: "LLM_ERROR" };
+    expect(failuresOf(diagnostic)).toEqual([]);
+    expect(JSON.stringify([...diagnostic, ...answer])).not.toContain(raw);
+    expect(failuresOf(answer)).toEqual([expect.objectContaining(expected)]);
+    expect(diagnostic.find((e) => e.eventType === AgentRunEventType.ERROR)?.payload).toMatchObject(expected);
+  });
+
+  it("keeps the provider text only in the node log, with provider secrets redacted", async () => {
+    const { event, process } = createHarness(undefined, () => ({
+      keyring: "provider.openai.api-key", problem: "KEY_REJECTED_BY_PROVIDER", label: "Work", vault: null,
+    }));
+    const log = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const raw = "invalid credentials, Authorization: Bearer synthetic-marker";
+      const events = await process([event(AgentRunEventType.ERROR, terminalError("turn", "ERROR", raw, { details: raw }))]);
+      expect(log).toHaveBeenCalledWith(expect.any(String), "turn", "invalid credentials, Authorization: Bearer <redacted>");
+      expect(JSON.stringify(events)).not.toContain("invalid credentials");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("uses the current problem on terminal and unscoped errors, and stops when the problem clears", async () => {
+    let current: KeyProblem | null = {
+      keyring: "provider.openai.api-key", problem: "NO_KEY_IN_USE", label: null, vault: null,
+    };
+    const { event, process } = createHarness(undefined, () => current);
+    const expected = { key_problem: current, message: keyProblemText(current) };
+    const failed = await process([event(AgentRunEventType.ERROR, terminalError("turn", "RUNTIME_ERROR", "missing"))]);
+    expect(failuresOf(failed)[0]).toMatchObject(expected);
+    expect(failed[1]?.payload).toMatchObject(expected);
+    const other = event(AgentRunEventType.ERROR, { code: "OTHER", message: "other" });
+    expect((await process([other]))[0]?.payload).toMatchObject(expected);
+    current = null;
+    expect((await process([other]))[0]?.payload).toEqual({ code: "OTHER", message: "other" });
   });
 });

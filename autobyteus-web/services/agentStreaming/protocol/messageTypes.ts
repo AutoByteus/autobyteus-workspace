@@ -314,6 +314,7 @@ export interface FileChangePayload {
 }
 
 export type ErrorPayload = Readonly<{
+  key_problem?: import('~/types/segments').TurnKeyProblem;
   code: string;
   message: string;
   details?: string | null;

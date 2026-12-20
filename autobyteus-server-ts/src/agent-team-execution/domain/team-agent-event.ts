@@ -29,6 +29,7 @@ type TeamAgentErrorEvidence =
   | Readonly<{ errorScope: null; errorEffect: null; turnId: null }>;
 
 type TeamAgentErrorDetails = Readonly<{
+  keyProblem?: KeyProblem;
   code: string;
   message: string;
   details?: string | null;

@@ -1,3 +1,5 @@
+import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
+import { AgentCreationError } from "../../agent-execution/errors.js";
 import { randomUUID } from "node:crypto";
 import {
   parseApplicationAgentMemberAddress,
@@ -37,6 +39,14 @@ type TeamRunTeamConfigInput = Parameters<
 type TeamRunMemberConfigInput = Parameters<
   ApplicationTeamExecution["createTeamRun"]
 >[0]["memberConfigs"][number];
+
+/** Never pass a refused start's owner text, cause or structured key problem to an application. */
+const refuseStart = (error: unknown): never => {
+  if (error instanceof AgentCreationError && error.keyProblem) {
+    throw new Error(applicationErrorText(error.message, error.keyProblem));
+  }
+  throw error;
+};
 
 const required = (value: string, field: string): string => {
   const result = value.trim();
@@ -82,7 +92,7 @@ export class ApplicationRunBindingLaunchService {
       bindingId: randomUUID(),
       launchRequestId: required(input.launchRequestId, "launchRequestId"),
     };
-    return this.startAgent(seed, input.executionResourceRef, resource, input.launch);
+    return this.startAgent(seed, input.executionResourceRef, resource, input.launch).catch(refuseStart);
   }
 
   async startAgentTeamRunBinding(
@@ -97,7 +107,7 @@ export class ApplicationRunBindingLaunchService {
       bindingId: randomUUID(),
       launchRequestId: required(input.launchRequestId, "launchRequestId"),
     };
-    return this.startTeam(seed, input.executionResourceRef, resource, input.launch);
+    return this.startTeam(seed, input.executionResourceRef, resource, input.launch).catch(refuseStart);
   }
 
   private async startAgent(

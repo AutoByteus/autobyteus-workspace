@@ -257,6 +257,22 @@ export declare const teamAgentErrorPayloadSchema: z.ZodUnion<readonly [z.ZodObje
     error_effect: z.ZodNull;
     turn_id: z.ZodNull;
     occurred_at: z.ZodISODateTime;
+    key_problem: z.ZodOptional<z.ZodObject<{
+        problem: z.ZodEnum<{
+            NO_KEY_IN_USE: "NO_KEY_IN_USE";
+            VAULT_NOT_REACHABLE: "VAULT_NOT_REACHABLE";
+            ACCESS_KEY_REFUSED: "ACCESS_KEY_REFUSED";
+            SHARING_OFF: "SHARING_OFF";
+            KEY_REMOVED: "KEY_REMOVED";
+            KEY_REJECTED_BY_PROVIDER: "KEY_REJECTED_BY_PROVIDER";
+        }>;
+        keyring: z.ZodString;
+        label: z.ZodNullable<z.ZodString>;
+        vault: z.ZodNullable<z.ZodObject<{
+            name: z.ZodString;
+            address: z.ZodString;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
     code: z.ZodString;
     message: z.ZodString;
     details: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -274,6 +290,22 @@ export declare const teamAgentErrorPayloadSchema: z.ZodUnion<readonly [z.ZodObje
     }>;
     turn_id: z.ZodString;
     occurred_at: z.ZodISODateTime;
+    key_problem: z.ZodOptional<z.ZodObject<{
+        problem: z.ZodEnum<{
+            NO_KEY_IN_USE: "NO_KEY_IN_USE";
+            VAULT_NOT_REACHABLE: "VAULT_NOT_REACHABLE";
+            ACCESS_KEY_REFUSED: "ACCESS_KEY_REFUSED";
+            SHARING_OFF: "SHARING_OFF";
+            KEY_REMOVED: "KEY_REMOVED";
+            KEY_REJECTED_BY_PROVIDER: "KEY_REJECTED_BY_PROVIDER";
+        }>;
+        keyring: z.ZodString;
+        label: z.ZodNullable<z.ZodString>;
+        vault: z.ZodNullable<z.ZodObject<{
+            name: z.ZodString;
+            address: z.ZodString;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
     code: z.ZodString;
     message: z.ZodString;
     details: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -288,6 +320,22 @@ export declare const teamAgentErrorPayloadSchema: z.ZodUnion<readonly [z.ZodObje
     error_effect: z.ZodLiteral<"terminal">;
     turn_id: z.ZodNull;
     occurred_at: z.ZodISODateTime;
+    key_problem: z.ZodOptional<z.ZodObject<{
+        problem: z.ZodEnum<{
+            NO_KEY_IN_USE: "NO_KEY_IN_USE";
+            VAULT_NOT_REACHABLE: "VAULT_NOT_REACHABLE";
+            ACCESS_KEY_REFUSED: "ACCESS_KEY_REFUSED";
+            SHARING_OFF: "SHARING_OFF";
+            KEY_REMOVED: "KEY_REMOVED";
+            KEY_REJECTED_BY_PROVIDER: "KEY_REJECTED_BY_PROVIDER";
+        }>;
+        keyring: z.ZodString;
+        label: z.ZodNullable<z.ZodString>;
+        vault: z.ZodNullable<z.ZodObject<{
+            name: z.ZodString;
+            address: z.ZodString;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
     code: z.ZodString;
     message: z.ZodString;
     details: z.ZodOptional<z.ZodNullable<z.ZodString>>;

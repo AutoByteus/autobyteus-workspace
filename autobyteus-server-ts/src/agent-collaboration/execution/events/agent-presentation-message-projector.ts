@@ -103,6 +103,7 @@ export const projectAgentPresentationMessage = (event: AgentPresentationEvent): 
     case "ERROR": {
       const common = {
         code: event.details.code, message: event.details.message,
+        ...(event.details.keyProblem ? { key_problem: event.details.keyProblem } : {}),
         ...(event.details.details !== undefined ? { details: event.details.details } : {}),
         ...(event.details.providerStatus !== undefined ? { provider_status: event.details.providerStatus } : {}),
         ...(event.details.providerCode !== undefined ? { provider_code: event.details.providerCode } : {}),

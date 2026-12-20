@@ -46,6 +46,7 @@ type AgentPresentationErrorEvidence =
   | Readonly<{ errorScope: null; errorEffect: null; turnId: null }>;
 
 type AgentPresentationErrorDetails = Readonly<{
+  keyProblem?: KeyProblem;
   code: string;
   message: string;
   details?: string | null;

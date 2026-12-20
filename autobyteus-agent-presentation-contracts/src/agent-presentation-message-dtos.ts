@@ -20,7 +20,7 @@ const toolCore = { invocation_id: nonEmptyStringSchema, tool_name: nonEmptyStrin
  */
 const occurredAt = { occurred_at: serverTimeSchema };
 /** Why a run had no usable provider key; `label` and `vault` are null when unknown and for the node's own vault. */
-const keyProblemSchema = z.object({
+export const keyProblemSchema = z.object({
   problem: z.enum([
     "NO_KEY_IN_USE", "VAULT_NOT_REACHABLE", "ACCESS_KEY_REFUSED", "SHARING_OFF", "KEY_REMOVED", "KEY_REJECTED_BY_PROVIDER",
   ]),
@@ -170,6 +170,7 @@ export const agentPresentationPayloadSchemas = {
 } as const;
 
 const errorCommon = {
+  key_problem: keyProblemSchema.optional(),
   code: nonEmptyStringSchema, message: nonEmptyStringSchema, details: z.string().nullable().optional(),
   provider_status: z.union([z.number().finite(), nonEmptyStringSchema]).nullable().optional(),
   provider_code: nullableNonEmptyStringSchema.optional(), provider_request_id: nullableNonEmptyStringSchema.optional(),

@@ -23,6 +23,7 @@ import type { TokenUsageRunSummaryPayload } from "../../../agent-execution/domai
 import type { ModelCallThroughput } from "../../../agent-execution/domain/model-call-throughput.js";
 import { parseBackgroundTaskUpdatedPayload } from "../../../agent-execution/domain/agent-background-task.js";
 import { readSwitchProposalPayload } from "../../../agent-execution/domain/switch-proposal-payload.js";
+import { readKeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { readTurnFailedPayload } from "../../../agent-execution/domain/turn-failure-payload.js";
 
 export type AgentRunPresentationAdaptationResult =
@@ -395,13 +396,16 @@ export class AgentRunPresentationAdapter {
       // autobyteus-646 R-16: read only by the usage-limit detector; never presented.
       case AgentRunEventType.ERROR_CLASSIFIED:
         return Object.freeze({ kind: "not_presented" });
-      case AgentRunEventType.ERROR:
+      case AgentRunEventType.ERROR: {
+        const problem = readKeyProblem(p.key_problem);
         return correlated({ eventType: "ERROR", details: {
           code: required(p.code, "code"),
           message: required(p.message, "message"),
+          ...(problem ? { keyProblem: problem } : {}),
           ...providerErrorEvidence(p),
           ...errorEvidence(event),
         }, statusHint: hint });
+      }
       // An input's row in its turn (C-3): a member's row reaches the root stream as the root's MEMBER_INPUT_MESSAGE until the
       // member is shown from its own stream (Part B step 3).
       case AgentRunEventType.USER_MESSAGE:

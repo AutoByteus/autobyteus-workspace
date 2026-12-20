@@ -31,9 +31,8 @@ export const prepareRunProviderRelay = async (
   try {
     return await access.prepareForRun(run, route.relayId, runtimeKind);
   } catch (error) {
-    if (error instanceof ProviderRelayKeyMissingError || error instanceof ProviderRelayUnavailableError) {
-      throw new AgentCreationError(error.message);
-    }
+    if (error instanceof ProviderRelayKeyMissingError) throw new AgentCreationError(error.message, error.keyProblem);
+    if (error instanceof ProviderRelayUnavailableError) throw new AgentCreationError(error.message);
     throw error;
   }
 };

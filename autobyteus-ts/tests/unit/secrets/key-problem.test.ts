@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KEY_PROBLEMS, keyProblemText, readKeyProblem, type KeyProblem } from '../../../src/secrets/key-problem.js';
+import { applicationErrorText, KEY_PROBLEMS, keyProblemText, readKeyProblem, type KeyProblem } from '../../../src/secrets/key-problem.js';
 
 const vault = { name: 'Mac Studio', address: 'https://host.docker.internal:29695' };
 const base: KeyProblem = { problem: 'NO_KEY_IN_USE', keyring: 'provider.anthropic.api-key', label: 'Work', vault };
@@ -10,6 +10,18 @@ describe('key problem', () => {
     expect(text).toMatch(/Anthropic|Mac Studio/);
     expect(text).toContain('Key Vault: Mac Studio (https://host.docker.internal:29695).');
     expect(text).toContain('then continue.');
+  });
+
+  it.each(KEY_PROBLEMS)('%s: an application only learns the provider', (problem) => {
+    const issue = { ...base, problem };
+    expect(applicationErrorText(keyProblemText(issue), issue)).toBe(
+      "The Anthropic key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault."
+    );
+  });
+
+  it('leaves other failures and a missing message alone', () => {
+    expect(applicationErrorText('Network error')).toBe('Network error');
+    expect(applicationErrorText(null, null)).toBeNull();
   });
 
   it('names the key when its label is known, and this node for its own vault', () => {

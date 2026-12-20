@@ -1,3 +1,4 @@
+import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
 import type { ApplicationAgentStreamEvent, ApplicationAgentToolOutcome } from "@autobyteus/application-sdk-contracts";
 import { AgentRunEventType, type AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import { APPLICATION_AGENT_EVENT_TEXT_LIMIT } from "../domain/application-agent-streaming-models.js";
@@ -43,7 +44,7 @@ export class ApplicationAgentStreamEventProjector {
       case AgentRunEventType.TURN_FAILED: {
         const failed = readTurnFailedPayload(event);
         if (!failed) throw new ApplicationAgentStreamProjectionError("Invalid turn failure.");
-        return this.projectTurnFailed(failed.message, failed.code);
+        return this.projectTurnFailed(applicationErrorText(failed.message, failed.key_problem), failed.code);
       }
       default:
         return null;
@@ -64,7 +65,8 @@ export class ApplicationAgentStreamEventProjector {
       case "TOOL_EXECUTION_INTERRUPTED":
       case "TOOL_DENIED":
         return this.projectToolFinished(event.details, TEAM_TOOL_OUTCOMES[event.eventType]!);
-      case "TURN_FAILED": return this.projectTurnFailed(event.details.message, event.details.code);
+      case "TURN_FAILED":
+        return this.projectTurnFailed(applicationErrorText(event.details.message, event.details.keyProblem), event.details.code);
       default: return null;
     }
   }

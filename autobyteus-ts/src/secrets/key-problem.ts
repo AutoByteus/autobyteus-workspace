@@ -83,6 +83,13 @@ export const keyProblemText = (problem: KeyProblem): string => [
   guidance(problem),
 ].join(' ');
 
+/* Applications may know the provider, never the chosen label or the sharing node. */
+export const keyProblemTextForApplication = (problem: KeyProblem): string =>
+  `The ${keyringName(problem.keyring)} key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault.`;
+
+export const applicationErrorText = <T extends string | null>(message: T, problem?: KeyProblem | null): string | T =>
+  problem ? keyProblemTextForApplication(problem) : message;
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 

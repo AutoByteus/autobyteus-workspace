@@ -1,3 +1,4 @@
+import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
 import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { keyProblemText } from "autobyteus-ts/secrets/key-problem.js";
 import type { RunKeys } from "../../secret-management/run-keys.js";
@@ -68,10 +69,12 @@ export type RuntimeAuth = Readonly<{
 /** This node has no key for the relay: the run cannot start (C11's text says why and what to do). */
 export class ProviderRelayKeyMissingError extends Error {
   readonly code = "RELAY_KEY_NOT_SET";
+  readonly keyProblem?: KeyProblem;
 
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "ProviderRelayKeyMissingError";
+    if (options?.cause instanceof SecretVaultError) this.keyProblem = options.cause.keyProblem;
   }
 }
 
