@@ -32,3 +32,8 @@ frames, not the current fake CLI version. The 1.x prompt recording reports per-c
 `turn-total.jsonl` is a reduced Grok 2.0.25 tool turn (local stand-in, autobyteus-882,
 `turn-totals-tool-2x.txt`): zero call report, then a positive total and no MCP status.
 Append it after the open and substitute the fixture session ID.
+
+`acp-grok-turn-replay.test.ts` builds fake-agent scripts from the wake, goal and
+watched-output frame shapes and ordering in autobyteus-882's
+`self-started-turns-2x.txt`. IDs, text and usage totals are synthetic. Test
+requests gate the exact order of joins, refusals and cancellation without sleeps.

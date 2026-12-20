@@ -557,8 +557,7 @@ The first queued entry is the candidate; any other non-queued entry ahead
 (reserved, committed, claimed, or forwarded into a different or unknown turn)
 stops the walk. With no active turn the candidate becomes `start_turn`. With an
 IDENTIFIED active turn and `activeTurnAppend: "supported"` it becomes
-`append_to_active_turn(T)`. Otherwise it waits. So a message posted while an
-earlier message's turn is still running is delivered into that turn.
+`append_to_active_turn(T)`. Otherwise it waits.
 
 Which turn a message belongs to (autobyteus-695). Every `TURN_STARTED` carries a
 required `origin`: `"input"`, the turn was opened for a message the platform
@@ -601,19 +600,18 @@ the entry returns to its FIFO place and starts the next turn. The dispatch stays
 claimed while the offer waits, so a second message waits for the first, as for
 every backend.
 
-A runtime that cannot take a message into a running turn (ACP, Grok Build)
-refuses a `start_turn` that meets a turn it started on its own as undelivered:
-`undeliveredRetryAsStart` (autobyteus-695). The entry returns to its FIFO place,
-only when the claim saw no input-origin start of its own (otherwise the input
-fails as a protocol violation). What holds it until that turn ends is AgentRun's
-lifecycle: `claimNextInput` reconciles it from the backend's live snapshot before
-every claim, the ACP snapshot reports the session's active turn (the same fact
-that caused the refusal), and the lifecycle keeps that turn running until its
-terminal, so `claimNext` claims nothing on a runtime without append. The message
-is therefore refused at most once per such turn, whenever AgentRun learns of the
-turn from its events, and starts its turn once it has ended. Any other ACP
-refusal (an inactive session, a running input turn) fails as before. The
-`turnId` returned by `postUserMessage` for an append is only a claim-time hint;
+Grok Build accepts an append only during a turn Grok started itself. The ACP
+backend reads the session's active origin on each claim. An input turn holds
+later messages until it ends; DeepSeek Harness has only input turns.
+If a claimed `start_turn` meets a provider turn before sending, the backend
+refuses it as undelivered (`undeliveredRetryAsStart`). An entry that saw no
+input start of its own keeps its FIFO place. The next claim reconciles with
+the live snapshot, so the message can join that turn immediately even before
+its start event arrives. If the targeted turn ends or is stopping before
+`joinTurn` sends the message, the append is undelivered and is not retried
+into that same turn. See [Grok Build Runtime](./grok_build_runtime.md#turns-grok-starts-itself).
+
+The `turnId` returned by `postUserMessage` for an append is only a claim-time hint;
 consumers observe input lifecycle facts instead. Provider I/O stays outside
 the serialized critical section, while admission, claims, result application,
 terminal observation, and drain re-enter the per-run event queue. User-message
