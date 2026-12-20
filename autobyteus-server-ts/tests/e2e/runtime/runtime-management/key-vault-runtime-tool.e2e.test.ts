@@ -30,6 +30,12 @@ const selected = process.env.RUN_VAULT_TOOL_E2E;
 const kinds = Object.keys(settings) as Kind[];
 const rows = "{agentRuntimes { runtimeKind installed account { state } auth { setting choice keyLabel keyProblem { problem } } }}";
 
+// Never log arbitrary provider text, URLs, credentials or application messages.
+function diagnosticTags(message: unknown) {
+  const pattern = /\b(?:400|401|402|403|404|405|429|500|502|503|529|RESOURCE_EXHAUSTED|ACP_MCP_SERVER_NOT_READY|ACP_MCP_SERVER_UNAVAILABLE|usage limits|quota|authentication|permission|unsupported|timed out)\b/gi;
+  return String(message).match(pattern) ?? [];
+}
+
 async function withStudio(kind: Kind | undefined, test: (url: string, dir: string) => Promise<void>) {
   const root = path.join(testRuntimeRoot, "vault-tool-" + randomUUID());
   const home = path.join(root, "home");
@@ -40,6 +46,8 @@ async function withStudio(kind: Kind | undefined, test: (url: string, dir: strin
   fs.mkdirSync(workspace);
   try {
     if (kind) prepareLiveHome(home);
+    // Codex requires an existing directory for an explicit CODEX_HOME.
+    fs.mkdirSync(path.join(home, "codex"), { mode: 0o700 });
     const server = await startBuiltTestServer({
       runtimeRoot: root, testVaultSetting: address ?? undefined,
       environment: {
@@ -77,14 +85,17 @@ it.runIf(selected)("AC-015: a live API-key runtime completes a tool turn without
     const model = kind === "antigravity_cli" ? await requireOfferedAgyModel(gql)
       : kind === "codex_app_server" ? models.find(id => id === "gpt-6.1-terra")
       : kind === "claude_agent_sdk" ? models.find(id => id.includes("haiku"))
-      : models.find(id => /fast|mini|non-reasoning/i.test(id)) ?? models.find(id => id === "grok-4.7");
+      : models.find(id => id === "grok-4.7");
     expect(model, kind + " economical model not offered").toBeTruthy();
     const definition = await gql("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
       { input: { name: "VaultTool" + randomUUID().slice(0, 8), role: "assistant", description: "Test", category: "runtime-e2e",
         instructions: "Only create the requested file in this workspace. Do not read files. Answer briefly.", toolNames: [] } });
-    const creation = await gql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success runId}}",
+    const creation = await gql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}",
       { input: { agentDefinitionId: definition.createAgentDefinition.id, workspaceRootPath, llmModelIdentifier: model,
         runtimeKind: kind, autoExecuteTools: true, llmConfig: kind === "codex_app_server" ? { reasoning_effort: "medium" } : null } });
+    if (!creation.createAgentRun.success) {
+      console.info("AC-015 launch refused", kind, model, diagnosticTags(creation.createAgentRun.message));
+    }
     expect(creation.createAgentRun.success, kind + " launch").toBe(true);
     const runId = creation.createAgentRun.runId;
     const ws = new WebSocket(url.replace("http:", "ws:") + "/ws/agent/" + runId);
@@ -96,12 +107,9 @@ it.runIf(selected)("AC-015: a live API-key runtime completes a tool turn without
       seen.add(frame.type);
       if (["ERROR", "TURN_FAILED"].includes(frame.type)) {
         const { code, key_problem, message } = frame.payload;
-        const tags = String(message).match(/\b(?:400|401|402|403|404|405|429|500|502|503|529|credit|limit|sign.in|denied|balance|invalid|unavailable|model|unsupported|unknown|missing|timeout|expired|authentication|permission|quota|connection|RESOURCE_EXHAUSTED|not found|bad request|exit code \d+)\b/gi);
+        const tags = diagnosticTags(message);
         if (/429|RESOURCE_EXHAUSTED/i.test(String(message))) limited = true;
-        // Allow ordinary diagnostic words, never identifiers, credentials, paths or query strings.
-        const words = String(message).replace(/\b(?:https?:\/\/|\w+[-_./])[\w./?=%&-]+/ig, "")
-          .split(/\s+/).filter(word => /^[a-zA-Z]{1,14}[.,:]?$/.test(word)).slice(0, 40);
-        issues.push([frame.type, /^[A-Z0-9_]{1,60}$/.test(code) ? code : "unknown code", key_problem?.problem, tags, words.join(" ")].join(":"));
+        issues.push([frame.type, /^[A-Z0-9_]{1,60}$/.test(code) ? code : "unknown code", key_problem?.problem, tags].join(":"));
       }
     });
     try {
