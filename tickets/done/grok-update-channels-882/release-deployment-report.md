@@ -30,3 +30,87 @@ API-03 15 HTTP + 54 related passes; API-05c supersedes scanner and verdict-label
 ## Repository and release
 
 Archived after verification to tickets/done/grok-update-channels-882. Branch codex/autobyteus-882-grok-update-channels → origin/personal via dedicated finalize worktree branch. AC-015 and AC-016 pending at archive. No required user action for this change. [Release notes](release-notes.md). For regressions, revert the merge and ship forward with approval; never move a published tag. Desktop waits for newer versions; Docker can pin a prior version.
+
+## DR-001 repository finalization — completed
+
+- Ticket f39ea34ed6a61283747e1f47a1d023abb10e5b87 committed and pushed after archive and pre-commit path hygiene. Updated target in finalize/grok-update-channels-882 from origin/personal. No drift. Merged --no-ff 346594bde1f10e7087a3bff5454649006bee222b, confirmed second parent and identical ticket tree. Fetched again, pushed HEAD:personal and verified remote. Only this first-parent merge since v1.5.20-beta.3.
+- User checkout /Users/normy/autobyteus_org/autobyteus-workspace-superrepo on personal: no local-only commits. Fetched and fast-forwarded d206c7f151 → 346594bde1. All 52 existing status entries, tracked and staged diff hashes unchanged. Repeat after any further target push.
+- scripts/check_secrets.sh on ticket (19 commits), merge (20) and v1.5.20-beta.3..HEAD (21): pass. pnpm check:module-cycles strict before merge push at 346594bde1 against target/base origin/personal d206c7f151: exit 0, no new pairs or warnings. pnpm check:test-catalog: 3660 OK. python3 scripts/check_licensing.py (10034) and python3 scripts/check_repository_artifact_hygiene.py (126382, max 200) passed.
+- Node 22.23.1 / pnpm 10.28.2, serialized pnpm install --frozen-lockfile, pnpm -C autobyteus-server-ts prebuild, build, pnpm -C autobyteus-web codegen:check (current), both packages' typecheck (zero production errors, tests match server 848 and web 85 baselines). No contract package edits.
+- Both public catalog keys match official upstream copies, both JSON and signature pairs present. Voice Input listed. Built node api-post-release-check without overrides verified proofline 0.3.1 and lead-radar 1.3.0. Admin ryan-zheng-teki, verified official remote, read-only helper used canonical HTTPS for the SSH alias. Desktop signing preflight passed (signing code 2be8978256, beta.3 witness run 50530924957 attempt 1).
+
+## DR-001 release gate — blocked before versioning
+
+Classification: **Unclear — authorization**, Solution Designer. No guide change proposed. The ticket's handoff forbids touching founder tools, accounts, settings or sessions. RELEASE.md requires signed-in Claude, Codex and Grok CLI turns on this machine or a named user waiver. DEC-008 approves a beta, not a waiver. No access to those accounts or user CLIs was attempted. Ran the guide's unmodified smoke script in the permitted environment: env -i, throwaway HOME/TMPDIR, PATH containing only Node 22 and system tools. Live executables deliberately excluded, not missing on the host. Exit 1. Live suite log: “1 skipped”, “no tests”. Preflight explains all nine FAIL rows. Both scripted runtimes passed every case. This is not a product defect or transient infrastructure failure. Repeating under the same constraint cannot resolve it.
+
+```text
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      FAIL    not available: claude not on PATH
+claude      brand-new team member                    FAIL    not available: claude not on PATH
+claude      different same-named skill               FAIL    not available: claude not on PATH
+codex       new run + restore, linked workspace      FAIL    not available: codex not on PATH
+codex       brand-new team member                    FAIL    not available: codex not on PATH
+codex       different same-named skill               FAIL    not available: codex not on PATH
+grok        new run + restore, linked workspace      FAIL    not available: grok not on PATH
+grok        brand-new team member                    FAIL    not available: grok not on PATH
+grok        different same-named skill               FAIL    not available: grok not on PATH
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    346594bde1f10e7087a3bff5454649006bee222b
+models    not reported
+duration  live 11s, antigravity 18s, autobyteus 12s
+result    FAIL
+```
+
+User decision requested: explicitly waive Claude, Codex and Grok for this beta (disclose as a known gap in both ticket and public notes), or explicitly authorize standard signed-in release smoke only, no paid API use, and require a passing run. Otherwise hold. No assumed consent.
+
+AC-015 blocked: no version bump, tag, publication or manual dispatch. No Desktop, Android, Server Docker or iOS release run initiated; all assets pending. AC-016 not run: no published beta containing the change. The earlier unsigned package is not evidence for AC-016. Once authorized, recheck target and gate state before preparing the single beta. Verify the downloaded macOS app only with env -i, exclusively owned data root, HOME, PATH and signed-out Grok 1.x; if launch cannot be safely isolated, record why and verify the released code as AC-016 specifies.
+
+Branch and worktree cleanup deferred for recovery. Local delivery records retained in the dedicated worktree, not part of merge; protect them before release helper's clean-tree check. No running probe, watcher or build. No successful terminal handoff.
+
+## DR-002 — existing sessions authorized and design rule delivered
+
+The user clarified that requiring separate logins for releases is incorrect, requested a permanent project rule and instructed delivery to continue. Solution Designer confirmed that the 882 restriction does not prevent normal smoke. This supersedes DR-001's interpretation. No waiver. AC-016 continues to require the separate signed-out install. No user tool changes, credential extraction or paid API calls.
+
+Solution Designer authored DESIGN.md rule 14 (6a0daa30061d03fe0a22ddf2bb29d5ed683f2a42). Pushed codex/design-rule-existing-cli-sessions and integrated it independently with --no-ff 73ad365cde37dcc18999ad8cd45746a5d90ed03e on personal, confirmed second parent, fetched before pushing, and fast-forwarded the main checkout from 346594bde1 with unchanged local status and diff hashes. Verified ancestry and removed the separate design worktree and branches. Post-merge secret scans passed on 1, 2 and 23 commits (rule, merge, beta.3 to merge). Strict cycles on 73ad365cde against fetched origin/personal 346594bde1: zero new pairs or findings. Catalog, license and path hygiene passed. Only DESIGN.md changed; product, tests and build inputs identical.
+
+### Required smoke with existing sign-ins
+
+env -i with PATH, HOME, USER, LOGNAME, LANG and TMPDIR; nice -n 15 python3 scripts/release_smoke.py. Existing subscription CLIs, no API key or test vault passed. At 346594bde1, live.log L644 confirms Grok 2.0.25 unified's model selection (grok-4.7); L661, 743, 775, 797 and 818 identify readiness failure for all three Grok rows, not signed-out or usage-limit errors. Durations 18.739, 22.577 and 18.704 s. The expected _x.ai/mcp/server_status for autobyteus_agent_tools did not settle as ready within 15 s (grok-build-mcp-readiness.ts, acp-agent-session.ts:173). This identifies the timeout, not why a ready status was not observed. No change to the ACP/Grok session backend versus beta.3. Sent the requested first-failure evidence to Solution Designer. No tag.
+
+```text
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      FAIL    failed: AssertionError: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not report MCP server 'autobyteus_agent_tools' ready.: expected { success: false, …(2) } to match object { success: true }
+grok        brand-new team member                    FAIL    failed: AssertionError: turn errors: {"code":"COLLABORATION_AGENT_ACTIVATION_FAILED","message":"ACP_MCP_SERVER_NOT_READY: Grok Build did not report MCP server 'autobyteus_agent_tools' ready.","error_scope":"runtime","error_effect":"terminal","turn_id":null,"occurred_at":"2026-12-20T06:26:36.268Z"}: expected
+grok        different same-named skill               FAIL    failed: AssertionError: AgentCreationError: ACP_MCP_SERVER_NOT_READY: Grok Build did not report MCP server 'autobyteus_agent_tools' ready.: expected { success: false, …(2) } to match object { success: true }
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    346594bde1f10e7087a3bff5454649006bee222b
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 128s, antigravity 51s, autobyteus 22s
+result    FAIL
+```
+
+Before the cause was confirmed, one focused rerun on 73ad365cde (same product; DESIGN.md only) reproduced this in 18.707 s. From autobyteus-server-ts, clean env as above with RUN_GROK_E2E=1: node_modules/.bin/vitest run tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts --no-watch --maxWorkers=1 -t "grok.*starts a new run". Log lines 260 and 270: ACP_MCP_SERVER_NOT_READY. No more runs until the prerequisite is merged.
+
+### Confirmed prerequisite — hold publication
+
+**Ours: existing Grok 2.x startup incompatibility, not load or login.** Solution Designer's 2026-12-20 two-version comparison (local delivery record grok-2-agent-tools-20261220/finding.md): Grok 1.0.116 reports _x.ai/mcp/server_status, ready when connected and unavailable when not. Grok 2.0.25 reads our tools when connected but never sends that notification. Even with the endpoint unreachable, 2.x's list still claims ready. AutoByteus waits 15 s for the missing readiness event and refuses startup. This affects released builds too. Shipping the Switch button before addressing it would invite users to move to a version that cannot start agents.
+
+Solution Designer requested an urgent separate prerequisite Task from Project Task Manager and directed Delivery to hold. The change to runtime startup and its regression checks belong there, not in this ticket. No waiver. Once the prerequisite is merged, refresh from the new personal, verify the integrated evidence and rerun release gates including all Grok rows. Cut only one beta containing both changes. Then perform AC-016 against its published macOS package using disposable signed-out 1.x. Do not replay either completed merge.
+
+DR-002 status: product verification and repository finalization complete. AC-015 blocked before versioning. No tag, release workflow, artifact, deployment or stable publication. AC-016 awaits publication. Preserve the 882 worktree and records for resumption. Terminal return not eligible.

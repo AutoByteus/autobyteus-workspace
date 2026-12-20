@@ -12,3 +12,5 @@ SR-005 / IR-002 / API-REV-001, Medium / Low, direct. Bootstrap and integrated or
 | RELEASE.md | No change | Ticket-specific account restrictions require a smoke decision, not a change of general release policy. |
 
 Sources: requirements-doc.md, design-spec.md, implementation-handoff.md and proof in api-e2e-execution-coverage-report.md. No further durable edits necessary. Node-managed Grok distribution and signed-in testing remain separate (FU-001/002).
+
+DR-002 addendum: separate user-directed DESIGN.md rule 14 at 6a0daa3006 supersedes the earlier no-change decision. Standard smoke may reuse the installed CLIs' existing logins in a clean environment when a release is requested. Isolated install/login/upgrade/switch testing remains separate. No change to RELEASE.md or TESTING.md.
