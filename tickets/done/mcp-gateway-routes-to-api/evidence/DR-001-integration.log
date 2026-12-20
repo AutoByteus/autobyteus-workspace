@@ -1,0 +1,141 @@
++ pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/mcp-gateway-routes-to-api
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = f0f2cec3712ea9d62b44c0595206144e6b426acb
+base:      f0f2cec3712ea9d62b44c0595206144e6b426acb
+candidate: b8fdb85b6e71d68fabc1601b18ed45b7d61ce118 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4841 source files in 17 scopes (base), 4841 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2397; depth 1 83/666/65 -> 83/665/64; depth 2 306/1964/109 -> 307/1966/109; depth 3 398/2514/129 -> 399/2516/129
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 473; depth 1 11/29/2; depth 2 64/300/41; depth 3 79/351/46
+  autobyteus-web: files 1663; depth 1 21/72/11; depth 2 170/981/70; depth 3 213/1233/79
+  total pairs: depth 1 79 -> 78; depth 2 221; depth 3 255
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: api <-> mcp-gateway
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 243 members; prior groups [242]; members that were in no cyclic group: api/mcp
+    new edge inside the group: api/mcp -> api/security  T/V/D 0/3/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:15 -> autobyteus-server-ts/src/api/security/request-refusal.ts (V)
+    new edge inside the group: api/mcp -> mcp-gateway  T/V/D 0/4/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts:2 -> autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts (V)
+    new edge inside the group: compositions -> api/mcp  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/build-studio-server.ts:17 -> autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 276 members; prior groups [275]; members that were in no cyclic group: api/mcp
+    new edge inside the group: api/mcp -> api/security  T/V/D 0/3/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts:15 -> autobyteus-server-ts/src/api/security/request-refusal.ts (V)
+    new edge inside the group: api/mcp -> mcp-gateway  T/V/D 0/4/0  autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts:2 -> autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts (V)
+    new edge inside the group: compositions -> api/mcp  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/build-studio-server.ts:17 -> autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
++ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10044
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 126759
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
++ pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/mcp-gateway-routes-to-api
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3664 test files in 65 groups, 718 folder lines; OK
++ scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 14 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+DR-001 b8fdb85b6e | build and impact excerpts | Linux arm64, env -i, scratch HOME/TMPDIR, offline Corepack, private loopback, one job at a time
++ pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.1s
+[typecheck] server tests (tsconfig.tests.json): 845 errors, exit 2, 59.4s
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files)
+[typecheck] PASS
+exit 0
++ pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 80.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.1s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 42.2s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
++ pnpm -C autobyteus-server-ts test:integration:prepare
+[integration prerequisites] server build (with shared packages)
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+[integration prerequisites] application frontend SDK
+[integration prerequisites] application devkit
+[integration prerequisites] Brief Studio importable package
+Integration test prerequisites are present.
+exit 0; old routes and helper JS absent; new paths, declarations and sha256sum:
+import { registerMcpGatewayRoutes } from "../api/mcp/mcp-gateway-routes.js";
+export declare const readSingleHeader: (value: string | string[] | undefined) => string | null;
+type McpGatewayAccessDecision = Readonly<{
+    validateRequest(request: FastifyRequest): Promise<McpGatewayAccessDecision>;
+b74fada926ad5581d7d2897300befc1c3c67f460658ec6caafb69a37f77bf143  autobyteus-server-ts/dist/api/mcp/mcp-gateway-http-helpers.js
+ba68b905ec3b6a80902af7f18bbf1654286912286ce36f2a1c3ca9f0a19cb303  autobyteus-server-ts/dist/api/mcp/mcp-gateway-routes.js
+7909161db363290eb87cdd4ebdf273ba76c95d22fcc7aaa394d8452f3b908710  autobyteus-server-ts/dist/mcp-gateway/mcp-gateway-access.js
+9402c81beff4c453b1de20ea21e431c4b52a0ea2acfacf40c837b9e5d0a837e5  autobyteus-server-ts/dist/compositions/build-studio-server.js
+Vitest: private mount of scratch DB at tests/.tmp; matrix only: private mount of token test with exact API-04 case inserted before final describe closure.
++ exec pnpm -C autobyteus-server-ts exec vitest run tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts tests/unit/compositions/studio-application-profile-order.test.ts tests/unit/compositions/studio-file-watch-exit.test.ts tests/unit/compositions/studio-preclose-order.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > serves GraphQL at POST /graphql and no GraphiQL page 17ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > opens POST /graphql to the owner's credential, refuses a network the node does not admit, and serves no GraphiQL page 23ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > answers MCP gateway preflights for a configured origin and rejects foreign and unlisted localhost origins 16ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > adds the studio CORS plugin's headers to MCP gateway requests 5ms
+ ✓ tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped 311ms
+ ✓ tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > closes both watchers normally (OS watches released) when the studio is closed without the exit stop 115ms
+ ✓ tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts > Studio main and Agent Tools listener integration > preserves a wildcard main bind while serving Agent Tools only on one loopback listener and closing both 396ms
+ ✓ tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped 377ms
+ ✓ tests/unit/compositions/studio-preclose-order.test.ts > studio server preClose order > runs the client-connection close last, after the native drain and the WebSocket plugin 316ms
+ Test Files  5 passed (5)
+      Tests  9 passed (9)
+   Duration  29.93s (transform 10.92s, setup 364ms, import 25.94s, tests 2.09s, environment 0ms)
+exit 0
++ exec pnpm -C autobyteus-server-ts exec vitest run tests/e2e/mcp/mcp-gateway-token.e2e.test.ts tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+ ✓ tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts > Remote MCP redirects and unsupported transports through the built server > refuses a cross-origin redirect, follows a same-origin one, and rejects a websocket import 5547ms
+ ✓ tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts > Remote MCP redirects and unsupported transports through the built server > starts with WebSocket-era entries in mcps.json and registers the valid entry next to them 5271ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > refuses the owner credential the test process attaches: it is not the gateway token 8ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > refuses a client with no token and one with a wrong token 12ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > admits a client connected through connectMcpGatewayClient and lists its tools 33ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > prints neither the gateway token nor the owner credential 0ms
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Duration  26.59s (transform 10.36s, setup 250ms, import 13.82s, tests 11.30s, environment 0ms)
+exit 0
++ exec pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts -t '416 AC-001|416 AC-005' --no-watch --maxWorkers=1 --reporter=verbose
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses a request addressed to a name that is not the node's on every entry form, before any route (416 AC-001) 16ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses unlisted localhost pages on HTTP, WebSockets and /mcp/gateway, and accepts the listed one (416 AC-005) 7ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 9 skipped (11)
+   Duration  15.35s (transform 10.48s, setup 189ms, import 13.74s, tests 461ms, environment 0ms)
+exit 0
++ exec pnpm -C autobyteus-server-ts exec vitest run tests/e2e/mcp/mcp-gateway-token.e2e.test.ts -t API139 --no-watch --maxWorkers=1 --reporter=verbose
+API139 OPTIONS:204 GET:200 GET:406 DELETE:405 PUT:405 GET:400 POST:415 POST:400 POST:200
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > API139 real HTTP method and header matrix 23ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Duration  15.31s (transform 10.37s, setup 186ms, import 13.68s, tests 452ms, environment 0ms)
+exit 0
+Other-origin requests: 0
+Redirected /mcp-new tools/call: 1
+{'outputBytes': 30934, 'containsDummy': False, 'containsCanary': False}

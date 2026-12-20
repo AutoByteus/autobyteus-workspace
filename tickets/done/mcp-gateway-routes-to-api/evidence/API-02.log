@@ -1,0 +1,20 @@
+# API-02 Sun Dec 20 17:12:47 UTC 2026 4440917655 see API-01 for environment and scripts
+iso unshare --mount --propagation private bash scratch/vit tests/e2e/mcp/mcp-gateway-token.e2e.test.ts tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/mcp-gateway-routes-to-api/autobyteus-server-ts
+ ✓ tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts > Remote MCP redirects and unsupported transports through the built server > refuses a cross-origin redirect, follows a same-origin one, and rejects a websocket import 6509ms
+ ✓ tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts > Remote MCP redirects and unsupported transports through the built server > starts with WebSocket-era entries in mcps.json and registers the valid entry next to them 5142ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > refuses the owner credential the test process attaches: it is not the gateway token 8ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > refuses a client with no token and one with a wrong token 20ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > admits a client connected through connectMcpGatewayClient and lists its tools 30ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > prints neither the gateway token nor the owner credential 0ms
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  17:12:48
+   Duration  26.92s (transform 10.02s, setup 248ms, import 13.37s, tests 12.18s, environment 0ms)
+exit 0
+other 0 Counter()
+crossOrigin 2 Counter({('/mcp', 'initialize', 'expected'): 2})
+moved 24 Counter({('/mcp', 'initialize', 'expected'): 3, ('/mcp-new', 'initialize', 'expected'): 3, ('/mcp', 'notifications/initialized', 'expected'): 3, ('/mcp-new', 'notifications/initialized', 'expected'): 3, ('/mcp', None, 'expected'): 3, ('/mcp-new', None, 'expected'): 3, ('/mcp', 'tools/list', 'expected'): 2, ('/mcp-new', 'tools/list', 'expected'): 2, ('/mcp', 'tools/call', 'expected'): 1, ('/mcp-new', 'tools/call', 'expected'): 1})
+plain 8 Counter({('/mcp', 'initialize', 'expected'): 2, ('/mcp', 'notifications/initialized', 'expected'): 2, ('/mcp', None, 'expected'): 2, ('/mcp', 'tools/list', 'expected'): 1, ('/mcp', 'tools/call', 'expected'): 1})
+{'outputBytes': 30938, 'containsDummy': False, 'containsCanary': False}

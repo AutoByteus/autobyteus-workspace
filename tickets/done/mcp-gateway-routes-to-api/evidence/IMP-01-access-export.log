@@ -1,0 +1,13 @@
+IMP-01 | DI-001 | 9714fcdab645efd2f7e06efb76b880745c82d0a6 | Linux aarch64, git version 2.43.0, node v22.23.5 | 2026-12-20T16:51:39Z
+git grep -n -w McpGatewayAccessDecision -- . ':!tickets' ':!test-results'
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts:15:export type McpGatewayAccessDecision = Readonly<{ ok: true }> | McpGatewayAccessRefusal;
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts:27:  async validateRequest(request: FastifyRequest): Promise<McpGatewayAccessDecision> {
+git grep -n -F mcp-gateway-access -- . ':!tickets' ':!test-results'
+autobyteus-server-ts/src/compositions/node-access-composition.ts:4:import { McpGatewayAccessGate } from "../mcp-gateway/mcp-gateway-access.js";
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-routes.ts:15:import type { McpGatewayAccessGate, McpGatewayAccessRefusal } from "./mcp-gateway-access.js";
+autobyteus-server-ts/tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts:16:import { McpGatewayAccessGate } from "../../../src/mcp-gateway/mcp-gateway-access.js";
+Server package fields (node reading package.json):
+{ private: true, main: 'dist/index.js', exports: undefined }
+SD-02 revised trial (changed-file export check):
+## Exports of the changed files (whole-file check)
+api/mcp/mcp-gateway-routes.ts registerMcpGatewayRoutes: used (compositions, 2 tests); api/mcp/mcp-gateway-http-helpers.ts: all 6 exports used by the routes file; mcp-gateway-access.ts: readSingleHeader (used by api/mcp, 2 files), McpGatewayAccessGate, McpGatewayAccessRefusal used; McpGatewayAccessDecision used only in its file (already in FU-001).

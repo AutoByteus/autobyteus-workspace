@@ -1,0 +1,23 @@
+# IMP-09 | 2e85f5cc27 | 2026-12-20T17:03:14Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# vit tests/architecture
+# iso: env -i scratch HOME=/tmp/imp-139-AFmNNn/home TMPDIR=/tmp/imp-139-AFmNNn/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-139-AFmNNn/IMP-09.log
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations 24ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed) 5ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions 405ms
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 846ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts > server E2E node credential paths > composes in-process nodes only through startStudioE2eRuntimeServer 100ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts > server E2E node credential paths > opens the MCP gateway only through connectMcpGatewayClient 100ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts > server E2E node credential paths > flags a directly composed node, naming the file, the cause and the helper 1ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts > server E2E node credential paths > flags a gateway transport without the helper across lines, and leaves other MCP transports alone 0ms
+stdout | tests/architecture/others/web-generated-graphql-current.test.ts
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 7356ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 3421ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 73ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+ ❯ tests/architecture/others/node-access-boundaries.test.ts:116:21
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 85 passed (86)
+   Duration  70.52s (transform 7.47s, setup 930ms, import 11.31s, tests 55.33s, environment 1ms)
+# exit 1

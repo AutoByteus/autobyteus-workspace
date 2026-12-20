@@ -12,7 +12,7 @@ vi.mock("../../../src/remote-access/services/remote-access-pairing-service.js", 
 
 const { registerRemoteAccessHostGate } = await import("../../../src/api/security/remote-access-host-gate.js");
 const { resetNodeBrowserAccessForTests } = await import("../../../src/api/security/node-browser-access.js");
-const { registerMcpGatewayRoutes } = await import("../../../src/mcp-gateway/mcp-gateway-routes.js");
+const { registerMcpGatewayRoutes } = await import("../../../src/api/mcp/mcp-gateway-routes.js");
 
 const HINT = "(add it to AUTOBYTEUS_ALLOWED_HOSTS if this is the node's name)";
 

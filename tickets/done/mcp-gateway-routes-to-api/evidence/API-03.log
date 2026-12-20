@@ -1,0 +1,20 @@
+# API-03 Sun Dec 20 17:13:23 UTC 2026 4440917655 see API-01 for environment and scripts
+iso unshare --mount --propagation private bash scratch/vit tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts -t 416\ AC-001\|416\ AC-005
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/mcp-gateway-routes-to-api/autobyteus-server-ts
+ ↓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-15 NAS-17 refuses a foreign or null (opaque HTML preview) Origin on every WebSocket route family before the route runs (AC-001)
+ ↓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > accepts each allowed-origin class and refuses near misses (AC-002)
+ ↓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses foreign-origin HTTP and preflights and grants CORS only to allowed origins (AC-003)
+ ↓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-09 refuses a phone credential on WebSocket routes the phone does not offer (AC-004)
+ ↓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+ ↓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-29 logs every refusal once with its code, redacted URL and client address, and never a credential (AC-006)
+ ↓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-10 keeps today's refusal of a phone credential when Phone Access is disabled
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses a request addressed to a name that is not the node's on every entry form, before any route (416 AC-001) 16ms
+ ↓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003)
+ ↓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > warns once at start about invalid entries of the two settings (416 AC-003)
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses unlisted localhost pages on HTTP, WebSockets and /mcp/gateway, and accepts the listed one (416 AC-005) 7ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 9 skipped (11)
+   Start at  17:13:23
+   Duration  15.48s (transform 10.43s, setup 208ms, import 13.66s, tests 446ms, environment 0ms)
+exit 0

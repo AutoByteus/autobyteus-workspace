@@ -4,25 +4,24 @@ import {
   handleGatewayOptions,
   isGatewayJsonContentType,
   isSupportedGatewayRouteMethod,
-  readSingleHeader,
   sendGatewayHttpError,
   sendGatewayMethodNotAllowed,
 } from "./mcp-gateway-http-helpers.js";
 import {
   getMcpGatewayResultMapper,
   type JsonRpcId,
-} from "./mcp-gateway-result-mapper.js";
-import type { McpGatewayAccessGate, McpGatewayAccessRefusal } from "./mcp-gateway-access.js";
-import { logRequestRefusal } from "../api/security/request-refusal.js";
+} from "../../mcp-gateway/mcp-gateway-result-mapper.js";
+import { readSingleHeader, type McpGatewayAccessGate, type McpGatewayAccessRefusal } from "../../mcp-gateway/mcp-gateway-access.js";
+import { logRequestRefusal } from "../security/request-refusal.js";
 import {
   McpGatewayMethodDispatcher,
   getMcpGatewayMethodDispatcher,
-} from "./mcp-gateway-method-dispatcher.js";
-import { getNodeBrowserAccess } from "../api/security/node-browser-access.js";
+} from "../../mcp-gateway/mcp-gateway-method-dispatcher.js";
+import { getNodeBrowserAccess } from "../security/node-browser-access.js";
 import {
   createToolEndpointOriginPolicy,
   type RequestOriginPolicy,
-} from "../api/security/remote-access-request-origin.js";
+} from "../security/remote-access-request-origin.js";
 
 const MCP_GATEWAY_ROUTE = "/mcp/gateway";
 const SUPPORTED_PROTOCOL_VERSIONS = new Set(["2025-03-26", "2025-06-18", "2025-11-25"]);

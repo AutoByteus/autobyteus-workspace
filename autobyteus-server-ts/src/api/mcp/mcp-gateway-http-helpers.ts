@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { readSingleHeader } from "../../mcp-gateway/mcp-gateway-access.js";
 
 const ALLOWED_METHODS = "GET, POST, DELETE, OPTIONS";
 
@@ -19,17 +20,6 @@ export const sendGatewayHttpError = (
   error: string,
   message: string,
 ) => reply.code(statusCode).send({ error, message });
-
-export const readSingleHeader = (value: string | string[] | undefined): string | null => {
-  if (Array.isArray(value)) return value[0] ?? null;
-  return value ?? null;
-};
-
-export const extractBearerToken = (authorization: string | null): string | null => {
-  const match = authorization?.match(/^Bearer\s+(.+)$/i) ?? null;
-  const token = match?.[1]?.trim() ?? "";
-  return token.length > 0 ? token : null;
-};
 
 export const isSupportedGatewayRouteMethod = (method: string): boolean => ["GET", "POST", "DELETE"].includes(method);
 

@@ -1,8 +1,18 @@
 import type { FastifyRequest } from "fastify";
 import { secretsEqual } from "../node-access/domain/credential-secret.js";
 import type { NetworkAdmissionCheck } from "../node-access/domain/network-admission-facts.js";
-import { extractBearerToken, readSingleHeader } from "./mcp-gateway-http-helpers.js";
 import type { McpGatewayTokenService } from "./mcp-gateway-token-service.js";
+
+export const readSingleHeader = (value: string | string[] | undefined): string | null => {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+};
+
+const extractBearerToken = (authorization: string | null): string | null => {
+  const match = authorization?.match(/^Bearer\s+(.+)$/i) ?? null;
+  const token = match?.[1]?.trim() ?? "";
+  return token.length > 0 ? token : null;
+};
 
 export type McpGatewayAccessRefusal = Readonly<{
   ok: false;
@@ -12,7 +22,7 @@ export type McpGatewayAccessRefusal = Readonly<{
   message: string;
 }>;
 
-export type McpGatewayAccessDecision = Readonly<{ ok: true }> | McpGatewayAccessRefusal;
+type McpGatewayAccessDecision = Readonly<{ ok: true }> | McpGatewayAccessRefusal;
 
 /**
  * The MCP gateway's checks after its origin rule (node access model §2, NA-12): network admission the same way as the

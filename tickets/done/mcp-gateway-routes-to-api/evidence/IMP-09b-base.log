@@ -1,0 +1,26 @@
+# IMP-09b | 2e85f5cc27 | 2026-12-20T17:04:24Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# NAS-80: reuse base case, compare all scan inputs then inspect the two test diffs
+# From tickets/done/tracked-imports-timeout/evidence/IMP-03-unit.excerpt.log:
+# IMP-03-unit | f98d4dc4cd | 2026-12-20T13:02:05Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts test:unit --reporter=verbose
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+# Verify: git diff --exit-code f98d4dc4cd fc9a8c2d01 -- autobyteus-server-ts/{docs/design/node_access_model.md,tests} autobyteus-web scripts/tests
+# No differences. Base contains the voice-input contract row:
+fc9a8c2d01:autobyteus-server-ts/docs/design/node_access_model.md:217:| NAS-80 | Phone or owner (autobyteus-848, N-2) | Phone or owner credential | `POST /rest/voice-input/transcribe` with an `audio/wav` body | Works: Voice Input's `transcribe` output, or the action route's codes (`EXTENSION_NOT_INSTALLED`, `EXTENSION_OFF`, `EXTENSION_BUSY`, `RECORDING_TOO_LONG`, `ACTION_FAILED`). Neither the audio nor the text is logged |
+# Search base tests for the scenario, including Python spelling:
+# No matches. All scan input differences from base to candidate:
+diff --git a/autobyteus-server-ts/tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts b/autobyteus-server-ts/tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts
+index f6cfbb45b8..3d79f231ed 100644
+--- a/autobyteus-server-ts/tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts
+@@ -15 +15 @@ import { ParameterSchema } from "autobyteus-ts/utils/parameter-schema.js";
+-import { registerMcpGatewayRoutes } from "../../../src/mcp-gateway/mcp-gateway-routes.js";
++import { registerMcpGatewayRoutes } from "../../../src/api/mcp/mcp-gateway-routes.js";
+diff --git a/autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts b/autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts
+index 85c37e7fed..c37259ba36 100644
+--- a/autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts
++++ b/autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts
+@@ -15 +15 @@ const { resetNodeBrowserAccessForTests } = await import("../../../src/api/securi
+-const { registerMcpGatewayRoutes } = await import("../../../src/mcp-gateway/mcp-gateway-routes.js");
++const { registerMcpGatewayRoutes } = await import("../../../src/api/mcp/mcp-gateway-routes.js");
