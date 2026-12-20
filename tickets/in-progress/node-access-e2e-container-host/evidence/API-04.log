@@ -1,0 +1,107 @@
+# API-04 Sun Dec 20 21:26:22 UTC 2026 ad7424c1e2, see API-01, output excerpt
+iso unshare --mount --propagation private bash scratch/vit API-04 tests/e2e/node-access/node-access-model.e2e.test.ts
+--- /tmp/api142-SFNvsUnJ/API-04/network-admission.ts.orig	2026-12-20 21:26:22.576196008 +0000
++++ /tmp/api142-SFNvsUnJ/API-04/network-admission.ts	2026-12-20 21:26:22.580196008 +0000
+@@ -108,7 +108,7 @@
+     // autobyteus-736 C-3: the VPN of the routed network provider in use ("Use this network"), without a restart.
+     if (snapshot.vpnNetwork.contains(client.normalized, client.family)) return true;
+     if (this.configuredNetworks.contains(client.normalized, client.family)) return true;
+-    return snapshot.runsInContainer;
++    return true;
+   }
+
+   private refresh(): Promise<AdmissionSnapshot> {
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Docker marker present
+scratch mutant active
+7168f1d2b1ba3151d2a7ec66a5e19d07e24d99937d935c9e2f0e83b94be7dda2  autobyteus-server-ts/src/node-access/services/network-admission.ts
+70931050f35c463dd9e9b90000c1629d4de669ecb05841e6aae714ef26bad9ec  autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/node-access-e2e-container-host/autobyteus-server-ts
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route 1509ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-02 NAS-14 NAS-16 without a credential, a program or browser page on this computer gets 401 NODE_CREDENTIAL_REQUIRED on every non-exempt route 12ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-03 NAS-32 a setup code from the node's local control socket gets a desktop an owner credential, once; the node keeps its owners from before 10ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-04 an owner desktop creates a setup code for a second desktop, which gets its own owner credential 11ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-33 NAS-37 a desktop that disconnects is refused at once, its open sockets close with 4403 NODE_CREDENTIAL_REVOKED, and a new setup code connects it again 30ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-05 NAS-06 NAS-28 a phone credential works from this computer and from a network listed in AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS 13ms
+ × tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included 17ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-08 a phone credential is refused the owner's actions with 403 NODE_ROUTE_NOT_PERMITTED 19ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-10 a revoked phone is refused 403 REMOTE_ACCESS_DEVICE_REVOKED 11ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-12 a stranger on the owner's allowed network, without or with a made-up credential, gets 401 and nothing runs (autobyteus-436 PROBE-01 P3) 4ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-13 NAS-48 guessed setup and phone pairing codes are refused 401, and a guessed pairing grant 403 4ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-20 a paired peer's signed request passes the gate to the peer gateway 3ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-20 a peer behind a gateway at a base path (company address): the signature covers the route the node receives 19ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-21 a request claiming a peer's node ID without its signature, or signed with another node's key, gets 401 2ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-22 a replayed peer request, or one signed more than 300 s ago, gets 401 3ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-23 a peer paired before node keys (no key) gets 401 until it pairs again 2ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-24 a peer's signature opens only /rest/remote/*: elsewhere 403 NODE_ROUTE_NOT_PERMITTED 2ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-36 a request signed for another node, presented to this node, gets 401 1ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-38 a peer request whose body changed in transit gets 401 before any handler runs 1ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-37 removing a peer closes its open run-observation socket at once with 4403 PEER_UNPAIRED 10ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-26 a memory sync source credential opens the memory sync hub routes and nothing else 12ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-31 the node keeps no credential in its environment: a process it spawns sees none 23ms
+ × tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line 2ms
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+AssertionError: expected { statusCode: 200, body: { …(1) } } to match object { statusCode: 403, …(1) }
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+AssertionError: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 passed (23)
+   Start at  21:26:23
+   Duration  19.30s (transform 11.83s, setup 222ms, import 15.62s, tests 2.16s, environment 0ms)
+exit 1
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+AssertionError: expected { statusCode: 200, body: { …(1) } } to match object { statusCode: 403, …(1) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "body": {
+-     "code": "NODE_NETWORK_REFUSED",
++     "data": {
++       "__typename": "Query",
++     },
+    },
+-   "statusCode": 403,
++   "statusCode": 200,
+  }
+
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:311:102
+    309|     const phone = await pairPhone("Cafe Phone");
+    310|     const refused = { statusCode: 403, body: { code: "NODE_NETWORK_REF…
+    311|     expect(await graphql("{ __typename }", {}, { from: CAFE_CLIENT, cr…
+       |                                                                                                      ^
+    312|     expect(await graphql("{ __typename }", {}, { from: CAFE_CLIENT, cr…
+    313|     expect(await graphql("{ __typename }", {}, { from: CAFE_CLIENT, cr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:500:105
+    498|     expect(refusals.length).toBeGreaterThan(10);
+    499|     for (const line of refusals) expect(line).toMatch(/^Node request r…
+    500|     expect(refusals.some((line) => line.includes(`NODE_NETWORK_REFUSED…
+       |                                                                                                         ^
+    501|     expect(refusals.some((line) => line.includes(`NODE_CREDENTIAL_REQU…
+    502|     const leaked = secrets.filter((secret) => output.some((line) => li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+# Restored scratch, original and checkout hashes
+926a29e0480e0447e8ff970591e5e98d2868f9fd2bf2c0adbc329e9be6dbfdd4  /tmp/api142-SFNvsUnJ/API-04/network-admission.ts
+926a29e0480e0447e8ff970591e5e98d2868f9fd2bf2c0adbc329e9be6dbfdd4  /tmp/api142-SFNvsUnJ/API-04/network-admission.ts.orig
+926a29e0480e0447e8ff970591e5e98d2868f9fd2bf2c0adbc329e9be6dbfdd4  autobyteus-server-ts/src/node-access/services/network-admission.ts
+cmp restored scratch vs worktree: identical
++ git diff --exit-code HEAD -- autobyteus-server-ts/src/node-access/services/network-admission.ts
+empty diff, exit 0
