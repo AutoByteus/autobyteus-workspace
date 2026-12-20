@@ -92,6 +92,7 @@ async function turn(runId: string, content: string) {
 if (enabled) {
   beforeAll(async () => {
     root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "grok-versions-")));
+    vi.stubEnv("HOME", root);
     model = await startGrokLocalModel();
     vi.stubEnv("XAI_API_KEY", "invented-local-model-only");
     vi.stubEnv("GROK_XAI_API_BASE_URL", model.url);

@@ -44,3 +44,7 @@
 |06:02:00|API-02|Checkpoint|Pass|117 server others passed; web regressions starting.|
 |06:03:10|API-02|Checkpoint|Pass|18 web others passed. Conversation-order in progress.|
 |06:05:14|API-02|Completed|Pass|Selected other checks; NAS-80 and native-input-history stale on base, excluded, not passed. Unrelated Vue and empty synthetic manifest warnings.|
+|07:37:16|API-08|Started||Part two AC-028 baseline input for IR-003; e686876e43, no product changes.|
+|07:46:08|API-08|Completed|Pass (expected red)|AC-028 confirmed on unchanged product: 1.0.116 passed, 2.0.25 ACP_MCP_SERVER_NOT_READY. API-08-base.txt at 5905e6adb4.|
+|07:46:08|API-09|Started||CRR-001 P-1. Verify refusal before server/setup with invented variable presence only.|
+|07:47:02|API-09|Completed|Pass|P-1: 4 invented inputs refused before global setup; added suite and model 0 targeted TS diagnostics; config-only supplemental diagnostic identical before and after. Catalog OK. API-09-isolation.txt.|
