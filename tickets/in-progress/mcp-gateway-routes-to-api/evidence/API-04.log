@@ -1,0 +1,51 @@
+# API-04 Sun Dec 20 17:13:46 UTC 2026 4440917655 see API-01 for environment and scripts
+iso unshare --mount --propagation private bash scratch/vit probe tests/e2e/mcp/mcp-gateway-token.e2e.test.ts -t API139
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/mcp-gateway-routes-to-api/autobyteus-server-ts
+API139 OPTIONS:204 GET:200 GET:406 DELETE:405 PUT:405 GET:400 POST:415 POST:400 POST:200
+ ↓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > refuses the owner credential the test process attaches: it is not the gateway token
+ ↓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > refuses a client with no token and one with a wrong token
+ ↓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > admits a client connected through connectMcpGatewayClient and lists its tools
+ ↓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > prints neither the gateway token nor the owner credential
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts > MCP gateway token on the real studio server (NAS-25) > API139 real HTTP method and header matrix 22ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  17:13:47
+   Duration  15.41s (transform 10.50s, setup 190ms, import 13.80s, tests 432ms, environment 0ms)
+exit 0
+# Scratch-only case inserted just before the final describe closure of the NAS-25 file in a private mount:
+  it("API139 real HTTP method and header matrix", async () => {
+    const allow = "GET, POST, DELETE, OPTIONS";
+    const seen: string[] = [];
+    async function send(method:string, status:number, headers:Record<string,string>={}, body?:string) {
+      const r = await fetch(new URL(GATEWAY, started.mainUrl), {
+        method, headers:{authorization:"Bearer "+gatewayToken,...headers},body,signal:AbortSignal.timeout(4000)
+      });
+      expect(r.status,method).toBe(status);
+      seen.push(method+":"+r.status);
+      return r;
+    }
+    const pre = await send("OPTIONS",204);
+    expect(pre.headers.get("access-control-allow-methods")).toBe(allow);
+    expect(pre.headers.get("access-control-allow-headers")).toBe("authorization, content-type, accept, mcp-protocol-version, mcp-session-id");
+    const sse = await send("GET",200,{accept:"text/event-stream"});
+    expect(sse.headers.get("content-type")).toContain("text/event-stream");
+    expect(sse.headers.get("cache-control")).toBe("no-cache");
+    expect(await sse.text()).toBe(": autobyteus_mcp_gateway ready\n\n");
+    const unacceptable = await send("GET",406,{accept:"application/json"});
+    expect((await unacceptable.json()).error).toBe("not_acceptable");
+    for (const method of ["DELETE","PUT"]) {
+      const r = await send(method,405);
+      expect(r.headers.get("allow")).toBe(allow);
+      expect((await r.json()).error).toBe("method_not_allowed");
+    }
+    const version = await send("GET",400,{"mcp-protocol-version":"invalid"});
+    expect((await version.json()).error.code).toBe(-32600);
+    const media = await send("POST",415,{"content-type":"text/plain"},LIST_TOOLS);
+    expect((await media.json()).error).toBe("unsupported_media_type");
+    const malformed = await send("POST",400,MCP_HEADERS,"{");
+    expect((await malformed.json()).error.code).toBe(-32700);
+    const ok = await send("POST",200,MCP_HEADERS,LIST_TOOLS);
+    expect(Array.isArray((await ok.json()).result.tools)).toBe(true);
+    process.stdout.write("API139 "+seen.join(" ")+"\n");
+  }, 45000);

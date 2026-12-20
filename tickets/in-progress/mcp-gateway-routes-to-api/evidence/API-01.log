@@ -1,0 +1,36 @@
+# API-01 Sun Dec 20 17:12:40 UTC 2026 44409176551154f1ad604efc13b181d21ac9b62c; iso and vit scratch scripts; bin via corepack enable pnpm
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 MCP_REDIRECT_E2E_EVIDENCE_DIR=$D/redir unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+mount --bind "$D/test-db" autobyteus-server-ts/tests/.tmp
+if [[ "$1" == probe ]]; then
+  shift; mount --bind "$D/probe.ts" autobyteus-server-ts/tests/e2e/mcp/mcp-gateway-token.e2e.test.ts
+fi
+exec pnpm -C autobyteus-server-ts exec vitest run "$@" --no-watch --maxWorkers=1 --reporter=verbose
+2e85f5cc27..HEAD outside ticket: no changes
+M	autobyteus-server-ts/docs/modules/mcp_gateway.md
+R081	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-http-helpers.ts	autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts
+R093	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-routes.ts	autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts
+M	autobyteus-server-ts/src/compositions/build-studio-server.ts
+M	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-access.ts
+M	autobyteus-server-ts/tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts
+M	autobyteus-server-ts/tests/unit/remote-access/remote-access-host-gate.test.ts
+2e85f5cc27 refactor(mcp): put the gateway HTTP routes and their helpers under api/mcp
+R093	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-routes.ts	autobyteus-server-ts/src/api/mcp/mcp-gateway-routes.ts
+2e85f5cc27 refactor(mcp): put the gateway HTTP routes and their helpers under api/mcp
+R081	autobyteus-server-ts/src/mcp-gateway/mcp-gateway-http-helpers.ts	autobyteus-server-ts/src/api/mcp/mcp-gateway-http-helpers.ts
+no reverse import or old paths
+autobyteus-server-ts/docs/modules/mcp_gateway.md:- the `/mcp/gateway` HTTP routes in `src/api/mcp/mcp-gateway-routes.ts`, registered by `src/compositions/build-studio-server.ts`
+autobyteus-server-ts/dist/compositions/build-studio-server.js:import { registerMcpGatewayRoutes } from "../api/mcp/mcp-gateway-routes.js";
+export declare const readSingleHeader: (value: string | string[] | undefined) => string | null;
+type McpGatewayAccessDecision = Readonly<{
+    validateRequest(request: FastifyRequest): Promise<McpGatewayAccessDecision>;
+7cf66e1e70823d1120d915332dcdf7c709e17bbdaf0ad485e6bd891e70614b6a  autobyteus-server-ts/dist/app.js
+b74fada926ad5581d7d2897300befc1c3c67f460658ec6caafb69a37f77bf143  autobyteus-server-ts/dist/api/mcp/mcp-gateway-http-helpers.js
+ba68b905ec3b6a80902af7f18bbf1654286912286ce36f2a1c3ca9f0a19cb303  autobyteus-server-ts/dist/api/mcp/mcp-gateway-routes.js
+7909161db363290eb87cdd4ebdf273ba76c95d22fcc7aaa394d8452f3b908710  autobyteus-server-ts/dist/mcp-gateway/mcp-gateway-access.js
+9402c81beff4c453b1de20ea21e431c4b52a0ea2acfacf40c837b9e5d0a837e5  autobyteus-server-ts/dist/compositions/build-studio-server.js
