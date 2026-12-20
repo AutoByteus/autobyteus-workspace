@@ -649,7 +649,7 @@ try {
     assert(result === 'Switched from 1.0.116 to 2.0.25.', result);
     assert(!(await present(action)) && !(await present(grokId('newer-channel'))), 'no stale offer');
     assert(count() === 2, 'one mutation per click');
-    evidence.cases['ARP-882-channel'] = { status, hint, refusal, progress, result, mutations: count() };
+    evidence.cases['ARP-882-channel'] = { status, hint, refusal, progress, successText: result, mutations: count() };
     await shot('ARP-882-switched');
   });
 
