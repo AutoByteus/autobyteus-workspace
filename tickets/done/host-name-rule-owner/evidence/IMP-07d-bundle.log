@@ -1,0 +1,10 @@
+# IMP-07d-bundle | 2eecbdee03 | 2026-12-20T09:24:29Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C applications/brief-studio build
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+
+> @autobyteus-example/brief-studio-authoring@ build /home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/applications/brief-studio
+> autobyteus-app pack
+
+Generated importable package at /home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/applications/brief-studio/dist/importable-package
+Generated application root at /home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/applications/brief-studio/dist/importable-package/applications/brief-studio
+# exit 0

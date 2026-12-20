@@ -1,0 +1,15 @@
+# IMP-04e-shapes | 3198f11ab7 | 2026-12-20T11:58:24Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 /tmp/imp-136-p9CSuL/shapes /tmp/imp-136-p9CSuL
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+remote-access/services/client-facing-url-resolver.d.ts removed resetClientFacingUrlResolverForTests
+remote-access/services/node-network-service.d.ts removed VpnAdmissionSource
+remote-access/services/pairing-url-policy.d.ts removed PairingServerBaseUrlPolicyDecision, PairingServerBaseUrlPolicyOptions, PairingUrlTransportSecurity, isTrustedPrivateHttpHost
+remote-access/services/ipv4-networks.d.ts removed ipv4NetworkCovers
+remote-access/services/network-interface-classifier.d.ts removed MirroredWsl
+memory-sync/hub/memory-hub-config.d.ts removed MEMORY_SYNC_BATCHES_PATH, MEMORY_SYNC_HEALTH_PATH, MEMORY_SYNC_REST_PREFIX
+remote-collaboration/pairing/peer-pairing.d.ts removed OutstandingPairRequest, PAIR_ADDRESSES_MAX, PAIR_ADDRESS_PROBE_TIMEOUT_MS, PairCaller, PendingPairRequest
+remote-collaboration/settings/peer-directory.d.ts removed PairedPeerInput
+server-addressing/url-normalization.d.ts removed RemoteAccessUrlError
+PASS: 12 declaration surfaces; exactly 17 narrowed exports plus 1 unused test hook removed. No added exports.
+Cycle comparison: identical output from inputs onward, including all 3 review entries.
+# exit 0

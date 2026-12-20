@@ -1,0 +1,39 @@
+# API-01 Sun Dec 20 13:29:10 UTC 2026 dc59f53cd785e667cb0aa4dfcd95c638061ff95f; iso script, scratch bin via corepack enable pnpm
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+# git diff --exit-code f98d4dc4cd..HEAD outside ticket: 0
+diff --git a/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts b/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+index 5dec089211..2213dbe32f 100644
+--- a/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+@@ -15,6 +15,10 @@ import { afterEach, describe, expect, it } from "vitest";
+ const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
+ const SCRIPT = join(REPOSITORY_ROOT, "scripts", "check_repository_artifact_hygiene.py");
+ const runCheck = (cwd: string) => spawnSync("python3", [SCRIPT, "--only", "tracked-imports"], { cwd, encoding: "utf8" });
++// The repository case scans every tracked source file of the checkout synchronously (about 3–11 s alone, growing
++// with the repository and the machine's load), past vitest's default 5 s; the bound is the work's, not a timing
++// assertion.
++const REPOSITORY_SCAN_TIMEOUT_MS = 60_000;
+
+ describe("tracked imports", () => {
+   const roots: string[] = [];
+@@ -26,7 +30,7 @@ describe("tracked imports", () => {
+     const result = runCheck(REPOSITORY_ROOT);
+     expect(result.stdout + result.stderr).toContain("Tracked-import check passed.");
+     expect(result.status).toBe(0);
+-  });
++  }, REPOSITORY_SCAN_TIMEOUT_MS);
+
+   it("fails on tracked code importing an untracked or ignored file, and passes once it is tracked", () => {
+     const root = mkdtempSync(join(tmpdir(), "tracked-imports-"));
+MATCH tests/architecture/others/node-access-boundaries.test.ts names every scenario of the contract's table (NAS-01…) in at least one test AssertionError: expected [ 'NAS-80' ] to deeply equal []
+MATCH tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only AssertionError: expected [ …(51) ] to deeply equal [ …(50) ]
+MATCH tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts is appended after every earlier migration, holds back application_storage, and classifies every earlier migration (none writes an old folder path late) AssertionError: expected [ …(5) ] to deeply equal [ …(4) ]
+MATCH tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back AssertionError: expected [ …(35) ] to deeply equal [ …(34) ]
+MATCH tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only AssertionError: expected [ …(49) ] to deeply equal [ …(48) ]
+MATCH tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts is registered after the released migrations, before the peer provider migration, runs at startup only and holds nothing back AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]
+MATCH tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts is registered after every released migration (only 739's sandboxes_to_computers and 770's remove_docker_desktop_computers follow it), runs at startup only and holds nothing back AssertionError: expected SandboxesToComputersMigration{ …(9) } to be an instance of PeerPrivateNetworkProviderMigration
+MATCH tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts is registered last, after its prerequisite; startup only; holds nothing back AssertionError: expected { Object (id, displayName, ...) } to be an instance of RemoveDockerDesktopComputersMigration
+PASS: SD-01 vs IMP-03: 8/8 matching file, case suffix and accompanying assertion, same suite totals; no new failures.

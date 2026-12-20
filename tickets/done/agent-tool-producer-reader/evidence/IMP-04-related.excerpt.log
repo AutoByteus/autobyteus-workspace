@@ -1,0 +1,18 @@
+# IMP-04-related | 4023b9a12c | 2026-12-20T08:10:06Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/tracked-imports.test.ts tests/unit/run-history/services/studio-run-model-config-service.test.ts tests/unit/agent-team-execution/teams/team-run-model-selection-save.test.ts tests/unit/application-platform/application-platform-lifecycle.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-132-C2ZKQc/home TMPDIR=/tmp/imp-132-C2ZKQc/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-132-C2ZKQc/IMP-04-related.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/agent-tool-producer-reader/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 02 tests/architecture/others/tracked-imports.test.ts
+# 14 tests/unit/agent-team-execution/teams/team-run-model-selection-save.test.ts
+# 07 tests/unit/application-platform/application-platform-lifecycle.test.ts
+# 06 tests/unit/run-history/services/studio-run-model-config-service.test.ts
+ ✓ tests/unit/application-platform/application-platform-lifecycle.test.ts > ApplicationPlatformLifecycle > drains a real admitted application-tool call before stopping workers during shutdown 54ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2574ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 75ms
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+   Start at  08:10:06
+   Duration  10.85s (transform 4.53s, setup 337ms, import 6.56s, tests 2.83s, environment 0ms)
+# exit 0

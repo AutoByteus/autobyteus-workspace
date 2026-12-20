@@ -1,0 +1,12 @@
+# IMP-00-install | 3889c4ae86 | 2026-12-20T09:02:36Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env npm_config_store_dir=/root/.local/share/pnpm/store npm_config_offline=true corepack pnpm install --frozen-lockfile --ignore-scripts
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+# Excerpt; full local log: /tmp/imp-133-UwVsY4/IMP-00-install.log
+Progress: resolved 1687, reused 1683, downloaded 0, added 1687, done
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/autobyteus-application-devkit/dist/cli.js'
+
+Done in 59.2s using pnpm v10.28.2
+# exit 0

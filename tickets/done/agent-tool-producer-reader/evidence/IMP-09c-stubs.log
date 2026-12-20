@@ -1,0 +1,8 @@
+# IMP-09c-stubs | 4023b9a12c | 2026-12-20T08:18:01Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-132-C2ZKQc/probe autobyteus-server-ts /tmp/imp-132-C2ZKQc/excess.js
+# iso: env -i scratch HOME=/tmp/imp-132-C2ZKQc/home TMPDIR=/tmp/imp-132-C2ZKQc/temp private loopback only, Corepack offline
+ts 5.9.3 tsconfig.tests.json; semantic diagnostics on two files with original stubs restored in memory, no emit
+tests/unit/application-agent-tools/application-agent-tool-gateway.test.ts 42 TS2353 Object literal may only specify known properties, and 'hasLiveRunOwnership' does not exist in type 'Readonly<{ requireLiveApplicationToolProducer(identity: Readonly<{ applicationId: string; bindingId: string; producer: Readonly<{ kind: "agent"; agentRunId: string; }> | Readonly<{ kind: "team_member"; rootTeamRunId: string; memberAddress: AgentTeamAddress; agentRunId: string; }>; }>): Promise<...>; }>'.
+tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts 89 TS2353 Object literal may only specify known properties, and 'hasLiveRunOwnership' does not exist in type 'Readonly<{ requireLiveApplicationToolProducer(identity: Readonly<{ applicationId: string; bindingId: string; producer: Readonly<{ kind: "agent"; agentRunId: string; }> | Readonly<{ kind: "team_member"; rootTeamRunId: string; memberAddress: AgentTeamAddress; agentRunId: string; }>; }>): Promise<...>; }>'.
+PASS both removed stub members are excess properties; check limited to those diagnostics.
+# exit 0

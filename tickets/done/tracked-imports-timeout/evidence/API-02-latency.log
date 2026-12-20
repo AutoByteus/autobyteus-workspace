@@ -1,0 +1,46 @@
+# API-02 Sun Dec 20 13:31:07 UTC 2026 dc59f53cd7 Linux arm64 Node 22.23.5 pnpm 10.28.2 iso as API-01; only test bytes private-mounted from b2d014b1be for base, same current checkout otherwise.
+5dec0892111496331942b2be791e019d8259ed2e
+2213dbe32f8566216fa5204b27b5ad2ff84d5057
+#!/bin/bash
+set -eu
+D=$(dirname "$(dirname "$0")")
+if [[ "$#" -eq 3 && "$1" == "$PWD/scripts/check_repository_artifact_hygiene.py" && "$2" == --only && "$3" == tracked-imports ]]; then
+  sleep 5.2
+  rc=0; /usr/bin/python3 "$@" || rc=$?
+  echo "real repository checker with 5200ms added latency exit $rc" >>"$D/check-status"
+  exit "$rc"
+fi
+exec /usr/bin/python3 "$@"
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+F=tests/architecture/others/tracked-imports.test.ts
+S=autobyteus-server-ts
+if [ "$1" = base ]; then mount --bind "$D/base.ts" "$S/$F"; fi
+git hash-object "$S/$F"
+export PATH="$D/slow:$PATH"
+pnpm -C "$S" exec vitest run "$F" --no-watch --maxWorkers=1 --reporter=verbose
++ iso unshare --mount --propagation private bash scratch/compare base
+real repository checker with 5200ms added latency exit 0
+5dec0892111496331942b2be791e019d8259ed2e
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/tracked-imports-timeout/autobyteus-server-ts
+ × tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 8177ms
+   → Test timed out in 5000ms.
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 87ms
+Error: Test timed out in 5000ms.
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:31:08
+   Duration  9.36s (transform 202ms, setup 256ms, import 10ms, tests 8.27s, environment 0ms)
+base exit 1
++ iso unshare --mount --propagation private bash scratch/compare candidate
+real repository checker with 5200ms added latency exit 0
+2213dbe32f8566216fa5204b27b5ad2ff84d5057
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/tracked-imports-timeout/autobyteus-server-ts
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 8330ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 84ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:31:18
+   Duration  9.44s (transform 224ms, setup 286ms, import 11ms, tests 8.41s, environment 0ms)
+candidate exit 0

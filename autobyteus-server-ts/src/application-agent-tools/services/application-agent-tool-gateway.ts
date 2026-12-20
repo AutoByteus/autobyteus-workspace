@@ -1,23 +1,27 @@
 import type { ApplicationAgentToolResult } from "@autobyteus/application-sdk-contracts";
 import type {
+  ApplicationAgentToolProducerReader,
   ApplicationAgentToolRoute,
 } from "../domain/application-agent-tool-route.js";
 import {
   ApplicationAgentToolError,
   applicationAgentToolSafeFailure,
 } from "../domain/application-agent-tool-errors.js";
-import type { ApplicationAvailabilityService } from "../../application-orchestration/services/application-availability-service.js";
-import type { ApplicationRunOwnershipReader } from "../../application-orchestration/services/application-run-ownership-service.js";
 import type { ApplicationAgentToolCatalog } from "./application-agent-tool-catalog.js";
 import type { ApplicationAgentToolCallLifecycle } from "./application-agent-tool-call-lifecycle.js";
 import type { ApplicationAgentToolPayloadValidator } from "./application-agent-tool-payload-validator.js";
 import type { ApplicationAgentToolWorkerInvoker } from "./application-agent-tool-worker-invoker.js";
 
+/** Whether the tool's application is active; throws when it is not (application orchestration supplies it). */
+type ApplicationAgentToolAvailability = Readonly<{
+  requireApplicationActive(applicationId: string): Promise<void>;
+}>;
+
 export class ApplicationAgentToolGateway {
   constructor(private readonly dependencies: Readonly<{
-    availability: Pick<ApplicationAvailabilityService, "requireApplicationActive">;
+    availability: ApplicationAgentToolAvailability;
     catalog: ApplicationAgentToolCatalog;
-    ownership: ApplicationRunOwnershipReader;
+    ownership: ApplicationAgentToolProducerReader;
     payloadValidator: ApplicationAgentToolPayloadValidator;
     lifecycle: ApplicationAgentToolCallLifecycle;
     workerInvoker: ApplicationAgentToolWorkerInvoker;

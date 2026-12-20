@@ -1,5 +1,5 @@
 import { RemoteAccessError } from "../domain/models.js";
-import { normalizeNodeBaseUrl, RemoteAccessUrlError } from "./url-normalization.js";
+import { normalizeNodeBaseUrl } from "../../server-addressing/url-normalization.js";
 import {
   isIpv4LinkLocal,
   isIpv4LoopbackOrUnspecified,
@@ -7,17 +7,17 @@ import {
   isIpv4TailscaleRange,
   parseIpv4Address,
   type Ipv4Octets,
-} from "./ip-address-ranges.js";
+} from "../../server-addressing/ip-address-ranges.js";
 
-export type PairingUrlTransportSecurity = "https" | "trusted_private_http";
+type PairingUrlTransportSecurity = "https" | "trusted_private_http";
 
-export type PairingServerBaseUrlPolicyDecision = {
+type PairingServerBaseUrlPolicyDecision = {
   normalizedBaseUrl: string;
   transportSecurity: PairingUrlTransportSecurity;
   trustedPrivateHttpAcknowledgementRequired: boolean;
 };
 
-export type PairingServerBaseUrlPolicyOptions = {
+type PairingServerBaseUrlPolicyOptions = {
   trustedPrivateHttpAcknowledged?: boolean | null;
 };
 
@@ -66,7 +66,7 @@ export const isPhoneUnreachableLocalOnlyHost = (hostname: string): boolean => {
     || isIpv6LoopbackOrUnspecified(normalized);
 };
 
-export const isTrustedPrivateHttpHost = (hostname: string): boolean => {
+const isTrustedPrivateHttpHost = (hostname: string): boolean => {
   const normalized = normalizeHostname(hostname);
   const ipv4 = parseIpv4Address(normalized);
   if (ipv4) {
@@ -90,7 +90,7 @@ export const validatePairingServerBaseUrl = (
   try {
     normalizedBaseUrl = normalizeNodeBaseUrl(rawServerBaseUrl);
   } catch (error) {
-    if (error instanceof RemoteAccessUrlError || error instanceof TypeError || error instanceof Error) {
+    if (error instanceof Error) {
       throw new RemoteAccessError(
         "REMOTE_ACCESS_PAIRING_URL_INVALID",
         error.message || "Invalid Phone Access pairing URL.",

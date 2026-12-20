@@ -1,0 +1,48 @@
+# API-02-e9 Sun Dec 20 12:14:29 UTC 2026 Linux arm64 Node 22.23.5 pnpm 10.28.2 a865ced539, iso as API-01
++ iso pnpm -C autobyteus-server-ts exec vitest run tests/e2e/memory-sync/memory-sync-api.e2e.test.ts tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts --maxWorkers=1 --no-watch --reporter=verbose
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/address-helpers-owner/autobyteus-server-ts
+ ✓ tests/e2e/memory-sync/memory-sync-api.e2e.test.ts > Memory Sync public API and imported memory e2e > configures hub/source, syncs local memory through GraphQL to REST, and exposes imported memory by explicit source 133ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy 228ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential 14ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (nat) only outside containers (AC-B15) 8ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (mirrored) only outside containers (AC-B15) 5ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way 18ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > GET /rest/node-desktop requires a starter to report a node desktop 123ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > streams the WSL starter desktop over its private socket (AC-B14) 20ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-01 streams the node desktop to the owner's desktop in either mode 10ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses every other query with 4400 before any desktop connection (AC-003) 19ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > answers 4404 NODE_DESKTOP_UNAVAILABLE on a node without a node desktop 7ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-12 NAS-10 refuses invalid, revoked and disabled phone credentials before any desktop connection (AC-005) 26ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021) 215ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021) 26ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012) 23ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends open phone streams at once when Phone Access is turned off (AC-012) 14ms
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+   Start at  12:14:30
+   Duration  14.10s (transform 8.03s, setup 330ms, import 11.56s, tests 1.13s, environment 0ms)
+exit 0
+# E9 inventory: investigation-notes.md vs IMP-03e and IMP-05e per-file counts and API-02 verbose output
+# IMP-03e & IMP-05e 8 tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+# API-02 1 tests/e2e/memory-sync/memory-sync-api.e2e.test.ts
+# API-02 10 tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts
+# API-02 5 tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts
+# IMP-03e & IMP-05e 2 tests/unit/remote-access/client-facing-url-resolver.test.ts
+# IMP-03e & IMP-05e 20 tests/unit/remote-access/network-interface-classifier.test.ts
+# IMP-03e & IMP-05e 17 tests/unit/remote-access/node-network-service.test.ts
+# IMP-03e & IMP-05e 4 tests/unit/remote-access/paired-phone-host.test.ts
+# IMP-03e & IMP-05e 15 tests/unit/remote-access/pairing-auth-service.test.ts
+# IMP-03e & IMP-05e 19 tests/unit/remote-access/pairing-url-policy.test.ts
+# IMP-03e & IMP-05e 5 tests/unit/remote-access/remote-access-host-gate.test.ts
+# IMP-03e & IMP-05e 13 tests/unit/remote-access/vpn-facts.test.ts
+# IMP-03e & IMP-05e 9 tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts
+# IMP-03e & IMP-05e 37 tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts
+# IMP-03e & IMP-05e 2 tests/unit/server-addressing/ip-address-ranges.test.ts
+# IMP-03e & IMP-05e 2 tests/unit/server-addressing/server-address-candidate-service.test.ts
+# IMP-03e & IMP-05e 3 tests/unit/server-addressing/url-normalization.test.ts
+# PASS: disjoint, complete. 172 passes on final.
+# Post-suite scratch check Sun Dec 20 12:17:03 UTC 2026, no test processes left. Relative paths only (Round 27 FU-004).
+d autobyteus-phone-access-routes-bSd0uH/remote-access
+f autobyteus-phone-access-routes-bSd0uH/remote-access/paired-devices.json
+# Removed entire owned scratch root; absence verified.

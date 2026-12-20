@@ -87,7 +87,6 @@ describe("application-owned Agent Tools MCP routes", () => {
           bindingId: identity.bindingId,
           agentRunId: identity.producer.agentRunId,
         })),
-        hasLiveRunOwnership: vi.fn(async () => true),
       },
       payloadValidator: new ApplicationAgentToolPayloadValidator(),
       lifecycle,

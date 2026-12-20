@@ -1,0 +1,20 @@
+# IMP-06-web | 3198f11ab7 | 2026-12-20T12:03:21Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-web typecheck
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-136-p9CSuL/IMP-06-web.log
+> autobyteus@1.5.20-beta.3 typecheck /home/autobyteus/workspace/.codex/worktrees/address-helpers-owner/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+> autobyteus@1.5.20-beta.3 prepare:shared-types /home/autobyteus/workspace/.codex/worktrees/address-helpers-owner/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/address-helpers-owner/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/address-helpers-owner/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 531ms
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 96.4s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.4s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 49.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0

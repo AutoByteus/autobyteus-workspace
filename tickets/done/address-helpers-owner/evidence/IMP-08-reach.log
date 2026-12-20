@@ -1,0 +1,55 @@
+# IMP-08-reach | 3198f11ab7 | 2026-12-20T12:06:32Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-136-p9CSuL/reach autobyteus-server-ts src/server-addressing/server-address-candidate-service.ts src/remote-access/services/client-facing-url-resolver.ts src/remote-access/services/node-network-service.ts src/remote-access/services/remote-access-pairing-service.ts src/remote-access/services/pairing-url-policy.ts src/remote-access/services/ipv4-networks.ts src/remote-access/services/network-interface-classifier.ts src/memory-sync/hub/memory-hub-config.ts src/remote-collaboration/pairing/peer-pairing.ts src/remote-collaboration/settings/peer-directory.ts src/server-addressing/ip-address-ranges.ts src/server-addressing/url-normalization.ts
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+Conservative static reach (including type-only) via TS preProcessFile and resolveModuleName on relative server and test-support imports, from 5 conversation-order TS files; 1315 files scanned; unresolved: []
+src/server-addressing/server-address-candidate-service.ts not reached
+src/remote-access/services/client-facing-url-resolver.ts not reached
+src/remote-access/services/node-network-service.ts not reached
+src/remote-access/services/remote-access-pairing-service.ts not reached
+src/remote-access/services/pairing-url-policy.ts not reached
+src/remote-access/services/ipv4-networks.ts not reached
+src/remote-access/services/network-interface-classifier.ts not reached
+src/memory-sync/hub/memory-hub-config.ts not reached
+src/remote-collaboration/pairing/peer-pairing.ts [
+  '../test-support/conversation-order/compaction-card.integration.test.ts',
+  'src/agent-execution/backends/grok/grok-build-compaction-status-payload.ts',
+  'src/agent-execution/backends/acp/acp-agent-session-profile.ts',
+  'src/agent-tools/mcp/agent-tool-mcp-session.ts',
+  'src/application-agent-tools/services/application-agent-tool-capability.ts',
+  'src/application-agent-tools/services/application-agent-tool-gateway.ts',
+  'src/application-agent-tools/services/application-agent-tool-worker-invoker.ts',
+  'src/application-engine/services/application-engine-launcher.ts',
+  'src/application-computers/application-computer-service.ts',
+  'src/computers/computer-manager.ts',
+  'src/computers/computer-pairing.ts',
+  'src/remote-collaboration/pairing/peer-pairing.ts'
+]
+src/remote-collaboration/settings/peer-directory.ts [
+  '../test-support/conversation-order/compaction-card.integration.test.ts',
+  'src/agent-execution/backends/grok/grok-build-compaction-status-payload.ts',
+  'src/agent-execution/backends/acp/acp-agent-session-profile.ts',
+  'src/agent-tools/mcp/agent-tool-mcp-session.ts',
+  'src/application-agent-tools/services/application-agent-tool-capability.ts',
+  'src/application-agent-tools/services/application-agent-tool-gateway.ts',
+  'src/application-agent-tools/services/application-agent-tool-worker-invoker.ts',
+  'src/application-engine/services/application-engine-launcher.ts',
+  'src/application-computers/application-computer-service.ts',
+  'src/computers/computer-manager.ts',
+  'src/remote-collaboration/settings/peer-directory.ts'
+]
+src/server-addressing/ip-address-ranges.ts not reached
+src/server-addressing/url-normalization.ts [
+  '../test-support/conversation-order/compaction-card.integration.test.ts',
+  'src/agent-execution/backends/grok/grok-build-compaction-status-payload.ts',
+  'src/agent-execution/backends/acp/acp-agent-session-profile.ts',
+  'src/agent-tools/mcp/agent-tool-mcp-session.ts',
+  'src/application-agent-tools/services/application-agent-tool-capability.ts',
+  'src/application-agent-tools/services/application-agent-tool-gateway.ts',
+  'src/application-agent-tools/services/application-agent-tool-worker-invoker.ts',
+  'src/application-engine/services/application-engine-launcher.ts',
+  'src/application-computers/application-computer-service.ts',
+  'src/computers/computer-manager.ts',
+  'src/remote-collaboration/settings/peer-directory.ts',
+  'src/server-addressing/url-normalization.ts'
+]
+# exit 0

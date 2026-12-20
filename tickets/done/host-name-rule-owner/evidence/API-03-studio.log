@@ -1,0 +1,30 @@
+# API-03-studio Sun Dec 20 09:35:08 UTC 2026 Linux arm64 Node 22.23.5 pnpm 10.28.2 5b34c5d57a, iso as API-01
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec "$D/iso" unshare --mount --propagation private bash -ec 'mount --bind "$1" /etc/hosts; shift; getent hosts lvh.me; exec "$@"' bash "$D/hosts" "$@"
+127.0.0.1 localhost lvh.me
+::1 localhost ip6-localhost
+# RUN_CODEX_E2E unset (env -i)
++ peer pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts --maxWorkers=1 --no-watch --reporter=verbose
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+127.0.0.1       localhost lvh.me
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/autobyteus-server-ts
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-15 NAS-17 refuses a foreign or null (opaque HTML preview) Origin on every WebSocket route family before the route runs (AC-001) 17ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > accepts each allowed-origin class and refuses near misses (AC-002) 412ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses foreign-origin HTTP and preflights and grants CORS only to allowed origins (AC-003) 7ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-09 refuses a phone credential on WebSocket routes the phone does not offer (AC-004) 6ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path 484ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-29 logs every refusal once with its code, redacted URL and client address, and never a credential (AC-006) 18ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-10 keeps today's refusal of a phone credential when Phone Access is disabled 92ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses a request addressed to a name that is not the node's on every entry form, before any route (416 AC-001) 13ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003) 454ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > warns once at start about invalid entries of the two settings (416 AC-003) 0ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses unlisted localhost pages on HTTP, WebSockets and /mcp/gateway, and accepts the listed one (416 AC-005) 5ms
+ ✓ tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts > Studio main and Agent Tools listener integration > preserves a wildcard main bind while serving Agent Tools only on one loopback listener and closing both 498ms
+ ✓ tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts > A peer address at a host name its node refuses (lvh.me must resolve to loopback) > Pair at a refused name is refused PEER_HOST_REFUSED; the same node at its IP address passes the Host gate 49ms
+ Test Files  3 passed (3)
+      Tests  13 passed (13)
+   Start at  09:35:09
+   Duration  29.03s (transform 13.01s, setup 318ms, import 24.34s, tests 2.97s, environment 0ms)
+exit 0

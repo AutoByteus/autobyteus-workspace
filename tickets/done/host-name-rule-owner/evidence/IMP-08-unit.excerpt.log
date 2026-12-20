@@ -1,0 +1,39 @@
+# IMP-08-unit | 2eecbdee03 | 2026-12-20T09:24:30Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/remote-access tests/unit/agent-tools/mcp/agent-tools-mcp-local-access.test.ts tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts tests/architecture/others/tracked-imports.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-133-UwVsY4/IMP-08-unit.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/host-name-rule-owner/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results); E9: 95 in 6 files
+# 02 tests/architecture/others/tracked-imports.test.ts
+# 18 tests/unit/agent-tools/mcp/agent-tools-mcp-local-access.test.ts
+# 02 tests/unit/remote-access/client-facing-url-resolver.test.ts
+# 03 tests/unit/remote-access/default-route.test.ts
+# 02 tests/unit/remote-access/ip-address-ranges.test.ts
+# 12 tests/unit/remote-access/local-trust.test.ts
+# 20 tests/unit/remote-access/network-interface-classifier.test.ts
+# 04 tests/unit/remote-access/node-browser-access.test.ts
+# 04 tests/unit/remote-access/node-identity-service.test.ts
+# 17 tests/unit/remote-access/node-network-service.test.ts
+# 04 tests/unit/remote-access/paired-phone-host.test.ts
+# 15 tests/unit/remote-access/pairing-auth-service.test.ts
+# 19 tests/unit/remote-access/pairing-url-policy.test.ts
+# 06 tests/unit/remote-access/redact-sensitive-url.test.ts
+# 05 tests/unit/remote-access/remote-access-host-gate.test.ts
+# 49 tests/unit/remote-access/request-host.test.ts
+# 10 tests/unit/remote-access/request-origin.test.ts
+# 11 tests/unit/remote-access/tailscale-serve-status.test.ts
+# 03 tests/unit/remote-access/url-normalization.test.ts
+# 13 tests/unit/remote-access/vpn-facts.test.ts
+# 25 tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts
+# E9: first passing case in each file
+ ✓ tests/unit/agent-tools/mcp/agent-tools-mcp-local-access.test.ts > AgentToolsMcpLocalAccessGate > accepts loopback Host localhost 2ms
+ ✓ tests/unit/remote-access/node-browser-access.test.ts > parseConfiguredOrigins > normalizes comma-separated web origins and reports invalid entries 2ms
+ ✓ tests/unit/remote-access/paired-phone-host.test.ts > RemoteAccessPairingService.isPairedPhoneHost > knows the host of an open pairing session, and forgets it when the session is discarded 8ms
+ ✓ tests/unit/remote-access/pairing-auth-service.test.ts > remote access pairing and auth services > blocks pairing creation while Phone Access is disabled 3ms
+ ✓ tests/unit/remote-access/remote-access-host-gate.test.ts > registerRemoteAccessHostGate > refuses a public name with 403 REMOTE_ACCESS_HOST_REFUSED before the handler, with or without Origin 172ms
+ ✓ tests/unit/remote-access/request-host.test.ts > parseRequestHostName > parses localhost as localhost 4ms
+ Test Files  21 passed (21)
+      Tests  244 passed (244)
+   Start at  09:24:31
+   Duration  9.25s (transform 942ms, setup 1.24s, import 1.06s, tests 3.13s, environment 1ms)
+# exit 0

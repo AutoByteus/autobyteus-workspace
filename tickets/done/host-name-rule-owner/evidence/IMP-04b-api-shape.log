@@ -1,0 +1,19 @@
+# IMP-04b-api-shape | 2eecbdee03 | 2026-12-20T09:24:00Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-133-UwVsY4/dts-check /tmp/imp-133-UwVsY4
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+api/security/node-browser-access.d.ts removed exports: ConfiguredClientNetworks,ConfiguredHosts,ConfiguredOrigins,NodeBrowserAccess,parseConfiguredClientNetworks
+   NodeBrowserAccess : local type for exported signature
+   ConfiguredOrigins : local type for exported signature
+   ConfiguredHosts : local type for exported signature
+   ConfiguredClientNetworks : omitted (fully private)
+   parseConfiguredClientNetworks : omitted (fully private)
+api/security/remote-access-request-host.d.ts removed exports: RequestHostPolicy,RequestHostPolicyInput
+   RequestHostPolicy : local type for exported signature
+   RequestHostPolicyInput : local type for exported signature
+remote-access/services/remote-access-pairing-service.d.ts removed exports: buildMobileUrlFromServerBaseUrl
+   buildMobileUrlFromServerBaseUrl : omitted (fully private)
+agent-tools/mcp/agent-tools-mcp-local-access.d.ts removed exports: AgentToolsMcpLocalAccessDecision
+   AgentToolsMcpLocalAccessDecision : local type for exported signature
+dts-move no remote-access declaration imports api; 21 checked
+dts-private no remote-access declaration imports api; 21 checked
+# exit 0

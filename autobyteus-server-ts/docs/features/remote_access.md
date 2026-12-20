@@ -11,7 +11,7 @@ Every request to a node needs a credential (the [Node Access Model](../design/no
 | Route permissions by client kind and the phone WebSocket routes (`routeAccessFor`, `PHONE_WEBSOCKET_ROUTES`) | `src/api/security/node-route-permissions.ts` |
 | The node access gate: network admission, one credential, route permission (node access model §2) | `src/api/security/node-access-gate.ts`, `src/node-access/` |
 | The node's first request rule: the Host gate (DNS rebinding defence) | `src/api/security/remote-access-host-gate.ts` |
-| Allowed-host rule (classes, configured names, the paired-phone lookup on a miss) | `src/api/security/remote-access-request-host.ts`; `Host` parsing in `request-host-name.ts` |
+| Allowed-host rule (classes, configured names, the paired-phone lookup on a miss) | `src/api/security/remote-access-request-host.ts`; `Host` parsing in `src/node-access/domain/request-host-name.ts` |
 | The browser-access settings, read once at start (`AUTOBYTEUS_ALLOWED_ORIGINS`, `AUTOBYTEUS_ALLOWED_HOSTS`, the host of `AUTOBYTEUS_SERVER_HOST`) | `src/api/security/node-browser-access.ts` |
 | Fastify hook: Origin check, CORS, then the node access gate | `src/api/security/node-access-plugin.ts` |
 | The refusal reply and log line of every hook | `src/api/security/request-refusal.ts` |
@@ -21,7 +21,7 @@ Every request to a node needs a credential (the [Node Access Model](../design/no
 | `/ws/*` routes behind the gate (refusal → close with 4401/4403 and the code; open sockets registered for revocation) | `src/api/websocket/gated-websocket-route.ts`, `src/api/security/open-socket-registry.ts` |
 | Phone credential check for the gate (prefix `mra_`, paired, not revoked, Phone Access on) | `src/remote-access/services/phone-credential-verifier.ts` |
 | Phone Access settings | `src/remote-access/services/remote-access-settings-service.ts` and `stores/remote-access-settings-store.ts` |
-| This computer's network facts (Tailscale, VPN, local network, computer name) and the allowed local networks | `src/remote-access/services/node-network-service.ts` with `network-interface-classifier.ts`, `default-route.ts`, `computer-name.ts`, `ip-address-ranges.ts` and `stores/allowed-local-network-store.ts` |
+| This computer's network facts (Tailscale, VPN, local network, computer name) and the allowed local networks | `src/remote-access/services/node-network-service.ts` with `network-interface-classifier.ts`, `default-route.ts`, `computer-name.ts`, `src/server-addressing/ip-address-ranges.ts` and `stores/allowed-local-network-store.ts` |
 | Pairing session creation/exchange/discard | `src/remote-access/services/remote-access-pairing-service.ts` |
 | Paired device credentials and revocation (kept in memory; a revocation closes the phone's open sockets) | `src/remote-access/services/paired-device-service.ts` and `stores/paired-device-store.ts` |
 | Stable node identity (the node ID) | `src/remote-access/services/node-identity-service.ts` |

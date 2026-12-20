@@ -1,0 +1,37 @@
+# IMP-05e-private-tests | 3198f11ab7 | 2026-12-20T12:01:28Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts tests/unit/remote-access/client-facing-url-resolver.test.ts tests/unit/remote-access/network-interface-classifier.test.ts tests/unit/remote-access/node-network-service.test.ts tests/unit/remote-access/paired-phone-host.test.ts tests/unit/remote-access/pairing-auth-service.test.ts tests/unit/remote-access/pairing-url-policy.test.ts tests/unit/remote-access/remote-access-host-gate.test.ts tests/unit/remote-access/vpn-facts.test.ts tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts tests/unit/server-addressing tests/architecture/others/tracked-imports.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-136-p9CSuL/IMP-05e-private-tests.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/address-helpers-owner/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results); E9: 156 in 14 non-E2E files
+# 08 tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+# 01 tests/architecture/others/tracked-imports.test.ts
+# 02 tests/unit/remote-access/client-facing-url-resolver.test.ts
+# 20 tests/unit/remote-access/network-interface-classifier.test.ts
+# 17 tests/unit/remote-access/node-network-service.test.ts
+# 04 tests/unit/remote-access/paired-phone-host.test.ts
+# 15 tests/unit/remote-access/pairing-auth-service.test.ts
+# 19 tests/unit/remote-access/pairing-url-policy.test.ts
+# 05 tests/unit/remote-access/remote-access-host-gate.test.ts
+# 13 tests/unit/remote-access/vpn-facts.test.ts
+# 09 tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts
+# 37 tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts
+# 02 tests/unit/server-addressing/ip-address-ranges.test.ts
+# 06 tests/unit/server-addressing/listen-address.test.ts
+# 02 tests/unit/server-addressing/server-address-candidate-service.test.ts
+# 03 tests/unit/server-addressing/url-normalization.test.ts
+# Sample checks
+ ✓ tests/unit/server-addressing/ip-address-ranges.test.ts > IPv6 address ranges > recognises fc00::/7 as unique local 2ms
+ ✓ tests/unit/remote-access/pairing-url-policy.test.ts > pairing URL policy > allows HTTPS and preserves canonical deployment base paths 2ms
+ ✓ tests/unit/server-addressing/url-normalization.test.ts > remote access URL normalization > strips mobile shell paths and preserves deployment base paths 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > NAS-48 AC-004 a grant from B pairs A and B at once: both store the other's key, relation own; signed requests work both ways 21ms
+ ✓ tests/unit/server-addressing/server-address-candidate-service.test.ts > ServerAddressCandidateService interface addresses > lists private as LAN and 100.64/10 as tailnet-like, public addresses after them, and no link-local address 2ms
+ × tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 6032ms
+ FAIL  tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+Error: Test timed out in 5000ms.
+ ❯ tests/architecture/others/tracked-imports.test.ts:25:3
+ Test Files  1 failed | 15 passed (16)
+      Tests  1 failed | 163 passed (164)
+   Start at  12:01:30
+   Duration  17.73s (transform 3.78s, setup 1.23s, import 5.07s, tests 7.06s, environment 1ms)
+# exit 1

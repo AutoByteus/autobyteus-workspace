@@ -1,0 +1,9 @@
+# IMP-05f-import-profile | 3198f11ab7 | 2026-12-20T12:02:31Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 -B /tmp/imp-136-p9CSuL/import-profile 160544bea6
+# iso: env -i scratch HOME=/tmp/imp-136-p9CSuL/home TMPDIR=/tmp/imp-136-p9CSuL/temp private loopback only, Corepack offline
+git ls-files 126492 0.101 seconds
+Gate: total seconds 4.916 unresolved 0
+Unchanged source files read 7517 read seconds 3.1499
+Address ticket source files read 14 read seconds 0.0049
+Test and checker changes: none
+# exit 0

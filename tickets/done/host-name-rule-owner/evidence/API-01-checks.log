@@ -1,0 +1,18 @@
+# API-01 Sun Dec 20 09:34:21 UTC 2026 5b34c5d57a9bd963256d1549b2822c6c725d2e59; iso script, scratch bin via corepack enable pnpm
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+# git diff --exit-code outside ticket for 279813a777..798d94ff33 and 2eecbdee03..HEAD: both 0
+1996a82c1b refactor(node-access): own the node’s host-name comparison rule
+R100	autobyteus-server-ts/src/api/security/request-host-name.ts	autobyteus-server-ts/src/node-access/domain/request-host-name.ts
+# Old source and built path absent; new built JS present
+# iso pnpm -C autobyteus-server-ts exec node scripts/integration-test-prerequisites.mjs check
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Integration test prerequisites are present.
+# applications/brief-studio/dist/importable-package present
+tickets/in-progress/host-name-rule-owner/evidence/IMP-02b-base-nas.excerpt.log:AssertionError: expected [ 'NAS-80' ] to deeply equal []
+tickets/in-progress/host-name-rule-owner/evidence/IMP-02b-base-nas.excerpt.log:      Tests  1 failed | 3 passed (4)
+tickets/in-progress/host-name-rule-owner/evidence/IMP-09-nas.excerpt.log:AssertionError: expected [ 'NAS-80' ] to deeply equal []
+tickets/in-progress/host-name-rule-owner/evidence/IMP-09-nas.excerpt.log:      Tests  1 failed | 3 passed (4)
+exit 0
