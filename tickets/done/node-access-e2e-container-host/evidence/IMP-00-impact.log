@@ -1,0 +1,40 @@
+# IMP-00 | 9dbe659e27 | 2026-12-20T21:09:16Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# pnpm --silent test-catalog:files node-access server-lifecycle remote-collaboration remote-access extensions migrations computers others; git grep test paths for runsInContainer, runs-in-container, /.dockerenv, NA-4, NAS-07/11/29
+# iso: env -i scratch HOME=/tmp/imp-142-wR7jTr/home TMPDIR=/tmp/imp-142-wR7jTr/temp private loopback only, Corepack offline
+# Selected group hits, full listing /tmp/imp-142-wR7jTr/pick
+autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts node-access:
+autobyteus-server-ts/tests/unit/node-access/network-admission.test.ts node-access:
+autobyteus-server-ts/tests/unit/node-access/owner-credential-service.test.ts node-access:
+autobyteus-server-ts/tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts server-lifecycle:
+autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts remote-collaboration:
+autobyteus-server-ts/tests/unit/private-network/private-network-role.test.ts remote-collaboration:
+autobyteus-server-ts/tests/unit/private-network/provider-switch.test.ts remote-collaboration:
+autobyteus-server-ts/tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts remote-collaboration:
+autobyteus-server-ts/tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts remote-collaboration:
+autobyteus-server-ts/tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts remote-collaboration:
+autobyteus-server-ts/tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts remote-access:
+autobyteus-server-ts/tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts remote-access:
+autobyteus-server-ts/tests/unit/remote-access/node-network-service.test.ts remote-access:
+autobyteus-server-ts/tests/unit/extensions/extension-availability.test.ts extensions:
+autobyteus-server-ts/tests/unit/extensions/extension-manager.test.ts extensions:
+autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts migrations:
+autobyteus-web/tests/e2e/computers/nodes-docker-address-probe.mjs computers:
+# Fact readers and owner in S/src; host marker present.
+autobyteus-server-ts/src/compositions/extensions-composition.ts:14:import { runsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/compositions/node-access-composition.ts:23:import { runsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/compositions/private-network-composition.ts:19:import { runsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/remote-access/services/node-network-service.ts:9:import { runsInContainer } from "../../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts:31:import { runsInContainer as processRunsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/server-addressing/runs-in-container.ts:6: * Whether this server runs in a container (one-nodes-tab REQ-708): Docker creates `/.dockerenv` in every container.
+autobyteus-server-ts/src/server-addressing/runs-in-container.ts:10:  cached ??= fs.existsSync("/.dockerenv");
+# Reuse: tickets/done/dead-exports-sweep-1/evidence/API-01.log identifies 441ad036eb as the candidate tested by API-02.
+git diff --exit-code 441ad036eb 1b4121f8d3 -- autobyteus-server-ts test-support package.json pnpm-lock.yaml
+# exit 0. Pre-fix container-host run, API-02.log:
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+AssertionError: expected { statusCode: 200, body: { …(1) } } to match object { statusCode: 403, …(1) }
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+AssertionError: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 passed (23)
+# Pre-fix suite hash:
+4c1ccd3d91587cc6c043e4d729c4d5e4d56a24480edde17a0bc494abd6efc818  autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts

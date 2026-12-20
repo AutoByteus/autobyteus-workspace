@@ -1,0 +1,101 @@
+# API-01 Sun Dec 20 21:25:28 UTC 2026 ad7424c1e20615e8bc065ed69d7f3a7c6bb515dc; scratch scripts; bin via corepack enable pnpm
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+#!/bin/bash
+set -eu
+D=$(dirname "$0"); id=$1; shift
+S=autobyteus-server-ts
+export HOME=$D/$id/home TMPDIR=$D/$id/tmp
+mount --bind "$D/$id/db" "$S/tests/.tmp"
+test -e /.dockerenv && echo 'Docker marker present'
+f=$S/src/node-access/services/network-admission.ts
+if [ "$id" = API-04 ]; then
+  mount --bind "$D/$id/network-admission.ts" "$f"
+  echo "scratch mutant active"
+fi
+sha256sum "$f" "$S/$1"
+if [ "$id" = API-03 ]; then
+  export USER=api142 LOGNAME=api142 LANG=C.UTF-8 TZ=Europe/Berlin CI=true TEST_HOST_LABEL=disposable-parent
+  exec bash -ec 'echo "Inherited allowlist additions: USER=$USER LOGNAME=$LOGNAME LANG=$LANG TZ=$TZ CI=$CI TEST_HOST_LABEL=$TEST_HOST_LABEL"; exec pnpm -C autobyteus-server-ts exec vitest run "$@" --no-watch --maxWorkers=1 --reporter=verbose' bash "$@"
+fi
+exec pnpm -C "$S" exec vitest run "$@" --no-watch --maxWorkers=1 --reporter=verbose
+#!/bin/bash
+set -eu
+D=$(dirname "$0"); T=tickets/in-progress/node-access-e2e-container-host; id=$1; shift
+L=$T/evidence/$id.log
+echo "| $(date -u +%T) | $id | Started | | $1 |" >>$T/api-e2e-test-progress.md
+mkdir -p $D/$id/{home/.cache,tmp,db}
+cp -a $D/home/.cache/prisma $D/$id/home/.cache/
+echo "# $id $(date -u) ad7424c1e2, see API-01, output excerpt" >$L
+echo "iso unshare --mount --propagation private bash scratch/vit $id $*" >>$L
+if [ "$id" = API-04 ]; then
+ f=autobyteus-server-ts/src/node-access/services/network-admission.ts
+ m=$D/$id/network-admission.ts
+ git show HEAD:$f >"$m.orig"; cmp "$m.orig" "$f"
+ restore() {
+   cp "$m.orig" "$m"
+   { echo "# Restored scratch, original and checkout hashes"; sha256sum "$m" "$m.orig" "$f"
+     cmp "$m" "$f" && echo 'cmp restored scratch vs worktree: identical'
+     echo "+ git diff --exit-code HEAD -- $f"; git diff --exit-code HEAD -- "$f" && echo 'empty diff, exit 0'
+   } >>$L
+ }
+ trap restore EXIT
+ sed '111s/return snapshot.runsInContainer;/return true;/' "$m.orig" >"$m"
+ diff -u "$m.orig" "$m" >>$L || test $? = 1
+ grep -q '^+    return true;' "$L"
+fi
+rc=0
+"$D/iso" unshare --mount --propagation private bash "$D/vit" "$id" "$@" >$D/$id/raw 2>&1 || rc=$?
+sed -E 's/\x1B\[[0-9;]*[mK]//g' $D/$id/raw >$D/$id/clean
+grep -E '^ (✓|×|Test Files|RUN |FAIL )|^ +(Tests +|Duration +|Start at )|^lo +UNKNOWN|^Docker marker|^[a-f0-9]{64} |^AssertionError:|^Inherited allowlist|scratch mutant active' $D/$id/clean >>$L || true
+echo "exit $rc" >>$L
+tail -6 $L|cut -c1-160
+if [ "$id" = API-04 ]; then
+ test $rc = 1 && grep -q '2 failed | 21 passed (23)' $L && grep -q '^ FAIL .*NAS-07 NAS-11' $L && grep -q '^ FAIL .*NAS-29' $L || exit 3
+ sed -n '/^ FAIL /,/^ Test Files/p' $D/$id/clean >>$L
+else
+ exit $rc
+fi
+no changes to implementation inputs after da42e9e3a6
+Round 31 API-02 inputs match this base
+diff --git a/autobyteus-server-ts/src/server-addressing/runs-in-container.ts b/autobyteus-server-ts/src/server-addressing/runs-in-container.ts
+index 395109504c..f4fd2e0d52 100644
+--- a/autobyteus-server-ts/src/server-addressing/runs-in-container.ts
++++ b/autobyteus-server-ts/src/server-addressing/runs-in-container.ts
+@@ -4,7 +4,9 @@ let cached: boolean | null = null;
+
+ /**
+  * Whether this server runs in a container (one-nodes-tab REQ-708): Docker creates `/.dockerenv` in every container.
+- * Read once per process. It decides only the loopback hint, never a request.
++ * Read once per process. It decides requests too: in a container, network admission admits every arrival (the node access
++ * model's NA-4; `NodeNetworkService.readAdmissionFacts`), and it also shapes the node's network facts, the loopback
++ * peer-address hint, the access-code address, the private-network role and which extensions are available.
+  */
+ export const runsInContainer = (): boolean => {
+   cached ??= fs.existsSync("/.dockerenv");
+diff --git a/autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts b/autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+index 6f99ac4161..2e0a5a8c5a 100644
+--- a/autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+@@ -32,6 +32,12 @@ import {
+   type StartedStudioE2eRuntimeServer,
+ } from "../helpers/studio-runtime-test-server.js";
+
++// The node under test is a node on a computer, not in a container, wherever the suite runs: NA-3's network admission is
++// what this suite checks. In a container a node admits every arrival (NA-4), which `tests/unit/node-access/
++// network-admission.test.ts` ("NA-4 …") and the container branch of `studio-server-http-contract.integration.test.ts`
++// cover; reading the real `/.dockerenv` here made NAS-07, NAS-11 and NAS-29 fail on every container host (autobyteus-142).
++vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false }));
++
+ const THIS_COMPUTER = "127.0.0.1";
+ const ALLOWED_NETWORK_CLIENT = "198.51.100.7";
+ const CAFE_CLIENT = "203.0.113.9";
+Docker marker present
+  cached ??= fs.existsSync("/.dockerenv");
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+AssertionError: expected { statusCode: 200, body: { …(1) } } to match object { statusCode: 403, …(1) }
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+AssertionError: expected false to be true // Object.is equality
+      Tests  2 failed | 21 passed (23)

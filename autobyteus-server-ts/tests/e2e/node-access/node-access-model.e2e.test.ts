@@ -32,6 +32,12 @@ import {
   type StartedStudioE2eRuntimeServer,
 } from "../helpers/studio-runtime-test-server.js";
 
+// The node under test is a node on a computer, not in a container, wherever the suite runs: NA-3's network admission is
+// what this suite checks. In a container a node admits every arrival (NA-4), which `tests/unit/node-access/
+// network-admission.test.ts` ("NA-4 …") and the container branch of `studio-server-http-contract.integration.test.ts`
+// cover; reading the real `/.dockerenv` here made NAS-07, NAS-11 and NAS-29 fail on every container host (autobyteus-142).
+vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false }));
+
 const THIS_COMPUTER = "127.0.0.1";
 const ALLOWED_NETWORK_CLIENT = "198.51.100.7";
 const CAFE_CLIENT = "203.0.113.9";
