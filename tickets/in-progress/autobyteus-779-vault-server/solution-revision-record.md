@@ -373,3 +373,4 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 ## Prerequisite PRE-001 (2026-12-20)
 
 - Trigger: `/code_reviewer` CRR-005 for API-F02: Grok 2.0.x MCP readiness. Reproduced by the probe without this branch's code. Recorded in the requirements' Prerequisites; Task requested from `/project_task_manager`. AC-015 for Grok waits for it; the rest of the ticket's checks continue.
+- PRE-001 resolved, 2026-12-20: `/project_task_manager` showed it is autobyteus-882, already on `personal`. The branch lacks `7d95038b99`. Action: the implementation engineer merges current `personal` into the branch, then API/E2E rechecks AC-015 for Grok and reruns where the merge meets this ticket (credential proxy, Grok launch profile). No requirement or design change.
