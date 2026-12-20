@@ -1,0 +1,31 @@
+# IMP-00 | 31574e7414 | 2026-12-20T23:10:03Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# TEST-CATALOG.md projects and others; git grep across tracked packages at base source, excluding tickets
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+### `projects`: Projects and project tasks
+- Proves: Projects, project tasks, task search, project manager views and navigation.
+- Needed when: Changes to projects or tasks.
+- Code: `autobyteus-server-ts/src/projects`; autobyteus-web/{components,services,composables,utils,stores}/ named projects
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/projects/projects/`
+  - `autobyteus-server-ts/tests/integration/projects/`
+  - `autobyteus-server-ts/tests/unit/agent-execution/shared/projects/`
+### `others`: Others (always run)
+- Proves: Checks that read the whole code base: architecture rules, boundary guards, test helpers.
+- Needed when: Every ticket.
+- Code: `autobyteus-server-ts/tests/architecture`; boundary guards; test helpers
+- Folders:
+  - `autobyteus-server-ts/tests/architecture/others/`
+# gate, outputs, stale reset, test name
+HEAD:autobyteus-server-ts/docs/modules/embeddings.md
+HEAD:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+# existing helper callers
+HEAD:autobyteus-server-ts/tests/e2e/projects/llm-providers/embedding-settings.e2e.test.ts
+HEAD:autobyteus-server-ts/tests/e2e/projects/projects/project-task-boundaries.e2e.test.ts
+HEAD:autobyteus-server-ts/tests/e2e/projects/projects/project-task-search-model-unavailable.e2e.test.ts
+HEAD:autobyteus-server-ts/tests/e2e/projects/projects/project-task-search.e2e.test.ts
+HEAD:autobyteus-server-ts/tests/e2e/projects/projects/projects-graphql.e2e.test.ts
+HEAD:autobyteus-server-ts/tests/helpers/explicit-host-collaborators.ts
+# Existing one-line description:
+- `tests/integration/projects/project-task-index-status-load.integration.test.ts`: the gated load check of one
+  Settings status poll at 20 Projects × 1,000 Tasks (`RUN_PROJECT_INDEX_STATUS_LOAD=1`; budget 1 s).
+# No other gate client, no helper change.

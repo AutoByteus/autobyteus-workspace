@@ -1,0 +1,35 @@
+# IMP-01a | 31574e7414 | 2026-12-20T23:08:58Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# install_frozen
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-146-7WQNWxHW/IMP-01a.log
+Done in 2.4s using pnpm v10.28.2
+# exit 0
+# IMP-01b | 31574e7414 | 2026-12-20T23:09:01Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec prisma generate
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-146-7WQNWxHW/IMP-01b.log
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 197ms
+# exit 0
+# IMP-01c | 31574e7414 | 2026-12-20T23:09:02Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts prepare:shared
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-146-7WQNWxHW/IMP-01c.log
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build: Done
+# exit 0
+# IMP-01d | 31574e7414 | 2026-12-20T23:09:13Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts test:integration:prepare
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-146-7WQNWxHW/IMP-01d.log
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build: Done
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 208ms
+Generated importable package at /home/autobyteus/workspace/.codex/worktrees/project-index-load-suite-setup/applications/brief-studio/dist/importable-package
+Integration test prerequisites are present.
+# exit 0
+# install_frozen = iso env npm_config_store_dir=/home/autobyteus/workspace/.pnpm-store npm_config_offline=true corepack pnpm install --frozen-lockfile --ignore-scripts
+# Initial application CLI bin-link warnings before devkit build; integration prepare built devkit and found its prerequisites.

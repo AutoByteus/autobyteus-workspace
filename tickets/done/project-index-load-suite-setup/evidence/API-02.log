@@ -1,0 +1,18 @@
+API-02; fc9c737e44; API-01 harness
+iso API-02 env TEST_STATUS_LOAD_OUT=/tmp/api146-7epxYJ79/API-02/timings.json corepack pnpm -C autobyteus-server-ts exec vitest run tests/integration/projects/project-task-index-status-load.integration.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+Sun Dec 20 23:35:14 UTC 2026
+ 23:35:14 up 3 days, 23:42,  0 user,  load average: 2.73, 3.53, 3.31
+Other test/build process names (preflight):
+end preflight
+ ↓ tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001) > answers the first load within 1000 ms (in a container: no slower than the Projects list) and every refresh within 300 ms
+ Test Files  1 skipped (1)
+      Tests  1 skipped (1)
+   Duration  11.07s (transform 5.18s, setup 274ms, import 9.11s, tests 0ms, environment 0ms)
+exit 0
+leftover index-status-load-* count: 0
+suite hash after exit and HEAD:
+66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+Sun Dec 20 23:35:26 UTC 2026
+ 23:35:26 up 3 days, 23:43,  0 user,  load average: 3.45, 3.65, 3.35
+No timing output

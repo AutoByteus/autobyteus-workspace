@@ -1,0 +1,4 @@
+tests/unit/agent-execution/backends/antigravity/agy-configured-skill-linker.test.ts > AGY configured skill linker > fails a named-skill run for duplicate_name with the skill and reason and removes the capsule
+tests/unit/agent-execution/backends/antigravity/agy-configured-skill-linker.test.ts > AGY configured skill linker > fails a named-skill run for unsafe_name with the skill and reason and removes the capsule
+tests/unit/agent-execution/backends/antigravity/agy-configured-skill-linker.test.ts > AGY configured skill linker > keeps the named-skill semantic skip for an unresolved binding
+tests/unit/agent-execution/backends/antigravity/agy-configured-skill-linker.test.ts > AGY configured skill linker > leaves the skill source in place when capsule creation fails after linking
