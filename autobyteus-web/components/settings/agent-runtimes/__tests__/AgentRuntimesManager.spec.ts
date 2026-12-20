@@ -23,7 +23,6 @@ const stable: AgentRuntime['updates'] = {
   state: 'UP_TO_DATE', latestVersion: '1.0.116', channel: 'stable',
   newerChannel: {
     channel: 'unified', version: '2.0.25', switchCommand: 'grok update --channel unified',
-    infoUrl: 'https://docs.grok.com/build/whats-new',
   },
 }
 
@@ -117,69 +116,138 @@ describe('AgentRuntimesManager', () => {
     expect(textOf(get('agent-runtimes-checked'))).toBe('Checked just now')
   })
 
-  it('names the current channel and shows a manual alternative only while the result is current', async () => {
+  it('names the current channel and offers a one-click switch only while the result is current', async () => {
     current = [runtime('grok_build', { installedVersion: '1.0.116', updates: stable })]
     await mountPage()
     const status = () => textOf(get('runtime-grok_build-status'))
     const note = 'runtime-grok_build-newer-channel'
     expect(status()).toBe('Up to date on the stable channel')
-    expect(get(note).get('p').text()).toBe('Version 2.0.25 is on the unified channel. To switch, run this in a terminal:')
-    expect(get(note).get('code').text()).toBe('grok update --channel unified')
-    expect(get(note).get('a').text()).toContain('About this version')
-    expect(get(note).get('a').attributes()).toMatchObject({
-      href: 'https://docs.grok.com/build/whats-new', target: '_blank', rel: 'noopener noreferrer',
-    })
-    expect(get('runtime-grok_build').findAll('button')).toHaveLength(0)
+    expect(get(note).text()).toBe('Version 2.0.25 is on the unified channel.')
+    expect(get(note).find('a, code').exists()).toBe(false)
+    expect(get('runtime-grok_build-switch').text()).toBe('Switch to 2.0.25')
+    expect(has('runtime-grok_build-update')).toBe(false)
 
     set('grok_build', { updates: { ...stable, state: 'CHECKING' } })
     await poll()
     expect(status()).toBe('Checking for updates…')
     expect(has(note)).toBe(false)
+    expect(has('runtime-grok_build-switch')).toBe(false)
     set('grok_build', { updates: { ...stable, newerChannel: null } })
     await poll(BUSY_POLL_MS)
     expect(status()).toBe('Up to date on the stable channel')
     expect(has(note)).toBe(false)
+    expect(has('runtime-grok_build-switch')).toBe(false)
     set('grok_build', { updates: updates('CHECK_FAILED', null) })
     await poll()
     expect(status()).toBe('Check failed')
     expect(has(note)).toBe(false)
+    expect(has('runtime-grok_build-switch')).toBe(false)
     set('grok_build', { installedVersion: '2.0.25', updates: updates('UP_TO_DATE', '2.0.25') })
     await poll()
     expect(status()).toBe('Up to date')
     expect(has(note)).toBe(false)
+    expect(has('runtime-grok_build-switch')).toBe(false)
   })
 
-  it('offers only the update on the current channel alongside the other version', async () => {
+  it('offers the ordinary update first and does not switch when Update is pressed', async () => {
     current = [runtime('grok_build', { updates: { ...stable, state: 'UPDATE_AVAILABLE' } })]
     await mountPage()
     expect(textOf(get('runtime-grok_build-status'))).toBe('Update available (version 1.0.116)')
     expect(get('runtime-grok_build-newer-channel').text()).toContain('2.0.25')
-    expect(get('runtime-grok_build').findAll('button')).toHaveLength(1)
+    expect(get('runtime-grok_build-actions').findAll('button').map(button => button.text())).toEqual(['Update', 'Switch to 2.0.25'])
     io.mutate.mockClear()
     await get('runtime-grok_build-update').trigger('click')
     await flushPromises()
     expect(mutations()).toEqual([{ name: 'UpdateAgentRuntime', variables: { runtimeKind: 'grok_build' } }])
   })
 
-  it.each([true, false])('locates the command on the right computer in both languages (own: %s)', async (own) => {
-    if (!own) Object.assign(node, { isEmbeddedWindow: false, entryId: 'docker-1' })
+  it('keeps the command only on a remote window, with no switch action', async () => {
+    Object.assign(node, { isEmbeddedWindow: false, entryId: 'docker-1' })
     current = [runtime('grok_build', { installedVersion: '1.0.116', updates: stable })]
     await mountPage()
     const note = get('runtime-grok_build-newer-channel')
-    if (!own) expect(note.get('p').text()).toBe("Version 2.0.25 is on the unified channel. To switch, run this in a terminal on that node's computer:")
+    expect(note.get('p').text()).toBe("Version 2.0.25 is on the unified channel. To switch, run this in a terminal on that node's computer:")
+    expect(note.get('code').text()).toBe('grok update --channel unified')
+    expect(has('runtime-grok_build-switch')).toBe(false)
     const prior = localizationRuntime.preferenceMode.value
     try {
       await localizationRuntime.setPreference('zh-CN')
       await flushPromises()
-      expect(textOf(get('runtime-grok_build-status'))).toBe('已是 stable 渠道的最新版本')
-      expect(note.get('p').text()).toBe(own
-        ? '版本 2.0.25 在 unified 渠道上提供。如需切换，请在终端中运行：'
-        : '版本 2.0.25 在 unified 渠道上提供。如需切换，请在该节点的计算机终端中运行：')
+      expect(note.get('p').text()).toBe('版本 2.0.25 在 unified 渠道上提供。如需切换，请在该节点的计算机终端中运行：')
       expect(note.get('code').text()).toBe('grok update --channel unified')
-      expect(note.get('a').text()).toContain('了解此版本')
     } finally {
       await localizationRuntime.setPreference(prior)
     }
+  })
+
+  it.each(['en', 'zh-CN'] as const)('switches on one click, shows refusal, retries and announces the result (%s)', async (locale) => {
+    const zh = locale === 'zh-CN'
+    const prior = localizationRuntime.preferenceMode.value
+    const action = 'runtime-grok_build-switch'
+    const running: AgentRuntime['operation'] = {
+      kind: 'SWITCH_CHANNEL', state: 'RUNNING', command: 'grok update --channel unified',
+      step: 'Downloading', fromVersion: '1.0.116', toVersion: null, error: null,
+    }
+    current = [runtime('grok_build', { installedVersion: '1.0.116', updates: stable, account: { state: 'SIGNED_OUT' } })]
+    try {
+      await localizationRuntime.setPreference(locale)
+      await mountPage()
+      expect(textOf(get('runtime-grok_build-status'))).toBe(zh ? '已是 stable 渠道的最新版本' : 'Up to date on the stable channel')
+      expect(get('runtime-grok_build-newer-channel').text()).toBe(zh ? 'unified 渠道上有版本 2.0.25。' : 'Version 2.0.25 is on the unified channel.')
+      expect(get(action).text()).toBe(zh ? '切换到 2.0.25' : 'Switch to 2.0.25')
+      io.mutate.mockClear()
+      // The vendor can refuse before the first poll sees progress.
+      set('grok_build', { operation: { ...running, state: 'FAILED', step: null, error: 'Sign in first.' } })
+      await get(action).trigger('click')
+      await flushPromises()
+      expect(mutations()).toEqual([{ name: 'SwitchAgentRuntimeChannel', variables: { runtimeKind: 'grok_build' } }])
+      expect(get('runtime-grok_build-update-failed').text()).toContain(zh
+        ? '切换失败。版本 1.0.116 未改变。' : "Couldn't switch. Version 1.0.116 is unchanged.")
+      expect(get('runtime-grok_build-update-error').text()).toBe('Sign in first.')
+      expect(get('agent-runtimes-announce').text()).toBe(zh ? 'Grok Build 切换失败。' : 'Grok Build could not switch.')
+      set('grok_build', { operation: running })
+      await get(action).trigger('click')
+      await flushPromises()
+      expect(mutations()).toHaveLength(2)
+      expect(has(action)).toBe(false)
+      expect(get('runtime-grok_build-switching').text()).toBe(zh ? '正在切换…' : 'Switching…')
+      expect(get('runtime-grok_build-switching').attributes('disabled')).toBeDefined()
+      expect(textOf(get('runtime-grok_build-progress'))).toBe('grok update --channel unified · Downloading')
+      set('grok_build', {
+        installedVersion: '2.0.25', updates: updates('UP_TO_DATE', '2.0.25'),
+        operation: { ...running, state: 'SUCCEEDED', step: null, toVersion: '2.0.25' },
+      })
+      await poll(BUSY_POLL_MS)
+      expect(get('runtime-grok_build-updated').text()).toBe(zh ? '已从 1.0.116 切换到 2.0.25。' : 'Switched from 1.0.116 to 2.0.25.')
+      expect(get('agent-runtimes-announce').text()).toBe(zh ? 'Grok Build 已切换到 2.0.25。' : 'Grok Build switched to 2.0.25.')
+      expect(has(action)).toBe(false)
+      expect(has('runtime-grok_build-newer-channel')).toBe(false)
+    } finally {
+      await localizationRuntime.setPreference(prior)
+    }
+  })
+
+  it('blocks switching for running agents, sign-in or another version change', async () => {
+    current = [runtime('grok_build', { updates: stable, runningAgentCount: 1 })]
+    await mountPage()
+    io.mutate.mockClear()
+    const action = 'runtime-grok_build-switch'
+    expect(get(action).attributes('aria-disabled')).toBe('true')
+    expect(get(action).attributes('aria-describedby')).toBe('runtime-grok_build-switch-blocked')
+    expect(get('runtime-grok_build-switch-blocked').text()).toBe('Switch unavailable while 1 agent is running.')
+    await get(action).trigger('click')
+    set('grok_build', { runningAgentCount: 3 })
+    await poll()
+    expect(get('runtime-grok_build-switch-blocked').text()).toBe('Switch unavailable while 3 agents are running.')
+    const operation = { state: 'RUNNING', command: null, step: null, fromVersion: null, toVersion: null, error: null } as const
+    set('grok_build', { runningAgentCount: 0, operation: { ...operation, kind: 'SIGN_IN' } })
+    await poll()
+    expect(get(action).attributes('disabled')).toBeDefined()
+    await get(action).trigger('click')
+    set('grok_build', { operation: { ...operation, kind: 'UPDATE', command: 'grok update' } })
+    await poll(BUSY_POLL_MS)
+    expect(has(action)).toBe(false)
+    expect(mutations()).toEqual([])
   })
 
   it('points a missing runtime to its install page and says to restart AutoByteus, with no action', async () => {

@@ -22,7 +22,7 @@
               :href="runtime.installInstructionsUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="agent-runtime-line" :class="externalLink"
+              class="agent-runtime-line w-fit gap-1 text-blue-700 underline decoration-blue-200 underline-offset-2 hover:decoration-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
               :data-testid="`runtime-${id}-install-link`"
             >{{ t('settings.agentRuntimes.installInstructions') }}<Icon icon="heroicons:arrow-top-right-on-square-20-solid" class="h-4 w-4 flex-shrink-0" aria-hidden="true" /><span class="sr-only">{{ ` ${t('settings.agentRuntimes.opensInBrowser')}` }}</span></a>
             <p class="-mt-1 text-gray-500" :data-testid="`runtime-${id}-restart-hint`">{{ t('settings.agentRuntimes.restartHint') }}</p>
@@ -49,18 +49,16 @@
             <p class="-mt-1 text-gray-500" :data-testid="`runtime-${id}-check-failed-note`">{{ t('settings.agentRuntimes.status.checkFailedNote', { name }) }}</p>
           </template>
           <div v-if="newerChannel" class="mt-1 space-y-1 break-words text-gray-500" :data-testid="`runtime-${id}-newer-channel`">
-            <p>{{ t(ownNode ? 'settings.agentRuntimes.newerChannel.hint' : 'settings.agentRuntimes.newerChannel.hintOnNode',
+            <p>{{ t(updatesHere ? 'settings.agentRuntimes.newerChannel.hint' : 'settings.agentRuntimes.newerChannel.hintOnNode',
               { version: newerChannel.version, channel: newerChannel.channel }) }}</p>
-            <code class="block select-text whitespace-pre-wrap font-mono text-xs text-gray-700">{{ newerChannel.switchCommand }}</code>
-            <a
-              :href="newerChannel.infoUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center"
-              :class="externalLink"
-            >{{ t('settings.agentRuntimes.newerChannel.about') }}<Icon icon="heroicons:arrow-top-right-on-square-20-solid" class="h-4 w-4 flex-shrink-0" aria-hidden="true" /><span class="sr-only">{{ ` ${t('settings.agentRuntimes.opensInBrowser')}` }}</span></a>
+            <code v-if="!updatesHere" class="block select-text whitespace-pre-wrap font-mono text-xs text-gray-700">{{ newerChannel.switchCommand }}</code>
           </div>
-          <p v-if="updatesHere && blocked" :id="`runtime-${id}-blocked`" class="-mt-1 text-gray-500" :data-testid="`runtime-${id}-blocked`">
+          <p v-if="updatesHere && blocked && offersSwitch(runtime)" :id="`runtime-${id}-switch-blocked`" class="mt-1 text-gray-500" :data-testid="`runtime-${id}-switch-blocked`">
+            {{ runtime.runningAgentCount === 1
+              ? t('settings.agentRuntimes.switch.blocked.one')
+              : t('settings.agentRuntimes.switch.blocked.other', { count: runtime.runningAgentCount }) }}
+          </p>
+          <p v-if="updatesHere && blocked && (offersUpdate(runtime) || offersUsePrevious(runtime))" :id="`runtime-${id}-blocked`" :class="[newerChannel ? 'mt-1' : '-mt-1', 'text-gray-500']" :data-testid="`runtime-${id}-blocked`">
             {{ runtime.runningAgentCount === 1
               ? t(offersUpdate(runtime) ? 'settings.agentRuntimes.update.blocked.one' : 'settings.agentRuntimes.usePrevious.blocked.one')
               : t(offersUpdate(runtime) ? 'settings.agentRuntimes.update.blocked.other' : 'settings.agentRuntimes.usePrevious.blocked.other', { count: runtime.runningAgentCount }) }}
@@ -120,6 +118,24 @@
             @click="onUpdate"
           >{{ updateLabel }}</button>
           <button
+            v-if="switching"
+            type="button"
+            :class="[secondaryButton, 'cursor-wait']"
+            disabled
+            :data-testid="`runtime-${id}-switching`"
+          ><span class="mr-2 h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.switch.running') }}</button>
+          <button
+            v-else-if="offersSwitch(runtime)"
+            type="button"
+            :class="[secondaryButton, blocked ? 'cursor-not-allowed opacity-50 hover:bg-white' : '']"
+            :disabled="signingIn"
+            :aria-disabled="blocked || signingIn ? 'true' : undefined"
+            :aria-describedby="blocked ? `runtime-${id}-switch-blocked` : undefined"
+            :aria-label="`${switchLabel} ${name}`"
+            :data-testid="`runtime-${id}-switch`"
+            @click="onSwitch"
+          >{{ switchLabel }}</button>
+          <button
             v-if="offersUsePrevious(runtime)"
             type="button"
             :class="[secondaryButton, blocked ? 'cursor-not-allowed opacity-50 hover:bg-white' : '']"
@@ -142,7 +158,7 @@
         <p v-else class="text-sm text-red-700" role="alert" :data-testid="`runtime-${id}-signin-failed`">{{ t('settings.agentRuntimes.signIn.failed') }}</p>
       </div>
 
-      <!-- progress and outcome of an update, an install or a return to the previous version -->
+      <!-- progress and outcome of an update, switch, install or return to the previous version -->
       <div v-if="versionOperation" class="agent-runtime-outcome" :data-testid="`runtime-${id}-outcome`">
         <template v-if="versionOperation.state === 'RUNNING'">
           <div class="h-1.5 max-w-md overflow-hidden rounded-full bg-gray-100" role="progressbar" :aria-label="`${name}: ${runningText}`">
@@ -170,33 +186,32 @@ import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type { AgentRuntime, AgentRuntimeInstallMode, AgentRuntimeOperation } from '~/types/agentRuntimes'
 import {
-  canSignInHere, canUpdateHere, isBlockedByAgents, isChangingVersion, isGoingBack, isInstalling, isSigningIn, isUpdating,
-  newestIsSkipped, offersSignIn, offersUpdate, offersUsePrevious, updateFailed, type AgentRuntimeNodeAccess,
+  canSignInHere, canUpdateHere, isBlockedByAgents, isChangingVersion, isGoingBack, isInstalling, isSigningIn, isSwitching, isUpdating,
+  newerChannelOf, newestIsSkipped, offersSignIn, offersSwitch, offersUpdate, offersUsePrevious, updateFailed, type AgentRuntimeNodeAccess,
 } from './agentRuntimesPresentation'
 
 const props = defineProps<{ runtime: AgentRuntime; nodeAccess: AgentRuntimeNodeAccess; installMode: AgentRuntimeInstallMode | null }>()
 const emit = defineEmits<{
-  (event: 'update'): void; (event: 'use-previous'): void; (event: 'sign-in'): void; (event: 'cancel-sign-in'): void
+  (event: 'update'): void; (event: 'switch-channel'): void; (event: 'use-previous'): void; (event: 'sign-in'): void; (event: 'cancel-sign-in'): void
 }>()
 
 /** The texts of a finished operation that changed the installed version. */
 const OUTCOME_TEXTS = {
   UPDATE: { running: 'settings.agentRuntimes.update.updating', succeeded: 'settings.agentRuntimes.update.succeeded', failed: 'settings.agentRuntimes.update.failed' },
+  SWITCH_CHANNEL: { running: 'settings.agentRuntimes.switch.running', succeeded: 'settings.agentRuntimes.switch.succeeded', failed: 'settings.agentRuntimes.switch.failed' },
   USE_PREVIOUS: { running: 'settings.agentRuntimes.usePrevious.going', succeeded: 'settings.agentRuntimes.usePrevious.succeeded', failed: 'settings.agentRuntimes.usePrevious.failed' },
   INSTALL: { running: 'settings.agentRuntimes.install.installing', succeeded: 'settings.agentRuntimes.install.succeeded', failed: 'settings.agentRuntimes.install.failed' },
 } as const
 const { t } = useLocalization()
 
-const externalLink = 'w-fit gap-1 text-blue-700 underline decoration-blue-200 underline-offset-2 hover:decoration-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 const secondaryButton = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 const primaryButton = 'inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 
 const id = computed(() => props.runtime.runtimeKind)
 const name = computed(() => agentRuntimeName(props.runtime.runtimeKind))
-const newerChannel = computed(() => {
-  const { state, newerChannel } = props.runtime.updates
-  return state === 'UP_TO_DATE' || state === 'UPDATE_AVAILABLE' ? newerChannel : null
-})
+const newerChannel = computed(() => newerChannelOf(props.runtime))
+const switchLabel = computed(() => t('settings.agentRuntimes.switch.action', { version: newerChannel.value?.version ?? '' }))
+const switching = computed(() => isSwitching(props.runtime))
 /** On a remote node the copy says where sign-in happens: on that node. */
 const openScreen = useWindowNodeContextStore().isWindowsOwnWindow ? useOpenNodeDesktop() : null
 const ownNode = computed(() => props.nodeAccess === 'own')
@@ -207,7 +222,7 @@ const goingBack = computed(() => isGoingBack(props.runtime))
 const installing = computed(() => isInstalling(props.runtime))
 const changing = computed(() => isChangingVersion(props.runtime))
 const updatesHere = computed(() => canUpdateHere(props.nodeAccess, props.installMode))
-/** The row's update, install or return, running or finished; a sign-in has its own block. */
+/** The row's update, switch, install or return, running or finished; a sign-in has its own block. */
 const versionOperation = computed(() => {
   const operation = props.runtime.operation
   return operation && operation.kind !== 'SIGN_IN'
@@ -232,8 +247,9 @@ const rowState = computed(() => {
   return props.runtime.updates.state.toLowerCase()
 })
 
-// A blocked Update stays focusable and announces its reason, but does nothing.
+// A blocked version action stays focusable and announces its reason, but does nothing.
 const onUpdate = () => { if (!blocked.value) emit('update') }
+const onSwitch = () => { if (!blocked.value && !signingIn.value) emit('switch-channel') }
 const onUsePrevious = () => { if (!blocked.value) emit('use-previous') }
 </script>
 

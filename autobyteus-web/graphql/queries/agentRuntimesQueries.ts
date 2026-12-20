@@ -14,7 +14,7 @@ export const AgentRuntimes = gql`
         state
         latestVersion
         channel
-        newerChannel { channel version switchCommand infoUrl }
+        newerChannel { channel version switchCommand }
       }
       previousVersion
       skippedVersion { version reason }

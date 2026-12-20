@@ -230,6 +230,7 @@
     "StartMemorySync": "memory",
     "StartPendingRemoteStart": "pendingRemoteStart",
     "StopUsingVpnNetwork": "peers",
+    "SwitchAgentRuntimeChannel": "settings",
     "TestIntegration": "settings",
     "TestMemoryHubConnection": "memory",
     "UnpairPeerNode": "peers",
