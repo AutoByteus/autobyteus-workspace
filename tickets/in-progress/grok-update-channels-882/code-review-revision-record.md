@@ -11,6 +11,7 @@
 | CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review of the plan limits only, IR-005 | Fail (part two) | Pass for the plan limits; part two stays Fail | CR-005, CR-004, CR-001 |
 | CRR-006 | [code-review-report.md](code-review-report.md) | Implementation Review of the turns Grok starts itself, IR-006 | Fail (part two) | Pass | CR-004, CR-005, CR-001 |
 | CRR-007 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review of APIF-002, the signed-in check | Pass | Fail, `Unclear` | CR-006, CR-001, CR-002, CR-004 |
+| CRR-008 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Successful API/E2E Test-Code Review, part two | Fail, `Unclear` | Pass | CR-006 |
 
 ## Revision Entries
 
@@ -212,3 +213,30 @@
 - Material score or classification changes: none for the source; APIF-002 `Unclear`, CR-006 `Local Fix` of API/E2E
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: instructions, tool call and token total on a signed-in 2.x (U-4, U-6); the scale of the plan limits (U-3)
+
+### CRR-008 — The API/E2E tests pass review
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: `Successful API/E2E Test-Code Review`, round 8
+- Review scope: the test code API/E2E added or changed for part two, `5905e6adb4` to `7856706ec3`
+- Triggering role, report path, and finding or case IDs: API/E2E; [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), API-REV-005, API-15e
+- Relevant solution revision IDs: SR-017, SR-018 (DEC-018, DEC-019)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-003 to API-REV-005
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail`, `Unclear` (CRR-007); the source `Pass` of CRR-006 stands
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the signed-in check now reports instructions, tool and tokens separately, and one permitted signed-in turn passed. The other changed tests have no finding
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-006 | Open | Resolved | API-REV-004, `5a625fef26`, `7856706ec3` | Code of `grok-release-turn.ts` and its 9 controls; API-15d |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: APIF-002's missing proof is supplied by API-15e; why API-15c failed stays unknown
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: checks on the merged tree; the signed-in check is not yet part of the release guide (AC-030)
