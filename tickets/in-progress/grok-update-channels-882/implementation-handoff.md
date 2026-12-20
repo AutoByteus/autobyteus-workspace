@@ -2,7 +2,7 @@
 
 ## Upstream Artifact Package
 
-[Handoff](handoff.md) · [Approved requirements](requirements-doc.md) SR-003 · [Investigation](investigation-notes.md) · [Design](design-spec.md) SR-004 · [History](solution-revision-record.md).
+[Handoff](handoff.md) · [Approved requirements](requirements-doc.md) SR-005 · [Investigation](investigation-notes.md) · [Design](design-spec.md) SR-004 · [History](solution-revision-record.md).
 The [isolated probe](probes/grok-channels-probe.sh) and [observations](evidence/grok-channels-probe-20261220.txt) inform the tests. The UI table is in the requirements. Architecture review N/A (direct).
 
 ## Current Implementation Summary
@@ -10,6 +10,8 @@ The [isolated probe](probes/grok-channels-probe.sh) and [observations](evidence/
 [IR-002](implementation-revision-record.md) replaces the local manual-only alternative in IR-001. Trigger: the user's request for one click via Solution Designer (Requirement Gap SR-003 and revised design SR-004, d29fddc2ee). No review findings or reports; ARCH-REV, CRR, API-REV and DR: N/A.
 
 **Switch to 2.0.25** on the desktop's own node asks the server to run Grok's switch once. The server obtains the command from its own channel reading, checks the installed version after it runs and refreshes the row. A remote window gets the command instead of the button. Update, notifications and automatic updates continue to follow the installed channel.
+
+**Delivery update (SR-005, 97591aaf51):** The user approved one new beta after validation and merge into `personal`, plus verification of the published beta. This replaces the earlier release restriction. Software scope, SR-004 design, IR-002 and the API/E2E checks for AC-001–014 are unchanged. See [delivery instructions](#delivery-after-merge).
 
 ## Routing Classification
 
@@ -60,7 +62,7 @@ Not Affected ([decision](design-spec.md#persisted-data--state-transition-decisio
 ## Environment Or Dependency Notes
 
 Darwin arm64, Node 22.23.1, pnpm 10.28.2 at workspace root (preview logged 10.28.1 under web), 2026-12-20. Frozen install, server prebuild and Nuxt prepare. The first collection attempts before full setup lacked axios, then the Prisma client; workspace install and Prisma generation fixed setup before IMP-01. Codegen used codegen:local --schema-file with buildGraphqlSchema and the same printSchema as the architecture check. No running app required.
-Checks marked clean used a fresh temporary HOME/TMPDIR and env -i with PATH and Corepack cache only (plus explicit test flags). No account, private artifact, installed runtime, vendor call, live app, paid call, release or deployment. Test fixtures never need real credentials.
+Checks marked clean used a fresh temporary HOME/TMPDIR and env -i with PATH and Corepack cache only (plus explicit test flags). Implementation checks used no account, private artifact, installed runtime, vendor call, live app or paid call. They did not publish or deploy anything. Test fixtures never need real credentials.
 
 ## Test Impact Plan
 
@@ -173,4 +175,12 @@ Inspected against the normative UI table in SR-003. Vite component fixture in is
 - API/E2E owns scripted GraphQL (update the harness selection/type and mutation for its assertions), end-to-end page/phone coverage, broader selected and others groups, demo build and applicable fresh-start checks for generated/** including unsigned desktop build. No integrated server, mobile build, packaged app or API/E2E run here. IMP-26 closes the deferred Nuxt gate. Run the server prebuild when needed to regenerate untracked SDK dist outputs.
 - Set the fake's grok-channel file to stable or alpha **only with the vendor stub installed**; none or missing simulates no channel. Set grok-latest to control the own latest. Server installVendorSourceStub().answers.grok accepts status/body; GROK_UNIFIED_URL is in the recorded requests. The browser fixture uses sources.grok. Assert separate latestVersion and newerChannel, no extra GET on unnamed channel, own-only Update, and failure/recovery.
 - Scripted grok-switch defaults to refusal; succeed moves the current/latest version to grok-unified-version (default 2.0.25) and clears the named channel. To assert progress, set grok-switch-finish to wait before starting a success and then write complete. Assert one switch command on explicit action, no automatic switch.
-- Real signed-out 1.x before/after, refusal and 2.x checks: use the probe and the design's isolation rules. Any real Grok and its server must use env -i and fresh test-owned homes, paths and data. Never use the founder's installs, account, private screenshots, running app or ~/.grok. No signed-in switch, paid calls, release or deployment.
+- Real signed-out 1.x before/after, refusal and 2.x checks: use the probe and the design's isolation rules. Any real Grok and its server must use env -i and fresh test-owned homes, paths and data. Never use the founder's installs, account, private screenshots, running app or ~/.grok. No signed-in switch or paid calls.
+
+## Delivery After Merge
+
+Please carry UC-012 / REQ-008 (DEC-008) to Delivery. The pre-merge unsigned build is not verification of the published beta.
+
+- **AC-015:** After validation, merge into `personal` and successful release checks, Delivery publishes **one new beta** containing this change under [RELEASE.md](../../../RELEASE.md). Record the checks and artifacts in the release report. Follow the guide for any failed check or job and report what is missing.
+- **AC-016:** Download the published macOS beta and start it with isolated throwaway data, home and Grok 1.x. In Settings → Agent Runtimes, verify “Up to date on the stable channel”, the newer unified version note and the Switch button. If starting the beta safely is impossible, document the limitation and show that the released code includes the change.
+- No stable release, deployment, installation over the founder's app, live data change, access to the founder's account or `~/.grok`, or paid calls.
