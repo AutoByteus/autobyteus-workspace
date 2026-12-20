@@ -1,0 +1,49 @@
+# API-03 Sun Dec 20 12:15:20 UTC 2026 Linux arm64 Node 22.23.5 a865ced539 iso as API-01; scratch/{dist,node_modules} symlinks to autobyteus-server-ts/{dist,node_modules}; iso node scratch/probe.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import fastify from 'fastify';
+import { appConfigProvider } from './dist/config/app-config-provider.js';
+import { registerRemoteAccessRoutes } from './dist/api/rest/remote-access.js';
+import * as hub from './dist/memory-sync/hub/memory-hub-config.js';
+const appDataDir=fs.mkdtempSync(path.join(os.tmpdir(),'address-rest-'));
+appConfigProvider.initialize({appDataDir});
+const app=fastify();
+try {
+  await app.register(registerRemoteAccessRoutes,{prefix:'/rest'});
+  const settings=await app.inject({method:'PUT',url:'/rest/remote-access/settings',payload:{phoneAccessEnabled:true}});
+  assert.equal(settings.statusCode,200);
+  const post=serverBaseUrl=>app.inject({method:'POST',url:'/rest/remote-access/pairing-sessions',payload:{serverBaseUrl,connectionWay:'company_address'}});
+  const code='REMOTE_ACCESS_PAIRING_URL_INVALID';
+  for(const [input,message] of [['  ','Server base URL is required.'],['ftp://node.example/','Server base URL must use http or https.'],['http://[xyz','Invalid server base URL: http://[xyz']]){
+    const reply=await post(input);
+    assert.equal(reply.statusCode,400);
+    assert.deepEqual(reply.json(),{error:code,code,message});
+    console.log('PASS 400',code,message);
+  }
+  const input=' https://NODE.example:443/team/GraphQL/subpath?view=1#test ';
+  const base='https://node.example/team';
+  const success=await post(input);
+  assert.equal(success.statusCode,201);
+  const {payload,mobileUrl,sessionId}=success.json();
+  assert.equal(payload.serverBaseUrl,base);
+  assert.equal(mobileUrl.split('?')[0],base+'/mobile');
+  assert.equal(hub.normalizeMemoryHubBaseUrl(input),base);
+  assert.equal(hub.buildMemoryHubIngestionEndpoint(input),base+'/rest/memory-sync/v1/batches');
+  assert.equal(hub.buildMemoryHubHealthEndpoint(input),base+'/rest/memory-sync/v1/health');
+  assert.equal(hub.buildMemoryHubStagedFileEndpoint(input,'source a','abc'),base+'/rest/memory-sync/v1/sources/source%20a/staged-files/abc');
+  const removed=await app.inject({method:'DELETE',url:'/rest/remote-access/pairing-sessions/'+sessionId});
+  assert.equal(removed.statusCode,204);
+  console.log('PASS 201 pairing and 3 hub endpoints agree on',base,'; 204 discard');
+} finally { await app.close(); fs.rmSync(appDataDir,{recursive:true,force:true}); }
+# Output
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/address-helpers-owner/autobyteus-server-ts
+App data directory: /tmp/api136-bX82h0rb/tmp/address-rest-LzBnvm
+PASS 400 REMOTE_ACCESS_PAIRING_URL_INVALID Server base URL is required.
+PASS 400 REMOTE_ACCESS_PAIRING_URL_INVALID Server base URL must use http or https.
+PASS 400 REMOTE_ACCESS_PAIRING_URL_INVALID Invalid server base URL: http://[xyz
+PASS 201 pairing and 3 hub endpoints agree on https://node.example/team ; 204 discard
+exit 0
