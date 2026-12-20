@@ -166,7 +166,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationSetup.copy': '复制',
   'applications.components.applications.ApplicationSetup.copied': '已复制',
   'applications.components.applications.ApplicationSetup.fixKeyBefore': '或者在 ',
-  'applications.components.applications.ApplicationSetup.linkApiKeys': '设置 → API 密钥',
+  'applications.components.applications.ApplicationSetup.linkApiKeys': '设置 → 密钥库',
   'applications.components.applications.ApplicationSetup.fixKeyAfter': ' 中保存 {{provider}} 的 API 密钥，然后点击“重新检查”。',
   'applications.components.applications.ApplicationSetup.fixInstallBefore': '或者在 ',
   'applications.components.applications.ApplicationSetup.linkAgentRuntimes': '设置 → 智能体运行时',

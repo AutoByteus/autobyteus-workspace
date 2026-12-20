@@ -20,6 +20,7 @@ import {
   selectSecretVaultSource,
   type SecretVaultSource,
 } from "./secret-management/secret-vault-source.js";
+import { readSavedKeyFacts } from "./secret-management/test-vault/saved-key-facts.js";
 import { launchTestVaultEditSetting } from "./secret-management/test-vault/test-vault-edit-intake.js";
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { configureFileToolDeniedPaths } from "autobyteus-ts/tools/file/workspace-path-utils.js";
@@ -127,6 +128,7 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
       testVaultSetting: config.get(TEST_VAULT_SETTING_NAME),
       // The launch value only (captured before AppConfig loads the data folder's `.env`, DI-001).
       testVaultEditSetting: launchTestVaultEditSetting(),
+      savedKeyFacts: readSavedKeyFacts((setting) => config.get(setting)),
       appDataDir: config.getAppDataDir(),
       databaseLocation,
     });

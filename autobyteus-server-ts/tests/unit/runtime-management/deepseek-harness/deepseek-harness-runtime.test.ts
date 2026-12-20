@@ -32,7 +32,7 @@ afterEach(() => {
 
 /** A provider relay access double: only the relay's address is read by discovery. */
 const RELAY_ACCESS_DOUBLE = {
-  isRelayed: () => false, routeFor: vi.fn(), routeForNativeProvider: vi.fn(), statusOf: vi.fn(),
+  isRelayed: () => false, routeFor: vi.fn(), routeForNativeProvider: vi.fn(), statusOf: vi.fn(), authOf: vi.fn(),
   prepareForRun: vi.fn(), prepareForNode: vi.fn(), observe: vi.fn(),
 };
 const RELAY_ACCESS = { baseUrl: "http://127.0.0.1:41000/relay/deepseek", pass: "rp_run-pass", relayCredentialKind: "apiKey" as const };
@@ -87,7 +87,7 @@ describe("the dsh launch profile", () => {
     vi.stubEnv("DSH_PERMISSION_MODE", "danger-full-access");
     const home = new DeepSeekHarnessHome(tempRoot());
     const profile = createDeepSeekHarnessLaunchProfile(() => home);
-    expect(profile.relay).toEqual({ relayId: "deepseek", runtimeKind: "deepseek_harness", use: "always" });
+    expect(profile.relay).toEqual({ runtimeKind: "deepseek_harness", hasOwnSignIn: false });
     const launch = await profile.runLaunch({
       runId: "run-1", workingDirectory: "/work/repo/sub", instructions: "Be terse.", model: "deepseek-v4-flash",
       reasoningEffort: "max", relayAccess: RELAY_ACCESS,
@@ -167,9 +167,8 @@ describe("dsh model discovery (DS-005)", () => {
 });
 
 describe("dsh on the Agent Runtimes page and in availability (DS-006)", () => {
-  it("reads 'signed in' from the vault's value-free status of the DeepSeek key and says where to set it (DEC-018)", async () => {
-    const getStatusForConsumer = vi.fn(async () => "MISSING" as const);
-    const strategy = createDeepSeekHarnessAgentRuntimeStrategy({ management: () => ({ getStatusForConsumer }) });
+  it("has no direct sign-in and needs the credential proxy", async () => {
+    const strategy = createDeepSeekHarnessAgentRuntimeStrategy();
     expect(strategy).toMatchObject({
       runtimeKind: RuntimeKind.DEEPSEEK_HARNESS, signInRoute: "apiKeySetting",
       installInstructionsUrl: "https://github.com/deepseek-ai/deepseek-harness",
@@ -177,11 +176,8 @@ describe("dsh on the Agent Runtimes page and in availability (DS-006)", () => {
     expect(strategy.signInArgv).toBeUndefined();
     expect(strategy.updateArgv("dsh")).toEqual(["npm", "install", "-g", "@deepseek-ai/dsh@latest"]);
     expect(await strategy.readSignIn("dsh", "/tmp")).toEqual({
-      state: "signedOut", detail: "The DeepSeek API key is not set in AutoByteus. Save it in Settings → API Keys.",
+      state: "signedOut", detail: "DeepSeek Harness needs the AutoByteus credential proxy, which this host does not run.",
     });
-    getStatusForConsumer.mockResolvedValueOnce("CONFIGURED" as never);
-    expect(await strategy.readSignIn("dsh", "/tmp")).toEqual({ state: "signedIn" });
-    expect(getStatusForConsumer).toHaveBeenCalledWith({ kind: "providerRelay", relayId: "deepseek", relayCredentialKind: "apiKey" });
     expect(await strategy.readUsageLimits("dsh", "/tmp", { deadline: { endsAt: Date.now() + 1000 } })).toEqual({ state: "not_reported" });
   });
 

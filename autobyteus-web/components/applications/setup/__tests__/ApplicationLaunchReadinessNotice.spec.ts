@@ -51,10 +51,10 @@ describe('ApplicationLaunchReadinessNotice', () => {
     expect(wrapper.find('[data-testid="application-runtime-sign-in-fix"]').exists()).toBe(true)
   })
 
-  it('links a missing API key to Settings → API Keys and a missing runtime to Settings → Agent Runtimes', () => {
+  it('links a missing API key to Settings → Key Vault and a missing runtime to Settings → Agent Runtimes', () => {
     const key = mountNotice([issue({ cause: { kind: 'API_KEY_REQUIRED', runtimeKind: 'autobyteus', providerName: 'OpenAI' } })])
-    expect(key.get('[data-fix="API_KEY"]').text()).toBe('Or save the OpenAI API key in Settings → API Keys, then press Check again.')
-    expect(key.get('[data-fix="API_KEY"] a').attributes('href')).toBe('/settings?section=api-keys')
+    expect(key.get('[data-fix="API_KEY"]').text()).toBe('Or save the OpenAI API key in Settings → Key Vault, then press Check again.')
+    expect(key.get('[data-fix="API_KEY"] a').attributes('href')).toBe('/settings?section=vault')
 
     const missing = mountNotice([issue({ code: 'RUNTIME_UNAVAILABLE', cause: { kind: 'RUNTIME_NOT_AVAILABLE', runtimeKind: 'claude_agent_sdk' } })])
     expect(missing.get('[data-fix="INSTALL"] a').attributes('href')).toBe('/settings?section=agent-runtimes')

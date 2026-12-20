@@ -120,7 +120,15 @@ export type TurnFailureRefusalOutcome =
  * do. `pending` is a Continue in flight; `refusal` the last answer that changed nothing; `continued` this failure's one
  * continue was taken, so its card has no buttons. The latest failed turn's card offers Continue and Switch model.
  */
+export interface TurnKeyProblem {
+  problem: 'NO_KEY_IN_USE' | 'VAULT_NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF' | 'KEY_REMOVED' | 'KEY_REJECTED_BY_PROVIDER';
+  keyring: string;
+  label: string | null;
+  vault: { name: string; address: string } | null;
+}
+
 export interface TurnFailureSegment {
+  keyProblem?: TurnKeyProblem;
   switchProposal?: import('~/types/modelRouting').SwitchProposalReading;
   type: 'turn_failure';
   turnId: string;

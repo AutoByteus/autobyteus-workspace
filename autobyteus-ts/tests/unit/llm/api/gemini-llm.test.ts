@@ -1,3 +1,4 @@
+import { stubProviderClient } from '../../../helpers/stub-provider-client.js';
 import { describe, expect, it } from 'vitest';
 import { GeminiLLM } from '../../../../src/llm/api/gemini-llm.js';
 import { LLMModel } from '../../../../src/llm/models.js';
@@ -45,7 +46,7 @@ const captureGenerateContent = (
   parts?: Array<Record<string, unknown>>,
 ) => {
   let captured: any;
-  (llm as any).clientPromise = Promise.resolve({
+  (llm as any).providerClient = stubProviderClient({
     client: { models: {
       generateContent: async (params: any) => {
         captured = params;
@@ -172,7 +173,7 @@ describe('GeminiLLM Gemini 3.8 request configuration', () => {
     const llm = createLlm('gemini-3.8-flash', new LLMConfig({
       extraParams: { thinking_level: 'low', topK: 64 },
     }));
-    (llm as any).clientPromise = Promise.resolve({
+    (llm as any).providerClient = stubProviderClient({
       client: { models: {
         generateContentStream: async (params: any) => {
           captured = params;
@@ -236,8 +237,7 @@ const captureRequest = (llm: GeminiLLM, runtime: Runtime) => {
     },
   } };
   const clientInfo = { client, runtimeInfo: { runtime, project: runtime === 'vertex' ? 'project' : null, location: runtime === 'vertex' ? 'global' : null } };
-  (llm as any).clientPromise = Promise.resolve(clientInfo);
-  (llm as any).initializeClient = async () => clientInfo;
+  (llm as any).providerClient = stubProviderClient(clientInfo);
   return captured;
 };
 

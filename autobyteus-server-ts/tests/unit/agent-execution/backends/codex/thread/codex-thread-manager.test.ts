@@ -1,3 +1,4 @@
+import { codexConversationProvider, type CodexConversationProvider } from "../../../../../../src/agent-execution/backends/codex/thread/codex-relay-provider.js";
 import { testCodexLeaseManager } from "../../../../../fixtures/agent-run-preparation-fixtures.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentRunConfig } from "../../../../../../src/agent-execution/domain/agent-run-config.js";
@@ -20,6 +21,7 @@ const createRunContext = (
   runId: string,
   workingDirectory: string,
   input: {
+    provider?: CodexConversationProvider | null;
     autoExecuteTools?: boolean;
     approvalPolicy?: CodexApprovalPolicy;
     sandbox?: "read-only" | "workspace-write" | "danger-full-access";
@@ -56,6 +58,7 @@ const createRunContext = (
     }),
     runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(),
       codexThreadConfig: {
+        provider: input.provider ?? null,
         model: null,
         workingDirectory,
         reasoningEffort: null,
@@ -411,13 +414,71 @@ describe("CodexThreadManager", () => {
     await manager.releasePreparation(context);
     await manager.releasePreparation(context); // successful physical cleanup is idempotent
 
-    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(request).toHaveBeenNthCalledWith(1, "thread/unsubscribe", { threadId: "thread-known" });
     expect(request).toHaveBeenCalledWith(
       "thread/resume",
       expect.objectContaining({ threadId: "thread-known" }),
     );
     expect(request).not.toHaveBeenCalledWith("thread/start", expect.anything());
     expect(releaseClient).toHaveBeenCalledWith("/tmp/workspace");
+  });
+
+  describe("resuming with a provider on a shared app-server (DEC-039)", () => {
+    const key = (keyId: string, pass = "rp_run") => codexConversationProvider({
+      keyId, pass, baseUrl: "http://127.0.0.1:5000/relay/openai", relayCredentialKind: "apiKey",
+    })!;
+    const sharedProcess = (answer: string | Error) => {
+      const request = vi.fn(async (method: string, params: Record<string, unknown>) => {
+        if (method === "thread/unsubscribe") return { status: "unsubscribed" };
+        if (method === "thread/resume" && answer instanceof Error) throw answer;
+        return { thread: { id: params.threadId ?? "still-running" }, modelProvider: answer };
+      });
+      const client = { request } as unknown as CodexAppServerClient;
+      const manager = new CodexThreadManager(
+        testCodexLeaseManager({ acquireClient: vi.fn(async () => client), releaseClient: vi.fn(async () => undefined) }) as unknown as CodexAppServerClientManager,
+        { registerThread: vi.fn(() => () => {}) } as unknown as CodexClientThreadRouter,
+      );
+      return { manager, request };
+    };
+
+    it("resumes with a fresh pass for the same key and sends it again when tools change", async () => {
+      const provider = key("111111111111", "rp_fresh");
+      const { manager, request } = sharedProcess(provider.name);
+      const other = createRunContext("other", "/tmp/workspace", { provider: key("222222222222", "rp_other") });
+      const run = createRunContext("run", "/tmp/workspace", { threadId: "saved", provider });
+      await manager.createThread(other, () => undefined);
+      await manager.restoreThread(run, () => undefined);
+      await manager.reopenThread(run, { "mcp_servers.tool": { command: "synthetic" } });
+      expect(request.mock.calls.map(([method]) => method)).toEqual([
+        "thread/start", "thread/unsubscribe", "thread/resume", "thread/unsubscribe", "thread/resume",
+      ]);
+      for (const [, params] of request.mock.calls.filter(([method]) => method === "thread/resume")) {
+        expect(params).toMatchObject({
+          threadId: "saved", modelProvider: provider.name,
+          config: { [`model_providers.${provider.name}`]: {
+            experimental_bearer_token: "rp_fresh", base_url: "http://127.0.0.1:5000/relay/openai/v1",
+          } },
+        });
+        expect(JSON.stringify(params)).not.toContain("rp_other");
+      }
+      expect(request.mock.calls.at(-1)?.[1].config).toMatchObject({ "mcp_servers.tool": { command: "synthetic" } });
+      await manager.releasePreparation(run);
+      await manager.releasePreparation(other);
+    });
+
+    it.each([
+      ["key to sign-in: the old provider remains", null, key("111111111111").name],
+      ["another key: provider change refused", key("222222222222"), new CodexAppServerRpcError("refused", "Cannot change this thread's model provider")],
+      ["sign-in to key: provider not configured", key("111111111111"), new CodexAppServerRpcError("refused", null, "modelProviderNotConfigured")],
+      ["another key: unexpected successful answer", key("222222222222"), key("111111111111").name],
+    ] as const)("requests session renewal before a turn: %s", async (_label, provider, answer) => {
+      const { manager, request } = sharedProcess(answer);
+      const run = createRunContext("run", "/tmp/workspace", { threadId: "saved", provider });
+      await expect(manager.restoreThread(run, () => undefined)).rejects.toBeInstanceOf(SavedRuntimeSessionMissingError);
+      expect(request.mock.calls.map(([method]) => method)).toEqual(["thread/unsubscribe", "thread/resume"]);
+      await manager.releasePreparation(run);
+    });
   });
 
   // autobyteus-599 (REQ-002, AC-002, AC-003): a lost runtime session is Codex's own answer for exactly this thread (PRB-003).

@@ -36,6 +36,7 @@ import embeddingSettingsMessages from './embeddingSettings';
 import agentRuntimesSettingsMessages from './agentRuntimesSettings';
 import modelRoutingSettingsMessages from './modelRoutingSettings';
 import serverSettingDescriptionMessages from './serverSettingDescriptions';
+import vaultSettingsMessages from './vaultSettings';
 import projectMessages from './projects';
 import voiceInputMessages from './voiceInput';
 import extensionsMessages from './extensions';
@@ -95,6 +96,7 @@ const zhCnMessages: TranslationCatalog = {
   ...agentRuntimesSettingsMessages,
   ...modelRoutingSettingsMessages,
   ...serverSettingDescriptionMessages,
+  ...vaultSettingsMessages,
   ...projectMessages,
   ...voiceInputMessages,
   ...extensionsMessages,

@@ -10,6 +10,10 @@ export type ProviderApiKeySlot =
 /** Storage-neutral point-of-use capability injected into provider clients. */
 export interface ProviderApiKeyResolver {
   resolve(providerId: string, slot?: ProviderApiKeySlot): Promise<SecretValue>;
+  /** The address that belongs to a key this resolver handed out, when the key has one of its own (Qwen). */
+  baseUrlOf?(key: SecretValue): string | undefined;
+  /** The provider refused this key, which the resolver handed out. */
+  noteRefused?(key: SecretValue): Promise<void>;
 }
 
 type ClosableProviderApiKeyResolver = ProviderApiKeyResolver & { close(): void };

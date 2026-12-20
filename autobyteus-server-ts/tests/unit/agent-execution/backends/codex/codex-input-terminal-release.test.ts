@@ -38,6 +38,7 @@ async function harness() {
       config: new AgentRunConfig({ runtimeKind: 'codex_app_server', agentDefinitionId: 'test-reader',
         llmModelIdentifier: '', autoExecuteTools: false, workspaceId: cwd }),
       runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills({ runId, materializer: cleanup }), codexThreadConfig: {
+        provider: null,
         model: null, workingDirectory: cwd, reasoningEffort: null, serviceTier: null,
         approvalPolicy: null, sandbox: null, baseInstructions: null, developerInstructions: null, dynamicTools: [],
       } }),

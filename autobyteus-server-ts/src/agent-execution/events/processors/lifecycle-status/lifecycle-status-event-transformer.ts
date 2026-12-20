@@ -2,6 +2,7 @@ import {
   AgentRunEventType,
   type AgentRunEvent,
 } from "../../../domain/agent-run-event.js";
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { resolveAgentRunErrorEvidence } from "../../../domain/agent-run-error-evidence.js";
 import { turnFailedEvent } from "../../../domain/turn-failure-payload.js";
 import { turnFailedOf } from "../../../turn-failures/turn-failure-records.js";
@@ -23,6 +24,9 @@ const TERMINAL_EVENT_TYPES = new Set<AgentRunEventType>([
 ]);
 
 export class LifecycleStatusEventTransformer implements AgentRunEventTransformer {
+  /** `keyProblemOf`: why a run has no usable key now, or `null`; the failed turn carries it. */
+  constructor(private readonly keyProblemOf: (runId: string) => KeyProblem | null) {}
+
   transform(input: AgentRunEventTransformerInput): AgentRunEvent[] {
     const state = input.lifecycleState;
     if (!state) {
@@ -73,6 +77,7 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
       activeTurnId: state.failableTurnId,
       turnEnded: (turnId) => state.hasTurnCompleted(turnId),
       launch: { runtimeKind, llmModelIdentifier },
+      keyProblem: () => this.keyProblemOf(input.runContext.runId),
     });
     return observed.map(({ failure, classification }) => {
       if (!classification) state.declareTurnFailure(failure.turn_id);

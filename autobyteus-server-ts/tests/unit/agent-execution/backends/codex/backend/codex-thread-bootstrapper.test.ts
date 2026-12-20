@@ -84,6 +84,7 @@ const createRestoreRunContext = (input: {
     }),
     runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(),
       codexThreadConfig: {
+        provider: null,
         model: "gpt-test",
         workingDirectory: WORKING_DIRECTORY,
         reasoningEffort: "medium",

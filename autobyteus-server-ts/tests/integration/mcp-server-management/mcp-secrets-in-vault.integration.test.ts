@@ -46,7 +46,8 @@ import { ApplicationDatabaseLocation } from "../../../src/config/application-dat
 import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/secret-vault-bootstrap.js";
 import { SecretVaultRepository } from "../../../src/secret-management/persistence/secret-vault-repository.js";
 import { SecretManagementMcpSecretResolver } from "../../../src/secret-management/resolution/mcp-secret-resolver.js";
-import { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
+import { createVaultOwners, type VaultOwners } from "../../../src/secret-management/vault-owners.js";
+import type { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
 import type { DraftValue, McpServerDraft, StdioMcpServerDraft, StreamableHttpMcpServerDraft } from "../../../src/mcp-server-management/domain/mcp-server-draft.js";
 import { McpConfigService } from "../../../src/mcp-server-management/services/mcp-config-service.js";
 import { McpServerSecretFields } from "../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
@@ -98,6 +99,7 @@ const resetSingletons = () => {
 describe("MCP server secrets in the vault", () => {
   let directory = "";
   let repository: SecretVaultRepository;
+  let owners: VaultOwners;
   let vault: SecretManagementService;
   let service: McpConfigService;
   let consoleLines: string[] = [];
@@ -135,7 +137,8 @@ describe("MCP server secrets in the vault", () => {
     repository = new SecretVaultRepository();
     const bootstrap = await new SecretVaultBootstrap(location, repository).initializeOrVerify();
     expect(bootstrap.health).toEqual({ state: "READY" });
-    vault = new SecretManagementService(repository, bootstrap.rootKey, bootstrap.metadata, bootstrap.health);
+    owners = createVaultOwners(repository, bootstrap);
+    vault = owners.service;
 
     McpServerInstanceManager.getInstance().useSecretResolver(new SecretManagementMcpSecretResolver(() => vault));
     service = new McpConfigService(new McpServerSecretFields(() => vault));
@@ -153,7 +156,7 @@ describe("MCP server secrets in the vault", () => {
     await httpServer?.close();
     httpServer = null;
     defaultToolRegistry.clear();
-    vault.close();
+    owners.entries.close();
     await shutdownPrisma();
     await fs.rm(directory, { recursive: true, force: true });
   });
@@ -235,7 +238,7 @@ describe("MCP server secrets in the vault", () => {
 
   it("reports VAULT_UNAVAILABLE while the vault is locked or not open, and the list still succeeds", async () => {
     await service.configureMcpServer(stdioDraft("local", [["API_KEY", newSecret(ENV_SECRET)], ["LOG_LEVEL", plain("debug")]]));
-    const locked = new SecretManagementService(repository, null, null, { state: "LOCKED", instructionCode: "SECRET_VAULT_LOCKED" } as never);
+    const locked = createVaultOwners(repository, { rootKey: null, metadata: null, health: { state: "LOCKED", instructionCode: "SECRET_VAULT_LOCKED" } }).service;
     const notOpen = () => { throw new SecretVaultError("VAULT_UNAVAILABLE", true, "SECRET_VAULT_UNAVAILABLE"); };
 
     for (const management of [() => locked, notOpen]) {

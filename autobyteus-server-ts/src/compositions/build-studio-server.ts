@@ -405,7 +405,7 @@ export const buildStudioServer = async (input: {
           nodeAccess: currentNodeAccess, remoteCollaboration: remoteCollaboration.services,
           providerRelayPeerHandler: currentCredentialProxyHost.providerRelayPeerHandler,
           extensions: nodeExtensions, applicationPackages: applicationServices.packageCommandService, privateNetwork: privateNetwork ?? undefined, pageTokens,
-          computers: computers.manager, sharedFolders: computers.sharedFolders }),
+          computers: computers.manager, sharedFolders: computers.sharedFolders, keyVaultPage: applicationServices.keyVaultPage }),
         { prefix: "/rest" },
       );
       // The user's Continue on a failed turn, for the agent, Team and Org streams (autobyteus-83).

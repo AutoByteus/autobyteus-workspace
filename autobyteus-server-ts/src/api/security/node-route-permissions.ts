@@ -71,7 +71,7 @@ const EXEMPT_EXCHANGES = new Set([
  * Owner actions (NA-7): settings, phone pairing and devices, node update, owner credentials, the MCP gateway token, the
  * extensions' actions and pages (autobyteus-516), the private network's own routes, such as its relay's credential
  * (autobyteus-661), Install from a file (autobyteus-46: it installs code on the node), the node's computers, its Shared
- * folders list and the Computer Engine's restart (autobyteus-739, 808: no phone screen shows computers; their stream
+ * folders list, its Key Vault (autobyteus-779) and the Computer Engine's restart (autobyteus-739, 808: no phone screen shows computers; their stream
  * `/ws/computer-desktop` is not a phone WebSocket route either), and an application page's computers (autobyteus-752;
  * its desktop stream is not a phone WebSocket route).
  */
@@ -98,6 +98,8 @@ const isOwnerAction = (path: string): boolean =>
   || path === "/rest/shared-folders"
   || path.startsWith("/rest/shared-folders/")
   || path.startsWith("/rest/computer-engine/")
+  || path === "/rest/vault"
+  || path.startsWith("/rest/vault/")
   || path === "/rest/application-pages/:applicationId/:pageToken/computers";
 
 /**

@@ -25,6 +25,7 @@ import { registerNodeUpdateRoutes } from "../../node-update/node-update-routes.j
 import { registerNodeDesktopRoutes } from "./node-desktop.js";
 import { registerComputerRoutes } from "./computers.js";
 import type { ComputerManager } from "../../computers/computer-manager.js";
+import { registerKeyVaultRoutes, type KeyVaultPage } from "./vault/key-vault-routes.js";
 import { registerSharedFolderRoutes } from "./shared-folders.js";
 import { registerNodeAccessRoutes } from "./node-access.js";
 import { registerMcpGatewayTokenRoutes } from "./mcp-gateway-token.js";
@@ -60,6 +61,8 @@ export async function registerRestRoutes(
     computers: Parameters<typeof registerComputerRoutes>[1] & Pick<ComputerManager, "notePeerActivity">;
     /** autobyteus-808: the Shared folders list behind `/rest/shared-folders`. */
     sharedFolders: Parameters<typeof registerSharedFolderRoutes>[1];
+    /** autobyteus-779: Settings → Key Vault, behind `/rest/vault`. */
+    keyVaultPage: KeyVaultPage;
   },
 ): Promise<void> {
   await registerHealthRoutes(app);
@@ -70,6 +73,7 @@ export async function registerRestRoutes(
   await registerNodeDesktopRoutes(app);
   await registerComputerRoutes(app, dependencies.computers);
   await registerSharedFolderRoutes(app, dependencies.sharedFolders);
+  await registerKeyVaultRoutes(app, dependencies.keyVaultPage);
   await registerMemorySyncRoutes(app);
   const { computers } = dependencies;
   await registerRemoteCollaborationRoutes(app, dependencies.remoteCollaboration, dependencies.providerRelayPeerHandler,

@@ -1,6 +1,6 @@
 <template>
   <section
-    class="token-summary-container overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 shadow-sm"
+    class="token-summary-container overflow-hidden rounded-2xl border border-slate-200 bg-slate-200"
     :aria-label="t('settings.components.settings.TokenUsageAnalytics.summary')"
   >
     <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 pb-2 pt-4 sm:px-5">

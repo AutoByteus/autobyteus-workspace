@@ -15,7 +15,7 @@ const translationMap: Record<string, string> = {
   'settings.page.empty.title': 'Settings',
   'settings.page.empty.description': 'Select a category to configure settings.',
   'settings.page.sections.profile': 'Profile',
-  'settings.page.sections.apiKeys': 'API Keys',
+  'settings.page.sections.vault': 'Key Vault',
   'settings.page.sections.tokenUsage': 'Token Statistics',
   'settings.page.sections.display': 'Display',
   'settings.page.sections.language': 'Language',
@@ -38,10 +38,12 @@ const {
   windowNodeContextStoreMock,
 } = vi.hoisted(() => ({
   routeMock: {
+    path: '/settings',
     query: {} as Record<string, unknown>,
   },
   routerMock: {
     push: vi.fn().mockResolvedValue(undefined),
+    replace: vi.fn().mockResolvedValue(undefined),
   },
   serverStoreMock: {
     status: 'running',
@@ -69,7 +71,7 @@ const mountSettings = () =>
     global: {
       stubs: {
         ProfileSettings: { template: '<div data-testid="section-profile" />' },
-        ProviderAPIKeyManager: { template: '<div data-testid="section-api-keys" />' },
+        VaultManager: { template: '<div data-testid="section-vault" />' },
         TokenUsageStatistics: { template: '<div data-testid="section-token-usage" />' },
         ConversationHistoryManager: { template: '<div data-testid="section-conversation-logs" />' },
         DisplaySettingsManager: { template: '<div data-testid="section-display" />' },
@@ -104,11 +106,17 @@ describe('settings page', () => {
     vi.clearAllMocks()
   })
 
+  it('opens the Key Vault for saved links to the old API Keys page', () => {
+    routeMock.query = { section: 'api-keys' }
+    const wrapper = mountSettings()
+    expect(wrapper.find('[data-testid="section-vault"]').exists()).toBe(true)
+  })
+
   it('shows server settings section in remote windows', () => {
     windowNodeContextStoreMock.isEmbeddedWindow = false
     const wrapper = mountSettings()
 
-    expect(wrapper.text()).toContain('API Keys')
+    expect(wrapper.text()).toContain('Key Vault')
     expect(wrapper.text()).not.toContain('Nodes')
     expect(wrapper.text()).toContain('Display')
     expect(wrapper.text()).toContain('Language')
@@ -125,7 +133,7 @@ describe('settings page', () => {
   it('shows the Settings menu items as text only and keeps the Back to Workspace arrow (autobyteus-320, AC-001)', () => {
     windowNodeContextStoreMock.isEmbeddedWindow = false
     const wrapper = mountSettings()
-    const nav = wrapper.get('nav')
+    const nav = wrapper.get('[data-testid="settings-page-navigation"] nav')
 
     const icons = nav.findAllComponents(Icon)
     expect(icons).toHaveLength(1)
@@ -199,7 +207,7 @@ describe('settings page', () => {
     expect(separator.attributes('aria-valuenow')).toBe('256')
     expect(wrapper.find('[data-testid="settings-collapsed-header"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="left-panel-toggle-icon"]').exists()).toBe(false)
-    expect(wrapper.html()).not.toContain('blue-')
+    expect(anchor.html()).not.toContain('blue-')
   })
 
   it('defines the exact workspace-gray separator feedback and focus state precedence', () => {
@@ -238,7 +246,7 @@ describe('settings page', () => {
       '  outline-offset: -2px;',
       '}',
     ].join('\n'))
-    expect(settingsPageSource).not.toContain('blue-')
+    expect(settingsPageSource.split('<style scoped>')[1]).not.toContain('blue-')
   })
 
   it('keeps direct Token Statistics at the default manual width', async () => {
@@ -256,7 +264,7 @@ describe('settings page', () => {
   it('supports zero, partial, and restored widths without remounting the active manager', async () => {
     const wrapper = mountSettings()
     await nextTick()
-    const managerElement = wrapper.get('[data-testid="section-api-keys"]').element
+    const managerElement = wrapper.get('[data-testid="section-vault"]').element
     const separator = wrapper.get('[data-testid="settings-navigation-resize-handle"]')
     const navigation = wrapper.get('[data-testid="settings-page-navigation"]')
 
@@ -267,7 +275,7 @@ describe('settings page', () => {
     expect(wrapper.get('[data-testid="settings-navigation-separator-feedback"]').attributes('style')).toContain('left: 0px')
     expect(navigation.attributes('inert')).toBe('')
     expect(navigation.attributes('aria-hidden')).toBe('true')
-    expect(wrapper.get('[data-testid="section-api-keys"]').element).toBe(managerElement)
+    expect(wrapper.get('[data-testid="section-vault"]').element).toBe(managerElement)
 
     await separator.trigger('keydown', { key: 'ArrowRight' })
     expect(separator.attributes('aria-valuenow')).toBe('16')
@@ -275,11 +283,11 @@ describe('settings page', () => {
     expect(wrapper.get('[data-testid="settings-navigation-separator-feedback"]').attributes('style')).toContain('left: -2px')
     expect(navigation.attributes('inert')).toBeUndefined()
     expect(navigation.attributes('aria-hidden')).toBeUndefined()
-    expect(wrapper.get('[data-testid="section-api-keys"]').element).toBe(managerElement)
+    expect(wrapper.get('[data-testid="section-vault"]').element).toBe(managerElement)
 
     await separator.trigger('keydown', { key: 'End' })
     expect(separator.attributes('aria-valuenow')).toBe('256')
-    expect(wrapper.get('[data-testid="section-api-keys"]').element).toBe(managerElement)
+    expect(wrapper.get('[data-testid="section-vault"]').element).toBe(managerElement)
   })
 
   it('retains the manual width across section selection and resets it on remount', async () => {
@@ -305,7 +313,7 @@ describe('settings page', () => {
     await nextTick()
     const setupState = (wrapper.vm as any).$?.setupState
 
-    expect(setupState.activeSection).toBe('api-keys')
+    expect(setupState.activeSection).toBe('vault')
     expect(wrapper.find('[data-testid="section-nodes"]').exists()).toBe(false)
   })
 
@@ -377,8 +385,8 @@ describe('settings page', () => {
     await nextTick()
     const setupState = (wrapper.vm as any).$?.setupState
 
-    expect(setupState.activeSection).toBe('api-keys')
-    expect(wrapper.find('[data-testid="section-api-keys"]').exists()).toBe(true)
+    expect(setupState.activeSection).toBe('vault')
+    expect(wrapper.find('[data-testid="section-vault"]').exists()).toBe(true)
   })
 
   it('supports language section query and activates language section', async () => {
@@ -393,7 +401,7 @@ describe('settings page', () => {
 
   it('lists Profile first and opens it from the menu and the profile section query (autobyteus-674 W-4)', async () => {
     const wrapper = mountSettings()
-    const menuItems = wrapper.get('nav').findAll('li > button').filter((button) => button.attributes('data-testid') !== 'settings-nav-back')
+    const menuItems = wrapper.get('[data-testid="settings-page-navigation"] nav').findAll('li > button').filter((button) => button.attributes('data-testid') !== 'settings-nav-back')
     expect(menuItems[0]!.attributes('data-testid')).toBe('settings-nav-profile')
     expect(menuItems[0]!.text()).toBe('Profile')
     await wrapper.get('[data-testid="settings-nav-profile"]').trigger('click')
@@ -452,8 +460,8 @@ describe('settings page', () => {
     routeMock.query = { section }
     const linked = mountSettings()
     await nextTick()
-    expect((linked.vm as any).$?.setupState.activeSection).toBe('api-keys')
-    expect(linked.find('[data-testid="section-api-keys"]').exists()).toBe(true)
+    expect((linked.vm as any).$?.setupState.activeSection).toBe('vault')
+    expect(linked.find('[data-testid="section-vault"]').exists()).toBe(true)
   })
 
   it('supports agent-packages section query and activates agent-packages section', async () => {

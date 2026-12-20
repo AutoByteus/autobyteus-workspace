@@ -72,12 +72,12 @@ describe('buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005)', () => {
     expect(result.problems[0]!.text).toContain('Claude Agent SDK')
   })
 
-  it('names the provider whose key is missing and links to API Keys', () => {
+  it('names the provider whose key is missing and links to Key Vault', () => {
     const result = notice([issue({ cause: { kind: 'API_KEY_REQUIRED', runtimeKind: 'autobyteus', providerName: 'OpenAI' } })])!
     expect(result.problems).toEqual([{ kind: 'KEY_PROVIDER', text: 'Brief Studio is set to use a model from OpenAI, and no OpenAI API key is saved in AutoByteus.' }])
     expect(result.entryReason).toBe("Can't run yet: an API key is missing.")
     expect(result.fixes.at(-1)).toEqual({
-      kind: 'API_KEY', before: 'Or save the OpenAI API key in ', link: 'Settings → API Keys', after: ', then press Check again.', to: '/settings?section=api-keys',
+      kind: 'API_KEY', before: 'Or save the OpenAI API key in ', link: 'Settings → Key Vault', after: ', then press Check again.', to: '/settings?section=vault',
     })
   })
 

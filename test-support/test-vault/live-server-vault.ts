@@ -55,6 +55,7 @@ export const initializeLiveServerVault = async (
   await resetSecretVaultRuntimeForTests();
   const source = selectSecretVaultSource({
     testVaultSetting: capturedTestVaultSetting(),
+    savedKeyFacts: {},
     // Live suites never edit the test vault.
     testVaultEditSetting: undefined,
     appDataDir: target.appDataDir,

@@ -129,7 +129,7 @@ export class TestVaultCommands {
       const configured: SecretId[] = [];
       const missing: SecretId[] = [];
       for (const id of providerCredentialCatalog.listFixedSecretIds()) {
-        (await vault.service.getStatusForSecretId(id) === "CONFIGURED" ? configured : missing).push(id);
+        (await vault.owners.service.getStatusForSecretId(id) === "CONFIGURED" ? configured : missing).push(id);
       }
       return { location, state: "READY", configured, missing };
     } finally {

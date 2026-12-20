@@ -1,10 +1,11 @@
 import {
   ProviderRelayUnavailableError,
   type ProviderRelayAccess,
-  type ProviderRelayRunAccess,
+  type ProviderRelayAccessGrant,
   type RelayedRuntimeKind,
 } from "./provider-relay-access.js";
 import { relayedNodeSettings } from "./provider-relay-settings.js";
+import { hasRuntimeAuthChoice, runtimeAuthChoice } from "./runtime-auth-setting.js";
 
 let processAccess: ProviderRelayAccess | null = null;
 
@@ -22,15 +23,18 @@ export const setProcessProviderRelayAccess = (access: ProviderRelayAccess | null
 export const getProcessProviderRelayAccess = (): ProviderRelayAccess | null => processAccess;
 
 /**
- * For a process singleton's launch: on a relayed node (C1, read-only configuration), the node pass for the relay its
- * runtime uses; `null` on an unrelayed node, which launches as before. A relayed node without the process's relays, or
- * whose relay node offers no credential for this runtime, refuses loudly: it never launches directly.
+ * For a process singleton's launch: the node pass for the relay its runtime uses, on a relayed node (C1, read-only
+ * configuration) and where the runtime's setting is "API key" (C9); `null` where the runtime uses its own sign-in.
+ * Without the process's relays, or when the relay node offers no credential for this runtime, it refuses loudly: it
+ * never launches with another credential than the chosen one.
  */
-export const processNodeRelayAccess = (relayId: string, runtimeKind: RelayedRuntimeKind): ProviderRelayRunAccess | null => {
-  if (!relayedNodeSettings()) return null;
+export const processNodeRelayAccess = (relayId: string, runtimeKind: RelayedRuntimeKind): ProviderRelayAccessGrant | null => {
+  const relayed = relayedNodeSettings() !== null;
+  if (!relayed && hasRuntimeAuthChoice(runtimeKind) && runtimeAuthChoice(runtimeKind) === "sign-in") return null;
   if (!processAccess) {
-    throw new ProviderRelayUnavailableError("PROVIDER_RELAY_UNAVAILABLE",
-      "This node is relayed, but this process runs no AutoByteus credential proxy.");
+    throw new ProviderRelayUnavailableError("PROVIDER_RELAY_UNAVAILABLE", relayed
+      ? "This node is relayed, but this process runs no AutoByteus credential proxy."
+      : "This runtime is set to an API key, but this process runs no AutoByteus credential proxy.");
   }
   return processAccess.prepareForNode(relayId, runtimeKind);
 };

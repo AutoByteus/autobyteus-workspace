@@ -7,8 +7,6 @@ import { useLLMProviderConfigStore } from '~/stores/llmProviderConfig'
 import { useProviderApiKeySectionRuntime } from '../useProviderApiKeySectionRuntime'
 
 const translations: Record<string, string> = {
-  'settings.components.settings.ProviderAPIKeyManager.api_key_saved_successfully': '{{provider}} saved',
-  'settings.components.settings.ProviderAPIKeyManager.failed_to_save_api_key': '{{provider}} save failed',
   'settings.components.settings.ProviderAPIKeyManager.models_reloaded_for_provider': 'Reloaded {{provider}}',
   'settings.components.settings.ProviderAPIKeyManager.failed_to_reload_models_for_provider': 'Failed {{provider}}',
   'settings.components.settings.ProviderAPIKeyManager.new_custom_provider': 'New Provider',
@@ -99,7 +97,6 @@ const mountRuntime = (options: {
           activeMode: null, aiStudioConfigured: false,
           vertexExpressConfigured: false, vertexProject: null,
         },
-        qwenSetup: { effectiveBaseUrl: 'https://default.example/v1', endpointSource: 'DEFAULT' },
       },
     },
   })
@@ -108,16 +105,12 @@ const mountRuntime = (options: {
   store.fetchProviderCredentialSettings = vi.fn().mockResolvedValue(settings)
   store.fetchProvidersWithModels = vi.fn().mockResolvedValue(store.catalogSnapshot('autobyteus'))
   store.fetchGeminiSetupConfig = vi.fn().mockResolvedValue(store.geminiSetup)
-  store.fetchQwenSetupStatus = vi.fn().mockResolvedValue(store.qwenSetup)
   store.ensureProviderModelCatalog = vi.fn().mockResolvedValue(snapshots[0])
   store.reloadProvider = vi.fn().mockResolvedValue(snapshots[0])
-  store.setLLMProviderApiKey = vi.fn().mockResolvedValue(settings[0])
   store.probeCustomProvider = vi.fn()
   store.createCustomProvider = vi.fn()
   store.deleteCustomProvider = vi.fn()
-  store.saveGeminiConfigurationOption = vi.fn()
   store.activateGeminiConfigurationOption = vi.fn()
-  store.saveQwenConfiguration = vi.fn()
   const wrapper = mount(RuntimeHarness, { global: { plugins: [pinia] } })
   return { wrapper, store }
 }
@@ -130,14 +123,15 @@ const flushMicrotasks = async () => {
 describe('useProviderApiKeySectionRuntime provider-scoped behavior', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('settles credential initialization without waiting for the independent catalog read', async () => {
+  it('leaves selection and discovery to the vault rather than opening an unrelated provider', async () => {
     const { wrapper, store } = mountRuntime()
     store.fetchProvidersWithModels = vi.fn().mockReturnValue(new Promise(() => undefined))
 
     await expect((wrapper.vm as never as { initialize: () => Promise<void> }).initialize())
       .resolves.toBeUndefined()
     expect(store.fetchProviderCredentialSettings).toHaveBeenCalledOnce()
-    expect((wrapper.vm as never as { selectedProviderId: string }).selectedProviderId).toBe('OPENAI')
+    expect((wrapper.vm as never as { selectedProviderId: string }).selectedProviderId).toBe('')
+    expect(store.fetchProvidersWithModels).not.toHaveBeenCalled()
   })
 
   it('does not ensure or expose Reload for a static provider', async () => {
@@ -184,69 +178,15 @@ describe('useProviderApiKeySectionRuntime provider-scoped behavior', () => {
       snapshots: [snapshot('LMSTUDIO', 'DISCOVERED', 'READY')],
     })
     const runtime = wrapper.vm as never as {
-      initialize: () => Promise<void>
+      selectProvider: (id: string) => Promise<void>
       reloadSelectedProvider: (id?: string) => Promise<void>
       canReloadSelectedProvider: boolean
     }
 
-    await runtime.initialize()
+    await runtime.selectProvider('LMSTUDIO')
     expect(runtime.canReloadSelectedProvider).toBe(true)
     await runtime.reloadSelectedProvider('LMSTUDIO')
     expect(store.reloadProvider).toHaveBeenCalledWith('autobyteus', 'LMSTUDIO')
-  })
-
-  it('reports a discovered provider credential save without starting model actions', async () => {
-    const { wrapper, store } = mountRuntime({
-      settings: [setting('LMSTUDIO', false, 'DISCOVERED')],
-      snapshots: [snapshot('LMSTUDIO', 'DISCOVERED', 'READY')],
-    })
-    store.setLLMProviderApiKey = vi.fn().mockResolvedValue(setting('LMSTUDIO', true, 'DISCOVERED'))
-    const runtime = wrapper.vm as never as {
-      saveProviderApiKey: (providerId: string, apiKey: string) => Promise<boolean>
-      saving: boolean
-      notification: { type: string; message: string } | null
-    }
-
-    await expect(runtime.saveProviderApiKey('LMSTUDIO', 'synthetic-key')).resolves.toBe(true)
-    expect(runtime.saving).toBe(false)
-    expect(runtime.notification).toEqual({ type: 'success', message: 'LM Studio saved' })
-    expect(store.ensureProviderModelCatalog).not.toHaveBeenCalled()
-    expect(store.reloadProvider).not.toHaveBeenCalled()
-  })
-
-  it('keeps ordinary static credential saves free of model actions', async () => {
-    const { wrapper, store } = mountRuntime()
-    const runtime = wrapper.vm as never as {
-      saveProviderApiKey: (providerId: string, apiKey: string) => Promise<boolean>
-    }
-
-    await expect(runtime.saveProviderApiKey('OPENAI', 'synthetic-key')).resolves.toBe(true)
-    expect(store.setLLMProviderApiKey).toHaveBeenCalledWith('OPENAI', 'synthetic-key')
-    expect(store.ensureProviderModelCatalog).not.toHaveBeenCalled()
-    expect(store.reloadProvider).not.toHaveBeenCalled()
-  })
-
-  it('reports a genuine credential rejection without claiming success or clearing the editor', async () => {
-    const { wrapper, store } = mountRuntime({ settings: [setting('OPENAI', false, 'STATIC')] })
-    store.setLLMProviderApiKey = vi.fn().mockRejectedValue(new Error('save rejected'))
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    const runtime = wrapper.vm as never as {
-      saveProviderApiKey: (providerId: string, apiKey: string) => Promise<boolean>
-      saving: boolean
-      notification: { type: string; message: string } | null
-      providerEditorResetVersion: number
-      selectedProviderConfigured: boolean
-    }
-
-    try {
-      await expect(runtime.saveProviderApiKey('OPENAI', 'synthetic-key')).resolves.toBe(false)
-      expect(runtime.notification).toEqual({ type: 'error', message: 'OpenAI save failed' })
-      expect(runtime.saving).toBe(false)
-      expect(runtime.providerEditorResetVersion).toBe(0)
-      expect(runtime.selectedProviderConfigured).toBe(false)
-    } finally {
-      consoleError.mockRestore()
-    }
   })
 
   it('classifies a partial discovery with current rows as partial, not stale', async () => {
@@ -255,13 +195,13 @@ describe('useProviderApiKeySectionRuntime provider-scoped behavior', () => {
       snapshots: [freshnessSnapshot({ state: 'PARTIAL', modelCount: 1 }) as never],
     })
     const runtime = wrapper.vm as never as {
-      initialize: () => Promise<void>
+      selectProvider: (id: string) => Promise<void>
       hasPartialModelResult: boolean
       hasStaleModelResult: boolean
       hasUnavailableModelSource: boolean
     }
 
-    await runtime.initialize()
+    await runtime.selectProvider('LMSTUDIO')
     expect(runtime.hasPartialModelResult).toBe(true)
     expect(runtime.hasStaleModelResult).toBe(false)
     expect(runtime.hasUnavailableModelSource).toBe(false)
@@ -273,14 +213,14 @@ describe('useProviderApiKeySectionRuntime provider-scoped behavior', () => {
       snapshots: [freshnessSnapshot({ state: 'PARTIAL', modelCount: 0 }) as never],
     })
     const runtime = wrapper.vm as never as {
-      initialize: () => Promise<void>
+      selectProvider: (id: string) => Promise<void>
       hasPartialModelResult: boolean
       hasStaleModelResult: boolean
       hasUnavailableModelSource: boolean
       selectedProviderLlmModels: unknown[]
     }
 
-    await runtime.initialize()
+    await runtime.selectProvider('LMSTUDIO')
     expect(runtime.selectedProviderLlmModels).toEqual([])
     expect(runtime.hasPartialModelResult).toBe(true)
     expect(runtime.hasStaleModelResult).toBe(false)
@@ -293,12 +233,12 @@ describe('useProviderApiKeySectionRuntime provider-scoped behavior', () => {
         settings: [setting('LMSTUDIO', false, 'DISCOVERED')],
         snapshots: [freshnessSnapshot(source) as never],
       }).wrapper.vm as never as {
-        initialize: () => Promise<void>
+        selectProvider: (id: string) => Promise<void>
         hasPartialModelResult: boolean
         hasStaleModelResult: boolean
         hasUnavailableModelSource: boolean
       }
-      await runtime.initialize()
+      await runtime.selectProvider('LMSTUDIO')
       return [runtime.hasPartialModelResult, runtime.hasStaleModelResult, runtime.hasUnavailableModelSource]
     }
 

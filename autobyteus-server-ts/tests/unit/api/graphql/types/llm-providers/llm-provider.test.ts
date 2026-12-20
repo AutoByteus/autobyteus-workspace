@@ -11,11 +11,8 @@ const mockModelCatalogService = vi.hoisted(() => ({
 const mockLlmProviderService = vi.hoisted(() => ({
   listProviderCredentialSettings: vi.fn(),
   getGeminiConfigurationStatus: vi.fn(),
-  getQwenSetupStatus: vi.fn(),
-  saveQwenConfiguration: vi.fn(),
-  saveGeminiOptionConfiguration: vi.fn(),
+  replaceCustomProviderKey: vi.fn(),
   activateGeminiOption: vi.fn(),
-  setProviderApiKey: vi.fn(),
   probeCustomProvider: vi.fn(),
   createCustomProvider: vi.fn(),
   deleteCustomProvider: vi.fn(),
@@ -33,11 +30,6 @@ vi.mock('../../../../../../src/llm-management/llm-providers/services/llm-provide
 import { LlmProviderResolver } from '../../../../../../src/api/graphql/types/llm-provider.js';
 import { ModelListUnavailableError } from '../../../../../../src/llm-management/services/model-catalog-service.js';
 import { RuntimeKind } from '../../../../../../src/runtime-management/runtime-kind-enum.js';
-import {
-  QwenConfigurationError,
-  QWEN_CONFIGURATION_REPAIR_REQUIRED,
-  QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED,
-} from '../../../../../../src/llm-management/llm-providers/services/llm-provider-service.js';
 
 const provider = (id: string, isCustom = false) => ({
   id,
@@ -68,10 +60,6 @@ describe('LlmProviderResolver', () => {
     mockModelCatalogService.listProviderModelCatalogSnapshots.mockResolvedValue([]);
     mockLlmProviderService.listProviderCredentialSettings.mockResolvedValue([]);
     mockLlmProviderService.getGeminiConfigurationStatus.mockResolvedValue(setupStatus());
-    mockLlmProviderService.getQwenSetupStatus.mockResolvedValue({
-      effectiveBaseUrl: 'https://default.example/v1',
-      endpointSource: 'DEFAULT',
-    });
   });
 
   it('returns credential settings separately from credential-free catalog providers', async () => {
@@ -103,12 +91,11 @@ describe('LlmProviderResolver', () => {
     });
   });
 
-  it('maps compound Gemini save and activation results without refetch', async () => {
+  it('maps compound Gemini activation results without refetch', async () => {
     const setup = setupStatus({
       activeMode: 'AI_STUDIO', selection: { kind: 'aiStudio' }, aiStudioStatus: 'CONFIGURED',
     });
     const commandResult = { setup, credentialSetting: setting('GEMINI', true) };
-    mockLlmProviderService.saveGeminiOptionConfiguration.mockResolvedValue(commandResult);
     mockLlmProviderService.activateGeminiOption.mockResolvedValue(commandResult);
     const expected = {
       setup: {
@@ -118,44 +105,14 @@ describe('LlmProviderResolver', () => {
       credentialSetting: setting('GEMINI', true),
     };
     const resolver = new LlmProviderResolver();
-    await expect(resolver.saveGeminiAiStudio('synthetic-key', true)).resolves.toEqual(expected);
     await expect(resolver.useGeminiMode('AI_STUDIO' as any)).resolves.toEqual(expected);
   });
 
-  it('returns the exact credential setting from an ordinary save', async () => {
-    mockLlmProviderService.setProviderApiKey.mockResolvedValue(setting('OPENAI', true));
-    await expect(new LlmProviderResolver().saveProviderApiKey('OPENAI', 'synthetic-key'))
-      .resolves.toEqual(setting('OPENAI', true));
-    expect(mockLlmProviderService.setProviderApiKey).toHaveBeenCalledWith('OPENAI', 'synthetic-key');
-  });
-
-  it('maps Qwen setup without a duplicate Boolean and returns compound save state', async () => {
-    const commandResult = {
-      setup: { effectiveBaseUrl: 'https://regional.example/v1', endpointSource: 'CONFIGURED' },
-      credentialSetting: setting('QWEN', true),
-    };
-    mockLlmProviderService.saveQwenConfiguration.mockResolvedValue(commandResult);
-    const resolver = new LlmProviderResolver();
-
-    await expect(resolver.qwenSetupStatus()).resolves.toEqual({
-      effectiveBaseUrl: 'https://default.example/v1', endpointSource: 'DEFAULT',
-    });
-    await expect(resolver.saveQwenConfiguration({
-      baseUrl: 'https://regional.example/v1', apiKey: 'synthetic-key',
-    })).resolves.toEqual(commandResult);
-  });
-
-  it.each([
-    [QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED, 'previous configuration is still active'],
-    [QWEN_CONFIGURATION_REPAIR_REQUIRED, 'needs repair'],
-  ] as const)('allowlists sanitized Qwen failure code %s', async (code, message) => {
-    mockLlmProviderService.saveQwenConfiguration.mockRejectedValue(new QwenConfigurationError(code));
-    await expect(new LlmProviderResolver().saveQwenConfiguration({
-      baseUrl: 'https://regional.example/v1', apiKey: 'synthetic-key',
-    })).rejects.toMatchObject({
-      message: expect.stringContaining(message),
-      extensions: { code },
-    });
+  it('returns only the custom provider setting after changing a key', async () => {
+    const saved = setting('provider_gateway', true, true);
+    mockLlmProviderService.replaceCustomProviderKey.mockResolvedValue(saved);
+    await expect(new LlmProviderResolver().replaceCustomProviderKey('provider_gateway', 'synthetic-key')).resolves.toEqual(saved);
+    expect(mockLlmProviderService.replaceCustomProviderKey).toHaveBeenCalledWith('provider_gateway', 'synthetic-key');
   });
 
   it('keeps custom command contracts exact and credential-free on probe', async () => {

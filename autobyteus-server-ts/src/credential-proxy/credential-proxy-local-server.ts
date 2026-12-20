@@ -10,7 +10,7 @@ import {
 
 /** The dependencies of the listener's two route families: integrations (`/r/…`) and provider relays (`/relay/…`). */
 export type CredentialProxyLocalServerRoutes = Readonly<{
-  integrations: CredentialProxyRouteDependencies;
+  integrations: CredentialProxyRouteDependencies | null;
   relays: ProviderRelayRouteDependencies;
 }>;
 
@@ -37,7 +37,7 @@ export class CredentialProxyLocalServer {
     this.state = "starting";
     try {
       const routes = this.routeDependencies(this);
-      await registerCredentialProxyRoutes(this.app, routes.integrations);
+      if (routes.integrations) await registerCredentialProxyRoutes(this.app, routes.integrations);
       await registerProviderRelayRoutes(this.app, routes.relays);
       await this.app.listen({ host: "127.0.0.1", port: 0 });
       const address = this.app.server.address() as AddressInfo | null;

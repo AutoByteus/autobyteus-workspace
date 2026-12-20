@@ -1,12 +1,8 @@
 <template>
-  <section
-    class="mx-auto w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-    data-testid="settings-display-panel"
-  >
-    <div class="space-y-2 border-b border-slate-200 pb-4">
-      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">{{ t('settings.display.eyebrow') }}</p>
-      <h2 class="text-3xl font-semibold text-slate-900">{{ t('settings.display.title') }}</h2>
-      <p class="text-sm text-slate-600">{{ t('settings.display.description') }}</p>
+  <section data-testid="settings-display-panel">
+    <div>
+      <h2 :class="pageTitle">{{ t('settings.display.title') }}</h2>
+      <p :class="pageText">{{ t('settings.display.description') }}</p>
     </div>
 
     <div class="mt-6 space-y-4">
@@ -21,7 +17,7 @@
             :key="option.id"
             class="cursor-pointer rounded-xl border p-4 transition"
             :class="selectedPresetId === option.id
-              ? 'border-blue-500 bg-blue-50 shadow-sm'
+              ? 'border-blue-500 bg-blue-50'
               : 'border-slate-200 bg-white hover:border-slate-300'"
             :data-testid="`settings-display-font-size-option-${option.id}`"
           >
@@ -46,7 +42,7 @@
         </div>
       </div>
 
-      <div class="grid gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 sm:grid-cols-2">
+      <div class="grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
         <div>
           <div class="font-medium text-slate-900">{{ t('settings.display.fontSize.currentPresetLabel') }}</div>
           <div data-testid="settings-display-font-size-current">{{ currentPresetLabel }}</div>
@@ -57,14 +53,14 @@
         </div>
       </div>
 
-      <p class="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+      <p class="text-sm text-gray-500">
         {{ t('settings.display.fontSize.help') }}
       </p>
 
-      <div class="flex justify-end">
+      <div>
         <button
           type="button"
-          class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          :class="secondaryButton"
           data-testid="settings-display-font-size-reset"
           :disabled="!canReset"
           @click="appFontSizeStore.resetToDefault()"
@@ -81,6 +77,7 @@ import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useLocalization } from '~/composables/useLocalization';
 import { useAppFontSizeStore } from '~/stores/appFontSizeStore';
+import { pageText, pageTitle, secondaryButton } from '~/components/settings/settingsStyles';
 
 const { t } = useLocalization();
 const appFontSizeStore = useAppFontSizeStore();

@@ -1,10 +1,9 @@
 import { defineStore } from 'pinia'
 import { watch } from 'vue'
 import { getApolloClient } from '~/utils/apolloClient'
-import { GET_SEARCH_CONFIG, GET_SERVER_SETTINGS } from '~/graphql/queries/server_settings_queries'
+import { GET_SERVER_SETTINGS } from '~/graphql/queries/server_settings_queries'
 import {
   DELETE_SERVER_SETTING,
-  SET_SEARCH_CONFIG,
   UPDATE_SERVER_SETTING,
 } from '~/graphql/mutations/server_settings_mutations'
 import {
@@ -21,36 +20,6 @@ export interface ServerSetting {
   isEditable: boolean
   isDeletable: boolean
 }
-
-export type SearchProvider = 'serper' | 'serpapi' | 'vertex_ai_search'
-
-export interface SearchConfigState {
-  provider: SearchProvider | ''
-  vaultHealth: 'READY' | 'LOCKED' | 'UNAVAILABLE' | 'CORRUPT' | 'INCOMPATIBLE'
-  instructionCode: string | null
-  serperStorageState: 'MISSING' | 'CONFIGURED' | null
-  serpapiStorageState: 'MISSING' | 'CONFIGURED' | null
-  vertexAiSearchStorageState: 'MISSING' | 'CONFIGURED' | null
-  vertexAiSearchServingConfig: string | null
-}
-
-export interface SetSearchConfigInput {
-  provider: SearchProvider
-  serperApiKey?: string | null
-  serpapiApiKey?: string | null
-  vertexAiSearchApiKey?: string | null
-  vertexAiSearchServingConfig?: string | null
-}
-
-const defaultSearchConfig = (): SearchConfigState => ({
-  provider: '',
-  vaultHealth: 'UNAVAILABLE',
-  instructionCode: 'SECRET_VAULT_UNAVAILABLE',
-  serperStorageState: null,
-  serpapiStorageState: null,
-  vertexAiSearchStorageState: null,
-  vertexAiSearchServingConfig: null,
-})
 
 const DISCOVERY_SETTING_CATALOG_TARGETS: Readonly<Record<string, DiscoverySettingCatalogTarget>> = {
   OLLAMA_HOSTS: { ownerProviderId: 'OLLAMA' },
@@ -72,11 +41,9 @@ const convergeModelCatalogAfterSettingCommit = (key: string): void => {
 type ServerSettingsBindingAwareStore = {
   settings: ServerSetting[]
   effectiveStreamingContentFlushIntervalMs: number | null
-  searchConfig: SearchConfigState
   error: string | null
   isLoading: boolean
   settingsBindingRevision: number | null
-  searchConfigBindingRevision: number | null
   invalidateBoundNodeState: () => void
   $dispose: () => void
   __serverSettingsBindingDisposeWrapped?: boolean
@@ -144,12 +111,11 @@ const ensureBindingWatcher = (store: ServerSettingsBindingAwareStore): void => {
 }
 
 const invalidateStaleBindingCache = (
-  store: Pick<ServerSettingsBindingAwareStore, 'settingsBindingRevision' | 'searchConfigBindingRevision' | 'invalidateBoundNodeState'>,
+  store: Pick<ServerSettingsBindingAwareStore, 'settingsBindingRevision' | 'invalidateBoundNodeState'>,
   currentBindingRevision: number,
 ): void => {
   if (
-    (store.settingsBindingRevision !== null && store.settingsBindingRevision !== currentBindingRevision) ||
-    (store.searchConfigBindingRevision !== null && store.searchConfigBindingRevision !== currentBindingRevision)
+    (store.settingsBindingRevision !== null && store.settingsBindingRevision !== currentBindingRevision)
   ) {
     store.invalidateBoundNodeState()
   }
@@ -172,8 +138,6 @@ export const useServerSettingsStore = defineStore('serverSettings', {
     settings: [] as ServerSetting[],
     settingsBindingRevision: null as number | null,
     effectiveStreamingContentFlushIntervalMs: null as number | null,
-    searchConfig: defaultSearchConfig() as SearchConfigState,
-    searchConfigBindingRevision: null as number | null,
     isLoading: false,
     error: null as string | null,
     isUpdating: false
@@ -189,8 +153,6 @@ export const useServerSettingsStore = defineStore('serverSettings', {
       this.settings = []
       this.settingsBindingRevision = null
       this.effectiveStreamingContentFlushIntervalMs = null
-      this.searchConfig = defaultSearchConfig()
-      this.searchConfigBindingRevision = null
       this.error = null
       this.isLoading = false
     },
@@ -287,82 +249,6 @@ export const useServerSettingsStore = defineStore('serverSettings', {
       }
     },
 
-    async fetchSearchConfig(force = false) {
-      ensureBindingWatcher(this as ServerSettingsBindingAwareStore)
-
-      const windowNodeContextStore = useWindowNodeContextStore()
-      invalidateStaleBindingCache(this, windowNodeContextStore.bindingRevision)
-      if (!force && this.searchConfigBindingRevision === windowNodeContextStore.bindingRevision) {
-        return this.searchConfig
-      }
-
-      const client = getApolloClient()
-
-      try {
-        const bindingRevisionAtStart = await ensureBoundBackendReady()
-        if (windowNodeContextStore.bindingRevision !== bindingRevisionAtStart) {
-          return this.searchConfig
-        }
-
-        const { data } = await client.query({
-          query: GET_SEARCH_CONFIG,
-          fetchPolicy: 'network-only',
-        })
-
-        if (windowNodeContextStore.bindingRevision !== bindingRevisionAtStart) {
-          return this.searchConfig
-        }
-
-        this.searchConfig = data?.getSearchConfig ?? defaultSearchConfig()
-        this.searchConfigBindingRevision = bindingRevisionAtStart
-        return this.searchConfig
-      } catch (error: any) {
-        console.error('Failed to fetch search config:', error)
-        this.searchConfig = defaultSearchConfig()
-        this.searchConfigBindingRevision = null
-        throw error
-      }
-    },
-
-    async setSearchConfig(input: SetSearchConfigInput) {
-      this.isUpdating = true
-      this.error = null
-
-      const client = getApolloClient()
-      try {
-        const { data, errors } = await client.mutate({
-          mutation: SET_SEARCH_CONFIG,
-          variables: {
-            provider: input.provider,
-            serperApiKey: input.serperApiKey ?? null,
-            serpapiApiKey: input.serpapiApiKey ?? null,
-            vertexAiSearchApiKey: input.vertexAiSearchApiKey ?? null,
-            vertexAiSearchServingConfig: input.vertexAiSearchServingConfig ?? null,
-          },
-        })
-
-        if (errors && errors.length > 0) {
-          throw new Error(errors.map((e: any) => e.message).join(', '))
-        }
-
-        const responseMessage = data?.setSearchConfig
-        if (!responseMessage || !responseMessage.includes('successfully')) {
-          this.error = responseMessage || 'Failed to update search configuration'
-          throw new Error(this.error ?? 'Failed to update search configuration')
-        }
-
-        await this.fetchSearchConfig(true)
-        await this.reloadServerSettings()
-        return true
-      } catch (error: any) {
-        this.error = error.message
-        console.error('Failed to update search configuration:', error)
-        throw error
-      } finally {
-        this.isUpdating = false
-      }
-    },
-    
     async updateServerSetting(key: string, value: string) {
       this.isUpdating = true
       this.error = null

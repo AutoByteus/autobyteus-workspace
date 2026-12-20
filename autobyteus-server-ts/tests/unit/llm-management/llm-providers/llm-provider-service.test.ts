@@ -1,10 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_QWEN_BASE_URL, SecretValue, resolveQwenBaseUrl } from 'autobyteus-ts';
+import { SecretValue } from 'autobyteus-ts';
 import { LLMProvider } from 'autobyteus-ts/llm/providers.js';
 import {
   LlmProviderService,
-  QWEN_CONFIGURATION_REPAIR_REQUIRED,
-  QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED,
 } from '../../../../src/llm-management/llm-providers/services/llm-provider-service.js';
 
 describe('LlmProviderService', () => {
@@ -41,15 +39,7 @@ describe('LlmProviderService', () => {
     requireService: vi.fn(() => secretManagement), getHealth: vi.fn(),
   };
   const geminiConfigurationService = {
-    getSetupStatus: vi.fn(), saveOptionConfiguration: vi.fn(), activateOption: vi.fn(),
-  };
-  let configuredQwenBaseUrl: string | undefined;
-  const appConfig = {
-    get: vi.fn(() => configuredQwenBaseUrl),
-    setDurably: vi.fn((_key: string, value: string) => {
-      configuredQwenBaseUrl = value;
-      return { persisted: true as const };
-    }),
+    getSetupStatus: vi.fn(), activateOption: vi.fn(),
   };
 
   const createService = () => new LlmProviderService(
@@ -59,7 +49,6 @@ describe('LlmProviderService', () => {
     discovery,
     secretVaultRuntime as never,
     geminiConfigurationService as never,
-    appConfig as never,
   );
   const missingGeminiSetup = () => ({
     activeMode: null,
@@ -73,12 +62,6 @@ describe('LlmProviderService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    configuredQwenBaseUrl = undefined;
-    appConfig.get.mockImplementation(() => configuredQwenBaseUrl);
-    appConfig.setDurably.mockImplementation((_key: string, value: string) => {
-      configuredQwenBaseUrl = value;
-      return { persisted: true as const };
-    });
     builtInCatalog.listProviders.mockReturnValue(builtInProviders);
     builtInCatalog.getProvider.mockImplementation((id: string) =>
       builtInProviders.find((candidate) => candidate.id === id));
@@ -166,53 +149,19 @@ describe('LlmProviderService', () => {
       .rejects.toThrow("Deleting built-in providers is not supported. Received 'OPENAI'.");
   });
 
-  it('saves static and discovered provider credentials without model catalog work', async () => {
-    await expect(createService().setProviderApiKey('OPENAI', 'synthetic-key')).resolves.toEqual({
-      provider: openAiProvider, apiKeyConfigured: true,
+  it('checks a replacement key against the saved custom address before saving; built-ins are not eligible', async () => {
+    const service = createService();
+    await expect(service.replaceCustomProviderKey('OPENAI', 'synthetic')).rejects.toThrow('Unknown provider');
+    customProviderStore.getProviderById.mockResolvedValue(customEndpoint);
+    customProviderStore.listProviders.mockResolvedValue([customEndpoint]);
+    discovery.probeEndpoint.mockRejectedValueOnce(new Error('rejected'));
+    await expect(service.replaceCustomProviderKey(customEndpoint.id, 'bad')).rejects.toThrow('rejected');
+    expect(secretManagement.saveForConsumer).not.toHaveBeenCalled();
+    await expect(service.replaceCustomProviderKey(customEndpoint.id, 'synthetic')).resolves.toMatchObject({
+      provider: { id: customEndpoint.id }, apiKeyConfigured: true,
     });
-    await expect(createService().setProviderApiKey('LMSTUDIO', 'synthetic-key')).resolves.toEqual({
-      provider: lmStudioProvider, apiKeyConfigured: true,
-    });
-    expect(modelCatalogService.seedCustomProvider).not.toHaveBeenCalled();
-    expect(modelCatalogService.removeCustomProvider).not.toHaveBeenCalled();
-    await expect(createService().setProviderApiKey('QWEN', 'synthetic-key'))
-      .rejects.toThrow('saveQwenConfiguration');
-  });
-
-  it('probes and commits Qwen configuration without model catalog coupling', async () => {
-    const result = await createService().saveQwenConfiguration({
-      baseUrl: ' https://regional.example.com/compatible-mode/v1/ ', apiKey: ' new-key ',
-    });
-    expect(result).toEqual({
-      setup: {
-        effectiveBaseUrl: 'https://regional.example.com/compatible-mode/v1',
-        endpointSource: 'CONFIGURED',
-      },
-      credentialSetting: { provider: qwenProvider, apiKeyConfigured: true },
-    });
-    expect(discovery.probeEndpoint).toHaveBeenCalledWith({
-      baseUrl: 'https://regional.example.com/compatible-mode/v1', apiKey: 'new-key',
-    });
-    expect(modelCatalogService.seedCustomProvider).not.toHaveBeenCalled();
-  });
-
-  it('restores the previous Qwen key when durable URL persistence fails', async () => {
-    appConfig.setDurably.mockImplementationOnce(() => { throw new Error('durable failure'); });
-    await expect(createService().saveQwenConfiguration({
-      baseUrl: 'https://regional.example.com/v1', apiKey: 'new-key',
-    })).rejects.toMatchObject({ code: QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED });
-    expect(secretManagement.saveForConsumer).toHaveBeenCalledTimes(2);
-    const restored = secretManagement.saveForConsumer.mock.calls[1]?.[0].value as SecretValue;
-    expect(restored.revealToTrustedConsumer()).toBe('previous-key');
-  });
-
-  it('reports repair-required when Qwen compensation also fails', async () => {
-    secretManagement.getStatusForConsumer.mockResolvedValue('MISSING');
-    appConfig.setDurably.mockImplementation(() => { throw new Error('durable failure'); });
-    secretManagement.removeForConsumer.mockRejectedValue(new Error('removal failure'));
-    await expect(createService().saveQwenConfiguration({
-      baseUrl: 'https://regional.example.com/v1', apiKey: 'new-key',
-    })).rejects.toMatchObject({ code: QWEN_CONFIGURATION_REPAIR_REQUIRED });
+    expect(discovery.probeEndpoint).toHaveBeenLastCalledWith({ baseUrl: customEndpoint.baseUrl, apiKey: 'synthetic' });
+    expect(secretManagement.saveForConsumer).toHaveBeenCalledOnce();
   });
 
   it('returns Gemini command state without dynamic catalog activity', async () => {
@@ -220,27 +169,13 @@ describe('LlmProviderService', () => {
       ...missingGeminiSetup(), activeMode: 'AI_STUDIO', selection: { kind: 'aiStudio' },
       aiStudioStatus: 'CONFIGURED',
     };
-    geminiConfigurationService.saveOptionConfiguration.mockResolvedValue(configured);
     geminiConfigurationService.activateOption.mockResolvedValue(configured);
     const expected = {
       setup: configured,
       credentialSetting: { provider: geminiProvider, apiKeyConfigured: true },
     };
     const service = createService();
-    await expect(service.saveGeminiOptionConfiguration(
-      { option: 'AI_STUDIO', apiKey: 'synthetic-key' }, true,
-    )).resolves.toEqual(expected);
     await expect(service.activateGeminiOption('AI_STUDIO')).resolves.toEqual(expected);
     expect(modelCatalogService.seedCustomProvider).not.toHaveBeenCalled();
-  });
-
-  it('projects the default and configured Qwen endpoint source', async () => {
-    await expect(createService().getQwenSetupStatus()).resolves.toEqual({
-      effectiveBaseUrl: resolveQwenBaseUrl(), endpointSource: 'DEFAULT',
-    });
-    configuredQwenBaseUrl = `  ${DEFAULT_QWEN_BASE_URL}  `;
-    await expect(createService().getQwenSetupStatus()).resolves.toEqual({
-      effectiveBaseUrl: DEFAULT_QWEN_BASE_URL, endpointSource: 'CONFIGURED',
-    });
   });
 });

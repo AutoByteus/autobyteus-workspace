@@ -16,8 +16,8 @@ const logger = {
 export class ApplicationConfigurationVaultError extends Error {
   constructor(readonly code: "VAULT_READ_ONLY" | "VAULT_UNAVAILABLE") {
     super(code === "VAULT_READ_ONLY"
-      ? "The secret vault is read-only; the secret was not saved."
-      : "The secret vault is not available; the secret was not saved.");
+      ? "The key vault is read-only; the secret was not saved."
+      : "The key vault is not available; the secret was not saved.");
     this.name = "ApplicationConfigurationVaultError";
   }
 }
@@ -70,7 +70,7 @@ export class ApplicationConfigurationSecrets {
       if (error.code === "NOT_FOUND" || error.code === "ACCESS_DENIED") {
         throw new ApplicationConfigurationError("NOT_SET", "The secret is not set.");
       }
-      throw new ApplicationConfigurationError("VAULT_UNAVAILABLE", "The secret vault is not available.");
+      throw new ApplicationConfigurationError("VAULT_UNAVAILABLE", "The key vault is not available.");
     }
   }
 

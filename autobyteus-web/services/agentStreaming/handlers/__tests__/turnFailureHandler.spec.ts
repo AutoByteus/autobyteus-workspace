@@ -42,6 +42,19 @@ describe('the failed-turn card (autobyteus-83 DS-006)', () => {
     expect(errorRows(codexLimit())).toEqual([]);
   });
 
+  it('keeps the same key problem on a live and a reopened card, replacing it on a later classification', () => {
+    const keyProblem = {
+      keyring: 'provider.openai.api-key', label: 'Work', problem: 'KEY_REJECTED_BY_PROVIDER', vault: null,
+    };
+    const failed = historyFrame.turnFailed({ turnId: 't1', code: 'LLM_PROVIDER_ERROR', errorKind: null });
+    const frames = [historyFrame.turnStarted('t1'), { ...failed, payload: { ...failed.payload, key_problem: keyProblem } }];
+    const live = foldHistory(RUN, []);
+    for (const frame of frames) foldAgentFrames(live, [parseServerMessage(JSON.stringify(frame))]);
+    expect(cards(frames)[0]?.keyProblem).toEqual(keyProblem);
+    expect(live.state.conversation.messages).toEqual(foldHistory(RUN, frames).state.conversation.messages);
+    expect(cards([...frames, failed])[0]?.keyProblem).toBeUndefined();
+  });
+
   it('a live view and a reloaded view hold the same card: the same frames, folded one by one or all at once', () => {
     const frames = codexLimit();
     const all = foldHistory(RUN, frames).state.conversation;

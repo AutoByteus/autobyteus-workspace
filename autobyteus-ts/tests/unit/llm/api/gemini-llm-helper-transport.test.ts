@@ -12,10 +12,11 @@ import { geminiRuntimeResolver, providerApiKeyResolver } from '../../provider-ap
  * slash), so this test reads what GeminiLLM passes to the helper. The helper is doubled; the real one is covered by
  * `tests/unit/utils/gemini-helper.test.ts`.
  */
-const initializeMock = vi.fn();
+const createMock = vi.fn();
 
-vi.mock('../../../../src/utils/gemini-helper.js', () => ({
-  initializeGeminiClientWithRuntime: (...args: unknown[]) => initializeMock(...args),
+vi.mock('../../../../src/utils/gemini-helper.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../../src/utils/gemini-helper.js')>(),
+  createGeminiClient: (...args: unknown[]) => createMock(...args),
 }));
 
 const RELAY = 'http://127.0.0.1:45999/relay/fixture';
@@ -32,14 +33,14 @@ const llmWith = (endpoint?: { baseUrl: string }) => new GeminiLLM(
 
 const transportOfOneCall = async (llm: GeminiLLM, retryMode?: 'single_attempt') => {
   await expect(llm.sendMessages(messages, {}, retryMode ? { retryMode } : undefined)).rejects.toThrow('synthetic stop');
-  expect(initializeMock).toHaveBeenCalledOnce();
-  return initializeMock.mock.calls[0]![2] as { singleAttempt?: boolean; baseUrl?: string };
+  expect(createMock).toHaveBeenCalledOnce();
+  return createMock.mock.calls[0]![2] as { singleAttempt?: boolean; baseUrl?: string };
 };
 
 describe('what GeminiLLM hands the Gemini client helper', () => {
   beforeEach(() => {
-    initializeMock.mockReset();
-    initializeMock.mockResolvedValue({
+    createMock.mockReset();
+    createMock.mockReturnValue({
       client: { models: { generateContent: async () => { throw new Error('synthetic stop'); } } },
       runtimeInfo: { runtime: 'api_key', project: null, location: null },
     });

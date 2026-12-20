@@ -4,7 +4,7 @@ import type { ReadOnlySecretVaultStore } from "autobyteus-ts/secrets/vault/read-
 import type { SecretId } from "autobyteus-ts/secrets/vault/secret-id.js";
 import type {
   EncryptedSecretEntryRecord,
-  SecretVaultBatchResult,
+  SecretVaultChange,
   SecretVaultMetadataRecord,
 } from "autobyteus-ts/secrets/vault/secret-vault-records.js";
 import type { SecretVaultStore } from "autobyteus-ts/secrets/vault/secret-vault-store.js";
@@ -14,14 +14,15 @@ import {
   type PathPolicyEnvironment,
   type TestVaultLocation,
 } from "autobyteus-ts/secrets/vault/test-vault-location.js";
-import { providerCredentialCatalog } from "../catalog/provider-credential-catalog.js";
-import { SecretManagementService } from "../services/secret-management-service.js";
+import { KEYRING_IDS, providerCredentialCatalog } from "../catalog/provider-credential-catalog.js";
+import { KEYRING_INDEX_ENTRY_ID, type SavedKeyFacts } from "../keyrings/keyring-index.js";
+import { createVaultOwners, type VaultOwners } from "../vault-owners.js";
 
 /*
  * The server's editable entry to the test vault, for an isolated instance
  * started with `pnpm isolated-app start --edit-test-vault`: the verified
  * read-only open (location policy, verification, reads) plus one read-write
- * connection that saves and removes known provider-key IDs. Every other write
+ * connection that saves and removes provider keys. Every other write
  * keeps failing with `SECRET_VAULT_READ_ONLY`. Like the read-only opener it
  * never loads Prisma, the vault runtime, migrations or the importer, and it
  * never creates, migrates or re-permissions the vault files.
@@ -29,7 +30,7 @@ import { SecretManagementService } from "../services/secret-management-service.j
 
 export type EditableTestVault = Readonly<{
   location: TestVaultLocation;
-  service: SecretManagementService;
+  owners: VaultOwners;
   /** Closes the writer, then zeroizes the root key and closes the reader. */
   close(): void;
 }>;
@@ -46,12 +47,16 @@ const UPSERT_ENTRY = `
     authentication_tag = excluded.authentication_tag
 `;
 
+/** Provider keys, every key added to a keyring, custom providers' keys, and the index. */
+const isTestVaultEntry = (id: SecretId): boolean => id === KEYRING_INDEX_ENTRY_ID
+  || providerCredentialCatalog.isKnownSecretId(id)
+  || KEYRING_IDS.some((keyring) => id.startsWith(`${keyring}.`));
+
 /**
  * Reads go to the verified read-only store; writes go to the writer connection,
- * only for IDs the test vault may hold (`isKnownSecretId`, the file import's
- * rule). Per-instance secrets (MCP, application configuration, integrations)
- * stay refused, so they never reach the vault every worktree shares. Batch
- * writes stay refused: the file import is their path.
+ * only for IDs the test vault may hold. Per-instance secrets (MCP, application
+ * configuration, integrations) stay refused, so they never reach the vault
+ * every worktree shares.
  */
 class EditableTestVaultStore implements SecretVaultStore {
   constructor(
@@ -75,23 +80,22 @@ class EditableTestVaultStore implements SecretVaultStore {
     return this.reader.readEntry(id);
   }
 
-  async saveEntry(record: EncryptedSecretEntryRecord): Promise<void> {
-    if (!providerCredentialCatalog.isKnownSecretId(record.secretId)) throw readOnly();
-    this.writer.prepare(UPSERT_ENTRY).run(
-      String(record.secretId),
-      record.nonce,
-      record.ciphertext,
-      record.authenticationTag,
-    );
-  }
-
-  async removeEntry(id: SecretId): Promise<void> {
-    if (!providerCredentialCatalog.isKnownSecretId(id)) throw readOnly();
-    this.writer.prepare("DELETE FROM secret_entries WHERE secret_id = ?").run(String(id));
-  }
-
-  async saveBatch(): Promise<SecretVaultBatchResult> {
-    throw readOnly();
+  async write(change: SecretVaultChange): Promise<void> {
+    const ids = [...change.save.map(({ secretId }) => secretId), ...change.remove];
+    if (!ids.every(isTestVaultEntry)) throw readOnly();
+    this.writer.exec("BEGIN IMMEDIATE");
+    try {
+      const upsert = this.writer.prepare(UPSERT_ENTRY);
+      for (const record of change.save) {
+        upsert.run(String(record.secretId), record.nonce, record.ciphertext, record.authenticationTag);
+      }
+      const remove = this.writer.prepare("DELETE FROM secret_entries WHERE secret_id = ?");
+      for (const id of change.remove) remove.run(String(id));
+      this.writer.exec("COMMIT");
+    } catch (error) {
+      this.writer.exec("ROLLBACK");
+      throw error;
+    }
   }
 }
 
@@ -103,6 +107,7 @@ class EditableTestVaultStore implements SecretVaultStore {
 export const openEditableTestVault = async (
   directory: string,
   policy: PathPolicyEnvironment = currentPathPolicyEnvironment(),
+  savedKeyFacts: SavedKeyFacts = {},
 ): Promise<EditableTestVault> => {
   const vault = await openVerifiedTestVault(directory, policy);
   let writer: DatabaseSync | undefined;
@@ -118,19 +123,18 @@ export const openEditableTestVault = async (
     });
   }
   const openWriter = writer;
-  const service = new SecretManagementService(
-    new EditableTestVaultStore(vault.store, openWriter),
-    vault.rootKey,
-    vault.metadata,
-    READY_SECRET_VAULT_HEALTH,
-  );
-  return Object.freeze({
-    location: vault.location,
-    service,
-    close: () => {
-      service.close();
-      openWriter.close();
-      vault.close();
-    },
+  const close = (): void => {
+    openWriter.close();
+    vault.close();
+  };
+  const owners = createVaultOwners(new EditableTestVaultStore(vault.store, openWriter), {
+    rootKey: vault.rootKey, metadata: vault.metadata, health: READY_SECRET_VAULT_HEALTH,
   });
+  try {
+    await owners.ownKeyrings.labelSavedKeys(KEYRING_IDS, savedKeyFacts);
+  } catch (error) {
+    close();
+    throw error;
+  }
+  return Object.freeze({ location: vault.location, owners, close });
 };

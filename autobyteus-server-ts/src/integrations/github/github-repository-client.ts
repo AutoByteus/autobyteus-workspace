@@ -22,7 +22,7 @@ const notVisibleMessage = (repositoryUrl: string): string =>
 const noAccessMessage = (repositoryUrl: string): string =>
   `GitHub repository not found, or this node's GitHub token can't read it: ${repositoryUrl}. Give the token access to this repository with Contents: read.`;
 const vaultUnavailableMessage = (repositoryUrl: string): string =>
-  `GitHub repository not found, or it is private: ${repositoryUrl}. This node's secret vault is unavailable, so its GitHub token can't be used.`;
+  `GitHub repository not found, or it is private: ${repositoryUrl}. This node's key vault is unavailable, so its GitHub token can't be used.`;
 
 const repositoryUrlOf = (owner: string, repo: string): string => `https://github.com/${owner}/${repo}`;
 

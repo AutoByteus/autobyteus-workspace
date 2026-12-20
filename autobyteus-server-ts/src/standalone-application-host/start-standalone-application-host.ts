@@ -1,4 +1,5 @@
 import { NativeCommandShutdown } from "../compositions/native-command-shutdown.js";
+import { composeStandaloneCredentialProxy, type StandaloneCredentialProxy } from "../compositions/standalone-credential-proxy.js";
 import { composeRemoteFiles } from "../compositions/remote-files-composition.js";
 import { REMOTE_COLLABORATION_OFF_DISCOVERY } from "../agent-tools/agent-discovery/agent-discovery-refusal.js";
 import "reflect-metadata";
@@ -181,6 +182,15 @@ export const startStandaloneApplicationHost = async (
   let app: FastifyInstance | null = null;
   let processResources: StandaloneProcessResources | null = null;
   let agentToolsMcpHost: AgentToolsMcpHost | null = null;
+  let credentialProxy: StandaloneCredentialProxy | null = null;
+  /** After the runs ended: the local servers they called. */
+  const closeRunServers = async (): Promise<void> => {
+    try {
+      await credentialProxy?.close();
+    } finally {
+      await agentToolsMcpHost?.close();
+    }
+  };
   let releaseApplicationHost: (() => void) | null = null;
   let processRunSupervisor:
     ProcessRunSupervisor | null = null;
@@ -214,6 +224,8 @@ export const startStandaloneApplicationHost = async (
       peerDiscovery: () => REMOTE_COLLABORATION_OFF_DISCOVERY,
       loggingConfig: processResources.loggingConfig,
     });
+    // Before it listens, as in the studio: the model catalog and the runtimes' launches read its provider relays.
+    const currentCredentialProxy = credentialProxy = composeStandaloneCredentialProxy();
     const agentProviderFactoryBuilder = createProcessAgentProviderFactoryBuilder({
       workspaceManager, nativeCommandProcessScope: nativeShutdown.scope,
     });
@@ -234,7 +246,7 @@ export const startStandaloneApplicationHost = async (
       definitionChanges: hostDefinitionServices.agentDefinitionChanges,
       // This host registers no configured MCP tools: they are always settled and never change.
       configuredMcpTools: NO_CONFIGURED_MCP_TOOL_CHANGES,
-      // No credential proxy on this host: its runs use no integration.
+      // This host's runs use no integration.
       integrationRunAccess: null,
     });
     // Application runs record their failed turns too (autobyteus-83); the application continues them (autobyteus-844).
@@ -250,11 +262,9 @@ export const startStandaloneApplicationHost = async (
         definitionAdmissionService: hostDefinitionServices.definitionAdmissionService,
         workspaceManager,
         agentProviderFactoryBuilder,
-        // The standalone application host runs no credential proxy: no integration access, no provider relays
-        // (their runtimes are refused before they start), no passes.
         integrationRunAccess: null,
-        providerRelayAccess: null,
-        runPasses: null,
+        providerRelayAccess: currentCredentialProxy.providerRelayAccess,
+        runPasses: currentCredentialProxy.runPasses,
         agentToolMcpSessionAuthorities: agentToolsMcpHost.sessionAuthorities,
         modelSelectionValidator,
         taskRecords: taskSide.taskRecords,
@@ -299,7 +309,7 @@ export const startStandaloneApplicationHost = async (
       workspaceManager,
       runtimeAvailabilityService: getRuntimeAvailabilityService(),
       modelCatalogService,
-      providerRelayAccess: null,
+      providerRelayAccess: currentCredentialProxy.providerRelayAccess,
       // No peer nodes on this host (autobyteus-500 FU-011).
       peerDiscovery: () => REMOTE_COLLABORATION_OFF_DISCOVERY,
       // No Model Routing on this host: its applications' runs stop at a usage limit as before autobyteus-646.
@@ -328,6 +338,7 @@ export const startStandaloneApplicationHost = async (
     nativeShutdown.install(app);
     await applicationRuntime.lifecycle.prepareBeforeListen();
     await agentToolsMcpHost.listen();
+    await currentCredentialProxy.listen();
     const url = await app.listen({ host: config.host, port: config.port });
     await applicationRuntime.lifecycle.recoverAfterListen();
 
@@ -349,7 +360,7 @@ export const startStandaloneApplicationHost = async (
             await processRunSupervisor!.close();
           } finally {
             try {
-              await agentToolsMcpHost!.close();
+              await closeRunServers();
             } finally {
               try {
                 await stopDefaultAgentRunEventPipeline();
@@ -389,7 +400,7 @@ export const startStandaloneApplicationHost = async (
           await processRunSupervisor?.close();
         } finally {
           try {
-            await agentToolsMcpHost?.close();
+            await closeRunServers();
           } finally {
             try {
               await stopDefaultAgentRunEventPipeline();

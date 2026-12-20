@@ -1,4 +1,5 @@
 import { shutdownPrisma } from "repository_prisma";
+import { readSavedKeyFacts } from "../secret-management/test-vault/saved-key-facts.js";
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
 import type { AppConfig } from "../config/app-config.js";
@@ -50,6 +51,7 @@ export const migrateStandaloneDatabase = (
     testVaultSetting: appConfig.get(TEST_VAULT_SETTING_NAME),
     // Standalone hosts never edit the test vault.
     testVaultEditSetting: undefined,
+    savedKeyFacts: readSavedKeyFacts((setting) => appConfig.get(setting)),
     appDataDir: appConfig.getAppDataDir(),
     databaseLocation,
   });

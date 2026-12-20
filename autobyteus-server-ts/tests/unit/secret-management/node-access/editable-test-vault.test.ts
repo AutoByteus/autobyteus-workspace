@@ -14,7 +14,7 @@ import { createSyntheticTestVault } from '../../../../../test-support/test-vault
 
 /*
  * autobyteus-779 (REQ-003, UC-005): an editable test instance saves provider keys into the test vault; per-instance
- * secrets and batch writes stay refused. Every vault here is synthetic, in a temp folder, with made-up values.
+ * secrets and mixed batch writes stay refused. Every vault here is synthetic, in a temp folder, with made-up values.
  */
 
 const SYNTHETIC_DEEPSEEK = 'synthetic-deepseek-vault-value';
@@ -31,8 +31,8 @@ const digest = (file: string): string => createHash('sha256').update(fs.readFile
 const readBack = async (directory: string, consumer: SecretConsumerIdentity): Promise<string | 'MISSING'> => {
   const vault = await openReadOnlyTestVault(directory);
   try {
-    if (await vault.service.getStatusForConsumer(consumer) === 'MISSING') return 'MISSING';
-    return (await vault.service.resolveForUse(consumer)).revealToTrustedConsumer();
+    if (await vault.owners.service.getStatusForConsumer(consumer) === 'MISSING') return 'MISSING';
+    return (await vault.owners.service.resolveForUse(consumer)).revealToTrustedConsumer();
   } finally {
     vault.close();
   }
@@ -57,13 +57,14 @@ describe('editable test vault', () => {
     const keyBefore = digest(location.rootKeyPath);
     const vault = await openEditableTestVault(vaultDirectory);
     try {
-      await vault.service.saveForConsumer({ consumer: openai, value: SecretValue.fromString(SYNTHETIC_OPENAI) });
-      await vault.service.saveForConsumer({
-        consumer: deepseek, value: SecretValue.fromString(SYNTHETIC_DEEPSEEK_REPLACEMENT),
+      await vault.owners.keyrings.addKey('provider.openai.api-key', { label: 'Work', value: SecretValue.fromString(SYNTHETIC_OPENAI) });
+      const current = await vault.owners.service.resolveKey(deepseek);
+      await vault.owners.keyrings.changeKey(current.keyring, current.keyId, {
+        value: SecretValue.fromString(SYNTHETIC_DEEPSEEK_REPLACEMENT),
       });
       // Settings reads the configured state through the same service (its read-only connection).
-      expect(await vault.service.getStatusForConsumer(openai)).toBe('CONFIGURED');
-      expect((await vault.service.resolveForUse(deepseek)).revealToTrustedConsumer()).toBe(SYNTHETIC_DEEPSEEK_REPLACEMENT);
+      expect(await vault.owners.service.getStatusForConsumer(openai)).toBe('CONFIGURED');
+      expect((await vault.owners.service.resolveForUse(deepseek)).revealToTrustedConsumer()).toBe(SYNTHETIC_DEEPSEEK_REPLACEMENT);
     } finally {
       vault.close();
     }
@@ -82,9 +83,9 @@ describe('editable test vault', () => {
     const reader = await openReadOnlyTestVault(vaultDirectory);
     const vault = await openEditableTestVault(vaultDirectory);
     try {
-      expect(await reader.service.getStatusForConsumer(openai)).toBe('MISSING');
-      await vault.service.saveForConsumer({ consumer: openai, value: SecretValue.fromString(SYNTHETIC_OPENAI) });
-      expect((await reader.service.resolveForUse(openai)).revealToTrustedConsumer()).toBe(SYNTHETIC_OPENAI);
+      expect(await reader.owners.service.getStatusForConsumer(openai)).toBe('MISSING');
+      await vault.owners.keyrings.addKey('provider.openai.api-key', { label: 'Work', value: SecretValue.fromString(SYNTHETIC_OPENAI) });
+      expect((await reader.owners.service.resolveForUse(openai)).revealToTrustedConsumer()).toBe(SYNTHETIC_OPENAI);
     } finally {
       vault.close();
       reader.close();
@@ -94,9 +95,9 @@ describe('editable test vault', () => {
   it('removes a custom provider key (custom-provider delete and save rollbacks)', async () => {
     const vault = await openEditableTestVault(vaultDirectory);
     try {
-      await vault.service.saveForConsumer({ consumer: customProvider, value: SecretValue.fromString(SYNTHETIC_CUSTOM) });
+      await vault.owners.service.saveForConsumer({ consumer: customProvider, value: SecretValue.fromString(SYNTHETIC_CUSTOM) });
       expect(await readBack(vaultDirectory, customProvider)).toBe(SYNTHETIC_CUSTOM);
-      await vault.service.removeForConsumer(customProvider);
+      await vault.owners.service.removeForConsumer(customProvider);
     } finally {
       vault.close();
     }
@@ -104,25 +105,26 @@ describe('editable test vault', () => {
     expect(await readBack(vaultDirectory, deepseek)).toBe(SYNTHETIC_DEEPSEEK);
   });
 
-  it('refuses per-instance secrets and batch writes with SECRET_VAULT_READ_ONLY; the database bytes never change', async () => {
+  it('refuses per-instance secrets and mixed batch writes with SECRET_VAULT_READ_ONLY; the database bytes never change', async () => {
     const location = resolveTestVaultLocation(vaultDirectory);
-    const before = digest(location.databasePath);
     const refused: SecretConsumerIdentity[] = [
       { kind: 'mcpServer', vaultSecretId: secretId('mcp.00000000-0000-4000-8000-000000000001') },
       { kind: 'applicationConfiguration', vaultSecretId: secretId('app-config.00000000-0000-4000-8000-000000000002') },
       { kind: 'integration', integrationId: 'github' },
     ];
     const vault = await openEditableTestVault(vaultDirectory);
+    const before = digest(location.databasePath);
     try {
       for (const consumer of refused) {
-        await expect(vault.service.saveForConsumer({ consumer, value: SecretValue.fromString('synthetic-refused') }), consumer.kind)
+        await expect(vault.owners.service.saveForConsumer({ consumer, value: SecretValue.fromString('synthetic-refused') }), consumer.kind)
           .rejects.toMatchObject({ code: 'READ_ONLY', instructionCode: 'SECRET_VAULT_READ_ONLY' });
-        await expect(vault.service.removeForConsumer(consumer), consumer.kind)
+        await expect(vault.owners.service.removeForConsumer(consumer), consumer.kind)
           .rejects.toMatchObject({ code: 'READ_ONLY', instructionCode: 'SECRET_VAULT_READ_ONLY' });
       }
-      await expect(vault.service.saveBatch([
-        { secretId: secretId('provider.openai.api-key'), input: SecretValue.fromString('synthetic-batch') },
-      ], true)).rejects.toMatchObject({ code: 'READ_ONLY', instructionCode: 'SECRET_VAULT_READ_ONLY' });
+      await expect(vault.owners.entries.write({ save: [
+        { id: secretId('app-config.00000000-0000-4000-8000-000000000002'), value: SecretValue.fromString('refused') },
+        { id: secretId('provider.openai.api-key'), value: SecretValue.fromString('synthetic-batch') },
+      ] })).rejects.toMatchObject({ code: 'READ_ONLY', instructionCode: 'SECRET_VAULT_READ_ONLY' });
     } finally {
       vault.close();
     }
@@ -132,10 +134,10 @@ describe('editable test vault', () => {
   it('opens editable at runtime initialization and announces it (location and access only)', async () => {
     const lines: string[] = [];
     const runtime = new SecretVaultRuntime({ info: (line) => lines.push(line), warn: (line) => lines.push(line) });
-    await runtime.initialize({ kind: 'test', directory: vaultDirectory, access: 'editable' });
+    await runtime.initialize({ kind: 'test', savedKeyFacts: {}, directory: vaultDirectory, access: 'editable' });
     try {
       expect(await runtime.getHealth()).toEqual({ state: 'READY' });
-      await runtime.requireService().saveForConsumer({ consumer: openai, value: SecretValue.fromString(SYNTHETIC_OPENAI) });
+      await runtime.requireOwners().keyrings.addKey('provider.openai.api-key', { label: 'Work', value: SecretValue.fromString(SYNTHETIC_OPENAI) });
       expect(lines).toEqual([`Secret vault: test vault ${vaultDirectory} (editable: provider keys)`]);
     } finally {
       await runtime.close();

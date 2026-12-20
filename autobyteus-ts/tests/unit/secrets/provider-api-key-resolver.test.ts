@@ -123,7 +123,7 @@ describe('provider API key resolution order: explicit, then AUTOBYTEUS_TEST_VAUL
       provider: LLMProvider.DEEPSEEK,
     }), new LLMConfig());
     try {
-      const client = await (llm as unknown as { getClient(): Promise<{ apiKey: string }> }).getClient();
+      const client = await (llm as unknown as { providerClient: { get(): Promise<{ apiKey: string }> } }).providerClient.get();
       expect(client.apiKey).toBe(SYNTHETIC_DEEPSEEK);
     } finally {
       await llm.cleanup();

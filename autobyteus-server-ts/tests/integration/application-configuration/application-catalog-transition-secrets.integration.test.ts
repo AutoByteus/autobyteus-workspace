@@ -29,7 +29,8 @@ import {
 import { ApplicationDatabaseLocation } from "../../../src/config/application-database-location.js";
 import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/secret-vault-bootstrap.js";
 import { SecretVaultRepository } from "../../../src/secret-management/persistence/secret-vault-repository.js";
-import { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
+import { createVaultOwners, type VaultOwners } from "../../../src/secret-management/vault-owners.js";
+import type { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
 import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import { ApplicationConfigurationService } from "../../../src/application-platform/configuration/application-configuration-service.js";
 import { ApplicationConfigurationSecrets } from "../../../src/application-platform/configuration/application-configuration-secrets.js";
@@ -60,6 +61,7 @@ const diagnostic = (applicationId: string): Diagnostic => ({ applicationId, pack
 
 describe("catalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)", () => {
   let dir = "";
+  let owners: VaultOwners;
   let vault: SecretManagementService;
   let lifecycle: ApplicationStorageLifecycleService;
   let storage: TestApplicationStorage;
@@ -158,11 +160,12 @@ describe("catalog transitions remove the secrets of gone applications only (real
     await initializePrisma({ datasourceUrl: location.databaseUrl });
     const repository = new SecretVaultRepository();
     const boot = await new SecretVaultBootstrap(location, repository).initializeOrVerify();
-    vault = new SecretManagementService(repository, boot.rootKey, boot.metadata, boot.health);
+    owners = createVaultOwners(repository, boot);
+    vault = owners.service;
   });
 
   afterAll(async () => {
-    vault.close();
+    owners.entries.close();
     await shutdownPrisma();
     await fs.rm(dir, { recursive: true, force: true });
   });

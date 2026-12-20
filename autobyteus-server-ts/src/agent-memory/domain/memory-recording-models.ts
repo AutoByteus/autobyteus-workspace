@@ -1,3 +1,4 @@
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { ContextFileReference } from "autobyteus-ts/agent/message/context-file-reference.js";
 import type { RawTraceMedia } from "autobyteus-ts/memory/models/raw-trace-item.js";
@@ -108,6 +109,7 @@ export type RuntimeMemoryTurnFailureTraceInput = RuntimeMemoryTraceInputBase & {
   errorKind: string | null;
   runtimeKind: string;
   llmModelIdentifier: string;
+  keyProblem?: KeyProblem;
   media?: never;
   toolName?: never;
   toolCallId?: never;

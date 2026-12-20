@@ -19,6 +19,15 @@ const toolCore = { invocation_id: nonEmptyStringSchema, tool_name: nonEmptyStrin
  * times a conversation row (an agent message, a tool call and its Activity row, a notice, an error, a compaction row).
  */
 const occurredAt = { occurred_at: serverTimeSchema };
+/** Why a run had no usable provider key; `label` and `vault` are null when unknown and for the node's own vault. */
+const keyProblemSchema = z.object({
+  problem: z.enum([
+    "NO_KEY_IN_USE", "VAULT_NOT_REACHABLE", "ACCESS_KEY_REFUSED", "SHARING_OFF", "KEY_REMOVED", "KEY_REJECTED_BY_PROVIDER",
+  ]),
+  keyring: nonEmptyStringSchema,
+  label: nullableNonEmptyStringSchema,
+  vault: z.object({ name: nonEmptyStringSchema, address: nonEmptyStringSchema }).strict().nullable(),
+}).strict();
 const status = {
   recoverableBlock: compactionRecoveryBlockSchema.nullable(),
   status: z.enum(["offline", "initializing", "idle", "running", "error"]),
@@ -121,11 +130,12 @@ export const agentPresentationPayloadSchemas = {
   /**
    * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
    * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;
-   * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on.
+   * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on. `key_problem` is there only when the
+   * turn failed for want of a usable key: which problem, whose key, and the other node's vault it comes from (`null`: own).
    */
   TURN_FAILED: z.object({
     turn_id: nonEmptyStringSchema, code: nonEmptyStringSchema, message: z.string(), error_kind: z.literal("usage_limit").nullable(),
-    runtime_kind: nonEmptyStringSchema, llm_model_identifier: nonEmptyStringSchema, ...occurredAt,
+    runtime_kind: nonEmptyStringSchema, llm_model_identifier: nonEmptyStringSchema, key_problem: keyProblemSchema.optional(), ...occurredAt,
   }).strict(),
   SEGMENT_START: z.object({ segment_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, segment_type: segmentType, metadata: jsonValueSchema.nullable(), ...occurredAt }).strict(),
   SEGMENT_CONTENT: z.object({ segment_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, segment_type: segmentType, delta: z.string(), ...occurredAt }).strict(),

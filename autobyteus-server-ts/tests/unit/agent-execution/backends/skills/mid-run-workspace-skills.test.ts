@@ -197,6 +197,7 @@ describe("Codex: a skill added mid-run", () => {
       config: new AgentRunConfig({ runtimeKind: RuntimeKind.CODEX_APP_SERVER, agentDefinitionId: "def", llmModelIdentifier: "",
         autoExecuteTools: false, workspaceId: workspace, memoryDir: null, llmConfig: null }),
       runtimeContext: new CodexAgentRunContext({ workspaceSkills: holder, codexThreadConfig: {
+        provider: null,
         model: null, workingDirectory: workspace, reasoningEffort: null, serviceTier: null,
         approvalPolicy: CodexApprovalPolicy.ON_REQUEST, sandbox: "workspace-write", baseInstructions: null,
         developerInstructions: null, appServerConfig: null, dynamicTools: [],

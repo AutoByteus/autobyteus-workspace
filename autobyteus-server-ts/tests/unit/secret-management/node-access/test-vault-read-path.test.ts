@@ -105,6 +105,7 @@ describe('selectSecretVaultSource', () => {
     for (const testVaultSetting of [undefined, '', '   ']) {
       for (const testVaultEditSetting of [undefined, '', '  ']) {
         expect(selectSecretVaultSource({
+          savedKeyFacts: {},
           testVaultSetting, testVaultEditSetting, appDataDir: '/tmp/run-data', databaseLocation,
         }, policy)).toEqual({ kind: 'application', location: databaseLocation });
       }
@@ -113,26 +114,29 @@ describe('selectSecretVaultSource', () => {
 
   it('selects the test vault read-only when the selector is set without the edit setting', () => {
     expect(selectSecretVaultSource({
+      savedKeyFacts: {},
       testVaultSetting: ' /srv/vault ',
       testVaultEditSetting: undefined,
       appDataDir: '/tmp/run-data',
       databaseLocation,
-    }, policy)).toEqual({ kind: 'test', directory: '/srv/vault', access: 'read-only' });
+    }, policy)).toEqual({ kind: 'test', savedKeyFacts: {}, directory: '/srv/vault', access: 'read-only' });
   });
 
   it('selects the test vault editable only with the selector and the edit setting `true`', () => {
     expect(TEST_VAULT_EDIT_SETTING_NAME).toBe('AUTOBYTEUS_EDIT_TEST_VAULT');
     expect(selectSecretVaultSource({
+      savedKeyFacts: {},
       testVaultSetting: '/srv/vault',
       testVaultEditSetting: ' true ',
       appDataDir: '/tmp/run-data',
       databaseLocation,
-    }, policy)).toEqual({ kind: 'test', directory: '/srv/vault', access: 'editable' });
+    }, policy)).toEqual({ kind: 'test', savedKeyFacts: {}, directory: '/srv/vault', access: 'editable' });
   });
 
   it.each(['yes', '1', 'TRUE', 'false'])('refuses the edit setting %j (TEST_VAULT_EDIT_SETTING_INVALID)', (value) => {
     for (const testVaultSetting of ['/srv/vault', undefined]) {
       expect(() => selectSecretVaultSource({
+        savedKeyFacts: {},
         testVaultSetting, testVaultEditSetting: value, appDataDir: '/tmp/run-data', databaseLocation,
       }, policy)).toThrow(expect.objectContaining({
         name: 'SecretVaultError',
@@ -145,6 +149,7 @@ describe('selectSecretVaultSource', () => {
   it('refuses the edit setting without a selector (TEST_VAULT_EDIT_WITHOUT_SELECTOR)', () => {
     for (const testVaultSetting of [undefined, '', '  ']) {
       expect(() => selectSecretVaultSource({
+        savedKeyFacts: {},
         testVaultSetting, testVaultEditSetting: 'true', appDataDir: '/tmp/run-data', databaseLocation,
       }, policy)).toThrow(expect.objectContaining({
         code: 'TEST_VAULT_EDIT_WITHOUT_SELECTOR',
@@ -163,6 +168,7 @@ describe('selectSecretVaultSource', () => {
       ['/srv/vault', undefined], ['/srv/vault', 'true'], ['/srv/vault', 'yes'], [undefined, 'true'], [undefined, 'yes'],
     ] as const) {
       expect(selectSecretVaultSource({
+        savedKeyFacts: {},
         testVaultSetting,
         testVaultEditSetting,
         appDataDir: `${home}/.autobyteus/server-data`,
@@ -174,8 +180,8 @@ describe('selectSecretVaultSource', () => {
   it('puts only a valid selected test vault directory off-limits to agent file tools', () => {
     expect(selectedTestVaultPaths({ kind: 'application', location: databaseLocation })).toEqual([]);
     for (const access of ['read-only', 'editable'] as const) {
-      expect(selectedTestVaultPaths({ kind: 'test', directory: '~/vault', access }, home)).toEqual([`${home}/vault`]);
-      expect(selectedTestVaultPaths({ kind: 'test', directory: 'relative', access })).toEqual([]);
+      expect(selectedTestVaultPaths({ kind: 'test', savedKeyFacts: {}, directory: '~/vault', access }, home)).toEqual([`${home}/vault`]);
+      expect(selectedTestVaultPaths({ kind: 'test', savedKeyFacts: {}, directory: 'relative', access })).toEqual([]);
     }
   });
 });
@@ -200,13 +206,15 @@ describe('read-only test vault', () => {
     const vault = await openReadOnlyTestVault(vaultDirectory);
     try {
       const consumer = { kind: 'llm', providerId: 'DEEPSEEK', credentialSlot: 'apiKey' } as const;
-      expect(await vault.service.getHealth()).toEqual({ state: 'READY' });
-      expect((await vault.service.resolveForUse(consumer)).revealToTrustedConsumer()).toBe(SYNTHETIC_DEEPSEEK);
-      await expect(vault.service.saveForConsumer({
-        consumer, value: SecretValue.fromString('synthetic-replacement'),
-      })).rejects.toMatchObject({ code: 'READ_ONLY', instructionCode: 'SECRET_VAULT_READ_ONLY' });
-      await expect(vault.service.removeForConsumer(consumer)).rejects.toMatchObject({ code: 'READ_ONLY' });
-      await expect(vault.service.saveBatch([], true)).rejects.toMatchObject({ code: 'READ_ONLY' });
+      expect(await vault.owners.service.getHealth()).toEqual({ state: 'READY' });
+      expect((await vault.owners.service.resolveForUse(consumer)).revealToTrustedConsumer()).toBe(SYNTHETIC_DEEPSEEK);
+      const keyring = 'provider.deepseek.api-key';
+      const { keyId } = await vault.owners.keyrings.resolve(keyring);
+      const value = SecretValue.fromString('synthetic-replacement');
+      await expect(vault.owners.keyrings.changeKey(keyring, keyId, { value }))
+        .rejects.toMatchObject({ code: 'READ_ONLY', instructionCode: 'SECRET_VAULT_READ_ONLY' });
+      await expect(vault.owners.keyrings.removeKey(keyring, keyId)).rejects.toMatchObject({ code: 'READ_ONLY' });
+      await expect(vault.owners.entries.write({})).rejects.toMatchObject({ code: 'READ_ONLY' });
     } finally {
       vault.close();
     }
@@ -220,9 +228,9 @@ describe('read-only test vault', () => {
     database.close();
     const vault = await openReadOnlyTestVault(vaultDirectory);
     try {
-      await expect(vault.service.resolveForUse({ kind: 'llm', providerId: 'DEEPSEEK', credentialSlot: 'apiKey' }))
+      await expect(vault.owners.service.resolveForUse({ kind: 'llm', providerId: 'DEEPSEEK', credentialSlot: 'apiKey' }))
         .rejects.toMatchObject({ code: 'CORRUPT_STORED_VALUE', instructionCode: 'SECRET_VAULT_CORRUPT' });
-      expect(await vault.service.getHealth()).toEqual({ state: 'CORRUPT', instructionCode: 'SECRET_VAULT_CORRUPT' });
+      expect(await vault.owners.service.getHealth()).toEqual({ state: 'CORRUPT', instructionCode: 'SECRET_VAULT_CORRUPT' });
     } finally {
       vault.close();
     }
@@ -231,7 +239,7 @@ describe('read-only test vault', () => {
   it('opens the selected test vault at runtime initialization and announces it (location only)', async () => {
     const lines: string[] = [];
     const runtime = new SecretVaultRuntime({ info: (line) => lines.push(line), warn: (line) => lines.push(line) });
-    await runtime.initialize({ kind: 'test', directory: vaultDirectory, access: 'read-only' });
+    await runtime.initialize({ kind: 'test', savedKeyFacts: {}, directory: vaultDirectory, access: 'read-only' });
     try {
       expect(await runtime.getHealth()).toEqual({ state: 'READY' });
       expect(lines).toEqual([`Secret vault: test vault ${vaultDirectory} (read-only)`]);
@@ -266,7 +274,7 @@ describe('read-only test vault', () => {
       const directory = prepare();
       const before = fs.existsSync(directory) ? fs.readdirSync(directory).sort() : null;
       const runtime = new SecretVaultRuntime();
-      const failure = await runtime.initialize({ kind: 'test', directory, access }).catch((error: unknown) => error);
+      const failure = await runtime.initialize({ kind: 'test', savedKeyFacts: {}, directory, access }).catch((error: unknown) => error);
       expect(failure).toMatchObject({ name: 'SecretVaultError', code });
       expect(() => runtime.requireService()).toThrow('SECRET_VAULT_UNAVAILABLE');
       if (code === 'TEST_VAULT_NOT_FOUND') expect(String(failure)).toContain('pnpm test-vault setup');

@@ -3,7 +3,6 @@ import type { SecretId } from "./secret-id.js";
 import { SecretVaultError } from "./secret-vault-types.js";
 import type {
   EncryptedSecretEntryRecord,
-  SecretVaultBatchResult,
   SecretVaultMetadataRecord,
 } from "./secret-vault-records.js";
 import {
@@ -104,15 +103,7 @@ export class ReadOnlySecretVaultStore implements SecretVaultStore {
     };
   }
 
-  async saveEntry(): Promise<void> {
-    throw readOnly();
-  }
-
-  async removeEntry(): Promise<void> {
-    throw readOnly();
-  }
-
-  async saveBatch(): Promise<SecretVaultBatchResult> {
+  async write(): Promise<void> {
     throw readOnly();
   }
 

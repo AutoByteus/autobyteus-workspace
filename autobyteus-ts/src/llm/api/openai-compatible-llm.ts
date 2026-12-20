@@ -1,4 +1,5 @@
 import type { ClientOptions as OpenAIClientOptions, OpenAI } from 'openai';
+import { ProviderClient } from './provider-client.js';
 import { BaseLLM, type LLMInvocationOptions } from '../base.js';
 import { LLMModel } from '../models.js';
 import { LLMConfig } from '../utils/llm-config.js';
@@ -41,12 +42,7 @@ export const OPENAI_CHAT_FINISH_TABLE: LlmFinishTable = {
 };
 
 export class OpenAICompatibleLLM extends BaseLLM {
-  private clientPromise: Promise<OpenAIClient> | null = null;
-  private readonly apiKeyResolver: ProviderApiKeyResolver;
-  private readonly apiKeyProviderId: string;
-  private readonly baseUrl: string;
-  private readonly clientOptions?: Pick<OpenAIClientOptions, 'fetch' | 'fetchOptions' | 'timeout'>;
-  private readonly allowUnauthenticated: boolean;
+  protected override readonly providerClient: ProviderClient<OpenAIClient>;
   protected _renderer: OpenAIChatRenderer;
   /** OpenAI's current name; providers that document only `max_tokens` override it. */
   protected readonly outputLimitParameter: OpenAICompatibleOutputLimitParameter = 'max_completion_tokens';
@@ -55,7 +51,8 @@ export class OpenAICompatibleLLM extends BaseLLM {
 
   constructor(
     model: LLMModel,
-    baseUrl: string,
+    /** The address, or (a provider whose keys have their own, Qwen) how it follows from the key's address. */
+    address: string | ((keyBaseUrl: string | undefined) => string),
     config: LLMConfig,
     apiKeyResolver: ProviderApiKeyResolver | undefined,
     apiKeyProviderId: string,
@@ -63,34 +60,23 @@ export class OpenAICompatibleLLM extends BaseLLM {
     allowUnauthenticated = false,
   ) {
     super(model, config);
-    this.apiKeyResolver = resolveProviderApiKeyResolver(apiKeyResolver);
-    this.apiKeyProviderId = apiKeyProviderId;
-    this.baseUrl = baseUrl;
-    this.clientOptions = clientOptions;
-    this.allowUnauthenticated = allowUnauthenticated;
-    this._renderer = new OpenAIChatRenderer();
-  }
-
-  private async initializeClient(
-  ): Promise<OpenAIClient> {
-    let apiKey = 'not-required';
-    if (this.allowUnauthenticated) {
-      try {
-        const secret = await this.apiKeyResolver.resolve(this.apiKeyProviderId);
-        apiKey = secret.revealToTrustedConsumer();
-      } catch {
+    const addressFor = typeof address === 'string' ? () => address : address;
+    const resolver = resolveProviderApiKeyResolver(apiKeyResolver);
+    this.providerClient = new ProviderClient(resolver, async () => {
+      const key = await resolver.resolve(apiKeyProviderId).catch((error: unknown) => {
         // This provider explicitly supports unauthenticated local endpoints.
-      }
-    } else {
-      const secret = await this.apiKeyResolver.resolve(this.apiKeyProviderId);
-      apiKey = secret.revealToTrustedConsumer();
-    }
-    return new OpenAIClient({ apiKey, baseURL: this.baseUrl, ...(this.clientOptions ?? {}) });
-  }
-
-  protected getClient(): Promise<OpenAIClient> {
-    this.clientPromise ??= this.initializeClient();
-    return this.clientPromise;
+        if (allowUnauthenticated) return null;
+        throw error;
+      });
+      const baseURL = addressFor(key ? resolver.baseUrlOf?.(key) : undefined);
+      return {
+        key, settings: [baseURL],
+        create: () => new OpenAIClient({
+          apiKey: key?.revealToTrustedConsumer() ?? 'not-required', baseURL, ...(clientOptions ?? {}),
+        }),
+      };
+    });
+    this._renderer = new OpenAIChatRenderer();
   }
 
   private createTokenUsage(usageData?: OpenAIClient.CompletionUsage): LlmTokenUsageObservation | null {
@@ -166,7 +152,7 @@ export class OpenAICompatibleLLM extends BaseLLM {
     try {
       const requestOptions = { ...(options.signal ? { signal: options.signal } : {}),
         ...(options.retryMode === 'single_attempt' ? { maxRetries: 0 } : {}) };
-      const client = await this.getClient();
+      const client = await this.providerClient.get();
       const response = await client.chat.completions.create(params as any, requestOptions as any); // Cast for extra params flexibility
       const choice = response.choices[0];
       const message = choice.message;
@@ -199,7 +185,7 @@ export class OpenAICompatibleLLM extends BaseLLM {
     try {
       const requestOptions = { ...(options.signal ? { signal: options.signal } : {}),
         ...(options.retryMode === 'single_attempt' ? { maxRetries: 0 } : {}) };
-      const client = await this.getClient();
+      const client = await this.providerClient.get();
       const stream = await client.chat.completions.create(params, requestOptions as any) as unknown as AsyncIterable<ChatCompletionChunk>;
       
       let finishReason: string | null = null;

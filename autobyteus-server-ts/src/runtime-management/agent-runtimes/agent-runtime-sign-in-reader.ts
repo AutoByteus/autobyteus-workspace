@@ -1,12 +1,8 @@
 import type { ReadDeadline } from "../read-deadline.js";
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "./agent-runtime-types.js";
-import type { ProviderRelayAccess, RelayedRuntimeKind } from "../../credential-proxy/provider-relays/provider-relay-access.js";
+import type { ProviderRelayAccess, RuntimeAuth } from "../../credential-proxy/provider-relays/provider-relay-access.js";
 import { relayedNodeSettings } from "../../credential-proxy/provider-relays/provider-relay-settings.js";
-
-const RELAYED_RUNTIME_KINDS: ReadonlySet<string> = new Set(["claude_agent_sdk", "codex_app_server", "grok_build", "deepseek_harness"]);
-const isRelayedRuntimeKind = (runtimeKind: AgentRuntimeKind): runtimeKind is AgentRuntimeKind & RelayedRuntimeKind =>
-  RELAYED_RUNTIME_KINDS.has(runtimeKind);
 
 /**
  * A runtime's sign-in report. `detail` stays on the server: application launch readiness uses it
@@ -21,19 +17,17 @@ export type SignInReading =
   | Readonly<{ state: "unknown"; detail: string }>;
 
 /**
- * The one owner of "is this runtime signed in", for the Agent Runtimes page and application
- * launch readiness alike. Stateless: each read asks the runtime itself.
+ * The one owner of "is this runtime signed in", for the Agent Runtimes page and application launch readiness alike:
+ * the provider relays answer for a runtime that calls through them (an API key, a relayed node), else the runtime
+ * itself. Stateless.
  */
 export class AgentRuntimeSignInReader {
   private readonly strategies: ReadonlyMap<AgentRuntimeKind, AgentRuntimeStrategy>;
 
-  /**
-   * `providerRelays`: the process's provider relays (read on use: the composition sets them before it serves). On a
-   * relayed node they, not the runtimes' own logins, decide sign-in (DS-005).
-   */
+  /** `providerRelays`: the process's provider relays (read on use: the composition sets them before it serves). */
   constructor(
     strategies: readonly AgentRuntimeStrategy[],
-    private readonly providerRelays: () => Pick<ProviderRelayAccess, "isRelayed" | "statusOf"> | null,
+    private readonly providerRelays: () => Pick<ProviderRelayAccess, "routeFor" | "statusOf" | "authOf"> | null,
   ) {
     this.strategies = new Map(strategies.map((strategy) => [strategy.runtimeKind, strategy]));
   }
@@ -42,22 +36,25 @@ export class AgentRuntimeSignInReader {
    * `cwd`: the folder the runtime reads its project config from (Codex): a workspace, or the home folder.
    * `deadline`: the end time of the read step (the available-agent-runtimes read); without it, the usual time-outs.
    */
-  read(runtimeKind: AgentRuntimeKind, input: Readonly<{ cwd: string; deadline?: ReadDeadline }>): Promise<SignInReading> {
+  async read(runtimeKind: AgentRuntimeKind, input: Readonly<{ cwd: string; deadline?: ReadDeadline }>): Promise<SignInReading> {
     const strategy = this.strategies.get(runtimeKind);
     if (!strategy) throw new Error(`No agent runtime strategy for '${runtimeKind}'.`);
-    const relayed = this.relayedReading(runtimeKind);
-    if (relayed) return Promise.resolve(relayed);
-    return strategy.readSignIn(strategy.resolveExecutable(), input.cwd, { deadline: input.deadline });
+    const access = this.providerRelays();
+    if (!access && relayedNodeSettings()) {
+      return { state: "signedOut", detail: "This node is relayed, but this process runs no AutoByteus credential proxy." };
+    }
+    return await access?.statusOf(runtimeKind)
+      ?? await strategy.readSignIn(strategy.resolveExecutable(), input.cwd, { deadline: input.deadline });
   }
 
-  /** On a relayed node: signed in iff C1 gives the runtime a credential; `null` on an unrelayed node. */
-  private relayedReading(runtimeKind: AgentRuntimeKind): SignInReading | null {
-    const access = this.providerRelays();
-    if (!(access ? access.isRelayed() : relayedNodeSettings() !== null)) return null;
-    if (!isRelayedRuntimeKind(runtimeKind)) {
-      return { state: "signedOut", detail: "This runtime cannot run on a relayed node: it cannot call its provider through a relay." };
-    }
-    if (!access) return { state: "signedOut", detail: "This node is relayed, but this process runs no AutoByteus credential proxy." };
-    return access.statusOf(runtimeKind);
+  /** The owner's choice "Sign-in or API key" for this runtime (C9); `null` where there is nothing to choose. */
+  async readAuth(runtimeKind: AgentRuntimeKind): Promise<RuntimeAuth | null> {
+    return await this.providerRelays()?.authOf(runtimeKind) ?? null;
+  }
+
+  /** Whether the runtime works on an API key, which has no usage limits of an account to read. */
+  usesApiKey(runtimeKind: AgentRuntimeKind): boolean {
+    const route = this.providerRelays()?.routeFor(runtimeKind);
+    return route?.kind === "relay" && route.relayCredentialKind === "apiKey";
   }
 }

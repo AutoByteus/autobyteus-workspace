@@ -3,7 +3,7 @@ import { SecretValue } from 'autobyteus-ts/secrets/secret-value.js';
 import {
   ApplicationDatabaseLocation,
 } from '../../config/application-database-location.js';
-import { providerCredentialCatalog } from '../catalog/provider-credential-catalog.js';
+import { isKeyringId, providerCredentialCatalog } from '../catalog/provider-credential-catalog.js';
 import { SecretVaultInspectionService } from '../services/secret-vault-inspection-service.js';
 import {
   LocalEnvironmentSourceReader,
@@ -80,22 +80,35 @@ export class LocalEnvironmentSecretImportService {
       await decision.confirm(request.targetLocation, plan);
       const execution = await this.executionRuntimeFactory(request.targetLocation);
       try {
-        const service = execution.runtime.requireService();
-        const health = await service.getHealth();
-        if (health.state !== 'READY') {
+        if ((await execution.runtime.getHealth()).state !== 'READY') {
           throw new LocalEnvironmentSecretImportError('IMPORT_TARGET_CHANGED');
         }
-        const inputs = source.credentials.map((credential) => ({
-          secretId: credential.secretId,
-          input: SecretValue.fromString(credential.valueBytes.toString('utf8')),
-        }));
-        const counts = await service.saveBatch(inputs, request.overwrite);
+        const { entries, ownKeyrings } = execution.runtime.requireOwners();
+        const skipped = new Set(plan.entries
+          .filter(({ plannedAction }) => plannedAction === 'SKIP_CONFIGURED')
+          .map(({ secretId }) => String(secretId)));
+        const imports = source.credentials
+          .filter(({ secretId }) => !skipped.has(String(secretId)))
+          .map(({ secretId, valueBytes }) => ({
+            id: secretId, value: SecretValue.fromString(valueBytes.toString('utf8')),
+          }));
+        if (await ownKeyrings.hasIndex()) {
+          await ownKeyrings.importSavedKeys(
+            imports.filter(({ id }) => isKeyringId(id)).map(({ id, value }) => ({ keyring: id, value })),
+            imports.filter(({ id }) => !isKeyringId(id)),
+          );
+        } else {
+          // A vault from before labels, or a new one: the next start labels what it finds.
+          await entries.write({ save: imports });
+        }
         return {
           targetIdentity: plan.targetIdentity,
           targetState: 'READY',
           secretIds: source.credentials.map((credential) => credential.secretId)
             .sort((left, right) => String(left).localeCompare(String(right))),
-          ...counts,
+          configuredCount: plan.counts.create,
+          skippedCount: plan.counts.skipConfigured,
+          replacedCount: plan.counts.replace,
           instructionCode: 'NONE',
         };
       } catch (error) {

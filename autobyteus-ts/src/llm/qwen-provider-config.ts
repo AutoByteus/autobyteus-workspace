@@ -1,14 +1,8 @@
 import { normalizeOpenAICompatibleEndpointBaseUrl } from './openai-compatible-endpoint-discovery.js';
 
-export const QWEN_BASE_URL_ENV_VAR = 'QWEN_BASE_URL';
-
 export const DEFAULT_QWEN_BASE_URL =
   'https://dashscope-intl.aliyuncs.com/compatible-mode/v1';
 
-export const resolveQwenBaseUrl = (
-  configured = process.env[QWEN_BASE_URL_ENV_VAR],
-): string => normalizeOpenAICompatibleEndpointBaseUrl(
-  typeof configured === 'string' && configured.trim().length > 0
-    ? configured
-    : DEFAULT_QWEN_BASE_URL,
-);
+/** The address of a Qwen key: its own, or the default when the key has none. */
+export const resolveQwenBaseUrl = (keyBaseUrl: string | undefined): string =>
+  normalizeOpenAICompatibleEndpointBaseUrl(keyBaseUrl?.trim() || DEFAULT_QWEN_BASE_URL);

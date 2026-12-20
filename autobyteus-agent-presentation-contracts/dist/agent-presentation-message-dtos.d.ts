@@ -63,7 +63,8 @@ export declare const agentPresentationPayloadSchemas: {
     /**
      * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
      * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;
-     * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on.
+     * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on. `key_problem` is there only when the
+     * turn failed for want of a usable key: which problem, whose key, and the other node's vault it comes from (`null`: own).
      */
     readonly TURN_FAILED: z.ZodObject<{
         occurred_at: z.ZodISODateTime;
@@ -73,6 +74,22 @@ export declare const agentPresentationPayloadSchemas: {
         error_kind: z.ZodNullable<z.ZodLiteral<"usage_limit">>;
         runtime_kind: z.ZodString;
         llm_model_identifier: z.ZodString;
+        key_problem: z.ZodOptional<z.ZodObject<{
+            problem: z.ZodEnum<{
+                NO_KEY_IN_USE: "NO_KEY_IN_USE";
+                VAULT_NOT_REACHABLE: "VAULT_NOT_REACHABLE";
+                ACCESS_KEY_REFUSED: "ACCESS_KEY_REFUSED";
+                SHARING_OFF: "SHARING_OFF";
+                KEY_REMOVED: "KEY_REMOVED";
+                KEY_REJECTED_BY_PROVIDER: "KEY_REJECTED_BY_PROVIDER";
+            }>;
+            keyring: z.ZodString;
+            label: z.ZodNullable<z.ZodString>;
+            vault: z.ZodNullable<z.ZodObject<{
+                name: z.ZodString;
+                address: z.ZodString;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>;
     }, z.core.$strict>;
     readonly SEGMENT_START: z.ZodObject<{
         occurred_at: z.ZodISODateTime;

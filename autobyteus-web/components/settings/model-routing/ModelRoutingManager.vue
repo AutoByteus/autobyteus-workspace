@@ -1,8 +1,8 @@
 <template>
-  <div class="flex w-full max-w-5xl flex-col gap-6 px-5 py-6 sm:px-8" data-testid="settings-model-routing-panel">
+  <div class="flex w-full flex-col gap-6" data-testid="settings-model-routing-panel">
     <header>
       <div class="flex items-start justify-between gap-4">
-        <h2 class="text-2xl font-semibold leading-tight text-gray-900">{{ t('settings.modelRouting.title') }}</h2>
+        <h2 :class="pageTitle">{{ t('settings.modelRouting.title') }}</h2>
         <button
           type="button"
           role="switch"
@@ -18,13 +18,13 @@
           <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="switchedOn ? 'translate-x-5' : 'translate-x-0.5'" />
         </button>
       </div>
-      <p class="mt-1 max-w-2xl text-sm text-gray-500">{{ t('settings.modelRouting.description') }}</p>
+      <p :class="pageText">{{ t('settings.modelRouting.description') }}</p>
       <p v-if="needsModel" id="model-routing-not-configured" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-amber-800" role="status" data-testid="model-routing-not-configured">
         <span class="inline-block h-2 w-2 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
         <span>{{ t('settings.modelRouting.notConfigured') }}</span>
         <button v-if="activeTab !== 'setup'" type="button" class="font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="model-routing-not-configured-setup" @click="select('setup')">{{ t('settings.modelRouting.status.goToSetup') }}</button>
       </p>
-      <div v-if="status" class="mt-4 flex items-start justify-between gap-4 rounded-lg border border-slate-200 px-4 py-3" data-testid="model-routing-auto-approve-row">
+      <div v-if="status" class="mt-4 flex items-start justify-between gap-4 border-t border-gray-100 py-3" data-testid="model-routing-auto-approve-row">
         <div class="min-w-0">
           <p id="model-routing-auto-approve-label" class="text-sm font-semibold text-gray-900">{{ t('settings.modelRouting.autoApprove.label') }}</p>
           <p id="model-routing-auto-approve-description" class="mt-0.5 max-w-2xl text-sm text-gray-500">{{ t('settings.modelRouting.autoApprove.description') }}</p>
@@ -44,7 +44,7 @@
           <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="autoApprove ? 'translate-x-5' : 'translate-x-0.5'" />
         </button>
       </div>
-      <div v-if="status?.routerLaunch" class="mt-3 flex items-center justify-between gap-4 rounded-lg border border-slate-200 px-4 py-3">
+      <div v-if="status?.routerLaunch" class="flex items-center justify-between gap-4 border-t border-gray-100 py-3">
         <div>
           <label for="model-routing-time-limit" class="block text-sm font-semibold text-gray-900">{{ t('settings.modelRouting.timeLimit.label') }}</label>
         </div>
@@ -63,7 +63,7 @@
       <p v-if="error" class="mt-2 text-sm text-red-600" role="alert" data-testid="model-routing-error">{{ error }}</p>
     </header>
 
-    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-slate-100">
+    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-gray-200">
       <div class="flex gap-7 overflow-x-auto" role="tablist" :aria-label="t('settings.modelRouting.tabs.label')">
         <button
           v-for="tab in TABS"
@@ -118,6 +118,7 @@ import AgentRuntimesNowSection from './AgentRuntimesNowSection.vue'
 import ModelRoutingStatusStrip from './ModelRoutingStatusStrip.vue'
 import ModelRoutingSetup from './ModelRoutingSetup.vue'
 import ModelRoutingDecisions from './ModelRoutingDecisions.vue'
+import { pageText, pageTitle } from '~/components/settings/settingsStyles'
 
 const TABS = ['setup', 'decisions', 'runtimes'] as const
 type Tab = typeof TABS[number]

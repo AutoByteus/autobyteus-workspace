@@ -91,6 +91,7 @@ describe("DI-001 regression: a data-folder .env line never decides editing", () 
     );
     // As server-runtime.ts calls it.
     const select = () => selectSecretVaultSource({
+      savedKeyFacts: {},
       testVaultSetting: config.get(SELECTOR),
       testVaultEditSetting: intake.launchTestVaultEditSetting(),
       appDataDir: config.getAppDataDir(),
@@ -112,7 +113,7 @@ describe("DI-001 regression: a data-folder .env line never decides editing", () 
 
   it("a selector-only start with the .env line stays read-only", async () => {
     const { select } = await startWithDotenv(undefined, [`${SELECTOR}=/srv/vault`, `${NAME}=true`]);
-    expect(select()).toEqual({ kind: "test", directory: "/srv/vault", access: "read-only" });
+    expect(select()).toEqual({ kind: "test", savedKeyFacts: {}, directory: "/srv/vault", access: "read-only" });
   });
 
   it("a node without a selector still starts on the application vault with the .env line (any value)", async () => {
@@ -126,6 +127,6 @@ describe("DI-001 regression: a data-folder .env line never decides editing", () 
 
   it("the launch value still makes a selected start editable (the .env plays no part)", async () => {
     const { select } = await startWithDotenv("true", [`${SELECTOR}=/srv/vault`]);
-    expect(select()).toEqual({ kind: "test", directory: "/srv/vault", access: "editable" });
+    expect(select()).toEqual({ kind: "test", savedKeyFacts: {}, directory: "/srv/vault", access: "editable" });
   });
 });

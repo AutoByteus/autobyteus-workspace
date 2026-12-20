@@ -35,6 +35,8 @@ const noEmissionResult = (): CodexNotificationHandlingResult => Object.freeze({
 export type CodexNotificationHandlingResult = Readonly<{
   localDerivedEvents: readonly CodexLocalDerivedEventInput[];
   emitNativeMessage: boolean;
+  /** The active turn failed because the provider refused this node's key. */
+  keyRefused?: boolean;
 }>;
 
 export const handleAppServerNotification = (
@@ -45,6 +47,7 @@ export const handleAppServerNotification = (
   const params = message.params;
   const localDerivedEvents: CodexLocalDerivedEventInput[] = [];
   let eventParams = params;
+  let keyRefused = false;
   const item = asObject(params.item);
   const itemType = asString(item?.type)?.replace(/[_-]/g, "").toLowerCase();
   codexThread.modelCallTiming.observe(eventMethod, itemType ?? null, params);
@@ -114,11 +117,12 @@ export const handleAppServerNotification = (
     }
     if (
       params.willRetry === true &&
+      codexThread.config.provider === null &&
       signInTurnId !== null &&
       signInTurnId === codexThread.activeTurnId &&
       isCodexUnauthorizedError(params)
     ) {
-      // A 401 retry notice: shown only when Codex turns out to be signed in (the check runs meanwhile).
+      // A 401 retry notice on Codex's own sign-in: shown only when Codex turns out to be signed in (the check runs meanwhile).
       codexThread.signInFailure.observeUnauthorized(signInTurnId, params);
       if (codexThread.signInFailure.isChecking(signInTurnId)) {
         return noEmissionResult();
@@ -133,8 +137,8 @@ export const handleAppServerNotification = (
     }
     const turnId = eventTurnId ?? codexThread.activeTurnId;
     if (turnId) {
-      if (errorEffect === "terminal") {
-        codexThread.markTurnFailed(turnId);
+      if (errorEffect === "terminal" && codexThread.markTurnFailed(turnId)) {
+        keyRefused = codexThread.config.provider?.usesOwnKey === true && isCodexUnauthorizedError(params);
       }
       eventParams = {
         ...params,
@@ -215,5 +219,6 @@ export const handleAppServerNotification = (
   return Object.freeze({
     localDerivedEvents: Object.freeze(localDerivedEvents),
     emitNativeMessage: eventParams === params,
+    ...(keyRefused ? { keyRefused } : {}),
   });
 };

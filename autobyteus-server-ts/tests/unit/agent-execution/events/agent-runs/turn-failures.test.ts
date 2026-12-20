@@ -25,7 +25,7 @@ const createHarness = (lifecycleState = new AgentTurnLifecycleState()) => {
     }),
     runtimeContext: null,
   });
-  const pipeline = new AgentRunEventPipeline([], [], [new LifecycleStatusEventTransformer()]);
+  const pipeline = new AgentRunEventPipeline([], [], [new LifecycleStatusEventTransformer(() => null)]);
   const event = (eventType: AgentRunEventType, payload: Record<string, unknown>): AgentRunEvent =>
     ({ eventType, runId: "run-1", payload, statusHint: null });
   const idle = { availability: "active", phase: "idle", currentTurn: { kind: "NONE" } } as const;

@@ -8,6 +8,7 @@ import {
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
 import type { ApplicationDatabaseLocation } from "../config/application-database-location.js";
+import type { SavedKeyFacts } from "./keyrings/keyring-index.js";
 import { TEST_VAULT_EDIT_SETTING_NAME } from "./test-vault/test-vault-edit-intake.js";
 
 export const TEST_VAULT_IGNORED_ON_REAL_APP_DATA = "TEST_VAULT_IGNORED_ON_REAL_APP_DATA";
@@ -32,7 +33,13 @@ export type SecretVaultSource =
       location: ApplicationDatabaseLocation;
       notice?: typeof TEST_VAULT_IGNORED_ON_REAL_APP_DATA;
     }
-  | { kind: "test"; directory: string; access: "read-only" | "editable" };
+  | {
+      kind: "test";
+      directory: string;
+      access: "read-only" | "editable";
+      /** What the instance's settings say about keys the folder holds without labels. */
+      savedKeyFacts: SavedKeyFacts;
+    };
 
 export type SecretVaultSourceInput = Readonly<{
   /** The `AUTOBYTEUS_TEST_VAULT` value, if any. */
@@ -46,6 +53,7 @@ export type SecretVaultSourceInput = Readonly<{
    * must never reach a test server.
    */
   testVaultEditSetting: string | undefined;
+  savedKeyFacts: SavedKeyFacts;
   appDataDir: string;
   databaseLocation: ApplicationDatabaseLocation;
 }>;
@@ -86,7 +94,12 @@ export const selectSecretVaultSource = (
       detail: `${TEST_VAULT_EDIT_SETTING_NAME} needs ${TEST_VAULT_SETTING_NAME}`,
     });
   }
-  return { kind: "test", directory: setting, access: editSetting ? "editable" : "read-only" };
+  return {
+    kind: "test",
+    directory: setting,
+    access: editSetting ? "editable" : "read-only",
+    savedKeyFacts: input.savedKeyFacts,
+  };
 };
 
 /**

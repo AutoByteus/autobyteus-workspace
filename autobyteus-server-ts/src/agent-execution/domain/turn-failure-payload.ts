@@ -1,4 +1,5 @@
 import { AgentRunEventType, type AgentRunEvent } from "./agent-run-event.js";
+import { readKeyProblem, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { USAGE_LIMIT_ERROR_KIND } from "./agent-run-error-kind.js";
 
 /**
@@ -13,6 +14,8 @@ export type TurnFailedPayload = Readonly<{
   error_kind: typeof USAGE_LIMIT_ERROR_KIND | null;
   runtime_kind: string;
   llm_model_identifier: string;
+  /** Only when the run had no usable key for this turn (autobyteus-779). */
+  key_problem?: KeyProblem;
 }>;
 
 export const turnFailedEvent = (runId: string, payload: TurnFailedPayload): AgentRunEvent => ({
@@ -37,6 +40,7 @@ export const readTurnFailedPayload = (
   const model = nonBlank(payload.llm_model_identifier);
   if (!turnId || !code || !runtimeKind || !model || typeof payload.message !== "string") return null;
   if (payload.error_kind !== null && payload.error_kind !== USAGE_LIMIT_ERROR_KIND) return null;
+  const keyProblem = readKeyProblem(payload.key_problem);
   return {
     turn_id: turnId,
     code,
@@ -44,5 +48,6 @@ export const readTurnFailedPayload = (
     error_kind: payload.error_kind,
     runtime_kind: runtimeKind,
     llm_model_identifier: model,
+    ...(keyProblem ? { key_problem: keyProblem } : {}),
   };
 };

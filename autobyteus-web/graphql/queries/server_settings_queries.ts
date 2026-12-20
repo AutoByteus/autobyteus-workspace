@@ -14,16 +14,6 @@ export const GET_SERVER_SETTINGS = gql`
   }
 `
 
-export const GET_SEARCH_CONFIG = gql`
-  query GetSearchConfig {
-    getSearchConfig {
-      provider
-      vaultHealth
-      instructionCode
-      serperStorageState
-      serpapiStorageState
-      vertexAiSearchStorageState
-      vertexAiSearchServingConfig
-    }
-  }
+export const ACTIVE_SEARCH_PROVIDER = gql`
+  query ActiveSearchProvider { activeSearchProvider }
 `

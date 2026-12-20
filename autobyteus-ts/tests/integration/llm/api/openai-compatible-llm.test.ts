@@ -23,7 +23,7 @@ live.describe('OpenAICompatibleLLM Integration', () => {
       LLMProvider.OPENAI,
     );
     try {
-      await expect((llm as any).getClient()).resolves.toBeDefined();
+      await expect((llm as any).providerClient.get()).resolves.toBeDefined();
     } finally {
       await llm.cleanup();
     }

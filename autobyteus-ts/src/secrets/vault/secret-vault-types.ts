@@ -1,3 +1,5 @@
+import type { KeyProblem } from "../key-problem.js";
+
 export type SecretStorageState = "MISSING" | "CONFIGURED";
 
 export type SecretVaultHealth =
@@ -16,6 +18,8 @@ export type SecretVaultErrorCode =
   | "CORRUPT_VAULT"
   | "CORRUPT_STORED_VALUE"
   | "READ_ONLY"
+  | "KEY_INDEX_MISSING"
+  | "KEY_UNAVAILABLE"
   | "PROVIDER_UNKNOWN"
   | "TEST_VAULT_LOCATION_INVALID"
   | "TEST_VAULT_LOCATION_FORBIDDEN"
@@ -27,6 +31,8 @@ export type SecretVaultErrorCode =
 export class SecretVaultError extends Error {
   /** Value-free guidance (a location, a command, a provider), when given. */
   readonly detail: string | undefined;
+  /** Set when a key is missing for a reason its user can act on (data contract C11). */
+  readonly keyProblem: KeyProblem | undefined;
 
   /**
    * The message is the instruction code, followed by `detail` when given.
@@ -35,13 +41,14 @@ export class SecretVaultError extends Error {
     readonly code: SecretVaultErrorCode,
     readonly retryable: boolean,
     readonly instructionCode: string,
-    options?: { cause?: unknown; detail?: string },
+    options?: { cause?: unknown; detail?: string; keyProblem?: KeyProblem },
   ) {
     super(
       options?.detail ? `${instructionCode}: ${options.detail}` : instructionCode,
       options?.cause === undefined ? undefined : { cause: options.cause },
     );
     this.detail = options?.detail;
+    this.keyProblem = options?.keyProblem;
     this.name = "SecretVaultError";
   }
 

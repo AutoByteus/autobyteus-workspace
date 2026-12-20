@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { ProviderClient } from './provider-client.js';
 import { BaseLLM, type LLMInvocationOptions } from '../base.js';
 import { LLMModel } from '../models.js';
 import { LLMProvider } from '../providers.js';
@@ -265,29 +266,21 @@ const splitClaudeContentBlocks = (blocks: ContentBlock[] | null | undefined): { 
 };
 
 export class AnthropicLLM extends BaseLLM {
-  private clientPromise: Promise<Anthropic> | null = null;
-  private readonly apiKeyResolver: ProviderApiKeyResolver;
-  private readonly endpoint: LLMEndpoint | undefined;
+  protected override readonly providerClient: ProviderClient<Anthropic>;
   protected _renderer: BasePromptRenderer;
 
   constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
     super(model, config);
-    this.apiKeyResolver = resolveProviderApiKeyResolver(apiKeyResolver);
-    this.endpoint = endpoint;
-    this._renderer = new AnthropicPromptRenderer();
-  }
-
-  private getClient(): Promise<Anthropic> {
-    this.clientPromise ??= this.initializeClient();
-    return this.clientPromise;
-  }
-
-  private async initializeClient(): Promise<Anthropic> {
-    const secret = await this.apiKeyResolver.resolve(LLMProvider.ANTHROPIC);
-    return new Anthropic({
-      apiKey: secret.revealToTrustedConsumer(),
-      ...(this.endpoint ? { baseURL: providerAddressThrough('https://api.anthropic.com', this.endpoint) } : {}),
+    const resolver = resolveProviderApiKeyResolver(apiKeyResolver);
+    const baseURL = endpoint ? providerAddressThrough('https://api.anthropic.com', endpoint) : undefined;
+    this.providerClient = new ProviderClient(resolver, async () => {
+      const key = await resolver.resolve(LLMProvider.ANTHROPIC);
+      return {
+        key, settings: [],
+        create: () => new Anthropic({ apiKey: key.revealToTrustedConsumer(), ...(baseURL ? { baseURL } : {}) }),
+      };
     });
+    this._renderer = new AnthropicPromptRenderer();
   }
 
   /**
@@ -332,7 +325,7 @@ export class AnthropicLLM extends BaseLLM {
     try {
       const requestOptions = { ...(options.signal ? { signal: options.signal } : {}),
         ...(options.retryMode === 'single_attempt' ? { maxRetries: 0 } : {}) };
-      const client = await this.getClient();
+      const client = await this.providerClient.get();
       const response = await client.messages.create(params, requestOptions as any);
       
       let content = '';
@@ -354,7 +347,7 @@ export class AnthropicLLM extends BaseLLM {
           : null,
       });
     } catch (e) {
-      throw new Error(`Error in Anthropic API: ${e}`);
+      throw new Error(`Error in Anthropic API: ${e}`, { cause: e });
     }
   }
 
@@ -371,7 +364,7 @@ export class AnthropicLLM extends BaseLLM {
     try {
       const requestOptions = { ...(options.signal ? { signal: options.signal } : {}),
         ...(options.retryMode === 'single_attempt' ? { maxRetries: 0 } : {}) };
-      const client = await this.getClient();
+      const client = await this.providerClient.get();
       const stream = await client.messages.create(params, requestOptions as any);
       
       const usageAccumulator = createAnthropicUsageAccumulator();
@@ -426,7 +419,7 @@ export class AnthropicLLM extends BaseLLM {
         throw new Error('Anthropic stream ended before message_stop.');
       }
     } catch (e) {
-      throw new Error(`Error in Anthropic streaming: ${e}`);
+      throw new Error(`Error in Anthropic streaming: ${e}`, { cause: e });
     }
   }
 }

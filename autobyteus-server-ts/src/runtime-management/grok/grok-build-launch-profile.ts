@@ -95,11 +95,11 @@ export const normalizeGrokBuildModels = (modelState: unknown): ModelInfo[] => {
   return models;
 };
 
-/** The node's own xAI credentials, which a relayed Grok never sees. */
+/** The node's own xAI credentials, which a Grok that calls through the relay never sees. */
 const GROK_OWN_CREDENTIAL_ENV = ["XAI_API_KEY", "GROK_API_KEY", "GROK_AUTH_PROVIDER_ACCESS_TOKEN", "GROK_XAI_API_BASE_URL"] as const;
 
 /**
- * On a relayed node: xAI's address is the relay (`GROK_XAI_API_BASE_URL`, P-7) and the pass travels in the variable of
+ * With an API key, and on a relayed node: xAI's address is the relay (`GROK_XAI_API_BASE_URL`, P-7) and the pass travels in the variable of
  * the relay credential kind: `XAI_API_KEY` (API key) or `GROK_AUTH_PROVIDER_ACCESS_TOKEN` (login token, U-2).
  */
 const grokRelayEnvironment = (relay: AcpRelayAccess | null): NodeJS.ProcessEnv => {
@@ -114,7 +114,7 @@ const grokRelayEnvironment = (relay: AcpRelayAccess | null): NodeJS.ProcessEnv =
 
 /**
  * One Grok process: model and effort as arguments (both absent for discovery), the server environment (with the relay
- * on a relayed node) plus the switches, and workspace trust for a run.
+ * when Grok calls through it) plus the switches, and workspace trust for a run.
  */
 const grokLaunch = (
   model: string | null,
@@ -134,12 +134,12 @@ const grokLaunch = (
 });
 
 /**
- * Grok keeps the instructions it got at `session/new` (`_meta.rules`) and calls its provider itself, or, on a relayed
- * node, through the xAI relay.
+ * Grok keeps the instructions it got at `session/new` (`_meta.rules`) and calls its provider on its own
+ * sign-in or through the xAI relay.
  */
 export const grokBuildLaunchProfile: AcpAgentLaunchProfile = Object.freeze({
   agentLabel: GROK_BUILD_AGENT_LABEL,
-  relay: Object.freeze({ relayId: "xai", runtimeKind: "grok_build", use: "whenRelayed" }),
+  relay: Object.freeze({ runtimeKind: "grok_build", hasOwnSignIn: true }),
   command: grokBuildCommand,
   runLaunch: async (request: AcpRunLaunchRequest) => grokLaunch(request.model, request.reasoningEffort, true, request.relayAccess),
   discoveryLaunch: async (request: AcpDiscoveryLaunchRequest) => grokLaunch(null, null, false, request.nodeRelayAccess),

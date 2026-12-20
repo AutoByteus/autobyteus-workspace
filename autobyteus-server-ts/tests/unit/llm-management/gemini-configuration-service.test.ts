@@ -8,9 +8,6 @@ const vaultHarness = vi.hoisted(() => {
   return {
     configured,
     getHealth: vi.fn(async () => ({ state: 'READY' as const })),
-    saveForConsumer: vi.fn(async ({ consumer, value }) => {
-      configured.set(consumer.credentialSlot, value.revealToTrustedConsumer());
-    }),
     getStatusForConsumer: vi.fn(async (consumer) =>
       configured.has(consumer.credentialSlot) ? 'CONFIGURED' : 'MISSING'),
   };
@@ -20,7 +17,6 @@ vi.mock('../../../src/secret-management/secret-vault-runtime.js', () => ({
   getSecretVaultRuntime: () => ({
     getHealth: vaultHarness.getHealth,
     requireService: () => ({
-      saveForConsumer: vaultHarness.saveForConsumer,
       getStatusForConsumer: vaultHarness.getStatusForConsumer,
     }),
   }),
@@ -69,17 +65,10 @@ describe('GeminiConfigurationService explicit mode commands', () => {
     });
   });
 
-  it('saves options independently and activates only through an explicit command', async () => {
-    await service.saveOptionConfiguration({
-      option: 'AI_STUDIO',
-      apiKey: 'synthetic-ai-studio-key',
-    }, false);
-    await service.saveOptionConfiguration({
-      option: 'VERTEX_EXPRESS',
-      apiKey: 'synthetic-vertex-express-key',
-    }, false);
-    await service.saveOptionConfiguration({
-      option: 'VERTEX_PROJECT',
+  it('saves a project independently of the two keyrings and activates through an explicit command', async () => {
+    vaultHarness.configured.set('geminiAiStudioApiKey', 'synthetic');
+    vaultHarness.configured.set('geminiVertexExpressApiKey', 'synthetic');
+    await service.saveVertexProject({
       project: 'synthetic-project',
       location: 'global',
     }, false);
@@ -106,18 +95,14 @@ describe('GeminiConfigurationService explicit mode commands', () => {
     });
   });
 
-  it('keeps active mode unchanged when its configuration is replaced', async () => {
-    await service.saveOptionConfiguration({
-      option: 'AI_STUDIO',
-      apiKey: 'synthetic-first',
-    }, true);
-    await service.saveOptionConfiguration({
-      option: 'AI_STUDIO',
-      apiKey: 'synthetic-replacement',
-    }, false);
-
+  it('uses the first key mode without overriding a later explicit choice', async () => {
+    vaultHarness.configured.set('geminiAiStudioApiKey', 'synthetic');
+    await service.activateWhenNoneChosen('AI_STUDIO');
     expect((await service.getSetupStatus()).activeMode).toBe('AI_STUDIO');
-    expect(vaultHarness.configured.get('geminiAiStudioApiKey')).toBe('synthetic-replacement');
+    vaultHarness.configured.set('geminiVertexExpressApiKey', 'synthetic');
+    await service.activateOption('VERTEX_EXPRESS');
+    await service.activateWhenNoneChosen('AI_STUDIO');
+    expect((await service.getSetupStatus()).activeMode).toBe('VERTEX_EXPRESS');
   });
 
   it('rejects activating an incomplete option without persisting a selector', async () => {
@@ -126,20 +111,14 @@ describe('GeminiConfigurationService explicit mode commands', () => {
     expect(appConfigProvider.config.get('GEMINI_SETUP_MODE')).toBeUndefined();
   });
 
-  it('returns a truthful partial result when save succeeds but activation fails', async () => {
+  it('reports an activation failure without hiding the saved project', async () => {
     const originalSet = appConfigProvider.config.set.bind(appConfigProvider.config);
     vi.spyOn(appConfigProvider.config, 'set').mockImplementation((key, value) => {
       if (key === 'GEMINI_SETUP_MODE') throw new Error('SYNTHETIC_MODE_WRITE_FAILURE');
       originalSet(key, value);
     });
-
-    await expect(service.saveOptionConfiguration({
-      option: 'AI_STUDIO',
-      apiKey: 'synthetic-saved-key',
-    }, true)).resolves.toMatchObject({
-      aiStudioStatus: 'CONFIGURED',
-      activeMode: null,
-    });
+    await expect(service.saveVertexProject({ project: 'synthetic', location: 'global' }, true))
+      .rejects.toThrow('SYNTHETIC_MODE_WRITE_FAILURE');
+    expect(await service.getSetupStatus()).toMatchObject({ vertexProjectStatus: 'CONFIGURED', activeMode: null });
   });
-
 });

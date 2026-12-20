@@ -2,6 +2,7 @@ import { AgentRunEventType, type AgentRunEvent } from "../../../domain/agent-run
 import { USAGE_LIMIT_ERROR_KIND } from "../../../domain/agent-run-error-kind.js";
 import { resolveAgentRunErrorEvidence } from "../../../domain/agent-run-error-evidence.js";
 import { resolveAgentRunEventTurnId } from "../../../domain/agent-run-event-turn-id.js";
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { TurnFailedPayload } from "../../../domain/turn-failure-payload.js";
 
 /** As many turns as the usage-limit detector remembers per run (`HANDLED_TURNS_PER_RUN`). */
@@ -24,6 +25,8 @@ export type FailureObservation = Readonly<{
   turnEnded(turnId: string): boolean;
   /** The launch the run's turns run on now. */
   launch: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
+  /** Why the run has no usable key now, or `null`. */
+  keyProblem(): KeyProblem | null;
 }>;
 
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
@@ -100,6 +103,7 @@ export class AgentTurnFailures {
   private fail(turnId: string, error: FailureError, input: FailureObservation): ObservedFailure[] {
     if (this.failed.has(turnId)) return this.classify(turnId, error.errorKind);
     if (input.turnEnded(turnId)) return [];
+    const keyProblem = input.keyProblem();
     const failure: TurnFailedPayload = {
       turn_id: turnId,
       code: error.code,
@@ -107,6 +111,7 @@ export class AgentTurnFailures {
       error_kind: error.errorKind,
       runtime_kind: input.launch.runtimeKind,
       llm_model_identifier: input.launch.llmModelIdentifier,
+      ...(keyProblem ? { key_problem: keyProblem } : {}),
     };
     remember(this.failed, turnId, failure);
     return [{ failure, classification: false }];

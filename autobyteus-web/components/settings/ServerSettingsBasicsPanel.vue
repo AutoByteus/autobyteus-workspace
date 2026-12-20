@@ -10,7 +10,6 @@
       <LiveResponseStreamingCard />
       <ShowInternalAgentsCard />
       <FeaturedCatalogItemsCard />
-      <WebSearchConfigurationCard @notify="showNotification" />
       <CompactionConfigCard />
       <UpdateChecksCard class="xl:col-span-2" />
     </div>
@@ -38,7 +37,6 @@ import ServerSettingsEndpointCards from '~/components/settings/ServerSettingsEnd
 import UpdateChecksCard from '~/components/settings/UpdateChecksCard.vue'
 import LiveResponseStreamingCard from '~/components/settings/LiveResponseStreamingCard.vue'
 import ShowInternalAgentsCard from '~/components/settings/ShowInternalAgentsCard.vue'
-import WebSearchConfigurationCard from '~/components/settings/WebSearchConfigurationCard.vue'
 
 type NotificationType = 'success' | 'error'
 type NotificationPayload = { type: NotificationType; message: string }

@@ -10,7 +10,8 @@ import {
   type CodexClientThreadRouter,
 } from "./codex-client-thread-router.js";
 import { resolveThreadId } from "./codex-thread-id-resolver.js";
-import { isMissingCodexThread } from "./codex-missing-thread.js";
+import { isUnresumableCodexThread } from "./codex-unresumable-thread.js";
+import { assertCodexConversationProvider, codexProviderRequestFields } from "./codex-relay-provider.js";
 import { SavedRuntimeSessionMissingError } from "../../../errors.js";
 import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
 import { createCodexThreadStartupGate } from "./codex-thread-startup-gate.js";
@@ -67,8 +68,8 @@ export class CodexThreadManager {
    * tool list), on the run's existing preparation: the same client, lease, skills and thread
    * object. Only with no active turn.
    *
-   * - With a conversation: `thread/unsubscribe`, then `thread/resume` of the same thread ID; the
-   *   router binding and listeners are kept.
+   * - With a conversation: it is resumed under the same thread ID; the router binding and listeners
+   *   are kept.
    * - Without one (no rollout to resume): `thread/unsubscribe`, then `thread/start`; the run takes
    *   the new thread ID, which the router reads from the run context.
    */
@@ -84,7 +85,6 @@ export class CodexThreadManager {
     if (!threadId) throw new Error("Codex thread has no thread ID to reopen.");
     const config = runtimeContext.codexThreadConfig;
     config.appServerConfig = appServerConfig;
-    await thread.client.request<unknown>("thread/unsubscribe", { threadId });
     if (runtimeContext.hasConversationHistory) {
       const resumedThreadId = await this.resumeRemoteThread(thread.client, threadId, config);
       if (resumedThreadId !== threadId) {
@@ -92,6 +92,7 @@ export class CodexThreadManager {
       }
       return;
     }
+    await thread.client.request<unknown>("thread/unsubscribe", { threadId });
     const startedThreadId = await this.startRemoteThread(thread.client, config);
     if (!startedThreadId) throw new Error("Codex thread id was not returned by app server.");
     runtimeContext.threadId = startedThreadId;
@@ -170,22 +171,26 @@ export class CodexThreadManager {
     try {
     const client = await owner.lease.acquire();
     assertCurrent();
-    const thread = new CodexThread({ runContext, client, startup: createCodexThreadStartupGate() });
+    const thread = new CodexThread({
+      runContext, client, startup: createCodexThreadStartupGate(),
+      // The session belongs to the refused key: the next message starts the runtime again, with the key in use then.
+      onKeyRefused: (refusedThread) => this.endRuntime(refusedThread),
+    });
     owner.thread = thread;
     this.threads.set(runContext.runId, thread);
     const unbind = this.clientThreadRouter.registerThread({
       client: thread.client,
       thread,
       onThreadClientClosed: (closedThread) => {
-        this.handleUnexpectedThreadClosure(closedThread);
+        this.endRuntime(closedThread);
       },
     });
     thread.addUnbindHandler(unbind);
       const suppliedAt = Date.now() / 1000;
       const threadId = resumeThreadId
         ? await this.resumeRemoteThread(client, resumeThreadId, config).catch((error: unknown) => {
-            // A lost runtime session (autobyteus-599, PRB-003): Codex's own answer for this exact thread, nothing else.
-            if (isMissingCodexThread(error, resumeThreadId)) {
+            // A conversation that is lost (autobyteus-599, PRB-003) or belongs to another account (DEC-039).
+            if (isUnresumableCodexThread(error, resumeThreadId)) {
               throw new SavedRuntimeSessionMissingError(RuntimeKind.CODEX_APP_SERVER, resumeThreadId, { cause: error });
             }
             throw error;
@@ -238,12 +243,11 @@ export class CodexThreadManager {
   ): Promise<string | null> {
     const response = await client.request<unknown>("thread/start", {
       model: config.model,
-      modelProvider: null,
       serviceTier: config.serviceTier,
       cwd: config.workingDirectory,
       approvalPolicy: config.approvalPolicy,
       sandbox: config.sandbox,
-      config: config.appServerConfig ?? null,
+      ...codexProviderRequestFields(config.provider, config.appServerConfig ?? null),
       baseInstructions: config.baseInstructions,
       developerInstructions: config.developerInstructions,
       personality: null,
@@ -255,22 +259,27 @@ export class CodexThreadManager {
     return resolveThreadId(response);
   }
 
+  /**
+   * Codex looks at a conversation's provider, pass and config only when it loads the conversation, and keeps it loaded
+   * while its app-server runs for another run. So each resume unsubscribes first (`notLoaded` is a good answer), and
+   * the provider in the answer is checked before any turn.
+   */
   private async resumeRemoteThread(
     client: CodexAppServerClient,
     threadId: string,
     config: CodexThreadConfig,
   ): Promise<string | null> {
+    await client.request<unknown>("thread/unsubscribe", { threadId });
     const response = await client.request<unknown>("thread/resume", {
       threadId,
       history: null,
       path: null,
       model: config.model,
-      modelProvider: null,
       serviceTier: config.serviceTier,
       cwd: config.workingDirectory,
       approvalPolicy: config.approvalPolicy,
       sandbox: config.sandbox,
-      config: config.appServerConfig ?? null,
+      ...codexProviderRequestFields(config.provider, config.appServerConfig ?? null),
       baseInstructions: config.baseInstructions,
       developerInstructions: config.developerInstructions,
       personality: null,
@@ -278,10 +287,12 @@ export class CodexThreadManager {
       experimentalRawEvents: true,
       persistExtendedHistory: true,
     });
+    assertCodexConversationProvider(config.provider, response);
     return resolveThreadId(response);
   }
 
-  private handleUnexpectedThreadClosure(thread: CodexThread): void {
+  /** Ends the runtime of a run that did not ask for it (its app-server closed, its key was refused); the run is restored at its next input. */
+  private endRuntime(thread: CodexThread): void {
     const owner = this.preparations.get(thread.runId);
     if (owner?.thread !== thread) return;
     void this.releasePreparation(owner.context).catch((error) => console.warn("CODEX_THREAD_RELEASE_FAILED", error));

@@ -5,24 +5,17 @@ import {
   Mutation,
   ObjectType,
   Query,
-  registerEnumType,
   Resolver,
 } from 'type-graphql';
 import { GraphQLError } from 'graphql';
+import { OpenAICompatibleEndpointProbeError } from 'autobyteus-ts';
 import { runtimeKindFromString } from '../../../runtime-management/runtime-kind-enum.js';
 import {
   getLlmProviderService,
   type LlmProviderService,
   type GeminiConfigurationCommandResult,
-  QWEN_CONFIGURATION_REPAIR_REQUIRED,
-  QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED,
-  QwenConfigurationError,
 } from '../../../llm-management/llm-providers/services/llm-provider-service.js';
-import type {
-  ProviderCredentialSetting,
-  QwenConfigurationCommandResult,
-  QwenSetupStatus,
-} from '../../../llm-management/llm-providers/domain/models.js';
+import type { ProviderCredentialSetting } from '../../../llm-management/llm-providers/domain/models.js';
 import type {
   GeminiConfigurationOption,
   GeminiConfigurationState,
@@ -75,24 +68,6 @@ class CustomProviderInputObject {
   @Field(() => String) apiKey!: string;
 }
 
-enum QwenEndpointSourceGraphql {
-  DEFAULT = 'DEFAULT',
-  CONFIGURED = 'CONFIGURED',
-}
-registerEnumType(QwenEndpointSourceGraphql, { name: 'QwenEndpointSource' });
-
-@ObjectType('QwenSetupStatus')
-class QwenSetupStatusObject {
-  @Field(() => String) effectiveBaseUrl!: string;
-  @Field(() => QwenEndpointSourceGraphql) endpointSource!: QwenEndpointSourceGraphql;
-}
-
-@ObjectType('QwenConfigurationCommandResult')
-class QwenConfigurationCommandResultObject {
-  @Field(() => QwenSetupStatusObject) setup!: QwenSetupStatusObject;
-  @Field(() => ProviderCredentialSettingObject) credentialSetting!: ProviderCredentialSettingObject;
-}
-
 @ObjectType('GeminiConfigurationCommandResult')
 class GeminiConfigurationCommandResultObject {
   @Field(() => GeminiSetupStateObject) setup!: GeminiSetupStateObject;
@@ -103,12 +78,6 @@ class GeminiConfigurationCommandResultObject {
 class DeleteCustomProviderResultObject {
   @Field(() => String) providerId!: string;
   @Field(() => Boolean) deleted!: boolean;
-}
-
-@InputType('QwenConfigurationInput')
-class QwenConfigurationInputObject {
-  @Field(() => String) baseUrl!: string;
-  @Field(() => String) apiKey!: string;
 }
 
 const configuredBoolean = (state: GeminiConfigurationState): boolean | null =>
@@ -127,34 +96,16 @@ const mapCredentialSetting = (
   provider: mapProviderDescriptor(setting.provider),
   apiKeyConfigured: setting.apiKeyConfigured,
 });
-const mapQwenSetupStatus = (status: QwenSetupStatus): QwenSetupStatusObject => ({
-  effectiveBaseUrl: status.effectiveBaseUrl,
-  endpointSource: status.endpointSource as QwenEndpointSourceGraphql,
-});
-const mapQwenCommandResult = (
-  result: QwenConfigurationCommandResult,
-): QwenConfigurationCommandResultObject => ({
-  setup: mapQwenSetupStatus(result.setup),
-  credentialSetting: mapCredentialSetting(result.credentialSetting),
-});
 const mapGeminiCommandResult = (
   result: GeminiConfigurationCommandResult,
 ): GeminiConfigurationCommandResultObject => ({
   setup: mapGeminiSetup(result.setup),
   credentialSetting: mapCredentialSetting(result.credentialSetting),
 });
-const throwSanitizedQwenConfigurationError = (error: unknown): never => {
-  if (!(error instanceof QwenConfigurationError)) throw error;
-  const repairRequired = error.code === QWEN_CONFIGURATION_REPAIR_REQUIRED;
-  throw new GraphQLError(
-    repairRequired
-      ? 'Qwen configuration needs repair. Save a valid Base URL and API key again before using Qwen.'
-      : 'Could not save Qwen configuration. Your previous configuration is still active.',
-    { extensions: { code: repairRequired
-      ? QWEN_CONFIGURATION_REPAIR_REQUIRED
-      : QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED } },
-  );
-};
+/** The page has its own text for each reason. */
+const refusedCustomProviderKey = (error: unknown): unknown => error instanceof OpenAICompatibleEndpointProbeError
+  ? new GraphQLError(error.message, { extensions: { code: `CUSTOM_PROVIDER_${error.reason}` } })
+  : error;
 
 @Resolver()
 export class LlmProviderResolver {
@@ -196,11 +147,6 @@ export class LlmProviderResolver {
     return mapGeminiSetup(await this.llmProviderService.getGeminiConfigurationStatus());
   }
 
-  @Query(() => QwenSetupStatusObject)
-  async qwenSetupStatus(): Promise<QwenSetupStatusObject> {
-    return mapQwenSetupStatus(await this.llmProviderService.getQwenSetupStatus());
-  }
-
   @Mutation(() => ProviderModelCatalogSnapshotObject)
   async ensureProviderModelCatalog(
     @Arg('providerId', () => String) providerId: string,
@@ -221,25 +167,6 @@ export class LlmProviderResolver {
     );
   }
 
-  @Mutation(() => ProviderCredentialSettingObject)
-  async saveProviderApiKey(
-    @Arg('providerId', () => String) providerId: string,
-    @Arg('apiKey', () => String) apiKey: string,
-  ): Promise<ProviderCredentialSettingObject> {
-    return mapCredentialSetting(await this.llmProviderService.setProviderApiKey(providerId, apiKey));
-  }
-
-  @Mutation(() => QwenConfigurationCommandResultObject)
-  async saveQwenConfiguration(
-    @Arg('input', () => QwenConfigurationInputObject) input: QwenConfigurationInputObject,
-  ): Promise<QwenConfigurationCommandResultObject> {
-    try {
-      return mapQwenCommandResult(await this.llmProviderService.saveQwenConfiguration(input));
-    } catch (error) {
-      return throwSanitizedQwenConfigurationError(error);
-    }
-  }
-
   @Mutation(() => CustomProviderProbeResultObject)
   async probeCustomProvider(
     @Arg('input', () => CustomProviderInputObject) input: CustomProviderInputObject,
@@ -254,6 +181,19 @@ export class LlmProviderResolver {
     return mapCredentialSetting(await this.llmProviderService.createCustomProvider(input));
   }
 
+  /** Asks the provider with the new key first; a refused key changes nothing. */
+  @Mutation(() => ProviderCredentialSettingObject)
+  async replaceCustomProviderKey(
+    @Arg('providerId', () => String) providerId: string,
+    @Arg('apiKey', () => String) apiKey: string,
+  ): Promise<ProviderCredentialSettingObject> {
+    try {
+      return mapCredentialSetting(await this.llmProviderService.replaceCustomProviderKey(providerId, apiKey));
+    } catch (error) {
+      throw refusedCustomProviderKey(error);
+    }
+  }
+
   @Mutation(() => DeleteCustomProviderResultObject)
   async deleteCustomProvider(
     @Arg('providerId', () => String) providerId: string,
@@ -262,33 +202,13 @@ export class LlmProviderResolver {
   }
 
   @Mutation(() => GeminiConfigurationCommandResultObject)
-  async saveGeminiAiStudio(
-    @Arg('apiKey', () => String) apiKey: string,
-    @Arg('activateAfterSave', () => Boolean) activateAfterSave: boolean,
-  ): Promise<GeminiConfigurationCommandResultObject> {
-    return mapGeminiCommandResult(await this.llmProviderService.saveGeminiOptionConfiguration(
-      { option: 'AI_STUDIO', apiKey }, activateAfterSave,
-    ));
-  }
-
-  @Mutation(() => GeminiConfigurationCommandResultObject)
-  async saveGeminiVertexExpress(
-    @Arg('apiKey', () => String) apiKey: string,
-    @Arg('activateAfterSave', () => Boolean) activateAfterSave: boolean,
-  ): Promise<GeminiConfigurationCommandResultObject> {
-    return mapGeminiCommandResult(await this.llmProviderService.saveGeminiOptionConfiguration(
-      { option: 'VERTEX_EXPRESS', apiKey }, activateAfterSave,
-    ));
-  }
-
-  @Mutation(() => GeminiConfigurationCommandResultObject)
   async saveGeminiVertexProject(
     @Arg('project', () => String) project: string,
     @Arg('location', () => String) location: string,
     @Arg('activateAfterSave', () => Boolean) activateAfterSave: boolean,
   ): Promise<GeminiConfigurationCommandResultObject> {
-    return mapGeminiCommandResult(await this.llmProviderService.saveGeminiOptionConfiguration(
-      { option: 'VERTEX_PROJECT', project, location }, activateAfterSave,
+    return mapGeminiCommandResult(await this.llmProviderService.saveGeminiVertexProject(
+      { project, location }, activateAfterSave,
     ));
   }
 

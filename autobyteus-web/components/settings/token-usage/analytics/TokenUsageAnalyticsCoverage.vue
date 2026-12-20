@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-wrap items-start gap-3 rounded-2xl border bg-white px-4 py-3 text-sm shadow-sm" :class="coverageBorder" aria-live="polite">
+  <div class="flex flex-wrap items-start gap-3 rounded-2xl border bg-white px-4 py-3 text-sm" :class="coverageBorder" aria-live="polite">
     <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" :class="dotClass" aria-hidden="true"></span>
     <div class="min-w-0 flex-1">
       <p class="font-semibold text-slate-900">{{ coverageTitle }}</p>

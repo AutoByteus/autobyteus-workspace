@@ -12,7 +12,6 @@ const setPreference = vi.fn(async (mode: LocalePreferenceMode) => {
 });
 
 const translations: Record<string, string> = {
-  'settings.language.eyebrow': 'Language',
   'settings.language.title': 'App language',
   'settings.language.description': 'Choose how product-owned UI text is shown throughout AutoByteus.',
   'settings.language.fieldLabel': 'Display language',
@@ -49,7 +48,6 @@ describe('LanguageSettingsManager', () => {
       },
     });
 
-    expect(wrapper.text()).toContain('Language');
     expect(wrapper.text()).toContain('App language');
     expect(wrapper.findAll('option').map((option) => option.text())).toEqual([
       'System Default',

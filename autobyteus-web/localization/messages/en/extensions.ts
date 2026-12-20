@@ -5,7 +5,6 @@ const extensionsMessages = {
   'extensions.computerEngine.name': 'Computer Engine',
   'extensions.computerEngine.summary': 'Runs computers for you and your agents.',
   'extensions.computerEngine.notAvailableYet': 'The Computer Engine is not available for this computer yet.',
-  'extensions.page.eyebrow': 'Extensions',
   'extensions.page.networkProviders': 'Network providers',
   'extensions.page.lead': 'Extensions add capabilities to a node. AutoByteus offers only extensions it has signed, and each one says what it needs before you install it.',
   'extensions.page.nodeLine': 'Extensions of',

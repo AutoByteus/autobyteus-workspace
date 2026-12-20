@@ -134,6 +134,7 @@ export type SwitchProposalPayload = ReturnType<typeof import('@autobyteus/agent-
 
 /** A turn ended with an error and without an answer (autobyteus-83): one per failed turn, before the event that ends it. */
 export interface TurnFailedPayload extends ServerTimed {
+  key_problem?: import('~/types/segments').TurnKeyProblem;
   turn_id: string;
   code: string;
   message: string;

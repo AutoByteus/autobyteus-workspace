@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-0 flex-1 overflow-auto bg-slate-50">
-    <div class="mx-auto flex max-w-[1600px] flex-col gap-4 p-4 sm:p-5 lg:p-6">
+  <div class="min-h-0 flex-1 overflow-auto">
+    <div class="flex flex-col gap-4 pb-6 pt-5 md:pb-8" :class="pageSides">
       <TokenUsageAnalyticsControls v-model:metric="metric" />
       <div class="sr-only" aria-live="polite">{{ liveStatus }}</div>
 
@@ -13,7 +13,7 @@
 
       <div v-else-if="store.error" class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-rose-900" role="alert">
         <p class="font-semibold">{{ displayError }}</p>
-        <button class="mt-3 rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2" @click="retry">
+        <button class="mt-3" :class="secondaryButton" @click="retry">
           {{ t('settings.components.settings.TokenUsageAnalytics.retry') }}
         </button>
       </div>
@@ -21,13 +21,13 @@
       <template v-else-if="store.result">
         <template v-if="store.result.coverage.status === 'UNAVAILABLE'">
           <TokenUsageAnalyticsCoverage :result="store.result" />
-          <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-600 shadow-sm">
+          <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-600">
             {{ t('settings.components.settings.TokenUsageAnalytics.unavailableEmpty') }}
           </div>
         </template>
         <template v-else-if="store.result.selectedAggregate.usageReportCount === 0">
           <TokenUsageAnalyticsCoverage :result="store.result" />
-          <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center">
             <p class="font-semibold text-slate-900">{{ t('settings.components.settings.TokenUsageAnalytics.noTrackedUsage') }}</p>
             <p class="mt-1 text-sm text-slate-500">{{ t('settings.components.settings.TokenUsageAnalytics.widenOrClear') }}</p>
           </div>
@@ -52,6 +52,7 @@ import TokenUsageAnalyticsCoverage from './TokenUsageAnalyticsCoverage.vue';
 import TokenUsageAnalyticsSummaryCards from './TokenUsageAnalyticsSummaryCards.vue';
 import TokenUsageBreakdown from './TokenUsageBreakdown.vue';
 import TokenUsageTrendChart from './TokenUsageTrendChart.vue';
+import { pageSides, secondaryButton } from '~/components/settings/settingsStyles';
 
 const { t } = useLocalization();
 const store = useTokenUsageAnalyticsStore();

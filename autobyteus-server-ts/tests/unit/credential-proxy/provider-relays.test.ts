@@ -1,3 +1,5 @@
+import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
+import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
 import { Readable } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 import { RunPassRegistry } from "../../../src/credential-proxy/run-pass-registry.js";
@@ -31,10 +33,12 @@ describe("run passes with a provider relay grant", () => {
     expect(passes.grantProviderRelay(RUN, "anthropic", "loginToken")).toBe(pass);
     expect(passes.lookup(pass)?.providerRelays).toEqual(new Map([["deepseek", "apiKey"], ["anthropic", "loginToken"]]));
 
-    const revocation = new RegistryRunPassRevocation(passes);
+    const release = vi.fn();
+    const revocation = new RegistryRunPassRevocation(passes, { release });
     revocation.revokeForRun("run-1");
     revocation.revokeForRun("run-1");
     expect(passes.lookup(pass)).toBeNull();
+    expect(release).toHaveBeenCalledWith("run-1");
   });
 
   it("issues an integration-only pass without a relay", () => {
@@ -82,24 +86,46 @@ describe("provider relay access", () => {
     relays: new Set(["anthropic", "openai", "deepseek"]),
     loginTokenRuntimes: new Set(["claude_agent_sdk" as const]),
   };
-  const accessWith = (status: "CONFIGURED" | "MISSING", relayed: RelayedNodeSettings | null = null) => {
+  const accessWith = (status: "CONFIGURED" | "MISSING", relayed: RelayedNodeSettings | null = null, useKey = false) => {
     const passes = new RunPassRegistry();
-    const management = { getStatusForConsumer: vi.fn(async () => status) };
+    const keyring = "provider.deepseek.api-key";
+    const keyProblem = { problem: "NO_KEY_IN_USE", keyring, label: null, vault: null } as const;
+    const management = { describeKey: vi.fn(async () => status === "MISSING" ? { problem: keyProblem } : { label: "Work" }) };
+    const keyFor = vi.fn(async () => {
+      if (status === "MISSING") throw new SecretVaultError("NOT_FOUND", false, "NO_KEY_IN_USE", { keyProblem });
+      return { keyring, keyId: "test-id", label: "Work", value: SecretValue.fromString("synthetic"), vault: null };
+    });
     const access = new DefaultProviderRelayAccess({
       relayed, relays: new ProviderRelays(), passes, observers: new ProviderCallObservers(),
-      management: () => management as never, proxyBaseUrl: () => "http://127.0.0.1:5000",
+      management: () => management, runKeys: { keyFor }, proxyBaseUrl: () => "http://127.0.0.1:5000",
+      authChoice: () => useKey ? "api-key" : "sign-in",
     });
-    return { access, passes, management };
+    return { access, passes, management, keyFor };
   };
 
+  it.each([
+    ["codex_app_server", "openai"], ["claude_agent_sdk", "anthropic"],
+    ["antigravity_cli", "gemini"], ["grok_build", "xai"],
+  ] as const)("uses the run's pass for %s with API key and a distinct pass for discovery", async (runtime, relay) => {
+    const { access, passes } = accessWith("CONFIGURED", null, true);
+    expect(await access.authOf(runtime)).toMatchObject({ choice: "api-key", keyLabel: "Work", keyProblem: null });
+    expect(access.routeFor(runtime)).toEqual({ kind: "relay", relayId: relay, relayCredentialKind: "apiKey" });
+    const run = await access.prepareForRun(RUN, relay, runtime);
+    const discovery = access.prepareForNode(relay, runtime);
+    expect(discovery.pass).not.toBe(run.pass);
+    expect(passes.lookup(discovery.pass)?.kind).toBe("node");
+    expect(passes.lookup(run.pass)).toMatchObject({ kind: "run", runId: RUN.runId });
+    expect(run.keyId).toBe("test-id");
+  });
+
   it("grants the relay on the run's pass and gives its base URL without the pass", async () => {
-    const { access, passes, management } = accessWith("CONFIGURED");
+    const { access, passes, keyFor } = accessWith("CONFIGURED");
     const granted = await access.prepareForRun(RUN, "deepseek", "deepseek_harness");
     expect(granted.baseUrl).toBe("http://127.0.0.1:5000/relay/deepseek");
     expect(granted.relayCredentialKind).toBe("apiKey");
     expect(granted.baseUrl).not.toContain(granted.pass);
     expect(passes.lookup(granted.pass)?.providerRelays.get("deepseek")).toBe("apiKey");
-    expect(management.getStatusForConsumer).toHaveBeenCalledWith({ kind: "providerRelay", relayId: "deepseek", relayCredentialKind: "apiKey" });
+    expect(keyFor).toHaveBeenCalledWith(RUN.runId, { kind: "providerRelay", relayId: "deepseek", relayCredentialKind: "apiKey" });
     expect(access.relayBaseUrl("deepseek")).toBe("http://127.0.0.1:5000/relay/deepseek");
   });
 
@@ -108,7 +134,7 @@ describe("provider relay access", () => {
     const failure = await access.prepareForRun(RUN, "deepseek", "deepseek_harness").catch((error) => error);
     expect(failure).toBeInstanceOf(ProviderRelayKeyMissingError);
     expect((failure as Error).message)
-      .toBe("RELAY_KEY_NOT_SET: The DeepSeek API key is not set in AutoByteus. Save it in Settings → API Keys.");
+      .toContain("No DeepSeek key in use. Key Vault: this node.");
     expect(passes.grantProviderRelay(RUN, "deepseek", "apiKey")).toMatch(/^rp_/);
   });
 
@@ -123,7 +149,7 @@ describe("provider relay access", () => {
     expect(access.routeFor("grok_build")).toEqual({ kind: "direct" });
     expect(access.routeFor("deepseek_harness")).toEqual({ kind: "relay", relayId: "deepseek", relayCredentialKind: "apiKey" });
     expect(access.routeForNativeProvider("ANTHROPIC")).toEqual({ kind: "direct" });
-    expect(() => access.prepareForNode("openai", "codex_app_server")).toThrow("PROVIDER_RELAY_NODE_PASS_UNRELAYED");
+    expect(() => access.prepareForNode("openai", "codex_app_server")).toThrow("RELAY_NOT_LISTED");
   });
 
   it("relayed: the kind per runtime by C1 (AR-003): Claude login token, native Anthropic API key, Grok unavailable", async () => {
@@ -135,15 +161,15 @@ describe("provider relay access", () => {
     expect(access.routeForNativeProvider("ANTHROPIC")).toEqual({ kind: "relay", relayId: "anthropic", relayCredentialKind: "apiKey" });
     expect(access.routeForNativeProvider("GEMINI")).toMatchObject({ kind: "unavailable" });
     expect(access.routeForNativeProvider("OLLAMA")).toEqual({ kind: "direct" });
-    expect(access.statusOf("claude_agent_sdk")).toEqual({ state: "signedIn" });
-    expect(access.statusOf("grok_build")).toMatchObject({ state: "signedOut", detail: expect.stringContaining("xai") });
+    expect(await access.statusOf("claude_agent_sdk")).toEqual({ state: "signedIn" });
+    expect(await access.statusOf("grok_build")).toMatchObject({ state: "signedOut", detail: expect.stringContaining("xai") });
 
     // No local vault check on a relayed node (AR-002): the relay node holds the keys.
     const claude = await access.prepareForRun(RUN, "anthropic", "claude_agent_sdk");
     const native = await access.prepareForRun({ runId: "run-2", agentDefinitionId: "a" }, "anthropic", "autobyteus");
     expect(claude.relayCredentialKind).toBe("loginToken");
     expect(native.relayCredentialKind).toBe("apiKey");
-    expect(management.getStatusForConsumer).not.toHaveBeenCalled();
+    expect(management.describeKey).not.toHaveBeenCalled();
     await expect(access.prepareForRun(RUN, "xai", "grok_build")).rejects.toBeInstanceOf(ProviderRelayUnavailableError);
     await expect(access.prepareForRun(RUN, "gemini", "autobyteus")).rejects.toThrow("RELAY_NOT_LISTED");
 
@@ -151,10 +177,10 @@ describe("provider relay access", () => {
     expect(passes.lookup(node.pass)).toEqual({ kind: "node", providerRelays: new Map([["openai", "apiKey"]]) });
   });
 
-  it("relayed: Codex listed for the login token uses the openai relay's login token, never its API key (autobyteus-19)", () => {
+  it("relayed: Codex listed for the login token uses the openai relay's login token, never its API key (autobyteus-19)", async () => {
     const { access, passes } = accessWith("MISSING", { ...RELAYED, loginTokenRuntimes: new Set(["codex_app_server" as const]) });
     expect(access.routeFor("codex_app_server")).toEqual({ kind: "relay", relayId: "openai", relayCredentialKind: "loginToken" });
-    expect(access.statusOf("codex_app_server")).toEqual({ state: "signedIn" });
+    expect(await access.statusOf("codex_app_server")).toEqual({ state: "signedIn" });
     const node = access.prepareForNode("openai", "codex_app_server");
     expect(node).toMatchObject({ baseUrl: "http://127.0.0.1:5000/relay/openai", relayCredentialKind: "loginToken" });
     expect(passes.lookup(node.pass)).toEqual({ kind: "node", providerRelays: new Map([["openai", "loginToken"]]) });

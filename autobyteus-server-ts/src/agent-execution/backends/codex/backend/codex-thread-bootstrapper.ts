@@ -57,6 +57,9 @@ import type {
 import {
   materializeCodexAgentToolsMcpThreadConfig,
 } from "../agent-tools-mcp/codex-agent-tools-mcp-materializer.js";
+import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
+import { prepareRunProviderRelay } from "../../shared/run-provider-relay.js";
+import { codexConversationProvider, type CodexConversationProvider } from "../thread/codex-relay-provider.js";
 import { composeSharedCarpenterPrompt } from "../../../prompt/carpenter-prompt-composer.js";
 
 const logger = {
@@ -153,6 +156,7 @@ export class CodexThreadBootstrapper {
     clientManager: CodexAppServerClientManager = getCodexAppServerClientManager(),
     private readonly integrationRunAccess: IntegrationRunAccess | null = null,
     private readonly semanticMemory: AgentSemanticMemory = getAgentSemanticMemory(),
+    private readonly providerRelayAccess: ProviderRelayAccess | null = null,
   ) {
     if (!agentToolMcpRunSessions) {
       throw new Error("Codex Agent Tools MCP run-session activator is required.");
@@ -218,8 +222,10 @@ export class CodexThreadBootstrapper {
       globalSemanticMemoryPath: semanticMemory.globalFolder,
     });
     const dynamicToolRegistrations: CodexDynamicToolRegistration[] | null = null;
-    const integrationVariables = (await this.integrationRunAccess?.environmentForRun(
-      { runId: runContext.runId, agentDefinitionId: runContext.config.agentDefinitionId }, process.env)) ?? {};
+    const run = { runId: runContext.runId, agentDefinitionId: runContext.config.agentDefinitionId };
+    const provider = codexConversationProvider(
+      await prepareRunProviderRelay(this.providerRelayAccess, "codex_app_server", run));
+    const integrationVariables = (await this.integrationRunAccess?.environmentForRun(run, process.env)) ?? {};
     guard.assertAccepting();
     const codexThreadConfig = this.buildThreadConfig({
       agentRunConfig: runContext.config,
@@ -235,6 +241,7 @@ export class CodexThreadBootstrapper {
           writableRoots: preparedSemanticMemoryFolders(semanticMemory),
         }),
       },
+      provider,
       dynamicToolRegistrations,
     });
     const skillRequests = await this.skillRequestPlanner.plan({
@@ -271,6 +278,7 @@ export class CodexThreadBootstrapper {
     baseInstructions: string | null;
     developerInstructions: string | null;
     appServerConfig: JsonObject | null;
+    provider: CodexConversationProvider | null;
     dynamicToolRegistrations: CodexDynamicToolRegistration[] | null;
   }): CodexThreadConfig {
     return buildCodexThreadConfig({
@@ -287,6 +295,7 @@ export class CodexThreadBootstrapper {
       baseInstructions: input.baseInstructions,
       developerInstructions: input.developerInstructions,
       appServerConfig: input.appServerConfig,
+      provider: input.provider,
       dynamicTools: buildCodexDynamicToolSpecs(input.dynamicToolRegistrations),
     });
   }

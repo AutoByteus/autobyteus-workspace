@@ -1,3 +1,4 @@
+import { stubProviderClient } from '../../../helpers/stub-provider-client.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   GrokLLM,
@@ -82,7 +83,7 @@ describe('GrokLLM request policy', () => {
           yield { choices: [{ delta: { content: 'streamed' } }] };
         })();
       });
-    (llm as any).clientPromise = Promise.resolve({ chat: { completions: { create } } });
+    (llm as any).providerClient = stubProviderClient({ chat: { completions: { create } } });
 
     await llm.sendUserMessage(new LLMUserMessage({ content: 'Hello' }), kwargs);
     for await (const _chunk of llm.streamUserMessage(

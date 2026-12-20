@@ -1,10 +1,9 @@
 <template>
-  <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-8">
-    <header class="space-y-2">
-      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">{{ t('extensions.page.eyebrow') }}</p>
-      <h2 class="text-3xl font-semibold text-gray-900">{{ t('settings.components.settings.ExtensionsManager.optional_capabilities') }}</h2>
-      <p class="max-w-2xl text-sm leading-6 text-gray-600">{{ t('extensions.page.lead') }}</p>
-      <p v-if="isDesktop" class="flex flex-wrap items-center gap-x-2 pt-1 text-sm text-gray-600" data-testid="extensions-node-line">
+  <div class="flex w-full flex-col gap-6">
+    <header>
+      <h2 :class="pageTitle">{{ t('settings.components.settings.ExtensionsManager.optional_capabilities') }}</h2>
+      <p :class="pageText">{{ t('extensions.page.lead') }}</p>
+      <p v-if="isDesktop" class="flex flex-wrap items-center gap-x-2 pt-3 text-sm text-gray-600" data-testid="extensions-node-line">
         <svg class="h-4 w-4 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="14" height="9" rx="1.5" /><path d="M7 16.5h6M10 13v3.5" stroke-linecap="round" /></svg>
         <span>{{ t('extensions.page.nodeLine') }}</span>
         <span class="font-medium text-gray-900">{{ nodeName }}</span>
@@ -106,6 +105,7 @@ import { PRIVATE_NETWORK_ROLE, type ExtensionItem } from '~/types/extensions';
 import { useNodeAccessStore } from '~/stores/nodeAccessStore';
 import { useNodeStore } from '~/stores/nodeStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import { pageText, pageTitle } from '~/components/settings/settingsStyles';
 
 /** Settings → Extensions: the extensions of this window's node (REQ-001, REQ-011), managed with its owner credential (REQ-005). */
 const { t, resolvedLocale } = useLocalization();

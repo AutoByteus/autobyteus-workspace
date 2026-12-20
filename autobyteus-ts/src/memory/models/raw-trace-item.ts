@@ -1,3 +1,4 @@
+import { readKeyProblem, type KeyProblem } from '../../secrets/key-problem.js';
 import { randomUUID } from 'node:crypto';
 import { readNoticeDetails, type NoticeDetails } from '../../agent/message/present-as-notice-metadata.js';
 import { contextFileReferenceToDict, type ContextFileReference } from '../../agent/message/context-file-reference.js';
@@ -48,6 +49,8 @@ export type RawTraceItemOptions = {
   errorKind?: string | null;
   runtimeKind?: string | null;
   llmModelIdentifier?: string | null;
+  /** Why the failed turn had no usable key, when that is why it failed. */
+  keyProblem?: KeyProblem | null;
 };
 
 /**
@@ -84,6 +87,7 @@ export class RawTraceItem {
   readonly errorKind?: string | null;
   readonly runtimeKind?: string;
   readonly llmModelIdentifier?: string;
+  readonly keyProblem?: KeyProblem;
 
   constructor(options: RawTraceItemOptions) {
     this.id = options.id;
@@ -121,6 +125,7 @@ export class RawTraceItem {
       this.errorKind = normalizeInputKey(options.errorKind) ?? null;
       this.runtimeKind = normalizeInputKey(options.runtimeKind);
       this.llmModelIdentifier = normalizeInputKey(options.llmModelIdentifier);
+      this.keyProblem = options.keyProblem ?? undefined;
     }
   }
 
@@ -159,6 +164,7 @@ export class RawTraceItem {
       data.error_kind = this.errorKind ?? null;
       if (this.runtimeKind) data.runtime_kind = this.runtimeKind;
       if (this.llmModelIdentifier) data.llm_model_identifier = this.llmModelIdentifier;
+      if (this.keyProblem) data.key_problem = this.keyProblem;
     }
 
     return data;
@@ -193,7 +199,8 @@ export class RawTraceItem {
       errorCode: normalizeInputKey(data.error_code),
       errorKind: normalizeInputKey(data.error_kind),
       runtimeKind: normalizeInputKey(data.runtime_kind),
-      llmModelIdentifier: normalizeInputKey(data.llm_model_identifier)
+      llmModelIdentifier: normalizeInputKey(data.llm_model_identifier),
+      keyProblem: readKeyProblem(data.key_problem)
     });
   }
 }

@@ -36,6 +36,7 @@ export function handleTurnFailed(payload: TurnFailedPayload, context: AgentConte
     existing.message = payload.message;
     existing.errorKind = payload.error_kind;
     existing.runtimeKind = payload.runtime_kind;
+    existing.keyProblem = payload.key_problem;
     existing.llmModelIdentifier = payload.llm_model_identifier;
   } else {
     for (let index = aiMessage.segments.length - 1; index >= 0; index -= 1) {
@@ -44,6 +45,7 @@ export function handleTurnFailed(payload: TurnFailedPayload, context: AgentConte
     }
     aiMessage.segments.push({
       type: 'turn_failure', turnId: payload.turn_id, code: payload.code, message: payload.message, errorKind: payload.error_kind,
+      keyProblem: payload.key_problem,
       runtimeKind: payload.runtime_kind, llmModelIdentifier: payload.llm_model_identifier, pending: null, refusal: null, continued: false,
     });
   }

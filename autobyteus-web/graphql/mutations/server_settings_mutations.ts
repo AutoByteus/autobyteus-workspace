@@ -12,20 +12,6 @@ export const DELETE_SERVER_SETTING = gql`
   }
 `
 
-export const SET_SEARCH_CONFIG = gql`
-  mutation SetSearchConfig(
-    $provider: String!
-    $serperApiKey: String
-    $serpapiApiKey: String
-    $vertexAiSearchApiKey: String
-    $vertexAiSearchServingConfig: String
-  ) {
-    setSearchConfig(
-      provider: $provider
-      serperApiKey: $serperApiKey
-      serpapiApiKey: $serpapiApiKey
-      vertexAiSearchApiKey: $vertexAiSearchApiKey
-      vertexAiSearchServingConfig: $vertexAiSearchServingConfig
-    )
-  }
+export const USE_SEARCH_PROVIDER = gql`
+  mutation UseSearchProvider($provider: String!) { useSearchProvider(provider: $provider) }
 `

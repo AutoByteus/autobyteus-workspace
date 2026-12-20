@@ -242,7 +242,7 @@ export class ApplicationConfigurationService {
           issues.push({
             fieldKey: field.key,
             code: "SECRET_UNAVAILABLE",
-            message: `${field.label} cannot be read: the secret vault is not available.`,
+            message: `${field.label} cannot be read: the key vault is not available.`,
           });
         }
         views.push({ field, state: { kind: "SECRET", secretState } });
