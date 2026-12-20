@@ -25,7 +25,7 @@ import type {
 } from "../acp-agent-session-profile.js";
 import { AcpSessionUpdateConverter } from "../events/acp-session-update-converter.js";
 import { AcpPermissionBridge } from "./acp-permission-bridge.js";
-import { AcpTurnPrompts, type AcpAgentStartedPrompt } from "./acp-turn-prompts.js";
+import { AcpTurnPrompts, type AcpPromptSignal } from "./acp-turn-prompts.js";
 import { ModelCallRequestBoundary } from "../../shared/model-call-request-boundary.js";
 import type { ModelCallThroughput } from "../../../domain/model-call-throughput.js";
 
@@ -353,7 +353,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
 
   /**
    * The one opening step of both origins: `prompting`, a fresh call ordinal and call boundary, `TURN_STARTED`, the
-   * idle timer. An input turn then sends its prompt; a provider turn adds its notice to the same batch.
+   * idle timer. An input turn then sends its prompt; a provider turn can add a notice in the same batch or receive it later.
    */
   private openTurn(turnId: string, prompts: AcpTurnPrompts): AgentRunEvent[] {
     this.currentState = "prompting";
@@ -369,7 +369,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   }
 
   /** A provider turn: TURN_STARTED and the notice of what woke the agent. The session allocates its turn id. */
-  private openProviderTurn(prompt: AcpAgentStartedPrompt): AgentRunEvent[] {
+  private openProviderTurn(prompt: AcpPromptSignal): AgentRunEvent[] {
     const events = this.openTurn(randomUUID(), new AcpTurnPrompts(prompt));
     if (prompt.notice) events.push(...this.converter.notice(prompt.notice.content, prompt.notice.senderId));
     return events;
@@ -379,7 +379,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     this.options.emit(this.converter.notice(notice.content, notice.senderId));
   }
 
-  private onPromptRunning(prompt: AcpAgentStartedPrompt, startedByAgent: boolean): void {
+  private onPromptRunning(prompt: AcpPromptSignal, startedByAgent: boolean): void {
     if (this.currentState === "ready") {
       if (startedByAgent) this.options.emit(this.openProviderTurn(prompt));
       return;

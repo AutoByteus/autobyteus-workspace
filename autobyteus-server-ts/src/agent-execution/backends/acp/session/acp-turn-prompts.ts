@@ -1,7 +1,7 @@
 import type { AcpPromptNotice } from "../acp-agent-session-profile.js";
 
-export type AcpAgentStartedPrompt = Readonly<{ promptId: string; notice: AcpPromptNotice | null }>;
-type RunningPrompt = AcpAgentStartedPrompt & { startedByAgent: boolean; ended: boolean };
+export type AcpPromptSignal = Readonly<{ promptId: string; notice: AcpPromptNotice | null }>;
+type RunningPrompt = AcpPromptSignal & { startedByAgent: boolean; ended: boolean };
 
 /**
  * One turn's messages and the agent's prompts that precede them. Starts are FIFO, but an
@@ -13,9 +13,9 @@ export class AcpTurnPrompts {
   private unanswered = 0;
   private readonly waitingToRun = new Set<number>();
   private running: RunningPrompt | null = null;
-  private nextPrompt: AcpAgentStartedPrompt | null = null;
+  private nextPrompt: AcpPromptSignal | null = null;
 
-  constructor(opener?: AcpAgentStartedPrompt) {
+  constructor(opener?: AcpPromptSignal) {
     this.origin = opener ? "provider" : "input";
     if (opener) this.running = { ...opener, startedByAgent: true, ended: false };
   }
@@ -39,7 +39,7 @@ export class AcpTurnPrompts {
   }
 
   /** True only for a newly running prompt of this turn, not repeats or a hand-over. */
-  promptRuns(prompt: AcpAgentStartedPrompt, startedByAgent: boolean): boolean {
+  promptRuns(prompt: AcpPromptSignal, startedByAgent: boolean): boolean {
     const current = this.running;
     if (this.nextPrompt || current?.promptId === prompt.promptId || (current && !current.ended)) return false;
     const first = this.waitingToRun.values().next();
@@ -73,5 +73,5 @@ export class AcpTurnPrompts {
     return this.unanswered === 0 && !(this.running?.startedByAgent && !this.running.ended);
   }
 
-  get next(): AcpAgentStartedPrompt | null { return this.nextPrompt; }
+  get next(): AcpPromptSignal | null { return this.nextPrompt; }
 }

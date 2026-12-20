@@ -58,7 +58,7 @@ export type AcpAgentRunBackendInput = Readonly<{
  * snapshot, and fail/terminate semantics. Session, bridge and converter stay internal.
  *
  * The agent reads its tool list only when a session is opened: after a definition change the
- * next turn start reopens the session (`reopenPending`). The open process is ended first, then a
+ * next input turn start reopens the session (`reopenPending`). The open process is ended first, then a
  * new one restores the same session with the new list and the run's instructions. If that fails the run has no runtime session
  * (it stays active and idle) until the next turn start tries again.
  */
@@ -78,7 +78,7 @@ export class AcpAgentRunBackend implements AgentRunBackend {
   private sink: AcpSessionEventSink;
   /** The Agent Tools names the open session was opened with: what the agent has now. */
   private openedToolNames: readonly string[];
-  /** The run's Agent Tools changed since the session was opened: the next turn start reopens it. */
+  /** The run's Agent Tools changed since the session was opened: the next input turn start reopens it. */
   private reopenPending = false;
 
   /** autobyteus-646 R-16: an ACP runtime gives no usage-limit signal; its limits read after a terminal error classifies it. */
@@ -139,16 +139,8 @@ export class AcpAgentRunBackend implements AgentRunBackend {
         return this.dispatchFailed(error);
       }
     }
-    const running = this.input.owner.session;
-    // The agent woke after the start was claimed. Nothing was sent: let admission reclaim
-    // the same FIFO entry as an append if that turn still runs.
-    if (this.active && running?.activeTurnId && running.activeTurnOrigin === "provider") {
-      return { forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: "The agent is running a turn it started on its own.",
-        turnId: null, undeliveredRetryAsStart: true };
-    }
-    if (!this.active || running?.activeTurnId) {
-      return { forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: "The runtime is unavailable or already running a turn.", turnId: null };
-    }
+    const refusal = this.startRefusal();
+    if (refusal) return refusal;
     // A turn start is where the session takes new tools, and where a failed reopen is retried.
     if (this.reopenPending || !this.input.owner.session) {
       const failed = await this.reopenWithCurrentTools();
@@ -160,6 +152,9 @@ export class AcpAgentRunBackend implements AgentRunBackend {
     }
     try {
       await this.pendingSystemInstruction.publishOnce(this.runId, this.listeners);
+      // Reopening and publishing can yield to a provider turn. Recheck just before sending.
+      const lateRefusal = this.startRefusal();
+      if (lateRefusal) return lateRefusal;
       const prompt = buildAcpPromptBlocks(dispatch.message);
       const turnId = randomUUID();
       this.publish(session.startTurn(turnId, prompt));
@@ -168,6 +163,20 @@ export class AcpAgentRunBackend implements AgentRunBackend {
     } catch (error) {
       return this.dispatchFailed(error);
     }
+  }
+
+  private startRefusal(): AgentRunBackendInputDispatchResult | null {
+    const running = this.input.owner.session;
+    // The agent woke after the start was claimed. Nothing was sent: let admission reclaim
+    // the same FIFO entry as an append if that turn still runs.
+    if (this.active && running?.activeTurnId && running.activeTurnOrigin === "provider") {
+      return { forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: "The agent is running a turn it started on its own.",
+        turnId: null, undeliveredRetryAsStart: true };
+    }
+    if (!this.active || running?.activeTurnId) {
+      return { forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: "The runtime is unavailable or already running a turn.", turnId: null };
+    }
+    return null;
   }
 
   private dispatchFailed(error: unknown): AgentRunBackendInputDispatchResult {
@@ -214,7 +223,7 @@ export class AcpAgentRunBackend implements AgentRunBackend {
   /**
    * Resolves the definition against the tools available now (an unchanged definition too: a configured MCP tool
    * may have come or gone). The server enforces the new list at once; the agent takes it when its session is
-   * reopened, at the next turn start (`reopenPending`). A change reverted before then needs no reopen.
+   * reopened, at the next input turn start (`reopenPending`). A change reverted before then needs no reopen.
    */
   async applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult> {
     const { runSessions } = this.input.agentTools;

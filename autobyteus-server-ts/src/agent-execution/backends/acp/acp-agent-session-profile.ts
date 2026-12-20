@@ -38,7 +38,7 @@ export type AcpCompactionPhase = "started" | "completed" | "failed" | "cancelled
 export type AcpPromptNotice = Readonly<{ content: string; senderId: string }>;
 
 /**
- * Typed outcome of an agent extension notification or of a provider call observation; everything else is ignored.
+ * Typed outcome of a session update, extension notification or provider call observation.
  * `activity` is turn activity the agent sends no ACP frame for (its model is still streaming).
  * `prompt_running` / `prompt_completed` are the agent's own prompt signals: a prompt it runs (the client's prompt, or
  * one it queued itself, e.g. after a background command ended) and that prompt's end. The session decides what they

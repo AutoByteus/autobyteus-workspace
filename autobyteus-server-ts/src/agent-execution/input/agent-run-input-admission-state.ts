@@ -222,9 +222,8 @@ export class AgentRunInputAdmissionState {
       this.requeue(entry);
       return { forwarded: false };
     }
-    // autobyteus-695: a start refused while the runtime runs its own turn goes back to its place. AgentRun's lifecycle,
-    // reconciled from the backend before every claim, holds it until that turn ends. Only a claim that saw no start of
-    // its own (R-1).
+    // A refused start keeps its FIFO place only if it saw no input start of its own.
+    // The next claim may join the agent's turn, wait, or start after it has ended.
     if (undelivered && entry.observedTurnId === null) {
       this.requeue(entry);
       return { forwarded: false };
