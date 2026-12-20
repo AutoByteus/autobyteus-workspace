@@ -128,15 +128,15 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
     isActive metadataConfig { runtimeKind runtimeReference { runtimeKind sessionId } }
   } }`, { runId }).then((result) => result.getAgentRunResumeConfig);
 
-  // Release-only proof (DEC-016). Do not ask for plan limits. Capture the number before Studio maps usage.
+  // Explicitly authorized validation or release only (DEC-016). Do not ask for plan limits. Capture the number before Studio maps usage.
   it.runIf(process.env.RUN_GROK_RELEASE_TURN === "1")("checks one signed-in Grok 2.x instruction and turn total", async () => {
     const version = spawnSync(grokCommand, ["--version"], { encoding: "utf8" }).stdout.match(/\bgrok (2\.\d+\.\d+)\b/)?.[1];
     expect(version, "Select a signed-in Grok 2.x CLI for this release check").toBeTruthy();
     const marker = "PROOF-" + randomUUID();
     const agentDefinitionId = await createDefinition("grok-release-turn",
-      "Call list_dir once for the current directory. Do not call other tools. Then reply with exactly " + marker, []);
+      "Call CallMcpTool once with server autobyteus_agent_tools, toolName list_available_agents, arguments {}. " +
+      "Do not call other tools. Then reply with exactly " + marker, ["list_available_agents"]);
     const workspaceRootPath = await fs.mkdtemp(path.join(dataDir, "release-turn-"));
-    await fs.writeFile(path.join(workspaceRootPath, "sample.txt"), "Local listing fixture.");
     const created = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string } }>(
       "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
       { input: { agentDefinitionId, workspaceRootPath, llmModelIdentifier: modelIdentifier, autoExecuteTools: false,
@@ -156,12 +156,24 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
         original.call(this, method, params);
       });
     try {
-      sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: "Perform the directory check in your instructions." });
-      await vi.waitFor(() => expect(messages.some(m => m.type === "TURN_COMPLETED")).toBe(true),
-        { interval: 200, timeout: STEP_TIMEOUT_MS });
+      sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: "Perform the agent check in your instructions." });
+      const decisions = new Set<unknown>();
+      const deadline = Date.now() + STEP_TIMEOUT_MS;
+      while (!messages.some(m => m.type === "TURN_COMPLETED")) {
+        if (Date.now() > deadline || messages.some(m => ["ERROR", "TURN_FAILED", "TURN_INTERRUPTED"].includes(m.type))) {
+          throw new Error("The release turn failed or did not finish");
+        }
+        for (const { type, payload } of messages) {
+          if (type !== "TOOL_APPROVAL_REQUESTED" || decisions.has(payload.invocation_id)) continue;
+          const allow = decisions.size === 0 && payload.tool_name === "list_available_agents";
+          decisions.add(payload.invocation_id);
+          socket.send(JSON.stringify({ type: allow ? "APPROVE_TOOL" : "DENY_TOOL", payload: { invocation_id: payload.invocation_id } }));
+        }
+        await wait(100);
+      }
       expect(textSince(messages, 0).trim() === marker).toBe(true);
       const tools = messages.filter(m => m.type === "TOOL_EXECUTION_STARTED");
-      expect(tools.map(m => m.payload.tool_name)).toEqual(["list_dir"]);
+      expect(tools.map(m => m.payload.tool_name)).toEqual(["list_available_agents"]);
       expect(messages.some(m => m.type === "TOOL_EXECUTION_SUCCEEDED"
         && m.payload.invocation_id === tools[0].payload.invocation_id)).toBe(true);
       expect(totals).toHaveLength(1);
@@ -171,7 +183,7 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
           "query($id:String!){getAgentRunTokenUsageSummary(runId:$id){totalTokens usageReportCount}}", { id: runId });
         expect(data.getAgentRunTokenUsageSummary).toEqual({ totalTokens: totals[0], usageReportCount: 0 });
       }, { timeout: 5000 });
-      console.info("GROK_RELEASE_TURN", version, "marker matched, list_dir once, recorded = turn_completed", totals[0]);
+      console.info("GROK_RELEASE_TURN", version, "marker matched, list_available_agents once, recorded = positive turn_completed total");
     } finally { spy.mockRestore(); }
   }, STEP_TIMEOUT_MS + 120_000);
 
