@@ -23,6 +23,7 @@
 | SR-017 | Requirements, Design | ARCH-REV-006; user's hint at Claude | AR-010 | Ready (SR-016, failed review) | Approved, Ready | UC-018, AC-022, DEC-018 | A message joins the turn Grok started itself |
 | SR-018 | Evidence decision | CRR-007 | APIF-002, CR-006 | Approved, Ready | Approved, Ready | AC-017, AC-024; U-4, U-6 | Correct the signed-in check, then one more turn, allowed by the user |
 | SR-019 | Evidence decision | Delivery's question after CRR-008 | - | Approved, Ready | Approved, Ready | AC-030; U-3, U-4, U-6 | The signed-in check runs once more at the release; all three unknowns are closed |
+| SR-020 | Evidence decision | DR-003 | - | Approved, Ready | Approved, Ready | AC-030 | Repeat the release check after a network outage |
 
 ## Revision Entries
 
@@ -273,3 +274,8 @@
 - Trigger: Delivery asks whether DEC-019 covers AC-030 and how the plan's headroom is checked
 - API-15e proved on the signed-in 2.0.25: the instructions arrive (U-6), the recorded total is right (U-4), `usedPercent` runs from 0 to 100 (U-3). CRR-008 passed
 - Decision: one run on the commit to tag, with the limits read before and after. The project has no command for that; the ticket's probe `usage-limits-signed-in.mjs` is it
+
+### SR-020 — Repeat the release check after a network outage
+
+- Classification: `Evidence Decision` (DEC-021). Requirements' behavior and design unchanged; no product failure
+- Trigger: `release-deployment-report.md`, DR-003. The installers, GitHub and npm answered again when this was decided
