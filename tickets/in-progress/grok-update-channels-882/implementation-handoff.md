@@ -4,16 +4,19 @@ Part two. The Switch implementation (IR-001/002) is merged. Historical handoff a
 
 ## Upstream Artifact Package
 
-- [Solution handoff](handoff.md), [approved requirements](requirements-doc.md) SR-010, [investigation](investigation-notes.md), [design](design-spec.md) SR-014, [solution history](solution-revision-record.md) including SR-012 (hold on every release from personal) and SR-014 replacing SR-013’s evidence decision, [follow-ups](follow-ups.md). No separate UI spec; AC-024 and the design's reader table govern the views.
-- [Architecture report](design-review-report.md) and [rounds](architecture-review-revision-record.md): ARCH-REV-003 Pass and ARCH-REV-004 Pass on the SR-014 plan delta. [Sanitized shape](evidence/grok-2-agent-runs/usage-limits-signed-in-2x.txt), no account values in the fixture. [Code review](code-review-report.md) and [rounds](code-review-revision-record.md): CRR-003 Pass for IR-003/004 (a7fd98742f), CR-002/003 resolved. CR-001 still needs full real-version evidence. [API-REV-002](api-e2e-revision-record.md) Fail, CRR-004 Fail (dfc596938f) on APIF-001 / CR-004, Design Impact for background turns. This is separate from the plan delta and remains open.
+- [Solution handoff](handoff.md), [approved requirements](requirements-doc.md) SR-017, [investigation](investigation-notes.md), [design](design-spec.md) SR-017, [solution history](solution-revision-record.md) including SR-012 (hold on every release from personal), SR-014 replacing SR-013’s evidence decision and SR-015–017 provider turns, [follow-ups](follow-ups.md). No separate UI spec; AC-024 and the design's reader table govern the views.
+- [Architecture report](design-review-report.md) and [rounds](architecture-review-revision-record.md): ARCH-REV-003 Pass and ARCH-REV-004 Pass on the SR-014 plan delta. [Sanitized shape](evidence/grok-2-agent-runs/usage-limits-signed-in-2x.txt), no account values in the fixture. [Code review](code-review-report.md) and [rounds](code-review-revision-record.md): CRR-003 Pass for IR-003/004 (a7fd98742f), CR-002/003 resolved. CR-001 still needs full real-version evidence. [API-REV-002](api-e2e-revision-record.md) Fail, CRR-004 Fail (dfc596938f) on APIF-001 / CR-004, Design Impact for background turns. [CRR-005](code-review-revision-record.md) Pass on IR-005 plan limits only (1613dadd14); CR-005 Low monthly titles to fix alongside this change.
+- ARCH-REV-005/006 found AR-009/010 (names, goals, held messages). ARCH-REV-007 Pass at 7e24ce3b11: build SR-017 including AR-011 Low cleanup. [1.x](evidence/grok-2-agent-runs/self-started-turns-1x.txt), [2.x](evidence/grok-2-agent-runs/self-started-turns-2x.txt), [join prototype](probes/grok-2-agent-runs/join-own-turn-prototype.patch) and [review stress case](evidence/grok-2-agent-runs/review-join-stress.txt) inform the fix; not final source validation.
 
 ## Current Implementation Summary
 
-Rework [IR-005](implementation-revision-record.md), SR-010 requirements / SR-014 design, ARCH-REV-004. Evidence-driven design completion, not a local fix. Complete Grok account plan answers yield runtime-wide weekly or monthly limits; partial answers never invent a percentage. The launcher now reports an unexpected stop at any point in activation, distinct from a start AutoByteus cancels. No part-two DR yet. Grok readiness now comes from the actual MCP list request. Every open reapplies the agent's instructions, approval policy, model and applicable effort. The runtime can report tokens without claiming a count of calls, and asks for limits by the method the CLI understands. The release checker requires both Grok lines as well as installed-version live results. Validation remains blocked by APIF-001.
+Rework [IR-006](implementation-revision-record.md), SR-017, ARCH-REV-007. APIF-001 / CR-004: Grok's different names for one prompt now match. A message joins a Grok-started turn without waiting for the next goal turn, with its own response and usage. Stop covers joined messages. Implementation complete; **review and real-version confirmation pending**. No part-two DR.
+
+Earlier work: Complete Grok account plan answers yield runtime-wide weekly or monthly limits; partial answers never invent a percentage. The launcher now reports an unexpected stop at any point in activation, distinct from a start AutoByteus cancels. Grok readiness now comes from the actual MCP list request. Every open reapplies the agent's instructions, approval policy, model and applicable effort. The runtime can report tokens without claiming a count of calls, and asks for limits by the method the CLI understands. The release checker requires both Grok lines as well as installed-version live results.
 
 ## Routing Classification
 
-**Medium / High, confirmed → Code Review (SR-014 delta)**, also explicitly requested by the user. [Design classification](design-spec.md#task-size-and-architectural-risk): within the existing ACP, MCP and usage owners, but on every Grok start, a shared DeepSeek path, and the token accounting path. No escalation trigger: no vendor-version branch in a run, new storage or bypass of tool readiness. No additional dependency or interface in IR-005. Direct-route self-review N/A. No pass claimed for CR-001.
+**Medium / High, confirmed → Code Review (SR-017 delta)**, also explicitly requested by the user. [Design classification](design-spec.md#task-size-and-architectural-risk): within the existing ACP, MCP and usage owners, but on every Grok start, a shared DeepSeek path, and the token accounting path. No escalation trigger: no vendor-version branch in a run, new storage or bypass of tool readiness. IR-006 changes shared in-memory ACP signals and turn timing but needs no new public API or runtime dependency. It fits the existing admission and memory paths. High remains appropriate for the shared turn lifecycle. Direct-route self-review N/A. No pass claimed for CR-001.
 
 ## Reviewed Behavior Implementation Trace
 
@@ -22,14 +25,21 @@ Rework [IR-005](implementation-revision-record.md), SR-010 requirements / SR-014
 | 013, 014, 017, 021 | DS-001/002. Run factory → AcpSessionLauncher takes the scoped next read before spawn. MCP host/dispatcher signals only a valid tools/list, even empty; session service maps run to session and the ledger forgets both kinds of closed sessions. After options, wait at most 15 s, interrupted by close or exit. | IMP-28/29/34/45. See API-REV-002 for partial real evidence; full validation remains downstream. |
 | 015, 016, 022 | Launcher sends sessionMeta on new/load/resume. Grok selects model first, then offered effort or the selected model's default from the open answer. No effort on models without one. A refused model fails the start. | IMP-28/29/34/42. Cross-version restore still needs real CLIs. |
 | 023 | DeepSeek Harness reads the same configOptions from the open answer. No meta and no list wait. | IMP-29/34. |
-| 018 | Tool projection, approval, stop, skills and compaction behavior preserved; the usage effect precedes a recognized provider turn completion. | IMP-28/29; APIF-001 / CR-004: real 2.x follow-up never ends. Separate design recovery required. |
-| 019 | DS-003. AcpAgentSession tracks positive call reports across turns of that session. Grok profile ignores empty calls and emits a positive turn total only without call usage, before completion. New session starts fresh. Record projection updates model/runtime and clears stale prompt/context, unlike a Claude remainder. Meter, analytics, cost breakdown and team store distinguish zero calls from no usage. | IMP-28/32/33/34/39/41. |
+| 018 | DS-005. Grok profile → queue signal, optional session-update hook, completion → ACP session → existing converter. Trailing UUID (otherwise whole name), bare UUID is client. One matching notice at most: reminder, objective, watched title or plain text. No history or user echo. Ends once even when start and end prefixes differ. | IMP-56–58; see API-REV-002 cases 12e/f for the original missing 2.x terminal. |
+| 018 | DS-006. AgentRun claim → ACP backend live capability → joinTurn → session/prompt. Stale dispatch reclaims its FIFO place. AcpTurnPrompts assigns pending prompts and notes, waits for all answers and the end of any agent prompt in the turn. Failed messages prevail. Session repeats cancel only for new prompts in the stopped turn, not a hand-over. | IMP-57/57b/58; no AgentRun behavior change. Need real joins, Stop, continued goals and restart/resume. |
+| 019 | DS-003. AcpAgentSession tracks positive call reports across turns of that session. Grok profile ignores empty calls and emits a positive turn total only without call usage, before completion. New session starts fresh. Record projection updates model/runtime and clears stale prompt/context, unlike a Claude remainder. Meter, analytics, cost breakdown and team store distinguish zero calls from no usage. | IMP-28/32/33/34/39/41; IMP-57/58 per-prompt usage in a shared turn. |
 | 020 | DS-004. Only method-not-found advances from billing to account/usage on the existing connection. parseGrokAccountUsage validates the plan, formats the epoch-millisecond reset and rounds down remaining percentage. Only raw usedPercent ≥ 100 blocks the whole runtime, even with pay-as-you-go. Non-plan answers stay not reported; incomplete or unknown data throws the classified unreadable error. | IMP-48/49. Real scale check pending U-3. |
 | 024 | Paired real-CLI suite started by API/E2E. Release smoke runs that suite once, checks an exact case per version, rejects missing/duplicate/failed/skipped results and ambiguous versions, labels installed Grok too. | API-08/09, IMP-30/40/42; not a release smoke run. |
 
 Within approved scope: Yes. Existing Switch and channel discovery unchanged.
 
 ## Key Files Or Areas
+
+IR-006: server only, 7e24ce3b11..a254021cdd.
+
+- 48b8be8e45: agent-execution/backends/grok prompt signals and profile; ACP effects, session, new acp-turn-prompts.ts and backend. Unit, profile and admission tests, updated reopen refusal (AR-011) and four monthly titles in usage-limit-parsers.test.ts (CR-005). No change to plan logic.
+- ca9b94df6b: only turn_completed ends a prompt; acp-grok-turn-replay.test.ts scripts the actual ACP connection and a fake process. d516e3fa5a adds a failing dispatch-window case. bb105d85a1 checks for a start refusal again after the last await; also corrects the two agent-execution/input comments (AR-011).
+- a254021cdd: docs/modules/{agent_execution,grok_build_runtime,skill_update_notices}.md, fixture provenance. No E2E file or probe changed.
 
 IR-005: b45ba86821 adds synthetic grok-plan-usage.json, provenance and parser/ACP cases. 4dcbd1db93 changes only the account parser in grok-usage-limits.ts and the Grok row in docs/modules/agent_runtimes.md. No change to 1.x billing, session behavior, plan spending, Settings components or model blocking policy. No data transition, new edge, dead parser branch or file-size pressure.
 
@@ -46,22 +56,30 @@ A successful list is evidence of delivery, not proof the first request offers to
 
 ## Known Risks
 
+- The CLI currently runs client messages in FIFO order ahead of its next own prompt. A future different pair of names with no shared trailing UUID would not match. Test both lines, including a terminal for every turn. Provider output for a handed-over prompt before the previous response has not been observed. New tools and their notice wait for the next input turn, not a join.
+
 - U-3: the field shape is known; the scale is not proven. DEC-013/016 authorize API/E2E’s one pre-merge signed-in tool turn on plan quota only, plus limits reads. U-4/U-6 and the percentage check remain downstream. No user account accessed by implementation.
 - [FU-001–005](follow-ups.md): server-image install channel, signed-in switch proof, 2.x manual compact label, price tier on a long total, and official SDK viability remain separate. Existing sessions with a now-unavailable model will surface Grok's refusal, not silently change model.
 
 ## Task Design Health Assessment Implementation Check
 
-Bug Fix / Wrong Owner / No Refactor Needed beyond the reviewed replacement. Matched: yes. The local tool server knows whether it served the list; Grok session options alone select model and effort. The ACP session no longer maintains a status cache. No design challenge.
+Bug Fix / Wrong Owner / No Refactor Needed beyond the reviewed replacement. Matched: yes. The local tool server knows whether it served the list; Grok session options alone select model and effort. The ACP session no longer maintains a status cache. Grok owns wire names and text. AcpTurnPrompts owns turn membership and readiness to end, not IO, IDs or cancellation. No design challenge.
 
 ## Legacy / Compatibility Removal Check
 
 No fallback shim or legacy behavior retained. Removed old status effect/type/map/waiters, status interpreter, unavailable error, synthetic readiness flag, launch model/effort arguments and request fields. Updated help checks, minimum (1.0.48), fakes and documentation. Recording history preserved. Both limit methods are current vendor contracts. Removed old usage builder module in favor of one Grok usage module. Source and test search finds no old owners outside historical fixture explanations/recordings. No unrelated dead code found. Focused structures, no design deviation.
 
-Rechecked DESIGN.md and size pressure. All changed implementation files below 500 physical lines: largest store 497, meter panel 488, ACP session 484. The larger domain, launch, factory, scoped authority and smoke files keep their own decisions. Read tracking is a separate 26-line owner; effort metadata is shared, not copied.
+Removed ActivePrompt, PendingProviderPrompt, finishTurn and the unconditional ACP append refusal. No prefix allow-list, duplicate rule per origin or second queue in AgentRun. A refusal removes that request from messages waiting to run. A pending prompt and note transfer to this turn when another message joins before the outstanding answer.
+
+Rechecked DESIGN.md and size pressure. Changed implementation files below 500 non-empty lines. ACP session 484 → 478 physical lines (213 cumulative changed lines vs d82f742a4e), separate prompt owner 77. Admission state, comments only, drops to 486 non-empty lines. Earlier store 497, meter panel 488. The larger domain, launch, factory, scoped authority and smoke files keep their own decisions. Read tracking is a separate 26-line owner; effort metadata is shared, not copied.
 
 **IMP-36 disposition:** zero new reciprocal folder pairs. Existing large file group 410 → 409, reported for changed membership/edges. Accept launcher → MCP session-authority type (same direction as factory) and Grok session profile → launch profile value (one effort rule; AR-008, same direction as factory), per ARCH-REV-003. The other two edges are the rename of grok-build-call-usage → grok-build-usage: profile → builder value and builder → ACP context type already existed. No new reverse dependency.
 
+**IMP-62 disposition:** ticket check, zero new reciprocal folder pairs. Existing server file group 410 → 410. Four edges as in IMP-36. Two new internal edges accepted: AcpAgentSession → AcpTurnPrompts (value, extracted turn membership in the same folder); AcpTurnPrompts → ACP profile (type-only AcpPromptNotice, no reference back to the session, no runtime cycle). No new cross-folder runtime dependency.
+
 ## Persisted Data Transition Check
+
+IR-006: prompt identity, notices, counts, active and pending state are per session/turn. Existing notice and usage event shapes and readers only. No schema, history rewrite, migration or dual read.
 
 [No Transition Needed](design-spec.md#persisted-data--state-transition-decision), directly usable, no migration. grok_acp_turn is a new open-text ingestion_kind with existing per_turn and gross_includes_cache semantics. Old rows untouched. IMP-28/34 cover mixed folds and Claude control; no storage or session-file rewriting.
 
@@ -135,6 +153,16 @@ Searched tests and fake CLIs for parseGrokAccountUsage, parseGrokUsageLimits, _x
 - available-agent-runtimes-service.test.ts and agent-runtimes-fake-cli.mjs: Still Valid; unknown and incomplete answers, 1.x billing and model blocking rules are unchanged. Rerun the service unit cases.
 - Unaffected consumers and broader real checks stay downstream. No live call, APIF-001 work or change to the reviewer's probe.
 
+### IR-006 — Test Impact Plan for SR-017
+
+Before production edits at 7e24ce3b11. Keep IR-003's catalog groups. Delta: grok-runtime, acp-runtime, agent-runs, compaction, agent-tools, skills, runtime-management, restart-resume, runtime-switch, streaming, conversation-view, collaboration, teams, token-usage (new message timing and prompt signals, cross-cuts 1/3/4/7); DeepSeek and other runtime groups, app-config as controls for shared ACP/input types and capabilities. No schema, web, deployment or installation changes.
+
+- Searched tests for ActivePrompt, pendingProviderPrompt, activeTurnOrigin, prompt_running, interpretGrokQueueChanged, interpretGrokTurnCompleted, sender, held input, provider-started turns, activeTurnAppend and old refusal code. Replace old holds in acp-self-started-turn-input. Update acp-tool-list-reopen and grok-build-session-profile. Preserve session/provider, compaction, tool, memory, skills, AgentRun/ledger, replay/load, unrelated definitions and DeepSeek assertions.
+- Add AcpTurnPrompts cases and 2.x recorded-shape session scripts for AC-022/024, including refusal while an agent prompt runs for both origins, answered vs unrun messages, pending promotion and late notices, repeat Stop and 1.x handover. Add identity/text cases. Correct CR-005 monthly titles with AC-025 rerun.
+- Grok real versions, runtime replay and live provider-input assertions: Needs Update by API/E2E (no old wait or assumption of three turns). Full real 1.x/2.x confirmation, including stress and goals, downstream. No live CLI from implementation.
+
+Also add a deterministic wake after reaching the backend but before instruction publication finishes (IMP-57b → IMP-58). No change to admission policy or to the earlier preface and FIFO cases.
+
 ## Checks Run
 
 2026-12-20, Darwin arm64. [Receipts](evidence/grok-2-agent-runs/) include exact command, file list, UTC time, version and HEAD. Server = autobyteus-server-ts, web = autobyteus-web. Vitest used one worker; web test:nuxt with --run. Raw local runner logs in /tmp/imp882-g2/IMP-*; the summarized evidence below is durable. No merge of the base this round (origin/personal d82f742a4e).
@@ -189,7 +217,27 @@ Same Darwin arm64, Node 22.23.1 / pnpm 10.28.2, disposable env for tests and com
 
 No base merge here. Target personal has advanced since d82f742a4e. Check the integrated tree after refresh. No real Grok, account, live model, signed-in or E2E run by implementation. The limits change cannot resolve APIF-001; [API/E2E](api-e2e-execution-coverage-report.md) still owns that evidence after separate review and recovery.
 
+### IR-006 checks — SR-017
+
+Initial failure as recorded in [API-REV-002, APIF-001](api-e2e-execution-coverage-report.md) and CRR-004: after real 2.x command completion the second turn never ends. Reused the original failing evidence, not a second run of a live or E2E suite. Replay the two different names and the separate note over stdio in IMP-57/58. All test/compile commands below use the temporary clean wrapper above. No base merge.
+
+| ID / receipt | Commit | Command or steps and affected code | AC | Result / look for |
+| --- | --- | --- | --- | --- |
+| [IMP-55](evidence/grok-2-agent-runs/IMP-55-setup.txt) | 7e24ce3b11 | Server prepare:source | setup | Pass, shared packages and Prisma client. SDK dist outputs not committed. |
+| [IMP-56](evidence/grok-2-agent-runs/IMP-56-turns.txt) | 48b8be8e45 | Server Vitest: prompts, profile, session, FIFO, reopen, limits | 022,025 | Pass 90 in 8 files. Monthly titles show 0, 99.5, 100 and 101 percent used (CR-005). Other files superseded by IMP-58. |
+| [IMP-57](evidence/grok-2-agent-runs/IMP-57-replays.txt) | ca9b94df6b | Session replays through ACP and signal parser | 022,024 | Pass 26 in 2 files. 11 scripts: notes, goal continuation, waiting/joining, Stop, interrupted hand-over, refused requests in either origin, distinct usage keys, ready and next input. Included in IMP-58. |
+| [IMP-57b](evidence/grok-2-agent-runs/IMP-57b-start-race-red.txt) | d516e3fa5a | Wake during backend instruction publication before sending | 022 | Red: the refusal omitted undeliveredRetryAsStart. No prompt had reached Grok. |
+| [IMP-58](evidence/grok-2-agent-runs/IMP-58-server.txt) | bb105d85a1 | Server Vitest: final ACP/Grok, approval, compaction, throughput, memory, DeepSeek, neutrality, factory, admission, row order and AgentRun controls | 017–019,021–024,027,031 | Pass 284 in 21 files, including all 4 FIFO races. IMP-57b now forwards once into the provider turn. The three gaps in the prototype are covered by acp-turn-prompts.test.ts, with refusal and pending-note promotion also replayed through ACP. |
+| [IMP-59](evidence/grok-2-agent-runs/IMP-59-server-types.txt) | a254021cdd | Server typecheck | 022,027 | Pass. Production 0 errors; existing tests 845 in 274 files, baseline unchanged. |
+| [IMP-60](evidence/grok-2-agent-runs/IMP-60-web-types.txt) | a254021cdd | Web typecheck | 022,027 | Pass. Production 0 errors, cross-package 0; existing tests 85 in 35 files, baseline unchanged. |
+| [IMP-61](evidence/grok-2-agent-runs/IMP-61-repo.txt) | a254021cdd | Catalog, licensing, artifact hygiene | 029 | All pass. 3,664 test files, 65 groups. |
+| [IMP-62](evidence/grok-2-agent-runs/IMP-62-cycles.txt) | a254021cdd | pnpm check:module-cycles --ticket | architecture | Pass, no new reciprocal pairs, disposition above. Base d82f742a4e, target origin/personal 279813a777, 12 commits ahead of base. |
+
+306 unique passing cases (284 + 22 parser cases in IMP-56). No live CLI, account, app, integration, E2E, smoke, full suite, merge or release here. Reuse earlier checks not reached by this delta. Recheck overlapping paths on integration.
+
 ## Frontend Rendered-Result Check
+
+IR-006: Not Applicable. Backend only, no frontend or display logic changed. Verified the content, order and turn IDs of existing notification and usage events in fake-agent replays. Real stream and history checks stay downstream.
 
 IR-004 and IR-005: no frontend changes. Server activation error and normalized readings only; IMP-39 remains applicable for token accounting. The new plan data still needs the signed-in comparison, not a visual inference from rounded amounts.
 
@@ -201,8 +249,10 @@ IMP-39, AC-024. Rendered the actual Vue components, adjacent cards, controls and
 
 ## Downstream Coverage Hints And Executable Validation Still Required
 
-1. **Code Reviewer first.** Review SR-014 delta d18d07e4b7..4dcbd1db93 against REQ-014 / AC-025. APIF-001 (UC-018, AC-022) is not part of this design pass and not fixed here. Keep its failure-origin review and recovery separate. CRR-003 covered the prior code, not this new reading.
+1. **Code Reviewer first.** Review SR-015–017 delta 7e24ce3b11..a254021cdd for APIF-001 / CR-004 (REQ-012/015, AC-022, DEC-018), AR-011 and CR-005. Check both origins, joins at both dispatch boundaries, refusals, promoted pending notices, hand-over and Stop. Do not close CR-001 from unit tests.
 2. **API/E2E after review** owns the rest of the real-version suite and stand-in, TESTING.md and catalog guidance (AC-029). Run both latest lines together under env -i in throwaway homes as gated above. No real credentials, founder installs, private sessions or paid calls. Preserve the exact case titles and GROK_VERSION_ROW interface. No skipped line or download failure can pass.
+   - Adapt tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts around 474, 508 and 536, its scripted rows and grok-build-live-runtime.e2e.test.ts around 404 and 460. Replace held-message/separate-turn expectations with same-turn forwards and answers when joining. Use bare UUIDs for client prompts. Update opt-in live assertions without running paid calls.
+   - Repeat API-12e/f and 13b, extend grok-build-real-versions.e2e.test.ts using the approved probe scenarios: command wake and waiting/joining messages on both lines, with/without Stop; 2.x successive goals, two joined messages, goal continuation, watched output, note and per-prompt usage, no open turn at end. Exercise a later input. Reuse review-join-stress-case.ts as appropriate. Then full unfiltered pair; prototype evidence is not a pass.
 3. Before merge: prove AC-017–024,026,031, including first request and tool use, team, new/restore/changed tools, 1.x → 2.x history with instructions once, explicit/default model-effort transitions, refusal, missing conversation, timeout/early exit and no 2.x service left behind, background/tool/permission/stop/skill/compact flows, real token reconciliation, zero and mixed reads and relay. Recheck AC-027 Grok and DeepSeek plus affected host/session integrations, scripted selectors, other runtimes and user journeys. AC-028 red is already captured. Reuse unchanged checks.
 4. AC-025 / DEC-016: API/E2E runs one signed-in Grok 2.x turn with a tool before merge only with unused plan quota (no pay-as-you-go). Verify marker, tool and recorded total. Then compare raw usedPercent with the text of grok usage, not its JSON or the rounded Settings display. If still zero, compare again after smoke turns before tag. A discrepancy goes to design. Do not tag without proof.
 

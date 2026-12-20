@@ -9,6 +9,7 @@
 | IR-003 | Solution Designer SR-010/011, ARCH-REV-003 and CRR-001 | CR-001 | Requirement Gap | SR-006–012 | Medium / High; full Code Review |
 | IR-004 | Code Reviewer, CRR-002 | CR-002, CR-003 | Local Fix | SR-010–012, ARCH-REV-003 | Medium / High; Code Review recheck |
 | IR-005 | Solution Designer SR-014, ARCH-REV-004 | None in this delta | Design completion | SR-010/014, CRR-003, API-REV-002, CRR-004 | Medium / High; Code Review of AC-025 |
+| IR-006 | API/E2E, Code Reviewer, Solution Designer and Architecture Reviewer | APIF-001 / CR-004; AR-011, CR-005 | Design Impact, revised requirements | SR-015–017, ARCH-REV-005–007, CRR-004/005, API-REV-002 | Medium / High; Code Review of AC-022 |
 
 ## IR-001 — Distinguish the installed channel from an optional switch
 
@@ -44,3 +45,9 @@
 - Prior [CRR-003](code-review-revision-record.md) Pass on IR-004. API-REV-002 and CRR-004 Fail (APIF-001 / CR-004, Design Impact on AC-022) remain separate. CR-001 stays open. DR-001/002 relate to part one; no release authorized by this round.
 - b45ba86821: invented fixture values following the sanitized signed-in plan shape, parser and fake ACP tests. 4dcbd1db93: parseGrokAccountUsage and Grok's runtime docs row. Require an explicit null partialFailure, known period and numeric values, preserve reset milliseconds and decide exhaustion on the raw percentage. Ignore on-demand spend and plan identity.
 - [Checks](implementation-handoff.md#ir-005-checks--sr-014): IMP-48 red on valid plans, IMP-49 51 green, IMP-50–54 project checks. Ready for Code Reviewer on this delta only. DEC-016: actual percentage scale U-3 still to be compared with the CLI text before tag; signed-in checks U-4/U-6 downstream.
+
+## IR-006 — End Grok's own turns and join messages to them
+
+- Trigger: [API-REV-002](api-e2e-revision-record.md) Fail, APIF-001, [CRR-004](code-review-revision-record.md) Fail (CR-004 High, Design Impact). [CRR-005](code-review-report.md) Pass on IR-005 only, CR-005 Low monthly test names. [SR-015–017](solution-revision-record.md), approved SR-017 REQ-012/015, UC-018, AC-022 / DEC-018. [ARCH-REV-005/006](architecture-review-revision-record.md) identified AR-009/010; ARCH-REV-007 Pass with AR-011 Low. Part-two DR N/A.
+- Why: 2.x uses two names for the same prompt and sends its note separately; waiting to send a message until a goal turn ends can miss successive turns. 48b8be8e45 normalizes prompt identities in the Grok profile and joins messages through the ACP backend and AcpAgentSession. AcpTurnPrompts replaces separate end rules; Stop covers each prompt. CR-005 names and AR-011 reopen test updated. ca9b94df6b adds fake process replays and guards the completion discriminator. d516e3fa5a → bb105d85a1 covers and fixes a wake during instruction publication; AR-011 input comments and a254021cdd docs corrected. No AgentRun behavior, data or web change.
+- [Checks](implementation-handoff.md#ir-006-checks--sr-017): IMP-55–62. Red IMP-57b now green in IMP-58. 306 unique passing unit cases, both type gates within unchanged baselines, repository checks pass. No real CLI, user data or paid calls. Ready for Code Reviewer, Medium / High. CR-004 and CR-001 await independent results. Real 1.x/2.x evidence, updated E2E assertions and DEC-016 signed-in questions downstream. Hold releases from personal through checks and merge.
