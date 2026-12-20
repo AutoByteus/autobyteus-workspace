@@ -110,3 +110,4 @@ See requirements-doc.md once written; the list as reported to the founder on 202
 - 880's earlier design for F-004 (`16a4ea661c`, `391f5440c9`) is a reference only; it used a stored column, which is out here (DEC-017). Its design case (Case 61) is added with this ticket's design.
 - Checks on this base: the reproduction and the contract prototype pass (8 of 8).
 - 2026-12-20, PM: release hold. No beta or stable from `personal` until the autobyteus-882 fix (Grok 2.x startup; `346594bde1` offers a switch to an incompatible Grok) is merged with passing checks, confirmed by the 882 coordinator. Before any release of this ticket, delivery checks that the hold is lifted. No release is being prepared here.
+- 2026-12-20, PM: the autobyteus-882 release hold is lifted (v1.5.20-beta.4 shipped). This authorizes no new release; this ticket's own gates stand.
