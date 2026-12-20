@@ -1,3 +1,4 @@
+import { nodeCertificateDirectory } from "./node-https/node-certificate.js";
 import { ServerProcessShutdown, StartupCancelled } from "./shutdown/server-process-shutdown.js";
 import type { FastifyInstance } from "fastify";
 import { initializePrisma, shutdownPrisma } from "repository_prisma";
@@ -144,6 +145,7 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
     `${databaseLocation.databasePath}-wal`,
     `${databaseLocation.databasePath}-shm`,
     `${databaseLocation.databasePath}-journal`,
+    nodeCertificateDirectory(config.getAppDataDir()),
     ...selectedTestVaultPaths(vaultSource),
   ]);
   prismaInitializationStarted = true;

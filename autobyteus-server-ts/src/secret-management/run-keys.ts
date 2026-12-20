@@ -19,7 +19,7 @@ export class RunKeys {
   private readonly runs = new Map<string, KeysOfRun>();
 
   constructor(
-    private readonly management: () => Pick<SecretManagementService, "keyringOf" | "resolveKey">,
+    private readonly management: () => Pick<SecretManagementService, "keyringOf" | "resolveKey" | "askAnew">,
   ) {}
 
   async keyFor(runId: string, consumer: SecretConsumerIdentity): Promise<ResolvedKey> {
@@ -53,6 +53,7 @@ export class RunKeys {
     const held = run?.taken.get(key.keyring);
     if (!run || !held || await held.catch(() => null) !== key || run.taken.get(key.keyring) !== held) return;
     run.taken.delete(key.keyring);
+    if (key.vault) this.management().askAnew();
     run.problem = { problem: "KEY_REJECTED_BY_PROVIDER", keyring: key.keyring, label: key.label, vault: key.vault };
   }
 

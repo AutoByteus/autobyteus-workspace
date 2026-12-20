@@ -35,7 +35,7 @@ const notAuthorized = (cause?: unknown): SecretVaultError =>
 export class SecretManagementService {
   constructor(
     private readonly entries: VaultEntries,
-    private readonly keyrings: Pick<NodeKeyrings, "resolve" | "describe">,
+    private readonly keyrings: Pick<NodeKeyrings, "resolve" | "describe" | "askAnew">,
     private readonly catalog: ProviderCredentialCatalog = providerCredentialCatalog,
     private readonly eventSink: SecretOperationEventSink = () => undefined,
   ) {}
@@ -82,6 +82,8 @@ export class SecretManagementService {
     const keyring = this.requireKeyring(consumer);
     return this.withEvent("STATUS", () => this.keyrings.describe(keyring));
   }
+
+  askAnew(): void { this.keyrings.askAnew(); }
 
   /** The consumer's keyring; `null` for a consumer of a single secret (a custom provider's one key). */
   keyringOf(consumer: SecretConsumerIdentity): SecretId | null {

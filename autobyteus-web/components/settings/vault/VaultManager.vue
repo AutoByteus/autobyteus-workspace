@@ -16,7 +16,7 @@
       </div>
     </div>
 
-    <div v-if="checking" class="py-8 text-center text-sm text-gray-600" role="status">{{ t('settings.vault.loading') }}</div>
+    <div v-if="checking && !node.readable" class="py-8 text-center text-sm text-gray-600" role="status">{{ t('settings.vault.loading') }}</div>
     <button v-else-if="node.unavailable" type="button" class="m-4 self-start" :class="secondaryButton" data-testid="vault-retry" @click="checkAgain">{{ t('settings.vault.retry') }}</button>
     <div v-else-if="!node.readable" class="pt-2" :class="pageSides" role="alert" data-testid="vault-unreadable">
      <div class="rounded-lg border border-red-200 bg-red-50 p-5">
@@ -29,7 +29,12 @@
       <template v-if="tab === 'keys'">
         <div v-if="runtime.loading.value" class="flex items-center justify-center gap-3 py-8" role="status"><div class="h-7 w-7 animate-spin rounded-full border-b-2 border-blue-600"></div><span class="text-sm text-gray-600">{{ t('settings.vault.loading') }}</span></div>
         <button v-else-if="runtime.credentialError.value" type="button" class="self-start" :class="secondaryButton" @click="runtime.initialize">{{ t('settings.vault.retry') }}</button>
-        <VaultKeysTab v-else :runtime="runtime" />
+        <VaultKeysTab v-else :runtime="runtime" @open-sharing="choose('sharing')" />
+      </template>
+      <template v-else-if="tab === 'sharing'">
+        <VaultSharingTab v-if="node.sharingReady" />
+        <p v-else-if="loadingSharing" class="py-8 text-center text-sm text-gray-600" role="status">{{ t('settings.vault.checking') }}</p>
+        <button v-else type="button" class="self-start" :class="secondaryButton" @click="readSharing">{{ t('settings.vault.retry') }}</button>
       </template>
       <p v-else-if="loadingOthers" class="py-8 text-center text-sm text-gray-600" role="status">{{ t('settings.vault.checking') }}</p>
       <button v-else-if="othersFailed" type="button" class="self-start" :class="secondaryButton" @click="readOthers">{{ t('settings.vault.retry') }}</button>
@@ -47,18 +52,19 @@ import { Icon } from '@iconify/vue'
 import { useSettingsBar, useSettingsLayout } from '~/composables/settings/useSettingsBar'
 import { provideKeyVault } from '~/stores/keyVaultStore'
 import { useProviderApiKeySectionRuntime } from '~/components/settings/providerApiKey/useProviderApiKeySectionRuntime'
+import VaultSharingTab from './VaultSharingTab.vue'
 import VaultKeysTab from './VaultKeysTab.vue'
 import VaultOtherSecretsTab from './VaultOtherSecretsTab.vue'
 import { pageSides, tabButton, tabList } from '../styles/settingsStyles'
 import { secondaryButton } from './vaultStyles'
 
-const TABS = ['keys', 'other'] as const
+const TABS = ['keys', 'other', 'sharing'] as const
 type Tab = typeof TABS[number]
 const route = useRoute()
 const router = useRouter()
 const { step } = useSettingsBar()
 const { bar, stacked } = useSettingsLayout()
-const { t, node, toast, checking, checkAgain, loadingOthers, othersFailed, readOthers } = provideKeyVault()
+const { t, node, toast, checking, checkAgain, loadingSharing, readSharing, loadingOthers, othersFailed, readOthers } = provideKeyVault()
 const runtime = useProviderApiKeySectionRuntime()
 const queryTab = () => (TABS as readonly string[]).includes(String(route.query.tab)) ? route.query.tab as Tab : 'keys'
 const tab = ref<Tab>(queryTab())
@@ -66,6 +72,7 @@ watch(() => [route.query.tab, route.query.provider, route.query.owner], () => { 
 /** Stacked, the address follows the tab, so that Back from an entry leads to the list it was opened from. */
 const choose = (id: Tab) => { tab.value = id; if (stacked.value) void router.replace({ path: '/settings', query: { section: 'vault', ...(id === 'keys' ? {} : { tab: id }) } }) }
 watch([tab, () => node.value.readable], ([id, readable]) => {
+  if (readable && (id === 'sharing' || !node.value.sharingReady)) void readSharing()
   if (readable && id === 'other') void readOthers()
   if (id !== 'keys') runtime.resetCustomProviderDraft()
 })

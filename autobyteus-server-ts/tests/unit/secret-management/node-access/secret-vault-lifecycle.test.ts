@@ -12,6 +12,13 @@ import { SecretVaultRepository } from '../../../../src/secret-management/persist
 import { SecretRootKeyFile } from 'autobyteus-ts/secrets/vault/secret-root-key-file.js';
 import { createVaultOwners, type VaultOwners } from '../../../../src/secret-management/vault-owners.js';
 import { KEYRING_IDS } from '../../../../src/secret-management/catalog/provider-credential-catalog.js';
+import { SharedVaultClient } from 'autobyteus-ts/secrets/shared-vault-client.js';
+import { readVaultAccessKey } from 'autobyteus-ts/secrets/vault-access-key.js';
+import { VaultRequestError } from 'autobyteus-ts/secrets/shared-vault-https.js';
+import { VaultSharing } from '../../../../src/secret-management/sharing/vault-sharing.js';
+import { VaultSharingFile } from '../../../../src/secret-management/sharing/vault-sharing-file.js';
+import { NodeKeyrings } from '../../../../src/secret-management/keyrings/node-keyrings.js';
+import { VaultConnectionStore } from '../../../../src/secret-management/keyrings/vault-connection-store.js';
 import { RunKeys } from '../../../../src/secret-management/run-keys.js';
 
 const TABLES = `
@@ -186,6 +193,79 @@ describe('one-database secret vault lifecycle', () => {
     expect(await entries.has(secretId(keyring))).toBe(false);
     await ownKeyrings.add(keyring, { label: 'Work', value });
     expect(await owners.service.getStatusForConsumer(openai)).toBe('CONFIGURED');
+  });
+
+  it('shares only labels and the requested key, revokes at once, keeps hashes and updates last use at most hourly per name', async () => {
+    const { ownKeyrings } = owners;
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    const key = await ownKeyrings.add(keyring, { label: 'Work', value });
+    const file = new VaultSharingFile(directory);
+    let time = Date.now();
+    const sharing = new VaultSharing(file, () => ownKeyrings, async () => 'Studio', () => new Date(time));
+    expect(sharing.enabled).toBe(false);
+    sharing.setEnabled(true);
+    const { accessKey, record } = sharing.create('Tests', 'c'.repeat(43));
+    const bearer = readVaultAccessKey(accessKey)!.bearer.revealToTrustedConsumer();
+    expect(JSON.stringify(file.load()).includes(bearer)).toBe(false);
+    expect(JSON.stringify(sharing.listAccessKeys())).not.toContain('hash');
+    expect(sharing.verify(bearer).ok).toBe(true);
+    expect(sharing.verify(accessKey).ok).toBe(false);
+    expect(() => sharing.create('T ESTS', 'c'.repeat(43))).toThrow('already exists');
+    const page = await sharing.list(record.id, 'Tests');
+    expect(JSON.stringify(page)).not.toContain('entryId');
+    expect(JSON.stringify(page).includes(marker)).toBe(false);
+    const last = () => sharing.listAccessKeys()[0]!.lastUse?.at;
+    const initial = last();
+    time += 200;
+    const answer = await sharing.read(record.id, 'Tests', keyring, key.id);
+    expect(answer.value === marker).toBe(true);
+    expect(last()).toBe(initial);
+    await sharing.list(record.id, 'Renamed');
+    expect(last()).not.toBe(initial);
+    time += 3600001;
+    await sharing.list(record.id, 'Renamed');
+    expect(last()).toBe(new Date(time).toISOString());
+    await expect(sharing.read(record.id, 'Tests', 'vault.connection', key.id)).rejects.toMatchObject({ code: 'VAULT_KEY_NOT_FOUND' });
+    sharing.setEnabled(false);
+    await expect(sharing.list(record.id, 'Tests')).rejects.toMatchObject({ code: 'VAULT_SHARING_OFF' });
+    const reopened = new VaultSharing(file, () => ownKeyrings, async () => 'Studio');
+    expect(reopened.verify(bearer).ok).toBe(true);
+    reopened.revoke(record.id);
+    expect(reopened.verify(bearer).ok).toBe(false);
+  });
+
+  it('persists only a verified connection and local choices, returns to following and never substitutes an own key', async () => {
+    const { ownKeyrings, entries } = owners;
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    await ownKeyrings.add(keyring, { label: 'Local', value });
+    const store = new VaultConnectionStore(entries);
+    const remote = { id: keyring, inUse: 'a', keys: ['a', 'b'].map(id => ({ id, label: id, addedAt: null })) };
+    const newRings = () => new NodeKeyrings(ownKeyrings, store, target => new SharedVaultClient(target,
+      async () => 'Here', async request => {
+        if (request.address.includes('invalid')) throw new VaultRequestError('WRONG_NODE');
+        if (request.read) return { ...remote.keys[0], keyId: request.read.keyId, value: 'synthetic-other-node' };
+        return { node: { name: 'Studio' }, keyrings: [remote] };
+      }));
+    const keys = newRings();
+    const secret = 'vak_' + 's'.repeat(43) + '.' + 'f'.repeat(43);
+    await expect(keys.connect('http://other', secret)).rejects.toMatchObject({ reason: 'UNENCRYPTED' });
+    expect(await store.read()).toBeNull();
+    await keys.connect('https://other', secret);
+    await keys.use(keyring, 'b');
+    expect((await newRings().resolve(keyring)).keyId).toBe('b');
+    expect(JSON.stringify(await keys.view()).includes(secret)).toBe(false);
+    await expect(keys.connect('https://invalid')).rejects.toMatchObject({ reason: 'WRONG_NODE' });
+    expect((await store.read())?.address).toBe('https://other');
+    await keys.connect('https://other:443');
+    expect((await keys.list())[0]).toMatchObject({ choice: 'b', inUse: 'a' });
+    remote.keys.pop();
+    await keys.view(true);
+    await expect(keys.resolve(keyring)).rejects.toMatchObject({ keyProblem: { problem: 'KEY_REMOVED' } });
+    await keys.use(keyring, 'a');
+    expect((await store.read())?.keyChoices).toEqual({});
+    await keys.disconnect();
+    expect(await store.read()).toBeNull();
+    expect(await keys.describe(keyring)).toEqual({ label: 'Local' });
   });
 
   it('shares one selection across model, compaction and relay reads; a late refusal cannot discard the new key', async () => {

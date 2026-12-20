@@ -1,5 +1,8 @@
 /** Why a command of the Key Vault page was refused (data contract C13); the page has its own text for each code. */
 export type KeyVaultRefusalCode =
+  | "VAULT_IS_ANOTHER_NODES"
+  | "VAULT_SHARING_AND_CONNECTION"
+  | "VAULT_SET_BY_TEST_ADDRESS"
   | "VAULT_INPUT_INVALID"
   | "VAULT_KEY_NOT_FOUND"
   | "QWEN_ADDRESS_NO_ANSWER"

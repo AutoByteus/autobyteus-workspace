@@ -5,7 +5,11 @@ import { providerSecretId } from "autobyteus-ts/secrets/vault/provider-secret-id
 import { SecretVaultError, type SecretVaultHealth } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
 import { SEARCH_KEYRINGS, TEST_ONLY_SECRET_IDS, isKeyringId } from "../secret-management/catalog/provider-credential-catalog.js";
 import { VAULT_TEST_KEYS_SETTING } from "../secret-management/catalog/vault-test-keys-setting.js";
-import type { NodeKeyrings } from "../secret-management/keyrings/node-keyrings.js";
+import type { VaultSharing } from "../secret-management/sharing/vault-sharing.js";
+import type { NodeCertificate } from "../node-https/node-certificate.js";
+import type { NodeNetwork } from "../remote-access/domain/models.js";
+import { sharingAddresses } from "./sharing-addresses.js";
+import type { ConnectedView, NodeKeyrings } from "../secret-management/keyrings/node-keyrings.js";
 import type { KeyChange } from "../secret-management/keyrings/own-keyrings.js";
 import type { SearchProvisioningService } from "../agent-tools/search/search-provisioning-service.js";
 import type { GeminiConfigurationService } from "../llm-management/services/gemini-configuration-service.js";
@@ -15,7 +19,7 @@ import { checkedQwenBaseUrl, type QwenKeyCheck } from "./qwen-key-check.js";
 export type VaultState = SecretVaultHealth["state"] | "KEY_INDEX_MISSING";
 /** What the page shows (data contract C13). */
 export type KeyVaultView = Readonly<{
-  vault: Readonly<{ kind: "own"; state: VaultState }>;
+  vault: Readonly<{ kind: "own"; state: VaultState }> | ConnectedView["vault"];
   keyrings: readonly KeyringSummary[];
   showTestKeys: boolean;
 }>;
@@ -43,14 +47,99 @@ export class KeyVault {
     gemini: Pick<GeminiConfigurationService, "activateWhenNoneChosen">;
     search: Pick<SearchProvisioningService, "useWhenNoneChosen">;
     checkQwenKey: QwenKeyCheck;
+    sharing: VaultSharing;
+    certificate: NodeCertificate;
+    network: () => Promise<NodeNetwork>;
     readSetting: (key: string) => string | undefined;
   }>) {}
 
-  async view(): Promise<KeyVaultView> {
+  private lastChange: Promise<unknown> = Promise.resolve();
+
+  // An owner can act in two windows. A connect may take five seconds; sharing must not start meanwhile.
+  private change<T>(work: (keys: NodeKeyrings) => Promise<T>): Promise<T> {
+    const next = this.lastChange.then(() => work(this.deps.keyrings()));
+    this.lastChange = next.catch(() => undefined);
+    return next;
+  }
+
+  private editable(): void {
+    const target = this.deps.keyrings().testTarget;
+    if (target) throw new KeyVaultRefusal("VAULT_SET_BY_TEST_ADDRESS",
+      `This test instance uses the key vault at ${target.address}, set by AUTOBYTEUS_TEST_VAULT.`);
+  }
+
+  private own<T>(work: () => Promise<T>): Promise<T> {
+    return this.change(async keys => {
+      if (await keys.connected()) throw new KeyVaultRefusal("VAULT_IS_ANOTHER_NODES", "Change this key on the node that shares it.");
+      return work();
+    });
+  }
+
+  async sharing(address?: string) {
+    const { sharing } = this.deps;
+    return {
+      sharing: sharing.enabled,
+      accessKeys: sharing.listAccessKeys(),
+      ...sharingAddresses(await this.deps.network(), address, this.deps.readSetting("AUTOBYTEUS_SERVER_HOST")),
+    };
+  }
+
+  setSharing(enabled: boolean, address?: string) {
+    return this.change(async keys => {
+      this.editable();
+      if (await keys.connected()) throw new KeyVaultRefusal("VAULT_SHARING_AND_CONNECTION", "Disconnect before enabling sharing.");
+      if (enabled) this.deps.certificate.ensure();
+      this.deps.sharing.setEnabled(enabled);
+      return this.sharing(address);
+    });
+  }
+
+  createAccessKey(name: string) {
+    return this.change(async () => {
+      this.editable();
+      if (!this.deps.sharing.enabled) throw new KeyVaultRefusal("VAULT_INPUT_INVALID", "Enable sharing first.");
+      return this.deps.sharing.create(name, this.deps.certificate.ensure());
+    });
+  }
+
+  renameAccessKey(id: string, name: string) {
+    this.editable();
+    return this.deps.sharing.rename(id, name);
+  }
+
+  revokeAccessKey(id: string) {
+    this.editable();
+    return this.deps.sharing.revoke(id);
+  }
+
+  connect(address: string, accessKey?: string) {
+    return this.change(async keys => {
+      this.editable();
+      if (this.deps.sharing.enabled) throw new KeyVaultRefusal("VAULT_SHARING_AND_CONNECTION", "Turn off sharing before connecting.");
+      const rings = await keys.connect(address.trim(), accessKey?.trim());
+      const available = rings.filter(ring => ring.keys.some(key => key.id === (ring.choice ?? ring.inUse)));
+      for (const prefix of ["provider.google.", "search."]) {
+        const options = available.filter(ring => ring.id.startsWith(prefix));
+        if (options.length === 1) await this.useItsServiceWhenNoneChosen(options[0]!.id);
+      }
+      return this.view();
+    });
+  }
+
+  disconnect() {
+    return this.change(async keys => {
+      this.editable();
+      await keys.disconnect();
+      return this.view();
+    });
+  }
+
+  async view(check = false): Promise<KeyVaultView> {
     const { state } = await this.deps.health();
     if (state !== "READY") return this.ownView(state, []);
     try {
-      return this.ownView("READY", await this.deps.keyrings().list());
+      const result = await this.deps.keyrings().view(check);
+      return { ...result, showTestKeys: this.showTestKeys(result.keyrings) };
     } catch (error) {
       if (!(error instanceof SecretVaultError)) throw error;
       if (error.code === "KEY_INDEX_MISSING") return this.ownView("KEY_INDEX_MISSING", []);
@@ -60,7 +149,15 @@ export class KeyVault {
     }
   }
 
-  async addKey(keyring: string, input: KeyInput): Promise<KeyringSummary> {
+  addKey(keyring: string, input: KeyInput) {
+    return this.own(() => this.add(keyring, input));
+  }
+
+  changeKey(keyring: string, keyId: string, input: KeyInput) {
+    return this.own(() => this.edit(keyring, keyId, input));
+  }
+
+  private async add(keyring: string, input: KeyInput): Promise<KeyringSummary> {
     this.requireKeyring(keyring);
     const value = SecretValue.fromString(required(input.value, "value", "Enter a key."));
     const facts = this.factsOf(keyring, {
@@ -74,7 +171,7 @@ export class KeyVault {
     return changed;
   }
 
-  async changeKey(keyring: string, keyId: string, input: KeyInput): Promise<KeyringSummary> {
+  private async edit(keyring: string, keyId: string, input: KeyInput): Promise<KeyringSummary> {
     this.requireKeyring(keyring);
     const facts = this.factsOf(keyring, input);
     const value = input.value?.trim() ? SecretValue.fromString(input.value.trim()) : undefined;
@@ -88,22 +185,30 @@ export class KeyVault {
     return this.keyring(keyring);
   }
 
-  async removeKey(keyring: string, keyId: string): Promise<KeyringSummary> {
-    this.requireKeyring(keyring);
-    await this.deps.keyrings().removeKey(keyring, keyId);
-    return this.keyring(keyring);
+  removeKey(keyring: string, keyId: string): Promise<KeyringSummary> {
+    return this.own(async () => {
+      this.requireKeyring(keyring);
+      await this.deps.keyrings().removeKey(keyring, keyId);
+      return this.keyring(keyring);
+    });
   }
 
-  async useKey(keyring: string, keyId: string): Promise<KeyringSummary> {
-    this.requireKeyring(keyring);
-    await this.deps.keyrings().use(keyring, keyId);
-    return this.keyring(keyring);
+  useKey(keyring: string, keyId: string): Promise<KeyringSummary> {
+    return this.change(async keys => {
+      this.editable();
+      this.requireKeyring(keyring);
+      await keys.use(keyring, keyId);
+      return this.keyring(keyring);
+    });
   }
 
   private ownView(state: VaultState, keyrings: readonly KeyringSummary[]): KeyVaultView {
-    const showTestKeys = this.deps.readSetting(VAULT_TEST_KEYS_SETTING)?.trim().toLowerCase() === "true"
-      || keyrings.some(({ id }) => TEST_KEYRINGS.includes(id));
-    return { vault: { kind: "own", state }, keyrings, showTestKeys };
+    return { vault: { kind: "own", state }, keyrings, showTestKeys: this.showTestKeys(keyrings) };
+  }
+
+  private showTestKeys(keyrings: readonly KeyringSummary[]): boolean {
+    return this.deps.readSetting(VAULT_TEST_KEYS_SETTING)?.trim().toLowerCase() === "true"
+      || keyrings.some(({ id, keys }) => TEST_KEYRINGS.includes(id) && keys.length > 0);
   }
 
   /** A keyring without keys is answered too, so the page always gets the one it changed. */

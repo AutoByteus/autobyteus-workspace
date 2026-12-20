@@ -9,6 +9,8 @@ export type ClientIdentity =
   | Readonly<{ kind: "phone"; deviceId: string }>
   /** A paired peer node, proven by its request signature. */
   | Readonly<{ kind: "peer"; nodeId: string }>
+  /** A vault client, admitted only to the two read operations. */
+  | Readonly<{ kind: "vault_client"; credentialId: string }>
   /** A memory sync source, by its `mhub_` credential. */
   | Readonly<{ kind: "memory_sync_source"; credentialId: string }>;
 
@@ -20,6 +22,7 @@ export const clientIdentityId = (identity: ClientIdentity): string => {
     case "owner": return identity.credentialId;
     case "phone": return identity.deviceId;
     case "peer": return identity.nodeId;
+    case "vault_client":
     case "memory_sync_source": return identity.credentialId;
   }
 };

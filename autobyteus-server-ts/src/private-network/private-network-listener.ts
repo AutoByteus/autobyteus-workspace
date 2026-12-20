@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import type http from "node:http";
 import net from "node:net";
 import path from "node:path";
+import { nodeTlsTransport } from "../node-https/node-https-port.js";
 
 /**
  * The machine and account the network program proved for a connection over the private network, and its address; and
@@ -27,7 +28,7 @@ const callers = new WeakMap<net.Socket, PrivateNetworkCaller>();
  * port can (design § Key Tradeoffs: a header there would be forgeable by any local process).
  */
 export const privateNetworkCallerOf = (socket: net.Socket | null | undefined): PrivateNetworkCaller | null =>
-  (socket ? callers.get(socket) : undefined) ?? null;
+  (socket ? callers.get(nodeTlsTransport(socket) ?? socket) : undefined) ?? null;
 
 const text = (value: unknown, max: number): value is string => typeof value === "string" && value.length > 0 && value.length <= max;
 

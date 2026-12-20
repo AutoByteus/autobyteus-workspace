@@ -54,10 +54,12 @@ export class OwnKeyrings {
 
   /** The key with its value; `null` when the keyring has no such key. */
   async read(keyring: string, keyId: string): Promise<(ResolvedKey & Readonly<{ addedAt: string | null }>) | null> {
-    const key = (await this.readIndex()).keyrings[keyring]?.keys.find(({ id }) => id === keyId);
-    if (!key) return null;
-    const value = await this.entries.read(secretId(key.entryId));
-    return { keyring, keyId: key.id, label: key.label, addedAt: key.addedAt, value, vault: null, ...factsOf(key) };
+    return this.serialized(async () => {
+      const key = (await this.readIndex()).keyrings[keyring]?.keys.find(({ id }) => id === keyId);
+      if (!key) return null;
+      const value = await this.entries.read(secretId(key.entryId));
+      return { keyring, keyId: key.id, label: key.label, addedAt: key.addedAt, value, vault: null, ...factsOf(key) };
+    });
   }
 
   /** The first key of a keyring is put in use; a later one is not. */

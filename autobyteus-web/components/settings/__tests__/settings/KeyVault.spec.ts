@@ -5,9 +5,10 @@ import { useLLMProviderConfigStore } from '~/stores/llmProviderConfig'
 import type { KeyVaultView, VaultKeyring } from '~/types/keyVault'
 import VaultManager from '../../vault/VaultManager.vue'
 
-const io = vi.hoisted(() => ({ fetch: vi.fn(), query: vi.fn(), mutate: vi.fn(), revision: 1, provider: '' }))
+const io = vi.hoisted(() => ({ fetch: vi.fn(), sharing: vi.fn(), query: vi.fn(), mutate: vi.fn(), revision: 1, provider: '' }))
 vi.mock('vue-router', () => ({ useRoute: () => ({ path: '/settings', query: { provider: io.provider } }), useRouter: () => ({}) }))
-vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ authorizedFetch: io.fetch }))
+vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ authorizedFetch: (url: string, options: { method: string }) =>
+  url.includes('/sharing?') && options.method === 'GET' ? io.sharing() : io.fetch(url, options) }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => io }))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({
@@ -47,6 +48,7 @@ beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   io.provider = ''
   io.fetch.mockReset()
+  io.sharing.mockResolvedValue({ ok: true, json: async () => ({ sharing: false, addresses: [], accessKeys: [] }) })
   io.query.mockResolvedValue({ data: {
     providerCredentialSettings: ['OPENAI', 'GEMINI', 'QWEN', 'OLLAMA'].map(credential),
     providerModelCatalogSnapshots: [],
@@ -186,6 +188,28 @@ describe('Settings → Key Vault', () => {
     expect(has('vault-unreadable')).toBe(false)
     await click('vault-retry')
     expect(has('vault-key-Work')).toBe(true)
+  })
+
+  it('gives a connected node a local choice without a key editor or any local fallback', async () => {
+    const connection = { kind: 'connected', name: 'Studio', address: 'https://other.invalid', ownKeysUnused: [], state: 'READY', lastReachedAt: null } as const
+    await open({ ...page([{ ...ring(), choice: 'b' }]), vault: { ...connection, ownKeysUnused: [] } })
+    expect(get('vault-connection').text()).toContain('Studio')
+    expect(has('vault-key-input')).toBe(false)
+    expect(has('vault-remove')).toBe(false)
+    expect(get('vault-key-Personal').find(by('vault-in-use')).exists()).toBe(true)
+    expect(get('vault-key-Work').find(by('vault-others-use')).exists()).toBe(true)
+    answer({ ...ring(), choice: null })
+    await click('vault-use')
+    expect(lastWrite().body).toEqual({ keyId: 'a' })
+    expect(has('vault-others-use')).toBe(false)
+  })
+
+  it('names a removed choice even when no key remains, with no Add key action', async () => {
+    await open({ ...page([{ ...ring([], null), choice: 'b' }]),
+      vault: { kind: 'connected', name: 'Studio', address: 'https://other.invalid', ownKeysUnused: [], state: 'READY', lastReachedAt: null } })
+    await click('vault-provider-OPENAI')
+    expect(get('vault-choice-removed').text()).toContain('Studio')
+    expect(has('vault-key-input')).toBe(false)
   })
 
   it('does not present a missing index as an empty vault and shows test keys only when enabled', async () => {

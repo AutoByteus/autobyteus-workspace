@@ -112,7 +112,7 @@ watch([() => windowNodeContextStore.bindingRevision, () => runtimes.value?.some(
   try {
     const page = await keyVaultApi().read()
     const ring = page.keyrings.find(item => item.id === vaultKeyringId('DEEPSEEK'))
-    if (active) deepSeekKey.value = ring?.keys.find(key => key.id === ring.inUse)?.label ?? null
+    if (active) deepSeekKey.value = ring?.keys.find(key => key.id === (ring.choice ?? ring.inUse))?.label ?? null
   } catch { if (active) deepSeekKey.value = null }
 }, { immediate: true })
 

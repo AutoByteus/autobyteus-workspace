@@ -1,3 +1,5 @@
+import { composeVaultSharing } from "./key-vault-composition.js";
+import { installNodeHttpsPort } from "../node-https/node-https-port.js";
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
 import { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
 import { AgentRunMemoryRecorder } from "../agent-memory/services/agent-run-memory-recorder.js";
@@ -308,11 +310,13 @@ export const buildStudioServer = async (input: {
     currentEpisodicCatalog.start({ taskTitles: currentCollaboration.tasks });
     // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
     const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens and phone page passes
-    const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens });
+    const vaultSharing = composeVaultSharing(input.appConfig.getAppDataDir());
+    const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
       orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
       running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()) });
     const applicationServices = createStudioApplicationServices({
+      vaultSharing,
       appConfig: input.appConfig, packages, definitions: hostDefinitionServices, agentToolsMcpHost, agentProviderFactoryBuilder,
       workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
       applicationRunAccess: processRunSupervisor.applicationRunAccess, platformNoticeSources: [runEvents.detector],
@@ -425,6 +429,7 @@ export const buildStudioServer = async (input: {
       await registerGraphql(app, { extensions: nodeExtensions });
       // Last preClose hook: after the native drain and the WebSocket plugin's client close (AR-003).
       installClientConnectionClose(app);
+      installNodeHttpsPort(app, vaultSharing.certificate);
       return Object.freeze({
         fastify: app,
         agentToolsMcpHost,

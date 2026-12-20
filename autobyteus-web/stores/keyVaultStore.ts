@@ -5,7 +5,7 @@ import { ACTIVE_SEARCH_PROVIDER } from '~/graphql/queries/server_settings_querie
 import { keyVaultApi, VaultRefusal } from '~/services/keyVaultApi'
 import { useLLMProviderConfigStore, type GeminiConfigurationOption } from '~/stores/llmProviderConfig'
 import {
-  vaultOption, type KeyForm, type KeyVaultView, type OtherSecret, type SecretOwner, type VaultKeyring,
+  vaultOption, type Sharing, type ConnectProblem, type KeyForm, type KeyVaultView, type OtherSecret, type SecretOwner, type VaultKeyring,
 } from '~/types/keyVault'
 import { getApolloClient } from '~/utils/apolloClient'
 
@@ -30,6 +30,19 @@ function createKeyVaultStore() {
   const other = ref<SecretOwner[]>([])
   const searchService = ref<string | null>(null)
   const checking = ref(true)
+  const sharing = ref<Sharing | null>(null)
+  const loadingSharing = ref(false)
+  const connection = computed(() => page.value?.vault.kind === 'connected' ? page.value.vault : null)
+  const vaultName = computed(() => connection.value?.name || connection.value?.address || '')
+  const connected = computed(() => connection.value !== null)
+  const problem = computed(() => {
+    switch (connection.value?.state) {
+      case 'NOT_REACHABLE': return 'UNREACHABLE'
+      case 'ACCESS_KEY_REFUSED': return 'REFUSED'
+      case 'SHARING_OFF': return 'SHARING_OFF'
+      default: return null
+    }
+  })
   const loadingOthers = ref(false)
   const othersFailed = ref(false)
   const busy = ref(false)
@@ -46,17 +59,33 @@ function createKeyVaultStore() {
   }
   const node = computed(() => ({
     unavailable: !page.value,
-    readable: page.value?.vault.state === 'READY',
+    readable: connected.value || page.value?.vault.state === 'READY',
+    sharingReady: sharing.value !== null,
+    sharing: sharing.value?.sharing ?? false,
+    addresses: sharing.value?.addresses ?? [],
+    accessKeys: sharing.value?.accessKeys ?? [],
+    noOtherComputers: sharing.value?.noOtherComputersReason,
     geminiMode: modeOption(providers.geminiSetup.activeMode),
     vertexProject: providers.geminiSetup.vertexProject,
     searchService: searchService.value,
     other: other.value,
   }))
   const testKeysShown = computed(() => page.value?.showTestKeys ?? false)
-  const view = (id: string) => page.value?.keyrings.find(ring => vaultOption(ring.id) === id)
-    ?? { id, inUse: null, keys: [] }
+  const view = (id: string) => {
+    const ring = page.value?.keyrings.find(ring => vaultOption(ring.id) === id)
+    const keys = ring?.keys ?? []
+    const choice = ring?.choice
+    const vaultInUse = ring?.inUse ?? null
+    const choiceRemoved = Boolean(choice && !keys.some(key => key.id === choice))
+    const unknown = Boolean(problem.value && !connection.value?.lastReachedAt)
+    return { keys, vaultInUse, ownChoice: Boolean(choice), choiceRemoved, unknown, inUse: choiceRemoved ? null : choice ?? vaultInUse }
+  }
   const keyringName = (id: string) => t('settings.vault.keyring.' + id)
   const dateText = (iso: string) => new Intl.DateTimeFormat(resolvedLocale.value, { dateStyle: 'medium' }).format(new Date(iso))
+  const names = (ids: string[]) => ids.map(vaultOption).filter((option): option is string => !!option)
+    .map(keyringName).join(String(resolvedLocale.value).startsWith('zh') ? '、' : ', ')
+  const timeText = (iso: string | number) => new Intl.DateTimeFormat(resolvedLocale.value,
+    { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
   const labelTaken = (id: string, label: string, except?: string) =>
     view(id).keys.some(key => key.id !== except && comparable(key.label) === comparable(label))
 
@@ -67,13 +96,20 @@ function createKeyVaultStore() {
   const checkAgain = async () => {
     checking.value = true
     try {
-      const result = await api.read()
-      if (current() && result.vault.state === 'READY') {
+      const result = connected.value ? await api.check() : await api.read()
+      if (current() && (result.vault.kind === 'connected' || result.vault.state === 'READY')) {
         await Promise.all([providers.fetchGeminiSetupConfig(), readSearch()])
       }
       if (current()) page.value = result
     } catch { page.value = null }
     finally { checking.value = false }
+  }
+  const readSharing = async () => {
+    if (loadingSharing.value || busy.value) return
+    loadingSharing.value = true
+    try { sharing.value = await api.sharing() }
+    catch { sharing.value = null }
+    finally { loadingSharing.value = false }
   }
   const readOthers = async () => {
     if (loadingOthers.value) return
@@ -99,7 +135,8 @@ function createKeyVaultStore() {
         await work()
         return current()
       } catch (error) {
-        if (!refused?.(refusalCode(error))) notify(t('settings.vault.saveFailed'), 'error')
+        if (error instanceof VaultRefusal && error.notice) notify(error.notice, 'error')
+        else if (!refused?.(refusalCode(error))) notify(t('settings.vault.saveFailed'), 'error')
         return false
       } finally {
         if (!rename) busy.value = false
@@ -108,6 +145,52 @@ function createKeyVaultStore() {
     pending = result.then(() => undefined)
     return result
   }
+
+  const setSharing = (enabled: boolean) => change(async () => { sharing.value = await api.setSharing(enabled) })
+  const accessKeyTaken = (name: string, except?: string) =>
+    node.value.accessKeys.some(key => key.id !== except && comparable(key.name) === comparable(name))
+  const createAccessKey = async () => {
+    let created: { id: string; token: string } | null = null
+    const saved = await change(async () => {
+      let number = 1
+      const name = () => t('settings.vault.access.newName', { number })
+      while (accessKeyTaken(name())) number++
+      const { record, accessKey } = await api.createAccessKey(name())
+      if (!current() || !sharing.value) return
+      sharing.value.accessKeys.push(record)
+      created = { id: record.id, token: accessKey }
+    })
+    return saved ? created as { id: string; token: string } | null : null
+  }
+  const renameAccessKey = (id: string, name: string) => change(async () => {
+    const updated = await api.renameAccessKey(id, name)
+    if (sharing.value) sharing.value.accessKeys = updated
+  }, code => {
+    if (code !== 'VAULT_LABEL_TAKEN') return false
+    notify(t('settings.vault.access.nameTaken', { name }), 'error')
+    return true
+  }, true)
+  const revokeAccessKey = (id: string) => change(async () => {
+    const updated = await api.revokeAccessKey(id)
+    if (sharing.value) sharing.value.accessKeys = updated
+  })
+  const connect = async (address: string, token: string): Promise<ConnectProblem | null> => {
+    let refusal: ConnectProblem = 'UNREACHABLE'
+    checking.value = true
+    try {
+      const connected = await change(async () => {
+        try {
+          page.value = await api.connect(address.trim(), token.trim())
+        } catch (error) {
+          if (error instanceof VaultRefusal && error.reason) refusal = error.reason
+          throw error
+        }
+        if (current()) await Promise.all([providers.fetchGeminiSetupConfig(), readSearch()]).catch(() => { page.value = null })
+      }, () => true)
+      return connected ? null : refusal
+    } finally { checking.value = false }
+  }
+  const disconnect = () => change(async () => { page.value = await api.disconnect() })
 
   const accept = (updated: VaultKeyring) => {
     if (!page.value || !current()) return
@@ -169,6 +252,8 @@ function createKeyVaultStore() {
   }
   return {
     t, node, view, keyringName, dateText, testKeysShown, toast, notify, checking, checkAgain,
+    connection, connected, problem, vaultName, names, timeText, loadingSharing, readSharing, setSharing,
+    accessKeyTaken, createAccessKey, renameAccessKey, revokeAccessKey, connect, disconnect,
     loadingOthers, othersFailed, readOthers, busy, labelTaken, saveKey, renameKey, useKey, removeKey,
     setGeminiMode, saveVertexProject, setSearchService, saveSecret,
   }

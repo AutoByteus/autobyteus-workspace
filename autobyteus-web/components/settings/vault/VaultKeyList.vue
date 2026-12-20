@@ -1,13 +1,17 @@
 <template>
   <section class="vault-keys" :data-testid="`vault-keys-${keyring}`" :aria-label="t('settings.vault.keysOf', { provider: name })">
-    <template v-if="!ring.keys.length">
+    <!-- The vault's keys are not known now, or this access key does not cover them -->
+    <p v-if="ring.unknown" class="text-sm text-gray-600" data-testid="vault-keys-unknown">{{ t('settings.vault.unknown') }}</p>
+    <p v-else-if="!ring.keys.length && connected && !ring.choiceRemoved" class="text-sm text-gray-600" data-testid="vault-keys-none">{{ problem ? t('settings.vault.noKeyOffline', { node: vaultName, provider: name }) : t('settings.vault.noKeyUseOnly', { node: vaultName, provider: name }) }}</p>
+    <template v-else-if="!ring.keys.length && !connected">
       <div class="vault-rows"><div class="vault-row"><VaultKeyNewRow :key="`first-${keyring}`" :keyring="keyring" :initial-label="t('settings.vault.defaultLabel')" :cancellable="false" @saved="added" /></div></div>
     </template>
 
     <template v-else>
-      <p v-if="!ring.inUse" class="mb-3" :class="amberBox" role="status" data-testid="vault-no-key-in-use">{{ t('settings.vault.noneInUse') }}</p>
+      <p v-if="ring.choiceRemoved" class="mb-3" :class="amberBox" role="status" data-testid="vault-choice-removed">{{ t('settings.vault.choiceRemovedUnknown', { node: vaultName }) }}</p>
+      <p v-else-if="!ring.inUse" class="mb-3" :class="amberBox" role="status" data-testid="vault-no-key-in-use">{{ t('settings.vault.noneInUse') }}</p>
 
-      <ul class="vault-rows">
+      <ul class="vault-rows" :class="connected ? 'divide-y divide-gray-100' : ''">
         <li v-for="key in ring.keys" :key="key.id" class="vault-row" :data-testid="`vault-key-${key.label}`">
           <div v-if="removing === key.id" class="col-span-full" data-testid="vault-remove-confirm">
             <p class="text-sm text-gray-900">{{ t('settings.vault.removeQuestion', { label: key.label }) }}</p>
@@ -18,26 +22,29 @@
             </div>
           </div>
           <div v-else class="vault-line">
-            <div class="min-w-0 vault-name">
-              <VaultName :name="key.label" :problem="(label) => labelProblem(key, label)" :rename="(label) => renameKey(keyring, key.id, label)" />
+            <div class="min-w-0" :class="connected ? 'vault-name-wide' : 'vault-name'">
+              <p v-if="connected" class="break-words text-sm font-medium leading-6 text-gray-900">{{ key.label }}</p>
+              <VaultName v-else :name="key.label" :problem="(label) => labelProblem(key, label)" :rename="(label) => renameKey(keyring, key.id, label)" />
+              <p v-if="connected && (key.baseUrl || key.servingConfig)" class="mt-0.5 break-all text-xs text-gray-600">{{ key.baseUrl || key.servingConfig }}</p>
               <p v-if="key.addedAt" class="mt-0.5 text-xs text-gray-500" data-testid="vault-added">{{ t('settings.vault.added', { date: dateText(key.addedAt) }) }}</p>
+              <p v-if="ring.ownChoice && key.id === ring.vaultInUse" class="mt-0.5 text-xs text-gray-500" data-testid="vault-others-use">{{ t('settings.vault.inUseThere', { node: vaultName }) }}</p>
             </div>
-            <VaultKeyField :keyring="keyring" :current="key" @saved="saved">
+            <component :is="connected ? 'div' : VaultKeyField" v-bind="connected ? { class: 'vault-state' } : { keyring, current: key, onSaved: saved }">
               <!-- One place says whether this key is in use, or makes it so -->
               <span v-if="key.id === ring.inUse && usedWith" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600" data-testid="vault-used-with">{{ t('settings.vault.usedWith', { option: usedWith }) }}</span>
               <span v-else-if="key.id === ring.inUse" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700" data-testid="vault-in-use"><span class="h-1.5 w-1.5 rounded-full bg-green-500" aria-hidden="true"></span>{{ t('settings.vault.inUse') }}</span>
               <button v-else type="button" class="w-full" :class="secondaryButton" :disabled="busy" :aria-label="t('settings.vault.useAria', { label: key.label })" data-testid="vault-use" @click="use(key)">{{ t('settings.vault.use') }}</button>
-            </VaultKeyField>
-            <div class="flex h-9 items-center justify-end max-lg:h-11"><button type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="busy" :aria-label="`${t('settings.vault.remove')}: ${key.label}`" data-testid="vault-remove" @click="startRemoving(key)">{{ t('settings.vault.remove') }}</button></div>
+            </component>
+            <div v-if="!connected" class="flex h-9 items-center justify-end max-lg:h-11"><button type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="busy" :aria-label="`${t('settings.vault.remove')}: ${key.label}`" data-testid="vault-remove" @click="startRemoving(key)">{{ t('settings.vault.remove') }}</button></div>
           </div>
         </li>
         <li v-if="adding" class="vault-row"><VaultKeyNewRow :keyring="keyring" cancellable @cancel="adding = false" @saved="added" /></li>
       </ul>
 
       <!-- Beside the provider's name, at the right end of the header (VaultKeysTab.vue); below the keys when the bar has the name -->
-      <Teleport v-if="!adding" :key="String(bar)" :disabled="bar" defer to="#vault-header-actions"><button type="button" :class="[secondaryButton, bar ? 'mt-1 w-full' : '']" data-testid="vault-add" @click="startAdding"><Icon icon="heroicons:plus-20-solid" class="-ml-1 mr-1 h-4 w-4" aria-hidden="true" />{{ t('settings.vault.add') }}</button></Teleport>
+      <Teleport v-if="!connected && !adding" :key="String(bar)" :disabled="bar" defer to="#vault-header-actions"><button type="button" :class="[secondaryButton, bar ? 'mt-1 w-full' : '']" data-testid="vault-add" @click="startAdding"><Icon icon="heroicons:plus-20-solid" class="-ml-1 mr-1 h-4 w-4" aria-hidden="true" />{{ t('settings.vault.add') }}</button></Teleport>
 
-      <p v-if="ring.keys.length > 1" class="mt-3 text-xs text-gray-500" data-testid="vault-use-note">{{ t('settings.vault.useNote') }}</p>
+      <p v-if="ring.keys.length > 1" class="mt-3 text-xs text-gray-500" data-testid="vault-use-note">{{ useNote }}</p>
     </template>
   </section>
 </template>
@@ -55,7 +62,7 @@ import { amberBox, dangerButton, linkButton, secondaryButton } from './vaultStyl
 
 /** The labelled keys of one provider or service: which one is in use, its value (dots, typed over to update it), Use, add, rename (click the label), remove. Connected: the other node's keys, only to use. */
 const props = defineProps<{ keyring: string; name: string; /** Gemini's modes and the web-search services: this one's name while another is active. */ usedWith?: string }>()
-const { t, view, busy, useKey, removeKey, renameKey, labelTaken, notify, dateText } = useVault()
+const { t, node, view, connected, problem, vaultName, busy, useKey, removeKey, renameKey, labelTaken, notify, dateText } = useVault()
 
 const { bar } = useSettingsLayout()
 const ring = computed(() => view(props.keyring))
@@ -63,8 +70,15 @@ const adding = ref(false)
 const removing = ref<string | null>(null)
 const reset = () => { adding.value = false; removing.value = null }
 watch(() => props.keyring, reset)
-const removeNote = (key: VaultKey) => key.id === ring.value.inUse
-  ? t('settings.vault.removeInUse', { provider: props.name }) : ''
+watch(connected, reset)
+
+/** Another node may be connected: an access key was used. */
+const shared = computed(() => node.value.sharing && node.value.accessKeys.some((key) => key.lastUse))
+const useNote = computed(() => [connected.value ? t('settings.vault.useNoteConnected') : '', t('settings.vault.useNote'), shared.value ? t('settings.vault.useNoteShared') : ''].filter(Boolean).join(' '))
+/** Says only what else happens: nothing for a key no node uses. */
+const removeNote = (key: VaultKey) => key.id !== ring.value.inUse
+  ? shared.value ? t('settings.vault.removeNoteShared') : ''
+  : t(shared.value ? 'settings.vault.removeInUseShared' : 'settings.vault.removeInUse', { provider: props.name })
 const labelProblem = (key: VaultKey, label: string) => !label ? t('settings.vault.missing.label') : labelTaken(props.keyring, label, key.id) ? t('settings.vault.labelTaken', { label, provider: props.name }) : ''
 
 const startAdding = () => { reset(); adding.value = true }

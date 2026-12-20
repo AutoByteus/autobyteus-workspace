@@ -1,5 +1,6 @@
 <template>
   <div class="flex flex-1 flex-col gap-4" :class="stacked ? 'gap-6' : ''">
+    <VaultConnectionLine v-if="connected && (!opened || problem)" @open-sharing="emit('open-sharing')" />
     <div class="flex flex-1 items-stretch gap-6">
       <VaultSideMenu v-if="!opened" :stacked="stacked" :groups="groups" :selected="selected" :label="t('settings.vault.providers')" testid="vault-provider" data-testid="vault-providers" @select="select" />
 
@@ -24,6 +25,7 @@
           />
           <template v-else-if="summary?.isCustom">
             <p class="break-all text-sm text-gray-600" data-testid="custom-provider-address">{{ summary.baseUrl }}</p>
+            <p v-if="connected || node.sharing" class="mt-4 text-xs text-gray-500">{{ t('settings.vault.customStays') }}</p>
             <!-- Its one key: no label, no Add key, no Use. It belongs to this node, also while that is connected. -->
             <div class="vault-secrets mt-4"><VaultSecretRow :key="summary.id" :owner="customOwner!" :secret="customOwner!.secrets[0]!" /></div>
           </template>
@@ -59,17 +61,19 @@ import VaultNewProvider from './VaultNewProvider.vue'
 import VaultOptionKeys from './VaultOptionKeys.vue'
 import VaultReloadModels from './VaultReloadModels.vue'
 import VaultSecretRow from './VaultSecretRow.vue'
+import VaultConnectionLine from './VaultConnectionLine.vue'
 import VaultSideMenu from './VaultSideMenu.vue'
 import type { SecretOwner } from '~/types/keyVault'
 import type { Dot } from './vaultMenu'
 import { linkButton, secondaryButton } from './vaultStyles'
 
 const props = defineProps<{ runtime: ReturnType<typeof useProviderApiKeySectionRuntime> }>()
-const { t, node, view, testKeysShown, keyringName } = useVault()
+const emit = defineEmits<{ (event: 'open-sharing'): void }>()
+const { t, node, connected, problem, view, testKeysShown, keyringName } = useVault()
 
 const SERVICES = ['SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH']
 const GEMINI_KEYS = ['GEMINI_AI_STUDIO', 'GEMINI_VERTEX_EXPRESS']
-const ringDot = (id: string): Dot => { const ring = view(id); return ring.inUse ? 'ready' : ring.keys.length ? 'attention' : 'none' }
+const ringDot = (id: string): Dot => { const ring = view(id); return ring.unknown ? 'unknown' : ring.inUse ? 'ready' : ring.keys.length || ring.choiceRemoved ? 'attention' : 'none' }
 /** Gemini and Web search work with the active option's key; keys without that are "needs you", never "no key". */
 const optionsDot = (active: string | null, ids: string[]): Dot => {
   const dots = ids.map(ringDot)

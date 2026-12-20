@@ -53,6 +53,7 @@ const clients = (...permitted: ClientKind[]): RouteAccess => Object.freeze({ kin
 const OWNER = clients("owner");
 const OWNER_AND_PHONE = clients("owner", "phone");
 const PEER = clients("peer");
+const VAULT_CLIENT = clients("vault_client");
 const MEMORY_SYNC_SOURCE = clients("memory_sync_source");
 
 const EXEMPT_EXCHANGES = new Set([
@@ -118,6 +119,10 @@ const isOwnerApplicationAction = (method: string, path: string): boolean =>
 
 const isPath = (path: string, prefix: string): boolean => path === prefix || path.startsWith(`${prefix}/`);
 
+export const isSharedVaultRead = (method: string, route: string): boolean =>
+  (method === "GET" && route === "/rest/vault/shared/keyrings")
+  || (method === "POST" && route === "/rest/vault/shared/read");
+
 export const routeAccessFor = (request: RouteRequest): RouteAccess => {
   const method = request.method.toUpperCase();
   const path = request.route;
@@ -128,6 +133,7 @@ export const routeAccessFor = (request: RouteRequest): RouteAccess => {
   if (path === "/rest/remote-access/status" && method === "GET") return EXEMPT;
   if (EXEMPT_EXCHANGES.has(path) && method === "POST") return EXEMPT;
   if (isPath(path, "/mcp/gateway")) return TOOL_ENDPOINT;
+  if (!request.isWebSocketUpgrade && isSharedVaultRead(method, path)) return VAULT_CLIENT;
   if (isPath(path, "/rest/remote")) return PEER;
   if (isPath(path, "/rest/memory-sync")) return MEMORY_SYNC_SOURCE;
   // Node files (autobyteus-436, NAS-39/40): read-only, one file by absolute path, for owners and phones only.

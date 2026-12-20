@@ -1,3 +1,4 @@
+import { nodeCertificateDirectory } from "../node-https/node-certificate.js";
 import { NativeCommandShutdown } from "../compositions/native-command-shutdown.js";
 import { composeStandaloneCredentialProxy, type StandaloneCredentialProxy } from "../compositions/standalone-credential-proxy.js";
 import { composeRemoteFiles } from "../compositions/remote-files-composition.js";
@@ -120,6 +121,7 @@ const initializeStandaloneProcessResources = async (
       `${databaseLocation.databasePath}-wal`,
       `${databaseLocation.databasePath}-shm`,
       `${databaseLocation.databasePath}-journal`,
+      nodeCertificateDirectory(appConfig.getAppDataDir()),
       ...selectedTestVaultPaths(vaultSource),
     ]);
     prismaInitializationStarted = true;

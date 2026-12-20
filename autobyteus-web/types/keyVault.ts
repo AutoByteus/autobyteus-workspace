@@ -37,10 +37,34 @@ export interface VaultKeyring {
   id: string
   inUse: string | null
   keys: VaultKey[]
+  choice?: string | null
+}
+
+export type ConnectProblem = 'INVALID' | 'UNENCRYPTED' | 'KEY_INCOMPLETE' | 'UNREACHABLE' | 'WRONG_NODE' | 'REFUSED' | 'SHARING_OFF'
+export type VaultConnection = {
+  kind: 'connected'
+  name: string
+  address: string
+  state: 'READY' | 'NOT_REACHABLE' | 'ACCESS_KEY_REFUSED' | 'SHARING_OFF'
+  lastReachedAt: string | null
+  ownKeysUnused: string[]
+}
+
+export type AccessKeyRecord = {
+  id: string
+  name: string
+  createdAt: string
+  lastUse: { node: string; at: string } | null
+}
+export interface Sharing {
+  sharing: boolean
+  addresses: { address: string; reach: string }[]
+  noOtherComputersReason: 'CONTAINER_CANNOT_TELL' | 'NO_NETWORK' | null
+  accessKeys: AccessKeyRecord[]
 }
 
 export interface KeyVaultView {
-  vault: { kind: 'own'; state: string }
+  vault: { kind: 'own'; state: string } | VaultConnection
   keyrings: VaultKeyring[]
   showTestKeys: boolean
 }
