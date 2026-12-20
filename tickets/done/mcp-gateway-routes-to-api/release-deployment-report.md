@@ -30,3 +30,9 @@ Depth 2 grows 242→243 and depth 3 grows 275→276. At each depth only api/mcp 
 ## Release decision
 
 DEC-006: finalize only. Incoming beta.4 is already on the base, not released by this ticket. No ticket branch publication under project workflow. No tag, version, release notes, packaging, publication, deployment, rollout or data migration. Frozen files and rules untouched.
+
+## Repository finalization
+
+Archived under tickets/done/mcp-gateway-routes-to-api on codex/mcp-gateway-routes-to-api as 0993fb9b11. Ticket secret scan passed. After re-fetching the unchanged target, merged --no-ff on finalize/mcp-gateway-routes-to-api as 8c856326b79858813fedcb3a6cffacafd7092fce. Confirmed second parent 0993fb9b11, first parent f0f2cec371 and tree identical to ticket before gates. Only records changed since b8fdb85b6e. Repeated strict pnpm check:module-cycles on 8c856326b7 against origin/personal (target/base f0f2cec371). Graph output from inputs through review identical; both dispositions above apply. Licensing, hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified remote SHA. User's personal checkout fast-forwarded from fc9a8c2d01 to 8c856326b7. A transient symlink status entry matched HEAD and was clean on scoped checks. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 8c856326b7 restores previous gateway paths and exports while retaining the refreshed base; no external rollback.
