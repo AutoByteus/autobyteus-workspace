@@ -1,0 +1,30 @@
+# IMP-01a | 9dbe659e27 | 2026-12-20T21:07:45Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# install_frozen
+# iso: env -i scratch HOME=/tmp/imp-142-wR7jTr/home TMPDIR=/tmp/imp-142-wR7jTr/temp private loopback only, Corepack offline
+# install_frozen = iso env npm_config_store_dir=/root/.local/share/pnpm/store npm_config_offline=true corepack pnpm install --frozen-lockfile --ignore-scripts
+# Full setup logs in /tmp/imp-142-wR7jTr/IMP-01*.log.
+ ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY  Aborted removal of modules directory due to no TTY
+
+If you are running pnpm in CI, set the CI environment variable to "true".
+# exit 1
+# IMP-01a2 | 9dbe659e27 | 2026-12-20T21:08:00Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# install_frozen
+# iso: env -i scratch HOME=/tmp/imp-142-wR7jTr/home TMPDIR=/tmp/imp-142-wR7jTr/temp private loopback only, Corepack offline
+# Retry with node_modules/.modules.yaml's actual existing store: npm_config_store_dir=/home/autobyteus/workspace/.pnpm-store. No module directory removed. Devkit binaries not built for this setup.
+Lockfile is up to date, resolution step is skipped
+Already up to date
+Done in 3.2s using pnpm v10.28.2
+# exit 0
+# IMP-01b | 9dbe659e27 | 2026-12-20T21:08:04Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec prisma generate
+# iso: env -i scratch HOME=/tmp/imp-142-wR7jTr/home TMPDIR=/tmp/imp-142-wR7jTr/temp private loopback only, Corepack offline
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 330ms
+# exit 0
+# IMP-01c | 9dbe659e27 | 2026-12-20T21:08:05Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts prepare:shared
+# iso: env -i scratch HOME=/tmp/imp-142-wR7jTr/home TMPDIR=/tmp/imp-142-wR7jTr/temp private loopback only, Corepack offline
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build: Done
+# exit 0

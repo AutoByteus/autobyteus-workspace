@@ -1,0 +1,46 @@
+# IMP-05c | da42e9e3a6 | 2026-12-20T21:18:24Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# vit tests/architecture/others/application-framework-boundaries.test.ts -t keeps the complete current TS/JS/Vue tree
+# iso: env -i scratch HOME=/tmp/imp-142-wR7jTr/home TMPDIR=/tmp/imp-142-wR7jTr/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths and filters> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-142-wR7jTr/IMP-05c.log
+ × tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 7667ms
+ FAIL  tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+Error: Test timed out in 5000ms.
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 skipped (26)
+   Duration  10.54s (transform 376ms, setup 312ms, import 756ms, tests 7.67s, environment 0ms)
+# exit 1
+# IMP-05d | da42e9e3a6 | 2026-12-20T21:19:11Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env AFB_WORKTREE=/home/autobyteus/workspace/.codex/worktrees/node-access-e2e-container-host AFB_OUTPUT=/tmp/imp-142-wR7jTr/metrics NODE_OPTIONS=--require=/tmp/imp-142-wR7jTr/read-count.cjs pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/application-framework-boundaries.test.ts -t keeps the complete current TS/JS/Vue tree --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-142-wR7jTr/home TMPDIR=/tmp/imp-142-wR7jTr/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths and filters> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-142-wR7jTr/IMP-05d.log
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 1954ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 25 skipped (26)
+   Duration  3.39s (transform 263ms, setup 191ms, import 485ms, tests 1.96s, environment 0ms)
+# exit 0
+# IMP-05c = focused unmodified run. IMP-05d = diagnostic only with synchronous filesystem counting preload; same Vitest limit, no assertion change. No counts emitted by the exit hook, so no attribution of wall time to I/O. Not a replacement for the failed runs.
+# Diagnostic-only preload, scratch:
+// Passive diagnostic for the focused AFB test. Count synchronous file reads only; don't collect/store contents.
+const fs=require('node:fs'), {syncBuiltinESMExports}=require('node:module');
+const base=process.env.AFB_WORKTREE+'/', report=process.env.AFB_OUTPUT;
+const reads=new Set(),counts={};
+let changedReads=0,depth=0;
+for(const method of ['readFileSync','readdirSync','existsSync','statSync','realpathSync']){
+ const fn=fs[method], stat=counts[method]={calls:0,ms:0};
+ fs[method]=Object.assign(function(...args){
+   const path=args[0];
+   if (depth || typeof path!=='string' || !path.startsWith(base) || path.includes('/node_modules/'))return fn.apply(this,args);
+   const name=path.slice(base.length);
+   if(method==='readFileSync'){
+    reads.add(name);
+    if(name==='autobyteus-server-ts/src/server-addressing/runs-in-container.ts'||name==='autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts') changedReads++;
+   }
+   depth++;
+   const t=performance.now();
+   try{return fn.apply(this,args);}finally{stat.ms+=performance.now()-t; stat.calls++;depth--;}
+ },fn);
+}
+syncBuiltinESMExports();
+process.once('exit',()=>{
+ if(reads.size>50)fs.appendFileSync(report,JSON.stringify({pid:process.pid,distinctWorktreeReads:reads.size,changedReads,counts})+'\n');
+});

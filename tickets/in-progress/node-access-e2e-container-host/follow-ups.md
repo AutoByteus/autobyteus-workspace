@@ -2,4 +2,4 @@
 
 | ID | Urgency | Finding | Evidence | Owner | Sent |
 | --- | --- | --- | --- | --- | --- |
-| — | — | None so far. | — | — | — |
+| FU-001 | Not urgent (base scan passes; existing intermittent timeout) | Implementation Engineer: another occurrence of autobyteus-108 FU-001 / autobyteus-111 FU-002. In `autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts:1716` the synchronous AFB-001–005 tree scan and import resolution ran 17,992 ms and 7,667 ms focused against a 5,000 ms case limit (base 1,733 ms; diagnostic 1,954 ms). No boundary assertion failed. Its inputs exclude the changed files, and editing that test is outside this setup/comment ticket. Include this run when sizing a measured case bound or reducing repeated traversal; no assertion changes. | [IMP-05](evidence/IMP-05-architecture.excerpt.log), [base](evidence/IMP-05b-base.excerpt.log), [focused](evidence/IMP-05c-focused.excerpt.log) | Existing AFB scan timing follow-up | Pending |
