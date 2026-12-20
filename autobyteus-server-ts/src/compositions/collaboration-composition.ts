@@ -115,7 +115,7 @@ const taskChangeMarks: ProjectChangeMarks = {
 };
 
 /** Steps 1–2: the loaded Task records, the tree built from them, and the run side's view of them. */
-export type TaskSide = Readonly<{
+type TaskSide = Readonly<{
   resources: TaskExecutionResourceService;
   tree: DelegationIndex;
   /** The one rule of which messages a run's view shows, live (the feed) and stored (the participant read; autobyteus-565). */

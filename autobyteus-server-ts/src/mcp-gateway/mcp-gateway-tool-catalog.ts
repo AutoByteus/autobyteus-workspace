@@ -3,13 +3,13 @@ import type { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definitio
 import { ToolOrigin } from "autobyteus-ts/tools/tool-origin.js";
 import type { ParameterSchema } from "autobyteus-ts/utils/parameter-schema.js";
 
-export type McpGatewayToolDefinition = {
+type McpGatewayToolDefinition = {
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
 };
 
-export type McpGatewayToolResolution =
+type McpGatewayToolResolution =
   | { ok: true; definition: ToolDefinition }
   | { ok: false; reason: "unknown_or_non_mcp_tool" };
 
@@ -24,10 +24,6 @@ export class McpGatewayToolCatalog {
       McpGatewayToolCatalog.instance = new McpGatewayToolCatalog();
     }
     return McpGatewayToolCatalog.instance;
-  }
-
-  static resetInstance(): void {
-    McpGatewayToolCatalog.instance = null;
   }
 
   constructor(deps: { registry?: McpGatewayToolCatalogRegistry } = {}) {
@@ -72,10 +68,6 @@ export class McpGatewayToolCatalog {
 
 export const getMcpGatewayToolCatalog = (): McpGatewayToolCatalog =>
   McpGatewayToolCatalog.getInstance();
-
-export const resetMcpGatewayToolCatalogForTests = (): void => {
-  McpGatewayToolCatalog.resetInstance();
-};
 
 const normalizeObjectInputSchema = (schemaSource: ParameterSchema | null): Record<string, unknown> => {
   const schema = schemaSource ? schemaSource.toJsonSchema() : {};

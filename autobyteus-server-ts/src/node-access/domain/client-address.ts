@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 
-export type NormalizedClientAddress = {
+type NormalizedClientAddress = {
   raw: string;
   normalized: string;
   family: "ipv4" | "ipv6";

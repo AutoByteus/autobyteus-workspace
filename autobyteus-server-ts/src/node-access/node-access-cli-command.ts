@@ -1,7 +1,7 @@
 import { formatAccessCode, readAccessCode } from "./domain/access-code.js";
 import { requestAccessCodeParts } from "./services/local-control-socket.js";
 
-export const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
+const NODE_ACCESS_CLI_USAGE = "Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]";
 
 type CliOutput = Readonly<{ log(line: string): void; error(line: string): void }>;
 

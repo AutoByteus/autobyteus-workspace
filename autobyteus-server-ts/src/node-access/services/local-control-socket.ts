@@ -17,16 +17,16 @@ import type { CreatedSetupCode } from "./setup-code-service.js";
  *
  * The code is written only to the client that asked; never to a file or a log.
  */
-export const ACCESS_CODE_REQUEST = "access-code";
+const ACCESS_CODE_REQUEST = "access-code";
 
 /** The parts of an access code the socket answers with. */
-export type AccessCodeParts = Readonly<{ nodeId: string; address: string | null } & CreatedSetupCode>;
+type AccessCodeParts = Readonly<{ nodeId: string; address: string | null } & CreatedSetupCode>;
 
 /** The longest Unix socket path the platforms accept (macOS: 104 bytes including the terminator; Linux: 108). */
 const MAX_UNIX_SOCKET_PATH_BYTES = 103;
 const MAX_REQUEST_BYTES = 64;
 
-export type LocalControlSocketPath =
+type LocalControlSocketPath =
   | Readonly<{ ok: true; path: string }>
   | Readonly<{ ok: false; message: string }>;
 

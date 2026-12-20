@@ -6,7 +6,7 @@ import type {
 import type { WorkspaceManager } from "../workspaces/workspace-manager.js";
 
 /** What the studio's run services, run lists and Workspaces read of the application platform (autobyteus-732). */
-export type LateApplicationHost = Readonly<{
+type LateApplicationHost = Readonly<{
   /** SR-007: the studio's stop of an app's run goes through the app's host. */
   applicationRunOf: ApplicationRunOf;
   /** DS-007: which runs and folders the user's lists show. */

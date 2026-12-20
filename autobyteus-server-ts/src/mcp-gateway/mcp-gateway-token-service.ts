@@ -2,13 +2,13 @@ import path from "node:path";
 import { generateCredential } from "../node-access/domain/credential-secret.js";
 import { readJsonFile, writeJsonFile } from "../persistence/file/store-utils.js";
 
-export const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
+const MCP_GATEWAY_TOKEN_ENV_VAR = "AUTOBYTEUS_MCP_GATEWAY_TOKEN";
 const TOKEN_PREFIX = "mcpg_";
 
 /** Where the token comes from: the node's environment (read-only), or the node created it (it can be regenerated). */
-export type McpGatewayTokenSource = "environment" | "node";
+type McpGatewayTokenSource = "environment" | "node";
 
-export type McpGatewayToken = Readonly<{ token: string; source: McpGatewayTokenSource }>;
+type McpGatewayToken = Readonly<{ token: string; source: McpGatewayTokenSource }>;
 
 type AppDataDirSource = Readonly<{ getAppDataDir(): string }>;
 

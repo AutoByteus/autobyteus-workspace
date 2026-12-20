@@ -9,7 +9,7 @@
  */
 export const ACCESS_CODE_PREFIX = "abps_";
 
-export type AccessCodeFields = Readonly<{ nodeId: string; address: string; setupCode: string; expiresAt: string }>;
+type AccessCodeFields = Readonly<{ nodeId: string; address: string; setupCode: string; expiresAt: string }>;
 
 const NODE_ID = /^srv_[A-Za-z0-9_-]{8,}$/;
 const ADDRESS = /^([A-Za-z0-9.-]+|\[[0-9A-Fa-f:]+\]):\d{1,5}$/;

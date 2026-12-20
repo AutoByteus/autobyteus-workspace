@@ -11,7 +11,7 @@ export class NoReachableAddressError extends Error {
   }
 }
 
-export type CreatedAccessCode = Readonly<{ accessCode: string; expiresAt: string; address: string }>;
+type CreatedAccessCode = Readonly<{ accessCode: string; expiresAt: string; address: string }>;
 
 /**
  * Access codes (pairing-contract §6, REQ-021): a fresh setup code (NA-5) with this node's ID and an address another
