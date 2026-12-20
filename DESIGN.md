@@ -215,6 +215,18 @@ how to apply them; they do not replace user-approved product requirements.
    and proved by a prototype with the real voice runtime before the design; the
    prototype changed three details of it.
 
+14. **Routine release checks use the CLIs' existing sign-ins.** For the release
+   smoke check in [RELEASE.md](RELEASE.md#release-smoke-check), use the Claude,
+   Codex and Grok CLIs as they are already signed in on this machine, from a
+   clean environment. Never ask the user for a separate login, and do not design
+   a release check that needs one. When the user has asked for the
+   release, that includes this check, unless the user excludes it. It may use
+   subscription quota, but no paid API call; it never reads or copies
+   credentials out, and never changes the user's tools, settings or data. A test of signing in,
+   switching a channel, installing or upgrading is different: it stays in a
+   throwaway home with its own install. Example (autobyteus-882): an approved
+   beta stopped because the check was run in a home with no sign-ins.
+
 ## Work in two phases: clean functionality, then evidence-led refinement
 
 **Phase 1 — clean architecture and working functionality.** Start from the
