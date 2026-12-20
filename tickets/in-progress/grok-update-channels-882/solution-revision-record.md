@@ -11,6 +11,8 @@
 | SR-005 | Requirements | User, 2026-12-20 | N/A | Approved | Approved | UC-012, REQ-008, AC-015, AC-016, DEC-008 | Release a new beta and check it |
 | SR-006 | Requirements | Release smoke check; user, 2026-12-20 | release smoke, Grok rows | Approved | Approved | UC-013 to 024, REQ-008 to 017, AC-017 to 031, DEC-009 to 013 | Grok 2.x agent runs in this ticket, and real-Grok tests before the merge |
 | SR-007 | Design | SR-006 approved | N/A | Ready (SR-004, built) | Ready | The same | Second part's design, Medium / High |
+| SR-008 | Requirements | User's question about the official SDK; ARCH-REV-001 | AR-001 to 005 | Approved | Approved | UC-022; REQ-010, 013, 017; AC-021, 024, 031; DEC-013 to 015 | Stay on ACP; model change on stopped runs; oldest Grok 1.0.48 |
+| SR-009 | Design | SR-008, ARCH-REV-001 | AR-001 to 005 | Ready (SR-007, failed review) | Ready | UC-015 to 019, 022 | All five findings resolved, Medium / High |
 
 ## Revision Entries
 
@@ -96,3 +98,36 @@
 - Task size / risk: `Medium` / `High`; independent review applies
 - Remaining gaps: the signed-in plan answer for usage limits (U-3)
 - Next action: architecture review
+
+### SR-008 — The official SDK tried: stay on ACP
+
+- Classification: `Refinement` (requirements), from a user question and an architecture review
+- Trigger: the user, 2026-12-20: "do the experiments now and then just check whether it's much easier to integrate. If it's much easier to
+  integrate, we do refactoring in these tickets"; and ARCH-REV-001
+- Prior and current status: requirements `Approved`
+- Canonical sections changed: REQ-010, REQ-017, UC-022, AC-021, AC-024, AC-031, DEC-013 (what the signed-in check proves), DEC-014 and
+  DEC-015 (new), FU-005; notes "The Official SDK"
+- Intended behavior changed: `Yes`, small: a stopped run continues with the model the user chose for it; a model Grok does not offer fails
+  with Grok's message; Grok 1.0.41 to 1.0.47 count as too old
+- Approval: the Solution Designer, within the direction; user informed in the conversation on 2026-12-20
+- Corrected: my first answer to the user said the SDK can't ask for approvals. The public docs say so; the package can
+- Open: DEC-013, the user's word for one signed-in check
+
+### SR-009 — Design after ARCH-REV-001
+
+- Classification: `Design Impact`
+- Trigger: `design-review-report.md`, round 1, Fail
+- Prior status: design `Ready` (SR-007); current: `Ready`
+- Intended behavior changed: `No` beyond SR-008
+- Task size / risk: `Medium` / `High`, unchanged; four app files joined
+
+| Finding | Resolution | Where in `design-spec.md` |
+| --- | --- | --- |
+| AR-001 | A decision per reader; one predicate for a turn whose calls are not counted; the page uses the server's `NO_USAGE` | Data Contract, "What the readers do with a turn record" |
+| AR-002 | Model and effort both by session option, at every open; `--model` goes. The proposed fix alone would have lost the instructions on 1.0.41 and 1.0.44 (found while checking it), so the minimum is 1.0.48 | Data Contract, "Model and effort"; Removal Plan |
+| AR-003 | Option (b): the claim is corrected, the first signed-in run compares, a difference returns to design | Data Contract rules; Testing |
+| AR-004 | Both arguments leave the help check, the fakes and the documented launch line | Removal Plan, File Mapping |
+| AR-005 | An early end keeps its own text; REQ-010 says so | DS-001; REQ-010 |
+| Residual: when the 15 s start; 2.x's background service | Worded exactly; AC-021 looks for the service too | Data Contract; AC-021 |
+
+- Next action: architecture review, round 2
