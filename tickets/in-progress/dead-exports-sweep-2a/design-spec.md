@@ -79,7 +79,7 @@ All under S = `autobyteus-server-ts`; line numbers are the base's; every other l
 | The 12 agent-tools/mcp files of steps 1–2 | `export` dropped (20); 2 types, 1 function and 2 constants deleted | REQ-001, DEC-002 |
 | `tests/unit/agent-tools/mcp/agent-tool-mcp-run-session-id.test.ts` | Assertions of the deleted function removed (step 3) | REQ-001, DEC-002 |
 
-Deliberately left alone (Keep): E6's 9 production-used exports; every `…ForTests` hook a test calls (Round 27 FU-002, autobyteus-135); flags in other folders (later parts); other packages' same-named declarations. Follow-ups: none (follow-ups.md; the `credential-proxy` subfolders, checked as siblings, have no flags).
+Deliberately left alone (Keep): E6's 9 production-used exports; every `…ForTests` hook a test calls (Round 27 FU-002, autobyteus-135); flags in other folders (later parts); other packages' same-named declarations. Follow-ups: FU-001 (not urgent): the subfolders of these folders have 16 flags (SD-02), left for a later part of the sweep (SR-003 corrects SR-002's "no flags").
 
 ## Terminology
 
