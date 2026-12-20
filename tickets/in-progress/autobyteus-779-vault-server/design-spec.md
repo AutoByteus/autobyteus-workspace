@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-029` (revised for ARCH-REV-002)
+- Current solution revision ID: `SR-032` (C11 texts after CRR-003; SR-029 revised for ARCH-REV-002)
 - Approved requirements: `requirements-doc.md`, approved by the founder on 2026-12-19 (`SR-005`), changed since with his words up to `SR-026`; DEC-038 to DEC-040 decided by the Solution Designer within that direction
 - Behavior-defining supplement: the Product Team's design, revision 20 (`915ede80`), `ui-ux-spec.md` and `ui-copy.md`; passed the Solution Designer's check, accepted by the founder, 2026-12-20: "wonderful i tested pass. now you can continue your job"; integrated as `44d4652f`: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/vault-settings-779/`
 - User approval of the design: the founder accepted the data model on 2026-12-20 ("if you think that the relationship is clean, then that's fine"); no further approval asked for
@@ -310,7 +310,7 @@ CodexThread and its manager (agent-execution/backends/codex/thread/; existing, m
 | --- | --- | --- | --- | --- |
 | `shared-vault-https.ts` | DS-003 | `SharedVaultClient` | connect, check the fingerprint, then send (C6) | an access key sent to a stranger |
 | `vault-access-key.ts` | DS-003 to 005 | client, `VaultSharing` | the form `vak_<secret>.<fingerprint>` | two parsers |
-| `key-problem.ts` | DS-007 | `RunKeys` | the type of C11 and its English text, also for a start that is refused | texts in every runtime |
+| `key-problem.ts` | DS-007 | `RunKeys`, `AgentTurnFailures`, the application stream | the type of C11, its English text (also for a start that is refused) and the application's text without label or vault | texts in every runtime |
 | `refused-api-key.ts` | DS-007 | proxy route, native model call | says from status and error text whether the provider refused the key (C11) | a rule per runtime |
 | `provider-client.ts` | DS-002 | the five native provider clients | asks the resolver at each call, rebuilds the client only when key or address changed, keeps no failure | five copies of `clientPromise ??=` |
 | `qwen-key-check.ts` | DS-001 | `KeyVault` | test address and key (DEC-020), with today's `probeEndpoint` | saving an unusable key |
@@ -409,15 +409,16 @@ Each hop rebuilds the failure field by field, so each one is named. The field is
 
 | Part | Files | Decision |
 | --- | --- | --- |
-| Origin | `agent-execution/domain/turn-failure-payload.ts`, `events/processors/lifecycle-status/agent-turn-failures.ts` | add; `readTurnFailedPayload` reads it |
+| Origin | `agent-execution/domain/turn-failure-payload.ts`, `events/processors/lifecycle-status/agent-turn-failures.ts` | add; `readTurnFailedPayload` reads it. With a key problem, `AgentTurnFailures` sets `message` to `keyProblemText` and logs the provider's own text (C11) |
 | Live, one agent | `services/agent-streaming/agent-run-event-message-mapper.ts` | pass on |
 | Live, team and Org | `autobyteus-agent-presentation-contracts/src/agent-presentation-message-dtos.ts`; `agent-collaboration/execution/events/{agent-presentation-event,agent-presentation-message-projector,collaboration-agent-presentation-adapter}.ts`; `agent-team-execution/domain/team-agent-event.ts` | pass on; the strict schema gets the optional field |
 | Written to the run's record | `agent-memory/domain/memory-recording-models.ts`, `store/external-runtime-memory-writer.ts`, the recorder and accumulator that fill it, `ts/memory/models/raw-trace-item.ts` | pass on |
 | Read back | `agent-memory/domain/models.ts`, `services/raw-trace-record-normalizer.ts`, `agent-execution/turn-failures/turn-failure-records.ts`, `run-history/projection/{historical-replay-event-types,history-run-events}.ts`, `projection/transformers/turn-failure-replay-placement.ts` | pass on |
 | Web | `services/agentStreaming/protocol/messageTypes.ts` and its parser, `handlers/turnFailureHandler.ts`, the presentation projector and history window, `types/segments.ts`, `TurnFailureSegment.vue`, `demo/world/historyFrames.ts` | show it |
-| Left as it is | `application-agent-streaming` (its `ERROR` has only `message`; an application must not learn another node's address or a label, rule 13), `application-orchestration`, `model-routing/services/switch-proposals.ts`, `run-events/detectors/usage-limit-detector.ts` | no change |
+| Application | `application-agent-streaming/services/application-agent-stream-event-projector.ts` (single agent and team member) | with a key problem, `ERROR.message` is `keyProblemTextForApplication`: no label, node name or address (rule 13, C11). Any other place where a run's start or turn error reaches an application uses the same function |
+| Left as it is | `application-orchestration`, `model-routing/services/switch-proposals.ts`, `run-events/detectors/usage-limit-detector.ts` | no change |
 
-One test sends a failure with a key problem through each live path and through write and reopen.
+One test sends a failure with a key problem through each live path and through write and reopen. Its `message` is `keyProblemText`, also for a key the provider refused (API-04h); an application stream gets the text without label, node name and address.
 
 ## Interface Boundary Mapping
 

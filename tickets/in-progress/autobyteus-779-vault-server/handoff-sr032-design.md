@@ -1,0 +1,22 @@
+# Handoff: design delta SR-032, autobyteus-779 part 2 (Key Vault)
+
+- Package `autobyteus-779-vault-server`; result `Architecture Design Complete` (delta after code review CRR-003, CR-005); `Large`, `High` as before; approved behavior unchanged
+- Trigger: the failed turn's `message` for a key the provider refused was the provider's raw error (API-REV-001 API-F01, reproduction API-04h). The C11 text in its place would reach applications with a label and the sharing node's name and address
+
+## Decision
+
+1. With `key_problem`, `message` is always `keyProblemText` (complete English text); the provider's own text goes to the node's log
+2. An application's `ERROR` for a key problem: `keyProblemTextForApplication`, "The {provider} key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault.", no label, node name or address, the same for all six problems. The projector uses it for a single agent and a team member; any other place where a run's error reaches an application too
+3. Owner of both texts: `autobyteus-ts/src/secrets/key-problem.ts`
+
+## Where
+
+`data-contract.md` C11; `design-spec.md` "Where `key_problem` Travels" (rows Origin and Application), Off-Spine Concerns (`key-problem.ts`), the test line under it; `solution-revision-record.md` SR-032
+
+## Code state
+
+Product source unchanged since `306d6d04e7`; E2E changes `893692109b`; code review `a9d72ae6f6`. Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-provider-discussion`, branch `codex/autobyteus-779-vault-provider-discussion`
+
+## Next
+
+Review of this delta. On Pass, implementation changes `AgentTurnFailures`, `key-problem.ts` and the application projector; API-04h is the failing reproduction.

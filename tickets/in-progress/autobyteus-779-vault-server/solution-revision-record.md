@@ -332,3 +332,13 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 - Sharing on; one access key "Tests on this Mac" in `~/.autobyteus-test/vault-access-key` (0600).
 - Checked: every key read back through the real HTTPS sharing connection with the test client equals the test vault's (11 of 11); a Docker node reaches `https://host.docker.internal:29780`; no key pattern in the node's logs. Scripts: `probes/dec042-*.mjs`.
 - Until the founder's own node shares (after the beta): the worktree and the data stay; FU-005 removes them.
+
+## SR-032 (2026-12-20): the texts of a failed turn with a key problem
+
+- Trigger: `CRR-003` (code review, failure origin of API-REV-001 API-F01, CR-005), `Design Impact`: for a key the provider refused, `message` was the provider's raw error; making it the C11 text would hand an application the label and the sharing node's name and address, which the design forbids. Already so for a missing key (C-07).
+- Decided by the Solution Designer within REQ-017 and the design's rule 13; intended behavior for the owner unchanged:
+  1. with `key_problem`, `message` is always `keyProblemText`; the provider's text goes to the node's log;
+  2. an application's `ERROR` for a key problem is `keyProblemTextForApplication`: "The {provider} key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault."; no label, node name or address; same for all six problems;
+  3. owner of both texts: `autobyteus-ts/src/secrets/key-problem.ts`. `application-agent-streaming` is no longer "left as it is".
+- Changed: C11; design "Where `key_problem` Travels", Off-Spine Concerns, test line.
+- Review: to `/architecture_reviewer` for this delta; `/code_reviewer` gets the answer to its question.
