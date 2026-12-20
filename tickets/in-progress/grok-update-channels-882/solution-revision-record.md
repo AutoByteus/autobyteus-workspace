@@ -18,6 +18,7 @@
 | SR-012 | Evidence | CRR-001 | CR-001 | Approved, Ready | Approved, Ready | REQ-008 | The release hold covers every release from `personal` |
 | SR-013 | Evidence decision | API/E2E request after CRR-003 | - | Approved, Ready | Approved, Ready | AC-025, AC-030 | DEC-016: signed-in proof at the release check; plan limits unverified. DEC-017: how long 1.x is supported |
 | SR-014 | Design | User's yes to DEC-013 | - | Approved, Ready | Approved, Ready | REQ-014, AC-025 | The plan's usage limits on Grok 2.x, from a real answer |
+| SR-015 | Design | CRR-004, APIF-001 | CR-004 | Approved, Ready | Approved, Ready | UC-018, AC-022 | Turns Grok starts itself on 2.x: one name per prompt, the note, Stop |
 
 ## Revision Entries
 
@@ -193,3 +194,23 @@
 - Requirements: DEC-013 answered, DEC-016 replaced. FU-006 withdrawn
 - Open: that `usedPercent` runs to 100 (U-3); U-4 and U-6 with the signed-in turn
 - Review impact: this difference only. Next action: architecture review, then implementation of the parser; API/E2E runs the signed-in turn
+
+### SR-015 — Turns Grok starts itself, on Grok 2.x
+
+- Classification: `Design Impact`, accepted. The design called the prompt signals "proven on 2.x". They were not: my recording had replaced every ID by `<id>`
+- Trigger: `code-review-report.md`, CRR-004, CR-004 (High); API/E2E APIF-001
+- Evidence: eleven cases on the real 2.0.25 and eight on 1.0.116, no account: `self-started-turns-1x.txt`, `self-started-turns-2x.txt`
+
+| Question of CR-004 | Decision |
+| --- | --- |
+| How the two names match | The Grok profile gives a prompt one identity, the shared uuid. The session's equality check stays |
+| How the note reaches the turn | The frame carries the prompt's own name (`_meta.promptId`). A profile hook turns only frames of Grok's own prompts into the new effect `prompt_notice` |
+| A command that ends during the user's turn | On 2.x nothing comes before that turn's response; Grok's turn opens 35-55 ms later, so nothing is held back |
+| Two commands that end close together | Two prompts, one after the other, each with its own uuid |
+
+- Found with it: a message that waits is sent into that gap, so its turn also holds Grok's reaction, and Stop ended only the reaction. Solved here, because on 2.x
+  this happens regularly
+- Design sections: Change Scope, Data Contract, its validation, DS-005, Interface Boundaries, Target File Mapping, Testing, Design Walk, Guidance
+- Requirements: intended behavior unchanged (REQ-012). AC-022 names the note, the end and the waiting message. Approved by the Solution Designer within the direction
+- Size and risk unchanged: `Medium` / `High`. Architecture review again, for this difference
+- Lesson recorded: `docs/design-cases.md`, Case 21

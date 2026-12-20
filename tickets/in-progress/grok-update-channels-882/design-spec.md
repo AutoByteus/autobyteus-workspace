@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-014` (SR-011, which passed ARCH-REV-003, plus the plan's usage limits)
+- Current solution revision ID: `SR-015` (SR-014, which passed ARCH-REV-004, plus the turns Grok starts itself)
 - Approved requirements baseline: SR-010 (approval in the requirements' Document Status)
 - This spec is the second part, Grok 2.x agent runs. The first part (channel status, Switch button) is built and merged;
   its design is this file at commit `d82f742a4e`, under `tickets/done/grok-update-channels-882/`
@@ -51,7 +51,7 @@ Nothing in the run path asks which version runs; the existing version gate only 
 - Derived consumers: the fake Groks (both), every test that sets `FAKE_ACP_REPORT_MCP_READY`, the two E2E tests that find Grok's runs or
   their model by `--model` (`model-routing-delegation`, also in its shell wrapper, and `delegated-launch-config-defaults`), the MCP run-session stub, the
   readers of token usage (decided one by one under Data Contract), the two readers of Grok's usage limits (Settings, Model Routing).
-- Deliberately left alone: 1.x per-call usage; tool projection, prompt signals, compaction mapping, sign-in and
+- Deliberately left alone: 1.x per-call usage; tool projection, compaction mapping, sign-in and
   missing-session rules (all proven on 2.x); DeepSeek Harness behavior; the price calculator; Claude, Codex, Antigravity.
 - Follow-ups: FU-001, FU-003, FU-004, FU-005.
 
@@ -66,7 +66,7 @@ Nothing in the run path asks which version runs; the existing version gate only 
 | UC-013, 014 | New | Factory → launcher `open(new)` → wait for a Grok message → fails | The same, waiting for the tool list read | DS-001 |
 | UC-015, 016 | Changed | Restore or reopen → launcher `open(restore)` without meta | The same with the session meta, the model option and the effort option | DS-001 |
 | UC-017 | Changed | 15 s, then an error | The same limit; process end ends the wait at once | DS-001, DS-002 |
-| UC-018 | New | Profile's projections | Unchanged code, now reachable | - |
+| UC-018 | Changed | Profile's projections; a turn Grok starts itself never ends on 2.x and has no note | Projections unchanged. The prompt signals speak one name per prompt, and the note reaches its turn | DS-005 |
 | UC-019 | Changed | `response_completed` → record | Plus `turn_completed` total when no per-call numbers exist, shown in Settings and the Token Meter | DS-003 |
 | UC-020 | Changed | Strategy → `_x.ai/billing` | Strategy → the first question Grok knows → its parser | DS-004 |
 | UC-021 | Changed | As UC-013, launch through the relay | The same | DS-001 |
@@ -191,6 +191,41 @@ plan counts as exhausted also when pay-as-you-go is on, as on 1.x: Model Routing
 That `usedPercent` runs to 100 is taken from its name and from 1.x's `creditUsagePercent`; the read showed only 0. It is proven before the
 tag: after the signed-in turns, the value is compared with what `grok usage` shows. A difference comes back to design.
 
+**Turns Grok starts itself (CR-004).** One such prompt has three names on 2.x, and its text comes in another frame:
+
+| Fact | 1.x (1.0.116) | 2.x (2.0.25) |
+| --- | --- | --- |
+| It runs: `_x.ai/queue/changed` `runningPromptId` | `task-completed-<task>` | `remote-turn-<uuid>` |
+| It ended: `turn_completed` `prompt_id` | The same | `task-completed-<tool call>#<uuid>` |
+| Its text | `runningText` in the first frame | `session/update` `user_message_chunk`, about 10 ms later; its `params._meta.promptId` is the name of the end |
+| A command ends during the user's turn | Announced before that turn's response: handed over in one batch | Announced 35-55 ms **after** the response |
+
+*One name.* `grok-build-prompt-signals.ts` gives every prompt one identity, and all its signals use it: the uuid of `remote-turn-<uuid>` or of
+`…#<uuid>`, otherwise the name as it is. It also says who started it: these two forms and `task-completed-…` are Grok's own. The shared session
+keeps comparing for equality, so an unrelated end closes nothing. An unknown future form stays as it is and fails the real-Grok suite.
+
+*Two effects* of `AcpSessionEffect`:
+
+| Effect | Change |
+| --- | --- |
+| `prompt_running` | New field `startedByAgent: boolean` |
+| `prompt_notice` `{ promptId, notice: AcpPromptNotice }` | New. The note of a running prompt, when it comes apart from `prompt_running` |
+
+*The note.* New optional profile hook `interpretSessionUpdate?(notification): AcpSessionEffect[]`. Grok's answers `prompt_notice` only for a text
+`user_message_chunk` whose `_meta.promptId` is one of Grok's own prompts. Every other frame gives nothing, so a user message never becomes a
+note. The session calls the hook where it already accepts a frame (in a turn, not during `session/load`'s replay), and shows the note when the
+active turn runs that prompt. The converter keeps dropping the frame itself.
+
+*Which prompt an input turn follows* (`onPromptRunning`). On 2.x a message that waited is sent into the 35-55 ms gap. Grok then runs its own prompt first
+and the message after it, both before it answers our `session/prompt`. Our turn holds both, in that order; splitting it is impossible, because
+it has already started. Rule: an input turn follows the prompt Grok runs until the client's own prompt has run. So it takes the new prompt when it has
+none yet, or when its current one was started by the agent and has ended; it is then not completed. After that, a different prompt is pending
+for the hand-over, as today. Two consequences:
+
+- The note of Grok's own prompt is shown in this turn too, from either frame.
+- **Stop** means the whole turn. Grok cancels only the prompt that runs. When the turn is being stopped and moves on to its next prompt, the session
+  sends `session/cancel` again. Without it the message runs on, and a second Stop joins the first and does nothing.
+
 ### Data Contract Validation
 
 | UC ID | Step | Served? |
@@ -203,7 +238,12 @@ tag: after the signed-in turns, the value is compared with what `grok usage` sho
 | UC-019, 2.x | Zero report ignored, total recorded; stopped turn has no usage → no record | Yes |
 | UC-019, what the user sees | Every reader above, for both kinds of run | Yes |
 | UC-015, 016, model changed while stopped | Set after the open, then the effort against the new model's list | Yes |
-| UC-023 | No timeout, no meta, no turn total | Yes |
+| UC-018, a command ends after the turn, or during it; two close together; one during Grok's own turn | 2.x: each prompt has its own uuid in all three frames, in the same order in every case (`self-started-turns-2x.txt`) | Yes |
+| UC-018, Stop of Grok's own turn | The end comes with the same uuid and `cancelled` | Yes |
+| UC-018, a message that waited | One turn: the note, Grok's reaction, the answer. The response comes after both | Yes |
+| UC-018, the same, with Stop | Cancel, then cancel again when the message's prompt runs: ended both in 4 of 4 runs, on both versions (`next-stop-twice`) | Yes |
+| UC-015 after such a turn | `session/load` replays the reminder; the session drops all replayed frames | Yes |
+| UC-023 | DeepSeek Harness: no timeout, no meta, no turn total, no prompt signals, no new hook | Yes |
 
 Checked against both real Groks with a local stand-in model (notes). The plan answer was read from a signed-in 2.0.25; its scale is open (U-3).
 
@@ -221,6 +261,7 @@ path. Grok's own session files are Grok's.
 | DS-002 | Bounded local, in DS-001 | UC-017 | Grok's `tools/list` | The launcher's wait ends | `AgentToolsMcpToolListReads` |
 | DS-003 | Return/Event | UC-019 | `turn_completed` | Token record | `AcpAgentSession` (when), Grok profile (what) |
 | DS-004 | Primary | UC-020 | Usage limits read | Row or routing facts | Grok runtime strategy |
+| DS-005 | Return/Event | UC-018 | `queue/changed`, `user_message_chunk`, `turn_completed` | Turn start, note, turn end | `AcpAgentSession` (turns), Grok profile (names, text) |
 
 **DS-001:** `AcpAgentRunBackendFactory -> AcpSessionLauncher.open -> [nextToolListRead taken] -> AcpAgentProcess -> session/new|load|resume with sessionMeta -> applyConfigSelection (model, then effort) -> session.awaitToolListRead -> ready`
 
@@ -230,6 +271,8 @@ path. Grok's own session files are Grok's.
 effect stands before `prompt_completed` in the same list, so it lands in its turn, for input turns and for turns Grok starts itself.
 
 **DS-004:** `AvailableAgentRuntimes / Agent Runtimes -> Grok strategy.readUsageLimits -> runAcpExtensionRequest([billing, account/usage]) -> the method's parser`
+
+**DS-005:** `Grok -> AcpAgentSession.onExtNotification / onSessionUpdate -> Grok prompt signals [prompt_running | prompt_notice | prompt_completed, one identity] -> AcpAgentSession turn rules -> converter -> run events`
 
 The wait, in full:
 
@@ -311,6 +354,7 @@ this; a version comparison anywhere in the Grok run path.
 | Scoped authority's `nextToolListRead` | Same guards as `describeForRun`: open authority, and the run belongs to the scope |
 | `AcpAgentSessionProfile` | `newSessionMeta` → `sessionMeta`; `mcpReadiness` → `toolListReadTimeoutMs` |
 | `configSelection` | Second parameter: the open's answer instead of its `configOptions` |
+| `AcpAgentSessionProfile` | New optional `interpretSessionUpdate`; `AcpSessionEffect` as under Data Contract |
 | `AcpRunLaunchRequest` | Loses `model` and `reasoningEffort` |
 | `runAcpExtensionRequest` | One method → an ordered, non-empty list; returns the method too. One production caller |
 
@@ -322,10 +366,11 @@ this; a version comparison anywhere in the Grok run path.
 | `MCP/agent-tool-mcp-session-authority.ts`, `agent-tool-mcp-session-service.ts`, `scoped-agent-tool-mcp-session-authority.ts` | Modify | The port; run ID → session ID; drop on close (both close paths of the ledger) |
 | `MCP/agent-tools-mcp-method-dispatcher.ts`, `agent-tools-mcp-host.ts` | Modify | Record the read after a successful answer; compose |
 | `ACP/acp-agent-session-profile.ts` | Modify | The contract; `AcpMcpServerStatus`, `mcp_status`, `AcpMcpReadinessRequirement` go |
-| `ACP/session/acp-agent-session.ts` | Modify | One bounded wait; `hasCallUsage`, set when a usage effect with `reports_model_call` is applied; `applyConfigSelection` takes the open's answer |
+| `ACP/session/acp-agent-session.ts` | Modify | One bounded wait; `hasCallUsage`, set when a usage effect with `reports_model_call` is applied; `applyConfigSelection` takes the open's answer. Turns Grok starts itself: which prompt an input turn follows, the note, the repeated cancel |
 | `ACP/session/acp-session-launcher.ts` | Modify | Take the read first; meta on new, load and resume; no model or effort in the launch |
 | `ACP/backend/acp-agent-run-backend-factory.ts`, `GROK/grok-build-agent-run-backend-factory.ts`, `agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts` | Modify | The port's type; hand it to the launcher |
 | `GROK/grok-build-session-profile.ts` | Modify | Meta, limit, model and effort options, turn total |
+| `GROK/grok-build-prompt-signals.ts` | Modify | One identity per prompt, who started it, and the note of a session update |
 | `GROK/grok-build-call-usage.ts` | Modify | Ignore an empty call report; build the turn record. Rename to `grok-build-usage.ts`, as it is no longer only calls |
 | `GROK/grok-build-mcp-readiness.ts` | Delete | - |
 | `agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.ts` | Modify | The two renamed members; `configSelection` reads the options from the answer |
@@ -380,6 +425,12 @@ pending; a session closed while waited for; DeepSeek Harness never asks; the usa
 turn Grok started itself; `hasCallUsage` survives turns and starts false after a restore; the five cases of model and effort; a run fold of 1.x calls followed by a 2.x turn (model, runtime, cleared prompt) and of 2.x turns only;
 a Claude result still leaves the latest model and prompt alone. **Pages:** each reader of the table, for a count of 0 with tokens.
 
+**Turns Grok starts itself.** Session replays with the real frames and names of 2.x, taken from `self-started-turns-2x.txt`: after the turn; during the turn;
+two close together; stopped; a message that waited; the same with Stop (two `session/cancel`, the turn ends interrupted). Each ends `ready`, with the note shown once,
+the next message running, and the total of every prompt recorded. Controls: another uuid closes nothing; a `user_message_chunk` of the client's prompt
+gives no note; on 1.x the hand-over of one batch stays, and a Stop there doesn't cancel the prompt handed over. Both real Groks in the suite: the
+command after the turn, with its note, its end and a next message; a message that waited. The fakes get the 2.x form of these frames.
+
 **The release smoke check (REQ-016).** Today's signed-in Grok rows stay and print the version. Added: the real-Grok suite's two
 versions as rows of their own. They cost no quota.
 
@@ -424,6 +475,9 @@ Grok version would need another branch.
 
 ## Design Walk
 
+Walked again for SR-015, only for UC-018's turns that Grok starts itself, with frames from the real versions: eleven cases on 2.0.25, eight on 1.0.116.
+The earlier walk had called these signals proven from a recording in which every ID was replaced by the same `<id>`.
+
 | Walk | Result | What Changed |
 | --- | --- | --- |
 | UC-013, 014, 021 on both versions | Pass | - |
@@ -449,3 +503,6 @@ Grok version would need another branch.
 - `planUsage`: the parser follows the recorded answer. The fixture uses invented numbers (for example 37.5 used), never the user's. Test: weekly,
   monthly, used up with pay-as-you-go on, `partialFailure` set, each missing field, unknown period. Update the Grok row in
   `docs/modules/agent_runtimes.md`.
+- SR-015: `probes/grok-2-agent-runs/self-started-turns.mjs` shows every case against a real Grok. Keep the `session/cancel` repeat in the session, not in the
+  profile; a failed repeat must not raise an unhandled rejection. Correct `docs/modules/grok_build_runtime.md`, "Turns Grok starts itself": the names, the note, the gap,
+  and the first half of its "Not covered".

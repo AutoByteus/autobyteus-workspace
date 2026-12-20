@@ -1,9 +1,9 @@
 # Handoff: Grok 2.x agent runs (autobyteus-882, second part)
 
-- Package: `grok-update-channels-882`; current revision SR-014 (requirements SR-010)
+- Package: `grok-update-channels-882`; current revision SR-015 (requirements SR-010)
 - Classification: `Architecture Design Complete`; task size `Medium`, architectural risk `High`
   (reasons: [design-spec.md](design-spec.md#task-size-and-architectural-risk))
-- Route: independent architecture review of the difference SR-011 to SR-014, `/architecture_reviewer`
+- Route: independent architecture review of the difference SR-014 to SR-015, `/architecture_reviewer`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), Task autobyteus-882
   in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Approval: requirements SR-006 by the user; SR-008 and SR-010 by the Solution Designer within the direction, user informed. All in the
@@ -44,9 +44,10 @@ record's SR-009 and SR-011 say where.
 
 ## For The Review
 
-Part two is implemented and passed code review (CRR-003). New is only the reading of the plan's usage limits: the two rows and the
-paragraphs under "Usage limits" in the design, U-3, and the revision record's SR-014. It replaces "Billing period, from the recorded real
-answer". One parser (`parseGrokAccountUsage`), its fixture and tests, and one documentation row change.
+CR-004 (CRR-004, APIF-001): on 2.x a turn that Grok starts itself never ends, and its note is missing. New is only this: in the design "Turns Grok starts
+itself" under Data Contract, its validation rows, DS-005, the interface, file and testing rows; in the revision record SR-015. Three source files change:
+the Grok prompt signals, the Grok session profile with the shared profile contract, and the shared session. The plan's usage limits (SR-014) are being built in the same worktree
+and don't touch them.
 
 ## Files
 
@@ -56,4 +57,4 @@ answer". One parser (`parseGrokAccountUsage`), its fixture and tests, and one do
 
 ## Next
 
-Review the difference against REQ-014, then the implementation engineer builds the parser. Other checks go on meanwhile.
+Review the difference against REQ-012 and AC-022, then implementation, source review and API/E2E. Nothing is released from `personal` meanwhile (REQ-008).
