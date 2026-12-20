@@ -1,0 +1,41 @@
+# IMP-06 | 94c0af45f6 | 2026-12-20T23:20:57Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-146-7WQNWxHW/mutate /tmp/imp-146-7WQNWxHW autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts autobyteus-server-ts tests/integration/projects/project-task-index-status-load.integration.test.ts
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-146-7WQNWxHW/IMP-06.log
+# Forced failure: private mount only. The committed copy is unmodified.
+set -eu
+D=$1; F=$2; S=$3; R=$4
+mount --make-rprivate /
+mount --bind "$D/mutation.ts" "$F"
+mount -o remount,bind,ro "$F"
+cmp "$F" "$D/mutation.ts"
+echo "# Private mutation hash: $(git hash-object "$F")"
+exec env RUN_PROJECT_INDEX_STATUS_LOAD=1 TEST_STATUS_LOAD_PROJECTS=4 TEST_STATUS_LOAD_TASKS=50 TEST_STATUS_LOAD_OUT="$D/IMP-06.json" pnpm -C "$S" exec vitest run "$R" --no-watch --maxWorkers=1 --reporter=verbose
+--- /tmp/imp-146-7WQNWxHW/final.ts	2026-12-20 23:20:49.497228006 +0000
++++ /tmp/imp-146-7WQNWxHW/mutation.ts	2026-12-20 23:20:49.526228006 +0000
+@@ -19 +19 @@
+-import { ProjectTaskService } from "../../../src/projects/services/project-task-service.js";
++import { ProjectTaskService, getProjectTaskService, releaseProjectTaskServiceProcessInstance } from "../../../src/projects/services/project-task-service.js";
+@@ -45 +45 @@
+-const reset = () => { resetProjectServiceForTests(); releaseComposedProjectTaskService(); resetProjectStoreForTests(); resetProjectTaskContextStoreForTests(); };
++const reset = () => { resetProjectServiceForTests(); releaseProjectTaskServiceProcessInstance(getProjectTaskService()); resetProjectStoreForTests(); resetProjectTaskContextStoreForTests(); };
+# Private mutation hash: 75dc259083de8d1a73bdcbb3f8c0db68e0bdd3c2
+ FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
+Error: The process ProjectTaskService is created by the composition (composeCollaboration).
+ ❯ getProjectTaskService src/projects/services/project-task-service.ts:471:25
+ ❯ reset tests/integration/projects/project-task-index-status-load.integration.test.ts:45:95
+ ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts:67:5
+ FAIL  tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001)
+Error: The process ProjectTaskService is created by the composition (composeCollaboration).
+ ❯ getProjectTaskService src/projects/services/project-task-service.ts:471:25
+ ❯ reset tests/integration/projects/project-task-index-status-load.integration.test.ts:45:95
+ ❯ tests/integration/projects/project-task-index-status-load.integration.test.ts:101:40
+ Test Files  1 failed (1)
+      Tests  1 skipped (1)
+   Duration  7.07s (transform 4.50s, setup 192ms, import 6.16s, tests 8ms, environment 0ms)
+# exit 1
+# TypeError count: 0
+# hash before and after the private mount, and HEAD blob:
+66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+66a66cce7e738d5e787b9c8aaa2759e25f8a219c
