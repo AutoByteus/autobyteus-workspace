@@ -10,6 +10,7 @@ The latest `design-review-report.md` is authoritative. The first part of this ti
 | ARCH-REV-002 | 2, SR-009 after ARCH-REV-001 and the SDK experiment | SR-008, SR-009 | Fail | Fail | 9.7; 7 (category 2) | AR-001 to AR-005 resolved; AR-006, AR-007 new |
 | ARCH-REV-003 | 3, SR-011 after ARCH-REV-002 | SR-010, SR-011 | Fail | Pass | 10.0; 9.5 (category 6) | AR-006, AR-007 resolved; AR-008 new |
 | ARCH-REV-004 | 4, SR-014: the plan's usage limits | SR-012 to SR-014 | Pass | Pass | 10.0; 10 | AR-008 closed |
+| ARCH-REV-005 | 5, SR-015: turns Grok starts itself | SR-015 | Pass | Fail | 9.7; 7 (category 2) | AR-009 new |
 
 ## Revision Entries
 
@@ -105,3 +106,25 @@ None
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the scale of `usedPercent` (U-3), U-4 and U-6, all before the tag
 - Not covered: APIF-001 (API-REV-002), a 2.x turn that Grok starts itself never ends. Its cause review is separate
+
+### ARCH-REV-005 — Turns Grok starts itself on 2.x, one name form missing
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 5; only the difference SR-014 to SR-015, commit `ff101d019c`
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff.md`; CR-004 (CRR-004), APIF-001
+- Relevant solution revision IDs: SR-015
+- Prior authoritative decision: Pass
+- Current authoritative decision: Fail, `Design Impact`
+- What changed: the basis of UC-018. Rounds 1 to 4 had accepted "prompt signals proven on 2.x" from a recording that hid the IDs. The new turn rules were walked with the code and tried on both real versions, also with Stop in the gap and a late cancel: they hold. A goal's turns end under a name the new rule does not know
+
+#### Prior Finding Resolution
+
+| Finding | Prior Status | Current Status | Verified In |
+| --- | --- | --- | --- |
+| CR-004 (source review) | Open, High | Resolved for background commands; the same failure remains for goals, AR-009 | Design, Data Contract; `self-started-turns-*.txt`; `review-self-started-names.txt` |
+
+- New or remaining finding IDs: AR-009 (High)
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the resolved or new findings behind it: 10.0 to 9.7. Category 2 from 10 to 7 (AR-009)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: `/loop` on 2.x was not run. U-3's scale, U-4 and U-6 as before
