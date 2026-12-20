@@ -104,3 +104,4 @@ None
 - Score change and the resolved or new findings behind it: category 6 from 9.5 to 10 (AR-008)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the scale of `usedPercent` (U-3), U-4 and U-6, all before the tag
+- Not covered: APIF-001 (API-REV-002), a 2.x turn that Grok starts itself never ends. Its cause review is separate

@@ -320,6 +320,7 @@ N/A (Pass)
 
 ## Residual Risks
 
+- **Not covered by this Pass: APIF-001.** While this round ran, API/E2E found that on 2.0.25 a turn Grok starts itself never ends: the prompt ID in the queue message and the one in `turn_completed` differ. The design left the prompt signals alone as "proven on 2.x" (Change Scope), and rounds 1 to 3 accepted that for UC-018. If the cause review names the design, it comes back here as a new round. It does not touch the usage limits.
 - **Signed-in 2.x is seen only in part.** The usage answer is known. Open until the signed-in turn (DEC-016): the instructions (U-6), the token numbers (U-4) and the scale of `usedPercent` (U-3).
 - **How to prove the scale.** Compare the raw `usedPercent` with the percentage in the text `grok usage` prints, not with `grok usage --json`, which may print the same raw field and would prove nothing. Don't compare the page either: it rounds the remaining part down, so 0.3 used already shows 99% left on either scale.
 - `partialFailure` has one known value, `onDemandOnly`. Perhaps only the pay-as-you-go part is missing then and the plan's number is good. "Could not be read" is the safe reading; if users see it often, look at a real answer.
