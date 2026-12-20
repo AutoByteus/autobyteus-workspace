@@ -6,18 +6,18 @@ export const AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND = "static_adapter" as cons
 export const AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND = "configured_mcp_tool" as const;
 export const AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND = "application_agent_tool" as const;
 
-export type AgentToolMcpStaticAdapterToolRoute = {
+type AgentToolMcpStaticAdapterToolRoute = {
   kind: typeof AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND;
   toolName: string;
 };
 
-export type AgentToolMcpConfiguredMcpToolRoute = ConfiguredMcpAgentToolSource & {
+type AgentToolMcpConfiguredMcpToolRoute = ConfiguredMcpAgentToolSource & {
   kind: typeof AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND;
 };
 
-export type AgentToolMcpApplicationToolRoute = ApplicationAgentToolRoute;
+type AgentToolMcpApplicationToolRoute = ApplicationAgentToolRoute;
 
-export type AgentToolMcpToolRoute =
+type AgentToolMcpToolRoute =
   | AgentToolMcpStaticAdapterToolRoute
   | AgentToolMcpConfiguredMcpToolRoute
   | AgentToolMcpApplicationToolRoute;
@@ -36,7 +36,7 @@ export const toConfiguredMcpToolRoute = (
   kind: AGENT_TOOL_MCP_CONFIGURED_MCP_ROUTE_KIND,
 });
 
-export const cloneAgentToolMcpToolRoute = (
+const cloneAgentToolMcpToolRoute = (
   route: AgentToolMcpToolRoute,
 ): AgentToolMcpToolRoute => route.kind === AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND
   ? cloneApplicationAgentToolRoute(route)

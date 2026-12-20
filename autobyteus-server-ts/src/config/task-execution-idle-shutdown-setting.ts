@@ -2,9 +2,9 @@ import { appConfigProvider } from "./app-config-provider.js";
 
 export const TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY =
   "AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS";
-export const DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 600_000;
-export const MIN_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 60_000;
-export const MAX_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 86_400_000;
+const DEFAULT_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 600_000;
+const MIN_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 60_000;
+const MAX_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS = 86_400_000;
 
 const parseGracePeriod = (rawValue: string | undefined): number | null => {
   const normalized = rawValue?.trim() ?? "";

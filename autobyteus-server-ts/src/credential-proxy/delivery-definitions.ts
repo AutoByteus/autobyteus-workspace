@@ -23,10 +23,10 @@ export type DeliveryRoute = Readonly<{
 }>;
 
 /** An integration's route: a delivery route whose one credential header has this format. */
-export type IntegrationDeliveryRoute = DeliveryRoute & Readonly<{ auth: DeliveryAuthFormat }>;
+type IntegrationDeliveryRoute = DeliveryRoute & Readonly<{ auth: DeliveryAuthFormat }>;
 
 /** What a token check with the service answered. */
-export type TokenCheck =
+type TokenCheck =
   | Readonly<{ status: "accepted"; login: string }>
   | Readonly<{ status: "rejected" }>
   | Readonly<{ status: "unchecked" }>;
@@ -60,7 +60,7 @@ const existingGitConfigCount = (env: Readonly<Record<string, string | undefined>
   return Number.isInteger(count) && count > 0 ? count : 0;
 };
 
-export type GitHubDeliveryOrigins = Readonly<{ apiOrigin: string; gitOrigin: string }>;
+type GitHubDeliveryOrigins = Readonly<{ apiOrigin: string; gitOrigin: string }>;
 
 /** GitHub: the REST/GraphQL API (`Bearer`) and git smart-HTTP (`Basic x-access-token:<token>`). */
 export const createGitHubDeliveryDefinition = (

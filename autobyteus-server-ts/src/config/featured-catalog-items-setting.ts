@@ -1,25 +1,25 @@
 export const FEATURED_CATALOG_ITEMS_SETTING_KEY = "AUTOBYTEUS_FEATURED_CATALOG_ITEMS";
 
-export const FEATURED_CATALOG_RESOURCE_KINDS = ["AGENT", "AGENT_TEAM"] as const;
+const FEATURED_CATALOG_RESOURCE_KINDS = ["AGENT", "AGENT_TEAM"] as const;
 
-export type FeaturedCatalogResourceKind = (typeof FEATURED_CATALOG_RESOURCE_KINDS)[number];
+type FeaturedCatalogResourceKind = (typeof FEATURED_CATALOG_RESOURCE_KINDS)[number];
 
-export interface FeaturedCatalogItem {
+interface FeaturedCatalogItem {
   resourceKind: FeaturedCatalogResourceKind;
   definitionId: string;
   sortOrder: number;
 }
 
-export interface FeaturedCatalogItemsSetting {
+interface FeaturedCatalogItemsSetting {
   version: 1;
   items: FeaturedCatalogItem[];
 }
 
-export type FeaturedCatalogItemsParseOptions = {
+type FeaturedCatalogItemsParseOptions = {
   rejectDuplicates?: boolean;
 };
 
-export type FeaturedCatalogItemsParseResult =
+type FeaturedCatalogItemsParseResult =
   | { ok: true; setting: FeaturedCatalogItemsSetting }
   | { ok: false; error: string };
 
@@ -60,7 +60,7 @@ const sortItems = (items: FeaturedCatalogItem[]): FeaturedCatalogItem[] =>
     })
     .map(({ item }) => item);
 
-export const createFeaturedCatalogItemsSetting = (
+const createFeaturedCatalogItemsSetting = (
   items: FeaturedCatalogItem[],
 ): FeaturedCatalogItemsSetting => ({
   version: FEATURED_CATALOG_SETTING_VERSION,
@@ -71,18 +71,7 @@ export const createFeaturedCatalogItemsSetting = (
   }))),
 });
 
-export const createDefaultFeaturedCatalogItemsSetting = (
-  agentDefinitionId: string,
-): FeaturedCatalogItemsSetting =>
-  createFeaturedCatalogItemsSetting([
-    {
-      resourceKind: "AGENT",
-      definitionId: agentDefinitionId,
-      sortOrder: 10,
-    },
-  ]);
-
-export const parseFeaturedCatalogItemsSetting = (
+const parseFeaturedCatalogItemsSetting = (
   rawValue: string | null | undefined,
   options: FeaturedCatalogItemsParseOptions = {},
 ): FeaturedCatalogItemsParseResult => {

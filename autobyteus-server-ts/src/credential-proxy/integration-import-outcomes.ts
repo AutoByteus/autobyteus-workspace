@@ -6,7 +6,7 @@ import { IntegrationConnectionError } from "./integration-connection-service.js"
 
 export type IntegrationSourceKind = "LOCAL_PATH" | "GITHUB_REPOSITORY";
 
-export type IntegrationCatalogErrorCode =
+type IntegrationCatalogErrorCode =
   | "NOT_A_LINK_OR_PATH"
   | "ALREADY_IMPORTED"
   | "DIRECTORY_NOT_FOUND"
@@ -31,7 +31,7 @@ export class IntegrationCatalogError extends Error {
   }
 }
 
-export type ImportTarget =
+type ImportTarget =
   | Readonly<{ kind: "GITHUB_REPOSITORY"; url: string }>
   | Readonly<{ kind: "LOCAL_PATH"; path: string }>;
 

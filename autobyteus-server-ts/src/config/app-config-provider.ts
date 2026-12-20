@@ -1,7 +1,7 @@
 import path from "node:path";
 import { AppConfig, AppConfigError, type AppConfigOptions } from "./app-config.js";
 
-export type AppConfigBootstrapOptions = Pick<AppConfigOptions, "appDataDir">;
+type AppConfigBootstrapOptions = Pick<AppConfigOptions, "appDataDir">;
 
 export class AppConfigProvider {
   private static instance: AppConfig | null = null;
