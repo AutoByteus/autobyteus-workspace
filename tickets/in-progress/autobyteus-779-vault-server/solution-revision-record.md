@@ -369,3 +369,7 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 
 - Trigger: `/api_e2e_engineer`, API-08f (cf2bda28d2): AC-015 Claude tool turn stopped by the Anthropic account's spending limit.
 - Decision: accept the gap for the beta; rerun after the reset (FU-006). Requirements and design unchanged. Decided by the Solution Designer within the direction; the founder informed. Route: Evidence Decision to `/api_e2e_engineer`.
+
+## Prerequisite PRE-001 (2026-12-20)
+
+- Trigger: `/code_reviewer` CRR-005 for API-F02: Grok 2.0.x MCP readiness. Reproduced by the probe without this branch's code. Recorded in the requirements' Prerequisites; Task requested from `/project_task_manager`. AC-015 for Grok waits for it; the rest of the ticket's checks continue.

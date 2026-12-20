@@ -92,7 +92,9 @@ UC-017, UC-018. A node that neither shares nor connects works fully, offline too
 
 ### Prerequisites
 
-None.
+| ID | What blocks | Evidence | Blocks | Status |
+| --- | --- | --- | --- | --- |
+| PRE-001 | Grok Build runs with agent tools can't start on Grok 2.0.x: the adapter takes only `_x.ai/mcp/server_status` as MCP readiness (`grok-build-mcp-readiness.ts`, `grok-build-session-profile.ts:52-63`, unchanged since autobyteus-387). Grok 2.0.25 sends only an empty `_x.ai/mcp_initialized`, for a working and an unreachable server alike, so every run fails with `ACP_MCP_SERVER_NOT_READY` | Code review CRR-005 (e19eb426a0), probe `evidence/code-review/CRR-005-grok-mcp-probe.{mjs,log}` without code from this branch; API-08h to API-08h4 | AC-015 for Grok; urgent outside this ticket (released builds with Grok 2.0.x) | Asked `/project_task_manager` for a Task, 2026-12-20 |
 
 ### Review Authority
 
