@@ -1,0 +1,26 @@
+# IMP-05-diff-emit | 2eecbdee03 | 2026-12-20T09:23:26Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-133-UwVsY4/proof autobyteus-server-ts 279813a777 1996a82c1b 2eecbdee03
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+Exact changed paths (no rename detection, excluding ticket) 279813a777 to 1996a82c1b 9
+Exact changed paths (no rename detection, excluding ticket) 1996a82c1b to 2eecbdee03 4
+Docs: exact line replacement only; TypeScript 5.9.3 ESNext target, module ESNext, comments removed. Bytes below: base, move, narrowed exports.
+src/node-access/domain/request-host-name.ts 1668 -> 1668 -> 1668 exact delta; nonempty lines 45 private types: 0 private values: -
+src/api/security/node-browser-access.ts 3958 -> 3981 -> 3974 exact delta; nonempty lines 118 private types: 4 private values: parseConfiguredClientNetworks
+src/api/security/remote-access-host-gate.ts 1525 -> 1548 -> 1548 exact delta; nonempty lines 37 private types: 0 private values: -
+src/api/security/remote-access-request-host.ts 1101 -> 1124 -> 1124 exact delta; nonempty lines 43 private types: 2 private values: -
+src/agent-tools/mcp/agent-tools-mcp-local-access.ts 1307 -> 1313 -> 1313 exact delta; nonempty lines 43 private types: 1 private values: -
+src/remote-access/services/remote-access-pairing-service.ts 6467 -> 6473 -> 6466 exact delta; nonempty lines 195 private types: 0 private values: buildMobileUrlFromServerBaseUrl
+tests/unit/remote-access/request-host.test.ts 4667 -> 4673 -> 4673 exact delta; nonempty lines 110 private types: 0 private values: -
+PASS: move bytes unchanged, six specifiers and docs only; then exactly 7 private types and 2 private values, ESNext delta only two export keywords.
+git log --follow; rename history to base
+1996a82c1b refactor(node-access): own the node’s host-name comparison rule
+R100	autobyteus-server-ts/src/api/security/request-host-name.ts	autobyteus-server-ts/src/node-access/domain/request-host-name.ts
+No remote-access import of api or stale Host path. New references:
+2eecbdee03:docs/features/remote_access.md:14:| Allowed-host rule (classes, configured names, the paired-phone lookup on a miss) | `src/api/security/remote-access-request-host.ts`; `Host` parsing in `src/node-access/domain/request-host-name.ts` |
+2eecbdee03:src/agent-tools/mcp/agent-tools-mcp-local-access.ts:8:import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
+2eecbdee03:src/api/security/node-browser-access.ts:4:import { hostNameOfUrl, normalizeHostName } from "../../node-access/domain/request-host-name.js";
+2eecbdee03:src/api/security/remote-access-host-gate.ts:6:import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
+2eecbdee03:src/api/security/remote-access-request-host.ts:2:import { parseRequestHostName } from "../../node-access/domain/request-host-name.js";
+2eecbdee03:src/remote-access/services/remote-access-pairing-service.ts:2:import { hostNameOfUrl } from "../../node-access/domain/request-host-name.js";
+2eecbdee03:tests/unit/remote-access/request-host.test.ts:3:import { hostNameOfUrl, parseRequestHostName } from "../../../src/node-access/domain/request-host-name.js";
+# exit 0

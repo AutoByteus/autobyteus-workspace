@@ -1,0 +1,18 @@
+# IMP-03-declarations-move | 1996a82c1b | 2026-12-20T09:22:20Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.build.json --emitDeclarationOnly --pretty false --outDir /tmp/imp-133-UwVsY4/dts-move; inspect emitted declarations
+# iso: env -i scratch HOME=/tmp/imp-133-UwVsY4/home TMPDIR=/tmp/imp-133-UwVsY4/temp private loopback only, Corepack offline
+0 declaration errors; generated 2396 declarations
+src/api/security/node-browser-access.ts
+export type NodeBrowserAccess = {
+export type ConfiguredOrigins = {
+export type ConfiguredHosts = {
+export type ConfiguredClientNetworks = {
+export declare const parseConfiguredClientNetworks: (raw: string) => ConfiguredClientNetworks;
+src/remote-access/services/remote-access-pairing-service.ts
+export declare const buildMobileUrlFromServerBaseUrl: (serverBaseUrl: string, payload: RemoteAccessPairingPayload) => string;
+src/agent-tools/mcp/agent-tools-mcp-local-access.ts
+export type AgentToolsMcpLocalAccessDecision = Readonly<{
+src/api/security/remote-access-request-host.ts
+export type RequestHostPolicy = {
+export type RequestHostPolicyInput = {
+# exit 0
