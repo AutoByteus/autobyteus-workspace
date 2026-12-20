@@ -23,3 +23,9 @@ I checked the diff, implementation checks and API Cases and Acceptance-Criteria 
 ## Release decision
 
 DEC-003 finalize only. No ticket branch publication under project workflow. No tag, version, release notes, packaging, publication, deployment, rollout or data migration. No frozen or rule files touched.
+
+## Repository finalization
+
+Archived under tickets/done/node-access-e2e-container-host on codex/node-access-e2e-container-host as 6ea8935e68. Ticket secret scan passed. Re-fetched unchanged target, merged --no-ff on finalize/node-access-e2e-container-host as 365188ed9876b335f3c8da317657df85a17a92b8. Confirmed second parent 6ea8935e68, first parent 1b4121f8d3 and tree identical to ticket before gates. Only records changed since handoff. Repeated strict pnpm check:module-cycles on 365188ed98 against origin/personal (target/base 1b4121f8d3), unchanged 76/220/254, zero new pairs and no findings. Licensing, hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified remote SHA. User's personal checkout fast-forwarded from 1b4121f8d3 to 365188ed98. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 365188ed98 restores host-dependent test setup and previous comment. No policy or external rollback.
