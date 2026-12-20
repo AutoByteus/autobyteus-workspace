@@ -6,19 +6,21 @@
 - Upstream Investigation Notes: `tickets/in-progress/mcp-gateway-routes-to-api/investigation-notes.md` (E1–E15)
 - Upstream Solution Revision Record: `tickets/in-progress/mcp-gateway-routes-to-api/solution-revision-record.md`
 - Reviewed Design Spec: `tickets/in-progress/mcp-gateway-routes-to-api/design-spec.md`
-  - SR-003, commit `e251901509`;
-  - branch head `69d6cfdad0`, which adds wording about the lifted #882 hold and changes no design.
-- Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md` (FU-001, FU-002), `evidence/SD-01-measure.log`, `evidence/SD-02-revised-measure.log`
-- Relevant Solution Revision IDs: SR-001, SR-002, SR-003
+  - SR-004, commit `2ebfca107a`, on implementation's DI-001 record `bca580c242`;
+  - SR-003, reviewed in round 2.
+- Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md` (FU-001, FU-002), `evidence/SD-01-measure.log`, `evidence/SD-02-revised-measure.log`, `evidence/SD-03-access-decision-export.log`, `evidence/IMP-01-access-export.log`, `implementation-handoff.md`
+- Relevant Solution Revision IDs: SR-001, SR-002, SR-003, SR-004
 - Architecture Review Revision Record: `tickets/in-progress/mcp-gateway-routes-to-api/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: the Design Impact revision SR-003, for ARCH-REV-001 (AR-001 and AR-002). Small/Low, reviewed under the standing user rule.
-- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail 9.50)
-- Latest Authoritative Round: 2
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: the Design Impact revision SR-004, for implementation's DI-001. The touched access gate's export `McpGatewayAccessDecision` is used only in its own file. Small/Low, reviewed under the standing user rule.
+- Prior Review Round Reviewed: 2 (ARCH-REV-002, Pass 10)
+- Latest Authoritative Round: 3
 - Current-State Evidence Basis:
   - base `origin/personal` `fc9a8c2d01`;
-  - my own reproduction in a throwaway worktree on `69d6cfdad0` (removed): design steps 1–5 applied as written, then committed;
+  - my own reproductions in throwaway worktrees, both removed:
+    - on `69d6cfdad0` (round 2), with design steps 1–5 applied as written;
+    - on `2ebfca107a` (round 3), with steps 1–5 including SR-004's step 3 edit;
   - S = `autobyteus-server-ts`.
 
 ## Routing Classification Review
@@ -137,7 +139,7 @@ The disposition holds: these are the moved files' own edges, in existing module 
 | --- | --- | --- | --- | --- | --- |
 | `S/src/api/mcp/mcp-gateway-routes.ts` | Pass | Pass | N/A | Pass | |
 | `S/src/api/mcp/mcp-gateway-http-helpers.ts` | Pass | Pass | Yes | Pass | All 6 exports are used by the routes |
-| `S/src/mcp-gateway/mcp-gateway-access.ts` | Pass | Pass | Yes | Pass | Gains 2 functions, one of them private |
+| `S/src/mcp-gateway/mcp-gateway-access.ts` | Pass | Pass | Yes | Pass | Gains 2 functions, one of them private. `McpGatewayAccessDecision` is no longer exported (SR-004) |
 | `S/src/compositions/build-studio-server.ts`, 2 tests, `docs/modules/mcp_gateway.md` | Pass | Pass | N/A | Pass | DEC-003 holds |
 
 ## Subsystem / Folder / File Placement Verdict
@@ -148,7 +150,14 @@ The disposition holds: these are the moved files' own edges, in existing module 
 
 `Pass`.
 - Both old paths are gone, with no re-export. `extractBearerToken`'s export is removed, and no duplicate is left.
-- My mechanical dead-code check covered the changed files and every file in `api/mcp`, `mcp-gateway` and `compositions`. It finds exactly FU-001's 17 items and nothing new.
+- **Round 2 miss.** My round-2 check found `McpGatewayAccessDecision` (used only in `mcp-gateway-access.ts`). I accepted leaving it in FU-001, even though SR-003 had made that file a touched file. Implementation caught it (DI-001).
+- **SR-004 removes the export** and keeps the type. I verified on the full change:
+  - `git grep -w` finds it only at its declaration and as `validateRequest`'s return type;
+  - build typecheck 0 errors, and declaration emit exits 0;
+  - the `.d.ts` keeps a local `type McpGatewayAccessDecision`, used in the exported class's signature, matching SD-03 (tsconfig has `declaration: true` and no `isolatedDeclarations`);
+  - the emitted JS is identical with or without the `export`;
+  - the 7 test files (39 tests) pass.
+- After SR-004 the touched files have no dead code. FU-001's other 16 items are all in untouched files (DEC-005, narrowed).
 - `--noUnusedLocals` is clean for the changed files.
 - The only remaining mentions of the old paths outside the ticket are historical build logs under `test-results/`.
 
@@ -196,7 +205,7 @@ None.
 
 ## Review Decision
 
-`Pass`.
+`Pass` (round 3).
 
 ## Findings
 
@@ -208,7 +217,9 @@ DEC-007 and design steps 2–3 move the route's HTTP layer whole into api/mcp. T
 
 The Folder Boundary Check, E14 and AC-001 now say there are 2 review entries, one at depth 2 and one at depth 3.
 
-No new findings.
+### Round 3
+
+No new findings. DI-001 (implementation's) is resolved by SR-004.
 
 ## Review Scorecard
 
@@ -247,6 +258,7 @@ N/A (Pass).
 - Material-Premise Gate: `Pass`
 - Score: 10/10 (9 applicable categories)
 - Notes:
+  - Round 3: SR-004 removes the touched access gate's dead export. Typecheck, declaration emit, emitted JS and tests are verified on the full change.
   - AR-001 and AR-002 are resolved.
   - My rebuild from the steps matches SD-02 exactly: the changed lines, the cycle check and the emitted-JS diffs.
   - The tests and the redirect e2e on a built server pass.

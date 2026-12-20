@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1; Architecture Design Complete, reviewed under the standing user rule | SR-001, SR-002 | N/A | Fail (Design Impact) | 9.50; 8 | AR-001 (Medium), AR-002 (Low) |
 | ARCH-REV-002 | Round 2; Design Impact revision SR-003 | SR-003 | Fail | Pass | 10; 10 | AR-001, AR-002 resolved |
+| ARCH-REV-003 | Round 3; Design Impact revision SR-004 (implementation's DI-001) | SR-004 | Pass | Pass | 10; 10 | none (DI-001 resolved) |
 
 ## Revision Entries
 
@@ -68,3 +69,29 @@ None.
 - Score change and the resolved or new findings behind it: 9.50 → 10 (9 applicable categories). AR-001 and AR-002 are resolved.
 - Recommended recipient: `/implementation_engineer`, then an independent code review before merge. An informational note goes to `/solution_designer`.
 - Remaining risks or uncertainty: FU-002 (agent-tools' parallel MCP HTTP helpers; the home of the shared header reader is decided there). NAS-80 predates this change.
+
+### ARCH-REV-003 — The touched access gate's dead export is removed: re-review, Pass
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/mcp-gateway-routes-to-api/tickets/in-progress/mcp-gateway-routes-to-api/design-review-report.md`
+- Review round and trigger: 3. The Solution Designer handed off SR-004 (`2ebfca107a`), raised by implementation's DI-001 (`bca580c242`).
+- Triggering role, report path, and finding IDs: Implementation Engineer, via the Solution Designer; `implementation-handoff.md`, `evidence/IMP-01-access-export.log`; DI-001
+- Relevant solution revision IDs: SR-004
+- Prior authoritative decision: Pass (ARCH-REV-002, 10)
+- Current authoritative decision: Pass
+- What changed in the review result or what baseline was established:
+  - **The design.** Step 3 drops `export` from `McpGatewayAccessDecision` (`mcp-gateway-access.ts:15`) and keeps the type. DEC-005 is narrowed: the touched files' dead code is removed here. FU-001 goes from 17 items to 16. AC-002 states that the emitted JS is unchanged.
+  - **Reproduced.** I rebuilt the full change (steps 1–5 with SR-004): 7 files, 23 + / 24 −.
+    - Build typecheck 0, and declaration emit exits 0. The `.d.ts` keeps a local alias in `validateRequest`'s signature, as SD-03 says.
+    - The emitted JS is identical with or without the `export`.
+    - 7 test files with 39 tests pass.
+  - **My miss in round 2.** I found this export and accepted it as FU-001, even though SR-003 had made its file a touched file. My rule ("dead code in a touched file is in scope") should have flagged it. Recorded in my review lessons.
+
+#### Prior Finding Resolution
+
+None open. DI-001 (implementation's) is resolved by SR-004.
+
+- New or remaining finding IDs: none
+- Material classification changes: none. The task stays Small/Low.
+- Score change and the resolved or new findings behind it: 10 → 10 (9 applicable categories).
+- Recommended recipient: `/implementation_engineer`, then an independent code review before merge. An informational note goes to `/solution_designer`.
+- Remaining risks or uncertainty: FU-002; NAS-80 predates this change.
