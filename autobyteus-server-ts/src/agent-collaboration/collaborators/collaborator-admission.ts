@@ -75,6 +75,7 @@ export class CollaboratorAdmission {
     choiceCheck: RuntimeChoiceCheck;
   }>) {}
 
+  get choiceCheck(): RuntimeChoiceCheck { return this.dependencies.choiceCheck; }
   get policy(): CollaboratorCandidatePolicy { return this.dependencies.policy; }
 
   /**

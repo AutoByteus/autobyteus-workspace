@@ -1,3 +1,4 @@
+import { DelegatedRunResolver } from "../../../../src/agent-collaboration/execution/task/delegated-run-resolver.js";
 import { NO_RUN_PARTS } from "../../../helpers/run-agents-reader.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TaskDelegation } from "../../../../src/agent-collaboration/execution/task/task-delegation.js";
@@ -32,7 +33,7 @@ describe("a closure stop and a follow-up Task delivered while the agent run stop
     const resolver = createCollaborationRootResolver({ standaloneRoots: h.manager, teamRuns: {} as never, orgRuns: {} as never });
     const roots = new Set<unknown>();
     const delegation = new TaskDelegation({ callBoundMsOf: () => 60_000, outgoing: NO_OUTGOING_FILES, tasks: () => tasks, tree: () => tree, starter: {} as never, deliverWorkPacket: vi.fn(), discard: vi.fn(),
-      channel: () => null, ...NO_PEER_RUN_PORTS, recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, ownDelegations: { of: async () => null }, delegatorCatalog: { placementAt: async () => null }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }),
+      channel: () => null, ...NO_PEER_RUN_PORTS, recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, delegatedRuns: new DelegatedRunResolver(tree, { of: async () => null }), delegatorCatalog: { placementAt: async () => null }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }),
       deliverToRun: async (input) => {
         const resolved = await resolver.resolveOrRestore(createAgentRootExecutionIdentity(HOST));
         if (resolved?.kind !== "agent") throw new Error("no root");

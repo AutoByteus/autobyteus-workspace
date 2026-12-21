@@ -1,3 +1,7 @@
+import { getCollaboratorAdmission } from "../agent-collaboration/collaborators/collaborator-definition-catalog.js";
+import { DelegatedAgentStatus } from "../agent-collaboration/execution/task/delegated-agent-status.js";
+import { DelegatedRuntimeModel } from "../agent-collaboration/execution/task/delegated-runtime-model.js";
+import { setDelegatedAgentServices } from "../agent-tools/delegated-agents/agent-status-contract.js";
 import { composeVaultSharing } from "./key-vault-composition.js";
 import { installNodeHttpsPort } from "../node-https/node-https-port.js";
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
@@ -146,6 +150,7 @@ export const buildStudioServer = async (input: {
   let studioApiHandle: StudioApiHandle | null = null;
   let agentRuntimeStatus: AgentRuntimeStatusHandle | null = null;
   let applicationRuntime: ApplicationPlatformRuntime | null = null;
+  let releaseDelegatedAgentServices: (() => void) | null = null;
   let releaseApplicationHost: (() => void) | null = null;
   let releaseRemoteCollaboration: (() => void) | null = null;
   let collaboration: Collaboration | null = null;
@@ -166,6 +171,7 @@ export const buildStudioServer = async (input: {
     if (episodicCatalog) releaseProcessEpisodicCatalog(episodicCatalog);
     await nodeAccess?.close();
     releaseRemoteCollaboration?.();
+    releaseDelegatedAgentServices?.();
     collaboration?.release();
     releaseModelRouting?.();
     releaseRunEvents?.();
@@ -336,6 +342,14 @@ export const buildStudioServer = async (input: {
       agentRunService: processRunSupervisor.agentRunService,
       teamRunService: processRunSupervisor.teamRunService,
       launchSaved: (run) => currentCollaboration.rowChanged(run),
+    });
+    releaseDelegatedAgentServices = setDelegatedAgentServices({
+      status: new DelegatedAgentStatus(currentCollaboration.delegatedRuns, {
+        agentRuns: processRunSupervisor.agentRunService, teamRuns: processRunSupervisor.teamRunService,
+      }, runModelConfigService),
+      model: new DelegatedRuntimeModel(currentCollaboration.delegatedRuns, runModelConfigService, {
+        check: input => getCollaboratorAdmission().choiceCheck.check(input),
+      }),
     });
     studioApiHandle = configureStudioApplicationApiServices({
       bundleService: packages.bundleService,

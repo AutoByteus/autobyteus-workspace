@@ -241,9 +241,10 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     const hadRuntime = Boolean(this.agentRun || this.activationOperation);
     if (this.agentRun?.isActive()) await this.agentRun.interrupt().catch(() => undefined);
     const result = await this.releaseRuntime(false);
-    if (result.accepted && hadRuntime) this.options.callbacks.publishAgentEvent(this.identity, { kind: "status_overlay", snapshot: this.getStatusSnapshot() });
+    if (result.accepted && hadRuntime) this.publishStatus();
     return result;
   }
+  private publishStatus(): void { this.options.callbacks.publishAgentEvent(this.identity, { kind: "status_overlay", snapshot: this.getStatusSnapshot() }); }
 
   replaceSelection(selection: ConfiguredAgentSelection): void {
     if (!this.isStopped()) {
@@ -305,7 +306,8 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     if (!run) return this.activationOperation ? null : completedLocalTermination(() => this.dispose());
     const prepared = await this.manager.tryPrepareAgentRunTerminationIfQuiescent(run);
     if (!prepared) return null;
-    return this.wrapTermination(prepared);
+    // autobyteus-729 DS-002: a member stopped while quiet (a live Save, a switch, a member leaving) reads `offline` and says so.
+    return this.wrapTermination(prepared, true);
   }
 
   async terminate(): Promise<AgentOperationResult> {
@@ -503,8 +505,9 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     }
   }
 
-  private wrapTermination(prepared: Parameters<typeof wrapPreparedLocalTermination>[0]): PreparedLocalExecutionTermination {
-    return wrapPreparedLocalTermination(prepared, { agentRunId: this.identity.agentRunId, onFinished: () => { this.agentRun = null; this.dispose(); } });
+  private wrapTermination(prepared: Parameters<typeof wrapPreparedLocalTermination>[0], announce = false): PreparedLocalExecutionTermination {
+    return wrapPreparedLocalTermination(prepared, { agentRunId: this.identity.agentRunId,
+      onFinished: () => { this.agentRun = null; this.dispose(); if (announce) this.publishStatus(); } });
   }
   private get displayName(): string { return this.identity.memberAddress.split("/").at(-1) ?? this.identity.agentRunId; }
   private cleanupError(runId: string, cause: Error): CollaborationAgentActivationError {

@@ -238,8 +238,8 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
   const OPTIONS = "currentModelIdentifier modelListReadable unavailableReason currentModel { llmModelIdentifier } replacements { llmModelIdentifier }";
   const soloOptions = async (agentRunId: string) => (await gql(`query($id: String!) { agentRunModelOptions(agentRunId: $id) { ${OPTIONS} } }`, { id: agentRunId })).agentRunModelOptions as Json;
   const teamSelection = (teamRunId: string, scopeKind: string, scopeAddress: string, llmModelIdentifier: string) => gql(
-    `mutation($input: UpdateStoppedTeamRunSelectionsInput!) { updateStoppedTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`,
-    { input: { teamRunId, selectionPatches: [{ scopeKind, scopeAddress, runtimeKind: NATIVE, llmModelIdentifier, llmConfig: null }] } }).then((data) => data.updateStoppedTeamRunSelections as Json);
+    `mutation($input: UpdateTeamRunSelectionsInput!) { updateTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`,
+    { input: { teamRunId, selectionPatches: [{ scopeKind, scopeAddress, runtimeKind: NATIVE, llmModelIdentifier, llmConfig: null }] } }).then((data) => data.updateTeamRunSelections as Json);
   /** The LM Studio models an options answer lists (the native catalog also lists every other provider's models). */
   const offeredBy = (options: Json) => (options.replacements as Json[]).filter((entry) => String(entry.llmModelIdentifier).includes(":lmstudio@")).map((entry) => keyOf(entry.llmModelIdentifier)).sort();
   /** The `messages` of the first provider request after `before`, as one string (the user's input and the system instruction). */

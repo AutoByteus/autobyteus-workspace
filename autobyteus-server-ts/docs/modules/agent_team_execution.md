@@ -141,14 +141,22 @@ allocator object. The task path may allocate and inspect only the identities it
 needs, preserving the same General Process versus Application execution-family
 boundary used elsewhere.
 
-## Stopped Team Model Configuration
+## Team member Stop and model configuration
 
-`AgentTeamRunManager.updateStoppedSelections(...)` owns General Process
-updates to persisted Team **selections**: agent runtime, model and model settings. It runs inside the same root transition
-lane as restore, rechecks that no root remains manager-owned, rejects archived
-or non-cataloged packages, and writes the current execution tree through the
-existing atomic tree store. Save-first therefore makes the new values visible
-to the next restore; restore-first returns `RUN_ACTIVE` without writing.
+`stopTeamRunMember(teamRunId, memberRunId)` sends the member's ordinary Stop through the active root. It
+releases only that member's runtime and publishes offline. The root, other members and delegated runs stay up;
+a message to that member can restore it. Stop does not save settings or cancel other people's work.
+
+`AgentTeamRunManager.updateSelections` shares a root transition with restore. For a stopped Team it rejects
+archived or non-cataloged packages and writes once through the atomic store. Settings passes `mayStop: none`:
+a Team-level edit needs a stopped Team; an edit to stopped members alone is allowed on a live Team.
+A live Save takes the changed members' activation fences in address order, rechecks them, commits through
+the root, then replaces each retained selection before admitting a waiting message. No member is started.
+
+The delegated [change tool](./agent_tools.md#delegated-run-tools) can also request `idle` or `all`. It validates
+before stopping. An idle-only batch reserves every affected live member before stopping any. A whole-Team
+change stops the root and saves the stopped tree within one transition. The service records the stop even
+if the write fails. A failed stop never commits settings.
 
 Each patch targets the root Team address `/` or one exact direct configured
 Agent address. `team-run-selection-mutator.ts` resolves that address in the

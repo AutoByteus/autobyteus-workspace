@@ -7,7 +7,7 @@ const control = (input: { agentStopped?: boolean; teamStopped?: boolean; agentSt
   const agentRuns = { stopForTaskClosure: vi.fn(async () => (input.agentStopped ?? true) ? "stopped" as const : "not_stopped" as const),
     getAgentRun: vi.fn(() => input.agentStatus === undefined || input.agentStatus === null ? null : { getStatusSnapshot: () => ({ status: input.agentStatus }) }) };
   const teamRuns = { stopForTaskClosure: vi.fn(async () => (input.teamStopped ?? true) ? "stopped" as const : "not_stopped" as const),
-    getActiveTeamRun: vi.fn(() => input.teamStatuses ? { getLeafAgentStatusSnapshots: () => input.teamStatuses!.map((status) => ({ details: { status } })) } : null) };
+    getActiveTeamRun: vi.fn(() => input.teamStatuses ? { getLeafAgentStatusSnapshots: () => input.teamStatuses!.map((status, i) => ({ execution: { agentRunId: String(i), memberAddress: "/" + i }, details: { status, backgroundTasksRunning: 0 } })) } : null) };
   return { agentRuns, teamRuns, control: new TaskRunControl({ agentRuns: agentRuns as never, teamRuns: teamRuns as never, tasks: { isOpen: () => false } }) };
 };
 

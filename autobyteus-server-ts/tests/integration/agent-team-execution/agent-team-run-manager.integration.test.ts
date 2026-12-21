@@ -1,3 +1,5 @@
+import { SETTINGS_LAUNCH_SOURCE } from "../../../src/agent-collaboration/domain/launch-configuration-source.js";
+const settingsSave = { mayStop: "none", launchSource: SETTINGS_LAUNCH_SOURCE } as const;
 import { testViewStreams } from "../../helpers/view-streams.js";
 import { teamMembershipTestCollaborators } from "../../helpers/team-membership-test-collaborators.js";
 import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
@@ -33,13 +35,14 @@ const createMemoryDir = async (): Promise<string> => {
   return value;
 };
 
+const validSelection = ({ selection }: Parameters<RunModelSelectionValidator["validate"]>[0]) => ({
+  kind: "valid" as const,
+  selection: { ...selection, llmConfig: selection.llmConfig as Record<string, unknown> | null },
+  continuation: "same_session" as const,
+});
 const modelSelectionValidator = Object.freeze({
-  validateMany: async (inputs: Parameters<RunModelSelectionValidator["validateMany"]>[0]) => inputs.map(({ selection }) => ({ kind: "valid" as const, selection, continuation: "same_session" as const })),
-  validate: vi.fn(async ({ selection }: Parameters<RunModelSelectionValidator["validate"]>[0]) => ({
-    kind: "valid" as const,
-    selection,
-    continuation: "same_session" as const,
-  })),
+  validateMany: async (inputs: Parameters<RunModelSelectionValidator["validateMany"]>[0]) => inputs.map(validSelection),
+  validate: vi.fn(async input => validSelection(input)),
 });
 
 const memberExecutionContextBuilder = Object.freeze({ build: vi.fn() });
@@ -450,14 +453,14 @@ describe("AgentTeamRunManager strict current V2 package integration", () => {
       llmConfig: { reasoning_effort: "high", service_tier: "priority" },
     }];
 
-    await expect(manager.updateStoppedSelections({
+    await expect(manager.updateSelections({ ...settingsSave,
       teamRunId: root.teamRunId,
       selectionPatches: patch,
     })).resolves.toMatchObject({ outcome: "RUN_ACTIVE", success: false });
     expect(validate).not.toHaveBeenCalled();
 
     await expect(manager.terminateTeamRun(root.teamRunId)).resolves.toBe(true);
-    const updated = await manager.updateStoppedSelections({
+    const updated = await manager.updateSelections({ ...settingsSave,
       teamRunId: root.teamRunId,
       selectionPatches: patch,
     });
@@ -532,7 +535,7 @@ describe("AgentTeamRunManager strict current V2 package integration", () => {
       llmConfig: { reasoning_effort: "high", service_tier: "priority" },
     }];
 
-    const save = teamRunService.updateStoppedSelections({
+    const save = teamRunService.updateSelections({ ...settingsSave,
       teamRunId: root.teamRunId,
       selectionPatches: patch,
     });
@@ -588,7 +591,7 @@ describe("AgentTeamRunManager strict current V2 package integration", () => {
 
     await expect(teamRunService.restoreTeamRun(root.teamRunId))
       .resolves.toMatchObject({ teamRunId: root.teamRunId });
-    await expect(teamRunService.updateStoppedSelections({
+    await expect(teamRunService.updateSelections({ ...settingsSave,
       teamRunId: root.teamRunId,
       selectionPatches: [{
         scopeKind: "CONFIGURED_TEAM",

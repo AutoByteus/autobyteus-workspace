@@ -565,6 +565,22 @@ describe("ConfiguredAgentExecutionHandle user Stop and selection (DS-001, DS-002
     expect(fixture.publishAgentEvent).not.toHaveBeenCalled();
   });
 
+  it("publishes the member's offline status once its quiet stop finishes (autobyteus-729 DS-002: a live Save); a cancelled one publishes nothing", async () => {
+    const fixture = build("agent_team", RuntimeKind.AUTOBYTEUS);
+    await fixture.handle.getOrCreateAgentRun();
+    const quiet = () => ({ cancel: vi.fn(), commit: () => ({ finish: fixture.localFinish }) });
+    fixture.tryPrepareAgentRunTerminationIfQuiescent.mockResolvedValueOnce(quiet() as never);
+    fixture.publishAgentEvent.mockClear();
+    (await fixture.handle.tryPrepareTerminationIfQuiescent())!.cancel();
+    expect(fixture.publishAgentEvent).not.toHaveBeenCalled();
+    fixture.tryPrepareAgentRunTerminationIfQuiescent.mockResolvedValueOnce(quiet() as never);
+    await expect((await fixture.handle.tryPrepareTerminationIfQuiescent())!.commit().finish()).resolves.toMatchObject({ accepted: true });
+    const statuses = fixture.publishAgentEvent.mock.calls.filter(([, event]) => event.kind === "status_overlay");
+    expect(statuses).toHaveLength(1);
+    expect(statuses[0]![1]).toMatchObject({ kind: "status_overlay", snapshot: { details: { status: "offline" } } });
+    expect(fixture.handle.isStopped()).toBe(true);
+  });
+
   it("holds an activation behind the fence and runs it afterwards on the new model", async () => {
     const fixture = build("agent_team", RuntimeKind.AUTOBYTEUS);
     let release!: () => void;

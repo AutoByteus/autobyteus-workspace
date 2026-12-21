@@ -188,12 +188,12 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     for (const change of changes) {
       const { runtimeKind, llmModelIdentifier, llmConfig } = change.selection as Rec;
       last = change.teamRunId
-        ? (await graphql(`mutation($input:UpdateStoppedTeamRunSelectionsInput!){updateStoppedTeamRunSelections(input:$input){success outcome message}}`,
-          { input: { teamRunId: change.teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_TEAM", scopeAddress: "/", runtimeKind, llmModelIdentifier, llmConfig }] } })).updateStoppedTeamRunSelections
+        ? (await graphql(`mutation($input:UpdateTeamRunSelectionsInput!){updateTeamRunSelections(input:$input){success outcome message}}`,
+          { input: { teamRunId: change.teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_TEAM", scopeAddress: "/", runtimeKind, llmModelIdentifier, llmConfig }] } })).updateTeamRunSelections
         : await (async () => {
           const member = await teamMemberOf(change.agentRunId as string);
-          if (member) return (await graphql(`mutation($input:UpdateStoppedTeamRunSelectionsInput!){updateStoppedTeamRunSelections(input:$input){success outcome message}}`,
-            { input: { teamRunId: member.teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: member.address, runtimeKind, llmModelIdentifier, llmConfig }] } })).updateStoppedTeamRunSelections;
+          if (member) return (await graphql(`mutation($input:UpdateTeamRunSelectionsInput!){updateTeamRunSelections(input:$input){success outcome message}}`,
+            { input: { teamRunId: member.teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: member.address, runtimeKind, llmModelIdentifier, llmConfig }] } })).updateTeamRunSelections;
           return (await graphql(`mutation($input:UpdateStoppedAgentRunSelectionInput!){updateStoppedAgentRunSelection(input:$input){success outcome message fieldErrors{path message}}}`,
             { input: { agentRunId: change.agentRunId, runtimeKind, llmModelIdentifier, llmConfig } })).updateStoppedAgentRunSelection;
         })();
@@ -221,8 +221,8 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     JSON.parse(await fs.readFile(path.join(dataDir, "memory", "agent_teams", teamRunId, "team_run_execution_tree.json"), "utf8")) as Rec;
   /** The delegator's own Settings save (its configured members), as the editor sends it first in row order (SR-064). */
   const ownTeamSave = async (teamRunId: string, patches: Rec[]) =>
-    (await graphql(`mutation($input:UpdateStoppedTeamRunSelectionsInput!){updateStoppedTeamRunSelections(input:$input){success outcome message}}`,
-      { input: { teamRunId, selectionPatches: patches } })).updateStoppedTeamRunSelections as Rec;
+    (await graphql(`mutation($input:UpdateTeamRunSelectionsInput!){updateTeamRunSelections(input:$input){success outcome message}}`,
+      { input: { teamRunId, selectionPatches: patches } })).updateTeamRunSelections as Rec;
   /** A run's own model options (SR-065: `agentRunModelOptions` / `teamRunModelOptions`), in the rows the suite reads. */
   const options = async (_rootKind: string, _rootRunId: string, target: Rec) => {
     const rows = target.teamRunId

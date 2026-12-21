@@ -1,3 +1,4 @@
+import { changeRunSelection } from "./change-run-selection.js";
 import { readRunProjectContext } from "../domain/run-project-context.js";
 import { storedModelStartRefusal, type StoredModelStartChecks } from "../../llm-management/services/run-model-selection-refusal.js";
 import { RootRunPackageReadinessIndex } from "../../run-history/services/root-run-package-readiness-index.js";
@@ -28,14 +29,11 @@ import type { RuntimeSwitchTicket, RuntimeSwitching } from "../domain/runtime-sw
 import type { StandaloneRunAgentTerminationResult } from "./standalone-run-ports.js";
 import {
   StandaloneStoppedRunSelectionUpdater,
-  type StoppedRunSelectionInput,
+  type StoppedRunSelectionInput, type AgentSelectionChange,
 } from "./standalone-stopped-run-selection-updater.js";
 import { StandaloneInPlaceRuntimeSwitch, type InPlaceRuntimeSwitchInput, type InPlaceRuntimeSwitchResult } from "./standalone-in-place-runtime-switch.js";
 
-export type StandaloneAgentRunActivationResult = Readonly<{
-  run: AgentRun;
-  metadata: AgentRunMetadata;
-}>;
+export type StandaloneAgentRunActivationResult = Readonly<{ run: AgentRun; metadata: AgentRunMetadata }>;
 
 /**
  * The agent member context an activation attaches: required for a collaboration-eligible run
@@ -142,10 +140,11 @@ export class StandaloneAgentRunLifecycleService {
     return Object.freeze({ outcome: "terminated", runtimeKind: active.runtimeKind });
   }
 
-  /** A stopped run's Save checked without writing: the refusal, or `null` (SR-039). */
-  checkStoppedSelection(input: StoppedRunSelectionInput): Promise<RunModelConfigUpdateResult<AgentRunMetadata | null> | null> {
-    const runId = requiredRunId(input.agentRunId);
-    return this.withTransition(runId, () => this.selectionUpdater.check(runId, input));
+  /** One lane turn: an arriving message cannot restore between the stop and the Save. */
+  updateSelection(input: AgentSelectionChange) {
+    const id = requiredRunId(input.agentRunId);
+    return this.withTransition(id, () => changeRunSelection(id, input, this.selectionUpdater, this.agentRunManager,
+      this.historyCatalogService, () => this.terminateRunAgent(id)));
   }
 
   /** Saves a stopped run's model settings, serialized with its activation in the transition lane. */

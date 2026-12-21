@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { SETTINGS_LAUNCH_SOURCE } from "../../agent-collaboration/domain/launch-configuration-source.js";
+import type { LaunchConfigurationSource } from "../../agent-collaboration/domain/launch-configuration-source.js";
 import type {
   ConfiguredAgentExecutionNode,
   RootConfiguredTeamExecutionNode,
@@ -74,13 +74,14 @@ const replaceLaunchConfig = (
 const patchMembers = (
   members: readonly ConfiguredAgentExecutionNode[],
   targetByAddress: ReadonlyMap<string, TeamRunSelectionTarget>,
+  launchSource: LaunchConfigurationSource,
   newSwitchId: () => string,
 ): readonly ConfiguredAgentExecutionNode[] => members.map((member) => {
   const target = targetByAddress.get(member.address);
   if (!target) return member;
   const { patch, continuation } = target;
   if (!continuation) throw new Error(`Configured Team scope '${patch.scopeAddress}' has no decided continuation.`);
-  return applySelectionToConfiguredMember(member, { ...patch, continuation }, newSwitchId());
+  return applySelectionToConfiguredMember(member, { ...patch, continuation }, newSwitchId(), launchSource);
 });
 
 /**
@@ -91,6 +92,7 @@ const patchMembers = (
 export const applyTeamRunSelectionPatches = (
   tree: TeamRunExecutionTreeSnapshot,
   targets: readonly TeamRunSelectionTarget[],
+  launchSource: LaunchConfigurationSource,
   newSwitchId: () => string = randomUUID,
 ): TeamRunExecutionTreeSnapshot => {
   const targetByAddress = new Map(targets.map((target) => [target.patch.scopeAddress, target]));
@@ -107,9 +109,9 @@ export const applyTeamRunSelectionPatches = (
   const rootTeam: RootConfiguredTeamExecutionNode = {
     ...root,
     // An edit of the Team's own launch becomes its own, recorded as one (design V-11).
-    ...(defaultChanged ? { defaultLaunchSource: SETTINGS_LAUNCH_SOURCE } : (defaultLaunchSource ? { defaultLaunchSource } : {})),
+    ...(defaultChanged ? { defaultLaunchSource: launchSource } : (defaultLaunchSource ? { defaultLaunchSource } : {})),
     defaultLaunchConfiguration: defaultLaunch,
-    members: patchMembers(members, targetByAddress, newSwitchId),
+    members: patchMembers(members, targetByAddress, launchSource, newSwitchId),
   };
   return { ...tree, rootTeam };
 };

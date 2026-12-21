@@ -370,8 +370,8 @@ describe.runIf(ENABLED)("switching back to Antigravity: Org member, delegated co
     const workerNode = async () => (await treeOf(file)).rootTeam.members.find((entry: Json) => entry.address === "/worker") as Json;
     const worker = (await workerNode()).agentRunId as string;
     const dir = () => findDir(memory("agent_teams", teamRunId), worker)!;
-    const save = async (runtimeKind: string, model: string) => (await gql(`mutation($input: UpdateStoppedTeamRunSelectionsInput!) { updateStoppedTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`,
-      { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/worker", runtimeKind, llmModelIdentifier: model, llmConfig: null }] } })).updateStoppedTeamRunSelections as Json;
+    const save = async (runtimeKind: string, model: string) => (await gql(`mutation($input: UpdateTeamRunSelectionsInput!) { updateTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`,
+      { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/worker", runtimeKind, llmModelIdentifier: model, llmConfig: null }] } })).updateTeamRunSelections as Json;
     const stopTeam = async () => expect((await gql("mutation($id: String!) { terminateAgentTeamRun(teamRunId: $id) { success } }", { id: teamRunId })).terminateAgentTeamRun.success).toBe(true);
     await talk(teamStream(teamRunId), worker, "ECHO_INPUT", "worker era 1");
     const era1 = ids(active(dir()));

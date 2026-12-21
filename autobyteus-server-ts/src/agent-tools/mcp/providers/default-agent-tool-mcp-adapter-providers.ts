@@ -1,3 +1,4 @@
+import { DelegatedAgentsMcpAdapterProvider } from "./delegated-agents-mcp-adapter-provider.js";
 import type { AgentToolMcpAdapterProvider } from "../agent-tool-mcp-adapter.js";
 import type { PeerDiscoveryAccess } from "../../../agent-collaboration/execution/remote/peer-discovery-channel.js";
 import { BrowserToolsMcpAdapterProvider } from "./browser-tools-mcp-adapter-provider.js";
@@ -23,6 +24,7 @@ export const buildDefaultAgentToolMcpAdapterProviders = (input: Readonly<{ peerD
   new BrowserToolsMcpAdapterProvider(),
   new MediaToolsMcpAdapterProvider(),
   new TaskDelegationToolsMcpAdapterProvider(),
+  new DelegatedAgentsMcpAdapterProvider(),
   new PublishArtifactsMcpAdapterProvider(),
   new ListAvailableAgentsMcpAdapterProvider(input.peerDiscovery),
   new ListPeerNodesMcpAdapterProvider(input.peerDiscovery),

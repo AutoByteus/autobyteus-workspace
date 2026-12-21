@@ -9,6 +9,13 @@ import {
   type TeamRunSelectionTarget,
 } from "./team-run-selection-mutator.js";
 
+export type TeamLaunchSaveRequest = Readonly<{
+  teamRunId: string;
+  selectionPatches: readonly TeamRunSelectionPatch[];
+  mayStop: "none" | "idle" | "all";
+  launchSource: import("../../agent-collaboration/domain/launch-configuration-source.js").LaunchConfigurationSource;
+}>;
+
 export type TeamLaunchSavePlan =
   | { kind: "refused"; outcome: RunModelConfigUpdateOutcome; message: string; fieldErrors?: readonly RunModelConfigFieldError[] }
   | { kind: "planned"; targets: readonly TeamRunSelectionTarget[] };

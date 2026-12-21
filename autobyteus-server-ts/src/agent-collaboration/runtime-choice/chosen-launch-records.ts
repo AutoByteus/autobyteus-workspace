@@ -3,7 +3,7 @@ import type { LaunchConfigurationSource } from "../domain/launch-configuration-s
 
 export type ChosenLaunch = Readonly<{ launch: AgentLaunchConfiguration; chooser: string; named: boolean }>;
 
-const delegatorSource = (chooser: string): LaunchConfigurationSource =>
+export const delegatorSource = (chooser: string): LaunchConfigurationSource =>
   Object.freeze({ origin: "delegator", chooser, fallbacks: [] as const });
 
 export const chosenAgent = ({ launch, chooser }: ChosenLaunch) =>

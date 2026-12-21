@@ -53,6 +53,7 @@ import type { CollaborationAgentPlatformBindingChange } from "../../agent-collab
 import { TeamAgentPlatformBindingCommitter } from "../services/team-agent-platform-binding-committer.js";
 import { TeamMemberRuntimeSwitchCommitter } from "../services/team-member-runtime-switch-committer.js";
 import { TeamMemberRuntimeSwitch } from "../services/team-member-runtime-switch.js";
+import { TeamLaunchSave } from "../services/team-launch-save.js";
 import type { RunModelSelectionValidator } from "../../llm-management/services/run-model-selection-service.js";
 import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest } from "../../agent-collaboration/execution/domain/agent-runtime-switch-request.js";
 import type { FrozenTeamRunTerminationScope } from "./frozen-team-run-termination-scope.js";
@@ -95,6 +96,7 @@ export class RootTeamRun {
   private readonly communication: RootCommunicationEngine;
   private readonly platformBindings: TeamAgentPlatformBindingCommitter;
   private readonly memberSwitch: TeamMemberRuntimeSwitch;
+  private readonly launchSave: TeamLaunchSave;
   private readonly membershipChanges: TeamMembershipCommitter;
   private readonly members: TeamRunMemberAuthority;
   private readonly materializationGate: RootTeamRunMaterializationGate;
@@ -191,9 +193,10 @@ export class RootTeamRun {
     const treeCommits = { persistence: options.persistence, getTree: () => this.tree, assertAdmitting: () => this.assertAdmitting(),
       replaceTree: (tree: TeamRunExecutionTreeSnapshot) => this.replaceTree(tree), enterLifecycleFailStop: () => this.enterLifecycleFailStop() };
     this.platformBindings = new TeamAgentPlatformBindingCommitter(treeCommits);
+    const memberControl = async (agentRunId: string) => (await this.requireContainingTeamRun(agentRunId)).directAgentControl(agentRunId);
+    this.launchSave = new TeamLaunchSave({ ...treeCommits, validator: options.modelSelectionValidator, memberControl, statuses: () => this.getLeafAgentStatusSnapshots() });
     this.memberSwitch = new TeamMemberRuntimeSwitch({ getTree: () => this.tree, validator: options.modelSelectionValidator,
-      committer: new TeamMemberRuntimeSwitchCommitter(treeCommits),
-      memberControl: async (agentRunId) => (await this.requireContainingTeamRun(agentRunId)).directAgentControl(agentRunId),
+      committer: new TeamMemberRuntimeSwitchCommitter(treeCommits), memberControl,
       post: (agentRunId, message, postOptions) => this.executeAgentCommand(agentRunId, { kind: "post_message", message, ...(postOptions ? { postOptions } : {}) }) });
     this.membershipChanges = new TeamMembershipCommitter({ rootIdentity: this.rootIdentity, persistence: options.persistence, getTree: () => this.tree,
       assertAdmitting: () => this.assertAdmitting(), isAdmitting: () => this.isAdmitting(), replaceTree: (tree) => this.replaceTree(tree),
@@ -212,9 +215,7 @@ export class RootTeamRun {
   get rootIdentity(): RootExecutionIdentity { return createTeamRootExecutionIdentity(this.teamRunId); }
   isActive(): boolean { return this.lifecycle === "active" && this.options.rootRun.isActive(); }
   /** Running work only: delegated children count only while initializing or running. */
-  hasOpenExecutionWork(): boolean {
-    return this.options.rootRun.hasOpenExecutionWork();
-  }
+  hasOpenExecutionWork(): boolean { return this.options.rootRun.hasOpenExecutionWork(); }
   /** The Team's live sequence and change sequence, as its next stream snapshot would report them (autobyteus-358). */
   getLivePosition(): RootLivePosition { return this.options.publisher.getLivePosition(); }
   getExecutionCheckpoint(): TeamRunExecutionCheckpoint {
@@ -380,6 +381,10 @@ export class RootTeamRun {
     });
   }
 
+  /** autobyteus-729 DS-003: the Save of this live run's model settings, in its gate (`TeamLaunchSave` holds the members' fences). */
+  saveLaunches(...input: Parameters<TeamLaunchSave["run"]>): ReturnType<TeamLaunchSave["run"]> {
+    return this.materializationGate.run(async () => { this.assertAdmitting(); return this.launchSave.run(...input); });
+  }
   /** autobyteus-646 R-1: one member switches runtime in this run's gate; the other members keep running. */
   switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome> {
     return this.materializationGate.run(async () => { this.assertAdmitting(); return this.memberSwitch.run(agentRunId, request); });

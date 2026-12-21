@@ -9,7 +9,7 @@ const mockTeamRunService = vi.hoisted(() => ({
   stopTeamRunMember: vi.fn(),
 }));
 const mockRunModelConfigService = vi.hoisted(() => ({
-  updateStoppedTeamRunSelections: vi.fn(),
+  updateTeamRunSelections: vi.fn(),
 }));
 
 vi.mock(
@@ -35,11 +35,11 @@ describe("AgentTeamRunResolver", () => {
     mockTeamRunService.createTeamRun.mockReset();
     mockTeamRunService.terminateTeamRun.mockReset();
     mockTeamRunService.stopTeamRunMember.mockReset();
-    mockRunModelConfigService.updateStoppedTeamRunSelections.mockReset();
+    mockRunModelConfigService.updateTeamRunSelections.mockReset();
   });
 
-  it("routes only stopped model-config updates through the owner-aware Studio service", async () => {
-    mockRunModelConfigService.updateStoppedTeamRunSelections.mockResolvedValue({
+  it("routes live or stopped model-config updates through the owner-aware Studio service", async () => {
+    mockRunModelConfigService.updateTeamRunSelections.mockResolvedValue({
       success: false,
       outcome: "RUN_ACTIVE",
       message: "locked",
@@ -51,12 +51,12 @@ describe("AgentTeamRunResolver", () => {
     const resolver = new AgentTeamRunResolver();
     const input = {
       teamRunId: "team-run-1",
-      selectionPatches: [{ scopeKind: "CONFIGURED_TEAM" as const, scopeAddress: "/", runtimeKind: RuntimeKind.AUTOBYTEUS, llmConfig: null }],
+      selectionPatches: [{ scopeKind: "CONFIGURED_TEAM" as const, scopeAddress: "/", runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "model", llmConfig: null }],
     };
 
-    await expect(resolver.updateStoppedTeamRunSelections(input))
+    await expect(resolver.updateTeamRunSelections(input))
       .resolves.toMatchObject({ outcome: "RUN_ACTIVE", canonicalExecutionTree: null });
-    expect(mockRunModelConfigService.updateStoppedTeamRunSelections).toHaveBeenCalledWith(input);
+    expect(mockRunModelConfigService.updateTeamRunSelections).toHaveBeenCalledWith({ ...input, mayStop: "none", launchSource: { origin: "settings", fallbacks: [] } });
   });
 
   it("autobyteus-729 REQ-002: stopTeamRunMember gives the node's answer: stopped, its refusal with code, an application's run refused", async () => {

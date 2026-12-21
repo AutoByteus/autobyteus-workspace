@@ -71,7 +71,7 @@ describe("archive and delete while a delegated run works (REQ-007; DS-13, SR-067
   it("a live child Team with every member stopped still blocks, by runOwnStatus as the node wires it; after Terminate it does not (autobyteus-729 DEC-004)", async () => {
     let teamActive = true;
     const statusOf = (run: DelegatedChild["run"]) => runOwnStatus({ agentRuns: { getAgentRun: () => null },
-      teamRuns: { getActiveTeamRun: () => (teamActive ? { getLeafAgentStatusSnapshots: () => [{ details: { status: "offline" } }, { details: { status: "offline" } }] } : null) as never } }, run);
+      teamRuns: { getActiveTeamRun: () => (teamActive ? { getLeafAgentStatusSnapshots: () => ["a", "b"].map(id => ({ execution: { agentRunId: id, memberAddress: "/" + id }, details: { status: "offline", backgroundTasksRunning: 0 } })) } : null) as never } }, run);
     const guard = new DelegatedWorkGuard({ tree: { openChildrenOf: () => [child({ teamRunId: "eng" }, "/eng")], runDeleted: vi.fn() },
       statusOf, peerRunOf: () => null, receivedFiles: { sweep: vi.fn(async () => undefined) } });
     const archive = vi.fn(async () => ({ success: true, message: "Archived." }));

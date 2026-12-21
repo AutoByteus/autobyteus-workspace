@@ -14,7 +14,7 @@ import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.
 import { TeamRunHistoryCatalogService, getTeamRunHistoryCatalogService } from "./team-run-history-catalog-service.js";
 import { TeamRunLiveProjectionService, type TeamRunMemberStatusProjection } from "./team-run-live-projection-service.js";
 import { projectExecutionTree } from "../../services/agent-streaming/team-execution-view-projector.js";
-import { runModelConfigEditability, type RunModelConfigEditability } from "../domain/run-model-config.js";
+import { teamRunModelConfigEditability, type RunModelConfigEditability } from "../domain/run-model-config.js";
 import { createTeamRootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import { runDisplayNameOf } from "../../agent-collaboration/delegation/collaboration-tree.js";
 import { getProjectTaskService, type ProjectTaskService } from "../../projects/services/project-task-service.js";
@@ -121,11 +121,7 @@ export class TeamRunHistoryService {
       baseChangeSequence: live?.changeSequence ?? 0,
       lastMessageChangeSequence: live?.lastMessageChangeSequence ?? null,
       executionTree: tree,
-      modelConfigEditability: runModelConfigEditability({
-        isActive,
-        available: Boolean(row),
-        archived: Boolean(tree.archivedAt),
-      }),
+      modelConfigEditability: teamRunModelConfigEditability({ available: Boolean(row), archived: Boolean(tree.archivedAt) }),
     };
   }
 

@@ -226,8 +226,8 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
     .map((record) => JSON.parse(String(record.content).slice("ECHO:".length)) as string);
 
   const teamSelection = (teamRunId: string, scopeAddress: string, runtimeKind: string, llmModelIdentifier: string) => gql(
-    `mutation($input: UpdateStoppedTeamRunSelectionsInput!) { updateStoppedTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`,
-    { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress, runtimeKind, llmModelIdentifier, llmConfig: null }] } }).then((data) => data.updateStoppedTeamRunSelections as Json);
+    `mutation($input: UpdateTeamRunSelectionsInput!) { updateTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`,
+    { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress, runtimeKind, llmModelIdentifier, llmConfig: null }] } }).then((data) => data.updateTeamRunSelections as Json);
 
   beforeAll(async () => {
     await fs.mkdir(path.join(runtimeRoot, "isolated-home"), { recursive: true });
