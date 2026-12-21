@@ -215,3 +215,9 @@
 - Trigger: the founder, looking at the round 4 preview: "make the button … cancel and save … because we're basically saving."
 - Change: "Change all members?" keeps its title; its buttons are [Cancel] and [Save], desktop and phone, English and Chinese (DEC-019, REQ-011).
 - Approval: the founder's words. Behaviour is unchanged; the design's confirmation row takes the new word. Classification stays `Large` / `High`.
+
+### SR-013: The Product design is final (2026-12-21)
+
+- The founder approved the screens ("The rest of UI are okay"). Final design: `personal` cdced301, spec Approved, DC-14…DC-20, VIS-024…026 and VIS-114 new, VIS-108 withdrawn. The citations here follow it.
+- The design project's left side is the app's old one again. 775's branch and records are unchanged; if the founder keeps 775, its left side must be put back there.
+- Open with the founder: the two agent tools, and his go for the build.

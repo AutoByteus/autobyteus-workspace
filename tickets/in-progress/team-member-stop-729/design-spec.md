@@ -8,7 +8,7 @@
   - Part 2: the Task and his confirmation proposal;
   - REQ-014: his request of 2026-12-15;
   - the details within his direction: Solution Designer, founder informed.
-- Behavior-defining supplements: **the Product Team's approved UI/UX specification**, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`, with its `visual-references/` (VIS-001…023 desktop, VIS-101…113 phone), at design repository `personal` a2ce51a1 (round 2 approved at 184c5aab: DC-10…DC-13). It is normative for every view-level detail below: placement, words (English and Simplified Chinese), the dialog, the sheet, the phone switch, states, focus. The requirements doc's "UI, Interaction, And Experience Requirements" section links it.
+- Behavior-defining supplements: **the Product Team's approved UI/UX specification**, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`, with its `visual-references/` (VIS-001…026 desktop, VIS-101…107 and 109…114 phone), at design repository `personal` cdced301 (rounds 3 and 4 approved by the founder 2026-12-21: DC-14…DC-20). It is normative for every view-level detail below: placement, words (English and Simplified Chinese), the dialog, the sheet, the phone switch, states, focus. The requirements doc's "UI, Interaction, And Experience Requirements" section links it.
 - User approval of the design: `Not required`. DEC-005, DEC-007, DEC-008, DEC-009 and DEC-010 are shown to him before delivery.
 - Design status: `Needs Revision` (SR-010, 2026-12-21). ARCH-REV-003 passed the design at SR-007; the founder then changed the Team rule: a running Team's settings are locked, stop the Team to change them (REQ-010, DEC-017). Do not build the parts below as written until this design is revised and reviewed again:
   - DS-005 and `TeamLaunchSave` for a Team-level change of a live Team: `stopWorkingMemberAddresses`, `workingMemberAddresses`, `MEMBERS_WORKING`, stops inside the Save. A Team-level patch on a live Team is refused (`RUN_ACTIVE`, nothing saved). Saving a single stopped member of a live Team stays (REQ-006).
@@ -150,7 +150,7 @@ The node applies the patches it receives (A-24, A-37).
 | Artifact Path | Purpose | Related IDs | Relationship | Status |
 | --- | --- | --- | --- | --- |
 | `evidence/repro/team-member-stop-repro.mjs` | What each stop does | REQ-002, REQ-005 | R3 shows today's Team-wide stop | Current |
-| Product Team `ui-ux-spec.md` + `visual-references/` (design repo `personal` a2ce51a1); brief `product-design-request.md` | The views | REQ-002, 006, 007, 009…016 | Normative for the view rows | Approved 2026-12-15 |
+| Product Team `ui-ux-spec.md` + `visual-references/` (design repo `personal` cdced301); brief `product-design-request.md` | The views | REQ-002, 006, 007, 009…016 | Normative for the view rows | Approved 2026-12-21 |
 
 ## Task Design Health Assessment (Mandatory)
 
@@ -338,7 +338,7 @@ The node applies the patches it receives (A-24, A-37).
   4. On `MEMBERS_WORKING`: the state stays open with `working` = the node's list and `refusedNames` = the names the confirmation had not listed (rule (c), "<names> started working. Nothing was saved.").
   5. A Save with no Team-level change (only member scopes, the "This agent" view): no confirmation. Save is off while an edited member is not stopped (DS-007 `lock: member_started`); a refusal from the node shows that note.
   6. **A Save with a Team-level change and a directly edited member that started again** (AR-003): no Save-off. That member is a changed working member, so it appears under "Working now, will be stopped", and its own edit is kept (it is in `kept`). Confirming stops it and saves its own choice: one rule, REQ-010 and REQ-011 (a).
-  7. **Several Teams in one Save** (desktop delegator, AR-004; Product spec "Several Teams in one Save", design repo a2ce51a1):
+  7. **Several Teams in one Save** (desktop delegator, AR-004; Product spec "Several Teams in one Save", design repo cdced301):
      - The one-Save orchestrator stays `ExistingRunConfigEditor.save` (`components/workspace/config/ExistingRunConfigEditor.vue:410-421`, SR-064). It saves the run's own settings first, then each copy in row order. Before the first save, it counts the Teams of this Save whose `teamChangeConfirmation` is not `null` (`total`).
      - Each Team is confirmed just before its own save, one at a time, in that order. The stores' Save callers (`existingRunConfigStore.saveTeam`; `delegatedLaunchDraftStore.save` per copy) take `{ index, total }` for the title and return `saved | cancelled | refused`.
      - When `total > 1`, the title is "Change all members of {{team}}? ({{index}} of {{total}})". Otherwise it is "Change all members?". The lead, the lists and the buttons are unchanged.
