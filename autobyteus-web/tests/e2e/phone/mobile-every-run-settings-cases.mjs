@@ -5,14 +5,14 @@
 // stack's run on beta.
 //
 //   MSP-67 AC-001  The founder's case: a PTM run delegates a Team; the phone opens the task team's member, live: ⋮ has
-//                  Settings; the stop icon stops the task team's run (the PTM run as it was); the rows open; Grok Build /
+//                  Settings; only reviewer stops (Team and PTM stay live); the rows open; Grok Build /
 //                  grok-4.7 saved: back in the conversation; the node holds the member's new launch, the other member as it
 //                  was; Settings again shows it; a message from the phone continues the task team.
 //   MSP-68 AC-002  The PTM's task agent, live: the stop stops that agent run only; then stopped, Save changes that run only.
 //   MSP-69 AC-003  A standalone Team's lead delegated a task agent, opened in the Team's tree, stopped: Settings shows the task
 //                  agent's own saved runtime and model; Save changes the task agent run; the lead's launch as it was.
 //   MSP-70 AC-004  An Org's planner delegated a task agent and a Team: Settings on the task agent and on the task team's
-//                  member; each live run's stop stops that delegated run, not the Org; a Save changes that run (member) only.
+//                  member; member stop and Save leave Team and Org live; switch to Team, stop it and Save for all.
 //                  The task team is the Delivery Team: inside the Org, `/docs_review_team` is the Org's own squad and not an
 //                  address the planner can delegate to ("not the address of an available agent or agent team"; U-002).
 //   MSP-71 AC-005  An Org Team member (a Team inside the Org), stopped: Save changes that member in the Org run only.
@@ -159,6 +159,24 @@ export const runEveryRunSettingsCases = async (probe) => {
     await waitFor('the rows open', async () => { const s = await settingsState(); return !s.stop && s.runtimeDisabled === false; }, 30_000).catch(() => undefined);
     return { live, stopped: await settingsState() };
   };
+  // The root stays active on a member stop; wait for this member, not the Team.
+  const stopMember = async (name) => {
+    const button = page.locator(sel('mobile-run-settings-stop'));
+    await button.waitFor();
+    assert(await button.getAttribute('aria-label') === 'Stop ' + name, 'Wrong member stop target', await settingsState());
+    const result = await stopFromSettings(async () => /^Stopped/.test((await settingsState()).status ?? ''));
+    assert(result.live.runtimeDisabled && /^Stopped/.test(result.stopped.status ?? '') && !result.stopped.stop
+      && result.stopped.runtimeDisabled === false, 'Only the stopped member becomes editable', result);
+    return result;
+  };
+  const showTeam = async () => {
+    const tab = settings.getByRole('button', { name: 'Team settings', exact: true });
+    await tab.click();
+    const group = await settingsState();
+    assert(group.stop && group.runtimeDisabled && await tab.getAttribute('aria-pressed') === 'true',
+      'A live Team keeps its stop and locked fields', group);
+    return group;
+  };
   /** Runtime → Grok Build, Model → grok-4.7, Save: back in the conversation. */
   const saveGrok = async () => {
     await choose('runtime', /Grok/i);
@@ -196,7 +214,10 @@ export const runEveryRunSettingsCases = async (probe) => {
     const entries = await menuEntries();
     await openSettings();
     await shot(page, 'MSP-67-task-team-member-live');
-    const stop = await stopFromSettings(async () => (await teamRun(team)).isActive === false);
+    const stop = await stopMember('reviewer');
+    await showTeam();
+    await shot(page, 'MSP-67-live-team-locked');
+    await settings.getByRole('button', { name: 'This agent', exact: true }).click();
     const afterStop = { ptm: await agentRun(runId), team: (await teamRun(team)).isActive };
     const saved = await saveGrok();
     const after = await teamRun(team);
@@ -205,13 +226,16 @@ export const runEveryRunSettingsCases = async (probe) => {
     const composer = page.locator(`${sel('mobile-run-conversation')} textarea`).first();
     await composer.fill('continue 522-CONTINUE');
     await composer.press('Enter');
-    await waitFor('the task team continues', async () => (await teamRun(team)).isActive === true, 60_000).catch(() => undefined);
+    await openSettings();
+    await waitFor('reviewer active again after the message', async () => (await settingsState()).stop, 60_000);
+    await page.goBack();
+    await waitFor('return from reviewer settings', async () => !(await settings.count()), 10_000);
     const continued = await teamRun(team);
     await terminate.team(team).catch(() => undefined);
     const details = { entries, stop, before, afterStop, saved, after: after.members, again, continued: { isActive: continued.isActive, reviewer: continued.members['/reviewer'] } };
     assert(entries.at(-1) === 'settings', 'REQ-001 ⋮ → Settings, the last entry (autobyteus-534), on a task team\'s member', details);
     assert(stop.live.stop && /^reviewer/.test(stop.live.subject ?? ''), 'REQ-003 the live member: the stop icon', details);
-    assert(afterStop.team === false && afterStop.ptm.isActive === before.ptm.isActive, 'REQ-003 the stop stops the task team\'s run; the PTM run as it was', details);
+    assert(before.team.isActive && afterStop.team === true && after.isActive && afterStop.ptm.isActive === before.ptm.isActive, '729 AC-010 the member stop leaves the Team and PTM live', details);
     assert(stop.stopped.runtimeDisabled === false, 'REQ-003 then the rows open', details);
     assert(saved.back && grok(after.members['/reviewer']) && !grok(after.members['/editor']) && after.members['/editor']?.runtimeKind === before.team.members['/editor']?.runtimeKind,
       'REQ-002 Save: back in the conversation; the member\'s new launch on the node, the other member as it was', details);
@@ -315,7 +339,7 @@ export const runEveryRunSettingsCases = async (probe) => {
     await openPath(orgKey, [/planner/i, /delivery team/i, /^lead$/i]);
     const memberEntries = await menuEntries();
     await openSettings();
-    const memberStop = await stopFromSettings(async () => (await teamRun(taskTeam)).isActive === false);
+    const memberStop = await stopMember('lead');
     const orgAfterTeamStop = (await orgRun(orgRunId)).isActive;
     const memberSaved = await saveGrok();
     const after = { org: await orgRun(orgRunId), team: await teamRun(taskTeam) };
@@ -324,10 +348,20 @@ export const runEveryRunSettingsCases = async (probe) => {
       before: { org: before.org.members, team: before.team.members }, after: { org: after.org.members, team: after.team.members } };
     assert(agentEntries.includes('settings') && memberEntries.includes('settings'), 'REQ-001 ⋮ → Settings on an Org\'s task agent and task team member', details);
     assert(agentStop.live.stop && !(await agentRun(taskAgent)).isActive && orgAfterAgentStop === true, 'REQ-003 the task agent\'s stop stops that run, not the Org', details);
-    assert(memberStop.live.stop && orgAfterTeamStop === true, 'REQ-003 the task team member\'s stop stops the task team, not the Org', details);
+    assert(memberStop.live.stop && after.team.isActive && orgAfterTeamStop === true, '729 AC-010 member stop leaves Team and Org live', details);
     assert(agentSaved.back && grok(afterAgent.agent) && !grok(afterAgent.org.members['/planner']), 'REQ-002 a Save on the Org\'s task agent changes that run only', details);
     assert(memberSaved.back && grok(after.team.members['/lead']) && !grok(after.team.members['/mate'])
       && Object.entries(after.org.members).every(([address, member]) => !grok(member) || grok(before.org.members[address])), 'REQ-002 a Save on the task team\'s member changes that member only', details);
+    // The lead now has the very model chosen for the Team: nothing to lose,
+    // so Save needs no confirmation and must update the mate too.
+    await openSettings();
+    await showTeam();
+    details.teamStop = await stopFromSettings(async () => !(await teamRun(taskTeam)).isActive);
+    assert(!details.teamStop.stopped.runtimeDisabled && !(await teamRun(taskTeam)).isActive, 'Team stop unlocks the Team', details);
+    details.teamSaved = await saveGrok();
+    const group = await teamRun(taskTeam);
+    assert(details.teamSaved.back && !group.isActive && grok(group.members['/lead']) && grok(group.members['/mate'])
+      && (await orgRun(orgRunId)).isActive, '729 AC-020 Team Save reaches both members, Org unaffected', group);
     await terminate.org(orgRunId).catch(() => undefined);
     return details;
   });

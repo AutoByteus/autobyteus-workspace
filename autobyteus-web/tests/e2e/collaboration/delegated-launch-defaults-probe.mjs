@@ -1442,7 +1442,7 @@ defineCase('DCP-002', 'delegated-copy-model-change AC-002/003, IR-002 (Team root
   await waitFor('the Team copy\'s Settings header has its stop icon', async () => page.locator(sel('run-member-stop')).isVisible().catch(() => false), 60000)
   r.runningLocked = await modelLocked(teamRow())
   r.runningHint = await teamRow().locator(sel('run-member-stop-hint')).first().innerText().catch(() => null)
-  assert(r.runningLocked && /Stop this copy to change its model/.test(r.runningHint ?? ''), 'running Team copy should be locked with the hint', r)
+  assert(r.runningLocked && /Stop .+ to change its settings/.test(r.runningHint ?? ''), 'running Team copy should be locked with the hint', r)
   // Stop from the copy's own sidebar row (the Team row, not one of its members).
   const sidebarStop = teamSidebarRow.locator(sel('workspace-delegated-stop'))
   await waitFor('sidebar Team copy row has the stop icon', async () => {
@@ -1457,10 +1457,13 @@ defineCase('DCP-002', 'delegated-copy-model-change AC-002/003, IR-002 (Team root
   // The Team model: its followers take it (REQ-002).
   await chooseCopyModel(page, teamRow(), MODEL)
   await saveSettings(page)
+  const dialog = page.getByRole('dialog', { name: 'Change all members?', exact: true })
+  assert(/engineer/i.test(await dialog.innerText()), 'Missing engineer override')
+  await dialog.getByRole('button', { name: 'Save' }).click()
   await waitFor('saved', async () => /^\s*Saved\./.test(await saveBarText(page)), 60000, 1000)
   r.savedTeamSummary = (await cardSummary(teamRow()))
   assert(r.savedTeamSummary.includes(MODEL_LABEL), 'Team copy row should show the chosen model', r)
-  // autobyteus-461 F-39: a team-level choice is saved as for a team the user started: the copy team's own default.
+  // The Team default and the lead's next launch must agree.
   const ownTree = await teamTree(r.copyTeamRunId)
   const ownDefault = objectsIn(ownTree).find((record) => record.defaultLaunchConfiguration || record.default_launch_configuration)
   const defaultLaunch = ownDefault?.defaultLaunchConfiguration ?? ownDefault?.default_launch_configuration
@@ -1483,9 +1486,7 @@ defineCase('DCP-002', 'delegated-copy-model-change AC-002/003, IR-002 (Team root
   assert(r.resume.includes('"accepted":true'), 'message to the stopped copy not accepted', r.resume)
   await waitFor('copy lead resumed', async () => (await agyLaunchesOf(r.copyMembers.lead)).length > resumeFrom, 60000)
   r.resumedModels = (await agyLaunchesOf(r.copyMembers.lead)).slice(resumeFrom)
-  // autobyteus-461 F-39 (SR-075, CR-461-089): a team-level choice changes the team's default only; the lead keeps its own
-  // launch (the Team value it started with, ALT) and resumes on it.
-  assert(r.resumedModels.every((model) => model === ALT), 'copy lead should resume on its own launch (F-39)', r.resumedModels)
+  assert(r.resumedModels.length && r.resumedModels.every(model => model === MODEL), 'lead resumed on the old model', r.resumedModels)
   r.rootStop = await keyboardStopRoot(page, 'DCP-002', 'AGENT_TEAM', r.teamRunId, parentStop,
     page.locator(sel(`workspace-team-row-${r.teamRunId}`)), 'Enter')
   return r
@@ -1646,9 +1647,16 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
   r.memberFirst = await agyLaunchDetailsOf(r.members[member])
   assert(JSON.stringify(r.memberFirst.map(([model]) => model)) === JSON.stringify([ALT]), 'member did not run on the Team value first', r.memberFirst)
 
-  // Settings: stop the copy from its row, open the copy, then only the member, change its model and Save.
+  // 729 AC-009: stop this member only, not the copy or its delegator.
   await openTeamRun(page, r.teamRunId, ids.home)
   await openSettings(page)
+  const memberCard = await focusedCard(page, r.members[member])
+  const stop = page.locator(sel('run-member-stop'))
+  assert(await stop.getAttribute('aria-label') === 'Stop ' + member && await modelLocked(memberCard), 'Wrong member stop or lock')
+  await stop.click()
+  await waitFor('member alone unlocked', async () => !(await stop.isVisible()) && !(await modelLocked(memberCard)), 60000)
+  const active = async id => (await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){isActive}}', { id })).getTeamRunResumeConfig.isActive
+  assert(await active(r.teamRunId) && await active(r.copyTeamRunId), 'Member stop also stopped a Team')
   // autobyteus-366: the Team copy's group view (its card and its members' rows), reached from its lead.
   const teamKey = `team:${r.copyTeamRunId}`
   const teamCard = await focusedCard(page, r.members.lead, { group: true })
@@ -1657,9 +1665,7 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
   const memberRowOf = (key) => page.locator(`${sel('existing-run-settings')} [data-test="run-member-${key.own}"], ${sel('existing-run-settings')} [data-test="run-member-${key.tree}"]`).first()
   const rowOf = (key) => key === teamKey ? teamCard : memberRowOf(key)
   const keyOf = (name) => ({ own: `/${name}`, tree: `team_member:${r.copyTeamRunId}:${r.members[name]}` })
-  await waitFor('the Team copy\'s Settings header has its stop icon', async () => page.locator(sel('run-member-stop')).isVisible().catch(() => false), 60000)
-  await page.locator(sel('run-member-stop')).click()
-  await waitFor('Team copy stopped (model unlocked)', async () => !(await modelLocked(teamCard)), 60000, 1000)
+  assert(await modelLocked(teamCard), 'Live copy Team model must stay locked')
   const summaryOf = async (key) => key === teamKey ? cardSummary(teamCard) : (await rowOf(key).locator(sel('run-member-summary')).first().innerText()).replace(/\s+/g, ' ')
   const engineerRecord = async () => {
     // Rule 2: the copy team is read from its own run.
@@ -1712,7 +1718,7 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
   r.memberResume = (await agyLaunchDetailsOf(r.members[member])).slice(memberFrom)
   r.leadResume = (await agyLaunchesOf(r.members.lead)).slice(leadFrom)
   assert(r.memberResume.length === 1 && r.memberResume[0][0] === MODEL && r.memberResume[0][1], 'the member should resume its conversation on the chosen model', r.memberResume)
-  assert(r.leadResume.every((model) => model === ALT), 'the coordinator should keep its own model', r.leadResume)
+  assert(r.leadResume.length === 0, 'member stop restarted the coordinator', r.leadResume)
   return r
 })
 

@@ -26,9 +26,13 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
 // launch is logged with its argv, so the model a copy resumes on is proven at the runtime (`--model`).
 // DCM-009 (autobyteus-348) a stopped agent copy switches its agent runtime (AGY -> Grok) in the Team, Org and Agent roots: the next
 //   message archives exactly the AGY agent's records as one segment and starts the new file with one marker.
+// DCM-729/730 (autobyteus-729): manager opts in to delegated tools; Grok holds a real prompt open for
+//   refusal and cancellation; AGY records the resumed model (one member, individual copy, whole Team).
+// The update() helper below submits exact API scopes, not Settings drafts. A raw "/" patch alone is not
+//   the Team-wide action: Settings and the tool supply member patches too (SSR-002 and DCM-730).
 // DCM-001 an agent copy: running → the change is refused (its own save: RUN_ACTIVE); Stop (the copy alone, the root keeps running);
 //   options; Save; its next message resumes it with its conversation on the chosen model.
-// DCM-002 a Team copy: Stop as one unit; a Team-level choice changes its default, each member keeps its own launch (SR-075 F-39).
+// DCM-002 a Team copy: Stop as one unit; a root-only patch leaves member launches unchanged.
 // DCM-003 a stopped Team run: the copies' choices and the run's own settings in one Save; one unavailable model
 //   refuses the whole Save and writes nothing; after the run is reopened, the copy's next message runs on its choice.
 // DCM-004 the standalone Agent root: Stop, Save, resume on the chosen model.
@@ -36,17 +40,15 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
 //   view receives `delegated_launch_selections_changed`; the same definition delegated again starts on normal resolution
 //   (AC-007).
 // DCM-006 a Team copy whose member is mid-turn (a fake Grok replaying `cancel.jsonl`: the turn stays open until the server
-//   sends `session/cancel`): Stop interrupts it and stops the copy's nested copy, while the PM and another copy keep
-//   running (AC-002, DEC-008); a Team choice reaches the follower lead and a never-started follower, not the member with
-//   its own default (AC-003, AC-004); the nested copy resumes on its started model (REQ-006).
+//   sends `session/cancel`): Stop interrupts it, leaving the PM, nested copy and another copy live.
+//   A root-only patch leaves the lead and never-started members unchanged.
 // DCM-007 the copy woken by its delegating agent during the edit refuses the Save and records nothing (AC-011); settings
 //   that are not an object are refused (AC-006; undeclared settings are left out, SR-004); the Team stream publishes the saved choice; the provider stops offering
 //   the chosen model before the resume: the failure is visible, nothing starts, the conversation is kept, and after the
 //   user picks another model the copy resumes the same conversation on it (REQ-008).
 // DCM-008 one member of a Team copy (the reviewer, after it has run; REQ-001 "any member", the AC-010 scenario): the copy is
 //   stopped and only the reviewer gets its own model: it resumes on it in the same conversation, while the coordinator and
-//   the never-started member keep their models and the choice is recorded on the reviewer alone; then a Team choice saved
-//   together with the reviewer's own choice: the default changes, every member keeps its own saved launch (SR-075 F-39).
+//   the never-started member keep their models. Separate exact writes then update only the root and reviewer.
 // DCM-010 (autobyteus-9, AC-012, AC-013) a stopped agent copy saved onto the Claude Agent SDK runtime follows the Claude CLI's
 //   current model list, which the test changes while the server runs (the scripted `claude` of agent-runtimes-fake-cli.mjs,
 //   `claude-models` state): a model it does not offer yet is refused with the "refresh the model list" text, the CLI starts
@@ -253,7 +255,7 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     appConfigProvider.config.setCustomAppDataDir(dataDir);
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify; url = started.mainUrl;
-    await agentDefinition("manager", []);
+    await agentDefinition("manager", ["get_agent_status", "get_agent_runtime_model", "update_agent_runtime_model"]);
     await agentDefinition("worker", []);
     await agentDefinition("writer", []);
     await teamDefinition("duo", { lead: "worker", helper: "writer" });
@@ -416,7 +418,7 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     const root = await startRoot("team");
     const copyRunId = await agentCopyScenario(root);
 
-    // DCM-002: a Team copy stops as one unit; a Team-level choice changes its default only (SR-075 F-39).
+    // DCM-002: a Team copy stops as one unit; a root-only patch changes its default only.
     const team = await root.managerCalls(callTool("delegate_task", { recipient_address: `/${segment(names.duo!)}`, description: "Review the notes." }));
     expect(team.delegated, JSON.stringify(team)).toBe(true);
     const lead = team.target_team_coordinator_agent_run_id as string;
@@ -428,9 +430,8 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     const from = (await agyLaunches()).length;
     await expect(messageCopy(root, lead, "Please continue the review.")).resolves.toMatchObject({ accepted: true });
     await until(async () => (await launchesOf(lead, from)).length > 0, "team: copy lead resumed", 60_000);
-    // SR-075 F-39: a team-level choice on a stopped delegated team is saved as for a team the user started: the team default
-    // changes and each member keeps its own saved launch (REQ-006).
-    expect(await launchesOf(lead, from), "F-39: the lead keeps its own launch").toEqual([MODEL]);
+    // This member was not in the submitted patches.
+    expect(await launchesOf(lead, from), "lead omitted from patch").toEqual([MODEL]);
 
     // DCM-003 (SR-064): the stopped run's Settings Save is composed by the editor from each run's own stopped-run save,
     // in row order (its check-first and its partial-failure report are the editor's). Here each run's own save as the
@@ -487,7 +488,7 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     await started(again.target_agent_run_id, "org: later copy started");
     expect(await launchesOf(again.target_agent_run_id)).toEqual([MODEL]);
 
-    // A Team copy in the Org root: running → refused; Stop; a Team choice; its follower lead resumes on it.
+    // A Team copy in the Org root: running → refused; Stop; a root-only patch; the lead resumes unchanged.
     const team = await root.managerCalls(callTool("delegate_task", { recipient_address: `/${segment(names.duo!)}`, description: "Review the notes." }));
     expect(team.delegated, JSON.stringify(team)).toBe(true);
     const lead = team.target_team_coordinator_agent_run_id as string;
@@ -499,9 +500,8 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     let from = (await agyLaunches()).length;
     await expect(messageCopy(root, lead, "Please continue the review.")).resolves.toMatchObject({ accepted: true });
     await until(async () => (await launchesOf(lead, from)).length > 0, "org: Team copy lead resumed", 60_000);
-    // SR-075 F-39: a team-level choice on a stopped delegated team is saved as for a team the user started: the team default
-    // changes and each member keeps its own saved launch (REQ-006).
-    expect(await launchesOf(lead, from), "F-39: the lead keeps its own launch").toEqual([MODEL]);
+    // This member was not in the submitted patches.
+    expect(await launchesOf(lead, from), "lead omitted from patch").toEqual([MODEL]);
 
     // collaboration-model-contract: collaborators no longer exist, so there is no collaborator to change; messaging an
     // outside address is not found and records nothing, and a stored collaborator is a delegated run (the copies above).
@@ -513,7 +513,7 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     await terminate("org", root.rootId);
   }, 300_000);
 
-  it("DCM-006: Stop of a Team copy interrupts a member mid-turn and keeps its nested copy (a run of its own) and the PM and another copy running; a Team choice changes the default and each member keeps its own launch", async () => {
+  it("DCM-006: Stop of a Team copy interrupts a member mid-turn and keeps its nested copy (a run of its own) and the PM and another copy running; a root-only patch leaves members unchanged", async () => {
     const root = await startRoot("team");
     const other = await root.managerCalls(callTool("delegate_task", { recipient_address: `/${segment(names.writer!)}`, description: "Keep writing." }));
     expect(other.delegated, JSON.stringify(other)).toBe(true);
@@ -551,20 +551,18 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     // The copy's Task stays open: it is still listed and resumes on the next message.
     await stopAgain({ teamRunId });
 
-    // AC-003 / AC-004: a Team choice; the follower lead and the never-started follower take it; the never-started member
-    // with its own default keeps its own model; the nested copy resumes on its started model (REQ-006).
+    // The raw root-only patch does not touch the members or nested copy.
     await expect(update(root.rootKind, root.rootId, [{ teamRunId, selection: choice(ALT) }])).resolves.toMatchObject({ success: true, outcome: "UPDATED" });
     const from = (await agyLaunches()).length;
     await expect(messageCopy(root, lead.agentRunId, "Please continue.")).resolves.toMatchObject({ accepted: true });
     await until(async () => (await launchesOf(lead.agentRunId, from)).length > 0, "team: crew lead resumed", 60_000);
-    // SR-075 F-39: a team-level choice on a stopped delegated team is saved as for a team the user started: the team default
-    // changes and each member keeps its own saved launch (REQ-006).
-    expect(await launchesOf(lead.agentRunId, from), "F-39: the lead keeps its own launch").toEqual([MODEL]);
+    // This member was not in the submitted patches.
+    expect(await launchesOf(lead.agentRunId, from), "lead omitted from patch").toEqual([MODEL]);
     for (const [name, model] of [["fresh", MODEL], ["own", ALT2]] as const) {
       await expect(root.memberCalls(lead, callTool("send_message_to", { recipient_address: members[name]!.address, content: `Work for ${name}.` })))
         .resolves.toMatchObject({ accepted: true });
       await until(async () => (await launchesOf(members[name]!.agentRunId, from)).length > 0, `team: ${name} started`, 60_000);
-      // SR-075 F-39: each member keeps its own saved launch ("fresh": the one resolved at delegation; "own": its default).
+      // Each member keeps its own saved launch ("fresh": the one resolved at delegation; "own": its default).
       expect(await launchesOf(members[name]!.agentRunId, from), name).toEqual([model]);
     }
     // The nested copy kept running on its started model; it is not touched by the crew's choice.
@@ -575,7 +573,7 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     await terminate("team", root.rootId);
   }, 300_000);
 
-  it("DCM-008: one member of a Team copy gets its own model: it resumes on it in the same conversation while its teammates keep theirs; with a Team choice in the same Save, the member's own choice wins", async () => {
+  it("DCM-008: one member of a Team copy gets its own model: it resumes on it in the same conversation while its teammates keep theirs; separate root and reviewer writes leave other members untouched", async () => {
     const root = await startRoot("team");
     const delegated = await root.managerCalls(callTool("delegate_task", { recipient_address: `/${segment(names.trio!)}`, description: "Review the change." }));
     expect(delegated.delegated, JSON.stringify(delegated)).toBe(true);
@@ -618,8 +616,7 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     expect(await launchesOf(tester.agentRunId, from)).toEqual([MODEL]);
     expect(JSON.stringify(await root.conversationOf(reviewer.agentRunId, reviewer.address))).toContain("Marker REVIEW-ONE");
 
-    // One Save with a Team choice and the reviewer's own: the default changes; the coordinator, the follower and the reviewer keep their own launches; the reviewer
-    // keeps its own and its conversation.
+    // Two exact writes: root then reviewer. Other members keep their launches.
     await expect(stop(root.rootKind, root.rootId, { teamRunId })).resolves.toMatchObject({ success: true });
     await expect(update(root.rootKind, root.rootId, [{ teamRunId, selection: choice(ALT) }, { agentRunId: reviewer.agentRunId, selection: choice(ALT2) }]))
       .resolves.toMatchObject({ success: true });
@@ -631,13 +628,11 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
       await until(async () => (await launchesOf(target.agentRunId, from)).length > 0, `team: ${target.address} resumed`, 60_000);
     }
     const after = (await agyLaunches()).slice(from);
-    // SR-075 F-39: a team-level choice on a stopped delegated team is saved as for a team the user started: the team default
-    // changes and each member keeps its own saved launch (REQ-006).
-    expect(after.filter((entry) => entry.runId === lead.agentRunId).map((entry) => entry.model), "F-39").toEqual([MODEL]);
+    // This member was not in the submitted patches.
+    expect(after.filter((entry) => entry.runId === lead.agentRunId).map((entry) => entry.model), "untouched member").toEqual([MODEL]);
     expect(after.filter((entry) => entry.runId === reviewer.agentRunId).map((entry) => [entry.model, entry.conversation])).toEqual([[ALT2, reviewerConversation]]);
-    // SR-075 F-39: a team-level choice on a stopped delegated team is saved as for a team the user started: the team default
-    // changes and each member keeps its own saved launch (REQ-006).
-    expect(after.filter((entry) => entry.runId === tester.agentRunId).map((entry) => entry.model), "F-39").toEqual([MODEL]);
+    // This member was not in the submitted patches.
+    expect(after.filter((entry) => entry.runId === tester.agentRunId).map((entry) => entry.model), "untouched member").toEqual([MODEL]);
     await terminate("team", root.rootId);
   }, 300_000);
 
@@ -791,4 +786,85 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
 
     await terminate(kind, root.rootId);
   }, 240_000);
+
+  it("DCM-729: delegated tools refuse a running member, interrupt only with permission and restart on the saved model", async () => {
+    const root = await startRoot("team");
+    const ask = (name: string, input: object) => root.managerCalls(callTool(name, input));
+    const crew = await ask("delegate_task", { recipient_address: `/${segment(names.crew!)}`, description: "Review the notes." });
+    expect(crew.delegated, JSON.stringify(crew)).toBe(true);
+    const target = { target_team_run_id: crew.target_team_run_id as string };
+    const members = await teamCopyMembers(root, target.target_team_run_id);
+    const lead = members.lead!, slow = members.slow!;
+    await started(lead.agentRunId, "crew lead started");
+    const send = () => root.memberCalls(lead, callTool("send_message_to", { recipient_address: slow.address, content: "Review this." }));
+    const before = (await grokMethods()).length;
+    await expect(send()).resolves.toMatchObject({ accepted: true });
+    await until(async () => (await grokMethods()).slice(before).includes("session/prompt"), "slow member working", 60_000);
+    const status = () => ask("get_agent_status", target);
+    const read = () => ask("get_agent_runtime_model", target);
+    const initial = await read();
+    expect(initial.members, JSON.stringify(initial)).toContainEqual(expect.objectContaining({ name: "slow", model: GROK_MODEL }));
+    expect((await status()).members).toContainEqual(expect.objectContaining({ name: "slow", status: "running" }));
+    const change = { ...target, runtime_model: { members: [{ name: "slow", runtime: AGY, model: ALT }] } };
+    await expect(ask("update_agent_runtime_model", change)).resolves.toMatchObject({ updated: false, running: ["slow"] });
+    expect(await read()).toEqual(initial);
+    expect((await grokMethods()).slice(before)).not.toContain("session/cancel");
+    const result = await ask("update_agent_runtime_model", { ...change, stop_if_running: true });
+    expect(result, JSON.stringify(result)).toMatchObject({ updated: true, interrupted: ["slow"] });
+    expect((await grokMethods()).slice(before)).toContain("session/cancel");
+    expect((await status()).members).toContainEqual(expect.objectContaining({ name: "slow", status: "stopped" }));
+    expect(agyLive(lead.agentRunId)).toBe(true);
+    const from = (await agyLaunches()).length;
+    await expect(send()).resolves.toMatchObject({ accepted: true });
+    await until(async () => (await launchesOf(slow.agentRunId, from)).length > 0, "teammate wakes saved member", 60_000);
+    expect(await launchesOf(slow.agentRunId, from)).toEqual([ALT]);
+    await terminate("team", root.rootId);
+  }, 240_000);
+
+  it("DCM-730: the manager can change a running agent and a whole Team only with permission; reads leave both stopped", async () => {
+    const root = await startRoot("team");
+    const ask = (name: string, input: object) => root.managerCalls(callTool(name, input));
+    const delegate = (key: string) => ask("delegate_task", { recipient_address: `/${segment(names[key]!)}`, description: "Review these notes." });
+    for (const team of [false, true]) {
+      const before = (await grokMethods()).length;
+      const copy = await delegate(team ? "crew" : "grokker");
+      expect(copy.delegated, JSON.stringify(copy)).toBe(true);
+      const target = team ? { target_team_run_id: copy.target_team_run_id } : { target_agent_run_id: copy.target_agent_run_id };
+      const receiver = team ? copy.target_team_coordinator_agent_run_id : copy.target_agent_run_id;
+      if (team) {
+        const members = await teamCopyMembers(root, copy.target_team_run_id);
+        await started(receiver, "lead started");
+        await expect(root.memberCalls(members.lead!, callTool("send_message_to", {
+          recipient_address: members.slow!.address, content: "Review this.",
+        }))).resolves.toMatchObject({ accepted: true });
+      }
+      await until(async () => (await grokMethods()).slice(before).includes("session/prompt"), "working", 60_000);
+      const read = () => ask("get_agent_runtime_model", target);
+      const status = () => ask("get_agent_status", target);
+      const initial = await read();
+      await expect(status()).resolves.toMatchObject({ status: "running" });
+      const change = { ...target, runtime_model: { runtime: AGY, model: ALT } };
+      const refused = await ask("update_agent_runtime_model", change);
+      expect(refused, JSON.stringify(refused)).toMatchObject({ updated: false });
+      expect(refused.running).toHaveLength(1);
+      if (team) expect(refused.running).toEqual(["slow"]);
+      expect(await read()).toEqual(initial);
+      expect((await grokMethods()).slice(before)).not.toContain("session/cancel");
+      const result = await ask("update_agent_runtime_model", { ...change, stop_if_running: true });
+      expect(result, JSON.stringify(result)).toMatchObject({ updated: true, interrupted: refused.running });
+      const from = (await agyLaunches()).length;
+      const saved = await read();
+      expect(saved).toMatchObject({ ...target, runtime: AGY, model: ALT });
+      if (team) {
+        expect(saved.members).toHaveLength(4);
+        for (const member of saved.members) expect(member).toMatchObject({ runtime: AGY, model: ALT });
+      }
+      await expect(status()).resolves.toMatchObject({ status: "stopped" });
+      expect(await launchesOf(receiver, from)).toEqual([]);
+      await expect(messageCopy(root, receiver, "Continue now.")).resolves.toMatchObject({ accepted: true });
+      await until(async () => (await launchesOf(receiver, from)).length > 0, "resumed", 60_000);
+      expect(await launchesOf(receiver, from)).toEqual([ALT]);
+    }
+    await terminate("team", root.rootId);
+  }, 300_000);
 });

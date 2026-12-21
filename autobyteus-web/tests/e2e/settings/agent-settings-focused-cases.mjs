@@ -15,7 +15,7 @@
 //           - stopped: a direct agent's edit with the others unchanged; the group view; a stopped Org's copy opens Settings
 //             from a fresh page, has its "+", and its edit is stored; the agent's next message runs on the saved model.
 //   AFS-003 (AC-004, AC-005) A stopped Team: edit one member and Save, the others unchanged; "Team settings": change the Team's
-//           model and Save: a follower's next message runs on it, the customized member's on its own.
+//           model and Save: after confirmation both members resume on it.
 // Run alone: pnpm -C autobyteus-web test:e2e:agent-settings-focused --output-dir <fresh dir>
 // test-catalog-run: --cases AFS-001,AFS-002,AFS-003
 import { randomUUID } from 'node:crypto'
@@ -402,7 +402,7 @@ export function registerAgentSettingsFocusedCases(h) {
     return r
   })
 
-  defineRecordedCase('AFS-003', 'AC-004, AC-005 (Team): one member\'s edit leaves the others; a Team-wide model change reaches followers, and the customized member keeps its own; next messages run on those models', async (page) => {
+  defineRecordedCase('AFS-003', 'AC-004, AC-005 (Team): one member\'s edit leaves the others; a Team-wide model change reaches the customized member after confirmation; next messages use the choice', async (page) => {
     const t = tag(), r = keep({ names: { team: `AFS Team ${t}` } })
     const ids = { lead: await createAgent(`AFST lead ${t}`), follower: await createAgent(`AFST follower ${t}`), pinned: await createAgent(`AFST pinned ${t}`) }
     r.teamDefinitionId = await createTeam(r.names.team, ids, 'lead')
@@ -424,12 +424,19 @@ export function registerAgentSettingsFocusedCases(h) {
         if ((await facts(page)).switchPressed === 'true') { await page.locator(sel('run-settings-switch-agent')).click(); await settle(page, 400) }
         return waitSubject(page, `${name} card`, name)
       }
-      const stop = (await gql('mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success message}}', { id: r.teamRunId })).terminateAgentTeamRun
-      assert(stop.success, 'Team stopped', stop)
-      await delay(2000)
       await openTeamRun(page, r.teamRunId, r.teamDefinitionId)
       await openSettings(page)
-
+      await focus('lead')
+      const stop = page.locator(sel('existing-run-stop'))
+      await waitFor('live lead', async () => (await facts(page)).modelLocked && await stop.isVisible())
+      assert(await stop.getAttribute('aria-label') === 'Stop lead', 'Stop must target the focused lead')
+      await stop.click()
+      await waitFor('lead unlocked', async () => !(await facts(page)).modelLocked && !(await stop.isVisible()))
+      await page.locator(sel('run-settings-switch-group')).click()
+      await waitFor('Team still locked with its own stop', async () => (await facts(page)).modelLocked && await stop.isVisible())
+      assert(await stop.getAttribute('aria-label') === 'Stop ' + r.names.team, 'Team must own its stop')
+      await stop.click()
+      await waitFor('Team stopped', async () => (await facts(page)).state === 'stopped' && !(await facts(page)).modelLocked)
       // One member's edit: the others unchanged.
       r.pinnedCard = await focus('pinned')
       assertOneCard(r.pinnedCard, 'stopped Team member')
@@ -446,12 +453,16 @@ export function registerAgentSettingsFocusedCases(h) {
       r.group = await facts(page)
       assert(r.group.rootCard && r.group.memberRows >= 3, 'the Team group view', r.group)
       await chooseModel(page, page.locator(sel('existing-run-root-card')), AGY, ALT)
-      await saveSettings(page); await waitSaved(page)
+      await saveSettings(page)
+      const dialog = page.getByRole('dialog', { name: 'Change all members?', exact: true })
+      assert(/pinned/i.test(await dialog.innerText()), 'Confirmation must name the customized member')
+      await dialog.getByRole('button', { name: 'Save' }).click()
+      await waitSaved(page)
       await shot(page, 'AFS-003-team-wide-saved')
       r.followerAfterTeamSave = await focus('follower')
       assert(r.followerAfterTeamSave.model?.includes(ALT_LABEL), 'a follower shows the Team\'s new model', r.followerAfterTeamSave)
       r.pinnedAfterTeamSave = await focus('pinned')
-      assert(r.pinnedAfterTeamSave.model?.includes(RETIRING_LABEL), 'the customized member keeps its own', r.pinnedAfterTeamSave)
+      assert(r.pinnedAfterTeamSave.model?.includes(ALT_LABEL), 'the customized member now follows the Team', r.pinnedAfterTeamSave)
 
       // The next messages use them.
       await backToConversation(page)
@@ -465,7 +476,7 @@ export function registerAgentSettingsFocusedCases(h) {
         return models
       }
       r.followerResumed = await next('follower', ALT)
-      r.pinnedResumed = await next('pinned', RETIRING)
+      r.pinnedResumed = await next('pinned', ALT)
       await gql('mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success message}}', { id: r.teamRunId }).catch(() => {})
     } finally { await offerAgyModels([MODEL, ALT]) }
     return r

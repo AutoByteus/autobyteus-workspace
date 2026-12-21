@@ -590,6 +590,27 @@ describe("stopped run model-config GraphQL lifecycle", () => {
     });
     expect(fs.readFileSync(treePath, "utf8")).toBe(activeFile);
 
+    // 729 AC-011: the Team itself remains active. A member can be stopped twice
+    // and saved alone, without changing its siblings, identity or Team default.
+    const liveTree = readJson(treePath);
+    const reviewer = liveTree.rootTeam.members.find((member: JsonRecord) => member.address === "/reviewer");
+    expect(reviewer.agentRunId).toBeTruthy();
+    const stopReviewer = () => executeGraphql<{ stopTeamRunMember: { success: boolean } }>(first.serverUrl, `
+      mutation StopReviewer($teamRunId: String!, $memberRunId: String!) {
+        stopTeamRunMember(teamRunId: $teamRunId, memberRunId: $memberRunId) { success message code }
+      }
+    `, { teamRunId, memberRunId: reviewer.agentRunId });
+    await expect(stopReviewer()).resolves.toMatchObject({ stopTeamRunMember: { success: true } });
+    await expect(stopReviewer()).resolves.toMatchObject({ stopTeamRunMember: { success: true } });
+    const reviewerOnly = patches.filter((patch) => patch.scopeAddress === "/reviewer");
+    await expect(updateTeam(first.serverUrl, { teamRunId, selectionPatches: reviewerOnly })).resolves.toMatchObject({
+      success: true, outcome: "UPDATED", isActive: true,
+    });
+    const savedLive = readJson(treePath);
+    expect(findPersistedScopeConfig(savedLive, "/reviewer")).toEqual(UPDATED_CONFIG);
+    expect(withoutSelectedTeamLlmConfigs(savedLive, ["/reviewer"])).toEqual(withoutSelectedTeamLlmConfigs(liveTree, ["/reviewer"]));
+    await expect(teamResume(first.serverUrl, teamRunId)).resolves.toMatchObject({ isActive: true });
+
     const terminated = await executeGraphql<{
       terminateAgentTeamRun: { success: boolean };
     }>(first.serverUrl, `
