@@ -1,3 +1,4 @@
+import { getRuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
 import { getProcessProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-process-access.js";
 import type { CodexAppServerClientManager } from "../runtime-management/codex/client/codex-app-server-client-manager.js";
@@ -42,6 +43,7 @@ const countProcessAgentRuns = (runtimeKind: AgentRuntimeKind): number => {
 export const composeAgentRuntimeStatus = (input: Readonly<{
   codexClientManager: CodexAppServerClientManager;
   nodeInstalls: AgentRuntimeNodeInstalls | null;
+  endIdleRunsOn(kind: string, id: string): Promise<boolean>;
 }>): AgentRuntimeStatusHandle => {
   const strategies = createAgentRuntimeStrategies({ codexClientManager: input.codexClientManager });
   const signInReader = new AgentRuntimeSignInReader(strategies, getProcessProviderRelayAccess);
@@ -49,6 +51,7 @@ export const composeAgentRuntimeStatus = (input: Readonly<{
   const service = new AgentRuntimeStatusService({
     strategies,
     signInReader,
+    accounts: getRuntimeAccounts(), endIdleRunsOn: input.endIdleRunsOn,
     countRunningAgents: countProcessAgentRuns,
     installer,
   });

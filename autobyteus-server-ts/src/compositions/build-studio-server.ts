@@ -1,3 +1,5 @@
+import { composeRuntimeAccountMover } from "./runtime-account-mover.js";
+import { setRuntimeAccounts, RuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { composeVaultSharing } from "./key-vault-composition.js";
 import { installNodeHttpsPort } from "../node-https/node-https-port.js";
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
@@ -109,6 +111,7 @@ export const buildStudioServer = async (input: {
   listen?: ListenAddress; // autobyteus-661: `--host`/`--port`; access codes offer only an address listened on
   onCleanupOwnershipTransferred?: (close: () => Promise<void>) => void;
 }): Promise<StudioServer> => {
+  setRuntimeAccounts(new RuntimeAccounts(input.appConfig.getAppDataDir()));
   // autobyteus-344 DS-001: on an image node, the agent runtime shims first on PATH before anything can start one.
   const agentRuntimeNodeInstalls = prepareAgentRuntimeNodeInstalls({
     dataDir: input.appConfig.getAppDataDir(),
@@ -247,7 +250,9 @@ export const buildStudioServer = async (input: {
       journals: getWorkJournalService(),
       readPending: readPendingRuntimeHandover,
     });
+    const accountMover = composeRuntimeAccountMover();
     processRunSupervisor = createProcessRunSupervisor({
+      accountMover,
       memoryDir: input.appConfig.getMemoryDir(),
       memoryRecorder, turnFailureClaims,
       contextFilePathEnvironment,
@@ -354,7 +359,12 @@ export const buildStudioServer = async (input: {
       runTree: currentCollaboration.runTree, delegatedRunAgents: currentCollaboration.delegatedRunAgents,
       runViewStreams: taskSide.viewStreams,
     });
+    const inputs = processRunSupervisor.agentRunService;
     agentRuntimeStatus = composeAgentRuntimeStatus({
+      endIdleRunsOn: (kind, id) => accountMover.endIdleRunsOn(kind, id, async run => {
+        const outcome = await runEvents.endAgentIfQuiet(run.runId);
+        return outcome === null ? inputs.endIfQuiet(run.runId) : outcome === "ended";
+      }),
       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
     });
     // autobyteus-32: the node's Model Routing (it reads the runtime report composed just above).

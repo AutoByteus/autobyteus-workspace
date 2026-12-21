@@ -45,7 +45,7 @@ const runIdOf = (run: ApplicationConversationRun): string => "agentRunId" in run
  */
 export const createApplicationConversationRuns = (input: Readonly<{
   claims: TurnFailureClaims;
-  agentRuns: Pick<AgentRunService, "resolveAgentRun">;
+  agentRuns: Pick<AgentRunService, "resolveInputReadyAgentRun">;
   teamRuns: Pick<TeamRunService, "resolveActiveTeamRun">;
   metadata: Pick<AgentRunMetadataService, "readMetadata">;
   memoryLocations: Pick<AgentMemoryLocationService, "getStandaloneLocation" | "resolveTeamMemberLocation">;
@@ -70,7 +70,7 @@ export const createApplicationConversationRuns = (input: Readonly<{
   const postNoticeTo = (run: ApplicationConversationRun): AgentNoticeTarget["postNotice"] => async (notice) => {
     const postOptions = presentAsNoticePostOptions(notice);
     if ("agentRunId" in run) {
-      const agent = await input.agentRuns.resolveAgentRun(run.agentRunId);
+      const agent = await input.agentRuns.resolveInputReadyAgentRun(run.agentRunId).catch(() => null);
       return agent ? noticePostOutcomeOf(await agent.postUserMessage(notice, postOptions))
         : { accepted: false, reason: "its run is not available" };
     }

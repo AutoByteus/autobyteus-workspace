@@ -346,8 +346,10 @@ export class AgentRunService {
   }
 
   /** The plain command path; an eligible run's commands go through its root (`StandaloneRunCommandPort`). */
-  resolveCommandReadyAgentRun(runId: string): Promise<AgentRun> {
-    return this.lifecycleService.resolveCommandReadyAgentRun(runId);
+  endIfQuiet(runId: string) { return this.lifecycleService.endIfQuiet(runId); }
+
+  resolveInputReadyAgentRun(runId: string): Promise<AgentRun> {
+    return this.lifecycleService.resolveInputReadyAgentRun(runId);
   }
 
   async cancelPreparedAgentRun(runId: string): Promise<CancelPreparedAgentRunResult> {

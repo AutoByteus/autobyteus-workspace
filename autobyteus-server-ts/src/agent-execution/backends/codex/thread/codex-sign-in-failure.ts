@@ -95,7 +95,7 @@ export class CodexSignInFailure {
       method: CodexThreadEventName.ERROR,
       params: {
         code: RUNTIME_NOT_SIGNED_IN,
-        message: runtimeNotSignedInText(RuntimeKind.CODEX_APP_SERVER),
+        message: runtimeNotSignedInText(RuntimeKind.CODEX_APP_SERVER, null),
         ...(details ? { details } : {}),
         error_scope: "turn",
         error_effect: "terminal",

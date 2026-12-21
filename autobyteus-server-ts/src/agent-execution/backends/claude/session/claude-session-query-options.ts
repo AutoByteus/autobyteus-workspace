@@ -1,3 +1,4 @@
+import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
 import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
 import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { prepareRunProviderRelay } from "../../shared/run-provider-relay.js";
@@ -50,6 +51,7 @@ export const resolveClaudeSessionQueryOptions = async (input: {
   // With an API key, and on a relayed node: the run's pass for the Anthropic relay instead of Claude's own sign-in.
   const providerRelay = await prepareRunProviderRelay(input.providerRelayAccess, "claude_agent_sdk", run);
   return {
+    account: providerRelay ? null : getRuntimeAccounts().launchFor("claude_agent_sdk"),
     systemPrompt: runContext.runtimeContext.carpenterSystemPrompt,
     sessionBinding: input.binding,
     model: sessionConfig.model,

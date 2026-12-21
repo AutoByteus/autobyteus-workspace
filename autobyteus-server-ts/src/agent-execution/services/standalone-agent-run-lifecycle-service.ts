@@ -1,3 +1,4 @@
+import { type AccountMove } from "./runtime-account-run-mover.js";
 import { readRunProjectContext } from "../domain/run-project-context.js";
 import { storedModelStartRefusal, type StoredModelStartChecks } from "../../llm-management/services/run-model-selection-refusal.js";
 import { RootRunPackageReadinessIndex } from "../../run-history/services/root-run-package-readiness-index.js";
@@ -69,6 +70,8 @@ export class StandaloneAgentRunLifecycleService {
   /** The memory and notice ports of an agent runtime switch; none for runs that cannot switch (application-owned runs). */
   private readonly switching: RuntimeSwitching | null;
 
+  private readonly accountMover: AccountMove;
+  private readonly placeOf: (id: string) => unknown;
   private readonly storedModelChecks: StoredModelStartChecks;
   constructor(
     memoryDir: string,
@@ -81,11 +84,14 @@ export class StandaloneAgentRunLifecycleService {
         "assertCurrentSchemaReady" | "assertExistingRunRestoreReady">;
       modelSelectionValidator: RunModelSelectionValidator;
       /** G-5: a restored run's definition, then whether its stored model is still offered. */
+      accountMover: AccountMove; placeOf(id: string): unknown;
       storedModelChecks: StoredModelStartChecks;
       switching?: RuntimeSwitching | null;
     },
   ) {
     if (!deps.storedModelChecks) throw new Error("StandaloneAgentRunLifecycleService needs the stored-model checks.");
+    if (!deps.accountMover || !deps.placeOf) throw new Error("Input resolution requires account mover and root lookup.");
+    this.accountMover = deps.accountMover; this.placeOf = deps.placeOf;
     this.storedModelChecks = deps.storedModelChecks;
     this.switching = deps.switching ?? null;
     this.readiness = new RootRunPackageReadinessIndex(memoryDir);
@@ -112,12 +118,30 @@ export class StandaloneAgentRunLifecycleService {
   }
 
   /** The plain command path (helpers and application-owned runs): the live run, else its activation. */
-  async resolveCommandReadyAgentRun(runId: string): Promise<AgentRun> {
+  async resolveInputReadyAgentRun(runId: string): Promise<AgentRun> {
     const normalized = requiredRunId(runId);
     await this.readiness.assertAdmitted("agent", normalized);
-    const active = this.agentRunManager.getActiveRun(normalized);
-    if (active) return active;
-    return (await this.activateRunAgent(normalized, { memberExecutionContext: null })).run;
+    return this.withTransition(normalized, async () => {
+      const active = this.agentRunManager.getActiveRun(normalized);
+      if (active && (this.placeOf(normalized) || await this.accountMover.endIfOnInactiveAccount(
+        active, () => this.quietEnd(active)) === "kept")) return active;
+      return (await this.resolveInsideTransition(normalized, { memberExecutionContext: null })).run;
+    });
+  }
+
+  endIfQuiet(runId: string) {
+    return this.withTransition(runId, async () => {
+      const active = this.agentRunManager.getActiveRun(runId);
+      return !active || this.quietEnd(active);
+    });
+  }
+
+  private async quietEnd(run: AgentRun) {
+    const prepared = await this.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent(run);
+    if (!prepared) return false;
+    const stopped = await prepared.commit().finish();
+    if (!stopped.accepted) throw new Error(stopped.message ?? "The agent did not stop.");
+    return true;
   }
 
   /**

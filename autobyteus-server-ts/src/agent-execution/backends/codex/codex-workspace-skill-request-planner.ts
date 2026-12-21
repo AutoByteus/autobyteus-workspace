@@ -1,3 +1,4 @@
+import { accountForRead } from "../../../runtime-management/agent-runtimes/runtime-read-account.js";
 import fs from "node:fs";
 import path from "node:path";
 import type { ConfiguredAgentSkillBinding } from "../../../skills/domain/configured-agent-skill-binding.js";
@@ -72,7 +73,7 @@ export class CodexWorkspaceSkillRequestPlanner {
     }
 
     input.assertAccepting();
-    const lease = this.clientManager.beginAcquire(input.workingDirectory);
+    const lease = this.clientManager.beginAcquire(input.workingDirectory, accountForRead("codex_app_server"));
     input.ownClient?.(lease);
     try {
       const client = await lease.acquire();

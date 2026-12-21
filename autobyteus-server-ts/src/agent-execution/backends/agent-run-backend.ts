@@ -53,6 +53,7 @@ export type AgentRunToolListApplyResult = Readonly<{
 }>;
 
 export interface AgentRunBackend {
+  processAccountId(): string | null;
   readonly runId: string;
   readonly runtimeKind: RuntimeKind;
   readonly inputCapabilities: AgentRunBackendInputCapabilities;

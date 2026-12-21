@@ -1,3 +1,4 @@
+import { type RuntimeAccountEnvironment } from "../../runtime-accounts/runtime-accounts.js";
 import { RuntimeKind } from "../../runtime-kind-enum.js";
 import type { CodexAppServerClientManager } from "../../codex/client/codex-app-server-client-manager.js";
 import type { CodexAppServerClient } from "../../codex/client/codex-app-server-client.js";
@@ -20,10 +21,10 @@ type CodexClientLeases = Pick<CodexAppServerClientManager, "beginAcquire">;
 const withCodexClient = async <T>(
   leases: CodexClientLeases,
   cwd: string,
-  deadline: ReadDeadline | undefined,
+  account: RuntimeAccountEnvironment, deadline: ReadDeadline | undefined,
   use: (client: CodexAppServerClient) => Promise<T>,
 ): Promise<T> => {
-  const lease = leases.beginAcquire(cwd);
+  const lease = leases.beginAcquire(cwd, account);
   try {
     const client = await raceDeadline(lease.acquire(), deadline);
     return await raceDeadline(use(client), deadline);
@@ -50,25 +51,26 @@ export const createCodexAgentRuntimeStrategy = (dependencies: Readonly<{
     return { version, channel: null, newerChannel: null };
   },
   /** Codex's own `account/read` through the app-server; the rule application launch readiness has always used. */
-  async readSignIn(_executable, cwd, options = {}): Promise<SignInReading> {
+  async readSignIn(_executable, cwd, options): Promise<SignInReading> {
     try {
-      return await withCodexClient(dependencies.codexClientManager, cwd, options.deadline, readCodexAccountSignIn);
+      return await withCodexClient(dependencies.codexClientManager, cwd, options.account, options.deadline, readCodexAccountSignIn);
     } catch (error) {
       return { state: "unknown", detail: error instanceof Error ? error.message : String(error) };
     }
   },
   /** Codex's own `account/rateLimits/read` through the app-server (0 tokens). */
-  readUsageLimits: async (_executable, cwd, { deadline }) =>
-    parseCodexUsageLimits(await withCodexClient(dependencies.codexClientManager, cwd, deadline, (client) =>
+  readUsageLimits: async (_executable, cwd, { deadline, account }) =>
+    parseCodexUsageLimits(await withCodexClient(dependencies.codexClientManager, cwd, account, deadline, (client) =>
       client.request<unknown>("account/rateLimits/read", {}))),
   /**
    * A lease taken without `acquire()`: the app-server generation for `cwd` stays open while the steps' own leases come
    * and go, and closes when the hold is released.
    */
-  holdClient(cwd) {
-    const lease = dependencies.codexClientManager.beginAcquire(cwd);
+  holdClient(cwd, account) {
+    const lease = dependencies.codexClientManager.beginAcquire(cwd, account);
     return { release: () => lease.release() };
   },
+  signOutArgv: executable => [executable, "logout"],
   updateArgv: (executable) => [executable, "update"],
   signInArgv: (executable) => [executable, "login"],
 });

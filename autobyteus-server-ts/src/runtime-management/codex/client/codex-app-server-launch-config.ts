@@ -1,3 +1,4 @@
+import { CODEX_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
 import fs from "node:fs";
 import path from "node:path";
 import { appConfigProvider } from "../../../config/app-config-provider.js";
@@ -58,9 +59,6 @@ export const resolveLaunchCommand = (): string =>
 
 /** One app-server process's arguments and environment. */
 export type CodexAppServerLaunch = Readonly<{ args: string[]; env: NodeJS.ProcessEnv }>;
-
-/** The node's own OpenAI credentials, which a relayed Codex never sees. */
-const CODEX_OWN_CREDENTIAL_ENV = ["OPENAI_API_KEY", "CODEX_API_KEY"] as const;
 
 /** The provider of a relayed app-server on its relay node's login token: the node pass as its bearer. */
 const RELAY_PROVIDER_ID = "autobyteus_relay";
@@ -123,7 +121,7 @@ export const resolveCodexAppServerLaunch = (
 ): CodexAppServerLaunch => {
   if (!relay) return { args: parseArgs(), env: { ...process.env } };
   const env: NodeJS.ProcessEnv = { ...process.env };
-  for (const key of CODEX_OWN_CREDENTIAL_ENV) delete env[key];
+  for (const key of CODEX_CREDENTIAL_ENV) delete env[key];
   if (relay.relayCredentialKind === "apiKey") return { args: parseArgs(), env };
   env.CODEX_HOME = writePlaceholderCodexLogin(appDataDir(), relay.pass);
   const provider = `{name=${tomlString("AutoByteus relay")},base_url=${tomlString(`${relay.baseUrl}/backend-api/codex`)},`

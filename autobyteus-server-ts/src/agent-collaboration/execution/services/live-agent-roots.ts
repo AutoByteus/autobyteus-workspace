@@ -8,6 +8,7 @@ import type { ActiveCollaborationRootDirectory } from "./active-collaboration-ro
  * user's Continue acts through the root its handler restored (`AgentInputTarget`), never through this lookup.
  */
 export type LiveAgentRoot = Readonly<{
+  endAgentIfQuiet(id: string): Promise<"ended" | "not_quiet" | "failed">;
   switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome>;
 }>;
 
@@ -22,6 +23,13 @@ export class LiveAgentRoots {
     /** The live root object of a root identity, when it can switch an agent's runtime; null otherwise. */
     liveRoot(root: RootExecutionIdentity): LiveAgentRoot | null;
   }>) {}
+
+  async endAgentIfQuiet(id: string) {
+    const placed = this.dependencies.roots.placeOf(id);
+    if (!placed) return null;
+    const root = this.dependencies.liveRoot(placed.root);
+    return root ? root.endAgentIfQuiet(id) : "failed";
+  }
 
   async switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome> {
     const placed = this.dependencies.roots.placeOf(agentRunId);

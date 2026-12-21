@@ -1,3 +1,4 @@
+import { labelRuntimeFailures } from "../../shared/runtime-account-failures.js";
 import type { CodexThreadManager } from "../thread/codex-thread-manager.js";
 import type { CodexThread } from "../thread/codex-thread.js";
 import {
@@ -97,6 +98,7 @@ export class CodexAgentRunBackend implements AgentRunBackend {
     return this.runContext.runId;
   }
 
+  processAccountId() { return this.threadManager.processAccountId(this.runId); }
   get runtimeKind() {
     return this.runContext.config.runtimeKind;
   }
@@ -310,7 +312,7 @@ export class CodexAgentRunBackend implements AgentRunBackend {
       return;
     }
     for (const listener of this.sourceListeners) {
-      await listener(events);
+      await listener(labelRuntimeFailures(events, this.runtimeKind, this.processAccountId()));
     }
   }
 

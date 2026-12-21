@@ -27,3 +27,17 @@ export async function inspectBackgroundWork(runs: readonly AgentRun[], budgetMs:
     return new Map(observed);
   } finally { clearTimeout(timer); }
 }
+
+/** Quiescent termination already covers event-stream tasks; only snapshots need a separate verdict. */
+export async function backgroundWorkOf(run: AgentRun, budgetMs: number): Promise<Observation | "streamed"> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    const view = await Promise.race([run.inspectBackgroundTasks(), new Promise<null>(resolve => {
+      timer = setTimeout(() => resolve(null), budgetMs);
+    })]);
+    if (!view || view.kind === "unavailable") return "unknown";
+    if (view.kind !== "snapshot") return "streamed";
+    return view.tasks.some(task => task.status === "running") ? "running" : "none";
+  } catch { return "unknown"; }
+  finally { clearTimeout(timer); }
+}

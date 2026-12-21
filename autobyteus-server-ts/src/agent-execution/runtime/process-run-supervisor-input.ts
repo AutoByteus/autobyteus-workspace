@@ -1,3 +1,4 @@
+import { type AccountMove } from "../services/runtime-account-run-mover.js";
 import type { OrgContainerDirectory } from "../../agent-org-execution/container/org-container-directory.js";
 import type { RunViewStreams } from "../../agent-collaboration/delegation/run-view-stream.js";
 import type { ReceivedFilesPlacement } from "../../agent-collaboration/execution/remote/transferred-files.js";
@@ -98,6 +99,7 @@ export type ProcessRunSupervisorInput = Readonly<{
    * studio uses it for switches and renewals; the standalone application host for renewals and for its application's
    * switches (autobyteus-844), since it serves no run-selection surface of its own.
    */
+  accountMover: AccountMove;
   runtimeSwitching: RuntimeSwitching;
 }>;
 
@@ -137,7 +139,7 @@ export const requireProcessRunSupervisorInput = (
     || !input.definitionChanges
     || !input.teamChangeNotices
     || !input.platformInputNotices
-    || !input.runtimeSwitching
+    || !input.accountMover || !input.runtimeSwitching
     || !input.applicationHost?.applicationRunOf
     || !input.applicationHost.runVisibility
   ) {

@@ -8,6 +8,13 @@ export type AgentRuntimeKind =
   | RuntimeKind.GROK_BUILD
   | RuntimeKind.DEEPSEEK_HARNESS;
 
+export type AgentRuntimeAccountEntry = Readonly<{
+  id: string; label: string | null; active: boolean; state: AgentRuntimeAccountState; signInCommand: string | null;
+  usage: Readonly<{ state: "read" | "not_reported" | "unknown"; limits: readonly {
+    name: string; remainingPercent: number | null; resetsAt: string | null;
+  }[] }>;
+}>;
+
 export type AgentRuntimeUpdateState = "checking" | "upToDate" | "updateAvailable" | "checkFailed" | "notChecked";
 
 /** `notApplicable`: not installed, or Codex with a provider that needs no OpenAI sign-in (DEC-008). */
@@ -33,8 +40,8 @@ export type AgentRuntimeOperation =
   | Readonly<{ kind: "install"; state: "running"; command: string; step: string | null }>
   | Readonly<{ kind: "install"; state: "succeeded"; command: string; toVersion: string }>
   | Readonly<{ kind: "install"; state: "failed"; command: string; error: string }>
-  | Readonly<{ kind: "signIn"; state: "running" }>
-  | Readonly<{ kind: "signIn"; state: "didNotFinish" }>;
+  | Readonly<{ kind: "signIn"; accountId: string; state: "running" }>
+  | Readonly<{ kind: "signIn"; accountId: string; state: "didNotFinish" }>;
 
 /** A newer version on a different channel. Only the user's explicit Switch action installs it. */
 export type RuntimeNewerChannel = Readonly<{
@@ -63,7 +70,8 @@ export type AgentRuntimeStatus = Readonly<{
   previousVersion: string | null;
   /** Node installs: the version not installed until a newer one appears; null on user installs. */
   skippedVersion: RuntimeSkippedVersion | null;
-  accountState: AgentRuntimeAccountState;
+  accounts: AgentRuntimeAccountEntry[];
+  supportsAccounts: boolean;
   signInRoute: AgentRuntimeSignInRoute;
   installInstructionsUrl: string;
   runningAgentCount: number;

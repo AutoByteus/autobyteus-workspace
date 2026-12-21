@@ -135,7 +135,7 @@ export const agentPresentationPayloadSchemas = {
    */
   TURN_FAILED: z.object({
     turn_id: nonEmptyStringSchema, code: nonEmptyStringSchema, message: z.string(), error_kind: z.literal("usage_limit").nullable(),
-    runtime_kind: nonEmptyStringSchema, llm_model_identifier: nonEmptyStringSchema, key_problem: keyProblemSchema.optional(), ...occurredAt,
+    runtime_kind: nonEmptyStringSchema, llm_model_identifier: nonEmptyStringSchema, account_label: nonEmptyStringSchema.optional(), key_problem: keyProblemSchema.optional(), ...occurredAt,
   }).strict(),
   SEGMENT_START: z.object({ segment_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, segment_type: segmentType, metadata: jsonValueSchema.nullable(), ...occurredAt }).strict(),
   SEGMENT_CONTENT: z.object({ segment_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, segment_type: segmentType, delta: z.string(), ...occurredAt }).strict(),

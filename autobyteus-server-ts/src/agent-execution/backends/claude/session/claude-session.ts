@@ -97,6 +97,8 @@ export class ClaudeSession {
   private readonly process: ClaudeSessionProcess;
   private readonly interruptTasks = new Map<string, Promise<void>>();
   private textProjector: ClaudeTextSegmentProjector | null = null;
+  private generationAccount: string | null = null;
+  get processAccountId() { return this.openProcess ? this.generationAccount : null; }
   private openProcess: ClaudeOpenProcessState | null = null;
   private selectedBinding: ClaudeSdkSelectedBinding;
   private closing: Promise<void> | null = null;
@@ -360,6 +362,9 @@ export class ClaudeSession {
       toolingCoordinator: this.dependencies.toolingCoordinator,
       integrationRunAccess: this.dependencies.integrationRunAccess ?? null,
       providerRelayAccess: this.dependencies.providerRelayAccess ?? null,
+    }).then(options => {
+      this.generationAccount = options.account?.accountId ?? null;
+      return options;
     }) });
   }
 

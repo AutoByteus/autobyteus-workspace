@@ -1,3 +1,4 @@
+import { type AccountMove } from "../../../agent-execution/services/runtime-account-run-mover.js";
 import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { readRunProjectContext, type RunProjectRoot } from "../../../agent-execution/domain/run-project-context.js";
 import { StoredModelNotOfferedError, storedModelStartRefusal, type StoredModelStartChecks } from "../../../llm-management/services/run-model-selection-refusal.js";
@@ -93,8 +94,10 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     runtimeSwitchMemory?: RuntimeSwitchMemory;
     workspaceManager?: Pick<WorkspaceManager, "ensureWorkspaceByRootPath">;
     assertInputAllowed?: () => void;
+    accountMover: AccountMove;
     storedModelChecks: StoredModelStartChecks; // G-5: the definition, then the stored model's offer, before each start
   }) {
+    if (!options.accountMover) throw new Error("Member input requires the runtime account mover.");
     this.identity = cloneCollaborationMemberExecutionIdentity(options.identity);
     this.physicalScope = createRootExecutionPhysicalScope(options.physicalScope);
     if (!sameRootExecutionIdentity(this.identity.root, this.physicalScope.root)) {
@@ -193,7 +196,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   > {
     const initializing = this.publishCommandStatus("initializing");
     try {
-      return { started: true, run: await this.ensureReady() };
+      return { started: true, run: await this.ensureReady(true) };
     } catch (error) {
       if (this.agentRun?.isActive()) throw error;
       const closed = this.inputClosedReason();
@@ -295,6 +298,10 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
 
   async tryPrepareTerminationIfQuiescent(): Promise<PreparedLocalExecutionTermination | null> {
     if (this.readinessAttempt && this.readinessAttempt !== this.settledReadiness) return null;
+    return this.prepareQuietEnd();
+  }
+
+  private async prepareQuietEnd() {
     const run = this.agentRun;
     if (!run) return this.activationOperation ? null : completedLocalTermination(() => this.dispose());
     const prepared = await this.manager.tryPrepareAgentRunTerminationIfQuiescent(run);
@@ -313,16 +320,16 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     this.overlay.clear();
   }
 
-  private ensureReady(): Promise<AgentRun> {
+  private ensureReady(forInput = false): Promise<AgentRun> {
     try { this.assertInputAllowed(); } catch (error) { return Promise.reject(error); }
     if (this.rootShutdownFenced) {
       return Promise.reject(new Error(`AgentRun '${this.identity.agentRunId}' is fenced for root shutdown.`));
     }
-    if (this.agentRun?.isActive()) return Promise.resolve(this.agentRun);
     if (this.readinessAttempt) return this.readinessAttempt;
+    if (!forInput && this.agentRun?.isActive()) return Promise.resolve(this.agentRun);
     // A user Stop or model change holds activation; this activation starts after it, on the new spec.
     const fenced = this.activationFence.held;
-    if (fenced) return fenced.then(() => this.ensureReady());
+    if (fenced) return fenced.then(() => this.ensureReady(forInput));
     let retrySafe = false;
     const attempt = this.initializeReady(() => { retrySafe = true; });
     this.readinessAttempt = attempt;
@@ -334,6 +341,20 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   }
 
   private async initializeReady(markRetrySafe: () => void): Promise<AgentRun> {
+    const live = this.agentRun;
+    if (live?.isActive()) {
+      // The readiness attempt covers both end and restore. Other inputs join it.
+      try {
+        const move = await this.options.accountMover.endIfOnInactiveAccount(live, async () => {
+          const prepared = await this.prepareQuietEnd();
+          if (!prepared) return false;
+          const result = await prepared.commit().finish();
+          if (!result.accepted) throw new Error(result.message ?? "The member did not stop.");
+          return true;
+        });
+        if (move === "kept") return live;
+      } catch (error) { markRetrySafe(); throw error; }
+    }
     this.unsubscribe?.();
     this.unsubscribe = null;
     if (this.agentRun) {

@@ -1,3 +1,4 @@
+import { labelRuntimeFailures } from "../../shared/runtime-account-failures.js";
 import { randomUUID } from "node:crypto";
 import { LateUsageLimitClassification } from "../../shared/late-usage-limit-classification.js";
 import { NO_ACTIVE_TURN, type AgentOperationResult } from "../../../domain/agent-operation-result.js";
@@ -62,7 +63,7 @@ export class AgyAgentRunBackend implements AgentRunBackend {
 
   constructor(private readonly context: AgyRunContext, private readonly process: AgyStreamProcess,
     converterOptions: AgyStreamEventConverterOptions, agentTools: AgyAgentToolsBinding,
-    private readonly capsuleSkills: AgyCapsuleSkillsBinding) {
+    private readonly capsuleSkills: AgyCapsuleSkillsBinding, private readonly accountId: string | null) {
     this.agentToolSessions = agentTools.runSessions;
     this.lateClassification = new LateUsageLimitClassification({ runId: context.runId, runtimeKind: context.config.runtimeKind,
       llmModelIdentifier: () => context.config.llmModelIdentifier, deliver: (events) => this.enqueue(() => this.deliver(events)) });
@@ -86,6 +87,7 @@ export class AgyAgentRunBackend implements AgentRunBackend {
   }
 
   get runId(): string { return this.context.runId; }
+  processAccountId() { return this.processAlive ? this.accountId : null; }
   get runtimeKind() { return this.context.config.runtimeKind; }
   getContext(): AgyRunContext { return this.context; }
   isActive(): boolean { return this.active && this.processAlive; }
@@ -229,7 +231,7 @@ export class AgyAgentRunBackend implements AgentRunBackend {
 
   private async deliver(events: readonly AgentRunEvent[]): Promise<void> {
     if (!events.length) return;
-    for (const listener of this.listeners) await listener(events);
+    for (const listener of this.listeners) await listener(labelRuntimeFailures(events, this.runtimeKind, this.processAccountId()));
     this.lateClassification.observe(events);
   }
 

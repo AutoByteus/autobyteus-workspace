@@ -1,3 +1,4 @@
+import { labelRuntimeFailures } from "../../shared/runtime-account-failures.js";
 import { NO_ACTIVE_TURN, type AgentOperationResult } from "../../../domain/agent-operation-result.js";
 import { LateUsageLimitClassification } from "../../shared/late-usage-limit-classification.js";
 import type {
@@ -54,6 +55,7 @@ export class ClaudeAgentRunBackend implements AgentRunBackend {
     return this.context.runId;
   }
 
+  processAccountId() { return this.session.processAccountId; }
   get runtimeKind() {
     return this.context.config.runtimeKind;
   }
@@ -231,7 +233,7 @@ export class ClaudeAgentRunBackend implements AgentRunBackend {
 
   private async publishSourceEvents(events: readonly import("../../../domain/agent-run-event.js").AgentRunEvent[]): Promise<void> {
     for (const listener of this.sourceListeners) {
-      await listener(events);
+      await listener(labelRuntimeFailures(events, this.runtimeKind, this.processAccountId()));
     }
     this.lateClassification.observe(events);
   }

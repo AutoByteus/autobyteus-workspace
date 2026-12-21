@@ -1,3 +1,4 @@
+import { type RuntimeAccountEnvironment } from "../../runtime-accounts/runtime-accounts.js";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -64,6 +65,7 @@ export type ClaudeSdkStreamingSessionOptions = {
   /** Variables added to this run session's CLI process (the run's integration variables); never a credential. */
   extraEnvironment?: Readonly<Record<string, string>>;
   /** The run's relay access (its pass and kind) when Claude calls through the relay; without it, its own sign-in. */
+  account: RuntimeAccountEnvironment | null;
   providerRelay?: ProviderRelayAccessGrant;
 };
 
@@ -159,12 +161,12 @@ export class ClaudeSdkClient {
    * (the available-agent-runtimes read); without it, unbounded as before. Any failure gives an empty list, except the
    * deadline's own time-out, which reaches the caller so the read can say "timed out" (CR-002).
    */
-  async listModels(options: Readonly<{ deadline?: ReadDeadline }> = {}): Promise<ModelInfoWithSelectionPresentation[]> {
+  async listModels(options: Readonly<{ deadline?: ReadDeadline; account: RuntimeAccountEnvironment }>): Promise<ModelInfoWithSelectionPresentation[]> {
     const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
     if (!queryFn) return [];
     let spawnEnvironment: Record<string, string | undefined>;
     try {
-      spawnEnvironment = this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"));
+      spawnEnvironment = this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"), options.account);
     } catch {
       return [];
     }
@@ -189,10 +191,10 @@ export class ClaudeSdkClient {
    * The account's usage answer (the SDK's experimental `get_usage` control request), read on a control query that
    * sends no message, so it spends no tokens. Throws when it cannot be read; the caller keeps only what it needs.
    */
-  async readUsage(options: Readonly<{ deadline: ReadDeadline }>): Promise<unknown> {
+  async readUsage(options: Readonly<{ deadline: ReadDeadline; account: RuntimeAccountEnvironment }>): Promise<unknown> {
     const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
     if (!queryFn) throw new Error("Claude SDK query API is unavailable.");
-    const env = this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"));
+    const env = this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"), options.account);
     return withClaudeControlQuery({ queryFn, env, deadline: options.deadline }, async (control) => {
       const usage = control.usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET;
       if (typeof usage !== "function") throw new Error("Claude SDK usage request is unavailable.");
@@ -213,7 +215,7 @@ export class ClaudeSdkClient {
         const queryFn = this.resolveFunction(sdk, "query");
         if (!queryFn) throw new Error("Claude SDK query API is unavailable.");
         // Only the run session's spawn gets the run's variables (not the model-listing or control queries).
-        const spawnEnvironment = { ...this.resolveSpawnEnvironment(options.providerRelay ?? null), ...(options.extraEnvironment ?? {}) };
+        const spawnEnvironment = { ...this.resolveSpawnEnvironment(options.providerRelay ?? null, options.account), ...(options.extraEnvironment ?? {}) };
         control.assertAccepting();
         if (asString(spawnEnvironment.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS)) logger.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
         const queryOptions = this.buildQueryOptions(options, spawnEnvironment);
@@ -324,12 +326,13 @@ export class ClaudeSdkClient {
    * The CLI's environment: through the relay it was given, else Claude's own sign-in, which a relayed node never uses
    * (a launch there without its relay refuses loudly).
    */
-  private resolveSpawnEnvironment(relay: ProviderRelayAccessGrant | null): Record<string, string | undefined> {
+  private resolveSpawnEnvironment(relay: ProviderRelayAccessGrant | null, account: RuntimeAccountEnvironment | null): Record<string, string | undefined> {
     if (relay) return buildClaudeRelaySpawnEnvironment(process.env, relay);
     if (relayedNodeSettings()) {
       throw new Error("PROVIDER_RELAY_UNAVAILABLE: this node is relayed, but Claude was launched without its relay.");
     }
-    return buildClaudeSignInSpawnEnvironment(process.env);
+    if (!account) throw new Error("Claude sign-in requires a runtime account.");
+    return buildClaudeSignInSpawnEnvironment(account.build(process.env));
   }
 }
 

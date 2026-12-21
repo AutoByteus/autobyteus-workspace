@@ -1,3 +1,6 @@
+import { type RuntimeAccountEnvironment } from "../runtime-accounts/runtime-accounts.js";
+import { accountForRead } from "../agent-runtimes/runtime-read-account.js";
+import { GROK_CREDENTIAL_ENV } from "../runtime-credentials/runtime-credential-env.js";
 import { ParameterDefinition, ParameterSchema, ParameterType } from "autobyteus-ts";
 import type { ModelInfo } from "autobyteus-ts/llm/models.js";
 import { LLMProvider } from "autobyteus-ts/llm/providers.js";
@@ -106,9 +109,6 @@ export const normalizeGrokBuildModels = (modelState: unknown): ModelInfo[] => {
   return models;
 };
 
-/** The node's own xAI credentials, which a Grok that calls through the relay never sees. */
-const GROK_OWN_CREDENTIAL_ENV = ["XAI_API_KEY", "GROK_API_KEY", "GROK_AUTH_PROVIDER_ACCESS_TOKEN", "GROK_XAI_API_BASE_URL"] as const;
-
 /**
  * With an API key, and on a relayed node: xAI's address is the relay (`GROK_XAI_API_BASE_URL`, P-7) and the pass travels in the variable of
  * the relay credential kind: `XAI_API_KEY` (API key) or `GROK_AUTH_PROVIDER_ACCESS_TOKEN` (login token, U-2).
@@ -116,7 +116,7 @@ const GROK_OWN_CREDENTIAL_ENV = ["XAI_API_KEY", "GROK_API_KEY", "GROK_AUTH_PROVI
 const grokRelayEnvironment = (relay: AcpRelayAccess | null): NodeJS.ProcessEnv => {
   if (!relay) return { ...process.env };
   const env: NodeJS.ProcessEnv = { ...process.env };
-  for (const key of GROK_OWN_CREDENTIAL_ENV) delete env[key];
+  for (const key of GROK_CREDENTIAL_ENV) delete env[key];
   env.GROK_XAI_API_BASE_URL = `${relay.baseUrl}/v1`;
   if (relay.relayCredentialKind === "loginToken") env.GROK_AUTH_PROVIDER_ACCESS_TOKEN = relay.pass;
   else env.XAI_API_KEY = relay.pass;
@@ -127,10 +127,11 @@ const grokRelayEnvironment = (relay: AcpRelayAccess | null): NodeJS.ProcessEnv =
 const grokLaunch = (
   trustWorkspace: boolean,
   relay: AcpRelayAccess | null,
+  account?: RuntimeAccountEnvironment,
 ): AcpLaunch => Object.freeze({
   // One process per run: `--no-leader` overrides a user config that enables the shared leader.
   args: ["agent", "--no-leader", "stdio"],
-  env: { ...grokRelayEnvironment(relay), ...GROK_BUILD_DISABLED_TOOL_ENV, ...(trustWorkspace ? GROK_BUILD_RUN_TRUST_ENV : {}) },
+  env: { ...(account?.build(process.env) ?? grokRelayEnvironment(relay)), ...GROK_BUILD_DISABLED_TOOL_ENV, ...(trustWorkspace ? GROK_BUILD_RUN_TRUST_ENV : {}) },
   release: releaseNothing,
 });
 
@@ -140,5 +141,6 @@ export const grokBuildLaunchProfile: AcpAgentLaunchProfile = Object.freeze({
   relay: Object.freeze({ runtimeKind: "grok_build", hasOwnSignIn: true }),
   command: grokBuildCommand,
   runLaunch: async (request: AcpRunLaunchRequest) => grokLaunch(true, request.relayAccess),
-  discoveryLaunch: async (request: AcpDiscoveryLaunchRequest) => grokLaunch(false, request.nodeRelayAccess),
+  discoveryLaunch: async (request: AcpDiscoveryLaunchRequest) => grokLaunch(false, request.nodeRelayAccess,
+    request.nodeRelayAccess ? undefined : request.account ?? accountForRead("grok_build")),
 });

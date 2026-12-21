@@ -1,3 +1,4 @@
+import { type RuntimeAccountEnvironment } from "../runtime-accounts/runtime-accounts.js";
 import type { ReadDeadline } from "../read-deadline.js";
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "./agent-runtime-types.js";
@@ -36,7 +37,7 @@ export class AgentRuntimeSignInReader {
    * `cwd`: the folder the runtime reads its project config from (Codex): a workspace, or the home folder.
    * `deadline`: the end time of the read step (the available-agent-runtimes read); without it, the usual time-outs.
    */
-  async read(runtimeKind: AgentRuntimeKind, input: Readonly<{ cwd: string; deadline?: ReadDeadline }>): Promise<SignInReading> {
+  async read(runtimeKind: AgentRuntimeKind, input: Readonly<{ cwd: string; account: RuntimeAccountEnvironment; deadline?: ReadDeadline }>): Promise<SignInReading> {
     const strategy = this.strategies.get(runtimeKind);
     if (!strategy) throw new Error(`No agent runtime strategy for '${runtimeKind}'.`);
     const access = this.providerRelays();
@@ -44,7 +45,7 @@ export class AgentRuntimeSignInReader {
       return { state: "signedOut", detail: "This node is relayed, but this process runs no AutoByteus credential proxy." };
     }
     return await access?.statusOf(runtimeKind)
-      ?? await strategy.readSignIn(strategy.resolveExecutable(), input.cwd, { deadline: input.deadline });
+      ?? await strategy.readSignIn(strategy.resolveExecutable(), input.cwd, { deadline: input.deadline, account: input.account });
   }
 
   /** The owner's choice "Sign-in or API key" for this runtime (C9); `null` where there is nothing to choose. */

@@ -23,6 +23,7 @@ export const runRuntimeCommand = (
   command: string,
   args: readonly string[],
   timeout: number | CommandBound = SHORT_COMMAND_TIMEOUT_MS,
+  env: NodeJS.ProcessEnv = process.env,
 ): Promise<RuntimeCommandResult> => new Promise((resolve) => {
   const { timeoutMs, byDeadline } = typeof timeout === "number" ? { timeoutMs: timeout, byDeadline: false } : timeout;
   const timedOut = (): Error => byDeadline ? new DeadlineExceededError() : new Error(`Command timed out after ${timeoutMs}ms.`);
@@ -46,7 +47,7 @@ export const runRuntimeCommand = (
     finish({ exitCode: null, stdout, stderr, error: timedOut() });
   }, timeoutMs);
   try {
-    child = spawn(command, [...args], { env: process.env, shell: false, stdio: ["ignore", "pipe", "pipe"] });
+    child = spawn(command, [...args], { env, shell: false, stdio: ["ignore", "pipe", "pipe"] });
   } catch (error) {
     finish({ exitCode: null, stdout, stderr, error: error as Error });
     return;

@@ -1,3 +1,4 @@
+import { type AccountMove } from "../../agent-execution/services/runtime-account-run-mover.js";
 import type { RunMessagesFeed } from "../../agent-collaboration/delegation/run-messages-feed.js";
 import type { RemoteRunChannelAccess } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import { receivingAgentFolder, type ReceivedFilesPlacement } from "../../agent-collaboration/execution/remote/transferred-files.js";
@@ -102,6 +103,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
     /** The host's file transfer between nodes (autobyteus-587). */
     /** The node's received files, placed into this run's folder (autobyteus-587). */
     receivedFiles: ReceivedFilesPlacement;
+    accountMover: AccountMove;
     agentRunManager?: Pick<AgentRunManager, "tryPrepareAgentRunTerminationIfQuiescent">;
     onTerminated?(): void;
   }>) {
@@ -126,6 +128,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
       reached: async () => [...(await options.delegationIndex.collaborationTreeOf(root).stepTwo())?.values() ?? []],
       reachedPlacementAt: (address) => options.delegationIndex.collaborationTreeOf(root).delegationPlacementAt(address) });
     this.delivery = new StandaloneRootMessageDelivery({
+      accountMover: options.accountMover, quietEnd: () => this.quietEnd(),
       agentRunId: this.agentRunId, root, getIndex: () => this.index,
       recipients: new StandaloneRootRecipientResolver({ getIndex: () => this.index, collaborators: this.collaborators }),
       collaborators: this.collaborators, getCommunication: () => this.communication, agent: options.agentHandle,
@@ -174,6 +177,26 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
   /** The run's agent's real live state (the view's `isActive`). */
   isAgentLive(): boolean { return this.options.agentHandle.readiness === "live"; }
   /** The live agent, without making it ready. */
+  endAgentIfQuiet(id: string): Promise<"ended" | "not_quiet" | "failed"> {
+    return this.operationGate.run(async () => {
+      this.assertAdmitting();
+      if (id !== this.agentRunId) return "failed";
+      return await this.quietEnd() ? "ended" : "not_quiet";
+    });
+  }
+
+  private async quietEnd() {
+    const live = this.options.agentHandle.getActiveRun();
+    if (live) {
+      if (!this.options.agentRunManager) throw new Error("This run cannot be stopped quietly.");
+      const prepared = await this.options.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent(live);
+      if (!prepared) return false;
+      const stopped = await prepared.commit().finish();
+      if (!stopped.accepted) throw new Error(stopped.message ?? stopped.code ?? "Its agent did not stop.");
+    }
+    return true;
+  }
+
   activeAgentRun(): AgentRun | null { return this.options.agentHandle.getActiveRun(); }
   /** autobyteus-278: each time the agent is made ready (one restored after idle shutdown is a new AgentRun). */
   onAgentReady(listener: (run: AgentRun) => void): () => void {
@@ -197,14 +220,8 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
       const input = { from: request.from, launch: request.launch, cause: request.cause, pendingSwitch: request.pendingSwitch };
       const refusal = await this.options.agentHandle.checkInPlaceRuntimeSwitch(input);
       if (refusal) return refusal.kind === "already_switched" ? refusal : { kind: "failed", reason: refusal.reason };
-      const live = this.options.agentHandle.getActiveRun();
-      if (live) {
-        if (!this.options.agentRunManager) return { kind: "failed", reason: "this run's agent cannot be stopped quietly" };
-        const prepared = await this.options.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent(live);
-        if (!prepared) return { kind: "not_quiet" };
-        const stopped = await prepared.commit().finish();
-        if (!stopped.accepted) return { kind: "failed", reason: stopped.message ?? stopped.code ?? "its agent did not stop" };
-      }
+      try { if (!await this.quietEnd()) return { kind: "not_quiet" }; }
+      catch (error) { return { kind: "failed", reason: String(error) }; }
       const switched = await this.options.agentHandle.switchRuntimeInPlace(input);
       if (switched.kind !== "switched") return switched.kind === "already_switched" ? switched : { kind: "failed", reason: switched.reason };
       // R-15: the root follows its own switch (what its delegations inherit), as a Save's refresh does (FU-008).

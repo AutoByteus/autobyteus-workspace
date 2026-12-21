@@ -25,7 +25,7 @@ import type { ApplicationConversationRuns } from "./application-conversation-run
 export type ApplicationRunAccess = Readonly<{
   /** The scope's agent run port; `terminateAgentRunAsOwner` because the scope is the owner of its app's runs. */
   agentRuns: Pick<AgentRunService,
-    | "createAgentRun" | "resolveAgentRun" | "observeAgentRunLifecycle" | "terminateAgentRunAsOwner" | "recordRunTitle"
+    | "createAgentRun" | "resolveInputReadyAgentRun" | "observeAgentRunLifecycle" | "terminateAgentRunAsOwner" | "recordRunTitle"
     | "restoreAgentRun" | "prepareIdleShutdownAsOwner">;
   teamRuns: Pick<TeamRunService,
     | "createTeamRun" | "createTeamRunFromRootConfig" | "resolveActiveTeamRun" | "getActiveTeamRun" | "observeTeamRunLifecycle"

@@ -1,3 +1,4 @@
+import { type AccountMove } from "../../agent-execution/services/runtime-account-run-mover.js";
 import { NOT_AN_AGENT_OF_THIS_RUN, type CrossRunAcceptInput } from "../../agent-collaboration/communication/cross-run-accept-input.js";
 import type { WorkPacket } from "../../agent-collaboration/execution/task/task-delegation.js";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
@@ -52,6 +53,8 @@ export class StandaloneRootMessageDelivery {
     recipients: StandaloneRootRecipientResolver;
     collaborators: StandaloneRootCollaborators;
     getCommunication(): RootCommunicationEngine;
+    accountMover: AccountMove;
+    quietEnd(): Promise<boolean>;
     agent: StandaloneRunAgentHandle;
     remoteLinks: RemoteRunLinks;
     remoteSend: RemoteMessageSend;
@@ -60,7 +63,7 @@ export class StandaloneRootMessageDelivery {
     /** Told each time the run's agent is made ready (its idle shutdown follows it). */
     onAgentReady?(run: AgentRun): void;
     authorizeIdentity(identity: CollaborationMemberExecutionIdentity): void;
-  }>) {}
+  }>) { if (!options.accountMover) throw new Error("Root delivery requires an account mover."); }
 
   /** `@` for the run's agent: resolves the mentioned definitions (adds nothing); the caller composes the note. */
   resolveMentions(input: Readonly<{ focusedAgentRunId: string; mentions: readonly CollaboratorMention[] }>): Promise<RootCollaboratorAdmissionResult> {
@@ -210,6 +213,8 @@ export class StandaloneRootMessageDelivery {
 
   /** The run's agent made ready (activated, restored, or the live run). */
   async readyAgent(): Promise<AgentRun> {
+    const live = this.options.agent.getActiveRun();
+    if (live) await this.options.accountMover.endIfOnInactiveAccount(live, this.options.quietEnd);
     const run = await this.options.agent.ensureReady();
     this.options.onAgentReady?.(run);
     return run;

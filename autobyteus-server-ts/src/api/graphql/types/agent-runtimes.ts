@@ -1,3 +1,4 @@
+import { RuntimeAccountError } from "../../../runtime-management/runtime-accounts/runtime-account-types.js";
 import { GraphQLError } from "graphql";
 import { Arg, Field, Int, Mutation, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
 import {
@@ -55,7 +56,41 @@ export class AgentRuntimeUpdates {
 }
 
 @ObjectType()
-export class AgentRuntimeAccount {
+export class AgentRuntimeAccountLimit {
+  @Field(() => String) name!: string;
+  @Field(() => Number, { nullable: true }) remainingPercent!: number | null;
+  @Field(() => String, { nullable: true }) resetsAt!: string | null;
+}
+
+@ObjectType()
+export class AgentRuntimeAccountUsage {
+  @Field(() => String) state!: string;
+  @Field(() => [AgentRuntimeAccountLimit]) limits!: readonly AgentRuntimeAccountLimit[];
+}
+
+@ObjectType()
+export class AgentRuntimeAccountResult {
+  @Field(() => String, { nullable: true }) code!: string | null;
+  @Field(() => String, { nullable: true }) accountId!: string | null;
+}
+
+async function accountAction(action: () => void | Promise<string | void>): Promise<AgentRuntimeAccountResult> {
+  try {
+    const id = await action();
+    return { code: null, accountId: id ?? null };
+  } catch (error) {
+    if (error instanceof RuntimeAccountError || error instanceof AgentRuntimeError) return { code: error.code, accountId: null };
+    throw new GraphQLError("Could not change runtime accounts.");
+  }
+}
+
+@ObjectType()
+export class AgentRuntimeAccountEntry {
+  @Field(() => String) id!: string;
+  @Field(() => String, { nullable: true }) label!: string | null;
+  @Field(() => Boolean) active!: boolean;
+  @Field(() => AgentRuntimeAccountUsage) usage!: AgentRuntimeAccountUsage;
+  @Field(() => String, { nullable: true }) signInCommand!: string | null;
   @Field(() => AgentRuntimeAccountStateKind) state!: AgentRuntimeAccountStateKind;
 }
 
@@ -72,6 +107,7 @@ export class AgentRuntimeSkippedVersion {
  */
 @ObjectType()
 export class AgentRuntimeOperationInfo {
+  @Field(() => String, { nullable: true }) accountId!: string | null;
   @Field(() => AgentRuntimeOperationKind) kind!: AgentRuntimeOperationKind;
   @Field(() => AgentRuntimeOperationState) state!: AgentRuntimeOperationState;
   @Field(() => String, { nullable: true }) command!: string | null;
@@ -111,7 +147,8 @@ export class AgentRuntime {
   @Field(() => String, { nullable: true }) previousVersion!: string | null;
   /** Node installs: the version not installed until a newer one appears; null on user installs. */
   @Field(() => AgentRuntimeSkippedVersion, { nullable: true }) skippedVersion!: AgentRuntimeSkippedVersion | null;
-  @Field(() => AgentRuntimeAccount) account!: AgentRuntimeAccount;
+  @Field(() => [AgentRuntimeAccountEntry]) accounts!: AgentRuntimeAccountEntry[];
+  @Field(() => Boolean) supportsAccounts!: boolean;
   /** Null when there is nothing to choose (a relayed node, DeepSeek Harness). */
   @Field(() => AgentRuntimeAuth, { nullable: true }) auth!: AgentRuntimeAuth | null;
   @Field(() => AgentRuntimeSignInRouteKind) signInRoute!: AgentRuntimeSignInRouteKind;
@@ -145,12 +182,12 @@ const OPERATION_KINDS = {
 const toOperation = (operation: AgentRuntimeOperation): AgentRuntimeOperationInfo => {
   if (operation.kind === "signIn") {
     return {
-      kind: AgentRuntimeOperationKind.SIGN_IN, state: OPERATION_STATES[operation.state],
+      accountId: operation.accountId, kind: AgentRuntimeOperationKind.SIGN_IN, state: OPERATION_STATES[operation.state],
       command: null, step: null, fromVersion: null, toVersion: null, error: null,
     };
   }
   return {
-    kind: OPERATION_KINDS[operation.kind],
+    accountId: null, kind: OPERATION_KINDS[operation.kind],
     state: OPERATION_STATES[operation.state],
     command: operation.command,
     step: operation.state === "running" ? operation.step : null,
@@ -187,7 +224,8 @@ const toAgentRuntime = (status: AgentRuntimeStatus, auth: RuntimeAuth | null): A
     version: status.skippedVersion.version,
     reason: status.skippedVersion.reason === "wentBack" ? AgentRuntimeSkipReason.WENT_BACK : AgentRuntimeSkipReason.FAILED_CHECK,
   },
-  account: { state: ACCOUNT_STATES[status.accountState] },
+  accounts: status.accounts.map(entry => ({ ...entry, state: ACCOUNT_STATES[entry.state] })),
+  supportsAccounts: status.supportsAccounts,
   auth: auth && toAuth(auth),
   signInRoute: SIGN_IN_ROUTE_KINDS[status.signInRoute],
   installInstructionsUrl: status.installInstructionsUrl,
@@ -261,15 +299,34 @@ export class AgentRuntimesResolver {
     return true;
   }
 
-  @Mutation(() => Boolean)
-  async startAgentRuntimeSignIn(@Arg("runtimeKind", () => String) runtimeKind: string): Promise<boolean> {
-    await withRuntimeErrors(() => getAgentRuntimeStatusService().startSignIn(requireAgentRuntimeKind(runtimeKind)));
-    return true;
+  @Mutation(() => AgentRuntimeAccountResult)
+  addAgentRuntimeAccount(@Arg("runtimeKind", () => String) runtimeKind: string, @Arg("label", () => String) label: string) {
+    return accountAction(() => getAgentRuntimeStatusService().addAccount(requireAgentRuntimeKind(runtimeKind), label));
   }
 
-  @Mutation(() => Boolean)
-  async cancelAgentRuntimeSignIn(@Arg("runtimeKind", () => String) runtimeKind: string): Promise<boolean> {
-    await withRuntimeErrors(() => getAgentRuntimeStatusService().cancelSignIn(requireAgentRuntimeKind(runtimeKind)));
-    return true;
+  @Mutation(() => AgentRuntimeAccountResult)
+  renameAgentRuntimeAccount(@Arg("runtimeKind", () => String) runtimeKind: string, @Arg("accountId", () => String) accountId: string, @Arg("label", () => String) label: string) {
+    return accountAction(() => getAgentRuntimeStatusService().renameAccount(requireAgentRuntimeKind(runtimeKind), accountId, label));
   }
+
+  @Mutation(() => AgentRuntimeAccountResult)
+  useAgentRuntimeAccount(@Arg("runtimeKind", () => String) runtimeKind: string, @Arg("accountId", () => String) accountId: string) {
+    return accountAction(() => getAgentRuntimeStatusService().useAccount(requireAgentRuntimeKind(runtimeKind), accountId));
+  }
+
+  @Mutation(() => AgentRuntimeAccountResult)
+  removeAgentRuntimeAccount(@Arg("runtimeKind", () => String) runtimeKind: string, @Arg("accountId", () => String) accountId: string) {
+    return accountAction(() => getAgentRuntimeStatusService().removeAccount(requireAgentRuntimeKind(runtimeKind), accountId));
+  }
+
+  @Mutation(() => AgentRuntimeAccountResult)
+  startAgentRuntimeSignIn(@Arg("runtimeKind", () => String) runtimeKind: string, @Arg("accountId", () => String) accountId: string) {
+    return accountAction(() => getAgentRuntimeStatusService().startSignIn(requireAgentRuntimeKind(runtimeKind), accountId));
+  }
+
+  @Mutation(() => AgentRuntimeAccountResult)
+  cancelAgentRuntimeSignIn(@Arg("runtimeKind", () => String) runtimeKind: string, @Arg("accountId", () => String) accountId: string) {
+    return accountAction(() => getAgentRuntimeStatusService().cancelSignIn(requireAgentRuntimeKind(runtimeKind), accountId));
+  }
+
 }

@@ -223,7 +223,7 @@ export class ProcessRunSupervisor {
       const activityInspector = new AgentConversationActivityInspector();
       // G-5: every agent of this host's roots checks its definition, then its stored model, before it starts.
       const storedModelChecks = { agentDefinitions: input.agentDefinitionService, storedModels: input.modelSelectionValidator };
-      const executionFactory = new ConfiguredAgentExecutionFactory({ storedModelChecks });
+      const executionFactory = new ConfiguredAgentExecutionFactory({ storedModelChecks, accountMover: input.accountMover });
       const flatTeamExecutionFactory = new FlatTeamExecutionFactory({
         executionFactory,
         agentRunManager,
@@ -288,8 +288,8 @@ export class ProcessRunSupervisor {
         agentRunIdentityAllocator,
       });
       const lifecycleService = new StandaloneAgentRunLifecycleService(memoryDir, {
-        storedModelChecks,
-        agentRunManager,
+        storedModelChecks, agentRunManager, accountMover: input.accountMover,
+        placeOf: id => getActiveCollaborationRootDirectory().placeOf(id),
         metadataService,
         historyCatalogService,
         workspaceManager,
@@ -315,8 +315,7 @@ export class ProcessRunSupervisor {
           delegationIndex: input.delegationIndex,
           remoteChannel: input.remoteChannel,
           receivedFiles: input.receivedFiles,
-        viewStreams: input.viewStreams,
-          agentRunManager,
+          viewStreams: input.viewStreams, agentRunManager, accountMover: input.accountMover,
           collaboratorAdmission,
         },
       });

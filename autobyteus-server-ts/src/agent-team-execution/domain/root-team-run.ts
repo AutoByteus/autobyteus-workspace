@@ -383,6 +383,10 @@ export class RootTeamRun {
   }
 
   /** autobyteus-646 R-1: one member switches runtime in this run's gate; the other members keep running. */
+  endAgentIfQuiet(id: string) {
+    return this.materializationGate.run(async () => { this.assertAdmitting(); return this.memberSwitch.endAgentIfQuiet(id); });
+  }
+
   switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome> {
     return this.materializationGate.run(async () => { this.assertAdmitting(); return this.memberSwitch.run(agentRunId, request); });
   }

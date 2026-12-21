@@ -66,6 +66,7 @@ export const composeRunEvents = () => {
   });
   let unsubscribeSwitching: (() => void) | null = null;
 
+  let liveRoots: LiveAgentRoots;
   let unsubscribeContinued: (() => void) | null = null;
   const startSwitching = (wiring: Readonly<{
     memoryDir: string; rootResolver: CollaborationRootResolver; launchChanged: LaunchChanged;
@@ -101,7 +102,7 @@ export const composeRunEvents = () => {
     });
     unsubscribeContinued = wiring.turnFailures.onContinued((runId, turnId) => proposals.dropFor(runId, turnId));
     proposalsBinding = configureSwitchProposals({ proposals });
-    const switcher = new LiveAgentRoots({
+    const switcher = liveRoots = new LiveAgentRoots({
       roots: getActiveCollaborationRootDirectory(),
       liveRoot: (root) => {
         const resolved = wiring.rootResolver.resolveActive(root);
@@ -144,6 +145,7 @@ export const composeRunEvents = () => {
 
   return Object.freeze({
     hub, detector, startSwitching,
+    endAgentIfQuiet: (id: string) => liveRoots.endAgentIfQuiet(id),
     close: () => { unsubscribeSwitching?.(); unsubscribeContinued?.(); historyBinding?.close(); proposalsBinding?.close(); blockedReadingBinding.close(); },
   });
 };

@@ -114,7 +114,7 @@ export const resolveClaudeTurnTerminalError = (
     .toLowerCase();
   const runtimeText = redactProviderSecrets(errorText ?? errorCode ?? "Claude runtime returned an error result.");
   if (isClaudeNoCredential(payload)) {
-    return { code: RUNTIME_NOT_SIGNED_IN, message: runtimeNotSignedInText(RuntimeKind.CLAUDE_AGENT_SDK), details: runtimeText };
+    return { code: RUNTIME_NOT_SIGNED_IN, message: runtimeNotSignedInText(RuntimeKind.CLAUDE_AGENT_SDK, null), details: runtimeText };
   }
   return {
     code: AUTHENTICATION_FAILURE_MARKERS.some((marker) => searchable.includes(marker))

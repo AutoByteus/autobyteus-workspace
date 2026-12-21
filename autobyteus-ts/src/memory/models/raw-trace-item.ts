@@ -50,6 +50,7 @@ export type RawTraceItemOptions = {
   runtimeKind?: string | null;
   llmModelIdentifier?: string | null;
   /** Why the failed turn had no usable key, when that is why it failed. */
+  accountLabel?: string | null;
   keyProblem?: KeyProblem | null;
 };
 
@@ -87,6 +88,7 @@ export class RawTraceItem {
   readonly errorKind?: string | null;
   readonly runtimeKind?: string;
   readonly llmModelIdentifier?: string;
+  readonly accountLabel?: string;
   readonly keyProblem?: KeyProblem;
 
   constructor(options: RawTraceItemOptions) {
@@ -125,6 +127,7 @@ export class RawTraceItem {
       this.errorKind = normalizeInputKey(options.errorKind) ?? null;
       this.runtimeKind = normalizeInputKey(options.runtimeKind);
       this.llmModelIdentifier = normalizeInputKey(options.llmModelIdentifier);
+      this.accountLabel = options.accountLabel ?? undefined;
       this.keyProblem = options.keyProblem ?? undefined;
     }
   }
@@ -164,6 +167,7 @@ export class RawTraceItem {
       data.error_kind = this.errorKind ?? null;
       if (this.runtimeKind) data.runtime_kind = this.runtimeKind;
       if (this.llmModelIdentifier) data.llm_model_identifier = this.llmModelIdentifier;
+      if (this.accountLabel) data.account_label = this.accountLabel;
       if (this.keyProblem) data.key_problem = this.keyProblem;
     }
 
@@ -200,6 +204,7 @@ export class RawTraceItem {
       errorKind: normalizeInputKey(data.error_kind),
       runtimeKind: normalizeInputKey(data.runtime_kind),
       llmModelIdentifier: normalizeInputKey(data.llm_model_identifier),
+      accountLabel: normalizeInputKey(data.account_label),
       keyProblem: readKeyProblem(data.key_problem)
     });
   }

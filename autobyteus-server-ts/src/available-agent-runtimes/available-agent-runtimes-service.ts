@@ -1,3 +1,5 @@
+import { accountForRead } from "../runtime-management/agent-runtimes/runtime-read-account.js";
+import { type RuntimeAccountEnvironment } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { modelSettingsView } from "../llm-management/services/model-config-schema-validation.js";
 import os from "node:os";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
@@ -253,17 +255,13 @@ export class AvailableAgentRuntimesService {
     // Installed: the Agent Runtimes page's rule; a failed or timed-out check counts as not installed (REQ-007).
     const install = await runStep(this.caps.installMs, (deadline) => strategy.readVersion(executable, { deadline }));
     if (!install.ok || install.value === null) return null;
-    const hold = this.holdClient(strategy);
+    const account = accountForRead(strategy.runtimeKind);
+    const hold = strategy.holdClient?.(this.homeDirectory, account);
     try {
-      return await this.readInstalledRuntime(strategy, executable, signedOut, withSettings);
+      return await this.readInstalledRuntime(strategy, executable, signedOut, withSettings, account);
     } finally {
       if (hold) releases.push(hold.release().catch(() => undefined));
     }
-  }
-
-  /** The runtime's shared client held for this read; null when it has none. */
-  private holdClient(strategy: AgentRuntimeStrategy): RuntimeClientHold | null {
-    return strategy.holdClient?.(this.homeDirectory) ?? null;
   }
 
   private async readInstalledRuntime(
@@ -271,11 +269,12 @@ export class AvailableAgentRuntimesService {
     executable: string,
     signedOut: Set<AgentRuntimeKind>,
     withSettings: boolean,
+    account: RuntimeAccountEnvironment,
   ): Promise<ExternalAgentRuntimeEntry | null> {
     const kind = strategy.runtimeKind;
     const name = agentRuntimeName(kind);
     const signIn = await runStep(this.caps.signInMs, (deadline) =>
-      this.dependencies.signInReader.read(kind, { cwd: this.homeDirectory, deadline }));
+      this.dependencies.signInReader.read(kind, { cwd: this.homeDirectory, deadline, account }));
     if (signIn.ok && signIn.value.state === "signedOut") {
       signedOut.add(kind);
       return null;
@@ -286,7 +285,7 @@ export class AvailableAgentRuntimesService {
         this.dependencies.modelCatalog.runtimeModelSelectionCatalog(kind, this.homeDirectory, { deadline })),
       runStep(this.caps.limitsMs, async (deadline): Promise<UsageLimitsReading> => this.dependencies.signInReader.usesApiKey(kind)
         ? { state: "not_reported" }
-        : strategy.readUsageLimits(executable, this.homeDirectory, { deadline })),
+        : strategy.readUsageLimits(executable, this.homeDirectory, { deadline, account })),
     ]);
     const limitsReading: UsageLimitsReading | null = limits.ok ? limits.value : null;
     return {

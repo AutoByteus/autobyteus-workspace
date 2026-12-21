@@ -145,6 +145,7 @@ export class AgentRun {
   }
 
   get runId(): string { return this.context.runId; }
+  get processAccountId() { return this.backend.processAccountId(); }
   get runtimeKind() { return this.context.config.runtimeKind; }
   get config() { return this.context.config; }
   isActive(): boolean { return this.backend.isActive(); }

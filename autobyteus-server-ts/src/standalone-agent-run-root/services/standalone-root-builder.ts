@@ -1,3 +1,4 @@
+import { type AccountMove } from "../../agent-execution/services/runtime-account-run-mover.js";
 import { ClosedTaskFence } from "../../agent-collaboration/execution/task/closed-task-fence.js";
 import type { ReceivedFilesPlacement } from "../../agent-collaboration/execution/remote/transferred-files.js";
 import type { RemoteRunChannelAccess } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
@@ -23,6 +24,7 @@ export type StandaloneRootBuilderDependencies = Readonly<{
   /** Each run's view stream (SR-062). */
   viewStreams: RunViewStreams;
   packageStore: StandaloneRootPackageStore;
+  accountMover: AccountMove;
   agentRunManager?: AgentRunManager;
   collaboratorAdmission?: CollaboratorAdmission;
   /** This node's channel to peer nodes; the process channel when not given. */
@@ -76,7 +78,7 @@ export class StandaloneRootBuilder {
       delegatedFrom: input.delegatedFrom,
       remoteChannel: this.dependencies.remoteChannel,
       receivedFiles: this.dependencies.receivedFiles,
-      agentRunManager: this.dependencies.agentRunManager,
+      accountMover: this.dependencies.accountMover, agentRunManager: this.dependencies.agentRunManager,
       onTerminated: () => { if (run) input.onTerminated(run); },
     });
     run.activate();

@@ -25,7 +25,7 @@ export const antigravityManifestUrl = (platform: NodeJS.Platform, arch: string):
 
 export const createAntigravityAgentRuntimeStrategy = (): AgentRuntimeStrategy => ({
   runtimeKind: RuntimeKind.ANTIGRAVITY_CLI,
-  // `agy` has no login command; the user signs in from its command line (UD-008).
+  // The user runs agy login from the command line (UD-008).
   signInRoute: "commandLine",
   installInstructionsUrl: "https://antigravity.google/docs/getting-started?tab=cli",
   resolveExecutable: antigravityCommand,
@@ -40,7 +40,7 @@ export const createAntigravityAgentRuntimeStrategy = (): AgentRuntimeStrategy =>
     return { version, channel: null, newerChannel: null };
   },
   /** `agy models` through model discovery, which already classifies the signed-out answer. */
-  async readSignIn(_executable, _cwd, options = {}): Promise<SignInReading> {
+  async readSignIn(_executable, _cwd, options): Promise<SignInReading> {
     try {
       await listAntigravityModels(options);
       return { state: "signedIn" };
@@ -52,13 +52,14 @@ export const createAntigravityAgentRuntimeStrategy = (): AgentRuntimeStrategy =>
     }
   },
   /** `agy -p "/usage" --output-format json`: the CLI's own usage command, answered without a model turn (0 tokens). */
-  async readUsageLimits(executable, _cwd, { deadline }) {
+  async readUsageLimits(executable, _cwd, { deadline, account }) {
     const result = await runRuntimeCommand(
-      executable, ["-p", "/usage", "--output-format", "json"], commandBound(deadline, USAGE_TIMEOUT_MS));
+      executable, ["-p", "/usage", "--output-format", "json"], commandBound(deadline, USAGE_TIMEOUT_MS), account.build(process.env));
     // A time-out set by the step's deadline is a DeadlineExceededError, which the service words "timed out".
     if (result.error) throw result.error;
     if (result.exitCode !== 0) throw new Error("agy /usage failed.");
     return parseAntigravityUsageLimits(result.stdout);
   },
+  signOutArgv: executable => [executable, "logout"],
   updateArgv: (executable) => [executable, "update"],
 });

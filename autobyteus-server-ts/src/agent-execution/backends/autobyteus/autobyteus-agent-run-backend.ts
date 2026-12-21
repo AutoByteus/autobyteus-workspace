@@ -107,6 +107,7 @@ const buildCommandFailure = (operation: string, error: unknown): AgentOperationR
 });
 
 export class AutoByteusAgentRunBackend implements AgentRunBackend {
+  processAccountId() { return null; }
   /** Native background tasks stream as `BACKGROUND_TASK_UPDATED` events (see the reporter); `current()` lists them now. */
   readonly backgroundTaskInspection = {
     kind: 'event-stream',

@@ -115,6 +115,7 @@ export interface HistoricalReplayTurnFailureEvent {
   errorKind: "usage_limit" | null;
   runtimeKind: string;
   llmModelIdentifier: string;
+  accountLabel?: string;
   keyProblem?: KeyProblem;
   ts: number;
 }

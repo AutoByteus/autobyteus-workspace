@@ -215,7 +215,7 @@ export class ApplicationExecutionScope {
     runId: string,
     message: Parameters<ApplicationAgentExecution["postAgentInput"]>[1],
   ): Promise<ApplicationExecutionInputDisposition> {
-    const run = await this.access.agentRuns.resolveAgentRun(runId);
+    const run = await this.access.agentRuns.resolveInputReadyAgentRun(runId).catch(() => null);
     if (!run) return NOT_AVAILABLE;
     const disposition = mapInputDisposition(await run.postUserMessage(message));
     if (disposition === ACCEPTED) {

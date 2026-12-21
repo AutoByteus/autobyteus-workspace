@@ -50,19 +50,20 @@ export const createGrokAgentRuntimeStrategy = (): AgentRuntimeStrategy => ({
     return { version, channel, newerChannel };
   },
   /** `grok models` prints "You are not authenticated." (exit 0) when signed out. */
-  async readSignIn(executable, _cwd, options = {}): Promise<SignInReading> {
-    const result = await runRuntimeCommand(executable, ["models"], commandTimeout(options.deadline, NETWORK_COMMAND_TIMEOUT_MS));
+  async readSignIn(executable, _cwd, options): Promise<SignInReading> {
+    const result = await runRuntimeCommand(executable, ["models"], commandTimeout(options.deadline, NETWORK_COMMAND_TIMEOUT_MS), options.account.build(process.env));
     if (`${result.stdout}\n${result.stderr}`.includes(SIGNED_OUT_ANSWER)) {
       return { state: "signedOut", detail: SIGNED_OUT_ANSWER };
     }
     if (result.exitCode === 0) return { state: "signedIn" };
     return { state: "unknown", detail: result.error?.message ?? `grok models exited with ${String(result.exitCode)}.` };
   },
-  readUsageLimits: async (_executable, _cwd, { deadline }) => {
+  readUsageLimits: async (_executable, _cwd, { deadline, account }) => {
     const { method, answer } = await runAcpExtensionRequest(
-      grokBuildLaunchProfile, ["_x.ai/billing", "_x.ai/account/usage"], { deadline }, grokNodeRelay());
+      grokBuildLaunchProfile, ["_x.ai/billing", "_x.ai/account/usage"], { deadline, account }, grokNodeRelay());
     return method === "_x.ai/billing" ? parseGrokUsageLimits(answer) : parseGrokAccountUsage(answer);
   },
+  signOutArgv: executable => [executable, "logout"],
   updateArgv: (executable) => [executable, "update"],
   signInArgv: (executable) => [executable, "login", "--oauth"],
 });

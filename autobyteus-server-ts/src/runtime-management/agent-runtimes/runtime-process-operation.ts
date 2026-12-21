@@ -32,7 +32,7 @@ export class RuntimeProcessOperation {
   private exited = false;
   private killTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(argv: readonly string[], options: Readonly<{ timeoutMs?: number; env?: NodeJS.ProcessEnv }> = {}) {
+  constructor(argv: readonly string[], options: Readonly<{ timeoutMs?: number; env?: NodeJS.ProcessEnv; discardOutput?: boolean }> = {}) {
     const [command, ...args] = argv;
     let resolveFinished!: (result: RuntimeProcessResult) => void;
     this.finished = new Promise((resolve) => { resolveFinished = resolve; });
@@ -48,7 +48,7 @@ export class RuntimeProcessOperation {
       this.stop();
     }, options.timeoutMs ?? OPERATION_TIMEOUT_MS);
     try {
-      this.child = spawn(command!, args, { env: options.env ?? process.env, shell: false, stdio: ["ignore", "pipe", "pipe"] });
+      this.child = spawn(command!, args, { env: options.env ?? process.env, shell: false, stdio: options.discardOutput ? "ignore" : ["ignore", "pipe", "pipe"] });
     } catch (error) {
       this.child = null;
       this.append(error instanceof Error ? error.message : String(error));
@@ -56,8 +56,8 @@ export class RuntimeProcessOperation {
       return;
     }
     const collect = (chunk: Buffer) => this.append(chunk.toString("utf8"));
-    this.child.stdout!.on("data", collect);
-    this.child.stderr!.on("data", collect);
+    this.child.stdout?.on("data", collect);
+    this.child.stderr?.on("data", collect);
     this.child.once("error", (error) => {
       this.append(error.message);
       finish(null);
