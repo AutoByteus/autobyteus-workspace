@@ -2,12 +2,12 @@
 
 ## Solution And Approval Basis
 
-- Requirements: requirements-doc.md, **Approved** SR-001, revised SR-003 (UC-001–004, REQ-001–005, AC-001–006). Evidence: investigation-notes.md E1–E19. Design: SR-002, revised SR-003 (ARCH-REV-001 AR-001, and the API-22 tick race found while re-checking), 2026-12-21 UTC, Solution Designer.
-- The Solution Designer tried and checked the exact change, then reverted it. The authoritative text is this spec. `evidence/SD-15-fix.diff` (which supersedes SD-10) matches it except for the helper's two-line doc-comment example, which SR-004 replaced with two prose lines. Implementation applies it.
+- Requirements: requirements-doc.md, **Approved** SR-001, revised SR-003 (UC-001–004, REQ-001–006, AC-001–006). Evidence: investigation-notes.md E1–E22. Design: SR-002, revised SR-003 (ARCH-REV-001 AR-001, and the API-22 tick race found while re-checking), wording SR-004, revised SR-005 (the runtime suite's own vault on the new base, delivery DR-001), 2026-12-21 UTC, Solution Designer.
+- The Solution Designer tried and checked the exact change, then reverted it. The authoritative text is this spec. `evidence/SD-15-fix.diff` (which supersedes SD-10) matches it except for the helper's two-line doc-comment example, which SR-004 replaced with two prose lines. Implementation applies it. SR-005 adds `evidence/SD-19-vault-fix.diff`, made on top of the implemented change on the integrated tree.
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- **task_size: Small.** One new test helper (27 lines), one `vi.mock` block in each of three e2e suites, and a 5-line wait in one suite's tick helper: 4 files, +47.
+- **task_size: Small.** One new test helper (27 lines), one `vi.mock` block in each of three e2e suites, a 5-line wait in one suite's tick helper, and that suite's own vault lifecycle (+11): 4 files, +58.
 - **architectural_risk: Low.** Test setup only. No production, assertion or rule-file change.
 - **Route:** Small/Low matches the direct rule. The user requires the Architecture Reviewer first, then code review.
 
@@ -74,11 +74,45 @@ vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-no
   };
 ```
 
-Every changed line is at most 120 characters. Nothing else changes.
+### The suite's own vault in `agent-runtime-update-notifications.e2e.test.ts` (SR-005)
+
+Two imports, after the `update-check-scheduler.js` import:
+
+```ts
+import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
+import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
+```
+
+One variable, after `let agentDefinitionId = "";`:
+
+```ts
+  let restoreDatabase: (() => Promise<void>) | undefined;
+```
+
+In `beforeAll`, right after `appConfigProvider.config.setCustomAppDataDir(fake.dataDir);`, before the vendor stub and the fake timers:
+
+```ts
+    if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
+    // The node's own vault, empty, opened as server startup opens it: each runtime row reads its key through it
+    // (autobyteus-779). The vault opens this data folder's own migrated database (autobyteus-623).
+    const location = appConfigProvider.config.getOperationalDatabaseLocation();
+    restoreDatabase = await useMigratedTestDatabase(location);
+    await resetSecretVaultRuntimeForTests();
+    await getSecretVaultRuntime().initialize({ kind: "application", location });
+```
+
+In `afterAll`, right after `vi.useRealTimers();`:
+
+```ts
+    await resetSecretVaultRuntimeForTests();
+    await restoreDatabase?.();
+```
+
+The first import line is as long as the file's other `src` imports, and so is over 120 characters. Every other new line is at most 120 characters. Nothing else changes.
 
 ## Change Scope (Mandatory)
 
-- The four test files above. No `src/`, no other test, no rule file.
+- The four test files above. No `src/`, no shared harness or starter, no other test, no rule file.
 
 ## Use Cases And Production Paths (Mandatory)
 
@@ -101,6 +135,12 @@ Every changed line is at most 120 characters. Nothing else changes.
   - It reuses the suite's own `until`, with the same 20 s limit and the same error form.
   - A check that never ends would fail with "no runtime check in flight" instead of a misleading assertion.
   - Assertions, cases and time limits are unchanged.
+- **The suite's own vault (REQ-006):** since autobyteus-779 every runtime row reads its key from the node's vault (E20). A real server opens that vault at startup or stops (E21), but the in-process server this suite starts does not, so the suite now sets up what startup does. That is test setup only.
+  - It reuses the established pattern of nine e2e suites (E21): the shared `useMigratedTestDatabase` helper, then `resetSecretVaultRuntimeForTests` and `initialize({ kind: "application", location })`, with the matching teardown. The vault is empty: no keys and no keyrings, because the suite selects no key.
+  - The vault opens before the fake timers start, so its opening runs on the real clock.
+  - The other two suites pass on the integrated tree without a vault (DR-001), so they are unchanged.
+  - **Not in the shared starter:** `startStudioE2eRuntimeServer` serves 126 suites. Opening the vault there is a wider change with its own risks (the database binding of every suite). The nine suites' repeated setup could share one helper later (FU-005).
+  - **Not in production:** `authOf`'s `.catch` misses a synchronous throw from an unopened vault. A served query never meets one (E21), so this is a robustness note (FU-004), not this Task's cause. Changing production is outside the Task.
 - **Why not fix it in production:** on a real clock a version read takes milliseconds and a tick is 60 s apart. The cut-off happens only because the test jumps time while a read is still running.
 
 ## Legacy Removal Policy / Backward-Compatibility (Mandatory)
@@ -123,10 +163,12 @@ Every changed line is at most 120 characters. Nothing else changes.
 | Typecheck at baseline; no unused findings | E11, E19 |
 | Image defaults covered at unit level | E12 |
 | No other suite runs the update pass's ticks; the other policy mocks are recorded | E13, E16 |
+| New base: runtime rows read keys from a vault the suite's server never opens; API-21/22 fail on any host | E20, E21 |
+| With the suite's own empty vault: 6 of 6 pass, only 127.0.0.1; image flip 3 of 3 fail with no vault error | E22 |
 
 ## Guidance For Implementation
 
-- Apply `evidence/SD-15-fix.diff` (`git apply`) and then replace the helper's two example lines as above (SR-004), or type it all as above. Check with `git diff --stat`: 4 files, +47.
+- Apply `evidence/SD-15-fix.diff` (`git apply`) and then replace the helper's two example lines as above (SR-004), or type it all as above. Then apply `evidence/SD-19-vault-fix.diff` (SR-005). Check with `git diff --stat` against the integrated base: 4 files, +58.
 - Checks (server package, `PATH=/tmp/pnpmbin:$PATH`; the worktree is installed and prepared). Run one suite at a time:
   - `pnpm exec vitest run tests/e2e/update-notifications/update-notifications-live.e2e.test.ts --no-watch`
   - the same for `tests/e2e/personal-settings/package-personal-settings.e2e.test.ts`
