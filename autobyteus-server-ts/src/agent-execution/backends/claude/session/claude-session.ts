@@ -98,6 +98,8 @@ export class ClaudeSession {
   private readonly interruptTasks = new Map<string, Promise<void>>();
   private textProjector: ClaudeTextSegmentProjector | null = null;
   private generationAccount: string | null = null;
+  // The tracker can emit this generation's terminal error after its process closed.
+  get generationAccountId() { return this.generationAccount; }
   get processAccountId() { return this.openProcess ? this.generationAccount : null; }
   private openProcess: ClaudeOpenProcessState | null = null;
   private selectedBinding: ClaudeSdkSelectedBinding;

@@ -44,7 +44,7 @@ export interface AgentRuntimeStrategy {
   holdClient?(cwd: string, account: RuntimeAccountEnvironment): RuntimeClientHold;
   /** The vendor's own update command (DEC-001). */
   updateArgv(executable: string): readonly string[];
-  /** The vendor's own browser login; present only for the BROWSER route (Codex, Grok). */
   signOutArgv?(executable: string): readonly string[];
+  /** The vendor's own browser login; present only for the BROWSER route (Codex, Grok). */
   signInArgv?(executable: string): readonly string[];
 }

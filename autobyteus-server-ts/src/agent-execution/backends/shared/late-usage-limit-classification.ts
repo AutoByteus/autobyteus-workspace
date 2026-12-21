@@ -2,7 +2,7 @@ import { AgentRunEventType, type AgentRunEvent } from "../../domain/agent-run-ev
 import { USAGE_LIMIT_ERROR_KIND } from "../../domain/agent-run-error-kind.js";
 
 /** Whether a runtime's model is blocked now, by its limits read (0 tokens); the composition binds the node's reading. */
-export type ModelBlockedReading = Readonly<{ isModelBlocked(runtimeKind: string, llmModelIdentifier: string): Promise<boolean> }>;
+export type ModelBlockedReading = Readonly<{ isModelBlocked(runtimeKind: string, llmModelIdentifier: string, accountId: string | null): Promise<boolean> }>;
 
 let bound: ModelBlockedReading | null = null;
 
@@ -15,7 +15,7 @@ export const configureModelBlockedReading = (reading: ModelBlockedReading): Read
 
 /** The process's reading: nothing is blocked on a server that does not compose it. */
 export const PROCESS_MODEL_BLOCKED_READING: ModelBlockedReading = Object.freeze({
-  isModelBlocked: (runtimeKind: string, llmModelIdentifier: string) => bound?.isModelBlocked(runtimeKind, llmModelIdentifier) ?? Promise.resolve(false),
+  isModelBlocked: (runtimeKind: string, llmModelIdentifier: string, accountId: string | null) => bound?.isModelBlocked(runtimeKind, llmModelIdentifier, accountId) ?? Promise.resolve(false),
 });
 
 const isTerminalUnclassified = (event: AgentRunEvent): boolean => event.eventType === AgentRunEventType.ERROR
@@ -51,13 +51,13 @@ export class LateUsageLimitClassification {
       if (this.readTurns.has(turnId)) continue;
       this.readTurns.add(turnId);
       if (this.readTurns.size > 32) this.readTurns.delete(this.readTurns.values().next().value!);
-      void this.classify(turnOf(event));
+      void this.classify(turnOf(event), typeof event.payload.account_id === "string" ? event.payload.account_id : null);
     }
   }
 
-  private async classify(turnId: string | null): Promise<void> {
+  private async classify(turnId: string | null, accountId: string | null): Promise<void> {
     const model = this.options.llmModelIdentifier();
-    const blocked = await (this.options.reading ?? PROCESS_MODEL_BLOCKED_READING).isModelBlocked(this.options.runtimeKind, model).catch((error: unknown) => {
+    const blocked = await (this.options.reading ?? PROCESS_MODEL_BLOCKED_READING).isModelBlocked(this.options.runtimeKind, model, accountId).catch((error: unknown) => {
       console.debug(`Run '${this.options.runId}': the ${this.options.runtimeKind} limits read after a turn error failed: ${String(error)}`);
       return false;
     });

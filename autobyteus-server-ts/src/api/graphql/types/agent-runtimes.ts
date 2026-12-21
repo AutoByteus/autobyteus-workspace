@@ -70,14 +70,16 @@ export class AgentRuntimeAccountUsage {
 
 @ObjectType()
 export class AgentRuntimeAccountResult {
+  @Field(() => Int, { nullable: true }) workingOnPreviousAccount?: number | null;
   @Field(() => String, { nullable: true }) code!: string | null;
   @Field(() => String, { nullable: true }) accountId!: string | null;
 }
 
-async function accountAction(action: () => void | Promise<string | void>): Promise<AgentRuntimeAccountResult> {
+async function accountAction(action: () => void | Promise<string | void | { workingOnPreviousAccount: number | null }>): Promise<AgentRuntimeAccountResult> {
   try {
-    const id = await action();
-    return { code: null, accountId: id ?? null };
+    const result = await action();
+    if (typeof result === "object") return { code: null, accountId: null, ...result };
+    return { code: null, accountId: result ?? null };
   } catch (error) {
     if (error instanceof RuntimeAccountError || error instanceof AgentRuntimeError) return { code: error.code, accountId: null };
     if (error instanceof GraphQLError) throw error;

@@ -508,6 +508,7 @@ export type AgentRuntimeAccountResult = {
   __typename?: 'AgentRuntimeAccountResult';
   accountId?: Maybe<Scalars['String']['output']>;
   code?: Maybe<Scalars['String']['output']>;
+  workingOnPreviousAccount?: Maybe<Scalars['Int']['output']>;
 };
 
 export enum AgentRuntimeAccountState {
@@ -5247,7 +5248,7 @@ export type UseAgentRuntimeAccountMutationVariables = Exact<{
 }>;
 
 
-export type UseAgentRuntimeAccountMutation = { __typename?: 'Mutation', useAgentRuntimeAccount: { __typename?: 'AgentRuntimeAccountResult', code?: string | null, accountId?: string | null } };
+export type UseAgentRuntimeAccountMutation = { __typename?: 'Mutation', useAgentRuntimeAccount: { __typename?: 'AgentRuntimeAccountResult', code?: string | null, workingOnPreviousAccount?: number | null } };
 
 export type RemoveAgentRuntimeAccountMutationVariables = Exact<{
   runtimeKind: Scalars['String']['input'];
@@ -8898,7 +8899,7 @@ export const UseAgentRuntimeAccountDocument = gql`
     mutation UseAgentRuntimeAccount($runtimeKind: String!, $accountId: String!) {
   useAgentRuntimeAccount(runtimeKind: $runtimeKind, accountId: $accountId) {
     code
-    accountId
+    workingOnPreviousAccount
   }
 }
     `;

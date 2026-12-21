@@ -219,7 +219,7 @@ export class ClaudeAgentRunBackend implements AgentRunBackend {
       return;
     }
     this.unsubscribeFromSession = this.session.subscribeRuntimeEvents((event) => {
-      const convertedEvents = this.eventConverter.convert(event);
+      const convertedEvents = labelRuntimeFailures(this.eventConverter.convert(event), this.runtimeKind, this.session.generationAccountId);
       if (convertedEvents.length === 0) {
         return;
       }
@@ -233,7 +233,7 @@ export class ClaudeAgentRunBackend implements AgentRunBackend {
 
   private async publishSourceEvents(events: readonly import("../../../domain/agent-run-event.js").AgentRunEvent[]): Promise<void> {
     for (const listener of this.sourceListeners) {
-      await listener(labelRuntimeFailures(events, this.runtimeKind, this.processAccountId()));
+      await listener(events);
     }
     this.lateClassification.observe(events);
   }

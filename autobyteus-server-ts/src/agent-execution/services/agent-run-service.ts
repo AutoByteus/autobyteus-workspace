@@ -345,9 +345,9 @@ export class AgentRunService {
     return (await this.activate(normalizeRequiredRunId(runId))).run;
   }
 
-  /** The plain command path; an eligible run's commands go through its root (`StandaloneRunCommandPort`). */
   endIfQuiet(runId: string) { return this.lifecycleService.endIfQuiet(runId); }
 
+  /** The plain command path; an eligible run's commands go through its root (`StandaloneRunCommandPort`). */
   resolveInputReadyAgentRun(runId: string): Promise<AgentRun> {
     return this.lifecycleService.resolveInputReadyAgentRun(runId);
   }

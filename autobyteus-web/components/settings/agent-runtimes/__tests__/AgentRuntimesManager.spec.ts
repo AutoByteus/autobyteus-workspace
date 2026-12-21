@@ -297,18 +297,19 @@ describe('AgentRuntimesManager', () => {
     expect(has('runtime-codex_app_server-accounts-unused')).toBe(false)
   })
 
-  it('uses the selected id, refreshes the active account and explains when open conversations move', async () => {
+  it.each([2, 0, null])('explains the switch after Use with previous working count %s', async workingOnPreviousAccount => {
     set('codex_app_server', { auth: codexAuth, accounts: twoAccounts() })
     await mountPage()
     expect(get('runtime-codex_app_server-accounts').text()).toContain('Weekly')
     io.mutate.mockImplementationOnce(async () => {
       set('codex_app_server', { accounts: twoAccounts().map(a => ({ ...a, active: a.id === 'work-id' })) })
-      return { data: { useAgentRuntimeAccount: { code: null, accountId: null } } }
+      return { data: { useAgentRuntimeAccount: { code: null, workingOnPreviousAccount } } }
     })
     await get('account-use').trigger('click')
     await flushPromises()
     expect(mutations().at(-1)).toEqual({ name: 'UseAgentRuntimeAccount', variables: { runtimeKind: 'codex_app_server', accountId: 'work-id' } })
     expect(get('account-switch-note').text()).toContain('Open conversations use it from their next message.')
+    expect(get('account-switch-note').text().includes('Agents that are working finish on “Default”.')).toBe(Boolean(workingOnPreviousAccount))
     expect(get('runtime-codex_app_server-signin').text()).toContain('Work')
     expect(has('account-remove')).toBe(false)
   })

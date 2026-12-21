@@ -92,6 +92,7 @@ export type ProcessRunSupervisorInput = Readonly<{
    * published and released (the host composition owns and closes it).
    */
   platformInputNotices: AgentRunInputPreface & AgentRunLifecycleObserver;
+  accountMover: AccountMove;
   /**
    * The memory port of an agent runtime switch (autobyteus-316), forwarded to the standalone lifecycle. It takes the
    * fresh-session steps of a switch and of a session renewal (autobyteus-599); its hand-over notice comes from a
@@ -99,7 +100,6 @@ export type ProcessRunSupervisorInput = Readonly<{
    * studio uses it for switches and renewals; the standalone application host for renewals and for its application's
    * switches (autobyteus-844), since it serves no run-selection surface of its own.
    */
-  accountMover: AccountMove;
   runtimeSwitching: RuntimeSwitching;
 }>;
 

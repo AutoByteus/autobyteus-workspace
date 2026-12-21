@@ -20,7 +20,7 @@ export function historyEntry(source: string, folder: string, name: string, check
       throw new UnsharedEntry(name);
     }
     fs.mkdirSync(file ? source : target, { recursive: true, mode: 0o700 });
-    const destination = stat(target);
+    const destination = fs.statSync(target, { throwIfNoEntry: false });
     if (file ? destination && !destination.isFile() : !destination?.isDirectory()) throw new UnsharedEntry(name);
     if (linked(local, target)) return;
     if (current?.isDirectory()) {
@@ -43,10 +43,11 @@ export function historyEntry(source: string, folder: string, name: string, check
 export function linkSettings(source: string, folder: string, names: string[]) {
   for (const name of names) {
     const target = path.resolve(source, name);
-    if (!stat(target)) continue;
+    const sourceEntry = fs.statSync(target, { throwIfNoEntry: false });
+    if (!sourceEntry) continue;
     const local = path.join(folder, name);
     if (!stat(local)) {
-      try { fs.symlinkSync(target, local, fs.statSync(target).isDirectory() ? "dir" : "file"); }
+      try { fs.symlinkSync(target, local, sourceEntry.isDirectory() ? "dir" : "file"); }
       catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "EEXIST" || !linked(local, target)) throw error;
       }

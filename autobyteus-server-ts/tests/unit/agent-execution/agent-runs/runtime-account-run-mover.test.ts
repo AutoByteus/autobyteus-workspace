@@ -16,7 +16,7 @@ describe("RuntimeAccountRunMover with background inspection", () => {
   ])("keeps a $kind run with running or unknown work for both input and Remove", async view => {
     const run = runWith(view);
     const end = vi.fn(async () => true);
-    const mover = new RuntimeAccountRunMover(away, backgroundWorkOf, () => [run]);
+    const mover = new RuntimeAccountRunMover(away, backgroundWorkOf, () => [run], () => ({ busy: false }));
     expect(await mover.endIfOnInactiveAccount(run, end)).toBe("kept");
     expect(await mover.endIdleRunsOn(run.runtimeKind, "default", end)).toBe(false);
     expect(end).not.toHaveBeenCalled();
@@ -32,7 +32,7 @@ describe("RuntimeAccountRunMover with background inspection", () => {
 
   it.each(["event-stream", "unsupported"])("defers %s quiescence to the run owner", async kind => {
     const run = runWith({ kind });
-    const mover = new RuntimeAccountRunMover(away, backgroundWorkOf, () => [run]);
+    const mover = new RuntimeAccountRunMover(away, backgroundWorkOf, () => [run], () => ({ busy: false }));
     const busy = vi.fn(async () => false);
     expect(await mover.endIfOnInactiveAccount(run, busy)).toBe("kept");
     expect(busy).toHaveBeenCalledOnce();
@@ -41,7 +41,7 @@ describe("RuntimeAccountRunMover with background inspection", () => {
 
   it("leaves unscoped runs alone and rechecks selection after the inspection", async () => {
     const isActive = vi.fn(() => true).mockReturnValueOnce(false);
-    const mover = new RuntimeAccountRunMover({ isActive }, backgroundWorkOf, () => []);
+    const mover = new RuntimeAccountRunMover({ isActive }, backgroundWorkOf, () => [], () => ({ busy: false }));
     const end = vi.fn(async () => true);
     const unscoped = runWith(null, null);
     expect(await mover.endIfOnInactiveAccount(unscoped, end)).toBe("kept");
@@ -54,7 +54,7 @@ describe("RuntimeAccountRunMover with background inspection", () => {
   it("refuses removal if another run on the account appeared while ending an idle run", async () => {
     const first = runWith({ kind: "snapshot", tasks: [] });
     const live = [first, runWith(null, "work")];
-    const mover = new RuntimeAccountRunMover(away, backgroundWorkOf, () => live);
+    const mover = new RuntimeAccountRunMover(away, backgroundWorkOf, () => live, () => ({ busy: false }));
     const end = vi.fn(async () => {
       live.splice(0, 1, runWith({ kind: "unavailable" }));
       return true;

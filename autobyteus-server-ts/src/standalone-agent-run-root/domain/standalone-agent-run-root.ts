@@ -176,7 +176,6 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
 
   /** The run's agent's real live state (the view's `isActive`). */
   isAgentLive(): boolean { return this.options.agentHandle.readiness === "live"; }
-  /** The live agent, without making it ready. */
   endAgentIfQuiet(id: string): Promise<"ended" | "not_quiet" | "failed"> {
     return this.operationGate.run(async () => {
       this.assertAdmitting();
@@ -197,6 +196,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
     return true;
   }
 
+  /** The live agent, without making it ready. */
   activeAgentRun(): AgentRun | null { return this.options.agentHandle.getActiveRun(); }
   /** autobyteus-278: each time the agent is made ready (one restored after idle shutdown is a new AgentRun). */
   onAgentReady(listener: (run: AgentRun) => void): () => void {
@@ -221,7 +221,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
       const refusal = await this.options.agentHandle.checkInPlaceRuntimeSwitch(input);
       if (refusal) return refusal.kind === "already_switched" ? refusal : { kind: "failed", reason: refusal.reason };
       try { if (!await this.quietEnd()) return { kind: "not_quiet" }; }
-      catch (error) { return { kind: "failed", reason: String(error) }; }
+      catch (error) { return { kind: "failed", reason: error instanceof Error ? error.message : String(error) }; }
       const switched = await this.options.agentHandle.switchRuntimeInPlace(input);
       if (switched.kind !== "switched") return switched.kind === "already_switched" ? switched : { kind: "failed", reason: switched.reason };
       // R-15: the root follows its own switch (what its delegations inherit), as a Save's refresh does (FU-008).

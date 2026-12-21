@@ -49,9 +49,9 @@ export type RawTraceItemOptions = {
   errorKind?: string | null;
   runtimeKind?: string | null;
   llmModelIdentifier?: string | null;
-  /** Why the failed turn had no usable key, when that is why it failed. */
   accountLabel?: string | null;
   accountId?: string | null;
+  /** Why the failed turn had no usable key, when that is why it failed. */
   keyProblem?: KeyProblem | null;
 };
 

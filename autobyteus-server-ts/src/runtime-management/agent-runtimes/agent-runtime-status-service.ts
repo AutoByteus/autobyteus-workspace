@@ -251,7 +251,15 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
     const row = this.requireIdleInstalledRow(kind);
     return this.change(row, async () => {
       if (!await row.readings.confirmed(id)) throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
-      this.dependencies.accounts.use(kind, id);
+      const { accounts, countWorkingRunsOn } = this.dependencies;
+      const previous = accounts.activeEnvironment(kind).accountId;
+      accounts.use(kind, id);
+      try {
+        return { workingOnPreviousAccount: previous === id ? 0 : await countWorkingRunsOn(kind, previous) };
+      } catch {
+        // The switch is committed; a missing count only shortens the note.
+        return { workingOnPreviousAccount: null };
+      }
     });
   }
 
@@ -330,7 +338,7 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
     const latest = this.checkNewest(row, executable, version, current);
     const account = Promise.all(row.readings.list().map(a => row.readings.check(a.id, current)));
     // The installed version is known: the caller settles now; the rest finishes on its own.
-    void Promise.all([latest, account]).then(() => { if (current()) this.finishCheck(row); });
+    void Promise.allSettled([latest, account]).then(() => { if (current()) this.finishCheck(row); });
   }
 
   private async checkNewest(row: Row, executable: string, installedVersion: string, current: () => boolean): Promise<void> {

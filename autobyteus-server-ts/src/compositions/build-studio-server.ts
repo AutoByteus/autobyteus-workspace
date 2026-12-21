@@ -361,6 +361,7 @@ export const buildStudioServer = async (input: {
     });
     const inputs = processRunSupervisor.agentRunService;
     agentRuntimeStatus = composeAgentRuntimeStatus({
+      countWorkingRunsOn: (kind, id) => accountMover.workingRunsOn(kind, id),
       endIdleRunsOn: (kind, id) => accountMover.endIdleRunsOn(kind, id, async run => {
         const outcome = await runEvents.endAgentIfQuiet(run.runId);
         return outcome === null ? inputs.endIfQuiet(run.runId) : outcome === "ended";

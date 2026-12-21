@@ -213,9 +213,7 @@ export class RootTeamRun {
   get rootIdentity(): RootExecutionIdentity { return createTeamRootExecutionIdentity(this.teamRunId); }
   isActive(): boolean { return this.lifecycle === "active" && this.options.rootRun.isActive(); }
   /** Running work only: delegated children count only while initializing or running. */
-  hasOpenExecutionWork(): boolean {
-    return this.options.rootRun.hasOpenExecutionWork();
-  }
+  hasOpenExecutionWork(): boolean { return this.options.rootRun.hasOpenExecutionWork(); }
   /** The Team's live sequence and change sequence, as its next stream snapshot would report them (autobyteus-358). */
   getLivePosition(): RootLivePosition { return this.options.publisher.getLivePosition(); }
   getExecutionCheckpoint(): TeamRunExecutionCheckpoint {
@@ -386,6 +384,7 @@ export class RootTeamRun {
     return this.materializationGate.run(async () => { this.assertAdmitting(); return this.memberSwitch.endAgentIfQuiet(id); });
   }
 
+  /** autobyteus-646 R-1: one member switches runtime in this run's gate; the other members keep running. */
   switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome> {
     return this.materializationGate.run(async () => { this.assertAdmitting(); return this.memberSwitch.run(agentRunId, request); });
   }
@@ -533,7 +532,8 @@ export class RootTeamRun {
     this.assertRootCorrelation();
   }
 
-  private assertRootCorrelation(id = this.tree.rootTeam.teamRunId): void {
+  private assertRootCorrelation(): void {
+    const id = this.teamRunId;
     if (this.options.rootRun.teamRunId !== id || this.options.messages.rootTeamRunId !== id)
       throw new Error("RootTeamRun subject identities do not agree.");
   }

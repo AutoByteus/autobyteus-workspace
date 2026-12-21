@@ -5,5 +5,5 @@ import type { AccountMove } from "../../src/agent-execution/services/runtime-acc
 export const defaultAccount = getRuntimeAccounts().environmentOf("codex_app_server", "default");
 export const keepAccount: AccountMove = { endIfOnInactiveAccount: async () => "kept" };
 export const accountStatusFixture = () => ({
-  accounts: getRuntimeAccounts(), endIdleRunsOn: async () => true,
+  accounts: getRuntimeAccounts(), countWorkingRunsOn: async () => 0, endIdleRunsOn: async () => true,
 });

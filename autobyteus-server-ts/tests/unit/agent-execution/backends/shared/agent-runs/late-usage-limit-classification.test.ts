@@ -19,7 +19,7 @@ describe("LateUsageLimitClassification", () => {
     c.late.observe([error({ error_effect: "terminal", turn_id: "t-1" }), error({ error_effect: "terminal", turn_id: "t-1" })]);
     await vi.waitFor(() => expect(c.delivered).toHaveLength(1));
     expect(c.isModelBlocked).toHaveBeenCalledOnce();
-    expect(c.isModelBlocked).toHaveBeenCalledWith("antigravity_cli", "gemini");
+    expect(c.isModelBlocked).toHaveBeenCalledWith("antigravity_cli", "gemini", null);
     expect(c.delivered[0]).toEqual({ eventType: AgentRunEventType.ERROR_CLASSIFIED, runId: "w-1", statusHint: null,
       payload: { turn_id: "t-1", error_kind: "usage_limit" } });
   });

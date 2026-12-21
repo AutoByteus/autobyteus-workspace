@@ -231,8 +231,9 @@ export class AgyAgentRunBackend implements AgentRunBackend {
 
   private async deliver(events: readonly AgentRunEvent[]): Promise<void> {
     if (!events.length) return;
-    for (const listener of this.listeners) await listener(labelRuntimeFailures(events, this.runtimeKind, this.processAccountId()));
-    this.lateClassification.observe(events);
+    const stamped = labelRuntimeFailures(events, this.runtimeKind, this.accountId);
+    for (const listener of this.listeners) await listener(stamped);
+    this.lateClassification.observe(stamped);
   }
 
   private enqueue(task: () => Promise<void>): void {

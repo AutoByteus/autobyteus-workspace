@@ -28,7 +28,13 @@ export class RuntimeAccountReadings {
     const kind = this.strategy.runtimeKind;
     const local = this.local;
     const stored = storesAccountsHere(kind);
-    const entries = stored ? this.accounts.list(kind) : [{ id: "default", label: null, active: true }];
+    let entries;
+    try { entries = stored ? this.accounts.list(kind) : [{ id: "default", label: null, active: true }]; }
+    catch {
+      // No invented Default: an unreadable selection leaves only this row's account data unknown.
+      this.reset("unknown");
+      return [];
+    }
     return entries.map(item => ({
       ...item, signInCommand: local ? this.accounts.signInCommandOf(kind, item.id) : null,
       ...(stored && !local ? { state: "notApplicable" as const, usage: noUsage }

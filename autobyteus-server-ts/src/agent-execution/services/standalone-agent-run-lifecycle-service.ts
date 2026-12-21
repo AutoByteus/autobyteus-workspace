@@ -80,8 +80,8 @@ export class StandaloneAgentRunLifecycleService {
       tokenUsageReadiness?: Pick<TokenUsageCapability,
         "assertCurrentSchemaReady" | "assertExistingRunRestoreReady">;
       modelSelectionValidator: RunModelSelectionValidator;
-      /** G-5: a restored run's definition, then whether its stored model is still offered. */
       accountMover: AccountMove; placeOf(id: string): unknown;
+      /** G-5: a restored run's definition, then whether its stored model is still offered. */
       storedModelChecks: StoredModelStartChecks;
       switching?: RuntimeSwitching | null;
     },

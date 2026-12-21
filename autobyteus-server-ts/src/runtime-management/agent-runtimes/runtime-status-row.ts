@@ -8,6 +8,7 @@ import type { RuntimeAccountReadings } from "./runtime-account-readings.js";
 
 export type AgentRuntimeStatusServiceDependencies = Readonly<{
   accounts: RuntimeAccounts;
+  countWorkingRunsOn(kind: string, id: string): Promise<number>;
   endIdleRunsOn(kind: string, id: string): Promise<boolean>;
   strategies: readonly AgentRuntimeStrategy[];
   signInReader: Pick<AgentRuntimeSignInReader, "read" | "readAuth">;

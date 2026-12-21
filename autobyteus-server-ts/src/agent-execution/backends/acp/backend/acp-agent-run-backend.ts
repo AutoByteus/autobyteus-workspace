@@ -118,8 +118,12 @@ export class AcpAgentRunBackend implements AgentRunBackend {
   /** Session event sink; also used by the factory wiring. */
   publish(events: readonly AgentRunEvent[]): void {
     if (events.length === 0) return;
+    const stamped = labelRuntimeFailures(events, this.runtimeKind, this.input.owner.accountId);
     this.eventQueue = this.eventQueue
-      .then(async () => { for (const listener of this.listeners) await listener(labelRuntimeFailures(events, this.runtimeKind, this.processAccountId())); this.lateClassification.observe(events); })
+      .then(async () => {
+        for (const listener of this.listeners) await listener(stamped);
+        this.lateClassification.observe(stamped);
+      })
       .catch((error: unknown) => {
         // A failing source listener stops this backend; AgentRun owns public delivery.
         logger.warn(`ACP_EVENT_PUBLISH_FAILED: run=${this.runId}: ${String(error)}`);

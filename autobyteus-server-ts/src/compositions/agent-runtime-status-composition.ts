@@ -43,6 +43,7 @@ const countProcessAgentRuns = (runtimeKind: AgentRuntimeKind): number => {
 export const composeAgentRuntimeStatus = (input: Readonly<{
   codexClientManager: CodexAppServerClientManager;
   nodeInstalls: AgentRuntimeNodeInstalls | null;
+  countWorkingRunsOn(kind: string, id: string): Promise<number>;
   endIdleRunsOn(kind: string, id: string): Promise<boolean>;
 }>): AgentRuntimeStatusHandle => {
   const strategies = createAgentRuntimeStrategies({ codexClientManager: input.codexClientManager });
@@ -51,7 +52,7 @@ export const composeAgentRuntimeStatus = (input: Readonly<{
   const service = new AgentRuntimeStatusService({
     strategies,
     signInReader,
-    accounts: getRuntimeAccounts(), endIdleRunsOn: input.endIdleRunsOn,
+    accounts: getRuntimeAccounts(), countWorkingRunsOn: input.countWorkingRunsOn, endIdleRunsOn: input.endIdleRunsOn,
     countRunningAgents: countProcessAgentRuns,
     installer,
   });

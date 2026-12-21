@@ -64,8 +64,8 @@ export type ClaudeSdkStreamingSessionOptions = {
   effort?: "low" | "medium" | "high" | "xhigh" | "max";
   /** Variables added to this run session's CLI process (the run's integration variables); never a credential. */
   extraEnvironment?: Readonly<Record<string, string>>;
-  /** The run's relay access (its pass and kind) when Claude calls through the relay; without it, its own sign-in. */
   account: RuntimeAccountEnvironment | null;
+  /** The run's relay access (its pass and kind) when Claude calls through the relay; without it, its own sign-in. */
   providerRelay?: ProviderRelayAccessGrant;
 };
 

@@ -147,15 +147,11 @@ const busy = computed(() => submitting.value || props.operation?.state === 'RUNN
 const removing = ref<string | null>(null)
 const refusal = ref('')
 const refusalFor = ref<string | null>(null)
-const switchedTo = ref<string | null>(null)
-const switchNote = computed(() => {
-  const account = props.accounts.find(a => a.active && a.id === switchedTo.value)
-  return account ? t('settings.agentRuntimes.accounts.switched', { label: labelOf(account) }) : ''
-})
+const switchNote = ref('')
 const checking = ref<string | null>(null)
 const stillOut = ref<string | null>(null)
 const copied = ref<string | null>(null)
-const clear = () => { refusal.value = ''; refusalFor.value = null; stillOut.value = null }
+const clear = () => { switchNote.value = ''; refusal.value = ''; refusalFor.value = null; stillOut.value = null }
 
 const labelProblem = (label: string, exceptId?: string) => {
   const clean = label.trim().toLowerCase()
@@ -186,10 +182,18 @@ const rename = async (account: RuntimeAccount, label: string) =>
   perform(account, () => props.actions.rename(props.kind, account.id, label))
 
 const use = async (account: RuntimeAccount) => {
-  switchedTo.value = null
-  if (!await perform(account, () => props.actions.use(props.kind, account.id))) return
+  const previous = props.accounts.find(a => a.active)
   const to = labelOf(account)
-  switchedTo.value = account.id
+  if (!await perform(account, async () => {
+    const { code, workingOnPreviousAccount } = await props.actions.use(props.kind, account.id)
+    if (!code) {
+      switchNote.value = t('settings.agentRuntimes.accounts.switched', { label: to })
+      if (previous && workingOnPreviousAccount && workingOnPreviousAccount > 0) {
+        switchNote.value += ' ' + t('settings.agentRuntimes.accounts.switchedWorking', { label: labelOf(previous) })
+      }
+    }
+    return code
+  })) return
   emit('announce', t('settings.agentRuntimes.accounts.announceUse', { name: name.value, label: to }))
 }
 
@@ -237,7 +241,7 @@ watch(() => props.accounts, (next, previous) => {
 const newLabel = ref('')
 const addError = ref('')
 const labelInput = ref<HTMLInputElement | null>(null)
-watch(() => props.adding, async (adding) => { if (adding) { newLabel.value = ''; addError.value = ''; await nextTick(); labelInput.value?.focus() } }, { immediate: true })
+watch(() => props.adding, async (adding) => { if (adding) { clear(); newLabel.value = ''; addError.value = ''; await nextTick(); labelInput.value?.focus() } }, { immediate: true })
 const closeAdding = () => emit('update:adding', false)
 const add = async () => {
   addError.value = labelProblem(newLabel.value)

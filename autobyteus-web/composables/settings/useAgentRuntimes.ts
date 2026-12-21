@@ -170,21 +170,23 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     return ok
   }
 
-  const accountAction = async (mutation: DocumentNode, variables: Record<string, string>) => {
+  const accountResult = async (mutation: DocumentNode, variables: Record<string, string>) => {
     const revision = node.bindingRevision
     try {
       const { data, errors } = await getApolloClient().mutate({ mutation, variables })
-      const result = Object.values(data ?? {})[0] as { code: string | null } | undefined
-      if (errors?.length || !result || revision !== node.bindingRevision) return 'ACCOUNT_ACTION_FAILED'
+      const result = Object.values(data ?? {})[0] as { code: string | null; workingOnPreviousAccount?: number | null } | undefined
+      if (errors?.length || !result || revision !== node.bindingRevision) return { code: 'ACCOUNT_ACTION_FAILED', workingOnPreviousAccount: null }
       if (!result.code && mutation === UseAgentRuntimeAccount) forgetNodeRuntimeReading()
       await refresh()
-      return result.code
-    } catch { return 'ACCOUNT_ACTION_FAILED' }
+      return result
+    } catch { return { code: 'ACCOUNT_ACTION_FAILED', workingOnPreviousAccount: null } }
   }
+  const accountAction = async (mutation: DocumentNode, variables: Record<string, string>) =>
+    (await accountResult(mutation, variables)).code
   const accountActions = {
     add: (runtimeKind: string, label: string) => accountAction(AddAgentRuntimeAccount, { runtimeKind, label }),
     rename: (runtimeKind: string, accountId: string, label: string) => accountAction(RenameAgentRuntimeAccount, { runtimeKind, accountId, label }),
-    use: (runtimeKind: string, accountId: string) => accountAction(UseAgentRuntimeAccount, { runtimeKind, accountId }),
+    use: (runtimeKind: string, accountId: string) => accountResult(UseAgentRuntimeAccount, { runtimeKind, accountId }),
     remove: (runtimeKind: string, accountId: string) => accountAction(RemoveAgentRuntimeAccount, { runtimeKind, accountId }),
     signIn: (runtimeKind: string, accountId: string) => accountAction(StartAgentRuntimeSignIn, { runtimeKind, accountId }),
     cancel: (runtimeKind: string, accountId: string) => accountAction(CancelAgentRuntimeSignIn, { runtimeKind, accountId }),

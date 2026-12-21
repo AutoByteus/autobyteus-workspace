@@ -15,7 +15,7 @@ import {
 } from "../runtime-management/read-deadline.js";
 import { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 import type { AgentRuntimeSignInReader } from "../runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
-import type { AgentRuntimeStrategy, RuntimeClientHold } from "../runtime-management/agent-runtimes/agent-runtime-strategy.js";
+import type { AgentRuntimeStrategy } from "../runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "../runtime-management/agent-runtimes/agent-runtime-types.js";
 import type {
   AutoByteusEntry, AutoByteusProviderEntry, AvailableAgentRuntimeEntry, AvailableAgentRuntimesReport, AvailableModel,
@@ -185,12 +185,12 @@ export class AvailableAgentRuntimesService {
    * One agent runtime's entry, read fresh with the same steps and caps (autobyteus-646: whether a failed turn's model is
    * now blocked by a used-up limit); null when the runtime is unknown, not installed or signed out.
    */
-  async readRuntime(kind: string): Promise<ExternalAgentRuntimeEntry | null> {
+  async readRuntime(kind: string, options?: { accountId: string | null }): Promise<ExternalAgentRuntimeEntry | null> {
     const strategy = this.dependencies.strategies.find((candidate) => candidate.runtimeKind === kind);
     if (!strategy) return null;
     const releases: Promise<void>[] = [];
     try {
-      return await this.readExternalRuntime(strategy, releases, new Set<AgentRuntimeKind>(), false);
+      return await this.readExternalRuntime(strategy, releases, new Set<AgentRuntimeKind>(), false, options?.accountId);
     } finally {
       void Promise.allSettled(releases);
     }
@@ -245,6 +245,7 @@ export class AvailableAgentRuntimesService {
     releases: Promise<void>[],
     signedOut: Set<AgentRuntimeKind>,
     withSettings: boolean,
+    requestedId?: string | null,
   ): Promise<ExternalAgentRuntimeEntry | null> {
     let executable: string;
     try {
@@ -256,7 +257,11 @@ export class AvailableAgentRuntimesService {
     const install = await runStep(this.caps.installMs, (deadline) => strategy.readVersion(executable, { deadline }));
     if (!install.ok || install.value === null) return null;
     const signedInLocally = usesLocalAccounts(strategy.runtimeKind);
-    const account = accountForRead(strategy.runtimeKind);
+    // A focused failure read never joins or populates the node-wide inProgress report.
+    if (requestedId != null && !signedInLocally) return null;
+    let account: RuntimeAccountEnvironment;
+    try { account = accountForRead(strategy.runtimeKind, requestedId); }
+    catch { return null; } // Removed account or unreadable metadata: omit only this runtime.
     const hold = strategy.holdClient?.(this.homeDirectory, account);
     try {
       const entry = await this.readInstalledRuntime(strategy, executable, signedOut, withSettings, account);

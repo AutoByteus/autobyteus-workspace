@@ -11,7 +11,9 @@ export function usesLocalAccounts(kind: string) {
   return hasRuntimeAuthChoice(kind) && !relayedNodeSettings() && runtimeAuthChoice(kind) === "sign-in";
 }
 
-export function accountForRead(kind: string) {
+export function accountForRead(kind: string, requestedId?: string | null) {
   const accounts = getRuntimeAccounts();
-  return usesLocalAccounts(kind) ? accounts.activeEnvironment(kind) : accounts.environmentOf(kind, "default");
+  if (!usesLocalAccounts(kind)) return accounts.environmentOf(kind, "default");
+  const active = accounts.activeEnvironment(kind);
+  return requestedId == null || requestedId === active.accountId ? active : accounts.environmentOf(kind, requestedId);
 }

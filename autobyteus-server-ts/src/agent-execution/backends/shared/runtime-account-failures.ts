@@ -6,7 +6,9 @@ import { RUNTIME_NOT_SIGNED_IN, runtimeNotSignedInText } from "../../domain/runt
 /** Freeze the failed process's label on its error, before any move, rename or replay. */
 export function labelRuntimeFailures(events: readonly AgentRunEvent[], kind: RuntimeKind, id: string | null) {
   if (!id || !events.some(e => e.eventType === AgentRunEventType.ERROR)) return events;
-  const label = getRuntimeAccounts().labelOf(kind, id);
+  let label: string | null = null;
+  try { label = getRuntimeAccounts().labelOf(kind, id); }
+  catch { /* Missing metadata must never suppress the terminal event or its process id. */ }
   return events.map(event => {
     if (event.eventType !== AgentRunEventType.ERROR) return event;
     const payload = { ...event.payload, account_id: id, ...(label ? { account_label: label } : {}) };

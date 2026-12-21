@@ -311,9 +311,8 @@ export class CodexAgentRunBackend implements AgentRunBackend {
     if (events.length === 0) {
       return;
     }
-    for (const listener of this.sourceListeners) {
-      await listener(labelRuntimeFailures(events, this.runtimeKind, this.processAccountId()));
-    }
+    const stamped = labelRuntimeFailures(events, this.runtimeKind, this.processAccountId());
+    for (const listener of this.sourceListeners) await listener(stamped);
   }
 
   private consumeReadyTokenUsageEvents(): AgentRunEvent[] {

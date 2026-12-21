@@ -104,17 +104,18 @@ describe("RuntimeAccounts with disposable vendor homes", () => {
 });
 
 async function page() {
+  const countWorkingRunsOn = vi.fn(async () => 0);
   const endIdleRunsOn = vi.fn(async () => true);
   const createProcess = vi.fn(() => ({ finished: Promise.resolve({ exitCode: 0 }) }) as never);
   const read = vi.fn(async () => ({ state: "signedIn" } as const));
   const runtime = strategy(CODEX, { signOutArgv: executable => [executable, "logout"] });
   const service = new AgentRuntimeStatusService({
-    accounts, endIdleRunsOn, createProcess, installer: new UserInstalls(), strategies: [runtime],
+    accounts, countWorkingRunsOn, endIdleRunsOn, createProcess, installer: new UserInstalls(), strategies: [runtime],
     countRunningAgents: () => 0, signInReader: { read, readAuth: async () => null }, homeDirectory: home,
   });
   await service.checkAll();
   await settle();
-  return { service, runtime, read, endIdleRunsOn, createProcess };
+  return { service, runtime, read, countWorkingRunsOn, endIdleRunsOn, createProcess };
 }
 
 it("API-key Settings reads stored labels after restart without sign-in or usage commands", async () => {
