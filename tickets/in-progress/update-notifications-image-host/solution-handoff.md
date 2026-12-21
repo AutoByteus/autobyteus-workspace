@@ -1,23 +1,28 @@
 # Solution Handoff · autobyteus-149 · update-notifications-image-host
 
-- **Result:** Architecture Design Complete. SR-002. task_size Small, architectural_risk Low.
+- **Result:** Architecture Design Complete, revised: SR-003 answers ARCH-REV-001 AR-001 (Design Impact) and adds REQ-005. task_size Small, architectural_risk Low.
 - **Original request:** Task autobyteus-149 (standalone, urgent: tests that fail on the base commit), from /project_task_manager, widened to three suites. Direction and done-when: investigation-notes.md.
-- **Goal:** add one test helper, `tests/e2e/helpers/user-install-node-facts.ts`. It pins the agent-runtime node policy's host facts to user installs, not temporary. Each of the three update-pass e2e suites uses it through one `vi.mock`. On an AutoByteus image host the suites then pass and reach only 127.0.0.1. With the facts flipped to an image node they fail as on base. The exact text is in design-spec.md and evidence/SD-10-fix.diff.
-- **Approval basis:** requirements Approved (SR-001), by the Solution Designer within the Task's direction.
+- **Goal:**
+  - Add one shared test helper, `tests/helpers/user-install-node-facts.ts`. It pins the agent-runtime node policy's host facts to user installs, not temporary.
+  - Each of the three update-pass e2e suites uses it through one `vi.mock`.
+  - In `agent-runtime-update-notifications`, `nextTick` waits until no runtime check runs before it moves the fake clock. Without the wait, a tick can fire a running version read's 10 s limit, and API-22 then fails about half the time (REQ-005).
+  - Result: on an AutoByteus image host the suites pass reliably and reach only 127.0.0.1. With the facts flipped to an image node they fail as on base.
+  - The exact text is in design-spec.md and evidence/SD-15-fix.diff (it supersedes SD-10).
+- **Approval basis:** requirements Approved (SR-001, revised SR-003), by the Solution Designer within the Task's direction; the Project Task Manager is informed of REQ-005.
 - **Workspace:**
   - worktree `/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host`, branch `codex/update-notifications-image-host`;
   - base origin/personal `61c1561f6d370ae21e0aa6a6a2f0b1ee5e169848`, fetched right before;
   - installed and prepared (`prisma generate`, `prepare:shared`). The SDK `dist/` folders are untracked build output: never stash or commit them.
 - **Finalization:** target `personal` on `origin`, `--no-ff` merge, re-fetch first. Tell the Project Task Manager the merge commit. No release.
-- **Artifacts:** in `/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/tickets/in-progress/update-notifications-image-host/`: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md` (FU-001, for the Project Task Manager to triage), `evidence/`.
+- **Artifacts:** in `/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/tickets/in-progress/update-notifications-image-host/`: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md` (FU-001 and FU-002, for the Project Task Manager to triage), `design-review-report.md` and `architecture-review-revision-record.md` (ARCH-REV-001), `evidence/`.
 - **Constraints:**
   - standing user rules: architecture review, then code review; finalization without asking; no release, publish, version or tag;
   - test setup only: no production change; no assertion, time limit or case changed, weakened or skipped;
   - bounded testing: one suite at a time; no node touched; nothing against the user's node or real data;
   - never commit `dist/`; do not disturb `codex/user-file-stale-etag`.
 - **Predating failures (not this Task):** NAS-80 (autobyteus-827 B); seven app-data-migration registration-order tests (autobyteus-827 C).
-- **Open risks:** none known. Timings on this host depend on load. The fixed suites no longer wait on the network (API-04 took 106 ms).
-- **Next expected action:** /architecture_reviewer reviews; on a pass it hands off to /implementation_engineer.
+- **Open risks:** none known. Timings on this host depend on load. The fixed suites no longer wait on the network (API-04 took 106 ms). The runtime suite passed 6 of 6 runs with the tick wait, at load averages up to 7.8.
+- **Next expected action:** /architecture_reviewer re-reviews SR-003; on a pass it hands off to /implementation_engineer.
 
 ## Route Record
 
