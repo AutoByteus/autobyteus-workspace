@@ -1,6 +1,68 @@
 # Code Review Report — autobyteus-149 `update-notifications-image-host` (urgent)
 
-## CRR-001: Implementation Review of IR-001 (latest authoritative result)
+## CRR-002: Implementation Review of IR-002 (latest authoritative result)
+
+### Review Round Meta
+
+- **Review entry point:** `Implementation Review`, round 2.
+- **Scope:** `Targeted Delta Review`.
+  - The only code change since CRR-001 is `abaf056b48`: +12 lines in `agent-runtime-update-notifications.e2e.test.ts`, exactly SD-19 (SR-005).
+  - Merge `4414cd4cd7`, by Delivery, brought in origin/personal `37759a4616` (autobyteus-779 Key Vault).
+  - Cumulative: 4 files, +59. No production or shared-harness change, and no case, assertion or time-limit change.
+  - This stays a targeted review: the change is a fixture addition in one suite and touches no shared interface or spine.
+- **Trigger:** Delivery's DR-001 Design Impact. On the integrated base, API-21/22 fail with `SECRET_VAULT_UNAVAILABLE`, because since 779 every runtime row reads its key through the node's vault. SR-005 added REQ-006, ARCH-REV-003 passed at 9.95, and SR-006 changed wording only.
+- **Classification:** Small / Low, unchanged.
+
+### Carried-forward check (merge)
+
+- **IR-001's code came through the merge unchanged.** The code diff `61c1561f6d..285178c96a` is identical to `37759a4616..4414cd4cd7` once `index` lines are ignored. My CRR-001 conclusions on the pin and on the policy's coverage therefore stand.
+- **The base changed nothing the pin depends on.** Between `61c1561f6d` and `37759a4616`:
+  - `agent-runtime-node-policy.ts`, `desktop-embedded-node.ts` and both e2e harness helpers are unchanged;
+  - the policy still has exactly four exports that call `nodeFacts()`.
+- **The clock-ordering argument still holds.** The base changed `agent-runtime-status-service.ts` only by adding the `readAuth` passthrough and its dependency type. `runChange`, `check()` and `checkInBackground()` are unchanged, so an operation still ends in the same synchronous block that sets `checking`.
+- **The merge is covered where the two sides meet:**
+  - the runtime suite, now reading keys, was rerun 5 × 3/3 (IMP-15);
+  - the notifications and settings suites ran 12/12 and 7/7, loopback only, after integration (DR-001);
+  - type, import and cycle checks pass at the integrated head.
+
+### The delta: fixture ownership and ordering
+
+- **What the 12 lines do.** In `beforeAll`, after `setCustomAppDataDir(fake.dataDir)`:
+  1. initialize the config if needed;
+  2. bind `repository_prisma` to a migrated copy of the database at this data folder's own location (`useMigratedTestDatabase`);
+  3. `resetSecretVaultRuntimeForTests()`, then open the empty vault with `initialize({ kind: "application", location })`, the way server startup does.
+
+  In `afterAll`, after `fastify.close()` and `vi.useRealTimers()`: `resetSecretVaultRuntimeForTests()` closes the vault, then `restoreDatabase()` binds Prisma back to the shared test database.
+- **Ownership.** The suite owns its own data folder, so it owns that folder's database and vault. That matches autobyteus-623's rule that a server's database is its data folder's own. No shared harness or production module changes.
+  - The steps and their order are the convention in nine other suites. The closest is the sibling `available-agent-runtimes-graphql.e2e.test.ts:198–216`, which runs config init, migrated database, vault reset, vault initialize, then server start, and tears down with server close, vault reset, database restore.
+  - The duplication across ten suites is FU-005, already recorded: one shared helper, or an option on `startStudioE2eRuntimeServer`.
+- **Ordering is correct.**
+  - **Before fake timers:** the vault opens before `vi.useFakeTimers` and before the server starts, so nothing in its setup runs on the fake clock, and the server finds an open vault the way it would after startup.
+  - **Teardown order:** the vault closes after the server has closed (no request can still read a key) and after real timers are back. Prisma is rebound only after the vault has closed.
+  - **Teardown inverts setup.** IMP-14 checks this with the inverse diff.
+- **The fix addresses the real cause.**
+  - IMP-13 reproduces both `SECRET_VAULT_UNAVAILABLE` failures before the edit, and IMP-15 shows them gone.
+  - The vault is empty, so the runtime rows read "no key", the same as a node with no keys saved. No assertion depends on a key.
+  - IMP-16, with `mode=node` in private namespaces and the vault open: the runtime suite fails 3, notifications fails 12, and settings passes 7/7 but attempts 8 `registry.npmjs.org` and 2 updater fetches. So the pin is still what keeps all three suites on a user-install node, and the AR-003 settings check counts attempted hosts as SR-006 asks.
+
+### Candidate Finding And Mechanism Gate (CRR-002)
+
+| ID | Observation | Disposition | Reason |
+| --- | --- | --- | --- |
+| C-4 | A tenth copy of the vault-opening setup | Reject as a finding; already **FU-005** | The suite follows the convention its nine siblings use, and the ticket may not touch the shared harness (Scope Guardrail). FU-005 names the ownership cause: `startStudioE2eRuntimeServer` does not open the node's vault as real startup does, so each suite opens it itself. DR-001, a suite breaking when 779 made rows read the vault, is a second symptom of that same cause, which strengthens FU-005's case at triage. No new row |
+| C-5 | `useMigratedTestDatabase` copies the database only when the file is absent | Reject | `fake.dataDir` is a fresh per-run folder from `prepareFakeRuntimes`, and IMP-15 confirms the fixture folders are removed. There is no stale database to reuse |
+
+### Review Scorecard (CRR-002)
+
+All 11 categories score 10 (categories 2 and 3 are N/A). Overall **10/10**, `Pass`. No findings, no Low. Category 4 (ownership) and category 11 (tests and readiness) were rechecked for the delta. The other categories carry forward from CRR-001: the merge left IR-001's code unchanged.
+
+### Follow-ups
+
+None added. FU-001–005 stand for the Project Task Manager's triage. FU-005 is reinforced by DR-001 (C-4).
+
+---
+
+## CRR-001: Implementation Review of IR-001 (superseded by CRR-002; evidence carried forward)
 
 ### Review Round Meta
 
