@@ -26,7 +26,9 @@ or an RPC refusal containing “Cannot change this thread's model provider”
 (even after “failed to load configuration: ”) requests session renewal.
 The same run continues on a fresh thread with one handover marker and
 the work journal. It does not retry the old key. Authentication and
-network failures remain errors.
+network failures remain errors. A thread begun on another
+[runtime account](agent_runtimes.md#runtime-accounts) is never resumed; the
+run is renewed the same way.
 
 ## Native Runtime Architecture
 
@@ -169,9 +171,10 @@ listed as local reference files.
 
 `CodexAppServerClientManager`
 (`src/runtime-management/codex/client/codex-app-server-client-manager.ts`) keeps
-one app-server **generation** per canonical workspace folder: one
-`CodexAppServerClient` and its process, shared by every Codex run in that folder
-(one lease each, `beginAcquire` then `acquire()`). The folder's slot holds only
+one app-server **generation** per account, sign-in revision and canonical
+workspace folder ([Runtime accounts](agent_runtimes.md#runtime-accounts)): one
+`CodexAppServerClient` and its process, shared by every Codex run with that key
+(one lease each, `beginAcquire` then `acquire()`). The slot holds only
 its starting or live generation. A generation leaves the slot (is retired) in
 three ways:
 

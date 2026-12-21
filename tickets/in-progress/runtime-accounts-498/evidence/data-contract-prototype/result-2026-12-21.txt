@@ -1,0 +1,66 @@
+┌─────────┬────────────────────┬────────────────┬──────────────┐
+│ (index) │ runtime            │ defaultAccount │ newAccount   │
+├─────────┼────────────────────┼────────────────┼──────────────┤
+│ 0       │ 'claude_agent_sdk' │ 'signed in'    │ 'signed out' │
+│ 1       │ 'codex_app_server' │ 'signed in'    │ 'signed out' │
+│ 2       │ 'grok_build'       │ 'signed in'    │ 'signed out' │
+│ 3       │ 'antigravity_cli'  │ 'signed in'    │ 'signed out' │
+└─────────┴────────────────────┴────────────────┴──────────────┘
+accounts.json while in use:
+{
+  "runtimes": {
+    "claude_agent_sdk": {
+      "activeAccountId": "301f1777-6f1f-4188-9b3e-0a4add7b7738",
+      "accounts": [
+        {
+          "id": "301f1777-6f1f-4188-9b3e-0a4add7b7738",
+          "label": "Second"
+        }
+      ]
+    }
+  }
+}
+{
+  runtime: 'claude_agent_sdk',
+  duplicateLabel: 'LABEL_REFUSED',
+  useSignedOut: 'NOT_SIGNED_IN',
+  envAfterUse: 'CLAUDE_CONFIG_DIR',
+  removeActive: 'ACTIVE',
+  envOnDefault: '(as today)',
+  removeDefault: 'DEFAULT_KEPT',
+  folderGone: true,
+  conversationsKept: true
+}
+{
+  runtime: 'codex_app_server',
+  duplicateLabel: 'LABEL_REFUSED',
+  useSignedOut: 'NOT_SIGNED_IN',
+  envAfterUse: 'CODEX_HOME',
+  removeActive: 'ACTIVE',
+  envOnDefault: '(as today)',
+  removeDefault: 'DEFAULT_KEPT',
+  folderGone: true,
+  conversationsKept: true
+}
+{
+  runtime: 'grok_build',
+  duplicateLabel: 'LABEL_REFUSED',
+  useSignedOut: 'NOT_SIGNED_IN',
+  envAfterUse: 'GROK_AUTH_PATH',
+  removeActive: 'ACTIVE',
+  envOnDefault: '(as today)',
+  removeDefault: 'DEFAULT_KEPT',
+  folderGone: true,
+  conversationsKept: true
+}
+{
+  runtime: 'antigravity_cli',
+  duplicateLabel: 'LABEL_REFUSED',
+  useSignedOut: 'NOT_SIGNED_IN',
+  envAfterUse: 'HOME,BASH_ENV',
+  removeActive: 'ACTIVE',
+  envOnDefault: '(as today)',
+  removeDefault: 'DEFAULT_KEPT',
+  folderGone: true,
+  conversationsKept: true
+}

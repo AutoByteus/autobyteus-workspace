@@ -853,7 +853,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   Authentication and network errors never trigger renewal.
 - **Session renewal:** continuing a run whose runtime session was lost, in a
   fresh session of the same agent runtime and model, through the steps of an
-  agent runtime switch: the earlier records are kept as a closed segment, the
+  agent runtime switch (a run whose conversation was begun on another account
+  of the runtime is renewed the same way): the earlier records are kept as a closed segment, the
   switch marker starts the new file and the hand-over notice goes with the input
   (`buildSessionRenewal` in code; a user's switch is `buildRuntimeSwitchBetween`).
   It happens at activation, for a standalone run, a Team or Org member and a

@@ -1,0 +1,23 @@
+Ubuntu 24.04 in the server image. The design uses only the lines "pty" on Linux; "isolated" is the macOS class.
+isolated child ignores HUP and TERM: before 3, forced in 1041 ms, left 0
+isolated detached (a browser): stays open
+isolated detached before: 3 after: 1
+isolated ignores HUP: before 2, asked in 31 ms, left 0
+isolated last line kept 21 of 40; long output complete 1 of 20
+isolated obeys: before 2, asked in 32 ms, left 0
+isolated program ends, child ignoring HUP and TERM stays: before 1, forced in 1032 ms, left 0
+isolated shell as today: true
+pty child ignores HUP and TERM: before 2, forced in 1048 ms, left 0
+pty detached (a browser): stays open
+pty detached before: 2 after: 1
+pty ignores HUP: before 1, asked in 26 ms, left 0
+pty instant program: kept 100 of 100; open files before 19, after 19
+pty last line kept 40 of 40; long output complete 20 of 20
+pty obeys: before 1, asked in 29 ms, left 0
+pty program ends, child ignoring HUP and TERM stays: before 1, forced in 1044 ms, left 0
+pty shell as today: true
+Raw node-pty 1.1.0, one program with 400 lines, before the fix:
+raw node-pty complete 12 of 30 255 ms [[253,"e 252 012345678901234567890123"],[339,"2345678901234567890123456789\r\n"],[381,"2345678901234567890123456789\r\n"],[289,"7890123456789\r\nline 288 012345"]]
+raw node-pty complete 11 of 30 273 ms [[163," 01234567890123456789012345678"],[243,"45678901234567890123456789\r\nli"],[243,"45678901234567890123456789\r\nli"],[254,"3 0123456789012345678901234567"]]
+slave held open: complete 30 of 30 1501 ms []
+macOS: raw node-pty complete 30 of 30 817 ms []

@@ -1,0 +1,12 @@
+## claude auth login | waiting for the user after 10 s: True
+  | Opening browser to sign in…
+  | If the browser didn't open, visit:
+  | https://claude.ai/oauth/authorize?<query hidden>
+  | Paste code here if prompted >
+  > browser opened by the program: https://claude.com/cai/oauth/authorize
+## agy login | waiting for the user after 10 s: True
+  | Opening your browser to sign in with Google...
+  | If the browser doesn't open automatically, visit:
+  |   https://accounts.google.com/o/oauth2/auth?<query hidden>
+  | Waiting for sign-in to complete...
+  > browser opened by the program: https://accounts.google.com/o/oauth2/auth

@@ -1,0 +1,16 @@
+--- /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/tickets/in-progress/runtime-accounts-498/evidence/application-move/case-body.ts	2026-12-21 18:56:05
++++ /tmp/arch11/s/case-body.ts	2026-12-21 19:04:18
+@@ -56,6 +56,13 @@
+     case "stop": expect(await call("terminate")).toBe("TERMINATED"); await pause(500); await sees("TERMINATED",[...T,"CLOSED:BINDING_ENDED"]); break;
+     case "crash": { const { AgentRunManager }=await import("./src/agent-execution/services/agent-run-manager.js"); const m=AgentRunManager.getInstance();
+       await use(added); await say(added); await m.terminateAgentRun(m.listActiveRuns()[0]!); await pause(2300); await sees("TERMINATED",[...repeat(2),"CLOSED:BINDING_ENDED"]); } break;
++    case "stopremove": for (const gap of [Number(process.env.GAP??0)]) { await use(added); if((await call("inspect")).status!=="ATTACHED") await call("reopen"); await say(added); await use("default");
++      const { AgentRunManager }=await import("./src/agent-execution/services/agent-run-manager.js"); let stop:any, removing:any;
++      if(gap>=0){ stop=call("terminate").catch(e=>String(e)); await pause(gap); removing=act("remove",added); } else { removing=act("remove",added); await pause(-gap); stop=call("terminate").catch(e=>String(e)); } const s=await stop, r=(await removing).code; await pause(2300);
++      const live=AgentRunManager.getInstance().listActiveRuns(); console.log("CASE stopremove",gap,JSON.stringify({s,r,live:live.length,status:(await call("inspect")).status})); expect(live).toEqual([]); expect(s).toBe("TERMINATED");
++      if(r===null) break; } break;
++    case "removetwice": { await use(added); await say(added); await use("default"); states.set("codex-resume-ms","1500"); const n=turns().length; const removing=act("remove",added); await pause(300); const said=call("say",{text:"during"});
++      expect((await removing).code).toBeNull(); await said; await until(()=>turns().length>n,"during turn",15000); expect(turns().at(-1)).toMatchObject({account:"default",threadId:turns()[0].threadId}); await pause(2300); await sees("ATTACHED",repeat(3)); } break;
+     default: throw new Error("case");
+   }
+ }, 90000);
