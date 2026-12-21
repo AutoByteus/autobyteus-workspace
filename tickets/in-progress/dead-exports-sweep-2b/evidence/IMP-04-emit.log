@@ -1,0 +1,142 @@
+# IMP-04 | ff1d4e7a52 | 2026-12-21T02:44:29Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# ts.transpileModule for all 25 files; unified diff and exact edit assertions
+# iso: env -i scratch HOME=/tmp/imp-145-2jxLahOk/home TMPDIR=/tmp/imp-145-2jxLahOk/temp private loopback only, Corepack offline
+ts.transpileModule 5.9.3, ESNext, ES2022, removeComments. Byte comparison against 7003bfef84.
+autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts 2399 -> 2385 bytes
+--- base
++++ current
+@@ -1,12 +1,12 @@
+ import { createAgentTeamAddress, isAgentTeamAddressAncestor, } from "../../agent-collaboration/domain/agent-team-address.js";
+ import { CollaborationHandoffCompiler } from "../../agent-collaboration/definition/collaboration-handoff-compiler.js";
+-export const teamSpaceAddressOf = (teamAddress, orgAddress) => {
++const teamSpaceAddressOf = (teamAddress, orgAddress) => {
+     if (!isAgentTeamAddressAncestor(teamAddress, orgAddress))
+         throw new Error(`'${orgAddress}' is not inside the Team at '${teamAddress}'.`);
+     return createAgentTeamAddress(orgAddress.slice(teamAddress.length).split("/").filter(Boolean));
+ };
+ const insideTeam = (teamAddress, address) => address === teamAddress || address.startsWith(`${teamAddress}/`);
+-export const orgLevelRules = (handoffs, teamAddresses) => handoffs.filter((handoff) => !teamAddresses.some((team) => insideTeam(team, handoff.from) && insideTeam(team, handoff.to)));
++const orgLevelRules = (handoffs, teamAddresses) => handoffs.filter((handoff) => !teamAddresses.some((team) => insideTeam(team, handoff.from) && insideTeam(team, handoff.to)));
+ export const planAgentOrgContainer = (input) => {
+     const units = input.topology.members.map((member) => {
+         const address = createAgentTeamAddress(member.absolutePath);
+autobyteus-server-ts/src/agent-org-execution/container/agent-org-unit-runs.ts 2461 -> 2461 bytes
+(identical)
+autobyteus-server-ts/src/agent-org-execution/container/org-container-directory.ts 14989 -> 14989 bytes
+(identical)
+autobyteus-server-ts/src/agent-org-execution/container/org-execution-tree-composition.ts 2921 -> 2914 bytes
+--- base
++++ current
+@@ -4,7 +4,7 @@
+     ...(withLeaving ? (tree.rootTeam.formerMembers ?? []).filter((member) => member.leaving)
+         .map((member) => Object.freeze({ ...member, address: space.toOrg(member.address), leaving: true })) : []),
+ ]);
+-export const orgAgentNodeOf = (address, metadata) => Object.freeze({
++const orgAgentNodeOf = (address, metadata) => Object.freeze({
+     address, agentDefinitionId: metadata.agentDefinitionId, role: null, description: null, agentRunId: metadata.runId,
+     platformAgentRunId: metadata.platformAgentRunId ?? null,
+     launchConfiguration: Object.freeze({ runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier,
+autobyteus-server-ts/src/agent-org-execution/container/org-unit-views.ts 5793 -> 5793 bytes
+(identical)
+autobyteus-server-ts/src/agent-org-execution/container/org-view-composition.ts 8943 -> 8943 bytes
+(identical)
+autobyteus-server-ts/src/agent-org-execution/domain/agent-org-container-file.ts 130 -> 130 bytes
+(identical)
+autobyteus-server-ts/src/agent-org-execution/membership/org-membership-change.ts 3458 -> 3458 bytes
+(identical)
+autobyteus-server-ts/src/agent-org-execution/membership/org-membership-planner.ts 2796 -> 2789 bytes
+--- base
++++ current
+@@ -6,7 +6,7 @@
+     allocateTeam: () => { throw new Error("Unit run IDs are allocated by their run services."); },
+     allocateOrg: () => { throw new Error("An Org that follows its definition keeps its run."); },
+ });
+-export const followsOrgDefinition = (file) => file.applicationBinding === null;
++const followsOrgDefinition = (file) => file.applicationBinding === null;
+ export class OrgMembershipPlanner {
+     dependencies;
+     warned = new Map();
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-execution-index.ts 8062 -> 8062 bytes
+(identical)
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts 2126 -> 1194 bytes
+--- base
++++ current
+@@ -1,5 +1,4 @@
+ import { buildInRunPlacements } from "../../agent-collaboration/collaborators/collaborator-root-port.js";
+-import { getCollaboratorAdmission } from "../../agent-collaboration/collaborators/collaborator-definition-catalog.js";
+ export const agentOrgCollaboratorPortFor = (tree) => {
+     const configured = [];
+     const addresses = new Set();
+@@ -20,26 +19,3 @@
+         addressesInUse: async () => addresses,
+     });
+ };
+-export class AgentOrgRunCollaborators {
+-    options;
+-    constructor(options) {
+-        this.options = options;
+-    }
+-    resolveMentions(definitions, viewer) {
+-        return this.admission.resolveMentions(this.port(), definitions, viewer);
+-    }
+-    listAvailable() { return this.admission.policy.listEligible(this.port()); }
+-    chooseOnSnapshot(input) {
+-        return this.admission.chooseOnSnapshot(input);
+-    }
+-    catalogChoiceTarget(address) {
+-        return this.admission.catalogChoiceTarget(this.port(), address);
+-    }
+-    catalogTaskSource(input) {
+-        return this.admission.catalogTaskSource(this.port(), input);
+-    }
+-    get admission() { return this.options.admission ?? getCollaboratorAdmission(); }
+-    port() {
+-        return agentOrgCollaboratorPortFor(this.options.getTree());
+-    }
+-}
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-config-mutator.ts 8102 -> 8102 bytes
+(identical)
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts 19244 -> 19244 bytes
+(identical)
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-planner.ts 3770 -> 3770 bytes
+(identical)
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts 14704 -> 14704 bytes
+(identical)
+autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts 1981 -> 1981 bytes
+(identical)
+autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts 154 -> 154 bytes
+(identical)
+autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts 1954 -> 1947 bytes
+--- base
++++ current
+@@ -38,4 +38,4 @@
+     }
+ }
+ const toolFailure = (message) => toAgentToolMcpToolResult({ content: [{ type: "text", text: message }], isError: true });
+-export const resolveExecutionAgentId = (session) => session.owner.collaborationIdentity?.agentRunId.trim() || session.owner.runId;
++const resolveExecutionAgentId = (session) => session.owner.collaborationIdentity?.agentRunId.trim() || session.owner.runId;
+autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts 679 -> 679 bytes
+(identical)
+autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts 6169 -> 6169 bytes
+(identical)
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts 5793 -> 5793 bytes
+(identical)
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts 3989 -> 3989 bytes
+(identical)
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-refusals.ts 2509 -> 2509 bytes
+(identical)
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts 3670 -> 3663 bytes
+--- base
++++ current
+@@ -9,7 +9,7 @@
+ export const RELAYED_PROVIDER_RELAY_IDS = Object.freeze([
+     "anthropic", "openai", "xai", "deepseek", "gemini", "kimi", "glm", "qwen", "mistral", "minimax",
+ ]);
+-export class ProviderRelaySettingsError extends Error {
++class ProviderRelaySettingsError extends Error {
+     constructor(message) {
+         super(`PROVIDER_RELAY_SETTINGS_INVALID: ${message}`);
+         this.name = "ProviderRelaySettingsError";
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts 5614 -> 5614 bytes
+(identical)
+PASS: 19 identical; five modules lose six export keywords only; one loses exactly AgentOrgRunCollaborators and the catalog import.

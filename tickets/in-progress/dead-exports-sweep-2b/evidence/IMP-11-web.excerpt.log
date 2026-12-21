@@ -1,0 +1,15 @@
+# IMP-11 | ff1d4e7a52 | 2026-12-21T02:48:30Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-web typecheck
+# iso: env -i scratch HOME=/tmp/imp-145-2jxLahOk/home TMPDIR=/tmp/imp-145-2jxLahOk/temp private loopback only, Corepack offline
+# Excerpt, full log: /tmp/imp-145-2jxLahOk/IMP-11.log
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+> pnpm -C ../autobyteus-server-ts prepare:source
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 75.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.1s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 42.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0

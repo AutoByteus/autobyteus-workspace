@@ -1,0 +1,63 @@
+# IMP-03 | ff1d4e7a52 | 2026-12-21T02:44:26Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# git diff 7003bfef84 HEAD; AC-001 git greps and code size
+# iso: env -i scratch HOME=/tmp/imp-145-2jxLahOk/home TMPDIR=/tmp/imp-145-2jxLahOk/temp private loopback only, Corepack offline
+PASS: non-ticket diff equals SD-00 byte for byte. Only 25 S/src files. No tests, baseline, rules or migration changes.
+25 files changed, 31 insertions(+), 84 deletions(-)
+Largest changed file: autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts 366 nonblank lines.
+Maximum lines added + removed for any file: 48
+git grep -nE across S/src (combined alternation), each of the 31: ^export (declare )?(const|function|class|type|interface|enum) <name>\b absent; ^(declare )?... once in original file:
+autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts:38 const teamSpaceAddressOf
+autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts:51 const orgLevelRules
+autobyteus-server-ts/src/agent-org-execution/container/agent-org-unit-runs.ts:12 type UnitCreationContext
+autobyteus-server-ts/src/agent-org-execution/container/org-container-directory.ts:26 type OrgContainerDirectoryFiles
+autobyteus-server-ts/src/agent-org-execution/container/org-execution-tree-composition.ts:31 const orgAgentNodeOf
+autobyteus-server-ts/src/agent-org-execution/container/org-unit-views.ts:15 type OrgUnitViewSources
+autobyteus-server-ts/src/agent-org-execution/container/org-view-composition.ts:16 type UnitAgentStatus
+autobyteus-server-ts/src/agent-org-execution/domain/agent-org-container-file.ts:7 type AgentOrgUnitKind
+autobyteus-server-ts/src/agent-org-execution/membership/org-membership-change.ts:15 type OrgMembershipPlan
+autobyteus-server-ts/src/agent-org-execution/membership/org-membership-planner.ts:17 const followsOrgDefinition
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-execution-index.ts:47 type AgentOrgMessagePlacement
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-config-mutator.ts:18 type AgentOrgRunSelectionTarget
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts:27 type AgentOrgRunManagerOptions
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts:38 type InactiveAgentOrgHistoryMutationResult
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-planner.ts:18 type AgentOrgRunIdentityAllocation
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts:30 type AgentOrgLaunchConfigurationInput
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts:38 type AgentOrgPlacementOverrideInput
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts:43 type CreateAgentOrgRunCommand
+autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts:14 type ResolveConfiguredMcpAgentToolSourcesInput
+autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts:9 type ConfiguredMcpAgentToolSourceDiagnosticCode
+autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts:64 const resolveExecutionAgentId
+autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts:11 type ProviderRelayActivityRecord
+autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts:29 type RelayedCallRequest
+autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts:41 type RelayedCallReply
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts:40 type ProviderRelayRoute
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts:49 type RelayedRuntimeStatus
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts:28 type RelayedProviderCall
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts:39 class ProviderRelaySettingsError
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts:7 type ProviderRelayStreamReaderKind
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts:10 type RelayCredentialSource
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts:75 type ProviderOriginMap
+git grep -nw -e RelayReplyMarker -e AgentOrgRunCollaborators -e ConfiguredMcpRegistryToolAdapterDeps -- S/src S/tests: no hits.
+The 9 imported names remain used elsewhere. src file counts excluding defining files and the affected Org file:
+RuntimeChoice 20
+DelegationWork 15
+MentionViewer 4
+CatalogTaskSource 4
+CollaboratorAdmission 11
+CollaboratorAdmissionResult 2
+CollaboratorMention 9
+AvailableCollaborator 8
+getCollaboratorAdmission 6
+Kept runtime uses:
+autobyteus-server-ts/src/agent-org-execution/container/live-agent-org-container.ts:121 collaboratorPort
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts:106 parseRelayedNodeSettings
+autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts:163 constructor
+autobyteus-server-ts/src/run-history/services/run-collaborator-port.ts:50 agentOrgCollaboratorPortFor
+All checks passed.
+# python3 -I /tmp/rank-dead.py autobyteus-server-ts (same tool as IMP-00); post-filter four folders
+  1746 /tmp/imp-145-2jxLahOk/after-all
+     2 /tmp/imp-145-2jxLahOk/after
+  1748 total
+TEST-ONLY src/credential-proxy/provider-relays/provider-relay-settings.ts parseRelayedNodeSettings
+TEST-ONLY src/credential-proxy/provider-relays/provider-relays.ts createProviderRelayTable
+PASS: only the two DEC-003 entries remain.
