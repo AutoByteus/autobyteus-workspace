@@ -2,12 +2,43 @@
 
 ## Current implementation and upstream basis
 
-**IR-006 · Rework complete · Independent source review required.** Node-local accounts are listed by the identity the vendor reports. Add and Sign in run the vendor's command in a reconnectable terminal under the runtime row. Switch changes the selection, not the current turn. On the next input an idle process on an older sign-in or another account is retired and restored. A failed-turn card looks up a name and a matching reset without storing an email with the turn.
+**IR-007 · Local Fix complete · Return for independent source review.** Node-local accounts are listed by the identity the vendor reports. Add and Sign in run the vendor's command in a reconnectable terminal under the runtime row. Switch changes the selection, not the current turn. On the next input an idle process on an older sign-in or another account is retired and restored. A failed-turn card looks up a name and a matching reset without storing an email with the turn.
 
 - Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498`, branch `codex/runtime-accounts-498`. Reviewed baseline IR-005 passed CRR-003 (`code-review-report.md`, `code-review-revision-record.md`). Subsequent API/E2E checkpoint 7c0fa0c126 predates the redesign. API-REV and DR: N/A; no downstream pass inferred.
 - Basis here: `requirements-doc.md` (user approved SR-010), `investigation-notes.md` through E-40, `solution-revision-record.md` SR-009–012, `design-spec.md` and `solution-handoff.md` SR-012. `design-review-report.md` / `architecture-review-revision-record.md`: ARCH-REV-007 returned AR-014–018; ARCH-REV-008 passed SR-011; ARCH-REV-009 passed SR-012 with AR-021 Low. User approval of the technical corrections follows the architecture pass rule. UI authority: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-accounts-redesign-498/ui-ux-spec.md` and its prototype, not the original 498 mockups.
-- `implementation-revision-record.md` IR-006. Review cumulative `4f85e08da4..4996fcd8b8`, especially merge e7372ed79c and redesign `e7372ed79c..4996fcd8b8`. Evidence fe9fc6b23e, IMP-17–20. No rebase, push, merge into personal or release.
+- `implementation-revision-record.md` IR-007. Current source f4c69cec85; focused rework delta `cab3b68065..f4c69cec85`, cumulative `4f85e08da4..f4c69cec85`. Earlier merge e7372ed79c and redesign `e7372ed79c..4996fcd8b8`; IR-006 evidence fe9fc6b23e, IMP-17–20. No rebase, push, merge into personal or release.
 - Classification **confirmed task_size=Large, architectural_risk=High**: four runtimes, process lifetime, concurrency, protected folders, data-loss guards, typed contracts, node access and UI. Code Review route; direct-route self-review N/A. No further design escalation.
+
+## IR-007 — CRR-004 local fix
+
+Trigger: Code Reviewer `code-review-report.md` and `code-review-revision-record.md`, round 4 full re-audit of IR-006, Fail / Local Fix. Basis SR-009–012, ARCH-REV-007–009, API-REV and DR N/A. No data transition, auth, terminal-session or new diagram/API changes. No base merge this round. Classification rechecked and unchanged.
+
+| Finding / scope | Correction in f4c69cec85 | Recheck |
+| --- | --- | --- |
+| CR-010 High / UC-006, 008, L-17 | `nameOfIdentity` formats both the failed and active name as email · organization when emails coincide. `TurnFailureSegment.vue` uses it in guidance as well as on the account line. Settings notes retain their separate approved parentheses. | Same-email North/South signed-out regression; IMP-22 |
+| CR-011 High / UC-001, 009, L-7 | `RuntimeAccountReadings` uses the latest result when present, otherwise checking on installed runtimes. Only missing runtimes or an explicit not-required answer show the dash. `AgentRuntimeStatusService` promotes a version-only pass if a user opens the page during it; the same generation guard and one version read serve both. Background checks alone start no sign-in reads. | Background → list → pending page check; page crossing a pending background check; prior results retained; install and direct-start fixtures; IMP-22 |
+| CR-012 Medium / AC-001–010 | Scope test and framework guard now name `resolveInputReadyAgentRun`. Readiness and platform lifecycle tests require runtime, default id, revision and builder. Host asserts `RuntimeAccountRunMover`. Default test environment is a typed identity transform, so imports after module reset do not require a singleton. The status fixture still resolves the real test instance at use. Restored the base peer report identity assertion. | All seven files in CRR-004 table included in IMP-21; no weakened match or test skip |
+| CR-013 Medium / ACP ownership | `AcpSessionLauncher` asks the launch profile's relay for `hasOwnSignIn` and its runtime kind; a relayed launch still has no local process account. No vendor-specific name or exception to the guard. | Unchanged ACP neutrality guard, launch and relay checks |
+| CR-014 Low / obsolete code | Restored `VaultName.vue` from 4f85e08da4; no runtime-rename reference or change of localization owner. | Zero base diff, KeyVault.spec.ts |
+
+### IR-007 test impact plan (before edits)
+
+CRR-004 Local Fix, CR-010–014, same Large/High. From TESTING.md and the catalog: conversation-view / settings / updates (same-email card and cold account checks), app-runtime / agent-runs / runtime-management / agent-tools / acp-runtime / others (scope, default environment, injection, launch ownership, guards, helpers). Search tests for nameOfIdentity, failure card, VaultName, checkInBackground, runtime-account-fixtures, beginAcquire, launcher and run resolution methods. Add card and pending-check regressions; update the seven changed-contract cases/files in the review, restore the base list assertion and retain the ACP neutrality check. Run the five named unit folders and architecture/others with isolated test data, plus affected web specs, type and structure checks and rendered controls. No base update. Earlier terminal, lifecycle, history and schema results remain applicable where not intersecting.
+
+Disposition: regression coverage added for CR-010/011. Updated the two installed-but-unread expectations and CR-012 contracts; removed the obsolete private-id fixture from the list-tool assertion. Unchanged guards and other tests in the named groups are Still Valid. No change to prior E2E ownership or live gates. Reused unaffected checks in IMP-17–20 and the prior review; no broad release or real-account runs.
+
+### IR-007 checks and frontend feedback
+
+IMP-21-contracts.txt and IMP-22-render.txt at 61d8d05638 contain commands, counts and log locations. Local macOS arm64 on 2026-12-21; Node 22.23.1 / pnpm 10.28.2, synthetic stand-ins, isolated server-test HOME. Counts overlap.
+
+| Check | Revision | Observed result |
+| --- | --- | --- |
+| IMP-21 red | cab3b68065; then new regression tests over unchanged source | Reproduced 12 stale cases and one ACP guard failure, wrong account separator, wrong uninitialized state and absent foreground reading when the background pass overlaps. |
+| IMP-21 focus and web | f4c69cec85 (before final comment) | All 162 server and 132 web tests passed. Includes both new high-priority cases, all seven CR-012 files, unmodified ACP guard and Key Vault. |
+| IMP-21 requested groups | f4c69cec85 | **1,236 passed; 1 failed** in `tests/unit/{application-platform,standalone-application-host,agent-tools,e2e-helpers,runtime-management}` and `tests/architecture/others`. The only failure is the existing `node-access-boundaries.test.ts:117` NAS-83–89 coverage gap identified on the base in CRR-004. No guard disabled or changed for this gap. FU-006 (build-release, unrelated) was outside these groups. |
+| IMP-21 extra consumers, types, boundaries | f4c69cec85 | 157/157 shared ACP, relay, catalog, availability and resolver tests passed. Package typecheck scripts passed, zero production errors, same server/web test baselines 773/85. Web and localization guards, literal audit, catalog and integrated cycles passed. Zero new pairs and the same four dispositions as IMP-19. No production file crosses 500 nonempty lines. |
+
+IMP-22-render.txt and four PNGs: Nuxt dev on loopback with real row, Accounts cell and card, manager column rules and synthetic actions and responses. Inspected English and Simplified Chinese at 1280 × 960 and 390 × 844. Confirmed North and South remain visually distinct on the signed-out card, the pending account shows Checking instead of a dash, and known lines retain Switch while updates are checked. Pressed Switch and saw the working note. No browser errors or horizontal overflow. This preview did not use a provider or a real node. The restored vault component is covered by the settings spec, not a separate live vault interaction.
 
 ## Base integration and ownership
 
@@ -64,7 +95,7 @@ Used the approved redesign's row and account cell, manager container columns, ad
 
 ## Independent coverage still required
 
-- Code review first. CRR-003 passed IR-005 only. The new design replaces earlier label and auth assumptions, including the old UI reference and the old copy mapping.
+- Code review first. CRR-003 passed IR-005 only; CRR-004 returned IR-006 for this local fix. The new design replaces earlier label and auth assumptions, including the old UI reference and the old copy mapping.
 - API/E2E must update the pre-redesign checkpoint (notably `tests/e2e/helpers/agent-runtimes-e2e-harness.ts`, `runtime/runtime-management/{runtime-accounts-graphql,agent-runtimes-graphql,agent-runtimes-sign-in-before-check}.e2e.test.ts` and the web Settings probe). Replace old rename/usage, old action shape and command-hint scenarios; independently verify AC-001–016 with isolated programs. Include node-gated WS reconnect/input/resize, Linux drain and surviving browser, stale/late reads, switch under work, replay and opaque-id privacy, removal, history retention and pending cleanup. No broad suite or API/E2E sign-off here.
 - The vendor programs themselves and a second real account were not exercised. DEC-009, ASM-001/002 remain the user's checks together with API/E2E, after automation and only with the user ready. Antigravity multi-account remains disabled outside macOS (ASM-003). Use prior design evidence E-40 for the throwaway Linux prototype, not as production execution evidence. Return any vendor incompatibility to Solution Designer. No release authorization.
 
