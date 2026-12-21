@@ -1,0 +1,11 @@
+IMP-14 Mon Dec 21 04:15:35 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 7a5dadc997
+pnpm -C autobyteus-web codegen:check
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-14
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 414ms
+[SUCCESS] Generate
+[SUCCESS] Generate to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.1T1TKrL4PY/codegen-local-HyDhzx/graphql.ts
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.
+exit=0

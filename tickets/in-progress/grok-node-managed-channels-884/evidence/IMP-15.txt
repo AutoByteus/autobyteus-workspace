@@ -1,0 +1,12 @@
+IMP-15 Mon Dec 21 04:16:43 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.1 7a5dadc997
+node /tmp/imp884-grok/preview.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/node_modules/.pnpm/@vitejs+plugin-vue@6.0.10_vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yam_bb82d4093af5dff50252d61c12de2158/node_modules/@vitejs/plugin-vue/dist/index.mjs
+autobyteus-web; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-15
+Frontend implementation preview, not a connected app. Real Vue components; synthetic node/account and actions, no network.
+Tailwind setup in IMP-15a. Chrome via playwright-core; two screenshots in this folder show the contact labels, Switch focus and post-Switch state.
+
+en remoteDesktop 1080 Agent runtimes: the npm registry, nodejs.org, Antigravity's installer, xAI (Grok) Switch to 2.0.25
+Busy refused; Enter switched to Up to date on the unified channel no Switch or overflow; toggled off and back on.
+zh-CN own 442 智能体运行时：npm 仓库、nodejs.org、Antigravity 安装程序、xAI（Grok） 切换到 2.0.25
+Busy refused; Enter switched to 已是 unified 渠道的最新版本 no Switch or overflow; toggled off and back on.
+exit=0

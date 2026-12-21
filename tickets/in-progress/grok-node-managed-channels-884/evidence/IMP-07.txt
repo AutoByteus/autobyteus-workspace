@@ -1,0 +1,11 @@
+IMP-07 Mon Dec 21 04:07:54 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 25b1af6a81
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-07
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts (12 tests) 15374ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts (13 tests) 722ms
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Duration  17.15s (transform 226ms, setup 194ms, import 205ms, tests 16.10s, environment 0ms)
+exit=0

@@ -1,0 +1,15 @@
+IMP-10 Mon Dec 21 04:09:59 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 aed133d8bb
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts tests/unit/agent-execution/backends/grok/grok-build-session-profile.test.ts tests/unit/agent-execution/backends/acp/acp-turn-prompts.test.ts tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts tests/unit/agent-execution/backends/acp/acp-session-update-converter.test.ts
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-10
+
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts (11 tests) 784ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts (22 tests) 1125ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-session-update-converter.test.ts (16 tests) 6ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-session-profile.test.ts (10 tests) 7ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-turn-prompts.test.ts (8 tests) 3ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts (18 tests) 5ms
+ Test Files  6 passed (6)
+      Tests  85 passed (85)
+   Duration  7.06s (transform 1.73s, setup 288ms, import 3.93s, tests 1.93s, environment 0ms)
+exit=0
