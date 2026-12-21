@@ -2,24 +2,25 @@
 
 ## Solution And Approval Basis
 
-- Requirements: requirements-doc.md, **Approved** SR-001 (UC-001–002, REQ-001–004, AC-001–005). Task autobyteus-144.
-- Evidence: investigation-notes.md E1–E10. Design: SR-002, 2026-12-21 UTC, Solution Designer.
+- Requirements: requirements-doc.md, **Approved** SR-001, revised SR-003 (UC-001–002, REQ-001–005, AC-001–005). Task autobyteus-144.
+- Evidence: investigation-notes.md E1–E11. Design: SR-002, revised SR-003 (ARCH-REV-001 AR-001–003), 2026-12-21 UTC, Solution Designer.
 - Authorities: `DESIGN.md`, `TESTING.md` (Rule 12: "a failure that only a slow machine causes is the test's to fix"), ticket-scope.md.
 
 ## Current-State Read
 
 - 27 architecture cases read a whole source root synchronously (E4).
-- 23 of them run under vitest's 5 s default.
-- The other 4 carry three local forms of the same idea (E3):
+- 21 of them run under vitest's 5 s default.
+- The other 6 carry four local forms of the same idea (E3):
   - APC `WHOLE_SOURCE_SCAN_TIMEOUT_MS = 30_000` (on 3 cases);
-  - AFB bare `30_000` and bare `15_000`;
+  - AFB bare `30_000` (:1736, with a comment whose fact is wrong) and bare `15_000` (:2818);
   - tracked-imports `REPOSITORY_SCAN_TIMEOUT_MS = 60_000`.
+- Two of the touched files hold 30 declarations nothing calls, 386 lines: 22 in APC and 8 in AFB. Their last callers went in `37d05c7f71` (E11).
 - At normal load the slowest case is already at 4.8 s (E6). A loaded round has run one at 18 s (E1).
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- **task_size: Small.** 10 test files, 44+/35− (`evidence/SD-00-trial.diff`), plus the helper comment wording below.
-- **architectural_risk: Low.** Tests only. One new test helper constant. No case body or assertion changes.
+- **task_size: Small.** 10 test files: 44+/35− for the bounds (`evidence/SD-00-trial.diff`), the helper comment wording below, the AFB :1735 comment (−1), and 386− of uncalled declarations in 2 of those files (`evidence/AR-01-dead-declarations.diff`).
+- **architectural_risk: Low.** Tests only. One new test helper constant. No case body changes and no assertion that runs changes; the removed code is called by nothing.
 - **Route:** Small/Low matches the direct rule. The user's standing rule requires the Architecture Reviewer first, then an independent code review.
 
 ## Intended Change
@@ -50,7 +51,7 @@ import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeou
 | File (`tests/architecture/others/`) | Case lines | Bound on base | Slowest M2 / M3 | Other change |
 | --- | --- | --- | --- | --- |
 | `agent-provider-composition-boundaries.test.ts` | 457, 507, 520, 532, 551, 569, 584, 635, 680, 705 | 569/584/635: `WHOLE_SOURCE_SCAN_TIMEOUT_MS` (30 s); others none | 4,345 / 4,811 (:569); fastest :507 119 / 132 | Remove the local `WHOLE_SOURCE_SCAN_TIMEOUT_MS` and its two comment lines. Leave no double blank line. |
-| `application-framework-boundaries.test.ts` | 1716 (AFB-001–005), 1736, 2573, 2762, 2818, 2854 | 1736: `30_000`; 2818: `15_000`; others none | 2,803 / 3,147 (:1736); :1716 1,896 / 2,167 | — |
+| `application-framework-boundaries.test.ts` | 1716 (AFB-001–005), 1736, 2573, 2762, 2818, 2854 | 1736: `30_000`; 2818: `15_000`; others none | 2,803 / 3,147 (:1736); :1716 1,896 / 2,167 | Remove the comment line above :1736 (base :1735, "Scans the whole source tree: well under a second alone…"); the helper's comment now carries the reason. |
 | `application-computers-dependency-rules.test.ts` | 45, 52, 59 | none | 319 / 185 | — |
 | `app-data-migration-boundaries.test.ts` | 117, 121 | none | 1,346 / 1,340 (:117) | — |
 | `node-access-boundaries.test.ts` | 74, 90 | none | 857 / 960 (:90, NAS-80, fails on its assertion) | — |
@@ -61,7 +62,13 @@ import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeou
 
    Per-case numbers for all 86 cases are in `evidence/SD-02-durations.md`. They do not decide which cases get the bound; the kind of work does. A case that walks a whole root but filters early (APC :507, the application-computers cases, 106–319 ms) does the same growing traversal and gets the same bound, so a new case of that kind has one rule to follow.
 
-3. **Unchanged** (E4):
+3. **Remove the uncalled declarations** of the two touched files that hold them (E11; requirements REQ-005), each with its leading comment. `evidence/AR-01-dead-declarations.diff` (386−) removes exactly these and applies on top of SD-00.
+   - `agent-provider-composition-boundaries.test.ts`, 22: `AGENT_MANAGER_TESTS`, `AGENT_RUN_TESTS`, `ROOT_TEAM_RUN_TESTS`, `AGENT_RUN_SERVICE_TESTS`, `MIXED_MANAGER_TESTS`, `MIXED_BACKEND_FACTORY_TESTS`, `MIXED_HANDLE_TESTS`, `AGENT_TEAM_MANAGER_CONSTRUCTION_TESTS`, `AGENT_TEAM_MANAGER_INITIALIZATION_TESTS`, `requiredTeamBackendFactoryInitializer`, `agentTeamManagerOccurrences`, `validateSyntheticDeactivator`, `validateSyntheticFactoryOptions`, `validateSyntheticTeamManagerOptions`, `validateSyntheticAgentManagerOptions`, `AGENT_MANAGER_FIELDS`, `AGENT_TEAM_MANAGER_FIELDS`, `hasExplicitObjectProperties`, `requiredDeactivatorInitializer`, `requiredFactoryCallbackInitializer`, `isExplicitFactoryCallback`, `agentTeamManagerOccurrencesFromSource`.
+   - `application-framework-boundaries.test.ts`, 8: `sr013NewOccurrences`, `sr013BuilderCalls`, `sr013OccurrencePaths`, `sr013RequiredObjectProperty`, `Sr013AstOccurrence`, `sr013SourceFiles`, `sr013RelativePath`, `sr013UnwrapExpression`.
+   - Imports that only these used go too, if `tsc --noUnusedLocals` shows any after the removal. The architecture review found none beyond the list.
+   - Leave no double blank line. With both diffs applied, AFB has one (the fixed-point removal); APC has none.
+
+4. **Unchanged** (E4):
    - subfolder walks (AFB :2383, :2900, :2915, :2927, :2937; projects-boundaries; user-file-replies; agent-tool-result-boundaries; application-agent-addressing-boundaries; node-access :52, :62; e2e-node-credential-paths);
    - the fixture-repository case AFB :2285 (`30_000`, 51 ms);
    - web-generated-graphql-current (`180_000`, codegen spawn);
@@ -69,8 +76,8 @@ import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeou
 
 ## Change Scope (Mandatory)
 
-- `autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts` (new) and the 9 files above. Nothing else.
-- Out: production code, vitest config, any case body or assertion, rule files.
+- `autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts` (new) and the 9 files above: bounds, imports, the removed constants and comment, and in APC and AFB the 30 uncalled declarations. Nothing else.
+- Out: production code, vitest config, any case body or assertion that runs, rule files.
 
 ## Use Cases And Production Paths (Mandatory)
 
@@ -87,8 +94,9 @@ import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeou
 
 ## Ownership Overlap Check · Reuse Check · Dependency Rules
 
-- `tests/helpers/` already holds shared test helpers imported by architecture tests the same way. No new folder.
-- No other constant for this purpose exists (`grep TIMEOUT_MS tests/` showed only the two local ones being removed).
+- `tests/helpers/` is the server's folder of shared test helpers (unit, integration and e2e tests import from it). No architecture test imports from it on base; these 9 are the first. No new folder.
+- Nearest neighbour: `tests/helpers/os-latency-under-load.ts`. It owns wait limits for latency that belongs to the operating system (file events, folder watchers closing) and says only tests that wait for such latency use them. A whole-tree scan is CPU-bound work of the test itself, and its limit is measured on a different basis, so it is a separate owner in its own file rather than a fifth constant there.
+- No other constant for this purpose exists (`grep TIMEOUT_MS tests/architecture` showed only the two local ones being removed).
 - The helper imports nothing.
 
 ## Interface Boundary Mapping / Check · Empty Indirection Check · Folder Boundary Check
@@ -97,7 +105,8 @@ import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeou
 
 ## Legacy Removal Policy / Removal Plan (Mandatory)
 
-- The two local constants and the two bare numbers are removed in this change, not kept beside the new one.
+- The two local constants and the two bare numbers are removed in this change, not kept beside the new one, and so are the comments that explained them.
+- Whole-file check of the 10 touched files: the 30 uncalled declarations in APC and AFB are removed (step 3). The other 8 files have none, and no file has a write-only property (E11).
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
@@ -106,8 +115,9 @@ import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeou
 ## Change / Refactor Sequence
 
 1. Add the helper file with the exact text in step 1.
-2. Apply the bounds and imports. `git apply tickets/in-progress/architecture-scan-bounds/evidence/SD-00-trial.diff` produces exactly this. Afterwards, replace the helper's doc comment with the step 1 text: the trial's comment omits the autobyteus-137 fact.
-3. Checks (AC-001–AC-005), one heavy run at a time.
+2. Apply the bounds and imports. `git apply tickets/in-progress/architecture-scan-bounds/evidence/SD-00-trial.diff` produces exactly this. Afterwards, replace the helper's doc comment with the step 1 text: the trial's comment omits the autobyteus-137 fact. Remove the AFB :1735 comment line.
+3. Remove the uncalled declarations: `git apply tickets/in-progress/architecture-scan-bounds/evidence/AR-01-dead-declarations.diff` (verified to apply after step 2). Then tidy the blank lines, and run `tsc --noUnusedLocals` on the two files to confirm nothing more became unused.
+4. Checks (AC-001–AC-005), one heavy run at a time.
 
 ## DESIGN.md Rule 12 Obligations
 
@@ -117,16 +127,16 @@ import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeou
 
 - **A bound does not make the suite faster.** About 60 s of the architecture suite alone is repeated per-case parsing (E8). Recorded as FU-001, not urgent.
 - **A real hang** in a whole-tree case now takes up to 60 s to fail instead of 5 s. Accepted: a hang is rare, and a false timeout costs a full re-check each round.
-- **The classification is by code reading** (SD-01), confirmed by M6/M7: with a 1 s default, only bound cases exceed it.
+- **The classification is by code reading** (SD-01). It is confirmed by the review's files-read probe (AR-02) and by M6: with a 1 s default, only bound cases exceed it.
 
 ## Design Walk (Mandatory)
 
-- UC-001: in M7 (base at 1 s), 6 whole-tree cases time out; in M6 (trial at 1 s), none do. In M5 (trial, full run at normal load), only the 8 known failures.
+- UC-001: in M6 (trial at 1 s) no case times out. In M5 (trial, full run at normal load) only the 8 known failures occur. On base at 1 s the count of timeouts depends on the run (6 in M7; 0 and 1 in the review's runs), so it is contrast only.
 - UC-002: after the change, the AC-001 grep shows one name for this bound across `tests/architecture`.
 
 ## Guidance For Implementation
 
-- From `autobyteus-server-ts`: `pnpm exec prisma generate && pnpm prepare:shared` (done in this worktree), then `node ./scripts/typecheck.mjs`. Baseline: production 0; tests 845 in 274.
+- From `autobyteus-server-ts`: `pnpm exec prisma generate && pnpm prepare:shared` (done in this worktree), then `node ./scripts/typecheck.mjs`. Baseline: production 0; tests 845 in 274 on base. After the removal, expect 840 in 272: the 5 errors that go were inside the dead code, and the remaining set is otherwise identical.
 - AC-002: `pnpm exec vitest run tests/architecture --testTimeout=1000 --maxWorkers=1`. `web-generated-graphql-current` spawns `pnpm`, so put `pnpm` on `PATH` (here `PATH=/tmp/pnpmbin:$PATH`).
 - AC-003: `pnpm test:unit` alone, about 20 minutes. Check `uptime` first.
 - vitest's JSON reporter hides the timeout message: read the default reporter's output.

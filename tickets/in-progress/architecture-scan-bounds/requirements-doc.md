@@ -2,9 +2,9 @@
 
 ## Document Status
 
-- Status: **Approved** (SR-001, 2026-12-21). The Solution Designer approved it within the Task's direction: the Task names the fix (a named per-case bound) and leaves the choice between a bound and a shared scan to the team. No user decision is needed.
+- Status: **Approved** (SR-001, 2026-12-21; revised SR-003, 2026-12-21: the removal of uncalled declarations in the two touched files that hold them, ARCH-REV-001 AR-001/AR-002, approved by the Solution Designer within the user's standing direction that unused code is removed and a touched file is checked as a whole file). The Solution Designer approved it within the Task's direction: the Task names the fix (a named per-case bound) and leaves the choice between a bound and a shared scan to the team. No user decision is needed.
 - Task **autobyteus-144**: standalone, not part of autobyteus-98. Requested by /project_task_manager. Base origin/personal `2e9eb4e7d2`.
-- Evidence: investigation-notes.md E1–E10.
+- Evidence: investigation-notes.md E1–E11.
 
 ## Problem And Desired Outcome
 
@@ -30,7 +30,11 @@
 - A new test helper `autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts` exporting `WHOLE_TREE_SCAN_TIMEOUT_MS = 60_000` with its measurement comment.
 - The 27 whole-tree cases in 9 files under `autobyteus-server-ts/tests/architecture/others/` get that constant as the third argument of `it()`. The cases are listed in design-spec.md.
 - The two local constants it replaces are removed with their comments: `WHOLE_SOURCE_SCAN_TIMEOUT_MS` in agent-provider-composition-boundaries and `REPOSITORY_SCAN_TIMEOUT_MS` in tracked-imports.
-- The two bare numbers on whole-tree cases are replaced: AFB :1736 `30_000` and AFB :2818 `15_000`.
+- The two bare numbers on whole-tree cases are replaced: AFB :1736 `30_000` and AFB :2818 `15_000`. The comment above AFB :1736 that explains its bare bound (base :1735, "Scans the whole source tree: well under a second alone…", whose fact is wrong: 2–2.8 s) is removed with it.
+- Whole-file dead-code check of the touched files (E11): the 30 declarations that nothing calls are removed with their leading comments.
+  - `agent-provider-composition-boundaries.test.ts` (22): `AGENT_MANAGER_TESTS`, `AGENT_RUN_TESTS`, `ROOT_TEAM_RUN_TESTS`, `AGENT_RUN_SERVICE_TESTS`, `MIXED_MANAGER_TESTS`, `MIXED_BACKEND_FACTORY_TESTS`, `MIXED_HANDLE_TESTS`, `AGENT_TEAM_MANAGER_CONSTRUCTION_TESTS`, `AGENT_TEAM_MANAGER_INITIALIZATION_TESTS`, `requiredTeamBackendFactoryInitializer`, `agentTeamManagerOccurrences`, `validateSyntheticDeactivator`, `validateSyntheticFactoryOptions`, `validateSyntheticTeamManagerOptions`, `validateSyntheticAgentManagerOptions`; then, unused once those go, `AGENT_MANAGER_FIELDS`, `AGENT_TEAM_MANAGER_FIELDS`, `hasExplicitObjectProperties`, `requiredDeactivatorInitializer`, `requiredFactoryCallbackInitializer`, `isExplicitFactoryCallback`, `agentTeamManagerOccurrencesFromSource`.
+  - `application-framework-boundaries.test.ts` (8): `sr013NewOccurrences`, `sr013BuilderCalls`, `sr013OccurrencePaths`, `sr013RequiredObjectProperty`; then `Sr013AstOccurrence`, `sr013SourceFiles`, `sr013RelativePath`, `sr013UnwrapExpression`.
+  - The other 8 touched files have none.
 
 ### Out Of Scope
 
@@ -64,14 +68,15 @@
 | REQ-001 | UC-001, UC-002 | One exported constant, `WHOLE_TREE_SCAN_TIMEOUT_MS = 60_000`, in `tests/helpers/whole-tree-scan-timeout.ts`. Its doc comment says what work it bounds, why the bound belongs to the work and is not a timing assertion, and the measurement behind it. | E3, E7 |
 | REQ-002 | UC-001 | Each of the 27 whole-tree cases (E4) passes that constant as its per-case timeout. Every other case keeps its bound or the default. | E4 |
 | REQ-003 | UC-002 | No other per-case bound for whole-tree scans remains in `tests/architecture/`: no local constant and no bare number. | E3 |
-| REQ-004 | UC-001 | No assertion, case body, skip or filter changes. The diff holds only the import lines, the third arguments and the removed constants with their comments. | Task constraint |
+| REQ-004 | UC-001 | No assertion that runs, case body, skip or filter changes. The diff holds only the import lines, the third arguments, the removed constants and the AFB :1735 comment, and the removed uncalled declarations of REQ-005. | Task constraint |
+| REQ-005 | — | The 30 declarations nothing calls in the two touched files (In Scope) are removed. The 3 `expect` calls inside `sr013RequiredObjectProperty` go with it; no case calls it, so no assertion that runs is removed. | E11; user's standing direction |
 
 ## Acceptance Criteria
 
 | ID | Requirement | Check |
 | --- | --- | --- |
 | AC-001 | REQ-001–003 | Run `grep -rn "TIMEOUT_MS\|}, [0-9_]\+);" tests/architecture` from `autobyteus-server-ts`. It should show exactly: 27 `}, WHOLE_TREE_SCAN_TIMEOUT_MS);` lines on the listed cases, plus the 9 import lines; `server-package-contents` `120_000`; `web-generated-graphql-current` `180_000`; and the fixture case AFB :2285 `30_000`. |
-| AC-002 | REQ-002 | Run the architecture suite alone with `--testTimeout=1000`. The only failure is NAS-80, so every case slower than 1 s has a bound. The same run on base times out 6 cases (E9). |
+| AC-002 | REQ-002 | Run the architecture suite alone with `--testTimeout=1000`. The only failure is NAS-80, so every case slower than 1 s has a bound. (For contrast only, not part of the check: on base the count of timeouts depends on the run: 6 in M7, 0 and 1 in the architecture review's two runs, E9.) |
 | AC-003 | REQ-002 | The full `test:unit` on the host's normal load, run alone: the only failures are the 8 known ones (827 B and C), with no timeout. |
-| AC-004 | REQ-004 | `git diff` of `tests/architecture` changes only import, bound and removed-constant lines. Typecheck is at baseline (production 0; tests 845 in 274). |
+| AC-004 | REQ-004, REQ-005 | `git diff` of `tests/architecture` changes only import, bound, removed-constant and removed-comment lines, and removes exactly the 30 listed declarations. Typecheck: production 0; tests 840 in 272. The 5 errors that go were all inside the removed code; the remaining set is identical to base's 845 in 274. APC and AFB pass. |
 | AC-005 | — | TESTING.md and every other rule file are unchanged. |
