@@ -25,6 +25,7 @@ import {
   createGraphqlClient, fakeRuntimeState, installVendorSourceStub, isProcessAlive, type AgentRuntimeRow,
 } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 
 // The fakes and the overrides exist before any server module loads (the Antigravity command is read at load).
@@ -51,6 +52,7 @@ const GROK = "grok_build";
 describe("Sign in before any runtime check (real studio server, scripted runtime CLIs)", () => {
   const states = fakeRuntimeState(fake.stateDir);
   let fastify: FastifyInstance;
+  let closeKeys: (() => Promise<void>) | undefined;
   let sources: ReturnType<typeof installVendorSourceStub>;
   let client: ReturnType<typeof createGraphqlClient>;
 
@@ -73,6 +75,8 @@ describe("Sign in before any runtime check (real studio server, scripted runtime
       "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\nENABLE_UPDATE_CHECKS=false\n");
     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
     if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
+    // Even a version-only row reads the node's auth choice. Open this fixture's empty vault as startup would.
+    closeKeys = await openFixtureKeyrings();
     sources = installVendorSourceStub();
     const started = await startStudioE2eRuntimeServer("127.0.0.1");
     fastify = started.fastify;
@@ -81,6 +85,7 @@ describe("Sign in before any runtime check (real studio server, scripted runtime
 
   afterAll(async () => {
     await fastify?.close();
+    await closeKeys?.();
     sources?.restore();
     await fake.dispose();
   }, 60_000);

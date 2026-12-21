@@ -33,6 +33,7 @@ import {
   type AgentRuntimeRow,
 } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 
 const SHORT_OPERATION_TIMEOUT_MS = 6_000;
@@ -77,6 +78,7 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
   const states = fakeRuntimeState(fake.stateDir);
   const captured: string[] = [];
   let fastify: FastifyInstance;
+  let closeKeys: (() => Promise<void>) | undefined;
   let sources: ReturnType<typeof installVendorSourceStub>;
   let client: ReturnType<typeof createGraphqlClient>;
   let restoreStreams: () => void;
@@ -111,6 +113,8 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
     if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
     initializeRuntimeLoggerBootstrap({ logsDir: path.join(fake.dataDir, "logs"), loggingConfig: LOGGING });
+    // Even a version-only row reads the node's auth choice. Open this fixture's empty vault as startup would.
+    closeKeys = await openFixtureKeyrings();
     sources = installVendorSourceStub();
     sources.answers.claude = { status: 503, body: "Service Unavailable" };
     const started = await startStudioE2eRuntimeServer("127.0.0.1", { loggingConfig: LOGGING });
@@ -120,6 +124,7 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
 
   afterAll(async () => {
     if (!closed) await fastify?.close();
+    await closeKeys?.();
     sources?.restore();
     restoreStreams?.();
     await fake.dispose();
