@@ -30,3 +30,5 @@ An approved-ready UI/UX spec and a runnable reference of the Account choice and 
 ## Product design
 
 Approved by the Solution Designer for the founder, 2026-12-21, no corrections. Merged in the design repository at f367a71c. Spec: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`. Take only what that spec describes; the reference also holds unshipped parts of 498.
+
+Wording correction by the founder, 2026-12-21 ("This is nice, much better now … remove the instead"): the action reads **Use API key** / **Use sign-in**. Sent to the Product Team; this wording wins over f367a71c.
