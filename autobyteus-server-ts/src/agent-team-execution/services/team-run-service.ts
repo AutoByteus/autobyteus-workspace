@@ -10,7 +10,6 @@ import type { RemoteInboundQuery, StoredRemoteLinkCheck } from "../../agent-coll
 import type { DelegatedFrom } from "../../run-history/store/agent-run-metadata-types.js";
 import { AgentRunIdentityAllocator } from "../../agent-execution/services/agent-run-identity-allocator.js";
 import { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
-import { appConfigProvider } from "../../config/app-config-provider.js";
 import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
 import {
   RunOwnedByApplicationError,

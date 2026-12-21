@@ -54,7 +54,7 @@ export const runModelConfigEditability = (input: {
 });
 
 /**
- * A Team run's model settings are editable live or stopped (autobyteus-729 REQ-001); not when archived or not found. A
+ * A Team run's model settings are editable live or stopped (autobyteus-729 REQ-006); not when archived or not found. A
  * live application's Team is locked by its Studio wrapper (`StudioRunModelConfigService`), not here.
  */
 export const teamRunModelConfigEditability = (input: { archived: boolean; available: boolean }): RunModelConfigEditability =>

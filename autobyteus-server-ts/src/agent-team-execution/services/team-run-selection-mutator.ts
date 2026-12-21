@@ -102,7 +102,7 @@ export const applyTeamRunSelectionPatches = (
   const defaultChanged = !isDeepStrictEqual(defaultLaunch, root.defaultLaunchConfiguration);
   // Where an unpatched member's launch came from (CR-461-089): a member with no source of its own showed the Team's, so it
   // keeps that one as its own when the Team's changes. Who follows a Team change is the web's Team draft, which patches
-  // every following member (autobyteus-729 REQ-010); a member this Save does not patch keeps its launch.
+  // every following member (autobyteus-729 REQ-009); a member this Save does not patch keeps its launch.
   const members = defaultChanged && defaultLaunchSource
     ? root.members.map((member) => member.launchSource ? member : { ...member, launchSource: defaultLaunchSource })
     : root.members;

@@ -972,3 +972,33 @@ it('cancels a pending confirmation on restart, preserves edits and locks only ch
   feed.statuses['member-run'] = 'offline'
   expect(store.canSave).toBe(true)
 })
+
+it('distinguishes a member Reset from a manual undo and a Team-wide edit on restart', async () => {
+  setActivePinia(createPinia())
+  const store = useExistingRunConfigStore()
+  const { useRunStatusStore } = await import('~/stores/runStatusStore')
+  const { teamScopeAccess } = await import('~/utils/runSettings/teamScopeEditable')
+  const feed = useRunStatusStore()
+  store.syncTeamCanonical(teamPayload({ isActive: true }) as never)
+  const read = () => {
+    if (store.draft?.kind !== 'team') throw new Error('Expected Team')
+    return store.draft
+  }
+  const lock = () => teamScopeAccess(read(), '/member').lock
+  const saved = read().planner.scopesByAddress['/member']!.originalSelection
+  feed.statuses['member-run'] = 'offline'
+  store.resetMember('/member', { field: 'model' }, { schemaFor: () => null })
+  expect(store.dirty).toBe(true)
+  feed.statuses['member-run'] = 'idle'
+  expect(lock()).toBe('member_started')
+  feed.statuses['member-run'] = 'offline'
+  store.updateTeamScopeModelConfig('/member', saved)
+  expect(store.dirty).toBe(false)
+  feed.statuses['member-run'] = 'idle'
+  expect(lock()).toBe('member_running')
+  store.syncTeamCanonical(teamPayload() as never)
+  store.updateTeamScopeModelConfig('/', { ...saved, llmModelIdentifier: 'new' })
+  store.applyCachedTeamLifecycle(teamPayload({ isActive: true }) as never)
+  expect(lock()).toBe('member_running')
+  expect(teamScopeAccess(read(), '/').lock).toBe('team_started')
+})

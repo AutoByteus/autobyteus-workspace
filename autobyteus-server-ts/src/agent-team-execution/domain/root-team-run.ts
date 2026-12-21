@@ -19,7 +19,7 @@ import { teamLeafAgentStatusSnapshots } from "./team-leaf-agent-statuses.js";
 import { memberMemoryDirOf } from "./team-member-memory-dirs.js";
 import { createTeamRootExecutionIdentity, type CollaborationMemberExecutionIdentity, type RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { TeamMemberExecutionCommand } from "./team-member-execution-command.js";
-import { TeamRunEventSourceType, type TeamRunEvent } from "./team-run-event.js";
+import type { TeamRunEvent } from "./team-run-event.js";
 import type { TeamRunExecutionTreeSnapshot } from "./team-run-execution-tree.js";
 import type { TeamRunEnding } from "./team-run-lifecycle.js";
 import type { TeamRun } from "./team-run.js";
@@ -40,7 +40,6 @@ import {
 } from "../../agent-collaboration/execution/task/task-delegation-command.js";
 import type { IdleShutdownFireOutcome, TaskExecutionIdleTimers } from "../../agent-collaboration/execution/task/task-execution-idle-shutdown-schedule.js";
 import { OTHER_RUN_LOG, OWN_RUN_LOG } from "../../run-history/store/message-log-owners.js";
-import { peerRunLinksOf } from "../../agent-collaboration/execution/remote/peer-run-link.js";
 import { RemoteRunLinks, type RemoteInboundMessage, type RemoteInboundWorkPacket } from "../../agent-collaboration/execution/remote/remote-run-links.js";
 import type { PeerRunMessageInput } from "../../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { teamRunRemoteLinks } from "./team-run-remote-links.js";
@@ -450,14 +449,14 @@ export class RootTeamRun {
       quiet.cancel(); if (!this.termination && this.lifecycle === "terminating") this.lifecycle = "active"; } };
   }
 
-  terminate(quiet: PreparedLocalExecutionTermination | null = null): Promise<AgentOperationResult> {
+  terminate(quiet: PreparedLocalExecutionTermination | null = null, onFenced?: (address: string) => void): Promise<AgentOperationResult> {
     if (this.lifecycle === "terminated") return Promise.resolve({ accepted: true });
     if (this.termination) { quiet?.cancel(); return this.termination; }
     this.delegatedIdle?.dispose();
     this.lifecycle = "terminating";
     this.communication.closeAdmission();
     void this.materializationGate.closeAndDrain();
-    const termination = this.runTermination(quiet);
+    const termination = this.runTermination(quiet, onFenced);
     this.termination = termination;
     void termination.then((result) => {
       if (result.accepted) this.workerStatus?.stopped();
@@ -468,12 +467,12 @@ export class RootTeamRun {
     return termination;
   }
 
-  private async runTermination(quiet: PreparedLocalExecutionTermination | null): Promise<AgentOperationResult> {
+  private async runTermination(quiet: PreparedLocalExecutionTermination | null, onFenced?: (address: string) => void): Promise<AgentOperationResult> {
     await this.materializationGate.closeAndDrain();
     // A quiet shutdown (DS-004) fences nothing: every member and child already prepared its quiescent termination.
     const committed = quiet?.commit() ?? null;
     if (!committed) this.frozenTerminationScope ??= this.options.rootRun.freezeForRootTermination();
-    const fenced = committed ? { accepted: true } : await this.frozenTerminationScope!.fenceAgentRunsForRootShutdown();
+    const fenced = committed ? { accepted: true } : await this.frozenTerminationScope!.fenceAgentRunsForRootShutdown(onFenced);
     if (!fenced.accepted) return fenced;
     await this.options.persistence.drain();
     const result = committed ? await committed.finish() : await this.frozenTerminationScope!.finish();

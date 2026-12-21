@@ -20,10 +20,10 @@ export type RunStopSubject =
 export function useRunStopAction(subject: Ref<RunStopSubject | null>, options: { onStopped?: () => Promise<void> | void; shell?: WorkspaceHistoryShell } = {}) {
   const { t } = useLocalization()
   const subjectActions = useWorkspaceHistorySubjectActions({ shell: options.shell })
-  const stopping = ref<string | null>(null)
+  const stopping = ref(new Set<string>())
   const failed = ref<string | null>(null)
-  const targetKey = computed(() => JSON.stringify(subject.value))
-  const pending = computed(() => stopping.value === targetKey.value)
+  const targetKey = computed(() => JSON.stringify(subject.value, ['kind', 'runId', 'orgRunId', 'teamRunId', 'memberRunId']))
+  const pending = computed(() => stopping.value.has(targetKey.value))
   watch(targetKey, () => { failed.value = null })
 
   const isOrg = computed(() => subject.value?.kind === 'agent_org')
@@ -60,9 +60,9 @@ export function useRunStopAction(subject: Ref<RunStopSubject | null>, options: {
 
   const stop = async (): Promise<void> => {
     const current = subject.value
-    if (!current || stopping.value) return
-    stopping.value = targetKey.value
+    if (!current || pending.value) return
     const target = targetKey.value
+    stopping.value.add(target)
     failed.value = null
     try {
       if (!(await terminate(current))) throw new Error('The run did not stop.')
@@ -71,7 +71,7 @@ export function useRunStopAction(subject: Ref<RunStopSubject | null>, options: {
       console.warn('Failed to stop the run from its settings:', cause)
       if (targetKey.value === target) failed.value = cause instanceof Error ? cause.message : String(cause)
     } finally {
-      stopping.value = null
+      stopping.value.delete(target)
     }
   }
 

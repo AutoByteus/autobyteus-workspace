@@ -4,7 +4,6 @@ import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
 import type { AgentRunInputOptions, AgentRunInputReservationResult } from "../../agent-execution/input/agent-run-input-contract.js";
 import type { TeamBackendKind } from "../domain/team-backend-kind.js";
 import type { TeamAgentStatusSnapshot } from "../domain/team-agent-status.js";
-import type { TeamRun } from "../domain/team-run.js";
 import type { PreparedLocalExecutionTermination } from "../../agent-collaboration/execution/domain/prepared-local-execution-termination.js";
 import type { TeamMemberExecutionCommand } from "../domain/team-member-execution-command.js";
 import type { RuntimeTeamRunContext } from "../domain/team-run-context.js";

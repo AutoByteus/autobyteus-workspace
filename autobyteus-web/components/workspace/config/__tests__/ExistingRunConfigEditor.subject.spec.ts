@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import ExistingRunConfigEditor from '../ExistingRunConfigEditor.vue'
-import { createExistingTeamModelConfigDraft, updateExistingTeamScopeModelConfig } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
+import { createExistingTeamModelConfigDraft, updateExistingTeamScopeModelConfig, planExistingTeamModelConfigPatches } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
 import { createExistingAgentOrgModelConfigDraft } from '~/services/runConfigEditing/existingAgentOrgModelConfigDraft'
 import { taskBearingView } from '~/services/agentOrgExecution/__tests__/taskBearingOrgFixture'
 import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamTestFixtures'
@@ -16,7 +16,8 @@ const mocks = await vi.hoisted(async () => {
   const { reactive, ref } = await import('vue')
   return {
     store: reactive({ draft: null as any, loadingCanonical: false, saving: false, reconciling: false, switchedUnderEdit: {}, reconciliationRequired: false, feedback: null,
-      patches: [], fieldErrors: [], modelOptionsByAddress: {}, dirty: false, canSave: false, clear: vi.fn(), loadTeamCanonical: vi.fn(), loadAgentOrgCanonical: vi.fn() }),
+      get patches() { return this.draft?.kind === 'team' ? planExistingTeamModelConfigPatches(this.draft.planner) : [] },
+      fieldErrors: [], modelOptionsByAddress: {}, dirty: false, canSave: false, clear: vi.fn(), loadTeamCanonical: vi.fn(), loadAgentOrgCanonical: vi.fn() }),
     teamFocus: ref('lead-run'),
     orgSelection: ref<unknown>(null),
     /** The Team's or the Org's selected delegated row (CR-461-110). */
@@ -48,7 +49,7 @@ vi.mock('~/stores/agentOrgContextsStore', () => ({ useAgentOrgContextsStore: () 
 }) }))
 vi.mock('~/stores/delegatedLaunchDraftStore', () => ({ useDelegatedLaunchDraftStore: () => ({
   switchedUnderEdit: {}, edits: {}, changes: [], originals: {}, optionsByKey: {}, stored: {}, dirty: false, saving: false, feedback: null, stopFeedback: null, changesAllowed: true,
-  bind: vi.fn(), setTargets: vi.fn(), isStopping: () => false, directlyEdited: () => false, targets: new Map(), copySaves: [],
+  bind: vi.fn(), setTargets: vi.fn(), isStopping: () => false, hasOwnEdit: () => false, targets: new Map(), copySaves: [],
 }) }))
 vi.mock('~/composables/runSettings/useRunStopAction', async () => {
   const { ref } = await import('vue')

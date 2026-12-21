@@ -144,6 +144,22 @@ describe('Settings: stop and change a copy (SR-007)', () => {
     expect(wrapper.emitted('stop-delegated')).toEqual([[{ teamRunId: 'se-copy', memberRunId: 'cr-run' }]])
   })
 
+  it('keeps the plain Active badge for a live remote Team without local member activity', () => {
+    const focus = copyOf(runningRows(['cr-run']), 'team_member:se-copy:cr-run')
+    const remote = (node: RunMemberNode) => ({ ...node, remoteNode: 'peer', teamScope: undefined, delegated: { ...node.delegated!, stop: null } })
+    const group = { ...remote(focus.group!), children: focus.group!.children.map(remote) }
+    wrapper = settings({ ...focus, subject: remote(focus.subject), group }, { showGroup: true, subjectActive: true })
+    expect(wrapper.get('[data-test="run-subject-status"]').text()).toBe('Active')
+    expect(wrapper.find('[data-test="run-member-stop"]').exists()).toBe(false)
+  })
+
+  it('shows Error for a stopped member with an open failure, but leaves Stop hidden', () => {
+    const focus = copyOf(runningRows([]), 'team_member:se-copy:cr-run')
+    wrapper = settings(focus, { subjectFailed: true })
+    expect(wrapper.get('[data-test="run-subject-status"]').text()).toBe('Error')
+    expect(wrapper.find('[data-test="run-member-stop"]').exists()).toBe(false)
+  })
+
   it('stops the entire Team copy only on its group view', async () => {
     wrapper = running(copyOf(runningRows(['lead-run']), 'team_member:se-copy:cr-run'))
     await wrapper.setProps({ showGroup: true })

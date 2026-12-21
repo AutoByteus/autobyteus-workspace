@@ -9,7 +9,7 @@ export const changeRunSelection = async (
   id: string, input: AgentSelectionChange, updater: StandaloneStoppedRunSelectionUpdater,
   manager: Pick<AgentRunManager, "getActiveRun" | "tryPrepareAgentRunTerminationIfQuiescent">,
   catalog: Pick<AgentRunHistoryCatalogService, "recordRunTerminated">,
-  terminate: () => Promise<{ outcome: string }>,
+  terminate: (onFenced: () => void) => Promise<{ outcome: string }>,
 ): Promise<AgentSelectionChangeResult> => {
   const result = await updater.checkChange(id, input);
   if (result) return { ...result, interrupted: false };
@@ -31,9 +31,8 @@ export const changeRunSelection = async (
       } else {
         const snapshot = agent.getStatusSnapshot();
         const running = delegatedRunStatusOf({ status: snapshot.status, backgroundTasksRunning: snapshot.background_tasks_running }) === "running";
-        const stopped = await terminate();
+        const stopped = await terminate(() => { interrupted = running; });
         if (stopped.outcome === "rejected") return refusal("STOP_FAILED", "The agent did not stop.");
-        interrupted = running && stopped.outcome === "terminated";
       }
     } catch (error) {
       return refusal("STOP_FAILED", "Could not finish stopping the agent: " + String(error));

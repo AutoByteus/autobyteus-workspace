@@ -4,7 +4,7 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import type { ExistingRunConfigDraft } from '~/types/agent/ExistingRunConfigDraft'
 import type { TeamRunResumeConfigPayload } from '~/stores/runHistoryTypes'
 import { updateTeamSelections } from '~/services/runConfigEditing/existingRunModelConfigMutationClient'
-import { planExistingTeamModelConfigPatches, resetMemberToTeam, teamChangeConfirmation } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
+import { planExistingTeamModelConfigPatches, resetMemberToTeam } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
 import { askTeamChange, type SaveOutcome, type SavePosition } from '~/services/runConfigEditing/teamChange'
 import { teamScopeAccess } from '~/utils/runSettings/teamScopeEditable'
 
@@ -19,7 +19,7 @@ export const existingTeamConfigActions = {
   },
   async saveTeam(this: any, draft: Extract<ExistingRunConfigDraft, { kind: 'team' }>, position: SavePosition): Promise<SaveOutcome> {
     const request = this.canonicalLoadRequestId, binding = useWindowNodeContextStore().bindingRevision
-    const confirmation = teamChangeConfirmation(draft.planner)
+    const confirmation = this.confirmation
     if (confirmation) {
       const accepted = await askTeamChange(this, { ...position, confirmation,
         teamRunId: draft.teamRunId, team: draft.executionTree.root_team.team_definition_name })

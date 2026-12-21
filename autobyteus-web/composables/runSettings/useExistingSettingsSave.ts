@@ -2,7 +2,6 @@ import { computed, watch, type Ref } from 'vue'
 import { useExistingRunConfigStore } from '~/stores/existingRunConfigStore'
 import { useDelegatedLaunchDraftStore } from '~/stores/delegatedLaunchDraftStore'
 import { liveTeam } from '~/utils/runSettings/teamScopeEditable'
-import { teamChangeConfirmation } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
 import type { RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import type { DelegatedTargetKey } from '~/services/runConfigEditing/delegatedLaunchSelectionClient'
 
@@ -23,7 +22,7 @@ export function useExistingSettingsSave(rows: Ref<ReadonlyMap<string, RunMemberN
 
   const save = async () => {
     const keys = copies.copySaves
-    const ownConfirmation = own.draft?.kind === 'team' && teamChangeConfirmation(own.draft.planner)
+    const ownConfirmation = own.confirmation
     const total = Number(!!ownConfirmation) + keys.filter(key => copies.confirmation(key)).length
     let index = 0
     const position = (confirm: unknown) => ({ index: confirm ? ++index : index, total })

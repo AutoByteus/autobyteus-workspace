@@ -1,7 +1,7 @@
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import { useAgentTeamRunStore } from './agentTeamRunStore'
 import { useRunStatusStore } from './runStatusStore'
-import { liveTeam, teamScopeEditable } from '~/utils/runSettings/teamScopeEditable'
+import { liveTeam, teamScopeEditable, teamScopeHasOwnEdit } from '~/utils/runSettings/teamScopeEditable'
 import { askTeamChange, teamChangeActions, type SaveOutcome, type SavePosition, type TeamChange } from '~/services/runConfigEditing/teamChange'
 import { teamDraftFromLaunches, updateExistingTeamScopeModelConfig, resetMemberToTeam, teamChangeConfirmation,
   type ExistingTeamModelConfigDraft } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
@@ -86,7 +86,7 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
       const ordered = [...this.targets.keys()].filter(key => changed.has(key))
       return [...new Set([...ordered, ...changed])]
     },
-    changes(state): readonly Readonly<{ key: DelegatedTargetKey; selection: ExistingAgentRunSelection }>[] {
+    changes(): readonly Readonly<{ key: DelegatedTargetKey; selection: ExistingAgentRunSelection }>[] {
       return (Object.entries(this.edits) as [DelegatedTargetKey, ExistingAgentRunSelection][])
         .filter(([key, selection]) => !this.originals[key] || !existingAgentRunSelectionsEqual(this.originals[key]!, selection))
         .map(([key, selection]) => ({ key, selection: cloneExistingAgentRunSelection(selection) }))
@@ -114,10 +114,11 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
       const draft = key.startsWith('team:') && this.teamDrafts[key.slice(5)]
       return draft ? teamChangeConfirmation(draft) : null
     },
-    directlyEdited(key: Key): boolean {
+    hasOwnEdit(key: Key): boolean {
       const target = this.targets.get(key)
-      return !target || target.kind === 'agent' ? !!this.agentEdits[key]
-        : !!this.teamDrafts[target.teamRunId]?.scopesByAddress[addressOf(target)]?.directlyEdited
+      if (!target || target.kind === 'agent') return !!this.agentEdits[key]
+      const planner = this.teamDrafts[target.teamRunId]
+      return !!planner && teamScopeHasOwnEdit(planner, addressOf(target))
     },
     teamDraft(teamRunId: string, rows: readonly RunMemberDelegatedFacts[]): ExistingTeamModelConfigDraft {
       const held = this.teamDrafts[teamRunId]

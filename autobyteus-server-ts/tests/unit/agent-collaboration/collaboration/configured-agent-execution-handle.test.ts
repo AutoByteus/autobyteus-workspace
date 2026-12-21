@@ -444,8 +444,10 @@ describe("dead member (stale run) termination", () => {
     const f = build("agent_org", RuntimeKind.ANTIGRAVITY_CLI);
     await activate(f);
     f.crash();
-    await expect(f.handle.fenceForRootShutdown()).resolves.toEqual({ accepted: true });
+    const fenced = vi.fn();
+    await expect(f.handle.fenceForRootShutdown(fenced)).resolves.toEqual({ accepted: true });
     expect(f.fakeRun.fenceInputAndInterruptForRootShutdown).not.toHaveBeenCalled();
+    expect(fenced).not.toHaveBeenCalled();
     await expect(f.handle.getOrCreateAgentRun()).rejects.toThrow("closed for input");
     expect(f.prepareNewAgentRun).toHaveBeenCalledTimes(1);
     expect(f.prepareRestoreAgentRunFromPlatformState).not.toHaveBeenCalled();
@@ -454,8 +456,10 @@ describe("dead member (stale run) termination", () => {
   it("fences a published run through the run as before", async () => {
     const f = build("agent_org");
     await activate(f);
-    await expect(f.handle.fenceForRootShutdown()).resolves.toEqual({ accepted: true });
+    const fenced = vi.fn();
+    await expect(f.handle.fenceForRootShutdown(fenced)).resolves.toEqual({ accepted: true });
     expect(f.fakeRun.fenceInputAndInterruptForRootShutdown).toHaveBeenCalledOnce();
+    expect(fenced).toHaveBeenCalledWith(f.handle.identity.memberAddress);
   });
 
   it("surfaces a stale-discovery cleanup failure once, then completes on retry", async () => {

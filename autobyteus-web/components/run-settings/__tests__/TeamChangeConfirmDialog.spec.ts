@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, it, expect, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { mount, enableAutoUnmount } from '@vue/test-utils'
 import TeamChangeConfirmDialog from '../TeamChangeConfirmDialog.vue'
@@ -17,8 +18,9 @@ const change = {
 const open = () => mount(TeamChangeConfirmDialog, { attachTo: document.body, props: { change } })
 const press = (key: string, shiftKey = false) => document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key, shiftKey }))
 
-it('names only replaced settings, focuses Cancel, traps Tab in either direction and cancels on Escape', () => {
+it('names only replaced settings, focuses Cancel, traps Tab in either direction and cancels on Escape', async () => {
   const view = open()
+  await nextTick()
   const dialog = document.querySelector('[role="dialog"]')!
   const [cancel, save] = dialog.querySelectorAll('button')
   expect(dialog.querySelector('h2')!.textContent).toBe('Change all members of Review? (2 of 3)')
@@ -47,6 +49,27 @@ it('uses the short title for one Team, then disables both actions while saving',
   expect(view.emitted('confirm')).toHaveLength(1)
   await view.setProps({ change: { ...change, saving: true } })
   expect([...buttons].every(button => button.disabled)).toBe(true)
+  buttons[0]!.blur()
+  press('Tab')
+  expect(document.activeElement).toBe(document.querySelector('[role="dialog"] h2'))
   press('Escape')
   expect(view.emitted('cancel')).toBeUndefined()
+})
+
+it('recaptures Tab and handles Escape after focus falls to the page, then returns to the opener', async () => {
+  const opener = document.body.appendChild(document.createElement('button'))
+  opener.focus()
+  const view = open()
+  await nextTick()
+  const cancel = document.querySelector<HTMLButtonElement>('[role="dialog"] button')!
+  cancel.blur()
+  expect(document.activeElement).toBe(document.body)
+  press('Tab')
+  expect(document.activeElement).toBe(cancel)
+  cancel.blur()
+  press('Escape')
+  expect(view.emitted('cancel')).toHaveLength(1)
+  view.unmount()
+  expect(document.activeElement).toBe(opener)
+  opener.remove()
 })

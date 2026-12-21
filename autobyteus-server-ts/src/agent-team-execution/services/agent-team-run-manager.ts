@@ -302,7 +302,14 @@ export class AgentTeamRunManager {
         tree.rootTeam.teamDefinitionName + " is running. Stop it to change its settings. Nothing was saved.", tree, true);
       const result = await this.stopAndSaveTeam(root, input, save);
       // Do not let a waiting restore publish its start before the service records this stop.
-      if (result.stopped.team) await recordStopped?.();
+      if (result.stopped.team && recordStopped) {
+        try { await recordStopped(); }
+        catch (error) {
+          // The write already has an outcome. A catalog failure must not hide it or the interrupted work.
+          console.error("Could not record the Team stop for " + teamRunId, error);
+          return { ...result, message: result.message + " Could not record the Team stop." };
+        }
+      }
       return result;
     });
   }
@@ -315,16 +322,19 @@ export class AgentTeamRunManager {
       return teamModelConfigUpdateResult("UNCHANGED", "Team model settings are already up to date.", tree, true);
     }
     const busy = () => runningMemberAddresses(root.getLeafAgentStatusSnapshots());
-    const interruptedAddresses = input.mayStop === "all" ? busy() : [];
+    const working = input.mayStop === "all" ? busy() : [];
+    const fenced = new Set<string>();
+    const interruptions = () => working.filter(address => fenced.has(address));
     try {
       const quiet = input.mayStop === "idle" ? await root.tryPrepareShutdownIfQuiet() : null;
       if (!quiet && input.mayStop === "idle") return activeMembers(tree, busy(), "idle");
-      const stop = await (quiet ? quiet.finish() : root.terminate());
+      const stop = await (quiet ? quiet.finish() : root.terminate(null, address => fenced.add(address)));
       if (!stop.accepted) throw new Error(stop.message ?? stop.code ?? "stop refused");
     } catch (error) {
-      return teamModelConfigUpdateResult("STOP_FAILED", "Team stop failed: " + String(error) + ". Nothing was saved.", tree, root.isActive());
+      return { ...teamModelConfigUpdateResult("STOP_FAILED", "Team stop failed: " + String(error) + ". Nothing was saved.", tree, root.isActive()),
+        stopped: { team: false, interruptedAddresses: interruptions() } };
     }
-    const stopped = { team: true, interruptedAddresses };
+    const stopped = { team: true, interruptedAddresses: interruptions() };
     try {
       return { ...await save(), stopped };
     } catch (error) {

@@ -44,7 +44,7 @@ function fixture(live = true) {
   const getAgentRunResumeConfig = vi.fn(async () => ({ metadataConfig: members[0]!.launchConfiguration }));
   const saved = { success: true, outcome: "UPDATED", stopped: { team: false, interruptedAddresses: [] as string[] } };
   const updateTeamRunSelections = vi.fn(async () => saved);
-  const updateAgentRunSelection = vi.fn(async () => ({ success: true, outcome: "UPDATED", interrupted: false }));
+  const updateAgentRunSelection = vi.fn(async () => ({ success: true, outcome: "UPDATED", interrupted: false, message: "Saved." }));
   const configs = { getTeamRunResumeConfig, getAgentRunResumeConfig, updateTeamRunSelections, updateAgentRunSelection };
   const check = vi.fn(async ({ requests }: Parameters<RuntimeChoiceCheck["check"]>[0]) => ({
     launches: new Map(requests.map(({ key, request }) => [key, { launch: { runtimeKind: request.runtime,
@@ -134,6 +134,17 @@ describe.each([native, mcp])("delegated run tools via %s", call => {
     expect(f.updateTeamRunSelections).toHaveBeenLastCalledWith(expect.objectContaining({ mayStop: "all" }));
   });
 
+  it("names the interrupted workers on a failed stop of a Team or individual", async () => {
+    const f = fixture();
+    Object.assign(f.saved, { success: false, outcome: "STOP_FAILED", message: "release failed" });
+    f.saved.stopped.interruptedAddresses.push("/a", "/b");
+    expect(await call(update, { ...team, runtime_model: choice, stop_if_running: true }))
+      .toMatchObject({ updated: false, interrupted: ["a", "b"], message: "release failed" });
+    f.updateAgentRunSelection.mockResolvedValueOnce({ success: false, outcome: "STOP_FAILED", interrupted: true, message: "failed" });
+    expect(await call(update, { ...agent, runtime_model: choice, stop_if_running: true }))
+      .toMatchObject({ updated: false, interrupted: ["agent"], message: "failed" });
+  });
+
   it("expands the whole team into one Save; a named choice wins", async () => {
     const f = fixture();
     expect(await call(update, { ...team, runtime_model: { ...named, runtime: "autobyteus", model: "default" } })).toMatchObject({ ...team, updated: true });
@@ -145,9 +156,9 @@ describe.each([native, mcp])("delegated run tools via %s", call => {
   it("uses the current stop decision, not a prior idle status; reads back the result", async () => {
     const f = fixture();
     expect(await call(status, agent)).toMatchObject({ status: "idle" });
-    f.updateAgentRunSelection.mockResolvedValueOnce({ success: false, outcome: "RUN_ACTIVE", interrupted: false });
+    f.updateAgentRunSelection.mockResolvedValueOnce({ success: false, outcome: "RUN_ACTIVE", interrupted: false, message: "Busy." });
     expect(await call(update, { ...agent, runtime_model: choice })).toMatchObject({ updated: false, running: ["agent"] });
-    f.updateAgentRunSelection.mockResolvedValueOnce({ success: true, outcome: "UPDATED", interrupted: true });
+    f.updateAgentRunSelection.mockResolvedValueOnce({ success: true, outcome: "UPDATED", interrupted: true, message: "Saved." });
     expect(await call(update, { ...agent, runtime_model: choice, stop_if_running: true })).toMatchObject({ ...agent, updated: true, interrupted: ["agent"] });
   });
 });

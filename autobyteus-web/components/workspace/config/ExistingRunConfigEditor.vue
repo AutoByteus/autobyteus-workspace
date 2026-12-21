@@ -85,8 +85,6 @@ import { useAgentOrgContextsStore } from '~/stores/agentOrgContextsStore'
 import { useExistingSettingsSave } from '~/composables/runSettings/useExistingSettingsSave'
 import { memberActivity, savedTeamMembers } from '~/utils/runSettings/teamSettingsActivity'
 import { liveTeam, teamScopeAccess } from '~/utils/runSettings/teamScopeEditable'
-import { planExistingTeamModelConfigPatches } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
-import { planExistingAgentOrgModelConfigPatches } from '~/services/runConfigEditing/existingAgentOrgModelConfigDraft'
 import { existingAgentOrgWorkspacesDirty, planExistingAgentOrgWorkspacePatches } from '~/services/runConfigEditing/existingAgentOrgWorkspaceDraft'
 import type { DelegatedRoot } from '~/services/runConfigEditing/delegatedLaunchSelectionClient'
 import type { RunMemberDelegatedFacts } from '~/utils/runSettings/runMemberTree'
@@ -263,7 +261,7 @@ const delegatedControl = computed<DelegatedRowControl>(() => {
     isStopping: (reference) => Boolean(root && delegatedDraft.isStopping(root, reference)),
     teamLive: liveTeam,
     activity: id => memberActivity(id, delegated.isAgentLive(id)),
-    directlyEdited: key => delegatedDraft.directlyEdited(key),
+    hasOwnEdit: key => delegatedDraft.hasOwnEdit(key),
     draftOf: (target) => delegatedDraft.edits[target] ?? null,
   }
 })
@@ -374,13 +372,13 @@ const unsavedNames = computed<readonly string[]>(() => {
   const nameAt = (address: string) => (address === '/' ? tree.name : findRunMember(tree.members, address)?.name ?? address)
   const own: string[] = []
   if (current.kind === 'agent') { if (draftStore.dirty) own.push(tree.name) } else {
-    const patches = current.kind === 'team' ? planExistingTeamModelConfigPatches(current.planner) : planExistingAgentOrgModelConfigPatches(current.planner)
+    const patches = draftStore.patches
     own.push(...patches.filter((patch) => current.planner.scopesByAddress[patch.scopeAddress]?.directlyEdited).map((patch) => nameAt(patch.scopeAddress)))
     if (current.kind === 'agent_org') own.push(...planExistingAgentOrgWorkspacePatches(current.executionTree, current.workspaceDraft).map((patch) => nameAt(patch.teamAddress)))
   }
   const rows = [...delegatedByKey.value.values()]
   if (current.kind === 'team' && !own.includes(tree.name)) {
-    for (const patch of planExistingTeamModelConfigPatches(current.planner)) own.push(nameAt(patch.scopeAddress))
+    for (const patch of draftStore.patches) own.push(nameAt(patch.scopeAddress))
   }
   const copies = delegatedDraft.changes.filter(({ key }) => {
     const target = delegatedDraft.targets.get(key)

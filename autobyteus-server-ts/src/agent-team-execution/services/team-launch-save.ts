@@ -91,9 +91,10 @@ export class TeamLaunchSave {
       }
       for (const { node, control } of live) {
         const running = request.mayStop === "all" && runningMemberAddresses(this.dependencies.statuses()).includes(node.address);
+        // The user stop interrupts first. A subsequent release refusal or throw cannot undo it.
+        if (running) interrupted.push(node.address);
         const stop = request.mayStop === "idle" ? await prepared.shift()!.commit().finish() : await control.releaseRuntimeForUserStop();
         if (!stop.accepted) throw new Error(nameOf(node.address) + ": " + (stop.message ?? stop.code ?? "stop refused"));
-        if (running) interrupted.push(node.address);
       }
     } catch (error) {
       return teamModelConfigUpdateResult("STOP_FAILED", "Could not stop a member: " + errorMessage(error) + ". Nothing was saved.", tree, true);

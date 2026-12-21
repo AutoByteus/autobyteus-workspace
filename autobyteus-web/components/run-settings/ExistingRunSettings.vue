@@ -2,7 +2,7 @@
   <div class="flex min-h-0 flex-1 flex-col" data-test="existing-run-settings" :data-state="stateKey">
     <div class="flex-1 overflow-y-auto px-4 py-5">
       <div class="mx-auto max-w-2xl">
-        <RunSubjectHeader :activity="activity" :stopping="headerStop?.pending" :kind="headerKind" :name="headerName" :status="subjectFailed ? 'error' : headerActive ? 'active' : 'stopped'">
+        <RunSubjectHeader :activity="activity" :stopping="headerStop?.pending" :kind="headerKind" :name="headerName" :status="subjectFailed && headerKind !== 'team' ? 'error' : headerActive ? 'active' : 'stopped'">
           <!-- REQ-014: a running run has a small red stop icon right after its status; on a copy it stops that copy. -->
           <button
             v-if="headerStop" ref="stopButton"
@@ -279,7 +279,7 @@ const headerKind = computed(() => {
 const headerName = computed(() => cardNode.value?.name ?? props.name)
 const headerActive = computed(() => props.subject.origin === 'delegated' || cardNode.value?.teamScope
   ? props.subjectActive : props.isActive)
-const activity = computed(() => headerKind.value === 'team'
+const activity = computed(() => headerKind.value === 'team' && !groupNode.value?.remoteNode
   ? settingsTeamActivity(groupRows.value.map(row => row.teamScope?.activity ?? { status: 'offline' }), headerActive.value)
   : cardNode.value?.teamScope?.activity)
 const saveButton = ref<HTMLButtonElement>(), stopButton = ref<HTMLButtonElement>()

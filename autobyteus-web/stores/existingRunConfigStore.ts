@@ -30,6 +30,7 @@ import {
 } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
 import {
   createExistingTeamModelConfigDraft,
+  teamChangeConfirmation,
   planExistingTeamModelConfigPatches,
   updateExistingTeamScopeModelConfig,
 } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
@@ -87,6 +88,9 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
     fieldErrors: [] as ExistingRunModelConfigFieldError[],
   }),
   getters: {
+    confirmation(state) {
+      return state.draft?.kind === 'team' ? teamChangeConfirmation(state.draft.planner) : null
+    },
     patches(state) {
       if (state.draft?.kind === 'team') return planExistingTeamModelConfigPatches(state.draft.planner)
       if (state.draft?.kind === 'agent_org') return planExistingAgentOrgModelConfigPatches(state.draft.planner)

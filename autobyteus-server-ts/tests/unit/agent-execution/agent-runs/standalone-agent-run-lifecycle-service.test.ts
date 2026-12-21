@@ -1162,7 +1162,11 @@ describe("a delegated agent's Save inside its activation lane", () => {
     const h = harness({ metadataStates: [before, before, updated].map(metadata => ({ kind: "present", metadata })),
       restoredCandidate: candidate(), commitRunRuntimeSwitch: commit });
     const recorded = vi.fn(async () => {});
-    const stop = vi.fn(async () => { h.agentRunManager.getActiveRun.mockReturnValue(null); return true; });
+    const stop = vi.fn(async (_id?: string, fenced?: () => void) => {
+      fenced?.();
+      h.agentRunManager.getActiveRun.mockReturnValue(null);
+      return true;
+    });
     const prepare = vi.fn(async () => busy ? null : { commit: () => ({ finish: async () => ({ accepted: await stop() }) }) });
     Object.assign(h.historyCatalogService, { recordRunTerminated: recorded });
     Object.assign(h.agentRunManager, { terminateAgentRun: stop, tryPrepareAgentRunTerminationIfQuiescent: prepare });
@@ -1198,9 +1202,17 @@ describe("a delegated agent's Save inside its activation lane", () => {
     const h = fixture(true, true);
     expect(await h.service.updateSelection(change("all"))).toMatchObject({ outcome: "PERSISTENCE_FAILED", interrupted: true });
     expect(h.recorded).toHaveBeenCalledOnce();
-    const refused = fixture(true);
-    refused.stop.mockResolvedValueOnce(false);
-    expect(await refused.service.updateSelection(change("all"))).toMatchObject({ outcome: "STOP_FAILED", interrupted: false });
-    expect(refused.commit).not.toHaveBeenCalled();
+  });
+
+  it.each(["fence", "finish", "throw", "record"])("keeps the interruption if a later step failed (%s)", async stage => {
+    const h = fixture(true);
+    if (stage === "record") h.recorded.mockRejectedValueOnce(new Error("record failed"));
+    else h.stop.mockImplementationOnce(async (_id, fenced) => {
+      if (stage !== "fence") fenced?.();
+      if (stage === "throw") throw new Error("release failed");
+      return false;
+    });
+    expect(await h.service.updateSelection(change("all"))).toMatchObject({ outcome: "STOP_FAILED", interrupted: stage !== "fence" });
+    expect(h.commit).not.toHaveBeenCalled();
   });
 });

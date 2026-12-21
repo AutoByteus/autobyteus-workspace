@@ -46,5 +46,5 @@ const props = defineProps<{
   /** `error`: the run's shown status is Error (a live agent in error, or a stopped run whose latest turn failed, autobyteus-83). */
   status: 'active' | 'stopped' | 'error'
 }>()
-const badge = computed(() => props.activity ? settingsBadge(props.activity, props.stopping) : null)
+const badge = computed(() => props.activity ? settingsBadge(props.activity, props.stopping, props.status === 'error') : null)
 </script>

@@ -81,3 +81,25 @@ it('stops only the focused team member and reports a refusal without reloading',
   expect(mocks.stopTeamRunMember).toHaveBeenLastCalledWith('team', 'id')
   expect(onStopped).toHaveBeenCalledOnce()
 })
+
+it('allows B to stop while A is pending, without duplicating either stop', async () => {
+  const subject = ref<RunStopSubject>({ kind: 'team_member', teamRunId: 't', memberRunId: 'a', name: 'A' })
+  const action = useRunStopAction(subject)
+  let resolve!: () => void
+  mocks.stopTeamRunMember.mockClear().mockReturnValueOnce(new Promise<void>(done => { resolve = done }))
+  const first = action.stop()
+  expect(action.pending.value).toBe(true)
+  subject.value = { kind: 'team_member', teamRunId: 't', memberRunId: 'b', name: 'B' }
+  expect(action.pending.value).toBe(false)
+  const second = action.stop()
+  await action.stop()
+  await second
+  expect(action.pending.value).toBe(false)
+  subject.value = { kind: 'team_member', teamRunId: 't', memberRunId: 'a', name: 'A' }
+  expect(action.pending.value).toBe(true)
+  await action.stop()
+  expect(mocks.stopTeamRunMember.mock.calls).toEqual([['t', 'a'], ['t', 'b']])
+  resolve()
+  await first
+  expect(action.pending.value).toBe(false)
+})

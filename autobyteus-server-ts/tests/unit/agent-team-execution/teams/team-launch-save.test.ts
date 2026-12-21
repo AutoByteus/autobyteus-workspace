@@ -118,11 +118,12 @@ describe("live Team member Save", () => {
     expect(f.a.stop).toHaveBeenCalledOnce();
   });
 
-  it("reports an earlier interruption and commits nothing on a failed second stop", async () => {
+  it.each(["refused", "threw"])("reports both interruptions when the second release %s", async failure => {
     const f = fixture();
     f.a.state.status = f.b.state.status = "running";
-    f.b.state.refuse = true;
-    expect(await f.save.run(request("all", "/a", "/b"))).toMatchObject({ outcome: "STOP_FAILED", stopped: { interruptedAddresses: ["/a"] } });
+    if (failure === "refused") f.b.state.refuse = true;
+    else f.b.stop.mockRejectedValueOnce(new Error("release failed"));
+    expect(await f.save.run(request("all", "/a", "/b"))).toMatchObject({ outcome: "STOP_FAILED", stopped: { interruptedAddresses: ["/a", "/b"] } });
     expect(f.write).not.toHaveBeenCalled();
   });
 

@@ -34,7 +34,7 @@
           data-testid="mobile-run-settings-stop"
           @click="stopAction.stop"
         >
-          <Icon icon="heroicons:stop-20-solid" class="h-5 w-5" :class="{ 'animate-pulse': stopAction.pending.value }" aria-hidden="true" />
+          <Icon icon="heroicons:stop-20-solid" class="h-5 w-5" :class="{ 'animate-pulse motion-reduce:animate-none': stopAction.pending.value }" aria-hidden="true" />
         </button>
       </div>
 
@@ -105,7 +105,6 @@ import { useRunSettingsPresentation } from '~/components/run-settings/useRunSett
 import { memberActivity, settingsBadge, settingsTeamActivity } from '~/utils/runSettings/teamSettingsActivity'
 import { liveTeam, teamScopeAccess } from '~/utils/runSettings/teamScopeEditable'
 import { existingAgentRunSelectionsEqual as equal } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
-import { teamChangeConfirmation } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
 import MobileTeamChangeSheet from './MobileTeamChangeSheet.vue'
 import { computed, onBeforeUnmount, watch, ref, nextTick } from 'vue';
 import { Icon } from '@iconify/vue';
@@ -179,12 +178,13 @@ const scopeOf = () => {
   return found ? { saved: found.originalSelection, draft: found.draftSelection } : null;
 };
 const switchLines = computed(() => {
-  const current = draft.value, open = shown.value;
-  if (!current || open.kind === 'remote') return [];
+  const current = draft.value, open = shown.value, member = scope.value;
+  if (!current || open.kind === 'remote' || member.kind === 'remote') return [];
   const keys = current.kind === 'agent' ? ['/'] : Object.keys(current.planner.scopesByAddress);
   const own = keys.flatMap(key => {
     const launch = store.switchedUnderEdit[key];
-    const name = current.kind === 'agent' ? null : key === open.address ? displayName.value : key.split('/').at(-1) ?? key;
+    const name = current.kind === 'agent' ? null : current.kind === 'team' && key === '/' ? teamName.value
+      : key === member.address ? displayName.value : key.split('/').at(-1) ?? key;
     return launch ? [{ key, launch, name }] : [];
   });
   return switchedUnderEditNote(own, [], open.address, modelLabel);
@@ -244,7 +244,7 @@ const refusal = computed(() => (store.feedback?.kind === 'error' ? store.feedbac
 
 const save = async (): Promise<void> => {
   if (!canSave.value) return;
-  const confirmed = team.value && teamChangeConfirmation(team.value.planner)
+  const confirmed = store.confirmation
   if (await store.save() && !confirmed) emit('back');
 };
 
@@ -266,7 +266,7 @@ const badge = computed(() => {
   if (!team.value) return subjectLine.value
   const activity = showTeam.value ? settingsTeamActivity(memberRows.value.map(row => row.activity), !!teamActive.value)
     : selected.value?.activity ?? { status: 'offline' }
-  const state = settingsBadge(activity, stopAction.pending.value)
+  const state = settingsBadge(activity, stopAction.pending.value, !showTeam.value && props.target.context.state.lastTurnFailed)
   const status = t(state.labelKey, state.labelParams)
   return { dotClass: state.dotClass, subtitle: showTeam.value ? status : t('runSettings.team.memberLine', { status, team: teamName.value }) }
 })

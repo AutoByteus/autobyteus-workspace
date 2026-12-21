@@ -129,11 +129,11 @@ export class StandaloneAgentRunLifecycleService {
   }
 
   /** Stops the run's live agent and records it terminated in the catalog; an agent that is not running is left as is. */
-  async terminateRunAgent(runId: string): Promise<StandaloneRunAgentTerminationResult> {
+  async terminateRunAgent(runId: string, onFenced?: () => void): Promise<StandaloneRunAgentTerminationResult> {
     const normalized = requiredRunId(runId);
     const active = this.agentRunManager.getActiveRun(normalized);
     if (!active) return Object.freeze({ outcome: "not_active", runtimeKind: null });
-    if (!await this.agentRunManager.terminateAgentRun(normalized)) {
+    if (!await this.agentRunManager.terminateAgentRun(normalized, onFenced)) {
       return Object.freeze({ outcome: "rejected", runtimeKind: active.runtimeKind });
     }
     await this.historyCatalogService.recordRunTerminated({ runId: normalized });
@@ -144,7 +144,7 @@ export class StandaloneAgentRunLifecycleService {
   updateSelection(input: AgentSelectionChange) {
     const id = requiredRunId(input.agentRunId);
     return this.withTransition(id, () => changeRunSelection(id, input, this.selectionUpdater, this.agentRunManager,
-      this.historyCatalogService, () => this.terminateRunAgent(id)));
+      this.historyCatalogService, onFenced => this.terminateRunAgent(id, onFenced)));
   }
 
   /** Saves a stopped run's model settings, serialized with its activation in the transition lane. */

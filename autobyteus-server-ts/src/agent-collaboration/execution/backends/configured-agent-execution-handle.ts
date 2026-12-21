@@ -257,14 +257,15 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     this.platformAgentRunId = platformAgentRunId?.trim() || null;
   }
 
-  async fenceForRootShutdown(): Promise<AgentOperationResult> {
+  async fenceForRootShutdown(onFenced?: (address: string) => void): Promise<AgentOperationResult> {
     // Fence before the stale check so root shutdown can never re-activate a dead member.
     this.cancelActivation();
     if (this.readinessAttempt) await this.readinessAttempt.catch(() => null);
     const run = this.agentRun;
-    return run && !this.isStale(run)
-      ? run.fenceInputAndInterruptForRootShutdown()
-      : { accepted: true };
+    if (!run || this.isStale(run)) return { accepted: true };
+    const result = await run.fenceInputAndInterruptForRootShutdown();
+    if (result.accepted) onFenced?.(this.identity.memberAddress);
+    return result;
   }
 
   cancelActivation(): void {

@@ -54,7 +54,7 @@ export type DelegatedRowControl = Readonly<{
   isAgentLive(agentRunId: string): boolean
   teamLive?(teamRunId: string, anyMember: boolean): boolean
   activity?(agentRunId: string): AgentActivity
-  directlyEdited?(target: TargetKey): boolean
+  hasOwnEdit?(target: TargetKey): boolean
   /** A stop of this copy is in flight. */
   isStopping(reference: StopReference): boolean
   /** This edit's choice for a target, if any. */
@@ -136,7 +136,7 @@ const builders = (deps: RunMemberTreeDeps, control: DelegatedRowControl, nameOf:
     }
     const access = input.teamLive === undefined || input.remoteNode ? null : teamScopeEditable({
       teamEditable: true, teamLive: input.teamLive, scope: input.parent ? { live: input.running } : 'team',
-      edited: control.directlyEdited?.(input.target) ?? current.chosen,
+      edited: control.hasOwnEdit?.(input.target) ?? current.chosen,
     })
     const teamScope = access && { lock: access.lock, preview: current.chosen, stopping,
       activity: (input.agentRunId && control.activity?.(input.agentRunId)) || { status: input.running ? 'idle' : 'offline' } }

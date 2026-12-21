@@ -312,3 +312,20 @@ describe('several Team copies in one Settings save', () => {
     } finally { scope.stop() }
   })
 })
+
+it('recognizes a copy member Reset, but not a manual undo or a Team edit, as its own unsaved change', () => {
+  const store = useDelegatedLaunchDraftStore()
+  store.bind(root)
+  store.setTargets(new Map([...targets, ['agent:writer', { kind: 'team_member', teamRunId: 't', memberAddress: '/writer' }]]))
+  const original = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'team', llmConfig: null }
+  const saved = { ...original, llmModelIdentifier: 'writer' }
+  const team: RunMemberDelegatedFacts = { target: 'team:t', original, stop: null, running: false, stopping: false }
+  const member: RunMemberDelegatedFacts = { ...team, target: 'agent:writer', original: saved }
+  store.edit('team:t', original, { ...original, llmModelIdentifier: 'new' }, [team, member])
+  expect(store.hasOwnEdit('agent:writer')).toBe(false)
+  store.discard()
+  store.resetMember('agent:writer', [team, member], { field: 'model' }, { schemaFor: () => null })
+  expect(store.hasOwnEdit('agent:writer')).toBe(true)
+  store.edit('agent:writer', saved, saved)
+  expect(store.hasOwnEdit('agent:writer')).toBe(false)
+})

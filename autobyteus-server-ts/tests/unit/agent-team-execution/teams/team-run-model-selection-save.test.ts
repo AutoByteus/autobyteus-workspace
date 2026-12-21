@@ -186,7 +186,10 @@ describe("whole-Team changes under the root transition", () => {
   });
   const live = async (busy = true, outcome = "committed") => {
     const h = await harness(outcome);
-    const terminate = vi.fn(async () => ({ accepted: true }));
+    const terminate = vi.fn(async (_quiet?: null, fenced?: (address: string) => void) => {
+      fenced?.("/member");
+      return { accepted: true };
+    });
     const quiet = vi.fn(async () => busy ? null : { finish: terminate, cancel: vi.fn() });
     const root = { isActive: () => true, terminate, getExecutionTreeSnapshot: h.saved, tryPrepareShutdownIfQuiet: quiet,
       getLeafAgentStatusSnapshots: () => [{ execution: { memberAddress: "/member" }, details: { status: busy ? "running" : "idle", backgroundTasksRunning: 0 } }] };
@@ -207,7 +210,8 @@ describe("whole-Team changes under the root transition", () => {
   it.each(["idle", "all"] as const)("stops (%s), writes once and releases the transition on the new choice", async permission => {
     const h = await live(permission === "all");
     let waiting!: Promise<unknown>;
-    h.terminate.mockImplementationOnce(async () => {
+    h.terminate.mockImplementationOnce(async (_quiet, fenced) => {
+      fenced?.("/member");
       waiting = h.manager.withInactiveHistoryMutation("root", async () => h.saved().rootTeam.defaultLaunchConfiguration.llmModelIdentifier);
       return { accepted: true };
     });
@@ -215,6 +219,31 @@ describe("whole-Team changes under the root transition", () => {
     expect(result).toMatchObject({ outcome: "UPDATED", stopped: { team: true, interruptedAddresses: permission === "all" ? ["/member"] : [] } });
     expect(await waiting).toEqual({ kind: "completed", value: "large" });
     expect(h.saved().rootTeam.defaultLaunchSource).toMatchObject({ origin: "delegator", chooser: "manager" });
+    expect(h.write).toHaveBeenCalledOnce();
+  });
+
+  it.each(["fence", "finish", "throw"])("only reports work cut off before a failed whole-Team stop (%s)", async stage => {
+    const h = await live();
+    const recorded = vi.fn();
+    h.terminate.mockImplementationOnce(async (_quiet, fenced) => {
+      if (stage !== "fence") fenced?.("/member");
+      if (stage === "throw") throw new Error("release failed");
+      return { accepted: false };
+    });
+    expect(await h.manager.updateSelections(request("all"), recorded)).toMatchObject({
+      outcome: "STOP_FAILED", stopped: { team: false, interruptedAddresses: stage === "fence" ? [] : ["/member"] },
+    });
+    expect(h.write).not.toHaveBeenCalled();
+    expect(recorded).not.toHaveBeenCalled();
+  });
+
+  it.each(["committed", "not_committed"])("preserves the write outcome (%s) and interruptions if the end record throws", async outcome => {
+    const h = await live(true, outcome);
+    const recorded = vi.fn(async () => { throw new Error("record failed"); });
+    expect(await h.manager.updateSelections(request("all"), recorded)).toMatchObject({
+      outcome: outcome === "committed" ? "UPDATED" : "PERSISTENCE_FAILED",
+      stopped: { team: true, interruptedAddresses: ["/member"] }, message: expect.stringContaining("Could not record the Team stop"),
+    });
     expect(h.write).toHaveBeenCalledOnce();
   });
 

@@ -976,7 +976,9 @@ describe("AgentRunManager published-run termination", () => {
     expect(manager.hasActiveRun(run.runId)).toBe(false);
 
     const stuck = await publish({ runId: "run-stays", backend: createBackend({ runId: "run-stays", terminateMakesInactive: false }) });
-    await expect(stuck.manager.terminateAgentRun(stuck.run.runId)).rejects.toThrow("accepted termination but remained active");
+    const fenced = vi.fn();
+    await expect(stuck.manager.terminateAgentRun(stuck.run.runId, fenced)).rejects.toThrow("accepted termination but remained active");
+    expect(fenced).toHaveBeenCalledOnce();
     expect(stuck.manager.hasActiveRun(stuck.run.runId)).toBe(true);
   });
 
@@ -1009,7 +1011,9 @@ describe("AgentRunManager published-run termination", () => {
       .mockResolvedValue({ accepted: false, code: "INTERRUPT_REJECTED", message: "busy" });
     const prepare = vi.spyOn(manager, "prepareAgentRunTermination");
 
-    await expect(manager.terminateAgentRun(run.runId)).resolves.toBe(false);
+    const fenced = vi.fn();
+    await expect(manager.terminateAgentRun(run.runId, fenced)).resolves.toBe(false);
+    expect(fenced).not.toHaveBeenCalled();
 
     expect(prepare).not.toHaveBeenCalled();
     expect(backend.terminate).not.toHaveBeenCalled();

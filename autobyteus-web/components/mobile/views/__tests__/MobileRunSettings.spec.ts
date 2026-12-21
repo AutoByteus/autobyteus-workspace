@@ -255,6 +255,16 @@ describe('the phone Settings for the open run (autobyteus-458)', () => {
     await flushPromises();
     const name = wrapper.get('[data-testid="mobile-run-settings-subject"] .font-semibold').text();
     expect(wrapper.get('[role="alert"]').text()).toContain(name + ' now uses gpt-5.5 (Codex App Server).');
+    status.turnFailed['member-1'] = true
+    mocks.store.switchedUnderEdit = { '/': agentSelection }
+    await flushPromises()
+    expect(wrapper.get('[data-testid="mobile-run-settings-status"]').text()).toBe('Error · in Marketing Team')
+    expect(wrapper.find('[data-testid="mobile-run-settings-stop"]').exists()).toBe(false)
+    expect(rows(wrapper).props('disabled')).toBe(false)
+    expect(wrapper.get('[role="alert"]').text()).toContain('Marketing Team now uses gpt-5.5')
+    await wrapper.findAll('[aria-pressed]')[1]!.trigger('click')
+    expect(wrapper.get('[role="alert"]').text()).toContain('Marketing Team now uses gpt-5.5')
+
   });
 
   it('an Org member: its scope in its Org run', async () => {

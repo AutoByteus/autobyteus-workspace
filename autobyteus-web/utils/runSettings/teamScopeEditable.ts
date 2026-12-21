@@ -18,12 +18,19 @@ export const liveTeam = (teamRunId: string, active: boolean): boolean => {
   return state?.status ? state.status !== 'offline' : active
 }
 
+/** Reset can clear the opt-out mark without undoing a change. A Team edit alone belongs to the Team. */
+export const teamScopeHasOwnEdit = (planner: ExistingTeamRunModelConfigDraft['planner'], address: string): boolean => {
+  const scope = planner.scopesByAddress[address]
+  if (!scope || equal(scope.draftSelection, scope.originalSelection)) return false
+  const team = planner.scopesByAddress['/']!
+  return address === '/' || scope.directlyEdited || equal(team.draftSelection, team.originalSelection)
+}
+
 export const teamScopeAccess = (draft: ExistingTeamRunModelConfigDraft, address: string) => {
   const member = draft.executionTree.root_team.members.find(node => node.address === address)
-  const scope = draft.planner.scopesByAddress[address]!
   return teamScopeEditable({
     teamEditable: draft.editability.editable, teamLive: liveTeam(draft.teamRunId, draft.isActive),
     scope: member ? { live: useRunStatusStore().statusOf(member.agent_run_id) !== 'offline' } : 'team',
-    edited: address === '/' ? !equal(scope.draftSelection, scope.originalSelection) : scope.directlyEdited,
+    edited: teamScopeHasOwnEdit(draft.planner, address),
   })
 }
