@@ -92,7 +92,7 @@ describe("AgentRuntimesResolver", () => {
     await expect(resolver.updateAgentRuntime("codex_app_server")).rejects.toMatchObject({ extensions: { code: "AGENT_RUNTIME_BUSY" } });
     await expect(resolver.startAgentRuntimeSignIn("grok_build", "default")).resolves.toEqual({ code: "AGENT_RUNTIME_SIGN_IN_UNSUPPORTED", accountId: null });
     await expect(resolver.updateAgentRuntime("autobyteus")).rejects.toMatchObject({ extensions: { code: "AGENT_RUNTIME_UNKNOWN" } });
-    await expect(resolver.cancelAgentRuntimeSignIn("not-a-runtime", "default")).rejects.toMatchObject({ extensions: { code: "AGENT_RUNTIME_UNKNOWN" } });
+    await expect(resolver.endAgentRuntimeSignIn("not-a-runtime")).rejects.toMatchObject({ extensions: { code: "AGENT_RUNTIME_UNKNOWN" } });
   });
 
   it("answers whether the node's runtimes can open a browser on its own desktop, from the status service", async () => {

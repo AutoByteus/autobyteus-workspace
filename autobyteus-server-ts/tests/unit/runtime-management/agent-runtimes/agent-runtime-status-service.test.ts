@@ -358,19 +358,19 @@ describe("AgentRuntimeStatusService sign-in", () => {
     expect(row(CODEX).operation).toEqual({ kind: "signIn", accountId: "default", state: "running" });
     processes[0]!.exit(0, "Open https://auth.example/?code=SECRET to sign in");
     await settle();
-    expect(row(CODEX)).toMatchObject({ accounts: [{ state: "signedIn" }], operation: null });
+    expect(row(CODEX)).toMatchObject({ accounts: [{ state: "signedIn" }], operation: { state: "finished", outcome: "signedIn" } });
     expect(JSON.stringify(service.list())).not.toContain("SECRET");
   });
 
-  it("returns to Sign in on Cancel without reading the account", async () => {
+  it("reads the account after close without publishing an outcome", async () => {
     const { service, row, processes, read } = await signedOut({ state: "signedIn" });
     const reads = read.mock.calls.length;
     await service.startSignIn(CODEX, "default");
-    service.cancelSignIn(CODEX, "default");
+    await service.endSignIn(CODEX);
     await settle();
     expect(processes[0]!.cancelled).toBe(true);
-    expect(row(CODEX)).toMatchObject({ accounts: [{ state: "signedOut" }], operation: null });
-    expect(read.mock.calls.length).toBe(reads);
+    expect(row(CODEX)).toMatchObject({ accounts: [{ state: "signedIn" }], operation: null });
+    expect(read.mock.calls.length).toBe(reads + 1);
   });
 
   it("says it didn't finish after the time-out or an exit without a sign-in", async () => {
@@ -441,7 +441,7 @@ describe("AgentRuntimeStatusService sign-in", () => {
     expect(processes).toHaveLength(1);
   });
 
-  it("offers no in-app sign-in for command-line runtimes (Claude, Antigravity)", async () => {
+  it("refuses a strategy with no login command", async () => {
     const { service } = build();
     await service.checkAll();
     for (const kind of [CLAUDE, AGY]) {

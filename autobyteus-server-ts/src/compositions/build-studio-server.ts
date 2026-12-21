@@ -382,6 +382,7 @@ export const buildStudioServer = async (input: {
       }),
       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
     });
+    await agentRuntimeStatus.service.discardLeftovers();
     // autobyteus-32: the node's Model Routing (it reads the runtime report composed just above).
     const modelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
       modelSelectionValidator });

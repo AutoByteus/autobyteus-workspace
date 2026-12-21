@@ -92,6 +92,15 @@ export const build = (input: {
     homeDirectory: "/home/user",
     installer: input.installer ?? new UserInstalls(createProcess),
     createProcess,
+    signInBrowserAvailable: true,
+    createTerminal: argv => {
+      const job = new FakeProcess(argv, 600_000);
+      processes.push(job);
+      return {
+        finished: job.finished.then(r => ({ gone: true, reason: r.timedOut ? "timeout" : r.cancelled ? "closed" : "exited" })),
+        end: () => job.cancel(), write: async () => {}, resize: () => {}, attach: () => () => {},
+      };
+    },
   });
   const row = (kind: AgentRuntimeKind): AgentRuntimeStatus => service.list().find((entry) => entry.runtimeKind === kind)!;
   return { service, strategies, processes, read, agents, row };

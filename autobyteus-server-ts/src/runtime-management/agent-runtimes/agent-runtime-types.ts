@@ -1,3 +1,4 @@
+import type { AccountsMode } from "../runtime-accounts/runtime-account-types.js";
 import type { RuntimeKind } from "../runtime-kind-enum.js";
 
 /** The five external runtimes the Agent Runtimes page shows, in page order. */
@@ -9,11 +10,11 @@ export type AgentRuntimeKind =
   | RuntimeKind.DEEPSEEK_HARNESS;
 
 export type AgentRuntimeAccountEntry = Readonly<{
-  id: string; label: string | null; active: boolean; state: AgentRuntimeAccountState; signInCommand: string | null;
-  usage: Readonly<{ state: "read" | "not_reported" | "unknown"; limits: readonly {
-    name: string; remainingPercent: number | null; resetsAt: string | null;
-  }[] }>;
+  id: string; own: boolean; email: string | null; organization: string | null; active: boolean; state: AgentRuntimeAccountState;
 }>;
+
+export type SignInOutcome = "added" | "signedIn" | "signedInAsOther" | "listedTwice"
+  | "alreadyListed" | "alreadyListedSignedOut" | "notConfirmed";
 
 export type AgentRuntimeUpdateState = "checking" | "upToDate" | "updateAvailable" | "checkFailed" | "notChecked";
 
@@ -40,8 +41,8 @@ export type AgentRuntimeOperation =
   | Readonly<{ kind: "install"; state: "running"; command: string; step: string | null }>
   | Readonly<{ kind: "install"; state: "succeeded"; command: string; toVersion: string }>
   | Readonly<{ kind: "install"; state: "failed"; command: string; error: string }>
-  | Readonly<{ kind: "signIn"; accountId: string; state: "running" }>
-  | Readonly<{ kind: "signIn"; accountId: string; state: "didNotFinish" }>;
+  | Readonly<{ kind: "signIn"; accountId: string | null; state: "running" | "didNotFinish" }>
+  | Readonly<{ kind: "signIn"; accountId: string | null; state: "finished"; outcome: SignInOutcome; outcomeAccountId: string | null }>;
 
 /** A newer version on a different channel. Only the user's explicit Switch action installs it. */
 export type RuntimeNewerChannel = Readonly<{
@@ -70,7 +71,7 @@ export type AgentRuntimeStatus = Readonly<{
   /** Node installs: the version skipped by Update; null on user installs. */
   skippedVersion: RuntimeSkippedVersion | null;
   accounts: AgentRuntimeAccountEntry[];
-  supportsAccounts: boolean;
+  accountsMode: AccountsMode;
   signInRoute: AgentRuntimeSignInRoute;
   installInstructionsUrl: string;
   runningAgentCount: number;

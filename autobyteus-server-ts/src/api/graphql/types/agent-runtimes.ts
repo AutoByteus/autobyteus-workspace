@@ -30,7 +30,7 @@ export enum AgentRuntimeOperationKind {
 }
 /** USER: the user installs this node's agent runtimes (a desktop); NODE: the node installs and updates them (an image node). */
 export enum AgentRuntimeInstallModeKind { USER = "USER", NODE = "NODE" }
-export enum AgentRuntimeOperationState { RUNNING = "RUNNING", SUCCEEDED = "SUCCEEDED", FAILED = "FAILED", DID_NOT_FINISH = "DID_NOT_FINISH" }
+export enum AgentRuntimeOperationState { RUNNING = "RUNNING", SUCCEEDED = "SUCCEEDED", FAILED = "FAILED", FINISHED = "FINISHED", DID_NOT_FINISH = "DID_NOT_FINISH" }
 registerEnumType(AgentRuntimeUpdateStateKind, { name: "AgentRuntimeUpdateState" });
 registerEnumType(AgentRuntimeAccountStateKind, { name: "AgentRuntimeAccountState" });
 registerEnumType(AgentRuntimeSignInRouteKind, { name: "AgentRuntimeSignInRoute" });
@@ -54,16 +54,12 @@ export class AgentRuntimeUpdates {
 }
 
 @ObjectType()
-export class AgentRuntimeAccountLimit {
-  @Field(() => String) name!: string;
-  @Field(() => Number, { nullable: true }) remainingPercent!: number | null;
-  @Field(() => String, { nullable: true }) resetsAt!: string | null;
-}
-
-@ObjectType()
-export class AgentRuntimeAccountUsage {
-  @Field(() => String) state!: string;
-  @Field(() => [AgentRuntimeAccountLimit]) limits!: readonly AgentRuntimeAccountLimit[];
+export class AgentRuntimeAccountIdentity {
+  @Field(() => String, { nullable: true }) identityId!: string | null;
+  @Field(() => String, { nullable: true }) email!: string | null;
+  @Field(() => String, { nullable: true }) organization!: string | null;
+  @Field(() => Boolean) active!: boolean;
+  @Field(() => Boolean) signedOut!: boolean;
 }
 
 @ObjectType()
@@ -88,10 +84,10 @@ async function accountAction(action: () => void | Promise<string | void | { work
 @ObjectType()
 export class AgentRuntimeAccountEntry {
   @Field(() => String) id!: string;
-  @Field(() => String, { nullable: true }) label!: string | null;
+  @Field(() => Boolean) own!: boolean;
   @Field(() => Boolean) active!: boolean;
-  @Field(() => AgentRuntimeAccountUsage) usage!: AgentRuntimeAccountUsage;
-  @Field(() => String, { nullable: true }) signInCommand!: string | null;
+  @Field(() => String, { nullable: true }) email!: string | null;
+  @Field(() => String, { nullable: true }) organization!: string | null;
   @Field(() => AgentRuntimeAccountStateKind) state!: AgentRuntimeAccountStateKind;
 }
 
@@ -107,6 +103,8 @@ export class AgentRuntimeSkippedVersion {
  */
 @ObjectType()
 export class AgentRuntimeOperationInfo {
+  @Field(() => String, { nullable: true }) outcome?: string | null;
+  @Field(() => String, { nullable: true }) outcomeAccountId?: string | null;
   @Field(() => String, { nullable: true }) accountId!: string | null;
   @Field(() => AgentRuntimeOperationKind) kind!: AgentRuntimeOperationKind;
   @Field(() => AgentRuntimeOperationState) state!: AgentRuntimeOperationState;
@@ -142,7 +140,7 @@ export class AgentRuntime {
   /** Node installs: the version skipped by Update; null on user installs. */
   @Field(() => AgentRuntimeSkippedVersion, { nullable: true }) skippedVersion!: AgentRuntimeSkippedVersion | null;
   @Field(() => [AgentRuntimeAccountEntry]) accounts!: AgentRuntimeAccountEntry[];
-  @Field(() => Boolean) supportsAccounts!: boolean;
+  @Field(() => String) accountsMode!: string;
   /** Only DeepSeek Harness on an unrelayed node uses a key from this node. */
   @Field(() => AgentRuntimeKey, { nullable: true }) key!: AgentRuntimeKey | null;
   @Field(() => AgentRuntimeSignInRouteKind) signInRoute!: AgentRuntimeSignInRouteKind;
@@ -163,6 +161,7 @@ const ACCOUNT_STATES: Readonly<Record<AgentRuntimeAccountState, AgentRuntimeAcco
   notApplicable: AgentRuntimeAccountStateKind.NOT_APPLICABLE,
 };
 const OPERATION_STATES = {
+  finished: AgentRuntimeOperationState.FINISHED,
   running: AgentRuntimeOperationState.RUNNING, succeeded: AgentRuntimeOperationState.SUCCEEDED,
   failed: AgentRuntimeOperationState.FAILED, didNotFinish: AgentRuntimeOperationState.DID_NOT_FINISH,
 } as const;
@@ -176,6 +175,7 @@ const OPERATION_KINDS = {
 const toOperation = (operation: AgentRuntimeOperation): AgentRuntimeOperationInfo => {
   if (operation.kind === "signIn") {
     return {
+      ...operation.state === "finished" && { outcome: operation.outcome, outcomeAccountId: operation.outcomeAccountId },
       accountId: operation.accountId, kind: AgentRuntimeOperationKind.SIGN_IN, state: OPERATION_STATES[operation.state],
       command: null, step: null, fromVersion: null, toVersion: null, error: null,
     };
@@ -215,7 +215,7 @@ const toAgentRuntime = (status: AgentRuntimeStatus, key: RuntimeKey | null): Age
   },
   skippedVersion: status.skippedVersion,
   accounts: status.accounts.map(entry => ({ ...entry, state: ACCOUNT_STATES[entry.state] })),
-  supportsAccounts: status.supportsAccounts,
+  accountsMode: status.accountsMode,
   key: key && toKey(key),
   signInRoute: SIGN_IN_ROUTE_KINDS[status.signInRoute],
   installInstructionsUrl: status.installInstructionsUrl,
@@ -283,13 +283,13 @@ export class AgentRuntimesResolver {
   }
 
   @Mutation(() => AgentRuntimeAccountResult)
-  addAgentRuntimeAccount(@Arg("runtimeKind", () => String) runtimeKind: string, @Arg("label", () => String) label: string) {
-    return accountAction(() => getAgentRuntimeStatusService().addAccount(requireAgentRuntimeKind(runtimeKind), label));
+  addAgentRuntimeAccount(@Arg("runtimeKind", () => String) runtimeKind: string) {
+    return accountAction(() => getAgentRuntimeStatusService().addAccount(requireAgentRuntimeKind(runtimeKind)));
   }
 
-  @Mutation(() => AgentRuntimeAccountResult)
-  renameAgentRuntimeAccount(@Arg("runtimeKind", () => String) runtimeKind: string, @Arg("accountId", () => String) accountId: string, @Arg("label", () => String) label: string) {
-    return accountAction(() => getAgentRuntimeStatusService().renameAccount(requireAgentRuntimeKind(runtimeKind), accountId, label));
+  @Query(() => [AgentRuntimeAccountIdentity])
+  agentRuntimeAccountIdentities(@Arg("runtimeKind", () => String) runtimeKind: string) {
+    return getAgentRuntimeStatusService().identities(requireAgentRuntimeKind(runtimeKind));
   }
 
   @Mutation(() => AgentRuntimeAccountResult)
@@ -308,8 +308,8 @@ export class AgentRuntimesResolver {
   }
 
   @Mutation(() => AgentRuntimeAccountResult)
-  cancelAgentRuntimeSignIn(@Arg("runtimeKind", () => String) runtimeKind: string, @Arg("accountId", () => String) accountId: string) {
-    return accountAction(() => getAgentRuntimeStatusService().cancelSignIn(requireAgentRuntimeKind(runtimeKind), accountId));
+  endAgentRuntimeSignIn(@Arg("runtimeKind", () => String) runtimeKind: string) {
+    return accountAction(() => getAgentRuntimeStatusService().endSignIn(requireAgentRuntimeKind(runtimeKind)));
   }
 
 }
