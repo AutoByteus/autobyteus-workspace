@@ -5,23 +5,23 @@
 - Upstream Requirements Doc: `tickets/in-progress/update-notifications-image-host/requirements-doc.md` (SR-001, Approved)
 - Upstream Investigation Notes: `tickets/in-progress/update-notifications-image-host/investigation-notes.md` (E1–E15)
 - Upstream Solution Revision Record: `tickets/in-progress/update-notifications-image-host/solution-revision-record.md`
-- Reviewed Design Spec: `tickets/in-progress/update-notifications-image-host/design-spec.md` (SR-002, records commit `4e3c9a2c08`)
-- Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001); `evidence/SD-10-fix.diff`, `SD-11-network-hosts.txt`, `SD-12-pin-flipped.txt`, `SD-13-typecheck.log`, `SD-14-*`
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Reviewed Design Spec: `tickets/in-progress/update-notifications-image-host/design-spec.md` (SR-003, records commit `e464da1f75`; SR-002 reviewed in round 1)
+- Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001); `evidence/SD-15-fix.diff` (authoritative; supersedes SD-10), `SD-16-api22-tick-race.txt`, `SD-10-fix.diff`, `SD-11-network-hosts.txt`, `SD-12-pin-flipped.txt`, `SD-13-typecheck.log`, `SD-14-*`
+- Relevant Solution Revision IDs: SR-001, SR-002, SR-003
 - Architecture Review Revision Record: `tickets/in-progress/update-notifications-image-host/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: Architecture Design Complete. Task autobyteus-149 (standalone, urgent), Small/Low, reviewed under the standing user rule.
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: the Design Impact revision SR-003, for ARCH-REV-001 AR-001, plus the API-22 tick race the pinned suite uncovered (REQ-005). Small/Low.
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail 9.8)
+- Latest Authoritative Round: 2
 - Current-State Evidence Basis:
   - base `origin/personal` `61c1561f6d`;
-  - my own runs in a throwaway worktree (removed afterwards) on this image host (`/opt/autobyteus/system-level` present), with SD-10 applied with `git apply`, one suite at a time;
+  - my own runs in throwaway worktrees (removed afterwards) on this image host (`/opt/autobyteus/system-level` present), one suite at a time: SD-10 in round 1, SD-15 in round 2;
   - S = `autobyteus-server-ts`.
 
 ## Routing Classification Review
 
-- Task size: `Small`. 4 test files, + 40.
+- Task size: `Small`. 4 test files, + 47 (SD-15).
 - Architectural risk: `Low`. Test setup only.
 - Independent Architecture Review required by the classification: `No` by size and risk, `Yes` by the standing rule. This is not a routing inconsistency.
 - Classification evidence or correction required: none.
@@ -49,7 +49,25 @@
 
 With the helper's facts flipped to `{ mode: "node", temporary: false }`: 12 failed; 3 failed / 4 passed; 3 failed. These are the base counts, and the helper was restored afterwards.
 
-**Existing pins of the same policy in the tests**, which the design does not record:
+**Round 2 (SD-15, helper in `tests/helpers/`, plus the tick wait):**
+
+| Run | Result | Hosts reached |
+| --- | --- | --- |
+| `agent-runtime-update-notifications`, 5 runs in a row (AC-005), load average 6.4–10.6 | 3 / 3 passed each time | 127.0.0.1 only |
+| `update-notifications-live` | 12 / 12 passed | 127.0.0.1 only |
+| `package-personal-settings` | 7 / 7 passed | 127.0.0.1 only |
+| Facts flipped to an image node | 12 failed; 3 failed / 4 passed; 3 failed (base counts), helper restored | — |
+| `pnpm typecheck` (the gate) | PASS, 840 in 272 (baseline); `--noUnusedLocals --noUnusedParameters` clean in the 4 files | — |
+
+**The tick wait (REQ-005), checked against the code:**
+- `runChange` (`agent-runtime-status-service.ts:431–450`) records the failed operation, then calls `check(row)` synchronously.
+- `check` sets `updateState = "checking"` before its first `await` (`:323–330`) and leaves it until `finishCheck`, after the installed-version and newest-version reads.
+- So once the suite sees `FAILED`, the row already reads `CHECKING`, and the wait covers the whole check with no gap.
+- `list()` only reads ("Reads only"), so polling starts nothing.
+- The wait uses the suite's own `until` (real 50 ms polling under `shouldAdvanceTime`, 20 s limit), so a check that never ends fails with a named label.
+- No assertion, case or time limit changes. A tick is 60 s (`update-check-scheduler.ts:5`); the cut-off comes from the test jumping its fake clock while a real child process reads a version.
+
+**Existing pins of the same policy in the tests** (round 1; SR-003 records them as E16):
 - **`S/tests/unit/api/graphql/updates/update-notifications-schema.test.ts:17–24`.** It has its own `vi.mock` of the policy for "an ordinary node", returning `installsAgentRuntimesByDefault: () => false` and `checksAgentRuntimes: () => false`. Its assertions at `:136–144` expect the same defaults as `update-notifications-live` `:261–262`: `checksAgentRuntimes: false` and automatic runtime updates off.
   - Before `6d66a29b1c` it pinned all four answers: `"user"`, not temporary, not the desktop's node. That is exactly this helper's node.
   - It is the same need, "a node with user installs, whatever the host", stated in a second place and a second form.
@@ -59,16 +77,17 @@ With the helper's facts flipped to `{ mode: "node", temporary: false }`: 12 fail
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 `update-notifications-live` | Changed | Pass | Pass (E5, E9; my run) | Pass | Confirmed | None |
 | UC-002 `package-personal-settings` | Changed | Pass | Pass (E6, E8, E9; my run) | Pass | Confirmed | None |
-| UC-003 `agent-runtime-update-notifications` | Changed | Pass | Pass (E7, E9; my run) | Pass | Confirmed | None |
+| UC-003 `agent-runtime-update-notifications` | Changed | Pass | Pass (E7, E17–E19; my 5 runs) | Pass | Confirmed | None |
 | UC-004 desktop host | Preserved | Pass. The pin equals the real desktop facts | Pass (E1) | Pass | Confirmed | None |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose/Scope | Linked | Complete | Consistent | Status/Approval | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `evidence/SD-10-fix.diff` | Pass | Pass | Pass | Pass. It applies cleanly: 4 files, + 40 | Pass | Moves with AR-001 |
+| `evidence/SD-15-fix.diff` | Pass | Pass | Pass | Pass. It applies cleanly: 4 files, + 47 | Pass | None |
+| `evidence/SD-16-api22-tick-race.txt` | Pass | Pass (E17–E19) | Pass | Pass. My 5 runs agree | Pass | None |
 | `evidence/SD-11`, `SD-12`, `SD-14` | Pass | Pass | Pass | Pass. My runs agree | Pass | None |
-| `follow-ups.md` | Pass | Pass | Pass for FU-001 | Pass | Pass | AR-001 adds one |
+| `follow-ups.md` | Pass | Pass | Pass (FU-001; FU-002, the unit pin's adoption) | Pass | Pass | None |
 
 ## Task Design Health Assessment Verdict
 
@@ -77,7 +96,7 @@ With the helper's facts flipped to `{ mode: "node", temporary: false }`: 12 fail
 | Assessment present | Pass | design-spec | None |
 | Root cause explicit | Pass | The host's image facts reach the suites (Cause, E1–E8) | None |
 | Decision explicit | Pass | A module mock keeping the real rules; why not an environment variable | None |
-| Decision supported | Fail | The overlap check does not record the existing pin of the same node (AR-001) | AR-001 |
+| Decision supported | Pass (round 2) | E16 records both policy mocks; FU-002 | None |
 
 ## Data Contract Verdict
 
@@ -99,13 +118,13 @@ With the helper's facts flipped to `{ mode: "node", temporary: false }`: 12 fail
 
 ## Existing Capability / Subsystem Reuse Verdict
 
-`Fail` (AR-001). The existing pin of the same node in `update-notifications-schema.test.ts` was not found. E15 searched for `system-level`, not for mocks of the policy.
+`Pass` (round 2). E16 records the existing pin, and FU-002 is its adoption of the shared helper. In round 1 this failed (AR-001).
 
 ## Ownership Overlap Verdict
 
 | Item | Owners (`path:line`) | Design's Verdict | Holds Against The Code? | Problem It Causes, If Any |
 | --- | --- | --- | --- | --- |
-| "This test's node has user installs and is not temporary, whatever the host" | New `S/tests/e2e/helpers/user-install-node-facts.ts`; existing `S/tests/unit/api/graphql/updates/update-notifications-schema.test.ts:17–24` | One owner, "the helper is the only place that states the facts" (AC-001) | **Fail.** A second statement of the same node remains, in another form: it hard-codes the two answers instead of the facts | Two owners. The helper sits under `tests/e2e/helpers/`, where a unit test should not import from, so the unit pin cannot move to it without moving the helper. If the rule changes, the unit pin does not follow it, which is the reason the design gives for keeping the real rules |
+| "This test's node has user installs and is not temporary, whatever the host" | New `S/tests/e2e/helpers/user-install-node-facts.ts`; existing `S/tests/unit/api/graphql/updates/update-notifications-schema.test.ts:17–24` | One owner in `tests/helpers/` (round 2); the unit pin adopts it under FU-002 | Pass (round 2). The helper is where every test can reach it, and the remaining second form is recorded with its adoption path. Today the two give the same answers | None. In round 1 it was AR-001 |
 | Per-case install-mode switch | `agent-runtimes-resolver.test.ts:18–22` | — | Pass. A different need | None |
 
 ## Dependency Graph Verdict
@@ -120,7 +139,7 @@ With the helper's facts flipped to `{ mode: "node", temporary: false }`: 12 fail
 
 ## Subsystem / Capability-Area Allocation Verdict
 
-`Fail` (AR-001). The helper's owner, the node facts of a test, is not e2e-specific. It belongs in `S/tests/helpers/`, the shared folder for unit, integration and e2e tests, as `os-latency-under-load.ts` and `whole-tree-scan-timeout.ts` do.
+`Pass` (round 2). The helper is in `S/tests/helpers/`, the shared folder, beside `os-latency-under-load.ts` and `whole-tree-scan-timeout.ts`.
 
 ## Reusable Owned Structures Verdict
 
@@ -170,9 +189,11 @@ None.
 
 ## Review Decision
 
-`Fail` (round 1). Classification: `Design Impact`.
+`Pass` (round 2).
 
 ## Findings
+
+None open. Round 2: AR-001 is resolved by SR-003 and verified. The round-1 text follows for the record.
 
 ### AR-001 · Medium · Design Impact · Ownership Overlap And Reuse
 
@@ -193,7 +214,7 @@ None.
 | 2 | Data Contract And Persisted Data | N/A | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
-| 5 | Ownership Overlap And Reuse | 8 | AR-001 (Medium) |
+| 5 | Ownership Overlap And Reuse | 10 | — |
 | 6 | Dependency Graph | 10 | — |
 | 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | 10 | — |
@@ -201,25 +222,30 @@ None.
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: **9.8 / 10** (10 applicable categories); lowest 8 (Ownership Overlap And Reuse). Below the 9.5 bar in one category, so the review fails.
+Overall: **10 / 10** (10 applicable categories). Round 1 was 9.8, lowest 8.
 
 ## Classification
 
-`Design Impact` (AR-001).
+N/A (Pass). Round 1 was `Design Impact`.
 
 ## Recommended Recipient
 
-`/solution_designer`.
+`/implementation_engineer`, then an independent code review before merge. An informational note goes to `/solution_designer`.
 
 ## Residual Risks
+
+- **A suggestion, not a finding.** In production, a version read that hits its 10 s limit makes the runtime read as not installed, and its notification is removed (E18). This ticket meets it only through the fake clock. Whether a real node's version read can take 10 s is not established, so it is not a premise here. The Solution Designer may record it as a follow-up for triage.
 
 - The fetch recorder sees only `fetch`. A request made another way (the `http` module, a child process) would not show. E3 shows the runtime check uses `fetch`, and FU-001's guard would cover the rest.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass` (round 2)
 - Material-Premise Gate: `Pass`
-- Score: 9.8 / 10 (10 applicable categories); lowest 8 (AR-001)
+- Score: 10 / 10 (10 applicable categories)
 - Notes:
+  - Round 2: AR-001 is resolved: the helper is in `tests/helpers/`, E16 and FU-002 cover the unit pin.
+  - The tick wait is sound against the code.
+  - On SD-15: the runtime suite passes 5 of 5 at load 6.4–10.6; the other suites pass 12/12 and 7/7; only 127.0.0.1 is reached; the flip gives the base counts; the gate passes at the baseline.
   - The fix works, reproduced on this image host: 12/12, 7/7 and 3/3 pass, reaching only 127.0.0.1; the flip gives the base counts; the pin covers all four fact-reading exports.
   - The fail is ownership: an existing unit pin states the same node in a second form. The one helper should live in `tests/helpers/`, with the unit test's adoption as a follow-up.
