@@ -983,4 +983,53 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     } finally { hold.close(); restore.mockRestore(); stop.mockRestore(); start.mockRestore(); await save; }
     await terminate("team", root.rootId);
   }, 180_000);
+
+  it("DCM-733: three-member status, all-or-none validation and a stopped reviewer's runtime switch with effort", async () => {
+    const root = await startRoot("team");
+    const ask = (name: string, input: object) => root.managerCalls(callTool(name, input));
+    const copy = await ask("delegate_task", { recipient_address: `/${segment(names.trio!)}`, description: "Review these notes." });
+    const teamRunId = copy.target_team_run_id as string;
+    const target = { target_team_run_id: teamRunId };
+    const status = () => ask("get_agent_status", target);
+    const read = () => ask("get_agent_runtime_model", target);
+    const updateMembers = (...members: object[]) => ask("update_agent_runtime_model", { ...target, runtime_model: { members } });
+    const members = await teamCopyMembers(root, teamRunId);
+    const lead = members.lead!, reviewer = members.reviewer!;
+    const send = (content: string) => root.memberCalls(lead, callTool("send_message_to", { recipient_address: reviewer.address, content }));
+    await started(lead.agentRunId, "lead started");
+    await expect(send("Marker REVIEW-BEFORE")).resolves.toMatchObject({ accepted: true });
+    await started(reviewer.agentRunId, "reviewer started");
+    const initial = await read();
+    expect(initial.members).toHaveLength(3);
+    const ownId = await ask("update_agent_runtime_model", { target_agent_run_id: reviewer.agentRunId, runtime_model: { runtime: AGY, model: ALT } });
+    for (const hint of ["target_team_run_id", teamRunId, "reviewer"]) expect(JSON.stringify(ownId)).toContain(hint);
+    const alternate = { name: "reviewer", runtime: AGY, model: ALT };
+    const bad = await updateMembers(alternate, { name: "lead", runtime: AGY, model: NOT_OFFERED });
+    expect(JSON.stringify(bad)).toContain(MODEL);
+    expect(await read()).toEqual(initial);
+    expect(agyLive(lead.agentRunId) && agyLive(reviewer.agentRunId)).toBe(true);
+    await expect(status()).resolves.toMatchObject({ status: "idle" });
+    await expect(stop(root.rootKind, root.rootId, { teamRunId })).resolves.toMatchObject({ success: true });
+    expect(await read()).toEqual(initial);
+    const settings = { reasoning_effort: "high" };
+    const choice = { name: "reviewer", runtime: GROK, model: GROK_MODEL, settings };
+    const before = readRaw(grokRecord).length;
+    await expect(updateMembers(choice)).resolves.toMatchObject({ updated: true });
+    expect(await read()).toEqual({ ...initial, members: initial.members.map((m: Rec) => m.name === "reviewer" ? { ...m, ...choice } : m) });
+    await expect(status()).resolves.toMatchObject({ status: "stopped" });
+    expect(readRaw(grokRecord).slice(before).some(m => m.method === "session/prompt")).toBe(false);
+    await expect(send("Continue the review.")).resolves.toMatchObject({ accepted: true });
+    await until(async () => readRaw(grokRecord).slice(before).some(m => m.method === "session/prompt"), "new runtime working", 60_000);
+    expect(readRaw(grokRecord).slice(before).some(m => m.method === "session/set_config_option"
+      && m.params.configId === "reasoning_effort" && m.params.value === "high")).toBe(true);
+    expect(JSON.stringify(await root.conversationOf(reviewer.agentRunId, reviewer.address))).toContain("Marker REVIEW-BEFORE");
+    const mixed = await status();
+    expect(mixed.status).toBe("running");
+    expect(Object.fromEntries(mixed.members.map((m: Rec) => [m.name, m.status]))).toEqual({ lead: "idle", reviewer: "running", tester: "stopped" });
+    await expect(updateMembers(alternate)).resolves.toMatchObject({ updated: false, running: ["reviewer"] });
+    expect(readRaw(grokRecord).slice(before).some(m => m.method === "session/cancel")).toBe(false);
+    await stop(root.rootKind, root.rootId, { teamRunId });
+    await terminate("team", root.rootId);
+  }, 300_000);
+
 });
