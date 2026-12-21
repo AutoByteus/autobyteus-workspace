@@ -4,7 +4,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.title": "Agent Runtimes",
   "settings.agentRuntimes.description": "The agent runtimes AutoByteus uses on this node. They normally update themselves; use Update when one has not.",
-  "settings.agentRuntimes.descriptionNodeInstalls": "The agent runtimes AutoByteus uses on this node. The node installs and updates them itself; use Update to update one now, or go back to its previous version.",
+  "settings.agentRuntimes.descriptionNodeInstalls": "This node installs and updates its own agent runtimes. Select Update to update one now.",
   "settings.agentRuntimes.node.own": "This computer",
   "settings.agentRuntimes.node.remote": "Remote node",
   "settings.agentRuntimes.node.remoteNote": "Update these runtimes on that node's computer.",
@@ -44,7 +44,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.status.checkFailed": "Check failed",
   "settings.agentRuntimes.status.checkFailedNote": "Couldn't reach the update source. {{name}} still works.",
   "settings.agentRuntimes.status.skippedFailedCheck": "Version {{version}} skipped: it did not start on this node.",
-  "settings.agentRuntimes.status.skippedWentBack": "Version {{version}} skipped: you went back from it.",
   "settings.agentRuntimes.account.sign-in": "Sign-in",
   "settings.agentRuntimes.account.api-key": "API key",
   "settings.agentRuntimes.account.choice": "How {{name}} signs in",
@@ -71,12 +70,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.update.blocked.other": "Update unavailable while {{count}} agents are running.",
   "settings.agentRuntimes.update.succeeded": "Updated from {{from}} to {{to}}.",
   "settings.agentRuntimes.update.failed": "Update failed. Version {{version}} is unchanged.",
-  "settings.agentRuntimes.usePrevious.action": "Use previous version ({{version}})",
-  "settings.agentRuntimes.usePrevious.going": "Going back…",
-  "settings.agentRuntimes.usePrevious.succeeded": "Went back from {{from}} to {{to}}.",
-  "settings.agentRuntimes.usePrevious.failed": "Couldn't go back. Version {{version}} is in use.",
-  "settings.agentRuntimes.usePrevious.blocked.one": "Unavailable while 1 agent is running.",
-  "settings.agentRuntimes.usePrevious.blocked.other": "Unavailable while {{count}} agents are running.",
   "settings.agentRuntimes.loadError": "Couldn't read the agent runtimes on this node.",
   "settings.agentRuntimes.retry": "Retry",
   "settings.agentRuntimes.announce.checked": "Checked for updates.",
@@ -86,8 +79,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.announce.switchFailed": "{{name}} could not switch.",
   "settings.agentRuntimes.announce.installed": "{{name}} {{version}} installed.",
   "settings.agentRuntimes.announce.installFailed": "{{name}} install failed.",
-  "settings.agentRuntimes.announce.wentBack": "{{name}} is back on {{version}}.",
-  "settings.agentRuntimes.announce.goBackFailed": "{{name}} could not go back to its previous version.",
   "settings.agentRuntimes.announce.signedIn": "{{name}} is signed in.",
 } satisfies TranslationCatalog;
 

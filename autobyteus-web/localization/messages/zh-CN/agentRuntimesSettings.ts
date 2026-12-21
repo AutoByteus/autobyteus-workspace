@@ -4,7 +4,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.title": "智能体运行时",
   "settings.agentRuntimes.description": "AutoByteus 在此节点上使用的智能体运行时。它们通常会自动更新；仅在未更新时使用“更新”。",
-  "settings.agentRuntimes.descriptionNodeInstalls": "AutoByteus 在此节点上使用的智能体运行时。节点会自行安装并更新它们；可用“更新”立即更新，或回到上一个版本。",
+  "settings.agentRuntimes.descriptionNodeInstalls": "此节点会自行安装和更新智能体运行时。选择“更新”可立即更新某个运行时。",
   "settings.agentRuntimes.node.own": "本机",
   "settings.agentRuntimes.node.remote": "远程节点",
   "settings.agentRuntimes.node.remoteNote": "请在该节点所在的电脑上更新这些运行时。",
@@ -44,7 +44,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.status.checkFailed": "检查失败",
   "settings.agentRuntimes.status.checkFailedNote": "无法连接更新源。{{name}} 仍可使用。",
   "settings.agentRuntimes.status.skippedFailedCheck": "已跳过版本 {{version}}：它无法在此节点上启动。",
-  "settings.agentRuntimes.status.skippedWentBack": "已跳过版本 {{version}}：你已从它回退。",
   "settings.agentRuntimes.account.sign-in": "登录",
   "settings.agentRuntimes.account.api-key": "API 密钥",
   "settings.agentRuntimes.account.choice": "{{name}} 的登录方式",
@@ -71,12 +70,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.update.blocked.other": "有 {{count}} 个智能体正在运行，暂不能更新。",
   "settings.agentRuntimes.update.succeeded": "已从 {{from}} 更新到 {{to}}。",
   "settings.agentRuntimes.update.failed": "更新失败。版本 {{version}} 保持不变。",
-  "settings.agentRuntimes.usePrevious.action": "使用上一个版本（{{version}}）",
-  "settings.agentRuntimes.usePrevious.going": "回退中…",
-  "settings.agentRuntimes.usePrevious.succeeded": "已从 {{from}} 回退到 {{to}}。",
-  "settings.agentRuntimes.usePrevious.failed": "无法回退。正在使用版本 {{version}}。",
-  "settings.agentRuntimes.usePrevious.blocked.one": "有 1 个智能体正在运行，暂不可用。",
-  "settings.agentRuntimes.usePrevious.blocked.other": "有 {{count}} 个智能体正在运行，暂不可用。",
   "settings.agentRuntimes.loadError": "无法读取此节点上的智能体运行时。",
   "settings.agentRuntimes.retry": "重试",
   "settings.agentRuntimes.announce.checked": "已检查更新。",
@@ -86,8 +79,6 @@ const agentRuntimesSettingsMessages = {
   "settings.agentRuntimes.announce.switchFailed": "{{name}} 切换失败。",
   "settings.agentRuntimes.announce.installed": "{{name}} {{version}} 已安装。",
   "settings.agentRuntimes.announce.installFailed": "{{name}} 安装失败。",
-  "settings.agentRuntimes.announce.wentBack": "{{name}} 已回到 {{version}}。",
-  "settings.agentRuntimes.announce.goBackFailed": "{{name}} 未能回到上一个版本。",
   "settings.agentRuntimes.announce.signedIn": "{{name}} 已登录。",
 } satisfies TranslationCatalog;
 

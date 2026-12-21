@@ -1,0 +1,85 @@
+## agent-host --help
+Run or inspect the agent-host daemon
+
+Usage: grok agent-host [OPTIONS] <COMMAND>
+
+Commands:
+  run     Run the daemon in the foreground until Ctrl-C or SIGTERM
+  status  Probe the daemon socket and report its state
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+      --debug                 Enable debug logging
+      --debug-file <FILE>     Write debug logs to FILE
+  -h, --help                  Print help (see more with 'grok help agent-host')
+      --leader-socket <PATH>  Use a custom leader socket path instead of the default `~/.grok/leader.sock`
+## agent-host unpack --help
+error: unrecognized subcommand 'unpack'
+
+Usage: grok agent-host [OPTIONS] <COMMAND>
+
+For more information, try '--help'.
+## du/clean words in help
+  logout         Sign out and clear cached credentials
+## program text
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/blocking/pool.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/blocking/schedule.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/blocking/shutdown.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/blocking/task.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/context/blocking.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/context/current.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/context.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/context/runtime_mt.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/context/runtime.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/handle.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/io/driver.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/io/registration.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/io/scheduled_io.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/metrics/worker.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/park.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/scheduler/current_thread/mod.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/scheduler/defer.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/scheduler/mod.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/scheduler/multi_thread/handle.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/scheduler/multi_thread/mod.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/scheduler/multi_thread/park.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/scheduler/multi_thread/queue.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/scheduler/multi_thread/worker.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/signal/mod.rs
+yFi/cargo-home/registry/src/cargo.package-proxy.int-x.ai-42e110f23f867d34/tokio-1.53.3/src/runtime/task/core.rs
+## environment names
+GROK_AGENT_HOST_BUNDLEGROK_AGENT_HOST_NODEGROK_AGENT_HOST_HOOK_SERVICE_ADDONGROK_AGENT_HOST_COMPILE_CACHE_PRELOADGROK_AGENT_HOST_API_KEY_FD
+GROK_AGENT_HOST_BUNDLEGROK_AGENT_HOST_NODEGROK_AGENT_HOST_HOOK_SERVICE_ADDONGROK_AGENT_HOST_COMPILE_CACHE_PRELOAD_SHLVLPWDOLDPWDCOLUMNSLINESTTYGPG_TTYSSH_TTYSSH_CLIENTSSH_CONNECTIONXDG_SESSION_IDXDG_ACTIVATION_TOKENDESKTOP_STARTUP_IDTERM_SESSION_IDTMUX_PANEWINDOWKITTY_WINDOW_IDWEZTERM_PANEALACRITTY_WINDOW_IDGNOME_TERMINAL_SCREENKONSOLE_DBUS_SESSIONKONSOLE_DBUS_WINDOWZELLIJ_PANE_IDWT_SESSIONTERMINATOR_UUIDHERDR_PANE_IDHC_TERMINAL_IDREX_SESSIONREX_BLOCKVSCODE_NONCESTARSHIP_SESSION_KEYATUIN_SESSIONP
+GROK_AGENT_HOST_COMPILE_CACHE_PRELOAD
+GROK_AGENT_HOST_COMPILE_CACHE_PRELOADGROK_AGENT_HOST_DENOGROK_AGENT_HOST_BACKEND
+GROK_AGENT_HOST_COMPILE_CACHE_PRELOADGROK_AGENT_HOST_HOOK_SERVICE_ADDONGROK_AGENT_HOST_DENO
+GROK_AGENT_HOST_DENOGROK_WORKFLOWS_RUNTIME
+GROK_AGENT_HOST_RUNTIME_DIR
+GROK_AGENT_HOST_RUNTIME_DIRCURSOR_RIPGREP_RLOCATIONRUNFILES_DIRTEST_SRCDIRCURSOR_AGENT_HOST_RIPGREP_PATHRG_BIN_PATHRIPGREP_CONFIG_PATHFPATHMODULE_PATHGCONV_PATHGROK_SUBAGENT_BUNDLE_DIRGROK_SUBAGENT_BUNDLE_KEYGROK_SUBAGENT_BUNDLE_BASE_URLGIT_SSHGIT_SSH_COMMANDGIT_ASKPASSSSH_ASKPASSSSH_ASKPASS_REQUIRESUDO_ASKPASSGIT_BIN_PATHGIT_EXEC_PATHGIT_PROXY_COMMANDGIT_EXTERNAL_DIFFGIT_EDITORGIT_SEQUENCE_EDITORGIT_PAGERGIT_ALLOW_PROTOCOLGIT_CONFIGGIT_CONFIG_GLOBALGIT_CONFIG_SYSTEMGIT_CONFIG_NOSYSTEMGIT_CONFIG_PARAMETERSGIT_DIRGIT_COMMON_DIRGIT_OBJECT_DIRECTORYGIT_WORK_TREEGIT_INDEX_FILEGIT_CONFIG_VALUE_GROK_MANAGED_MCPS_ENABLEDGROK_MANAGED_MCP_GATEWAY_TOOLS_ENABLEDGROK_MANAGED_MCP_ALLOW_EXTERNAL_AUTH
+GROK_AGENT_HOST_RUNTIME_DIRGROK_CURSOR_WORKER_TS_BUNDLEGROK_AGENT_HOST_BUNDLEGROK_AGENT_HOST_NODE
+GROK_BWRAP_RUNTIME_SOCKET_DENY
+GROK_DEPLOYMENT_CONFIG_CACHE_TTL_SECS
+GROK_SETTINGS_CACHE
+GROK_SHARED_DAEMON_KEEP_ALIVE
+GROK_WORKFLOWS_RUNTIME
+GROK_WORKFLOWS_RUNTIMEM
+/tmp/s/.grok/runtime:
+total 12
+drwxr-xr-x 3 root root 4096 Dec 21 03:27 .
+drwxr-xr-x 7 root root 4096 Dec 21 03:27 ..
+drwxr-xr-x 7 root root 4096 Dec 21 03:27 aa217650a6d4f10b097bec5c3c4fb4818537b093d972833365a4f70987521fa6
+-rw-r--r-- 1 root root    0 Dec 21 03:27 .host-aa217650a6d4f10b097bec5c3c4fb4818537b093d972833365a4f70987521fa6@linux@e42aa176b0c2@24f12da3-a5dd-414f-ae83-9ee778c45bb5@2c36c88f9950ded57282a01b6b179e07
+-rw-r--r-- 1 root root    0 Dec 21 03:27 .lock-aa217650a6d4f10b097bec5c3c4fb4818537b093d972833365a4f70987521fa6
+
+/tmp/s/.grok/runtime/aa217650a6d4f10b097bec5c3c4fb4818537b093d972833365a4f70987521fa6:
+total 52692
+drwxr-xr-x 7 root root     4096 Dec 21 03:27 .
+drwxr-xr-x 3 root root     4096 Dec 21 03:27 ..
+drwxr-xr-x 3 root root     4096 Dec 21 03:27 cursor-worker
+drwxr-xr-x 3 root root     4096 Dec 21 03:27 deno
+-rwxr-xr-x 1 root root 53788336 Dec 21 03:27 grok-host-server.node
+drwxr-xr-x 8 root root     4096 Dec 21 03:27 host-dist
+drwxr-xr-x 3 root root     4096 Dec 21 03:27 node
+drwx------ 3 root root     4096 Dec 21 03:27 node-compile-cache
+-rw-r--r-- 1 root root      833 Dec 21 03:27 node-compile-cache.cjs
+-rw-r--r-- 1 root root    77930 Dec 21 03:27 SHA256SUMS

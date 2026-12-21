@@ -1,0 +1,52 @@
+##### linux-arm64, our image
+aarch64
+Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
+exit 0 62s, 668M in staging
+../downloads/agent-host-2.0.25-linux-aarch64
+still running from it:
+new outside staging:  / ls: cannot access '/root/.grok': No such file or directory ls: cannot access '/root/.local': No such file or directory
+grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+exit 0 0s
+missing version:
+Error: 2.99.99 has no linux-aarch64 build at https://x.ai/cli/unified (no agent-host-2.99.99-linux-aarch64.sha256)
+exit 1
+##### linux-amd64, emulated, node:22-bookworm
+Unable to find image 'node:22-bookworm' locally
+22-bookworm: Pulling from library/node
+a676935e70d5: Pulling fs layer
+b6368a1eefe8: Pulling fs layer
+947a1ddac059: Pulling fs layer
+d55abb2a91a4: Pulling fs layer
+ed3691e25b33: Pulling fs layer
+241a103bf556: Pulling fs layer
+149b9d96e22c: Pulling fs layer
+7a0f09ed50fc: Pulling fs layer
+a676935e70d5: Download complete
+149b9d96e22c: Download complete
+b6368a1eefe8: Download complete
+947a1ddac059: Download complete
+241a103bf556: Download complete
+7a0f09ed50fc: Download complete
+7a0f09ed50fc: Pull complete
+947a1ddac059: Pull complete
+ed3691e25b33: Download complete
+ed3691e25b33: Pull complete
+d55abb2a91a4: Download complete
+d55abb2a91a4: Pull complete
+149b9d96e22c: Pull complete
+241a103bf556: Pull complete
+a676935e70d5: Pull complete
+b6368a1eefe8: Pull complete
+Digest: sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+Status: Downloaded newer image for node:22-bookworm
+x86_64
+Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
+exit 0 31s, 718M in staging
+../downloads/agent-host-2.0.25-linux-x86_64
+still running from it:
+new outside staging:  / ls: cannot access '/root/.grok': No such file or directory ls: cannot access '/root/.local': No such file or directory
+grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+exit 0 0s
+missing version:
+Error: 2.99.99 has no linux-x86_64 build at https://x.ai/cli/unified (no agent-host-2.99.99-linux-x86_64.sha256)
+exit 1

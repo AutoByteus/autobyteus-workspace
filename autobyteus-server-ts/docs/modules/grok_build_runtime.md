@@ -243,7 +243,11 @@ goal. No client request opens that turn. A goal can produce many such turns.
   still waiting to run. The turn holds any Grok prompt that runs ahead of one
   of these messages. It ends when all messages have answers and no Grok
   prompt of that turn is running. An error answer counts as answered, not as
-  a message still waiting to run.
+  a message still waiting to run. If the running prompt is Grok's own and
+  its matching end reports an error, the turn fails with Grok's reason
+  (`ACP_PROMPT_FAILED`) after any joined messages have answers. A successful
+  answer doesn't clear the failure. For a client prompt the request's own
+  rejection remains authoritative.
 - **Timing.** On 1.x, and sometimes for goals on 2.x, Grok announces its next
   prompt after the last message ran but before its response. The session keeps
   that prompt and its note for the next turn, publishing the end and new start
@@ -369,7 +373,7 @@ message; Grok runs it natively). It reports compaction through
 
 - automatic: `auto_compact_started {tokens_used, context_window, percentage}`
   then `auto_compact_completed {tokens_before, tokens_after, elapsed_ms}`;
-- manual `/compact`: only `auto_compact_completed` (no start);
+- manual `/compact`: Grok 2.x can send the same pair; 1.x sends only the completion;
 - `auto_compact_failed` and `auto_compact_cancelled` exist in the CLI but were
   not observed (Grok 1.0.46).
 
@@ -378,7 +382,11 @@ The two notifications share no id; each carries only its own
 effects. `AcpSessionUpdateConverter` keeps at most one open compaction per
 session, pairs a completion with the open start in order, and uses the start's
 event id as the operation id (`provider_event_id`) so live and history views
-show one activity. A completion without a start is a manual compaction.
+show one activity. The running prompt decides the trigger. A message that is
+`/compact` or starts with `/compact` followed by whitespace means manual;
+other prompts mean automatic. A queued command doesn't affect the current
+prompt. A start keeps its trigger through completion, failure or abandonment.
+Without a start, use the running prompt, or manual if no prompt is known.
 `buildGrokBuildCompactionStatusPayload` gives the `COMPACTION_STATUS` payloads
 their Grok identity (`runtime_kind grok_build`, the `RuntimeKind` value, provider `grok`):
 
@@ -389,7 +397,7 @@ their Grok identity (`runtime_kind grok_build`, the `RuntimeKind` value, provide
 | failed/cancelled report | `grok.auto_compact_failed` / `grok.auto_compact_cancelled` | `failed` | no | `error_message` |
 | turn ended first | `grok.compaction_abandoned` | `failed` | no | `error_message` with the reason |
 
-A cancel during an automatic compaction ends the turn with no completion, so
+A cancel during a compaction can end the turn with no completion, so
 every turn ending (completed, cancelled, interrupted, failed, session close or
 process exit) first closes a still-open compaction as failed, then emits the
 turn event. Only the completion rotates raw traces. Notifications outside a

@@ -91,9 +91,7 @@ failure ("<N> did not start on this node; <M> is in use again.") as
 `AUTO_FAILED` on the notification for N. N stays the newest version for that
 notification, so the failure stays; the next passes are refused for the
 skipped version and record nothing, until a newer version replaces the
-notification and is installed. After **Use previous version** the source
-reports the installed version as the newest, so the handled notification stays
-handled and no notice comes back for the version left.
+notification and is installed.
 
 ## Rules (per source)
 

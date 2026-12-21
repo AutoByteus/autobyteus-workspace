@@ -4,11 +4,11 @@ import { getApolloClient } from '~/utils/apolloClient'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { AgentRuntimes } from '~/graphql/queries/agentRuntimesQueries'
 import {
-  CancelAgentRuntimeSignIn, CheckAgentRuntimes, StartAgentRuntimeSignIn, SwitchAgentRuntimeChannel, UpdateAgentRuntime, UseAgentRuntimePreviousVersion,
+  CancelAgentRuntimeSignIn, CheckAgentRuntimes, StartAgentRuntimeSignIn, SwitchAgentRuntimeChannel, UpdateAgentRuntime,
 } from '~/graphql/mutations/agentRuntimesMutations'
 import type { AgentRuntime, AgentRuntimeInstallMode } from '~/types/agentRuntimes'
 
-/** While a check, an update, an install, a return or a sign-in runs, the rows are read this often. */
+/** While a check, an update, a switch, an install or a sign-in runs, the rows are read this often. */
 export const BUSY_POLL_MS = 2000
 /** Otherwise this often, which also refreshes running-agent counts so a blocked Update enables itself. */
 export const IDLE_POLL_MS = 10000
@@ -22,8 +22,6 @@ export type AgentRuntimeAnnouncement =
   | { kind: 'switchFailed'; runtimeKind: string }
   | { kind: 'installed'; runtimeKind: string; version: string }
   | { kind: 'installFailed'; runtimeKind: string }
-  | { kind: 'wentBack'; runtimeKind: string; version: string }
-  | { kind: 'goBackFailed'; runtimeKind: string }
   | { kind: 'signedIn'; runtimeKind: string }
 
 type GraphqlErrorLike = { message?: string }
@@ -55,11 +53,10 @@ const announcementsBetween = (before: AgentRuntime[], after: AgentRuntime[]): Ag
     if (operation && operation.kind !== 'SIGN_IN' && was.operation.kind === operation.kind) {
       const version = operation.toVersion ?? ''
       if (operation.state === 'SUCCEEDED') {
-        done.push(operation.kind === 'INSTALL' ? { kind: 'installed', runtimeKind: runtime.runtimeKind, version }
-          : operation.kind === 'USE_PREVIOUS' ? { kind: 'wentBack', runtimeKind: runtime.runtimeKind, version }
-            : { kind: 'updated', runtimeKind: runtime.runtimeKind, version })
+        const kind = operation.kind === 'INSTALL' ? 'installed' : 'updated'
+        done.push({ kind, runtimeKind: runtime.runtimeKind, version })
       } else if (operation.state === 'FAILED') {
-        const kind = operation.kind === 'INSTALL' ? 'installFailed' : operation.kind === 'USE_PREVIOUS' ? 'goBackFailed' : 'updateFailed'
+        const kind = operation.kind === 'INSTALL' ? 'installFailed' : 'updateFailed'
         done.push({ kind, runtimeKind: runtime.runtimeKind })
       }
     }
@@ -191,7 +188,6 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     refresh,
     update: (runtimeKind: string) => act(UpdateAgentRuntime, runtimeKind),
     switchChannel: (runtimeKind: string) => act(SwitchAgentRuntimeChannel, runtimeKind),
-    usePrevious: (runtimeKind: string) => act(UseAgentRuntimePreviousVersion, runtimeKind),
     signIn: (runtimeKind: string) => act(StartAgentRuntimeSignIn, runtimeKind),
     cancelSignIn: (runtimeKind: string) => act(CancelAgentRuntimeSignIn, runtimeKind),
   }

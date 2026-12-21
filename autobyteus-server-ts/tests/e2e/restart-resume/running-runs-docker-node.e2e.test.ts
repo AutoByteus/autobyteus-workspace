@@ -21,6 +21,7 @@
  *     pnpm exec vitest run tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts --no-watch
  * RUNNING_RUNS_DOCKER_E2E_EVIDENCE_DIR (optional) keeps the case's summary.
  */
+import { dockerNodeSystemLevel } from "../../support/docker-node-system-level.js";
 import { execFile } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
@@ -42,6 +43,7 @@ const GATE = process.env.RUN_RUNNING_RUNS_DOCKER_E2E === "1";
 const PACKAGE_DIR = process.env.RUNNING_RUNS_DOCKER_SERVER_PACKAGE ?? "";
 const IMAGE = process.env.RUNNING_RUNS_DOCKER_IMAGE ?? "autobyteus/autobyteus-server:beta";
 const EVIDENCE_DIR = process.env.RUNNING_RUNS_DOCKER_E2E_EVIDENCE_DIR?.trim() || "";
+const level = dockerNodeSystemLevel();
 const READY = GATE && fs.existsSync(path.join(PACKAGE_DIR, "dist", "app.js"));
 const FIXTURE = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
 const container = `api638-running-runs-${randomBytes(4).toString("hex")}`;
@@ -64,6 +66,7 @@ const logs = async () => { const { stdout, stderr } = await execFileAsync("docke
 
 afterAll(async () => {
   if (READY) await execFileAsync("docker", ["rm", "-f", "-v", container]).catch(() => undefined);
+  level.dispose();
 }, 60_000);
 
 describe.skipIf(!READY)("A restart keeps a person's runs running on a Docker node", () => {
@@ -74,7 +77,7 @@ describe.skipIf(!READY)("A restart keeps a person's runs running on a Docker nod
       "-p", `127.0.0.1:${port}:8000`, "-e", `AUTOBYTEUS_SERVER_HOST=${url}`,
       "-e", "ANTIGRAVITY_CLI_COMMAND=/opt/test/agy-failure-cli.mjs", "-e", "AGY_FAKE_CASE=linked_skills",
       "-v", "/home/autobyteus/data", "-v", "/root", "-v", "/app/autobyteus-server-ts/workspace", "-v", "/home/vncuser/.config/chromium",
-      "-v", `${FIXTURE}:/opt/test/agy-failure-cli.mjs:ro`, "-v", `${path.resolve(PACKAGE_DIR)}:/opt/autobyteus/server-package:ro`, IMAGE);
+      "-v", `${FIXTURE}:/opt/test/agy-failure-cli.mjs:ro`, "-v", `${path.resolve(PACKAGE_DIR)}:/opt/autobyteus/server-package:ro`, ...level.mount(), IMAGE);
     const healthy = () => until(async () => (await fetch(`${url}/rest/health`)).ok, "the node's health", 300_000);
     await healthy();
     const setup = await docker("exec", container, "node", "/opt/autobyteus/server-package/dist/node-access-cli.js", "access-code", "--data-dir", "/home/autobyteus/data",

@@ -1,0 +1,30 @@
+# ARCH-REV-002: checks run by the architecture reviewer (2026-12-21)
+
+## 1. What Grok 1.x prints for its channel (AR-005)
+Throwaway containers of autobyteus/autobyteus-server:beta, `env -i`, empty homes, no account.
+`~/.grok/version.json` is Grok's own cache of the newest version. The tag comes from comparing it with the running version:
+   1.0.106, no cache                        grok 1.0.106 (f5c6f2a85b5a)
+   1.0.106, cache stable_version 1.0.116    grok 1.0.106 (f5c6f2a85b5a) [stable]
+   1.0.106, cache stable_version 1.0.106    grok 1.0.106 (f5c6f2a85b5a) [stable]
+   1.0.106, cache stable_version 1.0.100    grok 1.0.106 (f5c6f2a85b5a) [alpha]
+   the same with `channel = "stable"` in config.toml: still [alpha]
+   1.0.116 (xAI's installer), cache stable_version 1.0.112: grok 1.0.116 (d45bc0d81417) [alpha]
+      still [alpha] after `grok agent stdio` answered initialize, and after `grok models`; both with the launcher's GROK_DISABLE_AUTOUPDATER=1. The cache file is unchanged.
+2.0.25 prints [unified] in every case tried: config.toml channel = stable, alpha or unified; GROK_CHANNEL = stable, alpha or unified; installer = "npm"; with a cache of 1.0.116.
+Who writes the cache: `grok update --check --json` does (reproduced). AutoByteus servers from v1.5.8-beta.2 until node installs came with v1.5.17-beta.5 ran exactly that command on every check, on nodes too (`git show 0aa8dca914^:.../strategies/grok-agent-runtime-strategy.ts`, line 24). /root is a kept volume.
+
+## 2. A restart after going back to 1.x (AR-004)
+The real AgentRuntimeNodeInstalls over a temporary store with fake programs (the unit tests' harness), with the design's changed skip comparison. The Switch is played by the same install path.
+A: the image gets 2.0.25; back to 1.x; Switch to 2.0.26; back to 1.x; restart
+   new image     2.0.25   active image 2.0.25, previous 1.0.117
+   back          1.0.117  skipped 2.0.25
+   restart       1.0.117  (holds)
+   Switch        2.0.26   previous 1.0.117, no skip
+   back          1.0.117  skipped 2.0.26
+   restart       2.0.25   active image 2.0.25, previous 1.0.117   <- the channel changed by itself
+B: the image gets 2.0.25; back to 1.0.117; stable update to 1.0.118; back to 1.0.117; restart
+   back          1.0.117  skipped 1.0.118
+   restart       2.0.25   active image 2.0.25                     <- the channel changed by itself
+
+## 3. Module cycles
+Planned imports of SR-002 added in a shared clone of bbdc2e17b6, `node scripts/module-cycles/check.mjs --base HEAD~1`: exit 0, new reciprocal folder pairs 0.

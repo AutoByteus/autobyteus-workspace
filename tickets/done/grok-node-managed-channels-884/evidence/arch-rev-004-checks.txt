@@ -1,0 +1,14 @@
+# ARCH-REV-004: checks run by the architecture reviewer (2026-12-21)
+SR-006's removal applied to a scratch clone of 7e112260c3 (earlierEntry, programOf; copyExists and runArgv use `entry` alone), real AgentRuntimeNodeInstalls, fake programs.
+
+1. Volumes of an older AutoByteus, npm layout, image 2.0.25. Version run right after open / after reconcile, then the state:
+   active store 1.0.116, previous store 1.0.112           2.0.25 / 2.0.25   active image, no previous, seenImage 2.0.25
+   active store 1.0.112, previous image, skipped 1.0.116  2.0.25 / 2.0.25   the same, the skip of 1.0.116 stays (without effect on 2.x)
+   active image 1.0.106, previous store 1.0.116           2.0.25 / 2.0.25   active image, no previous
+   active image 1.0.106 only                              2.0.25 / 2.0.25   active image, no previous
+   In all four the old folders are gone and the row's re-check is announced.
+
+2. The folder's unit suite with only the removal: 6 tests of grok-node-channels.test.ts fail, all others pass. They start from the old layout: "retains npm copies …", "uses a kept copy for Switch …", A, B and both C.
+   With the fixture's one path changed to `grok/<version>/grok`, all 12 tests of that file pass.
+
+3. origin/personal is 100 commits ahead. A trial merge has one conflict, in the generated autobyteus-web/generated/graphql.ts. The node store and docker/ system part are not touched there.

@@ -1,0 +1,15 @@
+IMP-64 Mon Dec 21 08:24:03 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 8a4745f398
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts components/notifications/__tests__/NotificationCenter.automation.spec.ts components/settings/model-routing/__tests__/runtime-management/AgentRuntimesNowSection.spec.ts components/settings/__tests__/settings/KeyVault.spec.ts components/settings/__tests__/settings/ServerSettingsManager.spec.ts components/settings/__tests__/updates/UpdateChecksCard.spec.ts
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-64
+
+ ✓ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (29 tests) 526ms
+ ✓ components/notifications/__tests__/NotificationCenter.automation.spec.ts (11 tests) 140ms
+ ✓ components/settings/__tests__/settings/ServerSettingsManager.spec.ts (10 tests) 65ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts (12 tests) 195ms
+ ✓ components/settings/model-routing/__tests__/runtime-management/AgentRuntimesNowSection.spec.ts (8 tests) 103ms
+ ✓ components/settings/__tests__/updates/UpdateChecksCard.spec.ts (10 tests) 114ms
+ Test Files  6 passed (6)
+      Tests  80 passed (80)
+   Duration  25.78s (transform 6.10s, setup 19.15s, collect 2.60s, tests 1.14s, environment 1.20s, prepare 706ms)
+exit=0

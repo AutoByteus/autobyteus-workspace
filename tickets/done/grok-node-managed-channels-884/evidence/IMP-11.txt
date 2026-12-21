@@ -1,0 +1,12 @@
+IMP-11 Mon Dec 21 04:10:47 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 35cf23cf52
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts components/settings/__tests__/updates/UpdateChecksCard.spec.ts
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-11
+
+ FAIL  components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts [ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts ]
+ FAIL  components/settings/__tests__/updates/UpdateChecksCard.spec.ts [ components/settings/__tests__/updates/UpdateChecksCard.spec.ts ]
+TSConfckParseError: failed to resolve "extends":"./.nuxt/tsconfig.json" in /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-web/tsconfig.json
+ Test Files  2 failed (2)
+      Tests  no tests
+   Duration  833ms (transform 27ms, setup 0ms, collect 0ms, tests 0ms, environment 345ms, prepare 208ms)
+exit=1

@@ -197,3 +197,65 @@ describe("Grok self-started turns over ACP (AC-022, AC-024)", () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 });
+
+const compact = (phase: string) => frame("_x.ai/session_notification", {
+  update: { sessionUpdate: "auto_compact_" + phase },
+});
+
+describe("Grok prompt failure and compaction trigger (autobyteus-884)", () => {
+  const failed = (prompt_id: string) => frame("_x.ai/session_notification", {
+    update: { sessionUpdate: "turn_completed", prompt_id, stop_reason: "error", agent_result: "fallback",
+      error: { code: -32603, message: "Internal error", data: { message: "stand-in refuses" } } },
+  });
+
+  it.each([false, true])("fails an own turn with Grok's reason after any joined reply; joined=%s", async (joined) => {
+    const h = await start([
+      ...barrier(40), ...startGoal(1), ...(joined ? [request(2)] : []), failed(goal(1)),
+      ...(joined ? [running(uuid(2)), end(uuid(2)), ...barrier(41), ...barrier(42), answer(2)] : []),
+    ]);
+    await advance(h);
+    if (joined) {
+      await waitForNote(h);
+      expect(h.session.joinTurn(h.session.activeTurnId!, [...prompt])).toBe(true);
+      await advance(h);
+      expect(h.session.state).toBe("prompting");
+      expect(events(h, E.ERROR)).toHaveLength(0);
+      await advance(h);
+    }
+    await verify(h, [{ prompts: joined ? [2] : [], notes: [goalText], terminal: E.ERROR }]);
+    expect(events(h, E.ERROR)).toMatchObject([{ code: "ACP_PROMPT_FAILED", message: "Internal error: stand-in refuses" }]);
+  });
+
+  it("uses the request's own rejection for a client prompt, ignoring unrelated end signals", async () => {
+    const h = await start([request(1), running(uuid(1)), failed(goal(9)), failed(uuid(1)),
+      { dir: "in", msg: { jsonrpc: "2.0", id: 1, error: { code: -32603, message: "request rejected" } } }]);
+    startInput(h);
+    await verify(h, [{ prompts: [], notes: [], terminal: E.ERROR }]);
+    expect(events(h, E.ERROR)).toMatchObject([{ message: "request rejected" }]);
+  });
+
+  it.each([
+    ["/compact", "completed", "manual"], ["/compact keep the file names", "completed", "manual"],
+    ["/compact", "failed", "manual"], ["/compact", "cancelled", "manual"],
+    ["/compact", "abandoned", "manual"], ["/compactly", "completed", "auto"], ["hello", "completed", "auto"],
+  ])("labels %s through %s as %s", async (text, phase, trigger) => {
+    const h = await start([request(1), running(uuid(1)), compact("started"),
+      ...(phase === "abandoned" ? [] : [compact(phase)]), end(uuid(1)), answer(1)]);
+    h.session.startTurn("t", [{ type: "text", text }]);
+    await waitFor(() => h.session.state === "ready");
+    expect(events(h, E.COMPACTION_STATUS).map((p) => p.trigger)).toEqual([trigger, trigger]);
+  });
+
+  it("distinguishes an agent's compaction from two joined messages, even without start frames", async () => {
+    const h = await start([...barrier(40), ...startGoal(1), request(2), request(3),
+      compact("started"), compact("completed"), end(goal(1)),
+      running(uuid(2)), compact("completed"), end(uuid(2)), answer(2),
+      running(uuid(3)), compact("completed"), end(uuid(3)), answer(3)]);
+    await advance(h);
+    await waitForNote(h);
+    const turn = h.session.activeTurnId!;
+    for (const text of ["/compact", "go"]) expect(h.session.joinTurn(turn, [{ type: "text", text }])).toBe(true);
+    await waitFor(() => h.session.state === "ready");
+    expect(events(h, E.COMPACTION_STATUS).map((p) => p.trigger)).toEqual(["auto", "auto", "manual", "auto"]);
+  });
+});

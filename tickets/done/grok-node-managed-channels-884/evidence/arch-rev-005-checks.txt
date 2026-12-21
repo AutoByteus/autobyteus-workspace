@@ -1,0 +1,20 @@
+# ARCH-REV-005: checks run by the architecture reviewer (2026-12-21)
+Scratch clone of 0941846284. Patch of evidence/no-previous-version-prototype.txt, plus applyNodePin as the design says ("looks at the copy in use only"). Real AgentRuntimeNodeInstalls, fake programs. The prototype's own cases pass.
+
+1. A store copy of dsh or Codex (runner `node`) is in use; the container gets an image with a newer copy; an agent starts between `open` and the start's reconcile (it runs the old copy, as the design expects).
+                          SR-007                               today (HEAD)
+   after the update       copy 2.0.1, private Node 24.24.0     the same
+   after that start       copy 2.0.1, private Node DELETED     copy 2.0.1, private Node 24.24.0
+   the start after        both gone                            both kept (`previous`)
+   The spared copy stays, but the Node it runs on is deleted.
+
+2. What a running Node program can still do after its Node folder is deleted (Linux container, no network):
+   child from process.execPath before: ok; after: ENOENT.
+
+3. Who needs it. @deepseek-ai/dsh 0.3.0-rc.4 as published: dsh-subprocess-local starts its runner with process.execPath (runner-launch, spawnRunnerInvocation), used by dsh-bash-local and dsh-bash-sandbox; also dsh-ptc-runtime-node. So its shell commands fail. Codex: codex.js replaces itself with, or only waits for, the native program; it does not start Node again. Not affected.
+
+4. How likely. reconcile runs in the background from buildStudioServer; the runs of before are woken and restored right after listen. Nothing orders the two. The five version readings take well under a second together when warm, so on a fast computer reconcile is normally done first. dsh is the last one it reads. Restored runs were not timed against it.
+
+5. With one more condition in applyNodePin (a folder of a `node` runtime is still in the store) case 1 gives: after that start copy and Node both there; the start after both gone. The prototype's cases still pass.
+
+6. Released state files (previous, wentBack; active copy missing; active from the image) start with the expected copy: 1.0.0 image, 2.0.0 store, 2.0.1 image, 1.0.0 image.

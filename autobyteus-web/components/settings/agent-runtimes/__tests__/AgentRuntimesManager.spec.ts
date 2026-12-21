@@ -34,7 +34,6 @@ const runtime = (runtimeKind: string, overrides: Partial<AgentRuntime> = {}): Ag
   installed: true,
   installedVersion: '1.0.0',
   updates: updates('UP_TO_DATE', '1.0.0'),
-  previousVersion: null,
   skippedVersion: null,
   account: { state: 'SIGNED_IN' },
   signInRoute: runtimeKind === 'codex_app_server' || runtimeKind === 'grok_build' ? 'BROWSER' : 'COMMAND_LINE',
@@ -485,10 +484,32 @@ describe('AgentRuntimesManager', () => {
       Object.assign(node, { isEmbeddedWindow: false, entryId: 'docker-1' })
     })
 
+    it.each([true, false])('uses the node Switch without a terminal command; own window: %s', async (own) => {
+      Object.assign(node, { isEmbeddedWindow: own, entryId: own ? 'embedded-local' : 'docker-1' })
+      const newerChannel = { channel: 'unified', version: '2.0.25', switchCommand: null }
+      current = [runtime('grok_build', { installedVersion: '1.0.116', updates: { ...stable, newerChannel } })]
+      await mountPage()
+      expect(textOf(get('runtime-grok_build-status'))).toBe('Up to date on the stable channel')
+      expect(get('runtime-grok_build-newer-channel').find('code').exists()).toBe(false)
+      expect(get('runtime-grok_build-switch').text()).toBe('Switch to 2.0.25')
+      io.mutate.mockClear()
+      set('grok_build', {
+        installedVersion: '2.0.25',
+        updates: { ...updates('UP_TO_DATE', '2.0.25'), channel: 'unified' },
+      })
+      await get('runtime-grok_build-switch').trigger('click')
+      await flushPromises()
+      expect(mutations()).toEqual([{ name: 'SwitchAgentRuntimeChannel', variables: { runtimeKind: 'grok_build' } }])
+      expect(textOf(get('runtime-grok_build-status'))).toBe('Up to date on the unified channel')
+      expect(has('runtime-grok_build-switch')).toBe(false)
+      expect(has('runtime-grok_build-newer-channel')).toBe(false)
+      expect(get('runtime-grok_build').findAll('button')).toHaveLength(0)
+    })
+
     it('updates from a remote window and says the node installs a missing runtime itself', async () => {
       await mountPage()
       expect(textOf(get('agent-runtimes-description'))).toBe(
-        'The agent runtimes AutoByteus uses on this node. The node installs and updates them itself; use Update to update one now, or go back to its previous version.',
+        'This node installs and updates its own agent runtimes. Select Update to update one now.',
       )
       expect(textOf(get('agent-runtimes-remote-note'))).toBe(
         'Sign-in opens the browser on that node; finish it in the Computers tab. That node installs and updates its own agent runtimes; you can update them from here.',
@@ -537,63 +558,15 @@ describe('AgentRuntimesManager', () => {
       expect(get('agent-runtimes-announce').text()).toBe('Grok Build install failed.')
     })
 
-    it('goes back to the previous version, then shows the skipped newest version without Update', async () => {
-      set('claude_agent_sdk', { installedVersion: '2.1.304', updates: updates('UP_TO_DATE', '2.1.304'), previousVersion: '2.1.302' })
-      await mountPage()
-      const usePrevious = get('runtime-claude_agent_sdk-use-previous')
-      expect(usePrevious.text()).toBe('Use previous version (2.1.302)')
-      expect(usePrevious.attributes('aria-label')).toBe('Use previous version (2.1.302) Claude Agent SDK')
-      expect(has('runtime-codex_app_server-use-previous')).toBe(false)
-      io.mutate.mockClear()
-      await usePrevious.trigger('click')
-      await flushPromises()
-      expect(mutations()).toEqual([{ name: 'UseAgentRuntimePreviousVersion', variables: { runtimeKind: 'claude_agent_sdk' } }])
-
-      set('claude_agent_sdk', { operation: { kind: 'USE_PREVIOUS', state: 'RUNNING', command: 'use claude 2.1.302', step: null, fromVersion: '2.1.304', toVersion: null, error: null } })
-      await poll()
-      expect(get('runtime-claude_agent_sdk-updating').text()).toBe('Going back…')
-      expect(has('runtime-claude_agent_sdk-use-previous')).toBe(false)
-
+    it('names a version skipped after a failed check and offers no Update for it', async () => {
       set('claude_agent_sdk', {
-        installedVersion: '2.1.302', previousVersion: null,
-        updates: updates('UP_TO_DATE', '2.1.304'),
-        skippedVersion: { version: '2.1.304', reason: 'WENT_BACK' },
-        operation: { kind: 'USE_PREVIOUS', state: 'SUCCEEDED', command: 'use claude 2.1.302', step: null, fromVersion: '2.1.304', toVersion: '2.1.302', error: null },
-      })
-      await poll(BUSY_POLL_MS)
-      expect(textOf(get('runtime-claude_agent_sdk-updated'))).toBe('Went back from 2.1.304 to 2.1.302.')
-      expect(get('agent-runtimes-announce').text()).toBe('Claude Agent SDK is back on 2.1.302.')
-      expect(has('runtime-claude_agent_sdk-update')).toBe(false)
-    })
-
-    it('names a version skipped after a failed check, offers no Update for it, and announces a failed return', async () => {
-      set('claude_agent_sdk', {
-        installedVersion: '2.1.302', previousVersion: '2.1.300',
+        installedVersion: '2.1.302',
         updates: updates('UPDATE_AVAILABLE', '2.1.304'),
-        skippedVersion: { version: '2.1.304', reason: 'FAILED_CHECK' },
+        skippedVersion: { version: '2.1.304' },
       })
       await mountPage()
       expect(textOf(get('runtime-claude_agent_sdk-status'))).toBe('Version 2.1.304 skipped: it did not start on this node.')
       expect(has('runtime-claude_agent_sdk-update')).toBe(false)
-      set('claude_agent_sdk', { operation: { kind: 'USE_PREVIOUS', state: 'RUNNING', command: 'use claude 2.1.300', step: null, fromVersion: '2.1.302', toVersion: null, error: null } })
-      await poll()
-      set('claude_agent_sdk', { operation: { kind: 'USE_PREVIOUS', state: 'FAILED', command: 'use claude 2.1.300', step: null, fromVersion: '2.1.302', toVersion: null, error: 'claude 2.1.300 did not start on this node; 2.1.302 stays in use.' } })
-      await poll(BUSY_POLL_MS)
-      expect(get('runtime-claude_agent_sdk-update-failed').findAll('p').map(textOf)).toEqual([
-        "Couldn't go back. Version 2.1.302 is in use.", 'claude 2.1.300 did not start on this node; 2.1.302 stays in use.',
-      ])
-      expect(get('agent-runtimes-announce').text()).toBe('Claude Agent SDK could not go back to its previous version.')
-    })
-
-    it('keeps Use previous version inert while that runtime has running agents', async () => {
-      set('claude_agent_sdk', { installedVersion: '2.1.304', updates: updates('UP_TO_DATE', '2.1.304'), previousVersion: '2.1.302', runningAgentCount: 1 })
-      await mountPage()
-      io.mutate.mockClear()
-      const usePrevious = get('runtime-claude_agent_sdk-use-previous')
-      expect(usePrevious.attributes('aria-disabled')).toBe('true')
-      expect(textOf(get('runtime-claude_agent_sdk-blocked'))).toBe('Unavailable while 1 agent is running.')
-      await usePrevious.trigger('click')
-      expect(io.mutate).not.toHaveBeenCalled()
     })
   })
 
