@@ -99,7 +99,7 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
       channel: row.channel,
       newerChannel: row.newerChannel,
       skippedVersion: this.dependencies.installer.skippedVersionOf(row.strategy.runtimeKind),
-      accounts: row.readings.list(), accountsMode: row.readings.mode,
+      accounts: row.readings.list(row.installed), accountsMode: row.readings.mode,
       signInRoute: row.strategy.signInRoute,
       installInstructionsUrl: row.strategy.installInstructionsUrl,
       runningAgentCount: this.runningAgents(row),
@@ -117,7 +117,7 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
 
   /**
    * A user-started check (page open, Check again): clears finished update/sign-in results and
-   * checks every runtime that is not checking and has no running operation. Settles once their
+   * checks idle runtimes, promoting an ongoing version check to include sign-in. Settles once new
    * installed versions are read; newest versions and sign-in states arrive independently later.
    */
   async checkAll(): Promise<void> {
@@ -126,7 +126,9 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
     for (const row of this.rows.values()) {
       if (row.changingAccount || row.operation?.state === "running") continue;
       if (row.operation?.state !== "didNotFinish") row.operation = null;
-      if (!row.checking) installReads.push(this.check(row));
+      // A page opened during the background pass still needs its first sign-in reading.
+      if (row.checking === "versions") row.checking = "withAccount";
+      else if (!row.checking) installReads.push(this.check(row));
     }
     await Promise.all(installReads);
   }
@@ -290,7 +292,6 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
     const current = () => row.generation === generation && !this.closed;
     row.checking = scope;
     row.updateState = "checking";
-    if (scope === "withAccount" && !row.installed) row.readings.reset("checking");
     const { executable, version } = await this.readInstalled(row);
     if (!current()) return;
     row.installedVersion = version;
@@ -301,10 +302,10 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
       return;
     }
     const latest = this.checkNewest(row, executable, version, current);
-    if (scope === "versions") {
+    if (row.checking === "versions") {
       await latest;
-      if (current()) this.finishCheck(row);
-      return;
+      if (!current()) return;
+      if (row.checking === "versions") return this.finishCheck(row);
     }
     const account = Promise.all(row.readings.list().map(a => row.readings.check(a.id, current)));
     // The installed version is known: the caller settles now; the rest finishes on its own.
@@ -356,7 +357,7 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
   private markNotInstalled(row: Row): void {
     row.updateState = "notChecked";
     this.clearNewest(row);
-    row.readings.reset("notApplicable");
+    row.readings.reset();
     if (row.changingAccount || row.operation?.state === "running") return;
     const operation = this.dependencies.installer.startInstall(row.strategy);
     if (!operation) return;

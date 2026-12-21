@@ -34,5 +34,5 @@ export function nameOfIdentity(entries: AccountIdentity[], identity?: AccountIde
   if (!identity?.email) return '';
   const { email, organization } = identity;
   return organization && entries.some(other => other !== identity && other.email?.toLowerCase() === email.toLowerCase())
-    ? email + ' (' + organization + ')' : email;
+    ? email + ' · ' + organization : email;
 }

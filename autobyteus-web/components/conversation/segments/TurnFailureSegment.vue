@@ -186,7 +186,7 @@ const title = computed(() => keyProblem.value ? keyTitle.value : signedOut.value
   : t('turnFailure.title.other'));
 const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value)
   : signedOut.value ? !now.value ? t('turnFailure.signedOut.guidance')
-    : now.value.email ? t('turnFailure.signedOut.guidanceOther', { active: now.value.email })
+    : now.value.email ? t('turnFailure.signedOut.guidanceOther', { active: nameOfIdentity(identities.value, now.value) })
       : t('turnFailure.signedOut.guidanceOtherUnknown')
   : !isUsageLimit.value
   ? t('turnFailure.guidance.other')

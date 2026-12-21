@@ -372,6 +372,19 @@ describe('AgentRuntimesManager', () => {
     } finally { await localizationRuntime.setPreference(prior) }
   })
 
+  it('keeps known lines and Switch during a check and shows Checking for a first reading', async () => {
+    const own = { ...accounts('SIGNED_IN')[0]!, email: 'first@example.test' }
+    const other = { ...own, id: 'other', email: 'next@example.test', own: false, active: false }
+    set('codex_app_server', { accountsMode: 'SEVERAL', accounts: accounts('CHECKING') })
+    set('claude_agent_sdk', { accountsMode: 'SEVERAL', accounts: [own, other], updates: updates('CHECKING', null) })
+    await mountPage()
+    expect(get('runtime-codex_app_server-accounts').text()).toBe('Checking…')
+    const cell = get('runtime-claude_agent_sdk-accounts')
+    expect(cell.text()).toContain('first@example.test')
+    expect(cell.text()).toContain('next@example.test')
+    expect(cell.get('[data-testid="account-switch"]').attributes('disabled')).toBeUndefined()
+  })
+
   it('shows no invented account or action in unreadable mode, and no Add in own-only mode', async () => {
     set('codex_app_server', { accountsMode: 'UNREADABLE', accounts: [] })
     set('claude_agent_sdk', { accountsMode: 'OWN_ONLY' })

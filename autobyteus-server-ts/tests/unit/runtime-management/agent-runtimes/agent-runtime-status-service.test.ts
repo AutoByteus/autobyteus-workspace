@@ -102,6 +102,35 @@ describe("AgentRuntimeStatusService checks", () => {
     expect(row(CODEX).accounts[0]!.state).toBe("notApplicable");
   });
 
+  it("shows checking after a background version check until the first sign-in reading completes", async () => {
+    const signIn = deferred<SignInReading>();
+    const { service, row, read } = build({ readings: { [CODEX]: () => signIn.promise } });
+    await service.checkInBackground(CODEX);
+    expect(read).not.toHaveBeenCalled();
+    expect(row(CODEX)).toMatchObject({ installed: true, accounts: [{ state: "checking" }] });
+    await service.checkAll();
+    expect(row(CODEX).accounts[0]!.state).toBe("checking");
+    signIn.resolve({ state: "signedIn" });
+    await settle();
+    expect(row(CODEX).accounts[0]!.state).toBe("signedIn");
+    await service.close();
+  });
+
+  it("finishes a first page reading even if the version-only check was still running", async () => {
+    const latest = deferred<NewestVersionReading>();
+    const { service, row, read } = build({ strategies: { [CODEX]: { readLatestVersion: () => latest.promise } } });
+    const pass = service.checkInBackground(CODEX);
+    await settle();
+    expect(read).not.toHaveBeenCalled();
+    await service.checkAll();
+    latest.resolve(newest("1.0.0"));
+    await pass;
+    await settle();
+    expect(read.mock.calls.filter(([kind]) => kind === CODEX)).toHaveLength(1);
+    expect(row(CODEX).accounts[0]!.state).toBe("signedIn");
+    await service.close();
+  });
+
   it("keeps the last account reading while a re-check runs", async () => {
     const second = deferred<SignInReading>();
     let calls = 0;
@@ -394,7 +423,7 @@ describe("AgentRuntimeStatusService sign-in", () => {
     expect(processes.map((process) => process.argv)).toEqual([[`/bin/${CODEX}`, "login"]]);
     expect(row(CODEX)).toMatchObject({
       installed: true, installedVersion: "1.0.0", operation: { kind: "signIn", state: "running" },
-      updateState: "notChecked", latestVersion: null, accounts: [{ state: "notApplicable" }], checkedAt: null,
+      updateState: "notChecked", latestVersion: null, accounts: [{ state: "checking" }], checkedAt: null,
     });
     expect(strategies.map((entry) => vi.mocked(entry.readVersion).mock.calls.length)).toEqual([1, 0, 0, 0]);
     for (const entry of strategies) expect(entry.readLatestVersion).not.toHaveBeenCalled();

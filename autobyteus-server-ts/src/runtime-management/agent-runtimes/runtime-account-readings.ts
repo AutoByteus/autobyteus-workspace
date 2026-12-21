@@ -8,25 +8,24 @@ import { usesLocalAccounts } from "./runtime-read-account.js";
 export class RuntimeAccountReadings {
   private states = new Map<string, AgentRuntimeAccountState>();
   private latest = new Map<string, symbol>();
-  private fallback: AgentRuntimeAccountState = "notApplicable";
   constructor(private readonly accounts: RuntimeAccounts, private readonly reader: Pick<AgentRuntimeSignInReader, "read">,
     private readonly strategy: AgentRuntimeStrategy, private readonly home: string) {}
 
   get local() { return usesLocalAccounts(this.strategy.runtimeKind); }
   get mode() { return this.local ? this.accounts.accountsMode(this.strategy.runtimeKind) : "STATE_ONLY"; }
 
-  reset(state: AgentRuntimeAccountState) {
+  reset() {
     this.states.clear();
     this.latest.clear();
-    this.fallback = state;
   }
 
-  list(): AgentRuntimeAccountEntry[] {
+  /** Only a completed reading can say that an installed runtime needs no sign-in. */
+  list(installed = true): AgentRuntimeAccountEntry[] {
     try {
       const entries = this.local ? this.accounts.list(this.strategy.runtimeKind) :
         [{ id: "default", active: true, email: null, organization: null }];
       return entries.map(({ id, email, organization, active }) => ({
-        id, own: id === "default", active, email, organization, state: this.states.get(id) ?? this.fallback,
+        id, own: id === "default", active, email, organization, state: this.states.get(id) ?? (installed ? "checking" : "notApplicable"),
       }));
     } catch { return []; }
   }

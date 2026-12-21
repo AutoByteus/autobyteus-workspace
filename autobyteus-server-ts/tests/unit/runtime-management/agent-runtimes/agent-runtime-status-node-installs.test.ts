@@ -41,7 +41,7 @@ describe("AgentRuntimeStatusService on image adoption (CR-002)", () => {
 
     expect(h.row(GROK)).toMatchObject({
       installedVersion: "2.0.25", latestVersion: "2.0.25", channel: "unified", newerChannel: null,
-      updateState: "upToDate", accounts: [{ state: source === "page" ? "signedIn" : "notApplicable" }],
+      updateState: "upToDate", accounts: [{ state: source === "page" ? "signedIn" : "checking" }],
     });
     expect(announced).toEqual(["2.0.25 -> 2.0.25"]);
     expect(readVersion).toHaveBeenCalledTimes(2);

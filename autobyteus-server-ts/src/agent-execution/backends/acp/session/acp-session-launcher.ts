@@ -120,7 +120,8 @@ export class AcpSessionLauncher {
     assertAccepting();
     const readLimitMs = sessionProfile.toolListReadTimeoutMs;
     const toolListRead = readLimitMs === null ? null : this.deps.toolListReads.nextToolListRead(request.runId);
-    const account = !relayAccess && config.runtimeKind === "grok_build" ? getRuntimeAccounts().launchFor(config.runtimeKind) : null;
+    const account = !relayAccess && launchProfile.relay?.hasOwnSignIn
+      ? getRuntimeAccounts().launchFor(launchProfile.relay.runtimeKind) : null;
     owner.account = account;
     const process = AcpAgentProcess.spawn({
       command: launchProfile.command(),

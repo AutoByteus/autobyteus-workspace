@@ -22,11 +22,11 @@
 
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
-import { useLocalization } from '~/composables/useLocalization'
+import { useVault } from '~/stores/keyVaultStore'
 
-/** A name that the owner gives: a key or runtime account label, an access key's name. Renamed as a node on the Nodes page (NodeRow.vue): click it, type, Enter or click away; Esc cancels. A touch screen has no hover, so the pencil always shows there. */
+/** A name that the owner gives: a key's label, an access key's name. Renamed as a node on the Nodes page (NodeRow.vue): click it, type, Enter or click away; Esc cancels. A touch screen has no hover, so the pencil always shows there. */
 const props = defineProps<{ name: string; /** What is wrong with a new name, or ''. */ problem: (name: string) => string; rename: (name: string) => Promise<boolean> }>()
-const { t } = useLocalization()
+const { t } = useVault()
 const renaming = ref(false)
 const draft = ref('')
 const error = ref('')

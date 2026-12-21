@@ -380,6 +380,17 @@ it('keeps the highest revision on the open card despite a late snapshot and remo
 
 describe('account-aware failure card', () => {
   beforeEach(() => { identities.mockResolvedValue(lines); });
+  it('distinguishes the failed and active organizations when both use the same email', async () => {
+    identities.mockResolvedValueOnce([
+      { ...lines[0], organization: 'North' },
+      { ...lines[1], email: 'first@example.test', organization: 'South' },
+    ]);
+    const wrapper = mountCard(segment({ errorKind: null, code: 'RUNTIME_NOT_SIGNED_IN', accountIdentityId: 'default' }));
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-account"]').text()).toBe('first@example.test · North');
+    expect(wrapper.get('[data-testid="turn-failure-guidance"]').text()).toBe('Agents now use first@example.test · South. Continue to use it.');
+  });
+
   it('names the signed-out identity and guides Continue to the active one', async () => {
     const wrapper = mountCard(segment({ errorKind: null, code: 'RUNTIME_NOT_SIGNED_IN', accountIdentityId: 'default' }));
     await flushPromises();
