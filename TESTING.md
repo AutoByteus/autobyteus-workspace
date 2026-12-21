@@ -581,14 +581,16 @@ or because Gradle's cache already holds a dependency the runner must download.
     run adds its own conversations to the user's `agy` history. Say so in your report.
   - **Claude Code (`claude`).** It keeps its login, settings and saved sessions under
     `CLAUDE_CONFIG_DIR` (default `$HOME/.claude`). For a test-owned Claude, give the server a
-    throwaway `HOME` and `CLAUDE_CONFIG_DIR`, and set `AUTOBYTEUS_CLAUDE_AUTH=api-key` with the
-    [test vault](#test-vault): the CLI receives a loopback relay address and pass, not the
-    provider key. Nothing of the user's `~/.claude` is read or written. A built server
-    gets the vault through `startBuiltTestServer({ testVaultSetting })` (read the setting with
-    `capturedTestVaultSetting()`: the test setup takes `AUTOBYTEUS_TEST_VAULT` out of the
-    environment); in-process Claude clients also need the process and per-run relays
-    (see `autobyteus-server-ts/tests/helpers/live-claude-home.ts`). Example:
-    `autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-live.e2e.test.ts`.
+    throwaway `HOME` and `CLAUDE_CONFIG_DIR`. Use the [test vault](#test-vault)
+    through `test-support/test-vault/live-claude-provider.mjs`: call
+    `startLiveClaudeProvider({ home, configDir, getKey })` in the test process,
+    pass its `env` to the built server and `await provider.stop()` at teardown.
+    `getKey` returns the vault's `provider.anthropic.api-key` as a `SecretValue`
+    (for example via `readLiveTestSecret` in a gated test). Claude uses its own
+    sign-in route with a loopback `ANTHROPIC_BASE_URL` and a throwaway pass
+    (`ANTHROPIC_AUTH_TOKEN`), never the provider key or the user's `~/.claude`.
+    In-process clients use `startLiveClaudeHome` in
+    `autobyteus-server-ts/tests/helpers/live-claude-home.ts` with the same helper.
   - **A recorder in front of a CLI** (`CLAUDE_CODE_EXECUTABLE_PATH`, `CODEX_APP_SERVER_COMMAND`,
     `GROK_BUILD_COMMAND`) runs the real CLI unchanged and keeps what the server sends it. Inside an
     ES-module package (such as `autobyteus-server-ts/tests/.tmp/`) name a CommonJS recorder `.cjs`,

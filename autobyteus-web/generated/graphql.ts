@@ -472,11 +472,11 @@ export type AgentRunHistoryRoot = {
 export type AgentRuntime = {
   __typename?: 'AgentRuntime';
   account: AgentRuntimeAccount;
-  auth?: Maybe<AgentRuntimeAuth>;
   checkedAt?: Maybe<Scalars['DateTime']['output']>;
   installInstructionsUrl: Scalars['String']['output'];
   installed: Scalars['Boolean']['output'];
   installedVersion?: Maybe<Scalars['String']['output']>;
+  key?: Maybe<AgentRuntimeKey>;
   operation?: Maybe<AgentRuntimeOperationInfo>;
   runningAgentCount: Scalars['Int']['output'];
   runtimeKind: Scalars['String']['output'];
@@ -498,19 +498,16 @@ export enum AgentRuntimeAccountState {
   Unknown = 'UNKNOWN'
 }
 
-export type AgentRuntimeAuth = {
-  __typename?: 'AgentRuntimeAuth';
-  choice: Scalars['String']['output'];
-  keyLabel?: Maybe<Scalars['String']['output']>;
-  keyProblem?: Maybe<AgentRuntimeKeyProblem>;
-  providerName: Scalars['String']['output'];
-  setting: Scalars['String']['output'];
-};
-
 export enum AgentRuntimeInstallMode {
   Node = 'NODE',
   User = 'USER'
 }
+
+export type AgentRuntimeKey = {
+  __typename?: 'AgentRuntimeKey';
+  label?: Maybe<Scalars['String']['output']>;
+  problem?: Maybe<AgentRuntimeKeyProblem>;
+};
 
 export type AgentRuntimeKeyProblem = {
   __typename?: 'AgentRuntimeKeyProblem';
@@ -5877,7 +5874,7 @@ export type GetAgentOrgReferencedTeamQuery = { __typename?: 'Query', agentTeamDe
 export type AgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand?: string | null } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string } | null, account: { __typename?: 'AgentRuntimeAccount', state: AgentRuntimeAccountState }, auth?: { __typename?: 'AgentRuntimeAuth', setting: string, choice: string, providerName: string, keyLabel?: string | null, keyProblem?: { __typename?: 'AgentRuntimeKeyProblem', problem: string, keyring: string, label?: string | null, vaultName?: string | null, vaultAddress?: string | null } | null } | null, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, state: AgentRuntimeOperationState, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
+export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand?: string | null } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string } | null, account: { __typename?: 'AgentRuntimeAccount', state: AgentRuntimeAccountState }, key?: { __typename?: 'AgentRuntimeKey', label?: string | null, problem?: { __typename?: 'AgentRuntimeKeyProblem', problem: string, keyring: string, label?: string | null, vaultName?: string | null, vaultAddress?: string | null } | null } | null, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, state: AgentRuntimeOperationState, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
 
 export type GetAgentTeamDefinitionsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -12008,12 +12005,9 @@ export const AgentRuntimesDocument = gql`
     account {
       state
     }
-    auth {
-      setting
-      choice
-      providerName
-      keyLabel
-      keyProblem {
+    key {
+      label
+      problem {
         problem
         keyring
         label

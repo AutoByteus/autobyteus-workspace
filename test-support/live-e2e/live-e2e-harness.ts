@@ -47,7 +47,7 @@ import { initializeLiveServerVault } from '../test-vault/live-server-vault.js';
 import { createGeminiRuntimeResolver } from '../../autobyteus-server-ts/src/llm-management/services/gemini-runtime-resolver-adapter.js';
 import { getGeminiConfigurationService } from '../../autobyteus-server-ts/src/llm-management/services/gemini-configuration-service.js';
 import { attachOwnerCredential } from '../node-access/owner-credential-attachment.mjs';
-import { createProviderOnlyProxy } from '../../autobyteus-server-ts/src/credential-proxy/credential-proxy-host.js';
+import { startLiveClaudeProvider } from '../test-vault/live-claude-provider.mjs';
 import { ClaudeSdkClient } from '../../autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.js';
 import { AgentDefinition } from '../../autobyteus-server-ts/src/agent-definition/domain/models.js';
 import { AgentDefinitionService } from '../../autobyteus-server-ts/src/agent-definition/services/agent-definition-service.js';
@@ -1189,23 +1189,18 @@ export class LiveE2eScenarioExecution {
     );
   }
 
-  async createApiKeyClaudeClient() {
+  async createApiKeyClaudeClient(home: string) {
     if (this.scenario.operation !== 'claude-api-key') throw new Error('LIVE_E2E_SCENARIO_ACCESS_DENIED');
-    const proxy = createProviderOnlyProxy();
-    const runId = randomUUID();
-    const close = async () => {
-      getSecretVaultRuntime().runKeys.release(runId);
-      await proxy.close();
-    };
-    try {
-      await proxy.listen();
-      const providerRelay = await proxy.providerRelayAccess.prepareForRun(
-        { runId, agentDefinitionId: 'live-claude' }, 'anthropic', 'claude_agent_sdk');
-      return { client: new ClaudeSdkClient(), providerRelay, close };
-    } catch (error) {
-      await close();
-      throw error;
-    }
+    const configDir = path.join(home, 'claude-config');
+    await fs.mkdir(configDir, { mode: 0o700 });
+    const client = new ClaudeSdkClient();
+    const provider = await startLiveClaudeProvider({
+      home, configDir,
+      getKey: () => this.management.resolveForUse({
+        kind: 'providerRelay', relayId: 'anthropic', relayCredentialKind: 'apiKey',
+      }),
+    });
+    return { client, env: provider.env, close: provider.stop };
   }
 
   async search(query: string, numResults: number): Promise<string> {

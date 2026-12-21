@@ -413,16 +413,15 @@ describe("ApplicationRunBindingLaunchService explicit start kinds", () => {
 describe("C11: a start refused by the run's relay", () => {
   it.each(["NO_KEY_IN_USE", "KEY_REJECTED_BY_PROVIDER"] as const)("%s: the application gets neither owner text nor cause", async (problem) => {
     const keyProblem: KeyProblem = {
-      keyring: "provider.openai.api-key", problem, label: problem === "NO_KEY_IN_USE" ? null : "Private label",
+      keyring: "provider.deepseek.api-key", problem, label: problem === "NO_KEY_IN_USE" ? null : "Private label",
       vault: { name: "Other node", address: "https://other.example" },
     };
     const access = new DefaultProviderRelayAccess({
       relayed: null, relays: new ProviderRelays(), passes: new RunPassRegistry(), observers: new ProviderCallObservers(),
       management: () => { throw new Error("not used"); }, proxyBaseUrl: () => "http://127.0.0.1:5000",
       runKeys: { keyFor: async () => { throw new SecretVaultError("KEY_UNAVAILABLE", false, problem, { keyProblem }); } },
-      authChoice: () => "api-key",
     });
-    const refused = await prepareRunProviderRelay(access, "codex_app_server", { runId: "run", agentDefinitionId: "def" })
+    const refused = await prepareRunProviderRelay(access, "deepseek_harness", { runId: "run", agentDefinitionId: "def" })
       .catch((error: unknown) => error);
     expect(refused).toMatchObject({ name: "AgentCreationError", keyProblem, message: keyProblemText(keyProblem) });
     const { service, agentRunService, teamRunService, bindingStore } = buildService();
@@ -434,7 +433,7 @@ describe("C11: a start refused by the run's relay", () => {
     ]) {
       const error = await start().catch((reason: unknown) => reason);
       expect(error).toBeInstanceOf(Error);
-      expect(error).toMatchObject({ message: "The OpenAI key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault." });
+      expect(error).toMatchObject({ message: "The DeepSeek key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault." });
       expect(error).not.toHaveProperty("cause");
       expect(error).not.toHaveProperty("keyProblem");
     }

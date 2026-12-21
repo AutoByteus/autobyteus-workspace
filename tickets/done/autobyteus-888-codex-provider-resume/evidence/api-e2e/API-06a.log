@@ -1,0 +1,20 @@
+API-06a • Mon Dec 21 12:40:53 CET 2026 • 142d307aa9 + working test changes • macOS arm64 Node v22.23.1 pnpm 10.28.2 clean HOME
+RUN_CODEX_PROVIDER_RESTORE=loopback pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 --reporter=verbose tests/e2e/runtime/codex-runtime/codex-keyed-session-restore.e2e.test.ts • full /private/tmp/ab888-65L0ms/api06a.log
+Full log /private/tmp/ab888-65L0ms/api06a.log
+  oldProvider: 'autobyteus_key_disposable',
+  mode: 'loopback',
+  model: 'gpt-6.1-terra',
+  changedThread: true,
+  renewalMarkers: 1,
+  oldProviderCallsAfterRestart: 0,
+  answerContains: 'PLUM'
+ ✓ tests/e2e/runtime/codex-runtime/codex-keyed-session-restore.e2e.test.ts > continues a keyed Codex conversation through one work-journal handover 6764ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  7.45s (transform 179ms, setup 118ms, import 163ms, tests 6.76s, environment 0ms)
+Recorder requests and setup diagnostics:
+loopback POST /old/v1/responses
+loopback GET /direct/v1/responses
+loopback POST /direct/v1/responses
+AssertionError: expected '' to contain 'OK'
++     "message": "Reconnecting... 2/5",

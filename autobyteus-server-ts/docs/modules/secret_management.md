@@ -259,10 +259,10 @@ not be described as live provider metadata.
 
 ## Claude Agent SDK Authentication
 
-The default is Claude's own sign-in. Choosing **API key** uses the Anthropic
-key in use via the proxy, not an ambient key. Explicit legacy API-key mode
-migrates to `AUTOBYTEUS_CLAUDE_AUTH=api-key`; legacy auto and CLI modes use
-sign-in. Peer login-token routes are separate. See [Agent Runtimes](agent_runtimes.md#runtime-authentication).
+Claude Agent SDK uses Claude's own sign-in unless the node is relayed.
+Saving an Anthropic key in Key Vault does not sign in Claude. The saved-key
+migration removes the old Claude mode without changing the saved keys.
+See [Agent Runtimes](agent_runtimes.md#runtime-authentication).
 
 ## Legacy Sources, Custom-Provider Reset, And Explicit Import
 

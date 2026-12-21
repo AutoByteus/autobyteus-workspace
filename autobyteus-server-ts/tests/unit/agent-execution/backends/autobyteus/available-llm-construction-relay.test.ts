@@ -25,7 +25,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("native LLM construction on a relayed node", () => {
   it("calls the relay under Anthropic's own path with the run's pass in x-api-key", async () => {
-    const prepareForRun = vi.fn(async () => ({ baseUrl: "http://127.0.0.1:45123/relay/anthropic", pass: "rp_run_pass", keyId: null, relayCredentialKind: "apiKey" as const }));
+    const prepareForRun = vi.fn(async () => ({ baseUrl: "http://127.0.0.1:45123/relay/anthropic", pass: "rp_run_pass", relayCredentialKind: "apiKey" as const }));
     const access = providerRelayAccessDouble({
       isRelayed: () => true,
       routeForNativeProvider: () => ({ kind: "relay" as const, relayId: "anthropic", relayCredentialKind: "apiKey" as const }),

@@ -63,8 +63,6 @@
             v-for="runtime in runtimes ?? []"
             :key="runtime.runtimeKind"
             :runtime="runtime"
-            :deep-seek-key="deepSeekKey"
-            @auth-changed="state.refresh()"
             :node-access="nodeAccess"
             :install-mode="installMode"
             @update="state.update(runtime.runtimeKind)"
@@ -81,12 +79,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { isRowChecking, useAgentRuntimes, type AgentRuntimeAnnouncement } from '~/composables/settings/useAgentRuntimes'
-import { keyVaultApi } from '~/services/keyVaultApi'
-import { vaultKeyringId } from '~/types/keyVault'
 import AgentRuntimeRow from './AgentRuntimeRow.vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
@@ -98,22 +94,6 @@ const nodeStore = useNodeStore()
 const windowNodeContextStore = useWindowNodeContextStore()
 const state = useAgentRuntimes()
 const { runtimes, loadStatus, signInBrowserAvailable, installMode } = state
-
-
-// Only a non-relayed node offers auth choices. DeepSeek has no choice, so its label comes from the key list.
-const deepSeekKey = ref<string | null>()
-watch([() => windowNodeContextStore.bindingRevision, () => runtimes.value?.some(row => row.auth)
-  && runtimes.value.some(row => row.runtimeKind === 'deepseek_harness' && row.installed)], async ([, needed], _, cleanup) => {
-  deepSeekKey.value = undefined
-  if (!needed) return
-  let active = true
-  cleanup(() => { active = false })
-  try {
-    const page = await keyVaultApi().read()
-    const ring = page.keyrings.find(item => item.id === vaultKeyringId('DEEPSEEK'))
-    if (active) deepSeekKey.value = ring?.keys.find(key => key.id === (ring.choice ?? ring.inUse))?.label ?? null
-  } catch { if (active) deepSeekKey.value = null }
-}, { immediate: true })
 
 // The own node does everything. A remote node signs in when its server can open a browser on its own desktop (the user
 // finishes there, in the Computers tab); otherwise it is status only.

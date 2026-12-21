@@ -51,7 +51,7 @@ export interface AgentRuntime {
   /** Node installs: the version skipped by Update; null on user installs. */
   skippedVersion: AgentRuntimeSkippedVersion | null
   account: { state: AgentRuntimeAccountState }
-  auth?: import('~/generated/graphql').AgentRuntimeAuth | null
+  key?: import('~/generated/graphql').AgentRuntimeKey | null
   signInRoute: AgentRuntimeSignInRoute
   installInstructionsUrl: string
   runningAgentCount: number

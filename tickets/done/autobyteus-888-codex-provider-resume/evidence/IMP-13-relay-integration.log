@@ -1,0 +1,17 @@
+IMP-13 · relay-integration · 2026-12-21 · macOS arm64 26.5.2 · Node 22.23.1 / pnpm 10.28.2 · env -i, disposable HOME, no live gates or credentials
+Commit: 23fc8f2c64
+Steps:
+npm_config_workspace_concurrency=1 nice -n 15 pnpm -C autobyteus-server-ts test:integration:prepare && pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/integration/credential-proxy/provider-relay.integration.test.ts tests/integration/credential-proxy/provider-relay-peer.integration.test.ts tests/integration/agent-execution/claude-runtime/claude-session-resume-check.integration.test.ts
+Full local output: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/integrate.log
+
+[integration prerequisites] server build (with shared packages)
+[verify:runtime-deps] OK
+[integration prerequisites] application frontend SDK
+[integration prerequisites] application devkit
+[integration prerequisites] Brief Studio importable package
+ ✓ tests/integration/credential-proxy/provider-relay-peer.integration.test.ts (13 tests) 539ms
+ ✓ tests/integration/credential-proxy/provider-relay.integration.test.ts (5 tests) 148ms
+ ↓ tests/integration/agent-execution/claude-runtime/claude-session-resume-check.integration.test.ts (2 tests | 2 skipped)
+ Test Files  2 passed | 1 skipped (3)
+      Tests  18 passed | 2 skipped (20)
+   Duration  6.84s (transform 3.22s, setup 186ms, import 5.31s, tests 687ms, environment 0ms)

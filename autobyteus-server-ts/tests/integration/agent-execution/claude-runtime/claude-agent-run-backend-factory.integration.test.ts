@@ -40,7 +40,7 @@ const claudeBinaryReady = spawnSync("claude", ["--version"], {
 }).status === 0;
 // Live: RUN_CLAUDE_E2E=1; each test needs the vault's `provider.anthropic.api-key` (the test vault, AUTOBYTEUS_TEST_VAULT)
 // and is skipped with TESTING.md's reason without it (`requireLiveClaudeKey`, autobyteus-685 E-5). The CLI runs on a
-// throwaway HOME and CLAUDE_CONFIG_DIR with a provider relay, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
+// throwaway HOME and CLAUDE_CONFIG_DIR with a test-owned loopback provider, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
 const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1";
 let claudeHome: LiveClaudeHome | null = null;
 /** The native command scope the provider builder requires (inert here: no native run starts). */
@@ -245,9 +245,8 @@ const createFactory = (input: {
     } as never,
     agentToolMcpRunSessions: requireAgentToolsTestHost().runSessions,
     applicationAgentTools: null,
-    // Standalone provider relay, without integration credentials or peer discovery.
     integrationRunAccess: null,
-    providerRelayAccess: claudeHome!.providerRelayAccess,
+    providerRelayAccess: null,
     peerDiscovery: OFF_DISCOVERY,
   }).claude;
   const sessionManager = (factory as unknown as {

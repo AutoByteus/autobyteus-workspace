@@ -1,0 +1,11 @@
+API-07 • Mon Dec 21 13:07:27 CET 2026 • c181f711d2 + working test changes • macOS arm64 Node v22.23.1 pnpm 10.28.2 clean HOME
+git diff --check a0b73eee27..HEAD; git diff --cached --check; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:test-catalog
+Repository artifact hygiene check passed.
+Tracked files scanned: 127683
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3669 test files in 65 groups, 717 folder lines; OK

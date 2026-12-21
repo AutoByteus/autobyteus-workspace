@@ -6,7 +6,7 @@ import {
 import type {
   AgentRuntimeAccountState, AgentRuntimeKind, AgentRuntimeOperation, AgentRuntimeStatus, AgentRuntimeUpdateState,
 } from "../../../runtime-management/agent-runtimes/agent-runtime-types.js";
-import type { RuntimeAuth } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
+import type { RuntimeKey } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { isExternalProviderRuntimeKind, runtimeKindFromString } from "../../../runtime-management/runtime-kind-enum.js";
 import { agentRuntimeInstallMode } from "../../../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
 
@@ -88,14 +88,10 @@ export class AgentRuntimeKeyProblem {
   @Field(() => String, { nullable: true }) vaultAddress!: string | null;
 }
 
-/** "Sign-in or API key" of a runtime: the setting and its choice, and the provider's key in use or why there is none. */
 @ObjectType()
-export class AgentRuntimeAuth {
-  @Field(() => String) setting!: string;
-  @Field(() => String) choice!: string;
-  @Field(() => String) providerName!: string;
-  @Field(() => String, { nullable: true }) keyLabel!: string | null;
-  @Field(() => AgentRuntimeKeyProblem, { nullable: true }) keyProblem!: AgentRuntimeKeyProblem | null;
+export class AgentRuntimeKey {
+  @Field(() => String, { nullable: true }) label!: string | null;
+  @Field(() => AgentRuntimeKeyProblem, { nullable: true }) problem!: AgentRuntimeKeyProblem | null;
 }
 
 @ObjectType()
@@ -107,8 +103,8 @@ export class AgentRuntime {
   /** Node installs: the version skipped by Update; null on user installs. */
   @Field(() => AgentRuntimeSkippedVersion, { nullable: true }) skippedVersion!: AgentRuntimeSkippedVersion | null;
   @Field(() => AgentRuntimeAccount) account!: AgentRuntimeAccount;
-  /** Null when there is nothing to choose (a relayed node, DeepSeek Harness). */
-  @Field(() => AgentRuntimeAuth, { nullable: true }) auth!: AgentRuntimeAuth | null;
+  /** Only DeepSeek Harness on an unrelayed node uses a key from this node. */
+  @Field(() => AgentRuntimeKey, { nullable: true }) key!: AgentRuntimeKey | null;
   @Field(() => AgentRuntimeSignInRouteKind) signInRoute!: AgentRuntimeSignInRouteKind;
   @Field(() => String) installInstructionsUrl!: string;
   @Field(() => Int) runningAgentCount!: number;
@@ -155,15 +151,15 @@ const toOperation = (operation: AgentRuntimeOperation): AgentRuntimeOperationInf
   };
 };
 
-const toAuth = ({ keyProblem, ...auth }: RuntimeAuth): AgentRuntimeAuth => ({
-  ...auth,
-  keyProblem: keyProblem && {
-    problem: keyProblem.problem, keyring: keyProblem.keyring, label: keyProblem.label,
-    vaultName: keyProblem.vault?.name ?? null, vaultAddress: keyProblem.vault?.address ?? null,
+const toKey = ({ label, problem }: RuntimeKey): AgentRuntimeKey => ({
+  label,
+  problem: problem && {
+    problem: problem.problem, keyring: problem.keyring, label: problem.label,
+    vaultName: problem.vault?.name ?? null, vaultAddress: problem.vault?.address ?? null,
   },
 });
 
-const toAgentRuntime = (status: AgentRuntimeStatus, auth: RuntimeAuth | null): AgentRuntime => ({
+const toAgentRuntime = (status: AgentRuntimeStatus, key: RuntimeKey | null): AgentRuntime => ({
   runtimeKind: status.runtimeKind,
   installed: status.installed,
   installedVersion: status.installedVersion,
@@ -179,7 +175,7 @@ const toAgentRuntime = (status: AgentRuntimeStatus, auth: RuntimeAuth | null): A
   },
   skippedVersion: status.skippedVersion,
   account: { state: ACCOUNT_STATES[status.accountState] },
-  auth: auth && toAuth(auth),
+  key: key && toKey(key),
   signInRoute: SIGN_IN_ROUTE_KINDS[status.signInRoute],
   installInstructionsUrl: status.installInstructionsUrl,
   runningAgentCount: status.runningAgentCount,
@@ -211,7 +207,7 @@ export class AgentRuntimesResolver {
   @Query(() => [AgentRuntime])
   agentRuntimes(): Promise<AgentRuntime[]> {
     const service = getAgentRuntimeStatusService();
-    return Promise.all(service.list().map(async (status) => toAgentRuntime(status, await service.readAuth(status.runtimeKind))));
+    return Promise.all(service.list().map(async (status) => toAgentRuntime(status, await service.readKey(status.runtimeKind))));
   }
 
   /** Whether this node's runtimes' own logins can open a browser on this node's desktop. Read-only. */

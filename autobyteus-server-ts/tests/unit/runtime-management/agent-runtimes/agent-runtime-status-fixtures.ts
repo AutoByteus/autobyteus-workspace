@@ -86,7 +86,7 @@ export const build = (input: {
   };
   const service = new AgentRuntimeStatusService({
     strategies,
-    signInReader: { readAuth: async () => null, read },
+    signInReader: { readKey: async () => null, read },
     countRunningAgents: (kind) => agents[kind] ?? 0,
     homeDirectory: "/home/user",
     installer: input.installer ?? new UserInstalls(createProcess),

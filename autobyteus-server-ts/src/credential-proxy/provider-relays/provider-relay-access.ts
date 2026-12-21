@@ -15,7 +15,6 @@ import {
   type ProviderRelay,
   type ProviderRelays,
 } from "./provider-relays.js";
-import { hasRuntimeAuthChoice, runtimeAuthChoice, RUNTIME_AUTH_SETTINGS, type RuntimeAuthChoice } from "./runtime-auth-setting.js";
 
 export type ProviderRelayRunIdentity = Readonly<{ runId: string; agentDefinitionId: string }>;
 
@@ -49,19 +48,13 @@ type ProviderRelayRoute =
 /** A run's (or the node's) access to a relay: the relay's base URL, the pass for the runtime's credential header, the kind. */
 export type ProviderRelayAccessGrant = Readonly<{ baseUrl: string; pass: string; relayCredentialKind: RelayCredentialKind }>;
 
-/** `keyId`: this node's key the run works with; `null` on a relayed node, which does not know its relay node's key. */
-export type ProviderRelayRunAccess = ProviderRelayAccessGrant & Readonly<{ keyId: string | null }>;
-
 /** The sign-in state of a runtime that calls through a relay: the key or C1 decides, not the runtime's own login. */
 type RelayedRuntimeStatus = Readonly<{ state: "signedIn" }> | Readonly<{ state: "signedOut" | "unknown"; detail: string }>;
 
-/** C9 for the Agent Runtimes page: the owner's choice and the provider's key in use, or why there is none. */
-export type RuntimeAuth = Readonly<{
-  setting: string;
-  choice: RuntimeAuthChoice;
-  providerName: string;
-  keyLabel: string | null;
-  keyProblem: KeyProblem | null;
+/** The key in use for local DeepSeek Harness, or why there is none. */
+export type RuntimeKey = Readonly<{
+  label: string | null;
+  problem: KeyProblem | null;
 }>;
 
 /** This node has no key for the relay: the run cannot start (C11's text says why and what to do). */
@@ -86,27 +79,27 @@ export class ProviderRelayUnavailableError extends Error {
 
 /**
  * The credential proxy's provider relays as runtime backends, status and discovery use them, and the only owner of
- * where a runtime's model calls go: the relay node (C1), this node's key (C9) or the runtime's own sign-in; which
+ * where a runtime's model calls go: the relay node (C1), this node's DeepSeek key or the runtime's own sign-in; which
  * relay and relay credential kind each runtime uses, the run and node passes, and the relay's reports about a run's
  * calls. A pass ends through `RunPassRevocation`.
  */
 export interface ProviderRelayAccess {
   /** Whether this node sends model calls through a relay node (C1 set). */
   isRelayed(): boolean;
-  /** An external runtime's route: by C1 on a relayed node, else by the owner's choice (DeepSeek Harness: always a key). */
+  /** An external runtime's route: by C1 on a relayed node, else its own sign-in (DeepSeek Harness: always a key). */
   routeFor(runtimeKind: RelayedRuntimeKind): ProviderRelayRoute;
   /** A native provider's route (`provider`: autobyteus-ts `LLMProvider`); always `apiKey` through a relay. */
   routeForNativeProvider(provider: string): ProviderRelayRoute;
   /** The sign-in state of a runtime that calls through a relay; `null` when it uses its own sign-in. */
   statusOf(runtimeKind: RelayedRuntimeKind): Promise<RelayedRuntimeStatus | null>;
-  /** The owner's choice for this runtime (C9); `null` where there is nothing to choose. */
-  authOf(runtimeKind: RelayedRuntimeKind): Promise<RuntimeAuth | null>;
+  /** The key shown on the Agent Runtimes page; null unless this runtime uses a key from this node. */
+  keyOf(runtimeKind: RelayedRuntimeKind): Promise<RuntimeKey | null>;
   /**
    * Grants the relay on the run's pass for its kind. Unrelayed: takes the run's key (`RunKeys`), refused with
    * `ProviderRelayKeyMissingError` when there is none. Relayed: refused with `ProviderRelayUnavailableError` when C1 offers no credential for it.
    * `runtimeKind` `autobyteus` is the native runtime (always `apiKey`).
    */
-  prepareForRun(run: ProviderRelayRunIdentity, relayId: string, runtimeKind: RelayedRuntimeKind | "autobyteus"): Promise<ProviderRelayRunAccess>;
+  prepareForRun(run: ProviderRelayRunIdentity, relayId: string, runtimeKind: RelayedRuntimeKind | "autobyteus"): Promise<ProviderRelayAccessGrant>;
   /** The node pass for a relay, for model discovery and shared processes outside a run; needs no key to be issued. */
   prepareForNode(relayId: string, runtimeKind: RelayedRuntimeKind): ProviderRelayAccessGrant;
   /** The relay's base URL (throws while the proxy is not listening yet). */
@@ -151,8 +144,6 @@ export class DefaultProviderRelayAccess implements ProviderRelayAccess {
     management: () => Pick<SecretManagementService, "describeKey">;
     runKeys: Pick<RunKeys, "keyFor">;
     proxyBaseUrl: () => string;
-    /** Reads C9 of a runtime; the server settings by default. */
-    authChoice?: typeof runtimeAuthChoice;
   }>) {}
 
   isRelayed(): boolean {
@@ -163,8 +154,9 @@ export class DefaultProviderRelayAccess implements ProviderRelayAccess {
     const relayId = RUNTIME_RELAY[runtimeKind];
     const relayed = this.deps.relayed;
     if (!relayed) {
-      const signsIn = hasRuntimeAuthChoice(runtimeKind) && this.authChoice(runtimeKind) === "sign-in";
-      return signsIn ? { kind: "direct" } : { kind: "relay", relayId, relayCredentialKind: "apiKey" };
+      return runtimeKind === "deepseek_harness"
+        ? { kind: "relay", relayId, relayCredentialKind: "apiKey" }
+        : { kind: "direct" };
     }
     // The C1 rule (AR-003): listed for a login token → loginToken; else apiKey when the relay is listed.
     if (isLoginTokenRuntimeKind(runtimeKind) && relayed.loginTokenRuntimes.has(runtimeKind)) {
@@ -198,30 +190,29 @@ export class DefaultProviderRelayAccess implements ProviderRelayAccess {
     }
   }
 
-  async authOf(runtimeKind: RelayedRuntimeKind): Promise<RuntimeAuth | null> {
-    if (this.deps.relayed || !hasRuntimeAuthChoice(runtimeKind)) return null;
-    const relay = this.requireRelay(RUNTIME_RELAY[runtimeKind]);
-    // A vault that gives no answer is shown by the Key Vault page itself; here there is then no key to name.
-    const key = await this.deps.management().describeKey(relay.routes.apiKey.source.consumer).catch(() => null);
-    return Object.freeze({
-      setting: RUNTIME_AUTH_SETTINGS[runtimeKind],
-      choice: this.authChoice(runtimeKind),
-      providerName: relay.providerName,
-      keyLabel: key && "label" in key ? key.label : null,
-      keyProblem: key && "problem" in key ? key.problem : null,
-    });
+  async keyOf(runtimeKind: RelayedRuntimeKind): Promise<RuntimeKey | null> {
+    const route = this.routeFor(runtimeKind);
+    if (this.deps.relayed || route.kind !== "relay") return null;
+    const relay = this.requireRelay(route.relayId);
+    try {
+      const key = await this.deps.management().describeKey(relay.routes.apiKey.source.consumer);
+      return "problem" in key ? { label: null, problem: key.problem } : { label: key.label, problem: null };
+    } catch (error) {
+      // A local vault read failure must not prevent the page from showing the other runtimes.
+      return { label: null, problem: keyProblemOfError(error) };
+    }
   }
 
   async prepareForRun(
     run: ProviderRelayRunIdentity,
     relayId: string,
     runtimeKind: RelayedRuntimeKind | "autobyteus",
-  ): Promise<ProviderRelayRunAccess> {
+  ): Promise<ProviderRelayAccessGrant> {
     const relay = this.requireRelay(relayId);
     const baseUrl = this.relayBaseUrl(relayId);
     const kind = this.kindFor(relayId, runtimeKind);
-    const keyId = this.deps.relayed ? null : await this.runKeyId(run, relay);
-    return Object.freeze({ baseUrl, pass: this.deps.passes.grantProviderRelay(run, relay.id, kind), relayCredentialKind: kind, keyId });
+    if (!this.deps.relayed) await this.bindRunKey(run, relay);
+    return Object.freeze({ baseUrl, pass: this.deps.passes.grantProviderRelay(run, relay.id, kind), relayCredentialKind: kind });
   }
 
   prepareForNode(relayId: string, runtimeKind: RelayedRuntimeKind): ProviderRelayAccessGrant {
@@ -243,16 +234,12 @@ export class DefaultProviderRelayAccess implements ProviderRelayAccess {
   }
 
   /** The key the run works with, taken now: its runtime is bound to it. */
-  private async runKeyId(run: ProviderRelayRunIdentity, relay: ProviderRelay): Promise<string> {
+  private async bindRunKey(run: ProviderRelayRunIdentity, relay: ProviderRelay): Promise<void> {
     try {
-      return (await this.deps.runKeys.keyFor(run.runId, relay.routes.apiKey.source.consumer)).keyId;
+      await this.deps.runKeys.keyFor(run.runId, relay.routes.apiKey.source.consumer);
     } catch (error) {
       throw new ProviderRelayKeyMissingError(providerRelayKeyErrorText(relay, error), { cause: error });
     }
-  }
-
-  private authChoice(runtimeKind: Parameters<typeof runtimeAuthChoice>[0]): RuntimeAuthChoice {
-    return (this.deps.authChoice ?? runtimeAuthChoice)(runtimeKind);
   }
 
   private requireRelay(relayId: string): ProviderRelay {

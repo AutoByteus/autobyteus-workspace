@@ -1,3 +1,4 @@
+import { testClaudeEnv } from "../helpers/test-owned-claude.js";
 /**
  * Computers with AutoByteus end to end on this computer (autobyteus-739; the cases began as autobyteus-581's computer
  * nodes): a test-owned BUILT host node (this worktree's `dist/app.js`, the test vault, its own data root and database,
@@ -178,16 +179,15 @@ let hostNodeId = "";
 const catalog = new TestExtensionCatalog();
 /** The host's PATH `docker`: records each call and answers as a Mac without Docker (computers never call it). */
 const hostDocker = recordingDockerShim(path.join(fixtures, "docker-bin"));
+let claudeEnv: Awaited<ReturnType<typeof testClaudeEnv>>;
 const hostEnvironment = () => ({
-  HOME: home,
+  ...claudeEnv,
   PATH: `${hostDocker}:${process.env.PATH ?? "/usr/bin:/bin"}`,
   ...catalog.nodeEnvironment(),
   AUTOBYTEUS_COMPUTER_NODE_IMAGE: IMAGE,
   ANTIGRAVITY_CLI_COMMAND: FIXTURE,
   AGY_FAKE_CASE: "linked_skills",
   AGY_FAKE_TOOL_LOG: TOOL_LOG,
-  AUTOBYTEUS_CLAUDE_AUTH: "api-key",
-  CLAUDE_CONFIG_DIR: path.join(home, "claude-config"),
 });
 const startHost = async () => {
   host = await startBuiltTestServer({
@@ -370,6 +370,7 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
   let hostModel = "";
 
   beforeAll(async () => {
+    claudeEnv = await testClaudeEnv(home);
     prepareLiveHome(home);
     await loadVaultNeedles();
     if (needles.length === 0) throw new Error("no test-vault secret to scan for");

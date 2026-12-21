@@ -1,0 +1,63 @@
+IMP-02 · red · 2026-12-21 · macOS arm64 26.5.2 · Node 22.23.1 / pnpm 10.28.2 · env -i, disposable HOME, no live gates or credentials
+Commit: 17d60a693b with new tests only, before runtime/manager/migration changes
+Steps:
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/codex/thread/codex-thread-manager.test.ts tests/unit/credential-proxy/provider-relays.test.ts tests/app-data-migrations/label-saved-keys
+NUXT_TEST=true pnpm -C autobyteus-web exec vitest run --no-watch --maxWorkers=1 AgentRuntimesManager.spec.ts
+Full local output: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/red.log
+
+FAIL  tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts > label saved keys (C7) > drops the old Claude mode (auto) and moves both key settings, exactly once
+ FAIL  tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts > label saved keys (C7) > drops the old Claude mode (cli) and moves both key settings, exactly once
+AssertionError: expected 3 to be 2 // Object.is equality
+ FAIL  tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts > label saved keys (C7) > drops the old Claude mode (api-key) and moves both key settings, exactly once
+AssertionError: expected 'FAILED' to be 'SUCCEEDED' // Object.is equality
+Expected: "SUCCEEDED"
+Received: "FAILED"
+ FAIL  tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts > label saved keys (C7) > keeps all source settings through an index failure, then removes them on retry
+AssertionError: expected 'FAILED' to be 'SUCCEEDED' // Object.is equality
+Expected: "SUCCEEDED"
+Received: "FAILED"
+ FAIL  tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts > label saved keys (C7) > resumes interrupted cleanup without overwriting an index or re-creating moved settings
+AssertionError: expected true to be false // Object.is equality
+ FAIL  tests/unit/credential-proxy/provider-relays.test.ts > provider relay access > ignores a leftover API key setting for codex_app_server at launch and discovery
+AssertionError: expected { kind: 'relay', …(2) } to deeply equal { kind: 'direct' }
+ FAIL  tests/unit/credential-proxy/provider-relays.test.ts > provider relay access > ignores a leftover API key setting for codex_app_server at launch and discovery
+ FAIL  tests/unit/credential-proxy/provider-relays.test.ts > provider relay access > ignores a leftover API key setting for claude_agent_sdk at launch and discovery
+ FAIL  tests/unit/credential-proxy/provider-relays.test.ts > provider relay access > ignores a leftover API key setting for antigravity_cli at launch and discovery
+ FAIL  tests/unit/credential-proxy/provider-relays.test.ts > provider relay access > ignores a leftover API key setting for grok_build at launch and discovery
+ProviderRelayUnavailableError: PROVIDER_RELAY_UNAVAILABLE: This runtime is set to an API key, but this process runs no AutoByteus credential proxy.
+ FAIL  tests/unit/credential-proxy/provider-relays.test.ts > provider relay access > ignores a leftover API key setting for claude_agent_sdk at launch and discovery
+AssertionError: expected { kind: 'relay', …(2) } to deeply equal { kind: 'direct' }
+ FAIL  tests/unit/credential-proxy/provider-relays.test.ts > provider relay access > ignores a leftover API key setting for antigravity_cli at launch and discovery
+AssertionError: expected { kind: 'relay', …(2) } to deeply equal { kind: 'direct' }
+ FAIL  tests/unit/credential-proxy/provider-relays.test.ts > provider relay access > ignores a leftover API key setting for grok_build at launch and discovery
+AssertionError: expected { kind: 'relay', relayId: 'xai', …(1) } to deeply equal { kind: 'direct' }
+ FAIL  tests/unit/credential-proxy/provider-relays.test.ts > provider relay access > names a key or explains the problem only for local DeepSeek
+TypeError: accessWith(...).access.keyOf is not a function
+ FAIL  tests/unit/agent-execution/backends/codex/thread/codex-thread-manager.test.ts > CodexThreadManager > resuming with a provider on a shared app-server (DEC-039) > requests session renewal before a turn: provider change refused (Codex 0.179.0)
+AssertionError: expected CodexAppServerRpcError: refused { …(2) } to be an instance of SavedRuntimeSessionMissingError
+ Test Files  3 failed (3)
+      Tests  11 failed | 36 passed (47)
+ FAIL  components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts > AgentRuntimesManager > shows only sign-in status for the four runtimes, without reading the vault
+AssertionError: expected 'query AgentRuntimes {\n  agentRuntime…' to contain 'key {'
+ FAIL  components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts > AgentRuntimesManager > names the DeepSeek key from the runtime, without a second request or a sign-in action
+AssertionError: expected 'Signed in' to be 'DeepSeek key: Work' // Object.is equality
+Expected: "DeepSeek key: Work"
+Received: "Signed in"
+ FAIL  components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts > AgentRuntimesManager > shows the reason and the vault action for NO_KEY_IN_USE
+AssertionError: expected 'Signed in' to contain 'No DeepSeek key in use'
+Expected: "No DeepSeek key in use"
+Received: "Signed in"
+ FAIL  components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts > AgentRuntimesManager > shows the reason and the vault action for VAULT_NOT_REACHABLE
+AssertionError: expected 'Signed in' to contain 'Can\'t reach Studio'
+Expected: "Can't reach Studio"
+Received: "Signed in"
+ FAIL  components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts > AgentRuntimesManager > shows the reason and the vault action for ACCESS_KEY_REFUSED
+AssertionError: expected 'Signed in' to contain 'Studio refused the access key'
+Expected: "Studio refused the access key"
+Received: "Signed in"
+ FAIL  components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts > AgentRuntimesManager > shows the reason and the vault action for SHARING_OFF
+AssertionError: expected 'Signed in' to contain 'Sharing is off on Studio'
+Expected: "Sharing is off on Studio"
+Received: "Signed in"
+ Test Files  1 failed (1)
+      Tests  6 failed | 27 passed (33)

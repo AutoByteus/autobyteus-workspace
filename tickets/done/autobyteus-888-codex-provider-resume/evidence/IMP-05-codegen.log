@@ -1,0 +1,15 @@
+IMP-05 · codegen · 2026-12-21 · macOS arm64 26.5.2 · Node 22.23.1 / pnpm 10.28.2 · env -i, disposable HOME, no live gates or credentials
+Commit: 17d60a693b + IR-001 working changes → ce4b368274; see handoff for reruns and deltas
+Steps:
+npm_config_workspace_concurrency=1 nice -n 15 pnpm -C autobyteus-web codegen:local
+Full local output: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/codegen.log
+
+[STARTED] Generate to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume/autobyteus-web/generated/graphql.ts
+[STARTED] Load GraphQL schemas
+[SUCCESS] Load GraphQL schemas
+[STARTED] Load GraphQL documents
+[SUCCESS] Load GraphQL documents
+[STARTED] Generate
+[SUCCESS] Generate
+[SUCCESS] Generate to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume/autobyteus-web/generated/graphql.ts
+[SUCCESS] Generate outputs

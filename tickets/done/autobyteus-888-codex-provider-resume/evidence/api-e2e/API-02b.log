@@ -1,0 +1,17 @@
+API-02b • Mon Dec 21 12:39:45 CET 2026 • 142d307aa9 + working test changes • macOS arm64 Node v22.23.1 pnpm 10.28.2 clean HOME
+node tickets/in-progress/autobyteus-888-codex-provider-resume/probes/upgrade-account.mjs
+(node:72675) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prepare ledger undefined index false
+decrypted original rows 17
+server answered with failed migration
+recover ledger [Object: null prototype] { status: 'FAILED', attempts: 1 } index false
+decrypted original rows 17
+Default in use, no values returned, Qwen + Vertex retained; rows 17
+upgraded ledger [Object: null prototype] { status: 'SUCCEEDED', attempts: 2 } index true
+decrypted original rows 17
+Legacy Claude API-key mode removed; no replacement setting written.
+Default in use, no values returned, Qwen + Vertex retained; rows 17
+upgraded ledger [Object: null prototype] { status: 'SUCCEEDED', attempts: 2 } index true
+decrypted original rows 17
+Legacy Claude API-key mode removed; no replacement setting written.

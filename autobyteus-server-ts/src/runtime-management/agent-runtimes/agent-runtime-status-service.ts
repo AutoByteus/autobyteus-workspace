@@ -1,7 +1,7 @@
 import os from "node:os";
 import type { AgentRuntimeInstaller, RuntimeInstallOperation } from "./agent-runtime-installer.js";
 import type { AgentRuntimeSignInReader, SignInReading } from "./agent-runtime-sign-in-reader.js";
-import type { RuntimeAuth } from "../../credential-proxy/provider-relays/provider-relay-access.js";
+import type { RuntimeKey } from "../../credential-proxy/provider-relays/provider-relay-access.js";
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
 import type {
   AgentRuntimeAccountState, AgentRuntimeKind, AgentRuntimeOperation, AgentRuntimeStatus, AgentRuntimeUpdateState,
@@ -31,7 +31,7 @@ export class AgentRuntimeError extends Error {
 
 export type AgentRuntimeStatusServiceDependencies = Readonly<{
   strategies: readonly AgentRuntimeStrategy[];
-  signInReader: Pick<AgentRuntimeSignInReader, "read" | "readAuth">;
+  signInReader: Pick<AgentRuntimeSignInReader, "read" | "readKey">;
   /** Running agents of that runtime on this node: standalone, team, Org and Application agents. */
   countRunningAgents: (runtimeKind: AgentRuntimeKind) => number;
   /** The folder sign-in reads use as cwd (Codex reads its global config there); the home folder by default. */
@@ -154,9 +154,9 @@ export class AgentRuntimeStatusService {
     }));
   }
 
-  /** "Sign-in or API key" of one runtime with its key in use, as they are now; null when there is nothing to choose. */
-  readAuth(runtimeKind: AgentRuntimeKind): Promise<RuntimeAuth | null> {
-    return this.dependencies.signInReader.readAuth(runtimeKind);
+  /** The node's key for this runtime, if it uses one. */
+  readKey(runtimeKind: AgentRuntimeKind): Promise<RuntimeKey | null> {
+    return this.dependencies.signInReader.readKey(runtimeKind);
   }
 
   /**
