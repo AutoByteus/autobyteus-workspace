@@ -47,6 +47,14 @@ Large / High, independent architecture, source and test review. SR-020, ARCH-REV
 
 Evidence sufficient for the software. 95.0% reported confidence (665/700); the strongest evidence is real Studio HTTP/WS, scoped MCP and on-disk restart plus desktop and emulated production phone flows. The manager provider was live, the workers scripted; no universal model guarantee. G6r3.log verifies unsigned Mac packaging, not signing or other OS builds. R07 syntax only (personal logins); no personal account check required under approved scope. No migration or backfill: same V2 tree; B-team verifies restart. No live-user app or data used.
 
-## Repository state
+## Repository state — software completed
 
-Verified software archive: tickets/done/team-member-stop-729. Target origin/personal, ticket codex/autobyteus-729-team-member-stop. Finalization results follow after remote verification. No combined terminal handoff while DEC-022 remains open. See follow-ups.md for unrelated node-access failure and follow-ups.
+- Archived to tickets/done/team-member-stop-729 before committing. Artifact hygiene passed with 128032 paths, max 200. No tracked build output added apart from required contract dist. Software ticket codex/autobyteus-729-team-member-stop pushed at 724d13f74b6b89f3f9dcf3d5f2e8650b1b76ac41. Secret gate passed on all 83 new commits.
+- Refetched origin/personal still 201d765e8827. In the clean delivery worktree, finalize/team-member-stop-729 from that base, merged --no-ff at 3f083dcd42be3574bf6df137afaa5a961d64bed8. Verified HEAD^2 ticket tip and tree equality; secret gate passed on all 84 commits. Fetched again, target unchanged. Push succeeded and git ls-remote confirmed both tips. No further base changes or rerun needed.
+- User checkout /Users/normy/autobyteus_org/autobyteus-workspace-superrepo on personal fast-forwarded to 3f083dcd42; local edits retained. This follow-on records-only commit follows the same secret check, target freshness and fast-forward protocol; see returned message for its hash.
+- Deleted merged local software ticket branch. Remote ticket kept (no deletion requested). Original /Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729 left detached at integration 93b0c1a93e: removing it is unsafe. Architecture reviewer's two modified files, two untracked SDK dist folders and three old r3 logs left untouched. ARCH-REV-005 is attested in solution-revision-record.md and code-review-report.md, not the historical committed 003 review files. No changes to the earlier backup branch. Temporary delivery worktree and finalize branch are disposable after receipt sync.
+- No release or deployment required. No operational rollback needed. FU-729-15 is the earlier unrelated node-access boundary test failure, already escalated.
+
+## Blocked — manager approval, not a software failure
+
+Verification complete for approved evidence scope. Combined delivery is not terminal. Requirement decision DEC-022 belongs with Solution Designer and the founder. Do not merge or push codex/autobyteus-729-manager-tools (ae70cd6) without explicit consent. No personal login authorized. Return only for the remaining decision and its consequences; do not redo software finalization. FU-729-16 and FU-729-17 stay with Solution Designer.
