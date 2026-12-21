@@ -402,6 +402,70 @@ export function registerAgentSettingsFocusedCases(h) {
     return r
   })
 
+  /** Watch the real run-status stream while a user changes a member with two teammates busy. */
+  const exerciseBusyTeam = async (page, r, memberRow, focus) => {
+    const ws = h.watchStatus()
+    const names = Object.keys(r.members)
+    const agents = {}
+    let team
+    const update = (agent) => { agents[agent.agentRunId] = agent.status }
+    ws.onmessage = ({ data }) => {
+      const { type, payload } = JSON.parse(data)
+      if (type === 'RUN_STATUS_SNAPSHOT') for (const run of payload.runs) {
+        if (run.runId === r.teamRunId) { team = run.status; run.agents.forEach(update) }
+      }
+      if (payload?.runId !== r.teamRunId) return
+      if (type === 'RUN_STATE_CHANGED') team = payload.status
+      if (type === 'RUN_STATUS_CHANGED') update(payload)
+    }
+    const status = (name) => agents[r.members[name]]
+    const snapshot = () => ({ team, ...Object.fromEntries(names.map(name => [name, status(name)])) })
+    try {
+      await waitFor('status connection', () => ws.readyState === WebSocket.OPEN)
+      ws.send(JSON.stringify({ type: 'SUBSCRIBE', payload: { runs: [{ kind: 'agent_team', runId: r.teamRunId }] } }))
+      await waitFor('first turn done', () => team === 'idle')
+      for (const name of ['follower', 'pinned', 'lead']) {
+        await memberRow(name).click()
+        await settle(page, 1000)
+        await typeAndSend(page, 'HOLD_TURN ' + name)
+        await waitFor(name + ' running', () => status(name) === 'running')
+      }
+      r.busy = snapshot()
+      assert(names.every(name => status(name) === 'running'), 'All working', r.busy)
+      await openSettings(page)
+      await focus('lead')
+      const stop = page.locator(sel('existing-run-stop'))
+      await waitFor('live lead', async () => (await facts(page)).modelLocked && await stop.isVisible())
+      assert(await stop.getAttribute('aria-label') === 'Stop lead', 'Stop must target the focused lead')
+      await stop.click()
+      await waitFor('lead offline', async () => status('lead') === 'offline' && !(await facts(page)).modelLocked)
+      await chooseModel(page, subjectCard(page), AGY, RETIRING)
+      await saveSettings(page)
+      await waitSaved(page)
+      r.afterMemberSave = snapshot()
+      assert(team === 'running' && status('lead') === 'offline' && status('pinned') === 'running'
+        && status('follower') === 'running', 'Only lead stopped', r.afterMemberSave)
+      const root = pick(await teamTree(r.teamRunId), 'rootTeam')
+      r.models = Object.fromEntries(root.members.map(m => [m.address, pick(pick(m, 'launchConfiguration'), 'llmModelIdentifier')]))
+      assert(r.models['/lead'] === RETIRING && r.models['/pinned'] === MODEL && r.models['/follower'] === MODEL
+        && pick(pick(root, 'defaultLaunchConfiguration'), 'llmModelIdentifier') === MODEL, 'Only lead changed', r.models)
+      await shot(page, 'AFS-003-live-team-lead-saved')
+      await backToConversation(page)
+      const count = (await launchesOf(r.members.lead)).length
+      await typeAndSend(page, 'Continue please.')
+      await waitFor('changed lead answered', async () => status('lead') === 'idle' && (await launchesOf(r.members.lead)).length > count)
+      r.leadResumed = (await launchesOf(r.members.lead)).slice(count)
+      assert(r.leadResumed.every(model => model === RETIRING), 'Lead resumed on saved model', r.leadResumed)
+      await openSettings(page)
+      await focus('pinned')
+      await waitFor('Stop pinned', async () => (await stop.getAttribute('aria-label')) === 'Stop pinned')
+      await stop.click()
+      await waitFor('pinned offline', async () => status('pinned') === 'offline' && !(await facts(page)).modelLocked)
+      r.mixed = snapshot()
+      assert(status('lead') === 'idle' && status('follower') === 'running', 'Mixed team still live', r.mixed)
+    } finally { ws.close() }
+  }
+
   defineRecordedCase('AFS-003', 'AC-004, AC-005 (Team): one member\'s edit leaves the others; a Team-wide model change reaches the customized member after confirmation; next messages use the choice', async (page) => {
     const t = tag(), r = keep({ names: { team: `AFS Team ${t}` } })
     const ids = { lead: await createAgent(`AFST lead ${t}`), follower: await createAgent(`AFST follower ${t}`), pinned: await createAgent(`AFST pinned ${t}`) }
@@ -425,13 +489,8 @@ export function registerAgentSettingsFocusedCases(h) {
         return waitSubject(page, `${name} card`, name)
       }
       await openTeamRun(page, r.teamRunId, r.teamDefinitionId)
-      await openSettings(page)
-      await focus('lead')
+      await exerciseBusyTeam(page, r, memberRow, focus)
       const stop = page.locator(sel('existing-run-stop'))
-      await waitFor('live lead', async () => (await facts(page)).modelLocked && await stop.isVisible())
-      assert(await stop.getAttribute('aria-label') === 'Stop lead', 'Stop must target the focused lead')
-      await stop.click()
-      await waitFor('lead unlocked', async () => !(await facts(page)).modelLocked && !(await stop.isVisible()))
       await page.locator(sel('run-settings-switch-group')).click()
       await waitFor('Team still locked with its own stop', async () => (await facts(page)).modelLocked && await stop.isVisible())
       assert(await stop.getAttribute('aria-label') === 'Stop ' + r.names.team, 'Team must own its stop')

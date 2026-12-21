@@ -1751,6 +1751,7 @@ registerLargeRunsLoadLessCases({ defineCase, assert, waitFor, delay, sel, settle
 registerAgentSettingsFocusedCases({ defineCase, assert, waitFor, delay, sel, settle, shot, gql, newChatFor, chooseModel, typeAndSend, callFromComposer,
   conversationText, openSettings, backToConversation, openSidebarAgent, openTeamRun, expandWorkspaces, saveSettings, saveBarText,
   agentTree, teamTree, teamRunIds, objectsIn, pick, agyLaunchesOf, offerAgyModels, AGY, GROK, GROK_MODEL, MODEL, ALT, RETIRING, MODEL_LABEL, ALT_LABEL, RETIRING_LABEL,
+  watchStatus: () => new WebSocket(ownerSocketUrl(backendUrl.replace(/^http/, 'ws') + '/ws/run-status')),
   env: () => ({ frontUrl }) })
 registerStoredModelNotOfferedCases({ defineCase, assert, waitFor, delay, sel, settle, shot, gql, typeAndSend, conversationText, openSettings,
   backToConversation, openAgentRun, openTeamRun, agyLaunchesOf, offerAgyModels, setAgyModelsMode, agyModelsReads, AGY, MODEL, ALT, RETIRING, ids, names,
