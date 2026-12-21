@@ -62,8 +62,9 @@ describe("Grok node copies and channels", () => {
 
   it("does not mistake unreadable output for stable or require an optional offer", async () => {
     h = await harness({ images: { grok: "unreadable" }, newest: { grok: stable } });
-    const store = await start();
-    await expect(check(store)).rejects.toThrow();
+    const store = h.reopen();
+    store.open();
+    await expect(check(store)).rejects.toThrow("Could not read the installed grok version.");
     versionProgram(path.join(h.imageBin, "grok"), "grok", stable);
     h.feeds.unified = null;
     expect(await check(store)).toEqual({ channel: "stable", version: stable, newerChannel: null });

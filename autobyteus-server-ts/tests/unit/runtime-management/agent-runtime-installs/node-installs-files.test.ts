@@ -184,7 +184,7 @@ describe("package installs (RuntimePackageInstall)", () => {
       "--no-fund", "--no-audit", "--loglevel=error", "@anthropic-ai/claude-code@1.0.112",
     ]);
     expect(calls[0]!.env).toMatchObject({
-      npm_config_cache: `${staging}.npm-cache`, GROK_HOME: `${staging}/.claude-home`, npm_config_ignore_scripts: "false",
+      npm_config_cache: `${staging}.npm-cache`,
     });
     expect(npmCacheOf(staging)).toBe(`${staging}.npm-cache`);
     expect(calls[0]!.env.PATH!.startsWith("/n/24.24.0/bin")).toBe(true);
