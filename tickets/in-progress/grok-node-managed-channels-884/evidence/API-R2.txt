@@ -1,0 +1,79 @@
+autobyteus-884 / API-REV-002 • 21 Dec 2026 UTC • Darwin arm64 • Node 22.23.1 / pnpm 10.28.2
+Initial input 908a27b28e, product d5ea0fe881; SR-005 982793e5d2 docs only. Filtered terminal receipts.
+clean = env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=$D/cache. D=/private/tmp/g884r.hPhfT0. vit = cd autobyteus-server-ts; clean env. -t filter is a single argument.
+
+05p Mon Dec 21 05:19:32 UTC 2026 vit node_modules/.bin/vitest run tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts --no-watch -t image adoption --reporter=verbose
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts > AgentRuntimeStatusService on image adoption (CR-002) > replaces a page check before it can announce the old version on the new channel 5ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts > AgentRuntimeStatusService on image adoption (CR-002) > replaces a background check before it can announce the old version on the new channel 2ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts > AgentRuntimeStatusService on image adoption (CR-002) > clears the previous offer while a fresh channel read is pending, without starting an account check 2ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts > AgentRuntimeStatusService on image adoption (CR-002) > ignores an old channel and sign-in arriving after the replacement check 3ms
+Test Files  1 passed (1)
+Tests  4 passed | 11 skipped (15)
+Duration  724ms (transform 148ms, setup 138ms, import 61ms, tests 13ms, environment 0ms)
+exit=0
+
+05u Mon Dec 21 05:20:25 UTC 2026 vit node_modules/.bin/vitest run tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts --no-watch
+✓ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts (12 tests) 14933ms
+✓ reads stable even with a cached tag ''; update stays there  1193ms
+✓ reads stable even with a cached tag ' [stable]'; update stays there  1008ms
+✓ reads stable even with a cached tag ' [alpha]'; update stays there  993ms
+✓ uses unified for a missing program, and re-reads the active channel for a stale Update  1386ms
+✓ does not mistake unreadable output for stable or require an optional offer  570ms
+✓ retains npm copies through stable Update, rollback, Switch and restart  1955ms
+✓ can retry a failed Switch but rejects a script that gives a different version  1016ms
+✓ uses a kept copy for Switch even when skipped, without downloading  1040ms
+✓ A: stays on stable after a second rollback from a newer Switch, until a fresh unskipped image  1883ms
+✓ B: stays on stable after rolling back a stable update, even after the skipped version changed  1503ms
+✓ C: an unreadable active image falls back once and is retried at the next start (AR-007)  1121ms
+✓ C: retains the last seen version if a store copy was active instead  1264ms
+Test Files  1 passed (1)
+Tests  12 passed (12)
+Duration  15.70s (transform 192ms, setup 129ms, import 124ms, tests 14.93s, environment 0ms)
+exit=0
+
+05v Mon Dec 21 05:21:09 UTC 2026 vit node_modules/.bin/vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (32 tests) 74ms
+FAIL  tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts [ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts ]
+Error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+Test Files  1 failed | 1 passed (2)
+Tests  32 passed (32)
+Duration  3.37s (transform 1.54s, setup 163ms, import 70ms, tests 74ms, environment 0ms)
+exit=1
+Diagnosis: server node_modules/@autobyteus/application-sdk-contracts -> ../../../autobyteus-application-sdk-contracts; main and import = dist/index.js; file absent. The automation suite did not collect. IR-002 IMP-28 (prepare:source) + IMP-30 (10/10 automation) used the same product code.
+
+05w Mon Dec 21 05:21:57 UTC 2026 vit node_modules/.bin/vitest run tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts --no-watch -t switches to a newer image|keeps a newer store|falls back to the previous copy --reporter=verbose
+✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > keeps a newer store copy over an older image copy and refreshes the image reference it keeps as previous 997ms
+✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > switches to a newer image copy, keeps the store copy as previous and re-checks the row (DS-008) 1118ms
+✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers 1083ms
+Test Files  1 passed (1)
+Tests  3 passed | 24 skipped (27)
+Duration  4.03s (transform 212ms, setup 146ms, import 134ms, tests 3.20s, environment 0ms)
+exit=0
+
+06m Mon Dec 21 05:20:41 UTC 2026 clean python3 -B -m unittest scripts/tests/test_release_channel_workflow_steps.py scripts/tests/test_docker_build_context_sources.py
+Ran 30 tests in 6.346s
+OK
+exit=0
+
+06n Mon Dec 21 05:21:52 UTC 2026 clean node --experimental-strip-types --input-type=module -e
+import {dockerNodeSystemLevel, writeNodeSystemLevel} from "./autobyteus-server-ts/tests/support/docker-node-system-level.ts";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const expected = JSON.parse(fs.readFileSync("autobyteus-server-ts/docker/system-level.json")).level;
+const file = process.argv[1];
+writeNodeSystemLevel(file);
+const handle = dockerNodeSystemLevel();
+const [arg,mount] = handle.mount();
+const [src,target,mode] = mount.split(":");
+try {
+assert.equal(arg,"-v"); assert.equal(target,"/opt/autobyteus/system-level"); assert.equal(mode,"ro");
+for (const f of [file,src]) {
+assert.equal(fs.readFileSync(f,"utf8"),expected+"\n");
+assert.throws(()=>writeNodeSystemLevel(f),{code:"EEXIST"});
+}
+} finally { handle.dispose(); fs.unlinkSync(file); }
+assert.equal(fs.existsSync(src),false);
+console.log("PASS level",expected,"identical files, ro, refuses overwrite, cleanup");
+/private/tmp/g884r.hPhfT0/level
+PASS level 4 identical files, ro, refuses overwrite, cleanup
+exit=0

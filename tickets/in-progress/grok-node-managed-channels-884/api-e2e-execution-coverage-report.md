@@ -107,5 +107,22 @@ The real CLI pair, build, container, persisted-data and local-model cases above 
 - 08 cleanup: container and volume inventories identical to prior snapshot, disposable image untagged/removed, fresh clone and transient package deleted. Local receipts are filtered, selected facts only; temporary probe removed from unit tests. No changes to the three user nodes, apps, Grok files or accounts, no credentials captured.
 - Delivery after validation: CR-001 correct autobyteus-web/docs/settings.md:747 xAI contacts. Keep RK-001 (signed-in Docker turn unverified), Task Manager answers in handoff.md (npm updater stays on 1.x; fixed node launcher unaffected; vendor installer plus node safety rules). Before merge: nonpublishing Server Docker Release build_only for both architectures. Check release hold lifted before one approved post-merge beta from personal; no stable, deployment or live changes. AC-014 all guide artifacts and “## What you need to do” in release-notes.md: recreate containers once with new image keeping root-home, data and Chromium volumes and Grok sign-in. AC-015 exercise published image fresh and recreated from preceding image with persisted 1.x, test-owned volumes only. See implementation-handoff.md release section.
 
-## Latest authoritative result
+## API-REV-001 result (historical)
 **Fail — 85.0%, APIF-001.** Request focused failure-origin review, not successful-test review. No approval to merge or publish. High-risk test-code review still due on eventual Pass.
+
+## API-REV-002 Cases
+
+|Case|Boundary|Result|Evidence|
+|---|---|---|---|
+|05p|APIF-001 durable adoption ordering|Pass|API-R2.txt 05p (command and outcome)|
+|05u|Grok channel unit control|Pass|API-R2.txt 05u (command and outcome)|
+|06m|release scripts|Pass|API-R2.txt 06m (command and outcome)|
+|05v|ordinary row and automatic update controls|Setup failure: 32 status tests passed, automation Not Tested|API-R2.txt 05v (command and outcome)|
+|02/05c,i + 03f/06/07|Rebuilt image, adoption, remaining controls and builds|Not Tested yet|05:19–05:21 UTC one-minute load 24.79–37.93, limit 20. No heavy runs started. SD evidence decision requested; use actual runs once safe.|
+|06n|Computers file, older-base mount, exclusive write and disposal|Pass|API-R2.txt 06n (command and outcome)|
+|05w|copy listener and fallback|Pass|API-R2.txt 05w (command and outcome)|
+
+### API-REV-002 checkpoint — paused pending scope, not a validation result
+- APIF-001: 05p replaces the historical diagnostic with IR-002's four order-specific checks (page, background, stale version / channel and account responses). 4/4 passed; see evidence/API-R2.txt. No additional read to mask stale data. 05u 12/12, 05w 3/3 including the installer listener, 06m 30/30, 06n file/mount checks passed. CR-001 doc fixed in IR-002. FU-003 not reproduced.
+- 05v is a missing prerequisite, **not an observed product failure**. agent-runtime-status-service passed 32/32; agent-runtime-update-automation did not load. The workspace link exists, but its package entrypoint autobyteus-application-sdk-contracts/dist/index.js is unbuilt. IMP-28 prepared SDK outputs; IMP-30 includes 10 passing automation tests on d5ea0fe881. On resumption run pnpm -C autobyteus-server-ts prepare:source before this control.
+- DEC-011, SR-005 keeps actual image evidence mandatory. Superseding instruction at 05:22 UTC: **hold all heavy runs even at low load** pending the user decision on old npm copies, node 1.x and Switch. 02 image / 05c,05i adoption, 03f full versions, SDK preparation / shared controls and 07 fresh unsigned build not started. AC-008 stays open; no waiver, handoff, merge or release. Revise cases against the next authorized scope before running. No test processes, images or containers started by this round remain.
