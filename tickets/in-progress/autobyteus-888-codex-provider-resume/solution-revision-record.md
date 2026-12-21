@@ -54,4 +54,5 @@
 - Design: new, `Medium`, `Low`. The re-review of SR-005 was stopped; ARCH-REV-001 covers none of this.
 - Evidence added: E-30 to E-37, P-6.
 - Page: DC-05, merged at `fd5fbcb0333ed5ac5a2c8dd5d8e9c12708024862`: only the sign-in state; checked. It adds DEC-011 (DeepSeek's real reason).
-- Next: `/implementation_engineer`, once the founder has confirmed Codex `gpt-6.3-astra` for the implementation, API/E2E and delivery engineers.
+- Go-ahead: the founder, 2026-12-21, after the review of the page ("it's just like earlier … that's it"); testing on `gpt-6.1-terra`, not `gpt-6.3-astra`.
+- Next: `/implementation_engineer`.
