@@ -1,0 +1,49 @@
+# IMP-00 | 6e156df6f3 | 2026-12-21T04:56:54Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# Host check; git grep across test layers, map to TEST-CATALOG.md; verify base reproducibility and retained markers.
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# Base 61c1561f6d; only ticket documents differ so far.
+-rwxr-xr-x 1 root root 0 Dec  8 15:07 /.dockerenv
+-rw-r--r-- 1 root root 2 Dec  8 13:35 /opt/autobyteus/system-level
+clean test env: AUTOBYTEUS_TEMPORARY_COMPUTER unset
+# Test references to tick constants, the node policy, marker and proposed helper:
+autobyteus-server-ts/tests/architecture/build-release/server-package-contents.test.ts
+autobyteus-server-ts/tests/e2e/applications/computers/application-computers-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts
+autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+autobyteus-server-ts/tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts
+autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+autobyteus-server-ts/tests/unit/compositions/update-notifications-composition.test.ts
+autobyteus-server-ts/tests/unit/computers/computer-images-and-records.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts
+autobyteus-server-ts/tests/unit/update-notifications/update-check-scheduler.test.ts
+# Server readers:
+autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts
+autobyteus-server-ts/src/compositions/build-studio-server.ts
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.ts
+autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts
+# Test catalog:
+### `runtime-management`: Runtimes: availability and capabilities   - `autobyteus-server-ts/tests/e2e/runtime/runtime-management/`
+### `runtime-management`: Runtimes: availability and capabilities   - `autobyteus-server-ts/tests/unit/api/graphql/runtime-management/`
+### `runtime-management`: Runtimes: availability and capabilities   - `autobyteus-server-ts/tests/unit/runtime-management/`
+### `settings`: Settings and profile   - `autobyteus-server-ts/tests/e2e/personal-settings/`
+### `updates`: Updates   - `autobyteus-server-ts/tests/e2e/update-notifications/`
+### `updates`: Updates   - `autobyteus-server-ts/tests/unit/api/graphql/updates/`
+### `updates`: Updates   - `autobyteus-server-ts/tests/unit/update-notifications/`
+### `server-lifecycle`: Server start, stop and core   - `autobyteus-server-ts/tests/unit/compositions/`
+### `others`: Others (always run)   - `autobyteus-server-ts/tests/architecture/others/`
+# Baseline reports on same source (SD-01 on 150b52b217, SD-04/05, SD-07):
+SD-01-update-notifications-base-150b52b217.log
+ Test Files  1 failed (1)
+      Tests  12 failed (12)
+SD-04-personal-settings-base-run1.log
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+SD-05-personal-settings-base-run2.log
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+SD-07-agent-runtime-update-notifications-base.log
+ Test Files  1 failed (1)
+      Tests  3 failed (3)

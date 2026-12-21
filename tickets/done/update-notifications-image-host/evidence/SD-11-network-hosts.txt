@@ -1,0 +1,33 @@
+Hosts each run fetched (recorder: NODE_OPTIONS=--import net-hosts.mjs wraps globalThis.fetch before the suite stubs it; the suites' stubs answer GitHub hosts themselves and pass every other host to the real fetch). This host is an AutoByteus image. 2026-12-21.
+
+== base, package-personal-settings (3 failed, 4 passed):
+   1024 127.0.0.1
+      2 antigravity-cli-auto-updater-974169037036.us-central1.run.app
+      1 antigravity.google
+      1 nodejs.org
+      6 registry.npmjs.org
+
+== fix, package-personal-settings (Tests 7 passed (7)):
+     36 127.0.0.1
+
+== fix, update-notifications-live (Tests 12 passed (12)):
+     86 127.0.0.1
+
+== fix, agent-runtime-update-notifications (Tests 3 passed (3)):
+    113 127.0.0.1
+
+== probe, unrelated e2e suite tests/e2e/node-access/node-access-model.e2e.test.ts on base code (Tests 23 passed (23)): server startup alone
+      2 127.0.0.1
+
+== recorder:
+// Evidence only (autobyteus-149): records the host of every fetch this process makes, before a test stubs fetch.
+import fs from "node:fs";
+const out = process.env.R149_NET_LOG;
+const real = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+  try {
+    const target = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    fs.appendFileSync(out, new URL(target).host + "\n");
+  } catch {}
+  return real(input, init);
+};

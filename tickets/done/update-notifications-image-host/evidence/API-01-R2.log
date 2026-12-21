@@ -1,0 +1,123 @@
+Mon Dec 21 06:32:06 UTC 2026
+e0586774354201870da38a423f3d186cd7694803
+ .../package-personal-settings.e2e.test.ts          |  5 ++++
+ .../agent-runtime-update-notifications.e2e.test.ts | 22 ++++++++++++++++++
+ .../update-notifications-live.e2e.test.ts          |  5 ++++
+ .../tests/helpers/user-install-node-facts.ts       | 27 ++++++++++++++++++++++
+ 4 files changed, 59 insertions(+)
+ .../agent-runtime-update-notifications.e2e.test.ts           | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+No code change since abaf056b48
+API-02 helper, desktop flag, policy and harness files unchanged from 097195b021.
+HEAD:autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:44:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+HEAD:autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:35:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+HEAD:autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:47:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+HEAD:autobyteus-server-ts/tests/helpers/user-install-node-facts.ts:18:export const withUserInstallNodeFacts = (policy: typeof NodePolicy): typeof NodePolicy => {
+On-disk tests clean after runtime and private mount
+agent-runtimes.ts
+/** Settings → Agent Runtimes. The query reads the current state; the mutations start work. */
+@Resolver()
+export class AgentRuntimesResolver {
+  @Query(() => [AgentRuntime])
+  agentRuntimes(): Promise<AgentRuntime[]> {
+    const service = getAgentRuntimeStatusService();
+    return Promise.all(service.list().map(async (status) => toAgentRuntime(status, await service.readAuth(status.runtimeKind))));
+  }
+
+diff --git a/autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts b/autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts
+index dcd24284ab..0cdc8f7168 100644
+--- a/autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts
++++ b/autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts
+@@ -1,6 +1,7 @@
+ import os from "node:os";
+ import type { AgentRuntimeInstaller, RuntimeInstallOperation } from "./agent-runtime-installer.js";
+ import type { AgentRuntimeSignInReader, SignInReading } from "./agent-runtime-sign-in-reader.js";
++import type { RuntimeAuth } from "../../credential-proxy/provider-relays/provider-relay-access.js";
+ import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
+ import type {
+   AgentRuntimeAccountState, AgentRuntimeKind, AgentRuntimeOperation, AgentRuntimeStatus, AgentRuntimeUpdateState,
+@@ -31,7 +32,7 @@ export class AgentRuntimeError extends Error {
+
+ export type AgentRuntimeStatusServiceDependencies = Readonly<{
+   strategies: readonly AgentRuntimeStrategy[];
+-  signInReader: Pick<AgentRuntimeSignInReader, "read">;
++  signInReader: Pick<AgentRuntimeSignInReader, "read" | "readAuth">;
+   /** Running agents of that runtime on this node: standalone, team, Org and Application agents. */
+   countRunningAgents: (runtimeKind: AgentRuntimeKind) => number;
+   /** The folder sign-in reads use as cwd (Codex reads its global config there); the home folder by default. */
+@@ -156,6 +157,11 @@ export class AgentRuntimeStatusService {
+     });
+   }
+
++  /** "Sign-in or API key" of one runtime with its key in use, as they are now; null when there is nothing to choose. */
++  readAuth(runtimeKind: AgentRuntimeKind): Promise<RuntimeAuth | null> {
++    return this.dependencies.signInReader.readAuth(runtimeKind);
++  }
++
+   /**
+    * A user-started check (page open, Check again): clears finished update/sign-in results and
+    * checks every runtime that is not checking and has no running operation. Settles once their
+Current runtime suite lifecycle
+117      appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
+118      if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
+119      // The node's own vault, empty, opened as server startup opens it: each runtime row reads its key through it
+120      // (autobyteus-779). The vault opens this data folder's own migrated database (autobyteus-623).
+121      const location = appConfigProvider.config.getOperationalDatabaseLocation();
+122      restoreDatabase = await useMigratedTestDatabase(location);
+123      await resetSecretVaultRuntimeForTests();
+124      await getSecretVaultRuntime().initialize({ kind: "application", location });
+125      sources = installVendorSourceStub(); // Codex 0.163.0 (installed 0.150.0), Claude 2.1.304 (installed 2.1.200), Antigravity 1.4.3 (installed)
+126      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], shouldAdvanceTime: true });
+133        started = await startStudioE2eRuntimeServer();
+142    afterAll(async () => {
+143      await fastify?.close();
+144      vi.useRealTimers();
+145      await resetSecretVaultRuntimeForTests();
+146      await restoreDatabase?.();
+147      sources?.restore();
+import fs from "node:fs";
+import path from "node:path";
+import { initializePrisma, shutdownPrisma } from "repository_prisma";
+import { getTestDatabasePath } from "../setup/prisma-test-config.js";
+
+/**
+ * A server's database is always its data folder's own (autobyteus-623). An in-process test that moves `AppConfig` to
+ * its own data folder and opens the database through it (the secret vault, for example) gets a migrated database there:
+ * a copy of the shared test data folder's migrated database at the config's location, with `repository_prisma` bound
+ * to it. Call the returned function to bind `repository_prisma` back to the shared test database.
+ */
+export const useMigratedTestDatabase = async (
+  location: Readonly<{ databasePath: string; databaseUrl: string }>,
+): Promise<() => Promise<void>> => {
+  if (!fs.existsSync(location.databasePath)) {
+    fs.mkdirSync(path.dirname(location.databasePath), { recursive: true });
+    fs.copyFileSync(getTestDatabasePath(), location.databasePath);
+  }
+  await shutdownPrisma();
+  await initializePrisma({ datasourceUrl: location.databaseUrl });
+  return async () => {
+    await shutdownPrisma();
+    await initializePrisma({ datasourceUrl: process.env.DATABASE_URL });
+  };
+};
+IMP-15 totals
+      Tests  3 passed (3)
+   125  127.0.0.1
+      Tests  3 passed (3)
+   123  127.0.0.1
+      Tests  3 passed (3)
+   127  127.0.0.1
+      Tests  3 passed (3)
+   123  127.0.0.1
+      Tests  3 passed (3)
+   128  127.0.0.1
+IMP-16 controls
+[2026-12-21T06:17:38.540Z] [INFO] [secret-management.vault] Secret vault: application database
+      Tests  3 failed (3)
+# SECRET_VAULT_UNAVAILABLE matches: 0
+     4  registry.npmjs.org
+      Tests  12 failed (12)
+# SECRET_VAULT_UNAVAILABLE matches: 0
+      Tests  7 passed (7)
+# SECRET_VAULT_UNAVAILABLE matches: 0
+     8  registry.npmjs.org

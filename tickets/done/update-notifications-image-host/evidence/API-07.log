@@ -1,0 +1,53 @@
+Mon Dec 21 06:31:02 UTC 2026
+I=e058677435. iso 7 bash probe. Private mount of suite + following root observation hooks (original cases and suite hooks untouched, path restored on exit).
+#!/bin/bash
+set -eu
+d=$(dirname "$0")
+file=tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+mount --bind "$d/traced.ts" "autobyteus-server-ts/$file"
+export NODE_OPTIONS="--import $d/net.mjs" R149_NET_LOG="$d/7/net"
+exec corepack pnpm -C autobyteus-server-ts exec vitest run "$file" --no-watch --maxWorkers=1 --reporter=verbose
+
+import { afterEach as observeCase } from "vitest";
+import { getPrismaClient as observedDb } from "repository_prisma";
+import { getTestDatabasePath as sharedScratchPath } from "../../setup/prisma-test-config.js";
+let activeVault;
+const observeMain = async () => {
+  const db = observedDb();
+  const bindings = await db.$queryRawUnsafe("PRAGMA database_list");
+  return bindings.find(row=>row.name==="main")?.file;
+};
+observeCase(async () => {
+  const actual = await observeMain();
+  const owned = actual === path.join(fake.dataDir,"db","test.db") && actual !== sharedScratchPath();
+  const entries = owned ? await observedDb().secretEntry.count() : "not queried";
+  activeVault = getSecretVaultRuntime();
+  console.log("API149-IN", JSON.stringify({owned,entries,health:(await activeVault.getHealth()).state}));
+});
+afterAll(async () => {
+  const current = getSecretVaultRuntime();
+  console.log("API149-OUT",JSON.stringify({
+    shared:(await observeMain())===sharedScratchPath(),
+    newRuntime:current!==activeVault,oldHealth:(await activeVault?.getHealth())?.state,
+    currentHealth:(await current.getHealth()).state,realTimers:!vi.isFakeTimers()
+  }));
+});
+Initial redirect missed scratch output directory; no process started. Created directory. Running now:
+Mon Dec 21 06:31:10 UTC 2026
+[2026-12-21T06:31:28.832Z] [INFO] [secret-management.vault] Secret vault: application database
+API149-IN {"owned":true,"entries":0,"health":"READY"}
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1763ms
+API149-IN {"owned":true,"entries":0,"health":"READY"}
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2504ms
+API149-IN {"owned":true,"entries":0,"health":"READY"}
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6249ms
+API149-OUT {"shared":true,"newRuntime":true,"oldHealth":"UNAVAILABLE","currentHealth":"UNAVAILABLE","realTimers":true}
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  29.27s (transform 11.87s, setup 221ms, import 16.04s, tests 11.74s, environment 0ms)
+Vitest exit 0
+Passed-through fetches:
+    129 127.0.0.1
+Node TCP peers:
+      3 peer 127.0.0.1
+Runtime fixture directories remaining: 0
