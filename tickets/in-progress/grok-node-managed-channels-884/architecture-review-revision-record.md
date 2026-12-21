@@ -8,6 +8,7 @@ The latest [design-review-report.md](design-review-report.md) is authoritative.
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, `Architecture Design Complete` | SR-001 | N/A | Fail, `Design Impact` | 9.6; 8 (categories 1 and 11) | AR-001, AR-002, AR-003 |
 | ARCH-REV-002 | Round 2, SR-002 | SR-002 | Fail | Fail, `Design Impact` | 9.4; 7 (categories 1 and 2) | AR-001 to AR-003 resolved; AR-004, AR-005, AR-006 new |
+| ARCH-REV-003 | Round 3, SR-003 | SR-003 | Fail | Pass | 9.95; 9.5 (category 11) | AR-004 to AR-006 resolved; AR-007 new (`Low`) |
 
 ## Revision Entries
 
@@ -55,3 +56,27 @@ None
 - Score change and the findings behind it: 9.6 to 9.4. Categories 10 and 11 are back at 10. Category 1 goes from 8 to 7 (AR-002 resolved, AR-005 new), category 2 from 10 to 7 (AR-004), category 9 from 10 to 9.5 (AR-006)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: how many nodes have a stale Grok cache is unknown; I did not look at a live node
+
+### ARCH-REV-003 — `A restart never changes the version`
+
+- Canonical design review report: [design-review-report.md](design-review-report.md)
+- Review round and trigger: round 3, SR-003
+- Triggering role, report path, and finding IDs: Solution Designer, [design-spec.md](design-spec.md); AR-004, AR-005, AR-006
+- Relevant solution revision IDs: `SR-003`
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Pass`
+- What changed in the review result: the store now knows which image it has looked at, and the channel no longer depends on Grok's cache.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-004 | Open | Resolved | SR-003 | `seenImage` with its missing, older-server and unreadable cases. The designer's prototype, run by me: cases A and B stay on 1.x, a later image is taken |
+| AR-005 | Open | Resolved | SR-003 | `grokChannelOf` uses only `[unified]`; the unknown-channel failure is gone; the old `version.json` is in the unit and container tests |
+| AR-006 | Open | Resolved | SR-003 | `user-installs.ts` and the e2e harness are in the mapping; null throws |
+
+- New or remaining finding IDs: AR-007 (`Low`)
+- Material classification changes: none
+- Score change and the findings behind it: 9.4 to 9.95. Categories 1, 2 and 9 are back at 10; category 11 is 9.5 (AR-007)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: RK-001 (a signed-in 2.x turn on a node); see Residual Risks in the report
