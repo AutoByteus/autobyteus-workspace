@@ -59,7 +59,7 @@ Each sentence of the new bullet is read against the merged test (E2):
 | --- | --- |
 | "20 Projects × 1,000 Tasks", `RUN_PROJECT_INDEX_STATUS_LOAD=1` | `:32–34` |
 | "under 1 s" outside a container | `:144`, strict `<` |
-| three restarts, each reading the Projects list and then polling once | `:118–124`; the first pair before the refreshes, then 2 more |
+| three restarts, each reading the Projects list and then polling once | `:113–115` (the first pair, before the 10 refreshes), then `:120–124` (2 more restarts) |
 | "up to the greater of 1.25 times … and that median plus 50 ms" | `:141–142`, `≤ max(...)` |
 | "each later refresh … under 300 ms" on every host | `:145` (outside the `if`) |
 
