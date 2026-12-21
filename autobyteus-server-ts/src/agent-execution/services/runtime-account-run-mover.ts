@@ -1,10 +1,11 @@
-type ProcessRun = { readonly runtimeKind: string; readonly processAccountId: string | null; readonly runId: string };
+type ProcessAccount = { accountId: string; signInRevision: number };
+type ProcessRun = { readonly runtimeKind: string; readonly processAccount: ProcessAccount | null; readonly runId: string };
 type BackgroundWork = "none" | "running" | "streamed" | "unknown";
 
 /** A move never activates a run: its input owner already does that after a quiet end. */
 export class RuntimeAccountRunMover<R extends ProcessRun = ProcessRun> {
   constructor(
-    private readonly accounts: { isActive(kind: string, id: string): boolean },
+    private readonly accounts: { isCurrent(kind: string, account: ProcessAccount): boolean; activeEnvironment(kind: string): { accountId: string } },
     private readonly backgroundWorkOf: (run: R, budgetMs: number) => Promise<BackgroundWork>,
     private readonly liveRuns: () => readonly R[],
     private readonly busyStatusOf: (run: R) => { busy: boolean },
@@ -17,7 +18,7 @@ export class RuntimeAccountRunMover<R extends ProcessRun = ProcessRun> {
   }
 
   private runsOn(kind: string, id: string) {
-    return this.liveRuns().filter(run => run.runtimeKind === kind && run.processAccountId === id);
+    return this.liveRuns().filter(run => run.runtimeKind === kind && run.processAccount?.accountId === id);
   }
 
   async workingRunsOn(kind: string, id: string, runs = this.runsOn(kind, id)) {
@@ -25,10 +26,10 @@ export class RuntimeAccountRunMover<R extends ProcessRun = ProcessRun> {
     return working.filter(Boolean).length;
   }
 
-  async endIfOnInactiveAccount(run: R, tryEndQuietly: () => Promise<boolean>): Promise<"ended" | "kept"> {
-    const id = run.processAccountId;
-    if (!id || this.accounts.isActive(run.runtimeKind, id)) return "kept";
-    if (await this.working(run) || this.accounts.isActive(run.runtimeKind, id)) return "kept";
+  async endIfNotCurrent(run: R, tryEndQuietly: () => Promise<boolean>): Promise<"ended" | "kept"> {
+    const process = run.processAccount;
+    if (!process || this.accounts.isCurrent(run.runtimeKind, process)) return "kept";
+    if (await this.working(run) || this.accounts.isCurrent(run.runtimeKind, process)) return "kept";
     return await tryEndQuietly() ? "ended" : "kept";
   }
 
@@ -36,11 +37,11 @@ export class RuntimeAccountRunMover<R extends ProcessRun = ProcessRun> {
     const runs = this.runsOn(kind, id);
     if (await this.workingRunsOn(kind, id, runs)) return false;
     for (const run of runs) {
-      if (run.processAccountId !== id) continue;
-      if (this.accounts.isActive(kind, id) || !await endThroughOwner(run)) return false;
+      if (run.processAccount?.accountId !== id) continue;
+      if (this.accounts.activeEnvironment(kind).accountId === id || !await endThroughOwner(run)) return false;
     }
     return this.runsOn(kind, id).length === 0;
   }
 }
 
-export type AccountMove = Pick<RuntimeAccountRunMover, "endIfOnInactiveAccount">;
+export type AccountMove = Pick<RuntimeAccountRunMover, "endIfNotCurrent">;

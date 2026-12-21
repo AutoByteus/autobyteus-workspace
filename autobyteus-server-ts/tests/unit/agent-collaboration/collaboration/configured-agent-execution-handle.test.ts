@@ -65,7 +65,7 @@ const build = (
   });
   const activity = { kind: "none" as "none" | "present" };
   const fakeRun = {
-    runId: identity.agentRunId, runtimeKind, processAccountId: "default",
+    runId: identity.agentRunId, runtimeKind, processAccount: { accountId: "default", signInRevision: 0 },
     bindExecutionAdmissionFence: vi.fn(),
     getInputStateSnapshot: vi.fn(() => ({ kind: "idle" })),
     isActive: vi.fn(() => true),
@@ -629,7 +629,7 @@ it("joins two member inputs to one quiet account move, restoring before either i
   let resume!: () => void;
   const gate = new Promise<void>(resolve => { resume = resolve; });
   const inspect = vi.fn(async () => { await gate; return "none" as const; });
-  const mover = new RuntimeAccountRunMover({ isActive: () => false }, inspect, () => [], () => ({ busy: false }));
+  const mover = new RuntimeAccountRunMover({ isCurrent: () => false, activeEnvironment: () => ({ accountId: "work" }) }, inspect, () => [], () => ({ busy: false }));
   const f = build("agent_team", RuntimeKind.ANTIGRAVITY_CLI, "fresh", undefined, undefined, undefined, mover);
   await f.handle.getOrCreateAgentRun();
   f.activity.kind = "present";

@@ -214,7 +214,7 @@ export class StandaloneRootMessageDelivery {
   /** The run's agent made ready (activated, restored, or the live run). */
   async readyAgent(): Promise<AgentRun> {
     const live = this.options.agent.getActiveRun();
-    if (live) await this.options.accountMover.endIfOnInactiveAccount(live, this.options.quietEnd);
+    if (live) await this.options.accountMover.endIfNotCurrent(live, this.options.quietEnd);
     const run = await this.options.agent.ensureReady();
     this.options.onAgentReady?.(run);
     return run;

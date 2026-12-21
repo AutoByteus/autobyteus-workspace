@@ -118,7 +118,7 @@ export class StandaloneAgentRunLifecycleService {
     await this.readiness.assertAdmitted("agent", normalized);
     return this.transitions.run(normalized, async () => {
       const active = this.agentRunManager.getActiveRun(normalized);
-      if (active && (this.placeOf(normalized) || await this.accountMover.endIfOnInactiveAccount(
+      if (active && (this.placeOf(normalized) || await this.accountMover.endIfNotCurrent(
         active, () => this.quietEnd(active)) === "kept")) return active;
       return (await this.resolveInsideTransition(normalized, { memberExecutionContext: null })).run;
     });

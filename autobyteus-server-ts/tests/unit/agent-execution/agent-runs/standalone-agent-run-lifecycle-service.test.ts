@@ -1155,10 +1155,10 @@ describe("StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-31
 });
 
 it("serializes two inputs across one inactive-account quiet end and activation", async () => {
-  const old = { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, processAccountId: "default" };
-  const next = { ...old, processAccountId: "work" };
+  const old = { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, processAccount: { accountId: "default", signInRevision: 0 } };
+  const next = { ...old, processAccount: { accountId: "work", signInRevision: 0 } };
   let live: typeof old | null = old;
-  const mover = new RuntimeAccountRunMover({ isActive: (_kind, id) => id === "work" },
+  const mover = new RuntimeAccountRunMover({ isCurrent: (_kind, a) => a.accountId === "work", activeEnvironment: () => ({ accountId: "work" }) },
     async () => "none", () => live ? [live] : [], () => ({ busy: false }));
   const prepared = candidate({ run: next });
   const current = harness({ accountMover: mover, metadataStates: [{ kind: "present", metadata: metadata(APPLICATION_OWNED) }],

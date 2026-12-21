@@ -49,8 +49,7 @@ export type RawTraceItemOptions = {
   errorKind?: string | null;
   runtimeKind?: string | null;
   llmModelIdentifier?: string | null;
-  accountLabel?: string | null;
-  accountId?: string | null;
+  accountIdentityId?: string | null;
   /** Why the failed turn had no usable key, when that is why it failed. */
   keyProblem?: KeyProblem | null;
 };
@@ -89,8 +88,7 @@ export class RawTraceItem {
   readonly errorKind?: string | null;
   readonly runtimeKind?: string;
   readonly llmModelIdentifier?: string;
-  readonly accountLabel?: string;
-  readonly accountId?: string;
+  readonly accountIdentityId?: string;
   readonly keyProblem?: KeyProblem;
 
   constructor(options: RawTraceItemOptions) {
@@ -129,8 +127,7 @@ export class RawTraceItem {
       this.errorKind = normalizeInputKey(options.errorKind) ?? null;
       this.runtimeKind = normalizeInputKey(options.runtimeKind);
       this.llmModelIdentifier = normalizeInputKey(options.llmModelIdentifier);
-      this.accountLabel = options.accountLabel ?? undefined;
-      this.accountId = options.accountId ?? undefined;
+      this.accountIdentityId = options.accountIdentityId ?? undefined;
       this.keyProblem = options.keyProblem ?? undefined;
     }
   }
@@ -170,8 +167,7 @@ export class RawTraceItem {
       data.error_kind = this.errorKind ?? null;
       if (this.runtimeKind) data.runtime_kind = this.runtimeKind;
       if (this.llmModelIdentifier) data.llm_model_identifier = this.llmModelIdentifier;
-      if (this.accountLabel) data.account_label = this.accountLabel;
-      if (this.accountId) data.account_id = this.accountId;
+      if (this.accountIdentityId) data.account_identity_id = this.accountIdentityId;
       if (this.keyProblem) data.key_problem = this.keyProblem;
     }
 
@@ -208,8 +204,7 @@ export class RawTraceItem {
       errorKind: normalizeInputKey(data.error_kind),
       runtimeKind: normalizeInputKey(data.runtime_kind),
       llmModelIdentifier: normalizeInputKey(data.llm_model_identifier),
-      accountLabel: normalizeInputKey(data.account_label),
-      accountId: normalizeInputKey(data.account_id),
+      accountIdentityId: normalizeInputKey(data.account_identity_id),
       keyProblem: readKeyProblem(data.key_problem)
     });
   }

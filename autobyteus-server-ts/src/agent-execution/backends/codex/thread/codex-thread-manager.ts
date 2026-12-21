@@ -53,7 +53,7 @@ export class CodexThreadManager {
     return this.startThread(runContext, runContext.runtimeContext.threadId, assertAccepting);
   }
 
-  processAccountId(runId: string) { return this.preparations.get(runId)?.accountId ?? null; }
+  processAccount(runId: string) { return this.preparations.get(runId)?.lease.account ?? null; }
 
   hasThread(runId: string): boolean {
     return this.threads.has(runId);
@@ -168,7 +168,6 @@ export class CodexThreadManager {
     const config = runContext.runtimeContext.codexThreadConfig;
     const account = config.provider || relayedNodeSettings() ? null : getRuntimeAccounts().launchFor("codex_app_server");
     const owner: ThreadPreparation = {
-      accountId: account?.accountId ?? null,
       context: runContext, lease: this.clientManager.beginAcquire(config.workingDirectory, account),
       thread: null, cancelled: false, settled: false, releaseAttempt: null,
     };
@@ -318,7 +317,6 @@ export const getCodexThreadManager = (): CodexThreadManager => {
 };
 
 type ThreadPreparation = {
-  accountId: string | null;
   context: CodexRunContext; lease: CodexAppServerClientLease; thread: CodexThread | null;
   cancelled: boolean; settled: boolean; releaseAttempt: Promise<void> | null;
 };

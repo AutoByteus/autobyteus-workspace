@@ -19,28 +19,19 @@ export const buildListAvailableAgentRuntimesParameterSchema = (): ParameterSchem
   new ParameterDefinition({ name: "node", type: ParameterType.STRING, required: false, description: "Optional: a peer node's name from list_peer_nodes; omit for this node." }),
 ]);
 
-/** The card's account selector names a private directory. Neither tools nor peer discovery need it. */
-function forAgent(report: AvailableAgentRuntimesReport): AvailableAgentRuntimesReport {
-  return { ...report, agentRuntimes: report.agentRuntimes.map(entry => {
-    if (!("accountId" in entry)) return entry;
-    const { accountId: _privateId, ...visible } = entry;
-    return visible;
-  }) };
-}
-
 /** The node's report through its bound service; null where the server does not compose it. */
 export const listAvailableAgentRuntimes = async (
   service: AvailableAgentRuntimesService | null = findAvailableAgentRuntimesService(),
   runtime?: unknown,
 ): Promise<AvailableAgentRuntimesReport | string | null> => {
   if (!service) return null;
-  if (runtime === undefined) return forAgent(await service.read());
+  if (runtime === undefined) return service.read();
   const kind = typeof runtime === "string" ? runtime.trim() : "";
   const reading = await service.readOne(kind);
   if (!reading) return `Unknown runtime. Known runtimes: ${service.knownRuntimes().join(", ")}.`;
   if (reading.signedOutRuntimes.has(kind)) return `${kind} is signed out. Sign in and try again.`;
   if (!reading.report.agentRuntimes.length) return `${kind} is not available on this node.`;
-  return forAgent(reading.report);
+  return reading.report;
 };
 
 /**
@@ -57,5 +48,5 @@ export const listAvailableAgentRuntimesFor = async (
   if (args.runtime !== undefined && typeof args.runtime !== "string") return "runtime must be one runtime ID.";
   const runtime = typeof args.runtime === "string" ? args.runtime.trim() : undefined;
   const answer = await discovery.listAvailableAgentRuntimes(node, runtime);
-  return "accepted" in answer ? answer.message : forAgent(answer);
+  return "accepted" in answer ? answer.message : answer;
 };

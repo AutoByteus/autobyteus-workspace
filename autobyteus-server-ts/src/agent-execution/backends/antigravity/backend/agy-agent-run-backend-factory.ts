@@ -1,5 +1,5 @@
 import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
-import { accountForRead, usesLocalAccounts } from "../../../../runtime-management/agent-runtimes/runtime-read-account.js";
+import { accountForRead } from "../../../../runtime-management/agent-runtimes/runtime-read-account.js";
 import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { agyRelayLaunch } from "../../../../runtime-management/antigravity-relay-launch.js";
 import { prepareRunProviderRelay } from "../../shared/run-provider-relay.js";
@@ -57,9 +57,9 @@ const lostSessionOr = (error: unknown, expectedId: string | null): unknown =>
  * What a refused start means, sign-in first: agy's own signed-out refusal (SD-B5) is a start the user can fix by signing
  * in; its text is the refusal's reason only, never the process's stderr. Otherwise a lost session or the refusal itself.
  */
-const startRefusal = (error: unknown, expectedId: string | null, label: string | null): unknown =>
+const startRefusal = (error: unknown, expectedId: string | null): unknown =>
   error instanceof AgyStartupRefusedError && isAgySignInRefusal(error.reason)
-    ? new RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, error.reason, label) : lostSessionOr(error, expectedId);
+    ? new RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, error.reason) : lostSessionOr(error, expectedId);
 
 export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
   constructor(
@@ -145,7 +145,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
         conversationId: expectedId,
         ...(relayLaunch ? { launchArgs: relayLaunch.args } : {}),
         env: { ...(relayLaunch?.env ?? account!.build(globalThis.process.env)), ...integrationVariables } })
-        .catch((error: unknown) => { throw startRefusal(error, expectedId, account ? getRuntimeAccounts().labelOf(config.runtimeKind, account.accountId) : null); });
+        .catch((error: unknown) => { throw startRefusal(error, expectedId); });
       if (expectedId && init.conversation_id !== expectedId) {
         // A lost runtime session (autobyteus-599, PRB-004; agy 1.5.14, kept: no minimum agy version): AGY warns that this exact conversation is not found and opens a new
         // one. The preparation's release stops that process. Any other mismatch is still a conflict.
@@ -165,7 +165,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
       assertAccepting();
       return new AgyAgentRunBackend(new AgentRunContext({ runId, config,
         runtimeContext: new AgyAgentRunContext(init.conversation_id) }), process, { compactionDetection },
-        { runSessions: this.mcpSessions }, { capsule, skillService: this.skills }, account?.accountId ?? null);
+        { runSessions: this.mcpSessions }, { capsule, skillService: this.skills }, account);
   }
 
   /** Compaction checkpoints are mapped only on the AGY version proven to stream them. */
@@ -198,8 +198,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
     const account = accountForRead(config.runtimeKind);
     const models = await listAntigravityModels({ account }).catch((error: unknown) => {
       throw error instanceof AgyDiscoveryError && error.diagnostic.code === "AGY_SIGN_IN_REQUIRED"
-        ? new RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, null, usesLocalAccounts(config.runtimeKind)
-          ? getRuntimeAccounts().labelOf(config.runtimeKind, account.accountId) : null) : error;
+        ? new RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, null) : error;
     });
     if (!models.some((model) => model.id === config.llmModelIdentifier))
       throw new Error(`AGY_MODEL_UNAVAILABLE: ${config.llmModelIdentifier}`);

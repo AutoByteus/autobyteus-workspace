@@ -31,8 +31,7 @@ type MemoryTraceEventBase = {
   errorKind?: string | null;
   runtimeKind?: string;
   llmModelIdentifier?: string;
-  accountLabel?: string;
-  accountId?: string;
+  accountIdentityId?: string;
   keyProblem?: KeyProblem;
   ts: number;
 };

@@ -13,9 +13,8 @@ export const RUNTIME_NOT_SIGNED_IN = "RUNTIME_NOT_SIGNED_IN";
  * node relatively ("the node this agent runs on"): true for a standalone run, a team member on a peer and a phone view
  * alike (DEC-003).
  */
-export const runtimeNotSignedInText = (runtimeKind: RuntimeKind, label: string | null): string => {
+export const runtimeNotSignedInText = (runtimeKind: RuntimeKind): string => {
   const name = agentRuntimeName(runtimeKind);
-  if (label) return `${name} account “${label}” isn't signed in on the node this agent runs on. Sign it in in Settings → Agent Runtimes for that node.`;
   return `${name} isn't signed in on the node this agent runs on. Sign in to ${name} in Settings → Agent Runtimes for that node.`;
 };
 
@@ -25,11 +24,11 @@ export const runtimeNotSignedInText = (runtimeKind: RuntimeKind, label: string |
  * activation paths then show the message unchanged, with no code in front of it.
  */
 export class RuntimeNotSignedInStartError extends AgentCreationError {
-  constructor(runtimeKind: RuntimeKind, runtimeText: string | null, label: string | null) {
-    const said = label ? null : runtimeText?.trim().replace(/[.\s]+$/, "");
+  constructor(runtimeKind: RuntimeKind, runtimeText: string | null) {
+    const said = runtimeText?.trim().replace(/[.\s]+$/, "");
     super(said
-      ? `${runtimeNotSignedInText(runtimeKind, label)} (${agentRuntimeName(runtimeKind)} said: ${said}.)`
-      : runtimeNotSignedInText(runtimeKind, label));
+      ? `${runtimeNotSignedInText(runtimeKind)} (${agentRuntimeName(runtimeKind)} said: ${said}.)`
+      : runtimeNotSignedInText(runtimeKind));
     this.name = "RuntimeNotSignedInStartError";
   }
 }

@@ -61,7 +61,7 @@ const waitForCondition = async (
 
 const createBackend = (overrides: Record<string, unknown> = {}) => {
   const threadManager = {
-    processAccountId: vi.fn(() => "default"),
+    processAccount: vi.fn(() => ({ accountId: "default", signInRevision: 0 })),
     hasThread: vi.fn().mockReturnValue(true),
     getThread: vi.fn(() => codexThread),
     terminateThread: vi.fn().mockResolvedValue(undefined),

@@ -5,6 +5,7 @@ import { CodexAppServerClient } from "./codex-app-server-client.js";
 
 export interface CodexAppServerClientManagerOptions { createClient?: (cwd: string, account: RuntimeAccountEnvironment | null) => CodexAppServerClient; }
 export interface CodexAppServerClientLease {
+  readonly account: RuntimeAccountEnvironment | null;
   isShared(): boolean;
   acquire(): Promise<CodexAppServerClient>;
   release(): Promise<void>;
@@ -40,7 +41,7 @@ export class CodexAppServerClientManager {
 
   beginAcquire(cwd: string, account: RuntimeAccountEnvironment | null): CodexAppServerClientLease {
     cwd = path.resolve(cwd?.trim() || process.cwd());
-    const key = (account?.accountId ?? "relay") + "\u0000" + cwd;
+    const key = [account?.accountId ?? "relay", account?.signInRevision ?? 0, cwd].join("\u0000");
     let generation = this.slots.get(key);
     if (!generation) {
       generation = { key, cwd, account, client: null, startPromise: null, holders: 0, retired: false, closeAttempt: null };
@@ -51,6 +52,7 @@ export class CodexAppServerClientManager {
     let relinquished = false;
     let released = false;
     return Object.freeze({
+      account: exact.account,
       isShared: () => exact.holders > 1,
       acquire: () => {
         if (relinquished) return Promise.reject(new Error("Codex client lease has been released."));
@@ -129,7 +131,7 @@ export class CodexAppServerClientManager {
   private async awaitPredecessors(generation: Generation): Promise<void> {
     const startedAt = Date.now();
     let waitedFor: Generation | null = null;
-    for (const predecessor of [...this.retiring].filter((candidate) => candidate.key === generation.key)) {
+    for (const predecessor of [...this.retiring].filter((candidate) => candidate.cwd === generation.cwd && candidate.account?.accountId === generation.account?.accountId)) {
       let cause: unknown = null;
       try {
         if (this.isGone(predecessor)) { this.retiring.delete(predecessor); continue; }

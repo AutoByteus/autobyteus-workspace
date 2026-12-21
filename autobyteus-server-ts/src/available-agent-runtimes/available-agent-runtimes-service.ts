@@ -1,5 +1,5 @@
 import { accountForRead, usesLocalAccounts } from "../runtime-management/agent-runtimes/runtime-read-account.js";
-import { type RuntimeAccountEnvironment } from "../runtime-management/runtime-accounts/runtime-accounts.js";
+import { getRuntimeAccounts, type RuntimeAccountEnvironment } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { modelSettingsView } from "../llm-management/services/model-config-schema-validation.js";
 import os from "node:os";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
@@ -187,18 +187,22 @@ export class AvailableAgentRuntimesService {
    * One agent runtime's entry, read fresh with the same steps and caps (autobyteus-646: whether a failed turn's model is
    * now blocked by a used-up limit); null when the runtime is unknown, not installed or signed out.
    */
-  async readRuntime(kind: string, options?: { accountId: string | null }): Promise<ExternalAgentRuntimeEntry | null> {
+  async readRuntime(kind: string, options?: { accountId: string; identityId: string | null }): Promise<ExternalAgentRuntimeEntry | null> {
     const strategy = this.dependencies.strategies.find((candidate) => candidate.runtimeKind === kind);
     if (!strategy) return null;
     const target = this.readTarget(strategy.runtimeKind, options?.accountId);
     if (!target) return null;
     // A turn may still be under classification when the user selects its account again.
     const scope = options?.accountId != null ? "failure" : "active";
-    const key = `${scope}:${kind}:${target.accountId ?? "unscoped"}`;
+    const key = JSON.stringify([scope, kind, target.accountId, target.account.signInRevision, options?.identityId]);
     const pending = this.runtimeReads.get(key);
     if (pending) return pending;
     const releases: Promise<void>[] = [];
-    const answer = this.readExternalRuntime(strategy, releases, new Set(), false, target);
+    const answer = this.readExternalRuntime(strategy, releases, new Set(), false, target).then(entry => {
+      if (!entry || !options) return entry;
+      if (options.identityId) return entry.accountIdentityId === options.identityId ? entry : null;
+      return getRuntimeAccounts().list(kind).length === 1 ? entry : null;
+    });
     this.runtimeReads.set(key, answer);
     void answer.catch(() => undefined)
       .then(() => Promise.allSettled(releases))
@@ -277,11 +281,11 @@ export class AvailableAgentRuntimesService {
     if (!install.ok || install.value === null) return null;
     const target = selected ?? this.readTarget(strategy.runtimeKind);
     if (!target) return null;
-    const { account, accountId } = target;
+    const { account } = target;
     const hold = strategy.holdClient?.(this.homeDirectory, account);
     try {
       const entry = await this.readInstalledRuntime(strategy, executable, signedOut, withSettings, account);
-      return entry && accountId ? { ...entry, accountId } : entry;
+      return entry;
     } finally {
       if (hold) releases.push(hold.release().catch(() => undefined));
     }
@@ -302,6 +306,12 @@ export class AvailableAgentRuntimesService {
       signedOut.add(kind);
       return null;
     }
+    let accountIdentityId: string | undefined;
+    if (usesLocalAccounts(kind) && signIn.ok && signIn.value.state === "signedIn") {
+      const recorded = getRuntimeAccounts().recordIdentity(account, signIn.value.identity);
+      if (recorded.ignored) return null;
+      accountIdentityId = recorded.identityId;
+    }
     const signInUnknown = !signIn.ok || signIn.value.state === "unknown";
     const [models, limits] = await Promise.all([
       runStep(this.caps.modelsMs, (deadline) =>
@@ -314,6 +324,7 @@ export class AvailableAgentRuntimesService {
     return {
       runtime: kind,
       name,
+      ...(accountIdentityId && { accountIdentityId }),
       ...(signInUnknown ? { signIn: "not checked" as const } : {}),
       limits: !limits.ok ? failureText(`${name} usage limits`, limits.error)
         : limits.value.state === "read" ? toLimitViews(limits.value.limits) : "not reported",

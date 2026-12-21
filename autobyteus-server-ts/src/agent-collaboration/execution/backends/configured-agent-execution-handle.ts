@@ -354,7 +354,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     if (forInput && live?.isActive()) {
       // The readiness attempt covers both end and restore. Other inputs join it.
       try {
-        const move = await this.options.accountMover.endIfOnInactiveAccount(live, () => finishQuietEnd(this.prepareQuietEnd(false)));
+        const move = await this.options.accountMover.endIfNotCurrent(live, () => finishQuietEnd(this.prepareQuietEnd(false)));
         if (move === "kept") return live;
       } catch (error) { markRetrySafe(); throw error; }
     }

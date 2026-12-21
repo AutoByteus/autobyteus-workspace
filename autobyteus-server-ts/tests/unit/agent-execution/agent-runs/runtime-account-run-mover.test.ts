@@ -4,12 +4,12 @@ import { backgroundWorkOf } from "../../../../src/agent-execution/services/busy-
 import type { AgentRun } from "../../../../src/agent-execution/domain/agent-run.js";
 
 const runWith = (view: unknown, processAccountId: string | null = "default") => ({
-  runId: "run", runtimeKind: "codex_app_server", processAccountId,
+  runId: "run", runtimeKind: "codex_app_server", processAccount: processAccountId && { accountId: processAccountId, signInRevision: 0 },
   inspectBackgroundTasks: vi.fn(async () => view),
 }) as unknown as AgentRun;
 
 describe("RuntimeAccountRunMover with background inspection", () => {
-  const away = { isActive: () => false };
+  const away = { isCurrent: () => false, activeEnvironment: () => ({ accountId: "work" }) };
   it.each([
     { kind: "snapshot", tasks: [{ status: "running" }] },
     { kind: "unavailable" },
@@ -17,7 +17,7 @@ describe("RuntimeAccountRunMover with background inspection", () => {
     const run = runWith(view);
     const end = vi.fn(async () => true);
     const mover = new RuntimeAccountRunMover(away, backgroundWorkOf, () => [run], () => ({ busy: false }));
-    expect(await mover.endIfOnInactiveAccount(run, end)).toBe("kept");
+    expect(await mover.endIfNotCurrent(run, end)).toBe("kept");
     expect(await mover.endIdleRunsOn(run.runtimeKind, "default", end)).toBe(false);
     expect(end).not.toHaveBeenCalled();
   });
@@ -34,19 +34,19 @@ describe("RuntimeAccountRunMover with background inspection", () => {
     const run = runWith({ kind });
     const mover = new RuntimeAccountRunMover(away, backgroundWorkOf, () => [run], () => ({ busy: false }));
     const busy = vi.fn(async () => false);
-    expect(await mover.endIfOnInactiveAccount(run, busy)).toBe("kept");
+    expect(await mover.endIfNotCurrent(run, busy)).toBe("kept");
     expect(busy).toHaveBeenCalledOnce();
-    expect(await mover.endIfOnInactiveAccount(run, async () => true)).toBe("ended");
+    expect(await mover.endIfNotCurrent(run, async () => true)).toBe("ended");
   });
 
   it("leaves unscoped runs alone and rechecks selection after the inspection", async () => {
     const isActive = vi.fn(() => true).mockReturnValueOnce(false);
-    const mover = new RuntimeAccountRunMover({ isActive }, backgroundWorkOf, () => [], () => ({ busy: false }));
+    const mover = new RuntimeAccountRunMover({ ...away, isCurrent: isActive }, backgroundWorkOf, () => [], () => ({ busy: false }));
     const end = vi.fn(async () => true);
     const unscoped = runWith(null, null);
-    expect(await mover.endIfOnInactiveAccount(unscoped, end)).toBe("kept");
+    expect(await mover.endIfNotCurrent(unscoped, end)).toBe("kept");
     expect(unscoped.inspectBackgroundTasks).not.toHaveBeenCalled();
-    expect(await mover.endIfOnInactiveAccount(runWith({ kind: "snapshot", tasks: [] }), end)).toBe("kept");
+    expect(await mover.endIfNotCurrent(runWith({ kind: "snapshot", tasks: [] }), end)).toBe("kept");
     expect(isActive).toHaveBeenCalledTimes(2);
     expect(end).not.toHaveBeenCalled();
   });
@@ -69,7 +69,7 @@ it("counts busy, snapshot running and unknown, but not idle or other accounts; R
   const busy = runWith({ kind: "event-stream" });
   const live = [idle, busy, runWith({ kind: "snapshot", tasks: [{ status: "running" }] }),
     runWith({ kind: "unavailable" }), runWith({ kind: "unsupported" }), runWith({ kind: "unavailable" }, "work")];
-  const mover = new RuntimeAccountRunMover({ isActive: () => false }, backgroundWorkOf, () => live, run => ({ busy: run === busy }));
+  const mover = new RuntimeAccountRunMover({ isCurrent: () => false, activeEnvironment: () => ({ accountId: "work" }) }, backgroundWorkOf, () => live, run => ({ busy: run === busy }));
   expect(await mover.workingRunsOn(idle.runtimeKind, "default")).toBe(3);
   const end = vi.fn(async () => true);
   expect(await mover.endIdleRunsOn(idle.runtimeKind, "default", end)).toBe(false);

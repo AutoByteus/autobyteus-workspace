@@ -329,10 +329,11 @@ describe("C11: the owner's failed turn and every ERROR while the problem is curr
 
 it("keeps the failed process's reset selector when the failure is classified", async () => {
   const { event, process } = createHarness();
-  const identity = { account_id: "c1729415-5537-4e9e-9882-673ad02dace9", account_label: "Work" };
+  const identity = { account_identity_id: "c1729415-5537-4e9e-9882-673ad02dace9" };
   await process([event(AgentRunEventType.TURN_STARTED, started("turn-1"))]);
-  const first = await process([event(AgentRunEventType.ERROR, terminalError("turn-1", "RUNTIME_ERROR", "Limit", identity))]);
+  const first = await process([event(AgentRunEventType.ERROR, terminalError("turn-1", "RUNTIME_ERROR", "Limit", { ...identity, account_id: "folder" }))]);
   expect(failuresOf(first)[0]).toMatchObject(identity);
+  expect(failuresOf(first)[0]).not.toHaveProperty("account_id");
   const failure = first.find(e => e.eventType === AgentRunEventType.TURN_FAILED)!;
   const execution = createCollaborationMemberExecutionIdentity({
     root: createTeamRootExecutionIdentity("team"), memberAddress: "/worker", agentRunId: failure.runId,
@@ -340,7 +341,7 @@ it("keeps the failed process's reset selector when the failure is classified", a
   const member = new AgentRunPresentationAdapter(() => execution).adapt(stampForDelivery(failure));
   if (member.kind !== "publish") throw new Error("Member failure not published");
   const team = toTeamAgentEvent(member.event, execution);
-  expect(team).toMatchObject({ eventType: "TURN_FAILED", details: { accountId: identity.account_id, accountLabel: "Work" } });
+  expect(team).toMatchObject({ eventType: "TURN_FAILED", details: { accountIdentityId: identity.account_identity_id } });
   expect(projectAgentPresentationMessage(member.event).payload).toMatchObject(identity);
   const second = await process([event(AgentRunEventType.ERROR_CLASSIFIED, { turn_id: "turn-1", error_kind: "usage_limit" })]);
   expect(failuresOf(second)[0]).toMatchObject({ ...identity, error_kind: "usage_limit" });

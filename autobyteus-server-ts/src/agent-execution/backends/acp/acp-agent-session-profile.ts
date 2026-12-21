@@ -124,5 +124,5 @@ export interface AcpAgentSessionProfile {
    * The agent's own answer, while the run starts, that it is not signed in, as the start error the user reads
    * (autobyteus-22 S-B3); `null` for any other failure. Agents that sign in with an API key have none.
    */
-  notSignedInStartError?(error: unknown, label: string | null): RuntimeNotSignedInStartError | null;
+  notSignedInStartError?(error: unknown): RuntimeNotSignedInStartError | null;
 }

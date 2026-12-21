@@ -52,9 +52,8 @@ const nextIdle = (agentRunId: string): Promise<boolean> => new Promise((resolve)
 export const composeRunEvents = () => {
   const hub = new RunEventHub();
   // R-16: the backends without a usage-limit signal classify by their runtime's limits read after a terminal error.
-  const blockedReadingBinding = configureModelBlockedReading({ isModelBlocked: async (runtimeKind, llmModelIdentifier, accountId) => {
-    const entry = await findAvailableAgentRuntimesService()?.readRuntime(runtimeKind, { accountId });
-    if ((entry?.accountId ?? null) !== accountId) return false;
+  const blockedReadingBinding = configureModelBlockedReading({ isModelBlocked: async (runtimeKind, llmModelIdentifier, account) => {
+    const entry = await findAvailableAgentRuntimesService()?.readRuntime(runtimeKind, account ?? undefined);
     return Boolean(entry && Array.isArray(entry.models) && entry.models.find((model) => model.id === llmModelIdentifier)?.blocked);
   } });
   let historyBinding: Readonly<{ close(): void }> | null = null;

@@ -1,3 +1,4 @@
+import { type ProcessAccount } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
 import { randomUUID } from "node:crypto";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import {
@@ -97,10 +98,10 @@ export class ClaudeSession {
   private readonly process: ClaudeSessionProcess;
   private readonly interruptTasks = new Map<string, Promise<void>>();
   private textProjector: ClaudeTextSegmentProjector | null = null;
-  private generationAccount: string | null = null;
+  private generationAccount: ProcessAccount | null = null;
   // The tracker can emit this generation's terminal error after its process closed.
-  get generationAccountId() { return this.generationAccount; }
-  get processAccountId() { return this.openProcess ? this.generationAccount : null; }
+  get failureAccount() { return this.generationAccount; }
+  get processAccount() { return this.openProcess ? this.generationAccount : null; }
   private openProcess: ClaudeOpenProcessState | null = null;
   private selectedBinding: ClaudeSdkSelectedBinding;
   private closing: Promise<void> | null = null;
@@ -365,7 +366,7 @@ export class ClaudeSession {
       integrationRunAccess: this.dependencies.integrationRunAccess ?? null,
       providerRelayAccess: this.dependencies.providerRelayAccess ?? null,
     }).then(options => {
-      this.generationAccount = options.account?.accountId ?? null;
+      this.generationAccount = options.account;
       return options;
     }) });
   }

@@ -483,7 +483,7 @@ describe("AvailableAgentRuntimesService", () => {
       catalog: async (kind) => { if (kind === RuntimeKind.CLAUDE_AGENT_SDK) throw new Error("sk-ant-secret"); return MODELS[kind]!; },
     });
     const report = await source.read();
-    expect(report.agentRuntimes).toContainEqual(expect.objectContaining({ accountId: "default" }));
+    expect(report.agentRuntimes).not.toContainEqual(expect.objectContaining({ accountId: expect.anything() }));
     const text = JSON.stringify([await listAvailableAgentRuntimes(source), await listAvailableAgentRuntimes(source, RuntimeKind.CLAUDE_AGENT_SDK)]);
     for (const secret of ["sk-ant-secret", "someone@example.com", "1234-abcd", "account", "accountId", "email"]) {
       expect(text).not.toContain(secret);
@@ -531,50 +531,55 @@ it("contains unreadable accounts to subscription runtimes and reads them again a
   try {
     const report = await s.readWithSettings();
     expect(report.agentRuntimes.map(entry => entry.runtime)).toEqual(["autobyteus"]);
-    expect(await s.readRuntime(RuntimeKind.CODEX_APP_SERVER, { accountId: "default" })).toBeNull();
+    expect(await s.readRuntime(RuntimeKind.CODEX_APP_SERVER, { accountId: "default", identityId: null })).toBeNull();
   } finally { active.mockRestore(); }
-  expect(await s.readRuntime(RuntimeKind.CODEX_APP_SERVER)).toMatchObject({ accountId: "default" });
+  expect(await s.readRuntime(RuntimeKind.CODEX_APP_SERVER)).toMatchObject({ runtime: RuntimeKind.CODEX_APP_SERVER });
 });
 
 it("keeps inactive limits separate from the active report, and skips removed accounts", async () => {
   const accounts = getRuntimeAccounts();
   const kind = RuntimeKind.CODEX_APP_SERVER;
-  const active = vi.spyOn(accounts, "activeEnvironment").mockReturnValue({ runtimeKind: kind, accountId: "work", build: env => env });
+  const active = vi.spyOn(accounts, "activeEnvironment").mockReturnValue({ runtimeKind: kind, accountId: "work", signInRevision: 0, build: env => env });
+  const record = vi.spyOn(accounts, "recordIdentity").mockImplementation(a => ({
+    ignored: false, identityId: a.accountId + "-identity", duplicate: undefined, changed: false,
+  }));
   const read = vi.fn(async (_exe: string, _cwd: string, opts: { account?: { accountId: string } }) =>
     opts.account?.accountId === "default" ? LIMITS[kind]() : { state: "not_reported" as const });
   const s = service({ strategies: [strategy(kind, { readUsageLimits: read })] });
   try {
     const [report, old, current, repeated] = await Promise.all([
-      s.read(), s.readRuntime(kind, { accountId: "default" }), s.readRuntime(kind), s.readRuntime(kind, { accountId: "default" }),
+      s.read(), s.readRuntime(kind, { accountId: "default", identityId: null }), s.readRuntime(kind), s.readRuntime(kind, { accountId: "default", identityId: null }),
     ]);
     expect(repeated).toBe(old);
     expect(read).toHaveBeenCalledTimes(3); // node, active focused, inactive focused
-    expect(old?.accountId).toBe("default");
+    expect(old).not.toHaveProperty("accountId");
+    expect(old?.accountIdentityId).toBe("default-identity");
     expect(Array.isArray(old?.models) && old.models.some(m => m.blocked)).toBe(true);
     for (const entry of [external(report.agentRuntimes, kind), current]) {
-      expect(entry?.accountId).toBe("work");
+      expect(entry).not.toHaveProperty("accountId");
       expect(Array.isArray(entry?.models) && entry.models.some(m => m.blocked)).toBe(false);
     }
     read.mockClear();
-    expect(await s.readRuntime(kind, { accountId: "removed" })).toBeNull();
+    expect(await s.readRuntime(kind, { accountId: "removed", identityId: null })).toBeNull();
     expect(read).not.toHaveBeenCalled();
-  } finally { active.mockRestore(); }
+    expect(await s.readRuntime(kind, { accountId: "default", identityId: "former" })).toBeNull();
+  } finally { record.mockRestore(); active.mockRestore(); }
 });
 
 it("does not feed a late inactive read into routing when the user switches back during it", async () => {
   const accounts = getRuntimeAccounts();
   const kind = RuntimeKind.ANTIGRAVITY_CLI;
   const active = vi.spyOn(accounts, "activeEnvironment")
-    .mockReturnValueOnce({ runtimeKind: kind, accountId: "work", build: env => env })
+    .mockReturnValueOnce({ runtimeKind: kind, accountId: "work", signInRevision: 0, build: env => env })
     .mockReturnValue(accounts.environmentOf(kind, "default"));
   const read = vi.fn(async () => ({ state: "not_reported" as const }));
   const s = service({ strategies: [strategy(kind, { readUsageLimits: read })] });
   try {
-    const late = s.readRuntime(kind, { accountId: "default" });
+    const late = s.readRuntime(kind, { accountId: "default", identityId: null });
     const routing = s.readRuntime(kind);
     const [failure, selection] = await Promise.all([late, routing]);
-    expect(failure?.accountId).toBe("default");
-    expect(selection?.accountId).toBe("default");
+    expect(failure?.runtime).toBe(kind);
+    expect(selection?.runtime).toBe(kind);
     expect(read).toHaveBeenCalledTimes(2);
   } finally { active.mockRestore(); }
 });

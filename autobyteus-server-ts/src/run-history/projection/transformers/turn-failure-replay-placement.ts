@@ -19,7 +19,7 @@ const failureEventOf = (trace: MemoryTraceEvent): HistoricalReplayTurnFailureEve
     errorKind: trace.errorKind === USAGE_LIMIT_ERROR_KIND ? USAGE_LIMIT_ERROR_KIND : null,
     runtimeKind: trace.runtimeKind,
     llmModelIdentifier: trace.llmModelIdentifier,
-    ...(trace.accountLabel ? { accountLabel: trace.accountLabel } : {}), ...(trace.accountId ? { accountId: trace.accountId } : {}), ...(trace.keyProblem ? { keyProblem: trace.keyProblem } : {}),
+    ...(trace.accountIdentityId ? { accountIdentityId: trace.accountIdentityId } : {}), ...(trace.keyProblem ? { keyProblem: trace.keyProblem } : {}),
     ts: trace.ts,
   };
 };

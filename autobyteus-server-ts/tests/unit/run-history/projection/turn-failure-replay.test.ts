@@ -107,10 +107,10 @@ describe("a stored turn failure replays at the end of its turn", () => {
   });
 });
 
-it("preserves both the original account label and the stable reset selector on replay", () => {
-  const identity = { account_id: "c1729415-5537-4e9e-9882-673ad02dace9", account_label: "Work" };
+it("preserves only the opaque identity on replay", () => {
+  const identity = { account_identity_id: "c1729415-5537-4e9e-9882-673ad02dace9" };
   const events = historyRunEvents("run-1", replayOf(userLine("t", 10), failureLine("t", 12, identity)));
   const failure = readTurnFailedPayload(events.find(event => event.eventType === T.TURN_FAILED)!);
   expect(failure).toMatchObject(identity);
-  expect(failure?.message).not.toContain(identity.account_id);
+  expect(failure?.message).not.toContain(identity.account_identity_id);
 });
