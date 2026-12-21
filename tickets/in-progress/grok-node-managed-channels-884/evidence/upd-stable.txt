@@ -1,0 +1,16 @@
+# as shipped
+   plain 'grok' runs : /usr/lib/node_modules/@xai-official/grok/bin/grok-native grok 1.0.106 (f5c6f2a85b5a) 
+   grok's own folder : 
+   npm global        : @xai-official/grok@1.0.106
+# grok update --check --json
+{"currentVersion":"1.0.106","latestVersion":"1.0.116","updateAvailable":true,"installer":"npm","channel":"stable","autoUpdate":null,"error":null}
+# grok update
+
+Updated to 1.0.116. Restart Grok to use it.
+   exit 0
+   plain 'grok' runs : /usr/lib/node_modules/@xai-official/grok/bin/grok-native grok 1.0.116 (d45bc0d81417) [stable] 
+   grok's own folder : gork -> grok-1.0.116;grok -> grok-1.0.116;grok-1.0.116  ;
+   npm global        : @xai-official/grok@1.0.116
+# config
+[cli]
+installer = "npm"

@@ -1,0 +1,14 @@
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+# launcher before: grok 1.0.112 (87734434fd21)
+# check
+{"currentVersion":"1.0.112","latestVersion":"1.0.116","updateAvailable":true,"installer":"npm","channel":"stable","autoUpdate":null,"error":null}
+# update through launcher
+
+Updated to 1.0.116. Restart Grok to use it.
+   exit 0
+# launcher after : grok 1.0.112 (87734434fd21) [stable]
+   plain 'grok' runs : /usr/lib/node_modules/@xai-official/grok/bin/grok-native grok 1.0.116 (d45bc0d81417) [stable] 
+   grok's own folder : gork -> grok-1.0.116;grok -> grok-1.0.116;grok-1.0.116  ;
+   npm global        : @xai-official/grok@1.0.116

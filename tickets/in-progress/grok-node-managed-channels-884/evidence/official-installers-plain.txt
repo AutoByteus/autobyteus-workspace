@@ -1,0 +1,22 @@
+Installing Grok 1.0.116...
+Grok 1.0.116 installed. Run 'grok', 'agent', or 'gork' to get started.
+exit 0 15s
+/tmp/p/.grok/bin/grok
+/tmp/p/.grok/downloads/grok-linux-aarch64
+grok 1.0.116 (d45bc0d81417)
+{"currentVersion":"1.0.116","latestVersion":"1.0.116","updateAvailable":false,"installer":"internal","channel":"stable","autoUpdate":null,"error":null}
+[cli]
+installer = "internal"
+# switch, signed out
+Error: can't switch to the unified channel: unknown channel "unified". If this is unexpected, sign in with `grok login` and try again.
+exit 1
+# unified installer over it
+Installing Grok 2.0.25...
+Grok 2.0.25 installed. Run 'grok', 'agent', or 'gork' to get started.
+/tmp/p/.grok/downloads/agent-host-2.0.25-linux-aarch64
+grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+{"currentVersion":"2.0.25","installedVersion":"2.0.25","latestVersion":"2.0.25","updateAvailable":false}
+[cli]
+channel = "unified"
+installer = "internal"
+
