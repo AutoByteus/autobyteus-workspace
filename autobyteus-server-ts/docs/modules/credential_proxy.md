@@ -262,8 +262,10 @@ Every key is read through the consumer `providerRelay/<relayId>/<kind>`, which
 only the proxy uses; no runtime ever receives it.
 
 **Who uses a relay.** `ProviderRelayAccess` is the only owner of the decision.
-On an unrelayed node only DeepSeek Harness goes through a relay (`deepseek`),
-with this node's own key; every other runtime calls its provider itself. On a
+On an unrelayed node DeepSeek Harness and runtimes set to **API key**
+use the local proxy. Claude, Codex, Grok and Antigravity otherwise use
+their own sign-in. Key Vault sharing changes the source of keys, not the
+destination of calls: a connected node can use its own proxy. On a
 **relayed node** (`AUTOBYTEUS_PROVIDER_RELAY_PEER` set, C1) every supported
 runtime goes through its relay and the relay node attaches the credential:
 
@@ -277,8 +279,7 @@ A runtime listed in the third setting uses `loginToken` on its relay, otherwise
 `apiKey` when its relay is listed, otherwise it is signed out with the reason
 (`routeFor`, `statusOf`). Native (AutoByteus) providers always use `apiKey`
 (`routeForNativeProvider`); local providers (Ollama, LM Studio, custom
-endpoints) stay direct. Antigravity cannot be relayed and is signed out on a
-relayed node. A malformed value stops startup (`PROVIDER_RELAY_SETTINGS_INVALID`).
+endpoints) stay direct. Antigravity requires the Gemini API-key route on a relayed node. A malformed value stops startup (`PROVIDER_RELAY_SETTINGS_INVALID`).
 
 `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES` and `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS`
 hold no secret although their names contain `TOKEN`: the sensitive-name rule
@@ -291,7 +292,7 @@ only at startup, and like every C1 setting a saved value applies after a restart
 
 **A run's access.** `prepareForRun(run, relayId, runtimeKind)` grants the relay on
 the run's pass with its relay credential kind and returns the relay's base URL,
-the pass and the kind. Unrelayed, it refuses with `RELAY_KEY_NOT_SET` when the
+the pass, the kind and a key ID (null for a peer relay). Unrelayed, it refuses with `RELAY_KEY_NOT_SET` when the
 vault holds no key; relayed, it refuses with `RELAY_NOT_LISTED` when C1 offers no
 credential for that runtime (no local vault check). `prepareForNode(relayId,
 runtimeKind)` gives a relayed node's shared processes (Codex app-servers, Claude
@@ -301,11 +302,12 @@ control queries, Grok discovery) the **node pass**. The launch shapes:
 | --- | --- |
 | Native (AutoByteus) | the autobyteus-ts client's endpoint is the relay (FU-003); the pass is its key |
 | Claude Agent SDK | `ANTHROPIC_BASE_URL`; `ANTHROPIC_API_KEY` (apiKey) or `CLAUDE_CODE_OAUTH_TOKEN` (loginToken); none of the node's own Claude credentials |
-| Codex | a custom provider `autobyteus_relay` on the relay. apiKey: `base_url=<relay>/v1`, the node pass as `experimental_bearer_token`, the node's default Codex home. loginToken: Codex's ChatGPT login on the same plain-HTTP loopback relay (`base_url=<relay>/backend-api/codex`, `chatgpt_base_url=<relay>/backend-api/`, `requires_openai_auth`, no WebSocket, `remote_compaction = "v2"`, apps and plugins off), with `CODEX_HOME=<app-data-dir>/codex-relay-home`, whose placeholder `auth.json` holds the node pass and fixed placeholders (no credential), rewritten at each launch. Neither has the node's own OpenAI keys |
+| Codex | apiKey: per-conversation provider (`autobyteus_key_<id>` locally, `autobyteus_relay` for a peer), `base_url=<relay>/v1`, the run pass as `experimental_bearer_token`, the node's default Codex home. loginToken: Codex's ChatGPT login on the same plain-HTTP loopback relay (`base_url=<relay>/backend-api/codex`, `chatgpt_base_url=<relay>/backend-api/`, `requires_openai_auth`, no WebSocket, `remote_compaction = "v2"`, apps and plugins off), with `CODEX_HOME=<app-data-dir>/codex-relay-home`, whose placeholder `auth.json` holds the node pass and fixed placeholders (no credential), rewritten at each launch. Neither has the node's own OpenAI keys |
 | Grok Build | `GROK_XAI_API_BASE_URL`; `XAI_API_KEY` (apiKey) or `GROK_AUTH_PROVIDER_ACCESS_TOKEN` (loginToken) |
+| Antigravity | Gemini provider, `GOOGLE_GEMINI_BASE_URL` and the pass in `GEMINI_API_KEY`; no inherited `GOOGLE_API_KEY` |
 | DeepSeek Harness | `DEEPSEEK_BASE_URL=<relay>/anthropic`, `DEEPSEEK_API_KEY=<pass>` (every node) |
 
-A relayed launch without the proxy (the standalone application host) refuses
+A relayed launch without the proxy refuses
 loudly (`PROVIDER_RELAY_UNAVAILABLE`); it never launches directly.
 
 **The local route** `/relay/<relayId>/<path>`, in order:

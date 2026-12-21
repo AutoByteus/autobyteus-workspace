@@ -343,7 +343,7 @@ an inherited `ELECTRON_RUN_AS_NODE`, and overlays
 receives only a system-baseline environment (see the
 [server environment policy](docs/electron_packaging.md#isolated-server-environment)),
 plus `AUTOBYTEUS_TEST_VAULT` when the caller sets it, so an instance started with
-it reads the test vault for provider keys (see [TESTING.md](../TESTING.md#test-vault)).
+it uses the HTTPS address and the caller’s private access file for read-only provider keys (see [TESTING.md](../TESTING.md#test-vault)).
 Do not place the three isolation values in a repository `.env`, production
 data-root `.env`, build profile, or alternate product name.
 
@@ -385,7 +385,7 @@ pnpm test:nuxt components/fileExplorer/__tests__/FileItem.spec.ts --run --report
 If your environment limits worker processes (e.g., containers):
 
 ```bash
-pnpm test:nuxt components/settings/__tests__/llm-providers/ProviderAPIKeyManager.spec.ts --run --pool threads --maxWorkers 1 --no-file-parallelism --no-isolate
+pnpm test:nuxt components/settings/__tests__/settings/KeyVault.spec.ts --run --pool threads --maxWorkers 1 --no-file-parallelism --no-isolate
 ```
 
 ### Workspace Responsive Browser Probe

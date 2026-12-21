@@ -8,12 +8,9 @@ the same SQLite application database used by the rest of the server. Product
 callers identify an authorized semantic consumer; they do not read environment
 aliases, database paths, encryption keys, or ciphertext records directly.
 
-This is one local, application-owned vault. It is not a second Store database,
-a selectable backend, an enterprise Vault/KMS adapter, or a distributed SQLite
-service. The one exception is for tests: `AUTOBYTEUS_TEST_VAULT` selects a
-standing test vault; a test's own database is the one in its own data folder
-(see [Test Vault](#test-vault)); unset, every server uses the vault in its own
-database.
+Each node owns one database. It can read a trusted node's keyrings over
+HTTPS instead of using its own; it does not mount another database. Other
+secrets, including custom providers, remain local. See [Sharing and connection](#sharing-and-connection).
 
 ## One Database And One Derived Key
 
@@ -64,10 +61,8 @@ Startup follows one ordered lifecycle:
 1. derive the database location from the data folder and canonicalize it;
 2. run ordinary application migrations;
 3. initialize `repository_prisma` for that exact URL without enabling WAL;
-4. choose the vault source once (`selectSecretVaultSource`): the application
-   vault, or the test vault when `AUTOBYTEUS_TEST_VAULT` is set; initialize a
-   new application vault or verify the established database/key pair, or open
-   the test vault read-only;
+4. open or verify the local database/key pair; `selectSecretVaultSource`
+   can additionally fix a test sharing target for keyrings;
 5. run registered app-data migrations, including the bounded secretless V1
    staging and final readable-identity reset described below;
 6. expose runtime APIs with value-free vault health.
@@ -80,9 +75,9 @@ without rewriting the key, metadata, database, or SQLite sidecars.
 
 Vault health is one of `READY`, `LOCKED`, `UNAVAILABLE`, `CORRUPT`, or
 `INCOMPATIBLE`. Missing, unsafe, mismatched, malformed, or unsupported
-established components fail closed. A selected test vault that cannot be used
-is not a health value: startup fails (see [Test Vault](#test-vault)). Definition status is exposed only as
-`MISSING`, `CONFIGURED`, or `UNAVAILABLE`; no API returns a credential value.
+established components fail closed. An unreachable sharing node is a separate
+connection state, not a local database failure. Owner status views do not
+return stored credentials.
 
 ## Encryption And Assurance
 
@@ -94,15 +89,59 @@ entry encryption key.
 
 The assurance level is `LOCAL_HARDENED`, not process isolation. It is limited
 to local encrypted-vault custody, database/key file-root denial, and value-free
-APIs, errors, and logs. It does not claim that Electron, terminal, Claude, or
-Codex child environments are sanitized or isolated. Those processes preserve
-their established caller environment, account, home, and configuration
-behavior for runtime continuity; inherited state is not containment evidence.
-The design also does not defeat a same-user process or host administrator that
-can read both database and key, and JavaScript/SDK memory is not claimed to be
-deterministically zeroized. Codex App Server remains outside credential-vault
-governance and keeps its Codex-owned authentication behavior.
-`STRONG_AGENT_ISOLATION` remains deferred.
+owner views, errors, and logs. A vault grant deliberately authorizes reading
+keys. Issue one only to a node trusted with the values. A process with both
+database and root key, or a host administrator, is outside this guarantee.
+JavaScript memory is not guaranteed to be erased. Runtime proxy passes are
+sensitive even though they are not provider credentials.
+
+## Labelled keys and runs
+
+`VaultEntries` owns encrypted records. `OwnKeyrings` serializes changes and
+writes the encrypted `vault.keyrings` index and affected entry together.
+The first key for a purpose is in use automatically. Later additions need
+**Use**. Removing the selected key clears the selection. Labels must be
+unique within a keyring. The Settings owner manages these through
+`/rest/vault/keyrings`; returned summaries omit the values and storage IDs.
+
+At upgrade, `20261220_label_saved_keys` indexes existing keys as **Default**
+and in use without replacing their encrypted values. Qwen's base URL and
+Vertex Search's serving configuration move with their keys. A missing index
+after a failed conversion is an error, not an empty vault. Check the migration
+status, correct the failure and restart to retry. An import before the index
+exists is labelled on startup. A later import targets the original fixed
+entry, not an arbitrary selection.
+
+`NodeKeyrings` resolves the current source. `RunKeys` holds the first lookup
+per run and keyring in memory. A new selection does not switch an active
+run. Stop releases the binding; failed lookups and refused keys are not
+retained. A key problem accompanies the affected run's failure and replay;
+correct the selection and continue. A good lookup clears that problem.
+
+## Sharing and connection
+
+Sharing is off by default. A grant covers every keyring, including any test-only keys. Use a separate test node. Owners manage it at `/rest/vault/sharing` and
+connect or disconnect at `/rest/vault/connection`. A grant authorizes the
+two [shared reads](../design/node_access_model.md#shared-key-reads) for all
+keyrings. The client stores its connection and per-keyring choices in the
+encrypted `vault.connection` entry, not the fetched values. Choosing the
+sharing node's current key clears the local override. A missing choice does
+not silently switch to another key or to the client's own vault.
+
+`SharedVaultClient` refreshes on demand after 60 seconds. Refusal drops cached
+credentials. If there is no answer, an already held key can remain usable
+for up to 24 hours since confirmation; retries are spaced by 30 seconds.
+Restart clears memory, so a cold client needs the sharing node. **Check
+again** requests an immediate check. Revocation is not a remote wipe or
+a way to stop a run that already obtained a key.
+
+Owners change individual local secrets through `/rest/vault/others`.
+`OtherSecrets` delegates to application configuration, MCP or integration
+services. The owner validates the replacement and preserves sibling fields.
+A successful MCP save invalidates that gateway instance, possibly interrupting
+an in-flight call. Next use connects with the new secret without rediscovery.
+An active native run retains its own instance. A stored Claude login token is
+display-only; custom keys are managed with their provider.
 
 ## Runtime Ownership And Provider Lifecycle
 
@@ -124,7 +163,7 @@ governance and keeps its Codex-owned authentication behavior.
   reads the state of these entries, and `SecretManagementMcpSecretResolver`
   (installed at startup by `installRuntimeMcpSecretResolver`) the only one that
   resolves them, when a managed MCP server connects. An `mcp.*` ID is not a
-  fixed ID: `isKnownSecretId` (batch import, test-vault status) does not accept
+  fixed ID: `isKnownSecretId` (batch import) does not accept
   it. See [MCP Server Management](mcp_server_management.md#secret-values).
 - **Application configuration secrets** use the consumer kind `applicationConfiguration`
   (`{ kind: "applicationConfiguration", vaultSecretId }`). The catalog accepts only `app-config.<uuid>` IDs for it. Each saved
@@ -141,17 +180,15 @@ governance and keeps its Codex-owned authentication behavior.
   moment of use: the credential proxy, per forwarded call, and the GitHub client
   of package and skill sources (`readNodeGitHubToken`), only when GitHub answers
   "not visible" to a request without a token (a private repository). The ID is
-  not in `isKnownSecretId`: it is not a provider credential for batch import or
-  test-vault status. See [Credential Proxy](credential_proxy.md).
+  not in `isKnownSecretId`: it is not a provider credential for batch import. See [Credential Proxy](credential_proxy.md).
 - **Provider relay credentials** use the consumer
   `{ kind: "providerRelay", relayId, relayCredentialKind }`. API keys are bound to
   the provider's own entry (`deepseek` → `provider.deepseek.api-key`, `anthropic`
   → `provider.anthropic.api-key`, `openai`, `xai` → `provider.grok.api-key`,
   `gemini` → the AI Studio key, `kimi`, `glm`, `qwen`, `mistral`, `minimax`); the
-  one login token is `provider.anthropic.login-token` (autobyteus-581 C9). Only the
-  credential proxy resolves them, per forwarded call: for DeepSeek Harness on every
-  node, and on a relay node for the calls its relayed peers send; no runtime ever
-  receives one. The DeepSeek key's value-free status is DeepSeek Harness's "signed
+  one login token is `provider.anthropic.login-token` (autobyteus-581 C9). The proxy supplies
+  the credential on the upstream request; the CLI sees a pass instead.
+  The DeepSeek key's value-free status is DeepSeek Harness's "signed
   in" on the Agent Runtimes page. See [Credential Proxy](credential_proxy.md#provider-relays)
   and [DeepSeek Harness Runtime](deepseek_harness_runtime.md).
 - **The Claude login token** (`provider.anthropic.login-token`) is a token from
@@ -159,38 +196,13 @@ governance and keeps its Codex-owned authentication behavior.
   import (`pnpm secrets:import`, source line `CLAUDE_CODE_OAUTH_TOKEN=…`), never in
   the plain-text settings. It is used only for relayed calls whose relay credential
   kind is `loginToken`, and only while the node's
-  `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS` is `true`. It is a fixed ID, so
-  test-vault status lists it.
-- Provider clients take a `ProviderApiKeyResolver` and call it lazily when
-  constructing the SDK/client for an authorized operation. The server always
-  passes its own resolver. autobyteus-ts owns the vault format's read side
-  (`autobyteus-ts/secrets/vault/`: crypto, root-key file, records, the store
-  interface, the read-only store, verification, `readSecretEntry`,
-  `providerSecretId` and the test-vault location policy); the server owns the
-  lifecycle (initialization, writes, the Prisma repository) and consumer
-  authorization (`ProviderCredentialCatalog`, built on `providerSecretId`).
-- For a client built without a resolver, autobyteus-ts reads
-  `AUTOBYTEUS_TEST_VAULT` itself (see [Test Vault](#test-vault)). The server
-  turns that environment default off at both startup sites
-  (`disableEnvironmentProviderApiKeySource()`), so it never reads the selector
-  through autobyteus-ts.
-- GraphQL and Settings expose only value-free configured state and vault
-  failures through typed errors.
-
-Settings -> API Key Management reads credential state through
-`providerCredentialSettings(runtimeKind)`. Each exact provider appears once
-with its descriptor and one provider-owned `apiKeyConfigured` Boolean. That
-read contains no model rows and performs no discovery; model state is an
-independent `providerModelCatalogSnapshots(runtimeKind)` projection. Ordinary
-provider and Gemini Settings support save/overwrite, not a separate
-credential-removal action. Successful commands return the updated value-free
-credential setting (plus specialized setup state where applicable), and the
-client applies it directly instead of refetching or awaiting a catalog action.
-Saving a replacement never reads the old value back. The existing
-custom-provider Delete action remains provider lifecycle ownership and removes
-only that provider's metadata, vault credential, lifecycle, and registry rows.
-Static/curated catalogs remain available when a credential is missing or the
-vault is unavailable.
+  `AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS` is `true`.
+- Provider clients use a `ProviderApiKeyResolver`. The server supplies its own
+  and disables the library's environment default. A standalone test script
+  can use the [test sharing node](#test-vault).
+- Keyring management is independent of model catalog availability. Custom
+  provider replacement checks the proposed key before it overwrites the
+  previous local entry.
 
 Custom OpenAI-compatible provider metadata remains in
 `<app-data-dir>/llm/custom-llm-providers.json` version 3 and contains only
@@ -247,31 +259,10 @@ not be described as live provider metadata.
 
 ## Claude Agent SDK Authentication
 
-`CLAUDE_AGENT_SDK_AUTH_MODE` accepts exactly:
-
-- `auto`: preserve the established Claude Agent SDK auto-selection behavior
-  and caller-supplied launch environment without resolving a vault credential;
-- blank, invalid, or `cli`: default to the existing node-local Claude
-  account/configuration behavior and do not resolve a vault credential;
-- `api-key`: resolve the `agentRuntime/claude_agent_sdk/apiKey` consumer from
-  `provider.anthropic.api-key` immediately before launch and replace only
-  `ANTHROPIC_API_KEY` in the otherwise established launch environment. In this
-  mode the runtime's sign-in is the vault entry's status (autobyteus-581 FU-001),
-  not `claude auth status`, so launch checks and the Model Router accept it.
-
-On a relayed node (`AUTOBYTEUS_PROVIDER_RELAY_PEER` set) none of these apply: the
-CLI gets the relay and the run's pass only (`ANTHROPIC_BASE_URL` with
-`ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` by the relay credential kind),
-and none of the node's own Claude credentials. See
-[Credential Proxy](credential_proxy.md#provider-relays).
-
-All three modes preserve the baseline SDK options, tools, MCP/session behavior,
-home/account semantics, and caller environment apart from that one explicit
-`api-key` substitution. This is continuity behavior, not process isolation.
-AutoByteus adds no Claude login UI, authentication broker, pooled account, or
-credential relay. Anthropic's third-party subscription-authentication guidance
-is a delivery/release external recheck dependency, not legal clearance or a
-license to redesign authentication.
+The default is Claude's own sign-in. Choosing **API key** uses the Anthropic
+key in use via the proxy, not an ambient key. Explicit legacy API-key mode
+migrates to `AUTOBYTEUS_CLAUDE_AUTH=api-key`; legacy auto and CLI modes use
+sign-in. Peer login-token routes are separate. See [Agent Runtimes](agent_runtimes.md#runtime-authentication).
 
 ## Legacy Sources, Custom-Provider Reset, And Explicit Import
 
@@ -326,8 +317,7 @@ Review the value-free canonical target and plan, then rerun without `--dry-run`;
 add `--overwrite` only when replacing configured records intentionally.
 Execution requires the TTY confirmation shown by the command and writes one
 atomic batch to exactly the validated database. `secrets:import` imports into
-an application database; `pnpm test-vault setup` runs the same importer
-service for the test vault (see [Test Vault](#test-vault)). There is no
+an application database only. There is no
 `--target`, implicit current application target, key argument, backend,
 profile, or access-mode option.
 
@@ -397,130 +387,18 @@ development state.
 
 Real-provider runs do not import keys into the test database: with
 `AUTOBYTEUS_TEST_VAULT` set, `pnpm test:e2e:real` starts its server with the
-test vault (the preflight prints `Vault: test vault …`). Deterministic coverage
-uses temporary roots and its own vaults.
-Scenario/model/capability definitions live in test code/internal fixtures. The
-obsolete `test-config/live-e2e.json`,
-`test-support/live-e2e/live-e2e-manifest.ts`, and
-`test-support/live-e2e/run-test-import.mjs` no longer exist.
+test sharing node as its key source. Deterministic runs use their own data.
 
 ## Test Vault
 
-Tests and investigation use one standing test vault, selected like a test
-database. `AUTOBYTEUS_TEST_VAULT` names its directory (a location, never a key);
-`AppConfig.get` reads it from the environment or the data directory's `.env`.
-The vault is an ordinary current-schema application database plus key:
-
-```text
-<AUTOBYTEUS_TEST_VAULT>/test-vault.db
-<AUTOBYTEUS_TEST_VAULT>/test-vault.db.secret.key
-```
-
-- **Commands.** `pnpm test-vault setup --source <absolute file> [--replace]`
-  creates or updates the vault in `$AUTOBYTEUS_TEST_VAULT`, or
-  `~/.autobyteus-test/vault` when unset, through the importer service (same
-  source validation and value-free output) without a database URL or prompt:
-  the decision confirms only that validated test-vault target. It sets
-  owner-only permissions and prints `SETTING AUTOBYTEUS_TEST_VAULT=<dir>`.
-  `pnpm test-vault status` reports the location and configured/missing
-  `SecretId`s; `pnpm test-vault remove` deletes exactly the database, key and
-  SQLite sidecars. Besides the file import, only an editable test instance
-  writes the test vault (provider keys, see **Editable test instance**).
-- **Test-only secret IDs.** Besides provider keys, the test vault can hold
-  secrets a live check hands to the system under test itself:
-  `test.github.token` (source alias `AUTOBYTEUS_TEST_GITHUB_TOKEN`) for the
-  GitHub MCP, credential proxy and private-repository live checks (the last:
-  `tests/e2e/integrations/github-private-repository-live.e2e.test.ts`,
-  `RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1`; the token must read a private
-  repository; also `github-private-repository-built-server.e2e.test.ts`, same gate, and
-  `github-private-repository-docker-node.e2e.test.ts`,
-  `RUN_GITHUB_PRIVATE_REPOSITORY_DOCKER_E2E=1` with `GITHUB_PRIVATE_DOCKER_SERVER_PACKAGE`).
-  Lead Radar's live release check (in its own repository) uses
-  `test.tavily.api-key` (source alias `AUTOBYTEUS_TEST_TAVILY_API_KEY`):
-  `vault-stub` uses a placeholder in a throwaway vault and a local stand-in;
-  `real` uses the approved test key for a paid search. The script calls
-  `readTestVaultSecret(directory, id)` from `autobyteus-ts/secrets/vault/open-test-vault.js`
-  in the server build. It reads one entry read-only, closes the vault and
-  returns a redacted `SecretValue` to send to the throwaway node's own vault.
-  Each test-only ID is known to `isKnownSecretId` and listed by
-  `listFixedSecretIds` (so `status` shows it), but `resolve` returns it for no
-  consumer. Only `test-vault setup` accepts its alias; `secrets:import` into an
-  application vault refuses it (`IMPORT_MAPPING_INVALID`). In this repository live tests read it
-  with `readLiveTestSecret(context, id)` (`test-support/test-vault/live-test-secret.ts`:
-  read-only, skipped with its reason when missing).
-- **Refused locations.** Every command and a selected vault refuse, before any
-  file is touched (`TEST_VAULT_LOCATION_FORBIDDEN`), a location inside the
-  user's app data: `~/.autobyteus/**` and the desktop app's OS data folders
-  (macOS `~/Library/Application Support/autobyteus/**`,
-  `~/Library/Logs/autobyteus/**`; Linux `${XDG_CONFIG_HOME:-~/.config}/autobyteus/**`;
-  Windows `%APPDATA%\autobyteus\**`), after resolving symlinks
-  (`isForbiddenTestVaultLocation`).
-- **Source selection.** `selectSecretVaultSource` decides once, at both startup
-  sites: unset (or blank) selects the application vault, as before; a server
-  whose data directory is the real `~/.autobyteus/server-data`
-  (`isRealAppServerDataDir`) ignores the selector and the edit setting and warns
-  `TEST_VAULT_IGNORED_ON_REAL_APP_DATA`; otherwise the test vault is selected,
-  read-only, or editable when `AUTOBYTEUS_EDIT_TEST_VAULT=true`. The runtime
-  logs `Secret vault: test vault <dir> (read-only)`,
-  `Secret vault: test vault <dir> (editable: provider keys)` or
-  `Secret vault: application database`.
-- **Read-only.** The runtime opens the test vault through
-  `openReadOnlyTestVault`: a `node:sqlite` read-only/query-only store over the
-  two secret tables, verified without a lock or write (autobyteus-ts
-  `openVerifiedTestVault` / `verifyEstablishedVault`). Consumers never migrate it, so
-  worktrees of different versions can share it. Product lookups go through the
-  same `SecretManagementService` and resolvers; saves fail with
-  `SECRET_VAULT_READ_ONLY`. Agent file tools are denied the selected vault
-  directory, as they are the server's own vault files.
-- **Editable test instance.** An isolated instance started with
-  `pnpm isolated-app start --edit-test-vault` (the selector set) gets
-  `AUTOBYTEUS_EDIT_TEST_VAULT=true` from the launcher in the node's launch
-  environment. `test-vault/test-vault-edit-intake.ts`, imported second by
-  `app.ts`, takes the value when the process loads, before `AppConfig` copies
-  the data folder's `.env` into `process.env`, and deletes it: a `.env` line
-  (written by Settings or by hand) never turns editing on, and no program the
-  node starts (agent shells, runtimes) inherits it. `server-runtime.ts` passes
-  the captured value (`launchTestVaultEditSetting()`) to the source selection;
-  standalone hosts and live suites pass none. Any other non-blank value stops
-  startup (`TEST_VAULT_EDIT_SETTING_INVALID`), as does `true` without a
-  selector (`TEST_VAULT_EDIT_WITHOUT_SELECTOR`). The name avoids the
-  `AUTOBYTEUS_TEST_` prefix, which test setups keep as a test knob, so no test
-  server inherits it. The runtime then opens `openEditableTestVault`: the same
-  verified read-only open plus one read-write `node:sqlite` connection
-  (`busy_timeout` 5 s). Its store saves and removes entries only for
-  `isKnownSecretId` IDs, the file import's rule; MCP, application
-  configuration and integration secrets, and batch writes, keep failing with
-  `SECRET_VAULT_READ_ONLY`, because they belong to one instance's data. The
-  vault is shared: a saved key is what every worktree reads next, and deleting
-  a custom provider removes its key for every worktree. Other servers holding
-  the vault open read the committed entry; a Docker test node reads it through
-  a read-only bind mount, where a read during a write may fail, and a torn read
-  marks that node's vault `CORRUPT` until the node restarts.
-- **No fallback.** A selected vault that is invalid
-  (`TEST_VAULT_LOCATION_INVALID`), forbidden, missing (`TEST_VAULT_NOT_FOUND`,
-  naming `pnpm test-vault setup`) or not `READY` (`TEST_VAULT_UNAVAILABLE`)
-  stops startup with `SECRET_VAULT_INITIALIZATION_FAILED`.
-- **Test harnesses.** Server test setup deletes inherited `*_API_KEY`
-  variables and moves the selector out of the environment, so deterministic
-  code always uses its own vault. Live opt-ins apply it:
-  `initializeLiveServerVault()` for in-process live suites and the real-E2E
-  harness, `startBuiltTestServer({ testVaultSetting })` for built servers
-  (`test:e2e:real`); `initializeLiveServerVault()` also turns the
-  autobyteus-ts environment default off, as server startup does. Every
-  harness opens the test vault read-only. A live test refused for credentials
-  or credits names the test-vault key to replace and both ways to replace it
-  (`liveUnavailableReason`).
-- **autobyteus-ts and scripts.** Any process that uses autobyteus-ts (a script
-  run with `node` or `tsx`, a Vitest live run) gets keys for clients built
-  without a resolver from the vault `AUTOBYTEUS_TEST_VAULT` names: explicit
-  resolver first, then that environment default, else `MissingApiKeyError`.
-  The vault modules and `node:sqlite` load only when the variable is set and a
-  key is needed; each vault is opened once per process, read-only. A key the
-  vault lacks fails with a missing-capability error naming the secret, the
-  vault and `pnpm test-vault setup`; a provider without a vault entry fails with
-  `SECRET_PROVIDER_UNKNOWN`. autobyteus-ts Vitest setup removes the selector
-  unless `RUN_LIVE_PROVIDER_TESTS=1`. Usage is in
-  [TESTING.md](../../../TESTING.md#test-vault).
+Set `AUTOBYTEUS_TEST_VAULT` to the designated test node's HTTPS address.
+The caller needs an owner-only `~/.autobyteus-test/vault-access-key` file;
+see [Test vault](../../../TESTING.md#test-vault) for permissions, private
+homes and live gates. Only the sharing node edits the shared keys. Test
+servers cannot switch the source or change its selection. Invalid addresses
+or grants are not a reason to fall back. The real desktop data directory
+ignores this selector. There is no test database directory or edit flag to
+configure. Never copy a grant or provider key into evidence.
 
 ## Deployment, Reset, And Recovery
 

@@ -11,22 +11,13 @@ Supported Codex paths:
 
 ## Authentication And Environment Boundary
 
-Codex App Server keeps its established Codex-owned external account,
-configuration, `HOME`/`CODEX_HOME`, and launch-environment behavior. AutoByteus
-does not add a Codex secret definition, Store lookup, managed authentication
-mode, rotation lifecycle, or synthetic account root. This is an explicit
-exclusion from Secret Management credential-vault governance. The one sign-in
-surface is Settings -> Agent Runtimes ([Agent Runtimes](./agent_runtimes.md)):
-it reads the account state through app-server `account/read` and can start
-Codex's own `codex login`; it never sees or stores the credential.
-`LOCAL_HARDENED` is limited to vault/file-root/value-safe custody and does not
-claim child-process environment isolation for Codex, Claude, terminal, or
-Electron. Operator-supplied ambient state inherited by Codex is runtime
-continuity, not containment evidence, and Codex does not become a credential
-source for other providers. `STRONG_AGENT_ISOLATION` remains deferred.
-On a relayed node Codex instead runs through the `openai` provider relay, on the
-relay node's API key or its Codex ChatGPT login, with none of the node's own
-OpenAI credentials ([Credential Proxy § Provider Relays](./credential_proxy.md#provider-relays)).
+In sign-in mode Codex owns the account and configuration. Agent Runtimes
+uses `account/read` and can start `codex login`. In API-key mode a thread
+uses a provider whose name identifies the selected OpenAI key. The bearer
+is the run pass, not the saved key. The resume path checks the returned
+provider so a conversation cannot silently continue on an obsolete route.
+On a relayed node, the peer supplies the API key or ChatGPT login according
+to its routing policy. See [Credential Proxy](credential_proxy.md#provider-relays).
 
 ## Native Runtime Architecture
 

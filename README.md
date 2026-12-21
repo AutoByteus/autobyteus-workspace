@@ -431,7 +431,8 @@ desktop process and overlays the three documented isolation variables. The
 isolated app's embedded server receives only a system-baseline environment, so
 production AutoByteus, database and provider settings from the caller never
 reach it. For model access, start it with `AUTOBYTEUS_TEST_VAULT` set: the
-embedded server receives that selector and reads the test vault read-only (see
+embedded server uses that HTTPS address and the test caller’s owner-only
+`~/.autobyteus-test/vault-access-key` to read shared keys without editing them (see
 [TESTING.md](TESTING.md#test-vault)).
 
 See the frontend [packaged Electron E2E guide](autobyteus-web/README.md#packaged-electron-e2e-launches)

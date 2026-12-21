@@ -82,9 +82,8 @@ autobyteus-app config clear greeting            # back to the default (a secret:
   is refused with `This AutoByteus cannot configure standalone applications. Update AutoByteus.`, before any secret is
   asked for. The secret reaches the engine only over the devkit's private channel to it, never argv or the environment.
 - The command opens the same database and vault as a host of that data dir started in the same environment: `APP_ENV`
-  names the data dir's database (which holds the vault), and the vault is `AUTOBYTEUS_TEST_VAULT` from the environment,
-  else from the data dir's `.env`. A shell and a host started with a different `APP_ENV` or `AUTOBYTEUS_TEST_VAULT` use
-  different vaults. A test vault is read-only: `set-secret` is refused there.
+  names the data dir's database. `AUTOBYTEUS_TEST_VAULT` selects read-only shared provider
+  keyrings, not a different store for `set-secret`. Application secrets stay local.
 - `set` types the value by the kind the field declares in the package (number, `true`/`false`, a comma-separated
   multi-choice); anything else is sent as text, and the engine's validator decides.
 - stdout carries only the command's lines; the engine's own lines (its announcement, data dir, migrations, vault) go to
