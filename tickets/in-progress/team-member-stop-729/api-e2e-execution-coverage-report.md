@@ -44,6 +44,8 @@ Round 2 · SR-018 / IR-004 / CRR-005 · software a99da8ce6a, test commit d7f22c4
 |G9|typecheck|server typecheck|5b20e8aa32|Fail (test, fixed below)|G9.log|TS18046 in DCM-731 spy, not product.|
 |C3f|011,015|DCM-731 after narrowing spy receiver|5b20e8aa32 + edit|Pass|C3f.log|1 passed, 16 filtered.|
 |G10|DCM type fix|TypeScript syntactic/semantic diagnostics on DCM only, tsconfig.tests.json|fb73d1a498|Pass|G10.log|0 errors; load above 20. Full post-fix gate next round.|
+|H1r3|034|git archive and compare exact agent config, instructions, skill|ae70cd6|Pass|H1r3.log|Three files identical; default Antigravity requires login; SD asked which full native model counts.|
+|G5r3|fresh start|shallow no-local clone, hygiene/license and frozen install|cf293d42f0|Pass|G5r3.log|pnpm 10.28.2|
 |C3e|032–033,035–038|idle individual, mid-write delivery and exact refusal matrix; inventory tool opt-in callers|test node|Next Round|—|C2, C3d and A cover parts. Further exact combinations pending manager correction.|
 |D|009,011,015,017,019,022,025|DCP-002/005, DCR-003|isolated desktop|Next Round|—|SSR-002 complete. Remaining copy probes after H fix.|
 |E|013,018,020,022|extend phone sheet and preview after H correction|production phone|Next Round|—|MSP-67/70 passed, add actual conflicting own setting, mixed and five-member previews.|
@@ -113,3 +115,8 @@ Private scratch /tmp/api729.xc5yHvcj. Fresh clone, scratch instances, manager pa
 
 ## R2 broader validation environments
 Repository-only interim assessment: 65/85/80/80/85/45/80 across the seven categories, mean 74.3%. C3a–c close the ordering and injected refusal gaps; H1 now passes. Live behavior, connected clients, effort and mixed-state checks remain required. Private clone at /tmp/api729.xc5yHvcj/fresh729 with test-only edits; OS/Node as ENV1, no signing. G6 produced desktop artifacts. E2 rebuilt the production phone bundle afterward. D/F: isolated Electron client and independent fresh backend via Node Manager. E: fresh phone profile against a test node. H: private HOME; LOCAL_PATH import of git archive d1c91f2 Project Task Manager, private synthetic workspace, project, task and two-member Delivery Crew, fake worker CLIs; actual manager on gated vault. H2-method.md describes the temporary journey. H5 first call failed argument validation; the next reached session/load and timed out, but the Team reported active both during and after that request. No claim the worker completed a resumed turn.
+
+## R3 preparation · CRR-007 / IR-005
+Live trials as preregistered in coverage investigation: eight fresh isolated chats, two per phrase, imported ae70cd6. As H2-method.md but capture skill access and support worker resume. Rerun G5/G6 on cf293d42f0; preserve prior evidence.
+
+**DEC-021 locked before trial, superseding eight:** six required gpt-5.5 default effort chats (H2/H3 once, H4/H5 twice), four separate mini (once per phrase). No personal CLI login, no evidence of default gemini-4-argon-medium/Antigravity behavior. See investigation for model rejection rule.

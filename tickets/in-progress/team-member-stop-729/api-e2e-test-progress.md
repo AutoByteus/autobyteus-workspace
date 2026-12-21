@@ -77,3 +77,9 @@
 | 2026-12-21T11:25:18Z | G10 | Started |  | load >20; narrow TypeScript diagnostics on DCM only |
 | 2026-12-21T11:25:35Z | G10 | Completed | Pass | 0 diagnostics in DCM only |
 | 2026-12-21T11:25:46Z | R2 | Completed | Fail | AC-034; request failure-origin review. Full residual list in Cases. |
+| 2026-12-21T11:37:38Z | G5r3 | Started |  | load 7.45 clean clone frozen install |
+| 2026-12-21T11:38:22Z | H1r3 | Started |  | ae70cd6 export |
+| 2026-12-21T11:38:32Z | H1r3 | Completed | Pass | 4 registrations; cmp matched |
+| 2026-12-21T11:39:29Z | G5r3 | Completed | Pass | clean cf293d42f0 |
+| 2026-12-21T11:39:29Z | G6r3 | Started |  | load 12.19 build and verify |
+| 2026-12-21T11:40:02Z | H0r3 | Planned |  | DEC-021 fixed six full + four mini trials, isolated native access check before first trial |
