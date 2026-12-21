@@ -9,6 +9,7 @@
 
 | SR-003 | Design (contract) | Founder asked 2026-12-06 whether the contract was validated, consistent and clean; Solution Designer's own review | CR-1–CR-8 | Contract Draft (SR-002) | Contract Draft (SR-003), shown to the founder | REQ-001–005, DEC-006 | Rows become the only usage store with migration M-1; redundant and unsourced fields removed |
 | SR-004 | Requirements | Founder 2026-12-14 (spend limits), 2026-12-17 (autobyteus-873), 2026-12-19 (autobyteus-880 F-004) | P-20 to P-26 | Draft | Ready for Approval | UC-001 to UC-018, REQ-015 to REQ-029, AC-014 to AC-027, DEC-009 to DEC-019 | Waits for the founder's approval with DEC-006 |
+| SR-005 | Design (contract) | Founder 2026-12-21: contract, then the Product Team's UI design; base refreshed to 37759a4616 | autobyteus-779, 882 FU-004 | Ready for Approval | Approved for design and UI design; DEC-006 open | REQ-018 to 023, 030, 031; AC-028, 029; DEC-010, 018, 020 | Contract complete; Product design requested |
 
 ## Revision Entries
 
@@ -39,3 +40,11 @@
 - F-004 decisions: read again after a reconnect (DEC-016); the compaction note stays live only, with a label that stays true after a reload (DEC-017).
 - Approval impact: the founder approves UC-007 to UC-018 and DEC-006 together. The data contract is extended after that.
 - Addition, 2026-12-19 (PM, nonblocking): cleanup item R-5 from autobyteus-880 F-002 (dead display-entries function), under REQ-014. No behavior or approval impact.
+
+### SR-005 - Complete contract on today's code
+
+- Trigger: the founder, 2026-12-21, and his reminder to work on the latest code.
+- Base: 4,001 commits since the first contract. The audit's problems all still exist. autobyteus-779 changed the premise "one key per provider": a limit now belongs to a labelled key, rows name the key, and one gate (`RunKeys`) covers every runtime.
+- Validation: prototype 10 of 10; the real Claude Agent SDK stops after a refused call.
+- The page stops adding up events (F-004 cause); CR-8's event key is withdrawn.
+- Approval: his message orders the contract and the UI work; recorded as approval within the direction. It does not answer DEC-006.

@@ -1,162 +1,232 @@
-# Data Contract — Token Usage Per Runtime Model (autobyteus-687)
+# Data Contract: Usage, Cost And Spend Limits (autobyteus-687)
 
-- Package: `token-area-per-provider`, solution revision SR-003 (replaces the SR-002 draft)
-- Status: Draft, waiting for the founder's answer on DEC-006 (stored data)
-- This file is the canonical contract; `design-spec.md` links here.
+- Package `token-area-per-provider`, solution revision SR-005 (replaces SR-003)
+- Checked against `origin/personal` 37759a4616 (2026-12-21), after the Key Vault rework (autobyteus-779)
+- Status: complete and validated. The founder asked for it on 2026-12-21 before the UI design. One part changes stored data and needs his word before it ships: M-1 (DEC-006)
+- This file is the canonical contract. `design-spec.md` links here.
 
-## Words (added to `GLOSSARY.md` in this change)
+## Words (added to `GLOSSARY.md`)
 
-- **Runtime model** (token usage): one runtime and one model that served model calls, with how they were billed: runtime kind, model provider, custom provider name when there is one, model, billing. Each has its own price list and its own bill. The Meter shows one row per runtime model.
-- **Billing**: `api_key` (billed per token), `subscription` (a login such as Claude Max or ChatGPT Plus; not billed per token), `local` (a local model; no API bill), `unknown` (the runtime cannot tell).
-- **Before per-runtime recording**: a run's usage recorded before this change, kept as one row because it has no split.
-- Removed: the cost status `mixed` and the text "Mixed currencies/providers".
+- **Runtime model:** one agent runtime and one model that served model calls, with how they were paid. The Token Meter shows one row for each.
+- **Billing:** `api_key` (billed per token), `subscription` (a sign-in such as Claude Max or ChatGPT Plus, not billed per token), `local` (a local model, no bill), `unknown` (the runtime cannot tell).
+- **Spend:** the estimated cost, from AutoByteus's price lists, of the model calls this node made with one key. It is not the provider's invoice.
+- **Spend limit:** the most the owner wants this node to spend on one key, each month or in total. It is not a *usage limit*, which a provider or a plan sets.
+- **Key** (existing word, autobyteus-779): one labelled key of a provider in the Key Vault.
 
-## Self-Review Of The SR-002 Draft (2026-12-06)
+## What Changed Against SR-003
 
-| ID | Problem in the SR-002 draft | Change |
+| Was | Now | Why |
 | --- | --- | --- |
-| CR-1 | The same usage was stored twice: run record totals and the rows; the "before" row was a subtraction of the two (one fact, two owners, an invariant to keep in sync forever) | Rows are the only store of usage and cost. Existing totals are copied once into one "before" row per run; the run record's usage, cost and pricing columns are then dropped (M-1) |
-| CR-2 | `accounting_total_tokens` and `billable_output_tokens` repeat other fields (total = input + output; billable output = output, `token-usage-component-basis.ts` l.115-131) | Dropped from the row; total computed where shown |
-| CR-3 | `cache_miss_input_tokens` was stored on records with no reader on the Meter | Not in the row |
-| CR-4 | Row flag `cache_write_rate_assumed` in the summary had no stored source in the row | Removed from the row; it stays a summary flag read from the run record's quality flags (as today) |
-| CR-5 | `unpriced_tokens` counted "parts of rows", which the row cannot tell apart | Counts the tokens of rows whose price status is `no_price`; a partly priced row names its missing parts itself |
-| CR-6 | `billed_costs[]` / `unbilled_api_price_costs[]` were lists per currency, although every price is USD (no reader for a second entry) | One value each with its currency |
-| CR-7 | `included_run_count` could not say "this agent and 3 delegated runs" or "4 members and 2 delegated runs" | `own_run_count` and `delegated_run_count` |
-| CR-8 | Web would have to rebuild the row key from event fields (one fact derived twice) | The live per-call event carries `runtime_model_key`, set by the server fold |
+| A limit belongs to a provider's single key | To one labelled key | Since autobyteus-779 a provider can hold several keys, for example "Company" and "Private" |
+| Rows know that a key paid, not which | Rows name the key | "How much for this key" is what a limit needs and what the founder asked for |
+| The page adds up live events per row (CR-8) | The page adds nothing; it shows the server's sums | One owner for every total. Removes the cause of F-004 (a call dropped or counted twice) |
+| Whether a runtime's own next call can be stopped was unproven | Proven | All calls paid by a key ask `RunKeys` first, in every runtime |
+| Grok's price step comes from a whole turn | From the average call | autobyteus-882 FU-004; Grok 2.x reports `modelCalls` with the turn |
 
-## C-1 Stored: `token_usage_run_runtime_models` (new; the only store of a run's usage and cost)
+## 1. Stored Records
 
-One row per run per runtime model. Every field has a writer and a named reader.
+### C-1 `token_usage_run_runtime_models` (new): the only store of a run's usage and cost
 
-| Field | Meaning | Written By | Read By |
-| --- | --- | --- | --- |
-| `run_id` | The run | Run fold (same transaction as the run record); M-1 | Summary builder; Statistics run details |
-| `runtime_model_key` | The row's identity within the run: digest of runtime kind, model provider, provider name, model identifier (or model value), billing. Needed because SQLite treats NULL parts as distinct in a unique index | Run fold; M-1 (`before_per_runtime_recording`) | Run fold (find the row); summary builder (sum rows of several runs); web (live merge) |
-| `runtime_kind`, `model_provider`, `provider_name`, `model_identifier`, `model_value` | Who served the calls (null on the before row) | Run fold | Summary builder → display name (`resolveTokenUsageModelDisplayName` reads all five) |
-| `billing` | `api_key` / `subscription` / `local` / `unknown` (`unknown` on the before row) | Run fold, from the observation (C-3) | Summary builder (billed vs not-billed); row label |
-| `first_observed_at` | First usage of this runtime model in the run | Run fold (once); M-1 (record's first observation) | Summary builder (row order) |
-| `model_call_count` | Model calls | Run fold; M-1 (record's `usage_report_count`) | Row "42 calls" |
-| `accounting_input_tokens` | Gross input | Run fold; M-1 | Row; cards (sum of rows) |
-| `standard_input_tokens` | Uncached input | same | Row breakdown |
-| `cache_read_input_tokens` | Cache hits | same | Row breakdown; cache-hit rate |
-| `cache_creation_input_tokens` | All cache writes | same | Row breakdown |
-| `cache_creation_5m_input_tokens`, `cache_creation_1h_input_tokens` | The 5-minute and 1-hour parts, when the provider reports them | same | Row breakdown |
-| `accounting_output_tokens` | Output | same | Row; cards |
-| `reasoning_output_tokens` | Thinking (part of output) | same | Row; cards |
-| `estimated_api_{input, standard_input, cache_read_input, cache_creation_input, cache_creation_5m_input, cache_creation_1h_input, output, reasoning_output, total}_cost` | Cost per component at this runtime model's price list (null when unpriced) | same | Row breakdown; billed / not-billed figures |
-| `cache_state` | Whether the runtime reports cache reads | same | Row "cache hit" vs "not reported" |
-| `pricing_summary_json` | Currency, price statuses, missing price reasons, unit prices (existing `TokenUsagePricingSummary`) | same | Row price status, "No price — model not in price list", unit prices |
-
-Not included (no reader): latest use per row, context readings per row, per-call history.
-
-## C-2 Stored: `token_usage_run_records` (changed)
-
-- Keeps: run identity and attribution, first/latest observation, model call count, latest model/runtime, context reading and compaction threshold, quality flags, snapshot series state, Claude reconciliation state, idempotency digests, revision.
-- Drops (moved to rows by M-1): the 13 token columns, 9 cost columns, `currency`, `api_cost_status`, `pricing_summary_json`, `cache_state`.
-
-## C-3 Stored: `token_usage_analytics_daily_facets.billing` (new column, part of the facet identity)
+One row per run and runtime model.
 
 | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- |
-| `billing` | As in C-1; null (shown "unknown") for facets written before this change | Analytics projection writer | Statistics "by runtime and model" table |
+| `run_id` | The run | The usage fold, with the run record in one transaction | Run and roll-up summaries, Statistics |
+| `runtime_model_key` | The row's identity in the run: a digest of the next six fields. Needed because SQLite treats empty parts as different in a unique index | Fold | Fold (find the row), summaries (add rows of several runs) |
+| `runtime_kind`, `model_provider`, `provider_name`, `model_identifier`, `model_value` | Who served the calls | Fold | The name shown |
+| `billing` | See Words | Fold, from C-4 | Row label; which total the cost belongs to |
+| `key_id` | The key that paid; empty when none did, or when this node does not know it (a custom provider's key, a relay node's key, a runtime's own key) | Fold, from C-4 | Row label ("Anthropic · Company") |
+| `first_observed_at` | First use in the run | Fold, once | Row order |
+| `model_call_count` | Model calls | Fold | Row |
+| Tokens: `accounting_input_tokens`, `standard_input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `cache_creation_5m_input_tokens`, `cache_creation_1h_input_tokens`, `accounting_output_tokens`, `reasoning_output_tokens` | Input, its parts, output, and the thinking part of output | Fold | Row, its details, the cards |
+| Costs: `estimated_api_{input, standard_input, cache_read_input, cache_creation_input, cache_creation_5m_input, cache_creation_1h_input, output, reasoning_output, total}_cost` | Cost per part; empty when it has no price | Fold | Row, its details, the cards |
+| `cache_state` | Whether the runtime reports cache reads | Fold | "Cache hit" or "not reported" |
+| `pricing_summary_json` | Currency, price status, what has no price, unit prices | Fold | Row price status, unit prices |
 
-## C-4 Exchanged: the token-usage observation (server-internal `TOKEN_USAGE_UPDATED` and the live per-call event)
+### C-2 `token_usage_run_records` (changed)
+
+Keeps identity, first and latest observation, model calls, latest model and runtime, context reading, quality flags and the reconciliation state. Its token, cost, currency, price and cache-state columns move to C-1 (M-1).
+
+### C-3 `token_usage_analytics_daily_facets` (two new columns, part of its identity)
 
 | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- |
-| `billing` (new) | How this call was billed | Runtime backends: Claude from each turn's `system/init` `apiKeySource` (`ANTHROPIC_API_KEY`, `apiKeyHelper`, `/login managed key` → `api_key`; `none` with a first-party login → `subscription`); Codex from `account/read` `account.type` (`apiKey` → `api_key`, `chatgpt` → `subscription`; relayed Codex → `api_key`); native AutoByteus → `api_key`, LM Studio/Ollama → `local`; Antigravity, Grok Build → `unknown` | Run fold (row) |
-| `runtime_model_key` (new, live event only) | The row this call was added to | Run fold | Web live Team partial aggregate |
+| `billing`, `key_id` | As in C-1; empty for days before this change | The daily projection, in the same transaction | Statistics; **the spend of a key**: the sum of its days since the period began |
 
-## C-5 Exchanged: the run summary (GraphQL `TokenUsageRunSummary`, the live `run_summary_after_event`, the strict DTOs in `autobyteus-team-stream-contracts` and `autobyteus-agent-presentation-contracts`)
+A key's spend is not stored a second time: these daily rows are its source.
 
-Kept: token totals (now summed from rows), cache rates, model call count, revision, latest prompt and context fields, latest model and runtime, TPS inputs, `has_cache_write_rate_assumption`.
+### C-7 `key_spend_limits` (new): one row per limited key, on the node that spends
 
-Removed: `estimated_api_*_cost` (9), `currency`, `api_cost_status`, `missing_price_dimensions`, `pricing_policy_key`, `selected_pricing_tier_id`, `unit_prices`, `billable_output_tokens`, `cache_miss_input_tokens`.
+| Field | Meaning | Written By | Read By |
+| --- | --- | --- | --- |
+| `key_id` (primary key) | The key it limits | Settings | The limit check, Settings, Runtimes |
+| `amount_usd` | The most to spend; above 0 | Settings | Same |
+| `period` | `month` (starts again on the 1st, 00:00 UTC) or `none` | Settings | Same |
+| `counts_from` | For `none`: the UTC day spending counts from; empty for `month` | Settings, when the limit is set | The spend sum |
 
-Added:
+Created, changed and removed by the owner; removed together with its key. The key's name is not copied here: it is read from the Key Vault, so a renamed key shows its new name. A key from another node's vault can have a limit too, for what *this* node spends on it.
+
+## 2. Messages
+
+### C-4 The usage observation (inside the server)
+
+| New Field | Meaning | Written By | Read By |
+| --- | --- | --- | --- |
+| `billing` | How the call was paid | Each runtime's backend (table below) | Fold, daily projection |
+| `key_id` | The key it was paid with, or empty | Same | Same |
+| `model_calls_in_total` | How many calls a turn total stands for; empty for a single call | Grok's turn report (`modelCalls`) | Price step (total divided by calls); call count |
+
+| Runtime | `billing` | `key_id` |
+| --- | --- | --- |
+| Any runtime set to "API key", DeepSeek Harness | `api_key` | The run's key (`RunKeys`) |
+| AutoByteus's own runtime | `api_key`; `local` for Ollama and LM Studio | The run's key; empty for a custom provider |
+| Claude on its sign-in | `subscription` when its start message says `apiKeySource: none`, else `api_key` | Empty |
+| Codex on its sign-in | `subscription` for account type `chatgpt`, `api_key` for `apiKey` | Empty |
+| Antigravity, Grok on their sign-in | `unknown` | Empty |
+| A node that calls through a relay node | `api_key`, or `subscription` with a login token | Empty: the relay node's key |
+
+### C-5 The run summary (GraphQL, the live event, the shared message types)
+
+Kept: token totals, cache rates, calls, `revision`, latest prompt and context, latest model and runtime, `has_cache_write_rate_assumption`.
+Removed: every single cost, currency, price-status and unit-price field; they belong to rows.
+
+| Added | Meaning |
+| --- | --- |
+| `runtime_models[]` | The rows of C-1, added up over the summary's runs, in order of first use. Each: `runtime_model_key`, `runtime_kind`, `model_display_name` (empty: "before per-runtime recording"), `billing`, `key` (see below), calls, tokens, `cache_read_input_token_rate`, `cache_state`, costs, `currency`, `price_status`, `missing_price_reasons[]`, `unit_prices` |
+| `runtime_models[].key` | `null` when no known key paid; else `{ id, label }`, with `label: null` when the key was removed |
+| `latest_runtime_model_key` | The row of the latest call |
+| `billed_cost` | Total of the `api_key` rows that have a cost; empty when none |
+| `unbilled_api_price_cost` | What the `subscription` rows would cost at list prices; empty when none |
+| `other_cost` | Total of rows whose billing is `unknown`, the "before" row included; empty when none |
+| `unpriced_tokens` | Tokens of rows with `price_status: no_price` |
+| `own_run_count`, `delegated_run_count` | The runs these figures cover |
+
+`price_status` is one of `priced`, `partly_priced`, `no_price`, `local`. All costs are US dollars.
+
+**The live event** to a page carries: the run, `reports_model_call`, the speed (TPS) reading and the run summary. Its per-call token and cost fields go: their only reader was the page's own adding-up. A page keeps the summary with the highest `revision`, so an event that arrives twice, late, or on two streams changes nothing. A Team, Org or delegating run's figures are the server's sums, read again when one of its runs changes, one read at a time.
+
+### C-6 Token Statistics
+
+| Record | Change |
+| --- | --- |
+| Run details row | Runs with usage in the period; each has its `runtime_models[]`, marked as the run's whole life |
+| By runtime and model row | From the daily rows of the period; has `billing` and `key` |
+
+### C-8 A key's spend, for the screens (`KeySpend`)
 
 | Field | Meaning | Read By |
 | --- | --- | --- |
-| `runtime_models[]` | Rows summed by key over the summary's runs, in order of first use: `runtime_model_key`, `runtime_kind`, `model_display_name`, `billing`, `model_call_count`, the C-1 token fields, `cache_read_input_token_rate`, `cache_state`, the C-1 cost fields, `currency`, `price_status` (`priced` / `partly_priced` / `no_price` / `local`), `missing_price_reasons[]`, `unit_prices` | "By runtime and model" table |
-| `latest_runtime_model_key` | The row of the latest model call (`latest_runtime_kind`/model do not carry billing) | "Now" marker |
-| `billed_cost` (`currency`, `amount`) | Sum over `api_key` rows that have a cost; null when none | Cost card |
-| `unbilled_api_price_cost` (`currency`, `amount`) | Sum over `subscription` rows: their list price, not billed per token; null when none | Cost card second line |
-| `unpriced_tokens` | Tokens of rows with `price_status = no_price` | Cost card "N tokens have no price" |
-| `own_run_count`, `delegated_run_count` | Runs the totals cover: the agent itself or the team's members, and the runs delegated from them | Panel line "Totals cover this agent and 3 delegated runs" |
+| `key_id` | The key | Key Vault page, Runtimes |
+| `spent_usd` | Its spend in the period; without a limit: this month | Same |
+| `counts_from` | The day it counts from. Never earlier than the day this change was installed (stored coverage start) | "Since 1 December" |
+| `unpriced_tokens` | Tokens on this key without a price, not counted | "12,000 tokens have no price" |
+| `limit` | `null`, or `{ amount_usd, period, resets_at }` (`resets_at` empty for `none`) | Limit line |
+| `state` | `no_limit`, `below`, `near` (from 80 %), `reached` | Colour and text |
 
-All fields are written by the summary builder (one owner). `price_status` is derived from the row's pricing summary: all components priced → `priced`; some → `partly_priced`; none → `no_price`; local runtime → `local`. A before row whose old summary mixed several statuses reads `partly_priced`.
+Settings writes: set a limit (`key_id`, `amount_usd`, `period`), remove it (`key_id`). Refused: `AMOUNT_INVALID`, `KEY_NOT_FOUND`.
 
-## C-6 Exchanged: Token Statistics (GraphQL)
+### C-9 Why a run has no usable key (existing `KeyProblem`, one new reason)
 
-| Record | Change | Read By |
+`problem: SPEND_LIMIT_REACHED` with `limit: { amount_usd, spent_usd, resets_at }`, beside the existing provider, label and vault. It travels the existing way: the failed turn, its card in every window, and a refused start. Applications get the provider's name only, as today.
+
+A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`, reset time when known), so Model Routing offers or makes the switch as for any other limit.
+
+**Near the limit:** a notice in each running conversation that uses the key: `{ provider, label, amount_usd, spent_usd, resets_at }`. Sent by the one call that crosses 80 %, so nothing needs to remember it.
+
+### C-10 Runtimes and `list_available_agent_runtimes`
+
+| Added Field | On | Meaning |
 | --- | --- | --- |
-| Run details row | Runs with usage in the period (first observed ≤ period end, latest observed ≥ period start); each carries its `runtime_models[]` (lifetime, labelled so) | Run details table |
-| By runtime and model row | From the daily facets of the period (usage observed in it), keyed by runtime model with `billing` | Per-runtime-model table |
+| `paid_by` | External runtime | `sign-in` or `api-key` |
+| `spend` | Runtime on a key, AutoByteus provider | `KeySpend` without the key's ID. The page also shows the label; the tool does not, because an agent cannot choose a key |
+| `blocked.source` | A block | `your_limit` or `provider` |
+| `blocked.until` | A block (existing) | Also filled from Anthropic's spend limit answer |
 
-## M-1: One-Time Transition (Prisma SQL migration, runs at startup like every schema migration)
+"Not reported" and "unknown: reason" stay as they are.
 
-1. Create `token_usage_run_runtime_models`; add `token_usage_analytics_daily_facets.billing`.
-2. For every run record with usage, insert one row `before_per_runtime_recording` copying its token, cost, cache-state and pricing-summary values unchanged; `first_observed_at` and `model_call_count` from the record; billing `unknown`.
+### C-11 A provider's own refusal on AutoByteus's runtime
+
+The failed turn gets `error_kind: usage_limit` and the reset time when the provider's answer says that balance, quota or a spend limit is used up:
+
+| Provider Answer | Result |
+| --- | --- |
+| Kimi `exceeded_current_quota_error` | Usage limit |
+| Anthropic 400 "specified API usage limits" (reset date in the text), "credit balance is too low" | Usage limit |
+| Anthropic 429 monthly tier limit (no `retry-after`) | Usage limit |
+| Kimi `rate_limit_reached_error`, any 429 with `retry-after`, 5xx, 529 | Ordinary provider error, as today |
+| Anything unclear | Ordinary provider error |
+
+### C-12 The outcome of a turn
+
+`failed` follows `TURN_FAILED`. A later `TURN_COMPLETED` of the same turn does not change it.
+
+## 3. Rules
+
+- A run's usage is the sum of its rows; a key's spend is the sum of its days. Neither total is stored again.
+- Rows, run record and daily rows of one call are written in one transaction.
+- **The limit is checked in one place:** where a call gets its key (`RunKeys.keyFor`), before a key the run already holds is given out. Calls outside a run (image, speech, video) and calls a relay node makes for others are checked where they get theirs.
+- At the limit, the call is refused before it leaves the node, the run lets go of the key, and a continued run takes the key then in use. Another key therefore helps at once.
+- Calls already running finish and are counted.
+- **What a limit counts:** agents' model calls on this node. **What it does not count, and says so:** images, speech and video (they are not measured today), usage without a price, other nodes using the same key, and nodes that call through this one. At the limit they are refused all the same, except on other nodes.
+- **How far it can be exceeded:** by the calls running at that moment, one per agent. On Grok 2.x, which reports usage only when a turn ends, by that turn.
+- No key value, account data or provider text enters any record or message here.
+
+## 4. Existing Data
+
+**M-1, once, at the first start of the new version** (one SQL migration):
+
+1. Create `token_usage_run_runtime_models` and `key_spend_limits`; add the columns of C-3.
+2. Give every run with usage one row, "before per-runtime recording": its token, cost, cache and price values copied unchanged, billing `unknown`, no key.
 3. Drop the moved columns from `token_usage_run_records`.
 
-All in one SQL migration, so the copy happens before the drop (the Data Migration Guideline warns that dropping inputs first makes conversion impossible). Values are copied, not changed; totals per run are identical before and after. Volume on this node: 2,885 run records. A database backup is taken before the first start of the new build.
+Copying and dropping are one step, so the copy is always first. A run's totals are the same before and after. A backup of the database is taken first. Usage from before has no key, so spend counts from the day of the update.
 
-## Identities, Relationships, Invariants
+## 5. Examples
 
-- A run has 1..n rows once it has usage; a row belongs to one run; `(run_id, runtime_model_key)` is unique.
-- A run's usage is the sum of its rows; nothing else stores it.
-- Rows are created by the first contributing observation of a runtime model (or by M-1) and only grow; nothing deletes them.
-- The Claude Agent SDK end-of-turn top-up belongs to the session's selected model and is priced with that model's price list, as its calls are (fixes audit P-03).
-
-## Examples
-
-Row, Codex on a ChatGPT login:
+The founder's case: a run on the Anthropic key "Company", then Codex on ChatGPT, then a model without a price.
 
 ```json
-{ "run_id": "computer_use_operator_1a2b", "runtime_model_key": "sha256:…", "runtime_kind": "codex_app_server",
-  "model_provider": "OPENAI", "provider_name": null, "model_identifier": "gpt-6.1-terra", "model_value": "gpt-6.1-terra",
-  "billing": "subscription", "first_observed_at": "2026-12-01T09:14:03Z", "model_call_count": 37,
-  "accounting_input_tokens": 8100000, "standard_input_tokens": 648000, "cache_read_input_tokens": 7452000,
-  "cache_creation_input_tokens": 0, "accounting_output_tokens": 51000, "reasoning_output_tokens": 12000,
-  "estimated_api_total_cost": 1.28, "cache_state": "positive",
-  "pricing_summary_json": { "currencies": { "status": "single", "value": "USD" }, "apiCostStatuses": { "status": "single", "value": "estimated" }, "missingPriceDimensions": [] } }
-```
-
-Before row of a run from October (M-1): `{ "run_id": "solution_designer_9a83…", "runtime_model_key": "before_per_runtime_recording", "runtime_kind": null, "billing": "unknown", "model_call_count": 691, "accounting_input_tokens": 318597514, "estimated_api_total_cost": 159.71, … }`
-
-Summary of the mock-up run:
-
-```json
-{ "gross_input_tokens": 22800000, "output_tokens": 145000, "own_run_count": 1, "delegated_run_count": 0,
-  "latest_runtime_model_key": "sha256:codex…",
-  "billed_cost": { "currency": "USD", "amount": 4.19 },
-  "unbilled_api_price_cost": { "currency": "USD", "amount": 1.28 },
-  "unpriced_tokens": 2309800,
+{ "own_run_count": 1, "delegated_run_count": 0,
+  "billed_cost": 4.19, "unbilled_api_price_cost": 1.28, "other_cost": null, "unpriced_tokens": 2309800,
+  "latest_runtime_model_key": "…codex…",
   "runtime_models": [
-    { "runtime_kind": "claude_agent_sdk", "model_display_name": "claude-sonnet-5-5", "billing": "api_key", "model_call_count": 42, "price_status": "priced", "estimated_api_total_cost": 4.19, "currency": "USD" },
-    { "runtime_kind": "codex_app_server", "model_display_name": "gpt-6.1-terra", "billing": "subscription", "model_call_count": 37, "price_status": "priced", "estimated_api_total_cost": 1.28, "currency": "USD" },
-    { "runtime_kind": "antigravity_cli", "model_display_name": "gemini-4-neon-medium", "billing": "unknown", "model_call_count": 9, "price_status": "no_price", "missing_price_reasons": ["model_not_found"], "estimated_api_total_cost": null, "currency": null } ] }
+    { "runtime_kind": "claude_agent_sdk", "model_display_name": "claude-sonnet-5-5", "billing": "api_key",
+      "key": { "id": "3f9c0a1b2c4d", "label": "Company" }, "model_call_count": 42, "price_status": "priced", "estimated_api_total_cost": 4.19 },
+    { "runtime_kind": "codex_app_server", "model_display_name": "gpt-6.1-terra", "billing": "subscription",
+      "key": null, "model_call_count": 37, "price_status": "priced", "estimated_api_total_cost": 1.28 },
+    { "runtime_kind": "antigravity_cli", "model_display_name": "gemini-4-neon-medium", "billing": "unknown",
+      "key": null, "model_call_count": 9, "price_status": "no_price", "missing_price_reasons": ["model_not_found"], "estimated_api_total_cost": null } ] }
 ```
 
-## Validation
+A key near its limit, and the same key after the limit:
 
-| Flow | Reads / writes | Result |
+```json
+{ "key_id": "3f9c0a1b2c4d", "spent_usd": 163.2, "counts_from": "2026-12-01", "unpriced_tokens": 12000,
+  "limit": { "amount_usd": 200, "period": "month", "resets_at": "2027-01-01T00:00:00Z" }, "state": "near" }
+{ "problem": "SPEND_LIMIT_REACHED", "keyring": "provider.anthropic.api-key", "label": "Company", "vault": null,
+  "limit": { "amount_usd": 200, "spent_usd": 201.4, "resets_at": "2027-01-01T00:00:00Z" } }
+```
+
+## 6. Validation
+
+| Use Case | Walk | Result |
 | --- | --- | --- |
-| W1 live switch: Claude (API key) → Codex (subscription) → Antigravity (no price) | fold writes record + rows | 3 rows in order of first use; billed total = API-key row; subscription apart; 40,500 unpriced tokens; rows sum to the fold's totals |
-| W2 reopen | rows read back | identical summary |
-| W3 Team / Org / delegated roll-up | rows of several runs summed by key | 2 rows from 3 member runs; 130,000 Claude input |
-| W4 old run after M-1 | one before row | the run's totals and cost unchanged, billing unknown |
-| W5 run active across the upgrade | before row + new rows | sum equals the run's full totals |
-| Billing, Claude | real Claude Agent SDK 0.3.280, stopped before any model call | `apiKeySource: none`, `subscriptionType: Claude Max` |
-| Billing, Codex | real Codex 0.172.0 `account/read` | `type: chatgpt`, `planType: plus` |
+| UC-001 | W1 a run on three runtimes; W2 read back; W6 one model on two keys | Rows in order of first use, each key its own row, rows add up to the run |
+| UC-002 | W3 several runs added up | One row per runtime model |
+| UC-001, old data | W4 an old run after M-1; W5 a run across the update | Totals unchanged |
+| UC-007 | A page that keeps the highest `revision`: both orders, repeats, late copies | No state can count twice; the web test comes with the build |
+| UC-010, UC-013, UC-014 | W7 spend per key and month | Other keys, subscriptions and last month are left out; unpriced tokens are named; a new month starts at 0 |
+| UC-011 | W8 crossing 80 % | One warning, nothing stored |
+| UC-012 | W9 the limit stops a run that already holds its key; another key lets it go on. W9b shows that today a held key is given out without a question, so the check must come before it | As required |
+| UC-012, Claude | The real Claude Agent SDK 0.3.x against a local fake provider: the first call answered, the second refused | It makes no further call, and shows the refusal's text |
+| UC-003 | The real Claude and Codex sign-ins | "Claude Max", "chatgpt" / "plus" |
+| UC-014, UC-015 | Anthropic's free check with a key over its limit | Answers with the limit and its end date |
+| UC-012, other runtimes | Read: with an API key, Codex, Grok, Antigravity and DeepSeek Harness send each call through the local relay with the run's pass, which asks `RunKeys` | Same gate. Their behaviour after a refusal is tested in the build |
 
-Prototype: `autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-runtime-model-contract-prototype.test.ts` (real fold and price list, synthesized payloads; all 5 pass, 2026-12-06). Probes: `probes/claude-billing-probe.mjs`, `probes/codex-billing-probe.py`.
+Prototype: `autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-runtime-model-contract-prototype.test.ts` (10 of 10; real fold, price list and `RunKeys`). Probes: `probes/`.
 
-Not yet validated (design step): M-1 against a copy of real released-shape records (a synthesized fixture of every record shape, per the Data Migration Guideline's shape inventory).
+Still open, for the build: M-1 on made-up copies of every shape of old record.
 
-## Stored-Data Decision
+## 7. Own Review
 
-- `Migration Required` (M-1), because CR-1 makes the rows the only store of usage: existing totals must move into rows so that every run is read one way.
-- Kept: every run's totals and costs, value for value. Changed: where they are stored. Lost: nothing.
-- Needs the founder (DEC-006): this changes stored token data; a backup is taken first.
-- Alternative (not recommended): keep the run record's totals and add rows only for new usage; no migration, but the same usage lives in two places and the "before" part is a subtraction that must stay right forever.
+Each fact has one store (run total, key spend, key name, limit); each field has a writer and a reader; no field repeats another; nothing is kept for later. Fields considered and left out: a stored spend total, a stored "warned" mark, the key's label or provider in C-1 and C-7, limits per agent, run or employee.

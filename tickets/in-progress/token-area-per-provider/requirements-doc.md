@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Ready for Approval` (the scope grew on the founder's instructions of 2026-12-14, 2026-12-17 and 2026-12-19; one approval covers this document and DEC-006)
-- Current solution revision ID: `SR-004`
+- Status: `Approved` for design and UI design, on the founder's instruction of 2026-12-21 (below). DEC-006 (moving stored totals, M-1) still needs his explicit word before it ships
+- Current solution revision ID: `SR-005`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50, 307, 668 and 873 merged in, and F-004 of autobyteus-880)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
-- Date: 2026-12-19
-- Approved by and reference: not yet. SR-001 (per-runtime-model part) was approved within the founder's direction of 2026-12-01; that approval does not cover UC-007 to UC-018.
-- Exact approved requirements baseline: none for SR-004
+- Date: 2026-12-21
+- Approved by and reference: Solution Designer within the direction, user informed. The founder, 2026-12-21, after the summary of SR-004: "you should first design ... the data contract. After you design the data contract, then dedicate a task to the product team to work on the UI ... send you back so that you can review the UI, and if it's logical and consistent ... [I] do separate check".
+- Exact approved requirements baseline: SR-005. He did not answer DEC-006 by name, so it stays open
 - Behavior-defining supplements: `data-contract.md` (SR-003, waiting with DEC-006; extended for UC-010 to UC-014 after approval). Evidence only: `audit-report.md`, `mockups/per-provider-meter.png` (illustrative)
 
 ## Problem And Desired Outcome
@@ -18,7 +18,7 @@
 - Problem: a person who pays per token cannot trust or limit what AutoByteus spends. A run that used several runtimes or models shows "Mixed currencies/providers" instead of costs; some models have no price; a Team's figures can miss calls; nothing stops an agent when a chosen amount is spent; and when a provider itself refuses for lack of balance or a spend limit, AutoByteus's own runtime does not recognise it and can even report the failed turn as completed.
 - Affected actors: people using API keys (first), people on subscriptions, agents and the Model Router that read the runtime list.
 - Desired outcome: usage and cost are stated facts per runtime and model; spending per API key is visible and can be limited; a blocked key is recognised, explained and routed around; what is unknown is called unknown.
-- Observable definition of success: AC-001 to AC-027.
+- Observable definition of success: AC-001 to AC-029.
 
 ## Use Cases
 
@@ -105,18 +105,20 @@ None.
 | REQ-015 | Every view counts each model call exactly once and shows the newest reading, whichever stream delivers it first and however often it is delivered. | UC-007 | Must | A wrong Team total is a wrong fact | Reproduced: one shared seen-set drops the second stream's copy | autobyteus-880 F-004 |
 | REQ-016 | After a reconnect, the usage on screen is read again without waiting for the next model call. | UC-008 | Must | Stale figures look current | Read: one place applies the state after a connect | DEC-016 |
 | REQ-017 | "Latest prompt" says it is the size at the last model call. The "Compacted" note shows live and is not kept across a reload. | UC-009 | Should | The label stays true after a reload without new stored data | N/A | DEC-017 |
-| REQ-018 | A person can set, change and remove one spend limit per provider API key stored on this node: an amount in US dollars, per calendar month or without a reset. No limit is set by default. | UC-010 | Must | "I should be able to set ... the budget, for example $200" | One stored key per provider (`provider-credential-catalog.ts`) | DEC-010, DEC-011 |
-| REQ-019 | Spend on a key is the estimated cost of all usage billed to it on this node, across runtimes, agents and applications. Shown with it: that it is an estimate, the date it counts from, and the tokens without a price, which are not counted. Subscription usage never counts. | UC-010, UC-014 | Must | A limit is only as honest as what it counts | OpenAI, Google and xAI report no spend, so it must be our estimate | DEC-014, DEC-018 |
+| REQ-018 | The owner can set, change and remove one spend limit per labelled key of a model provider in the Key Vault: an amount in US dollars, per calendar month (UTC) or without a reset. No limit is set by default. A key from another node's vault can be limited for what this node spends. | UC-010 | Must | "I should be able to set ... the budget, for example $200" | Keys have stable IDs and labels since autobyteus-779 (`keyring-index.ts`) | DEC-010, DEC-011 |
+| REQ-019 | Spend on a key is the estimated cost of all model calls this node's agents made with it, in every runtime. Shown with it: that it is an estimate, the day it counts from, the tokens without a price, and that images, speech, video and other nodes are not counted. Subscription usage never counts. | UC-010, UC-014 | Must | A limit is only as honest as what it counts | OpenAI, Google and xAI report no spend. Images, speech and video are not measured today (Read) | DEC-014, DEC-018, DEC-020 |
 | REQ-020 | At 80 % of a limit, the agents using the key and the limit itself show a warning, once per period. | UC-011 | Should | Time to act before work stops | N/A | DEC-013 |
-| REQ-021 | At the limit no new model call starts on the key: not in running agents, new runs, delegated runs or applications. Calls already running finish, so the limit can be exceeded by at most one call per agent running at that moment. Each stopped agent names the key, the limit and the spend. | UC-012 | Must | "when $200 is used up ... it should stop" | `Unclear` for runtimes that make their own calls (Claude Agent SDK with an API key): whether the next call can always be prevented is prototyped with the contract | DEC-012 |
+| REQ-021 | At the limit no new call starts with the key: not in running agents, new runs, delegated runs or applications, and not for images, speech or video. Calls already running finish, so the limit can be exceeded by one call per agent running at that moment; on Grok 2.x, which reports only at the end of a turn, by that turn. Each stopped agent names the key, the limit and the spend. | UC-012 | Must | "when $200 is used up ... it should stop" | Proven: every call paid by a key asks `RunKeys` first; the real Claude Agent SDK makes no further call after a refusal (`probes/claude-refused-call-probe.out`) | DEC-012 |
 | REQ-022 | A key blocked by a limit is treated as a usage limit: Model Routing proposes or makes the switch according to its current setting and never offers the blocked key; with Model Routing off, the person switches by hand. | UC-012 | Must | "I'm able to switch" | Read: routing reads blocked models live since autobyteus-314 | DEC-012 |
-| REQ-023 | When the limit is raised or removed, or a new month starts, the key can be used at once, without a restart. | UC-013 | Must | - | N/A | DEC-011 |
+| REQ-023 | The run can go on at once when the limit is raised or removed, a new month starts, or another key is put in use, without a restart. | UC-013 | Must | - | Prototype W9 | DEC-011 |
 | REQ-024 | Runtimes and `list_available_agent_runtimes` show per provider key the spend, the person's limit, and whether it is blocked, by the person's limit or by the provider, and until when. "Not reported" and "unknown" with its reason stay distinct. | UC-014 | Must | Founder's priority of 2026-12-17 | Read: `ModelBlock {until, by}`, "not reported" and "unknown: reason" exist | 873 |
 | REQ-025 | On AutoByteus's own runtime, a provider's refusal for used-up balance, quota or spend limit is recognised as a usage limit, from the provider's status, error type and documented message; the reset time is kept when given. Too many requests, overload and server errors are not. An unclear refusal stays an ordinary provider error. | UC-015, UC-016 | Must | Blocking a working key is as wrong as missing a blocked one | Kimi: error types `exceeded_current_quota_error` and `rate_limit_reached_error` are distinct. Anthropic: a spend limit is a 400 with a documented message. Native errors carry status and code (Read) | 873 (314 FU-004, 778 FU-001) |
 | REQ-026 | The free Anthropic check reports a reached spend limit as blocked, with the date access returns. | UC-014, UC-015 | Must | Today it reads as unknown | Measured 2026-12-19 with the test key: `count_tokens` answers 400 "... You will regain access on 2027-01-01 at 00:00 UTC." | 778 FU-001 |
 | REQ-027 | A native usage limit gives the same card, proposal and switch as on other runtimes. | UC-015 | Must | Same event, same help | Evidence API-01-live.log | 873; 314 AC-021 |
 | REQ-028 | A turn that failed is reported as failed to every reader of its outcome, and a later completion event of the same turn does not change that. | UC-017 | Must | A failed task must not look done | Evidence API-03-router-failure.log | 873 (314 FU-005) |
 | REQ-029 | No key, account data or raw provider text appears in the list, the tool, the cards, logs or stored records. | UC-010 to UC-015 | Must | Founder: "Never expose keys" | Existing readers follow it | 873 |
+| REQ-030 | A price that steps up with the prompt's size is chosen per model call. When a runtime reports only a turn total with its number of calls, the average call decides, and the calls are counted. | UC-004 | Must | A long Grok 2.x turn is priced too high today | Grok's turn report names `modelCalls` (autobyteus-882 evidence) | autobyteus-882 FU-004 |
+| REQ-031 | A row, and Token Statistics, name the key that paid. A removed key is shown as removed. | UC-001, UC-003, UC-005 | Must | The owner knows whose money it was | Prototype W6 | Founder: "accurate usage and cost per key/provider" |
 
 ## Acceptance Criteria
 
@@ -149,6 +151,8 @@ None.
 | AC-025 | REQ-027 | UC-015 | A native run meets a no-balance refusal | Usage-limit card, then proposal or switch | - | Built-server test with a fake provider; the live test of autobyteus-314 AC-021 extended to the native runtime, with a key that is already refused |
 | AC-026 | REQ-028 | UC-017 | A native turn gets a provider 400, followed by its completion event | Command status, delegation handles, notices and applications all report failed | A turn that recovers and completes stays completed | End-to-end test; a check per reader |
 | AC-027 | REQ-029 | UC-010 to UC-018 | All of the above | No key or account data in outputs, logs or the database; the usage-limit and lifecycle suites of other runtimes pass unchanged | - | Output scan; existing suites |
+| AC-028 | REQ-030 | UC-004 | A Grok 2.x turn of 5 calls with 150,000 input tokens each | Priced at the step for 150,000, not 750,000; 5 calls counted | No call count: the turn total decides, and the row says the step is assumed | Calculator and fold tests |
+| AC-029 | REQ-031 | UC-001, UC-005 | A run whose key changed from "Company" to "Private"; "Company" is then renamed, later removed | Two rows with their labels; the new name; then "removed key" | - | Fold, summary and web tests |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -198,7 +202,7 @@ None.
 | DEC-007 | Statistics period meaning (FU-001) | runs created; usage observed | "Reflect the real fact": a period shows what was used in it; Analytics already counts that way | Solution Designer | Decided |
 | DEC-008 | Antigravity effort suffix pricing | separate entries; strip suffix | Effort changes thinking amount, not the per-token price; resolve to the base model | Solution Designer | Decided (verify against Google's price page in design) |
 | DEC-009 | Spend limits in this ticket? | - | The founder, 2026-12-14: "put the budgets in this ticket as well" | Founder | Decided |
-| DEC-010 | What a limit covers | per API key; per agent; per run | Per provider API key: that is what is billed, and the founder named "per key/provider" on 2026-12-17 | Founder | Proposed, with the approval |
+| DEC-010 | What a limit covers | per labelled key; per provider; per agent; per run | Per labelled key: since autobyteus-779 a provider can hold several, and "Company" and "Private" are different money | Founder | Direction given 2026-12-14 and 2026-12-21; he checks it with the UI |
 | DEC-011 | Period | monthly; no reset | Monthly, because provider bills are; "no reset" as a choice | Founder | Proposed, with the approval |
 | DEC-012 | At the limit | stop; stop, then switch | Stop with a reason, then exactly what Model Routing does at any usage limit | Founder | Proposed, with the approval |
 | DEC-013 | Warning | none; 80 % | 80 % | Founder | Proposed, with the approval |
@@ -206,8 +210,9 @@ None.
 | DEC-015 | What is a genuine block? | any 429; structured evidence only | Only balance, quota and spend answers, by status, type and documented message; a free check may confirm it. Everything unclear stays an ordinary error, because a wrongly blocked key stops working agents | Solution Designer | Decided |
 | DEC-016 | Read again after a reconnect? (F-004) | wait for the next call; read | Read: an idle agent may make no call for hours | Solution Designer | Decided |
 | DEC-017 | Keep the compaction note across a reload? (F-004) | store it; live only | Live only: storing needs new data for a hint. The label "at the last model call" keeps the figure true without it. The founder accepted the live-only note on 2026-10-12 | Solution Designer | Decided |
-| DEC-018 | A key is replaced | restart the count; go on | Go on: the limit belongs to the provider's key slot, and a new key must not silently allow the amount twice. The person can raise the limit | Solution Designer | Decided |
+| DEC-018 | A key is replaced or renamed | restart the count; go on | Go on: a changed value or label keeps the key, its spend and its limit. A new key starts at 0 without a limit | Solution Designer | Decided |
 | DEC-019 | Limits per employee | now; later | Not in this ticket: not put in by the founder | Founder | Out unless he says otherwise |
+| DEC-020 | Images, speech and video | count; refuse at the limit without counting; ignore | Refused at the limit and not counted, and the page says so: measuring them is a feature of its own | Solution Designer | Decided; measuring them is follow-up FU-001 |
 
 ## Traceability
 
@@ -215,8 +220,7 @@ The Requirements and Acceptance Criteria tables name their use cases; every in-s
 
 ## Architecture Phase Input
 
-- Extend the contract: which key paid for each row, the spend limit record, spend per key and period, the blocked reason. Prototype REQ-021 against the real Claude Agent SDK with a local fake provider.
-- F-004 points at one root: the page adds up events, so it must remember what it has seen. Summaries that replace each other by revision need no memory; test whether the page's own adding can go (it would also settle R-3 and contract item CR-8).
+- The contract is complete (`data-contract.md`, SR-005). The page no longer adds up events (F-004, R-2, R-3).
 - Native errors are marked `diagnostic`, and the late usage-limit check reacts only to `terminal` ones: installing it alone (314 FU-004's suggestion) would not work.
 - Routing has kept no list of exhausted runtimes since autobyteus-314; it reads limits live. A person's limit must appear in that read.
 - Search the app's texts for claims about cost and limits that this change makes false.
@@ -225,6 +229,6 @@ The Requirements and Acceptance Criteria tables name their use cases; every in-s
 ## Readiness Check
 
 - Use cases, scope, requirements and acceptance criteria complete and linked: Yes
-- Uncertain technology: REQ-021 for runtimes that make their own calls (prototype with the contract); all others have evidence
+- Uncertain technology: none left without evidence (REQ-021 proven on 2026-12-21)
 - Content ready for approval: Yes
-- Approval recorded: No. Remaining blocker: the founder's approval of SR-004 and DEC-006
+- Approval recorded: Yes, for design and UI design. Open: DEC-006 before the change ships
