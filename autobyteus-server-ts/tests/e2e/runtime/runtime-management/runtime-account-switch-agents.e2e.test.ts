@@ -6,11 +6,10 @@
 import "reflect-metadata";
 import fs from "node:fs";
 import path from "node:path";
-import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getActiveCollaborationRootDirectory } from "../../../../src/agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { AgentRunManager } from "../../../../src/agent-execution/services/agent-run-manager.js";
-import { agentStreamFramesOf, waitConnected, type AgentStreamFrame } from "../../helpers/agent-stream-frames.js";
+import type { AgentStreamFrame } from "../../helpers/agent-stream-frames.js";
 import { fakeRuntimeState } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
 import { startRuntimeAccountsNode, type RuntimeAccountsNode } from "../../helpers/runtime-accounts-e2e-node.js";
@@ -78,41 +77,13 @@ const arrivedOnce = async (word: string, account: string, handover: boolean) => 
   expect(textOf(seen[0]!).includes(HANDOVER), word + " is handed over").toBe(handover);
 };
 
-let count = 0;
-const newDefinition = async (name: string) => (await node.client.post(
-  "mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
-  { input: { name, role: "assistant", instructions: "Help.", description: "Test", toolNames: [] } })).data.createAgentDefinition.id as string;
-const newFolder = () => { const folder = path.join(fake.root, "workspace-" + ++count); fs.mkdirSync(folder); return folder; };
-const open = async (route: string) => {
-  const socket = new WebSocket(node.socketUrl(route));
-  const frames: AgentStreamFrame[] = [];
-  socket.on("message", (data) => frames.push(...agentStreamFramesOf(JSON.parse(String(data)))));
-  await waitConnected(frames);
-  return { socket, frames };
-};
-
-const singleAgent = async (runtimeKind = CODEX, llmModelIdentifier = "gpt-5.6-luna") => {
-  const workspaceRootPath = newFolder();
-  const made = await node.client.post("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}", { input: {
-    agentDefinitionId: await newDefinition("Solo " + count), workspaceRootPath, runtimeKind, llmModelIdentifier, autoExecuteTools: true } });
-  const runId = made.data.createAgentRun.runId as string;
-  expect(runId, made.data.createAgentRun.message).toBeTruthy();
-  const { socket, frames } = await open("/ws/agent/" + runId);
-  return {
-    runId, socket, frames,
-    send: (content: string) => sendE2eSendMessageCommand(socket, { agent_run_id: runId, content }),
-    status: () => frames.filter((f) => f.type === "AGENT_STATUS").at(-1)?.payload.status,
-    isLive: () => activeRuns().includes(runId),
-    chat: async () => JSON.stringify((await node.client.post("query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}", { id: runId })).data.agentRunHistoryPage.frames),
-    stop: async () => (await node.client.post("mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}", { id: runId })).data.terminateAgentRun,
-  };
-};
+const singleAgent = (runtimeKind = CODEX, llmModelIdentifier = "gpt-5.6-luna") => node.singleAgent(runtimeKind, llmModelIdentifier);
 
 const team = async () => {
-  const workspaceRootPath = newFolder();
-  const [lead, helper] = [await newDefinition("Lead " + count), await newDefinition("Helper " + count)];
+  const workspaceRootPath = node.newFolder();
+  const [lead, helper] = [await node.newDefinition("Lead"), await node.newDefinition("Helper")];
   const definition = await node.client.post("mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}", { input: {
-    name: "Team " + count, description: "Team", instructions: "Work.", coordinatorMemberName: "lead",
+    name: "Team " + path.basename(workspaceRootPath), description: "Team", instructions: "Work.", coordinatorMemberName: "lead",
     nodes: [{ memberName: "lead", ref: lead, refScope: "SHARED" }, { memberName: "helper", ref: helper, refScope: "SHARED" }] } });
   expect(definition.errors).toBeUndefined();
   const launch = { runtimeKind: CODEX, llmModelIdentifier: "gpt-5.6-luna", autoExecuteTools: true, workspaceRootPath };
@@ -125,7 +96,7 @@ const team = async () => {
     .find((file) => file.endsWith("team_run_execution_tree.json") && file.includes(teamRunId))!;
   const members = JSON.parse(fs.readFileSync(path.join(fake.dataDir, treeFile), "utf8")).rootTeam.members as { address: string; agentRunId: string }[];
   const idOf = (address: string) => members.find((member) => member.address === address)!.agentRunId;
-  const { socket, frames } = await open("/ws/agent-team/" + teamRunId);
+  const { socket, frames } = await node.open("/ws/agent-team/" + teamRunId);
   return {
     teamRunId, socket, frames, idOf,
     send: (address: string, content: string) => sendE2eSendMessageCommand(socket, { agent_run_id: idOf(address), content }),

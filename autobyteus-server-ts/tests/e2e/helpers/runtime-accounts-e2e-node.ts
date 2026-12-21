@@ -1,30 +1,27 @@
 /**
- * A real HTTP node with stand-in vendor programs for the account tests (autobyteus-498): the page's account actions, and a
- * sign-in through its terminal by a person who types. The programs come from the test file's own hoisted `prepareFakeRuntimes`.
+ * A real HTTP node with stand-in vendor programs for the account tests (autobyteus-498): the page's account actions, a
+ * sign-in through its terminal by a person who types, and an agent's conversation. The programs come from the test file's own hoisted `prepareFakeRuntimes`.
  */
 import fs from "node:fs";
 import path from "node:path";
 import WebSocket from "ws";
 import { expect } from "vitest";
+import { AgentRunManager } from "../../../src/agent-execution/services/agent-run-manager.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { agentStreamFramesOf, waitConnected, type AgentStreamFrame } from "./agent-stream-frames.js";
 import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub, type prepareFakeRuntimes } from "./agent-runtimes-e2e-harness.js";
 import { until } from "./agy-runtime-error-fixture.js";
 import { startStudioE2eRuntimeServer } from "./studio-runtime-test-server.js";
 import { openFixtureKeyrings } from "./test-keyrings.js";
+import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 
 export type AccountActionResult = { code: string | null; accountId: string | null; workingAgentsStopped: number | null; agentsNotStopped: number | null };
 
-/** `kinds`: the runtimes whose reading a check waits for. */
-export const startRuntimeAccountsNode = async (fake: ReturnType<typeof prepareFakeRuntimes>, kinds: readonly string[]) => {
-  const states = fakeRuntimeState(fake.stateDir);
-  fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\nENABLE_UPDATE_CHECKS=false\n");
-  states.set("interactive", "yes");
-  appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
-  const closeKeys = await openFixtureKeyrings();
-  const sources = installVendorSourceStub();
-  const started = await startStudioE2eRuntimeServer("127.0.0.1");
-  const client = createGraphqlClient(started.mainUrl, sources.realFetch);
-  const socketUrl = (route: string) => new URL(route, started.mainUrl.href.replace(/^http/, "ws"));
+type Client = ReturnType<typeof createGraphqlClient>;
+
+/** What a person does on the page of the node at `mainUrl`. `kinds`: the runtimes whose reading a check waits for. */
+export const runtimeAccountsClient = (fake: ReturnType<typeof prepareFakeRuntimes>, mainUrl: URL, client: Client, kinds: readonly string[] = []) => {
+  const socketUrl = (route: string) => new URL(route, mainUrl.href.replace(/^http/, "ws"));
   const row = async (kind: string) => (await client.rows())[kind]!;
 
   const recheck = async () => {
@@ -88,13 +85,67 @@ export const startRuntimeAccountsNode = async (fake: ReturnType<typeof prepareFa
     return op!.outcomeAccountId!;
   };
 
+  let count = 0;
+  const newFolder = () => { const folder = path.join(fake.root, "workspace-" + ++count); fs.mkdirSync(folder); return folder; };
+  const newDefinition = async (name: string) => (await client.post(
+    "mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
+    { input: { name: name + " " + count, role: "assistant", instructions: "Help.", description: "Test", toolNames: [] } })).data.createAgentDefinition.id as string;
+  /** A window on a run's stream. */
+  const open = async (route: string) => {
+    const socket = new WebSocket(socketUrl(route));
+    const frames: AgentStreamFrame[] = [];
+    socket.on("message", (data) => frames.push(...agentStreamFramesOf(JSON.parse(String(data)))));
+    await waitConnected(frames);
+    return { socket, frames };
+  };
+  /** A window on one agent, and what a person does in it. */
+  const agentWindow = async (runId: string) => {
+    const { socket, frames } = await open("/ws/agent/" + runId);
+    return {
+      socket, frames,
+      send: (content: string) => sendE2eSendMessageCommand(socket, { agent_run_id: runId, content }),
+      status: () => frames.filter((f) => f.type === "AGENT_STATUS").at(-1)?.payload.status,
+    };
+  };
+  const chatOf = async (runId: string) =>
+    JSON.stringify((await client.post("query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}", { id: runId })).data.agentRunHistoryPage.frames);
+  const singleAgent = async (runtimeKind: string, llmModelIdentifier: string) => {
+    const workspaceRootPath = newFolder();
+    const made = await client.post("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}", { input: {
+      agentDefinitionId: await newDefinition("Solo"), workspaceRootPath, runtimeKind, llmModelIdentifier, autoExecuteTools: true } });
+    const runId = made.data.createAgentRun.runId as string;
+    expect(runId, made.data.createAgentRun.message).toBeTruthy();
+    return {
+      runId, ...await agentWindow(runId),
+      chat: () => chatOf(runId),
+      stop: async () => (await client.post("mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}", { id: runId })).data.terminateAgentRun,
+    };
+  };
+
+  return { client, row, recheck, actionsFor, attach, login, socketUrl, newFolder, newDefinition, open, agentWindow, chatOf, singleAgent };
+};
+
+/** The page's client on a node in this process. */
+export const startRuntimeAccountsNode = async (fake: ReturnType<typeof prepareFakeRuntimes>, kinds: readonly string[]) => {
+  fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\nENABLE_UPDATE_CHECKS=false\n");
+  fakeRuntimeState(fake.stateDir).set("interactive", "yes");
+  appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
+  const closeKeys = await openFixtureKeyrings();
+  const sources = installVendorSourceStub();
+  const started = await startStudioE2eRuntimeServer("127.0.0.1");
+  const client = createGraphqlClient(started.mainUrl, sources.realFetch);
+  const page = runtimeAccountsClient(fake, started.mainUrl, client, kinds);
   const close = async () => {
     try {
       await started.fastify.close();
       await closeKeys();
     } finally { sources.restore(); }
   };
-  await recheck();
-  return { client, row, recheck, actionsFor, attach, login, socketUrl, close };
+  await page.recheck();
+  const singleAgent = async (runtimeKind: string, llmModelIdentifier: string) => {
+    const agent = await page.singleAgent(runtimeKind, llmModelIdentifier);
+    return { ...agent, isLive: () => AgentRunManager.getInstance().listActiveRuns().includes(agent.runId) };
+  };
+  return { ...page, singleAgent, close };
 };
 export type RuntimeAccountsNode = Awaited<ReturnType<typeof startRuntimeAccountsNode>>;

@@ -1,6 +1,7 @@
 // test-catalog-run: (none)
 // #498: one run, two real Settings switches, synthetic accounts with the same
 // email but different Codex workspaces. Reopen from history after every switch.
+// Then a Switch while the agent works: the page says so, and the chat's composer goes on with it.
 import fs from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
@@ -71,6 +72,36 @@ export async function accountFailureCase({ page, node, fakes, frontendUrl, gql, 
       && turns[1].threadId !== turns[0].threadId && turns[1].text.includes('runtime hand-over'),
       'Continue must go on in a new conversation of Personal, told to read the work journal');
     await shot('ARP-card-continued');
+
+    await fakes.set('codex-turn', 'inProgress');
+    const read = async () => (await fs.readFile(path.join(fakes.stateDir, 'turns.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+    const write = async (words, count) => {
+      await page.locator('main textarea:visible').last().fill(words);
+      await page.keyboard.press('Enter');
+      await waitFor(words + ' reaches Codex', async () => (await read()).length === count);
+      return (await read()).at(-1);
+    };
+    const working = await write('Watch my parcel', 3);
+    assert(working.threadId === turns[1].threadId && !working.text.includes('runtime hand-over'), 'same account, same conversation');
+    await open();
+    await added.getByTestId('account-switch').click();
+    const note = list.getByTestId('account-note');
+    await waitFor('the page says the agent was stopped', async () => /were stopped\. Send a message to continue\./.test(await note.innerText()));
+    await shot('ARP-card-stopped-while-working');
+    await fakes.set('codex-turn', 'complete');
+    await select();
+    const lines = page.getByText(/account changed, so a new session continues/i);
+    assert(await lines.count() === 1, 'no line for the account before a message goes there');
+    const next = await write('Where is it now?', 4);
+    assert(next.account !== 'default' && next.threadId !== working.threadId && next.text.includes('runtime hand-over'),
+      'the composer goes on in a new conversation of Studio, told to read the work journal');
+    await waitFor('a second line for the second change', async () => await lines.count() === 2);
+    for (const words of ['Find my parcel', 'Watch my parcel', 'Where is it now?']) assert(await page.getByText(words, { exact: true }).count(), 'the chat keeps: ' + words);
+    await shot('ARP-card-composer-continued');
+    await open();
+    await own.getByTestId('account-switch').click();
+    await waitFor('Personal active again', async () => (await own.getAttribute('data-active')) === 'true');
+    assert(!/stopped/.test(await note.innerText()), 'an idle agent is not reported as working');
     await open();
     await added.getByTestId('account-remove').click();
     await list.getByTestId('account-remove-yes').click();

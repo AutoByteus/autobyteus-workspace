@@ -22,6 +22,10 @@
 //                                holdLimit (fail on release-limit=complete) and expire (401 retry) in codex-turn.
 //   codex-turn                   inProgress (a turn runs until it is stopped) | complete (each turn ends at once,
 //                                with no output, as a real turn ends)                               (default inProgress)
+//   grok-turn / agy-turn         as codex-turn; agy also background (the turn ends, its background command goes on)
+//   claude-turn                  complete; default: a turn runs until it is stopped
+// A turn of Grok or Antigravity is recorded in turns.jsonl as Codex's is, Claude's in claude-turns.jsonl; every reopened
+// conversation in resumes.jsonl. Grok and Antigravity don't know a conversation that was begun on another account.
 // The Claude Agent SDK's own start (stream-json) gets one model, `claude-fake-sonnet`; the `claude-models` state file
 // changes that while a server runs: comma-separated model ids (a CLI update starts offering a model), or `none` (the CLI
 // offers no model, as when it fails or is signed out).
@@ -50,6 +54,8 @@
 // `grok login --oauth` ignores SIGTERM, as a CLI that keeps waiting for its browser callback does.
 import fs from "node:fs";
 import path from "node:path";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import readline from "node:readline";
 
 const name = path.basename(process.argv[1]);
@@ -88,6 +94,17 @@ const version = () => state(`${name}-version`, DEFAULT_VERSIONS[name]);
 const grokVersionMode = name === "grok" ? state("grok-version-mode", "") : "";
 const grokUnified = name === "grok" && version().startsWith("2.") && grokVersionMode !== "unmarked";
 
+/** A conversation of this account; `reopen` records the request and answers whether the account has it. */
+const conversations = {
+  begin: (id) => append("conversations.jsonl", JSON.stringify({ id, account: addedId ?? "default" })),
+  reopen: (id) => {
+    append("resumes.jsonl", JSON.stringify({ threadId: id, account: addedId ?? "default" }));
+    return state("conversations.jsonl", "").split("\n").filter(Boolean).map((line) => JSON.parse(line))
+      .some((one) => one.id === id && one.account === (addedId ?? "default"));
+  },
+};
+const recordTurn = (file, threadId, text) =>
+  append(file, JSON.stringify({ threadId, text, account: addedId ?? "default", pid: process.pid }));
 const email = () => secret(state(accountFile + "-email", name + (addedId ? "-added" : "-own") + "@example.invalid"));
 const codexAppServer = () => {
   const send = (value) => out(`${JSON.stringify(value)}\n`);
@@ -214,15 +231,57 @@ const codexAppServer = () => {
 /** Grok's ACP agent over stdio: `initialize` (its models in `_meta.modelState`) and identity and usage extensions. */
 const grokAcpAgent = () => {
   const send = (value) => out(`${JSON.stringify(value)}\n`);
+  // The order of Grok 1.0.x's own prompts (tests/fixtures/grok-acp/prompt.jsonl and cancel.jsonl), without its bookkeeping.
+  let prompt = null;
+  const endPrompt = (stopReason) => {
+    const { id, sessionId, promptId } = prompt;
+    prompt = null;
+    const note = (method, params) => send({ jsonrpc: "2.0", method, params: { sessionId, ...params } });
+    note("_x.ai/queue/changed", { entries: [] });
+    note("_x.ai/session_notification", { update: { sessionUpdate: "turn_completed", prompt_id: promptId, stop_reason: stopReason } });
+    note("_x.ai/session/prompt_complete", { promptId, stopReason, agentResult: null });
+    send({ jsonrpc: "2.0", id, result: { stopReason } });
+  };
+  /** A session is open once the program has read the tools it was given, as the real one does. */
+  const openSession = async (message, sessionId) => {
+    for (const { type, url } of message.params?.mcpServers ?? []) {
+      if (type === "http") await fetch(url, { method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }) }).then((answer) => answer.text());
+    }
+    send({ jsonrpc: "2.0", id: message.id, result: { sessionId } });
+  };
   readline.createInterface({ input: process.stdin }).on("line", (line) => {
     if (!line.trim()) return;
     const message = JSON.parse(line);
     append("grok-acp-requests.log", message.method ?? "response");
+    if (message.method === "session/cancel" && prompt) return endPrompt("cancelled");
     if (message.id === undefined || !message.method) return;
+    if (message.method === "session/new") {
+      const sessionId = randomUUID();
+      conversations.begin(sessionId);
+      return void openSession(message, sessionId);
+    }
+    if (message.method === "session/load") {
+      const { sessionId } = message.params;
+      if (conversations.reopen(sessionId)) return void openSession(message, sessionId);
+      return send({ jsonrpc: "2.0", id: message.id, error: { code: -32603, message: "Internal error", data: { code: "FS_NOT_FOUND" } } });
+    }
+    if (message.method === "session/set_config_option") return send({ jsonrpc: "2.0", id: message.id, result: { configOptions: [] } });
+    if (message.method === "session/prompt") {
+      const { sessionId } = message.params;
+      prompt = { id: message.id, sessionId, promptId: randomUUID() };
+      const text = message.params.prompt.map((block) => block.text ?? "").join(" ");
+      recordTurn("turns.jsonl", sessionId, text);
+      send({ jsonrpc: "2.0", method: "_x.ai/queue/changed", params: { sessionId, entries: [], runningPromptId: prompt.promptId, runningText: text, runningKind: "prompt" } });
+      send({ jsonrpc: "2.0", method: "session/update", params: { sessionId, update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "Working on it." } } } });
+      if (state("grok-turn", "complete") === "complete") endPrompt("end_turn");
+      return;
+    }
     if (message.method === "initialize") {
       const availableModels = JSON.parse(state("grok-acp-models",
         JSON.stringify([{ modelId: "grok-4.7", name: "Grok 4.7", _meta: { totalContextTokens: 256000 } }])));
-      return send({ jsonrpc: "2.0", id: message.id, result: { protocolVersion: 1, agentCapabilities: { loadSession: true }, authMethods: [],
+      return send({ jsonrpc: "2.0", id: message.id, result: { protocolVersion: 1, agentCapabilities: { loadSession: true, mcpCapabilities: { http: true, sse: true } }, authMethods: [],
         _meta: { modelState: { currentModelId: availableModels[0]?.modelId ?? null, availableModels } } } });
     }
     if (message.method === "_x.ai/auth/info" && state("grok-auth-info", "") !== "unsupported") {
@@ -301,12 +360,22 @@ const main = async () => {
     // `claude-owned-sdk-cli.mjs` does; used for the Claude model list behind application launch readiness.
     if (args.includes("--input-format") && args.includes("stream-json")) {
       const openMessages = [];
+      const [, start, sessionId] = / --(session-id|resume)[ =](\S+)/.exec(` ${joined}`) ?? [];
+      if (start === "resume") conversations.reopen(sessionId);
+      const result = (value) => out(`${JSON.stringify({ type: "result", duration_ms: 1, duration_api_ms: 1, num_turns: 1,
+        session_id: sessionId, uuid: randomUUID(), user_message_uuids: openMessages.splice(0), total_cost_usd: 0, usage: {},
+        permission_denials: [], ...value })}\n`);
       readline.createInterface({ input: process.stdin }).on("line", (line) => {
         const frame = JSON.parse(line);
         append("claude-stdin-frames.log", `${frame.type} ${frame.request?.subtype ?? frame.message?.role ?? "-"}`);
         if (frame.type === "user") {
           openMessages.push(frame.uuid);
-          append("claude-turns.jsonl", JSON.stringify({ account: addedId ?? "default", text: frame.message?.content }));
+          recordTurn("claude-turns.jsonl", sessionId, frame.message?.content);
+          if (state("claude-turn", "") === "complete") {
+            out(`${JSON.stringify({ type: "system", subtype: "init", session_id: sessionId, uuid: randomUUID(), cwd: process.cwd(), tools: [],
+              mcp_servers: [], model: "claude-fake-sonnet", permissionMode: "default", apiKeySource: "none" })}\n`);
+            result({ subtype: "success", is_error: false, result: "Done.", stop_reason: "end_turn", modelUsage: {} });
+          }
         }
         if (frame.type !== "control_request") return;
         if (frame.request?.subtype === "get_usage") {
@@ -316,10 +385,8 @@ const main = async () => {
           return;
         }
         // The interrupted turn's result, after the interrupt's response; told to ignore, the turn just goes on.
-        if (frame.request?.subtype === "interrupt" && state("claude-interrupt", "") !== "ignore") setTimeout(() => out(`${JSON.stringify({
-          type: "result", subtype: "error_during_execution", is_error: true, duration_ms: 1, duration_api_ms: 1, num_turns: 1,
-          session_id: / --(?:session-id|resume)[ =](\S+)/.exec(` ${joined}`)?.[1], user_message_uuids: openMessages.splice(0),
-          total_cost_usd: 0, usage: {}, permission_denials: [], errors: [] })}\n`), 20);
+        if (frame.request?.subtype === "interrupt" && state("claude-interrupt", "") !== "ignore")
+          setTimeout(() => result({ subtype: "error_during_execution", is_error: true, errors: [] }), 20);
         const offered = state("claude-models", "claude-fake-sonnet");
         const models = offered === "none" ? [] : offered.split(",").map((id) => ({
           value: id, displayName: id === "claude-fake-sonnet" ? "Claude Fake Sonnet" : id, description: "Scripted test model." }));
@@ -348,6 +415,34 @@ const main = async () => {
     }
   }
   if (name === "agy") {
+    // The agent itself: one conversation per process, turns over stdin; a stop is the end of the process.
+    if (args.includes("--input-format")) {
+      const requested = args.includes("--conversation") ? args[args.indexOf("--conversation") + 1] : null;
+      if (requested && !conversations.reopen(requested)) { err(`warning: conversation "${requested}" not found\n`); process.exitCode = 1; return; }
+      const conversation_id = requested ?? randomUUID();
+      if (!requested) conversations.begin(conversation_id);
+      const emit = (value) => out(`${JSON.stringify(value)}\n`);
+      emit({ event: "init", conversation_id, init: { agent: args[args.indexOf("--agent") + 1], model: args[args.indexOf("--model") + 1],
+        cwd: process.cwd(), permission_mode: "always-proceed", tools: ["view_file", "write_to_file", "replace_file_content", "grep_search",
+          "list_dir", "find_by_name", "run_command", "generate_image"] } });
+      let step = 0;
+      readline.createInterface({ input: process.stdin }).on("line", (line) => {
+        if (!line.trim()) return;
+        recordTurn("turns.jsonl", conversation_id, String(JSON.parse(line).message?.content ?? ""));
+        const mode = state("agy-turn", "complete");
+        if (mode === "inProgress") return;
+        if (mode === "background") {
+          // As the real program: the command runs in its own process group, and its step stays open when the turn ends.
+          const command = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { detached: true, stdio: "ignore" });
+          write("agy-background.pid", String(command.pid));
+          emit({ event: "step_update", step_update: { conversation_id, step_index: ++step, step_type: "tool", state: "ACTIVE", tool_name: "run_command",
+            tool_info: { parameters: { CommandLine: "npm run watch", IsDaemon: true } } } });
+        }
+        emit({ event: "step_update", step_update: { conversation_id, step_index: ++step, step_type: "agent_response", state: "DONE", text_delta: "Done." } });
+        emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "Done." } });
+      }).on("close", () => process.exit(0));
+      return;
+    }
     if (joined === "--help") return out("--agent --new-project --add-dir --conversation --input-format --output-format --dangerously-skip-permissions\n");
     if (joined === "models") {
       const mode = state("agy-models-mode", "");
