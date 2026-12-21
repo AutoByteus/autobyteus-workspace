@@ -68,7 +68,8 @@ export async function accountFailureCase({ page, node, fakes, frontendUrl, gql, 
     await waitFor('new account reset', async () => (await reset(1).innerText()).includes(email + ' · Personal · Resets at'));
     const turns = (await fs.readFile(path.join(fakes.stateDir, 'turns.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
     assert(turns.length === 2 && turns[0].account !== 'default' && turns[1].account === 'default'
-      && turns[1].threadId === turns[0].threadId, 'Continue must stay on the thread but use Personal');
+      && turns[1].threadId !== turns[0].threadId && turns[1].text.includes('runtime hand-over'),
+      'Continue must go on in a new conversation of Personal, told to read the work journal');
     await shot('ARP-card-continued');
     await open();
     await added.getByTestId('account-remove').click();
