@@ -264,3 +264,10 @@
 - Requirements unchanged; no new approval. Classification `Large` / `High`. Route: `/architecture_reviewer`.
 - Review result: ARCH-REV-005, **Pass** (9.95) at 3afe4e053a; AR-009 and AR-010 resolved; AR-011 (Low) for implementation: `delegatedRunStatusOf` takes a plain `{status, backgroundTasksRunning}` input declared beside it, so `running/` never imports from `execution/task/`.
 - The reviewer's handoff to the implementation engineer failed: its run cannot resume ("Cannot change this thread's model provider from `openai` to `autobyteus_key_f86c68cca87d` on resume"). The build is held for the founder's word in any case (PM, 2026-12-21); how implementation continues (restore that run's provider, or a new implementation run) is his decision. Points for whoever implements: re-read the spec; Guidance For Implementation on step 4; AR-011; the two-Team and catalog-record units in step 5a.
+
+### SR-018: Evidence decision DEC-020 for AC-034 (2026-12-21)
+
+- Trigger: API/E2E's evidence decision request: none of the four tools is in the manager's definition at `autobyteus-agents` baa75f0, and no build step wrote it.
+- Decision: DEC-020 (a), a safe environment: the REQ-021 change on its own `autobyteus-agents` worktree branch, loaded only by the isolated instance. Not accepting the risk: the manager's behavior is not low risk.
+- Design: step 5d added for REQ-021; it was in Change Scope but no step built it. Requirements unchanged.
+- Route: Evidence Decision to `/api_e2e_engineer`. The branch is implementation work for approved REQ-021.
