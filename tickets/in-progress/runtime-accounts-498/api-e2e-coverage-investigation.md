@@ -60,3 +60,38 @@ API-05a: temporary Studio application probe (AC4–6, CR-012) uses native-applic
 
 ### DEC-010 only — source-reviewed IR-009, 9a8ea4c67a
 Solution Designer authorized early Grok recheck independent of SR-014, while API-05a/b remain on hold. Do not treat this as a new completed validation result. Reuse 10g2 adapter and freshly check the changed status strategy on both versions. 10g1: sandbox + OIDC and chat proxy bound to ephemeral loopback ports; use ordinary account actions, no adapter or user's credentials. Assert no unintended prompts before, between or after inputs, and surviving Default after Remove. No account actions outside disposable homes.
+
+## API-REV-002 plan — CRR-009, IR-010 reviewed (0db225ab6f)
+Same approved requirements, SR-014 / ARCH-REV-011 / CR-016. Base unchanged. Independent groups: agent-runs, application runtime and communication, conversation rendering/order, runtime-management and account status, Team/Org execution plus mobile shared failure card. Reuse unchanged package, UI and system checks; IMP-25/26 cover changed manager, ACP, build and transitive gates. No changed schema, data or native dependency.
+1. Same API-05a installed application first with 011, 010, 000, checking subscription events manually too. Reuse IMP-26's prepared dist and integration dependencies. No other validation until failing case resolved.
+2. API-05b extend to open subscription across Switch/back, sign-in revision, Continue, Remove, actual end, delayed restore with competing follow or Stop and application Team. Evaluate temporary case.sh and application-agent-conversation-switch E2E for adaptation; trial patch is not evidence. Add durable coverage for subscription across a real application input if missing.
+3. Recheck affected status/WS cases and never signed in on all four, plus first-history process round trips after deletion, phone MSP-83 cases on production bundle, and gates changed by any new tests. No real accounts.
+
+API-05b decision before edits: add durable application-account-moves.e2e.test.ts to runtime/runtime-management, using existing buildConfigurationProbePackage with a small observer backend wrapper (pattern of application-agent-conversation-switch). Existing app-switch test covers changing model, not account. Keep API-05a's NAT probe as independent reproduction. Extend agent-runtimes-fake-cli with opt-in resume signal and barrier or refusal; verify selected account, thread reuse, ordering, status, termination, Team-member input and subscription. No changes to application code or production dependencies.
+API-03h before edits (UC-002,004,007,011; AC-003–005,009,014–015): add durable runtime-account-history.e2e.test.ts, real HTTP / WS. Cold node with all programs signed out, then own sign-in and Add with the real terminal and stand-ins. For the 3 separate home layouts on macOS, make the scripted program read its own saved conversation from the actual configured path on every input, including first restore and after deleting Work; exercise process account and session id. Extend the existing scripted CLI only when selected; isolate protocol helpers in a fixture. Recheck all status callers of the shared stand-in.
+
+## API-REV-002 plan, resumed — CRR-010, IR-011 (source e3f06aca87, head 0fc70fe9e1)
+SR-015 and SR-016 replace what the plan above says about shared history, the same provider conversation and "finishes first". Base unchanged (4f85e08da4), Large / High. Requirements UC-003 to UC-007, UC-011; AC-004 to 006, 008, 009, 012, 014.
+
+**Independent group pick for `15e135ac89..35d8507f31`:** runtime-management, agent-runs, runtime-switch, codex-, claude-, grok-, acp- and antigravity-runtime, teams, orgs, collaboration, app-runtime, streaming, run-history, work-journal, restart-resume, others; settings for the page's notes. The handoff picks the same groups except restart-resume and settings: a conversation's account must survive a restart (it is a file), so that is a case here; the page is IMP-30 and IMP-31.
+
+**Reused:** IMP-27 (unit, integration), IMP-28 (66 e2e cases), IMP-29, IMP-30, IMP-31 (page probe with ARP-card) ran on this source. Own API-02, 03 (sign-in part), 04, 04b, 04r, 08 (sign-in part), 09m, 11, 12 (PTY): the delta does not touch the sign-in terminal, readings, row modes or the phone's card. Not reusable: API-05*, 09d, 10c/k/g after a Switch.
+
+**Existing tests:** `application-account-moves` was replaced by `application-account-switch` (Still Valid, its ten cases state SR-015's rules). `runtime-account-switch-agents` Still Valid, Codex and Claude only.
+
+| Case | UC / AC | Plan | Decision |
+|---|---|---|---|
+| API-05a | 004, 005 / 005, 006 | Installed application 011, 010, 000 on this code | Update the expected conversation: new after a change, same otherwise |
+| API-05b | 003–007 / 005, 006, 009 | `application-account-switch` run again by me, Agent and Team | Still Valid |
+| API-05c | 003–005, 007 / 004–006, 009, 014 | Grok and Antigravity agent: message, Switch while idle, message, second message, Switch back while working, message, Remove, message | Add Durable Coverage; the shared stand-in gains Grok sessions and Antigravity streams |
+| API-05d | 003–005 / 005, 006 | An Org's direct Agent and an Agent of its Team through a Switch and back | Add Durable Coverage |
+| API-05e | 004 / 005, 014 | Restart of a built server between Switch and message, there and back, and with no change | Add Durable Coverage (TESTING.md rule 10); runs on Linux too |
+| API-10c, k | 003–005 / 004–006, 012 | Real Codex and Claude on loopback: stop while the model answers, next message on the other account, does it read the journal file, second message | Temporary probe (DEC-004) |
+| API-10g1, g2 | same | Real Grok 1.x and 2.x behind the fence | Temporary probe (DEC-010) |
+| API-10a | — | Real Antigravity | Not Tested, DEC-004 |
+| API-12s | 003–005, 012 / 005, 006 | Linux container without network: clean install, built server, the account suites | Script around the durable suites |
+| API-03h | 011 / 015 | Sign in on a runtime that was never signed in, all four | Add Durable Coverage if IMP-28 lacks it |
+| API-06, 07 | all | Gates touched by new tests; fresh clone, because `autobyteus-web/generated` changed | TESTING.md |
+| API-09w | 003–005 / 005, 006 | Switch in the browser while an agent works, the page's note, the composer going on; IMP-31 showed the note with set answers only | Extend the Settings probe's account case |
+
+**Changes while testing.** AC-005 names all four runtimes for a single agent, a Team member and an application's agent. API-05b and API-05d had Codex only, so both suites were widened instead of trusting that the start path is shared. API-10* also compares a Switch during a running command with the person's own Stop, because AC-006 asks for a mark on what was interrupted. IMP-28 had no first sign-in for all four runtimes, so API-03h is durable.

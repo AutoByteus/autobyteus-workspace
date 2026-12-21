@@ -1,0 +1,61 @@
+API-10c, 10k, 10g1, 10g2 | API-REV-002 | source e3f06aca87 | bash tickets/in-progress/runtime-accounts-498/evidence/API-10-run.sh <codex|claude|grok2|grok1>
+Real vendor programs behind sandbox-exec: loopback only; the person's sign-ins, folders and keychain are not readable. Only the model's answers are scripted.
+2026-12-21, macOS arm64, Node 22.23.1. Invented accounts and words, disposable folders; no real sign-in or email.
+
+== codex: API-10c
+API-10 codex | Mon Dec 21 23:50:41 CET 2026 | Darwin arm64 v22.23.1 | 0fc70fe9e1 + working tests
+API-10 outside address: EPERM
+API-10 version codex-cli 0.179.0
+API-10 stopped while the model answered {"stopMs":198,"programGone":true,"modelConnectionsClosedByProgram":1}
+API-10 handed over {"newConversation":true,"journalReadByRealTool":true,"partialReplyInJournal":true}
+API-10 same account {"secondMessageContinues":true,"resumedAfterStop":true}
+API-10 stopped while a command ran {"commandStopMs":164,"programGone":true,"commandGone":true}
+API-10 the stopped work in the chat {"partialWordsKept":true,"openCallEndsLive":{"byThePerson":[],"bySwitch":[]},"reopenedAs":"TOOL_EXECUTION_INTERRUPTED","reason":"\"Tool execution interrupted.\""}
+API-10 frames with the account line ["SYSTEM_TASK_NOTIFICATION","SYSTEM_TASK_NOTIFICATION","TOOL_EXECUTION_SUCCEEDED","SYSTEM_TASK_NOTIFICATION"]
+API-10 switched back, removed, chat complete {"requests":11,"programs":["added","own","own","own","own","added","added","own","own"]}
+✓ account-real-498.e2e.test.ts > the real program through Switch, Switch back and Remove 4531ms
+Tests  1 passed (1)
+
+== claude: API-10k
+API-10 claude | Mon Dec 21 23:50:56 CET 2026 | Darwin arm64 v22.23.1 | 0fc70fe9e1 + working tests
+API-10 outside address: EPERM
+API-10 version 2.1.354 (Claude Code)
+API-10 stopped while the model answered {"stopMs":119,"programGone":true,"modelConnectionsClosedByProgram":1}
+API-10 handed over {"newConversation":true,"journalReadByRealTool":true,"partialReplyInJournal":true}
+API-10 same account {"secondMessageContinues":true,"resumedAfterStop":true}
+API-10 stopped while a command ran {"commandStopMs":173,"programGone":true,"commandGone":true}
+API-10 the stopped work in the chat {"partialWordsKept":true,"openCallEndsLive":{"byThePerson":["TOOL_EXECUTION_FAILED"],"bySwitch":["TOOL_EXECUTION_FAILED"]},"reopenedAs":"TOOL_EXECUTION_FAILED","reason":"\"The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user t"}
+API-10 frames with the account line ["SYSTEM_TASK_NOTIFICATION","SYSTEM_TASK_NOTIFICATION","TOOL_EXECUTION_SUCCEEDED","SYSTEM_TASK_NOTIFICATION"]
+API-10 switched back, removed, chat complete {"requests":11,"programs":["added","own","own","added","own"]}
+✓ account-real-498.e2e.test.ts > the real program through Switch, Switch back and Remove 4175ms
+Tests  1 passed (1)
+
+== grok2: API-10g2, approved adapter: sign-in and status are stand-ins, the agent's program is real
+API-10 grok2 | Mon Dec 21 23:51:11 CET 2026 | Darwin arm64 v22.23.1 | 0fc70fe9e1 + working tests
+API-10 outside address: EPERM
+API-10 version grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+API-10 stopped while the model answered {"stopMs":196,"programGone":true,"modelConnectionsClosedByProgram":null}
+API-10 handed over {"newConversation":true,"journalReadByRealTool":true,"partialReplyInJournal":false}
+API-10 same account {"secondMessageContinues":true,"resumedAfterStop":true}
+API-10 stopped while a command ran {"commandStopMs":199,"programGone":true,"commandGone":true}
+API-10 the stopped work in the chat {"partialWordsKept":false,"openCallEndsLive":{"byThePerson":["TOOL_EXECUTION_INTERRUPTED"],"bySwitch":["TOOL_EXECUTION_INTERRUPTED"]},"reopenedAs":"TOOL_EXECUTION_INTERRUPTED","reason":"\"Turn ended before the tool finished.\""}
+API-10 frames with the account line ["SYSTEM_TASK_NOTIFICATION","SYSTEM_TASK_NOTIFICATION","TOOL_EXECUTION_SUCCEEDED","SYSTEM_TASK_NOTIFICATION"]
+API-10 switched back, removed, chat complete {"requests":11,"programs":["added","own","own","added","own"]}
+✓ account-real-498.e2e.test.ts > real Grok 2.x through Switch, Switch back and Remove 24760ms
+Tests  1 passed (1)
+
+== grok1: API-10g1, no stand-in: sign-in on the page's terminal against a local OpenID server
+API-10 grok1 | Mon Dec 21 23:51:56 CET 2026 | Darwin arm64 v22.23.1 | 0fc70fe9e1 + working tests
+API-10 outside address: EPERM
+API-10 version grok 1.0.116 (d45bc0d81417)
+API-10 two synthetic sign-ins read back by the real program, no model request
+API-10 stopped while the model answered {"stopMs":332,"programGone":true,"modelConnectionsClosedByProgram":null}
+API-10 handed over {"newConversation":true,"journalReadByRealTool":true,"partialReplyInJournal":false}
+API-10 same account {"secondMessageContinues":true,"resumedAfterStop":true}
+API-10 stopped while a command ran {"commandStopMs":313,"programGone":true,"commandGone":true}
+API-10 the stopped work in the chat {"partialWordsKept":false,"openCallEndsLive":{"byThePerson":["TOOL_EXECUTION_INTERRUPTED"],"bySwitch":["TOOL_EXECUTION_INTERRUPTED"]},"reopenedAs":"TOOL_EXECUTION_INTERRUPTED","reason":"\"Turn ended before the tool finished.\""}
+API-10 frames with the account line ["SYSTEM_TASK_NOTIFICATION","SYSTEM_TASK_NOTIFICATION","TOOL_EXECUTION_SUCCEEDED","SYSTEM_TASK_NOTIFICATION"]
+API-10 switched back, removed, chat complete {"requests":11,"programs":["added","own","own","added","own"]}
+API-10 after Remove the own sign-in is still signed in {"modelPosts":22,"agentRequests":11}
+✓ account-real-498.e2e.test.ts > real Grok 1.x signs in twice and goes through Switch, Switch back and Remove 34424ms
+Tests  1 passed (1)

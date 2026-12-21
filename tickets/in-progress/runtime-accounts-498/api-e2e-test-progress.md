@@ -74,3 +74,50 @@ See api-e2e-execution-coverage-report.md and api-e2e-coverage-investigation.md
 | Mon Dec 21 19:02:40 CET 2026 | API-10g1 | Checkpoint |  | Both genuine login PTYs, two identities, agent/tool/history, Remove passed. Seven POSTs, not three. Classify additional requests and CLI metadata without logging payloads. |
 | Mon Dec 21 19:03:47 CET 2026 | API-10g1 | Checkpoint |  | Three agent requests; side requests in turns included current input and CLI context. Audit every model POST for actual input matching phase, no unknown prompt, no whoami; require only 3 requests with agent tools. |
 | Mon Dec 21 19:05:05 CET 2026 | API-10g1 | Completed | Pass | 9a8ea4c67a; 1.0.116, two actual PTY login commands and OIDC callbacks, added use, tool and answer, own follow-up and removal; seven POSTs within two turns only, no unexpected prompt |
+| Mon Dec 21 19:51:57 CET 2026 | API-05a | Started |  | CRR-009; recheck 011 then 010 and 000, lifecycle and streams |
+| Mon Dec 21 19:53:08 CET 2026 | API-05a | Completed | Pass | 011, 010, 000: ATTACHED on all inputs, 9/9 successful turns and no closure |
+| Mon Dec 21 19:53:08 CET 2026 | API-09m | Started |  | Production mobile bundle and shared failure/Continue surfaces, MSP-83 |
+| Mon Dec 21 19:54:17 CET 2026 | API-05b | Started |  | Real configuration probe installed with agent + Team and SDK subscription |
+| Mon Dec 21 19:55:53 CET 2026 | API-05b | Checkpoint |  | 5 passed incl real Team, Continue, held CLI resume during Stop and late subscribe. Add two restore failures and reopen. |
+| Mon Dec 21 19:57:06 CET 2026 | API-09m | Completed | Pass | All 6 phone cases; zero unexpected browser errors, all child servers stopped |
+| Mon Dec 21 19:57:06 CET 2026 | API-05b | Completed | Pass | 7 installed-application cases: Agent and Team, Continue, Remove, re-login, competing Stop/subscription and 2 failed restores + reopen |
+| Mon Dec 21 19:57:06 CET 2026 | API-03h | Started |  | Cold sign-in matrix, real process calls and first store across Switch and Remove |
+| 2026-12-21 19:57 CET | API-REV-002 | Paused | | Solution Designer relayed founder's stop for SR-015. All API/E2E sessions had already exited; no test or temporary server left running. No new checks. No real account actions; DEC-009 waits. |
+| 2026-12-21 19:57 CET | API-05a,05b,09m | Checkpoint | | IR-010: 011/010/000 all ATTACHED with 3 complete event pairs each; application-account-moves 7/7 incl Team, Continue, Stop and subscription during resume, Remove and reopen (fixture and suite already committed 15e135ac89). Production phone MSP-83-1…6 passed. Evidence API-05a-fixed.txt, API-05b-app.txt, API-09m-phone.txt and PNG and reports remain uncommitted in worktree. Independent DEC-010 evidence at f762d9aa61. No new completed verdict. |
+| 2026-12-21 19:57 CET | API-03h | Paused | | Planning only; no new history suite created or run. On reviewed SR-015 replace old shared-store, same-provider-thread and resume-barrier expectations with fresh sessions and work-journal handover. Reassess reuse for login, identity, Add/Remove, event delivery and binding lifecycle; changed test gates not yet run. |
+| Mon Dec 21 23:24:02 CET 2026 | API-REV-002 | Started |  | CRR-010; hold over. Plan written, no check run yet on IR-011 |
+| Mon Dec 21 23:24:52 CET 2026 | API-05b | Completed | Pass | 0fc70fe9e1, 10/10 in application-account-switch, Agent and Team |
+| Mon Dec 21 23:24:52 CET 2026 | API-05a | Started |  | installed application, new expectations |
+| Mon Dec 21 23:27:00 CET 2026 | API-05a | Completed | Pass | 0fc70fe9e1: 011, 010, 000 all ATTACHED, 3 event pairs each; new conversation with hand-over only after a change |
+| Mon Dec 21 23:28:27 CET 2026 | API-05c | Started |  | Grok, Antigravity, Codex and Claude stand-ins through Switch, back, Remove |
+| Mon Dec 21 23:30:24 CET 2026 | API-05c | Completed | Pass | 5/5: codex, claude, grok, agy through Switch, Switch back while working, Remove, stop and reopen; agy background command ends with the agent. Grok's 3 s per start is the existing model-announcement wait |
+| Mon Dec 21 23:30:25 CET 2026 | API-05d | Started |  | Org: direct Agent and Team Agent |
+| Mon Dec 21 23:30:53 CET 2026 | API-05d | Completed | Pass | Org stays open; direct Agent and Team Agent stopped, handed over, there and back; untouched lead starts plainly |
+| Mon Dec 21 23:32:14 CET 2026 | API-02r | Started | - | Rerun of every server suite that uses the changed stand-in or helper |
+| Mon Dec 21 23:33:53 CET 2026 | API-10c | Started | - | Real Codex, fenced, whole Switch journey on this code |
+| Mon Dec 21 23:34:49 CET 2026 | API-10k | Started | - | Real Claude, fenced, whole Switch journey on this code |
+| Mon Dec 21 23:35:25 CET 2026 | API-10c | Completed | Pass | codex-cli 0.179.0: stopped at interrupt (190 ms) and during its own command (160 ms), journal read by its own tool, same conversation on the same account, Remove |
+| Mon Dec 21 23:35:25 CET 2026 | API-10k | Completed | Pass | Claude Code 2.1.354: same journey, 93 ms and 169 ms |
+| Mon Dec 21 23:35:25 CET 2026 | API-10g2 | Started | - | Real Grok 2.x, adapter, fenced, Switch journey |
+| Mon Dec 21 23:36:24 CET 2026 | API-10g2 | Completed | Pass | Grok 2.0.25: 226 ms and 197 ms; journal read by its own Read tool |
+| Mon Dec 21 23:36:25 CET 2026 | API-10g1 | Started | - | Real Grok 1.x end to end, fenced, Switch journey |
+| Mon Dec 21 23:37:45 CET 2026 | API-10g1 | Completed | Pass | Grok 1.0.116: product sign-in twice on a local OpenID server, 329 ms and 305 ms, journal read by read_file, Remove leaves the own sign-in |
+| Mon Dec 21 23:40:46 CET 2026 | API-02r | Completed | Pass | 18 files, 147 passed, 31 gated skipped, 0 failed; log n02r |
+| Mon Dec 21 23:40:46 CET 2026 | API-03h | Started | - | AC-015 first sign-in for four runtimes |
+| Mon Dec 21 23:41:04 CET 2026 | API-05e | Started | - | Built server restarted between Switch and message, there and back, four runtimes |
+| Mon Dec 21 23:41:58 CET 2026 | API-03h | Completed | Pass | 4/4: never signed in, ended, signed in as somebody else |
+| Mon Dec 21 23:42:41 CET 2026 | API-05e | Completed | Pass | built server restarted 3 times: there and back, codex claude grok agy, one hand-over per change, same conversation otherwise |
+| Mon Dec 21 23:45:52 CET 2026 | API-09w | Started | - | Settings page probe with a Switch while an agent works, then the chat composer |
+| Mon Dec 21 23:53:01 CET 2026 | API-10g1 | Checkpoint | - | Rerun with Stop compared |
+| Mon Dec 21 23:53:01 CET 2026 | API-09w | Completed | Pass | 14 passed, ARP-08 n/a on macOS; Switch while working and the composer, real node |
+| Mon Dec 21 23:53:01 CET 2026 | API-06 | Started | - | Gates for the changed tests |
+| Tue Dec 22 00:00:10 CET 2026 | API-06 | Completed | Pass | all 10 gates; baselines 773 and 85 unchanged; 0 new reciprocal pairs |
+| Tue Dec 22 00:00:19 CET 2026 | API-07 | Started | - | Fresh clone of the test commit, frozen install, mac arm64 release build |
+| Tue Dec 22 00:02:33 CET 2026 | API-05d | Started | - | Org's Agent and Team's Agent, now for all four runtimes |
+| Tue Dec 22 00:02:49 CET 2026 | API-05b | Started | - | Application's Agent and Team, now for all four runtimes, chosen in the application's setup |
+| Tue Dec 22 00:07:59 CET 2026 | API-05d | Completed | Pass | 4/4 runtimes |
+| Tue Dec 22 00:07:59 CET 2026 | API-05b | Completed | Pass | 16/16: Codex 10, Claude, Grok, agy each as Agent and Team |
+| Tue Dec 22 00:07:59 CET 2026 | API-07 | Completed | Pass | clone of 0edbcd79ee, frozen install, unsigned DMG and zip, terminal and Prisma checks, spawn probe |
+| Tue Dec 22 00:09:22 CET 2026 | API-12s | Started | - | Linux container, clean copy of the commit, suites without network |
+| Tue Dec 22 00:14:22 CET 2026 | API-12s | Completed | Pass | 33 passed, 1 macOS-only skipped; Ubuntu 24.04 arm64, no network, commit 4e76a2be57 |
+| Tue Dec 22 00:16:15 CET 2026 | API-REV-002 | Completed | Pass | 96.4%; report, revision record and evidence written; next: Code Review of the test changes |

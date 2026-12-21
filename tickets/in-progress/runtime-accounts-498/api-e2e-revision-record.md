@@ -4,6 +4,7 @@
 | ID | Trigger | Upstream | Prior | Result |
 |---|---|---|---|---|
 | API-REV-001 | Code Reviewer, code-review-report.md CRR-006 round 6 | SR-009–012, ARCH-REV-007–009, IR-006–008 | N/A | Fail, 79.1% |
+| API-REV-002 | Code Reviewer, code-review-report.md CRR-010 | SR-013–016, IR-009–011, CRR-007–010 | Fail, 79.1% | Pass, 96.4% |
 
 ### API-REV-001 — Switch ends the application's binding
 
@@ -12,3 +13,21 @@
 - Prior failure resolution: None. See api-e2e-coverage-investigation.md for planned deltas and api-e2e-test-progress.md for execution.
 - Current result Fail (79.1%, prior N/A). API-05a, UC-004, AC-005: BINDING_ENDED on accepted input; next command 500. Preliminary Design Impact, Solution Designer if confirmed by focused Code Review. First rerun: API-05a with 011, 010 and 000, checking subscription and status, not just thread ID.
 - Remaining: pending reviewed Grok SR-013 / DEC-010, lifecycle rework, AC-014/015, production phone. DEC-004 agy tool/reply unverified. No live credentials. DEC-009 and ASM-001–003 still open. No release.
+
+### API-REV-002 — Switch stops the agents, and each goes on from its work journal
+
+- Trigger: CRR-010, source `e3f06aca87` (IR-011). API/E2E was on hold from CRR-009 (SR-015). IR-010's results from before the hold are kept only where that code did not change.
+- Why: SR-015 and SR-016 replaced what API-REV-001 tested after a Switch: shared history, the same provider conversation and "finishes first".
+- Durable tests (commits `0edbcd79ee`, `4e76a2be57`): four suites added (every runtime, an Org's agents, a restart, the first sign-in); the application suite covers four runtimes; the Settings probe switches while an agent works; the stand-in keeps Grok and Antigravity conversations by account. No removal.
+- Cases: 05a and 05b run again with the new expectations; 05c, 05d, 05e, 03h, 09w, 12s new; 10c, 10k, 10g1, 10g2 rewritten as one journey with the real programs; 02r repeats 02, 03, 04 and 11; 06 and 07 again.
+- New ways of testing: `API-10-run.sh` puts all real programs behind one fence. Linux is a clean install and build of the commit, then the suites without network.
+
+#### Prior failure resolution
+
+| Prior case | Classification then | Now | Proved by |
+|---|---|---|---|
+| API-05a: the application's binding ended at the first message after a Switch | Design Impact | Resolved by SR-014 and IR-010, kept by IR-011 | 05a (011, 010, 000), 05b (16 cases) |
+
+- Updated: the investigation's resumed plan, the whole report, the progress log, `follow-ups.md` (FU-009).
+- Result: **Pass, 96.4%** (before: Fail, 79.1%). No open failure.
+- Remaining: the user's check on real accounts (DEC-009, ASM-001); the real Antigravity program (DEC-004, accepted risk); Windows, Intel and signing in the pipeline.
