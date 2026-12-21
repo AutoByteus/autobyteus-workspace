@@ -32,3 +32,6 @@ An approved-ready UI/UX spec and a runnable reference of the Account choice and 
 Approved by the Solution Designer for the founder, 2026-12-21, no corrections. Merged in the design repository at f367a71c. Spec: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`. Take only what that spec describes; the reference also holds unshipped parts of 498.
 
 Wording correction by the founder, 2026-12-21 ("This is nice, much better now … remove the instead"): the action reads **Use API key** / **Use sign-in**. Sent to the Product Team; this wording wins over f367a71c.
+Merged at afb8ba22 (design repository, `personal`).
+
+Second correction by the founder, 2026-12-21: on a key, the status line reads "OpenAI API key: Work" with "Billed to API" to its right on the same row; the second row "Usage is billed to this key." goes; "API key" also in "No OpenAI API key in use" and in the confirmation. Sent to the Product Team (`product_ui_ux_designer_eef18e91709d427096b706a9404c5701`). This wins over afb8ba22 until the corrected design is merged.
