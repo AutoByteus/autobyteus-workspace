@@ -7,7 +7,7 @@
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- **task_size: Small.** One new test helper (27 lines), one `vi.mock` block in each of three e2e suites, a 5-line wait in one suite's tick helper, and that suite's own vault lifecycle (+11): 4 files, +58.
+- **task_size: Small.** One new test helper (27 lines), one `vi.mock` block in each of three e2e suites, a 5-line wait in one suite's tick helper, and that suite's own vault lifecycle (+12): 4 files, +59.
 - **architectural_risk: Low.** Test setup only. No production, assertion or rule-file change.
 - **Route:** Small/Low matches the direct rule. The user requires the Architecture Reviewer first, then code review.
 
@@ -159,7 +159,7 @@ The first import line is as long as the file's other `src` imports, and so is ov
 | Pin only: 12/12 and 7/7 pass with only 127.0.0.1; the runtime suite's API-22 fails 3 of 6 | E9, E17 |
 | Cause of API-22: a tick fires a running version read's 10 s limit | E18 |
 | Pin and tick wait: the runtime suite passes 6 of 6 at load 3.2–7.8 | E19 |
-| Facts flipped to an image node: base counts again | E10, E19 |
+| Facts flipped to an image node: base counts again for the two update-notifications suites; outside hosts reached again for personal-settings | E10, E19 |
 | Typecheck at baseline; no unused findings | E11, E19 |
 | Image defaults covered at unit level | E12 |
 | No other suite runs the update pass's ticks; the other policy mocks are recorded | E13, E16 |
@@ -168,7 +168,7 @@ The first import line is as long as the file's other `src` imports, and so is ov
 
 ## Guidance For Implementation
 
-- Apply `evidence/SD-15-fix.diff` (`git apply`) and then replace the helper's two example lines as above (SR-004), or type it all as above. Then apply `evidence/SD-19-vault-fix.diff` (SR-005). Check with `git diff --stat` against the integrated base: 4 files, +58.
+- Apply `evidence/SD-15-fix.diff` (`git apply`) and then replace the helper's two example lines as above (SR-004), or type it all as above. Then apply `evidence/SD-19-vault-fix.diff` (SR-005). Check with `git diff --stat` against the integrated base: 4 files, +59.
 - Checks (server package, `PATH=/tmp/pnpmbin:$PATH`; the worktree is installed and prepared). Run one suite at a time:
   - `pnpm exec vitest run tests/e2e/update-notifications/update-notifications-live.e2e.test.ts --no-watch`
   - the same for `tests/e2e/personal-settings/package-personal-settings.e2e.test.ts`
@@ -176,6 +176,6 @@ The first import line is as long as the file's other `src` imports, and so is ov
   - `pnpm typecheck`
   - `pnpm exec vitest run tests/architecture/others/tracked-imports.test.ts --no-watch` (a new file must not quote an import that resolves outside the repository's tracked files)
 - For AC-003, the host recorder is in evidence/SD-11-network-hosts.txt. Save it outside the repository and run with `R149_NET_LOG=<file> NODE_OPTIONS="--import <recorder>"`.
-- For AC-004, flip the helper's facts to `{ mode: "node", temporary: false }`, run the three suites, then restore the helper and check it with `git diff`.
+- For AC-004, flip the helper's facts to `{ mode: "node", temporary: false }`, run the three suites, then restore the helper and check it with `git diff`. Run `package-personal-settings` with the host recorder: its failure count depends on npm time-outs (SR-006), so the check is the outside hosts it reaches.
 - Never `git stash -u` here: it stashes the SDK `dist/` folders that the suites need.
 - No release, publish, version or tag. Never commit `dist/`. Do not touch `codex/user-file-stale-etag` or any running node.
