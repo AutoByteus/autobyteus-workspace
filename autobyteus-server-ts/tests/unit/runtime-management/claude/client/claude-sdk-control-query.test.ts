@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../../helpers/runtime-account-fixtures.js";
 import { describe, expect, it, vi } from "vitest";
 import { withClaudeControlQuery } from "../../../../../src/runtime-management/claude/client/claude-sdk-control-query.js";
 import { ClaudeSdkClient } from "../../../../../src/runtime-management/claude/client/claude-sdk-client.js";
@@ -66,11 +67,11 @@ describe("ClaudeSdkClient.listModels with a deadline (CR-002)", () => {
     const sdk = fakeSdk({ supportedModels: () => new Promise(() => undefined) });
     const client = new ClaudeSdkClient();
     client.setCachedModuleForTesting({ query: sdk.queryFn });
-    await expect(client.listModels({ deadline: createReadDeadline(80) })).rejects.toBeInstanceOf(DeadlineExceededError);
+    await expect(client.listModels({ account: defaultAccount, deadline: createReadDeadline(80) })).rejects.toBeInstanceOf(DeadlineExceededError);
     const failing = fakeSdk({ supportedModels: async () => { throw new Error("cli exited"); } });
     client.setCachedModuleForTesting({ query: failing.queryFn });
-    await expect(client.listModels({ deadline: createReadDeadline(5_000) })).resolves.toEqual([]);
-    await expect(client.listModels()).resolves.toEqual([]);
+    await expect(client.listModels({ account: defaultAccount, deadline: createReadDeadline(5_000) })).resolves.toEqual([]);
+    await expect(client.listModels({ account: defaultAccount })).resolves.toEqual([]);
   });
 });
 
@@ -80,7 +81,7 @@ describe("ClaudeSdkClient.readUsage", () => {
     const sdk = fakeSdk({ usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET: usage });
     const client = new ClaudeSdkClient();
     client.setCachedModuleForTesting({ query: sdk.queryFn });
-    await expect(client.readUsage({ deadline: createReadDeadline(5_000) }))
+    await expect(client.readUsage({ account: defaultAccount, deadline: createReadDeadline(5_000) }))
       .resolves.toEqual({ rate_limits_available: false, rate_limits: null });
     expect(usage).toHaveBeenCalledWith({ skipBehaviors: true });
     expect(typeof sdk.calls[0]!.prompt).not.toBe("string");
@@ -91,7 +92,7 @@ describe("ClaudeSdkClient.readUsage", () => {
     const sdk = fakeSdk({});
     const client = new ClaudeSdkClient();
     client.setCachedModuleForTesting({ query: sdk.queryFn });
-    await expect(client.readUsage({ deadline: createReadDeadline(5_000) })).rejects.toThrow("usage request is unavailable");
+    await expect(client.readUsage({ account: defaultAccount, deadline: createReadDeadline(5_000) })).rejects.toThrow("usage request is unavailable");
     expect(sdk.close).toHaveBeenCalledOnce();
   });
 });

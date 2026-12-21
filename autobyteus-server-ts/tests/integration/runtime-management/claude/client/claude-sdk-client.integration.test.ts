@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -44,7 +45,7 @@ const createWorkspace = async (label: string): Promise<string> =>
 const createSessionBinding = () => ({ kind: "create" as const, sessionId: randomUUID() });
 
 const resolveHaikuModelIdentifier = async (client: ClaudeSdkClient): Promise<string> => {
-  const models = await client.listModels();
+  const models = await client.listModels({ account: defaultAccount });
   expect(models.length).toBeGreaterThan(0);
   expect(
     models.some(
@@ -167,7 +168,7 @@ describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming 
       const secondToken = `CLAUDE_SDK_CLIENT_LIVE_B_${Date.now()}`;
       const binding = createSessionBinding();
 
-      const live = await open(client, {
+      const live = await open(client, { account: defaultAccount,
         systemPrompt: "",
         sessionBinding: binding,
         model: modelIdentifier,
@@ -213,7 +214,7 @@ describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming 
         "utf-8",
       );
 
-      const live = await open(client, {
+      const live = await open(client, { account: defaultAccount,
         systemPrompt: "",
         sessionBinding: createSessionBinding(),
         model: modelIdentifier,
@@ -243,7 +244,7 @@ describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming 
       const codeword = `PAPAYA${Date.now()}`;
       const binding = createSessionBinding();
 
-      const first = await open(client, {
+      const first = await open(client, { account: defaultAccount,
         systemPrompt: "",
         sessionBinding: binding,
         model: modelIdentifier,
@@ -254,7 +255,7 @@ describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming 
       await first.nextResult();
       first.close();
 
-      const resumed = await open(client, {
+      const resumed = await open(client, { account: defaultAccount,
         systemPrompt: "",
         sessionBinding: { kind: "resume", sessionId: binding.sessionId },
         model: modelIdentifier,
@@ -293,7 +294,7 @@ describeCancelQueued("Claude CLI Stop contract (interrupt with cancelQueued)", (
       vi.stubEnv("AUTOBYTEUS_CLAUDE_AUTH", "api-key");
       const workspaceRoot = await createWorkspace("claude-cancel-queued");
       const client = new ClaudeSdkClient();
-      const live = await openLiveSession(client, {
+      const live = await openLiveSession(client, { account: defaultAccount,
         systemPrompt: "",
         sessionBinding: createSessionBinding(),
         model: "haiku",

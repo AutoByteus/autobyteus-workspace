@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -174,10 +175,10 @@ describe("dsh on the Agent Runtimes page and in availability (DS-006)", () => {
     });
     expect(strategy.signInArgv).toBeUndefined();
     expect(strategy.updateArgv("dsh")).toEqual(["npm", "install", "-g", "@deepseek-ai/dsh@latest"]);
-    expect(await strategy.readSignIn("dsh", "/tmp")).toEqual({
+    expect(await strategy.readSignIn("dsh", "/tmp", { account: defaultAccount })).toEqual({
       state: "signedOut", detail: "DeepSeek Harness needs the AutoByteus credential proxy, which this host does not run.",
     });
-    expect(await strategy.readUsageLimits("dsh", "/tmp", { deadline: { endsAt: Date.now() + 1000 } })).toEqual({ state: "not_reported" });
+    expect(await strategy.readUsageLimits("dsh", "/tmp", { account: defaultAccount, deadline: { endsAt: Date.now() + 1000 } })).toEqual({ state: "not_reported" });
   });
 
   it("is unavailable with the reason in a process without the credential proxy", async () => {

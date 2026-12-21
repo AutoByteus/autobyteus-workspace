@@ -382,7 +382,6 @@ export class RootTeamRun {
     });
   }
 
-  /** autobyteus-646 R-1: one member switches runtime in this run's gate; the other members keep running. */
   endAgentIfQuiet(id: string) {
     return this.materializationGate.run(async () => { this.assertAdmitting(); return this.memberSwitch.endAgentIfQuiet(id); });
   }
@@ -534,10 +533,8 @@ export class RootTeamRun {
     this.assertRootCorrelation();
   }
 
-  private assertRootCorrelation(): void {
-    if (
-      this.options.rootRun.teamRunId !== this.tree.rootTeam.teamRunId ||
-      this.options.messages.rootTeamRunId !== this.tree.rootTeam.teamRunId
-    ) throw new Error("RootTeamRun subject identities do not agree.");
+  private assertRootCorrelation(id = this.tree.rootTeam.teamRunId): void {
+    if (this.options.rootRun.teamRunId !== id || this.options.messages.rootTeamRunId !== id)
+      throw new Error("RootTeamRun subject identities do not agree.");
   }
 }

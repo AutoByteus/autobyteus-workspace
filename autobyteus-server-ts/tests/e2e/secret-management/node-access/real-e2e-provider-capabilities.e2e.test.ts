@@ -226,7 +226,7 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
         try {
           const opened = await safeExternalOperation(scenarioId, () => execution.createApiKeyClaudeClient());
           relay = opened;
-          session = await safeExternalOperation(scenarioId, () => opened.client.beginStreamingSession({ resolveOptions: () => ({
+          session = await safeExternalOperation(scenarioId, () => opened.client.beginStreamingSession({ resolveOptions: () => ({ account: null,
             systemPrompt: '',
             sessionBinding: { kind: 'create', sessionId: randomUUID() },
             model: scenario.model!,

@@ -406,7 +406,7 @@ const createClaudeWebSocketHarnessWithSdkClient = async (input: {
   const agentRunService = {
     getAgentRun: (runId: string) => (runId === input.runId ? agentRun : null),
     resolveAgentRun: async (runId: string) => (runId === input.runId ? agentRun : null),
-    resolveCommandReadyAgentRun: async (runId: string) => {
+    resolveInputReadyAgentRun: async (runId: string) => {
       if (runId !== input.runId) throw new Error(`Unknown run '${runId}'.`);
       return agentRun;
     },

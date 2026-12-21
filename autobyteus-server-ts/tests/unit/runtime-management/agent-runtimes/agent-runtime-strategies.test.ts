@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -136,15 +137,15 @@ describe("Codex sign-in (account/read, the rule application readiness has always
     [{ account: null, requiresOpenaiAuth: true }, { state: "signedOut", detail: "no logged-in account." }],
   ])("maps %o", async (answer, expected) => {
     const { strategy, beginAcquire, request, release } = codexWith(async () => answer);
-    await expect(strategy.readSignIn("codex", "/home/user")).resolves.toEqual(expected);
-    expect(beginAcquire).toHaveBeenCalledExactlyOnceWith("/home/user");
+    await expect(strategy.readSignIn("codex", "/home/user", { account: defaultAccount })).resolves.toEqual(expected);
+    expect(beginAcquire).toHaveBeenCalledExactlyOnceWith("/home/user", defaultAccount);
     expect(request).toHaveBeenCalledExactlyOnceWith("account/read", { refreshToken: false });
     expect(release).toHaveBeenCalledOnce();
   });
 
   it("reports a protocol failure as unknown and still releases the client", async () => {
     const { strategy, release } = codexWith(async () => { throw new Error("app-server exited"); });
-    await expect(strategy.readSignIn("codex", "/w")).resolves.toEqual({ state: "unknown", detail: "app-server exited" });
+    await expect(strategy.readSignIn("codex", "/w", { account: defaultAccount })).resolves.toEqual({ state: "unknown", detail: "app-server exited" });
     expect(release).toHaveBeenCalledOnce();
   });
 
@@ -178,7 +179,7 @@ describe("Claude sign-in (claude auth status --json)", () => {
   ])("%s", async (mode, expected) => {
     useFake("CLAUDE_CODE_EXECUTABLE_PATH", mode, "2.1.302 (Claude Code)");
     const claude = createClaudeAgentRuntimeStrategy();
-    await expect(claude.readSignIn(fakeCli, "/w")).resolves.toEqual(expected);
+    await expect(claude.readSignIn(fakeCli, "/w", { account: defaultAccount })).resolves.toEqual(expected);
   });
 
   it("reads the newest version from the user's update channel (latest by default)", async () => {
@@ -205,7 +206,7 @@ describe("Grok (grok models, grok update --check --json)", () => {
     ["grok-fail", { state: "unknown", detail: "grok models exited with 2." }],
   ])("sign-in %s", async (mode, expected) => {
     useFake("GROK_BUILD_COMMAND", mode);
-    await expect(createGrokAgentRuntimeStrategy().readSignIn(fakeCli, "/w")).resolves.toEqual(expected);
+    await expect(createGrokAgentRuntimeStrategy().readSignIn(fakeCli, "/w", { account: defaultAccount })).resolves.toEqual(expected);
   });
 
   it("reports stable and the newer unified version without changing the Grok update", async () => {
@@ -301,11 +302,11 @@ else if (arg === 'models') {
     expect(strategy.resolveExecutable()).toBe(agy);
 
     vi.stubEnv("FAKE_RUNTIME_MODE", "signed-in");
-    await expect(strategy.readSignIn(agy, "/w")).resolves.toEqual({ state: "signedIn" });
+    await expect(strategy.readSignIn(agy, "/w", { account: defaultAccount })).resolves.toEqual({ state: "signedIn" });
     vi.stubEnv("FAKE_RUNTIME_MODE", "signed-out");
-    await expect(strategy.readSignIn(agy, "/w")).resolves.toMatchObject({ state: "signedOut" });
+    await expect(strategy.readSignIn(agy, "/w", { account: defaultAccount })).resolves.toMatchObject({ state: "signedOut" });
     vi.stubEnv("FAKE_RUNTIME_MODE", "network");
-    await expect(strategy.readSignIn(agy, "/w")).resolves.toMatchObject({ state: "unknown" });
+    await expect(strategy.readSignIn(agy, "/w", { account: defaultAccount })).resolves.toMatchObject({ state: "unknown" });
 
     const fetchMock = stubFetch(JSON.stringify({ version: "1.4.3", url: "https://example.invalid/cli.tar.gz" }));
     if (antigravityManifestUrl(process.platform, process.arch)) {
@@ -326,10 +327,10 @@ describe("usage limits (readUsageLimits, 0 tokens, within the step deadline)", (
     const release = vi.fn(async () => undefined);
     const beginAcquire = vi.fn(() => ({ acquire: async () => ({ request }), release }));
     const codex = createCodexAgentRuntimeStrategy({ codexClientManager: { beginAcquire } as never });
-    await expect(codex.readUsageLimits("codex", "/home/user", { deadline: createReadDeadline(5_000) })).resolves.toMatchObject({
+    await expect(codex.readUsageLimits("codex", "/home/user", { account: defaultAccount, deadline: createReadDeadline(5_000) })).resolves.toMatchObject({
       state: "read", limits: [{ name: "Weekly", remainingPercent: 0, exhausted: true }],
     });
-    expect(beginAcquire).toHaveBeenCalledExactlyOnceWith("/home/user");
+    expect(beginAcquire).toHaveBeenCalledExactlyOnceWith("/home/user", defaultAccount);
     expect(request).toHaveBeenCalledExactlyOnceWith("account/rateLimits/read", {});
     expect(release).toHaveBeenCalledOnce();
   });
@@ -340,9 +341,9 @@ describe("usage limits (readUsageLimits, 0 tokens, within the step deadline)", (
     const beginAcquire = vi.fn(() => ({ acquire: async () => ({ request }), release }));
     const codex = createCodexAgentRuntimeStrategy({ codexClientManager: { beginAcquire } as never });
     const startedAt = Date.now();
-    await expect(codex.readUsageLimits("codex", "/home/user", { deadline: createReadDeadline(150) }))
+    await expect(codex.readUsageLimits("codex", "/home/user", { account: defaultAccount, deadline: createReadDeadline(150) }))
       .rejects.toBeInstanceOf(DeadlineExceededError);
-    await expect(codex.readSignIn("codex", "/home/user", { deadline: createReadDeadline(150) }))
+    await expect(codex.readSignIn("codex", "/home/user", { account: defaultAccount, deadline: createReadDeadline(150) }))
       .resolves.toMatchObject({ state: "unknown" });
     expect(Date.now() - startedAt).toBeLessThan(2_000);
     expect(release).toHaveBeenCalledTimes(2);
@@ -352,28 +353,28 @@ describe("usage limits (readUsageLimits, 0 tokens, within the step deadline)", (
     const answer = await usageFixture("claude-get-usage.json");
     const readUsage = vi.fn(async () => answer);
     const deadline = createReadDeadline(5_000);
-    await expect(createClaudeAgentRuntimeStrategy({ claudeSdkClient: { readUsage } }).readUsageLimits("claude", "/w", { deadline }))
+    await expect(createClaudeAgentRuntimeStrategy({ claudeSdkClient: { readUsage } }).readUsageLimits("claude", "/w", { account: defaultAccount, deadline }))
       .resolves.toMatchObject({ state: "read", limits: [{ name: "5-hour", remainingPercent: 13 }, { name: "Weekly" }, { name: "Weekly · Fable" }] });
-    expect(readUsage).toHaveBeenCalledExactlyOnceWith({ deadline });
+    expect(readUsage).toHaveBeenCalledExactlyOnceWith({ deadline, account: defaultAccount });
     const failing = createClaudeAgentRuntimeStrategy({ claudeSdkClient: { readUsage: async () => { throw new Error("CLAUDE_RUNTIME_API_KEY_UNAVAILABLE sk-ant"); } } });
-    await expect(failing.readUsageLimits("claude", "/w", { deadline })).rejects.toThrow("CLAUDE_RUNTIME_API_KEY_UNAVAILABLE");
+    await expect(failing.readUsageLimits("claude", "/w", { account: defaultAccount, deadline })).rejects.toThrow("CLAUDE_RUNTIME_API_KEY_UNAVAILABLE");
   });
 
   it("Antigravity: agy -p /usage --output-format json; a failed command throws, a hanging one throws the step's time-out", async () => {
     vi.stubEnv("FAKE_USAGE_FILE", path.join(USAGE_FIXTURES, "antigravity-usage.json"));
     vi.stubEnv("FAKE_RUNTIME_MODE", "");
     const agy = createAntigravityAgentRuntimeStrategy();
-    await expect(agy.readUsageLimits(fakeCli, "/w", { deadline: createReadDeadline(10_000) })).resolves.toMatchObject({
+    await expect(agy.readUsageLimits(fakeCli, "/w", { account: defaultAccount, deadline: createReadDeadline(10_000) })).resolves.toMatchObject({
       state: "read", limits: [{ name: "Gemini Models · weekly" }, { name: "Gemini Models · 5-hour" },
         { name: "Claude and GPT models · weekly", exhausted: true }, { name: "Gemini 4 Argon · weekly" }],
     });
     vi.stubEnv("FAKE_RUNTIME_MODE", "usage-signed-out");
-    const failed = await agy.readUsageLimits(fakeCli, "/w", { deadline: createReadDeadline(10_000) }).catch((error: unknown) => error);
+    const failed = await agy.readUsageLimits(fakeCli, "/w", { account: defaultAccount, deadline: createReadDeadline(10_000) }).catch((error: unknown) => error);
     expect(failed).toBeInstanceOf(Error);
     expect(timedOutFailure(failed)).toBe(false);
     vi.stubEnv("FAKE_RUNTIME_MODE", "usage-hang");
     const startedAt = Date.now();
-    await expect(agy.readUsageLimits(fakeCli, "/w", { deadline: createReadDeadline(300) }))
+    await expect(agy.readUsageLimits(fakeCli, "/w", { account: defaultAccount, deadline: createReadDeadline(300) }))
       .rejects.toBeInstanceOf(DeadlineExceededError);
     expect(Date.now() - startedAt).toBeLessThan(3_000);
   });
@@ -386,7 +387,7 @@ describe("usage limits (readUsageLimits, 0 tokens, within the step deadline)", (
     const clock = vi.spyOn(Date, "now").mockImplementation(() => Math.min(realNow(), deadline.endsAt - 1));
     try {
       // The error itself says "the step's deadline", whatever the clock reads afterwards.
-      await expect(createAntigravityAgentRuntimeStrategy().readUsageLimits(fakeCli, "/w", { deadline }))
+      await expect(createAntigravityAgentRuntimeStrategy().readUsageLimits(fakeCli, "/w", { account: defaultAccount, deadline }))
         .rejects.toBeInstanceOf(DeadlineExceededError);
     } finally {
       clock.mockRestore();
@@ -395,7 +396,7 @@ describe("usage limits (readUsageLimits, 0 tokens, within the step deadline)", (
 
   it("a sign-in or version command under a passed deadline does not start", async () => {
     useFake("GROK_BUILD_COMMAND", "grok-in");
-    const expired = { deadline: createReadDeadline(0) };
+    const expired = { account: defaultAccount, deadline: createReadDeadline(0) };
     await expect(createGrokAgentRuntimeStrategy().readSignIn(fakeCli, "/w", expired)).resolves.toMatchObject({ state: "unknown" });
     await expect(createGrokAgentRuntimeStrategy().readVersion(fakeCli, expired)).resolves.toBeNull();
   });

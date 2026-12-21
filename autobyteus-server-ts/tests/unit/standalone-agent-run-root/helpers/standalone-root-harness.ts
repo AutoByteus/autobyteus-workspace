@@ -1,3 +1,4 @@
+import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import { testViewStreams } from "../../../helpers/view-streams.js";
 import type { DelegationIndex } from "../../../../src/agent-collaboration/delegation/delegation-index.js";
@@ -128,7 +129,7 @@ export const buildManager = async (taskExecutionResources: InMemoryTaskExecution
       }),
       readMetadata: async () => currentMetadata,
     },
-    rootDependencies: { ...(switching.agentRunManager ? { agentRunManager: switching.agentRunManager as never } : {}), remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, taskRecords: taskExecutionResources, delegationIndex, viewStreams: testViewStreams(), collaboratorAdmission: createCollaboratorAdmission(catalog, runnable, allAvailable, NO_MODEL_ROUTING, { read: async () => null }) },
+    rootDependencies: { accountMover: keepAccount, ...(switching.agentRunManager ? { agentRunManager: switching.agentRunManager as never } : {}), remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, taskRecords: taskExecutionResources, delegationIndex, viewStreams: testViewStreams(), collaboratorAdmission: createCollaboratorAdmission(catalog, runnable, allAvailable, NO_MODEL_ROUTING, { read: async () => null }) },
   });
   const agentIdentity = createCollaborationMemberExecutionIdentity({
     root: createAgentRootExecutionIdentity(HOST), memberAddress: "/research_assistant", agentRunId: HOST,

@@ -1,3 +1,4 @@
+import { accountStatusFixture } from "../../../helpers/runtime-account-fixtures.js";
 import { vi } from "vitest";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { AgentRuntimeStatusService } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
@@ -84,7 +85,7 @@ export const build = (input: {
     processes.push(process);
     return process as never;
   };
-  const service = new AgentRuntimeStatusService({
+  const service = new AgentRuntimeStatusService({ ...accountStatusFixture(),
     strategies,
     signInReader: { readAuth: async () => null, read },
     countRunningAgents: (kind) => agents[kind] ?? 0,

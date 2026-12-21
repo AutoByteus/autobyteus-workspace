@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -187,7 +188,7 @@ const listSkills = async (
   manager: CodexAppServerClientManager,
   workspaceRoot: string,
 ): Promise<ListedSkill[]> => {
-  const lease = manager.beginAcquire(workspaceRoot);
+  const lease = manager.beginAcquire(workspaceRoot, defaultAccount);
   let response: unknown;
   try {
     const client = await lease.acquire();

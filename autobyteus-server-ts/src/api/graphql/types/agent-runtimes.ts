@@ -80,6 +80,7 @@ async function accountAction(action: () => void | Promise<string | void>): Promi
     return { code: null, accountId: id ?? null };
   } catch (error) {
     if (error instanceof RuntimeAccountError || error instanceof AgentRuntimeError) return { code: error.code, accountId: null };
+    if (error instanceof GraphQLError) throw error;
     throw new GraphQLError("Could not change runtime accounts.");
   }
 }

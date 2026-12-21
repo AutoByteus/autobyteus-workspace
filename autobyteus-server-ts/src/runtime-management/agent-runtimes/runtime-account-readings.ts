@@ -3,7 +3,7 @@ import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
 import type { AgentRuntimeSignInReader } from "./agent-runtime-sign-in-reader.js";
 import type { AgentRuntimeAccountEntry, AgentRuntimeAccountState } from "./agent-runtime-types.js";
 import { createReadDeadline } from "../read-deadline.js";
-import { usesLocalAccounts } from "./runtime-read-account.js";
+import { storesAccountsHere, usesLocalAccounts } from "./runtime-read-account.js";
 
 type Reading = Pick<AgentRuntimeAccountEntry, "state" | "usage">;
 const noUsage = { state: "not_reported", limits: [] } as const;
@@ -27,20 +27,30 @@ export class RuntimeAccountReadings {
   list(): AgentRuntimeAccountEntry[] {
     const kind = this.strategy.runtimeKind;
     const local = this.local;
-    const entries = local ? this.accounts.list(kind) : [{ id: "default", label: null, active: true }];
+    const stored = storesAccountsHere(kind);
+    const entries = stored ? this.accounts.list(kind) : [{ id: "default", label: null, active: true }];
     return entries.map(item => ({
       ...item, signInCommand: local ? this.accounts.signInCommandOf(kind, item.id) : null,
-      ...this.readings.get(item.id) ?? { state: this.fallback, usage: noUsage },
+      ...(stored && !local ? { state: "notApplicable" as const, usage: noUsage }
+        : this.readings.get(item.id) ?? { state: this.fallback, usage: noUsage }),
     }));
   }
 
-  async signIn(id: string) {
+  async confirmed(id: string) {
+    const { state } = await this.signIn(id);
+    if (state === "signedIn") return true;
+    this.readings.set(id, { state: state === "notRequired" ? "notApplicable" : state, usage: noUsage });
+    return false;
+  }
+
+  private async signIn(id: string) {
     const kind = this.strategy.runtimeKind;
     return this.reader.read(kind, { cwd: this.home, account: this.accounts.environmentOf(kind, id) });
   }
 
   async check(id: string, current: () => boolean) {
-    const pending: Reading = { state: "checking", usage: noUsage };
+    if (!this.local && storesAccountsHere(this.strategy.runtimeKind)) return "notApplicable";
+    const pending: Reading = { ...this.readings.get(id) ?? { state: "checking", usage: noUsage } };
     this.readings.set(id, pending);
     const kind = this.strategy.runtimeKind;
     const account = this.accounts.environmentOf(kind, id);

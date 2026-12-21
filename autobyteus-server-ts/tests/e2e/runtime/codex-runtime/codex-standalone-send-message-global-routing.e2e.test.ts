@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../helpers/runtime-account-fixtures.js";
 import "reflect-metadata";
 import path from "node:path";
 import os from "node:os";
@@ -564,7 +565,7 @@ describeCodexStandaloneDirect(
       });
 
       // The test holds its own lease on the sender workspace's App Server client (released after the runs end).
-      const senderClientLease = getCodexAppServerClientManager().beginAcquire(senderWorkspaceRoot);
+      const senderClientLease = getCodexAppServerClientManager().beginAcquire(senderWorkspaceRoot, defaultAccount);
       const senderAppServerClient = await senderClientLease.acquire();
       let evidenceSequence = 0;
       const mcpStartupObservations: McpStartupObservation[] = [];

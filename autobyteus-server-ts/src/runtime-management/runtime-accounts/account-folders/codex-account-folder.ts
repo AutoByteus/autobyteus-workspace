@@ -1,6 +1,6 @@
 import path from "node:path";
 import { CODEX_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
-import type { RuntimeAccountFolder } from "./runtime-account-folder.js";
+import type { RuntimeAccountFolder } from "./runtime-account-folder-types.js";
 import { historyEntry, linkSettings } from "./link-shared-entries.js";
 
 export const codex: RuntimeAccountFolder = {

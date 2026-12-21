@@ -1,15 +1,13 @@
+import type { RuntimeInstallOperation } from "./agent-runtime-installer.js";
+import type { AgentRuntimeStatusServiceDependencies, RuntimeStatusRow as Row } from "./runtime-status-row.js";
 import { RuntimeAccountActions } from "./runtime-account-actions.js";
 import { RuntimeAccountReadings } from "./runtime-account-readings.js";
-import type { RuntimeAccounts } from "../runtime-accounts/runtime-accounts.js";
 import { RuntimeAccountError } from "../runtime-accounts/runtime-account-types.js";
 import os from "node:os";
-import type { AgentRuntimeInstaller, RuntimeInstallOperation } from "./agent-runtime-installer.js";
-import type { AgentRuntimeSignInReader } from "./agent-runtime-sign-in-reader.js";
 import type { RuntimeAuth } from "../../credential-proxy/provider-relays/provider-relay-access.js";
-import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
 import type {
-  AgentRuntimeKind, AgentRuntimeOperation, AgentRuntimeStatus, AgentRuntimeUpdateState,
-  RuntimeNewerChannel, RuntimeSkippedVersion, RuntimeUpdateRefusal, RuntimeUpdateResult, RuntimeUpdateState,
+  AgentRuntimeKind, AgentRuntimeStatus,
+  RuntimeSkippedVersion, RuntimeUpdateRefusal, RuntimeUpdateResult, RuntimeUpdateState,
 } from "./agent-runtime-types.js";
 import { OPERATION_TIMEOUT_MS, RuntimeProcessOperation } from "./runtime-process-operation.js";
 import { compareRuntimeVersions } from "./runtime-version.js";
@@ -33,43 +31,6 @@ export class AgentRuntimeError extends Error {
     this.name = "AgentRuntimeError";
   }
 }
-
-export type AgentRuntimeStatusServiceDependencies = Readonly<{
-  accounts: RuntimeAccounts;
-  endIdleRunsOn(kind: string, id: string): Promise<boolean>;
-  strategies: readonly AgentRuntimeStrategy[];
-  signInReader: Pick<AgentRuntimeSignInReader, "read" | "readAuth">;
-  /** Running agents of that runtime on this node: standalone, team, Org and Application agents. */
-  countRunningAgents: (runtimeKind: AgentRuntimeKind) => number;
-  /** The folder sign-in reads use as cwd (Codex reads its global config there); the home folder by default. */
-  homeDirectory?: string;
-  /** Where the runtimes come from and how they change: the user's own installs or the node's installs. */
-  installer: AgentRuntimeInstaller;
-  /** Starts a vendor login process. */
-  createProcess?: (argv: readonly string[], options: Readonly<{ timeoutMs: number; env: NodeJS.ProcessEnv; discardOutput: boolean }>) => RuntimeProcessOperation;
-  /** Whether the runtimes' own logins can open a browser on this node's desktop; by default read once from this process. */
-  signInBrowserAvailable?: boolean;
-}>;
-
-export type RuntimeStatusRow = Row;
-type Row = {
-  readonly strategy: AgentRuntimeStrategy;
-  installed: boolean;
-  installedVersion: string | null;
-  updateState: AgentRuntimeUpdateState;
-  latestVersion: string | null;
-  channel: string | null;
-  newerChannel: RuntimeNewerChannel | null;
-  readings: RuntimeAccountReadings;
-  changingAccount: boolean;
-  operation: AgentRuntimeOperation | null;
-  /** The running operation's work: a sign-in process or an installer operation. */
-  work: Pick<RuntimeInstallOperation, "latestLine" | "cancel"> & Readonly<{ finished: Promise<unknown> }> | null;
-  checking: boolean;
-  /** Each check takes the next number; a result is written only while its check is the latest. */
-  generation: number;
-  checkedAt: Date | null;
-};
 
 const skippedMessage = (skipped: RuntimeSkippedVersion | null | undefined): string => !skipped
   ? "This version was skipped on this node."
@@ -289,8 +250,7 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
   useAccount(kind: AgentRuntimeKind, id: string) {
     const row = this.requireIdleInstalledRow(kind);
     return this.change(row, async () => {
-      const reading = await row.readings.signIn(id);
-      if (reading.state !== "signedIn") throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
+      if (!await row.readings.confirmed(id)) throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
       this.dependencies.accounts.use(kind, id);
     });
   }
@@ -328,7 +288,7 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
       if (row.work !== process || this.closed) return;
       if (result.cancelled && !result.timedOut) {
         row.work = null;
-        row.operation = null;
+        row.operation = row.readings.list().length > 1 ? { kind: "signIn", accountId, state: "didNotFinish" } : null;
         return;
       }
       const state = await row.readings.check(accountId, () => !this.closed && row.work === process);

@@ -84,3 +84,12 @@ export const wrapPreparedLocalTermination = (
     },
   });
 };
+
+/** Finish only an admitted quiet end. A member still receiving work keeps its current process. */
+export async function finishQuietEnd(pending: Promise<PreparedLocalExecutionTermination | null>): Promise<boolean> {
+  const prepared = await pending;
+  if (!prepared) return false;
+  const result = await prepared.commit().finish();
+  if (!result.accepted) throw new Error(result.message ?? "The member did not stop.");
+  return true;
+}

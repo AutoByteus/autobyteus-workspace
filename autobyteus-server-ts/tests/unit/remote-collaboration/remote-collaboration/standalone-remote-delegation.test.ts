@@ -1,3 +1,4 @@
+import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import { createPeerRunOf, executePeerCommand } from "../../../../src/agent-collaboration/execution/remote/peer-runs.js";
 import { NO_APPLICATION_RUNS_RUNNING } from "../../../helpers/run-routing-fakes.js";
@@ -206,7 +207,7 @@ const buildNode = async (input: Readonly<{
       ...UNUSED_IN_PLACE_SWITCH,
       readMetadata: async (runId) => metadata.get(runId) ?? null,
     },
-    rootDependencies: {
+    rootDependencies: { accountMover: keepAccount,
       taskRecords: resources,
       delegationIndex: taskSide.tree, viewStreams: testViewStreams(),
       remoteChannel: () => client,

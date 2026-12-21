@@ -39,7 +39,7 @@ const buildCoordinator = (input: {
   activeRun?: ReturnType<typeof createFakeRun> | null;
   restoredRun?: ReturnType<typeof createFakeRun>;
   restoreError?: Error;
-  resolveCommandReadyAgentRun?: () => Promise<ReturnType<typeof createFakeRun>>;
+  resolveInputReadyAgentRun?: () => Promise<ReturnType<typeof createFakeRun>>;
   standaloneRuns?: StandaloneRunCommandPort | null;
 } = {}) => {
   const registry = new AgentRunCommandRegistry();
@@ -49,7 +49,7 @@ const buildCoordinator = (input: {
   const agentRunService = {
     getAgentRun: vi.fn(() => input.activeRun ?? null),
     getRunMetadata: vi.fn(async () => ({ startedAt: "2026-08-13T00:00:00Z" })),
-    resolveCommandReadyAgentRun: vi.fn(input.resolveCommandReadyAgentRun ?? (async () => {
+    resolveInputReadyAgentRun: vi.fn(input.resolveInputReadyAgentRun ?? (async () => {
       if (input.restoreError) throw input.restoreError;
       return input.activeRun ?? restoredRun;
     })),
@@ -157,12 +157,12 @@ describe("AgentRunCommandCoordinator", () => {
     const restored = createDeferred<typeof run>();
     const { coordinator, agentRunService } = buildCoordinator({
       restoredRun: run,
-      resolveCommandReadyAgentRun: () => restored.promise,
+      resolveInputReadyAgentRun: () => restored.promise,
     });
 
     const first = coordinator.postUserMessage(command("msg-1"));
     const second = coordinator.postUserMessage(command("msg-2"));
-    await vi.waitFor(() => expect(agentRunService.resolveCommandReadyAgentRun).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(agentRunService.resolveInputReadyAgentRun).toHaveBeenCalledTimes(2));
 
     restored.resolve(run);
 
@@ -171,7 +171,7 @@ describe("AgentRunCommandCoordinator", () => {
       expect.objectContaining({ ack: expect.objectContaining({ state: "accepted" }) }),
     ]);
     expect(run.postUserMessage).toHaveBeenCalledTimes(2);
-    expect(agentRunService.resolveCommandReadyAgentRun).toHaveBeenCalledTimes(2);
+    expect(agentRunService.resolveInputReadyAgentRun).toHaveBeenCalledTimes(2);
   });
 
   it("keeps activation-only status overlay and clears it before live admission", async () => {
@@ -196,7 +196,7 @@ describe("AgentRunCommandCoordinator", () => {
   });
 
   it("autobyteus-22 B: a not-signed-in start failure reaches the ACK and the error status as its message, unchanged", async () => {
-    const startError = new RuntimeNotSignedInStartError(RuntimeKind.GROK_BUILD, "Authentication required.");
+    const startError = new RuntimeNotSignedInStartError(RuntimeKind.GROK_BUILD, "Authentication required.", null);
     const { coordinator, overlayStore } = buildCoordinator({ restoreError: startError });
     const result = await coordinator.postUserMessage(command("msg-signed-out"));
 
@@ -230,7 +230,7 @@ describe("AgentRunCommandCoordinator", () => {
     // Nothing resolved or restored, and no status published on the run's stream (the `initializing` overlay included).
     expect(standaloneRuns.postUserMessage).not.toHaveBeenCalled();
     expect(agentRunService.getAgentRun).not.toHaveBeenCalled();
-    expect(agentRunService.resolveCommandReadyAgentRun).not.toHaveBeenCalled();
+    expect(agentRunService.resolveInputReadyAgentRun).not.toHaveBeenCalled();
     expect(published).toEqual([]);
   });
 
@@ -242,7 +242,7 @@ describe("AgentRunCommandCoordinator", () => {
     const result = await coordinator.postUserMessage(command("msg-unrestorable"));
     expect(result.ack).toMatchObject({ state: "rejected", accepted: false, code: "TASK_EXECUTION_CONTEXT_UNAVAILABLE", message: refusal.message });
     expect(standaloneRuns.postUserMessage).not.toHaveBeenCalled();
-    expect(agentRunService.resolveCommandReadyAgentRun).not.toHaveBeenCalled();
+    expect(agentRunService.resolveInputReadyAgentRun).not.toHaveBeenCalled();
     expect(published).toEqual([]);
   });
 });

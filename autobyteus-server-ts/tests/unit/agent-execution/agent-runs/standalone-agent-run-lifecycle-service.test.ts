@@ -1,3 +1,4 @@
+import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import type { StoredModelOfferCheck } from "../../../../src/llm-management/services/run-model-selection-service.js";
 import type { StoredModelStartChecks } from "../../../../src/llm-management/services/run-model-selection-refusal.js";
 import { testActivationManager, testBackendFactory } from "../../../fixtures/agent-run-preparation-fixtures.js";
@@ -115,7 +116,7 @@ const harness = (input: {
   const workspaceManager = {
     ensureWorkspaceByRootPath: vi.fn(async () => ({ workspaceId: "workspace-1" })),
   };
-  const service = new StandaloneAgentRunLifecycleService("/unused", {
+  const service = new StandaloneAgentRunLifecycleService("/unused", { accountMover: keepAccount, placeOf: () => null,
     storedModelChecks: { agentDefinitions: input.agentDefinitions ?? EXISTING_AGENT_DEFINITIONS,
       storedModels: input.storedModels ?? OFFERED_STORED_MODELS },
     metadataService: metadataService as never,
@@ -191,6 +192,7 @@ describe("StandaloneAgentRunLifecycleService", () => {
     (value) => {
       const deps: Record<string, unknown> = {
         agentRunManager: {},
+        accountMover: keepAccount, placeOf: () => null,
         metadataService: {},
         historyCatalogService: {},
         workspaceManager: {},
@@ -858,7 +860,7 @@ describe("StandaloneAgentRunLifecycleService previous runtime release", () => {
     // The run is an application's (autobyteus-80): it runs with the Application profile the platform attaches.
     manager.attachApplicationProfile(testExecutionProfile({ kind: "application", runSessions,
       factories: factoriesOf({ codex: testBackendFactory({ createBackend: vi.fn(), restoreBackend }) as never }) }));
-    const service = new StandaloneAgentRunLifecycleService("/unused", {
+    const service = new StandaloneAgentRunLifecycleService("/unused", { accountMover: keepAccount, placeOf: () => null,
       storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
       agentRunManager: manager,
       metadataService: { readMetadataState: vi.fn(async () => ({ kind: "present", metadata: started })) } as never,

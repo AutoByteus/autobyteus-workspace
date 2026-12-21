@@ -110,6 +110,7 @@ export type RuntimeMemoryTurnFailureTraceInput = RuntimeMemoryTraceInputBase & {
   runtimeKind: string;
   llmModelIdentifier: string;
   accountLabel?: string;
+  accountId?: string;
   keyProblem?: KeyProblem;
   media?: never;
   toolName?: never;

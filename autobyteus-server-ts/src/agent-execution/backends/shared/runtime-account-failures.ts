@@ -7,11 +7,10 @@ import { RUNTIME_NOT_SIGNED_IN, runtimeNotSignedInText } from "../../domain/runt
 export function labelRuntimeFailures(events: readonly AgentRunEvent[], kind: RuntimeKind, id: string | null) {
   if (!id || !events.some(e => e.eventType === AgentRunEventType.ERROR)) return events;
   const label = getRuntimeAccounts().labelOf(kind, id);
-  if (!label) return events;
   return events.map(event => {
     if (event.eventType !== AgentRunEventType.ERROR) return event;
-    const payload = { ...event.payload, account_label: label };
-    if (event.payload.code === RUNTIME_NOT_SIGNED_IN)
+    const payload = { ...event.payload, account_id: id, ...(label ? { account_label: label } : {}) };
+    if (label && event.payload.code === RUNTIME_NOT_SIGNED_IN)
       return { ...event, payload: { ...payload, message: runtimeNotSignedInText(kind, label) } };
     return { ...event, payload };
   });

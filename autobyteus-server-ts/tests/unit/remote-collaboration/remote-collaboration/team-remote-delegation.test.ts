@@ -1,3 +1,4 @@
+import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import { testViewStreams } from "../../../helpers/view-streams.js";
 import { teamMembershipTestCollaborators } from "../../../helpers/team-membership-test-collaborators.js";
@@ -141,7 +142,7 @@ const buildNodeA = async (network: Network, memoryDir?: string, metadata = new M
       ...UNUSED_IN_PLACE_SWITCH,
       readMetadata: async (runId) => metadata.get(runId) ?? null,
     },
-    rootDependencies: {
+    rootDependencies: { accountMover: keepAccount,
       taskRecords: resources,
       delegationIndex: taskSide.tree, viewStreams: testViewStreams(),
       remoteChannel: () => client,

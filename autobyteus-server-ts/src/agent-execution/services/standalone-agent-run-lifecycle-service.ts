@@ -1,3 +1,4 @@
+import { StandaloneRunTransitions } from "./standalone-run-transitions.js";
 import { type AccountMove } from "./runtime-account-run-mover.js";
 import { readRunProjectContext } from "../domain/run-project-context.js";
 import { storedModelStartRefusal, type StoredModelStartChecks } from "../../llm-management/services/run-model-selection-refusal.js";
@@ -15,7 +16,6 @@ import type { AgentRunActivationCandidate } from "./agent-run-activation-candida
 import type { AgentRunActivationOperation } from "./agent-run-activation-operation.js";
 import {
   AgentRunActivationError,
-  PreviousRuntimeReleasePendingError,
   SavedRuntimeSessionMissingError,
   isAgentRunActivationQuarantineError,
 } from "../errors.js";
@@ -46,9 +46,6 @@ export type StandaloneRunAgentActivationInput = Readonly<{
   memberExecutionContext: MemberExecutionContext | null;
 }>;
 
-/** Upper bound a send waits for a previous runtime to finish stopping (QR-001); AGY's own stop deadline is 5 s. */
-const PREVIOUS_RUNTIME_RELEASE_WAIT_MS = 30_000;
-
 const requiredRunId = (runId: string): string => {
   const normalized = runId.trim();
   if (!normalized) throw new Error("runId is required.");
@@ -57,7 +54,7 @@ const requiredRunId = (runId: string): string => {
 
 export class StandaloneAgentRunLifecycleService {
   private readonly readiness: RootRunPackageReadinessIndex;
-  private readonly transitionLanes = new Map<string, Promise<void>>();
+  private readonly transitions = new StandaloneRunTransitions();
   private readonly quarantines = new Map<string, Error>();
   private readonly agentRunManager: AgentRunManager;
   private readonly metadataService: AgentRunMetadataService;
@@ -121,7 +118,7 @@ export class StandaloneAgentRunLifecycleService {
   async resolveInputReadyAgentRun(runId: string): Promise<AgentRun> {
     const normalized = requiredRunId(runId);
     await this.readiness.assertAdmitted("agent", normalized);
-    return this.withTransition(normalized, async () => {
+    return this.transitions.run(normalized, async () => {
       const active = this.agentRunManager.getActiveRun(normalized);
       if (active && (this.placeOf(normalized) || await this.accountMover.endIfOnInactiveAccount(
         active, () => this.quietEnd(active)) === "kept")) return active;
@@ -130,7 +127,7 @@ export class StandaloneAgentRunLifecycleService {
   }
 
   endIfQuiet(runId: string) {
-    return this.withTransition(runId, async () => {
+    return this.transitions.run(runId, async () => {
       const active = this.agentRunManager.getActiveRun(runId);
       return !active || this.quietEnd(active);
     });
@@ -151,7 +148,7 @@ export class StandaloneAgentRunLifecycleService {
    */
   activateRunAgent(runId: string, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult> {
     const normalized = requiredRunId(runId);
-    return this.withTransition(normalized, () => this.resolveInsideTransition(normalized, input));
+    return this.transitions.run(normalized, () => this.resolveInsideTransition(normalized, input));
   }
 
   /** Stops the run's live agent and records it terminated in the catalog; an agent that is not running is left as is. */
@@ -169,23 +166,23 @@ export class StandaloneAgentRunLifecycleService {
   /** A stopped run's Save checked without writing: the refusal, or `null` (SR-039). */
   checkStoppedSelection(input: StoppedRunSelectionInput): Promise<RunModelConfigUpdateResult<AgentRunMetadata | null> | null> {
     const runId = requiredRunId(input.agentRunId);
-    return this.withTransition(runId, () => this.selectionUpdater.check(runId, input));
+    return this.transitions.run(runId, () => this.selectionUpdater.check(runId, input));
   }
 
   /** Saves a stopped run's model settings, serialized with its activation in the transition lane. */
   updateStoppedSelection(input: StoppedRunSelectionInput): Promise<RunModelConfigUpdateResult<AgentRunMetadata | null>> {
     const runId = requiredRunId(input.agentRunId);
-    return this.withTransition(runId, () => this.selectionUpdater.update(runId, input));
+    return this.transitions.run(runId, () => this.selectionUpdater.update(runId, input));
   }
 
   /** autobyteus-646 R-11: the automatic switch's checks, in the transition lane, without writing. */
   checkInPlaceRuntimeSwitch(input: InPlaceRuntimeSwitchInput): Promise<Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null> {
-    return this.withTransition(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.check(input));
+    return this.transitions.run(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.check(input));
   }
 
   /** autobyteus-646 R-11: the automatic switch (its own checks, then the commit primitive), in the transition lane. */
   switchRuntimeInPlace(input: InPlaceRuntimeSwitchInput): Promise<InPlaceRuntimeSwitchResult> {
-    return this.withTransition(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.commit(input));
+    return this.transitions.run(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.commit(input));
   }
 
   private async resolveInsideTransition(
@@ -201,7 +198,7 @@ export class StandaloneAgentRunLifecycleService {
     const quarantine = this.quarantines.get(runId);
     if (quarantine) throw quarantine;
     // Its retryable failure is never quarantined, so the next send retries or joins the release.
-    await this.awaitPreviousRuntimeRelease(runId);
+    await this.transitions.awaitPreviousRuntimeRelease(runId, this.agentRunManager);
     try {
       return await this.activateOnce(runId, input);
     } catch (error) {
@@ -209,44 +206,6 @@ export class StandaloneAgentRunLifecycleService {
         this.quarantines.set(runId, error instanceof Error ? error : new Error(String(error)));
       }
       throw error;
-    }
-  }
-
-  /**
-   * Waits a bounded time for the exact release of a runtime that went offline (for example after an
-   * Antigravity interrupt). On timeout the release keeps running; a later activation joins it.
-   */
-  private async awaitPreviousRuntimeRelease(runId: string): Promise<void> {
-    const release = this.agentRunManager.releaseRetiredRun(runId);
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new PreviousRuntimeReleasePendingError(
-        new Error(`Previous runtime release did not finish within ${PREVIOUS_RUNTIME_RELEASE_WAIT_MS} ms.`),
-      )), PREVIOUS_RUNTIME_RELEASE_WAIT_MS);
-    });
-    try {
-      await Promise.race([release, timeout]);
-    } catch (error) {
-      // The release outlives a timed-out wait; its later failure is reported by the next attempt.
-      void release.catch(() => undefined);
-      throw error;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  private async withTransition<T>(runId: string, operation: () => Promise<T>): Promise<T> {
-    const previous = this.transitionLanes.get(runId) ?? Promise.resolve();
-    let release!: () => void;
-    const current = new Promise<void>((resolve) => { release = resolve; });
-    const tail = previous.then(() => current);
-    this.transitionLanes.set(runId, tail);
-    await previous;
-    try {
-      return await operation();
-    } finally {
-      release();
-      if (this.transitionLanes.get(runId) === tail) this.transitionLanes.delete(runId);
     }
   }
 

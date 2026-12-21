@@ -3,6 +3,10 @@ import { relayedNodeSettings } from "../../credential-proxy/provider-relays/prov
 import { getRuntimeAccounts } from "../runtime-accounts/runtime-accounts.js";
 
 /** Discovery uses the local account only for a runtime using its own sign-in. */
+export function storesAccountsHere(kind: string) {
+  return hasRuntimeAuthChoice(kind) && !relayedNodeSettings();
+}
+
 export function usesLocalAccounts(kind: string) {
   return hasRuntimeAuthChoice(kind) && !relayedNodeSettings() && runtimeAuthChoice(kind) === "sign-in";
 }

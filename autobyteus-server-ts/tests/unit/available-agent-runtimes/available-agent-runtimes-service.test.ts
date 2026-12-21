@@ -1,3 +1,4 @@
+import { listAvailableAgentRuntimes } from "../../../src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -472,15 +473,17 @@ describe("AvailableAgentRuntimesService", () => {
     expect(caps.providerListMs + Math.max(caps.providerModelsMs, caps.providerUsageMs) + 2 * 500).toBeLessThanOrEqual(20_000);
   });
 
-  it("the answer carries no keys, emails or account identities (AC-009)", async () => {
+  it("the tool answer carries no keys, emails or account identities, including the UI reset selector (AC-009)", async () => {
     const leaky = strategy(RuntimeKind.CLAUDE_AGENT_SDK, {
       readSignIn: async () => ({ state: "unknown", detail: "user someone@example.com account 1234-abcd token sk-ant-secret" }),
     });
-    const report = await service({
+    const source = service({
       strategies: [leaky],
       catalog: async (kind) => { if (kind === RuntimeKind.CLAUDE_AGENT_SDK) throw new Error("sk-ant-secret"); return MODELS[kind]!; },
-    }).read();
-    const text = JSON.stringify(report);
+    });
+    const report = await source.read();
+    expect(report.agentRuntimes).toContainEqual(expect.objectContaining({ accountId: "default" }));
+    const text = JSON.stringify([await listAvailableAgentRuntimes(source), await listAvailableAgentRuntimes(source, RuntimeKind.CLAUDE_AGENT_SDK)]);
     for (const secret of ["sk-ant-secret", "someone@example.com", "1234-abcd", "account", "accountId", "email"]) {
       expect(text).not.toContain(secret);
     }

@@ -130,9 +130,6 @@ export class ClaudeSessionManager {
   }
 
 
-  async listModels() {
-    return this.sdkClient.listModels();
-  }
 
   async resolveWorkingDirectory(workspaceId?: string | null): Promise<string> {
     return new ClaudeWorkspaceResolver(this.workspaceManager).resolveWorkingDirectory(workspaceId);

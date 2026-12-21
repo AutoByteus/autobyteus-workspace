@@ -1,6 +1,6 @@
 import { RuntimeAccountError } from "../runtime-accounts/runtime-account-types.js";
 import type { AgentRuntimeKind } from "./agent-runtime-types.js";
-import type { AgentRuntimeStatusServiceDependencies, RuntimeStatusRow } from "./agent-runtime-status-service.js";
+import type { AgentRuntimeStatusServiceDependencies, RuntimeStatusRow } from "./runtime-status-row.js";
 import { OPERATION_TIMEOUT_MS, RuntimeProcessOperation } from "./runtime-process-operation.js";
 
 /** Only one action may validate or change the same runtime's selection during a sign-out. */

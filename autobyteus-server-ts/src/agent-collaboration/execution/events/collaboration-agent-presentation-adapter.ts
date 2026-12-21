@@ -313,7 +313,7 @@ export class AgentRunPresentationAdapter {
       case AgentRunEventType.TURN_FAILED: {
         const failed = readTurnFailedPayload(event);
         if (!failed) throw new Error("TURN_FAILED payload is invalid");
-        return correlated({ eventType: "TURN_FAILED", details: { turnId: failed.turn_id, code: failed.code, message: failed.message, errorKind: failed.error_kind, runtimeKind: failed.runtime_kind, llmModelIdentifier: failed.llm_model_identifier, ...(failed.account_label ? { accountLabel: failed.account_label } : {}), ...(failed.key_problem ? { keyProblem: failed.key_problem } : {}) }, statusHint: null });
+        return correlated({ eventType: "TURN_FAILED", details: { turnId: failed.turn_id, code: failed.code, message: failed.message, errorKind: failed.error_kind, runtimeKind: failed.runtime_kind, llmModelIdentifier: failed.llm_model_identifier, ...(failed.account_label ? { accountLabel: failed.account_label } : {}), ...(failed.account_id ? { accountId: failed.account_id } : {}), ...(failed.key_problem ? { keyProblem: failed.key_problem } : {}) }, statusHint: null });
       }
       case AgentRunEventType.SEGMENT_START: {
         exactKeys(p, ["id", "turn_id", "segment_type", "metadata"]);

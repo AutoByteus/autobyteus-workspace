@@ -1,3 +1,4 @@
+import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { NativeCommandProcessScope } from "autobyteus-ts";
 import { createNoopAgentToolMcpRunSessionDeactivator } from "../../../fixtures/agent-tool-mcp-run-session-deactivator-fixtures.js";
 import { createAgentRunManagerInfrastructureFixture } from "../../../fixtures/agent-run-manager-infrastructure-fixtures.js";
@@ -142,7 +143,7 @@ describe("AgentRunService real memory layout integration", () => {
             }
           : null,
     } as any;
-    const lifecycleService = new StandaloneAgentRunLifecycleService(memoryDir, { storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
+    const lifecycleService = new StandaloneAgentRunLifecycleService(memoryDir, { accountMover: keepAccount, placeOf: () => null, storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
       agentRunManager: manager,
       workspaceManager,
       modelSelectionValidator: {

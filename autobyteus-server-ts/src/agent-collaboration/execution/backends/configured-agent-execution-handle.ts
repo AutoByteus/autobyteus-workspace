@@ -38,7 +38,7 @@ import type {
   RetainedAgentExecutionControl,
 } from "../domain/configured-agent-execution.js";
 import { CollaborationAgentActivationError } from "../domain/configured-agent-execution.js";
-import { AgentActivationFence, completedLocalTermination, describeActivationFailure, wrapPreparedLocalTermination } from "./configured-agent-execution-support.js";
+import { AgentActivationFence, finishQuietEnd, completedLocalTermination, describeActivationFailure, wrapPreparedLocalTermination } from "./configured-agent-execution-support.js";
 import { platformBindingChangeExecution, platformBindingChangeSessionId } from "../domain/collaboration-agent-platform-binding.js";
 import type { RuntimeSwitchMemory } from "../../../agent-execution/domain/runtime-switch-memory-port.js";
 import type { ConfiguredAgentSwitchAttempt } from "./configured-agent-switch-attempt.js";
@@ -331,7 +331,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     const fenced = this.activationFence.held;
     if (fenced) return fenced.then(() => this.ensureReady(forInput));
     let retrySafe = false;
-    const attempt = this.initializeReady(() => { retrySafe = true; });
+    const attempt = this.initializeReady(forInput, () => { retrySafe = true; });
     this.readinessAttempt = attempt;
     void attempt.then(
       () => { if (this.readinessAttempt === attempt) this.readinessAttempt = null; },
@@ -340,18 +340,12 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     return attempt;
   }
 
-  private async initializeReady(markRetrySafe: () => void): Promise<AgentRun> {
+  private async initializeReady(forInput: boolean, markRetrySafe: () => void): Promise<AgentRun> {
     const live = this.agentRun;
-    if (live?.isActive()) {
+    if (forInput && live?.isActive()) {
       // The readiness attempt covers both end and restore. Other inputs join it.
       try {
-        const move = await this.options.accountMover.endIfOnInactiveAccount(live, async () => {
-          const prepared = await this.prepareQuietEnd();
-          if (!prepared) return false;
-          const result = await prepared.commit().finish();
-          if (!result.accepted) throw new Error(result.message ?? "The member did not stop.");
-          return true;
-        });
+        const move = await this.options.accountMover.endIfOnInactiveAccount(live, () => finishQuietEnd(this.prepareQuietEnd()));
         if (move === "kept") return live;
       } catch (error) { markRetrySafe(); throw error; }
     }

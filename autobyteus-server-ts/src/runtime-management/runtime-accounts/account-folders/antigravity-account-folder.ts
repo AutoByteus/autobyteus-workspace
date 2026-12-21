@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ANTIGRAVITY_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
-import type { RuntimeAccountFolder } from "./runtime-account-folder.js";
+import type { RuntimeAccountFolder } from "./runtime-account-folder-types.js";
 import { historyEntry, linkSettings, shellValue, UnsharedEntry } from "./link-shared-entries.js";
 
 export const antigravity: RuntimeAccountFolder = {

@@ -34,7 +34,7 @@ const setup = () => {
   const process = new FakeProcess();
   const backend = new AgyAgentRunBackend({ runId: "result-run", config: { runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini" },
     runtimeContext: { conversationId } } as never, process as never, { compactionDetection: false }, stubAgyAgentTools("result-run"),
-    stubAgyCapsuleSkills("result-run"));
+    stubAgyCapsuleSkills("result-run"), "default");
   backends.push(backend);
   const events: AgentRunEvent[] = [];
   backend.subscribeToSourceEventBatches(async (batch) => { events.push(...batch); });

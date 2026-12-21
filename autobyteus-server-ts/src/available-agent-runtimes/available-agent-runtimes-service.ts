@@ -1,4 +1,4 @@
-import { accountForRead } from "../runtime-management/agent-runtimes/runtime-read-account.js";
+import { accountForRead, usesLocalAccounts } from "../runtime-management/agent-runtimes/runtime-read-account.js";
 import { type RuntimeAccountEnvironment } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { modelSettingsView } from "../llm-management/services/model-config-schema-validation.js";
 import os from "node:os";
@@ -255,10 +255,12 @@ export class AvailableAgentRuntimesService {
     // Installed: the Agent Runtimes page's rule; a failed or timed-out check counts as not installed (REQ-007).
     const install = await runStep(this.caps.installMs, (deadline) => strategy.readVersion(executable, { deadline }));
     if (!install.ok || install.value === null) return null;
+    const signedInLocally = usesLocalAccounts(strategy.runtimeKind);
     const account = accountForRead(strategy.runtimeKind);
     const hold = strategy.holdClient?.(this.homeDirectory, account);
     try {
-      return await this.readInstalledRuntime(strategy, executable, signedOut, withSettings, account);
+      const entry = await this.readInstalledRuntime(strategy, executable, signedOut, withSettings, account);
+      return entry && signedInLocally ? { ...entry, accountId: account.accountId } : entry;
     } finally {
       if (hold) releases.push(hold.release().catch(() => undefined));
     }

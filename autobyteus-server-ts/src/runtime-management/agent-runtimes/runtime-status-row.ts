@@ -1,0 +1,43 @@
+import type { AgentRuntimeInstaller, RuntimeInstallOperation } from "./agent-runtime-installer.js";
+import type { RuntimeAccounts } from "../runtime-accounts/runtime-accounts.js";
+import type { AgentRuntimeSignInReader } from "./agent-runtime-sign-in-reader.js";
+import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
+import type { AgentRuntimeKind, AgentRuntimeOperation, AgentRuntimeUpdateState, RuntimeNewerChannel } from "./agent-runtime-types.js";
+import type { RuntimeProcessOperation } from "./runtime-process-operation.js";
+import type { RuntimeAccountReadings } from "./runtime-account-readings.js";
+
+export type AgentRuntimeStatusServiceDependencies = Readonly<{
+  accounts: RuntimeAccounts;
+  endIdleRunsOn(kind: string, id: string): Promise<boolean>;
+  strategies: readonly AgentRuntimeStrategy[];
+  signInReader: Pick<AgentRuntimeSignInReader, "read" | "readAuth">;
+  /** Running agents of that runtime on this node: standalone, team, Org and Application agents. */
+  countRunningAgents: (runtimeKind: AgentRuntimeKind) => number;
+  /** The folder sign-in reads use as cwd (Codex reads its global config there); the home folder by default. */
+  homeDirectory?: string;
+  /** Where the runtimes come from and how they change: the user's own installs or the node's installs. */
+  installer: AgentRuntimeInstaller;
+  /** Starts a vendor login process. */
+  createProcess?: (argv: readonly string[], options: Readonly<{ timeoutMs: number; env: NodeJS.ProcessEnv; discardOutput: boolean }>) => RuntimeProcessOperation;
+  /** Whether the runtimes' own logins can open a browser on this node's desktop; by default read once from this process. */
+  signInBrowserAvailable?: boolean;
+}>;
+
+export type RuntimeStatusRow = {
+  readonly strategy: AgentRuntimeStrategy;
+  installed: boolean;
+  installedVersion: string | null;
+  updateState: AgentRuntimeUpdateState;
+  latestVersion: string | null;
+  channel: string | null;
+  newerChannel: RuntimeNewerChannel | null;
+  readings: RuntimeAccountReadings;
+  changingAccount: boolean;
+  operation: AgentRuntimeOperation | null;
+  /** The running operation's work: a sign-in process or an installer operation. */
+  work: Pick<RuntimeInstallOperation, "latestLine" | "cancel"> & Readonly<{ finished: Promise<unknown> }> | null;
+  checking: boolean;
+  /** Each check takes the next number; a result is written only while its check is the latest. */
+  generation: number;
+  checkedAt: Date | null;
+};

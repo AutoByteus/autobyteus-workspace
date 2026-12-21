@@ -1,3 +1,4 @@
+import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { describe, expect, it, vi } from "vitest";
 import { testActivationManager } from "../../../fixtures/agent-run-preparation-fixtures.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
@@ -57,7 +58,7 @@ const build = (input: { target?: RuntimeKind; history?: "none" | "present" | "in
   const commitPlatformBindingChange = vi.fn(async (_change: unknown) => { order.push("commit"); });
   const releaseExactRun = vi.fn(async () => ({ accepted: true }));
   const pending = input.pending === null ? undefined : input.pending ?? PENDING;
-  const handle = new ConfiguredAgentExecutionHandle({ storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
+  const handle = new ConfiguredAgentExecutionHandle({ accountMover: keepAccount, storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
     identity, physicalScope: scope, memoryPlacement: runPartPlacement(scope),
     execution: {
       agentDefinitionId: "agent-definition", llmModelIdentifier: "gpt-5", llmConfig: null, autoExecuteTools: false,

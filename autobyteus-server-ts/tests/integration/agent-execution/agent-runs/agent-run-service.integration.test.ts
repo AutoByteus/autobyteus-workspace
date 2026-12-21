@@ -1,3 +1,4 @@
+import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testActivationManager } from "../../../fixtures/agent-run-preparation-fixtures.js";
 import { AgentRunService } from "../../../../src/agent-execution/services/agent-run-service.js";
@@ -129,7 +130,7 @@ const createLifecycleService = (
   agentRunManager: object,
   history: ReturnType<typeof createRunHistoryHarness>,
   workspaces: ReturnType<typeof workspaceManager>,
-) => new StandaloneAgentRunLifecycleService(memoryDir, { storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
+) => new StandaloneAgentRunLifecycleService(memoryDir, { accountMover: keepAccount, placeOf: () => null, storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
   agentRunManager: agentRunManager as never,
   metadataService: history.metadataService as never,
   historyCatalogService: history.historyCatalogService as never,

@@ -1,3 +1,4 @@
+import { keepAccount } from "../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -48,7 +49,7 @@ describe("the standalone application host: a lost Claude session", () => {
   const hostSupervisor = (claude: unknown) => {
     const runSessions = { activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0) };
     const teamChangeNotices = new TeamChangeNoticeSource();
-    return createProcessRunSupervisor({
+    return createProcessRunSupervisor({ accountMover: keepAccount,
       memoryDir: path.join(root, "memory"),
       memoryRecorder: new AgentRunMemoryRecorder(), turnFailureClaims: new TurnFailureClaims(new AgentRunMemoryRecorder()),
       contextFilePathEnvironment: { appDataDir: root, baseUrl: "http://localhost:8000" },

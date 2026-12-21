@@ -1,3 +1,4 @@
+import { keepAccount } from "../../helpers/runtime-account-fixtures.js";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { describe, expect, it, vi } from "vitest";
 import { ConfiguredAgentExecutionHandle } from "../../../src/agent-collaboration/execution/backends/configured-agent-execution-handle.js";
@@ -102,7 +103,7 @@ const createMember = (address: string, behavior: Behavior, publishAgentEvent: (.
     runId, runtimeKind: RuntimeKind.CODEX_APP_SERVER, platformAgentRunId: "thread-1",
     commitPublication: () => run, abort: async () => ({ kind: "aborted" as const }),
   });
-  const handle = new ConfiguredAgentExecutionHandle({ storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
+  const handle = new ConfiguredAgentExecutionHandle({ accountMover: keepAccount, storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
     identity,
     physicalScope: scope,
     memoryPlacement: runPartPlacement(scope),

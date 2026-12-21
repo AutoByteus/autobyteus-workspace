@@ -1,3 +1,4 @@
+import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testActivationManager } from "../../../fixtures/agent-run-preparation-fixtures.js";
 import { StandaloneAgentRunLifecycleService } from "../../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
@@ -51,7 +52,7 @@ describe("the first message after a saved agent runtime switch, through the real
       record: vi.fn(() => { order.push("record"); }),
       discard: vi.fn(() => { order.push("discard"); }),
     };
-    const lifecycle = new StandaloneAgentRunLifecycleService("/unused", { storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
+    const lifecycle = new StandaloneAgentRunLifecycleService("/unused", { accountMover: keepAccount, placeOf: () => null, storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
       agentRunManager: manager as never,
       metadataService: { readMetadataState: vi.fn(async () => ({ kind: "present" as const, metadata: stored })) } as never,
       historyCatalogService: { recordRunStarted: vi.fn(async (input: AgentRunMetadata & { clearPendingRuntimeSwitch?: boolean }) => {

@@ -90,7 +90,7 @@ export const historyRunEvents = (runId: string, replay: readonly HistoricalRepla
       case "turn_failure":
         push(AgentRunEventType.TURN_FAILED, { turn_id: item.turnId, code: item.code, message: item.message, error_kind: item.errorKind,
           runtime_kind: item.runtimeKind, llm_model_identifier: item.llmModelIdentifier,
-          ...(item.accountLabel ? { account_label: item.accountLabel } : {}), ...(item.keyProblem ? { key_problem: item.keyProblem } : {}) }, at);
+          ...(item.accountLabel ? { account_label: item.accountLabel } : {}), ...(item.accountId ? { account_id: item.accountId } : {}), ...(item.keyProblem ? { key_problem: item.keyProblem } : {}) }, at);
         break;
       case "compaction":
         push(AgentRunEventType.COMPACTION_STATUS, {

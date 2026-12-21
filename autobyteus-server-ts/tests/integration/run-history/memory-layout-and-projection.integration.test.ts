@@ -1,3 +1,4 @@
+import { keepAccount } from "../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -107,7 +108,7 @@ describe("memory layout and projection integration", () => {
           getBasePath: () => workspaceRootPath,
         }),
       } as never;
-      const lifecycleService = new StandaloneAgentRunLifecycleService(memoryDir, { storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
+      const lifecycleService = new StandaloneAgentRunLifecycleService(memoryDir, { accountMover: keepAccount, placeOf: () => null, storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
         agentRunManager: agentRunManager as never,
         metadataService,
         historyCatalogService,

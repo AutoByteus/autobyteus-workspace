@@ -1,3 +1,4 @@
+import { accountStatusFixture } from "../../../helpers/runtime-account-fixtures.js";
 import { describe, expect, it, vi } from "vitest";
 import {
   AgentRuntimeError, AgentRuntimeStatusService,
@@ -32,11 +33,11 @@ describe("AgentRuntimeStatusService checks", () => {
     await service.checkAll();
     expect(row(CLAUDE)).toMatchObject({ installed: true, installedVersion: "2.1.302", updateState: "checking" });
     expect(row(AGY)).toMatchObject({
-      installed: false, installedVersion: null, updateState: "notChecked", accountState: "notApplicable",
+      installed: false, installedVersion: null, updateState: "notChecked", accounts: [{ state: "notApplicable" }],
       installInstructionsUrl: `https://install.example/${AGY}`,
     });
     await settle();
-    expect(row(CODEX)).toMatchObject({ updateState: "upToDate", latestVersion: "0.163.0", accountState: "signedOut" });
+    expect(row(CODEX)).toMatchObject({ updateState: "upToDate", latestVersion: "0.163.0", accounts: [{ state: "signedOut" }] });
     expect(row(CODEX).checkedAt).toBeInstanceOf(Date);
 
     // One source failing never touches another row, nor the installed version.
@@ -47,8 +48,8 @@ describe("AgentRuntimeStatusService checks", () => {
 
     claudeLatest.resolve(newest("2.1.304"));
     await settle();
-    expect(row(CLAUDE)).toMatchObject({ updateState: "updateAvailable", latestVersion: "2.1.304", accountState: "unknown" });
-    expect(read).toHaveBeenCalledWith(CODEX, { cwd: "/home/user" });
+    expect(row(CLAUDE)).toMatchObject({ updateState: "updateAvailable", latestVersion: "2.1.304", accounts: [{ state: "unknown" }] });
+    expect(read).toHaveBeenCalledWith(CODEX, { cwd: "/home/user", account: expect.objectContaining({ accountId: "default" }) });
     expect(read).not.toHaveBeenCalledWith(AGY, expect.anything());
   });
 
@@ -98,7 +99,7 @@ describe("AgentRuntimeStatusService checks", () => {
     const { service, row } = build({ readings: { [CODEX]: { state: "notRequired" } } });
     await service.checkAll();
     await settle();
-    expect(row(CODEX).accountState).toBe("notApplicable");
+    expect(row(CODEX).accounts[0]!.state).toBe("notApplicable");
   });
 
   it("keeps the last account reading while a re-check runs", async () => {
@@ -110,10 +111,10 @@ describe("AgentRuntimeStatusService checks", () => {
     await service.checkAll();
     await settle();
     await service.checkAll();
-    expect(row(CLAUDE).accountState).toBe("signedIn");
+    expect(row(CLAUDE).accounts[0]!.state).toBe("signedIn");
     second.resolve({ state: "signedOut", detail: "" });
     await settle();
-    expect(row(CLAUDE).accountState).toBe("signedOut");
+    expect(row(CLAUDE).accounts[0]!.state).toBe("signedOut");
   });
 
   it("counts running agents per runtime when read", () => {
@@ -125,7 +126,7 @@ describe("AgentRuntimeStatusService checks", () => {
 });
 
 describe("AgentRuntimeStatusService sign-in browser", () => {
-  const dependencies = { strategies: [], signInReader: { readAuth: async () => null, read: vi.fn() }, countRunningAgents: () => 0, installer: new UserInstalls() };
+  const dependencies = { ...accountStatusFixture(), strategies: [], signInReader: { readAuth: async () => null, read: vi.fn() }, countRunningAgents: () => 0, installer: new UserInstalls() };
 
   it("reports the node fact it was given, without starting work", () => {
     const { strategies } = build();
@@ -208,7 +209,7 @@ describe("AgentRuntimeStatusService channel switch", () => {
   it.each(["update", "signIn"])("does not interrupt a running %s", async (kind) => {
     const { service, processes } = await ready();
     if (kind === "update") service.startUpdate(GROK);
-    else await service.startSignIn(GROK);
+    else await service.startSignIn(GROK, "default");
     expect(() => service.startSwitchChannel(GROK)).toThrow(expect.objectContaining({ code: "AGENT_RUNTIME_BUSY" }));
     expect(processes).toHaveLength(1);
     await service.close();
@@ -315,7 +316,7 @@ describe("AgentRuntimeStatusService update", () => {
 
   it("never starts an update when the running-agent count cannot be read (CR-002)", async () => {
     const createProcess = vi.fn();
-    const failing = new AgentRuntimeStatusService({
+    const failing = new AgentRuntimeStatusService({ ...accountStatusFixture(),
       strategies: [strategy(CLAUDE)],
       signInReader: { readAuth: async () => null, read: async () => ({ state: "signedIn" }) },
       countRunningAgents: () => { throw new Error("count unavailable"); },
@@ -351,36 +352,36 @@ describe("AgentRuntimeStatusService sign-in", () => {
 
   it("runs the vendor login; Signed in when the runtime then reports it", async () => {
     const { service, row, processes } = await signedOut({ state: "signedIn" });
-    await service.startSignIn(CODEX);
+    await service.startSignIn(CODEX, "default");
     expect(processes[0]!.argv).toEqual([`/bin/${CODEX}`, "login"]);
     expect(processes[0]!.timeoutMs).toBe(600_000);
-    expect(row(CODEX).operation).toEqual({ kind: "signIn", state: "running" });
+    expect(row(CODEX).operation).toEqual({ kind: "signIn", accountId: "default", state: "running" });
     processes[0]!.exit(0, "Open https://auth.example/?code=SECRET to sign in");
     await settle();
-    expect(row(CODEX)).toMatchObject({ accountState: "signedIn", operation: null });
+    expect(row(CODEX)).toMatchObject({ accounts: [{ state: "signedIn" }], operation: null });
     expect(JSON.stringify(service.list())).not.toContain("SECRET");
   });
 
   it("returns to Sign in on Cancel without reading the account", async () => {
     const { service, row, processes, read } = await signedOut({ state: "signedIn" });
     const reads = read.mock.calls.length;
-    await service.startSignIn(CODEX);
-    service.cancelSignIn(CODEX);
+    await service.startSignIn(CODEX, "default");
+    service.cancelSignIn(CODEX, "default");
     await settle();
     expect(processes[0]!.cancelled).toBe(true);
-    expect(row(CODEX)).toMatchObject({ accountState: "signedOut", operation: null });
+    expect(row(CODEX)).toMatchObject({ accounts: [{ state: "signedOut" }], operation: null });
     expect(read.mock.calls.length).toBe(reads);
   });
 
   it("says it didn't finish after the time-out or an exit without a sign-in", async () => {
     const { service, row, processes } = await signedOut({ state: "signedOut", detail: "no logged-in account." });
-    await service.startSignIn(CODEX);
+    await service.startSignIn(CODEX, "default");
     processes[0]!.exit(null, "", { timedOut: true });
     await settle();
-    expect(row(CODEX)).toMatchObject({ accountState: "signedOut", operation: { kind: "signIn", state: "didNotFinish" } });
+    expect(row(CODEX)).toMatchObject({ accounts: [{ state: "signedOut" }], operation: { kind: "signIn", state: "didNotFinish" } });
     // Try again.
-    await service.startSignIn(CODEX);
-    expect(row(CODEX).operation).toEqual({ kind: "signIn", state: "running" });
+    await service.startSignIn(CODEX, "default");
+    expect(row(CODEX).operation).toEqual({ kind: "signIn", accountId: "default", state: "running" });
   });
 
   it("starts on a never-checked installed runtime: one version read, no sign-in reading, no other row touched (CR-005)", async () => {
@@ -388,12 +389,12 @@ describe("AgentRuntimeStatusService sign-in", () => {
     const others = () => service.list().filter((entry) => entry.runtimeKind !== CODEX);
     const othersBefore = others();
 
-    await service.startSignIn(CODEX);
+    await service.startSignIn(CODEX, "default");
 
     expect(processes.map((process) => process.argv)).toEqual([[`/bin/${CODEX}`, "login"]]);
     expect(row(CODEX)).toMatchObject({
       installed: true, installedVersion: "1.0.0", operation: { kind: "signIn", state: "running" },
-      updateState: "notChecked", latestVersion: null, accountState: "notApplicable", checkedAt: null,
+      updateState: "notChecked", latestVersion: null, accounts: [{ state: "notApplicable" }], checkedAt: null,
     });
     expect(strategies.map((entry) => vi.mocked(entry.readVersion).mock.calls.length)).toEqual([1, 0, 0, 0]);
     for (const entry of strategies) expect(entry.readLatestVersion).not.toHaveBeenCalled();
@@ -409,7 +410,7 @@ describe("AgentRuntimeStatusService sign-in", () => {
       },
     });
     for (const kind of [CODEX, GROK]) {
-      await expect(service.startSignIn(kind)).rejects.toMatchObject({ code: "AGENT_RUNTIME_NOT_INSTALLED" });
+      await expect(service.startSignIn(kind, "default")).rejects.toMatchObject({ code: "AGENT_RUNTIME_NOT_INSTALLED" });
       expect(row(kind)).toMatchObject({ installed: false, operation: null, checkedAt: null });
     }
     expect(processes).toEqual([]);
@@ -417,7 +418,7 @@ describe("AgentRuntimeStatusService sign-in", () => {
 
   it("starts one login when Sign in is pressed twice before the version is read", async () => {
     const { service, processes } = build();
-    const outcomes = await Promise.allSettled([service.startSignIn(CODEX), service.startSignIn(CODEX)]);
+    const outcomes = await Promise.allSettled([service.startSignIn(CODEX, "default"), service.startSignIn(CODEX, "default")]);
     expect(outcomes.map((outcome) => outcome.status)).toEqual(["fulfilled", "rejected"]);
     expect(outcomes[1]).toMatchObject({ reason: { code: "AGENT_RUNTIME_BUSY" } });
     expect(processes).toHaveLength(1);
@@ -429,13 +430,13 @@ describe("AgentRuntimeStatusService sign-in", () => {
     const codex = strategies.find((entry) => entry.runtimeKind === CODEX)!;
     const checked = service.checkAll();
 
-    await expect(service.startSignIn(CODEX)).rejects.toMatchObject({ code: "AGENT_RUNTIME_NOT_INSTALLED" });
+    await expect(service.startSignIn(CODEX, "default")).rejects.toMatchObject({ code: "AGENT_RUNTIME_NOT_INSTALLED" });
     expect(processes).toEqual([]);
 
     version.resolve("1.0.0");
     await checked;
     await settle();
-    await service.startSignIn(CODEX);
+    await service.startSignIn(CODEX, "default");
     expect(codex.readVersion).toHaveBeenCalledTimes(1);
     expect(processes).toHaveLength(1);
   });
@@ -444,7 +445,7 @@ describe("AgentRuntimeStatusService sign-in", () => {
     const { service } = build();
     await service.checkAll();
     for (const kind of [CLAUDE, AGY]) {
-      await expect(service.startSignIn(kind)).rejects.toMatchObject({ code: "AGENT_RUNTIME_SIGN_IN_UNSUPPORTED" });
+      await expect(service.startSignIn(kind, "default")).rejects.toMatchObject({ code: "AGENT_RUNTIME_SIGN_IN_UNSUPPORTED" });
     }
   });
 });
@@ -454,7 +455,7 @@ describe("AgentRuntimeStatusService close", () => {
     const { service, processes } = build({ readings: { [GROK]: { state: "signedOut", detail: "" } } });
     await service.checkAll();
     await settle();
-    await service.startSignIn(GROK);
+    await service.startSignIn(GROK, "default");
     service.startUpdate(CLAUDE);
     await service.close();
     expect(processes.every((process) => process.cancelled)).toBe(true);

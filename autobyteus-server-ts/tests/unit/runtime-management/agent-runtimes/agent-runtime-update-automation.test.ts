@@ -54,7 +54,7 @@ describe("AgentRuntimeStatusService background check (DS-001, REQ-021)", () => {
     expect(operation).toMatchObject({ kind: "update", state: "succeeded" });
     await h.service.checkInBackground(CODEX);
     expect(h.row(CODEX).operation).toEqual(operation);
-    expect(h.row(CODEX).accountState).toBe("signedOut");
+    expect(h.row(CODEX).accounts[0]!.state).toBe("signedOut");
   });
 
   it("is skipped while the runtime is checking or has a running operation", async () => {

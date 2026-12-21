@@ -50,6 +50,7 @@ export class ExternalRuntimeMemoryWriter {
       runtimeKind: failure.runtime_kind,
       llmModelIdentifier: failure.llm_model_identifier,
       accountLabel: failure.account_label,
+      accountId: failure.account_id,
       keyProblem: failure.key_problem,
     });
   }
@@ -90,6 +91,7 @@ export class ExternalRuntimeMemoryWriter {
       options.runtimeKind = input.runtimeKind;
       options.llmModelIdentifier = input.llmModelIdentifier;
       options.accountLabel = input.accountLabel;
+      options.accountId = input.accountId;
       options.keyProblem = input.keyProblem;
     } else if (input.traceType === "provider_compaction_boundary") {
       if (input.toolResult !== undefined) options.toolResult = input.toolResult;

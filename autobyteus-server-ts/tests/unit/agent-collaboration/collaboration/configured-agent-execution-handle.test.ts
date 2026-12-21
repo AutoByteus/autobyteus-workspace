@@ -1,3 +1,5 @@
+import { RuntimeAccountRunMover } from "../../../../src/agent-execution/services/runtime-account-run-mover.js";
+import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { keyProblemText } from "autobyteus-ts/secrets/key-problem.js";
 import { keyProblems, wrappedRefusal } from "../../../helpers/key-problem-fixtures.js";
 import type { StoredModelOfferCheck } from "../../../../src/llm-management/services/run-model-selection-service.js";
@@ -38,6 +40,7 @@ const build = (
   assertInputAllowed?: () => void,
   storedModels: StoredModelOfferCheck = OFFERED_STORED_MODELS,
   agentDefinitions: StoredModelStartChecks["agentDefinitions"] = EXISTING_AGENT_DEFINITIONS,
+  accountMover = keepAccount,
 ) => {
   const root = kind === "agent_team"
     ? createTeamRootExecutionIdentity("root-run")
@@ -62,7 +65,7 @@ const build = (
   });
   const activity = { kind: "none" as "none" | "present" };
   const fakeRun = {
-    runId: identity.agentRunId,
+    runId: identity.agentRunId, runtimeKind, processAccountId: "default",
     bindExecutionAdmissionFence: vi.fn(),
     getInputStateSnapshot: vi.fn(() => ({ kind: "idle" })),
     isActive: vi.fn(() => true),
@@ -95,11 +98,11 @@ const build = (
   const prepareAgentRunTermination = vi.fn(async () => ({
     cancel: vi.fn(), commit: () => ({ finish: localFinish }),
   }));
-  const tryPrepareAgentRunTerminationIfQuiescent = vi.fn(async () => null);
+  const tryPrepareAgentRunTerminationIfQuiescent = vi.fn(async (): Promise<Awaited<ReturnType<typeof prepareAgentRunTermination>> | null> => null);
   const releaseExactRun = vi.fn(async () => { await localFinish(); return { accepted: true }; });
   const publishAgentEvent = vi.fn();
   const commitPlatformBindingChange = vi.fn();
-  const handle = new ConfiguredAgentExecutionHandle({ storedModelChecks: { agentDefinitions, storedModels },
+  const handle = new ConfiguredAgentExecutionHandle({ accountMover, storedModelChecks: { agentDefinitions, storedModels },
     identity,
     physicalScope: scope,
     memoryPlacement: runPartPlacement(scope),
@@ -157,7 +160,7 @@ describe("ConfiguredAgentExecutionHandle", () => {
   it("rejects identity, physical scope, and sender-bound context mismatches", () => {
     const fixture = build("agent_team");
     const otherRoot = createAgentOrgRootExecutionIdentity("root-run");
-    expect(() => new ConfiguredAgentExecutionHandle({ storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
+    expect(() => new ConfiguredAgentExecutionHandle({ accountMover: keepAccount, storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
       identity: fixture.identity,
       physicalScope: createRootExecutionPhysicalScope({ root: otherRoot, ancestorTeamRunIds: [] }),
       memoryPlacement: runPartPlacement(fixture.scope),
@@ -588,3 +591,28 @@ describe("ConfiguredAgentExecutionHandle activation fence with a failed activati
     expect(ran).toBe("ran")
   })
 })
+
+it("joins two member inputs to one quiet account move, restoring before either is delivered", async () => {
+  let resume!: () => void;
+  const gate = new Promise<void>(resolve => { resume = resolve; });
+  const inspect = vi.fn(async () => { await gate; return "none" as const; });
+  const mover = new RuntimeAccountRunMover({ isActive: () => false }, inspect, () => []);
+  const f = build("agent_team", RuntimeKind.ANTIGRAVITY_CLI, "fresh", undefined, undefined, undefined, mover);
+  await f.handle.getOrCreateAgentRun();
+  f.activity.kind = "present";
+  f.tryPrepareAgentRunTerminationIfQuiescent.mockResolvedValueOnce(await f.prepareAgentRunTermination());
+  f.fakeRun.postUserMessage.mockResolvedValue({ accepted: true });
+  const packet = buildTaskAssigneeWorkPacket({ delegator: { agentRunId: "delegator-run" }, delegatorAddress: "/lead",
+    description: "Draft the plan.", referenceFiles: [] });
+  const sends = [f.handle.postMessage(packet), f.handle.postMessage(packet)];
+  expect(f.fakeRun.postUserMessage).not.toHaveBeenCalled();
+  resume();
+  const results = await Promise.all(sends);
+  expect(results.every(result => result.accepted)).toBe(true);
+  expect(inspect).toHaveBeenCalledOnce();
+  expect(f.localFinish).toHaveBeenCalledOnce();
+  expect(f.prepareRestoreAgentRunFromPlatformState).toHaveBeenCalledOnce();
+  expect(f.fakeRun.postUserMessage).toHaveBeenCalledTimes(2);
+  expect(f.localFinish.mock.invocationCallOrder[0]).toBeLessThan(f.prepareRestoreAgentRunFromPlatformState.mock.invocationCallOrder[0]!);
+  expect(f.prepareRestoreAgentRunFromPlatformState.mock.invocationCallOrder[0]).toBeLessThan(f.fakeRun.postUserMessage.mock.invocationCallOrder[0]!);
+});

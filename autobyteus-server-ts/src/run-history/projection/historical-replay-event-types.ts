@@ -116,6 +116,7 @@ export interface HistoricalReplayTurnFailureEvent {
   runtimeKind: string;
   llmModelIdentifier: string;
   accountLabel?: string;
+  accountId?: string;
   keyProblem?: KeyProblem;
   ts: number;
 }

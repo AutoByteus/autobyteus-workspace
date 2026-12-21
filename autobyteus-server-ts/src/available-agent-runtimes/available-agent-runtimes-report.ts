@@ -29,6 +29,7 @@ export type ExternalAgentRuntimeKindName = "codex_app_server" | "claude_agent_sd
 export type UnknownText = `unknown: ${string}`;
 
 export type ExternalAgentRuntimeEntry = Readonly<{
+  accountId?: string;
   runtime: ExternalAgentRuntimeKindName;
   name: string;
   /**

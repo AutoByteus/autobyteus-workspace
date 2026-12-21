@@ -59,7 +59,7 @@ const setup = () => {
   const backend = new AgyAgentRunBackend({ runId: "run-one", config: {
     runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini-3.8-flash-low",
   }, runtimeContext: { conversationId } } as never, process as never, { compactionDetection: false }, stubAgyAgentTools("run-one"),
-    stubAgyCapsuleSkills("run-one"));
+    stubAgyCapsuleSkills("run-one"), "default");
   const events: AgentRunEvent[] = [];
   backend.subscribeToSourceEventBatches(async (batch) => { events.push(...batch); });
   return { process, backend, events };

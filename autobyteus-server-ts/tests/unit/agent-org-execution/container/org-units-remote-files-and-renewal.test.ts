@@ -1,3 +1,4 @@
+import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -111,7 +112,7 @@ describe("SR-016 (587): a file from another node to an Org unit lands in the rec
       orgInstruction: async () => null,
       agentServices: { getActiveRun: () => run as never, activateRunAgent: vi.fn(async () => ({ run: run as never, metadata })),
         terminateRunAgent: vi.fn(async () => ({ outcome: "terminated" as const, runtimeKind: null })), readMetadata: async () => metadata, ...UNUSED_IN_PLACE_SWITCH },
-      rootDependencies: { taskRecords: openTaskRecords(), delegationIndex: noDelegations(), viewStreams: testViewStreams(), remoteChannel: () => null, receivedFiles: received },
+      rootDependencies: { accountMover: keepAccount, taskRecords: openTaskRecords(), delegationIndex: noDelegations(), viewStreams: testViewStreams(), remoteChannel: () => null, receivedFiles: received },
     });
     const root = (await manager.resolveRoot(runId))!;
     const bytes = Buffer.from("# Brief from the other node");
@@ -138,7 +139,7 @@ describe("SR-016 (599): an Org unit whose saved runtime session is gone is renew
   const supervisor = (claude: unknown) => {
     const runSessions = { activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0) };
     const teamChangeNotices = new TeamChangeNoticeSource();
-    return createProcessRunSupervisor({
+    return createProcessRunSupervisor({ accountMover: keepAccount,
       memoryDir: path.join(root, "memory"),
       memoryRecorder: new AgentRunMemoryRecorder(), turnFailureClaims: new TurnFailureClaims(new AgentRunMemoryRecorder()),
       contextFilePathEnvironment: { appDataDir: root, baseUrl: "http://localhost:8000" },
