@@ -147,6 +147,7 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 | DEC-008 | After going back from 2.x, "Use previous version" and Switch can both name the same 2.x version. Hide one? | No. An exception would break the one rule. Both lead to the same version, and Switch then uses the kept copy without a download | Solution Designer | Decided |
 | DEC-009 | Store one more field in the node's state file? | Yes. Without it a node can't tell a new image from the same image after a restart, and a plain restart could move the user from 1.x to 2.x. It is an optional field, not a migration. The user is informed | Solution Designer | Decided |
 | DEC-010 | Release? | The Task allowed none. The user then asked: "there should be a beta release. Write this in the requirement." This approves one beta for this ticket. It approves no stable release and no change to live containers | User | Decided |
+| DEC-011 | The Mac is too busy for the real checks of AC-008 (05c, 05i on a rebuilt image) and for 03f, the shared controls and the desktop build 07. Other evidence, or wait? (Evidence decision, API-REV-002) | Keep the real checks, on this Mac, later. The load is temporary: it comes from other work on the Mac and in Docker. Only a real container has shown the wrong status after a recreated container, so a unit test alone does not prove the fix. Nothing is waived, and AC-008 stays open until 05c and 05i pass. Another ARM64 Mac is not needed | Solution Designer | Decided |
 
 ## Traceability
 

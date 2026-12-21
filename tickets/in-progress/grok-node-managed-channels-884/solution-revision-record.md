@@ -8,6 +8,7 @@
 | SR-002 | Mixed | The user's correction; ARCH-REV-001 | AR-001, AR-002, AR-003 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-002, UC-004, UC-008, UC-009; REQ-002 to REQ-004, REQ-006, REQ-010; AC-002, AC-003, AC-005 to AC-008, AC-012, AC-013; DEC-001, DEC-002, DEC-007, DEC-008 | Architecture review: Fail |
 | SR-003 | Design, with one data field | ARCH-REV-002 | AR-004, AR-005, AR-006 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-004; REQ-003; AC-002, AC-005; DEC-009 | Architecture review: Pass (ARCH-REV-003) |
 | SR-004 | Requirements | The user asks for a beta | N/A | Approved, design reviewed | Approved, design unchanged | UC-010; REQ-011; AC-014, AC-015; DEC-010 | Implementation continues |
+| SR-005 | Evidence decision | API-REV-002 | N/A | Approved | Approved, unchanged | AC-008; DEC-011 | Validation continues when the load allows |
 
 ## Revision Entries
 
@@ -61,3 +62,11 @@
 - Design and review impact: none. The review of SR-003 (Pass) stays valid. Its Low finding AR-007 is with implementation.
 - Task size and risk: unchanged.
 - Next action: implementation continues; Delivery releases the beta after the merge.
+
+### SR-005 — The real checks wait for a calmer Mac
+
+- Phase and classification: `Evidence Decision`, asked by API/E2E in API-REV-002, 2026-12-21.
+- Decision: DEC-011. No substitute evidence and no accepted risk.
+- Evidence: one-minute load 24.79 to 37.93 at 05:19 to 05:21 UTC (API/E2E), 48 at 06:21 on this Mac's clock (Solution Designer); limit 20 in `TESTING.md`. The busiest processes were Docker's virtual machine, with work inside the user's container `autobyteus-server-0`, and macOS indexing. No heavy run of this ticket was going.
+- Requirements, design and approvals: unchanged.
+- Next action: API/E2E runs its other checks, then the real ones when the load allows.
