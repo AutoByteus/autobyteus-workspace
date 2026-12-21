@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
 
 /**
  * The sealed app-data migration area (autobyteus-280, REQ-003..005, DS-004).
@@ -116,11 +117,11 @@ describe("sealed app-data migration area", () => {
 
   it("allows no import between production code and migration code, nor between migration folders", () => {
     expect(asKeys(checkAppDataMigrationBoundaries(SRC).violations)).toEqual([]);
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("reaches every frozen file from a migration folder", () => {
     expect(checkAppDataMigrationBoundaries(SRC).unusedFrozenFiles).toEqual([]);
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("fails on each kind of crossing and reports an unused frozen file", () => {
     const root = mkdtempSync(join(tmpdir(), "app-data-migration-boundaries-"));

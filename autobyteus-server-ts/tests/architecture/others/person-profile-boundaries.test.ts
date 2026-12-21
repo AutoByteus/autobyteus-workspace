@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../../../src");
 
@@ -24,7 +25,7 @@ const importersOfPersonProfile = (): string[] => listFiles(SRC)
 describe("person profile boundaries", () => {
   it("is imported only by its GraphQL resolver", () => {
     expect(importersOfPersonProfile()).toEqual(["api/graphql/types/person-profile.ts"]);
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("imports nothing of agent execution, memory, journals, transcripts or run history", () => {
     const imports = listFiles(join(SRC, "person-profile")).filter((path) => path.endsWith(".ts"))

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
 
 /**
  * Tracked code imports only tracked files (autobyteus-282, REQ-003). An ignore rule can hide a source file from
@@ -15,10 +16,6 @@ import { afterEach, describe, expect, it } from "vitest";
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const SCRIPT = join(REPOSITORY_ROOT, "scripts", "check_repository_artifact_hygiene.py");
 const runCheck = (cwd: string) => spawnSync("python3", [SCRIPT, "--only", "tracked-imports"], { cwd, encoding: "utf8" });
-// The repository case scans every tracked source file of the checkout synchronously (about 3–11 s alone, growing
-// with the repository and the machine's load), past vitest's default 5 s; the bound is the work's, not a timing
-// assertion.
-const REPOSITORY_SCAN_TIMEOUT_MS = 60_000;
 
 describe("tracked imports", () => {
   const roots: string[] = [];
@@ -30,7 +27,7 @@ describe("tracked imports", () => {
     const result = runCheck(REPOSITORY_ROOT);
     expect(result.stdout + result.stderr).toContain("Tracked-import check passed.");
     expect(result.status).toBe(0);
-  }, REPOSITORY_SCAN_TIMEOUT_MS);
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("fails on tracked code importing an untracked or ignored file, and passes once it is tracked", () => {
     const root = mkdtempSync(join(tmpdir(), "tracked-imports-"));

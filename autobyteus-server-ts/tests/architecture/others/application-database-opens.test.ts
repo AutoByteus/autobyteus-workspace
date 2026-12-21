@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
 
 /**
  * autobyteus-39 CR-006 (ARCH-REV-004 N-B4): application storage opens its SQLite files only through
@@ -54,5 +55,5 @@ describe("application database opens", () => {
   it("every other bare open in the server is an explicitly excluded one", () => {
     const elsewhere = bareOpensUnder(SRC).filter((path) => path !== OWNER);
     expect(elsewhere).toEqual(Object.keys(EXCLUDED_BARE_OPENS).sort());
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 });

@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
 
 /**
  * The forbidden edges of autobyteus-752's planned dependency graph (design spec "Dependency Rules", SR-006). Imports
@@ -47,18 +48,18 @@ describe("autobyteus-752 dependency rules (SR-006)", () => {
       (key) => key.startsWith("application-orchestration/"),
       (target) => target.startsWith("application-computers/"),
     )).toEqual([]);
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("the computer manager's module imports no application module and no agent execution", () => {
     expect(violations(
       (key) => key.startsWith("computers/"),
       (target) => /^application-[^/]+\//.test(target) || target.startsWith("agent-execution/"),
     )).toEqual([]);
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("the page computer routes reach computers only through ApplicationComputerService", () => {
     const pageRoutes = new Set(["api/rest/application-page-computers.ts", "api/websocket/application-page-computer-desktop.ts"]);
     expect([...pageRoutes].every((key) => existsSync(join(SRC, key)))).toBe(true);
     expect(violations((key) => pageRoutes.has(key), (target) => target.startsWith("computers/"))).toEqual([]);
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 });
