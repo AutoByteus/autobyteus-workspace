@@ -1,0 +1,159 @@
+Mon Dec 21 05:27:46 UTC 2026
+65fbb7ff92bf956dc4d99e27c46b096bdb30e2b8
+ .../package-personal-settings.e2e.test.ts          |  5 ++++
+ .../agent-runtime-update-notifications.e2e.test.ts | 10 ++++++++
+ .../update-notifications-live.e2e.test.ts          |  5 ++++
+ .../tests/helpers/user-install-node-facts.ts       | 27 ++++++++++++++++++++++
+ 4 files changed, 47 insertions(+)
+no changes since 285178c96a outside ticket
+diff --git a/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts b/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
+index 6c122e3928..247c508feb 100644
+--- a/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
++++ b/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
+@@ -12,8 +12,8 @@ import type * as NodePolicy from "../../src/runtime-management/agent-runtime-ins
+  * `tests/unit/update-notifications/update-automation-settings-service.test.ts` ("autobyteus-344 C-8") and
+  * `tests/unit/compositions/update-notifications-composition.test.ts`.
+  *
+- *   vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
+- *     (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
++ * See `tests/e2e/update-notifications/update-notifications-live.e2e.test.ts` for the vi.mock call.
++ * Import this helper inside the mock factory and pass it the original policy module.
+  */
+ export const withUserInstallNodeFacts = (policy: typeof NodePolicy): typeof NodePolicy => {
+   const facts: NodePolicy.AgentRuntimeNodeFacts = { mode: "user", temporary: false };
+HEAD:autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:44:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+HEAD:autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:33:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+HEAD:autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:47:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+HEAD:autobyteus-server-ts/tests/helpers/user-install-node-facts.ts:18:export const withUserInstallNodeFacts = (policy: typeof NodePolicy): typeof NodePolicy => {
+HEAD:src/api/graphql/types/agent-runtimes.ts:10:import { agentRuntimeInstallMode } from "../../../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+HEAD:src/compositions/build-studio-server.ts:86:import { agentRuntimeInstallMode, checksAgentRuntimes } from "../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+HEAD:src/runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.ts:3:import { isTemporaryComputer, type AgentRuntimeInstallMode } from "./agent-runtime-node-policy.js";
+HEAD:src/update-notifications/services/update-automation-settings-service.ts:5:} from "../../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+87    const nextTick = async (jumpMs?: number) => {
+91      await until(async () => Object.values(await client.rows()).every((row) => row.updates.state !== "CHECKING"),
+92        "no runtime check in flight");
+93      if (jumpMs) vi.setSystemTime(Date.now() + jumpMs);
+94      await vi.advanceTimersByTimeAsync(TICK_INTERVAL_MS);
+149      await vi.advanceTimersByTimeAsync(FIRST_TICK_DELAY_MS);
+181      await nextTick(RUNTIME_DUE_AFTER);
+197      await nextTick();
+208      await nextTick();
+209      await nextTick();
+219      await nextTick();
+162  export const AGENT_RUNTIMES_QUERY = `query AgentRuntimes {
+163    agentRuntimes {
+164      runtimeKind installed installedVersion
+165      updates { state latestVersion channel newerChannel { channel version switchCommand } }
+166      account { state }
+167      signInRoute installInstructionsUrl runningAgentCount
+168      operation { kind state command step fromVersion toVersion error }
+169      checkedAt
+193  export const createGraphqlClient = (url: URL, realFetch: typeof fetch) => {
+194    const responses: string[] = [];
+195    const post = async (query: string, variables?: Record<string, unknown>) => {
+196      const response = await realFetch(new URL("/graphql", url), {
+198        body: JSON.stringify({ query, variables }),
+199      });
+200      const text = await response.text();
+201      responses.push(text);
+202      return JSON.parse(text) as { data?: any; errors?: Array<{ message: string; extensions?: { code?: string } }> };
+203    };
+204    const rows = async (): Promise<Record<string, AgentRuntimeRow>> => {
+205      const result = await post(AGENT_RUNTIMES_QUERY);
+206      if (result.errors?.length) throw new Error(JSON.stringify(result.errors));
+207      return Object.fromEntries((result.data.agentRuntimes as AgentRuntimeRow[]).map((row) => [row.runtimeKind, row]));
+208    };
+209    const order = async (): Promise<string[]> => {
+   184
+185  /** Settings → Agent Runtimes. The query reads the current state; the mutations start work. */
+186  @Resolver()
+187  export class AgentRuntimesResolver {
+188    @Query(() => [AgentRuntime])
+189    agentRuntimes(): AgentRuntime[] {
+190      return getAgentRuntimeStatusService().list().map(toAgentRuntime);
+191    }
+134    list(): AgentRuntimeStatus[] {
+135      return [...this.rows.values()].map((row) => {
+136        const copies = this.dependencies.installer.copiesOf(row.strategy.runtimeKind);
+137        return {
+138          runtimeKind: row.strategy.runtimeKind,
+139          installed: row.installed,
+140          installedVersion: row.installedVersion,
+323    private async check(row: Row): Promise<void> {
+324      const generation = ++row.generation;
+325      const current = () => row.generation === generation && !this.closed;
+326      row.checking = true;
+327      row.updateState = "checking";
+328      if (!row.installed) row.accountState = "checking";
+329      const { executable, version } = await this.readInstalled(row);
+330      if (!current()) return;
+331      row.installedVersion = version;
+332      row.installed = version !== null;
+333      if (version === null || !executable) {
+334        this.markNotInstalled(row);
+335        this.finishCheck(row);
+336        return;
+337      }
+338      const latest = this.checkNewest(row, executable, version, current);
+339      const account = this.readSignIn(row).then((reading) => {
+340        if (current()) row.accountState = accountStateOf(reading);
+341      });
+342      // The installed version is known: the caller settles now; the rest finishes on its own.
+343      void Promise.all([latest, account]).then(() => { if (current()) this.finishCheck(row); });
+344    }
+   345
+346    private async checkNewest(row: Row, executable: string, installedVersion: string, current: () => boolean): Promise<void> {
+347      try {
+348        const reading = await this.dependencies.installer.readNewestVersion(row.strategy, executable);
+349        if (!current()) return;
+350        row.updateState = compareRuntimeVersions(reading.version, installedVersion) > 0 ? "updateAvailable" : "upToDate";
+351        row.latestVersion = reading.version;
+352        row.channel = reading.channel;
+353        row.newerChannel = reading.newerChannel;
+354      } catch {
+355        if (!current()) return;
+356        row.updateState = "checkFailed";
+357        row.latestVersion = null;
+439          ? { result: "updated", fromVersion, toVersion: outcome.version }
+440          : { result: "failed", error: outcome.error };
+441        if (row.work !== operation || this.closed) return result;
+442        row.work = null;
+443        if (outcome.result === "installed") row.installedVersion = outcome.version;
+444        row.operation = outcome.result === "installed"
+445          ? { kind, state: "succeeded", command, fromVersion, toVersion: outcome.version }
+446          : { kind, state: "failed", command, fromVersion, error: outcome.error };
+447        this.announce();
+448        void this.check(row);
+449        return result;
+450      });
+4:export const SHORT_COMMAND_TIMEOUT_MS = 10_000;
+25:  timeout: number | CommandBound = SHORT_COMMAND_TIMEOUT_MS,
+44:  const timer = setTimeout(() => {
+GraphQL mapping, src/api/graphql/types/agent-runtimes.ts:
+101  const UPDATE_STATES: Readonly<Record<AgentRuntimeUpdateState, AgentRuntimeUpdateStateKind>> = {
+102    checking: AgentRuntimeUpdateStateKind.CHECKING, upToDate: AgentRuntimeUpdateStateKind.UP_TO_DATE,
+103    updateAvailable: AgentRuntimeUpdateStateKind.UPDATE_AVAILABLE, checkFailed: AgentRuntimeUpdateStateKind.CHECK_FAILED,
+104    notChecked: AgentRuntimeUpdateStateKind.NOT_CHECKED,
+105  };
+144    updates: {
+145      state: UPDATE_STATES[status.updateState],
+146      latestVersion: status.latestVersion,
+src/runtime-management/agent-runtimes/agent-runtime-status-service.ts:
+141          updateState: row.updateState,
+142          latestVersion: row.latestVersion,
+143          channel: row.channel,
+144          newerChannel: row.newerChannel,
+145          previousVersion: copies?.previousVersion ?? null,
+146          skippedVersion: copies?.skipped ?? null,
+147          accountState: row.accountState,
+148          signInRoute: row.strategy.signInRoute,
+149          installInstructionsUrl: row.strategy.installInstructionsUrl,
+150          runningAgentCount: this.runningAgents(row),
+151          operation: row.operation?.kind !== "signIn" && row.operation?.state === "running"
+152            ? { ...row.operation, step: row.work?.latestLine() ?? null }
+153            : row.operation,
+154          checkedAt: row.checkedAt,
+155        };
+156      });
+157    }
+   158
