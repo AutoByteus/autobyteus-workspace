@@ -458,6 +458,27 @@ describe('AgentRuntimesManager', () => {
       Object.assign(node, { isEmbeddedWindow: false, entryId: 'docker-1' })
     })
 
+    it.each([true, false])('uses the node Switch without a terminal command; own window: %s', async (own) => {
+      Object.assign(node, { isEmbeddedWindow: own, entryId: own ? 'embedded-local' : 'docker-1' })
+      const newerChannel = { channel: 'unified', version: '2.0.25', switchCommand: null }
+      current = [runtime('grok_build', { installedVersion: '1.0.116', updates: { ...stable, newerChannel } })]
+      await mountPage()
+      expect(textOf(get('runtime-grok_build-status'))).toBe('Up to date on the stable channel')
+      expect(get('runtime-grok_build-newer-channel').find('code').exists()).toBe(false)
+      expect(get('runtime-grok_build-switch').text()).toBe('Switch to 2.0.25')
+      io.mutate.mockClear()
+      set('grok_build', {
+        installedVersion: '2.0.25', previousVersion: '1.0.116',
+        updates: { ...updates('UP_TO_DATE', '2.0.25'), channel: 'unified' },
+      })
+      await get('runtime-grok_build-switch').trigger('click')
+      await flushPromises()
+      expect(mutations()).toEqual([{ name: 'SwitchAgentRuntimeChannel', variables: { runtimeKind: 'grok_build' } }])
+      expect(textOf(get('runtime-grok_build-status'))).toBe('Up to date on the unified channel')
+      expect(has('runtime-grok_build-switch')).toBe(false)
+      expect(has('runtime-grok_build-newer-channel')).toBe(false)
+    })
+
     it('updates from a remote window and says the node installs a missing runtime itself', async () => {
       await mountPage()
       expect(textOf(get('agent-runtimes-description'))).toBe(
