@@ -174,12 +174,12 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     const revision = node.bindingRevision
     try {
       const { data, errors } = await getApolloClient().mutate({ mutation, variables })
-      const result = Object.values(data ?? {})[0] as { code: string | null; workingOnPreviousAccount?: number | null } | undefined
-      if (errors?.length || !result || revision !== node.bindingRevision) return { code: 'ACCOUNT_ACTION_FAILED', workingOnPreviousAccount: null }
+      const result = Object.values(data ?? {})[0] as { code: string | null; workingAgentsStopped?: number | null; agentsNotStopped?: number | null } | undefined
+      if (errors?.length || !result || revision !== node.bindingRevision) return { code: 'ACCOUNT_ACTION_FAILED' }
       if (!result.code && [UseAgentRuntimeAccount, RemoveAgentRuntimeAccount, EndAgentRuntimeSignIn].includes(mutation)) forgetNodeRuntimeReading()
       await refresh()
       return result
-    } catch { return { code: 'ACCOUNT_ACTION_FAILED', workingOnPreviousAccount: null } }
+    } catch { return { code: 'ACCOUNT_ACTION_FAILED' } }
   }
   const accountAction = async (mutation: DocumentNode, variables: Record<string, string>) =>
     (await accountResult(mutation, variables)).code

@@ -1,10 +1,9 @@
-import { RuntimeAccountRunMover } from "../../../../src/agent-execution/services/runtime-account-run-mover.js";
-import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
+import { ownRuntimeAccounts } from "../../../helpers/runtime-account-fixtures.js";
 import type { StoredModelOfferCheck } from "../../../../src/llm-management/services/run-model-selection-service.js";
 import type { StoredModelStartChecks } from "../../../../src/llm-management/services/run-model-selection-refusal.js";
 import { testActivationManager, testBackendFactory } from "../../../fixtures/agent-run-preparation-fixtures.js";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentRunContext } from "../../../../src/agent-execution/domain/agent-run-context.js";
 import { AgentRunManager } from "../../../../src/agent-execution/services/agent-run-manager.js";
 import { AgentRunResourceManager } from "../../../../src/agent-execution/services/agent-run-resource-manager.js";
@@ -85,7 +84,6 @@ const startedMetadata = (input: StartedInput): AgentRunMetadata => {
 };
 
 const harness = (input: {
-  accountMover?: typeof keepAccount;
   metadataStates: unknown[];
   preparedCandidate?: ReturnType<typeof candidate>;
   restoredCandidate?: ReturnType<typeof candidate>;
@@ -119,7 +117,7 @@ const harness = (input: {
   const workspaceManager = {
     ensureWorkspaceByRootPath: vi.fn(async () => ({ workspaceId: "workspace-1" })),
   };
-  const service = new StandaloneAgentRunLifecycleService("/unused", { accountMover: input.accountMover ?? keepAccount, placeOf: () => null,
+  const service = new StandaloneAgentRunLifecycleService("/unused", {
     storedModelChecks: { agentDefinitions: input.agentDefinitions ?? EXISTING_AGENT_DEFINITIONS,
       storedModels: input.storedModels ?? OFFERED_STORED_MODELS },
     metadataService: metadataService as never,
@@ -198,7 +196,6 @@ describe("StandaloneAgentRunLifecycleService", () => {
     (value) => {
       const deps: Record<string, unknown> = {
         agentRunManager: {},
-        accountMover: keepAccount, placeOf: () => null,
         metadataService: {},
         historyCatalogService: {},
         workspaceManager: {},
@@ -819,7 +816,7 @@ describe("StandaloneAgentRunLifecycleService previous runtime release", () => {
       compactionRecovery: { kind: "unsupported" }, backgroundTaskInspection: { kind: "unsupported" } as const,
       getContext: () => context,
       getPlatformAgentRunId: () => THREAD_ID,
-      isActive: () => active,
+      isActive: () => active, processAccount: () => null,
       getLifecycleSnapshot: () => ({
         availability: active ? "active" as const : "inactive" as const,
         phase: active ? "running" as const : "terminated" as const,
@@ -866,7 +863,7 @@ describe("StandaloneAgentRunLifecycleService previous runtime release", () => {
     // The run is an application's (autobyteus-80): it runs with the Application profile the platform attaches.
     manager.attachApplicationProfile(testExecutionProfile({ kind: "application", runSessions,
       factories: factoriesOf({ codex: testBackendFactory({ createBackend: vi.fn(), restoreBackend }) as never }) }));
-    const service = new StandaloneAgentRunLifecycleService("/unused", { accountMover: keepAccount, placeOf: () => null,
+    const service = new StandaloneAgentRunLifecycleService("/unused", {
       storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
       agentRunManager: manager,
       metadataService: { readMetadataState: vi.fn(async () => ({ kind: "present", metadata: started })) } as never,
@@ -1156,147 +1153,171 @@ describe("StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-31
   });
 });
 
-it("refuses the next input without ending the active conversation when the account selection becomes unreadable", async () => {
-  const active = { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, processAccount: { accountId: "default", signInRevision: 0 } };
-  const error = new Error("Cannot read runtime accounts.");
-  const accountMover = new RuntimeAccountRunMover({
-    isCurrent: () => { throw error; }, activeEnvironment: () => { throw error; },
-  }, async () => "none", () => [active], () => ({ busy: false }));
-  const current = harness({ accountMover, metadataStates: [{ kind: "present", metadata: metadata(APPLICATION_OWNED) }] });
-  const quiet = vi.fn();
-  Object.assign(current.agentRunManager, { getActiveRun: () => active, tryPrepareAgentRunTerminationIfQuiescent: quiet });
-  await expect(current.service.resolveInputReadyAgentRun(RUN_ID)).rejects.toBe(error);
-  expect(quiet).not.toHaveBeenCalled();
-});
+describe("a run on an outdated account (autobyteus-498)", () => {
+  const CLAUDE = RuntimeKind.CLAUDE_AGENT_SDK;
+  let own: ReturnType<typeof ownRuntimeAccounts>;
+  beforeEach(() => { own = ownRuntimeAccounts(); });
+  afterEach(() => { vi.restoreAllMocks(); own.restore(); });
 
-it("serializes two inputs across one inactive-account quiet end and activation", async () => {
-  const old = { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, processAccount: { accountId: "default", signInRevision: 0 } };
-  const next = { ...old, processAccount: { accountId: "work", signInRevision: 0 } };
-  let live: typeof old | null = old;
-  const mover = new RuntimeAccountRunMover({ isCurrent: (_kind, a) => a.accountId === "work", activeEnvironment: () => ({ accountId: "work" }) },
-    async () => "none", () => live ? [live] : [], () => ({ busy: false }));
-  const prepared = candidate({ run: next });
-  const current = harness({ accountMover: mover, metadataStates: [{ kind: "present", metadata: metadata(APPLICATION_OWNED) }],
-    preparedCandidate: prepared });
-  const quiet = vi.fn(async () => ({ commit: () => ({ finish: async () => { live = null; return { accepted: true }; } }) }));
-  Object.assign(current.agentRunManager, { getActiveRun: () => live, tryPrepareAgentRunTerminationIfQuiescent: quiet });
-  prepared.commitPublication.mockImplementation(() => { live = next; return next; });
-  const runs = await Promise.all([current.service.resolveInputReadyAgentRun(RUN_ID), current.service.resolveInputReadyAgentRun(RUN_ID)]);
-  expect(runs).toEqual([next, next]);
-  expect(quiet).toHaveBeenCalledExactlyOnceWith(old);
-  expect(prepared.commitPublication).toHaveBeenCalledOnce();
-});
+  type LiveRun = ReturnType<typeof commandReadyRun> & { executionProfileKind: string; processAccount: { accountId: string; signInRevision: number } | null };
+  const liveRun = (executionProfileKind: string, processAccount: LiveRun["processAccount"]): LiveRun => ({ ...commandReadyRun(), executionProfileKind, processAccount });
 
-describe("Remove and an application's owner share the account move lane", () => {
-  afterEach(() => { vi.restoreAllMocks(); });
-
-  const setup = (executionProfileKind = "application") => {
-    const first = { ...commandReadyRun(), executionProfileKind };
-    const next = { ...commandReadyRun(), executionProfileKind };
-    let live: typeof first | null = first;
-    const started = metadata({
-      ...APPLICATION_OWNED, startedAt: "2026-08-17T20:01:00.000Z", platformAgentRunId: CLAUDE_SESSION_ID,
-    });
-    const restore = candidate({ run: next });
-    const current = harness({ metadataStates: [{ kind: "present", metadata: started }], restoredCandidate: restore });
-    const recorded = vi.fn();
-    Object.assign(current.historyCatalogService, { recordRunTerminated: recorded });
-    const quiet = vi.fn(async (run: typeof first) => run !== live ? null : ({
-      commit: () => ({ finish: async () => { live = null; return { accepted: true }; } }),
-    }));
-    const stop = vi.fn(async () => { live = null; return true; });
-    Object.assign(current.agentRunManager, {
-      getActiveRun: () => live, tryPrepareAgentRunTerminationIfQuiescent: quiet, terminateAgentRun: stop,
-    });
-    restore.commitPublication.mockImplementation(() => { live = next; return next; });
-    const owner = runServiceFor(current);
+  /** A stored run whose starts take the account in use as they begin; `onStart` acts while the program is starting. */
+  const setup = (input: { profile?: "application" | "general"; onStart?: (attempt: number) => Promise<void> | void; stops?: () => Promise<boolean> } = {}) => {
+    const profile = input.profile ?? "general";
+    const helper = profile === "general";
+    let live: LiveRun | null = null;
+    let attempts = 0;
+    const started = metadata({ ...APPLICATION_OWNED, startedAt: "2026-08-17T20:01:00.000Z", platformAgentRunId: CLAUDE_SESSION_ID });
+    const current = harness({ metadataStates: [{ kind: "present", metadata: started }] });
     const prepare = current.agentRunManager.platformPreparation;
-    const pauseRestore = async () => {
+    prepare.mockImplementation(async () => {
+      const { accountId, signInRevision } = own.accounts.launchFor(CLAUDE);
+      const run = liveRun(profile, { accountId, signInRevision });
+      await input.onStart?.(++attempts);
+      const prepared = candidate({ run });
+      prepared.commitPublication.mockImplementation(() => { live = run; return run; });
+      return prepared;
+    });
+    const stopForAccountChange = vi.fn(async (run: LiveRun) => {
+      if (input.stops && !await input.stops()) return false;
+      if (live === run) live = null;
+      return true;
+    });
+    const terminateAgentRun = vi.fn(async () => { live = null; return true; });
+    const recordRunTerminated = vi.fn();
+    Object.assign(current.agentRunManager, { getActiveRun: () => live, stopForAccountChange, terminateAgentRun });
+    Object.assign(current.historyCatalogService, { recordRunTerminated });
+    return { ...current, owner: runServiceFor(current), prepare, stopForAccountChange, terminateAgentRun, recordRunTerminated, helper, live: () => live };
+  };
+  let added = 0;
+  const switchAccount = () => { const id = own.add(CLAUDE, `${++added}@example.invalid`); own.accounts.use(CLAUDE, id); return id; };
+
+  describe("the stop", () => {
+    it("ends the run, starts nothing and records no Terminate; the next input starts it on the account in use", async () => {
+      const h = setup();
+      const first = await h.service.resolveInputReadyAgentRun(RUN_ID);
+      const id = switchAccount();
+      await expect(h.owner.stopForAccountChange(RUN_ID)).resolves.toBe(true);
+      await h.service.whenSettled(RUN_ID);
+      expect(h.stopForAccountChange).toHaveBeenCalledExactlyOnceWith(first);
+      expect(h.live()).toBeNull();
+      expect(h.prepare).toHaveBeenCalledOnce();
+      expect(h.recordRunTerminated).not.toHaveBeenCalled();
+      const next = await h.service.resolveInputReadyAgentRun(RUN_ID) as unknown as LiveRun;
+      expect(next.processAccount).toMatchObject({ accountId: id });
+    });
+
+    it("leaves a run on the account in use, one without an account and one that isn't live", async () => {
+      const h = setup();
+      await expect(h.owner.stopForAccountChange(RUN_ID)).resolves.toBe(true);
+      const run = await h.service.resolveInputReadyAgentRun(RUN_ID) as unknown as LiveRun;
+      await expect(h.owner.stopForAccountChange(RUN_ID)).resolves.toBe(true);
+      switchAccount();
+      run.processAccount = null; // a relay run
+      await expect(h.owner.stopForAccountChange(RUN_ID)).resolves.toBe(true);
+      expect(h.stopForAccountChange).not.toHaveBeenCalled();
+      expect(h.live()).toBe(run);
+    });
+
+    it("answers that a run could not be stopped, or why it failed; the run's next message doesn't end it either", async () => {
+      const h = setup({ profile: "application", stops: async () => false });
+      const run = await h.service.resolveInputReadyAgentRun(RUN_ID);
+      switchAccount();
+      await expect(h.owner.stopForAccountChange(RUN_ID)).resolves.toBe(false);
+      await h.service.whenSettled(RUN_ID);
+      await expect(h.service.resolveInputReadyAgentRun(RUN_ID)).resolves.toBe(run);
+      expect(h.stopForAccountChange).toHaveBeenCalledOnce();
+      expect(h.prepare).toHaveBeenCalledOnce();
+      h.stopForAccountChange.mockRejectedValueOnce(new Error("release failed"));
+      await expect(h.owner.stopForAccountChange(RUN_ID)).rejects.toThrow("release failed");
+      // The lane is free again.
+      await expect(h.owner.terminateAgentRunAsOwner(RUN_ID)).resolves.toMatchObject({ success: true });
+    });
+  });
+
+  describe("an application's bound run, which must stay live", () => {
+    const pausedRestore = async () => {
       let entered!: () => void;
       let release!: () => void;
-      const restoring = new Promise<void>(resolve => { entered = resolve; });
-      const resume = new Promise<void>(resolve => { release = resolve; });
-      prepare.mockImplementationOnce(async () => { entered(); await resume; return restore; });
-      const removed = owner.endIfQuiet(RUN_ID);
+      const restoring = new Promise<void>((resolve) => { entered = resolve; });
+      const resume = new Promise<void>((resolve) => { release = resolve; });
+      const h = setup({ profile: "application", onStart: async (attempt) => { if (attempt === 2) { entered(); await resume; } } });
+      const first = await h.owner.resolveInputReadyAgentRun(RUN_ID);
+      const id = switchAccount();
+      // The stop answers before the run is live again.
+      await expect(h.owner.stopForAccountChange(RUN_ID)).resolves.toBe(true);
       await restoring;
-      expect(live).toBeNull();
-      return { removed, release };
+      expect(h.live()).toBeNull();
+      return { h, first, id, release };
     };
-    return { owner, first, next, quiet, stop, recorded, live: () => live, prepare, pauseRestore };
-  };
 
-  it("restores the same conversation immediately; an input during Remove gets the replacement", async () => {
-    const h = setup();
-    const { removed, release } = await h.pauseRestore();
-    const input = h.owner.resolveInputReadyAgentRun(RUN_ID);
-    release();
-    await expect(removed).resolves.toBe(true);
-    expect(h.live()).toBe(h.next);
-    await expect(input).resolves.toBe(h.next);
-    expect(h.prepare).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ platformAgentRunId: CLAUDE_SESSION_ID }));
-    expect(h.quiet).toHaveBeenCalledExactlyOnceWith(h.first);
-    expect(h.recorded).not.toHaveBeenCalled();
+    it("is started again in the same lane turn; an input meanwhile gets the replacement", async () => {
+      const { h, first, id, release } = await pausedRestore();
+      const input = h.owner.resolveInputReadyAgentRun(RUN_ID);
+      release();
+      const replacement = await input as unknown as LiveRun;
+      expect(replacement).not.toBe(first);
+      expect(replacement.processAccount).toMatchObject({ accountId: id });
+      expect(h.live()).toBe(replacement);
+      expect(h.prepare).toHaveBeenCalledTimes(2);
+      expect(h.recordRunTerminated).not.toHaveBeenCalled();
+    });
+
+    it("the user's Stop meanwhile waits for the replacement and leaves no live run", async () => {
+      const { h, release } = await pausedRestore();
+      const stopping = h.owner.terminateAgentRunAsOwner(RUN_ID);
+      await Promise.resolve();
+      expect(h.terminateAgentRun).not.toHaveBeenCalled();
+      release();
+      await expect(stopping).resolves.toMatchObject({ success: true });
+      expect(h.terminateAgentRun).toHaveBeenCalledOnce();
+      expect(h.recordRunTerminated).toHaveBeenCalledExactlyOnceWith({ runId: RUN_ID });
+      expect(h.live()).toBeNull();
+    });
+
+    it("after the user's Stop it is not started again", async () => {
+      const h = setup({ profile: "application" });
+      await h.owner.resolveInputReadyAgentRun(RUN_ID);
+      await h.owner.terminateAgentRunAsOwner(RUN_ID);
+      switchAccount();
+      await expect(h.owner.stopForAccountChange(RUN_ID)).resolves.toBe(true);
+      await h.owner.whenSettled(RUN_ID);
+      expect(h.live()).toBeNull();
+      expect(h.prepare).toHaveBeenCalledOnce();
+    });
+
+    it("a failed start leaves it stopped, is logged and doesn't undo the answer; its next input tries again", async () => {
+      const h = setup({ profile: "application", onStart: (attempt) => { if (attempt === 2) throw new Error("no program"); } });
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      await h.owner.resolveInputReadyAgentRun(RUN_ID);
+      switchAccount();
+      await expect(h.owner.stopForAccountChange(RUN_ID)).resolves.toBe(true);
+      await h.owner.whenSettled(RUN_ID);
+      expect(h.live()).toBeNull();
+      expect(warn).toHaveBeenCalledExactlyOnceWith("RUNTIME_ACCOUNT_CHANGE_RESTORE_FAILED", { runId: RUN_ID, reason: "Error: no program" });
+      const next = await h.owner.resolveInputReadyAgentRun(RUN_ID);
+      expect(h.live()).toBe(next);
+    });
   });
 
-  it("Stop during Remove waits for the replacement and leaves no live run", async () => {
-    const h = setup();
-    const { removed, release } = await h.pauseRestore();
-    const stopping = h.owner.terminateAgentRunAsOwner(RUN_ID);
-    await Promise.resolve();
-    expect(h.stop).not.toHaveBeenCalled();
-    release();
-    await expect(removed).resolves.toBe(true);
-    await expect(stopping).resolves.toMatchObject({ success: true });
-    expect(h.stop).toHaveBeenCalledOnce();
-    expect(h.recorded).toHaveBeenCalledExactlyOnceWith({ runId: RUN_ID });
-    expect(h.live()).toBeNull();
-  });
+  describe("a start that a change of account overtook", () => {
+    it.each([1, 2])("is repeated until it is on the account in use, before anything is posted (%s changes during the starts)", async (changes) => {
+      const used: string[] = [];
+      const h = setup({ onStart: (attempt) => { if (attempt <= changes) used.push(switchAccount()); } });
+      const [one, two] = await Promise.all([h.service.resolveInputReadyAgentRun(RUN_ID), h.service.resolveInputReadyAgentRun(RUN_ID)]);
+      expect(two).toBe(one);
+      expect((one as unknown as LiveRun).processAccount).toMatchObject({ accountId: used.at(-1) });
+      expect(h.prepare).toHaveBeenCalledTimes(changes + 1);
+      expect(h.stopForAccountChange).toHaveBeenCalledTimes(changes);
+      expect(h.live()).toBe(one);
+    });
 
-  it("Remove after Stop never re-activates the stopped run", async () => {
-    const h = setup();
-    await h.owner.terminateAgentRunAsOwner(RUN_ID);
-    await expect(h.owner.endIfQuiet(RUN_ID)).resolves.toBe(true);
-    expect(h.live()).toBeNull();
-    expect(h.prepare).not.toHaveBeenCalled();
-  });
-
-  it("idle shutdown during Remove prepares the replacement, not the retired run", async () => {
-    const h = setup();
-    const { removed, release } = await h.pauseRestore();
-    const idle = h.owner.prepareIdleShutdownAsOwner(RUN_ID);
-    release();
-    await expect(removed).resolves.toBe(true);
-    const prepared = await idle;
-    expect(h.quiet.mock.calls).toEqual([[h.first], [h.next]]);
-    if (prepared.kind !== "prepared") throw new Error("Missing replacement");
-    await expect(prepared.finish()).resolves.toBe(true);
-    expect(h.live()).toBeNull();
-  });
-
-  it("a failed restore leaves the run ended, warns by id only and does not undo Remove", async () => {
-    const h = setup();
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    h.prepare.mockRejectedValueOnce(new Error("not for logs"));
-    await expect(h.owner.endIfQuiet(RUN_ID)).resolves.toBe(true);
-    await h.owner.whenSettled(RUN_ID);
-    expect(h.live()).toBeNull();
-    expect(warn).toHaveBeenCalledExactlyOnceWith(`RUNTIME_ACCOUNT_MOVE_RESTORE_FAILED:${RUN_ID}`);
-    await expect(h.owner.resolveInputReadyAgentRun(RUN_ID)).resolves.toBe(h.next);
-  });
-
-  it("refuses a run that is no longer quiet without stopping or restoring it", async () => {
-    const h = setup();
-    h.quiet.mockResolvedValueOnce(null);
-    await expect(h.owner.endIfQuiet(RUN_ID)).resolves.toBe(false);
-    expect(h.live()).toBe(h.first);
-    expect(h.prepare).not.toHaveBeenCalled();
-  });
-
-  it("does not restore a helper during Remove", async () => {
-    const h = setup("general");
-    await expect(h.owner.endIfQuiet(RUN_ID)).resolves.toBe(true);
-    expect(h.live()).toBeNull();
-    expect(h.prepare).not.toHaveBeenCalled();
+    it("fails with a reason when its first run could not be stopped; nothing more is started", async () => {
+      const h = setup({ onStart: () => { switchAccount(); }, stops: async () => false });
+      await expect(h.service.resolveInputReadyAgentRun(RUN_ID)).rejects.toThrow("started on an account that is no longer in use and could not be stopped");
+      expect(h.prepare).toHaveBeenCalledOnce();
+    });
   });
 });
 

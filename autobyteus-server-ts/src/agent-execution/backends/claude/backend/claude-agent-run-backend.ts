@@ -219,7 +219,7 @@ export class ClaudeAgentRunBackend implements AgentRunBackend {
       return;
     }
     this.unsubscribeFromSession = this.session.subscribeRuntimeEvents((event) => {
-      const convertedEvents = stampRuntimeFailures(this.eventConverter.convert(event), this.session.failureAccount);
+      const convertedEvents = stampRuntimeFailures(this.eventConverter.convert(event), this.session.processAccount);
       if (convertedEvents.length === 0) {
         return;
       }

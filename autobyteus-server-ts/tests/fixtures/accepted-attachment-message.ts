@@ -42,7 +42,7 @@ export async function recordAcceptedAttachmentMessage(input: {
   const backend: AgentRunBackend = {
     runId: input.id, runtimeKind: input.runtimeKind, compactionRecovery: { kind: "unsupported" } as const, backgroundTaskInspection: { kind: "unsupported" } as const,
     inputCapabilities: { activeTurnAppend: "unsupported" },
-    getContext: () => context, isActive: () => true, getPlatformAgentRunId: () => "platform",
+    getContext: () => context, processAccount: () => null, isActive: () => true, getPlatformAgentRunId: () => "platform",
     getLifecycleSnapshot: () => ({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } }),
     subscribeToSourceEventBatches: (listener) => { sourceListeners.add(listener); return () => { sourceListeners.delete(listener); }; },
     dispatchUserInput, approveToolInvocation: async () => ({ accepted: true }),

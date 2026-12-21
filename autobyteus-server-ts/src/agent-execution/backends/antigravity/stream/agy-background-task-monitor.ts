@@ -1,9 +1,5 @@
 import type { AgentBackgroundTask } from "../../../domain/agent-background-task.js";
-import {
-  scanAgyTaskExitMessages,
-  type AgyTaskExitMessage,
-  type AgyTaskExitMessageScan,
-} from "./agy-task-exit-message-reader.js";
+import type { AgyTaskExitMessage, AgyTaskExitMessageScan } from "./agy-task-exit-message-reader.js";
 
 /** A tool step AGY left open when its turn ended (a daemon still running in the background). */
 export type AgyBackgroundToolStep = Readonly<{ stepIndex: number; toolName: string; commandLine: string | null }>;
@@ -13,7 +9,7 @@ export type AgyBackgroundTaskMonitorOptions = Readonly<{
   conversationId: string;
   /** Receives every changed snapshot; called synchronously from `track`, `stopAll` and polls. */
   emit: (tasks: readonly AgentBackgroundTask[]) => void;
-  scanExitMessages?: (skipFiles: ReadonlySet<string>) => AgyTaskExitMessageScan;
+  scanExitMessages: (skipFiles: ReadonlySet<string>) => AgyTaskExitMessageScan;
   pollIntervalMs?: number;
   now?: () => Date;
 }>;
@@ -35,7 +31,6 @@ export class AgyBackgroundTaskMonitor {
   private readonly settledFiles = new Set<string>();
   /** Exit messages seen so far by step; a step can exit before its turn reports it open. */
   private readonly exits = new Map<number, AgyTaskExitMessage>();
-  private readonly scanExitMessages: (skipFiles: ReadonlySet<string>) => AgyTaskExitMessageScan;
   private readonly pollIntervalMs: number;
   private readonly now: () => Date;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -43,8 +38,6 @@ export class AgyBackgroundTaskMonitor {
   private problemLogged = false;
 
   constructor(private readonly options: AgyBackgroundTaskMonitorOptions) {
-    this.scanExitMessages = options.scanExitMessages
-      ?? ((skipFiles) => scanAgyTaskExitMessages(options.conversationId, skipFiles));
     this.pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
     this.now = options.now ?? (() => new Date());
   }
@@ -92,7 +85,7 @@ export class AgyBackgroundTaskMonitor {
     if (this.stopped || this.running.size === 0) return;
     let scan: AgyTaskExitMessageScan;
     try {
-      scan = this.scanExitMessages(this.settledFiles);
+      scan = this.options.scanExitMessages(this.settledFiles);
     } catch (error) {
       scan = { settledFiles: [], exits: [], problem: `SCAN_FAILED:${String(error)}` };
     }

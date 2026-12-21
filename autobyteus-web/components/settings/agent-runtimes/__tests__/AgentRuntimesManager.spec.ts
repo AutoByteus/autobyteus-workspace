@@ -347,7 +347,7 @@ describe('AgentRuntimesManager', () => {
     expect(get('account-note').text()).toContain('Sign in on its line to use it.')
   })
 
-  it.each(['en', 'zh-CN'] as const)('switches by id, with separate working and Claude notes (%s)', async locale => {
+  it.each(['en', 'zh-CN'] as const)('switches by id, with separate notes about stopped agents and Claude (%s)', async locale => {
     const prior = localizationRuntime.preferenceMode.value
     await localizationRuntime.setPreference(locale)
     try {
@@ -357,19 +357,59 @@ describe('AgentRuntimesManager', () => {
       await mountPage()
       expect(wrapper!.findAll('[data-testid="account-organization"]')).toHaveLength(2)
       expect(wrapper!.findAll('[data-testid="account-remove"]')).toHaveLength(1)
-      io.mutate.mockResolvedValueOnce({ data: { useAgentRuntimeAccount: { code: null, workingOnPreviousAccount: 2 } } })
+      io.mutate.mockResolvedValueOnce({ data: { useAgentRuntimeAccount: { code: null, workingAgentsStopped: 2, agentsNotStopped: 0 } } })
       await get('account-switch').trigger('click')
       await flushPromises()
       expect(mutations().at(-1)).toEqual({ name: 'UseAgentRuntimeAccount', variables: { runtimeKind: 'claude_agent_sdk', accountId: 'work' } })
       expect(get('account-note').findAll('p').map(line => line.text())).toEqual(locale === 'en' ? [
         'Agents use alex@example.test (Studio) from their next message.',
-        'Agents working now finish on alex@example.test (Home) first.',
+        'Agents working on alex@example.test (Home) were stopped. Send a message to continue.',
         'MCP servers you added in Claude Code stay with alex@example.test (Home).',
       ] : [
         '智能体从下一条消息起使用 alex@example.test (Studio)。',
-        '正在工作的智能体会先在 alex@example.test (Home) 上完成。',
+        '正在 alex@example.test (Home) 上工作的智能体已停止。发送消息即可继续。',
         '你在 Claude Code 中添加的 MCP 服务器仍属于 alex@example.test (Home)。',
       ])
+    } finally { await localizationRuntime.setPreference(prior) }
+  })
+
+  it.each([
+    ['en', 0, 0, null],
+    ['en', 2, 1, '1 agent could not be stopped and still uses first@example.test. Stop it, then continue.'],
+    ['en', 0, 3, '3 agents could not be stopped and still use first@example.test. Stop them, then continue.'],
+    ['zh-CN', 2, 1, '1 个智能体未能停止，仍在使用 first@example.test。请先停止它们，再继续。'],
+    ['zh-CN', 0, 3, '3 个智能体未能停止，仍在使用 first@example.test。请先停止它们，再继续。'],
+  ] as const)('after a Switch says which agents still run on the old account, instead of the stopped ones (%s, %i stopped, %i not)', async (locale, workingAgentsStopped, agentsNotStopped, second) => {
+    const prior = localizationRuntime.preferenceMode.value
+    await localizationRuntime.setPreference(locale)
+    try {
+      const first = { ...accounts('SIGNED_IN')[0]!, email: 'first@example.test' }
+      set('codex_app_server', { accountsMode: 'SEVERAL', accounts: [first, { ...first, id: 'work', email: 'next@example.test', own: false, active: false }] })
+      await mountPage()
+      io.mutate.mockResolvedValueOnce({ data: { useAgentRuntimeAccount: { code: null, workingAgentsStopped, agentsNotStopped } } })
+      await get('account-switch').trigger('click')
+      await flushPromises()
+      expect(get('account-note').findAll('p').map(line => line.text()).slice(1)).toEqual(second ? [second] : [])
+    } finally { await localizationRuntime.setPreference(prior) }
+  })
+
+  it.each([
+    ['en', 'An agent still runs on it and could not be stopped. Stop it, then remove the account.', 'Your conversations stay.'],
+    ['zh-CN', '仍有智能体在此账号上运行且未能停止。请先停止它，再移除账号。', '你的对话会保留。'],
+  ] as const)('keeps the question open with the reason when Remove is refused because an agent could not be stopped (%s)', async (locale, refusal, keeps) => {
+    const prior = localizationRuntime.preferenceMode.value
+    await localizationRuntime.setPreference(locale)
+    try {
+      const first = { ...accounts('SIGNED_IN')[0]!, email: 'first@example.test' }
+      set('codex_app_server', { accountsMode: 'SEVERAL', accounts: [first, { ...first, id: 'work', email: 'next@example.test', own: false, active: false }] })
+      await mountPage()
+      await get('account-remove').trigger('click')
+      io.mutate.mockResolvedValueOnce({ data: { removeAgentRuntimeAccount: { code: 'ACCOUNT_AGENTS_NOT_STOPPED', accountId: null } } })
+      await get('account-remove-yes').trigger('click')
+      await flushPromises()
+      expect(get('account-refusal').text()).toBe(refusal)
+      expect(get('account-remove-confirm').text()).toContain(keeps)
+      expect(get('account-remove-yes').attributes('disabled')).toBeUndefined()
     } finally { await localizationRuntime.setPreference(prior) }
   })
 

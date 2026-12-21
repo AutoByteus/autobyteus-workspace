@@ -1,4 +1,3 @@
-import { keepAccount } from "./runtime-account-fixtures.js";
 import type { OnDemandModels, StoredModelOffer, StoredModelOfferCheck } from "../../src/llm-management/services/run-model-selection-service.js";
 import type { StoredModelStartChecks } from "../../src/llm-management/services/run-model-selection-refusal.js";
 import { ConfiguredAgentExecutionFactory } from "../../src/agent-collaboration/execution/backends/configured-agent-execution-factory.js";
@@ -121,6 +120,6 @@ export const EXISTING_AGENT_DEFINITIONS: StoredModelStartChecks["agentDefinition
 });
 export const OFFERED_STORED_MODEL_CHECKS: StoredModelStartChecks = Object.freeze({ agentDefinitions: EXISTING_AGENT_DEFINITIONS,
   storedModels: OFFERED_STORED_MODELS });
-export const OFFERED_MODEL_EXECUTION_FACTORY = new ConfiguredAgentExecutionFactory({ accountMover: keepAccount, storedModelChecks: OFFERED_STORED_MODEL_CHECKS });
+export const OFFERED_MODEL_EXECUTION_FACTORY = new ConfiguredAgentExecutionFactory({ storedModelChecks: OFFERED_STORED_MODEL_CHECKS });
 /** SR-015 R1: no on-demand AutoByteus model in the test (its start reads the runtime's list as before). */
 export const NO_ON_DEMAND_MODELS: OnDemandModels = Object.freeze({ loadOnDemandModel: async () => "not_on_demand" as const });

@@ -223,18 +223,13 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
     if (!row.installed) throw REFUSAL_ERRORS.NOT_INSTALLED(0);
     if (row.changingAccount) throw REFUSAL_ERRORS.BUSY(0);
     return this.change(row, async () => {
-      const { accounts, countWorkingRunsOn } = this.dependencies;
-      const previous = accounts.activeEnvironment(kind).accountId;
       const { state } = await row.readings.check(id, () => !this.closed);
       if (state === "unknown") throw new RuntimeAccountError("ACCOUNT_SIGN_IN_UNREADABLE");
       if (state !== "signedIn") throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
-      accounts.use(kind, id);
-      try {
-        return { workingOnPreviousAccount: previous === id ? 0 : await countWorkingRunsOn(kind, previous) };
-      } catch {
-        // The switch is committed; a missing count only shortens the note.
-        return { workingOnPreviousAccount: null };
-      }
+      // Written first: what starts from here on starts on the new account.
+      this.dependencies.accounts.use(kind, id);
+      const { workingStopped, notStopped } = await this.dependencies.stopOutdatedRuns(kind);
+      return { workingAgentsStopped: workingStopped, agentsNotStopped: notStopped };
     });
   }
 

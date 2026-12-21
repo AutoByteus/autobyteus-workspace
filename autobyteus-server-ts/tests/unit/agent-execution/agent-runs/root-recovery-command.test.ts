@@ -1,4 +1,3 @@
-import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { NO_APPLICATION_RUN_VISIBILITY, NO_FAILED_TURN_CONTINUATION } from "../../../helpers/run-routing-fakes.js";
 import { testActivationManager } from "../../../fixtures/agent-run-preparation-fixtures.js";
 import fs from 'node:fs';
@@ -26,7 +25,7 @@ async function ingress(kind:'agent_team'|'agent_org', f:Awaited<ReturnType<typeo
   tasks:{root,delegationSource:vi.fn(),ownedTaskOf:vi.fn(()=>null),submitTaskResult:vi.fn(),reviewTaskResult:vi.fn()}});
  const prepareNewAgentRun=vi.fn(async()=>({runId:f.run.runId,runtimeKind:'autobyteus',platformAgentRunId:null,
   commitPublication:()=>f.run,abort:async()=>({kind:'aborted'})}));
- const handle=new ConfiguredAgentExecutionHandle({ accountMover: keepAccount, storedModelChecks: OFFERED_STORED_MODEL_CHECKS,identity,physicalScope:createRootExecutionPhysicalScope({root,ancestorTeamRunIds:[]}),
+ const handle=new ConfiguredAgentExecutionHandle({ storedModelChecks: OFFERED_STORED_MODEL_CHECKS,identity,physicalScope:createRootExecutionPhysicalScope({root,ancestorTeamRunIds:[]}),
   execution:{agentDefinitionId:'test',llmModelIdentifier:'parent',llmConfig:null,autoExecuteTools:false,runtimeKind:'autobyteus',workspaceRootPath:null,platformAgentRunId:null},
   activationMode:'fresh',memberExecutionContext,callbacks:{publishAgentEvent:vi.fn(),commitPlatformBindingChange:vi.fn()},
   agentRunManager:testActivationManager({newPreparation: prepareNewAgentRun,getActiveRun:()=>f.run}) as any,

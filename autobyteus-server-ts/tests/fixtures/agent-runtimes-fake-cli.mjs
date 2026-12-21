@@ -139,6 +139,9 @@ const codexAppServer = () => {
         append("codex-thread-start-instructions.jsonl", JSON.stringify(message.params?.baseInstructions ?? null));
         thread += 1;
         result = { thread: { id: `fake-thread-${process.pid}-${thread}` } };
+        append("starts.jsonl", JSON.stringify({ account: addedId ?? "default" }));
+        if (state("codex-start", "") === "fail") { send({ id: message.id, error: { code: -32603, message: "stand-in start failure" } }); return; }
+        if (state("codex-start", "") === "hold") { const held = result; void waitFor("release-start").then(() => send({ id: message.id, result: held })); return; }
         break;
       case "thread/backgroundTerminals/list":
         result = { data: [], nextCursor: null };
@@ -191,10 +194,15 @@ const codexAppServer = () => {
         }
         return;
       case "turn/interrupt":
-        // Codex 0.160's order for a Stop: the response, then idle, then the interrupted turn.
-        send({ id: message.id, result: {} });
-        send({ method: "thread/status/changed", params: { threadId: message.params?.threadId, status: { type: "idle" } } });
-        send({ method: "turn/completed", params: { threadId: message.params?.threadId, turn: { id: message.params?.turnId, status: "interrupted", error: null } } });
+        void (async () => {
+          // Told to hold: every interrupt waits until the test takes the hold away.
+          if (state("codex-interrupt", "") === "hold") write("interrupt-held", "yes");
+          while (state("codex-interrupt", "") === "hold") await sleep(50);
+          // Codex 0.160's order for a Stop: the response, then idle, then the interrupted turn.
+          send({ id: message.id, result: {} });
+          send({ method: "thread/status/changed", params: { threadId: message.params?.threadId, status: { type: "idle" } } });
+          send({ method: "turn/completed", params: { threadId: message.params?.threadId, turn: { id: message.params?.turnId, status: "interrupted", error: null } } });
+        })();
         return;
       default:
         result = {};
@@ -245,7 +253,7 @@ const main = async () => {
     out(secret("FAKE-SECRET-pty-prompt") + "\n");
     process.stdout.on("resize", () => out("size:" + process.stdout.columns + "x" + process.stdout.rows + "\n"));
     readline.createInterface({ input: process.stdin }).once("line", line => {
-      if (line === "FAKE-SECRET-input") write(accountFile, "signedIn");
+      if (line === "FAKE-SECRET-input") write(accountFile, state(`${name}-login-leaves`, "signedIn"));
       else process.exitCode = 1;
       out("login finished\n");
       process.stdin.pause();
@@ -292,9 +300,14 @@ const main = async () => {
     // Started by the Claude Agent SDK (stream-json): answer its control requests with one model, as
     // `claude-owned-sdk-cli.mjs` does; used for the Claude model list behind application launch readiness.
     if (args.includes("--input-format") && args.includes("stream-json")) {
+      const openMessages = [];
       readline.createInterface({ input: process.stdin }).on("line", (line) => {
         const frame = JSON.parse(line);
         append("claude-stdin-frames.log", `${frame.type} ${frame.request?.subtype ?? frame.message?.role ?? "-"}`);
+        if (frame.type === "user") {
+          openMessages.push(frame.uuid);
+          append("claude-turns.jsonl", JSON.stringify({ account: addedId ?? "default", text: frame.message?.content }));
+        }
         if (frame.type !== "control_request") return;
         if (frame.request?.subtype === "get_usage") {
           if (state("claude-usage", "recorded") === "hang") { append("hung-pids.log", `claude get_usage ${process.pid}`); return; }
@@ -302,6 +315,11 @@ const main = async () => {
             response: JSON.parse(usageFixture("claude-get-usage.json")) } })}\n`);
           return;
         }
+        // The interrupted turn's result, after the interrupt's response; told to ignore, the turn just goes on.
+        if (frame.request?.subtype === "interrupt" && state("claude-interrupt", "") !== "ignore") setTimeout(() => out(`${JSON.stringify({
+          type: "result", subtype: "error_during_execution", is_error: true, duration_ms: 1, duration_api_ms: 1, num_turns: 1,
+          session_id: / --(?:session-id|resume)[ =](\S+)/.exec(` ${joined}`)?.[1], user_message_uuids: openMessages.splice(0),
+          total_cost_usd: 0, usage: {}, permission_denials: [], errors: [] })}\n`), 20);
         const offered = state("claude-models", "claude-fake-sonnet");
         const models = offered === "none" ? [] : offered.split(",").map((id) => ({
           value: id, displayName: id === "claude-fake-sonnet" ? "Claude Fake Sonnet" : id, description: "Scripted test model." }));

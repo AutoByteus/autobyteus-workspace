@@ -1,4 +1,3 @@
-import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -7,7 +6,7 @@ import { testActivationManager } from "../../../fixtures/agent-run-preparation-f
 import { RuntimeSwitchRecorder } from "../../../../src/agent-memory/services/runtime-switch-recorder.js";
 import { readPendingRuntimeHandover } from "../../../../src/agent-memory/services/runtime-handover-reader.js";
 import { StandaloneAgentRunLifecycleService } from "../../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
-import { SavedRuntimeSessionMissingError } from "../../../../src/agent-execution/errors.js";
+import { ConversationOnAnotherAccountError, SavedRuntimeSessionMissingError } from "../../../../src/agent-execution/errors.js";
 import { buildSessionRenewal } from "../../../../src/agent-execution/domain/runtime-switch.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import type { AgentRunMetadata } from "../../../../src/run-history/store/agent-run-metadata-types.js";
@@ -69,7 +68,7 @@ describe("a standalone run whose saved runtime session is lost", () => {
       platformPreparation: vi.fn(async () => script.restore.shift()!()),
       restorePreparation: vi.fn(),
     });
-    const service = new StandaloneAgentRunLifecycleService("/unused", { accountMover: keepAccount, placeOf: () => null, storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
+    const service = new StandaloneAgentRunLifecycleService("/unused", { storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
       agentRunManager: manager as never,
       metadataService: { readMetadataState: vi.fn(async () => ({ kind: "present" as const, metadata: stored })) } as never,
       historyCatalogService: { recordRunStarted: vi.fn(async (input: AgentRunMetadata & { clearPendingRuntimeSwitch?: boolean }) => {
@@ -106,6 +105,29 @@ describe("a standalone run whose saved runtime session is lost", () => {
     expect(readPendingRuntimeHandover(runDir)).toEqual({ markerTraceId: RENEWAL.markerTraceId, markerText: RENEWAL.markerText });
     expect(warn.mock.calls.filter((call: unknown[]) => call[0] === "RUNTIME_SESSION_LOST")).toEqual([
       ["RUNTIME_SESSION_LOST", { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, lostPlatformAgentRunId: LOST }]]);
+  });
+
+  const otherAccount = () => async () => { throw new ConversationOnAnotherAccountError(RuntimeKind.CLAUDE_AGENT_SDK, LOST); };
+
+  it("autobyteus-498: a session of another account is renewed the same way, with a marker that says so", async () => {
+    const { service, getStored } = lifecycle({ restore: [otherAccount()], fresh: [async () => freshCandidate()] });
+    await service.activateRunAgent(RUN_ID, HOST);
+    expect(getStored().platformAgentRunId).toBe(FRESH);
+    const marker = buildSessionRenewal({ runId: RUN_ID, side: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }, lostPlatformAgentRunId: LOST, accountChanged: true });
+    expect(marker.markerText).not.toBe(RENEWAL.markerText);
+    expect(lines(activePath())).toEqual([expect.objectContaining({ id: marker.markerTraceId, content: marker.markerText })]);
+    expect(readPendingRuntimeHandover(runDir)).toEqual({ markerTraceId: marker.markerTraceId, markerText: marker.markerText });
+    expect(warn.mock.calls).toEqual([["RUNTIME_ACCOUNT_CHANGED", { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, lostPlatformAgentRunId: LOST }]]);
+  });
+
+  it("autobyteus-498: a run nobody spoke with starts plainly on the other account: no marker, no hand-over, its first start time kept", async () => {
+    fs.rmSync(activePath());
+    const { service, getStored } = lifecycle({ restore: [otherAccount()], fresh: [async () => freshCandidate()] });
+    await service.activateRunAgent(RUN_ID, HOST);
+    expect(getStored()).toMatchObject({ platformAgentRunId: FRESH, startedAt: metadata().startedAt });
+    expect(fs.existsSync(manifestPath())).toBe(false);
+    expect(readPendingRuntimeHandover(runDir)).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("a delegated copy takes the same path with its member context (N-2, AC-005)", async () => {

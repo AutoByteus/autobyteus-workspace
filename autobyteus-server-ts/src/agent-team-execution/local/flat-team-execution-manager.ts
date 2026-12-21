@@ -133,6 +133,7 @@ export class FlatTeamExecutionManager {
       case "approve_tool": return handle.approveToolInvocation(command.invocationId, command.approved, command.reason);
       case "interrupt": return handle.interrupt();
       // autobyteus-729: a member already stopped is accepted as it is; otherwise the user's stop of that one member.
+      case "stop_for_account_change": return handle.stopForAccountChange();
       case "stop": return handle.isStopped() ? { accepted: true } : handle.releaseRuntimeForUserStop();
     }
   }

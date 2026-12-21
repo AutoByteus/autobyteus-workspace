@@ -86,4 +86,36 @@ describe("StandaloneRunAgentHandle", () => {
     await expect(stopping).resolves.toEqual({ outcome: "terminated", runtimeKind: null });
     await expect(f.handle.terminate()).resolves.toEqual({ outcome: "not_active", runtimeKind: null });
   });
+
+  it.each([true, false])("autobyteus-498: an input that meets the stop after an account change waits for it (stopped: %s)", async (stopped) => {
+    const f = subject();
+    f.release();
+    const before = await f.handle.ensureReady();
+    f.backend.activateRunAgent.mockClear();
+    let stop!: (value: boolean) => void;
+    f.backend.stopForAccountChange = vi.fn((_id: string) => new Promise<boolean>((resolve) => { stop = resolve; })) as never;
+    const stopping = f.handle.stopForAccountChange();
+    let ready = false;
+    const input = f.handle.ensureReady().then((run) => { ready = true; return run; });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(ready).toBe(false);
+    if (stopped) f.crash();
+    stop(stopped);
+    await expect(stopping).resolves.toBe(stopped);
+    const run = await input;
+    expect(f.backend.stopForAccountChange).toHaveBeenCalledExactlyOnceWith(HOST);
+    if (stopped) { expect(run).not.toBe(before); expect(f.backend.activateRunAgent).toHaveBeenCalledOnce(); }
+    else { expect(run).toBe(before); expect(f.backend.activateRunAgent).not.toHaveBeenCalled(); }
+  });
+
+  it("autobyteus-498: a stop that fails doesn't fail the input that waited for it", async () => {
+    const f = subject();
+    f.release();
+    const before = await f.handle.ensureReady();
+    f.backend.stopForAccountChange = vi.fn(async () => { throw new Error("cannot stop"); }) as never;
+    const stopping = f.handle.stopForAccountChange();
+    const input = f.handle.ensureReady();
+    await expect(stopping).rejects.toThrow("cannot stop");
+    await expect(input).resolves.toBe(before);
+  });
 });

@@ -115,21 +115,44 @@ with the user's normal sign-in. `runtime-management/runtime-accounts/`
 owns `agent-runtime-accounts/accounts.json` under server data (0600).
 It stores the selection and reported identities, not sign-in state or
 credentials. Added accounts have their own private vendor home or config
-folder. Only specified settings and conversation stores link to the user's
-normal folder. A conflicting history entry blocks setup, launch or removal;
-the node never merges histories or follows links to delete their targets.
-If it cannot read the selection and an added folder exists, it refuses
-launch and the next message rather than guessing.
+folder. Only specified settings link to the user's normal folder.
+Conversations are never shared between accounts, and nothing is written
+into the user's normal folder. Deleting an account's folder never follows a
+link. If the node cannot read the selection and an added folder exists, it
+refuses a start rather than guessing.
 
-Each live vendor process remembers its account and sign-in revision.
-Finishing a sign-in or saving a new identity advances the revision. Codex
-shares an app-server by account, revision and canonical working folder.
-On the next input a stale, idle runtime ends quietly and the conversation
-restores on the selected account. Working agents finish first. An
-application keeps its binding and event stream across that move. When an
-old account is removed, an application's idle run restores immediately on
-the selected account. If that restore fails, the run ends; removal still
-succeeds and the application can reopen its binding.
+Each run knows its process account (account, sign-in revision, identity)
+before its program starts. Finishing a sign-in or saving a new identity
+advances the revision. Codex shares an app-server by account, revision and
+canonical working folder.
+
+A run is **outdated** when its account is not in use any more, or when that
+account was signed in again since (`RuntimeAccounts.isOutdated`). A reading
+that finds another person after a sign-in also makes the runs started in
+between outdated.
+
+- **The stop.** After a Switch, a sign-in on a listed line, such a reading
+  and before Remove, `RuntimeAccountRunStopper` stops every outdated run of
+  the runtime, idle or working, each through its owner: its live root, or
+  `AgentRunService`. The interrupt waits at most 10 seconds for the
+  program's answer, then the run is released. The mutation answers how
+  many working agents were stopped and how many could not be.
+- **A run that could not be stopped** takes no input: a message is refused
+  with an error. The user's Stop, or another Switch or Remove, ends it once
+  its program answers.
+- **The next message** starts the run on the account in use.
+  `conversation_account.json` in the run's folder says on which account and
+  identity its vendor conversation was begun. If that is another one, no
+  program is asked to reopen it: the run continues in a new conversation
+  whose first input tells the agent to read its work journal (the renewal
+  of a lost session). A run nobody spoke with simply starts new.
+- **A start that a change overtook** is repeated by the owner of the start
+  (`StandaloneAgentRunLifecycleService`, `ConfiguredAgentExecutionHandle`)
+  before its message is posted, so the message arrives once, on the account
+  in use.
+- **An application's bound run** must stay live: it is started again right
+  after the stop. The application keeps its binding and event stream. If
+  that start fails, the application can reopen its binding.
 
 A failed turn stores only the opaque identity id, never an email. A card resolves
 it from current node records; removing or replacing an identity removes
@@ -220,10 +243,13 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   The node verifies the program group has ended before checking the
   sign-in, discarding an unconfirmed Add or reporting the outcome.
   An interrupted Add has a pending marker for cleanup on restart.
-- `useAgentRuntimeAccount` checks the chosen sign-in before switching.
-  `removeAgentRuntimeAccount` refuses the user's own or active account,
-  private history and working agents. Only after these checks can it
-  sign out and delete the account folder.
+- `useAgentRuntimeAccount` checks the chosen sign-in before switching, then
+  stops the runtime's outdated runs. It answers `workingAgentsStopped` and
+  `agentsNotStopped`; neither undoes the switch.
+  `removeAgentRuntimeAccount` refuses the user's own or active account. It
+  stops outdated runs first and refuses while one could not be stopped
+  (`ACCOUNT_AGENTS_NOT_STOPPED`). Only then does it sign out and delete the
+  account folder.
 - `agentRuntimeInstallMode: AgentRuntimeInstallMode!` — `USER` (the user
   installs and updates them) or `NODE` (node installs). Read only; fixed for
   the server's lifetime.

@@ -22,7 +22,7 @@
         <div v-if="removing === account.id" class="py-1.5 pl-3" data-testid="account-remove-confirm" @keydown.esc.prevent="cancelRemoving(account)">
           <p class="break-words text-gray-900">{{ t('settings.agentRuntimes.accounts.removeQuestion', { who: nameOf(account, 'this') }) }}</p>
           <p class="mt-0.5 text-gray-600">{{ t('settings.agentRuntimes.accounts.removeNote', { name }) }}</p>
-          <p v-if="!wouldLose" class="text-gray-600">{{ t('settings.agentRuntimes.accounts.removeKeeps') }}</p>
+          <p class="text-gray-600">{{ t('settings.agentRuntimes.accounts.removeKeeps') }}</p>
           <p v-if="removeRefusal" class="mt-1 text-red-700" role="alert" data-testid="account-refusal">{{ removeRefusal }}</p>
           <div class="mt-2 flex gap-2">
             <button type="button" :class="dangerButton" :disabled="busy || versionRunning" data-testid="account-remove-yes" @click="remove(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
@@ -75,10 +75,10 @@ import type { RuntimeAccountActions } from '~/composables/settings/useAgentRunti
 import type { AgentRuntime, AgentRuntimeOperation, RuntimeAccount } from '~/types/agentRuntimes'
 
 type Identity = Pick<RuntimeAccount, 'email' | 'organization'>
-type Note = { kind: 'failed' | 'notAdded' | 'unconfirmed' | 'lineUnconfirmed' }
-  | { kind: 'signedInAs' | 'twice' | 'already' | 'alreadySignedOut' | 'notShared' | 'ended'; who: Identity }
+type Note = { kind: 'failed' | 'unconfirmed' | 'lineUnconfirmed' }
+  | { kind: 'signedInAs' | 'twice' | 'already' | 'alreadySignedOut' | 'ended'; who: Identity }
   | { kind: 'unread'; who: Identity; active: Identity }
-  | { kind: 'switched'; who: Identity; from: Identity; working: boolean }
+  | { kind: 'switched'; who: Identity; from: Identity; workingStopped: number; notStopped: number }
 
 const props = defineProps<{
   kind: string; accounts: RuntimeAccount[]; nodeAccess: AgentRuntimeNodeAccess; mode: AgentRuntime['accountsMode']
@@ -153,9 +153,13 @@ const noteLines = computed(() => {
   if (now.kind === 'unread') return [t(text, { who, active: nameOf(now.active, 'previous') })]
   if (now.kind !== 'switched') return [t(text, { who })]
   const from = nameOf(now.from, 'previous')
+  const count = now.notStopped
   return [
     t(text, { who }),
-    now.working ? t('settings.agentRuntimes.accounts.note.working', { who: from }) : '',
+    // What the user has to do comes first: agents that still run there replace the sentence about the stopped ones.
+    count === 1 ? t('settings.agentRuntimes.accounts.note.notStopped.one', { who: from })
+      : count > 1 ? t('settings.agentRuntimes.accounts.note.notStopped.other', { who: from, count })
+      : now.workingStopped > 0 ? t('settings.agentRuntimes.accounts.note.working', { who: from }) : '',
     props.kind === 'claude_agent_sdk' ? t('settings.agentRuntimes.accounts.note.mcp', { who: from }) : '',
   ].filter(Boolean)
 })
@@ -165,12 +169,11 @@ const switchTo = async (account: RuntimeAccount) => {
   if (!from) return
   busy.value = true
   note.value = null
-  const { code, workingOnPreviousAccount } = await props.actions.use(props.kind, account.id)
+  const { code, workingAgentsStopped, agentsNotStopped } = await props.actions.use(props.kind, account.id)
   busy.value = false
   const who = props.accounts.find(a => a.id === account.id) ?? account
-  note.value = !code ? { kind: 'switched', who, from, working: (workingOnPreviousAccount ?? 0) > 0 }
+  note.value = !code ? { kind: 'switched', who, from, workingStopped: workingAgentsStopped ?? 0, notStopped: agentsNotStopped ?? 0 }
     : code === 'ACCOUNT_SIGN_IN_UNREADABLE' ? { kind: 'unread', who, active: from }
-    : code === 'ACCOUNT_HISTORY_NOT_SHARED' ? { kind: 'notShared', who }
     : code === 'ACCOUNT_NOT_SIGNED_IN' ? { kind: 'ended', who } : { kind: 'failed' }
   emit('announce', '')
 }
@@ -179,11 +182,9 @@ const start = async (accountId: string | null) => {
   note.value = null
   busy.value = true
   emit('starting')
-  const who = props.accounts.find(a => a.id === accountId)
   const code = accountId ? await props.actions.signIn(props.kind, accountId) : await props.actions.add(props.kind)
   busy.value = false
-  if (code) note.value = code !== 'ACCOUNT_HISTORY_NOT_SHARED' ? { kind: 'failed' }
-    : who ? { kind: 'notShared', who } : { kind: 'notAdded' }
+  if (code) note.value = { kind: 'failed' }
 }
 watch(() => props.checking || props.versionRunning, running => { if (running) note.value = null })
 watch(() => [signIn.value?.state, signIn.value?.outcome, signIn.value?.outcomeAccountId].join(':'), () => {
@@ -205,11 +206,9 @@ watch(() => [signIn.value?.state, signIn.value?.outcome, signIn.value?.outcomeAc
 
 const removing = ref<string | null>(null)
 const removeRefusal = ref('')
-/** Its conversations aren't shared: then the question must not say that they stay. */
-const wouldLose = ref(false)
 /** Focus moves into the confirmation, and back to the account's Remove when it is cancelled. */
 const focusOn = async (selector: string) => { await nextTick(); document.querySelector<HTMLElement>(`[data-testid="runtime-${props.kind}-accounts"] ${selector}`)?.focus() }
-const startRemoving = (account: RuntimeAccount) => { note.value = null; removeRefusal.value = ''; wouldLose.value = false; removing.value = account.id; void focusOn('[data-testid="account-remove-yes"]') }
+const startRemoving = (account: RuntimeAccount) => { note.value = null; removeRefusal.value = ''; removing.value = account.id; void focusOn('[data-testid="account-remove-yes"]') }
 const cancelRemoving = (account: RuntimeAccount) => { removing.value = null; void focusOn(`[data-testid="account-remove"][data-account="${account.id}"]`) }
 const remove = async (account: RuntimeAccount) => {
   const who = nameOf(account, 'this')
@@ -217,10 +216,8 @@ const remove = async (account: RuntimeAccount) => {
   removeRefusal.value = ''
   const answer = await props.actions.remove(props.kind, account.id)
   busy.value = false
-  wouldLose.value = answer === 'ACCOUNT_HISTORY_NOT_SHARED'
   if (answer) {
-    removeRefusal.value = answer === 'ACCOUNT_HAS_WORKING_AGENTS' ? t('settings.agentRuntimes.accounts.removeWorking')
-      : answer === 'ACCOUNT_HISTORY_NOT_SHARED' ? t('settings.agentRuntimes.accounts.removeNotShared', { who }) : t('settings.agentRuntimes.accounts.note.failed')
+    removeRefusal.value = answer === 'ACCOUNT_AGENTS_NOT_STOPPED' ? t('settings.agentRuntimes.accounts.removeWorking') : t('settings.agentRuntimes.accounts.note.failed')
     return
   }
   removing.value = null

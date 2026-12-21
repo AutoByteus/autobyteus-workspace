@@ -126,12 +126,23 @@ describe("RootTeamRun.switchAgentRuntime", () => {
   });
 });
 
-it("ends only the quiet member for account removal and leaves a working member alone", async () => {
+it("autobyteus-498: a stop after an account change reaches the working member's own handle; the Team and its other members stay live", async () => {
   const f = await failedCoordinator();
   const before = f.root.getExecutionTreeSnapshot();
-  await expect(f.root.endAgentIfQuiet("run-worker")).resolves.toBe("not_quiet");
-  await expect(f.root.endAgentIfQuiet("run-coordinator")).resolves.toBe("ended");
-  expect(f.handles.get("run-coordinator")!.finish).toHaveBeenCalledOnce();
-  expect(f.handles.get("run-worker")!.finish).not.toHaveBeenCalled();
+  const worker = f.handles.get("run-worker")!;
+  const stop = vi.fn(async () => worker.finish());
+  Object.assign(worker.handle, { stopForAccountChange: stop });
+  await expect(f.root.stopAgent("run-worker")).resolves.toBe(true);
+  expect(stop).toHaveBeenCalledOnce();
+  expect(f.handles.get("run-coordinator")!.finish).not.toHaveBeenCalled();
   expect(f.root.getExecutionTreeSnapshot()).toEqual(before);
+  await expect(f.root.stopAgent("someone-else")).resolves.toBe(false);
+  // The Team still takes the member's next message.
+  await expect(f.root.executeAgentCommand("run-worker", { kind: "post_message", message: userMessage() })).resolves.toMatchObject({ accepted: true });
+});
+
+it("autobyteus-498: a member that could not be stopped is answered as such", async () => {
+  const f = await failedCoordinator();
+  Object.assign(f.handles.get("run-worker")!.handle, { stopForAccountChange: vi.fn(async () => ({ accepted: false, code: "RUN_TERMINATION_FAILED", message: "still busy" })) });
+  await expect(f.root.stopAgent("run-worker")).resolves.toBe(false);
 });

@@ -1,13 +1,7 @@
+import { CollaborationAgentActivationError } from "../domain/configured-agent-execution.js";
 import type { AgentRunInputRejectionCode } from "../../../agent-execution/input/agent-run-input-contract.js";
 import { keyProblemOfError, keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { PreparedLocalExecutionTermination } from "../domain/prepared-local-execution-termination.js";
-
-export type MemberInputFailure = Readonly<{
-  started: false;
-  code: AgentRunInputRejectionCode;
-  message: string;
-  keyProblem?: KeyProblem;
-}>;
 
 /**
  * A per-agent activation fence (AR-001): while an operation holds it, no activation of the agent
@@ -17,8 +11,20 @@ export type MemberInputFailure = Readonly<{
  */
 export class AgentActivationFence {
   private current: Promise<void> | null = null;
+  private inputs: Promise<void> | null = null;
 
   get held(): Promise<void> | null { return this.current; }
+  /** Set while an operation holds back the agent's inputs too, also those for its live run. */
+  get inputsHeld(): Promise<void> | null { return this.inputs; }
+
+  /** `run` for an operation that ends the live run: an input that comes meanwhile waits for it, then starts the agent. */
+  runHoldingInputs<T>(pendingActivation: () => Promise<unknown> | null, operation: () => Promise<T>): Promise<T> {
+    const result = this.run(pendingActivation, operation);
+    const held = result.then(() => undefined, () => undefined);
+    this.inputs = held;
+    void held.then(() => { if (this.inputs === held) this.inputs = null; });
+    return result;
+  }
 
   async run<T>(pendingActivation: () => Promise<unknown> | null, operation: () => Promise<T> | T): Promise<T> {
     let awaitedActivation = false;
@@ -38,6 +44,13 @@ export class AgentActivationFence {
     finally { this.current = null; release(); }
   }
 }
+
+/** Why a member could not be started for an input. */
+export type MemberInputFailure = Readonly<{ started: false; code: AgentRunInputRejectionCode; message: string; keyProblem?: KeyProblem }>;
+
+export const activationCleanupError = (agentRunId: string, cause: Error): CollaborationAgentActivationError =>
+  new CollaborationAgentActivationError("AGENT_RUN_ACTIVATION_CLEANUP_FAILED",
+    `Agent run '${agentRunId}' cleanup could not be confirmed.`, { cause, indeterminate: true });
 
 /**
  * The cause of an activation failure: its own code when it carries one, its message, and the
@@ -92,12 +105,3 @@ export const wrapPreparedLocalTermination = (
     },
   });
 };
-
-/** Finish only an admitted quiet end. A member still receiving work keeps its current process. */
-export async function finishQuietEnd(pending: Promise<PreparedLocalExecutionTermination | null>): Promise<boolean> {
-  const prepared = await pending;
-  if (!prepared) return false;
-  const result = await prepared.commit().finish();
-  if (!result.accepted) throw new Error(result.message ?? "The member did not stop.");
-  return true;
-}

@@ -145,7 +145,8 @@ export const composeRunEvents = () => {
 
   return Object.freeze({
     hub, detector, startSwitching,
-    endAgentIfQuiet: (id: string) => liveRoots.endAgentIfQuiet(id),
+    /** Stops an agent on an outdated account through the live root that holds it; `null` when none does. After `startSwitching`. */
+    stopAgent: (agentRunId: string) => liveRoots.stopAgent(agentRunId),
     close: () => { unsubscribeSwitching?.(); unsubscribeContinued?.(); historyBinding?.close(); proposalsBinding?.close(); blockedReadingBinding.close(); },
   });
 };

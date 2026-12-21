@@ -1,0 +1,100 @@
+/**
+ * A real HTTP node with stand-in vendor programs for the account tests (autobyteus-498): the page's account actions, and a
+ * sign-in through its terminal by a person who types. The programs come from the test file's own hoisted `prepareFakeRuntimes`.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import WebSocket from "ws";
+import { expect } from "vitest";
+import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub, type prepareFakeRuntimes } from "./agent-runtimes-e2e-harness.js";
+import { until } from "./agy-runtime-error-fixture.js";
+import { startStudioE2eRuntimeServer } from "./studio-runtime-test-server.js";
+import { openFixtureKeyrings } from "./test-keyrings.js";
+
+export type AccountActionResult = { code: string | null; accountId: string | null; workingAgentsStopped: number | null; agentsNotStopped: number | null };
+
+/** `kinds`: the runtimes whose reading a check waits for. */
+export const startRuntimeAccountsNode = async (fake: ReturnType<typeof prepareFakeRuntimes>, kinds: readonly string[]) => {
+  const states = fakeRuntimeState(fake.stateDir);
+  fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\nENABLE_UPDATE_CHECKS=false\n");
+  states.set("interactive", "yes");
+  appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
+  const closeKeys = await openFixtureKeyrings();
+  const sources = installVendorSourceStub();
+  const started = await startStudioE2eRuntimeServer("127.0.0.1");
+  const client = createGraphqlClient(started.mainUrl, sources.realFetch);
+  const socketUrl = (route: string) => new URL(route, started.mainUrl.href.replace(/^http/, "ws"));
+  const row = async (kind: string) => (await client.rows())[kind]!;
+
+  const recheck = async () => {
+    const before = await client.rows();
+    expect(await client.mutate("checkAgentRuntimes")).toEqual({ data: { checkAgentRuntimes: true } });
+    await until(async () => {
+      const rows = await client.rows();
+      return kinds.every((kind) => !rows[kind]!.checkInProgress && rows[kind]!.checkedAt !== before[kind]!.checkedAt);
+    }, "account readings finished", 60_000);
+  };
+
+  const actionsFor = (kind: string) => async (verb: "add" | "use" | "remove", id?: string): Promise<AccountActionResult> => {
+    const args = { runtimeKind: kind, ...(id && { accountId: id }) };
+    const keys = Object.keys(args);
+    const stops = verb === "use" ? " workingAgentsStopped agentsNotStopped" : "";
+    const response = await client.post(`mutation(${keys.map((k) => "$" + k + ": String!").join(",")}) {
+      result: ${verb}AgentRuntimeAccount(${keys.map((k) => k + ": $" + k).join(",")}) { code accountId${stops} }
+    }`, args);
+    expect(response.errors).toBeUndefined();
+    return response.data.result;
+  };
+
+  /** One window on the sign-in terminal. */
+  const attach = (kind: string) => {
+    const socket = new WebSocket(socketUrl("/ws/agent-runtimes/" + kind + "/sign-in"));
+    const result = { socket, text: "", ended: false };
+    socket.on("message", (data) => {
+      const frame = JSON.parse(String(data));
+      if (frame.type === "output") result.text += Buffer.from(frame.data, "base64").toString();
+      if (frame.type === "ended") result.ended = true;
+    });
+    return result;
+  };
+
+  /** Adds an account, or signs in again on `accountId`'s line, through three windows; answers the account it is about. */
+  const login = async (kind: string, accountId: string | null = null, outcome = "added"): Promise<string> => {
+    if (accountId === null) expect(await actionsFor(kind)("add")).toMatchObject({ code: null, accountId: null });
+    else expect(await client.mutate("startAgentRuntimeSignIn", kind, accountId))
+      .toMatchObject({ data: { startAgentRuntimeSignIn: { code: null } } });
+    expect((await row(kind)).operation).toMatchObject({ kind: "SIGN_IN", state: "RUNNING", accountId });
+    const first = attach(kind);
+    try {
+      await until(() => first.text.includes("FAKE-SECRET-pty-prompt"), "interactive prompt");
+      first.socket.send(JSON.stringify({ type: "resize", cols: 97, rows: 35 }));
+      await until(() => first.text.includes("size:97x35"), "resize reached program");
+    } finally { first.socket.close(); }
+    const second = attach(kind);
+    const observer = attach(kind);
+    try {
+      await until(() => [second, observer].every((w) => w.text.includes(first.text)), "reattach and replay");
+      second.socket.send(JSON.stringify({ type: "input", data: Buffer.from("FAKE-SECRET-input\r").toString("base64") }));
+      await until(() => second.ended && observer.ended, "terminal ended");
+      for (const w of [second, observer]) expect(w.text).toContain("login finished");
+    } finally {
+      second.socket.close();
+      observer.socket.close();
+    }
+    await until(async () => (await row(kind)).operation?.state !== "RUNNING", "login checked", 30_000);
+    const op = (await row(kind)).operation;
+    expect(op).toMatchObject({ state: "FINISHED", outcome });
+    return op!.outcomeAccountId!;
+  };
+
+  const close = async () => {
+    try {
+      await started.fastify.close();
+      await closeKeys();
+    } finally { sources.restore(); }
+  };
+  await recheck();
+  return { client, row, recheck, actionsFor, attach, login, socketUrl, close };
+};
+export type RuntimeAccountsNode = Awaited<ReturnType<typeof startRuntimeAccountsNode>>;

@@ -1,4 +1,7 @@
-import { type ProcessAccount } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
+import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
+import type { ProcessAccount, RuntimeAccountEnvironment } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
+import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
+import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
 import { randomUUID } from "node:crypto";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import {
@@ -98,10 +101,8 @@ export class ClaudeSession {
   private readonly process: ClaudeSessionProcess;
   private readonly interruptTasks = new Map<string, Promise<void>>();
   private textProjector: ClaudeTextSegmentProjector | null = null;
-  private generationAccount: ProcessAccount | null = null;
-  // The tracker can emit this generation's terminal error after its process closed.
-  get failureAccount() { return this.generationAccount; }
-  get processAccount() { return this.openProcess ? this.generationAccount : null; }
+  /** The account the run works on, from its first process; it stays while that process is closed, so its last errors name it. */
+  processAccount: ProcessAccount | null = null;
   private openProcess: ClaudeOpenProcessState | null = null;
   private selectedBinding: ClaudeSdkSelectedBinding;
   private closing: Promise<void> | null = null;
@@ -365,10 +366,18 @@ export class ClaudeSession {
       toolingCoordinator: this.dependencies.toolingCoordinator,
       integrationRunAccess: this.dependencies.integrationRunAccess ?? null,
       providerRelayAccess: this.dependencies.providerRelayAccess ?? null,
-    }).then(options => {
-      this.generationAccount = options.account;
-      return options;
+      takeAccount: () => this.takeAccount(binding),
     }) });
+  }
+
+  /** The first process asks whose conversation this is; a later one stays on the run's own account. */
+  private takeAccount(binding: ClaudeSdkSessionBinding): RuntimeAccountEnvironment {
+    const kind = RuntimeKind.CLAUDE_AGENT_SDK;
+    const runFolder = this.runContext.config.memoryDir;
+    const account = this.processAccount ? getRuntimeAccounts().launchFor(kind, this.processAccount.accountId)
+      : accountForConversation(kind, runFolder, binding.kind === "resume" ? binding.sessionId : null);
+    if (!this.processAccount) recordConversationAccount(kind, runFolder, binding.sessionId, account);
+    return this.processAccount = account;
   }
 
   private handleProcessOpened(opened: ClaudeSessionProcessOpened): void {

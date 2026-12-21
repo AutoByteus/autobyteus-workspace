@@ -41,8 +41,11 @@ describe("RuntimeAccounts with disposable vendor homes", () => {
     expect(accounts.launchFor(CODEX).build(base)).toBe(base);
     expect(fs.existsSync(metadata())).toBe(false);
     const id = add(CODEX);
-    expect(accounts.isCurrent(CODEX, accounts.launchFor(CODEX))).toBe(true);
+    const onDefault = accounts.launchFor(CODEX);
+    expect(accounts.isOutdated(CODEX, onDefault)).toBe(false);
     accounts.use(CODEX, id);
+    expect(accounts.isOutdated(CODEX, onDefault)).toBe(true);
+    expect(accounts.isOutdated(CODEX, accounts.launchFor(CODEX))).toBe(false);
     expect(() => accounts.remove(CODEX, id)).toThrow("ACCOUNT_IS_ACTIVE");
     expect(() => accounts.remove(CODEX, "default")).toThrow("ACCOUNT_IS_DEFAULT");
     expect(() => accounts.use(CODEX, "../missing")).toThrow("ACCOUNT_NOT_FOUND");
@@ -61,48 +64,140 @@ describe("RuntimeAccounts with disposable vendor homes", () => {
   });
 
   it.each([
-    ["claude_agent_sdk", "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", ["projects"]],
-    ["codex_app_server", "CODEX_HOME", "OPENAI_API_KEY", ["sessions", "archived_sessions"]],
-    ["grok_build", "GROK_AUTH_PATH", "XAI_API_KEY", []],
-    ["antigravity_cli", "HOME", "GEMINI_API_KEY", ["conversations", "brain", "implicit", "conversation_summaries.db"]],
-  ] as const)("isolates %s but shares first-use history through Remove", (kind, variable, inherited, entries) => {
+    ["claude_agent_sdk", "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN"],
+    ["codex_app_server", "CODEX_HOME", "OPENAI_API_KEY"],
+    ["grok_build", "GROK_AUTH_PATH", "XAI_API_KEY"],
+    ["antigravity_cli", "HOME", "GEMINI_API_KEY"],
+  ] as const)("starts %s in its own folder without an inherited credential, and links no conversation there", (kind, variable, inherited) => {
     const id = add(kind);
     accounts.use(kind, id);
     const env = accounts.launchFor(kind).build({ [inherited]: "synthetic", [variable]: "old", LANG: "en" });
     expect(env[inherited]).toBeUndefined();
     expect(env[variable]).toContain(folder(kind, id));
     expect(env.LANG).toBe("en");
-    const dir = kind === "antigravity_cli" ? path.join(folder(kind, id), ".gemini", "antigravity-cli") : folder(kind, id);
-    const targets = entries.map(name => {
-      const file = path.join(dir, name);
-      const target = fs.readlinkSync(file);
-      if (name.endsWith(".db")) expect(fs.existsSync(target)).toBe(false);
-      const item = name.endsWith(".db") ? file : path.join(file, "first");
-      fs.writeFileSync(item, "stand-in");
-      return fs.realpathSync(item);
-    });
+    // Conversations are never shared: none of the program's own folders is linked, and Default's store stays untouched.
+    const linked = fs.readdirSync(folder(kind, id), { recursive: true, withFileTypes: true }).filter((entry) => entry.isSymbolicLink()).map((entry) => entry.name);
+    for (const name of ["projects", "sessions", "archived_sessions", "conversations", "brain", "implicit", "conversation_summaries.db"]) {
+      expect(linked).not.toContain(name);
+    }
+    expect(fs.existsSync(source)).toBe(false);
+    expect(fs.existsSync(path.join(home, "claude"))).toBe(false);
+    expect(fs.existsSync(path.join(home, ".gemini"))).toBe(false);
     accounts.use(kind, "default");
     accounts.remove(kind, id);
     expect(fs.existsSync(folder(kind, id))).toBe(false);
-    expect(targets.every(file => fs.existsSync(file))).toBe(true);
     expect(accounts.list(kind)).toHaveLength(1);
   });
 
-  it("rechecks links at Use and launch, repairs empty directories only, leaves private settings alone", () => {
+  it("links Default's settings at Use and launch, and leaves the account's own settings and conversations alone", () => {
+    fs.mkdirSync(source, { recursive: true });
+    fs.writeFileSync(path.join(source, "config.toml"), "default");
+    fs.writeFileSync(path.join(source, "AGENTS.md"), "default");
     const id = add(CODEX);
     const local = folder(CODEX, id);
-    const entry = path.join(local, "sessions");
-    fs.unlinkSync(entry);
-    fs.mkdirSync(entry);
+    fs.rmSync(path.join(local, "config.toml"));
     fs.writeFileSync(path.join(local, "config.toml"), "private");
-    fs.writeFileSync(path.join(source, "config.toml"), "default");
+    fs.mkdirSync(path.join(local, "sessions"));
+    fs.writeFileSync(path.join(local, "sessions", "own"), "stand-in");
     accounts.use(CODEX, id);
-    expect(fs.readlinkSync(entry)).toBe(path.join(source, "sessions"));
-    expect(fs.lstatSync(path.join(local, "config.toml")).isFile()).toBe(true);
-    fs.unlinkSync(entry);
-    fs.symlinkSync(source, entry, "dir");
-    expect(() => accounts.launchFor(CODEX)).toThrow(expect.objectContaining({ code: "ACCOUNT_HISTORY_NOT_SHARED" }));
-    expect(fs.readlinkSync(entry)).toBe(source);
+    accounts.launchFor(CODEX);
+    expect(fs.readFileSync(path.join(local, "config.toml"), "utf8")).toBe("private");
+    expect(fs.realpathSync(path.join(local, "AGENTS.md"))).toBe(fs.realpathSync(path.join(source, "AGENTS.md")));
+    expect(fs.readFileSync(path.join(local, "sessions", "own"), "utf8")).toBe("stand-in");
+    expect(fs.existsSync(path.join(source, "sessions"))).toBe(false);
+  });
+
+  it("refuses to start in a folder that can't be prepared, without its path in the reason or the log", () => {
+    const id = add(CODEX);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    fs.rmSync(folder(CODEX, id), { recursive: true });
+    fs.writeFileSync(folder(CODEX, id), "not a folder");
+    expect(() => accounts.launchFor(CODEX, id)).toThrow("The folder of this Codex account can't be prepared.");
+    expect(() => accounts.use(CODEX, id)).toThrow("can't be prepared");
+    expect(accounts.activeEnvironment(CODEX).accountId).toBe("default");
+    expect(JSON.stringify(warn.mock.calls)).not.toContain(home);
+  });
+});
+
+/** The table "Which run is outdated" of the design: when runs of the account in use must not go on. */
+describe("RuntimeAccounts.isOutdated", () => {
+  const signedInAs = (email?: string) => accounts.recordIdentity(accounts.environmentOf(CODEX), email ? { email } : undefined);
+  const outdated = (...runs: { accountId: string; signInRevision: number }[]) => runs.map((run) => accounts.isOutdated(CODEX, run));
+  let told: ReturnType<typeof vi.fn<(kind: string) => void>>;
+  beforeEach(() => { told = vi.fn(); accounts.onOutdated(told); });
+
+  it("a sign-in ended: every run from before it, whoever signed in; not one of another account", () => {
+    signedInAs("one@example.test");
+    const id = add(CODEX);
+    const before = accounts.launchFor(CODEX);
+    accounts.signInEnded(CODEX, id);
+    expect(outdated(before)).toEqual([false]);
+    accounts.signInEnded(CODEX, "default");
+    expect(outdated(before, accounts.launchFor(CODEX))).toEqual([true, false]);
+    // The status service asks for this stop itself.
+    expect(told).not.toHaveBeenCalled();
+  });
+
+  it.each([["the same account", "one@example.test"], ["the first identity ever", undefined]])(
+    "the first reading after a sign-in, %s: the runs started since then stay", (_name, known) => {
+      if (known) signedInAs(known);
+      accounts.signInEnded(CODEX, "default");
+      const since = accounts.launchFor(CODEX);
+      signedInAs("one@example.test");
+      expect(outdated(since, accounts.launchFor(CODEX))).toEqual([false, false]);
+      expect(told).not.toHaveBeenCalled();
+    });
+
+  it.each([["another account", "two@example.test"], ["no email where one was known", undefined]])(
+    "the first reading after a sign-in, %s: the runs started since then are outdated too, and the listener is told once", (_name, found) => {
+      signedInAs("one@example.test");
+      accounts.signInEnded(CODEX, "default");
+      const since = accounts.launchFor(CODEX);
+      expect(outdated(since)).toEqual([false]);
+      told.mockImplementation(() => { expect(outdated(since)).toEqual([true]); });
+      signedInAs(found);
+      expect(told).toHaveBeenCalledExactlyOnceWith(CODEX);
+      expect(outdated(since, accounts.launchFor(CODEX))).toEqual([true, false]);
+      // A second reading of the same answer changes nothing more.
+      const now = accounts.launchFor(CODEX);
+      signedInAs(found);
+      expect(outdated(now)).toEqual([false]);
+      expect(told).toHaveBeenCalledOnce();
+    });
+
+  it("a reading without a sign-in in AutoByteus that finds somebody else: the runs stay, a new start is a newer one", () => {
+    signedInAs("one@example.test");
+    const running = accounts.launchFor(CODEX);
+    signedInAs("two@example.test");
+    const next = accounts.launchFor(CODEX);
+    expect(outdated(running, next)).toEqual([false, false]);
+    expect(next.signInRevision).toBeGreaterThan(running.signInRevision);
+    expect(next.identityId).not.toBe(running.identityId);
+    expect(told).not.toHaveBeenCalled();
+  });
+
+  it("an identity that can't be saved raises nothing; the next reading that can be saved decides", () => {
+    signedInAs("one@example.test");
+    accounts.signInEnded(CODEX, "default");
+    const since = accounts.launchFor(CODEX);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const rename = vi.spyOn(fs, "renameSync").mockImplementation(() => { throw new Error("read only"); });
+    signedInAs("two@example.test");
+    expect(outdated(since)).toEqual([false]);
+    expect(told).not.toHaveBeenCalled();
+    rename.mockRestore();
+    signedInAs("two@example.test");
+    expect(outdated(since)).toEqual([true]);
+    expect(told).toHaveBeenCalledOnce();
+  });
+
+  it("no run is outdated while the accounts file can't be read; one listener only", () => {
+    const process = accounts.launchFor(CODEX);
+    accounts.use(CODEX, add(CODEX));
+    expect(outdated(process)).toEqual([true]);
+    fs.writeFileSync(metadata(), "{");
+    expect(outdated(process)).toEqual([false]);
+    expect(() => accounts.onOutdated(() => undefined)).toThrow("already have a listener");
   });
 });
 
@@ -112,9 +207,9 @@ it("records only known fields, rotates after commit, ignores stale reports, and 
   const identity = { email: "person@example.test", workspace: "Space", organization: "not Codex" };
   const id = accounts.recordIdentity(first, identity).identityId;
   expect(id).toBeTruthy();
-  expect(accounts.isCurrent(CODEX, first)).toBe(false);
   const known = accounts.launchFor(CODEX);
   expect(known.identityId).toBe(id);
+  expect(known.signInRevision).toBeGreaterThan(first.signInRevision);
   expect(accounts.activeEnvironment(CODEX).identityId).toBe(id);
   expect(accounts.environmentOf(CODEX, "default").identityId).toBe(id);
   expect(accounts.unscopedEnvironment(CODEX).identityId).toBeUndefined();
@@ -123,17 +218,10 @@ it("records only known fields, rotates after commit, ignores stale reports, and 
   expect(accounts.recordIdentity(first, { ...identity, email: identity.email.toUpperCase() }).identityId).toBe(id);
   expect(accounts.recordIdentity(first, { ...identity, workspace: "Other" }).ignored).toBe(true);
   accounts.signInEnded(CODEX, "default");
-  expect(accounts.isCurrent(CODEX, known)).toBe(false);
+  expect(accounts.isOutdated(CODEX, known)).toBe(true);
   accounts.recordIdentity(accounts.activeEnvironment(CODEX));
   expect(accounts.launchFor(CODEX).identityId).toBeUndefined();
   expect(accounts.list(CODEX)[0]?.email).toBeNull();
-});
-
-it("does not invalidate a running process if the new identity cannot be saved", () => {
-  const before = accounts.launchFor(CODEX);
-  vi.spyOn(fs, "renameSync").mockImplementation(() => { throw new Error("read only"); });
-  expect(accounts.recordIdentity(before, { email: "missing@example.test" }).identityId).toBeUndefined();
-  expect(accounts.isCurrent(CODEX, before)).toBe(true);
 });
 
 it("matches a duplicate by workspace and email; cleans up only unlisted pending additions", () => {
@@ -151,12 +239,13 @@ it("matches a duplicate by workspace and email; cleans up only unlisted pending 
   expect(fs.existsSync(folder(CODEX, other.accountId))).toBe(true);
 });
 
-it("preserves a broken selection on disk, refuses existing runs and confines other runtimes to their own account", () => {
+it("preserves a broken selection on disk, refuses new starts and confines other runtimes to their own account", () => {
   const current = accounts.launchFor(CODEX);
   add(CODEX);
   fs.writeFileSync(metadata(), "{");
   expect(accounts.accountsMode(CODEX)).toBe("UNREADABLE");
-  expect(() => accounts.isCurrent(CODEX, current)).toThrow("Repair accounts.json");
+  expect(() => accounts.launchFor(CODEX)).toThrow("Repair accounts.json");
+  expect(accounts.isOutdated(CODEX, current)).toBe(false);
   expect(accounts.accountsMode("grok_build")).toBe("OWN_ONLY");
   expect(accounts.launchFor("grok_build").accountId).toBe("default");
   expect(() => accounts.beginAdd("grok_build")).toThrow("Repair accounts.json");
@@ -175,8 +264,7 @@ it("drops malformed identity pairs without losing the selection or overwriting a
 });
 
 async function page() {
-  const countWorkingRunsOn = vi.fn(async () => 0);
-  const endIdleRunsOn = vi.fn(async () => true);
+  const stopOutdatedRuns = vi.fn(async (_kind: string) => ({ workingStopped: 0, notStopped: 0 }));
   const createProcess = vi.fn(() => ({ finished: Promise.resolve({ exitCode: 0 }) }) as never);
   let finish!: (reason?: "closed" | "timeout" | "exited", gone?: boolean) => void;
   const createTerminal = vi.fn(() => ({
@@ -188,50 +276,43 @@ async function page() {
   const read = vi.fn(async (): Promise<SignInReading> => ({ state: "signedIn" }));
   const runtime = strategy(CODEX, { signOutArgv: executable => [executable, "logout"] });
   const service = new AgentRuntimeStatusService({
-    accounts, countWorkingRunsOn, endIdleRunsOn, createProcess, createTerminal, signInBrowserAvailable: true, installer: new UserInstalls(), strategies: [runtime],
+    accounts, stopOutdatedRuns, createProcess, createTerminal, signInBrowserAvailable: true, installer: new UserInstalls(), strategies: [runtime],
     countRunningAgents: () => 0, signInReader: { read, readKey: async () => null }, homeDirectory: home,
   });
   await service.checkAll();
   await settle();
-  return { service, runtime, read, countWorkingRunsOn, endIdleRunsOn, createProcess, finish: (...args: Parameters<typeof finish>) => finish(...args) };
+  return { service, runtime, read, stopOutdatedRuns, createProcess, finish: (...args: Parameters<typeof finish>) => finish(...args) };
 }
 
-
-it("refuses private history before ending an idle run or starting sign-out; then removes safely", async () => {
-  const { service, endIdleRunsOn, createProcess } = await page();
+it("Remove stops the agents still on the account first, and refuses while one can't be stopped: nothing is signed out or deleted", async () => {
+  const { service, stopOutdatedRuns, createProcess } = await page();
   const id = add(CODEX);
-  const entry = path.join(folder(CODEX, id), "sessions");
-  fs.unlinkSync(entry);
-  fs.mkdirSync(entry);
-  fs.writeFileSync(path.join(entry, "private"), "stand-in");
-  await expect(service.removeAccount(CODEX, id)).rejects.toMatchObject({ code: "ACCOUNT_HISTORY_NOT_SHARED" });
-  expect(endIdleRunsOn).not.toHaveBeenCalled();
+  stopOutdatedRuns.mockResolvedValueOnce({ workingStopped: 1, notStopped: 1 });
+  await expect(service.removeAccount(CODEX, id)).rejects.toMatchObject({ code: "ACCOUNT_AGENTS_NOT_STOPPED" });
   expect(createProcess).not.toHaveBeenCalled();
-  expect(fs.existsSync(path.join(entry, "private"))).toBe(true);
-  fs.unlinkSync(path.join(entry, "private"));
-  await service.useAccount(CODEX, id);
-  await service.useAccount(CODEX, "default");
-  endIdleRunsOn.mockResolvedValueOnce(false);
-  await expect(service.removeAccount(CODEX, id)).rejects.toMatchObject({ code: "ACCOUNT_HAS_WORKING_AGENTS" });
-  expect(createProcess).not.toHaveBeenCalled();
+  expect(accounts.list(CODEX)).toHaveLength(2);
+  expect(fs.existsSync(folder(CODEX, id))).toBe(true);
+  stopOutdatedRuns.mockImplementationOnce(async () => {
+    expect(createProcess).not.toHaveBeenCalled();
+    return { workingStopped: 1, notStopped: 0 };
+  });
   await service.removeAccount(CODEX, id);
+  expect(stopOutdatedRuns.mock.calls).toEqual([[CODEX], [CODEX]]);
   expect(createProcess).toHaveBeenCalledOnce();
   expect(service.list()[0]!.accounts).toHaveLength(1);
+  await expect(service.removeAccount(CODEX, "default")).rejects.toMatchObject({ code: "ACCOUNT_IS_DEFAULT" });
+  expect(stopOutdatedRuns).toHaveBeenCalledTimes(2);
   await service.close();
 });
 
-it("follows a linked Default conversation store and ignores a dangling Default settings link", () => {
+it("ignores a dangling link in Default's settings", () => {
   const claude = path.join(home, "claude");
-  const shared = path.join(home, "outside");
   fs.mkdirSync(claude);
-  fs.mkdirSync(shared);
-  fs.symlinkSync(shared, path.join(claude, "projects"), "dir");
   fs.symlinkSync(path.join(home, "missing"), path.join(claude, "skills"), "dir");
   const kind = "claude_agent_sdk";
   const id = add(kind);
   accounts.use(kind, id);
   expect(accounts.launchFor(kind).accountId).toBe(id);
-  expect(fs.realpathSync(path.join(folder(kind, id), "projects"))).toBe(fs.realpathSync(shared));
   expect(fs.lstatSync(path.join(folder(kind, id), "skills"), { throwIfNoEntry: false })).toBeUndefined();
 });
 
@@ -255,18 +336,42 @@ it("contains a corrupt file to account data, refuses changes and checks again af
   await service.close();
 });
 
-it("counts the previous account after Use and keeps a committed switch if the count fails", async () => {
+it("Use stops the agents after the choice is saved, and answers how many worked and how many could not be stopped", async () => {
   const id = add(CODEX);
-  const { service, countWorkingRunsOn } = await page();
-  countWorkingRunsOn.mockImplementationOnce(async () => {
-    expect(accounts.activeEnvironment(CODEX).accountId === id).toBe(true);
-    return 2;
+  const { service, stopOutdatedRuns } = await page();
+  stopOutdatedRuns.mockImplementationOnce(async () => {
+    expect(accounts.activeEnvironment(CODEX).accountId).toBe(id);
+    return { workingStopped: 2, notStopped: 1 };
   });
-  await expect(service.useAccount(CODEX, id)).resolves.toEqual({ workingOnPreviousAccount: 2 });
-  expect(countWorkingRunsOn).toHaveBeenCalledExactlyOnceWith(CODEX, "default");
-  countWorkingRunsOn.mockRejectedValueOnce(new Error("cannot count"));
-  await expect(service.useAccount(CODEX, "default")).resolves.toEqual({ workingOnPreviousAccount: null });
-  expect(accounts.activeEnvironment(CODEX).accountId === "default").toBe(true);
+  await expect(service.useAccount(CODEX, id)).resolves.toEqual({ workingAgentsStopped: 2, agentsNotStopped: 1 });
+  expect(stopOutdatedRuns).toHaveBeenCalledExactlyOnceWith(CODEX);
+  await service.close();
+});
+
+it.each(["signedIn", "signedOut", "unknown", "fails"])("a sign-in that ended on a line stops the runs from before it, however it ended (%s)", async state => {
+  const { service, stopOutdatedRuns, read, finish } = await page();
+  const before = accounts.launchFor(CODEX);
+  stopOutdatedRuns.mockImplementation(async () => {
+    expect(accounts.isOutdated(CODEX, before)).toBe(true);
+    return { workingStopped: 1, notStopped: 0 };
+  });
+  await service.startSignIn(CODEX, "default");
+  if (state === "fails") read.mockRejectedValueOnce(new Error("no answer"));
+  else read.mockResolvedValueOnce({ state, detail: "stand-in" } as SignInReading);
+  expect(stopOutdatedRuns).not.toHaveBeenCalled();
+  finish();
+  await settle();
+  expect(stopOutdatedRuns).toHaveBeenCalledExactlyOnceWith(CODEX);
+  await service.close();
+});
+
+it("an Add stops nobody", async () => {
+  const { service, stopOutdatedRuns, finish } = await page();
+  await service.addAccount(CODEX);
+  finish();
+  await settle();
+  expect(accounts.list(CODEX)).toHaveLength(2);
+  expect(stopOutdatedRuns).not.toHaveBeenCalled();
   await service.close();
 });
 
@@ -294,7 +399,7 @@ it("lists an Add only after the terminal ends, keeps the selection and discards 
   await service.close();
 });
 
-it("rechecks a closed sign-in on a line and invalidates the process even if the answer is unknown", async () => {
+it("rechecks a closed sign-in on a line and makes its runs outdated even if the answer is unknown", async () => {
   const { service, read } = await page();
   const process = accounts.launchFor(CODEX);
   await service.startSignIn(CODEX, "default");
@@ -302,7 +407,7 @@ it("rechecks a closed sign-in on a line and invalidates the process even if the 
   await service.endSignIn(CODEX);
   expect(service.list()[0]?.operation).toBeNull();
   expect(service.list()[0]?.accounts[0]?.state).toBe("unknown");
-  expect(accounts.isCurrent(CODEX, process)).toBe(false);
+  expect(accounts.isOutdated(CODEX, process)).toBe(true);
   await service.close();
 });
 

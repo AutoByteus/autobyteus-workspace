@@ -1,4 +1,3 @@
-import { type AccountMove } from "../../agent-execution/services/runtime-account-run-mover.js";
 import { ClosedTaskFence } from "../../agent-collaboration/execution/task/closed-task-fence.js";
 import type { ReceivedFilesPlacement } from "../../agent-collaboration/execution/remote/transferred-files.js";
 import type { RemoteRunChannelAccess } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
@@ -12,7 +11,7 @@ import type { AgentLaunchConfiguration } from "../../agent-team-execution/domain
 import type { StandaloneRootPackageStore } from "../persistence/standalone-root-package-store.js";
 import { StandaloneAgentRunRoot } from "../domain/standalone-agent-run-root.js";
 import type { StandaloneRunAgentHandle } from "../domain/standalone-run-agent-handle.js";
-import type { StandaloneRootEvent } from "../domain/standalone-root-event.js";
+import { isStandaloneRootMessageEvent, type StandaloneRootEvent } from "../domain/standalone-root-event.js";
 import type { StandaloneRunAgent, StandaloneRootMessagesFile } from "../domain/standalone-run-agent.js";
 import { StandaloneRootPersistenceCoordinator } from "./standalone-root-persistence-coordinator.js";
 import type { DelegatedFrom } from "../../run-history/store/agent-run-metadata-types.js";
@@ -24,7 +23,6 @@ export type StandaloneRootBuilderDependencies = Readonly<{
   /** Each run's view stream (SR-062). */
   viewStreams: RunViewStreams;
   packageStore: StandaloneRootPackageStore;
-  accountMover: AccountMove;
   agentRunManager?: AgentRunManager;
   collaboratorAdmission?: CollaboratorAdmission;
   /** This node's channel to peer nodes; the process channel when not given. */
@@ -78,7 +76,7 @@ export class StandaloneRootBuilder {
       delegatedFrom: input.delegatedFrom,
       remoteChannel: this.dependencies.remoteChannel,
       receivedFiles: this.dependencies.receivedFiles,
-      accountMover: this.dependencies.accountMover, agentRunManager: this.dependencies.agentRunManager,
+      agentRunManager: this.dependencies.agentRunManager,
       onTerminated: () => { if (run) input.onTerminated(run); },
     });
     run.activate();

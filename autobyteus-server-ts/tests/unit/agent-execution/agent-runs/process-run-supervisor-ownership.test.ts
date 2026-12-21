@@ -1,4 +1,3 @@
-import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { TeamChangeNoticeSource } from "../../../../src/agent-team-execution/membership/team-change-notice-source.js";
 import { testViewStreams } from "../../../helpers/view-streams.js";
 import { teamMembershipTestCollaborators } from "../../../helpers/team-membership-test-collaborators.js";
@@ -72,7 +71,7 @@ const createSupervisorInput = () => {
   return {
     remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
     peerDiscovery: OFF_DISCOVERY,
-    accountMover: keepAccount, memoryDir: "/tmp/process-run-supervisor",
+    memoryDir: "/tmp/process-run-supervisor",
     memoryRecorder: new AgentRunMemoryRecorder(), turnFailureClaims: new TurnFailureClaims(new AgentRunMemoryRecorder()),
     contextFilePathEnvironment: {
       appDataDir: "/tmp/process-run-supervisor/app-data",

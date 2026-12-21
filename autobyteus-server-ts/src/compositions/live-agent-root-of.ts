@@ -9,7 +9,7 @@ import type { ResolvedRoot } from "./collaboration-root-resolver.js";
 
 /** What a root does to one of its agents, the two things a notice and a switch need (private: `liveAgentRootOf` uses the switch, `agentInputTargetOf` both). */
 type RootActions = Readonly<{
-  endAgentIfQuiet: LiveAgentRoot["endAgentIfQuiet"];
+  stopAgent: LiveAgentRoot["stopAgent"];
   switchAgentRuntime: LiveAgentRoot["switchAgentRuntime"];
   /** Posts `notice` (an input tagged `present_as_notice`) to the agent, in the root's own gate. */
   postNotice(agentRunId: string, notice: AgentInputUserMessage): Promise<NoticePostOutcome>;
@@ -27,7 +27,7 @@ const switchReportingTo = (root: StandaloneAgentRunRoot | RootTeamRun, launchCha
 
 /** A standalone agent root: switches its own agent in place and posts it a notice in the root's gate. */
 const agentRootActions = (root: StandaloneAgentRunRoot, launchChanged: LaunchChanged): RootActions => ({
-  endAgentIfQuiet: id => root.endAgentIfQuiet(id),
+  stopAgent: (agentRunId) => root.stopAgent(agentRunId),
   switchAgentRuntime: switchReportingTo(root, launchChanged),
   postNotice: async (_agentRunId, notice) => {
     const posted = await root.postAgentUserMessage({ message: notice, postOptions: presentAsNoticePostOptions(notice) });
@@ -38,13 +38,13 @@ const agentRootActions = (root: StandaloneAgentRunRoot, launchChanged: LaunchCha
 
 /** A Team root: the same two things for one of its members, as the root's own commands. */
 const teamRootActions = (root: RootTeamRun, launchChanged: LaunchChanged): RootActions => ({
-  endAgentIfQuiet: id => root.endAgentIfQuiet(id),
+  stopAgent: (agentRunId) => root.stopAgent(agentRunId),
   switchAgentRuntime: switchReportingTo(root, launchChanged),
   postNotice: async (agentRunId, notice) => noticePostOutcomeOf(
     await root.executeAgentCommand(agentRunId, { kind: "post_message", message: notice, postOptions: presentAsNoticePostOptions(notice) })),
 });
 
-const switching = (actions: RootActions): LiveAgentRoot => ({ switchAgentRuntime: actions.switchAgentRuntime, endAgentIfQuiet: actions.endAgentIfQuiet });
+const liveRoot = ({ switchAgentRuntime, stopAgent }: RootActions): LiveAgentRoot => ({ switchAgentRuntime, stopAgent });
 
 /**
  * A resolved root as a `LiveAgentRoot` (autobyteus-83 DS-007): Model Routing's way to switch an agent's runtime in place on
@@ -53,8 +53,8 @@ const switching = (actions: RootActions): LiveAgentRoot => ({ switchAgentRuntime
  */
 export const liveAgentRootOf = (resolved: ResolvedRoot, launchChanged: LaunchChanged): LiveAgentRoot | null => {
   switch (resolved.kind) {
-    case "agent": return switching(agentRootActions(resolved.root, launchChanged));
-    case "agent_team": return switching(teamRootActions(resolved.root, launchChanged));
+    case "agent": return liveRoot(agentRootActions(resolved.root, launchChanged));
+    case "agent_team": return liveRoot(teamRootActions(resolved.root, launchChanged));
     case "agent_org": return null;
   }
 };

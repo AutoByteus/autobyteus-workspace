@@ -94,7 +94,7 @@ export class AcpAgentRunBackend implements AgentRunBackend {
   }
 
   get runId(): string { return this.input.context.runId; }
-  processAccount() { return this.input.owner.process ? this.input.owner.account : null; }
+  processAccount() { return this.input.owner.account; }
   get runtimeKind() { return this.input.context.config.runtimeKind; }
   getContext(): AcpRunContext { return this.input.context; }
   isActive(): boolean { return this.active; }

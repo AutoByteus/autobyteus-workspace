@@ -9,8 +9,7 @@ export type StoredAccount = { id: string; identityId?: string; identity?: Runtim
 export type AccountList = { activeAccountId: string; accounts: StoredAccount[] };
 export type AccountsMode = "SEVERAL" | "OWN_ONLY" | "STATE_ONLY" | "UNREADABLE";
 export type AccountRefusal = "ACCOUNTS_UNREADABLE" | "ACCOUNT_IS_DEFAULT" | "ACCOUNT_IS_ACTIVE"
-  | "ACCOUNT_HAS_WORKING_AGENTS" | "ACCOUNT_NOT_FOUND" | "ACCOUNT_NOT_SIGNED_IN" | "ACCOUNT_SIGN_IN_UNREADABLE"
-  | "ACCOUNT_HISTORY_NOT_SHARED";
+  | "ACCOUNT_AGENTS_NOT_STOPPED" | "ACCOUNT_NOT_FOUND" | "ACCOUNT_NOT_SIGNED_IN" | "ACCOUNT_SIGN_IN_UNREADABLE";
 
 export class RuntimeAccountError extends Error {
   constructor(readonly code: AccountRefusal, message: string = code) { super(message); }

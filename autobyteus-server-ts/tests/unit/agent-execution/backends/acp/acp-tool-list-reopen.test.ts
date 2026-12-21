@@ -1,5 +1,6 @@
 import { AgentToolsMcpToolListReads } from "../../../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import path from "node:path";
+import { afterAll, afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentDefinition } from "../../../../../src/agent-definition/domain/models.js";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
@@ -14,6 +15,8 @@ import { AcpAgentRunContext } from "../../../../../src/agent-execution/backends/
 import { grokBuildSessionProfile } from "../../../../../src/agent-execution/backends/grok/grok-build-session-profile.js";
 import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { buildRuntimeAgentToolExposure } from "../../../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
+import { conversationAccountIn, ownRuntimeAccounts } from "../../../../helpers/runtime-account-fixtures.js";
+import { ConversationOnAnotherAccountError } from "../../../../../src/agent-execution/errors.js";
 import { fakeAcpLaunchProfile, fixturePath, fixtureSessionId, makeTestTempDir, readFixture, removeTestTempDirs, waitFor, writeCustomFixture, type FixtureRow } from "./acp-fake-agent-harness.js";
 
 // The Grok reopen sequence (design: "Grok reopen sequence", SR-003/SR-004): end first, then load,
@@ -42,6 +45,8 @@ const createRestoredRun = async (reopenFixtures: string[], options: Readonly<{
   toolNames?: string[];
   /** Whether a requested tool is available now (autobyteus-741: a configured MCP tool registered later). */
   isAvailable?: (toolName: string) => boolean;
+  /** The run's folder, for a run on Grok's own sign-in. */
+  signInRun?: string;
 }> = {}) => {
   const isAvailable = options.isAvailable ?? (() => true);
   const fixtures = [fixturePath("load"), ...reopenFixtures];
@@ -49,7 +54,8 @@ const createRestoredRun = async (reopenFixtures: string[], options: Readonly<{
   const launches: AcpRunLaunchRequest[] = [];
   const launchProfile: AcpAgentLaunchProfile = fakeAcpLaunchProfile("Fake Grok", () => ({
     FAKE_ACP_FIXTURE: fixtures[Math.min(spawned++, fixtures.length - 1)]!,
-  }), { onRunLaunch: (request) => { launches.push(request); } });
+  }), { onRunLaunch: (request) => { launches.push(request); },
+    ...(options.signInRun ? { relay: { runtimeKind: "grok_build" as const, hasOwnSignIn: true } } : {}) });
   const processes: AcpAgentProcess[] = [];
   const spawn = AcpAgentProcess.spawn.bind(AcpAgentProcess);
   vi.spyOn(AcpAgentProcess, "spawn").mockImplementation((spec) => {
@@ -87,7 +93,7 @@ const createRestoredRun = async (reopenFixtures: string[], options: Readonly<{
     runId: "run-grok",
     config: new AgentRunConfig({
       agentDefinitionId: "def-1", llmModelIdentifier: "grok-4.7", autoExecuteTools: false,
-      memoryDir: tempDir("acp-reopen-memory-"), runtimeKind: RuntimeKind.GROK_BUILD,
+      memoryDir: options.signInRun ?? tempDir("acp-reopen-memory-"), runtimeKind: RuntimeKind.GROK_BUILD,
     }),
     runtimeContext: new AcpAgentRunContext(sessionId),
   }) }).prepare();
@@ -223,5 +229,41 @@ describe("AcpAgentRunBackend tool list reopen (Grok)", () => {
     await waitFor(() => run.events.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED));
     expect(await run.backend.applyDefinitionTools(run.definition(["alpha", droplet])))
       .toEqual({ kind: "unchanged", toolNames: runTools("alpha", droplet) });
+  });
+});
+
+describe("the account of a Grok run (autobyteus-498)", () => {
+  const KIND = RuntimeKind.GROK_BUILD;
+  const onNode = () => {
+    const node = ownRuntimeAccounts();
+    onTestFinished(() => node.restore());
+    return { ...node, run: path.join(node.root, "run") };
+  };
+
+  it("refuses a conversation of another account before any program starts, although all Grok accounts share one home", async () => {
+    const node = onNode();
+    const first = await createRestoredRun([], { signInRun: node.run });
+    expect(first.backend.processAccount()).toMatchObject({ accountId: "default" });
+    expect(conversationAccountIn(node.run)).toEqual({ runtimeKind: KIND, conversationId: first.sessionId, accountId: "default" });
+    vi.restoreAllMocks();
+    node.accounts.use(KIND, node.add(KIND));
+    const spawn = vi.spyOn(AcpAgentProcess, "spawn");
+    await expect(createRestoredRun([], { signInRun: node.run })).rejects.toBeInstanceOf(ConversationOnAnotherAccountError);
+    expect(vi.mocked(AcpAgentProcess.spawn)).toBe(spawn);
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it("keeps the run's account while its program is closed, and reopens on it", async () => {
+    const node = onNode();
+    node.signedInAs(KIND, "first@example.invalid");
+    const run = await createRestoredRun([fixturePath("load")], { signInRun: node.run });
+    const begunOn = conversationAccountIn(node.run);
+    node.signedInAs(KIND, "other@example.invalid"); // changed in a terminal outside AutoByteus
+    node.accounts.use(KIND, node.add(KIND));
+    await run.backend.applyDefinitionTools(run.definition(["alpha", "beta"]));
+    expect(await run.start()).toMatchObject({ forwarded: true });
+    expect(run.processes).toHaveLength(2);
+    expect(run.backend.processAccount()).toMatchObject({ accountId: "default" });
+    expect(conversationAccountIn(node.run)).toEqual(begunOn);
   });
 });

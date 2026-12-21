@@ -29,7 +29,7 @@ export const AddAgentRuntimeAccount = gql`
 
 export const UseAgentRuntimeAccount = gql`
   mutation UseAgentRuntimeAccount($runtimeKind: String!, $accountId: String!) {
-    useAgentRuntimeAccount(runtimeKind: $runtimeKind, accountId: $accountId) { code workingOnPreviousAccount }
+    useAgentRuntimeAccount(runtimeKind: $runtimeKind, accountId: $accountId) { code workingAgentsStopped agentsNotStopped }
   }
 `
 

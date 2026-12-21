@@ -1,4 +1,4 @@
-import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
+import type { RuntimeAccountEnvironment } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
 import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
 import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { prepareRunProviderRelay } from "../../shared/run-provider-relay.js";
@@ -20,6 +20,8 @@ export const resolveClaudeSessionQueryOptions = async (input: {
   agentToolsMcpSessionState: ClaudeAgentToolsMcpSessionState;
   toolingCoordinator: ClaudeSessionToolUseCoordinator;
   integrationRunAccess: IntegrationRunAccess | null;
+  /** The account this process starts on; the session holds it from this call on. Not asked for a relayed run. */
+  takeAccount(): RuntimeAccountEnvironment;
   /** Decides where the run's model calls go (`null`: this host runs no credential proxy). */
   providerRelayAccess: ProviderRelayAccess | null;
 }): Promise<ClaudeSdkStreamingSessionOptions> => {
@@ -51,7 +53,7 @@ export const resolveClaudeSessionQueryOptions = async (input: {
   // On a relayed node: the run's pass for the Anthropic relay instead of Claude's own sign-in.
   const providerRelay = await prepareRunProviderRelay(input.providerRelayAccess, "claude_agent_sdk", run);
   return {
-    account: providerRelay ? null : getRuntimeAccounts().launchFor("claude_agent_sdk"),
+    account: providerRelay ? null : input.takeAccount(),
     systemPrompt: runContext.runtimeContext.carpenterSystemPrompt,
     sessionBinding: input.binding,
     model: sessionConfig.model,

@@ -3,8 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { accountFolders } from "./account-folders/runtime-account-folder.js";
-import { UnsharedEntry } from "./account-folders/link-shared-entries.js";
-import { RuntimeAccountHistoryNotSharedError } from "./runtime-account-history-error.js";
 import { RuntimeAccountsFile } from "./runtime-accounts-file.js";
 import { displayIdentity, identityOf, sameIdentity, type RuntimeIdentity } from "./runtime-account-identity.js";
 import {
@@ -20,7 +18,9 @@ function find(entry: AccountList, id: string) {
 
 export class RuntimeAccounts {
   private readonly file: RuntimeAccountsFile;
-  private readonly revisions = new Map<string, { number: number; unread: boolean }>();
+  /** Per account: its sign-in revision, the one since which its present sign-in counts, and whether nobody has read yet who signed in. */
+  private readonly revisions = new Map<string, { number: number; since: number; unread: boolean }>();
+  private outdatedListener: ((kind: string) => void) | null = null;
 
   constructor(dataFolder: string, private readonly home = os.homedir(), private readonly platform = process.platform) {
     this.file = new RuntimeAccountsFile(path.resolve(dataFolder, "agent-runtime-accounts"), Object.keys(accountFolders));
@@ -38,20 +38,19 @@ export class RuntimeAccounts {
 
   private folder(kind: string, id: string) { return path.join(this.file.root, kind, id); }
 
-  private prepare(kind: string, id: string, checkOnly = false) {
+  private prepare(kind: string, id: string) {
     const layout = accountFolders[kind]!;
     const folder = this.folder(kind, id);
     try {
       if (!this.supports(kind)) throw new Error();
       for (const directory of [this.file.root, path.dirname(folder), folder]) {
-        if (!checkOnly) fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
-        const current = fs.lstatSync(directory, { throwIfNoEntry: false });
-        if (current && !current.isDirectory()) throw new UnsharedEntry("folder");
+        fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+        if (!fs.lstatSync(directory).isDirectory()) throw new Error();
       }
-      layout.prepare(folder, this.home, checkOnly);
-    } catch (error) {
-      console.warn("ACCOUNT_HISTORY_NOT_SHARED", kind, id, error instanceof UnsharedEntry ? error.entry : "folder");
-      throw new RuntimeAccountHistoryNotSharedError(layout.name);
+      layout.prepare(folder, this.home);
+    } catch { // The cause can name a path: it is neither logged nor shown.
+      console.warn("RUNTIME_ACCOUNT_FOLDER_NOT_PREPARED", kind, id);
+      throw new Error(`The folder of this ${layout.name} account can't be prepared.`);
     }
   }
 
@@ -63,18 +62,28 @@ export class RuntimeAccounts {
 
   private revision(kind: string, id: string) {
     const key = kind + "/" + id;
-    if (!this.revisions.has(key)) this.revisions.set(key, { number: 0, unread: false });
+    if (!this.revisions.has(key)) this.revisions.set(key, { number: 0, since: 0, unread: false });
     return this.revisions.get(key)!;
   }
 
   signInEnded(kind: string, id: string) {
     const revision = this.revision(kind, id);
-    revision.number++;
+    revision.since = ++revision.number;
     revision.unread = true;
   }
 
-  isCurrent(kind: string, process: ProcessAccount) {
-    return this.file.entry(kind).activeAccountId === process.accountId && this.isLatest(process, kind);
+  /** A live run must not go on with this process account: another account is in use, or its sign-in was replaced since. */
+  isOutdated(kind: string, process: ProcessAccount) {
+    try {
+      return this.file.entry(kind).activeAccountId !== process.accountId
+        || process.signInRevision < this.revision(kind, process.accountId).since;
+    } catch { return false; } // Which account is in use can't be read, so nothing is known to be wrong.
+  }
+
+  /** The one listener told the runtime when a reading made live runs outdated. The reading doesn't wait for it. */
+  onOutdated(listener: (kind: string) => void) {
+    if (this.outdatedListener) throw new Error("Outdated runs already have a listener.");
+    this.outdatedListener = listener;
   }
 
   isLatest(account: ProcessAccount, kind: string) {
@@ -98,19 +107,24 @@ export class RuntimeAccounts {
       return { ignored, identityId: before.identityId, changed, duplicate };
     }
     const identityId = identity ? randomUUID() : undefined;
+    // The first reading after a sign-in: runs started since then began as somebody else than the one known until now.
+    const signedInAsOther = revision.unread && !!before.identity;
     try {
       if (identity || before.identity) this.file.change(kind, list => {
         const line = find(list, id);
         if (identity && identityId) Object.assign(line, { identity, identityId });
         else { delete line.identity; delete line.identityId; }
       });
-      if (identityId) revision.number++; // AR-019: only a committed new identity invalidates processes.
+      // AR-019: only a committed change is a new revision.
+      if (identityId || signedInAsOther) revision.number++;
+      if (signedInAsOther) revision.since = revision.number;
       revision.unread = false;
-      return { ignored, identityId, changed, duplicate };
     } catch {
       console.warn("RUNTIME_IDENTITY_NOT_SAVED", kind);
       return { ignored, identityId: undefined, changed: false, duplicate: undefined };
     }
+    if (signedInAsOther) this.outdatedListener?.(kind);
+    return { ignored, identityId, changed, duplicate };
   }
 
   beginAdd(kind: string) {
@@ -178,13 +192,8 @@ export class RuntimeAccounts {
     if (id === entry.activeAccountId) throw new RuntimeAccountError("ACCOUNT_IS_ACTIVE");
   }
 
-  assertHistoryShared(kind: string, id: string) {
-    if (id !== "default") this.prepare(kind, find(this.file.entry(kind), id).id, true);
-  }
-
   remove(kind: string, id: string) {
     this.assertRemovable(kind, id);
-    this.assertHistoryShared(kind, id);
     this.file.change(kind, entry => { entry.accounts = entry.accounts.filter(a => a.id !== id); });
     fs.rmSync(this.folder(kind, id), { recursive: true, force: true });
     this.revisions.delete(kind + "/" + id);

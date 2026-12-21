@@ -1,4 +1,3 @@
-import { keepAccount } from "../helpers/runtime-account-fixtures.js";
 import { NO_MODEL_ROUTING } from "../../src/model-routing/domain/model-routing-types.js";
 import { testViewStreams } from "../helpers/view-streams.js";
 import { noDelegations, openTaskRecords } from "../helpers/no-delegations.js";
@@ -31,11 +30,12 @@ export const createStandaloneRunRootsFixture = (input: Readonly<{
       getActiveRun: (agentRunId) => input.agentRunManager.getActiveRun(agentRunId),
       activateRunAgent: (agentRunId, activation) => input.lifecycleService.activateRunAgent(agentRunId, activation),
       terminateRunAgent: (agentRunId) => input.lifecycleService.terminateRunAgent(agentRunId),
+      stopForAccountChange: (agentRunId) => input.lifecycleService.stopForAccountChange(agentRunId),
       checkInPlaceRuntimeSwitch: (switchInput) => input.lifecycleService.checkInPlaceRuntimeSwitch(switchInput),
       switchRuntimeInPlace: (switchInput) => input.lifecycleService.switchRuntimeInPlace(switchInput),
       readMetadata: (agentRunId) => metadataService.readMetadata(agentRunId),
     },
-    rootDependencies: { accountMover: keepAccount, remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(),
+    rootDependencies: { remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(),
       collaboratorAdmission: createCollaboratorAdmission({
         listAgentDefinitions: async () => [], listTeamDefinitions: async () => [],
         isAgentHidden: () => false,

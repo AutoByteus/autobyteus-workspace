@@ -116,21 +116,20 @@ describe("StandaloneAgentRunRoot.switchAgentRuntime", () => {
   });
 });
 
-it.each([true, false])("account removal ends the standalone agent only when quiet (%s)", async quiet => {
-  const s = switching({ quiet });
-  const h = await buildManager(undefined, undefined, s);
-  const root = (await h.manager.resolveRoot(HOST))!;
-  await root.ensureAgentReady();
-  await expect(root.endAgentIfQuiet(root.agentRunId)).resolves.toBe(quiet ? "ended" : "not_quiet");
-  expect(s.order).toEqual(quiet ? ["quiet?", "stopped"] : ["quiet?"]);
-  expect(h.host.run.postUserMessage).not.toHaveBeenCalled();
-});
-
-it("retains the plain refusal message when the quiet stop fails", async () => {
+it("autobyteus-498: a stop after an account change goes to the run's own agent and leaves the root live", async () => {
   const s = switching();
-  const h = await buildManager(undefined, undefined, s);
+  const stopForAccountChange = vi.fn(async () => true);
+  const h = await buildManager(undefined, undefined, { ...s, inPlaceSwitch: { ...s.inPlaceSwitch, stopForAccountChange } as never });
   const root = (await h.manager.resolveRoot(HOST))!;
   await root.ensureAgentReady();
-  s.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent.mockRejectedValueOnce(new Error("Cannot stop"));
-  await expect(root.switchAgentRuntime(root.agentRunId, request())).resolves.toEqual({ kind: "failed", reason: "Cannot stop" });
+  await expect(root.stopAgent(HOST)).resolves.toBe(true);
+  expect(stopForAccountChange).toHaveBeenCalledExactlyOnceWith(HOST);
+  stopForAccountChange.mockResolvedValueOnce(false);
+  await expect(root.stopAgent(HOST)).resolves.toBe(false);
+  await expect(root.stopAgent("someone-else")).resolves.toBe(false);
+  expect(stopForAccountChange).toHaveBeenCalledTimes(2);
+  // No quiet check, no switch of the runtime, no notice; the root still answers for its run.
+  expect(s.order).toEqual([]);
+  expect(h.host.run.postUserMessage).not.toHaveBeenCalled();
+  await expect(h.manager.resolveRoot(HOST)).resolves.toBe(root);
 });

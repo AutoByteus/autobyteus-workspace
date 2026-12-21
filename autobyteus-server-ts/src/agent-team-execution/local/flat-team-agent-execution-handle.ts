@@ -126,6 +126,10 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
     if (this.construction) await this.construction.catch(() => null);
     return this.handle ? this.handle.releaseRuntimeForUserStop() : { accepted: true };
   }
+  async stopForAccountChange(): Promise<AgentOperationResult> {
+    if (this.construction) await this.construction.catch(() => null);
+    return this.handle ? this.handle.stopForAccountChange() : { accepted: true };
+  }
   replaceSelection(selection: ConfiguredAgentSelection): void {
     if (!this.isStopped()) throw new Error(`AgentRun '${this.context.agentRunId}' is running; its selection can change only while it is stopped.`);
     this.handle?.replaceSelection(selection);

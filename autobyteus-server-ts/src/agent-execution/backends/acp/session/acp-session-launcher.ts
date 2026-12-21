@@ -1,3 +1,4 @@
+import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
 import { type ProcessAccount } from "../../../../runtime-management/runtime-accounts/runtime-account-types.js";
 import { getRuntimeAccounts } from "../../../../runtime-management/runtime-accounts/runtime-accounts.js";
 import type { AgentToolMcpRunToolListReads } from "../../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
@@ -28,6 +29,7 @@ import { AcpAgentSession } from "./acp-agent-session.js";
 export type AcpPreparationOwner = {
   /** What the current generation's launch prepared on disk, released after its process stopped. */
   launch: AcpLaunch | null;
+  /** The account the run works on, from its first launch; it stays while the run is live, also between two processes. */
   account: ProcessAccount | null;
   process: AcpAgentProcess | null;
   connection: AcpClientConnection | null;
@@ -120,8 +122,11 @@ export class AcpSessionLauncher {
     assertAccepting();
     const readLimitMs = sessionProfile.toolListReadTimeoutMs;
     const toolListRead = readLimitMs === null ? null : this.deps.toolListReads.nextToolListRead(request.runId);
-    const account = !relayAccess && launchProfile.relay?.hasOwnSignIn
-      ? getRuntimeAccounts().launchFor(launchProfile.relay.runtimeKind) : null;
+    // A reopen inside the live run stays on the run's own account; only a start or restore asks for the one in use.
+    const account = relayAccess || !launchProfile.relay?.hasOwnSignIn ? null
+      : owner.account ? getRuntimeAccounts().launchFor(config.runtimeKind, owner.account.accountId)
+      : accountForConversation(config.runtimeKind, config.memoryDir, request.mode === "restore" ? request.sessionId : null);
+    const reopened = owner.account !== null;
     owner.account = account;
     const process = AcpAgentProcess.spawn({
       command: launchProfile.command(),
@@ -174,6 +179,7 @@ export class AcpSessionLauncher {
       }
       assertAccepting();
       if (session.failure) throw session.failure;
+      if (!reopened) recordConversationAccount(config.runtimeKind, config.memoryDir, sessionId, account);
       return Object.freeze({ sessionId });
     } catch (error) {
       if (error instanceof SavedRuntimeSessionMissingError) throw error;

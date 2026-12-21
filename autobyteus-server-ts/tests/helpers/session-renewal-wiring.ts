@@ -52,7 +52,7 @@ export const lostSessionClaudeFactory = (options: { restoresBeforeLoss?: number 
           backgroundTaskInspection: { kind: "event-stream", current: () => [] },
           backgroundTaskNotices: { kind: "unsupported" },
           inputCapabilities: { activeTurnAppend: "unsupported" },
-          getContext: () => context, getPlatformAgentRunId: () => platformAgentRunId, isActive: () => active,
+          getContext: () => context, processAccount: () => null, getPlatformAgentRunId: () => platformAgentRunId, isActive: () => active,
           getLifecycleSnapshot: () => ({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } }),
           subscribeToSourceEventBatches: (listener: (events: AgentRunEvent[]) => unknown) => {
             listeners.add(listener);

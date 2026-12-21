@@ -173,7 +173,7 @@ describe("composeAgentRuntimeStatus", () => {
       listActiveRuns: () => [...runs.keys()],
       getActiveRun: (runId: string) => ({ runtimeKind: runs.get(runId), executionProfileKind: runId === "c" ? "application" : "general" }),
     } as never);
-    handle = composeAgentRuntimeStatus({ countWorkingRunsOn: async () => 0, endIdleRunsOn: async () => true, codexClientManager: { beginAcquire: vi.fn() } as never, nodeInstalls: null });
+    handle = composeAgentRuntimeStatus({ stopOutdatedRuns: async () => ({ workingStopped: 0, notStopped: 0 }), codexClientManager: { beginAcquire: vi.fn() } as never, nodeInstalls: null });
     const counts = Object.fromEntries(getAgentRuntimeStatusService().list().map((row) => [row.runtimeKind, row.runningAgentCount]));
     expect(counts).toEqual({ codex_app_server: 1, claude_agent_sdk: 2, antigravity_cli: 0, grok_build: 0, deepseek_harness: 0 });
   });

@@ -1111,6 +1111,36 @@ describe("AgentRunManager published-run termination", () => {
     expect(backends[2]!.terminate).toHaveBeenCalledOnce();
   });
 
+  it("autobyteus-498: a stop after an account change interrupts the turn, then ends the run, without a record of a Terminate", async () => {
+    const recordTerminated = vi.spyOn(AgentRunHistoryCatalogService.prototype, "recordRunTerminated");
+    const { manager, run, backend } = await publish({ runId: "run-account" });
+    const fence = vi.spyOn(run, "fenceInputAndInterruptForRootShutdown");
+    await expect(manager.stopForAccountChange(run)).resolves.toBe(true);
+    expect(fence.mock.invocationCallOrder[0]).toBeLessThan(backend.terminate.mock.invocationCallOrder[0]!);
+    expect(manager.getActiveRun(run.runId)).toBeNull();
+    expect(recordTerminated).not.toHaveBeenCalled();
+  });
+
+  it.each(["never answers", "refuses", "fails"])("autobyteus-498: a program that %s its interrupt doesn't hold the stop: the run is released after a bounded time", async (answer) => {
+    const { manager, run, backend } = await publish({ runId: "run-silent" });
+    vi.spyOn(run, "fenceInputAndInterruptForRootShutdown").mockImplementation(() => answer === "never answers" ? new Promise(() => {})
+      : answer === "refuses" ? Promise.resolve({ accepted: false, code: "INTERRUPT_REJECTED", message: "busy" }) : Promise.reject(new Error("broken")));
+    const release = vi.spyOn(manager, "releaseExactRun").mockImplementation(async () => { await backend.terminate(); return { accepted: true }; });
+    vi.useFakeTimers();
+    try {
+      const stopping = manager.stopForAccountChange(run);
+      await vi.advanceTimersByTimeAsync(0);
+      if (answer === "never answers") {
+        await vi.advanceTimersByTimeAsync(9_999);
+        expect(release).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+      }
+      await expect(stopping).resolves.toBe(true);
+      expect(release).toHaveBeenCalledExactlyOnceWith(run);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+
   it("records no terminated history when stopping all runs (shutdown is not Terminate)", async () => {
     const recordTerminated = vi.spyOn(AgentRunHistoryCatalogService.prototype, "recordRunTerminated");
     const { manager, run } = await publish({ runId: "run-stop-all-history" });

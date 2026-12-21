@@ -282,7 +282,8 @@ export class AgentRunService {
     return (await this.activate(normalizeRequiredRunId(runId))).run;
   }
 
-  endIfQuiet(runId: string) { return this.lifecycleService.endIfQuiet(runId); }
+  /** A run no root holds: stopped when it is on an outdated account; `false` when it could not be. */
+  stopForAccountChange(runId: string) { return this.lifecycleService.stopForAccountChange(runId); }
 
   /** The plain command path; an eligible run's commands go through its root (`StandaloneRunCommandPort`). */
   resolveInputReadyAgentRun(runId: string): Promise<AgentRun> {

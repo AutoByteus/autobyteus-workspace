@@ -3,12 +3,13 @@ import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest } from "../do
 import type { ActiveCollaborationRootDirectory } from "./active-collaboration-root-directory.js";
 
 /**
- * A live root that can switch one of its agents: an Agent root (its own agent) or a Team root (a member). Model Routing's
+ * A live root that can switch or stop one of its agents: an Agent root (its own agent) or a Team root (a member). Model Routing's
  * lookup of the root that holds the agent of a usage-limit event, which is always a live run's (`LiveAgentRoots`); the
  * user's Continue acts through the root its handler restored (`AgentInputTarget`), never through this lookup.
  */
 export type LiveAgentRoot = Readonly<{
-  endAgentIfQuiet(id: string): Promise<"ended" | "not_quiet" | "failed">;
+  /** Stops one agent that is on an outdated account; `true` when it no longer runs there. The root stays live. */
+  stopAgent(agentRunId: string): Promise<boolean>;
   switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome>;
 }>;
 
@@ -24,11 +25,11 @@ export class LiveAgentRoots {
     liveRoot(root: RootExecutionIdentity): LiveAgentRoot | null;
   }>) {}
 
-  async endAgentIfQuiet(id: string) {
-    const placed = this.dependencies.roots.placeOf(id);
+  /** The stop of an agent on an outdated account, by the root that holds it; `null` when no live root does. */
+  async stopAgent(agentRunId: string): Promise<boolean | null> {
+    const placed = this.dependencies.roots.placeOf(agentRunId);
     if (!placed) return null;
-    const root = this.dependencies.liveRoot(placed.root);
-    return root ? root.endAgentIfQuiet(id) : "failed";
+    return await this.dependencies.liveRoot(placed.root)?.stopAgent(agentRunId) ?? false;
   }
 
   async switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome> {

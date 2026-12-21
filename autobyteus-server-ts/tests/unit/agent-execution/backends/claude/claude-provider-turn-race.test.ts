@@ -191,7 +191,7 @@ describe("Claude provider-initiated turns back to back", () => {
   }, TEST_TIMEOUT_MS);
 });
 
-it("keeps the failed Claude process account on exit after the live process has gone", async () => {
+it("keeps the run's account after its Claude process exited, for the failure and for the next process", async () => {
   const accounts = getRuntimeAccounts();
   const accountId = "c1729415-5537-4e9e-9882-673ad02dace9";
   const launch = vi.spyOn(accounts, "launchFor").mockReturnValue({ runtimeKind: "claude_agent_sdk", accountId, signInRevision: 3, identityId: "known", build: env => env });
@@ -204,6 +204,6 @@ it("keeps the failed Claude process account on exit after the live process has g
     h.sdkClient.current.fail(new Error("fake process stopped"));
     await until(() => expect(h.observed.find(e => e.eventType === AgentRunEventType.ERROR)?.payload)
       .toMatchObject({ code: "CLAUDE_RUNTIME_TURN_FAILED", account_id: accountId, account_identity_id: "known" }));
-    expect(h.run.processAccount).toBeNull();
+    expect(h.run.processAccount?.accountId).toBe(accountId);
   } finally { launch.mockRestore(); }
 }, TEST_TIMEOUT_MS);

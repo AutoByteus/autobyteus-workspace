@@ -1,4 +1,3 @@
-import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 /**
  * autobyteus-83 SR-015 (CR-010): "Switch and continue" of an Org's agent unit, traced through the real chain: the unit's
  * root → the real lifecycle's in-place switch (`plan()`, the commit) → the real history catalog's `standingOf`. A unit has
@@ -67,7 +66,7 @@ const unitHarness = async (input: Readonly<{ orgRows: readonly AgentOrgRunIndexR
   const unitMetadata = metadata(h.memoryDir, { address: ADDRESS, ...(contained ? { containedIn: { orgRunId: ORG, address: ADDRESS } } : {}) });
   await catalog.recordPreparedUnit({ runId: HOST, metadata: unitMetadata });
   h.setMetadata(unitMetadata);
-  holder.lifecycle = new StandaloneAgentRunLifecycleService(h.memoryDir, { accountMover: keepAccount, placeOf: () => null,
+  holder.lifecycle = new StandaloneAgentRunLifecycleService(h.memoryDir, {
     agentRunManager: { getActiveRun: (runId: string) => (h.host.run.isActive() && runId === HOST ? h.host.run : null) } as never,
     metadataService: new AgentRunMetadataService(h.memoryDir), historyCatalogService: catalog,
     workspaceManager: {} as never, tokenUsageReadiness: {} as never,

@@ -30,6 +30,9 @@ import { buildAgentRunRestoreRuntimeContext } from "./agent-run-restore-context-
 
 const logger = console;
 
+/** How long an account change waits for a program to answer the interrupt of its turn. */
+const ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS = 10_000;
+
 const normalizeRequiredRunId = (runId: string): string => {
   const normalized = runId.trim();
   if (!normalized) throw new AgentCreationError("agentRunId is required for agent run creation.");
@@ -312,6 +315,21 @@ export class AgentRunManager {
       }
       throw new AgentTerminationError(String(error));
     }
+  }
+
+  /** Stops a run whose account changed: its turn is interrupted, then its runtime released, also when the interrupt went unanswered. */
+  async stopForAccountChange(run: AgentRun): Promise<boolean> {
+    await this.interruptForAccountChange(run);
+    return (await this.releaseExactRun(run)).accepted;
+  }
+
+  /** Closes the run's input and interrupts its turn; waits a bounded time for the answer of the program. */
+  async interruptForAccountChange(run: AgentRun): Promise<void> {
+    let timer: NodeJS.Timeout | undefined;
+    const limit = new Promise<void>((resolve) => { timer = setTimeout(resolve, ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS); });
+    try {
+      await Promise.race([run.fenceInputAndInterruptForRootShutdown().then(() => undefined, () => undefined), limit]);
+    } finally { clearTimeout(timer); }
   }
 
   async stopAllAgentRuns(): Promise<void> {

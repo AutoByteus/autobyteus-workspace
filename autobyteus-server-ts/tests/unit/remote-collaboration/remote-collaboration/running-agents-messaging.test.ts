@@ -1,4 +1,3 @@
-import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -128,7 +127,7 @@ const buildNode = async (input: Readonly<{ nodeId: string; peers: PeerNode[]; ne
       ...UNUSED_IN_PLACE_SWITCH,
       readMetadata: async (runId) => metadata.get(runId) ?? null,
     },
-    rootDependencies: { accountMover: keepAccount, taskRecords: resources, delegationIndex: taskSide.tree, viewStreams: views, remoteChannel: () => client, receivedFiles: peerFiles.receivedFiles },
+    rootDependencies: { taskRecords: resources, delegationIndex: taskSide.tree, viewStreams: views, remoteChannel: () => client, receivedFiles: peerFiles.receivedFiles },
   });
   const admission = createCollaboratorAdmission({
     listAgentDefinitions: async () => definitions, listTeamDefinitions: async () => [], isAgentHidden: () => false,

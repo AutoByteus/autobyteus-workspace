@@ -1,4 +1,3 @@
-import { composeRuntimeAccountMover } from "../compositions/runtime-account-mover.js";
 import { setRuntimeAccounts, RuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { testVaultAccessKeyPath } from "autobyteus-ts/secrets/test-shared-vault.js";
 import { nodeCertificateDirectory } from "../node-https/node-certificate.js";
@@ -258,7 +257,6 @@ export const startStandaloneApplicationHost = async (
     const memoryRecorder = new AgentRunMemoryRecorder();
     processRunSupervisor =
       createProcessRunSupervisor({
-      accountMover: composeRuntimeAccountMover(),
         memoryDir: processResources.appConfig.getMemoryDir(),
         memoryRecorder, turnFailureClaims: new TurnFailureClaims(memoryRecorder),
         contextFilePathEnvironment,

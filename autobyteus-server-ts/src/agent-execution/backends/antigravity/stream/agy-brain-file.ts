@@ -9,7 +9,8 @@ import path from "node:path";
  * a final symlink, only regular files within the caller's size bound are read, and resolved
  * paths must stay inside the conversation directory.
  */
-export const AGY_DEFAULT_BRAIN_ROOT = path.join(os.homedir(), ".gemini", "antigravity-cli", "brain");
+export const agyBrainRootOf = (home: string): string => path.join(home, ".gemini", "antigravity-cli", "brain");
+export const AGY_DEFAULT_BRAIN_ROOT = agyBrainRootOf(os.homedir());
 
 const CONVERSATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -1,4 +1,3 @@
-import { keepAccount } from "../../helpers/runtime-account-fixtures.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -59,7 +58,7 @@ describe("an application's run whose saved Claude session is lost", () => {
   /** The process's run machinery, with the Application profile of a scope whose Claude runtime is `claude`. */
   const buildRuns = (claude: unknown) => {
     const authorities = stubAgentToolMcpSessionAuthorities();
-    const current = supervisor = createProcessRunSupervisor({ accountMover: keepAccount,
+    const current = supervisor = createProcessRunSupervisor({
       memoryDir,
       memoryRecorder: new AgentRunMemoryRecorder(), turnFailureClaims: new TurnFailureClaims(new AgentRunMemoryRecorder()),
       contextFilePathEnvironment: { appDataDir: path.join(memoryDir, "app-data"), baseUrl: "http://localhost:8000" },

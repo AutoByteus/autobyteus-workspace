@@ -163,7 +163,8 @@ export class LiveAgentOrgContainer implements ActiveRootMessageBoundary {
    */
   private async commandAgentUnit(root: StandaloneAgentRunRoot, orgAddress: string, command: TeamMemberExecutionCommand): Promise<AgentOperationResult> {
     // autobyteus-729: the stop of one member is a Team's; an Org's own agent stops with its Org (Orgs: FU-729-05).
-    if (command.kind === "stop") return { accepted: false, code: "MEMBER_STOP_UNSUPPORTED", message: "An Org's agent stops with its Org." };
+    // The stop after an account change goes to the agent's own root, never through its Org.
+    if (command.kind === "stop" || command.kind === "stop_for_account_change") return { accepted: false, code: "MEMBER_STOP_UNSUPPORTED", message: "An Org's agent stops with its Org." };
     if (command.kind !== "post_message") {
       const run = root.activeAgentRun();
       if (!run?.isActive()) return notActive(root.agentRunId);

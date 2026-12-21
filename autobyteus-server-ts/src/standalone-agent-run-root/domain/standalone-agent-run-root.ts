@@ -1,4 +1,3 @@
-import { type AccountMove } from "../../agent-execution/services/runtime-account-run-mover.js";
 import type { RunMessagesFeed } from "../../agent-collaboration/delegation/run-messages-feed.js";
 import type { RemoteRunChannelAccess } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import { receivingAgentFolder, type ReceivedFilesPlacement } from "../../agent-collaboration/execution/remote/transferred-files.js";
@@ -26,6 +25,7 @@ import { OWN_RUN_LOG, OTHER_RUN_LOG } from "../../run-history/store/message-log-
 import type { CollaboratorRootPort } from "../../agent-collaboration/collaborators/collaborator-root-port.js";
 import type { CollaboratorAdmission, CollaboratorMention, RootCollaboratorAdmissionResult } from "../../agent-collaboration/collaborators/collaborator-admission.js";
 import type { AvailableCollaborator } from "../../agent-collaboration/collaborators/collaborator-candidate-policy.js";
+import type { TeamMemberExecutionCommand } from "../../agent-team-execution/domain/team-member-execution-command.js";
 import type { AgentLaunchConfiguration } from "../../agent-team-execution/domain/team-run-config.js";
 import { RootOperationGate } from "../../agent-collaboration/execution/services/root-operation-gate.js";
 import type { StandaloneRunAgent, StandaloneRootMessagesFile } from "./standalone-run-agent.js";
@@ -102,7 +102,6 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
     /** The host's file transfer between nodes (autobyteus-587). */
     /** The node's received files, placed into this run's folder (autobyteus-587). */
     receivedFiles: ReceivedFilesPlacement;
-    accountMover: AccountMove;
     agentRunManager?: Pick<AgentRunManager, "tryPrepareAgentRunTerminationIfQuiescent">;
     onTerminated?(): void;
   }>) {
@@ -127,7 +126,6 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
       reached: async () => [...(await options.delegationIndex.collaborationTreeOf(root).stepTwo())?.values() ?? []],
       reachedPlacementAt: (address) => options.delegationIndex.collaborationTreeOf(root).delegationPlacementAt(address) });
     this.delivery = new StandaloneRootMessageDelivery({
-      accountMover: options.accountMover, quietEnd: () => this.quietEnd(),
       agentRunId: this.agentRunId, root, getIndex: () => this.index,
       recipients: new StandaloneRootRecipientResolver({ getIndex: () => this.index, collaborators: this.collaborators }),
       collaborators: this.collaborators, getCommunication: () => this.communication, agent: options.agentHandle,
@@ -175,24 +173,12 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
 
   /** The run's agent's real live state (the view's `isActive`). */
   isAgentLive(): boolean { return this.options.agentHandle.readiness === "live"; }
-  endAgentIfQuiet(id: string): Promise<"ended" | "not_quiet" | "failed"> {
+  /** Stops the run's agent when it is on an outdated account; the root stays live, and the next input restores the agent. */
+  stopAgent(agentRunId: string): Promise<boolean> {
     return this.operationGate.run(async () => {
       this.assertAdmitting();
-      if (id !== this.agentRunId) return "failed";
-      return await this.quietEnd() ? "ended" : "not_quiet";
+      return agentRunId === this.agentRunId && this.options.agentHandle.stopForAccountChange();
     });
-  }
-
-  private async quietEnd() {
-    const live = this.options.agentHandle.getActiveRun();
-    if (live) {
-      if (!this.options.agentRunManager) throw new Error("this run's agent cannot be stopped quietly");
-      const prepared = await this.options.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent(live);
-      if (!prepared) return false;
-      const stopped = await prepared.commit().finish();
-      if (!stopped.accepted) throw new Error(stopped.message ?? stopped.code ?? "its agent did not stop");
-    }
-    return true;
   }
 
   /** The live agent, without making it ready. */
@@ -219,8 +205,14 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
       const input = { from: request.from, launch: request.launch, cause: request.cause, pendingSwitch: request.pendingSwitch };
       const refusal = await this.options.agentHandle.checkInPlaceRuntimeSwitch(input);
       if (refusal) return refusal.kind === "already_switched" ? refusal : { kind: "failed", reason: refusal.reason };
-      try { if (!await this.quietEnd()) return { kind: "not_quiet" }; }
-      catch (error) { return { kind: "failed", reason: error instanceof Error ? error.message : String(error) }; }
+      const live = this.options.agentHandle.getActiveRun();
+      if (live) {
+        if (!this.options.agentRunManager) return { kind: "failed", reason: "this run's agent cannot be stopped quietly" };
+        const prepared = await this.options.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent(live);
+        if (!prepared) return { kind: "not_quiet" };
+        const stopped = await prepared.commit().finish();
+        if (!stopped.accepted) return { kind: "failed", reason: stopped.message ?? stopped.code ?? "its agent did not stop" };
+      }
       const switched = await this.options.agentHandle.switchRuntimeInPlace(input);
       if (switched.kind !== "switched") return switched.kind === "already_switched" ? switched : { kind: "failed", reason: switched.reason };
       // R-15: the root follows its own switch (what its delegations inherit), as a Save's refresh does (FU-008).

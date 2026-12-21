@@ -1,4 +1,3 @@
-import { type AccountMove } from "../services/runtime-account-run-mover.js";
 import type { OrgContainerDirectory } from "../../agent-org-execution/container/org-container-directory.js";
 import type { RunViewStreams } from "../../agent-collaboration/delegation/run-view-stream.js";
 import type { ReceivedFilesPlacement } from "../../agent-collaboration/execution/remote/transferred-files.js";
@@ -92,7 +91,6 @@ export type ProcessRunSupervisorInput = Readonly<{
    * published and released (the host composition owns and closes it).
    */
   platformInputNotices: AgentRunInputPreface & AgentRunLifecycleObserver;
-  accountMover: AccountMove;
   /**
    * The memory port of an agent runtime switch (autobyteus-316), forwarded to the standalone lifecycle. It takes the
    * fresh-session steps of a switch and of a session renewal (autobyteus-599); its hand-over notice comes from a
@@ -139,7 +137,7 @@ export const requireProcessRunSupervisorInput = (
     || !input.definitionChanges
     || !input.teamChangeNotices
     || !input.platformInputNotices
-    || !input.accountMover || !input.runtimeSwitching
+    || !input.runtimeSwitching
     || !input.applicationHost?.applicationRunOf
     || !input.applicationHost.runVisibility
   ) {

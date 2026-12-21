@@ -20,6 +20,8 @@ import { AgyStreamProcess } from "../stream/agy-stream-process.js";
 import { buildAgyUserMessageText } from "../input/agy-user-message-text.js";
 import { AgyStreamEventConverter, type AgyStreamEventConverterOptions } from "../stream/agy-stream-event-converter.js";
 import { recordAgyProviderDiagnostic } from "../stream/agy-provider-diagnostic-sink.js";
+import { AGY_DEFAULT_BRAIN_ROOT } from "../stream/agy-brain-file.js";
+import { scanAgyTaskExitMessages } from "../stream/agy-task-exit-message-reader.js";
 import { readAgyNativeImagePath } from "../stream/agy-step-output-reader.js";
 import { readAgyNativeToolArguments } from "../stream/agy-native-tool-arguments-reader.js";
 import { readAgyNativeToolResult } from "../stream/agy-native-tool-result-reader.js";
@@ -64,13 +66,16 @@ export class AgyAgentRunBackend implements AgentRunBackend {
 
   constructor(private readonly context: AgyRunContext, private readonly process: AgyStreamProcess,
     converterOptions: AgyStreamEventConverterOptions, agentTools: AgyAgentToolsBinding,
-    private readonly capsuleSkills: AgyCapsuleSkillsBinding, private readonly account: ProcessAccount | null) {
+    private readonly capsuleSkills: AgyCapsuleSkillsBinding, private readonly account: ProcessAccount | null,
+    /** Where AGY keeps this run's own files: under the home of the run's account. */
+    private readonly brainRoot: string = AGY_DEFAULT_BRAIN_ROOT) {
     this.agentToolSessions = agentTools.runSessions;
     this.lateClassification = new LateUsageLimitClassification({ runId: context.runId, runtimeKind: context.config.runtimeKind,
       llmModelIdentifier: () => context.config.llmModelIdentifier, deliver: (events) => this.enqueue(() => this.deliver(events)) });
     const conversationId = context.runtimeContext.conversationId;
     // Background-task changes arrive between turns, so they bypass turn-scoped message handling.
     this.backgroundTasks = new AgyBackgroundTaskMonitor({ runId: context.runId, conversationId,
+      scanExitMessages: (skipFiles) => scanAgyTaskExitMessages(conversationId, skipFiles, brainRoot),
       emit: (tasks) => this.enqueue(() => this.deliver(tasks.map((task) => this.backgroundTaskEvent(task)))) });
     this.converter = new AgyStreamEventConverter(context.runId, conversationId, context.config.llmModelIdentifier,
       (diagnostic) => {
@@ -78,7 +83,7 @@ export class AgyAgentRunBackend implements AgentRunBackend {
         void recordAgyProviderDiagnostic(context.config.memoryDir, diagnostic)
           .catch(() => console.warn(`AGY_PROVIDER_DIAGNOSTIC_WRITE_FAILED: run=${context.runId}`));
       },
-      (stepIndex) => readAgyNativeImagePath(conversationId, stepIndex),
+      (stepIndex) => readAgyNativeImagePath(conversationId, stepIndex, brainRoot),
       (steps) => this.backgroundTasks.track(steps), converterOptions);
     process.subscribe((message) => {
       if (message.event === "init") return;
@@ -88,7 +93,7 @@ export class AgyAgentRunBackend implements AgentRunBackend {
   }
 
   get runId(): string { return this.context.runId; }
-  processAccount() { return this.processAlive ? this.account : null; }
+  processAccount() { return this.account; }
   get runtimeKind() { return this.context.config.runtimeKind; }
   getContext(): AgyRunContext { return this.context; }
   isActive(): boolean { return this.active && this.processAlive; }
@@ -205,13 +210,13 @@ export class AgyAgentRunBackend implements AgentRunBackend {
         if (lookup) {
           try {
             nativeArguments = await readAgyNativeToolArguments(this.context.runtimeContext.conversationId, lookup,
-              { signal: controller.signal });
+              { signal: controller.signal, brainRoot: this.brainRoot });
           } catch { nativeArguments = null; }
         }
         if (resultLookup && !controller.signal.aborted) {
           try {
             const read = await readAgyNativeToolResult(this.context.runtimeContext.conversationId, resultLookup,
-              { signal: controller.signal });
+              { signal: controller.signal, brainRoot: this.brainRoot });
             if ("text" in read) nativeResult = read;
             else if (!controller.signal.aborted) console.warn(
               `AGY_TOOL_RESULT_UNRECOVERED run=${this.runId} step=${resultLookup.stepIndex} tool=${resultLookup.toolName} reason=${read.reason}`);

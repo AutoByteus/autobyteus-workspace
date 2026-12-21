@@ -59,7 +59,7 @@ const setup = (accountId = "default", identityId?: string) => {
   const backend = new AgyAgentRunBackend({ runId: "run-one", config: {
     runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini-3.8-flash-low",
   }, runtimeContext: { conversationId } } as never, process as never, { compactionDetection: false }, stubAgyAgentTools("run-one"),
-    stubAgyCapsuleSkills("run-one"), { accountId, identityId, signInRevision: 0 });
+    stubAgyCapsuleSkills("run-one"), { accountId, identityId, signInRevision: 0 }, "/account/brain");
   const events: AgentRunEvent[] = [];
   backend.subscribeToSourceEventBatches(async (batch) => { events.push(...batch); });
   return { process, backend, events };
@@ -79,7 +79,7 @@ describe("AGY ordinary turn lifecycle", () => {
     run.process.emit(result("SUCCESS"));
     await waitFor(() => run.events.some((item) => item.eventType === AgentRunEventType.TURN_COMPLETED));
     expect(run.backend.getLifecycleSnapshot().phase).toBe("idle");
-    expect(readAgyNativeImagePath).toHaveBeenCalledExactlyOnceWith(conversationId, 4);
+    expect(readAgyNativeImagePath).toHaveBeenCalledExactlyOnceWith(conversationId, 4, "/account/brain");
     const success = run.events.find((item) => item.eventType === AgentRunEventType.TOOL_EXECUTION_SUCCEEDED);
     expect(success?.payload.arguments).toEqual({ ImageName: "dog", Prompt: "A dog" });
     expect(success?.payload.result).toEqual({ provider_state: "DONE",
@@ -214,7 +214,8 @@ describe("AGY daemon background tasks (REQ-011)", () => {
       [`${conversationId}/task-2`, "shell", "running", null],
       [`${conversationId}/task-2`, "shell", "completed", null],
     ]);
-    expect(scanAgyTaskExitMessages.mock.calls[0]?.[0]).toBe(conversationId);
+    const [conversation, , brainRoot] = scanAgyTaskExitMessages.mock.calls[0]!;
+    expect([conversation, brainRoot]).toEqual([conversationId, "/account/brain"]);
   });
 
   it("delivers stopped snapshots before terminate resolves (AR-REC-003, AC-013c)", async () => {
@@ -266,7 +267,7 @@ it.each(["exit", "result then exit", "unreadable"])("keeps the AGY generation id
       expect(run.backend.isActive()).toBe(true);
     } else {
       expect(error.payload.account_identity_id).toBe("known");
-      expect(run.backend.processAccount()).toBeNull();
+      expect(run.backend.processAccount()?.accountId).toBe(accountId);
     }
   }
 });
