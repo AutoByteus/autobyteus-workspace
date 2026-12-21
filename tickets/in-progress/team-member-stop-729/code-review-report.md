@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review` (round 5)
+- Review Entry Point: `API/E2E Failure-Origin Review` (round 6). The source review sections are of rounds 1 to 5
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-016), [agent-tools-proposal.md](agent-tools-proposal.md)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
@@ -16,20 +16,20 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: 5
-- Review Scope: `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: 6
+- Review Scope: `N/A` (failure-origin round); round 5 was a `Targeted Delta Review`
 - Review Scope Evidence (round >1): round 5 is `ba35b54..d1c91f2` of `autobyteus-agents`, four changed places of one skill file, and answers CR-014 and CR-015 only. Round 4 was `baa75f0..ba35b54` of `autobyteus-agents`, two files of one agent, and answers CR-013 only; no software source changed after `33757900d1`. Round 2: `1e40559254..33757900d1` without tickets is 44 files, +333/−107, and every change answers a finding of CRR-001. The server fix passes one optional callback along the existing stop path (manager → root → frozen scope → handle); it changes no spine, no owner and no stored or GraphQL shape. All of the delta was read; checks outside it are carried from CRR-001
-- Trigger: Local Fix ready (IR-004)
-- Prior Review Round Reviewed: 4 (CRR-004, Fail)
-- Latest Authoritative Round: 5
+- Trigger: API-REV-002 Fail, cases H2 to H5
+- Prior Review Round Reviewed: 5 (CRR-005, Pass)
+- Latest Authoritative Round: 6
 - Coverage Investigation Reviewed: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report Reviewed: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
-- API/E2E Revision Record Reviewed: [api-e2e-revision-record.md](api-e2e-revision-record.md); relevant ID: API-REV-001
-- Failing Case IDs (round 3): H1 (AC-034, REQ-021)
-- Failing command: count each of the four tool names in `agents/project-task-manager/agent-config.json` of `autobyteus-agents` at baa75f0852; a zero fails
-- Expected / observed: each name listed / none listed, 4 missing
-- Failure Evidence Paths: [H1-required.log](evidence/api/H1-required.log), [H-tools.log](evidence/api/H-tools.log)
+- API/E2E Revision Record Reviewed: [api-e2e-revision-record.md](api-e2e-revision-record.md); relevant IDs: API-REV-001, API-REV-002
+- Failing Case IDs: H2, H3, H4, H5 (AC-034, REQ-021)
+- Failing steps: a live manager chat with the definition at `d1c91f2`, native runtime, `gpt-5.4-mini`; the method is in [H2-method.md](evidence/api/H2-method.md)
+- Expected / observed: see the table under API/E2E Failure-Origin Review
+- Failure Evidence Paths: [H2.log](evidence/api/H2.log), [H3.log](evidence/api/H3.log), [H3-skill.log](evidence/api/H3-skill.log), [H4.log](evidence/api/H4.log), [H5.log](evidence/api/H5.log), [H5-skill.log](evidence/api/H5-skill.log), [H5-worker.log](evidence/api/H5-worker.log)
 - Delivery fields: N/A
 
 ## Routing Classification Review
@@ -37,6 +37,30 @@
 - Task size: `Large`. Architectural risk: `High`. Selected route: `Implementation Review`.
 - Independent source review required by the classification: `Yes`
 - Classification evidence or correction required: confirmed; the change crosses the node's lifecycle lanes, GraphQL, desktop, phone and the agent tools.
+
+## API/E2E Failure-Origin Review (round 6)
+
+The four chats test approved behavior: H2 and H4 use AC-034's own sentence, and the yes before a resume is DEC-014. The tool approvals in the test are not a user's yes. The software did what it was told in all four; its tools, saves and the wake by message are as designed.
+
+| Case | Expected | Observed | Cause | Established by |
+| --- | --- | --- | --- | --- |
+| H2, H4 | The change is saved, after asking wait or stop | H2 passed the request on to the worker; H4 tried to delegate again. Nothing saved | The manager never opened its skill. No `read_file` call is in either chat, and the native runtime gives the model only a skill's name, description and path. REQ-021's rules stand only in the skill body, and neither `agent.md` nor the skill's description mentions changing what a copy runs on | Read: tool trails, `append-configured-skills-catalog.ts`, `agent.md`, the skill's front matter |
+| H5 | Status, each member's settings, a yes, then the message | Two `send_message_to` calls at once; the stopped team started | The skill was read, but its resume rule was not followed. The rule stands in step 2, "Read only what you need"; no line at the place where the manager messages a worker for the user repeats it | Read: H5-skill.log and the skill. That the placement is the reason is likely, not proven |
+| H3 | After the interruption, the worker is told to go on | Asked first and saved the right choice, but did not message the worker it cut off | The rule opens with "Even if the save failed", so after a good save it reads as not meant | Read: same. Likely, not proven |
+
+- **Origin:** the manager's instructions, owned by the implementation. Not the software, the test or its environment.
+- **What one model can show:** each phrase ran once, on a small model that is not the definition's default (`gemini-4-argon-medium` on Antigravity). The failures are real, but they do not say how a stronger model behaves. The text faults above stand on their own.
+- **Review gap: yes, in part.** I read the skill's body closely, but did not ask what the model sees before it opens the skill, and I passed the "Even if the save failed" opening. Whether a live model follows the text could not be seen in a source review; I recorded that as a risk.
+- **A contributing fact outside this ticket:** the description of `send_message_to` says that it "never wakes a stopped one". For a copy that the sender delegated this is wrong, as H5 shows. It is older than this ticket: FU-729-16.
+- **If the corrected text fails again** on a model that the manager really runs on, more wording is not the answer. The result then goes to the Solution Designer as a `Design Impact`: whether the yes before a resume can rest on instructions alone.
+
+| Candidate ID | Observation | Scenario / Contract | Consequence | Evidence | Disposition | Scope | Reason / Response |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C-23 | What the model always sees does not name the new work or make it open the skill | AC-034, UC-016 (Supported Normal Scenario) | The founder's own sentence changes nothing | H2, H4 | Promote | This ticket | CR-016 |
+| C-24 | The yes before a resume is missing where a message is sent | REQ-021, DEC-014 (Supported Normal Scenario) | A stopped team starts on settings nobody confirmed | H5 | Promote | This ticket | CR-017 |
+| C-25 | The go-on message reads as a rule for failed saves | REQ-021 (Supported Normal Scenario) | The interrupted worker stays idle | H3 | Promote | This ticket | CR-018 |
+| C-26 | A message starts a stopped copy of the sender | autobyteus-461 DEC-001 | None | `cross-run-message-delivery.ts:103` | Reject | — | Designed behavior; do not block it |
+| C-27 | The tool description of `send_message_to` denies that | Tool contract | Misleads any agent that messages its stopped copy | `agent-team-collaboration-llm-contract.ts:13`, same at the base | Promote | Follow-up | FU-729-16 |
 
 ## Manager Definition Review (rounds 4 and 5)
 
@@ -206,7 +230,7 @@ New or reclassified premises: None.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 (was 7) | — |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 (10 in round 5) | CR-016, CR-017, CR-018 |
 | 2 | `Data Contract And Data-Model Tightness` | 10, carried from CRR-001 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10, carried from CRR-001 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10, carried from CRR-001 | — |
@@ -218,25 +242,56 @@ New or reclassified premises: None.
 | 10 | `Cleanup Completeness` | 10 (was 8) | — |
 | 11 | `Tests And API/E2E Readiness` | 10 (was 8) | — |
 
-Overall: **10/10**. The bar is 9.2 in every category, so the review passes. Categories other than 1 and 8 are carried from round 2. The score means that no finding is open, not that the risks below are gone.
+Only category 1 is changed by round 6; the rest is round 5's. The scorecard was not run again.
 
 ## Findings
 
-None open. CR-001…CR-015 are resolved, each checked in the current text or code; the evidence is in the [revision record](code-review-revision-record.md). No new finding.
+All three are `Local Fix`, owned by `/implementation_engineer`, in `agents/project-task-manager` at `d1c91f2`.
+
+### CR-016 — The manager does not open its skill, and nothing it always sees names the new work (`High`, category 1; REQ-021, AC-034, H2, H4; C-23)
+
+Required:
+
+- `agent.md` tells the manager to read `project-task-management` before its first action in a conversation.
+- `agent.md` and the skill's description name the new work: showing and changing what a delegated agent or team runs on.
+- `agent.md` states in a line or two the rules whose breach costs the user most: a request to put a copy or a member on another runtime, model or effort is a change of its settings with the tools, not a message to the worker and not a new delegation; and no stopped team is resumed before the user has seen its members' settings and said yes. The detail stays in the skill, once.
+
+### CR-017 — The yes before a resume is not where the manager sends a message (`High`, category 1; REQ-021, DEC-014, H5; C-24)
+
+Required:
+
+- The instruction for messaging a worker for the user, and a row of the scenario table ("The user asks to message or continue a team"), start with the status check and lead to step 2's rule.
+- The text says that a message starts a stopped team that the manager delegated. The tool's own description says the opposite, so the manager has no reason to expect it.
+- The rule for a status that cannot be read (CR-014) stays as it is.
+
+### CR-018 — The go-on message reads as a rule for failed saves only (`High`, category 1; REQ-021, H3; C-25)
+
+Required: say it for every result. After any change, whether saved or not, a worker named in `interrupted` is messaged to go on, or the resume rule comes first when its team is stopped. The change is not finished before that.
+
+CR-001…CR-015 stay resolved.
 
 ## Follow-ups
 
 - FU-729-15 (from round 1, red on the base): already sent by the Solution Designer. Rounds 2 to 5 add none.
+- FU-729-16 (round 6, not urgent): the description of `send_message_to` says that it never wakes a stopped agent.
 
 ## Classification
 
-N/A — `Pass`. Large / High stays.
+`Local Fix`, implementation-owned: the approved behavior and the design step stand, and the text does not bring it about. Large / High stays.
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer`, then an informational note to `/implementation_engineer`.
+- `/implementation_engineer`. The result returns here for source review, then goes to `/api_e2e_engineer`.
+
+For the next live run (API/E2E):
+
+- Use the definition's default runtime and model, or a model of its class, besides `gpt-5.4-mini`. If that cannot run on the isolated instance, ask the Solution Designer which model counts for AC-034.
+- Record for each chat whether the skill was opened, and run each phrase more than once, with the number fixed beforehand.
+- Give the worker fixture an answer to `session/load`, so that the resume after a yes can be seen to its end.
 
 ## Checks Run By This Review
+
+Round 6 read the H logs, the test script, the manager's files and the server code named above; no chat was repeated.
 
 Rounds 4 and 5, in the manager's worktree, last at `d1c91f2`: `check-links.py` 0 broken, `check-private-info.py` clean, `git diff --check` clean, 22 tool names without a duplicate. IMP-68…IMP-73 are reused. No live chat was run; how a model follows the text is API/E2E's to prove. The table is of rounds 1 and 2.
 
@@ -255,7 +310,7 @@ Reused from the handoff without a rerun: IMP-51…IMP-53 (red, then green), IMP-
 
 ## Residual Risks
 
-- The manager's text is proven by reading only. Whether a live model asks before it stops or resumes a team is for AC-034's live chat to show.
+- AC-034 failed live. A better text makes the right behavior likelier; only the next live run shows by how much.
 - The manager's branch is not merged; that needs the founder's yes.
 - No live provider, connected browser or two-node run was made in this review. The order of stop record, commit and waiting restore, and who is reported after a failed stop, are proven with doubled runtimes only.
 - The remote copy's badge is proven in a mounted component, not with a second computer.
@@ -264,11 +319,11 @@ Reused from the handoff without a rerun: IMP-51…IMP-53 (red, then green), IMP-
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass**
-- Review Entry Point: `Implementation Review`
+- Review Decision: **Fail** (failure origin confirmed)
+- Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 10/10; no category below 10
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: the pass covers the software source at `33757900d1` and the manager's definition at `d1c91f2` in `autobyteus-agents`. API-REV-001's e2e test changes have not been reviewed; that review follows a passed API/E2E round.
+- Score: category 1 = 7 (CR-016, CR-017, CR-018); every other category 10, from round 5
+- Failure Origin: the manager's instructions (implementation), with a partial review gap
+- Recommended Recipient: `/implementation_engineer`
+- Notes: the software source at `33757900d1` stands as passed. The e2e test changes since d7f22c4af6 have not been reviewed; that review follows a passed API/E2E round.

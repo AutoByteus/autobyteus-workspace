@@ -9,6 +9,7 @@
 | CRR-003 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review, round 3 / API-REV-001, H1 | Pass | Fail (Local Fix) | CR-013 |
 | CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, round 4 / IR-003 | Fail (Local Fix) | Fail (Local Fix) | CR-013, CR-014, CR-015 |
 | CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review, round 5 / IR-004 | Fail (Local Fix) | Pass | CR-014, CR-015 |
+| CRR-006 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review, round 6 / API-REV-002, H2 to H5 | Pass | Fail (Local Fix) | CR-016, CR-017, CR-018 |
 
 ## Revision Entries
 
@@ -158,3 +159,28 @@ CR-001…CR-013 stay resolved.
 - Material score or classification changes: category 1: 7 → 10; category 8: 9.5 → 10
 - Recommended recipient: `/api_e2e_engineer`; informational note to `/implementation_engineer`
 - Remaining risks or uncertainty: how a live model follows the text (AC-034) is unproven; the manager's branch is not merged before the founder's yes.
+
+### CRR-006 — The live manager does not follow its new instructions
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 6
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), H2, H3, H4, H5 (AC-034)
+- Relevant solution revision IDs: SR-016, SR-018 (DEC-014, DEC-020)
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-003, IR-004
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-005, Pass
+- Current authoritative result: **Fail**, Local Fix, implementation-owned
+- What changed in the review result and why: in H2 and H4 the manager never opened its skill; in H5 it had read the resume rule and still messaged a stopped team; in H3 it saved correctly but left the interrupted worker idle. The cause is in what the manager always sees, where the rule stands, and one misleading opening. A partial review gap: I checked the skill's body, not what the model sees before it.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None. CR-001…CR-015 stay resolved.
+
+- New or remaining finding IDs: CR-016, CR-017, CR-018 (High); FU-729-16 (follow-up)
+- Material score or classification changes: category 1: 10 → 7; no new scorecard run
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: one run per phrase on one small model. If the corrected text fails on a model that the manager really runs on, the next result is a `Design Impact`.
