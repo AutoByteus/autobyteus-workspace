@@ -17,6 +17,7 @@
 //   grok-latest                  latest version `grok update --check --json` reports (default = installed)
 //   <codex|grok>-login           write `complete` to let a waiting login finish signed in
 //   codex-models                 comma-separated model ids for app-server `model/list` (default gpt-5.6-luna)
+//   codex-resume                 fail, or hold until release-resume=complete (with codex-track-accounts)
 //   codex-track-accounts         yes records synthetic turns, keeps thread ids on resume and supports
 //                                holdLimit (fail on release-limit=complete) and expire (401 retry) in codex-turn.
 //   codex-turn                   inProgress (a turn runs until it is stopped) | complete (each turn ends at once,
@@ -144,7 +145,17 @@ const codexAppServer = () => {
         break;
       case "thread/resume":
         if (state("codex-track-accounts", "") === "yes") {
+          append("resumes.jsonl", JSON.stringify({ threadId: message.params.threadId, account: addedId ?? "default" }));
+          const mode = state("codex-resume", "");
+          if (mode === "fail") {
+            send({ id: message.id, error: { code: -32603, message: "stand-in resume failure" } });
+            return;
+          }
           result = { thread: { id: message.params.threadId } };
+          if (mode === "hold") {
+            void waitFor("release-resume").then(() => send({ id: message.id, result }));
+            return;
+          }
           break;
         }
         thread += 1;
