@@ -253,4 +253,4 @@
 - His decisions: a tool for the status of an agent or team; `stop_if_running` in the change tool; no separate stop tool. "Yeah, I like it now … now you can continue."
 - Requirements: UC-018, REQ-022, AC-037, AC-038 new; UC-017 back; DEC-013 as recorded there, replacing the SR-015 answer.
 - Design: `mayStop` (`none`, `idle`, `all`) replaces SR-015's `stopFirst`, now also for an individual agent; `get_agent_status` with `DelegatedAgentStatus` (DS-014); the caller check moved into `DelegatedRunResolver.ownRun`. The quiet stop's `offline` in the uncommitted step 4 stays.
-- Classification: `Large` / `High`, unchanged. Route: `/architecture_reviewer`, held until he says to send it.
+- Classification: `Large` / `High`, unchanged. Route: `/architecture_reviewer`. The founder's go (2026-12-21): "if you finished your own work, then send for review". Handoff: `handoff-architecture-review-sr016.md`.
