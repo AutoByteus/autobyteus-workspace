@@ -10,7 +10,11 @@
   - the details within his direction: Solution Designer, founder informed.
 - Behavior-defining supplements: **the Product Team's approved UI/UX specification**, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`, with its `visual-references/` (VIS-001…023 desktop, VIS-101…113 phone), at design repository `personal` a2ce51a1 (round 2 approved at 184c5aab: DC-10…DC-13). It is normative for every view-level detail below: placement, words (English and Simplified Chinese), the dialog, the sheet, the phone switch, states, focus. The requirements doc's "UI, Interaction, And Experience Requirements" section links it.
 - User approval of the design: `Not required`. DEC-005, DEC-007, DEC-008, DEC-009 and DEC-010 are shown to him before delivery.
-- Design status: `Ready for architecture re-review` (SR-007, 2026-12-16; ARCH-REV-001 AR-001…AR-006 resolved; ARCH-REV-002 AR-007 corrected in SR-006; SR-007 adds the final Product UI, DC-10…DC-13, view rows only).
+- Design status: `Needs Revision` (SR-010, 2026-12-21). ARCH-REV-003 passed the design at SR-007; the founder then changed the Team rule: a running Team's settings are locked, stop the Team to change them (REQ-010, DEC-017). Do not build the parts below as written until this design is revised and reviewed again:
+  - DS-005 and `TeamLaunchSave` for a Team-level change of a live Team: `stopWorkingMemberAddresses`, `workingMemberAddresses`, `MEMBERS_WORKING`, stops inside the Save. A Team-level patch on a live Team is refused (`RUN_ACTIVE`, nothing saved). Saving a single stopped member of a live Team stays (REQ-006).
+  - `teamRunModelConfigEditability` and `teamScopeEditable`: the Team scope is editable only when the Team is stopped; a member of a live Team when that member is stopped.
+  - `teamChangeConfirmation`: only `overridden` and `kept`; no `working`, no `refusedNames`.
+  - Unaffected: the member stop (steps 1-2), the plan's targets (step 3), the following rule, the preview, Reset, the several-Teams sequence apart from its refusal.
   - Node and web logic (the contract, spines, owners, files): complete and walked.
   - View rows: mapped to the approved Product UI (UI integration, below).
 - Canonical investigation notes: `investigation-notes.md` (A-01…A-47; SR-003 architecture A-37…A-47).

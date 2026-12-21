@@ -13,6 +13,7 @@
 | SR-007 | UI integration (Product round 2) | The founder asked for a real UI review before architecture review; the reviewer paused at his word | UIR-01…UIR-05 → Product DC-10…DC-13 | requirements and design citing design repo e068727a (VIS-001…020, DC-01…09) | both citing a2ce51a1 (VIS-001…023, DC-01…13); design Ready for architecture re-review (SR-007) | requirements supplements, AC-024, REQ-016 trace; design view rows (`settingSummary`, `RunSubjectHeader`, `RunMembersSection`/`RunMemberRow`, `RunSubjectCard`, `delegatedLaunchRows`, `ExistingRunSettings`, `MobileRunSettings`); inventory | View-level only; no server, contract or behaviour change |
 | SR-008 | Scope clarification | The founder, 2026-12-21: the workspace separator must stay; this ticket is about team members | — | the Product references' left side read as normative | the left side is out of scope and not normative | requirements Out Of Scope and UI section; design "Deliberately left alone" | No design or code change; no code of this ticket touched the left side |
 | SR-009 | Requirements addition (proposed) | The founder, 2026-12-21: "we should design the tools as well" | — | no agent tool for an existing Team's settings | proposal Ready for Approval | `agent-tools-proposal.md` | Approved baseline and design unchanged until he approves; then design and architecture review for the tools |
+| SR-010 | Requirements change | The founder, 2026-12-21: "if you want to change the team setting, you stop it first … if you don't stop it, it's grayed out" | — | Team settings editable while the Team runs; confirmation also for working members (DEC-007) | Team settings locked while it runs; confirmation only for lost own settings (DEC-017) | UC-008, UC-009, REQ-009…REQ-011, AC-013, AC-018, AC-019, AC-022, AC-026; `agent-tools-proposal.md`; design status; `product-design-request-r4.md` | Approved by the founder's words; design Needs Revision, architecture review again; Product round 4 |
 
 ## Revision Entries
 
@@ -192,3 +193,11 @@
 - Proposal: `agent-tools-proposal.md`, two opt-in tools, `get_team_run_settings` and `update_team_run_settings`. The change tool stops only the members it changes and saves in one step.
 - Approval: waiting for the founder. Architecture design of the tools starts after it.
 - Also: Product round 3 restored the left side (design branch `design/team-member-stop-729`, 03362075; not merged). Checked VIS-007, VIS-009 and that the preview answers; the founder looks before it is approved.
+
+### SR-010: A Team is stopped to change its settings (2026-12-21)
+
+- Trigger: the founder read the confirmation picture (VIS-009) and asked why a running Team can be changed when a running member cannot.
+- My miss: the UI review of round 2 checked the screens against the approved rules, which said the Team is editable while it runs (DEC-007). It did not question that this rule differs from the member's.
+- Change: one rule, "stop it to change it", for a member and for a Team. The Save never stops anyone. The confirmation stays only for members that would lose their own setting. The note "Changes here apply to every member" and the preview stay.
+- Effect: less to build. The live Team-level Save and the refusal for working members go away; saving one stopped member of a running Team stays.
+- Approval: the founder's own words, 2026-12-21. Design: `Needs Revision`; it is revised together with the agent tools once those are approved, then goes to architecture review once.

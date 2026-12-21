@@ -11,8 +11,8 @@ The founder, 2026-12-21: "Eventually it's not a user who will do the changes. Th
 | ID | Kind | Trigger | Steps -> expected outcome | Refusals |
 | --- | --- | --- | --- | --- |
 | UC-015 | Agent | The user asks which settings a delegated Team has, or the agent is about to resume a stopped one | Read -> the Team's state and, per member, its state, runtime, model, settings and whether that model can run now. Nothing starts or changes | Not one of the caller's Teams; on another node |
-| UC-016 | Agent | The user asks to change one or more members, or the whole Team | Change -> each changed member that is idle is stopped, all are saved in one write, the result lists every member; the other members keep working and the Team keeps its state (live or stopped); a changed member uses the new choice from its next message, in the same run with its history | A changed member is working and stopping was not asked for: nothing is stopped or saved, the working members are named. A choice cannot be used: nothing is saved, the usable models or settings are named |
-| UC-017 | Agent | As UC-016 and the user said to stop the working member now | Change with `stop_working: true` -> the working members being changed are stopped (their turn ends), then as UC-016; the result names them, so the agent can message them to continue | A member does not stop: nothing is saved |
+| UC-016 | Agent | The user asks to change one or more members, or the whole Team | Change -> the tool follows the screen's rule, stop first and then change, in one call. Named members: only those are stopped; the others keep working. The whole Team: the Team is stopped. Then all is saved in one write and the result lists every member. A changed member uses the new choice from its next message, in the same run with its history | A member that would be stopped is working and stopping was not asked for: nothing is stopped or saved, the working members are named. A choice cannot be used: nothing is saved, the usable models or settings are named |
+| UC-017 | Agent | As UC-016 and the user said to stop the working member now | Change with `stop_working: true` -> the working members that have to stop are stopped (their turn ends), then as UC-016; the result names them, so the agent can message them to continue | A member does not stop: nothing is saved |
 
 ## Tool contract
 
@@ -53,7 +53,7 @@ Rules:
 | ID | Requirement |
 | --- | --- |
 | REQ-017 | The read tool of UC-015. |
-| REQ-018 | The change tool of UC-016 and UC-017, on a stopped and on a live Team, with the same stop and save rules as the Settings screen (REQ-006, REQ-009, REQ-010): one owner for both, no second save path. |
+| REQ-018 | The change tool of UC-016 and UC-017, on a stopped and on a live Team, with the Settings screen's rules (REQ-006, REQ-009, REQ-010: a member is stopped to change it, the Team is stopped to change the Team) and the same save: no second save path. |
 | REQ-019 | Only the agent that delegated the Team (its latest assignment) can read or change it. Not its own Team, a teammate's, a Team the user started, an application's Team, or a Team on another node; each refusal says why. |
 | REQ-020 | Both tools are opt-in: an agent has them only when its definition lists them; they appear in the tool picker and work the same on every runtime. |
 | REQ-021 | The Project Task Manager's definition lists both. Its instructions: change only when the user asks; when a member is working, ask whether to wait or stop it; before it resumes a stopped Team, show each member's runtime, model and effort and get the user's yes. |
@@ -75,8 +75,8 @@ Rules:
 
 | ID | Decision | Why | Owner |
 | --- | --- | --- | --- |
-| DEC-011 | One change tool that stops and saves together; no separate stop-then-configure steps | Between two calls a message could start the member again on the old choice; together this cannot happen (SR-005's fences) | Proposed; founder |
-| DEC-012 | Stop only the members being changed, not the whole Team | The founder's rule for this ticket: one member's change must not stop the others | Proposed; founder |
+| DEC-011 | The change tool does the two steps, stop and then change, in one call | Same rule as the screen; between two separate calls a message could start the member again on the old choice | Proposed; founder |
+| DEC-012 | For named members stop only those; for a whole-Team change stop the Team | The founder's rules: one member's change must not stop the others; the Team is stopped to change the Team (DEC-017) | Proposed; founder |
 | DEC-013 | A working member is never cut off unless the user said so | Its unfinished turn is lost | Proposed; founder |
 | DEC-014 | Before resuming a stopped Team the manager shows the settings and waits for a yes | Ryan's stopped Team on old choices (PM, 2026-12-21) | Proposed; founder |
 | DEC-015 | First version: Teams on this node that the agent itself delegated | Smallest safe scope; single delegated agents, other nodes and a stop without a change are follow-ups | Proposed; founder |
@@ -85,7 +85,7 @@ Rules:
 ## Checked against the code (personal 37759a4616 and this branch)
 
 - `runtime_model`'s parsing, member matching and model check exist (`agent-collaboration/runtime-choice/`), with "Not started … delegate again" wording that must become the caller's.
-- The Save for stopped Teams exists; for live Teams it is this ticket's `TeamLaunchSave` (uncommitted step 4): idle members stopped quietly, named working members stopped, otherwise `MEMBERS_WORKING`, one write.
+- The Save for stopped Teams exists; for members of a live Team it is this ticket's `TeamLaunchSave` (uncommitted step 4), which SR-010 reduces to changed members only.
 - The delegator is recorded per assignment (`DelegationIndex` entries' `delegatedFrom.delegatorAgentRunId`) and in the run's own file.
 - An opt-in tool on every runtime has a pattern: `list_available_agent_runtimes` (registry tool, MCP adapter provider).
 - No new stored data. The launch source `delegator` with its chooser exists, so Settings can say who chose it.
