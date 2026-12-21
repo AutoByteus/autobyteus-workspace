@@ -3,7 +3,7 @@
 ## Solution And Approval Basis
 
 - Requirements: requirements-doc.md, **Approved** SR-001, revised SR-003 (UC-001–004, REQ-001–005, AC-001–006). Evidence: investigation-notes.md E1–E19. Design: SR-002, revised SR-003 (ARCH-REV-001 AR-001, and the API-22 tick race found while re-checking), 2026-12-21 UTC, Solution Designer.
-- The Solution Designer tried and checked the exact change, then reverted it. The authoritative text is `evidence/SD-15-fix.diff`; it supersedes SD-10. Implementation applies it.
+- The Solution Designer tried and checked the exact change, then reverted it. The authoritative text is this spec. `evidence/SD-15-fix.diff` (which supersedes SD-10) matches it except for the helper's two-line doc-comment example, which SR-004 replaced with two prose lines. Implementation applies it.
 
 ## Task Size And Architectural Risk (Mandatory)
 
@@ -30,8 +30,8 @@ import type * as NodePolicy from "../../src/runtime-management/agent-runtime-ins
  * `tests/unit/update-notifications/update-automation-settings-service.test.ts` ("autobyteus-344 C-8") and
  * `tests/unit/compositions/update-notifications-composition.test.ts`.
  *
- *   vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
- *     (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+ * See `tests/e2e/update-notifications/update-notifications-live.e2e.test.ts` for the vi.mock call.
+ * Import this helper inside the mock factory and pass it the original policy module.
  */
 export const withUserInstallNodeFacts = (policy: typeof NodePolicy): typeof NodePolicy => {
   const facts: NodePolicy.AgentRuntimeNodeFacts = { mode: "user", temporary: false };
@@ -45,7 +45,7 @@ export const withUserInstallNodeFacts = (policy: typeof NodePolicy): typeof Node
 };
 ```
 
-The example in the doc comment is the call from an e2e suite (`tests/e2e/<area>/`). Callers in other folders adjust both relative paths.
+The doc comment points to a suite's `vi.mock` call instead of quoting it. A quoted `import("…")` in the comment is read as code by `tests/architecture/others/tracked-imports.test.ts`, which resolves it from the helper's own folder and fails (SR-004).
 
 ### The same block in each suite
 
@@ -126,12 +126,13 @@ Every changed line is at most 120 characters. Nothing else changes.
 
 ## Guidance For Implementation
 
-- Apply `evidence/SD-15-fix.diff` (`git apply`) or type it as above. Check with `git diff --stat`: 4 files, +47.
+- Apply `evidence/SD-15-fix.diff` (`git apply`) and then replace the helper's two example lines as above (SR-004), or type it all as above. Check with `git diff --stat`: 4 files, +47.
 - Checks (server package, `PATH=/tmp/pnpmbin:$PATH`; the worktree is installed and prepared). Run one suite at a time:
   - `pnpm exec vitest run tests/e2e/update-notifications/update-notifications-live.e2e.test.ts --no-watch`
   - the same for `tests/e2e/personal-settings/package-personal-settings.e2e.test.ts`
   - the same for `tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts`, 5 runs in a row (AC-005)
   - `pnpm typecheck`
+  - `pnpm exec vitest run tests/architecture/others/tracked-imports.test.ts --no-watch` (a new file must not quote an import that resolves outside the repository's tracked files)
 - For AC-003, the host recorder is in evidence/SD-11-network-hosts.txt. Save it outside the repository and run with `R149_NET_LOG=<file> NODE_OPTIONS="--import <recorder>"`.
 - For AC-004, flip the helper's facts to `{ mode: "node", temporary: false }`, run the three suites, then restore the helper and check it with `git diff`.
 - Never `git stash -u` here: it stashes the SDK `dist/` folders that the suites need.
