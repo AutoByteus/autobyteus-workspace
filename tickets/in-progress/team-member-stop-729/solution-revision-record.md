@@ -271,3 +271,10 @@
 - Decision: DEC-020 (a), a safe environment: the REQ-021 change on its own `autobyteus-agents` worktree branch, loaded only by the isolated instance. Not accepting the risk: the manager's behavior is not low risk.
 - Design: step 5d added for REQ-021; it was in Change Scope but no step built it. Requirements unchanged.
 - Route: Evidence Decision to `/api_e2e_engineer`. The branch is implementation work for approved REQ-021.
+
+### SR-019: Evidence decision DEC-021, the model for AC-034 (2026-12-21)
+
+- Trigger: API/E2E's request after CRR-007: the manager's default model needs a personal CLI login; H2 to H5 failed on `gpt-5.4-mini` at `d1c91f2`; the text is now `ae70cd6`.
+- Decision: DEC-021 (b), `gpt-5.5` from the test vault, with the pass rule fixed before the trials.
+- If a full model still resumes a stopped Team without the user's yes, more wording is not the answer (CRR-007): that is a `Design Impact` for the Solution Designer.
+- Requirements and design unchanged. Route: Evidence Decision to `/api_e2e_engineer`.
