@@ -1,0 +1,34 @@
+# Investigation Notes · Round 34 · Dead-exports sweep part 3
+
+## Initial Request And Clarifications
+
+- Task **autobyteus-150** (Round 34, part of autobyteus-98) from /project_task_manager, IN_PROGRESS 2026-12-21, after autobyteus-149 closed. "Re-measure the 32 flags on this base (673baca1f7) before the cut."
+- Scope from the Task text: `src/agent-definition` (9 flags), `src/agent-team-definition` (13) and `src/skills` (10). 30 declarations lose `export`, 2 never-called functions are deleted, and the validator's dead re-export goes. No test-only names, no test change. Small / Low.
+- Standing direction for Task 98 (the user): "you decide, same approach, slowly and steady". One part Task per round.
+- Constraints: rule files only with the user's yes; no release or tag; no node or real data touched; no test change; `app-data-migrations/frozen/` untouched; one heavy job at a time.
+- Done when: merged; typecheck at the baseline; the touched modules' tests green with the build output built first, apart from known failures; cycle counts re-measured; cleaned up; follow-ups recorded.
+- Worktree `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3`, branch `codex/dead-exports-sweep-3`. Created right after `git fetch origin personal` from origin/personal `673baca1f7`. The throwaway `/tmp/exp-r34` (branch `exp/r34`) of the first measurement is removed.
+
+## Evidence
+
+All measurements are in `evidence/SD-01-measure.log`, made on `673baca1f7` with `evidence/SD-00-trial.diff` applied. S = `autobyteus-server-ts`.
+
+| ID | Finding | Source |
+| --- | --- | --- |
+| E1 | This is part 3 of the dead-exports sweep (parts: autobyteus-141, -143, -145). The flag tool finds 1744 flags in `S/src`; Round 33 left 1746. | Task text; SD-01 |
+| E2 | In the three folders the flag tool reports 32 flags, all UNUSED-EXPORT, the same 32 as on `150b52b217`. Nothing in the three folders changed between `150b52b217` and `673baca1f7`, and the trial applies cleanly. | SD-01; `git diff --stat 150b52b217 673baca1f7 -- <folders>` (empty) |
+| E3 | Repo-wide, outside `S/src` only `autobyteus-web` declares two of the names, as its own independent declarations: `SKILL_NAME_CONFLICT_CODE` (`autobyteus-web/utils/skills/skillNames.ts:6`) and `ParsedTeamLocalDefinitionId` (`autobyteus-web/utils/teamLocalDefinitionId.ts:6`). No other file, script or doc names any of the 32. | `git grep` |
+| E4 | 30 of the 32 are used only in their own file: 23 types and 7 values. The values are the classes `ApplicationOwnedAgentConfigParseError` and `AgentTeamDefinitionConfigParseError`, and the consts `teamRevisionFor`, `listIntegrationFolderNames`, `SKILL_NAME_CONFLICT_CODE`, `listRuntimeDefaultSkillFolders` and `uniqueSkillFolders`. | SD-01 (removed lines) |
+| E5 | Two functions have never been called. `getLocalTeamIdFromSourcePaths` (`agent-team-definition/providers/team-definition-source-paths.ts:69–71`) was added in `c0fd64e68b` (2026-05-18). `validateFlatTeamDefinition` (`agent-team-definition/services/flat-team-definition-validator.ts:10–21`) was added in `37d05c7f71` (2026-09-01). In the validator file, `export type { FlatTeamDefinitionLookup } from "./flat-team-definition-resolver.js";` (`:8`) re-exports a type that no file imports from there. Importers take it from the resolver. `assertValidFlatTeamDefinition` stays: it has three importers. The validator file stays and is still listed in `S/docs/modules/agent_team_definition.md:188`. | `git grep`; `git log -S` |
+| E6 | Whole-file check after the change: `tsc -p tsconfig.build.json --noUnusedLocals --noUnusedParameters` reports nothing in the 21 touched files, and a private-member read scan finds none. The validator's imports stay in use by `assertValidFlatTeamDefinition`. | SD-01 |
+| E7 | Cycle check on the trial (temporary local commit): totals 76/220/254, 0 new reciprocal pairs, review: no finding. | SD-01 |
+| E8 | Emitted JavaScript (`ts.transpileModule`, ESNext, ES2022, comments removed): 12 of 21 files identical (type-only changes). The other 9 differ only by the dropped `export` of the 7 values and the two deleted functions. | SD-01 |
+| E9 | Typecheck gate on the trial: PASS, production 0, tests 840 in 272 (the baseline). | SD-01 |
+| E10 | Tests. Built first, as TESTING.md "In-repository applications" says: the server, the devkit, then the offline reinstall and Brief Studio's importable package. Ran the 76 suites that import a touched module directly (`evidence/SD-02-test-files.txt`), `--maxWorkers=2`: 69 passed, 6 skipped, 1 failed (2 of 762 tests). | SD-01 |
+|  | The failure is `tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts` E-002 and E-004. It predates this Round and is known as `tickets/done/application-configuration-follow-ups` FU-010: they block a removal with `chmod 0o555`, which root ignores, and this container runs as uid 0. | |
+|  | The first measurement's other failures are gone. The image-host defaults were fixed by autobyteus-149, and the missing build output is built first. | |
+| E11 | No build input changes: only `S/src/**/*.ts` declarations change. No package manifest, script, config or generated file. | SD-00 |
+
+## Notes
+
+- NAS-80 (autobyteus-827 B) and the seven app-data-migration registration-order tests (827 C) are not in the 76 suites. They are recorded as predating if a later stage sees them.
