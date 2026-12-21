@@ -128,3 +128,4 @@
 - Conditions: a throwaway branch; its commit removes every other workflow, so that nothing else can start; `permissions: contents: read`; no secrets; made-up data and the stand-in model only; no login, no push of an image, no release workflow. The branch and its runs are deleted afterwards, and the output is kept in the ticket.
 - Approval: Solution Designer within the direction.
 - Next action: API/E2E continues API-REV-004.
+- Correction, 2026-12-21: the decision missed that a hosted run needs the user's GitHub login. The tester's GitHub skill stops without AutoByteus's GitHub integration and forbids `gh`'s own login. The user's earlier permission (autobyteus-844) covers delivery only. The user is asked; nothing was pushed or started. My own use of the login was read-only: the repository's visibility, its branches and the last five runs.
