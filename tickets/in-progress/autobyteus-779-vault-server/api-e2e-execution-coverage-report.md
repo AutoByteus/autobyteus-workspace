@@ -1,8 +1,8 @@
 # API/E2E Execution Coverage Report — autobyteus-779 part 2
 ## Round
-**Round 5 Pass for beta scope — 96% (API-REV-005, CRR-008).** DEC-044 accepted for beta only.
-Prior API-REV-004 Blocked 93%. No open product failures. task_size=Large, architectural_risk=High.
-Request proportional test-code review. Not a stable-release clearance or delivery authorization.
+**Round 6 Pass for beta scope — 96% (API-REV-006).** CRR-009 test-only corrections TR-001–004
+in 4f47aebf99; request re-review of those four points. API-REV-005 Pass 96% stands. Source
+CRR-008 unchanged. task_size=Large, architectural_risk=High. No stable release or delivery approval.
 First validation CRR-002/API-REV-001 failed at API-F01, now resolved. Base merged in IR-005. See api-e2e-coverage-investigation.md,
 api-e2e-test-progress.md and api-e2e-revision-record.md. Commands in the first line of each evidence/api-e2e/API-*.log;
 reused IMP evidence is one directory up. A pass of a targeted subset never counts a gated skip.
@@ -62,6 +62,10 @@ reused IMP evidence is one directory up. A pass of a targeted subset never count
 | API-05k | API-05k.log | Pass | Server 0 production; test counts back at baseline. Catalog and artifact checks pass. |
 | API-01r5 | Reuse ../IMP-30-launch.log, ../IMP-31-proxy-web.log, API-04p.log and API-08j.log | Pass, synthetic only | Provider relays 21, relayed launch shapes 14, proxy host 17, peer relay 13, provider integration 5. See 04p for the exact Antigravity no-key case and 08j for all four no-key choices. |
 | IR-006 reuse | ../IMP-35-mcp-ts.log, ../IMP-36-mcp-server.log | Pass, bounded | Late connect, scopes, failed save and in-flight call. Four gated integrations skipped. |
+| API-09a–c | API-09abc.log, API-09abc2.log, API-09abc2-assertions.log | Pass 4/4 after setup correction | TR-001 three sign-in saves; TR-002 distinct node/run relay passes; TR-003 five private homes plus RR-09 READY twice. No provider traffic. |
+| API-09d,g | API-09d.log, API-09g.log | Pass after staging installer | Server production 0, test baseline 845/274. Catalog 3665. Hygiene flagged new untracked import, passed after git add. |
+| API-09e | API-09e.log | Pass | Web production 0, cross-package 0, test baseline 85/35. |
+| API-09f | API-09f.log | Pass | TR-004 header audit and private HOME recipe (synthetic grant only); node --check and both gated relative imports. |
 
 ## Routing Classification / Tested Builds And Environments
 task_size=Large, architectural_risk=High, reviewed. Root of codex/autobyteus-779-vault-provider-discussion;
@@ -199,7 +203,7 @@ Criticality for sign-off of the changed vault; unchanged regressions and deliver
 | 015 Antigravity live tool | Yes | 08i Not Tested — Google 429. Mac and Linux tool completion deferred to FU-008 | Accepted Unverified Risk — DEC-044 beta only |
 | 016 live relayed Antigravity | Yes | 08i Not Tested — same quota, no real relayed run. 04p is not a CLI turn. FU-008 | Accepted Unverified Risk — DEC-044 beta only |
 | 017,018 | No | 07f seeded login, no field. IMP-31 relay, MCP and synthetic GitHub integrations, 03c applications, 03f original cases and 04o (live exception below) | Proven |
-| 018 live GitHub | No | 08o Not Tested: rejected token. Real API/git and removal/stop deferred FU-007 | Accepted Unverified Risk — DEC-045 |
+| 018 live GitHub | No | 08o Not Tested: rejected token. Real API/git and removal/stop deferred FU-007 (founder will check personally) | Accepted Unverified Risk — DEC-045 |
 | 019 | Yes | 03c application, 07f four owners UI/storage incl. refusals. 03f-r4 + 03g-r4/03h: Others and MCP saves take effect on next gateway use. IMP-35/36: native existing vs new, sibling and interrupt | Proven |
 | 020,021 | Yes | 07a,b all menu destinations, two languages, scroll offsets and emulated keyboard shrink; 07g–j interaction and Nuxt. IMP-03,04,07,08,31 complementary cases | Proven |
 | 022 | No | Delivery-owned beta only, no merge or publication in validation | Not Proven |
@@ -231,7 +235,7 @@ gaps remain visible in Cases and Acceptance-Criteria Proof. No publishing or fin
 ## Persisted-Data Transition Checks / Compatibility
 03e adds a pre-label row fixture to 03d import, 02b pinned choice and 04h replay. See Round 3.
 No legacy dual-read path. 03f-r4 proves a restart is no longer needed; 03g-r4 also verifies the value after restart.
-C8 replaces the folder. Root AGENTS/TESTING and isolated-app docs still need delivery sync.
+C8 replaces the folder. TESTING.md updated in 4f47aebf99, AGENTS.md separately in 7bbce1e8f0. Isolated-app sync belongs to delivery.
 ## Dependencies Mocked Or Emulated / Temporary Methods And Cleanup
 Scripted Qwen and Anthropic HTTP and DeepSeek endpoint, CLI fixtures in 04e: deterministic choice, refusal and routing,
 not external billing or tool execution. Suite teardowns closed WS and nodes, removed owned runtime roots and synthetic
@@ -243,6 +247,44 @@ identified by open files under its unique test root. Rounds 1–2: no Docker or 
 provisioning node, real CLI homes or old vault.
 Pre-existing untracked SDK and Brief Studio dist folders left alone.
 ## Durable Coverage Changed In The Codebase
+Round 6: 4f47aebf99 (TR-001–004). 31 test/support paths plus the project testing instructions.
+Cumulative: 91 distinct test/support paths (9 added, 81 updated, 1 removed). Only the following
+delta needs re-review:
+```text
+M	TESTING.md
+M	autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/helpers/live-test-home.ts
+M	autobyteus-server-ts/tests/e2e/mcp/mcp-github-remote-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/model-routing/blocked-router-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/projects/collaboration/delegated-run-outlives-delegator-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-prompt-caching-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/background-tasks/autobyteus-background-task-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/claude-runtime/claude-agent-effort-only-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/claude-runtime/claude-prompt-cache-ttl-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/compaction/autobyteus-compaction-cache-reuse-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/compaction/autobyteus-compaction-token-reading-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/deepseek-harness-collaboration-live.e2e.test.ts
+M	autobyteus-server-ts/tests/helpers/live-claude-home.ts
+M	autobyteus-server-ts/tests/integration/agent-execution/claude-runtime/claude-agent-run-backend-factory.integration.test.ts
+M	autobyteus-server-ts/tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts
+M	autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts
+M	autobyteus-ts/tests/integration/agent/failed-call-keeps-input-live.test.ts
+M	autobyteus-ts/tests/integration/agent/native-tool-search-live.test.ts
+M	autobyteus-ts/tests/integration/agent/openai-read-file-strict-live.test.ts
+M	autobyteus-web/tests/e2e/llm-providers/model-list-journeys-probe.mjs
+M	autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs
+A	test-support/test-vault/install-test-vault-access.d.mts
+A	test-support/test-vault/install-test-vault-access.mjs
+```
+
 Round 4: M autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts
 (988b5fd221, scope import only). No re-export or baseline edit. Proportional test review requested in round 5.
 Round 3: M autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
@@ -515,10 +557,51 @@ No handoff now. On pass, request proportional review of all durable test changes
   on a fresh node. IMP-30/31 complement these checks, not evidence of a finished Antigravity turn.
 - Delivery exceptions: 08c–f Claude tool Mac/Linux (DEC-043, FU-006 after quota reset); 08i
   Antigravity Mac/Linux tool and real relayed run (DEC-044, FU-008 on founder's node with quota);
-  08o GitHub real connect/git/API and removal/stop (DEC-045, FU-007 needs a new token).
+  08o GitHub real connect/git/API and removal/stop (DEC-045, FU-007 now with founder per 0dfae4e950).
   All Not Tested. FU-006 and FU-008 required before stable release. Do not retry on these allocations.
 - Reconciled the manifest above against 893692109b, 4aed9e40e5, cf2bda28d2, 08865b1917,
   cc3b9c8399, 957a5431e0, dd3105ac9e and 988b5fd221: 80 distinct paths (7 added, 72 modified,
   1 deleted). No test or product changes since round 4. No open API-F01/F02/F03.
-- **Pass for beta scope, 96%.** Request proportional review of cumulative durable tests. Evidence:
+- **Round 5 Pass for beta scope, 96%.** Requested proportional review of cumulative durable tests. Evidence:
   evidence/api-e2e/ and referenced IMP logs one level up. This is not a release approval.
+
+## Round 6 — Test review CRR-009, local corrections only
+The reviewer retained the prior results. Scope: gates not executed in the previous rounds.
+No product change, new base merge, real provider call, CLI session, computer workload, user
+profile, production grant or new browser journey. No finished product cases rerun.
+
+API-09abc2 used one worker, clean scratch HOME and built server on macOS, with startSharingFixture
+serving one invented Anthropic marker on a private HTTPS port. The first collection (09abc)
+never reached a case: Vitest could not resolve the package alias from a JS module. Shared the
+installer under test-support using explicit built imports for both Node and Vitest. Commands in
+the logs; retained the assertions because these are temporary setup probes, not alternate
+implementations of the gated journeys. Removed the probe from test discovery before typechecking.
+
+- TR-001: 09a used the gated suite's GraphQL save function, api-key then sign-in three times.
+  Studio accepted each update. Checked both the environment value and runtimeAuthChoice.
+  CPC-E2E-004..006 titles, recorded mode and settings now agree. No model or cache behavior claimed.
+- TR-002: 09b started the real live Claude home and standalone credential proxy. The process relay
+  serves discovery; the direct SDK stream requests a run grant and releases it on failure/close.
+  Used the suite's openLiveSession, stopping inside the SDK query substitute before CLI execution.
+  The two spawn environments had the same loopback endpoint, different passes and no provider
+  marker. prepareRunProviderRelay obtained the shared key ID. Checked explicit relay injection at
+  the session manager and backend factory structurally, not a live conversation. Home and process
+  relay restored on teardown. The explicit executable choice is now set after stripping inherited
+  Claude session variables, so the two Stop-contract candidates remain distinct.
+- TR-003: 09c exercised the exact installer inputs for desktop and delegated hoisted HOME changes
+  (caller path retained), nu, lambda and model-list (caller unchanged). Missing file refused, 0600
+  installed, actual synthetic HTTPS resolve OK, private copy removed. No selector is a no-op;
+  a symlink source was refused. RR-09 setup started a built child twice under one private HOME;
+  both reads connected at the same HTTPS address. Mobile cases use the common serverAt path.
+  Model-list removes its copy even with --keep. These are setup checks, not full gated scenarios.
+- TR-004: 09f exercised the private-HOME snippet in TESTING.md with an invented access file and
+  loopback port 9, replacing preflight with the built local grant reader (no service needed).
+  Verified mode, cleanup, JS parse/import paths, and scanned TS/JS module headers for old commands.
+  The migration fixture intentionally retains the historical setting. Server and web gate
+  diagnostics stayed at baseline. Initial hygiene failure and clean recheck recorded above.
+- FU-007: 0dfae4e950 records that the founder will personally check GitHub. All real exceptions
+  remain Not Tested. No change to DEC-042 through DEC-045 or the approved release scope.
+
+**Result: Pass for beta scope.** Confidence remains 85% repository, 96% final; the scorecard
+and broader validation decision stand. This evidence resolves test setup, not the live exceptions.
+Request proportional re-review of TR-001–004 only.

@@ -278,3 +278,26 @@ with the peer fixture and executed log. Preserve its exact oracles so a reader c
 no-key assertion from the later success. The only production changes since 04p were MCP lifecycle;
 reuse instead of replaying identical checks. Keep 08i Not Tested; only the real paths are excluded.
 Reconcile durable paths against all eight test commits before passing to test-code review.
+
+## Round 6 — CRR-009 test-only corrections
+Reviewed beb549fa05 and the 0dfae4e950 FU-007 clarification, C8/C9 and the affected suites.
+Prior executed evidence is Still Valid. No product delta. No real CLI, user home or provider calls.
+- TR-001 Needs Update: prompt-cache subscription cases persisted cli instead of sign-in. API-09a:
+  save sign-in against Studio via the same updateServerSetting mutation; check read-back.
+- TR-002 Needs Update: live Claude helper, direct SDK/manager and backend factory. listModels
+  resolves processNodeRelayAccess but a direct streaming session takes only options.providerRelay;
+  the manager's fifth argument and the factory's providerRelayAccess are also required. Use a
+  provider-only composition for suite lifetime. API-09b: synthetic sharing node, model and run
+  access, check launch environment via SDK stub and teardown, no Anthropic calls.
+- TR-003 Needs Update: private HOME in the same process (Claude helper, desktop computer and
+  delegated outlive), RR-09 built child and three web cases (two share mobile-shell serverAt).
+  Centralize private installation and capture caller home before any switch. API-09c: from
+  startSharingFixture exercise both setup shapes, real shared reads, address preservation,
+  gated no-op, file mode and cleanup. RR-09 is the only path.resolve of this selector found.
+  Search of suites with HOME and selector/live initialization: Org/team and dsh keep caller HOME;
+  Git's private HOME is not the vault reader. Application configuration supplies its own access file.
+- TR-004 Needs Update: headers and TESTING.md. Check for remaining stale forms and validate
+  the instructions with a synthetic access file. API-09d: audit, module syntax, catalog, server
+  type gate and hygiene. AGENTS.md and isolated-app docs remain with delivery.
+Temporary setup probes exercise these gated setup boundaries without rerunning successful product
+checks, model calls, operator CLI discovery or computer workloads. Keep the durable suites' real gates.

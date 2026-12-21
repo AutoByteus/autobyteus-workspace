@@ -7,6 +7,7 @@
 | API-REV-003 | code_reviewer CRR-006 after API-F02 | SR-035 ARCH-REV-007, IR-005, CRR-005/006 | API-REV-002 Fail 76% | Fail 86% |
 | API-REV-004 | code_reviewer CRR-008 after API-F03 | SR-036 ARCH-REV-008, IR-006, CRR-007/008 | API-REV-003 Fail 86% | Blocked 93%, awaiting DEC-044 |
 | API-REV-005 | solution_designer DEC-044 bccc8056cf | SR-036 ARCH-REV-008, IR-006, CRR-008 unchanged | API-REV-004 Blocked 93% | Pass 96% for beta scope |
+| API-REV-006 | code_reviewer CRR-009 TR-001–004 beb549fa05 | SR-036 ARCH-REV-008, IR-006, CRR-008; test corrections 4f47aebf99 | API-REV-005 Pass 96%, test review Fail | Pass 96% for beta scope, re-review requested |
 
 ### API-REV-001 — First Key Vault validation
 - First execution of part 2; no prior failure to resolve. API-01 reuses selected checks; API-02–04 add and adapt
@@ -67,3 +68,14 @@
   probe and result. Added API-04p-assertions.log. No product/test delta, no unresolved failure.
 - 85% repository, 96% final over the approved scope; broader validation Required, complete for beta.
   Large / High, request proportional review of the 80 distinct durable paths in the execution report.
+
+### API-REV-006 — Test review local fix
+- API-REV-005 results retained. CRR-009 TR-001–004: updated the three sign-in saves, Claude
+  process and session relay wiring, gated private-home setups and instructions including TESTING.md.
+  Commit 4f47aebf99, path manifest in execution report. No product, baseline or accepted-risk change.
+- API-09abc2 synthetic setup 4/4 after 09abc module-resolution correction. 09d server at baseline,
+  catalog 3665, 09g hygiene green after tracking the installer. 09e web at baseline. 09f clean
+  header/syntax and private-home setup audit. See evidence/api-e2e/API-09*.log.
+- 85% repository, 96% final over beta scope; broader validation Required, reuse approved evidence.
+  No additional live calls or completed journey reruns. DEC-043/044/045 remain Not Tested in the
+  affected cases. FU-007 owner clarified at 0dfae4e950. Request review of only these four fixes.

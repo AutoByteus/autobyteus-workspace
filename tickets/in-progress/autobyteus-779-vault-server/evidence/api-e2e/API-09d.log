@@ -1,0 +1,15 @@
+API-09d | 0dfae4e950 + E2E changes | macOS Node v22.23.1 Mon Dec 21 04:21:24 CET 2026 | env -i temporary HOME, PATH, TMPDIR nice -n 10 pnpm -C autobyteus-server-ts typecheck && pnpm check:test-catalog && python3 scripts/check_repository_artifact_hygiene.py
+Full log: /private/tmp/kv779-HFAiPL/09d.log
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.1s
+[typecheck] server tests (tsconfig.tests.json): 845 errors, exit 2, 40.6s
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files)
+[typecheck] PASS
+check:test-catalog: 3665 test files in 65 groups, 717 folder lines; OK
+Repository artifact hygiene check failed.
+Tracked files scanned: 127163
+Path-length threshold: 200
+
+Tracked code importing files that are not tracked: 1
+Action: Add the imported file to git (check `git check-ignore -v <file>`: an ignore rule may hide it), or fix the import. A clean checkout cannot build while these are missing.
+ - autobyteus-server-ts/tests/e2e/helpers/live-test-home.ts -> ../../../../test-support/test-vault/install-test-vault-access.mjs
+exit=1

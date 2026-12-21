@@ -143,3 +143,12 @@ See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md.
 | Mon Dec 21 01:31:46 CET 2026 | API-REV-004 | Completed | Blocked | API-F03 resolved. 84% repository, 93% final. Await DEC-044 for 08i; no handoff. |
 | Mon Dec 21 04:05:55 CET 2026 | API-REV-005 | Started | | DEC-044 accepted for beta. Verify prior 04p and 08j plus IMP-30/31; no live calls or product changes. |
 | Mon Dec 21 04:06:43 CET 2026 | API-REV-005 | Completed | Pass | 85% repository, 96% final for beta. DEC-044 accepted, 08i Not Tested. 04p assertions and 08j no-key checked; review required. |
+| Mon Dec 21 04:16:04 CET 2026 | API-REV-006 | Started | | CRR-009 TR-001..004 suite setup and instructions. Synthetic fixtures only. |
+| Mon Dec 21 04:20:00 CET 2026 | API-09 | Started | | 09a-c actual settings mutation, SDK mount and synthetic shared-home boundaries. |
+| Mon Dec 21 04:20:48 CET 2026 | API-09 | Checkpoint | | 09abc collection failed: Vitest did not resolve package alias in mjs. Moved installer into shared test-support with explicit built imports. |
+| Mon Dec 21 04:21:23 CET 2026 | API-09 | Checkpoint | Pass | 09abc2 4/4. Both auth modes saved, node and run use separate proxy passes, synthetic HTTPS reads after private HOME switches, twice READY. |
+| Mon Dec 21 04:21:23 CET 2026 | API-09 | Checkpoint | | 09d: server type gate, catalog and hygiene. |
+| Mon Dec 21 04:22:38 CET 2026 | API-09 | Checkpoint | | 09d server + catalog pass. Hygiene flags untracked installer; staged module and declaration for recheck. 09e web typecheck. |
+| Mon Dec 21 04:24:31 CET 2026 | API-09 | Checkpoint | Pass | 09e web at baseline. 09f synthetic doc recipe, command audit and node --check. 09g hygiene recheck. |
+| Mon Dec 21 04:24:55 CET 2026 | API-09 | Completed | Pass | 09g hygiene passed with both new test-support files staged. No baseline edits, no paid requests. |
+| Mon Dec 21 04:26:08 CET 2026 | API-REV-006 | Completed | Pass | 85% repository, 96% final for beta. 4f47aebf99; TR-001–004 re-review required. |

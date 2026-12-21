@@ -1,0 +1,7 @@
+API-09f | 0dfae4e950 + E2E changes | macOS Node v22.23.1 Mon Dec 21 04:23:54 CET 2026 | python3 /private/tmp/kv779-HFAiPL/tr-audit.py (synthetic only)
+ISO_HOME mode 0600, grant parsed; no network
+TESTING.md private HOME recipe: source unchanged, trap removed copy
+node --check: mobile shell, model-list and installer; gated import paths exist
+header scan 2658 files; old Claude name only in migration fixture, no obsolete setup or folder. ISO_HOME examples: 16
+CPC 004-006: three sign-in saves and records
+live session manager and backend factory both inject providerRelayAccess
