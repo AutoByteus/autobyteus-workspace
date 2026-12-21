@@ -37,3 +37,9 @@ GitHub integration scripts/check-access.sh:
 No GitHub access in this run (AUTOBYTEUS_GITHUB_API_URL is not set).
 Next: connect GitHub in AutoByteus and give this agent the GitHub integration, then start a new run. Do not use a token or gh's own login instead.
 Local one-minute load at 09:43 CET: 50.38, limit 20. No heavy runs started.
+
+01c DEC-016 follow-on, 3e18cafc08, 2026-12-21 (Darwin ARM64)
+scripts/check-access.sh after user approval:
+No GitHub access in this run (AUTOBYTEUS_GITHUB_API_URL is not set).
+Next: connect GitHub in AutoByteus and give this agent the GitHub integration, then start a new run. Do not use a token or gh's own login instead.
+Local 03a gate: defer 03a load=36.65, heavy=0

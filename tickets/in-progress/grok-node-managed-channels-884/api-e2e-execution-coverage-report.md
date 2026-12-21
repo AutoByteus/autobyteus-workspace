@@ -15,6 +15,7 @@ Merge eda121ce6c + 4ac3a41ebc, after 5952c3f077. API-R4.txt (filtered by case ID
 |07env|Electron server environment|Pass|API-R4.txt 07env: 19 passed|
 |01a|Prior tag manifest, not runtime proof|Pass|API-R4.txt: ARM64 digest abc6c709…|
 |01b|Hosted execution|Blocked|API-R4.txt access check: no AutoByteus GitHub integration in this run|
+|01c|After permission, 3e18cafc08|Blocked|API-R4.txt 01c: integration absent, local 36.65 > 20|
 
 ### Integrated proof status
 AC-006/008 remain open at first settlement: IMP-60 proves ordering and IMP-74 the combined localized row, not launcher, retained volumes and async auth together. AC-002–005/007/009/010/012/016 intersect changed code or test setup and need the above cases. Reuse unchanged layer, timeout and contact checks for AC-001/011/013; dual-arch build_only and AC-014/015 stay with Delivery. NAS-80 corrected, NAS-83–89 baseline FU-006 already forwarded. No new product failure. The Mac load was 45.7–79.18, over 20. DEC-016 permits hosted ARM64 but the AutoByteus integration was absent. One read-only repository metadata request via gh preceded reading its skill; stopped GitHub work on the failed access check and notified the user. No remote changes, test containers, background jobs or accounts used for tests. Scratch environment and one-off probes retained for resume only. No old npm fixture committed.

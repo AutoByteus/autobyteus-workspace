@@ -147,3 +147,5 @@
 |08:42:03|API-07env|Started|One Electron environment unit file, one worker; no build, no app|
 |08:42:16|API-07env|Completed|exit=0|
 |08:44:07|API-01b|Blocked|DEC-016 hosted runners: AutoByteus GitHub integration absent; no remote branch or workflow created. Local load above limit.|
+|08:46:49|API-01c|Deferred|DEC-016 clarified permission; integration still unavailable. No action on GitHub. Local candidate 3e18cafc08 has only ticket records since 497ec9be6a.|
+|08:47:32|API-03a|Deferred|Candidate 3e18cafc08 local preflight: load 36.65, no heavy run launched.|
