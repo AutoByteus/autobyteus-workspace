@@ -1,0 +1,28 @@
+# Product Design Request — autobyteus-888: the "Sign-in / API key" choice on Settings → Agent Runtimes
+
+- Purpose: New Request (urgent). Requested by the founder (Ryan), 2026-12-21, through the Software Engineering Team's Solution Designer.
+- Screenshot of today's page: `founder-agent-runtimes-page.png` (this folder).
+- Code: `autobyteus-web/components/settings/agent-runtimes/AgentRuntimeRow.vue` (the control, around line 264 saves at once); data contract: autobyteus-779's C9 (`tickets/done/autobyteus-779-vault-server/data-contract.md`, "C9").
+
+## What happened
+
+Each external runtime (Codex, Claude Agent SDK, Antigravity, Grok Build) has a two-part control "Sign-in | API key" in the column Account. One click saves the setting at once, with no question. The founder took it for tabs or a question and clicked through them; Codex, Claude and Antigravity moved to the API key. That would bill new runs to his Key Vault keys, and an existing Codex conversation then failed at every message.
+
+The founder's words: "it should first allow at least give an overlay, a confirmation. The second thing is that it shouldn't be just a tab. … when I look at those tabs what are they what are they trying? Yeah, I didn't fully understand. So the UI should be improved. Maybe think about how to improve it."
+
+## What the design must answer
+
+1. A control that reads as a setting of how this runtime is paid/authorized, not as tabs: what it is, what each choice means (its own sign-in / subscription vs. the Key Vault key in use for that provider, billed per use, with the key's label), and which one is active.
+2. A confirmation before the choice changes (both directions), saying what changes: new runs of that runtime use the other account; billing goes to that key or that sign-in; runs that already exist keep what they started with (engineering makes this true in this ticket).
+3. States: no key in the Key Vault for that provider (API key not possible, where to add one); key with a problem; sign-in missing ("Not signed in", as today); saving and save failure; a relayed node (no choice; today's text).
+4. Narrow window / phone (Settings is used on the phone, 779 REQ-020) and English/Chinese.
+
+## Constraints
+
+- Keep the rest of the page as it is (columns Runtime, Installed, Updates). Change only the Account choice and what it needs.
+- No new server data unless the design really needs it; say so if it does (the row already gets the provider name, the key's label and a key problem from `authOf`).
+- Simple; the founder dislikes overdoing.
+
+## Expected output
+
+An approved-ready UI/UX spec and a runnable reference of the Account choice and its confirmation, returned to the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`), who checks it against the logic and approves it for the founder.
