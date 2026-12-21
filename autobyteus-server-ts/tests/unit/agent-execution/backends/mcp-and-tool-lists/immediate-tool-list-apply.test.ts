@@ -30,7 +30,7 @@ describe("AGY applyDefinitionTools", () => {
     const backend = new AgyAgentRunBackend({ runId: "run-agy", config: {
       runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini",
     }, runtimeContext: { conversationId: "conv-1" } } as never, process as never, { compactionDetection: false }, agentTools,
-      stubAgyCapsuleSkills("run-agy"), "default");
+      stubAgyCapsuleSkills("run-agy"), { accountId: "default", signInRevision: 0 });
     return { backend, runSessions: agentTools.runSessions };
   };
 
@@ -61,7 +61,7 @@ describe("AGY applyDefinitionTools", () => {
     const backend = new AgyAgentRunBackend({ runId: "run-agy", config: {
       runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini",
     }, runtimeContext: { conversationId: "conv-1" } } as never, process as never, { compactionDetection: false }, agentTools,
-      stubAgyCapsuleSkills("run-agy"), "default");
+      stubAgyCapsuleSkills("run-agy"), { accountId: "default", signInRevision: 0 });
     expect(backend.getToolNames()).toEqual(["alpha", "search_memory"]);
 
     availability.register(DROPLET);

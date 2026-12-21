@@ -196,7 +196,7 @@ describe("AgentRunCommandCoordinator", () => {
   });
 
   it("autobyteus-22 B: a not-signed-in start failure reaches the ACK and the error status as its message, unchanged", async () => {
-    const startError = new RuntimeNotSignedInStartError(RuntimeKind.GROK_BUILD, "Authentication required.", null);
+    const startError = new RuntimeNotSignedInStartError(RuntimeKind.GROK_BUILD, "Authentication required.");
     const { coordinator, overlayStore } = buildCoordinator({ restoreError: startError });
     const result = await coordinator.postUserMessage(command("msg-signed-out"));
 

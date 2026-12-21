@@ -347,3 +347,17 @@ it("refuses an unreadable Switch and defers cleanup when termination is unproved
   expect(accounts.leftoverAdds()).toHaveLength(0);
   await restart.service.close();
 });
+
+it("keeps the line being signed in busy without blocking removal of a different line", async () => {
+  const id = add(CODEX);
+  const other = accounts.beginAdd(CODEX);
+  accounts.finishAdd(other, { email: "other@example.test" });
+  const { service, createProcess } = await page();
+  await service.startSignIn(CODEX, id);
+  await expect(service.removeAccount(CODEX, id)).rejects.toMatchObject({ code: "AGENT_RUNTIME_BUSY" });
+  await service.removeAccount(CODEX, other.accountId);
+  expect(createProcess).toHaveBeenCalledOnce();
+  expect(service.list()[0]?.operation?.state).toBe("running");
+  await service.endSignIn(CODEX);
+  await service.close();
+});

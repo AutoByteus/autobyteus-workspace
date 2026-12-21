@@ -236,7 +236,7 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
   }
 
   async removeAccount(kind: AgentRuntimeKind, id: string) {
-    const row = this.requireIdleInstalledRow(kind);
+    const row = this.requireIdleInstalledRow(kind, id);
     return this.change(row, () => this.signOutAndRemove(row, kind, id));
   }
 
@@ -439,12 +439,13 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
     return row;
   }
 
-  private requireIdleInstalledRow(runtimeKind: AgentRuntimeKind): Row {
+  private requireIdleInstalledRow(runtimeKind: AgentRuntimeKind, removingId?: string): Row {
     const row = this.requireRow(runtimeKind);
     if (!row.installed || !row.installedVersion) {
       throw new AgentRuntimeError("AGENT_RUNTIME_NOT_INSTALLED", "This runtime is not installed.");
     }
-    if (row.changingAccount || row.operation?.state === "running") {
+    const otherSignIn = removingId !== undefined && row.operation?.kind === "signIn" && row.operation.accountId !== removingId;
+    if (row.changingAccount || (row.operation?.state === "running" && !otherSignIn)) {
       throw new AgentRuntimeError("AGENT_RUNTIME_BUSY", "This runtime is already updating or signing in.");
     }
     return row;
