@@ -9,6 +9,6 @@ npm notice
 Updated to 1.0.116. Restart Grok to use it.
    exit 0
 # launcher after : grok 1.0.112 (87734434fd21) [stable]
-   plain 'grok' runs : /usr/lib/node_modules/@xai-official/grok/bin/grok-native grok 1.0.116 (d45bc0d81417) [stable] 
+   plain 'grok' runs : /usr/lib/node_modules/@xai-official/grok/bin/grok-native grok 1.0.116 (d45bc0d81417) [stable]
    grok's own folder : gork -> grok-1.0.116;grok -> grok-1.0.116;grok-1.0.116  ;
    npm global        : @xai-official/grok@1.0.116

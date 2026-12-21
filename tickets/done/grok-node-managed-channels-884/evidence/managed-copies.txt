@@ -8,9 +8,9 @@ lrwxrwxrwx 1 root    root           21 Dec 21 03:19 grok -> /tmp/a/.grok/bin/gro
 install 1.0.116 exit 0: Grok 1.0.116 installed. Run 'grok', 'agent', or 'gork' to get started.
 links outside: 0
 ##### part mix2
-sign-in and settings before: b688390351df a22a34c55acd 
+sign-in and settings before: b688390351df a22a34c55acd
 install 1.0.116 exit 0: Grok 1.0.116 installed. Run 'grok', 'agent', or 'gork' to get started.
-kept: 178M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000 
+kept: 178M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000
 == 1.0.116 after
    311 session/new ok
   1120 >> session/prompt go
@@ -32,9 +32,9 @@ kept: 178M; links outside: 0; in /tmp: home node-compile-cache out staging store
   3242 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"SEEN"}} {"paramsMeta":{"totalTokens":186,"requestTrimmedTokens":0,"eventId":"U3-22","agentTimestampMs":1797823360928,"promptId":"task-completed-U2","streamStartMs":1797823360927,"turnStartMs":1797823360873,"updateType":"AgentMessageChunk","chunkId":1}}
   3286 turn_completed {"prompt_id":"task-completed-U2","stop_reason":"end_turn","rest":{"elapsed_ms":96}}
   9826 self-started turns announced: 1
-sign-in and settings: b688390351df 7a4cdc0be760 
+sign-in and settings: b688390351df 7a4cdc0be760
 install 2.0.25 exit 0: Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
-kept: 292M; links outside: 0; in /tmp: grok-file-lock-0 home node-compile-cache out sessions staging store v8-compile-cache-1000 ws-1eWmIj 
+kept: 292M; links outside: 0; in /tmp: grok-file-lock-0 home node-compile-cache out sessions staging store v8-compile-cache-1000 ws-1eWmIj
 == 2.0.25 after
   3691 session/new ok
   4600 >> session/prompt go
@@ -56,7 +56,7 @@ kept: 292M; links outside: 0; in /tmp: grok-file-lock-0 home node-compile-cache 
   7169 turn_completed {"prompt_id":"task-completed-call_fwvtyv#U2","stop_reason":"end_turn","rest":{"elapsed_ms":96}}
   7170 queue/changed {"entries":[]}
  13720 self-started turns announced: 1
-sign-in and settings: b688390351df 7a4cdc0be760 
+sign-in and settings: b688390351df 7a4cdc0be760
 14M	/tmp/home/.grok/bundled
 375M	/tmp/home/.grok/runtime
 .cursor
@@ -69,9 +69,9 @@ total 181776
 total 298780
 -rwxr-xr-x 1 root root 305945920 Dec 21 03:23 grok
 ##### part two
-sign-in and settings before: b688390351df a22a34c55acd 
+sign-in and settings before: b688390351df a22a34c55acd
 install 2.0.25 exit 0: Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
-kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000 
+kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000
 == 2.0.25 own-fails
   4879 session/new ok
   5786 >> session/prompt go
@@ -92,12 +92,12 @@ kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store
   8351 turn_completed {"prompt_id":"task-completed-call_1zakbs#U2","stop_reason":"error","rest":{"agent_result":"API error (status 400 Bad Request): invalid_request_error: stand-in refuses","error":{"code":-32603,"message":"Internal error","data":{"message":"API error (status 400 Bad Request): invalid_request_error: stand-in refuses","http_status":400}},"elapsed_ms":53}}
   8352 queue/changed {"entries":[]}
  14889 self-started turns announced: 1
-sign-in and settings: b688390351df a22a34c55acd 
+sign-in and settings: b688390351df a22a34c55acd
 == 2.0.25 compact-typed
 ##### part three
-sign-in and settings before: b688390351df a22a34c55acd 
+sign-in and settings before: b688390351df a22a34c55acd
 install 2.0.25 exit 0: Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
-kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000 
+kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000
 == 2.0.25 compact-auto
   3176 session/new ok
   4087 >> session/prompt go
@@ -110,8 +110,8 @@ kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store
   4932 prompt response {"stopReason":"end_turn","promptId":"U1"}
   4933 >> session/prompt next
   4960 queue/changed {"entries":[],"runningPromptId":"U2","runningKind":"prompt"}
-  4987 _x.ai/session_notification {"sessionUpdate":"auto_compact_started","tokens_used":252034,"context_window":256000,"percentage":98,"reason":"Context window 98% full"} 
-  5000 _x.ai/session_notification {"sessionUpdate":"auto_compact_completed","tokens_before":252034,"tokens_after":252020,"summary_preview":null} 
+  4987 _x.ai/session_notification {"sessionUpdate":"auto_compact_started","tokens_used":252034,"context_window":256000,"percentage":98,"reason":"Context window 98% full"}
+  5000 _x.ai/session_notification {"sessionUpdate":"auto_compact_completed","tokens_before":252034,"tokens_after":252020,"summary_preview":null}
   5012    MODEL asked, answers TWO | reminders in the request: 0
   5024 agent_message_chunk {"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"TWO"}} {"paramsMeta":{"promptId":"U2","turnStartMs":1797823195824}}
   5040 turn_completed {"prompt_id":"U2","stop_reason":"end_turn","rest":{"elapsed_ms":105}}
@@ -119,12 +119,12 @@ kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store
   5040 queue/changed {"entries":[]}
   5040 prompt response {"stopReason":"end_turn","promptId":"U2"}
  11598 self-started turns announced: 0
-sign-in and settings: b688390351df a22a34c55acd 
+sign-in and settings: b688390351df a22a34c55acd
 == 2.0.25 compact-typed-args
 ##### part typed
-sign-in and settings before: b688390351df a22a34c55acd 
+sign-in and settings before: b688390351df a22a34c55acd
 install 2.0.25 exit 0: Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
-kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000 
+kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store v8-compile-cache-1000
 == 2.0.25 compact-typed
   5170 session/new ok
   6082 >> session/prompt go
@@ -137,14 +137,14 @@ kept: 292M; links outside: 0; in /tmp: home node-compile-cache out staging store
   6447 prompt response {"stopReason":"end_turn","promptId":"U1"}
   6447 >> session/prompt /compact
   6484 queue/changed {"entries":[],"runningPromptId":"U2","runningKind":"command"}
-  6496 _x.ai/session_notification {"sessionUpdate":"auto_compact_started","tokens_used":120,"context_window":256000,"percentage":0,"reason":"Compacting to fit the context window","no_estimate":true} 
-  6514 _x.ai/session_notification {"sessionUpdate":"auto_compact_completed","tokens_before":120,"tokens_after":120,"summary_preview":null} 
+  6496 _x.ai/session_notification {"sessionUpdate":"auto_compact_started","tokens_used":120,"context_window":256000,"percentage":0,"reason":"Compacting to fit the context window","no_estimate":true}
+  6514 _x.ai/session_notification {"sessionUpdate":"auto_compact_completed","tokens_before":120,"tokens_after":120,"summary_preview":null}
   6529 turn_completed {"prompt_id":"U2","stop_reason":"end_turn","rest":{"elapsed_ms":75}}
   6529 _x.ai/session/prompt_complete {"promptId":"U2","stopReason":"end_turn","agentResult":null}
   6530 queue/changed {"entries":[]}
   6530 prompt response {"stopReason":"end_turn","promptId":"U2"}
  13103 self-started turns announced: 0
-sign-in and settings: b688390351df a22a34c55acd 
+sign-in and settings: b688390351df a22a34c55acd
 == 2.0.25 compact-typed-args
   1843 session/new ok
   2753 >> session/prompt go
@@ -157,14 +157,14 @@ sign-in and settings: b688390351df a22a34c55acd
   3276 prompt response {"stopReason":"end_turn","promptId":"U1"}
   3277 >> session/prompt /compact keep the file names
   3306 queue/changed {"entries":[],"runningPromptId":"U2","runningKind":"command"}
-  3319 _x.ai/session_notification {"sessionUpdate":"auto_compact_started","tokens_used":120,"context_window":256000,"percentage":0,"reason":"Compacting to fit the context window","no_estimate":true} 
-  3334 _x.ai/session_notification {"sessionUpdate":"auto_compact_completed","tokens_before":120,"tokens_after":120,"summary_preview":null} 
+  3319 _x.ai/session_notification {"sessionUpdate":"auto_compact_started","tokens_used":120,"context_window":256000,"percentage":0,"reason":"Compacting to fit the context window","no_estimate":true}
+  3334 _x.ai/session_notification {"sessionUpdate":"auto_compact_completed","tokens_before":120,"tokens_after":120,"summary_preview":null}
   3348 turn_completed {"prompt_id":"U2","stop_reason":"end_turn","rest":{"elapsed_ms":68}}
   3349 _x.ai/session/prompt_complete {"promptId":"U2","stopReason":"end_turn","agentResult":null}
   3350 queue/changed {"entries":[]}
   3350 prompt response {"stopReason":"end_turn","promptId":"U2"}
   9916 self-started turns announced: 0
-sign-in and settings: b688390351df a22a34c55acd 
+sign-in and settings: b688390351df a22a34c55acd
 14M	/tmp/home/.grok/bundled
 375M	/tmp/home/.grok/runtime
 .cursor

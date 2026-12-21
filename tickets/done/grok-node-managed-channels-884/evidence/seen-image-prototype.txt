@@ -31,7 +31,7 @@ index 30e71da197..6084620518 100644
    }
 @@ -337,7 +337,8 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
    }
- 
+
    /** Writes the command's state and its shim together; the shim always runs the state's active copy. */
 -  private switchTo(command: NodeInstallCommand, next: CommandState): void {
 +  private switchTo(command: NodeInstallCommand, copies: CommandState, seenImage = this.stateOf(command).seenImage): void {
@@ -46,15 +46,15 @@ index c5f2daeda5..9885bf31b8 100644
 @@ -7,7 +7,7 @@ import { NODE_INSTALL_COMMANDS, type NodeInstallCommand } from "./agent-runtime-
  /** A copy of one command: the image's (on the start `PATH`) or the store's (`<command>/<version>/`). */
  export type CopyRef = Readonly<{ source: "image" | "store"; version: string }>;
- 
+
 -export type CommandState = Readonly<{ active?: CopyRef; previous?: CopyRef; skipped?: RuntimeSkippedVersion }>;
 +export type CommandState = Readonly<{ active?: CopyRef; previous?: CopyRef; skipped?: RuntimeSkippedVersion; seenImage?: string }>;
- 
+
  /** `state.json` (C-2); a command without copies has no entry. */
  export type NodeInstallsState = Readonly<Partial<Record<NodeInstallCommand, CommandState>>>;
 @@ -29,10 +29,11 @@ const readSkipped = (value: unknown): RuntimeSkippedVersion | undefined =>
      : undefined;
- 
+
  /** Only the fields a command has; absent ones are left out (the writer is exact). */
 -export const commandState = (input: Readonly<{ active?: CopyRef | null; previous?: CopyRef | null; skipped?: RuntimeSkippedVersion | null }>): CommandState => ({
 +export const commandState = (input: Readonly<{ active?: CopyRef | null; previous?: CopyRef | null; skipped?: RuntimeSkippedVersion | null; seenImage?: string | null }>): CommandState => ({
@@ -63,7 +63,7 @@ index c5f2daeda5..9885bf31b8 100644
    ...(input.skipped ? { skipped: { version: input.skipped.version, reason: input.skipped.reason } } : {}),
 +  ...(input.seenImage ? { seenImage: input.seenImage } : {}),
  });
- 
+
  /**
 @@ -51,7 +52,7 @@ export const readNodeInstallsState = (file: string): NodeInstallsState => {
    for (const command of NODE_INSTALL_COMMANDS) {

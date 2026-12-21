@@ -4,7 +4,7 @@ Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork
 exit 0 62s, 668M in staging
 ../downloads/agent-host-2.0.25-linux-aarch64
 still running from it:
-new outside staging:  / ls: cannot access '/root/.grok': No such file or directory ls: cannot access '/root/.local': No such file or directory 
+new outside staging:  / ls: cannot access '/root/.grok': No such file or directory ls: cannot access '/root/.local': No such file or directory
 grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
 exit 0 0s
 missing version:
@@ -44,7 +44,7 @@ Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork
 exit 0 31s, 718M in staging
 ../downloads/agent-host-2.0.25-linux-x86_64
 still running from it:
-new outside staging:  / ls: cannot access '/root/.grok': No such file or directory ls: cannot access '/root/.local': No such file or directory 
+new outside staging:  / ls: cannot access '/root/.grok': No such file or directory ls: cannot access '/root/.local': No such file or directory
 grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
 exit 0 0s
 missing version:

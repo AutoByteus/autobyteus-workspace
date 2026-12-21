@@ -64,7 +64,7 @@ index 42d1f57771..76bee140b7 100644
 +    this.prune(command, used);
 +    if (before.active && !sameCopy(before.active, active)) this.announce(command);
    }
- 
+
    /**
 @@ -323,10 +308,10 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
      const usesNode = NODE_INSTALL_COMMANDS.some((command) => {
@@ -95,11 +95,11 @@ index 42d1f57771..76bee140b7 100644
 +      return runner === "node" && listFolders(this.layout.commandDir(command)).some((version) => version !== used);
 +    });
    }
- 
+
    private ensureNode(): Promise<void> {
 @@ -380,11 +374,10 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
    }
- 
+
    /** Removes the command's store folders other than its active and previous copies. */
 -  private prune(command: NodeInstallCommand): void {
 -    const state = this.stateOf(command);
@@ -111,7 +111,7 @@ index 42d1f57771..76bee140b7 100644
 +      if (!keep.includes(version)) removeFolder(this.layout.versionDir(command, version));
      }
    }
- 
+
 # ---- cases ----
 import fs from "node:fs"; import path from "node:path"; import { expect, it } from "vitest";
 import { harness, versionProgram } from "./node-installs-fixtures.js";
@@ -132,7 +132,7 @@ it("old copy stays on disk until the next update or start, is never recorded, im
 });
 it("a released state with previous and wentBack goes to the image or the newest", async () => {
   const h = await harness({ images: { claude: "1.0.0" }, newest: { claude: "2.0.2" } });
-  const n0 = await start(h); await upd(h, n0, "1.0.0", "2.0.1"); 
+  const n0 = await start(h); await upd(h, n0, "1.0.0", "2.0.1");
   const f = path.join(h.store, "state.json"); const s = JSON.parse(fs.readFileSync(f, "utf8"));
   s.runtimes.claude.previous = { source: "image", version: "1.0.0" }; fs.writeFileSync(f, JSON.stringify(s));
   const n = await start(h); expect(await upd(h, n, "2.0.1", "2.0.2")).toEqual({ result: "installed", version: "2.0.2" });
