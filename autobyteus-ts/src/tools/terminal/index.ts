@@ -1,5 +1,6 @@
 export {
   getDefaultSessionFactory,
+  getCommandSessionFactory,
   isWindows,
   isAndroid,
   isDarwin,
@@ -25,4 +26,4 @@ export {
   type BackgroundTaskChangeListener
 } from './background-process-manager.js';
 export { getBackgroundManager } from './background-process-context.js';
-export type { TerminalSession, TerminalSessionFactory } from './terminal-session.js';
+export type { CommandSession, CommandSessionFactory, TerminalCommand, TerminalSession, TerminalSessionFactory } from './terminal-session.js';
