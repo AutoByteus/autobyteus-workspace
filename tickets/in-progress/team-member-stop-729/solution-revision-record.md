@@ -221,3 +221,18 @@
 - The founder approved the screens ("The rest of UI are okay"). Final design: `personal` cdced301, spec Approved, DC-14…DC-20, VIS-024…026 and VIS-114 new, VIS-108 withdrawn. The citations here follow it.
 - The design project's left side is the app's old one again. 775's branch and records are unchanged; if the founder keeps 775, its left side must be put back there.
 - Open with the founder: the two agent tools, and his go for the build.
+
+### SR-014: The technical design follows the founder's rule and has the two agent tools (2026-12-21)
+
+- Trigger: the founder accepted the UI and asked me to finish my own work, then talk to him before any architecture review.
+- Design: `design-spec.md` revised as a whole; its "Changed since the reviewed design" lists the differences from SR-007. Main points:
+  - at the node a Save changes only what is stopped; each caller states what the Save may stop first (`mayStop`). Settings says nothing may be stopped;
+  - the Save's web contract is only renamed; the fields and outcomes for working members are gone;
+  - locks and Save-off are one rule per scope, for a member and for the Team;
+  - the Team's badge takes the app's one activity mapping;
+  - the agent tools end in the same Save; a whole-Team change stops and writes in one step, so no message restarts the Team on the old choice.
+- AR-008 closed: the change sequence, the header and the evidence range are current.
+- Tools proposal revised by the design: "working" → "running" (the product's word), `stop_running_members`, the Team's own choice in the answer, what was stopped always reported, `usable` dropped (`list_available_agent_runtimes` says it), and the manager also needs `list_available_agent_runtimes`.
+- Requirements SR-013: unchanged. UC-015…UC-017 and theirs stay `Ready for Approval` by the founder.
+- Classification: `Large` / `High`. Route: `/architecture_reviewer`, **held**: the founder talks to me first.
+- Checked by reading the code and walking every use case. Nothing was run.

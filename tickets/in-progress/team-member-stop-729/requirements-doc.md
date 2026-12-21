@@ -3,8 +3,8 @@
 ## Document Status
 
 - Status: `Approved` (SR-003)
-- Proposed addition, `Ready for Approval` by the founder and not part of the approved baseline yet: agent tools to read and change a delegated Team's settings, `agent-tools-proposal.md` (UC-015…UC-017, REQ-017…REQ-021, AC-027…AC-034, DEC-011…DEC-016; SR-009)
-- Current solution revision ID: `SR-012` (the confirmation's buttons are Cancel and Save, DEC-019), earlier `SR-011` (UI review of round 4: DEC-018, REQ-005, REQ-006), earlier `SR-010` (the founder's rule of 2026-12-21: a Team is stopped to change its settings; UC-008, UC-009, REQ-009…REQ-011, AC-018, AC-026, DEC-017), earlier `SR-008` (SR-003 requirements with the Product UI integrated; SR-005 adds the several-Teams Save; SR-007 the final Product package; SR-008 the left side stays as it is)
+- Proposed addition, `Ready for Approval` by the founder and not part of the approved baseline yet: agent tools to read and change a delegated Team's settings, `agent-tools-proposal.md` (UC-015…UC-017, REQ-017…REQ-021, AC-027…AC-034, DEC-011…DEC-016; SR-009, revised and designed at SR-014)
+- Current solution revision ID: `SR-014` (technical design revised; no intended behavior changed), earlier `SR-013` (the Product design is final), earlier `SR-012` (the confirmation's buttons are Cancel and Save, DEC-019), earlier `SR-011` (UI review of round 4: DEC-018, REQ-005, REQ-006), earlier `SR-010` (the founder's rule of 2026-12-21: a Team is stopped to change its settings; UC-008, UC-009, REQ-009…REQ-011, AC-018, AC-026, DEC-017), earlier `SR-008` (SR-003 requirements with the Product UI integrated; SR-005 adds the several-Teams Save; SR-007 the final Product package; SR-008 the left side stays as it is)
 - Package identifier: `team-member-stop-729`
 - Request / ticket: autobyteus-729, rewritten 2026-12-13: "Team members: stopping one member must not stop the others; and changing the team's settings applies to every member" (Part 1: the member stop; Part 2: the former autobyteus-777, screenshot 43.png)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
