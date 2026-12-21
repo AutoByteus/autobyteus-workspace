@@ -11,6 +11,7 @@ The latest [design-review-report.md](design-review-report.md) is authoritative.
 | ARCH-REV-003 | Round 3, SR-003 | SR-003 | Fail | Pass | 9.95; 9.5 (category 11) | AR-004 to AR-006 resolved; AR-007 new (`Low`) |
 | ARCH-REV-004 | Round 4, SR-006 | SR-004, SR-005, SR-006 | Pass | Pass | 9.95; 9.5 (category 10) | AR-007 resolved; AR-008 new (`Low`) |
 | ARCH-REV-005 | Round 5, SR-007 | SR-007 | Pass | Fail, `Design Impact` | 9.8; 8 (category 11) | AR-008 resolved; AR-009 new (`Medium`) |
+| ARCH-REV-006 | Round 6, SR-008 | SR-008 | Fail | Pass | 10.0; 10 | AR-009 resolved |
 
 ## Revision Entries
 
@@ -127,3 +128,25 @@ None
 - Score change and the findings behind it: 9.95 to 9.8. Category 10 is back at 10; category 11 is 8 (AR-009)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: how often an agent starts before the start's reconcile is done was not timed on a node of this branch; RK-001
+
+### ARCH-REV-006 — `An old copy keeps its Node`
+
+- Canonical design review report: [design-review-report.md](design-review-report.md)
+- Review round and trigger: round 6, SR-008
+- Triggering role, report path, and finding IDs: Solution Designer, [design-spec.md](design-spec.md); AR-009
+- Relevant solution revision IDs: `SR-008`
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Pass`
+- What changed in the review result: a replaced copy and the private Node it runs on go together at the next start, also when a new server brings another pinned Node.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-009 | Open | Resolved | SR-008 | "DS-002, the private Node", AC-016 and the walk. The five prototype cases and my own case pass on the implemented class ([evidence/arch-rev-006-checks.txt](evidence/arch-rev-006-checks.txt)) |
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change and the findings behind it: 9.8 to 10.0. Category 11 is back at 10
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: RK-001; the merge with the new base commits
