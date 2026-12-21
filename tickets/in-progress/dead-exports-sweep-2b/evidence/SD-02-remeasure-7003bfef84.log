@@ -1,0 +1,208 @@
+Round 33 re-measure (SD-02) on base origin/personal 7003bfef84, worktree dead-exports-sweep-2b, trial = SD-01's b79df8f059 diff (applies cleanly; none of its 25 files changed since b7bcceb1e8) + the unused private type ConfiguredMcpRegistryToolAdapterDeps removed + '=(' spacing fixed on the touched resolveExecutionAgentId line. 2026-12-21.
+
+== Flags (/tmp/rank-dead.py, recursive): 1779 in server src on this base; the round's 4 folders give exactly the same 35 flags as SD-01 (diff empty).
+TEST-ONLY src/credential-proxy/provider-relays/provider-relay-settings.ts parseRelayedNodeSettings
+TEST-ONLY src/credential-proxy/provider-relays/provider-relays.ts createProviderRelayTable
+UNUSED-EXPORT src/agent-org-execution/container/agent-org-container-plan.ts orgLevelRules
+UNUSED-EXPORT src/agent-org-execution/container/agent-org-container-plan.ts teamSpaceAddressOf
+UNUSED-EXPORT src/agent-org-execution/container/agent-org-unit-runs.ts UnitCreationContext
+UNUSED-EXPORT src/agent-org-execution/container/org-container-directory.ts OrgContainerDirectoryFiles
+UNUSED-EXPORT src/agent-org-execution/container/org-execution-tree-composition.ts orgAgentNodeOf
+UNUSED-EXPORT src/agent-org-execution/container/org-unit-views.ts OrgUnitViewSources
+UNUSED-EXPORT src/agent-org-execution/container/org-view-composition.ts UnitAgentStatus
+UNUSED-EXPORT src/agent-org-execution/domain/agent-org-container-file.ts AgentOrgUnitKind
+UNUSED-EXPORT src/agent-org-execution/membership/org-membership-change.ts OrgMembershipPlan
+UNUSED-EXPORT src/agent-org-execution/membership/org-membership-planner.ts followsOrgDefinition
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-execution-index.ts AgentOrgMessagePlacement
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-collaborators.ts AgentOrgRunCollaborators
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-config-mutator.ts AgentOrgRunSelectionTarget
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-manager.ts AgentOrgRunManagerOptions
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-manager.ts InactiveAgentOrgHistoryMutationResult
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-planner.ts AgentOrgRunIdentityAllocation
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-service.ts AgentOrgLaunchConfigurationInput
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-service.ts AgentOrgPlacementOverrideInput
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-service.ts CreateAgentOrgRunCommand
+UNUSED-EXPORT src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts ResolveConfiguredMcpAgentToolSourcesInput
+UNUSED-EXPORT src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts ConfiguredMcpAgentToolSourceDiagnosticCode
+UNUSED-EXPORT src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts resolveExecutionAgentId
+UNUSED-EXPORT src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts ProviderRelayActivityRecord
+UNUSED-EXPORT src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts RelayedCallReply
+UNUSED-EXPORT src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts RelayedCallRequest
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-access.ts ProviderRelayRoute
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-access.ts RelayedRuntimeStatus
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts RelayedProviderCall
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-refusals.ts RelayReplyMarker
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-settings.ts ProviderRelaySettingsError
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relays.ts ProviderOriginMap
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relays.ts ProviderRelayStreamReaderKind
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relays.ts RelayCredentialSource
+
+== Repo-wide: no file outside autobyteus-server-ts names any of the 35 (git grep -lw, excl tickets/, test-results/). Non-.ts/.vue server files: only tests/e2e/computers/helpers/keyless-relay-seam.mjs, naming createProviderRelayTable (TEST-ONLY, kept).
+
+== Whole-file check of the 25 touched files: tsc -p tsconfig.build.json --noUnusedLocals --noUnusedParameters
+trial before the extra removal: 59 diagnostics server-wide; in touched files only:
+src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts(13,6): error TS6196: 'ConfiguredMcpRegistryToolAdapterDeps' is declared but never used.
+after removing it: 58 diagnostics server-wide, 0 in touched files (the other 58 are in untouched files: Round 32 FU-002's list).
+write-only private field scan (this.<name> reads per private/# member): none.
+
+== Typecheck gate (pnpm typecheck), trial without the extra removal:
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.9s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 55.7s
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+
+== Cycle check (node scripts/module-cycles/check.mjs --ticket, trial committed as throwaway 23c8c69ee1):
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  autobyteus-server-ts/src: files 2396; depth 1 83/663/62 -> 83/662/62; depth 2 306/1961/108 -> 306/1959/108; depth 3 398/2511/128 -> 398/2509/128
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+== Emitted JS (/tmp/emit-cmp.cjs, origin/personal vs trial): 19 of 25 identical; full output below.
+
+== Tests: 38 test files import a touched module (2 helpers), 36 suites, --maxWorkers=2:
+ Test Files  33 passed | 3 skipped (36)
+      Tests  264 passed | 61 skipped (325)
+3 skipped = gated runtime e2e (deepseek-harness-live, deepseek-harness-scripted-provider, grok-build-real-versions), reach the change only via provider-relays.ts (emitted JS: only the dropped exports).
+
+== Architecture suite (--maxWorkers=1):
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 85 passed (86)
+only failure NAS-80 (Mac autobyteus-827 B, predates).
+
+== Emit detail
+=== autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts
+@@ -1,12 +1,12 @@
+ import { createAgentTeamAddress, isAgentTeamAddressAncestor, } from "../../agent-collaboration/domain/agent-team-address.js";
+ import { CollaborationHandoffCompiler } from "../../agent-collaboration/definition/collaboration-handoff-compiler.js";
+-export const teamSpaceAddressOf = (teamAddress, orgAddress) => {
++const teamSpaceAddressOf = (teamAddress, orgAddress) => {
+     if (!isAgentTeamAddressAncestor(teamAddress, orgAddress))
+         throw new Error(`'${orgAddress}' is not inside the Team at '${teamAddress}'.`);
+     return createAgentTeamAddress(orgAddress.slice(teamAddress.length).split("/").filter(Boolean));
+ };
+ const insideTeam = (teamAddress, address) => address === teamAddress || address.startsWith(`${teamAddress}/`);
+-export const orgLevelRules = (handoffs, teamAddresses) => handoffs.filter((handoff) => !teamAddresses.some((team) => insideTeam(team, handoff.from) && insideTeam(team, handoff.to)));
++const orgLevelRules = (handoffs, teamAddresses) => handoffs.filter((handoff) => !teamAddresses.some((team) => insideTeam(team, handoff.from) && insideTeam(team, handoff.to)));
+ export const planAgentOrgContainer = (input) => {
+     const units = input.topology.members.map((member) => {
+         const address = createAgentTeamAddress(member.absolutePath);
+
+=== autobyteus-server-ts/src/agent-org-execution/container/agent-org-unit-runs.ts
+(identical)
+=== autobyteus-server-ts/src/agent-org-execution/container/org-container-directory.ts
+(identical)
+=== autobyteus-server-ts/src/agent-org-execution/container/org-execution-tree-composition.ts
+@@ -4,7 +4,7 @@
+     ...(withLeaving ? (tree.rootTeam.formerMembers ?? []).filter((member) => member.leaving)
+         .map((member) => Object.freeze({ ...member, address: space.toOrg(member.address), leaving: true })) : []),
+ ]);
+-export const orgAgentNodeOf = (address, metadata) => Object.freeze({
++const orgAgentNodeOf = (address, metadata) => Object.freeze({
+     address, agentDefinitionId: metadata.agentDefinitionId, role: null, description: null, agentRunId: metadata.runId,
+     platformAgentRunId: metadata.platformAgentRunId ?? null,
+     launchConfiguration: Object.freeze({ runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier,
+
+=== autobyteus-server-ts/src/agent-org-execution/container/org-unit-views.ts
+(identical)
+=== autobyteus-server-ts/src/agent-org-execution/container/org-view-composition.ts
+(identical)
+=== autobyteus-server-ts/src/agent-org-execution/domain/agent-org-container-file.ts
+(identical)
+=== autobyteus-server-ts/src/agent-org-execution/membership/org-membership-change.ts
+(identical)
+=== autobyteus-server-ts/src/agent-org-execution/membership/org-membership-planner.ts
+@@ -6,7 +6,7 @@
+     allocateTeam: () => { throw new Error("Unit run IDs are allocated by their run services."); },
+     allocateOrg: () => { throw new Error("An Org that follows its definition keeps its run."); },
+ });
+-export const followsOrgDefinition = (file) => file.applicationBinding === null;
++const followsOrgDefinition = (file) => file.applicationBinding === null;
+ export class OrgMembershipPlanner {
+     dependencies;
+     warned = new Map();
+
+=== autobyteus-server-ts/src/agent-org-execution/services/agent-org-execution-index.ts
+(identical)
+=== autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts
+@@ -1,5 +1,4 @@
+ import { buildInRunPlacements } from "../../agent-collaboration/collaborators/collaborator-root-port.js";
+-import { getCollaboratorAdmission } from "../../agent-collaboration/collaborators/collaborator-definition-catalog.js";
+ export const agentOrgCollaboratorPortFor = (tree) => {
+     const configured = [];
+     const addresses = new Set();
+@@ -20,26 +19,3 @@
+         addressesInUse: async () => addresses,
+     });
+ };
+-export class AgentOrgRunCollaborators {
+-    options;
+-    constructor(options) {
+-        this.options = options;
+-    }
+-    resolveMentions(definitions, viewer) {
+-        return this.admission.resolveMentions(this.port(), definitions, viewer);
+-    }
+-    listAvailable() { return this.admission.policy.listEligible(this.port()); }
+-    chooseOnSnapshot(input) {
+-        return this.admission.chooseOnSnapshot(input);
+-    }
+-    catalogChoiceTarget(address) {
+-        return this.admission.catalogChoiceTarget(this.port(), address);
+-    }
+-    catalogTaskSource(input) {
+-        return this.admission.catalogTaskSource(this.port(), input);
+-    }
+-    get admission() { return this.options.admission ?? getCollaboratorAdmission(); }
+-    port() {
+-        return agentOrgCollaboratorPortFor(this.options.getTree());
+-    }
+-}
+
+=== autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-config-mutator.ts
+(identical)
+=== autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts
+(identical)
+=== autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-planner.ts
+(identical)
+=== autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
+(identical)
+=== autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts
+(identical)
+=== autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts
+(identical)
+=== autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts
+@@ -38,4 +38,4 @@
+     }
+ }
+ const toolFailure = (message) => toAgentToolMcpToolResult({ content: [{ type: "text", text: message }], isError: true });
+-export const resolveExecutionAgentId = (session) => session.owner.collaborationIdentity?.agentRunId.trim() || session.owner.runId;
++const resolveExecutionAgentId = (session) => session.owner.collaborationIdentity?.agentRunId.trim() || session.owner.runId;
+
+=== autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts
+(identical)
+=== autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts
+(identical)
+=== autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts
+(identical)
+=== autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts
+(identical)
+=== autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-refusals.ts
+(identical)
+=== autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts
+@@ -9,7 +9,7 @@
+ export const RELAYED_PROVIDER_RELAY_IDS = Object.freeze([
+     "anthropic", "openai", "xai", "deepseek", "gemini", "kimi", "glm", "qwen", "mistral", "minimax",
+ ]);
+-export class ProviderRelaySettingsError extends Error {
++class ProviderRelaySettingsError extends Error {
+     constructor(message) {
+         super(`PROVIDER_RELAY_SETTINGS_INVALID: ${message}`);
+         this.name = "ProviderRelaySettingsError";
+
+=== autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts
+(identical)
