@@ -1,5 +1,4 @@
 import { PreviousRuntimeReleasePendingError } from "../errors.js";
-import type { AgentRunManager } from "./agent-run-manager.js";
 
 /** Upper bound a send waits for a previous runtime to finish stopping (QR-001); AGY's own stop deadline is 5 s. */
 const PREVIOUS_RUNTIME_RELEASE_WAIT_MS = 30_000;
@@ -12,8 +11,7 @@ export class StandaloneRunTransitions {
    * Waits a bounded time for the exact release of a runtime that went offline (for example after an
    * Antigravity interrupt). On timeout the release keeps running; a later activation joins it.
    */
-  async awaitPreviousRuntimeRelease(runId: string, manager: AgentRunManager): Promise<void> {
-    const release = manager.releaseRetiredRun(runId);
+  async awaitPreviousRuntimeRelease(release: Promise<void>): Promise<void> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new PreviousRuntimeReleasePendingError(

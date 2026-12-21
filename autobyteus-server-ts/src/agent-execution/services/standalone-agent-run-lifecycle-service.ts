@@ -198,7 +198,7 @@ export class StandaloneAgentRunLifecycleService {
     const quarantine = this.quarantines.get(runId);
     if (quarantine) throw quarantine;
     // Its retryable failure is never quarantined, so the next send retries or joins the release.
-    await this.transitions.awaitPreviousRuntimeRelease(runId, this.agentRunManager);
+    await this.transitions.awaitPreviousRuntimeRelease(this.agentRunManager.releaseRetiredRun(runId));
     try {
       return await this.activateOnce(runId, input);
     } catch (error) {
