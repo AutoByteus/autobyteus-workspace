@@ -404,7 +404,7 @@ export class AgentRuntimeStatusService {
   }
 
   /**
-   * One rule for an update, switch or return, whichever installer settled it: the row shows
+   * One rule for an update or switch, whichever installer settled it: the row shows
    * "from X to Y" or the installer's text, and is re-checked (the re-check keeps that result, AR-006).
    */
   private runChange(
