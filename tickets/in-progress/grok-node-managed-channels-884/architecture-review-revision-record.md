@@ -10,6 +10,7 @@ The latest [design-review-report.md](design-review-report.md) is authoritative.
 | ARCH-REV-002 | Round 2, SR-002 | SR-002 | Fail | Fail, `Design Impact` | 9.4; 7 (categories 1 and 2) | AR-001 to AR-003 resolved; AR-004, AR-005, AR-006 new |
 | ARCH-REV-003 | Round 3, SR-003 | SR-003 | Fail | Pass | 9.95; 9.5 (category 11) | AR-004 to AR-006 resolved; AR-007 new (`Low`) |
 | ARCH-REV-004 | Round 4, SR-006 | SR-004, SR-005, SR-006 | Pass | Pass | 9.95; 9.5 (category 10) | AR-007 resolved; AR-008 new (`Low`) |
+| ARCH-REV-005 | Round 5, SR-007 | SR-007 | Pass | Fail, `Design Impact` | 9.8; 8 (category 11) | AR-008 resolved; AR-009 new (`Medium`) |
 
 ## Revision Entries
 
@@ -104,3 +105,25 @@ None
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: RK-001; the merge with 100 new base commits
 - Note: not handed to implementation. The Solution Designer announced SR-007, which includes and replaces SR-006 (the user removes "Use previous version"). The next round reviews SR-007.
+
+### ARCH-REV-005 — `No previous version, for all agent runtimes`
+
+- Canonical design review report: [design-review-report.md](design-review-report.md)
+- Review round and trigger: round 5, SR-007 (user decision DEC-013), which includes SR-006
+- Triggering role, report path, and finding IDs: Solution Designer, [design-spec.md](design-spec.md); AR-008
+- Relevant solution revision IDs: `SR-007`
+- Prior authoritative decision: `Pass` (SR-006, not handed to implementation)
+- Current authoritative decision: `Fail`, `Design Impact`
+- What changed in the review result: the removal, the shorter state and the one start rule hold. The replaced copy keeps its folder at a server start but loses the private Node it runs on.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-008 | Open | Resolved | SR-007 | The guidance no longer asks for old-layout copies; the mapping names the tests that go, and no fixture keeps the old layout |
+
+- New or remaining finding IDs: AR-009 (`Medium`)
+- Material classification changes: none
+- Score change and the findings behind it: 9.95 to 9.8. Category 10 is back at 10; category 11 is 8 (AR-009)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: how often an agent starts before the start's reconcile is done was not timed on a node of this branch; RK-001
