@@ -1,0 +1,9 @@
+IMP-16 2026-12-21 341a694394 + working tree, macOS Node 22.23.1 in autobyteus-server-ts; changed-file focus
+node -e 'const ts=require("typescript"),cp=require("child_process"),path=require("path"),cwd=process.cwd();
+const cfg=ts.readConfigFile("tsconfig.tests.json",ts.sys.readFile);
+const opts=ts.parseJsonConfigFileContent(cfg.config,ts.sys,cwd).options;
+const files=cp.execSync("git ls-files -m -o --exclude-standard -- src tests").toString().trim().split("\n").filter(f=>f.endsWith(".ts")).map(f=>path.resolve(f));
+const p=ts.createProgram(files,opts); let n=0;
+for(const f of files){ const s=p.getSourceFile(f); if(!s){continue} const ds=[...p.getSyntacticDiagnostics(s),...p.getSemanticDiagnostics(s)]; if(ds.length){n+=ds.length;console.log(ts.formatDiagnostics(ds,{getCanonicalFileName:f=>f,getCurrentDirectory:()=>cwd,getNewLine:()=>"\n"}));}}
+console.log(files.length,"changed TS files;",n,"issues"); if(n)process.exit(1);'
+73 changed TS files; 0 issues

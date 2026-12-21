@@ -1,0 +1,51 @@
+IMP-21-copies Mon Dec 21 08:44:33 UTC 2026 f798f77f23 + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts services/runConfigEditing/__tests__/delegatedRunSaves.spec.ts utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.20-beta.5 test:nuxt <worktree>/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts services/runConfigEditing/__tests__/delegatedRunSaves.spec.ts utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts (14 tests) 28ms
+stderr | services/runConfigEditing/__tests__/delegatedRunSaves.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | services/runConfigEditing/__tests__/delegatedRunSaves.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/runConfigEditing/__tests__/delegatedRunSaves.spec.ts (5 tests) 8ms
+stderr | utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts (6 tests) 5ms
+
+ Test Files  3 passed (3)
+      Tests  25 passed (25)
+   Start at  09:44:37
+   Duration  11.50s (transform 4.50s, setup 9.89s, collect 379ms, tests 41ms, environment 474ms, prepare 293ms)
+
+exit=0
