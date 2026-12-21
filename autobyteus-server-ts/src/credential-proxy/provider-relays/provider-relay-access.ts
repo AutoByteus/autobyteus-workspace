@@ -37,7 +37,7 @@ const NATIVE_PROVIDER_RELAY: Readonly<Record<string, string>> = Object.freeze({
  * unrelayed node), through a relay with the relay credential kind its calls declare, or not at all (a relayed node
  * whose relay node offers no credential for it).
  */
-export type ProviderRelayRoute =
+type ProviderRelayRoute =
   | Readonly<{ kind: "direct" }>
   | Readonly<{ kind: "relay"; relayId: string; relayCredentialKind: RelayCredentialKind }>
   | Readonly<{ kind: "unavailable"; reason: string }>;
@@ -46,7 +46,7 @@ export type ProviderRelayRoute =
 export type ProviderRelayRunAccess = Readonly<{ baseUrl: string; pass: string; relayCredentialKind: RelayCredentialKind }>;
 
 /** A relayed runtime's sign-in state, decided by C1 alone. */
-export type RelayedRuntimeStatus = Readonly<{ state: "signedIn" }> | Readonly<{ state: "signedOut"; detail: string }>;
+type RelayedRuntimeStatus = Readonly<{ state: "signedIn" }> | Readonly<{ state: "signedOut"; detail: string }>;
 
 /** The vault holds no key for the relay: the run cannot start (its text names where to set the key). */
 export class ProviderRelayKeyMissingError extends Error {

@@ -1,0 +1,447 @@
+diff --git a/autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts b/autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts
+index c76733492f..4f0dfe3f0e 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts
+@@ -35,7 +35,7 @@ export type AgentOrgContainerPlan = Readonly<{
+ }>;
+
+ /** An Org address in a Team unit's own space (contract §3): the Team's address stripped (`/set/x` → `/x`). */
+-export const teamSpaceAddressOf = (teamAddress: AgentTeamAddress, orgAddress: AgentTeamAddress): AgentTeamAddress => {
++const teamSpaceAddressOf = (teamAddress: AgentTeamAddress, orgAddress: AgentTeamAddress): AgentTeamAddress => {
+   if (!isAgentTeamAddressAncestor(teamAddress, orgAddress)) throw new Error(`'${orgAddress}' is not inside the Team at '${teamAddress}'.`);
+   return createAgentTeamAddress(orgAddress.slice(teamAddress.length).split("/").filter(Boolean));
+ };
+@@ -48,7 +48,7 @@ const insideTeam = (teamAddress: string, address: string): boolean =>
+  * The Org-level rules among compiled Org rules: a rule wholly inside one mounted Team (its `from` and `to` both in that
+  * Team) is that Team's own rule and lives in its Team file; every other rule stays with the container (contract §2, §9).
+  */
+-export const orgLevelRules = (handoffs: readonly CollaborationHandoff[], teamAddresses: readonly string[]): CollaborationHandoff[] =>
++const orgLevelRules = (handoffs: readonly CollaborationHandoff[], teamAddresses: readonly string[]): CollaborationHandoff[] =>
+   handoffs.filter((handoff) => !teamAddresses.some((team) => insideTeam(team, handoff.from) && insideTeam(team, handoff.to)));
+
+ /**
+diff --git a/autobyteus-server-ts/src/agent-org-execution/container/agent-org-unit-runs.ts b/autobyteus-server-ts/src/agent-org-execution/container/agent-org-unit-runs.ts
+index 2bb9a426d2..759def52eb 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/container/agent-org-unit-runs.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/container/agent-org-unit-runs.ts
+@@ -9,7 +9,7 @@ import type { AgentOrgUnit } from "../domain/agent-org-container-file.js";
+ import type { PlannedAgentUnit, PlannedTeamUnit } from "./agent-org-container-plan.js";
+
+ /** What a unit is created with: its container back-link and, for an application's Org, the Org's binding (contract §11). */
+-export type UnitCreationContext = Readonly<{ containedIn: ContainedIn; applicationBinding: TeamRunApplicationBinding | null }>;
++type UnitCreationContext = Readonly<{ containedIn: ContainedIn; applicationBinding: TeamRunApplicationBinding | null }>;
+
+ /**
+  * The container's narrow port to its units' own run services (DS-001, DS-003): a unit is an ordinary Team or agent run,
+diff --git a/autobyteus-server-ts/src/agent-org-execution/container/org-container-directory.ts b/autobyteus-server-ts/src/agent-org-execution/container/org-container-directory.ts
+index 2a2aa1db39..04b3fbc385 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/container/org-container-directory.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/container/org-container-directory.ts
+@@ -23,7 +23,7 @@ import { TeamRunExecutionTreeStore } from "../../run-history/store/team-run-exec
+ import { AgentRunMetadataStore } from "../../run-history/store/agent-run-metadata-store.js";
+
+ /** The files the directory reads: the container's and each unit run's own. */
+-export type OrgContainerDirectoryFiles = Readonly<{
++type OrgContainerDirectoryFiles = Readonly<{
+   /** The stored container file (`null`: absent, or a released Org tree not yet converted). */
+   storedContainer(orgRunId: string): Promise<AgentOrgContainerFile | null>;
+   teamTree(teamRunId: string): Promise<TeamRunExecutionTreeFile | null>;
+diff --git a/autobyteus-server-ts/src/agent-org-execution/container/org-execution-tree-composition.ts b/autobyteus-server-ts/src/agent-org-execution/container/org-execution-tree-composition.ts
+index 709e7003c8..c0953a6f88 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/container/org-execution-tree-composition.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/container/org-execution-tree-composition.ts
+@@ -28,7 +28,7 @@ export const teamUnitMembersInOrg = (tree: TeamRunExecutionTreeFile, space: Cont
+   ]);
+
+ /** A direct Org agent as the Org view shows it: its unit run's own agent at its Org address. */
+-export const orgAgentNodeOf = (address: AgentTeamAddress, metadata: AgentRunMetadata): ConfiguredAgentExecutionNode => Object.freeze({
++const orgAgentNodeOf = (address: AgentTeamAddress, metadata: AgentRunMetadata): ConfiguredAgentExecutionNode => Object.freeze({
+   address, agentDefinitionId: metadata.agentDefinitionId, role: null, description: null, agentRunId: metadata.runId,
+   platformAgentRunId: metadata.platformAgentRunId ?? null,
+   launchConfiguration: Object.freeze({ runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier,
+diff --git a/autobyteus-server-ts/src/agent-org-execution/container/org-unit-views.ts b/autobyteus-server-ts/src/agent-org-execution/container/org-unit-views.ts
+index 77baed1be0..413d6300f7 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/container/org-unit-views.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/container/org-unit-views.ts
+@@ -12,7 +12,7 @@ import type { StandaloneAgentRunRoot } from "../../standalone-agent-run-root/dom
+ import type { AgentOrgUnit } from "../domain/agent-org-container-file.js";
+ import type { LiveUnitView, OrgUnitViews, UnitViewFrame } from "./org-view-composition.js";
+
+-export type OrgUnitViewSources = Readonly<{
++type OrgUnitViewSources = Readonly<{
+   /** A Team unit's root while it is managed (never restored here). */
+   teamRoot(teamRunId: string): RootTeamRun | null;
+   /** An agent unit's root while it is live (never restored here). */
+diff --git a/autobyteus-server-ts/src/agent-org-execution/container/org-view-composition.ts b/autobyteus-server-ts/src/agent-org-execution/container/org-view-composition.ts
+index 699c820f1e..8282056377 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/container/org-view-composition.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/container/org-view-composition.ts
+@@ -13,7 +13,7 @@ import { composeOrgExecutionTree, type OrgUnitFile } from "./org-execution-tree-
+ import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
+
+ /** One live agent's status, as its unit root reports it. */
+-export type UnitAgentStatus = Readonly<{ agentRunId: string; status: string; backgroundTasksRunning: number;
++type UnitAgentStatus = Readonly<{ agentRunId: string; status: string; backgroundTasksRunning: number;
+   /** The agent's latest turn failed and the failure is open (autobyteus-83). */
+   lastTurnFailed: boolean; trigger?: string | null;
+   errorMessage?: string | null }>;
+diff --git a/autobyteus-server-ts/src/agent-org-execution/domain/agent-org-container-file.ts b/autobyteus-server-ts/src/agent-org-execution/domain/agent-org-container-file.ts
+index 577b7b2903..4f519944a2 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/domain/agent-org-container-file.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/domain/agent-org-container-file.ts
+@@ -4,7 +4,7 @@ import type { AgentLaunchConfiguration } from "../../agent-team-execution/domain
+ import type { IsoTimestamp, TeamRunApplicationBinding } from "../../run-history/domain/run-execution-tree-shared-records.js";
+
+ /** What a unit of an Org is: a direct Org agent (an agent run) or a mounted Team (a Team run). */
+-export type AgentOrgUnitKind = "agent" | "agent_team";
++type AgentOrgUnitKind = "agent" | "agent_team";
+
+ /**
+  * One unit of an Org container (org-teams-follow-definition): its Org address, its kind, the run that is the unit
+diff --git a/autobyteus-server-ts/src/agent-org-execution/membership/org-membership-change.ts b/autobyteus-server-ts/src/agent-org-execution/membership/org-membership-change.ts
+index 19fb347ad3..2fb18ade94 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/membership/org-membership-change.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/membership/org-membership-change.ts
+@@ -12,7 +12,7 @@ import type { AgentOrgContainerPlan, PlannedOrgUnit } from "../container/agent-o
+ export type OrgDefinitionView = Readonly<{ orgDefinitionId: string; plan: AgentOrgContainerPlan }>;
+
+ /** What following the definition changes in one container, before any new unit run exists. */
+-export type OrgMembershipPlan = Readonly<{
++type OrgMembershipPlan = Readonly<{
+   /** Units the definition has that the container never had: each becomes a run of its own (Offline). */
+   toCreate: readonly PlannedOrgUnit[];
+   /** Former units back (same address, kind and definition): their runs are kept. */
+diff --git a/autobyteus-server-ts/src/agent-org-execution/membership/org-membership-planner.ts b/autobyteus-server-ts/src/agent-org-execution/membership/org-membership-planner.ts
+index 0954843e03..a9607bafbd 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/membership/org-membership-planner.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/membership/org-membership-planner.ts
+@@ -14,7 +14,7 @@ const NO_IDENTITIES = Object.freeze({
+ });
+
+ /** Whether an Org container follows its definition (contract §11: an application's Org does not, as its units do not). */
+-export const followsOrgDefinition = (file: AgentOrgContainerFile): boolean => file.applicationBinding === null;
++const followsOrgDefinition = (file: AgentOrgContainerFile): boolean => file.applicationBinding === null;
+
+ /**
+  * What an Org container's definition is now, for that container (REQ-009, design DS-006): the units its definition
+diff --git a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-execution-index.ts b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-execution-index.ts
+index 284a9d41c4..6df0a80445 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-execution-index.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-execution-index.ts
+@@ -44,7 +44,7 @@ export type AgentOrgIndexedTeamExecution = Readonly<{
+   source: ConfiguredTeamExecutionNode;
+ }>;
+ /** One message target: the receiving Agent run of an Agent address, or a Team's coordinator. */
+-export type AgentOrgMessagePlacement = CollaborationMessagePlacement;
++type AgentOrgMessagePlacement = CollaborationMessagePlacement;
+ /** Immutable fixed-depth lookup over one strict AgentOrg tree. */
+ export class AgentOrgExecutionIndex implements MessageRecipientIndexPort, MentionViewerIndexPort {
+   readonly root;
+diff --git a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts
+index 3bfa524166..7a47183cca 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts
+@@ -1,17 +1,6 @@
+-import type { RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
+ import { buildInRunPlacements, type CollaboratorRootPort } from "../../agent-collaboration/collaborators/collaborator-root-port.js";
+-import type { DelegationWork } from "../../model-routing/domain/model-routing-types.js";
+-import { type MentionViewer } from "../../agent-collaboration/collaborators/mention-viewer.js";
+-import type {
+-  CatalogTaskSource,
+-  CollaboratorAdmission,
+-  CollaboratorAdmissionResult,
+-  CollaboratorMention,
+-} from "../../agent-collaboration/collaborators/collaborator-admission.js";
+-import type { AvailableCollaborator } from "../../agent-collaboration/collaborators/collaborator-candidate-policy.js";
+ import type { AgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
+ import type { CatalogDefinitionRef } from "../../agent-collaboration/collaborators/catalog-address-map.js";
+-import { getCollaboratorAdmission } from "../../agent-collaboration/collaborators/collaborator-definition-catalog.js";
+ import type { AgentOrgRunExecutionTreeSnapshot } from "../domain/agent-org-run-execution-tree.js";
+
+ /** Catalog facts of one Org tree: the Org, its direct Agents, mounted Teams and their Agents are in the run. */
+@@ -38,40 +27,3 @@ export const agentOrgCollaboratorPortFor = (tree: AgentOrgRunExecutionTreeSnapsh
+     addressesInUse: async () => addresses,
+   });
+ };
+-
+-/**
+- * Org-root catalog questions. `@` only resolves the mentioned definitions' addresses and presence
+- * (nothing is added); delegation reads a catalog definition's source snapshot; discovery lists the
+- * eligible definitions. No collaborator is ever added.
+- */
+-export class AgentOrgRunCollaborators {
+-  constructor(private readonly options: Readonly<{
+-    admission?: CollaboratorAdmission;
+-    getTree(): AgentOrgRunExecutionTreeSnapshot;
+-  }>) {}
+-
+-  /** `@`: each mentioned definition's name, kind and address; adds nothing. */
+-  resolveMentions(definitions: readonly CollaboratorMention[], viewer: MentionViewer): Promise<CollaboratorAdmissionResult> {
+-    return this.admission.resolveMentions(this.port(), definitions, viewer);
+-  }
+-
+-  listAvailable(): Promise<readonly AvailableCollaborator[]> { return this.admission.policy.listEligible(this.port()); }
+-
+-  chooseOnSnapshot(input: Parameters<CollaboratorAdmission["chooseOnSnapshot"]>[0]) {
+-    return this.admission.chooseOnSnapshot(input);
+-  }
+-
+-  catalogChoiceTarget(address: string) {
+-    return this.admission.catalogChoiceTarget(this.port(), address);
+-  }
+-
+-  catalogTaskSource(input: Readonly<{ address: string; senderRunId: string; work: DelegationWork; choice: RuntimeChoice | null; workspaceRootPath: string | null }>): Promise<CatalogTaskSource | null> {
+-    return this.admission.catalogTaskSource(this.port(), input);
+-  }
+-
+-  private get admission(): CollaboratorAdmission { return this.options.admission ?? getCollaboratorAdmission(); }
+-
+-  port(): CollaboratorRootPort {
+-    return agentOrgCollaboratorPortFor(this.options.getTree());
+-  }
+-}
+diff --git a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-config-mutator.ts b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-config-mutator.ts
+index 64e86e5570..386c8cfc28 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-config-mutator.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-config-mutator.ts
+@@ -15,7 +15,7 @@ import type {
+   AgentOrgRunSelectionScopeKind,
+ } from "../domain/agent-org-run-config.js";
+
+-export type AgentOrgRunSelectionTarget = Readonly<{
++type AgentOrgRunSelectionTarget = Readonly<{
+   patch: AgentOrgRunSelectionPatch;
+   launchConfiguration: AgentLaunchConfiguration;
+   /** The member's pending switch before this save (a default scope has none). */
+diff --git a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts
+index b3492474cf..8d72d08c3a 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts
+@@ -24,7 +24,7 @@ import { ContainerConfigTrees } from "../container/container-config-trees.js";
+ /** A live Org: an Org container (org-teams-follow-definition): its units are runs of their own. */
+ export type LiveAgentOrg = LiveAgentOrgContainer;
+
+-export type AgentOrgRunManagerOptions = Readonly<{
++type AgentOrgRunManagerOptions = Readonly<{
+   modelSelectionValidator?: RunModelSelectionValidator;
+   workspaces?: Pick<WorkspaceManager, "ensureWorkspaceByRootPath">;
+   memoryDir: string;
+@@ -35,7 +35,7 @@ export type AgentOrgRunManagerOptions = Readonly<{
+   containers: AgentOrgContainers;
+ }>;
+
+-export type InactiveAgentOrgHistoryMutationResult<T> =
++type InactiveAgentOrgHistoryMutationResult<T> =
+   | Readonly<{ kind: "managed" }>
+   | Readonly<{ kind: "completed"; value: T }>;
+
+diff --git a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-planner.ts b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-planner.ts
+index c5a5f8eb7a..ae346fc696 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-planner.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-planner.ts
+@@ -15,7 +15,7 @@ export type ResolvedAgentOrgLaunchPlan = Readonly<{
+   launch: ReturnType<CollaborationLaunchConfigurationResolver["resolveOrg"]>;
+ }>;
+
+-export type AgentOrgRunIdentityAllocation = Readonly<{
++type AgentOrgRunIdentityAllocation = Readonly<{
+   allocateAgent(agentDefinitionId: string): Promise<string>;
+   allocateTeam(teamDefinitionName: string): string;
+   allocateOrg(orgDefinitionName: string): string;
+diff --git a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
+index 28d6030f2a..ad5d17feee 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
+@@ -27,7 +27,7 @@ import type { AgentOrgRunHistoryCatalogService } from "../../run-history/service
+ import { createRootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
+ import { getProjectTaskService, type ProjectTaskService } from "../../projects/services/project-task-service.js";
+
+-export type AgentOrgLaunchConfigurationInput = Readonly<{
++type AgentOrgLaunchConfigurationInput = Readonly<{
+   runtimeKind: RuntimeKind | string;
+   llmModelIdentifier: string;
+   llmConfig?: Readonly<Record<string, unknown>> | null;
+@@ -35,12 +35,12 @@ export type AgentOrgLaunchConfigurationInput = Readonly<{
+   workspaceRootPath?: string | null;
+ }>;
+
+-export type AgentOrgPlacementOverrideInput = Readonly<{
++type AgentOrgPlacementOverrideInput = Readonly<{
+   address: string;
+   configuration: Partial<AgentOrgLaunchConfigurationInput>;
+ }>;
+
+-export type CreateAgentOrgRunCommand = Readonly<{
++type CreateAgentOrgRunCommand = Readonly<{
+   agentOrgDefinitionId: string;
+   rootConfiguration: AgentOrgLaunchConfigurationInput;
+   teamOverrides?: readonly AgentOrgPlacementOverrideInput[] | null;
+diff --git a/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts b/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts
+index f2bd86c405..f8bab5ab52 100644
+--- a/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts
+@@ -11,7 +11,7 @@ type ConfiguredMcpAgentToolSourceResolverDeps = {
+   registry?: Pick<ToolRegistry, "getToolDefinition">;
+ };
+
+-export type ResolveConfiguredMcpAgentToolSourcesInput = {
++type ResolveConfiguredMcpAgentToolSourcesInput = {
+   requestedToolNames: Iterable<string>;
+ };
+
+diff --git a/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts b/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts
+index a75d6c5dbb..6c5eb6bdc7 100644
+--- a/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts
+@@ -6,7 +6,7 @@ export type ConfiguredMcpAgentToolSource = {
+   mcpServerId: string;
+ };
+
+-export type ConfiguredMcpAgentToolSourceDiagnosticCode =
++type ConfiguredMcpAgentToolSourceDiagnosticCode =
+   | "configured_mcp_tool_collision"
+   | "configured_mcp_tool_missing"
+   | "configured_mcp_tool_not_mcp_origin"
+diff --git a/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts b/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts
+index 3c0fb52bf9..a2f081cb64 100644
+--- a/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts
+@@ -10,10 +10,6 @@ import type { AgentToolMcpSession } from "../agent-tool-mcp-session.js";
+ import { normalizeConfiguredMcpToolResult } from "./configured-mcp-tool-result-normalizer.js";
+ import type { ConfiguredMcpAgentToolSource } from "./configured-mcp-agent-tool-source.js";
+
+-type ConfiguredMcpRegistryToolAdapterDeps = {
+-  registry?: Pick<ToolRegistry, "getToolDefinition" | "createTool">;
+-};
+-
+ export class ConfiguredMcpRegistryToolAdapter implements AgentToolMcpToolAdapter {
+   readonly definition: AgentToolMcpSupportedToolDefinition;
+
+@@ -65,5 +61,5 @@ export class ConfiguredMcpRegistryToolAdapter implements AgentToolMcpToolAdapter
+ const toolFailure = (message: string) =>
+   toAgentToolMcpToolResult({ content: [{ type: "text", text: message }], isError: true });
+
+-export const resolveExecutionAgentId =(session: AgentToolMcpSession): string =>
++const resolveExecutionAgentId = (session: AgentToolMcpSession): string =>
+   session.owner.collaborationIdentity?.agentRunId.trim() || session.owner.runId;
+diff --git a/autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts b/autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts
+index c26390238c..85429f9ef1 100644
+--- a/autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts
++++ b/autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts
+@@ -8,7 +8,7 @@ const logger = createServerLogger("credential-proxy.provider-relay-activity");
+  * C5: one relayed call (or refusal) as the relay node records it. Never a header value, a body, a key, a token or a
+  * pass; the path has no query.
+  */
+-export type ProviderRelayActivityRecord = Readonly<{
++type ProviderRelayActivityRecord = Readonly<{
+   at: string;
+   peerNodeId: string;
+   relayId: string;
+diff --git a/autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts b/autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts
+index 3c9dff39a7..726ee806d7 100644
+--- a/autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts
++++ b/autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts
+@@ -26,7 +26,7 @@ const logger = createServerLogger("credential-proxy.provider-relay-peer");
+ const AUTOBYTEUS_HEADER_PREFIX = "x-autobyteus-";
+
+ /** One relayed call as the node's peer route received it (C4): the gate already admitted the peer by its signature. */
+-export type RelayedCallRequest = Readonly<{
++type RelayedCallRequest = Readonly<{
+   peerNodeId: string;
+   relayId: string;
+   relayCredentialKind: string;
+@@ -38,7 +38,7 @@ export type RelayedCallRequest = Readonly<{
+ }>;
+
+ /** The handler's reply: always marked (`x-autobyteus-relay-reply`), so the relayed node tells it from its gate's. */
+-export type RelayedCallReply = Readonly<{
++type RelayedCallReply = Readonly<{
+   status: number;
+   headers: Readonly<Record<string, string>>;
+   body: Buffer | Readable | string | null;
+diff --git a/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts b/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts
+index 3879615a20..e704a1d26f 100644
+--- a/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts
++++ b/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts
+@@ -37,7 +37,7 @@ const NATIVE_PROVIDER_RELAY: Readonly<Record<string, string>> = Object.freeze({
+  * unrelayed node), through a relay with the relay credential kind its calls declare, or not at all (a relayed node
+  * whose relay node offers no credential for it).
+  */
+-export type ProviderRelayRoute =
++type ProviderRelayRoute =
+   | Readonly<{ kind: "direct" }>
+   | Readonly<{ kind: "relay"; relayId: string; relayCredentialKind: RelayCredentialKind }>
+   | Readonly<{ kind: "unavailable"; reason: string }>;
+@@ -46,7 +46,7 @@ export type ProviderRelayRoute =
+ export type ProviderRelayRunAccess = Readonly<{ baseUrl: string; pass: string; relayCredentialKind: RelayCredentialKind }>;
+
+ /** A relayed runtime's sign-in state, decided by C1 alone. */
+-export type RelayedRuntimeStatus = Readonly<{ state: "signedIn" }> | Readonly<{ state: "signedOut"; detail: string }>;
++type RelayedRuntimeStatus = Readonly<{ state: "signedIn" }> | Readonly<{ state: "signedOut"; detail: string }>;
+
+ /** The vault holds no key for the relay: the run cannot start (its text names where to set the key). */
+ export class ProviderRelayKeyMissingError extends Error {
+diff --git a/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts b/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts
+index a23e29d21f..f4c656a616 100644
+--- a/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts
++++ b/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts
+@@ -25,7 +25,7 @@ export type RelayedCallResult =
+ const refused = (refusal: ProviderRelayRefusal): RelayedCallResult => Object.freeze({ kind: "refused", refusal });
+
+ /** A runtime's call as the local relay route received it, already checked against its pass and the relay's paths. */
+-export type RelayedProviderCall = Readonly<{
++type RelayedProviderCall = Readonly<{
+   relayId: string;
+   relayCredentialKind: RelayCredentialKind;
+   method: string;
+diff --git a/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-refusals.ts b/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-refusals.ts
+index fc9159726e..7b900ea79f 100644
+--- a/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-refusals.ts
++++ b/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-refusals.ts
+@@ -2,7 +2,6 @@ import { providerRelayKeyMissingText } from "./provider-relays.js";
+
+ /** The relay node's own reply marking (C4): every reply its relay handler sends carries it. */
+ export const RELAY_REPLY_HEADER = "x-autobyteus-relay-reply";
+-export type RelayReplyMarker = "forwarded" | "refused";
+
+ /** Refusals of the local relay route and of the relay node's handler (C4), before any provider call. */
+ export type ProviderRelayRefusalCode =
+diff --git a/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts b/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts
+index 20cf9be152..2f749e487d 100644
+--- a/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts
++++ b/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts
+@@ -36,7 +36,7 @@ export type RelayedNodeSettings = Readonly<{
+   loginTokenRuntimes: ReadonlySet<LoginTokenRuntimeKind>;
+ }>;
+
+-export class ProviderRelaySettingsError extends Error {
++class ProviderRelaySettingsError extends Error {
+   constructor(message: string) {
+     super(`PROVIDER_RELAY_SETTINGS_INVALID: ${message}`);
+     this.name = "ProviderRelaySettingsError";
+diff --git a/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts b/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts
+index 561bc813c5..00e34f686b 100644
+--- a/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts
++++ b/autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts
+@@ -4,10 +4,10 @@ import type { DeliveryRoute } from "../delivery-definitions.js";
+ import type { RelayCredentialKind } from "./provider-relay-settings.js";
+
+ /** The stream protocols a relay reads usage and stop reason from. */
+-export type ProviderRelayStreamReaderKind = "anthropic-messages";
++type ProviderRelayStreamReaderKind = "anthropic-messages";
+
+ /** Where a relay node finds the credential of one route: its vault, or its own Codex or Grok login (C10). */
+-export type RelayCredentialSource =
++type RelayCredentialSource =
+   | Readonly<{ kind: "vault"; consumer: SecretConsumerIdentity }>
+   | Readonly<{ kind: "codexLogin" }>
+   | Readonly<{ kind: "grokLogin" }>;
+@@ -72,7 +72,7 @@ const apiKeyRoute = (
+ const OPENAI_COMPATIBLE_CHAT = [rule("POST", /^\/v1\/chat\/completions$/), rule("GET", /^\/v1\/models(\/[^/]+)?$/)];
+
+ /** Maps a provider's own origin to where a relay forwards (tests point every origin at a fake provider). */
+-export type ProviderOriginMap = (providerOrigin: string) => string;
++type ProviderOriginMap = (providerOrigin: string) => string;
+ const sameOrigin: ProviderOriginMap = (origin) => origin;
+
+ /**

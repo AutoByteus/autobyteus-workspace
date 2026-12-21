@@ -26,7 +26,7 @@ const logger = createServerLogger("credential-proxy.provider-relay-peer");
 const AUTOBYTEUS_HEADER_PREFIX = "x-autobyteus-";
 
 /** One relayed call as the node's peer route received it (C4): the gate already admitted the peer by its signature. */
-export type RelayedCallRequest = Readonly<{
+type RelayedCallRequest = Readonly<{
   peerNodeId: string;
   relayId: string;
   relayCredentialKind: string;
@@ -38,7 +38,7 @@ export type RelayedCallRequest = Readonly<{
 }>;
 
 /** The handler's reply: always marked (`x-autobyteus-relay-reply`), so the relayed node tells it from its gate's. */
-export type RelayedCallReply = Readonly<{
+type RelayedCallReply = Readonly<{
   status: number;
   headers: Readonly<Record<string, string>>;
   body: Buffer | Readable | string | null;

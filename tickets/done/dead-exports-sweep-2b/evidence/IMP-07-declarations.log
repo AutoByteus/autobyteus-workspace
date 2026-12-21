@@ -1,0 +1,8 @@
+# IMP-07 | ff1d4e7a52 | 2026-12-21T02:45:23Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.build.json --declaration --emitDeclarationOnly --outDir /tmp/imp-145-2jxLahOk/declarations --pretty false
+# iso: env -i scratch HOME=/tmp/imp-145-2jxLahOk/home TMPDIR=/tmp/imp-145-2jxLahOk/temp private loopback only, Corepack offline
+# exit 0
+All 25 declarations emitted. None of the 34 removed names exported in these .d.ts files. Kept:
+export declare const agentOrgCollaboratorPortFor: (tree: AgentOrgRunExecutionTreeSnapshot) => CollaboratorRootPort;
+export declare const parseRelayedNodeSettings: (read: (key: string) => string | undefined) => RelayedNodeSettings | null;
+export declare const createProviderRelayTable: (origin?: ProviderOriginMap) => readonly ProviderRelay[];

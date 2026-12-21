@@ -23,7 +23,7 @@ import { TeamRunExecutionTreeStore } from "../../run-history/store/team-run-exec
 import { AgentRunMetadataStore } from "../../run-history/store/agent-run-metadata-store.js";
 
 /** The files the directory reads: the container's and each unit run's own. */
-export type OrgContainerDirectoryFiles = Readonly<{
+type OrgContainerDirectoryFiles = Readonly<{
   /** The stored container file (`null`: absent, or a released Org tree not yet converted). */
   storedContainer(orgRunId: string): Promise<AgentOrgContainerFile | null>;
   teamTree(teamRunId: string): Promise<TeamRunExecutionTreeFile | null>;

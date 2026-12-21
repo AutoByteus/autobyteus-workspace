@@ -4,7 +4,7 @@ import type { AgentLaunchConfiguration } from "../../agent-team-execution/domain
 import type { IsoTimestamp, TeamRunApplicationBinding } from "../../run-history/domain/run-execution-tree-shared-records.js";
 
 /** What a unit of an Org is: a direct Org agent (an agent run) or a mounted Team (a Team run). */
-export type AgentOrgUnitKind = "agent" | "agent_team";
+type AgentOrgUnitKind = "agent" | "agent_team";
 
 /**
  * One unit of an Org container (org-teams-follow-definition): its Org address, its kind, the run that is the unit

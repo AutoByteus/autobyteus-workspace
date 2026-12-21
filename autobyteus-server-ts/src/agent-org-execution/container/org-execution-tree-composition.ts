@@ -28,7 +28,7 @@ export const teamUnitMembersInOrg = (tree: TeamRunExecutionTreeFile, space: Cont
   ]);
 
 /** A direct Org agent as the Org view shows it: its unit run's own agent at its Org address. */
-export const orgAgentNodeOf = (address: AgentTeamAddress, metadata: AgentRunMetadata): ConfiguredAgentExecutionNode => Object.freeze({
+const orgAgentNodeOf = (address: AgentTeamAddress, metadata: AgentRunMetadata): ConfiguredAgentExecutionNode => Object.freeze({
   address, agentDefinitionId: metadata.agentDefinitionId, role: null, description: null, agentRunId: metadata.runId,
   platformAgentRunId: metadata.platformAgentRunId ?? null,
   launchConfiguration: Object.freeze({ runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier,

@@ -36,7 +36,7 @@ export type RelayedNodeSettings = Readonly<{
   loginTokenRuntimes: ReadonlySet<LoginTokenRuntimeKind>;
 }>;
 
-export class ProviderRelaySettingsError extends Error {
+class ProviderRelaySettingsError extends Error {
   constructor(message: string) {
     super(`PROVIDER_RELAY_SETTINGS_INVALID: ${message}`);
     this.name = "ProviderRelaySettingsError";

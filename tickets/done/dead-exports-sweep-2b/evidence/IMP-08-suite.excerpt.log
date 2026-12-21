@@ -1,0 +1,48 @@
+# IMP-08 | ff1d4e7a52 | 2026-12-21T02:45:49Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-attribution-transition-classification.test.ts tests/app-data-migrations/agent-org-history-first-message-summary-v1/agent-org-history-first-message-summary-v1-app-data-migration.test.ts tests/e2e/runtime/deepseek-runtime/deepseek-harness-live.e2e.test.ts tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts tests/integration/agent-org-execution/org-container-stored.integration.test.ts tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts tests/integration/credential-proxy/provider-relay.integration.test.ts tests/integration/credential-proxy/provider-relay-peer.integration.test.ts tests/unit/agent-collaboration/delegation/collaboration-tree-own-step.test.ts tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts tests/unit/agent-org-execution/agent-org-inspection-child-statuses.test.ts tests/unit/agent-org-execution/agent-org-run-config-options.test.ts tests/unit/agent-org-execution/agent-org-run-config-wire.test.ts tests/unit/agent-org-execution/agent-org-run-manager-model-selection-save.test.ts tests/unit/agent-org-execution/agent-org-run-service-history-order.test.ts tests/unit/agent-org-execution/agent-org-run-service-model-selection.test.ts tests/unit/agent-org-execution/container/agent-org-container-lifecycle.test.ts tests/unit/agent-org-execution/container/agent-org-unit-runs.test.ts tests/unit/agent-org-execution/container/org-container-messaging.test.ts tests/unit/agent-org-execution/container/org-container-storage-contract.test.ts tests/unit/agent-org-execution/container/org-delegated-run-messaging.test.ts tests/unit/agent-org-execution/container/org-view-composition.test.ts tests/unit/agent-org-execution/membership/org-follows-definition.test.ts tests/unit/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.test.ts tests/unit/api/graphql/collaboration/collaboration-participant-messages.test.ts tests/unit/api/graphql/types/orgs/agent-org-run-config.test.ts tests/unit/credential-proxy/provider-relays.test.ts tests/unit/credential-proxy/relayed-launch-shapes.test.ts tests/unit/projects/ad-hoc-tasks.test.ts tests/unit/run-history/services/agent-org-run-history-catalog-service.test.ts tests/unit/run-history/services/run-delete-episodic-catalog.test.ts tests/unit/services/node-access/server-setting-secret-names.test.ts tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts --maxWorkers=2 --no-watch --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-145-2jxLahOk/home TMPDIR=/tmp/imp-145-2jxLahOk/temp private loopback only, Corepack offline
+# Excerpt, full log: /tmp/imp-145-2jxLahOk/IMP-08.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-2b/autobyteus-server-ts
+# Per-file counts from verbose output: pass / skip / fail
+  4   0   0  tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-attribution-transition-classification.test.ts
+ 14   0   0  tests/app-data-migrations/agent-org-history-first-message-summary-v1/agent-org-history-first-message-summary-v1-app-data-migration.test.ts
+  0   5   0  tests/e2e/runtime/deepseek-runtime/deepseek-harness-live.e2e.test.ts
+  0   6   0  tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts
+  0  50   0  tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+  9   0   0  tests/integration/agent-org-execution/org-container-stored.integration.test.ts
+ 17   0   0  tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts
+ 13   0   0  tests/integration/credential-proxy/provider-relay-peer.integration.test.ts
+  5   0   0  tests/integration/credential-proxy/provider-relay.integration.test.ts
+  2   0   0  tests/unit/agent-collaboration/delegation/collaboration-tree-own-step.test.ts
+  4   0   0  tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts
+  9   0   0  tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts
+  5   0   0  tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts
+  2   0   0  tests/unit/agent-org-execution/agent-org-inspection-child-statuses.test.ts
+  1   0   0  tests/unit/agent-org-execution/agent-org-run-config-options.test.ts
+  4   0   0  tests/unit/agent-org-execution/agent-org-run-config-wire.test.ts
+  3   0   0  tests/unit/agent-org-execution/agent-org-run-manager-model-selection-save.test.ts
+  2   0   0  tests/unit/agent-org-execution/agent-org-run-service-history-order.test.ts
+ 12   0   0  tests/unit/agent-org-execution/agent-org-run-service-model-selection.test.ts
+  4   0   0  tests/unit/agent-org-execution/container/agent-org-container-lifecycle.test.ts
+  3   0   0  tests/unit/agent-org-execution/container/agent-org-unit-runs.test.ts
+ 13   0   0  tests/unit/agent-org-execution/container/org-container-messaging.test.ts
+  6   0   0  tests/unit/agent-org-execution/container/org-container-storage-contract.test.ts
+  8   0   0  tests/unit/agent-org-execution/container/org-delegated-run-messaging.test.ts
+  7   0   0  tests/unit/agent-org-execution/container/org-view-composition.test.ts
+ 18   0   0  tests/unit/agent-org-execution/membership/org-follows-definition.test.ts
+  6   0   0  tests/unit/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.test.ts
+ 14   0   0  tests/unit/api/graphql/collaboration/collaboration-participant-messages.test.ts
+  5   0   0  tests/unit/api/graphql/types/orgs/agent-org-run-config.test.ts
+ 17   0   0  tests/unit/credential-proxy/provider-relays.test.ts
+ 13   0   0  tests/unit/credential-proxy/relayed-launch-shapes.test.ts
+ 13   0   0  tests/unit/projects/ad-hoc-tasks.test.ts
+  8   0   0  tests/unit/run-history/services/agent-org-run-history-catalog-service.test.ts
+  3   0   0  tests/unit/run-history/services/run-delete-episodic-catalog.test.ts
+ 18   0   0  tests/unit/services/node-access/server-setting-secret-names.test.ts
+  2   0   0  tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts
+ Test Files  33 passed | 3 skipped (36)
+      Tests  264 passed | 61 skipped (325)
+   Start at  02:45:50
+   Duration  62.81s (transform 12.34s, setup 2.00s, import 50.47s, tests 3.19s, environment 2ms)
+
+# exit 0
