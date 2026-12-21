@@ -175,6 +175,16 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
     expect(states.pid("codex", "update")).toBeNull();
     expect(states.pid("claude", "update")).toBeNull();
     expect(appServerRequests()).toEqual([]);
+    // #498: Settings opened after a background tick. The identity still needs
+    // reading, but there is no check in flight to disable Check again.
+    await until(async () => !(await runtimeRow(CODEX)).checkInProgress, "background check complete");
+    expect((await runtimeRow(CODEX)).accounts).toMatchObject([{ own: true, state: "CHECKING", email: null }]);
+    expect(await gql("mutation { checkAgentRuntimes }")).toEqual({ checkAgentRuntimes: true });
+    await until(async () => {
+      const current = await runtimeRow(CODEX);
+      return !current.checkInProgress && current.accounts[0]?.state === "SIGNED_IN";
+    }, "Settings read the sign-in");
+    expect((await runtimeRow(CODEX)).accounts[0]?.email).toBe("codex-own@example.invalid");
     evidence.api20 = { rows };
   }, 120_000);
 

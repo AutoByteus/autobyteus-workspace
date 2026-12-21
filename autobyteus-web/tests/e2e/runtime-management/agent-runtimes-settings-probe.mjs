@@ -15,6 +15,7 @@
 // Prerequisite: a current server build (`pnpm -C autobyteus-server-ts build`, or drop --skip-server-build).
 // Usage: node tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs [--skip-server-build] [--output-dir=...]
 //        [--browser-executable=...] [--timeout-ms=30000]
+import { accountFailureCase } from './account-failure-cases.mjs';
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import net from 'node:net';
@@ -695,6 +696,9 @@ try {
     await shot('ARP-498-restarted');
   });
 
+  await kase('ARP-card', 'Same email, two workspaces: limit, Switch, Continue, second reset and removal',
+    () => accountFailureCase({ page, node, fakes, frontendUrl, gql, accounts, prompt, complete, open, waitFor, assert, shot }));
+
   await kase('ARP-10', 'Only Settings and the private file carry emails; no terminal marker outside xterm (AC-011)', async () => {
     const secrets = [...await fakes.secrets(), ...await desktopFakes.secrets()];
     assert(secrets.includes('FAKE-SECRET-pty-prompt') && secrets.includes('codex-own@example.invalid'), 'markers actually emitted');
@@ -713,6 +717,7 @@ try {
       try {
         const response = JSON.parse(body);
         for (const row of response.data?.agentRuntimes ?? []) for (const account of row.accounts) delete account.email;
+        for (const identity of response.data?.agentRuntimeAccountIdentities ?? []) delete identity.email;
         return JSON.stringify(response);
       } catch { return body; }
     });
