@@ -37,6 +37,7 @@ export function handleTurnFailed(payload: TurnFailedPayload, context: AgentConte
     existing.errorKind = payload.error_kind;
     existing.runtimeKind = payload.runtime_kind;
     existing.accountLabel = payload.account_label;
+    existing.accountId = payload.account_id;
     existing.keyProblem = payload.key_problem;
     existing.llmModelIdentifier = payload.llm_model_identifier;
   } else {
@@ -47,6 +48,7 @@ export function handleTurnFailed(payload: TurnFailedPayload, context: AgentConte
     aiMessage.segments.push({
       type: 'turn_failure', turnId: payload.turn_id, code: payload.code, message: payload.message, errorKind: payload.error_kind,
       accountLabel: payload.account_label,
+      accountId: payload.account_id,
       keyProblem: payload.key_problem,
       runtimeKind: payload.runtime_kind, llmModelIdentifier: payload.llm_model_identifier, pending: null, refusal: null, continued: false,
     });

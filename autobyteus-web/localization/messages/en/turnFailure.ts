@@ -6,6 +6,7 @@ const turnFailureMessages = {
   // The card (REQ-003)
   'turnFailure.title.usageLimit': '{{runtime}} usage limit reached',
   'turnFailure.title.other': 'An Error Occurred',
+  'turnFailure.account': 'Account “{{label}}”',
   'turnFailure.resets': 'Resets at {{time}}',
   'turnFailure.guidance.usageLimit': 'Switch the model, or continue after the reset.',
   'turnFailure.guidance.usageLimitLater': 'Switch the model, or continue later.',

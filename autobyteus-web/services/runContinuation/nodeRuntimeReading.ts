@@ -9,11 +9,14 @@ import type { AvailableAgentRuntimesReport, AvailableModel } from '~/types/avail
  * A reset time is never stored with the failure (DEC-010), so the card reads it here.
  */
 const FRESH_MS = 30_000;
+const JUST_READ_MS = 2_000;
+let generation = 0;
+let retriedBinding: number | null = null;
 
 let current: { report: AvailableAgentRuntimesReport; at: number; binding: number } | null = null;
 let inFlight: { promise: Promise<AvailableAgentRuntimesReport | null>; binding: number } | null = null;
 
-const fetchReading = async (binding: number): Promise<AvailableAgentRuntimesReport | null> => {
+const fetchReading = async (binding: number, version: number): Promise<AvailableAgentRuntimesReport | null> => {
   const node = useWindowNodeContextStore();
   try {
     if (!await node.waitForBoundBackendReady()) return null;
@@ -22,7 +25,8 @@ const fetchReading = async (binding: number): Promise<AvailableAgentRuntimesRepo
     });
     if (errors?.length) return null;
     const report = data.availableAgentRuntimes as AvailableAgentRuntimesReport;
-    if (node.bindingRevision === binding) current = { report, at: Date.now(), binding };
+    if (version !== generation || node.bindingRevision !== binding) return null;
+    current = { report, at: Date.now(), binding };
     return report;
   } catch (error) {
     console.warn(`The node's runtimes could not be read: ${error instanceof Error ? error.message : String(error)}`);
@@ -31,11 +35,16 @@ const fetchReading = async (binding: number): Promise<AvailableAgentRuntimesRepo
 };
 
 /** The node's runtimes now, or null when the node could not answer; never rejects. `force` skips the cached reading. */
-export const readNodeRuntimes = (options: Readonly<{ force?: boolean }> = {}): Promise<AvailableAgentRuntimesReport | null> => {
+export const readNodeRuntimes = (options: Readonly<{ force?: boolean; retryMismatch?: boolean }> = {}): Promise<AvailableAgentRuntimesReport | null> => {
   const binding = useWindowNodeContextStore().bindingRevision;
-  if (!options.force && current && current.binding === binding && Date.now() - current.at < FRESH_MS) return Promise.resolve(current.report);
   if (inFlight && inFlight.binding === binding) return inFlight.promise;
-  const promise = fetchReading(binding).finally(() => { if (inFlight?.promise === promise) inFlight = null; });
+  if (!options.force && current?.binding === binding && Date.now() - current.at < FRESH_MS) {
+    // All mismatched cards in this window share one retry, even if mounted while scrolling.
+    if (!options.retryMismatch || retriedBinding === binding || Date.now() - current.at < JUST_READ_MS)
+      return Promise.resolve(current.report);
+  }
+  if (options.retryMismatch) retriedBinding = binding;
+  const promise = fetchReading(binding, generation).finally(() => { if (inFlight?.promise === promise) inFlight = null; });
   inFlight = { promise, binding };
   return promise;
 };
@@ -46,16 +55,17 @@ const modelsOf = (entry: AvailableAgentRuntimesReport['agentRuntimes'][number]):
   return lists.flatMap((models) => typeof models === 'string' ? [] : models);
 };
 
-/** When the model's block ends (ISO-8601), or null when the node's reading does not know it. */
-export const resetOf = (report: AvailableAgentRuntimesReport | null, runtimeKind: string, llmModelIdentifier: string): string | null => {
+/** ISO deadline, null if unknown, undefined if a card needs a different account's reading. */
+export const resetOf = (report: AvailableAgentRuntimesReport | null, runtimeKind: string, llmModelIdentifier: string, accountId = "default"): string | null | undefined => {
   if (!report) return null;
   for (const entry of report.agentRuntimes) {
     if (entry.runtime !== runtimeKind) continue;
+    if ('accountId' in entry && entry.accountId && entry.accountId !== accountId) return undefined;
     const blocked = modelsOf(entry).find((model) => model.id === llmModelIdentifier)?.blocked;
     if (blocked?.until) return blocked.until;
   }
   return null;
 };
 
-/** Forgets the cached reading (a test, or a node switch that did not change the binding). */
-export const forgetNodeRuntimeReading = (): void => { current = null; inFlight = null; };
+/** A successful Use also invalidates a request still running on the previous account. */
+export const forgetNodeRuntimeReading = (): void => { generation++; current = null; inFlight = null; retriedBinding = null; };

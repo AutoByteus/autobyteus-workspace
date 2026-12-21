@@ -17,7 +17,7 @@
       </div>
       <div class="ml-3 min-w-0 flex-1">
         <p :id="titleId" class="font-bold text-red-900 dark:text-red-200" data-testid="turn-failure-title">{{ title }}</p>
-        <p v-if="resetText" class="mt-0.5 text-sm" data-testid="turn-failure-reset">{{ resetText }}</p>
+        <p v-if="accountText || resetText" class="mt-0.5 break-words text-sm" data-testid="turn-failure-reset">{{ [accountText, resetText].filter(Boolean).join(' · ') }}</p>
         <p v-if="keyFacts" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
         <p v-else-if="!isUsageLimit" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
         <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
@@ -119,8 +119,15 @@ const isUsageLimit = computed(() => props.segment.errorKind === 'usage_limit');
 const resetAt = ref<string | null>(null);
 onMounted(async () => {
   if (!isUsageLimit.value) return;
-  resetAt.value = resetOf(await readNodeRuntimes(), props.segment.runtimeKind, props.segment.llmModelIdentifier);
+  const { runtimeKind, llmModelIdentifier, accountId } = props.segment;
+  const match = (reading: Awaited<ReturnType<typeof readNodeRuntimes>>) =>
+    resetOf(reading, runtimeKind, llmModelIdentifier, accountId);
+  const first = match(await readNodeRuntimes());
+  resetAt.value = first === undefined ? match(await readNodeRuntimes({ retryMismatch: true })) ?? null : first;
 });
+const accountText = computed(() => isUsageLimit.value && props.segment.accountLabel
+  ? t('turnFailure.account', { label: props.segment.accountLabel === 'Default'
+    ? t('settings.agentRuntimes.accounts.defaultLabel') : props.segment.accountLabel }) : '');
 const resetText = computed(() => isUsageLimit.value && resetAt.value
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
   : '');

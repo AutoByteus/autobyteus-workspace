@@ -18,7 +18,11 @@ export const AgentRuntimes = gql`
       }
       previousVersion
       skippedVersion { version reason }
-      account { state }
+      supportsAccounts
+      accounts {
+        id label active state signInCommand
+        usage { state limits { name remainingPercent resetsAt } }
+      }
       auth {
         setting choice providerName keyLabel
         keyProblem { problem keyring label vaultName vaultAddress }
@@ -26,7 +30,7 @@ export const AgentRuntimes = gql`
       signInRoute
       installInstructionsUrl
       runningAgentCount
-      operation { kind state command step fromVersion toVersion error }
+      operation { kind accountId state command step fromVersion toVersion error }
       checkedAt
     }
     agentRuntimeSignInBrowserAvailable

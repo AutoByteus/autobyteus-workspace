@@ -369,3 +369,23 @@ it('keeps the highest revision on the open card despite a late snapshot and remo
   expect(wrapper.text()).not.toContain('Router suggests');
   wrapper.unmount();
 });
+
+describe('account-aware failure card', () => {
+  const report = (accountId: string) => ({ ...REPORT, agentRuntimes: [{ ...REPORT.agentRuntimes[0], accountId }] });
+  it('does not show Work’s reset for a Default failure after Use', async () => {
+    reading.mockResolvedValue(report('work'));
+    const wrapper = mountCard(segment({ accountLabel: 'Default', accountId: 'default' }));
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-reset"]').text()).toBe('Account “Default”');
+    expect(wrapper.get('[data-testid="turn-failure-guidance"]').text()).toContain('continue later');
+    expect(reading).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries once for a Work failure after a cached Default reading, never displaying its id', async () => {
+    reading.mockResolvedValueOnce(report('default')).mockResolvedValue(report('work-uuid'));
+    const wrapper = mountCard(segment({ accountLabel: 'Work', accountId: 'work-uuid' }));
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-reset"]').text()).toMatch(/^Account “Work” · Resets at /);
+    expect(wrapper.text()).not.toContain('work-uuid');
+  });
+});

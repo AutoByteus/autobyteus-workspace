@@ -142,6 +142,7 @@ export interface TurnFailedPayload extends ServerTimed {
   runtime_kind: string;
   llm_model_identifier: string;
   account_label?: string;
+  account_id?: string;
 }
 
 /** The answer to this client's `CONTINUE_TURN` (autobyteus-83); `reason` only for a refused switch. */

@@ -129,6 +129,7 @@ export interface TurnKeyProblem {
 
 export interface TurnFailureSegment {
   accountLabel?: string;
+  accountId?: string;
   keyProblem?: TurnKeyProblem;
   switchProposal?: import('~/types/modelRouting').SwitchProposalReading;
   type: 'turn_failure';

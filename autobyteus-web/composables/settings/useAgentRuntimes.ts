@@ -1,3 +1,4 @@
+import { forgetNodeRuntimeReading } from '~/services/runContinuation/nodeRuntimeReading'
 import { onScopeDispose, ref, shallowRef, watch } from 'vue'
 import type { DocumentNode } from 'graphql'
 import { getApolloClient } from '~/utils/apolloClient'
@@ -5,6 +6,7 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { AgentRuntimes } from '~/graphql/queries/agentRuntimesQueries'
 import {
   CancelAgentRuntimeSignIn, CheckAgentRuntimes, StartAgentRuntimeSignIn, SwitchAgentRuntimeChannel, UpdateAgentRuntime, UseAgentRuntimePreviousVersion,
+  AddAgentRuntimeAccount, UseAgentRuntimeAccount, RenameAgentRuntimeAccount, RemoveAgentRuntimeAccount,
 } from '~/graphql/mutations/agentRuntimesMutations'
 import type { AgentRuntime, AgentRuntimeInstallMode } from '~/types/agentRuntimes'
 
@@ -29,7 +31,7 @@ export type AgentRuntimeAnnouncement =
 type GraphqlErrorLike = { message?: string }
 
 export const isRowChecking = (runtime: AgentRuntime) =>
-  runtime.updates.state === 'CHECKING' || runtime.account.state === 'CHECKING'
+  runtime.updates.state === 'CHECKING' || runtime.accounts.some(a => a.state === 'CHECKING')
 
 const isBusy = (runtimes: AgentRuntime[]) =>
   runtimes.some((runtime) => isRowChecking(runtime) || runtime.operation?.state === 'RUNNING')
@@ -63,7 +65,7 @@ const announcementsBetween = (before: AgentRuntime[], after: AgentRuntime[]): Ag
         done.push({ kind, runtimeKind: runtime.runtimeKind })
       }
     }
-    if (was.operation.kind === 'SIGN_IN' && !runtime.operation && runtime.account.state === 'SIGNED_IN') {
+    if (was.operation.kind === 'SIGN_IN' && !runtime.operation && runtime.accounts.some(a => a.id === was.operation?.accountId && a.state === 'SIGNED_IN')) {
       done.push({ kind: 'signedIn', runtimeKind: runtime.runtimeKind })
     }
   }
@@ -168,6 +170,27 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     return ok
   }
 
+  const accountAction = async (mutation: DocumentNode, variables: Record<string, string>) => {
+    const revision = node.bindingRevision
+    try {
+      const { data, errors } = await getApolloClient().mutate({ mutation, variables })
+      const result = Object.values(data ?? {})[0] as { code: string | null } | undefined
+      if (errors?.length || !result || revision !== node.bindingRevision) return 'ACCOUNT_ACTION_FAILED'
+      if (!result.code && mutation === UseAgentRuntimeAccount) forgetNodeRuntimeReading()
+      await refresh()
+      return result.code
+    } catch { return 'ACCOUNT_ACTION_FAILED' }
+  }
+  const accountActions = {
+    add: (runtimeKind: string, label: string) => accountAction(AddAgentRuntimeAccount, { runtimeKind, label }),
+    rename: (runtimeKind: string, accountId: string, label: string) => accountAction(RenameAgentRuntimeAccount, { runtimeKind, accountId, label }),
+    use: (runtimeKind: string, accountId: string) => accountAction(UseAgentRuntimeAccount, { runtimeKind, accountId }),
+    remove: (runtimeKind: string, accountId: string) => accountAction(RemoveAgentRuntimeAccount, { runtimeKind, accountId }),
+    signIn: (runtimeKind: string, accountId: string) => accountAction(StartAgentRuntimeSignIn, { runtimeKind, accountId }),
+    cancel: (runtimeKind: string, accountId: string) => accountAction(CancelAgentRuntimeSignIn, { runtimeKind, accountId }),
+    check,
+  }
+
   // Another node bound to this window: start over with its runtimes.
   watch(() => node.bindingRevision, () => {
     runtimes.value = null
@@ -192,7 +215,10 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     update: (runtimeKind: string) => act(UpdateAgentRuntime, runtimeKind),
     switchChannel: (runtimeKind: string) => act(SwitchAgentRuntimeChannel, runtimeKind),
     usePrevious: (runtimeKind: string) => act(UseAgentRuntimePreviousVersion, runtimeKind),
-    signIn: (runtimeKind: string) => act(StartAgentRuntimeSignIn, runtimeKind),
-    cancelSignIn: (runtimeKind: string) => act(CancelAgentRuntimeSignIn, runtimeKind),
+    accountActions,
+    signIn: async (runtimeKind: string) => (await accountActions.signIn(runtimeKind, 'default')) === null,
+    cancelSignIn: async (runtimeKind: string) => (await accountActions.cancel(runtimeKind, 'default')) === null,
   }
 }
+
+export type RuntimeAccountActions = ReturnType<typeof useAgentRuntimes>['accountActions']

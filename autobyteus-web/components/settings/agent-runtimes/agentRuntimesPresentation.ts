@@ -59,4 +59,4 @@ export const isBlockedByAgents = (runtime: AgentRuntime) =>
 
 /** Sign in is offered for a signed-out runtime whose own login runs in the browser (Codex, Grok). */
 export const offersSignIn = (runtime: AgentRuntime) =>
-  runtime.installed && runtime.signInRoute === 'BROWSER' && runtime.account.state === 'SIGNED_OUT'
+  runtime.installed && runtime.signInRoute === 'BROWSER' && runtime.accounts.some(a => a.active && a.state === 'SIGNED_OUT')

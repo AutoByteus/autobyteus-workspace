@@ -64,7 +64,7 @@
             :key="runtime.runtimeKind"
             :runtime="runtime"
             :deep-seek-key="deepSeekKey"
-            @auth-changed="state.refresh()"
+            @auth-changed="state.check()"
             :node-access="nodeAccess"
             :install-mode="installMode"
             @update="state.update(runtime.runtimeKind)"
@@ -72,6 +72,8 @@
             @use-previous="state.usePrevious(runtime.runtimeKind)"
             @sign-in="state.signIn(runtime.runtimeKind)"
             @cancel-sign-in="state.cancelSignIn(runtime.runtimeKind)"
+            :account-actions="state.accountActions"
+            @announce="(text) => { accountAnnouncement = text }"
           />
         </ul>
       </div>
@@ -156,7 +158,9 @@ const announcementText = (item: AgentRuntimeAnnouncement): string => {
     case 'signedIn': return t('settings.agentRuntimes.announce.signedIn', { name: agentRuntimeName(item.runtimeKind) })
   }
 }
-const announcement = computed(() => state.announcements.value.map(announcementText).join(' '))
+/** What an account action did, for the polite live region. */
+const accountAnnouncement = ref('')
+const announcement = computed(() => [...state.announcements.value.map(announcementText), accountAnnouncement.value].filter(Boolean).join(' '))
 
 // Opening the page checks every runtime on the node, each on its own.
 onMounted(() => {

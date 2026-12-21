@@ -28,16 +28,38 @@ export const UseAgentRuntimePreviousVersion = gql`
   }
 `
 
-/** Starts the runtime's own browser sign-in (Codex, Grok). */
-export const StartAgentRuntimeSignIn = gql`
-  mutation StartAgentRuntimeSignIn($runtimeKind: String!) {
-    startAgentRuntimeSignIn(runtimeKind: $runtimeKind)
+export const AddAgentRuntimeAccount = gql`
+  mutation AddAgentRuntimeAccount($runtimeKind: String!, $label: String!) {
+    addAgentRuntimeAccount(runtimeKind: $runtimeKind, label: $label) { code accountId }
   }
 `
 
-/** Stops a running sign-in. */
+export const RenameAgentRuntimeAccount = gql`
+  mutation RenameAgentRuntimeAccount($runtimeKind: String!, $accountId: String!, $label: String!) {
+    renameAgentRuntimeAccount(runtimeKind: $runtimeKind, accountId: $accountId, label: $label) { code accountId }
+  }
+`
+
+export const UseAgentRuntimeAccount = gql`
+  mutation UseAgentRuntimeAccount($runtimeKind: String!, $accountId: String!) {
+    useAgentRuntimeAccount(runtimeKind: $runtimeKind, accountId: $accountId) { code accountId }
+  }
+`
+
+export const RemoveAgentRuntimeAccount = gql`
+  mutation RemoveAgentRuntimeAccount($runtimeKind: String!, $accountId: String!) {
+    removeAgentRuntimeAccount(runtimeKind: $runtimeKind, accountId: $accountId) { code accountId }
+  }
+`
+
+export const StartAgentRuntimeSignIn = gql`
+  mutation StartAgentRuntimeSignIn($runtimeKind: String!, $accountId: String!) {
+    startAgentRuntimeSignIn(runtimeKind: $runtimeKind, accountId: $accountId) { code accountId }
+  }
+`
+
 export const CancelAgentRuntimeSignIn = gql`
-  mutation CancelAgentRuntimeSignIn($runtimeKind: String!) {
-    cancelAgentRuntimeSignIn(runtimeKind: $runtimeKind)
+  mutation CancelAgentRuntimeSignIn($runtimeKind: String!, $accountId: String!) {
+    cancelAgentRuntimeSignIn(runtimeKind: $runtimeKind, accountId: $accountId) { code accountId }
   }
 `

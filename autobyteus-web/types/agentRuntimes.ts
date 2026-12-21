@@ -23,6 +23,7 @@ export interface AgentRuntimeSkippedVersion {
 
 /** A running or finished update, switch, install, return or sign-in. `step`: the installer's latest line; `error`: its failure text. */
 export interface AgentRuntimeOperation {
+  accountId: string | null
   kind: AgentRuntimeOperationKind
   state: AgentRuntimeOperationState
   command: string | null
@@ -37,6 +38,18 @@ export interface AgentRuntimeNewerChannel {
   channel: string
   version: string
   switchCommand: string
+}
+
+export interface RuntimeAccount {
+  id: string
+  label: string | null
+  active: boolean
+  state: AgentRuntimeAccountState
+  signInCommand: string | null
+  usage: {
+    state: 'read' | 'not_reported' | 'unknown'
+    limits: { name: string; remainingPercent: number | null; resetsAt: string | null }[]
+  }
 }
 
 export interface AgentRuntime {
@@ -54,7 +67,8 @@ export interface AgentRuntime {
   previousVersion: string | null
   /** Node installs: the version not installed until a newer one appears; null on user installs. */
   skippedVersion: AgentRuntimeSkippedVersion | null
-  account: { state: AgentRuntimeAccountState }
+  accounts: RuntimeAccount[]
+  supportsAccounts: boolean
   auth?: import('~/generated/graphql').AgentRuntimeAuth | null
   signInRoute: AgentRuntimeSignInRoute
   installInstructionsUrl: string

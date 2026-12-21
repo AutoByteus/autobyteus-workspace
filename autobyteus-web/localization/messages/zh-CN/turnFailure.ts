@@ -4,6 +4,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 const turnFailureMessages = {
   'turnFailure.title.usageLimit': '{{runtime}} 用量已达上限',
   'turnFailure.title.other': '发生错误',
+  'turnFailure.account': '账号“{{label}}”',
   'turnFailure.resets': '将于 {{time}} 重置',
   'turnFailure.guidance.usageLimit': '请切换模型，或在重置后继续。',
   'turnFailure.guidance.usageLimitLater': '请切换模型，或稍后继续。',

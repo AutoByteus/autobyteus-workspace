@@ -63,3 +63,38 @@ describe('readNodeRuntimes', () => {
     expect(await readNodeRuntimes()).toBeNull();
   });
 });
+
+describe('account-specific reset readings', () => {
+  const reading = (accountId: string, until: string): AvailableAgentRuntimesReport => ({
+    checkedAt: 'test', agentRuntimes: [{ runtime: 'codex_app_server', name: 'Codex', accountId, limits: 'not reported',
+      models: [{ id: 'gpt-5.5', name: 'GPT', blocked: { by: 'Weekly', until } }] }],
+  });
+  const reset = (report: AvailableAgentRuntimesReport | null, id?: string) => resetOf(report, 'codex_app_server', 'gpt-5.5', id);
+  const old = reading('default', '2027-01-02T10:45:00.000Z');
+  const work = reading('work', '2027-01-02T13:00:00.000Z');
+
+  it('selects by process identity, not label, treating old records as Default and unscoped readings as before', () => {
+    expect(reset(old)).toBe('2027-01-02T10:45:00.000Z');
+    expect(reset(old, 'work')).toBeUndefined();
+    expect(reset(work)).toBeUndefined();
+    expect(reset(work, 'removed')).toBeUndefined();
+    expect(reset(work, 'work')).toBe('2027-01-02T13:00:00.000Z');
+    expect(reset(REPORT, 'work')).toBe('2026-12-10T12:50:00.000Z');
+  });
+
+  it('shares one mismatch retry across replayed cards, skips just-read data, and forgets after Use', async () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    for (const value of [old, work, old]) query.mockResolvedValueOnce({ data: { availableAgentRuntimes: value } });
+    const retry = () => readNodeRuntimes({ retryMismatch: true });
+    expect(await readNodeRuntimes()).toBe(old);
+    expect(await retry()).toBe(old);
+    clock.mockReturnValue(3100);
+    expect(await Promise.all([retry(), retry()])).toEqual([work, work]);
+    clock.mockReturnValue(7000);
+    expect(await retry()).toBe(work);
+    expect(query).toHaveBeenCalledTimes(2);
+    forgetNodeRuntimeReading();
+    expect(await readNodeRuntimes()).toBe(old);
+    expect(query).toHaveBeenCalledTimes(3);
+  });
+});
