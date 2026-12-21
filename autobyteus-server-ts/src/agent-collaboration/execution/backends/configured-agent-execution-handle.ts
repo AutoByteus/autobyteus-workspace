@@ -32,7 +32,7 @@ import type {
   RetainedAgentExecutionControl,
 } from "../domain/configured-agent-execution.js";
 import { CollaborationAgentActivationError } from "../domain/configured-agent-execution.js";
-import { AgentActivationFence, finishQuietEnd, completedLocalTermination, describeActivationFailure, wrapPreparedLocalTermination, type MemberInputStart } from "./configured-agent-execution-support.js";
+import { AgentActivationFence, finishQuietEnd, completedLocalTermination, describeActivationFailure, wrapPreparedLocalTermination, type MemberInputFailure } from "./configured-agent-execution-support.js";
 import { platformBindingChangeExecution, platformBindingChangeSessionId } from "../domain/collaboration-agent-platform-binding.js";
 import type { RuntimeSwitchMemory } from "../../../agent-execution/domain/runtime-switch-memory-port.js";
 import type { ConfiguredAgentSwitchAttempt } from "./configured-agent-switch-attempt.js";
@@ -181,7 +181,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
    * not-accepting, without an error status. Any other failure is an activation failure: the member
    * shows `error` and the caller gets the cause.
    */
-  private async startForInput(): Promise<MemberInputStart> {
+  private async startForInput(): Promise<Readonly<{ started: true; run: AgentRun }> | MemberInputFailure> {
     let initializing = false;
     try {
       return { started: true, run: await this.ensureReady(() => { initializing = this.publishCommandStatus("initializing"); }) };
