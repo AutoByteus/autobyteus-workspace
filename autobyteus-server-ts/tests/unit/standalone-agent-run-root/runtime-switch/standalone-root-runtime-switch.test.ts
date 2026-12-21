@@ -115,3 +115,22 @@ describe("StandaloneAgentRunRoot.switchAgentRuntime", () => {
     expect(h.host.run.postUserMessage).not.toHaveBeenCalled();
   });
 });
+
+it.each([true, false])("account removal ends the standalone agent only when quiet (%s)", async quiet => {
+  const s = switching({ quiet });
+  const h = await buildManager(undefined, undefined, s);
+  const root = (await h.manager.resolveRoot(HOST))!;
+  await root.ensureAgentReady();
+  await expect(root.endAgentIfQuiet(root.agentRunId)).resolves.toBe(quiet ? "ended" : "not_quiet");
+  expect(s.order).toEqual(quiet ? ["quiet?", "stopped"] : ["quiet?"]);
+  expect(h.host.run.postUserMessage).not.toHaveBeenCalled();
+});
+
+it("retains the plain refusal message when the quiet stop fails", async () => {
+  const s = switching();
+  const h = await buildManager(undefined, undefined, s);
+  const root = (await h.manager.resolveRoot(HOST))!;
+  await root.ensureAgentReady();
+  s.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent.mockRejectedValueOnce(new Error("Cannot stop"));
+  await expect(root.switchAgentRuntime(root.agentRunId, request())).resolves.toEqual({ kind: "failed", reason: "Cannot stop" });
+});

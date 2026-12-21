@@ -15,6 +15,7 @@ it("R-16 classifies only the models blocked by the live runtime reader", async (
     try {
       await expect(PROCESS_MODEL_BLOCKED_READING.isModelBlocked("antigravity_cli", "available", null)).resolves.toBe(false);
       await expect(PROCESS_MODEL_BLOCKED_READING.isModelBlocked("antigravity_cli", "limited", null)).resolves.toBe(true);
+      await expect(PROCESS_MODEL_BLOCKED_READING.isModelBlocked("antigravity_cli", "limited", "default")).resolves.toBe(false);
     } finally { events.close(); }
   } finally {
     service.close();

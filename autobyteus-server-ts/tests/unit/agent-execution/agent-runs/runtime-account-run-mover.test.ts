@@ -63,3 +63,16 @@ describe("RuntimeAccountRunMover with background inspection", () => {
     expect(end).toHaveBeenCalledExactlyOnceWith(first);
   });
 });
+
+it("counts busy, snapshot running and unknown, but not idle or other accounts; Remove refuses before ending anyone", async () => {
+  const idle = runWith({ kind: "snapshot", tasks: [] });
+  const busy = runWith({ kind: "event-stream" });
+  const live = [idle, busy, runWith({ kind: "snapshot", tasks: [{ status: "running" }] }),
+    runWith({ kind: "unavailable" }), runWith({ kind: "unsupported" }), runWith({ kind: "unavailable" }, "work")];
+  const mover = new RuntimeAccountRunMover({ isActive: () => false }, backgroundWorkOf, () => live, run => ({ busy: run === busy }));
+  expect(await mover.workingRunsOn(idle.runtimeKind, "default")).toBe(3);
+  const end = vi.fn(async () => true);
+  expect(await mover.endIdleRunsOn(idle.runtimeKind, "default", end)).toBe(false);
+  expect(end).not.toHaveBeenCalled();
+  expect(busy.inspectBackgroundTasks).not.toHaveBeenCalled();
+});

@@ -125,3 +125,13 @@ describe("RootTeamRun.switchAgentRuntime", () => {
     expect(member().pendingRuntimeSwitch).toEqual(first);
   });
 });
+
+it("ends only the quiet member for account removal and leaves a working member alone", async () => {
+  const f = await failedCoordinator();
+  const before = f.root.getExecutionTreeSnapshot();
+  await expect(f.root.endAgentIfQuiet("run-worker")).resolves.toBe("not_quiet");
+  await expect(f.root.endAgentIfQuiet("run-coordinator")).resolves.toBe("ended");
+  expect(f.handles.get("run-coordinator")!.finish).toHaveBeenCalledOnce();
+  expect(f.handles.get("run-worker")!.finish).not.toHaveBeenCalled();
+  expect(f.root.getExecutionTreeSnapshot()).toEqual(before);
+});

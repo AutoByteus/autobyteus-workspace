@@ -1,3 +1,4 @@
+import { getRuntimeAccounts } from "../../../src/runtime-management/runtime-accounts/runtime-accounts.js";
 import { listAvailableAgentRuntimes } from "../../../src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -521,4 +522,37 @@ it("reads settings and usage for one runtime only, without expanding the full re
     expect.objectContaining({ models: expect.arrayContaining([expect.objectContaining({ settings })]) }),
   ]) });
   expect(JSON.stringify(await node.read())).not.toContain('"settings"');
+});
+
+it("contains unreadable accounts to subscription runtimes and reads them again after repair", async () => {
+  const accounts = getRuntimeAccounts();
+  const active = vi.spyOn(accounts, "activeEnvironment").mockImplementation(() => { throw new Error("unreadable"); });
+  const s = service();
+  try {
+    const report = await s.readWithSettings();
+    expect(report.agentRuntimes.map(entry => entry.runtime)).toEqual(["autobyteus"]);
+    expect(await s.readRuntime(RuntimeKind.CODEX_APP_SERVER, { accountId: "default" })).toBeNull();
+  } finally { active.mockRestore(); }
+  expect(await s.readRuntime(RuntimeKind.CODEX_APP_SERVER)).toMatchObject({ accountId: "default" });
+});
+
+it("keeps inactive limits separate from the active report, and skips removed accounts", async () => {
+  const accounts = getRuntimeAccounts();
+  const kind = RuntimeKind.CODEX_APP_SERVER;
+  const active = vi.spyOn(accounts, "activeEnvironment").mockReturnValue({ runtimeKind: kind, accountId: "work", build: env => env });
+  const read = vi.fn(async (_exe: string, _cwd: string, opts: { account?: { accountId: string } }) =>
+    opts.account?.accountId === "default" ? LIMITS[kind]() : { state: "not_reported" as const });
+  const s = service({ strategies: [strategy(kind, { readUsageLimits: read })] });
+  try {
+    const [report, old, current] = await Promise.all([s.read(), s.readRuntime(kind, { accountId: "default" }), s.readRuntime(kind)]);
+    expect(old?.accountId).toBe("default");
+    expect(Array.isArray(old?.models) && old.models.some(m => m.blocked)).toBe(true);
+    for (const entry of [external(report.agentRuntimes, kind), current]) {
+      expect(entry?.accountId).toBe("work");
+      expect(Array.isArray(entry?.models) && entry.models.some(m => m.blocked)).toBe(false);
+    }
+    read.mockClear();
+    expect(await s.readRuntime(kind, { accountId: "removed" })).toBeNull();
+    expect(read).not.toHaveBeenCalled();
+  } finally { active.mockRestore(); }
 });

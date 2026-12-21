@@ -153,3 +153,53 @@ it("refuses private history before ending an idle run or starting sign-out; then
   expect(service.list()[0]!.accounts).toHaveLength(1);
   await service.close();
 });
+
+it("follows a linked Default conversation store and ignores a dangling Default settings link", () => {
+  const claude = path.join(home, "claude");
+  const shared = path.join(home, "outside");
+  fs.mkdirSync(claude);
+  fs.mkdirSync(shared);
+  fs.symlinkSync(shared, path.join(claude, "projects"), "dir");
+  fs.symlinkSync(path.join(home, "missing"), path.join(claude, "skills"), "dir");
+  const kind = "claude_agent_sdk";
+  const id = accounts.add(kind, "Work");
+  accounts.use(kind, id);
+  expect(accounts.launchFor(kind).accountId).toBe(id);
+  expect(fs.realpathSync(path.join(folder(kind, id), "projects"))).toBe(fs.realpathSync(shared));
+  expect(fs.lstatSync(path.join(folder(kind, id), "skills"), { throwIfNoEntry: false })).toBeUndefined();
+});
+
+it("contains a corrupt file to account data, refuses changes and checks again after repair", async () => {
+  const id = accounts.add(CODEX, "Work");
+  const saved = fs.readFileSync(metadata(), "utf8");
+  fs.writeFileSync(metadata(), "{");
+  const { service, read } = await page();
+  expect(service.list()[0]).toMatchObject({ runtimeKind: CODEX, installed: true, accounts: [] });
+  expect(read).not.toHaveBeenCalled();
+  expect(() => accounts.launchFor(CODEX)).toThrow();
+  await expect(service.addAccount(CODEX, "Other")).rejects.toThrow();
+  await expect(service.useAccount(CODEX, id)).rejects.toThrow();
+  await expect(service.removeAccount(CODEX, id)).rejects.toThrow();
+  expect(fs.readFileSync(metadata(), "utf8")).toBe("{");
+  fs.writeFileSync(metadata(), saved);
+  await service.checkAll();
+  await settle();
+  expect(service.list()[0]?.accounts).toHaveLength(2);
+  expect(read).toHaveBeenCalledTimes(2);
+  await service.close();
+});
+
+it("counts the previous account after Use and keeps a committed switch if the count fails", async () => {
+  const id = accounts.add(CODEX, "Work");
+  const { service, countWorkingRunsOn } = await page();
+  countWorkingRunsOn.mockImplementationOnce(async () => {
+    expect(accounts.isActive(CODEX, id)).toBe(true);
+    return 2;
+  });
+  await expect(service.useAccount(CODEX, id)).resolves.toEqual({ workingOnPreviousAccount: 2 });
+  expect(countWorkingRunsOn).toHaveBeenCalledExactlyOnceWith(CODEX, "default");
+  countWorkingRunsOn.mockRejectedValueOnce(new Error("cannot count"));
+  await expect(service.useAccount(CODEX, "default")).resolves.toEqual({ workingOnPreviousAccount: null });
+  expect(accounts.isActive(CODEX, "default")).toBe(true);
+  await service.close();
+});

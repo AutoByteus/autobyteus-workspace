@@ -1,3 +1,4 @@
+import { getRuntimeAccounts } from "../../../../../src/runtime-management/runtime-accounts/runtime-accounts.js";
 /**
  * Regression (segment-lifecycle-error-flood, AC-001..AC-003): Claude starts turns on its own
  * right after another turn (a background task finished), all before AutoByteus processed the
@@ -189,3 +190,21 @@ describe("Claude provider-initiated turns back to back", () => {
     ]);
   }, TEST_TIMEOUT_MS);
 });
+
+it("keeps the failed Claude process account on exit after the live process has gone", async () => {
+  const accounts = getRuntimeAccounts();
+  const accountId = "c1729415-5537-4e9e-9882-673ad02dace9";
+  const launch = vi.spyOn(accounts, "launchFor").mockReturnValue({ runtimeKind: "claude_agent_sdk", accountId, build: env => env });
+  const label = vi.spyOn(accounts, "labelOf").mockReturnValue("Work");
+  try {
+    const h = createHarness();
+    await h.run.postUserMessage(new AgentInputUserMessage("first"));
+    await until(() => expect(h.sdkClient.current.sent.length).toBe(1));
+    expect(h.run.processAccountId).toBe(accountId);
+    h.sdkClient.current.init();
+    h.sdkClient.current.fail(new Error("fake process stopped"));
+    await until(() => expect(h.observed.find(e => e.eventType === AgentRunEventType.ERROR)?.payload)
+      .toMatchObject({ code: "CLAUDE_PROCESS_EXITED", account_id: accountId, account_label: "Work" }));
+    expect(h.run.processAccountId).toBeNull();
+  } finally { launch.mockRestore(); label.mockRestore(); }
+}, TEST_TIMEOUT_MS);

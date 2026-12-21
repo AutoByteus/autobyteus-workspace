@@ -1,3 +1,4 @@
+import { RuntimeAccountRunMover } from "../../../../src/agent-execution/services/runtime-account-run-mover.js";
 import { keepAccount } from "../../../helpers/runtime-account-fixtures.js";
 import type { StoredModelOfferCheck } from "../../../../src/llm-management/services/run-model-selection-service.js";
 import type { StoredModelStartChecks } from "../../../../src/llm-management/services/run-model-selection-refusal.js";
@@ -84,6 +85,7 @@ const startedMetadata = (input: StartedInput): AgentRunMetadata => {
 };
 
 const harness = (input: {
+  accountMover?: typeof keepAccount;
   metadataStates: unknown[];
   preparedCandidate?: ReturnType<typeof candidate>;
   restoredCandidate?: ReturnType<typeof candidate>;
@@ -116,7 +118,7 @@ const harness = (input: {
   const workspaceManager = {
     ensureWorkspaceByRootPath: vi.fn(async () => ({ workspaceId: "workspace-1" })),
   };
-  const service = new StandaloneAgentRunLifecycleService("/unused", { accountMover: keepAccount, placeOf: () => null,
+  const service = new StandaloneAgentRunLifecycleService("/unused", { accountMover: input.accountMover ?? keepAccount, placeOf: () => null,
     storedModelChecks: { agentDefinitions: input.agentDefinitions ?? EXISTING_AGENT_DEFINITIONS,
       storedModels: input.storedModels ?? OFFERED_STORED_MODELS },
     metadataService: metadataService as never,
@@ -1148,4 +1150,22 @@ describe("StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-31
     await expect(current.service.activateRunAgent(RUN_ID, HOST)).rejects.toThrow("cannot make");
     expect(current.agentRunManager.newPreparation).not.toHaveBeenCalled();
   });
+});
+
+it("serializes two inputs across one inactive-account quiet end and activation", async () => {
+  const old = { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, processAccountId: "default" };
+  const next = { ...old, processAccountId: "work" };
+  let live: typeof old | null = old;
+  const mover = new RuntimeAccountRunMover({ isActive: (_kind, id) => id === "work" },
+    async () => "none", () => live ? [live] : [], () => ({ busy: false }));
+  const prepared = candidate({ run: next });
+  const current = harness({ accountMover: mover, metadataStates: [{ kind: "present", metadata: metadata(APPLICATION_OWNED) }],
+    preparedCandidate: prepared });
+  const quiet = vi.fn(async () => ({ commit: () => ({ finish: async () => { live = null; return { accepted: true }; } }) }));
+  Object.assign(current.agentRunManager, { getActiveRun: () => live, tryPrepareAgentRunTerminationIfQuiescent: quiet });
+  prepared.commitPublication.mockImplementation(() => { live = next; return next; });
+  const runs = await Promise.all([current.service.resolveInputReadyAgentRun(RUN_ID), current.service.resolveInputReadyAgentRun(RUN_ID)]);
+  expect(runs).toEqual([next, next]);
+  expect(quiet).toHaveBeenCalledExactlyOnceWith(old);
+  expect(prepared.commitPublication).toHaveBeenCalledOnce();
 });

@@ -39,3 +39,10 @@ describe("LateUsageLimitClassification", () => {
     expect(c.isModelBlocked).not.toHaveBeenCalled();
   });
 });
+
+it("uses the terminal error's stamped process, not the current selection", async () => {
+  const c = classifier(true);
+  c.late.observe([error({ turn_id: "a", error_effect: "terminal", account_id: "work", account_label: "Old" })]);
+  await vi.waitFor(() => expect(c.delivered).toHaveLength(1));
+  expect(c.isModelBlocked).toHaveBeenCalledExactlyOnceWith("antigravity_cli", "gemini", "work");
+});
