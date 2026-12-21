@@ -145,7 +145,7 @@
         >{{ t('extensions.card.viewLog') }}</button>
         <button
           type="button"
-          class="rounded-md px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-60"
+          class="rounded-md px-2.5 py-1.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-60"
           :disabled="busy"
           :data-testid="`extension-remove-${item.id}`"
           @click="store.removeFor = item.id"

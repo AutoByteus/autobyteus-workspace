@@ -185,6 +185,7 @@ export class AgentRunEventMessageMapper {
         return new ServerMessage(ServerMessageType.ERROR, {
           code: payload.code,
           message: payload.message,
+          ...(payload.key_problem ? { key_problem: payload.key_problem } : {}),
           ...projectProviderErrorEvidence(payload),
           ...projectErrorEvidence(event),
         });

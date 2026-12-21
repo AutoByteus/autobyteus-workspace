@@ -166,7 +166,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationSetup.copy': 'Copy',
   'applications.components.applications.ApplicationSetup.copied': 'Copied',
   'applications.components.applications.ApplicationSetup.fixKeyBefore': 'Or save the {{provider}} API key in ',
-  'applications.components.applications.ApplicationSetup.linkApiKeys': 'Settings → API Keys',
+  'applications.components.applications.ApplicationSetup.linkApiKeys': 'Settings → Key Vault',
   'applications.components.applications.ApplicationSetup.fixKeyAfter': ', then press Check again.',
   'applications.components.applications.ApplicationSetup.fixInstallBefore': 'Or install {{runtime}} in ',
   'applications.components.applications.ApplicationSetup.linkAgentRuntimes': 'Settings → Agent Runtimes',

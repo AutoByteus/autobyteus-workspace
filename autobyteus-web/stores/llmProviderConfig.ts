@@ -6,18 +6,14 @@ import {
   ENSURE_PROVIDER_MODEL_CATALOG,
   PROBE_CUSTOM_PROVIDER,
   RELOAD_PROVIDER_MODEL_CATALOG,
-  SAVE_GEMINI_AI_STUDIO,
-  SAVE_GEMINI_VERTEX_EXPRESS,
   SAVE_GEMINI_VERTEX_PROJECT,
-  SAVE_PROVIDER_API_KEY,
-  SAVE_QWEN_CONFIGURATION,
+  REPLACE_CUSTOM_PROVIDER_KEY,
   USE_GEMINI_MODE,
 } from '~/graphql/mutations/llm_provider_mutations'
 import {
   GET_GEMINI_SETUP_CONFIG,
   GET_PROVIDER_CREDENTIAL_SETTINGS,
   GET_PROVIDER_MODEL_CATALOG_SNAPSHOTS,
-  GET_QWEN_SETUP_STATUS,
 } from '~/graphql/queries/llm_provider_queries'
 import type { LLMProvider } from '~/types/llm'
 import { getApolloClient } from '~/utils/apolloClient'
@@ -32,7 +28,6 @@ import {
 } from './llmProviderCatalogPublication'
 import {
   defaultGeminiSetup,
-  defaultQwenSetupStatus,
   emptyRuntimeCatalogSnapshot,
   normalizeCatalogRuntimeKind,
   type CustomLlmProviderDraftInput,
@@ -40,15 +35,11 @@ import {
   type DiscoverySettingCatalogTarget,
   type GeminiConfigurationCommandResult,
   type GeminiConfigurationOption,
-  type GeminiOptionSaveInput,
   type GeminiSetupConfigState,
   type ModelGroupKind,
   type ProviderCredentialSetting,
   type ProviderModelCatalogSnapshot,
   type ProviderWithModels,
-  type QwenConfigurationCommandResult,
-  type QwenConfigurationInput,
-  type QwenSetupStatus,
   type RuntimeCatalogSnapshot,
 } from './llmProviderConfigSupport'
 export * from './llmProviderConfigSupport'
@@ -62,30 +53,6 @@ const throwGraphqlErrors = (errors: readonly { message: string }[] | null | unde
 const errorMessage = (error: unknown): string =>
   error instanceof Error && error.message ? error.message : 'MODEL_CATALOG_REQUEST_FAILED'
 
-export class QwenConfigurationMutationError extends Error {
-  constructor(message: string, readonly code: string | null) {
-    super(message)
-    this.name = 'QwenConfigurationMutationError'
-  }
-}
-const throwQwenGraphqlErrors = (
-  errors: readonly { message: string; extensions?: Record<string, unknown> }[] | null | undefined,
-): void => {
-  const first = errors?.[0]
-  if (!first) return
-  const code = typeof first.extensions?.code === 'string' ? first.extensions.code : null
-  throw new QwenConfigurationMutationError(first.message, code)
-}
-const normalizeQwenMutationFailure = (error: unknown): QwenConfigurationMutationError => {
-  if (error instanceof QwenConfigurationMutationError) return error
-  const graphQLError = (error as {
-    graphQLErrors?: Array<{ message?: string; extensions?: Record<string, unknown> }>
-  } | null)?.graphQLErrors?.[0]
-  return new QwenConfigurationMutationError(
-    graphQLError?.message || (error instanceof Error ? error.message : 'Qwen configuration operation failed'),
-    typeof graphQLError?.extensions?.code === 'string' ? graphQLError.extensions.code : null,
-  )
-}
 const modelGroup = (
   snapshot: ProviderModelCatalogSnapshot,
   kind: 'llm' | ModelGroupKind,
@@ -109,7 +76,6 @@ export const useLLMProviderConfigStore = defineStore('llmProviderConfig', {
     providerRequestIdByKey: {} as Record<string, number>,
     providerRequestModeByKey: {} as Record<string, 'ensure' | 'reload' | undefined>,
     geminiSetup: defaultGeminiSetup(),
-    qwenSetup: defaultQwenSetupStatus(),
   }),
   getters: {
     catalogSnapshot: state => (runtimeKind: string): RuntimeCatalogSnapshot => {
@@ -406,11 +372,11 @@ export const useLLMProviderConfigStore = defineStore('llmProviderConfig', {
         this.isLoadingProviderCredentialSettings = false
       }
     },
-    async setLLMProviderApiKey(providerId: string, apiKey: string): Promise<ProviderCredentialSetting> {
-      const { data, errors } = await getApolloClient().mutate({ mutation: SAVE_PROVIDER_API_KEY, variables: { providerId, apiKey } })
+    async replaceCustomProviderKey(providerId: string, apiKey: string): Promise<ProviderCredentialSetting> {
+      const { data, errors } = await getApolloClient().mutate({ mutation: REPLACE_CUSTOM_PROVIDER_KEY, variables: { providerId, apiKey } })
       throwGraphqlErrors(errors)
-      const setting = data?.saveProviderApiKey as ProviderCredentialSetting | undefined
-      if (!setting) throw new Error('saveProviderApiKey did not complete')
+      const setting = data?.replaceCustomProviderKey as ProviderCredentialSetting | undefined
+      if (!setting) throw new Error('replaceCustomProviderKey did not complete')
       this.applyCredentialSetting(setting)
       return setting
     },
@@ -449,31 +415,8 @@ export const useLLMProviderConfigStore = defineStore('llmProviderConfig', {
       this.geminiSetup = data.getGeminiSetupConfig
       return this.geminiSetup
     },
-    async fetchQwenSetupStatus(): Promise<QwenSetupStatus> {
-      const { data, errors } = await getApolloClient().query({ query: GET_QWEN_SETUP_STATUS, fetchPolicy: 'network-only', errorPolicy: 'all' })
-      throwQwenGraphqlErrors(errors)
-      if (!data?.qwenSetupStatus) throw new Error('Failed to fetch Qwen setup status')
-      this.qwenSetup = data.qwenSetupStatus as QwenSetupStatus
-      return this.qwenSetup
-    },
-    async saveQwenConfiguration(input: QwenConfigurationInput): Promise<QwenSetupStatus> {
-      try {
-        const { data, errors } = await getApolloClient().mutate({ mutation: SAVE_QWEN_CONFIGURATION, variables: { input }, errorPolicy: 'all' })
-        throwQwenGraphqlErrors(errors)
-        const result = data?.saveQwenConfiguration as QwenConfigurationCommandResult | undefined
-        if (!result) throw new Error('Qwen configuration operation did not complete')
-        this.qwenSetup = result.setup
-        this.applyCredentialSetting(result.credentialSetting)
-        return result.setup
-      } catch (error) { throw normalizeQwenMutationFailure(error) }
-    },
-    async saveGeminiConfigurationOption(input: GeminiOptionSaveInput, activateAfterSave: boolean): Promise<GeminiSetupConfigState> {
-      const command = input.option === 'AI_STUDIO'
-        ? { mutation: SAVE_GEMINI_AI_STUDIO, key: 'saveGeminiAiStudio', variables: { apiKey: input.apiKey, activateAfterSave } }
-        : input.option === 'VERTEX_EXPRESS'
-          ? { mutation: SAVE_GEMINI_VERTEX_EXPRESS, key: 'saveGeminiVertexExpress', variables: { apiKey: input.apiKey, activateAfterSave } }
-          : { mutation: SAVE_GEMINI_VERTEX_PROJECT, key: 'saveGeminiVertexProject', variables: { project: input.project, location: input.location, activateAfterSave } }
-      return this.runGeminiMutation(command.mutation, command.key, command.variables)
+    async saveGeminiVertexProject(project: string, location: string, activateAfterSave: boolean) {
+      return this.runGeminiMutation(SAVE_GEMINI_VERTEX_PROJECT, 'saveGeminiVertexProject', { project, location, activateAfterSave })
     },
     async activateGeminiConfigurationOption(option: GeminiConfigurationOption): Promise<GeminiSetupConfigState> {
       return this.runGeminiMutation(USE_GEMINI_MODE, 'useGeminiMode', { mode: option })

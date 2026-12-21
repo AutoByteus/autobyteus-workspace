@@ -1,0 +1,34 @@
+API-04o | 3a2186ba07 + E2E changes | macOS Node v22.23.1 Mon Dec 21 00:22:44 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts tests/e2e/runtime/mcp-and-tool-lists/tool-list-reopen-failure.e2e.test.ts tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts tests/e2e/node-access/node-access-model.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/04o.log
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts (7 tests) 111942ms
+     ✓ AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009)  6806ms
+     ✓ AAR-882 reads Grok 2.x limits without confusing rounded zero with exhaustion or using on-demand credit  16040ms
+     ✓ AAR-02 leaves out signed-out and missing runtimes and providers without a key; marks a sign-in it could not check (REQ-002, REQ-007)  593ms
+     ✓ AAR-03 slow steps end at their own deadlines: the answer arrives within 20 s, the hung processes are stopped and the next read works (AC-008, AC-011)  17368ms
+     ✓ AAR-04 over Agent Tools MCP: a Codex run whose definition lists the tool gets the same report; one whose definition does not, does not; several readers at once share one read and all get Codex (AC-002, AC-012, AC-013)  52660ms
+     ✓ AAR-06 discovered providers are asked on every read: LM Studio answering is listed, not answering is left out; a keyed custom endpoint not answering is listed with its models unknown (AC-007, REQ-002, REQ-007)  12817ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts (11 tests) 85529ms
+     ✓ lists the Grok Build catalog from the agent handshake with the reasoning-effort schema (AC-002)  3440ms
+     ✓ streams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)  556ms
+     ✓ waits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)  73372ms
+       ✓ joins a message to Grok's own turn, and Stop cancels Grok's own turn (AC-022)  1891ms
+       ✓ holds during an input turn, then joins Grok's own turn at hand-over (AC-022)  1667ms
+       ✓ joins a message sent in the hand-over gap to Grok's own turn (AC-022)  3189ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests) 2029ms
+     ✓ NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route  1517ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts (3 tests) 2951ms
+     ✓ pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)  999ms
+     ✓ closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3)  1008ms
+     ✓ records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4)  632ms
+ ✓ tests/e2e/runtime/mcp-and-tool-lists/tool-list-reopen-failure.e2e.test.ts (1 test) 7279ms
+     ✓ fails the message with the plain message, touches no other run, and retries at the next message  7023ms
+ ✓ tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts (5 tests) 2689ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts (4 tests) 1991ms
+     ✓ returns backend-owned runtime capability metadata for all six runtime kinds  759ms
+     ✓ enables grok_build with no reason when a supported Grok CLI answers the bounded probe (AC-001)  396ms
+     ✓ disables grok_build with a safe classified reason when the Grok command is missing (AC-001, QR-001)  391ms
+     ✓ disables grok_build as unsupported below the minimum Grok CLI version (AC-001)  388ms
+ Test Files  7 passed (7)
+      Tests  54 passed (54)
+   Duration  236.64s (transform 8.26s, setup 321ms, import 20.89s, tests 214.41s, environment 0ms)
+exit=0

@@ -5,6 +5,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { AppConfig } from "../../../src/config/app-config.js";
+import { LabelSavedKeysMigration } from "../../../src/app-data-migrations/migrations/label-saved-keys/label-saved-keys-migration.js";
 import { AppDataMigrationRegistry } from "../../../src/app-data-migrations/app-data-migration-registry.js";
 import { AppDataMigrationRunner } from "../../../src/app-data-migrations/app-data-migration-runner.js";
 import { AppDataMigrationRecordRepository } from "../../../src/app-data-migrations/repositories/app-data-migration-record-repository.js";
@@ -120,7 +121,10 @@ it("runs 20260901, 20260926 and 20260905 as released on a skip-version install, 
   const productionRegistry = () => new AppDataMigrationRegistry(new AppDataMigrationRegistry().listDefinitions().map((definition) =>
     definition.id === APPEND_ONLY_MESSAGE_LOGS_V1_MIGRATION_ID ? new AppendOnlyMessageLogsV1AppDataMigration(memory, { ledger: repository })
       : definition.id === DELEGATED_COPY_OWN_FILE_COMPLETE_V1_MIGRATION_ID ? new DelegatedCopyOwnFileCompleteV1AppDataMigration(memory, { ledger: repository })
-        : definition));
+        : definition instanceof LabelSavedKeysMigration
+          ? new LabelSavedKeysMigration(() => ({ hasIndex: async () => false, writeFirstIndex: async () => {} }),
+            { read: () => undefined, save: vi.fn(), remove: vi.fn() })
+          : definition));
   const registry = productionRegistry();
   const ids = registry.listDefinitions().map((definition) => definition.id);
   const released = ids.filter((id) => id < FAMILY);

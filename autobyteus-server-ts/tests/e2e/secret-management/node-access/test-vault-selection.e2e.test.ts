@@ -1,200 +1,116 @@
-import { spawn, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ApplicationDatabaseLocation } from '../../../../src/config/application-database-location.js';
-import { secretId } from 'autobyteus-ts/secrets/vault/secret-id.js';
-import { getSecretVaultRuntime } from '../../../../src/secret-management/secret-vault-runtime.js';
+import { describe, expect, it } from 'vitest';
+import type { KeyringSummary } from 'autobyteus-ts/secrets/shared-vault-messages.js';
+import { testSharedVaultTarget } from 'autobyteus-ts/secrets/test-shared-vault.js';
+import { SharedVaultClient } from 'autobyteus-ts/secrets/shared-vault-client.js';
 import {
-  createSanitizedTestEnvironment,
-  materializeTestRuntime,
-  removeOwnedTestRuntime,
-  reserveLoopbackPort,
-  testRuntimeDatabase,
-  serverRoot,
-  startBuiltTestServer,
-  testRuntimeRoot,
+  removeOwnedTestRuntime, startBuiltTestServer, testRuntimeRoot,
 } from '../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
-import { closeLiveServerVault, initializeLiveServerVault } from '../../../../../test-support/test-vault/live-server-vault.js';
-import { TEST_VAULT_SETTING_NAME } from 'autobyteus-ts/secrets/test-vault-setting.js';
-import { captureTestVaultSelection } from '../../../../../test-support/test-vault/test-vault.js';
+import { addKey, startSharingFixture, vaultRequest } from '../../helpers/key-vault.js';
 
-/*
- * The test vault selected like a database (REQ-005, REQ-007, REQ-016):
- * - a built test server started with the live opt-in reads the test vault read-only (AC-016);
- * - a selected vault that is missing stops the server (AC-016);
- * - deterministic harnesses keep their own vaults even with the selector exported (AC-017).
- * The vault is created by the real `test-vault setup` CLI from a synthetic secrets file.
- */
-
-type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-
-const LMSTUDIO_CANARY = 'synthetic-test-vault-lmstudio-canary';
-const cli = path.join(serverRoot, 'dist', 'secret-management', 'cli', 'test-vault-cli.js');
-const digest = (file: string): string => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-
-const graphql = async (server: RunningTestServer, query: string, variables: Record<string, unknown> = {}) => {
-  const response = await fetch(`${server.serverUrl}/graphql`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ query, variables }),
-  });
-  return await response.json() as { data?: Record<string, any>; errors?: Array<{ message: string }> };
+type Page = {
+  vault: { kind: string; state: string };
+  keyrings: Array<KeyringSummary & { choice?: string | null }>;
 };
+const ring = 'provider.anthropic.api-key';
+const route = '/keyrings/' + ring;
+const first = 'synthetic-owner-' + randomUUID();
+const second = 'synthetic-work-' + randomUUID();
 
-const lmStudioConfigured = async (server: RunningTestServer): Promise<boolean> => {
-  const result = await graphql(server, `
-    query { providerCredentialSettings(runtimeKind: "autobyteus") { provider { id } apiKeyConfigured } }
-  `);
-  return result.data!.providerCredentialSettings
-    .find((setting: { provider: { id: string } }) => setting.provider.id === 'LMSTUDIO').apiKeyConfigured;
-};
-
-const saveLmStudioKey = (server: RunningTestServer) => graphql(server, `
-  mutation Save($apiKey: String!) {
-    saveProviderApiKey(providerId: "LMSTUDIO", apiKey: $apiKey) { apiKeyConfigured }
-  }
-`, { apiKey: 'synthetic-replacement-attempt' });
-
-describe('test vault selection E2E', () => {
-  let root: string;
-  let vaultDirectory: string;
-  let vaultFiles: string[];
-  const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase> }> = [];
-
-  const ownedRuntime = (label: string) => {
-    const suffix = `${label}-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-    const target = {
-      runtimeRoot: path.join(testRuntimeRoot, `test-vault-${suffix}`),
-      database: testRuntimeDatabase(path.join(testRuntimeRoot, `test-vault-${suffix}`)),
-    };
-    owned.push(target);
-    return target;
-  };
-
-  beforeAll(() => {
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'test-vault-e2e-')));
-    vaultDirectory = path.join(root, 'vault');
-    const source = path.join(root, 'secrets.env');
-    fs.writeFileSync(source, `LMSTUDIO_API_KEY=${LMSTUDIO_CANARY}\n`, { mode: 0o600 });
-    const setup = spawnSync(process.execPath, [cli, 'setup', '--source', source], {
-      cwd: serverRoot,
-      env: createSanitizedTestEnvironment({ [TEST_VAULT_SETTING_NAME]: vaultDirectory }),
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    expect(setup.status, setup.stderr).toBe(0);
-    expect(setup.stdout).toContain(`SETTING ${TEST_VAULT_SETTING_NAME}=${vaultDirectory}`);
-    expect(`${setup.stdout}${setup.stderr}`).not.toContain(LMSTUDIO_CANARY);
-    vaultFiles = [path.join(vaultDirectory, 'test-vault.db'), path.join(vaultDirectory, 'test-vault.db.secret.key')];
-  }, 180_000);
-
-  afterAll(async () => {
-    for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot);
-    fs.rmSync(root, { recursive: true, force: true });
-  });
-
-  it('a built test server started with the live opt-in reads the test vault read-only', async () => {
-    const before = vaultFiles.map(digest);
-    const target = ownedRuntime('selected');
-    const server = await startBuiltTestServer({
-      runtimeRoot: target.runtimeRoot,
-      testVaultSetting: vaultDirectory,
-    });
+describe('Key Vault: built sharing node and connected node', () => {
+  it('C8: a test address fixes the source; a save, Use, sharing or replacing the connection cannot change it', async () => {
+    const source = await startSharingFixture({ [ring]: first });
+    const runtimeRoot = path.join(testRuntimeRoot, 'test-address-' + randomUUID());
     try {
-      expect(server.output()).toContain(`Secret vault: test vault ${vaultDirectory} (read-only)`);
-      expect(await lmStudioConfigured(server)).toBe(true);
-      const save = await saveLmStudioKey(server);
-      expect(save.errors?.map((error) => error.message).join('\n')).toContain('SECRET_VAULT_READ_ONLY');
-    } finally {
-      await server.stop();
-    }
-    expect(server.output()).not.toContain(LMSTUDIO_CANARY);
-    expect(vaultFiles.map(digest)).toEqual(before);
-    expect(fs.readdirSync(vaultDirectory).sort()).toEqual(['test-vault.db', 'test-vault.db.secret.key']);
-  }, 180_000);
-
-  it('a selected vault that is missing stops the server with TEST_VAULT_NOT_FOUND; no fallback', async () => {
-    const target = ownedRuntime('missing');
-    const port = await reserveLoopbackPort();
-    const runtime = materializeTestRuntime({
-      runtimeRoot: target.runtimeRoot,
-      serverUrlOverride: `http://127.0.0.1:${port}`,
-    });
-    const child = spawn(process.execPath, [
-      path.join(serverRoot, 'dist', 'app.js'), '--host', '127.0.0.1', '--port', String(port), '--data-dir', runtime.runtimeRoot,
-    ], {
-      cwd: serverRoot,
-      env: createSanitizedTestEnvironment({ [TEST_VAULT_SETTING_NAME]: path.join(root, 'no-vault-here') }),
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let output = '';
-    child.stdout.on('data', (chunk) => { output += chunk.toString('utf8'); });
-    child.stderr.on('data', (chunk) => { output += chunk.toString('utf8'); });
-    const exitCode = await new Promise<number | null>((resolve) => child.once('close', resolve));
-    expect(exitCode).not.toBe(0);
-    expect(output).toContain('SECRET_VAULT_INITIALIZATION_FAILED');
-    expect(output).toContain('TEST_VAULT_NOT_FOUND');
-    expect(output).toContain('pnpm test-vault setup');
-    expect(output).not.toContain(`Server listening on 127.0.0.1:${port}`);
-  }, 180_000);
-
-  it('a built test server without the live opt-in keeps its own vault even with the selector exported', async () => {
-    const previous = process.env[TEST_VAULT_SETTING_NAME];
-    process.env[TEST_VAULT_SETTING_NAME] = vaultDirectory;
-    const target = ownedRuntime('deterministic');
-    let server: RunningTestServer | null = null;
-    try {
-      server = await startBuiltTestServer({
-        runtimeRoot: target.runtimeRoot,
+      const node = await startBuiltTestServer({
+        runtimeRoot, testVaultSetting: source.address, environment: { HOME: source.home },
       });
-      expect(server.output()).toContain('Secret vault: application database');
-      expect(await lmStudioConfigured(server)).toBe(false);
-      const save = await saveLmStudioKey(server);
-      expect(save.errors).toBeUndefined();
-      expect(save.data?.saveProviderApiKey.apiKeyConfigured).toBe(true);
+      try {
+        const url = node.serverUrl;
+        const page = await vaultRequest<Page>(url, '');
+        expect(page.vault).toMatchObject({ kind: 'connected', state: 'READY', address: source.address });
+        const saved = page.keyrings.find(item => item.id === ring)!;
+        expect(saved.inUse).toBe(saved.keys[0]!.id);
+        expect(JSON.stringify(page).includes(first)).toBe(false);
+        const write = await vaultRequest(url, route + '/keys', 'POST', { label: 'Work', value: second }, 409);
+        expect(write).toMatchObject({ code: 'VAULT_IS_ANOTHER_NODES' });
+        for (const [endpoint, method, body] of [
+          [route + '/in-use', 'PUT', { keyId: saved.inUse }],
+          ['/connection', 'PUT', { address: source.address }],
+          ['/connection', 'DELETE', undefined],
+          ['/sharing', 'PUT', { sharing: true }],
+        ] as const) {
+          expect(await vaultRequest(url, endpoint, method, body, 409)).toMatchObject({ code: 'VAULT_SET_BY_TEST_ADDRESS' });
+        }
+        expect((await vaultRequest<Page>(source.url, '')).keyrings.find(item => item.id === ring)?.keys).toHaveLength(1);
+        expect(node.output().includes(first) || node.output().includes(second)).toBe(false);
+      } finally { await node.stop(); }
+
+      // Without explicit opt-in the next launch of the same node is its own vault.
+      const local = await startBuiltTestServer({ runtimeRoot });
+      try {
+        const page = await vaultRequest<Page>(local.serverUrl, '');
+        expect(page.vault.kind).toBe('own');
+        expect(page.keyrings.find(item => item.id === ring)).toBeUndefined();
+      } finally { await local.stop(); }
     } finally {
-      if (previous === undefined) delete process.env[TEST_VAULT_SETTING_NAME];
-      else process.env[TEST_VAULT_SETTING_NAME] = previous;
-      await server?.stop();
+      await source.close();
+      await removeOwnedTestRuntime(runtimeRoot);
     }
-  }, 180_000);
+  }, 240_000);
 
-  it('the secret-lifecycle suites give the same results with the selector exported (AC-017)', () => {
-    const run = spawnSync('pnpm', [
-      'exec', 'vitest', 'run',
-      'tests/e2e/secret-management/node-access/provider-secret-lifecycle-graphql.e2e.test.ts',
-      'tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts',
-      '--no-watch',
-    ], {
-      cwd: serverRoot,
-      env: { ...process.env, [TEST_VAULT_SETTING_NAME]: vaultDirectory },
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    const output = `${run.stdout}${run.stderr}`;
-    expect(run.status, output.slice(-4_000)).toBe(0);
-    expect(output).toMatch(/Test Files\s+.*2 passed/);
-    expect(output).not.toContain('SECRET_VAULT_READ_ONLY');
-  }, 600_000);
-
-  it('an in-process live suite opts in through initializeLiveServerVault', async () => {
-    captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: vaultDirectory });
-    const target = ownedRuntime('in-process');
+  it('C2/C4: a local choice survives restart; off and revocation clear previously resolved keys', async () => {
+    const source = await startSharingFixture({ [ring]: first });
+    const runtimeRoot = path.join(testRuntimeRoot, 'connected-' + randomUUID());
     try {
-      const source = await initializeLiveServerVault({
-        databaseLocation: ApplicationDatabaseLocation.fromAbsoluteFileUrl(pathToFileURL(target.database.databasePath).href),
-        appDataDir: target.runtimeRoot,
-      });
-      expect(source).toEqual({ kind: 'test', directory: vaultDirectory, access: 'read-only' });
-      expect(await getSecretVaultRuntime().requireService().getStatusForSecretId(secretId('provider.lmstudio.api-key')))
-        .toBe('CONFIGURED');
+      const remote = new SharedVaultClient(testSharedVaultTarget(source.address, source.home), async () => 'Follower');
+      const matches = async (value: string) => (await remote.resolve(ring)).value.revealToTrustedConsumer() === value;
+      expect(await matches(first)).toBe(true);
+      const two = await addKey(source.url, ring, second, 'Work');
+      expect(two.inUse).toBe(two.keys.find(key => key.label === 'Test')!.id);
+      const work = two.keys.find(key => key.label === 'Work')!.id;
+      expect(await vaultRequest(source.url, route + '/keys', 'POST', { label: 'Work', value: first }, 409))
+        .toMatchObject({ code: 'VAULT_LABEL_TAKEN' });
+      const node = await startBuiltTestServer({ runtimeRoot });
+      const accessKey = fs.readFileSync(source.file, 'utf8');
+      try {
+        const connected = await vaultRequest<Page>(node.serverUrl, '/connection', 'PUT', { address: source.address, accessKey });
+        expect(connected.vault.state).toBe('READY');
+        expect(JSON.stringify(connected).includes(accessKey)).toBe(false);
+        await vaultRequest(node.serverUrl, route + '/in-use', 'PUT', { keyId: work });
+      } finally { await node.stop(); }
+      const third = await addKey(source.url, ring, 'synthetic-' + randomUUID(), 'Third');
+      const keyId = third.keys.find(key => key.label === 'Third')!.id;
+      await vaultRequest(source.url, route + '/in-use', 'PUT', { keyId });
+      const restarted = await startBuiltTestServer({ runtimeRoot });
+      try {
+        const page = await vaultRequest<Page>(restarted.serverUrl, '');
+        expect(page.keyrings.find(item => item.id === ring)).toMatchObject({ inUse: keyId, choice: work });
+        const check = () => vaultRequest<Page>(restarted.serverUrl, '/connection/check', 'POST');
+        await vaultRequest(source.url, '/sharing', 'PUT', { sharing: false });
+        expect((await check()).vault.state).toBe('SHARING_OFF');
+        expect((await remote.list(true)).state).toBe('SHARING_OFF');
+        await expect(remote.resolve(ring)).rejects.toMatchObject({ keyProblem: { problem: 'SHARING_OFF' } });
+        await vaultRequest(source.url, '/sharing', 'PUT', { sharing: true });
+        await vaultRequest(source.url, route + '/in-use', 'PUT', { keyId: work });
+        expect(await matches(second)).toBe(true);
+        await vaultRequest(source.url, '/sharing/access-keys/' + source.grantId, 'DELETE');
+        expect((await check()).vault.state).toBe('ACCESS_KEY_REFUSED');
+        expect((await remote.list(true)).state).toBe('ACCESS_KEY_REFUSED');
+        await expect(remote.resolve(ring)).rejects.toMatchObject({ keyProblem: { problem: 'ACCESS_KEY_REFUSED' } });
+        const removed = await vaultRequest<KeyringSummary>(source.url, route + '/keys/' + work, 'DELETE');
+        expect(removed.inUse).toBeNull();
+        expect(removed.keys).toHaveLength(2);
+      } finally { await restarted.stop(); }
+      const disk = fs.readFileSync(node.database.databasePath);
+      for (const value of [first, second, accessKey.split('.')[0]!]) {
+        expect(disk.includes(value) || node.output().includes(value) || restarted.output().includes(value)).toBe(false);
+      }
     } finally {
-      await closeLiveServerVault();
-      captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: '' });
+      await source.close();
+      await removeOwnedTestRuntime(runtimeRoot);
     }
-  });
+  }, 240_000);
 });

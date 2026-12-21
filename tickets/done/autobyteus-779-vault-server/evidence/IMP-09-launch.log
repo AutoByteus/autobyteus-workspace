@@ -1,0 +1,14 @@
+IMP-09-launch | cd autobyteus-web; node --test scripts/{isolated-app,electron-launch}/__tests__/*.node-test.mjs; pnpm test:electron electron/server/__tests__/serverRuntimeEnv.spec.ts --run --maxWorkers=1
+942a2393e1 working tree | macOS Node 22.23.1 | 2026-12-20 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{launcher1,electrone}.txt
+
+launcher1
+# tests 55
+# pass 55
+# fail 0
+
+electrone
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts (19 tests) 5ms
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Duration  12.17s (transform 37ms, setup 0ms, collect 31ms, tests 5ms, environment 0ms, prepare 59ms)

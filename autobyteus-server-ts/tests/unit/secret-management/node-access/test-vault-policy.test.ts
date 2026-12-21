@@ -10,8 +10,7 @@ import {
   stripCredentialEnvironment,
 } from '../../../../../test-support/test-vault/test-vault.js';
 
-const REPLACE_STEPS = '(Settings of an isolated instance started with --edit-test-vault, '
-  + 'or pnpm test-vault setup --source <file> --replace)';
+const REPLACE_STEPS = 'in Settings → Key Vault on the sharing node';
 
 describe('test-vault test policy', () => {
   it('treats every importer credential alias as a credential variable', () => {
@@ -33,13 +32,13 @@ describe('test-vault test policy', () => {
   });
 
   it('moves the selector out of the environment and keeps it for live opt-ins only', () => {
-    const env: NodeJS.ProcessEnv = { [TEST_VAULT_SETTING_NAME]: ' /srv/vault ' };
+    const env: NodeJS.ProcessEnv = { [TEST_VAULT_SETTING_NAME]: ' https://studio.invalid:29695 ' };
     captureTestVaultSelection(env);
     expect(env).toEqual({});
-    expect(capturedTestVaultSetting()).toBe('/srv/vault');
+    expect(capturedTestVaultSetting()).toBe('https://studio.invalid:29695');
     // A later file in the same worker process no longer sees the variable; the capture stays.
     captureTestVaultSelection({});
-    expect(capturedTestVaultSetting()).toBe('/srv/vault');
+    expect(capturedTestVaultSetting()).toBe('https://studio.invalid:29695');
     captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: '' });
     expect(capturedTestVaultSetting()).toBeUndefined();
   });
@@ -73,7 +72,7 @@ describe('test-vault test policy', () => {
 
   it('names a key for every provider the live tests use', () => {
     for (const provider of ['OpenAI', 'Anthropic', 'Mistral', 'DeepSeek', 'Grok', 'Kimi', 'Qwen', 'GLM', 'MiniMax', 'LMStudio']) {
-      expect(liveUnavailableReason(provider, new Error('401')), provider).toMatch(/; replace test-vault key provider\.[a-z]+\.api-key \(/);
+      expect(liveUnavailableReason(provider, new Error('401')), provider).toMatch(/; replace test-vault key provider\.[a-z]+\.api-key in Settings/);
     }
   });
 });

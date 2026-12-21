@@ -55,6 +55,8 @@ export const sourceOperations = (webRoot) => {
   const walk = (current) => {
     for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
       const full = path.join(current, entry.name);
+      // prepare-server copies an earlier built /mobile bundle here; it is not the source of this build.
+      if (full === path.join(webRoot, 'resources', 'server')) continue;
       if (entry.isDirectory()) { if (!NOT_SOURCE.test(entry.name)) walk(full); }
       else if (/\.(ts|vue|m?js)$/.test(entry.name)) for (const match of fs.readFileSync(full, 'utf8').matchAll(OPERATION)) names.add(match[1]);
     }

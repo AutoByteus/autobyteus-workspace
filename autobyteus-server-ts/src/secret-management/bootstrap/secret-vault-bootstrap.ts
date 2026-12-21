@@ -29,7 +29,7 @@ export type SecretVaultBootstrapResult = VaultVerificationResult;
 /**
  * Initializes a new application vault, or verifies the established one, under
  * the database lock. Verification of an already established vault without a
- * lock (the read-only test vault) is `verifyEstablishedVault` in autobyteus-ts.
+ * lock is `verifyEstablishedVault` in autobyteus-ts.
  */
 export class SecretVaultBootstrap {
   constructor(

@@ -9,7 +9,7 @@ describe('ProviderCredentialCatalog', () => {
     [{ kind: 'media', mediaKind: 'image', providerId: 'OPENAI', credentialSlot: 'apiKey' }, 'provider.openai.api-key'],
     [{ kind: 'llm', providerId: 'GEMINI', credentialSlot: 'geminiAiStudioApiKey' }, 'provider.google.ai-studio.api-key'],
     [{ kind: 'media', mediaKind: 'audio', providerId: 'GEMINI', credentialSlot: 'geminiVertexExpressApiKey' }, 'provider.google.vertex-express.api-key'],
-    [{ kind: 'agentRuntime', runtimeKind: 'claude_agent_sdk', credentialSlot: 'apiKey' }, 'provider.anthropic.api-key'],
+    [{ kind: 'providerRelay', relayId: 'anthropic', relayCredentialKind: 'apiKey' }, 'provider.anthropic.api-key'],
     [{ kind: 'search', providerId: 'serper', credentialSlot: 'apiKey' }, 'search.serper.api-key'],
     [{ kind: 'llm', providerId: 'provider_SYNTHETIC', credentialSlot: 'apiKey' }, 'provider.openai-compatible.provider_synthetic.api-key'],
   ] as const)('maps an authorized consumer to its provider-owned SecretId', (consumer, expected) => {
@@ -69,7 +69,7 @@ describe('ProviderCredentialCatalog', () => {
     expect(() => catalog.resolve({ kind: 'mcpServer', vaultSecretId: 'app-config.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d' as never })).toThrow('SECRET_CONSUMER_NOT_AUTHORIZED');
   });
 
-  it.each(['test.github.token', 'test.tavily.api-key'])('knows and lists %s only for test-vault setup and status', (id) => {
+  it.each(['test.github.token', 'test.tavily.api-key'])('knows and lists %s only for live test capability checks', (id) => {
     expect(catalog.isKnownSecretId(id as never)).toBe(true);
     expect(catalog.listFixedSecretIds()).toContain(id);
     expect(catalog.isKnownSecretId('mcp.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d' as never)).toBe(false);

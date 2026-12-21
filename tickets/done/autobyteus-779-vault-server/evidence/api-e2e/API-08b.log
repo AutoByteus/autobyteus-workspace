@@ -1,0 +1,8 @@
+API-08b | 4aed9e40e5 + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:37:34 CET 2026 | env -i temporary HOME with DEC-042 file mode 0600 PATH TMPDIR AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_LIVE_PROVIDER_TESTS=1 pnpm -C autobyteus-ts exec vitest run --no-watch --maxWorkers=1 tests/integration/llm/api/deepseek-llm.test.ts -t 'should successfully make a simple completion call'
+Full log (local): /private/tmp/kv779-HFAiPL/08b.log
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Duration  1.82s (transform 361ms, setup 51ms, import 502ms, tests 1.17s, environment 0ms)
+exit=0
+ ✓ tests/integration/llm/api/deepseek-llm.test.ts (6 tests | 5 skipped) 1174ms
+     ✓ should successfully make a simple completion call  1173ms

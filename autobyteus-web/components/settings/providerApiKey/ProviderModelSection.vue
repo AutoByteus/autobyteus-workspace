@@ -1,5 +1,5 @@
 <template>
-  <section class="relative flex-1 overflow-y-auto bg-gray-50/30 px-5 py-4" aria-labelledby="provider-model-section-title">
+  <section aria-labelledby="provider-model-section-title">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h3 id="provider-model-section-title" class="text-sm font-semibold text-gray-900">
@@ -24,6 +24,7 @@
           {{ $t('settings.components.settings.ProviderAPIKeyManager.refreshing_models') }}
         </p>
       </div>
+      <slot name="actions" />
     </div>
 
     <div
@@ -42,34 +43,30 @@
       {{ $t('settings.components.settings.ProviderAPIKeyManager.showing_last_known_models') }}
     </div>
 
-    <div v-if="hasModels" class="space-y-6">
+    <div v-if="hasModels" class="space-y-5">
       <ModelGroup
         v-if="llmModels.length"
         :title="$t('settings.components.settings.ProviderAPIKeyManager.llm_models')"
         prefix="llm"
         :models="llmModels"
-        accent-class="hover:border-blue-200"
       />
       <ModelGroup
         v-if="audioModels.length"
         :title="$t('settings.components.settings.ProviderAPIKeyManager.audio_models')"
         prefix="audio"
         :models="audioModels"
-        accent-class="hover:border-purple-200"
       />
       <ModelGroup
         v-if="imageModels.length"
         :title="$t('settings.components.settings.ProviderAPIKeyManager.image_models')"
         prefix="image"
         :models="imageModels"
-        accent-class="hover:border-amber-200"
       />
       <ModelGroup
         v-if="videoModels.length"
         :title="$t('settings.components.settings.ProviderAPIKeyManager.video_models')"
         prefix="video"
         :models="videoModels"
-        accent-class="hover:border-indigo-200"
       />
     </div>
 

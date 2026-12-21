@@ -17,12 +17,6 @@ import {
 
 const MAX_SOURCE_BYTES = 1024 * 1024;
 
-/**
- * Which aliases an import maps: `application` (`secrets:import`) maps provider aliases and refuses a test-only
- * alias (`IMPORT_MAPPING_INVALID`); `testVault` (`test-vault setup`) maps the test-only aliases too.
- */
-export type LocalImportAliasScope = 'application' | 'testVault';
-
 export type LocalEnvironmentMappedCredential = {
   secretId: SecretId;
   valueBytes: Buffer;
@@ -105,22 +99,22 @@ const parseAssignment = (line: string): { name: string; value: string } => {
 const recognizeAssignmentName = (line: string): string | null =>
   /^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)/.exec(line)?.[1] ?? null;
 
-const secretIdForAlias = (name: string, scope: LocalImportAliasScope): SecretId | null => {
+const secretIdForAlias = (name: string): SecretId | null => {
   const providerId = localImportSecretIdForAlias(name);
   if (providerId) return providerId;
   const testOnlyId = testVaultOnlySecretIdForAlias(name);
-  if (testOnlyId && scope !== 'testVault') fail('IMPORT_MAPPING_INVALID');
-  return testOnlyId;
+  if (testOnlyId) fail('IMPORT_MAPPING_INVALID');
+  return null;
 };
 
-const parseSource = (sourceText: string, scope: LocalImportAliasScope): LocalEnvironmentMappedCredential[] => {
+const parseSource = (sourceText: string): LocalEnvironmentMappedCredential[] => {
   const credentials: LocalEnvironmentMappedCredential[] = [];
   const seenNames = new Set<string>();
   try {
     for (const line of sourceText.split(/\r?\n/)) {
       const recognizedName = recognizeAssignmentName(line);
       const secretId = recognizedName
-        ? secretIdForAlias(recognizedName, scope)
+        ? secretIdForAlias(recognizedName)
         : null;
       if (!secretId) continue;
       if (line.includes('\r')) fail('IMPORT_SOURCE_SYNTAX_INVALID');
@@ -165,7 +159,6 @@ export class LocalEnvironmentSourceReader {
   constructor(
     private readonly ownerVerifier: LocalEnvironmentSourceOwnerVerifier = verifyPrivateOwner,
     private readonly handleReader: LocalEnvironmentSourceHandleReader = readBounded,
-    private readonly aliasScope: LocalImportAliasScope = 'application',
   ) {}
 
   async read(sourceAbsolutePath: string): Promise<LocalEnvironmentSourceReadResult> {
@@ -201,7 +194,7 @@ export class LocalEnvironmentSourceReader {
       } catch {
         sourceText = fail('IMPORT_SOURCE_ENCODING_INVALID');
       }
-      const credentials = parseSource(sourceText, this.aliasScope);
+      const credentials = parseSource(sourceText);
       let released = false;
       return {
         credentials,

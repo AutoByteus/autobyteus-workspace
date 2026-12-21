@@ -7,7 +7,7 @@ import { SecretEncryptionMetadataRepository } from "./secret-encryption-metadata
 import { SecretEntryRepository } from "./secret-entry-repository.js";
 import type {
   EncryptedSecretEntryRecord,
-  SecretVaultBatchResult,
+  SecretVaultChange,
   SecretVaultDomainIdentity,
   SecretVaultMetadataRecord,
 } from "autobyteus-ts/secrets/vault/secret-vault-records.js";
@@ -65,39 +65,11 @@ export class SecretVaultRepository implements SecretVaultStore {
     return this.entryRepository.readEntry(id);
   }
 
-  async saveEntry(record: EncryptedSecretEntryRecord): Promise<void> {
-    await this.entryRepository.saveEntry(record);
-  }
-
-  async removeEntry(id: SecretId): Promise<void> {
-    await this.entryRepository.removeEntry(id);
-  }
-
-  async saveBatch(
-    records: ReadonlyArray<EncryptedSecretEntryRecord>,
-    overwrite: boolean,
-    expectedMetadata: SecretVaultDomainIdentity,
-  ): Promise<SecretVaultBatchResult> {
-    return runInTransaction(async () => {
-      await this.assertDomain(expectedMetadata);
-      let configuredCount = 0;
-      let skippedCount = 0;
-      let replacedCount = 0;
-      for (const record of records) {
-        const configured = await this.entryRepository.hasEntry(record.secretId);
-        if (configured && !overwrite) {
-          skippedCount += 1;
-          continue;
-        }
-        if (configured) {
-          await this.entryRepository.updateEntry(record);
-          replacedCount += 1;
-        } else {
-          await this.entryRepository.createEntry(record);
-          configuredCount += 1;
-        }
-      }
-      return { configuredCount, skippedCount, replacedCount };
+  async write(change: SecretVaultChange, expected: SecretVaultDomainIdentity): Promise<void> {
+    await runInTransaction(async () => {
+      await this.assertDomain(expected);
+      for (const record of change.save) await this.entryRepository.saveEntry(record);
+      for (const id of change.remove) await this.entryRepository.removeEntry(id);
     }, MUTATION_TRANSACTION_OPTIONS);
   }
 

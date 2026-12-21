@@ -1,3 +1,4 @@
+import { getSecretVaultRuntime } from "../../secret-management/secret-vault-runtime.js";
 import { AgentRunEventPipeline } from "./agent-run-event-pipeline.js";
 import { FileChangeEventProcessor } from "./processors/file-change/file-change-event-processor.js";
 import { LifecycleStatusEventTransformer } from "./processors/lifecycle-status/lifecycle-status-event-transformer.js";
@@ -32,7 +33,7 @@ export const getDefaultAgentRunEventPipeline = (): AgentRunEventPipeline => {
         ? [cachedTokenUsagePersistenceTransformer]
         : []),
     ], [
-      new LifecycleStatusEventTransformer(),
+      new LifecycleStatusEventTransformer((runId) => getSecretVaultRuntime().runKeys.problemOf(runId)),
     ]);
   }
   return cachedDefaultAgentRunEventPipeline;

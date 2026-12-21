@@ -1,16 +1,16 @@
-import type { ProviderRelayRunAccess, RelayedRuntimeKind } from "../../credential-proxy/provider-relays/provider-relay-access.js";
+import type { ProviderRelayAccessGrant, RelayedRuntimeKind } from "../../credential-proxy/provider-relays/provider-relay-access.js";
 
 /**
  * A run's access to its agent's model provider through a provider relay: the relay's address, the pass for the
  * agent's credential variable, and the relay credential kind the agent's request shape must match.
  */
-export type AcpRelayAccess = ProviderRelayRunAccess;
+export type AcpRelayAccess = ProviderRelayAccessGrant;
 
 /**
- * The provider relay an agent's model calls go through: `always` (the agent never holds a key: DeepSeek Harness), or
- * `whenRelayed` (only on a relayed node; elsewhere the agent reaches its provider itself).
+ * An agent that can call its model provider through a provider relay. `hasOwnSignIn`: it can also run on its own
+ * sign-in, without any relay; `false`: it never runs without one.
  */
-export type AcpProviderRelay = Readonly<{ relayId: string; runtimeKind: RelayedRuntimeKind; use: "always" | "whenRelayed" }>;
+export type AcpProviderRelay = Readonly<{ runtimeKind: RelayedRuntimeKind; hasOwnSignIn: boolean }>;
 
 /** The facts of one run's agent process launch (create, restore and reopen alike). */
 export type AcpRunLaunchRequest = Readonly<{
@@ -24,8 +24,8 @@ export type AcpRunLaunchRequest = Readonly<{
 
 /**
  * A short catalog-discovery process: `relayBaseUrl`, the relay's address without a pass (DeepSeek Harness, whose
- * discovery makes no model call); `nodeRelayAccess`, on a relayed node, the node pass for an agent whose discovery asks
- * its provider (to list its models).
+ * discovery makes no model call); `nodeRelayAccess`, the node pass for an agent whose discovery asks its provider (to
+ * list its models) through the relay.
  */
 export type AcpDiscoveryLaunchRequest = Readonly<{ relayBaseUrl: string | null; nodeRelayAccess: AcpRelayAccess | null }>;
 
@@ -44,7 +44,7 @@ export type AcpLaunch = Readonly<{
 export interface AcpAgentLaunchProfile {
   /** Human-readable agent name used in errors and diagnostics. */
   readonly agentLabel: string;
-  /** The provider relay the agent's model calls go through (`null`: the agent always reaches its provider itself). */
+  /** How the agent uses a provider relay (`null`: it always reaches its provider itself). */
   readonly relay: AcpProviderRelay | null;
   command(): string;
   runLaunch(request: AcpRunLaunchRequest): Promise<AcpLaunch>;

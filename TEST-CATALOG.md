@@ -49,11 +49,13 @@ groups listed, because tests there build, assert or read the changed thing:
    class, its factory or its options) is added, removed or now enforced: every group whose
    tests construct that owner. Typically `agent-runs`, `teams`, `orgs`, `collaboration`,
    `app-runtime` (standalone application hosts, application orchestration), `run-history`.
+   For Codex thread configuration include `skills`: mid-run workspace skill tests also build it.
 2. **The tools a run gets** (exposure rules, default or platform-given tools, collaboration
    tools): every runtime group (`*-runtime`), `agent-tools`, `mcp-and-tool-lists`, `collaboration`,
    `app-runtime`; tests assert exact tool lists.
 3. **A behavior removed or replaced** (a limit, refusal, status, error code, default, route,
-   or the shape of a field): every group with a test that asserts the old behavior.
+   or the shape of a field): every group with a test that asserts the old behavior. For a
+   Settings section rename include `app-pages`: launch-readiness notices link to the section.
 4. **Run status, turn ends, stop or failure** (what a run reports when it ends, fails or is
    stopped): `agent-runs`, `streaming`, `run-history`, `teams`, `orgs`, `collaboration`,
    `app-runtime` (application run status, host sessions), `phone`, `conversation-view`.
@@ -898,7 +900,6 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/embeddings/`
   - `autobyteus-server-ts/tests/unit/llm-management/`
   - `autobyteus-server-ts/tests/unit/model-routing/`
-  - `autobyteus-web/components/settings/__tests__/llm-providers/`
   - `autobyteus-web/components/settings/embedding/`
   - `autobyteus-web/components/settings/model-routing/__tests__/llm-providers/`
   - `autobyteus-web/components/settings/providerApiKey/`

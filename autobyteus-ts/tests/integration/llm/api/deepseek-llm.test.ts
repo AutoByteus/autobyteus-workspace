@@ -1,3 +1,4 @@
+import { stubProviderClient } from '../../../helpers/stub-provider-client.js';
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -151,7 +152,7 @@ describe('DeepSeekLLM reasoning continuation payloads', () => {
         }),
         providerApiKeyResolver('synthetic-deepseek-key')
       );
-      (llm as any).clientPromise = Promise.resolve({
+      (llm as any).providerClient = stubProviderClient({
         chat: {
           completions: {
             create: createMock

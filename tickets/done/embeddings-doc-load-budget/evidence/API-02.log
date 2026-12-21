@@ -1,0 +1,33 @@
+Mon Dec 21 03:30:34 UTC 2026
+git diff --numstat 150b52b217 HEAD
+4	1	autobyteus-server-ts/docs/modules/embeddings.md
+32	0	tickets/in-progress/embeddings-doc-load-budget/architecture-review-revision-record.md
+55	0	tickets/in-progress/embeddings-doc-load-budget/code-review-report.md
+25	0	tickets/in-progress/embeddings-doc-load-budget/code-review-revision-record.md
+176	0	tickets/in-progress/embeddings-doc-load-budget/design-review-report.md
+70	0	tickets/in-progress/embeddings-doc-load-budget/design-spec.md
+50	0	tickets/in-progress/embeddings-doc-load-budget/evidence/IMP-01-doc-check.log
+3	0	tickets/in-progress/embeddings-doc-load-budget/follow-ups.md
+20	0	tickets/in-progress/embeddings-doc-load-budget/implementation-handoff.md
+9	0	tickets/in-progress/embeddings-doc-load-budget/implementation-revision-record.md
+23	0	tickets/in-progress/embeddings-doc-load-budget/investigation-notes.md
+56	0	tickets/in-progress/embeddings-doc-load-budget/requirements-doc.md
+23	0	tickets/in-progress/embeddings-doc-load-budget/solution-handoff.md
+7	0	tickets/in-progress/embeddings-doc-load-budget/solution-revision-record.md
+git diff --check 150b52b217 HEAD clean
+Only module doc outside ticket. Base contains old block once, new zero. HEAD == base.replace(SR-003 old block, SR-003 new block), byte-for-byte; new once. No QR-001, states or blanket budget.
+diff --git a/autobyteus-server-ts/docs/modules/embeddings.md b/autobyteus-server-ts/docs/modules/embeddings.md
+index 91486dbd37..5258dba0c0 100644
+--- a/autobyteus-server-ts/docs/modules/embeddings.md
++++ b/autobyteus-server-ts/docs/modules/embeddings.md
+@@ -204,6 +204,9 @@ Nothing in the layer is created or loaded at server startup.
+   rule and the worker's load failure.
+ - `tests/e2e/projects/llm-providers/embedding-settings.e2e.test.ts`: the Settings GraphQL queries and mutations over Studio HTTP.
+ - `tests/integration/projects/project-task-index-status-load.integration.test.ts`: the gated load check of one
+-  Settings status poll at 20 Projects × 1,000 Tasks (`RUN_PROJECT_INDEX_STATUS_LOAD=1`; budget 1 s).
++  Settings status poll at 20 Projects × 1,000 Tasks (`RUN_PROJECT_INDEX_STATUS_LOAD=1`). Outside a container the
++  first poll after a restart must take under 1 s. In a container (`runsInContainer()`) three restarts each read the
++  Projects list and then poll once, and the median poll may take up to the greater of 1.25 times the median list read
++  and that median plus 50 ms. On every host each later refresh must take under 300 ms.
+ - `tests/integration/embeddings/embedding-model-quality.integration.test.ts`: the gated real-model check of the
+   catalog on the production stack (`RUN_EMBEDDING_MODEL_E2E=1`; options in the file header).

@@ -15,7 +15,7 @@ export type AgentRuntimeAccountState = "checking" | "signedIn" | "signedOut" | "
 
 /**
  * BROWSER: the page starts the runtime's own login. COMMAND_LINE: the user signs in from its command line.
- * API_KEY_SETTING: the runtime uses a provider key from the AutoByteus vault, set in Settings → API Keys (DeepSeek Harness).
+ * API_KEY_SETTING: the runtime always uses a provider key, chosen in Settings → Key Vault (DeepSeek Harness).
  */
 export type AgentRuntimeSignInRoute = "browser" | "commandLine" | "apiKeySetting";
 

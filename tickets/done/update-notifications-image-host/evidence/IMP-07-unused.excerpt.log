@@ -1,0 +1,11 @@
+# IMP-07 | d479bdce43 | 2026-12-21T05:07:50Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.tests.json --noEmit --noUnusedLocals --noUnusedParameters --pretty false
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# Excerpt, full log: /tmp/imp-149-Sb83KHoW/IMP-07.log
+# Filter all TypeScript diagnostic headers to the files below. The package baseline gate (IMP-06) is separate.
+0 diagnostics: tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+0 diagnostics: tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+0 diagnostics: tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+0 diagnostics: tests/helpers/user-install-node-facts.ts
+1116 diagnostics in other files (ordinary test baseline errors plus optional unused checks).
+# exit 2

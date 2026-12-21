@@ -1,9 +1,7 @@
-import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import fsp from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
-import { assertWindowsExclusiveAcl } from "./windows-exclusive-acl.js";
+import { assertWindowsExclusiveAcl, hardenWindowsAcl } from "./windows-exclusive-acl.js";
 import {
   SECRET_VAULT_ROOT_KEY_BYTES,
 } from "./secret-vault-crypto.js";
@@ -35,15 +33,6 @@ const isPrivateOwnerFile = (filePath: string, stat: Awaited<ReturnType<typeof fs
   }
   return (typeof process.getuid !== "function" || Number(stat.uid) === process.getuid())
     && (Number(stat.mode) & 0o077) === 0;
-};
-
-const hardenWindowsAcl = (filePath: string): void => {
-  if (process.platform !== "win32") return;
-  const username = os.userInfo().username;
-  execFileSync("icacls.exe", [filePath, "/inheritance:r", "/grant:r", `${username}:(F)`], {
-    windowsHide: true,
-    stdio: "ignore",
-  });
 };
 
 export class SecretRootKeyFile {

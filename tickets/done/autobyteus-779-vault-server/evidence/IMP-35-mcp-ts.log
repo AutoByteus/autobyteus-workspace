@@ -1,0 +1,39 @@
+IMP-35-mcp-ts | nice -n 10 pnpm -C autobyteus-ts exec vitest run --maxWorkers=1 --no-watch tests/unit/tools/mcp/ tests/unit/agent/shutdown-steps/mcp-server-cleanup-step.test.ts; nice -n 10 pnpm -C autobyteus-ts exec vitest run --maxWorkers=1 --no-watch tests/integration/tools/mcp/{tool-registrar,stdio-managed-mcp-server,http-managed-mcp-server,secret-reference-resolution}.test.ts
+31c37f4ffa (working tree producing this commit or the committed tree) | macOS Node 22.23.1 | 2026-12-21 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{ir6-ts-unit,ir6-ts-int}.txt
+
+ir6-ts-unit
+ ✓ tests/unit/tools/mcp/http-managed-mcp-server.test.ts (15 tests) 147ms
+ ✓ tests/unit/tools/mcp/schema-mapper.test.ts (11 tests) 6ms
+ ✓ tests/unit/tools/mcp/config-service.test.ts (18 tests) 10ms
+ ✓ tests/unit/tools/mcp/types.test.ts (28 tests) 6ms
+ ✓ tests/unit/tools/mcp/tool-registrar.test.ts (6 tests) 6ms
+ ✓ tests/unit/tools/mcp/server-instance-manager.test.ts (5 tests) 5ms
+ ✓ tests/unit/tools/mcp/stdio-managed-mcp-server.test.ts (4 tests) 2726ms
+ ✓ tests/unit/tools/mcp/base-managed-mcp-server.test.ts (7 tests) 6ms
+ ✓ tests/unit/tools/mcp/tool.test.ts (4 tests) 4ms
+ ✓ tests/unit/tools/mcp/proxy.test.ts (3 tests) 3ms
+ ✓ tests/unit/tools/mcp/factory.test.ts (2 tests) 2ms
+ ✓ tests/unit/agent/shutdown-steps/mcp-server-cleanup-step.test.ts (2 tests) 4ms
+ Test Files  12 passed (12)
+      Tests  105 passed (105)
+   Duration  4.50s (transform 257ms, setup 151ms, import 396ms, tests 2.93s, environment 1ms)
+
+ir6-ts-int
+[mcp-test-server] python: used: python via uv (/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-mcp-test-server-venv-c0cbb4480f4e)
+[mcp-test-server] node: used: node v22.23.1
+ ✓ tests/integration/tools/mcp/secret-reference-resolution.test.ts (10 tests) 4582ms
+[mcp-test-server] python: used: python via uv (/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-mcp-test-server-venv-c0cbb4480f4e)
+[mcp-test-server] node: used: node v22.23.1
+ ✓ tests/integration/tools/mcp/stdio-managed-mcp-server.test.ts (10 tests) 15075ms
+[mcp-test-server] python: used: python via uv (/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-mcp-test-server-venv-c0cbb4480f4e)
+[mcp-test-server] node: used: node v22.23.1
+ ✓ tests/integration/tools/mcp/tool-registrar.test.ts (6 tests) 3139ms
+[mcp-test-server] python: used: python via uv (/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-mcp-test-server-venv-c0cbb4480f4e)
+[mcp-test-server] node: used: node v22.23.1
+ ✓ tests/integration/tools/mcp/http-managed-mcp-server.test.ts (6 tests) 3247ms
+ Test Files  4 passed (4)
+      Tests  32 passed (32)
+   Duration  27.69s (transform 129ms, setup 73ms, import 1.21s, tests 26.04s, environment 0ms)
+
+Both commands exit 0. No user MCP project or credentials.

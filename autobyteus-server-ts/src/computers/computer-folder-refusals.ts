@@ -24,7 +24,7 @@ const refusalText = (reason: FolderRefusalReason, entry: string | null): string 
     case "containsHome": return "it contains the user's home folder.";
     case "credentials": return "it holds sign-in keys (it is, is in or contains a credential folder such as .ssh).";
     case "library": return "it is in or contains ~/Library, the apps' data and settings.";
-    case "appData": return "it is in or contains AutoByteus's own data or the test vault.";
+    case "appData": return "it is in or contains AutoByteus's own data or the test credentials directory.";
     case "system": return "it belongs to the operating system.";
     case "notAFolder": return "it does not exist or is not a folder.";
     case "insideShared": return "it is in AutoByteus-Shared, so it is already shared: name it instead.";
@@ -34,8 +34,8 @@ const refusalText = (reason: FolderRefusalReason, entry: string | null): string 
   }
 };
 
-/** The places a refusal protects besides the user's home: the node's data folder and the test vault (TESTING.md). */
-export type ProtectedPlaces = Readonly<{ appDataDir: string; testVault: string | null; home?: string; platform?: NodeJS.Platform }>;
+/** The places a refusal protects besides the user's home: the node's data folder and the test credentials directory (TESTING.md). */
+export type ProtectedPlaces = Readonly<{ appDataDir: string; testCredentialsDir: string | null; home?: string; platform?: NodeJS.Platform }>;
 
 /** Folders in the home a computer never gets, in or around (REQ-002); `.autobyteus*` matched by prefix. */
 const CREDENTIAL_HOME_ENTRIES = [".ssh", ".claude", ".codex", ".grok", ".config", ".aws", ".gnupg", ".docker", ".kube", ".netrc"];
@@ -127,7 +127,7 @@ export const checkShareable = async (given: unknown, places: ProtectedPlaces): P
   if (names.some(isAutoByteusData)) throw refuse("appData");
   const library = home ? await folderIdentity(path.join(home.path, "Library")) : null;
   if (library && isWithin(folder, library)) throw refuse("library");
-  for (const data of [places.appDataDir, places.testVault]) {
+  for (const data of [places.appDataDir, places.testCredentialsDir]) {
     const place = data ? await folderIdentity(await realOr(data)) : null;
     if (place && (isWithin(folder, place) || isWithin(place, folder))) throw refuse("appData");
   }

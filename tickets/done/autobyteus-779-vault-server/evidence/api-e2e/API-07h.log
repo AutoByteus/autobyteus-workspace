@@ -1,0 +1,48 @@
+API-07h | ae4b9174af + E2E changes | macOS Node v22.23.1 Mon Dec 21 00:57:11 CET 2026 | env -i temporary HOME, PATH, TMPDIR DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web test:nuxt components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts components/settings/__tests__/app-pages/ApplicationRunsCard.spec.ts components/settings/__tests__/compaction/CompactionConfigCard.spec.ts components/settings/__tests__/extensions/ExtensionsManager.spec.ts components/settings/__tests__/migrations/ServerMigrationsManager.spec.ts components/settings/__tests__/runtime-management/ClaudeRuntimeCard.spec.ts components/settings/__tests__/runtime-management/CodexFullAccessCard.spec.ts components/settings/__tests__/settings/FeaturedCatalogItemsCard.spec.ts components/settings/__tests__/settings/LanguageSettingsManager.integration.spec.ts components/settings/__tests__/settings/LiveResponseStreamingCard.spec.ts components/settings/__tests__/settings/MediaDefaultModelsCard.spec.ts components/settings/__tests__/settings/MemorySyncCard.spec.ts components/settings/__tests__/settings/ServerSettingsEndpointCards.spec.ts components/settings/__tests__/settings/ShowInternalAgentsCard.spec.ts components/settings/__tests__/token-usage/TokenUsageRunDetailsView.spec.ts components/settings/__tests__/updates/UpdateChecksCard.githubWait.spec.ts components/settings/__tests__/updates/UpdateChecksCard.spec.ts components/settings/embedding/__tests__/EmbeddingSettingsPanel.spec.ts components/settings/extensions/__tests__/ExtensionCard.spec.ts components/settings/extensions/__tests__/ExtensionDialogs.spec.ts components/settings/token-usage/__tests__/TokenUsageCostBreakdown.spec.ts components/settings/token-usage/__tests__/TokenUsageModelStatisticsTable.spec.ts components/settings/token-usage/__tests__/TokenUsageTaskStatisticsTable.spec.ts components/settings/token-usage/analytics/__tests__/TokenUsageAnalyticsSummaryCards.spec.ts components/settings/token-usage/analytics/__tests__/TokenUsageBreakdown.spec.ts components/settings/token-usage/analytics/__tests__/TokenUsageTrendChart.spec.ts --run --maxWorkers=1
+Full log (local): /private/tmp/kv779-HFAiPL/07h.log
+ ✓ components/settings/embedding/__tests__/EmbeddingSettingsPanel.spec.ts (18 tests) 165ms
+ ✓ components/settings/token-usage/__tests__/TokenUsageTaskStatisticsTable.spec.ts (3 tests) 50ms
+ ✓ components/settings/__tests__/extensions/ExtensionsManager.spec.ts (17 tests) 134ms
+   ✓ AgentPackagesManager > loads sources on mount 14ms
+   × AgentPackagesManager > shows the GitHub connection line in the import box, and the intro no longer limits imports to public repositories 9ms
+   ✓ AgentPackagesManager > imports a local path and shows success feedback 10ms
+   ✓ AgentPackagesManager > normalizes github.com input into a GitHub import 7ms
+   ✓ AgentPackagesManager > renders reload for local rows and calls the store action 7ms
+   ✓ AgentPackagesManager > shows whether each package folder is auto-refreshing, missing or not watched 5ms
+   ✓ AgentPackagesManager > omits the auto-refresh line when the server does not report watching 5ms
+   ✓ AgentPackagesManager > renders update only for GitHub rows with an available update 6ms
+   ✓ AgentPackagesManager > renders unknown GitHub revision state and calls check again for that row 8ms
+   ✓ AgentPackagesManager > shows failed update feedback from the store error state 7ms
+   ✓ AgentPackagesManager > removes a custom package entry by package id 6ms
+   ✓ AgentPackagesManager > runs import, reload and update through the skill-name checks (D-19) 8ms
+   ✓ AgentPackagesManager > shows no success message when a duplicate skill name rejects the import 6ms
+ ✓ components/settings/extensions/__tests__/ExtensionCard.spec.ts (14 tests) 63ms
+ ✓ components/settings/__tests__/settings/MemorySyncCard.spec.ts (7 tests) 53ms
+ ✓ components/settings/__tests__/token-usage/TokenUsageRunDetailsView.spec.ts (5 tests) 29ms
+ ✓ components/settings/__tests__/settings/MediaDefaultModelsCard.spec.ts (4 tests) 64ms
+ ✓ components/settings/__tests__/updates/UpdateChecksCard.spec.ts (8 tests) 92ms
+ ✓ components/settings/token-usage/analytics/__tests__/TokenUsageBreakdown.spec.ts (3 tests) 32ms
+ ✓ components/settings/token-usage/analytics/__tests__/TokenUsageAnalyticsSummaryCards.spec.ts (5 tests) 35ms
+ ✓ components/settings/__tests__/settings/FeaturedCatalogItemsCard.spec.ts (3 tests) 55ms
+ ✓ components/settings/token-usage/__tests__/TokenUsageModelStatisticsTable.spec.ts (1 test) 20ms
+ ✓ components/settings/__tests__/settings/ServerSettingsEndpointCards.spec.ts (5 tests) 53ms
+ ✓ components/settings/token-usage/analytics/__tests__/TokenUsageTrendChart.spec.ts (3 tests) 33ms
+ ✓ components/settings/__tests__/compaction/CompactionConfigCard.spec.ts (6 tests) 38ms
+ ✓ components/settings/__tests__/runtime-management/CodexFullAccessCard.spec.ts (10 tests) 45ms
+ ✓ components/settings/__tests__/runtime-management/ClaudeRuntimeCard.spec.ts (9 tests) 42ms
+ ✓ components/settings/__tests__/migrations/ServerMigrationsManager.spec.ts (3 tests) 35ms
+ ✓ components/settings/extensions/__tests__/ExtensionDialogs.spec.ts (5 tests) 18ms
+ ✓ components/settings/token-usage/__tests__/TokenUsageCostBreakdown.spec.ts (4 tests) 28ms
+ ✓ components/settings/__tests__/settings/ShowInternalAgentsCard.spec.ts (4 tests) 31ms
+ ✓ components/settings/__tests__/settings/LiveResponseStreamingCard.spec.ts (8 tests) 38ms
+ ✓ components/settings/__tests__/app-pages/ApplicationRunsCard.spec.ts (4 tests) 14ms
+ ✓ components/settings/__tests__/updates/UpdateChecksCard.githubWait.spec.ts (1 test) 36ms
+ ✓ components/settings/__tests__/settings/LanguageSettingsManager.integration.spec.ts (1 test) 16ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts > AgentPackagesManager > shows the GitHub connection line in the import box, and the intro no longer limits imports to public repositories
+ Test Files  1 failed | 25 passed (26)
+      Tests  1 failed | 163 passed (164)
+   Duration  52.51s (transform 5.70s, setup 39.52s, collect 2.68s, tests 1.31s, environment 3.57s, prepare 2.10s)
+exit=1
+TypeError: Cannot read properties of null (reading 'querySelector')
+    114|     expect(importBox.querySelector('[data-testid="github-connection-li…

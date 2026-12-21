@@ -1,0 +1,25 @@
+API-06d | Mon Dec 21 00:49:07 CET 2026 | macOS 5b43008aa2 | node --experimental-strip-types /private/tmp/kv779-HFAiPL/iso.mjs pnpm --silent isolated-app start --from-worktree, stop, list; private HOME & TMPDIR, Playwright CDP
+selector true
+{
+  instanceId: 'iso-54103-5e2e',
+  controlPort: 54103,
+  serverPort: 54104,
+  executablePath: '/private/tmp/kv779-HFAiPL/clean/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus'
+}
+route #/chat
+deep-link opened
+Anthropic Test label visible, no edit field no synthetic key in markup
+registry 16 bytes, record absent true ports closed [ true, true ] data removed true
+selector false
+{
+  instanceId: 'iso-54192-decc',
+  controlPort: 54192,
+  serverPort: 54193,
+  executablePath: '/private/tmp/kv779-HFAiPL/clean/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus'
+}
+route #/chat
+deep-link opened
+Anthropic new key field visible no synthetic key in markup
+registry 16 bytes, record absent true ports closed [ true, true ] data removed true
+sharing fixture and credential removed true
+exit=0

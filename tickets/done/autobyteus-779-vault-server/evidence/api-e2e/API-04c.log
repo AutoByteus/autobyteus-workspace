@@ -1,0 +1,17 @@
+API-04c | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:19:49 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/04c.log
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts (4 tests) 4406ms
+     ✓ claude-opus-5-5: restore succeeds and the request after restore carries no stored stale key  406ms
+     ✓ claude-sonnet-5-5: restore succeeds and the request after restore carries no stored stale key  381ms
+     ✓ team run: restore succeeds and every member's request after restore carries no stored stale key  780ms
+     ✓ Org run: restore succeeds and the member requests after restore carry no stored stale key  2401ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts (1 test) 67941ms
+     ✓ NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools  7451ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts (7 tests) 2914ms
+     ✓ AC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key  527ms
+     ✓ AC-778 native delegation reports the selected launch (codex)  648ms
+     ✓ AC-778 native delegation reports the selected launch (api)  651ms
+ Test Files  3 passed (3)
+      Tests  12 passed (12)
+   Duration  93.29s (transform 8.44s, setup 203ms, import 17.12s, tests 75.26s, environment 0ms)
+exit=0

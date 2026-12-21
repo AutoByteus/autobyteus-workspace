@@ -1,0 +1,21 @@
+IMP-37-mcp-type | nice -n 10 pnpm -C autobyteus-server-ts typecheck; DOTENV_CONFIG_PATH=/dev/null nice -n 10 pnpm -C autobyteus-web typecheck
+31c37f4ffa (working tree producing this commit or the committed tree) | macOS Node 22.23.1 | 2026-12-21 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{ir6-server,ir6-web}.txt
+
+ir6-server
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.5s
+[typecheck] server tests (tsconfig.tests.json): 846 errors, exit 2, 31.8s
+tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts(30,10): error TS2459: Module '"../../../../src/mcp-gateway/mcp-gateway-tool-executor.js"' declares 'MCP_GATEWAY_EXECUTION_SCOPE_ID' locally, but it is not exported.
+[typecheck] new test file with errors: tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts (1)
+[typecheck] production errors: 0; test-file errors: 846 in 275 files (baseline 845 in 274 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+
+ir6-web
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 45.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 24.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+Server exit 1 (only excess: moved scope import in an E2E file), web exit 0. No typecheck baseline change.

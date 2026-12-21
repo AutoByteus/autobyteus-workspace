@@ -27,19 +27,19 @@ describe('autobyteus-ts vault module graph', () => {
     expect([...graph.packages]).not.toContain('node:sqlite');
   });
 
-  it('reaches the vault only through the environment default dynamic import', () => {
-    const graph = moduleGraph(path.join(src, 'index.ts'), { followDynamic: false });
-    expect([...graph.dynamic].filter((file) => file.startsWith(vaultDirectory)).map((file) => path.relative(src, file)))
-      .toEqual([path.join('secrets', 'vault', 'test-vault-provider-api-key-resolver.ts')]);
-  });
-
-  it('detects the vault when the dynamic import is followed (control)', () => {
-    const graph = moduleGraph(path.join(src, 'index.ts'), { followDynamic: true });
-    expect([...graph.packages]).toContain('node:sqlite');
+  it('loads the shared client only through the environment default dynamic import, without sqlite', () => {
+    const entry = path.join(src, 'index.ts');
+    const remote = path.join(src, 'secrets', 'test-shared-vault.ts');
+    const lazy = moduleGraph(entry, { followDynamic: false });
+    expect([...lazy.files]).not.toContain(remote);
+    expect([...lazy.dynamic]).toContain(remote);
+    const all = moduleGraph(entry, { followDynamic: true });
+    expect([...all.files]).toContain(remote);
+    expect([...all.packages]).not.toContain('node:sqlite');
   });
 
   it('keeps the vault free of server and test-support code', () => {
-    const graph = moduleGraph(path.join(vaultDirectory, 'test-vault-provider-api-key-resolver.ts'), { followDynamic: true });
+    const graph = moduleGraph(path.join(src, 'secrets', 'test-shared-vault.ts'), { followDynamic: true });
     expect([...graph.files].filter((file) => !file.startsWith(src))).toEqual([]);
   });
 });

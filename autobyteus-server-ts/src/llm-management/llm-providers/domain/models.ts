@@ -50,26 +50,9 @@ export type CustomLlmProviderDraftInput = {
   apiKey: string;
 };
 
-export type QwenEndpointSource = 'DEFAULT' | 'CONFIGURED';
-
-export type QwenSetupStatus = {
-  effectiveBaseUrl: string;
-  endpointSource: QwenEndpointSource;
-};
-
-export type QwenConfigurationCommandResult = {
-  setup: QwenSetupStatus;
-  credentialSetting: ProviderCredentialSetting;
-};
-
 export type DeleteCustomProviderResult = {
   providerId: string;
   deleted: true;
-};
-
-export type QwenConfigurationInput = {
-  baseUrl: string;
-  apiKey: string;
 };
 
 export type CustomLlmProviderProbeModel = {

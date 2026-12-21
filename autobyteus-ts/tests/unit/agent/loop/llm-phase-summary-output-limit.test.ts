@@ -1,3 +1,4 @@
+import { stubProviderClient } from '../../../helpers/stub-provider-client.js';
 import { describe, expect, it, vi } from 'vitest';
 import { AnthropicLLM } from '../../../../src/llm/api/anthropic-llm.js';
 import { BaseLLM, type LLMInvocationOptions } from '../../../../src/llm/base.js';
@@ -95,7 +96,7 @@ const mockAnthropicCreate = (llm: AnthropicLLM) => {
     yield { type: 'message_stop' };
   }
   const create = vi.fn(async () => stream());
-  (llm as any).clientPromise = Promise.resolve({ messages: { create } });
+  (llm as any).providerClient = stubProviderClient({ messages: { create } });
   return create;
 };
 

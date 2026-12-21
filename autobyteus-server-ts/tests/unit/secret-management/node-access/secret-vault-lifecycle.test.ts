@@ -10,7 +10,20 @@ import { SecretVaultBootstrap } from '../../../../src/secret-management/bootstra
 import { secretId } from 'autobyteus-ts/secrets/vault/secret-id.js';
 import { SecretVaultRepository } from '../../../../src/secret-management/persistence/secret-vault-repository.js';
 import { SecretRootKeyFile } from 'autobyteus-ts/secrets/vault/secret-root-key-file.js';
-import { SecretManagementService } from '../../../../src/secret-management/services/secret-management-service.js';
+import { createVaultOwners, type VaultOwners } from '../../../../src/secret-management/vault-owners.js';
+import { KEYRING_IDS } from '../../../../src/secret-management/catalog/provider-credential-catalog.js';
+import { SharedVaultClient } from 'autobyteus-ts/secrets/shared-vault-client.js';
+import { readVaultAccessKey } from 'autobyteus-ts/secrets/vault-access-key.js';
+import { VaultRequestError } from 'autobyteus-ts/secrets/shared-vault-https.js';
+import { VaultSharing } from '../../../../src/secret-management/sharing/vault-sharing.js';
+import { VaultSharingFile } from '../../../../src/secret-management/sharing/vault-sharing-file.js';
+import { KeyVault } from '../../../../src/key-vault/key-vault.js';
+import { KeyVaultRefusal } from '../../../../src/key-vault/key-vault-refusal.js';
+import { NodeCertificate } from '../../../../src/node-https/node-certificate.js';
+import { OwnKeyrings } from '../../../../src/secret-management/keyrings/own-keyrings.js';
+import { NodeKeyrings } from '../../../../src/secret-management/keyrings/node-keyrings.js';
+import { VaultConnectionStore } from '../../../../src/secret-management/keyrings/vault-connection-store.js';
+import { RunKeys } from '../../../../src/secret-management/run-keys.js';
 
 const TABLES = `
   CREATE TABLE secret_entries (
@@ -67,7 +80,11 @@ const snapshotDatabaseFamily = async (databasePath: string) => Object.fromEntrie
 describe('one-database secret vault lifecycle', () => {
   let directory: string;
   let databasePath: string;
-  let service: SecretManagementService;
+  let owners: VaultOwners;
+  const keyring = 'provider.openai.api-key';
+  const openai = { kind: 'llm', providerId: 'OPENAI', credentialSlot: 'apiKey' } as const;
+  const marker = 'synthetic-not-for-presentation';
+  const value = SecretValue.fromString(marker);
 
   beforeEach(async () => {
     await shutdownPrisma();
@@ -83,111 +100,285 @@ describe('one-database secret vault lifecycle', () => {
     const repository = new SecretVaultRepository();
     const bootstrap = await new SecretVaultBootstrap(location, repository).initializeOrVerify();
     expect(bootstrap.health).toEqual({ state: 'READY' });
-    service = new SecretManagementService(
-      repository,
-      bootstrap.rootKey,
-      bootstrap.metadata,
-      bootstrap.health,
-    );
+    owners = createVaultOwners(repository, bootstrap);
   });
 
   afterEach(async () => {
-    service?.close();
+    owners?.entries.close();
     await shutdownPrisma();
     await fs.rm(directory, { recursive: true, force: true });
   });
 
-  it('saves, reports status, resolves only for use, and removes idempotently', async () => {
-    const consumer = { kind: 'llm', providerId: 'OPENAI', credentialSlot: 'apiKey' } as const;
+  it('keeps individual secrets separate and forbids single-entry writes to a keyring', async () => {
+    const { service } = owners;
+    const consumer = { kind: 'integration', integrationId: 'github' } as const;
     await expect(service.getStatusForConsumer(consumer)).resolves.toBe('MISSING');
-    await service.saveForConsumer({
-      consumer,
-      value: SecretValue.fromString('synthetic-openai'),
-    });
+    await service.saveForConsumer({ consumer, value });
     await expect(service.getStatusForConsumer(consumer)).resolves.toBe('CONFIGURED');
-    await expect(service.resolveForUse(consumer).then((value) =>
-      value.revealToTrustedConsumer())).resolves.toBe('synthetic-openai');
+    expect((await service.resolveForUse(consumer)).revealToTrustedConsumer()).toBe(marker);
     await service.removeForConsumer(consumer);
     await service.removeForConsumer(consumer);
     await expect(service.getStatusForConsumer(consumer)).resolves.toBe('MISSING');
+    await expect(service.saveForConsumer({ consumer: openai, value })).rejects.toMatchObject({ code: 'ACCESS_DENIED' });
+    await expect(service.removeForConsumer(openai)).rejects.toMatchObject({ code: 'ACCESS_DENIED' });
   });
 
-  it('applies no-overwrite and explicit-overwrite decisions inside one transaction', async () => {
-    const openai = { kind: 'llm', providerId: 'OPENAI', credentialSlot: 'apiKey' } as const;
-    const serper = { kind: 'search', providerId: 'serper', credentialSlot: 'apiKey' } as const;
-    await service.saveForConsumer({
-      consumer: openai,
-      value: SecretValue.fromString('synthetic-original'),
+  it('labels every existing key without touching the values, once, including both Gemini modes', async () => {
+    const { ownKeyrings, entries, keyrings } = owners;
+    await expect(ownKeyrings.list()).rejects.toThrow('KEY_INDEX_MISSING');
+    await entries.write({ save: KEYRING_IDS.map((id) => ({ id: secretId(id), value })) });
+    const before = await Promise.all(KEYRING_IDS.map((id) => new SecretVaultRepository().readEntry(secretId(id))));
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {
+      'provider.qwen.api-key': { baseUrl: 'https://regional.example/v1' },
+      'search.vertex-ai.api-key': { servingConfig: 'serving/path' },
     });
-
-    await expect(service.saveBatch([
-      {
-        secretId: secretId('provider.openai.api-key'),
-        input: SecretValue.fromString('synthetic-skipped'),
-      },
-      {
-        secretId: secretId('search.serper.api-key'),
-        input: SecretValue.fromString('synthetic-serper'),
-      },
-    ], false)).resolves.toEqual({
-      configuredCount: 1,
-      skippedCount: 1,
-      replacedCount: 0,
-    });
-    await expect(service.resolveForUse(openai).then((value) =>
-      value.revealToTrustedConsumer())).resolves.toBe('synthetic-original');
-    await expect(service.resolveForUse(serper).then((value) =>
-      value.revealToTrustedConsumer())).resolves.toBe('synthetic-serper');
-
-    await expect(service.saveBatch([
-      {
-        secretId: secretId('provider.openai.api-key'),
-        input: SecretValue.fromString('synthetic-replacement'),
-      },
-    ], true)).resolves.toEqual({
-      configuredCount: 0,
-      skippedCount: 0,
-      replacedCount: 1,
-    });
-    await expect(service.resolveForUse(openai).then((value) =>
-      value.revealToTrustedConsumer())).resolves.toBe('synthetic-replacement');
+    const first = await keyrings.list();
+    expect(first).toHaveLength(KEYRING_IDS.length);
+    for (const ring of first) {
+      expect(ring.keys).toEqual([expect.objectContaining({ id: ring.inUse, label: 'Default', addedAt: null })]);
+      expect((await keyrings.resolve(ring.id)).value.revealToTrustedConsumer()).toBe(marker);
+    }
+    expect(await keyrings.resolve('provider.qwen.api-key')).toMatchObject({ baseUrl: 'https://regional.example/v1' });
+    expect(await keyrings.resolve('search.vertex-ai.api-key')).toMatchObject({ servingConfig: 'serving/path' });
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    expect(await keyrings.list()).toEqual(first);
+    expect(await Promise.all(KEYRING_IDS.map((id) => new SecretVaultRepository().readEntry(secretId(id))))).toEqual(before);
+    expect(JSON.stringify(first)).not.toContain('entryId');
+    expect(JSON.stringify(first)).not.toContain(marker);
+    expect((await fs.readFile(databasePath)).includes(marker)).toBe(false);
   });
 
-  it('rolls back the full batch on a later write failure', async () => {
+  it('serializes competing writes, refuses duplicate labels and never silently switches on removal', async () => {
+    const { ownKeyrings, keyrings, service } = owners;
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    expect(await keyrings.list()).toEqual([]);
+    const [work, other] = await Promise.all(['  Work  ', 'Other'].map((label) => ownKeyrings.add(keyring, { label, value })));
+    expect(work!.label).toBe('Work');
+    expect((await service.resolveKey(openai)).keyId).toBe(work!.id);
+    await expect(ownKeyrings.add(keyring, { label: 'w O r K', value })).rejects.toMatchObject({ code: 'VAULT_LABEL_TAKEN' });
+    await expect(ownKeyrings.update(keyring, other!.id, { label: ' ' })).rejects.toMatchObject({ code: 'VAULT_INPUT_INVALID' });
+    await keyrings.use(keyring, other!.id);
+    expect((await service.resolveKey(openai)).keyId).toBe(other!.id);
+    await keyrings.removeKey(keyring, other!.id);
+    await expect(service.resolveKey(openai)).rejects.toMatchObject({ keyProblem: { problem: 'NO_KEY_IN_USE' } });
+    expect(await owners.entries.has(secretId(other!.entryId))).toBe(false);
+    await expect(keyrings.use(keyring, other!.id)).rejects.toMatchObject({ code: 'VAULT_KEY_NOT_FOUND' });
+    await keyrings.removeKey(keyring, work!.id);
+    expect(await keyrings.list()).toEqual([]);
+  });
+
+  it('imports into the original entry after a rename, preserving the choice of another key', async () => {
+    const { ownKeyrings, keyrings } = owners;
+    await owners.entries.write({ save: [{ id: secretId(keyring), value }] });
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    const original = await keyrings.resolve(keyring);
+    await keyrings.changeKey(keyring, original.keyId, { label: 'Renamed' });
+    const other = await ownKeyrings.add(keyring, { label: 'Default', value });
+    await keyrings.use(keyring, other.id);
+    await ownKeyrings.importSavedKeys([{ keyring, value: SecretValue.fromString('replacement') }], []);
+    const changed = await ownKeyrings.read(keyring, original.keyId);
+    expect(changed?.value.revealToTrustedConsumer()).toBe('replacement');
+    expect(changed?.label).toBe('Renamed');
+    expect((await keyrings.resolve(keyring)).keyId).toBe(other.id);
+  });
+
+  it('rolls back both index and earlier values when a later entry write fails', async () => {
+    const { ownKeyrings, entries } = owners;
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
     const database = new DatabaseSync(databasePath);
     database.exec(`
-      CREATE TRIGGER reject_serper
-      BEFORE INSERT ON secret_entries
+      CREATE TRIGGER reject_serper BEFORE INSERT ON secret_entries
       WHEN NEW.secret_id = 'search.serper.api-key'
-      BEGIN
-        SELECT RAISE(ABORT, 'synthetic rejected write');
-      END;
+      BEGIN SELECT RAISE(ABORT, 'synthetic rejected write'); END;
     `);
     database.close();
-
-    await expect(service.saveBatch([
-      {
-        secretId: secretId('provider.openai.api-key'),
-        input: SecretValue.fromString('synthetic-openai'),
-      },
-      {
-        secretId: secretId('search.serper.api-key'),
-        input: SecretValue.fromString('synthetic-serper'),
-      },
-    ], false)).rejects.toThrow();
-    await expect(service.getStatusForConsumer({
-      kind: 'llm', providerId: 'OPENAI', credentialSlot: 'apiKey',
-    })).resolves.toBe('MISSING');
+    await expect(ownKeyrings.importSavedKeys([{ keyring, value }, { keyring: 'search.serper.api-key', value }], [])).rejects.toThrow();
+    expect(await ownKeyrings.list()).toEqual({});
+    expect(await entries.has(secretId(keyring))).toBe(false);
+    await ownKeyrings.add(keyring, { label: 'Work', value });
+    expect(await owners.service.getStatusForConsumer(openai)).toBe('CONFIGURED');
   });
 
-  it('rejects an unauthorized raw batch SecretId', async () => {
-    await expect(service.saveBatch([{
-      secretId: secretId('arbitrary.unowned.secret'),
-      input: SecretValue.fromString('synthetic-value'),
-    }], false)).rejects.toMatchObject({
-      code: 'ACCESS_DENIED',
-      instructionCode: 'SECRET_CONSUMER_NOT_AUTHORIZED',
-    });
+  it('shares only labels and the requested key, revokes at once, keeps hashes and updates last use at most hourly per name', async () => {
+    const { ownKeyrings } = owners;
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    const key = await ownKeyrings.add(keyring, { label: 'Work', value });
+    const file = new VaultSharingFile(directory);
+    let time = Date.now();
+    const sharing = new VaultSharing(file, () => ownKeyrings, async () => 'Studio', () => new Date(time));
+    expect(sharing.enabled).toBe(false);
+    sharing.setEnabled(true);
+    const { accessKey, record } = sharing.create('Tests', 'c'.repeat(43));
+    const bearer = readVaultAccessKey(accessKey)!.bearer.revealToTrustedConsumer();
+    expect(JSON.stringify(file.load()).includes(bearer)).toBe(false);
+    expect(JSON.stringify(sharing.listAccessKeys())).not.toContain('hash');
+    expect(sharing.verify(bearer).ok).toBe(true);
+    expect(sharing.verify(accessKey).ok).toBe(false);
+    expect(() => sharing.create('T ESTS', 'c'.repeat(43))).toThrow('already exists');
+    const page = await sharing.list(record.id, 'Tests');
+    expect(JSON.stringify(page)).not.toContain('entryId');
+    expect(JSON.stringify(page).includes(marker)).toBe(false);
+    const last = () => sharing.listAccessKeys()[0]!.lastUse?.at;
+    const initial = last();
+    time += 200;
+    const answer = await sharing.read(record.id, 'Tests', keyring, key.id);
+    expect(answer.value === marker).toBe(true);
+    expect(last()).toBe(initial);
+    await sharing.list(record.id, 'Renamed');
+    expect(last()).not.toBe(initial);
+    time += 3600001;
+    await sharing.list(record.id, 'Renamed');
+    expect(last()).toBe(new Date(time).toISOString());
+    await expect(sharing.read(record.id, 'Tests', 'vault.connection', key.id)).rejects.toMatchObject({ code: 'VAULT_KEY_NOT_FOUND' });
+    sharing.setEnabled(false);
+    await expect(sharing.list(record.id, 'Tests')).rejects.toMatchObject({ code: 'VAULT_SHARING_OFF' });
+    const reopened = new VaultSharing(file, () => ownKeyrings, async () => 'Studio');
+    expect(reopened.verify(bearer).ok).toBe(true);
+    reopened.revoke(record.id);
+    expect(reopened.verify(bearer).ok).toBe(false);
+  });
+
+  const pageFor = (keyrings: NodeKeyrings) => new KeyVault({
+    keyrings: () => keyrings,
+    health: () => owners.service.getHealth(),
+    gemini: { activateWhenNoneChosen: async () => {} },
+    search: { useWhenNoneChosen: async () => {} },
+    checkQwenKey: async ({ baseUrl }) => {
+      if (baseUrl !== 'https://region.invalid/v1') throw new KeyVaultRefusal('QWEN_KEY_REFUSED', 'Refused');
+    },
+    certificate: new NodeCertificate(directory),
+    sharing: new VaultSharing(new VaultSharingFile(directory), () => owners.ownKeyrings, async () => 'Studio'),
+    network: async () => ({
+      computerName: 'Studio', wslNetworking: null, runsInContainer: false, configuredBaseUrl: null,
+      tailscale: null, vpnAddresses: [], localNetwork: null,
+    }),
+    readSetting: () => undefined,
+  });
+
+  it('keeps the previous Qwen pair after a failed check, including an edit of just its address', async () => {
+    await owners.ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    const page = pageFor(owners.keyrings);
+    const id = 'provider.qwen.api-key';
+    const baseUrl = 'https://region.invalid/v1';
+    const other = 'https://other.invalid/v1';
+    const refused = { code: 'QWEN_KEY_REFUSED' };
+    await expect(page.addKey(id, { label: 'Work', value: marker, baseUrl: other })).rejects.toMatchObject(refused);
+    expect((await page.view()).keyrings).toEqual([]);
+    const ring = await page.addKey(id, { label: 'Work', value: marker, baseUrl });
+    for (const edit of [{ baseUrl: other }, { baseUrl: other, value: 'another' }]) {
+      await expect(page.changeKey(id, ring.inUse!, edit)).rejects.toMatchObject(refused);
+      const saved = await owners.keyrings.resolve(id);
+      expect(saved.baseUrl).toBe(baseUrl);
+      expect(saved.value.revealToTrustedConsumer() === marker).toBe(true);
+    }
+    expect(JSON.stringify(await page.view()).includes(marker)).toBe(false);
+  });
+
+  it('changes the cache version even for updates and imports in the same clock tick, but not a rename', async () => {
+    const keys = new OwnKeyrings(owners.entries, () => new Date(5000));
+    await keys.labelSavedKeys(KEYRING_IDS, {});
+    const put = () => keys.importSavedKeys([{ keyring, value }], []);
+    const current = async () => (await keys.list())[keyring]!.keys[0]!;
+    await put();
+    const first = await current();
+    await put();
+    const second = await current();
+    const renamed = await keys.update(keyring, first.id, { label: 'Studio' });
+    const replaced = await keys.update(keyring, first.id, { value: SecretValue.fromString('replacement') });
+    expect(renamed.addedAt).toBe(second.addedAt);
+    expect(new Set([first.addedAt, second.addedAt, replaced.addedAt]).size).toBe(3);
+  });
+
+  it('never persists or lets the page replace a test address, its selection or sharing mode', async () => {
+    const { entries, ownKeyrings } = owners;
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    const store = new VaultConnectionStore(entries);
+    const address = 'https://test.invalid';
+    const access = readVaultAccessKey('vak_' + 's'.repeat(43) + '.' + 'f'.repeat(43))!;
+    const page = pageFor(new NodeKeyrings(ownKeyrings, store,
+      target => new SharedVaultClient(target, async () => 'Here', async () => ({
+        node: { name: 'Renamed' }, keyrings: [],
+      })), { address, nodeName: 'Test', access }));
+    expect((await page.view()).vault).toMatchObject({ kind: 'connected', address, name: 'Renamed' });
+    for (const command of [() => page.connect(address), () => page.disconnect(), () => page.setSharing(true),
+      () => page.useKey(keyring, 'a')]) {
+      await expect(command()).rejects.toMatchObject({ code: 'VAULT_SET_BY_TEST_ADDRESS' });
+    }
+    expect(await store.read()).toBeNull();
+    expect((await page.sharing()).sharing).toBe(false);
+  });
+
+  it('persists only a verified connection and local choices, returns to following and never substitutes an own key', async () => {
+    const { ownKeyrings, entries } = owners;
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    await ownKeyrings.add(keyring, { label: 'Local', value });
+    const store = new VaultConnectionStore(entries);
+    const remote = { id: keyring, inUse: 'a', keys: ['a', 'b'].map(id => ({ id, label: id, addedAt: null })) };
+    let nodeName = 'Studio';
+    const newRings = () => new NodeKeyrings(ownKeyrings, store, target => new SharedVaultClient(target,
+      async () => 'Here', async request => {
+        if (request.address.includes('invalid')) throw new VaultRequestError('WRONG_NODE');
+        if (request.read) return { ...remote.keys[0], keyId: request.read.keyId, value: 'synthetic-other-node' };
+        return { node: { name: nodeName }, keyrings: [remote] };
+      }));
+    const keys = newRings();
+    const secret = 'vak_' + 's'.repeat(43) + '.' + 'f'.repeat(43);
+    await expect(keys.connect('http://other', secret)).rejects.toMatchObject({ reason: 'UNENCRYPTED' });
+    expect(await store.read()).toBeNull();
+    await keys.connect('https://other', secret);
+    await keys.use(keyring, 'b');
+    expect((await newRings().resolve(keyring)).keyId).toBe('b');
+    expect(JSON.stringify(await keys.view()).includes(secret)).toBe(false);
+    await expect(keys.connect('https://invalid')).rejects.toMatchObject({ reason: 'WRONG_NODE' });
+    expect((await store.read())?.address).toBe('https://other');
+    await keys.connect('https://other:443');
+    expect((await keys.list())[0]).toMatchObject({ choice: 'b', inUse: 'a' });
+    nodeName = 'Studio renamed';
+    remote.keys.pop();
+    await keys.view(true);
+    expect(await store.read()).toMatchObject({ nodeName, keyChoices: { [keyring]: 'b' } });
+    await expect(keys.resolve(keyring)).rejects.toMatchObject({ keyProblem: { problem: 'KEY_REMOVED' } });
+    await keys.use(keyring, 'a');
+    expect((await store.read())?.keyChoices).toEqual({});
+    const page = pageFor(keys);
+    await expect(page.setSharing(true)).rejects.toMatchObject({ code: 'VAULT_SHARING_AND_CONNECTION' });
+    nodeName = 'New name';
+    const [checked, disconnected] = await Promise.all([page.view(true), page.disconnect()]);
+    expect(checked.vault).toMatchObject({ name: nodeName });
+    expect(disconnected.vault.kind).toBe('own');
+    expect(await store.read()).toBeNull();
+    await page.setSharing(true);
+    await expect(page.connect('https://other', secret)).rejects.toMatchObject({ code: 'VAULT_SHARING_AND_CONNECTION' });
+    expect(await keys.describe(keyring)).toEqual({ label: 'Local' });
+  });
+
+  it('shares one selection across model, compaction and relay reads; a late refusal cannot discard the new key', async () => {
+    const { ownKeyrings, keyrings, service } = owners;
+    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    const keys = new RunKeys(() => service);
+    const relay = { kind: 'providerRelay', relayId: 'openai', relayCredentialKind: 'apiKey' } as const;
+    await expect(keys.keyFor('A', openai)).rejects.toMatchObject({ keyProblem: { problem: 'NO_KEY_IN_USE' } });
+    expect(keys.problemOf('A')?.problem).toBe('NO_KEY_IN_USE');
+    await keyrings.addKey(keyring, { label: 'Work', value });
+    const [model, compaction] = await Promise.all([keys.keyFor('A', openai), keys.keyFor('A', openai)]);
+    expect(model).toBe(compaction);
+    const personal = await ownKeyrings.add(keyring, { label: 'Personal', value: SecretValue.fromString('synthetic-personal') });
+    await keyrings.use(keyring, personal.id);
+    expect(await keys.keyFor('A', relay)).toBe(model);
+    expect((await keys.keyFor('B', openai)).keyId).toBe(personal.id);
+    await keys.noteRefusedByProvider('A', model);
+    expect(keys.problemOf('A')).toEqual({ keyring, problem: 'KEY_REJECTED_BY_PROVIDER', label: 'Work', vault: null });
+    const retry = await keys.keyFor('A', openai);
+    expect(retry.keyId).toBe(personal.id);
+    await keys.noteRefusedByProvider('A', model);
+    expect(keys.problemOf('A')).toBeNull();
+    expect(await keys.keyFor('A', openai)).toBe(retry);
+    await keyrings.changeKey(keyring, personal.id, { value });
+    await keys.noteRefusedByProvider('A', retry);
+    expect((await keys.keyFor('A', openai)).value.revealToTrustedConsumer()).toBe(marker);
+    await keyrings.use(keyring, model.keyId);
+    keys.release('A');
+    expect((await keys.keyFor('A', openai)).keyId).toBe(model.keyId);
   });
 
   it.skipIf(process.platform === 'win32')(

@@ -1,10 +1,12 @@
 import { AgentToolsMcpLocalAccessGate } from "../agent-tools/mcp/agent-tools-mcp-local-access.js";
 import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime.js";
+import type { RunKeys } from "../secret-management/run-keys.js";
 import type { SecretManagementService } from "../secret-management/services/secret-management-service.js";
 import type { AgentDefinition } from "../agent-definition/domain/models.js";
 import type { SkillSourceChangeObserver } from "../skills/domain/skill-source.js";
 import { SkillService } from "../skills/services/skill-service.js";
 import { SkillSourceService } from "../skills/services/skill-source-service.js";
+import type { CredentialProxyRouteDependencies } from "./credential-proxy-routes.js";
 import { CredentialProxyForwarder } from "./credential-proxy-forwarder.js";
 import { CredentialProxyLocalServer } from "./credential-proxy-local-server.js";
 import { DeliveryDefinitions } from "./delivery-definitions.js";
@@ -61,6 +63,8 @@ export const createCredentialProxyHost = (input: AccessInput & Readonly<{
   integrationsDir?: string;
   definitions?: DeliveryDefinitions;
   management?: () => SecretManagementService;
+  /** The keys this process's runs work with; the vault runtime's by default. */
+  runKeys?: RunKeys;
   fetchImpl?: typeof fetch;
   catalog?: Pick<IntegrationCatalog, "entries" | "isSourceRegistered" | "describe"> & SkillSourceChangeObserver;
   relays?: ProviderRelays;
@@ -83,29 +87,15 @@ export const createCredentialProxyHost = (input: AccessInput & Readonly<{
   });
   const skillSources = input.skillSources === undefined ? SkillSourceService.getInstance() : input.skillSources;
   skillSources?.setSourceChangeObserver(catalog);
-  const passes = new RunPassRegistry();
-  const relays = input.relays ?? new ProviderRelays();
-  const observers = new ProviderCallObservers();
-  const management = input.management ?? (() => getSecretVaultRuntime().requireService());
-  const relayed = input.relayed === undefined ? relayedNodeSettings() : input.relayed;
-  const forwarder = new CredentialProxyForwarder(input.fetchImpl);
-  const peerForwarder = relayed
-    ? new ProviderRelayPeerForwarder({ relayNodeId: relayed.relayPeerNodeId, client: input.peerRelayClient })
-    : null;
-  const server = new CredentialProxyLocalServer((self) => {
-    const gate = new AgentToolsMcpLocalAccessGate();
-    const proxyBaseUrl = () => self.requireBaseUrl();
-    return Object.freeze({
-      integrations: Object.freeze({
-        gate, passes, definitions, access, catalog, management, forwarder, proxyBaseUrl,
-        activity: new IntegrationActivityLog(integrationsDir),
-      }),
-      relays: Object.freeze({ gate, passes, relays, observers, management, forwarder, proxyBaseUrl, peerForwarder }),
-    });
+  const settings = input.relayed === undefined ? relayedNodeSettings() : input.relayed;
+  const { server, relays, forwarder, management, passes, providerRelayAccess, runPasses } = createRunProxy({
+    integrations: { definitions, access, catalog, activity: new IntegrationActivityLog(integrationsDir) },
+    peer: settings ? { settings, client: input.peerRelayClient } : null,
+    relays: input.relays, runKeys: input.runKeys, management: input.management, fetchImpl: input.fetchImpl,
   });
-  const proxyBaseUrl = () => server.requireBaseUrl();
-  const runAccess = new DefaultIntegrationRunAccess({ access, definitions, passes, catalog, proxyBaseUrl });
-  const providerRelayAccess = new DefaultProviderRelayAccess({ relayed, relays, passes, observers, management, proxyBaseUrl });
+  const runAccess = new DefaultIntegrationRunAccess({
+    access, definitions, passes, catalog, proxyBaseUrl: () => server.requireBaseUrl(),
+  });
   const logins = input.logins ?? new RelayLoginTokenReader();
   const loginTokensEnabled = input.loginTokensEnabled ?? relayLoginTokensEnabled;
   const providerRelayPeerHandler = new ProviderRelayPeerHandler({
@@ -121,11 +111,52 @@ export const createCredentialProxyHost = (input: AccessInput & Readonly<{
     providerRelayAccess,
     providerRelayPeerHandler,
     relayOffer: () => readRelayOffer({ relays, management, logins, loginTokensEnabled }),
-    runPasses: new RegistryRunPassRevocation(passes),
+    runPasses,
     listen: () => server.listen(),
     close: async () => {
       skillSources?.setSourceChangeObserver(null);
       await server.close();
     },
   });
+};
+
+/** A standalone application host has only the run relays, no integration routes, skills or peer services. */
+export const createProviderOnlyProxy = (): Pick<CredentialProxyHost, "providerRelayAccess" | "runPasses" | "listen" | "close"> => {
+  const { server, providerRelayAccess, runPasses } = createRunProxy({ integrations: null, peer: null });
+  return { providerRelayAccess, runPasses, listen: () => server.listen(), close: () => server.close() };
+};
+
+/** One loopback listener and pass registry per process, shared by its enabled routes. */
+const createRunProxy = (input: Readonly<{
+  integrations: Pick<CredentialProxyRouteDependencies, "definitions" | "access" | "catalog" | "activity"> | null;
+  peer: { settings: RelayedNodeSettings; client: () => Pick<PeerRelayClient, "relay"> } | null;
+  relays?: ProviderRelays;
+  runKeys?: RunKeys;
+  management?: () => SecretManagementService;
+  fetchImpl?: typeof fetch;
+}>) => {
+  const passes = new RunPassRegistry();
+  const relays = input.relays ?? new ProviderRelays();
+  const observers = new ProviderCallObservers();
+  const management = input.management ?? (() => getSecretVaultRuntime().requireService());
+  const runKeys = input.runKeys ?? getSecretVaultRuntime().runKeys;
+  const relayed = input.peer?.settings ?? null;
+  const forwarder = new CredentialProxyForwarder(input.fetchImpl);
+  const peerForwarder = input.peer
+    ? new ProviderRelayPeerForwarder({ relayNodeId: input.peer.settings.relayPeerNodeId, client: input.peer.client })
+    : null;
+  const server = new CredentialProxyLocalServer((self) => {
+    const gate = new AgentToolsMcpLocalAccessGate();
+    const proxyBaseUrl = () => self.requireBaseUrl();
+    return Object.freeze({
+      integrations: input.integrations
+        ? { ...input.integrations, gate, passes, management, forwarder, proxyBaseUrl }
+        : null,
+      relays: Object.freeze({ gate, passes, relays, observers, management, runKeys, forwarder, proxyBaseUrl, peerForwarder }),
+    });
+  });
+  const proxyBaseUrl = () => server.requireBaseUrl();
+  const providerRelayAccess = new DefaultProviderRelayAccess({ relayed, relays, passes, observers, management, runKeys, proxyBaseUrl });
+  const runPasses = new RegistryRunPassRevocation(passes, runKeys);
+  return { server, relays, forwarder, management, passes, providerRelayAccess, runPasses };
 };

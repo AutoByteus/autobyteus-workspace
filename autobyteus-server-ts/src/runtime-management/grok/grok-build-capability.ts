@@ -127,7 +127,7 @@ const modelStateOf = (initialize: InitializeResponse): unknown =>
  * its own refresh when it comes within the wait, otherwise the one in its answer. With a deadline, the probes and the
  * handshake share it.
  */
-/** On a relayed node, Grok's short processes ask xAI through the relay with the node pass (unrelayed: Grok's own sign-in). */
+/** Grok's short processes ask xAI through the relay with the node pass where its runs do (else: Grok's own sign-in). */
 export const grokNodeRelay = (): AcpDiscoveryLaunchRequest =>
   ({ relayBaseUrl: null, nodeRelayAccess: processNodeRelayAccess("xai", "grok_build") });
 

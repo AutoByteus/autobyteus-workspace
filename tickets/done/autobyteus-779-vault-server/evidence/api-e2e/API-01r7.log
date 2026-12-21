@@ -1,0 +1,23 @@
+API-01r7 | d700965e0d vs 270bf036a7 | macOS Mon Dec 21 04:52:09 CET 2026 | git diff --name-only, git show, git grep; Python 3 path/visibility check (no server)
+No non-ticket delta 270bf036a7..025f67cc5c or 091fc694a7..d700965e0d
+08ec816f3a merge base 02ef7b30b0 parents 025f67cc5c 150b52b217 own 580 incoming 37 both 4
+both: autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts
+both: autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-refusals.ts
+both: autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts
+both: autobyteus-server-ts/tests/architecture/others/application-database-opens.test.ts
+b711fb347e merge base 150b52b217 parents 5a3af08238 6aebb86d93 own 580 incoming 1 both 0
+API coverage: git diff --name-only 270bf036a7 d700965e0d intersect nine test commit deltas (excluding ticket records and TESTING.md): 0 of 91, removed test still absent
+No suite, fixture, setup, schema, migration, test-support, package, dependency, tsconfig, Vitest or Nuxt inputs changed for these E2Es.
+declaration/export only: provider-relay-activity-log.ts
+declaration/export only: provider-relay-peer-handler.ts
+declaration/export only: provider-relay-access.ts
+declaration/export only: provider-relay-peer-forwarder.ts
+declaration/export only: provider-relay-refusals.ts
+declaration/export only: provider-relay-settings.ts
+declaration/export only: provider-relays.ts
+ProviderRelaySettingsError references: ['d700965e0d:autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts']
+RelayReplyMarker references: none
+non-scan test/helper: autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts
+non-scan test/helper: autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+non-scan test/helper: autobyteus-server-ts/tests/unit/credential-proxy/provider-relays.test.ts
+6aebb86d93..61c1561f6d: ticket records only; not merged here.

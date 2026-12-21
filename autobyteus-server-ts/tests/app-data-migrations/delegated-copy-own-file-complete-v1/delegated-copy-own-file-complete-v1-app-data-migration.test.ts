@@ -141,7 +141,7 @@ describe("20261019_delegated_copy_own_file_complete_v1", () => {
     // built-in agents' folders (no delegated copy's file).
     const at = definitions.findIndex((definition) => definition.id === DELEGATED_COPY_OWN_FILE_COMPLETE_V1_MIGRATION_ID);
     expect(definitions[at]).toMatchObject({ id: DELEGATED_COPY_OWN_FILE_COMPLETE_V1_MIGRATION_ID, requiredOnStartup: true, executionPolicy: "STARTUP_ONLY" });
-    expect(definitions.slice(at + 1).map((definition) => definition.id)).toEqual(["20261020_remove_skill_improvement_data", "20261024_node_identity_file_name", "20261024_memory_sync_source_id_names", "20261030_raw_trace_manifest_runtime_names", "20261111_delegated_runs_own_runs_v1", "20261114_preserved_items_after_task_agent_own_run_v1", "20261114_preserved_items_after_own_file_complete_v1", "20261114_preserved_items_after_append_only_logs_v1", "20261114_preserved_items_after_team_run_execution_tree_v1", "20261114_preserved_items_after_team_run_execution_tree_v2", "20261114_preserved_items_after_org_flat_team_families_v1", "20261114_preserved_items_after_collaborators_to_delegated_runs_v1", "20261114_preserved_items_after_team_run_history_index_v2", "20261114_preserved_items_after_remove_skill_improvement_data",
+    expect(definitions.slice(at + 1, definitions.findIndex((entry) => entry.id === "20261216_remove_old_model_routing_logs") + 1).map((definition) => definition.id)).toEqual(["20261020_remove_skill_improvement_data", "20261024_node_identity_file_name", "20261024_memory_sync_source_id_names", "20261030_raw_trace_manifest_runtime_names", "20261111_delegated_runs_own_runs_v1", "20261114_preserved_items_after_task_agent_own_run_v1", "20261114_preserved_items_after_own_file_complete_v1", "20261114_preserved_items_after_append_only_logs_v1", "20261114_preserved_items_after_team_run_execution_tree_v1", "20261114_preserved_items_after_team_run_execution_tree_v2", "20261114_preserved_items_after_org_flat_team_families_v1", "20261114_preserved_items_after_collaborators_to_delegated_runs_v1", "20261114_preserved_items_after_team_run_history_index_v2", "20261114_preserved_items_after_remove_skill_improvement_data",
       // autobyteus-491's (released in v1.5.14-beta.1), then autobyteus-500 FU-020's attachment-link migration and its
       // follow-up, appended after it (SR-017 D-15).
       "20261118_remove_retired_built_in_agents",
@@ -155,7 +155,7 @@ describe("20261019_delegated_copy_own_file_complete_v1", () => {
       "20261201_peers_to_node_keys", "20261204_application_short_folders",
       // autobyteus-737: the Tailscale extension's id (its extensions/ folder and state.json only), then the peers' provider (peers.json only).
       "20261206_extension_private_network_tailscale_id", "20261206_peer_private_network_provider",
-      "20261207_sandboxes_to_computers", "20261211_remove_docker_desktop_computers"]);
+      "20261207_sandboxes_to_computers", "20261211_remove_docker_desktop_computers", "20261216_remove_old_model_routing_logs"]);
     expect(definitions.findIndex((definition) => definition.id === TASK_AGENT_OWN_RUN_V1_MIGRATION_ID)).toBeLessThan(at);
   });
 

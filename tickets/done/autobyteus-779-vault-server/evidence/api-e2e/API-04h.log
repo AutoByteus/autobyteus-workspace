@@ -1,0 +1,62 @@
+API-04h | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:27:00 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts -t 'AC-002: Use'
+Full log (local): /private/tmp/kv779-HFAiPL/04h.log
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts (6 tests | 2 failed | 4 skipped) 5913ms
+     × AC-002: Use changes new and restored runs; Continue after 401 (own) 1277ms
+     × AC-002: Use changes new and restored runs; Continue after 401 (connected) 4243ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Failure output (machine name redacted):
+ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts > AutoByteus Anthropic run resumes with a stored config key no schema declares (AC-011) > AC-002: Use changes new and restored runs; Continue after 401 (own)
+AssertionError: C11 live and reopened: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "Anthropic refused the key “Test”. Key Vault: this node. Update the key or choose another one in Settings → Key Vault, then continue.",
+-   "Anthropic refused the key “Test”. Key Vault: this node. Update the key or choose another one in Settings → Key Vault, then continue.",
++   "Error in Anthropic streaming: Error: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
++   "Error in Anthropic streaming: Error: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+  ]
+
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts:508:94
+    506|       }
+    507|       const expected = keyProblemText(failure.payload.key_problem as K…
+    508|       expect([failure.payload.message, replay[0]?.payload.message], "C…
+       |                                                                                              ^
+    509|     } finally {
+    510|       refuseFirst = false;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts > AutoByteus Anthropic run resumes with a stored config key no schema declares (AC-011) > AC-002: Use changes new and restored runs; Continue after 401 (connected)
+AssertionError: C11 live and reopened: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "Anthropic refused the key “Test”. Key Vault: [node name] (https://127.0.0.1:55809). Update the key or choose another one in Settings → Key Vault, then continue.",
+-   "Anthropic refused the key “Test”. Key Vault: [node name] (https://127.0.0.1:55809). Update the key or choose another one in Settings → Key Vault, then continue.",
++   "Error in Anthropic streaming: Error: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
++   "Error in Anthropic streaming: Error: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+  ]
+
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts:508:94
+    506|       }
+    507|       const expected = keyProblemText(failure.payload.key_problem as K…
+    508|       expect([failure.payload.message, replay[0]?.payload.message], "C…
+       |                                                                                              ^
+    509|     } finally {
+    510|       refuseFirst = false;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 skipped (6)
+   Start at  22:27:01
+   Duration  17.23s (transform 8.30s, setup 158ms, import 10.71s, tests 5.91s, environment 0ms)
+
+exit=1

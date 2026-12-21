@@ -54,7 +54,7 @@ import { pickOfferedAgyModel } from "../../helpers/agy-live-model.js";
  *   Grok:   RUN_GROK_E2E=1 (host login)
  *   AGY:    RUN_AGY_E2E=1 without ANTIGRAVITY_CLI_COMMAND, HOME = a throwaway folder holding a copy of
  *           .gemini/antigravity-cli/antigravity-oauth-token (TESTING.md), and SEMANTIC_MEMORY_LIVE_E2E_ROOT set
- *   Native: RUN_AUTOBYTEUS_SEMANTIC_MEMORY_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault (Anthropic key)
+ *   Native: RUN_AUTOBYTEUS_SEMANTIC_MEMORY_E2E=1 AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 (Anthropic key)
  * Command:
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" <gate> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts --no-watch

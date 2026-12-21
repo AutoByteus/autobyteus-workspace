@@ -194,7 +194,7 @@ describe("the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b)", () =>
     const ids = new AppDataMigrationRegistry().listDefinitions().map((definition) => definition.id);
     const at = ids.indexOf(DELEGATED_RUN_OWN_ATTACHMENT_LINKS_MIGRATION_ID);
     // v1.5.14-beta.1 released autobyteus-491's migration last; ours are appended after it, main migration first.
-    expect(ids.slice(at - 1)).toEqual(["20261118_remove_retired_built_in_agents",
+    expect(ids.slice(at - 1, ids.indexOf("20261216_remove_old_model_routing_logs") + 1)).toEqual(["20261118_remove_retired_built_in_agents",
       DELEGATED_RUN_OWN_ATTACHMENT_LINKS_MIGRATION_ID, DELEGATED_RUN_OWN_ATTACHMENT_LINKS_AFTER_TASK_AGENT_OWN_RUN_MIGRATION_ID,
       // org-teams-follow-definition, appended after these: Org units become runs of their own, then its follow-ups.
       AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id),
@@ -205,7 +205,7 @@ describe("the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b)", () =>
       "20261201_peers_to_node_keys", "20261204_application_short_folders",
       // autobyteus-737: the Tailscale extension's id (its extensions/ folder and state.json only), then the peers' provider (peers.json only).
       "20261206_extension_private_network_tailscale_id", "20261206_peer_private_network_provider",
-      "20261207_sandboxes_to_computers", "20261211_remove_docker_desktop_computers"]);
+      "20261207_sandboxes_to_computers", "20261211_remove_docker_desktop_computers", "20261216_remove_old_model_routing_logs"]);
     expect(new AppDataMigrationRegistry().getDefinition(DELEGATED_RUN_OWN_ATTACHMENT_LINKS_AFTER_TASK_AGENT_OWN_RUN_MIGRATION_ID)).toMatchObject({
       requiredOnStartup: true, prerequisiteMigrationIds: ["20261017_task_agent_own_run_v1", DELEGATED_RUN_OWN_ATTACHMENT_LINKS_MIGRATION_ID] });
     expect(new AppDataMigrationRegistry().getDefinition(DELEGATED_RUN_OWN_ATTACHMENT_LINKS_MIGRATION_ID)?.holdsBackCapabilities).toBeUndefined();

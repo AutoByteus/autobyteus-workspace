@@ -199,3 +199,15 @@ test("switch suggestions are strict, revisioned and omit the server clock", () =
   assert.throws(() => parse({ ...payload, revision: 0 }));
   assert.throws(() => parse({ ...payload, router_failure: "busy" }));
 });
+
+test("ERROR carries the same strict, optional key problem as TURN_FAILED, even on a diagnostic", () => {
+  const payload = {
+    code: "LLM_ERROR", message: "No Anthropic key in use.", occurred_at: NODE_TIME,
+    error_scope: "turn", error_effect: "diagnostic", turn_id: "turn",
+  };
+  const problem = { problem: "NO_KEY_IN_USE", keyring: "provider.anthropic.api-key", label: null, vault: null };
+  const parse = (extra) => agentPresentationMessageSchema.parse({ type: "ERROR", payload: { ...payload, ...extra } });
+  assert.deepEqual(parse({}).payload, payload);
+  assert.deepEqual(parse({ key_problem: problem }).payload.key_problem, problem);
+  assert.throws(() => parse({ key_problem: { ...problem, unknown: true } }));
+});

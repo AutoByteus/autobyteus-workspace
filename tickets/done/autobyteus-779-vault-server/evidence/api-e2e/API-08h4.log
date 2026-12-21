@@ -1,0 +1,15 @@
+API-08h4 | 48a44c837c + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:47:19 CET 2026 | env -i temporary HOME with DEC-042 file mode 0600 PATH TMPDIR AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_VAULT_TOOL_E2E=grok_build pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts -t 'AC-015: a live'
+Full log (local): /private/tmp/kv779-HFAiPL/08h4.log
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Duration  29.57s (transform 172ms, setup 127ms, import 115ms, tests 28.79s, environment 0ms)
+exit=1
+AC-015 launch refused grok_build grok-4.7 [ 'AgentCreationError', 'ACP_MCP_SERVER_NOT_READY', 'ready' ]
+Diagnostic only: added GROK_BUILD_COMMAND=private temporary observer in built server options, forwards to real grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]. Records only method names and MCP count, no payloads. Normal CLI on 08h to 08h3:
+in initialize
+out response
+in session/new mcpCount 1
+out _x.ai/models/update
+out response
+out _x.ai/mcp_initialized
+out session/update

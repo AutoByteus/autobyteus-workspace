@@ -1,6 +1,8 @@
 <template>
-  <div 
-    class="bg-white rounded-lg shadow-sm border border-gray-200 h-full flex flex-col"
+  <div
+    :id="`mcp-server-${server.serverId}`"
+    tabindex="-1"
+    class="bg-white rounded-lg shadow-sm border border-gray-200 h-full flex flex-col focus:outline-none focus:ring-2 focus:ring-blue-500"
   >
     <div class="p-4 flex-grow flex flex-col">
       <div class="flex justify-between items-start">
@@ -86,7 +88,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import { computed, onMounted, watch } from 'vue';
 import type { McpServer } from '~/types/mcpServer';
 import { fieldsNeedingSecret } from '~/utils/mcp/mcpConfigRows';
 
@@ -98,4 +101,14 @@ const props = defineProps<{
 const needsSecret = computed(() => fieldsNeedingSecret(props.server));
 
 defineEmits(['view-tools', 'edit', 'delete', 'discover-tools']);
+const route = useRoute();
+const focusLinkedServer = () => {
+  const id = 'mcp-server-' + props.server.serverId;
+  if (route?.hash !== '#' + id) return;
+  const card = document.getElementById(id);
+  card?.scrollIntoView({ block: 'center' });
+  card?.focus({ preventScroll: true });
+};
+onMounted(focusLinkedServer);
+watch(() => route?.hash, focusLinkedServer, { flush: 'post' });
 </script>

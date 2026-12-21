@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { initializeGeminiClientWithRuntime } from '../../../src/utils/gemini-helper.js';
+import { createGeminiClient, resolveGeminiKey } from '../../../src/utils/gemini-helper.js';
 import type { GeminiRuntimeSelection } from '../../../src/utils/gemini-runtime.js';
 import { SecretValue } from '../../../src/secrets/secret-value.js';
 import type {
@@ -32,12 +32,19 @@ const resolverFor = (input: {
   }),
 });
 
+/** The client as GeminiLLM makes it: the active mode's key, then the client with its transport. */
+const clientFor = async (
+  selection: Parameters<typeof createGeminiClient>[0],
+  resolver: Parameters<typeof resolveGeminiKey>[1],
+  transport?: Parameters<typeof createGeminiClient>[2],
+) => createGeminiClient(selection, await resolveGeminiKey(selection, resolver, transport), transport);
+
 describe('Gemini runtime selection and SDK construction', () => {
   beforeEach(() => constructorMock.mockClear());
 
   it('constructs exact AI Studio options and resolves only its selected slot', async () => {
     const resolver = resolverFor({ aiStudio: 'synthetic-ai-studio-key' });
-    const { runtimeInfo } = await initializeGeminiClientWithRuntime(
+    const { runtimeInfo } = await clientFor(
       { kind: 'aiStudio' },
       resolver,
     );
@@ -49,7 +56,7 @@ describe('Gemini runtime selection and SDK construction', () => {
 
   it('constructs exact Vertex Express options and resolves only its selected slot', async () => {
     const resolver = resolverFor({ vertexExpress: 'synthetic-vertex-express-key' });
-    const { runtimeInfo } = await initializeGeminiClientWithRuntime(
+    const { runtimeInfo } = await clientFor(
       { kind: 'vertexExpress' },
       resolver,
     );
@@ -64,7 +71,7 @@ describe('Gemini runtime selection and SDK construction', () => {
 
   it('constructs exact Vertex Project options without resolving any key', async () => {
     const resolver = resolverFor({});
-    const { runtimeInfo } = await initializeGeminiClientWithRuntime(
+    const { runtimeInfo } = await clientFor(
       {
         kind: 'vertexProject',
         project: 'synthetic-project',
@@ -89,7 +96,7 @@ describe('Gemini runtime selection and SDK construction', () => {
   it('does not consult ambient Gemini credential aliases', async () => {
     process.env.GEMINI_API_KEY = 'ambient-key-that-must-not-be-used';
     const resolver = resolverFor({ aiStudio: 'explicit-key' });
-    await initializeGeminiClientWithRuntime({ kind: 'aiStudio' }, resolver);
+    await clientFor({ kind: 'aiStudio' }, resolver);
     expect(constructorMock).toHaveBeenCalledWith({ apiKey: 'explicit-key' });
     delete process.env.GEMINI_API_KEY;
   });
@@ -97,7 +104,7 @@ describe('Gemini runtime selection and SDK construction', () => {
   it('fails unconfigured without resolving or constructing a client', async () => {
     const resolver = resolverFor({});
     await expect(
-      initializeGeminiClientWithRuntime({ kind: 'unconfigured' }, resolver),
+      clientFor({ kind: 'unconfigured' }, resolver),
     ).rejects.toThrow('GEMINI_RUNTIME_UNCONFIGURED');
     expect(resolver.resolve).not.toHaveBeenCalled();
     expect(constructorMock).not.toHaveBeenCalled();
@@ -117,7 +124,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
 
   it('sends AI Studio calls to the base URL and resolves only its slot', async () => {
     const resolver = resolverFor({ aiStudio: 'synthetic-ai-studio-key' });
-    const { runtimeInfo } = await initializeGeminiClientWithRuntime(
+    const { runtimeInfo } = await clientFor(
       { kind: 'aiStudio' },
       resolver,
       { baseUrl: RELAY },
@@ -134,7 +141,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
   });
 
   it('keeps the single-attempt retry options next to the base URL', async () => {
-    await initializeGeminiClientWithRuntime(
+    await clientFor(
       { kind: 'aiStudio' },
       resolverFor({ aiStudio: 'synthetic-ai-studio-key' }),
       { singleAttempt: true, baseUrl: RELAY },
@@ -154,7 +161,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
     // No key is configured: a refusal made after key resolution would surface as SYNTHETIC_API_KEY_MISSING.
     const resolver = resolverFor({});
     await expect(
-      initializeGeminiClientWithRuntime(selection, resolver, { baseUrl: RELAY }),
+      clientFor(selection, resolver, { baseUrl: RELAY }),
     ).rejects.toThrow('GEMINI_ENDPOINT_NEEDS_AI_STUDIO');
     expect(resolver.resolve).not.toHaveBeenCalled();
     expect(constructorMock).not.toHaveBeenCalled();
@@ -169,14 +176,14 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
       aiStudio: 'synthetic-ai-studio-key',
       vertexExpress: 'synthetic-vertex-express-key',
     });
-    await initializeGeminiClientWithRuntime(selection, resolver, { singleAttempt: true });
+    await clientFor(selection, resolver, { singleAttempt: true });
 
     expect(constructorMock).toHaveBeenCalledOnce();
     expect(constructorMock).toHaveBeenCalledWith({ httpOptions: SINGLE_ATTEMPT, ...options });
   });
 
   it('treats an explicit single attempt of false and no base URL as no transport', async () => {
-    await initializeGeminiClientWithRuntime(
+    await clientFor(
       { kind: 'aiStudio' },
       resolverFor({ aiStudio: 'synthetic-ai-studio-key' }),
       { singleAttempt: false, baseUrl: undefined },
@@ -186,7 +193,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
   });
 
   it('counts an empty base URL as given: AI Studio passes it on', async () => {
-    await initializeGeminiClientWithRuntime(
+    await clientFor(
       { kind: 'aiStudio' },
       resolverFor({ aiStudio: 'synthetic-ai-studio-key' }),
       { baseUrl: '' },
@@ -201,7 +208,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
   it('counts an empty base URL as given: Vertex refuses it', async () => {
     const resolver = resolverFor({ vertexExpress: 'synthetic-vertex-express-key' });
     await expect(
-      initializeGeminiClientWithRuntime({ kind: 'vertexExpress' }, resolver, { baseUrl: '' }),
+      clientFor({ kind: 'vertexExpress' }, resolver, { baseUrl: '' }),
     ).rejects.toThrow('GEMINI_ENDPOINT_NEEDS_AI_STUDIO');
     expect(resolver.resolve).not.toHaveBeenCalled();
     expect(constructorMock).not.toHaveBeenCalled();

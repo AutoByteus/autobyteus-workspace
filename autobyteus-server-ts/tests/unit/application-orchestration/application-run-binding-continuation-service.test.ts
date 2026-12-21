@@ -1,3 +1,4 @@
+import { appText, keyProblems, wrappedRefusal } from "../../helpers/key-problem-fixtures.js";
 import { describe, expect, it, vi } from "vitest";
 import { ApplicationAgentTargetError } from "@autobyteus/application-sdk-contracts";
 import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
@@ -310,5 +311,33 @@ describe("ApplicationRunBindingContinuationService continue (autobyteus-844 DS-0
     await expect(gone.service.continueTurn("app", "b1", { memberRunId: null, turnId: "turn-1" }))
       .rejects.toMatchObject({ code: "TARGET_NOT_AVAILABLE" });
     expect([...ending.order, ...gone.order]).toEqual([]);
+  });
+});
+
+describe.each(keyProblems)("C11: continuation with $problem", (keyProblem) => {
+  it.each([false, true])("keeps RUN_NOT_RESTORED before input and Continue (team=%s)", async (team) => {
+    const binding = team ? teamBinding("TERMINATED") : agentBinding("TERMINATED");
+    const { service, agentExecution, teamExecution, runObserverService } = setup(binding);
+    const restore = team ? teamExecution.restoreTeamRunForInput : agentExecution.restoreAgentRun;
+    restore.mockRejectedValue(new AggregateError([new Error("cleanup"), wrappedRefusal(keyProblem)], "restore failed"));
+    const expected = { code: "RUN_NOT_RESTORED", message: appText };
+    await expect(service.reopen("app", binding.bindingId)).rejects.toMatchObject(expected);
+    const turn = { memberRunId: team ? "member-1" : null, turnId: "turn-1" };
+    await expect(service.continueTurn("app", binding.bindingId, turn)).rejects.toMatchObject(expected);
+    expect(restore).toHaveBeenCalledTimes(2);
+    expect(runObserverService.attachBinding).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])("projects a refused Continue after attach (team=%s)", async (team) => {
+    const binding = team ? teamBinding("ATTACHED") : agentBinding("ATTACHED");
+    const { service, agentExecution, teamExecution } = setup(binding);
+    const post = team ? teamExecution.continueMemberTurn : agentExecution.continueFailedTurn;
+    const reason = wrappedRefusal(keyProblem).message;
+    post.mockResolvedValueOnce({ outcome: "not_accepted", reason, keyProblem });
+    const turn = { memberRunId: team ? "member-1" : null, turnId: "turn-1" };
+    await expect(service.continueTurn("app", binding.bindingId, turn)).resolves.toEqual({ outcome: "NOT_ACCEPTED", reason: appText });
+    if (!team) return;
+    teamExecution.switchMemberRuntime.mockResolvedValueOnce({ kind: "failed", reason, keyProblem });
+    await expect(service.switchModel("app", "b2", change("member-1"))).resolves.toEqual({ outcome: "REFUSED", reason: appText });
   });
 });

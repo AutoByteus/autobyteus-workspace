@@ -5,7 +5,6 @@ const extensionsMessages = {
   'extensions.computerEngine.name': '计算机引擎',
   'extensions.computerEngine.summary': '为你和你的智能体运行计算机。',
   'extensions.computerEngine.notAvailableYet': '这台电脑暂时还不能使用计算机引擎。',
-  'extensions.page.eyebrow': '扩展',
   'extensions.page.networkProviders': '网络提供方',
   'extensions.page.lead': '扩展为节点增加功能。AutoByteus 只提供经它签名的扩展，安装前每个扩展都会说明它需要什么。',
   'extensions.page.nodeLine': '所属节点：',

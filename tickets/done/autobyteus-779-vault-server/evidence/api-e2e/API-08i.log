@@ -1,0 +1,10 @@
+API-08i | 48a44c837c + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:48:02 CET 2026 | env -i temporary HOME with DEC-042 file mode 0600 PATH TMPDIR AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_VAULT_TOOL_E2E=antigravity_cli pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts -t 'AC-015: a live'
+While running: counts from grep in temporary isolated runtime *.log files, a single send; CLI retries internally:
+   5 429
+   5 Quota exceeded
+   5 RESOURCE_EXHAUSTED
+   5 retrying
+AC-015 observation antigravity_cli gemini-4-hydrogen-medium CONNECTED,AGENT_STATUS,AGENT_STREAM_SNAPSHOT,AGENT_INPUT_STATE,AGENT_COMMAND_ACK,TURN_STARTED,USER_MESSAGE,TURN_FAILED,ERROR [ 'TURN_FAILED:AGY_TURN_ERROR::', 'ERROR:AGY_TURN_ERROR::' ]
+      Tests  1 failed | 1 skipped (2)
+exit=1
+The test-owned agy was terminated when quota errors were discovered. Not Tested; no second turn.

@@ -88,11 +88,13 @@ beforeEach(async () => {
 afterEach(async () => { await fs.rm(root, { recursive: true, force: true }); });
 
 describe("RemoveDockerDesktopComputersMigration (20261211_remove_docker_desktop_computers)", () => {
-  it("is registered last, after its prerequisite; startup only; holds nothing back", () => {
+  it("is registered after its prerequisite and before the model routing logs migration; startup only; holds nothing back", () => {
     const definitions = new AppDataMigrationRegistry().listDefinitions();
-    expect(definitions.at(-1)).toBeInstanceOf(RemoveDockerDesktopComputersMigration);
-    expect(definitions.at(-2)?.id).toBe("20261207_sandboxes_to_computers");
-    expect(definitions.at(-1)).toMatchObject({
+    const index = definitions.findIndex(({ id }) => id === REMOVE_DOCKER_DESKTOP_COMPUTERS_MIGRATION_ID);
+    expect(definitions[index + 1]?.id).toBe("20261216_remove_old_model_routing_logs");
+    expect(definitions[index]).toBeInstanceOf(RemoveDockerDesktopComputersMigration);
+    expect(definitions[index - 1]?.id).toBe("20261207_sandboxes_to_computers");
+    expect(definitions[index]).toMatchObject({
       id: REMOVE_DOCKER_DESKTOP_COMPUTERS_MIGRATION_ID, requiredOnStartup: true, executionPolicy: "STARTUP_ONLY",
       prerequisiteMigrationIds: ["20261207_sandboxes_to_computers"], holdsBackCapabilities: [],
     });

@@ -1,3 +1,4 @@
+import { addKey } from '../../helpers/key-vault.js';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -98,20 +99,8 @@ describe('server restart one-database secret-vault lifecycle', () => {
       storageState: 'MISSING',
       instructionCode: null,
     });
-    const saved = await executeGraphql<{
-      saveProviderApiKey: { provider: { id: string }; apiKeyConfigured: boolean };
-    }>(firstServer.serverUrl, `
-      mutation Save($providerId: String!, $apiKey: String!) {
-        saveProviderApiKey(providerId: $providerId, apiKey: $apiKey) {
-          provider { id }
-          apiKeyConfigured
-        }
-      }
-    `, { providerId: 'LMSTUDIO', apiKey: syntheticCanary });
-    expect(saved.saveProviderApiKey).toEqual({
-      provider: { id: 'LMSTUDIO' },
-      apiKeyConfigured: true,
-    });
+    const saved = await addKey(firstServer.serverUrl, 'provider.lmstudio.api-key', syntheticCanary);
+    expect(saved.inUse).toBe(saved.keys[0]!.id);
     expect(JSON.stringify(saved)).not.toContain(syntheticCanary);
     expect((await lmStudioStatus(firstServer.serverUrl)).storageState).toBe('CONFIGURED');
     await firstServer.stop();

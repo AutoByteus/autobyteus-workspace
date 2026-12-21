@@ -34,13 +34,8 @@
  *   with "not signed in to Codex" shown in the run, with refusals and no 200 in the activity log; the login is back:
  *   the next turn answers; the relay node's owner sets C2 to `false` and restarts it: the next turn fails with the
  *   login-token-off text; C2 back to `true`.
- * - CRD-04 (AC-005 live): Claude on the login token and a native run on a Gemini model through the `gemini` API-key
- *   relay each answer. Needs AUTOBYTEUS_TEST_VAULT with `provider.anthropic.login-token` and
- *   `provider.google.ai-studio.api-key` for the relay node; skipped otherwise.
- * - CRD-05 (AC-005 routing, without those credentials): Claude's calls (its model listing, and a turn when it lists
- *   models) reach the relay node as `anthropic`/`loginToken` and are refused `RELAY_LOGIN_TOKEN_NOT_SET`; the Gemini model
- *   listing reaches it as `gemini`/`apiKey` (`RELAY_KEY_NOT_SET`). It shows the routing, not an answer; runs when CRD-04
- *   cannot.
+ * - CRD-04/05: a Gemini API key may come from the sharing node. Claude login tokens are local only:
+ *   this fresh relay's login-token route must refuse Claude even when a Gemini key is available.
  * - CRD-06 (AC-004): after all of it, the login file is unchanged (content and mtime) and still read through the symlink.
  *
  * Gate: RUN_CODEX_RELAY_DOCKER_E2E=1, Linux with Docker, a signed-in Codex on this computer (ChatGPT login), a built
@@ -54,7 +49,7 @@
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="${TMPDIR:-/tmp}" \
  *     RUN_CODEX_RELAY_DOCKER_E2E=1 CODEX_RELAY_DOCKER_E2E_IMAGE=<image tag> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts --no-watch
- * Add AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault for CRD-04. CODEX_RELAY_DOCKER_E2E_EVIDENCE_DIR (optional) keeps a
+ * Add AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 for CRD-04. CODEX_RELAY_DOCKER_E2E_EVIDENCE_DIR (optional) keeps a
  * value-free JSON summary per case. The container is removed with its volumes, the relay node with its data.
  */
 import { dockerNodeSystemLevel } from "../../support/docker-node-system-level.js";
@@ -67,9 +62,8 @@ import path from "node:path";
 import { promisify } from "node:util";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { openVerifiedTestVault } from "autobyteus-ts/secrets/vault/open-test-vault.js";
-import { readSecretEntry } from "autobyteus-ts/secrets/vault/read-secret-entry.js";
-import { secretId } from "autobyteus-ts/secrets/vault/secret-id.js";
+import { testSharedVault } from "autobyteus-ts/secrets/test-shared-vault.js";
+import { prepareLiveHome } from "../helpers/live-test-home.js";
 import { attachOwnerCredential } from "../../../../test-support/node-access/owner-credential-attachment.mjs";
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 import {
@@ -177,7 +171,7 @@ let forwarder: net.Server | null = null;
 let temp = "";
 let relayCodexHome = "";
 let loginBefore: { sha: string; mtimeMs: number } | null = null;
-let vaultHasAnswerCredentials = false;
+let geminiAvailable = false;
 
 const graphqlAt = (url: string) => async <T = Json>(query: string, variables: Json = {}): Promise<T> => {
   const body = await (await fetch(`${url}/graphql`, { method: "POST", headers: { "content-type": "application/json" },
@@ -307,14 +301,9 @@ beforeAll(async () => {
   loadLoginNeedles();
   loginBefore = loginFileState();
   if (VAULT) {
-    const vault = await openVerifiedTestVault(VAULT);
-    try {
-      let found = 0;
-      for (const id of ["provider.anthropic.login-token", "provider.google.ai-studio.api-key"]) {
-        try { (await readSecretEntry(vault.store, vault.rootKey, vault.metadata, secretId(id))).revealToTrustedConsumer(); found += 1; } catch { /* missing */ }
-      }
-      vaultHasAnswerCredentials = found === 2;
-    } finally { vault.close(); }
+    const status = await testSharedVault(VAULT).describe("provider.google.ai-studio.api-key");
+    if ("problem" in status && status.problem.problem !== "NO_KEY_IN_USE") throw new Error(status.problem.problem);
+    geminiAvailable = "key" in status;
   }
 
   // Relay node: throwaway HOME and CODEX_HOME (the login by symlink), no `codex` on its PATH.
@@ -325,6 +314,7 @@ beforeAll(async () => {
   fs.mkdirSync(relayCodexHome, { recursive: true });
   fs.symlinkSync(LOGIN_FILE, loginLink());
   const relayPath = (process.env.PATH ?? "").split(path.delimiter).filter((dir) => dir && !fs.existsSync(path.join(dir, "codex"))).join(path.delimiter);
+  if (VAULT) prepareLiveHome(home);
   relayEnvironment = { HOME: home, CODEX_HOME: relayCodexHome, CLAUDE_CONFIG_DIR: path.join(home, "claude-config"), PATH: relayPath };
   // The relay node's owner turns the login-token switch (C2) on in the node's settings file (the settings page refuses
   // names with TOKEN as sensitive, FU-003), before the node starts.
@@ -566,7 +556,7 @@ describe.skipIf(!READY)("Codex on the relay node's ChatGPT login, on a relayed D
   }, CASE_TIMEOUT);
 
   it("CRD-04 / CRD-05: Claude on the login token and Gemini on the API-key relay (answers with the test vault's credentials, else the routing)", async () => {
-    const summary: Json = { mode: vaultHasAnswerCredentials ? "answers (CRD-04)" : "routing only (CRD-05): no test vault with both credentials" };
+    const summary: Json = { mode: geminiAvailable ? "Gemini answer (CRD-04)" : "routing only (CRD-05): no Gemini key" };
     try {
       // Claude Agent SDK on the login token: its model listing already goes through the relay.
       const beforeClaude = activity().length;
@@ -604,15 +594,13 @@ describe.skipIf(!READY)("Codex on the relay node's ChatGPT login, on a relayed D
       expect(geminiLines.length).toBeGreaterThan(0);
       expect(geminiLines.every((l) => l.relayId === "gemini" && l.relayCredentialKind === "apiKey"), geminiLines.map(describeLine).join("\n")).toBe(true);
 
-      if (vaultHasAnswerCredentials) {
-        expect(claude?.ok, claude?.errors.join(" | ")).toBe(true);
-        expect(claudeLines.some((l) => l.status === 200)).toBe(true);
+      expect(claude?.ok ?? false).toBe(false);
+      expect(claudeLines.some((l) => l.error === "RELAY_LOGIN_TOKEN_NOT_SET")).toBe(true);
+      expect(claudeLines.some((l) => l.status === 200)).toBe(false);
+      if (geminiAvailable) {
         expect(gemini.ok, gemini.errors.join(" | ")).toBe(true);
         expect(geminiLines.some((l) => l.status === 200)).toBe(true);
       } else {
-        expect(claude?.ok ?? false).toBe(false);
-        expect(claudeLines.some((l) => l.error === "RELAY_LOGIN_TOKEN_NOT_SET")).toBe(true);
-        expect(claudeLines.some((l) => l.status === 200)).toBe(false);
         // The native runtime shows a provider refusal as an ERROR frame and still completes its turn.
         expect(gemini.errors.join(" | ")).toContain("RELAY_KEY_NOT_SET");
         expect(gemini.text).not.toContain("RELAY19-GEMINI");
@@ -620,7 +608,7 @@ describe.skipIf(!READY)("Codex on the relay node's ChatGPT login, on a relayed D
         expect(geminiLines.some((l) => l.status === 200)).toBe(false);
       }
     } finally {
-      evidence(vaultHasAnswerCredentials ? "CRD-04" : "CRD-05", summary);
+      evidence(geminiAvailable ? "CRD-04" : "CRD-05", summary);
     }
   }, CASE_TIMEOUT);
 

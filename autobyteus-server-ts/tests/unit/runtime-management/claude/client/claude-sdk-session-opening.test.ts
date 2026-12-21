@@ -62,7 +62,7 @@ describe("retained SDK opening — actual pinned SDK / public hook", () => {
       close() {}, initializationResult: async () => ({}) }));
     const client = new ClaudeSdkClient(); client.setCachedModuleForTesting({ query: acquire });
     // The session launches with the process environment (through the spawn-environment builder).
-    for (const [key, value] of Object.entries({ HOME: home, CLAUDE_AGENT_SDK_AUTH_MODE: "cli", CLAUDE_CONFIG_DIR: path.join(home, "config"), DEBUG_CLAUDE_AGENT_SDK: "1" })) {
+    for (const [key, value] of Object.entries({ HOME: home, CLAUDE_CONFIG_DIR: path.join(home, "config"), DEBUG_CLAUDE_AGENT_SDK: "1" })) {
       vi.stubEnv(key, value);
     }
     const opening = client.beginStreamingSession({ resolveOptions: () => ({ systemPrompt: "test instructions",

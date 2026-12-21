@@ -10,7 +10,6 @@ import {
 import {
   ISOLATED_LAUNCH_MARKER_FILE as LIFECYCLE_MARKER_FILE,
   REQUIRED_ISOLATED_LAUNCH_CONTRACT,
-  TEST_VAULT_EDIT_LAUNCH_CONTRACT,
 } from '../../../scripts/electron-launch/appExecutable.mjs';
 
 const webRoot = path.resolve(process.cwd());
@@ -47,12 +46,9 @@ describe('isolated-launch capability marker packaging', () => {
     expect(extraResources.slice(0, extraResources.indexOf(']'))).toContain('ISOLATED_LAUNCH_MARKER_EXTRA_RESOURCE');
   });
 
-  // Since autobyteus-779 the build states contract 2 (it forwards the test-vault edit setting) while plain launches still
-  // require only 1, so builds with contract 1 stay launchable without --edit-test-vault.
-  it('meets what the isolated-app lifecycle requires, for plain and editable test-vault launches', () => {
+  it('advertises only the contract the isolated-app lifecycle uses', () => {
     expect(LIFECYCLE_MARKER_FILE).toBe(ISOLATED_LAUNCH_MARKER_FILE);
-    expect(ISOLATED_LAUNCH_CONTRACT).toBeGreaterThanOrEqual(REQUIRED_ISOLATED_LAUNCH_CONTRACT);
-    expect(ISOLATED_LAUNCH_CONTRACT).toBeGreaterThanOrEqual(TEST_VAULT_EDIT_LAUNCH_CONTRACT);
+    expect(ISOLATED_LAUNCH_CONTRACT).toBe(REQUIRED_ISOLATED_LAUNCH_CONTRACT);
   });
 
   const packaged = packagedResourceDirs();

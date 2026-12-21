@@ -25,16 +25,8 @@ test('options are validated per command', () => {
   assert.throws(() => parseArgs(['restart', '--test-update-feed', 'http://127.0.0.1:8123'], {}), { code: 'USAGE_ERROR' })
 })
 
-test('--edit-test-vault is a start option only; restart replays the record (autobyteus-779)', () => {
-  assert.deepEqual(parseArgs(['start', '--edit-test-vault', '--from-worktree'], {}).options,
-    { editTestVault: true, fromWorktree: true })
-  for (const command of ['restart', 'stop', 'list']) {
-    assert.throws(() => parseArgs([command, '--edit-test-vault'], {}), {
-      code: 'USAGE_ERROR', message: `--edit-test-vault is not valid for ${command}`,
-    })
-  }
-  assert.ok(USAGE.includes('--edit-test-vault'))
-  assert.ok(USAGE.includes('AUTOBYTEUS_TEST_VAULT'))
+test('the old editable vault switch is not a launch option', () => {
+  assert.throws(() => parseArgs(['start', '--edit-test-vault'], {}), { code: 'USAGE_ERROR' })
 })
 
 test('start has no default control port in the parser or usage text', () => {

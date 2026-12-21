@@ -5,7 +5,7 @@ import isolatedBaseline from './isolatedBaselineEnv.json'
  *
  * - `inherit-caller`: the server receives the complete caller environment (production launches).
  * - `isolated-baseline`: the server receives only system-baseline variables from the caller
- *   (isolated `e2e` launches), plus the test-vault selector and edit setting when the caller sets them. AutoByteus
+ *   (isolated `e2e` launches), plus the test-vault address when the caller sets it. AutoByteus
  *   settings then come from the isolated data root's own `.env`, never from a production
  *   environment the caller happened to inherit.
  */
@@ -22,17 +22,11 @@ export type ServerEnvironmentPolicy = 'inherit-caller' | 'isolated-baseline'
 export const ISOLATED_SERVER_BASELINE_ENV_NAMES: readonly string[] = Object.freeze([...isolatedBaseline.names])
 
 /**
- * The test-vault selector: a directory, never a key. An isolated instance started with it reads
+ * The test-vault selector: an HTTPS address, never a key. An isolated instance started with it reads
  * the test vault (read-only) for provider keys. A production launch inherits it like any caller
  * variable; the server itself ignores it on the real app data.
  */
 export const TEST_VAULT_SETTING_NAME: string = isolatedBaseline.testVaultSetting
-
-/**
- * The test-vault edit setting: an isolated instance started with `pnpm isolated-app start --edit-test-vault` gets
- * it from the launcher. Forwarded by name only; the server validates it and decides (autobyteus-779).
- */
-export const TEST_VAULT_EDIT_SETTING_NAME: string = isolatedBaseline.testVaultEditSetting
 
 // Matched case-insensitively: Windows environment names are case-insensitive (`Path`, `SystemRoot`).
 const BASELINE_ENV_NAME_SET = new Set(ISOLATED_SERVER_BASELINE_ENV_NAMES.map((name) => name.toUpperCase()))
@@ -49,10 +43,8 @@ function pickBaselineEnv(callerEnv: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
       picked[name] = value
     }
   }
-  for (const name of [TEST_VAULT_SETTING_NAME, TEST_VAULT_EDIT_SETTING_NAME]) {
-    const value = callerEnv[name]
-    if (typeof value === 'string' && value.trim()) picked[name] = value
-  }
+  const address = callerEnv[TEST_VAULT_SETTING_NAME]
+  if (address?.trim()) picked[TEST_VAULT_SETTING_NAME] = address
   return picked
 }
 

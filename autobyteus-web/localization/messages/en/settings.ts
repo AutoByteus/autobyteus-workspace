@@ -7,11 +7,16 @@ const settingsMessages = {
   'settings.voiceInput.controls.start': 'Start voice input',
   'settings.page.backAriaLabel': 'Back to workspace',
   'settings.page.backLabel': 'Back to Workspace',
+  'settings.page.title': 'Settings', // settings-narrow-navigation (design)
+  'settings.page.breadcrumb': 'Breadcrumb', // settings-narrow-navigation (design)
+  'settings.page.allSections': 'All settings', // settings-narrow-navigation (design)
+  'settings.page.closeSections': 'Close settings list', // settings-narrow-navigation (design)
+  'settings.page.backTo': 'Back to {{name}}', // vault-settings-779 (design)
   'settings.page.resizeNavigationLabel': 'Resize Settings menu',
   'settings.page.empty.title': 'Settings',
   'settings.page.empty.description': 'Select a category to configure settings.',
   'settings.page.sections.profile': 'Profile',
-  'settings.page.sections.apiKeys': 'API Keys',
+  'settings.page.sections.vault': 'Key Vault',
   'settings.page.sections.agentRuntimes': 'Agent Runtimes',
   'settings.page.sections.modelRouting': 'Model Routing',
   'settings.page.sections.tokenUsage': 'Token Statistics',
@@ -26,7 +31,6 @@ const settingsMessages = {
   'settings.page.serverSettings.quick': 'Basics',
   'settings.page.serverSettings.embedding': 'Embedding',
   'settings.page.serverSettings.advanced': 'Advanced',
-  'settings.profile.eyebrow': 'Profile',
   'settings.profile.title': 'Your picture',
   'settings.profile.description': 'Shown beside your messages on this node, on the desktop and the phone.',
   'settings.profile.upload': 'Upload picture',
@@ -36,7 +40,6 @@ const settingsMessages = {
   'settings.profile.saving': 'Saving your picture…',
   'settings.profile.invalidType': 'Choose a PNG, JPEG or WebP image.',
   'settings.profile.saveFailed': 'Your picture could not be saved. Please try again.',
-  'settings.display.eyebrow': 'Display',
   'settings.display.title': 'App font size',
   'settings.display.description': 'Increase product text across the workspace, file explorer, artifact area, editor, and terminal surfaces.',
   'settings.display.fontSize.fieldLabel': 'Font size',
@@ -51,7 +54,6 @@ const settingsMessages = {
   'settings.display.fontSize.options.large.summary': 'Increase general UI text to 112.5% and enlarge editor and terminal text.',
   'settings.display.fontSize.options.extraLarge.label': 'Extra Large',
   'settings.display.fontSize.options.extraLarge.summary': 'Increase general UI text to 125% with the largest V1 editor and terminal text.',
-  'settings.language.eyebrow': 'Language',
   'settings.language.title': 'App language',
   'settings.language.description': 'Choose how product-owned UI text is shown throughout AutoByteus.',
   'settings.language.fieldLabel': 'Display language',

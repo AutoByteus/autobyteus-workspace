@@ -28,7 +28,7 @@ const createThread = (autoExecuteTools = true) => {
       config: new AgentRunConfig({ runtimeKind: RuntimeKind.CODEX_APP_SERVER, agentDefinitionId: "def",
         llmModelIdentifier: "gpt-6.1-sol", autoExecuteTools, workspaceId: null, llmConfig: null }),
       runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(),
-        codexThreadConfig: { model: "gpt-6.1-sol", workingDirectory: "/tmp/codex-tps", reasoningEffort: "medium",
+        codexThreadConfig: { provider: null, model: "gpt-6.1-sol", workingDirectory: "/tmp/codex-tps", reasoningEffort: "medium",
           serviceTier: null, approvalPolicy: autoExecuteTools ? CodexApprovalPolicy.NEVER : CodexApprovalPolicy.ON_REQUEST,
           sandbox: "workspace-write", baseInstructions: null, developerInstructions: null, dynamicTools: [] },
         dynamicToolHandlers: null,

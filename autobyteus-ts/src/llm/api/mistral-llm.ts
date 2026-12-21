@@ -1,4 +1,5 @@
 import { Mistral } from '@mistralai/mistralai';
+import { ProviderClient } from './provider-client.js';
 import { BaseLLM, type LLMInvocationOptions } from '../base.js';
 import { LLMModel } from '../models.js';
 import { LLMConfig } from '../utils/llm-config.js';
@@ -29,29 +30,21 @@ const MISTRAL_FINISH_TABLE: LlmFinishTable = {
 };
 
 export class MistralLLM extends BaseLLM {
-  private clientPromise: Promise<Mistral> | null = null;
-  private readonly apiKeyResolver: ProviderApiKeyResolver;
-  private readonly endpoint: LLMEndpoint | undefined;
+  protected override readonly providerClient: ProviderClient<Mistral>;
   protected _renderer: BasePromptRenderer;
 
   constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
     super(model, config);
-    this.apiKeyResolver = resolveProviderApiKeyResolver(apiKeyResolver);
-    this.endpoint = endpoint;
-    this._renderer = new MistralPromptRenderer();
-  }
-
-  private getClient(): Promise<Mistral> {
-    this.clientPromise ??= this.initializeClient();
-    return this.clientPromise;
-  }
-
-  private async initializeClient(): Promise<Mistral> {
-    const secret = await this.apiKeyResolver.resolve(LLMProvider.MISTRAL);
-    return new Mistral({
-      apiKey: secret.revealToTrustedConsumer(),
-      ...(this.endpoint ? { serverURL: providerAddressThrough('https://api.mistral.ai', this.endpoint) } : {}),
+    const resolver = resolveProviderApiKeyResolver(apiKeyResolver);
+    const serverURL = endpoint ? providerAddressThrough('https://api.mistral.ai', endpoint) : undefined;
+    this.providerClient = new ProviderClient(resolver, async () => {
+      const key = await resolver.resolve(LLMProvider.MISTRAL);
+      return {
+        key, settings: [],
+        create: () => new Mistral({ apiKey: key.revealToTrustedConsumer(), ...(serverURL ? { serverURL } : {}) }),
+      };
     });
+    this._renderer = new MistralPromptRenderer();
   }
 
   private toTokenUsage(usage: unknown): LlmTokenUsageObservation | null {
@@ -75,7 +68,7 @@ export class MistralLLM extends BaseLLM {
     }
 
     try {
-      const client = await this.getClient();
+      const client = await this.providerClient.get();
       const response = await client.chat.complete(params, { ...(options.signal ? { signal: options.signal } : {}),
         ...(options.retryMode === 'single_attempt' ? { retries: { strategy: 'none' as const } } : {}) });
       const message = response.choices?.[0]?.message;
@@ -98,7 +91,7 @@ export class MistralLLM extends BaseLLM {
         usage: this.toTokenUsage(response.usage)
       });
     } catch (error) {
-      throw new Error(`Error in Mistral API: ${error}`);
+      throw new Error(`Error in Mistral API: ${error}`, { cause: error });
     }
   }
 
@@ -119,7 +112,7 @@ export class MistralLLM extends BaseLLM {
     }
 
     try {
-      const client = await this.getClient();
+      const client = await this.providerClient.get();
       const stream = await client.chat.stream(params, { ...(options.signal ? { signal: options.signal } : {}),
         ...(options.retryMode === 'single_attempt' ? { retries: { strategy: 'none' as const } } : {}) });
       let finishReason: string | null = null;
@@ -166,7 +159,7 @@ export class MistralLLM extends BaseLLM {
       });
 
     } catch (error) {
-      throw new Error(`Error in Mistral streaming: ${error}`);
+      throw new Error(`Error in Mistral streaming: ${error}`, { cause: error });
     }
   }
 

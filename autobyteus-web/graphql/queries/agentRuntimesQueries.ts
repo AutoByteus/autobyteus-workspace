@@ -18,6 +18,10 @@ export const AgentRuntimes = gql`
       }
       skippedVersion { version }
       account { state }
+      auth {
+        setting choice providerName keyLabel
+        keyProblem { problem keyring label vaultName vaultAddress }
+      }
       signInRoute
       installInstructionsUrl
       runningAgentCount

@@ -3,7 +3,6 @@ import path from "node:path";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { beginClaudeSdkSessionOpening, type ClaudeSdkSessionOpening } from "./claude-sdk-session-opening.js";
-import type { SecretValue } from "autobyteus-ts";
 import type { ModelInfoWithSelectionPresentation } from "../../../llm-management/domain/model-selection-presentation.js";
 import {
   asString,
@@ -11,13 +10,8 @@ import {
   logger,
   type ClaudeSdkPermissionMode,
 } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
-import { getSecretVaultRuntime } from "../../../secret-management/secret-vault-runtime.js";
-import {
-  buildClaudeRelayedSpawnEnvironment,
-  buildClaudeSdkSpawnEnvironment,
-  resolveClaudeSdkAuthMode,
-} from "./claude-sdk-spawn-environment.js";
-import type { ProviderRelayRunAccess } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
+import { buildClaudeRelaySpawnEnvironment, buildClaudeSignInSpawnEnvironment } from "./claude-sdk-spawn-environment.js";
+import type { ProviderRelayAccessGrant } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { processNodeRelayAccess } from "../../../credential-proxy/provider-relays/provider-relay-process-access.js";
 import { relayedNodeSettings } from "../../../credential-proxy/provider-relays/provider-relay-settings.js";
 import { resolveClaudeCodeExecutablePath } from "./claude-sdk-executable-path.js";
@@ -51,7 +45,6 @@ export type ClaudeSdkCanUseTool = (
 ) => Promise<Record<string, unknown>>;
 
 export type ClaudeSdkStderrCallback = (data: string) => void;
-type ClaudeApiKeyResolver = () => Promise<SecretValue>;
 
 /** Options for one long-lived streaming-input session (one Claude CLI process). */
 export type ClaudeSdkStreamingSessionOptions = {
@@ -70,8 +63,8 @@ export type ClaudeSdkStreamingSessionOptions = {
   effort?: "low" | "medium" | "high" | "xhigh" | "max";
   /** Variables added to this run session's CLI process (the run's integration variables); never a credential. */
   extraEnvironment?: Readonly<Record<string, string>>;
-  /** On a relayed node: the run's relay access (its pass and kind), required there. */
-  providerRelay?: ProviderRelayRunAccess;
+  /** The run's relay access (its pass and kind) when Claude calls through the relay; without it, its own sign-in. */
+  providerRelay?: ProviderRelayAccessGrant;
 };
 
 export type ClaudeSdkQueryLike = AsyncIterable<unknown> & {
@@ -99,14 +92,6 @@ const CLAUDE_BUILT_IN_TOOLS_ENABLED_BY_AUTOBYTEUS = [
 const CLAUDE_BUILT_IN_TOOLS_DISALLOWED_BY_AUTOBYTEUS = [
   "AskUserQuestion", "Agent", "Task", "Workflow", "SendMessage", "ListAgents",
 ] as const;
-const CLAUDE_API_KEY_UNAVAILABLE = "CLAUDE_RUNTIME_API_KEY_UNAVAILABLE";
-
-const resolveClaudeApiKeyFromVault: ClaudeApiKeyResolver = () =>
-  getSecretVaultRuntime().requireService().resolveForUse({
-    kind: "agentRuntime",
-    runtimeKind: "claude_agent_sdk",
-    credentialSlot: "apiKey",
-  });
 
 const canScopeProcessCwd = (workingDirectory: string | null): workingDirectory is string => {
   const targetWorkingDirectory = workingDirectory?.trim();
@@ -165,10 +150,6 @@ const runInClaudeSdkSessionSpawnCriticalSection = async <T>(
 export class ClaudeSdkClient {
   private cachedSdkModule: ClaudeSdkModuleLike | null = null;
 
-  constructor(
-    private readonly resolveClaudeApiKey: ClaudeApiKeyResolver = resolveClaudeApiKeyFromVault,
-  ) {}
-
   setCachedModuleForTesting(module: unknown): void {
     this.cachedSdkModule = (module as ClaudeSdkModuleLike | null) ?? null;
   }
@@ -183,7 +164,7 @@ export class ClaudeSdkClient {
     if (!queryFn) return [];
     let spawnEnvironment: Record<string, string | undefined>;
     try {
-      spawnEnvironment = await this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"));
+      spawnEnvironment = this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"));
     } catch {
       return [];
     }
@@ -211,7 +192,7 @@ export class ClaudeSdkClient {
   async readUsage(options: Readonly<{ deadline: ReadDeadline }>): Promise<unknown> {
     const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
     if (!queryFn) throw new Error("Claude SDK query API is unavailable.");
-    const env = await this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"));
+    const env = this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"));
     return withClaudeControlQuery({ queryFn, env, deadline: options.deadline }, async (control) => {
       const usage = control.usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET;
       if (typeof usage !== "function") throw new Error("Claude SDK usage request is unavailable.");
@@ -232,7 +213,7 @@ export class ClaudeSdkClient {
         const queryFn = this.resolveFunction(sdk, "query");
         if (!queryFn) throw new Error("Claude SDK query API is unavailable.");
         // Only the run session's spawn gets the run's variables (not the model-listing or control queries).
-        const spawnEnvironment = { ...(await this.resolveSpawnEnvironment(options.providerRelay ?? null)), ...(options.extraEnvironment ?? {}) };
+        const spawnEnvironment = { ...this.resolveSpawnEnvironment(options.providerRelay ?? null), ...(options.extraEnvironment ?? {}) };
         control.assertAccepting();
         if (asString(spawnEnvironment.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS)) logger.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
         const queryOptions = this.buildQueryOptions(options, spawnEnvironment);
@@ -340,27 +321,15 @@ export class ClaudeSdkClient {
   }
 
   /**
-   * The CLI's environment. On a relayed node only the relay's (the auth policy and the vault are skipped), and a
-   * launch without a relay access refuses loudly; elsewhere the node's own sign-in by its auth mode.
+   * The CLI's environment: through the relay it was given, else Claude's own sign-in, which a relayed node never uses
+   * (a launch there without its relay refuses loudly).
    */
-  private async resolveSpawnEnvironment(relay: ProviderRelayRunAccess | null): Promise<Record<string, string | undefined>> {
+  private resolveSpawnEnvironment(relay: ProviderRelayAccessGrant | null): Record<string, string | undefined> {
+    if (relay) return buildClaudeRelaySpawnEnvironment(process.env, relay);
     if (relayedNodeSettings()) {
-      if (!relay) throw new Error("PROVIDER_RELAY_UNAVAILABLE: this node is relayed, but Claude was launched without its relay.");
-      return buildClaudeRelayedSpawnEnvironment(process.env, relay);
+      throw new Error("PROVIDER_RELAY_UNAVAILABLE: this node is relayed, but Claude was launched without its relay.");
     }
-    if (resolveClaudeSdkAuthMode(process.env) !== "api-key") {
-      return buildClaudeSdkSpawnEnvironment(process.env);
-    }
-
-    try {
-      const apiKey = await this.resolveClaudeApiKey();
-      return buildClaudeSdkSpawnEnvironment(
-        process.env,
-        apiKey.revealToTrustedConsumer(),
-      );
-    } catch {
-      throw new Error(CLAUDE_API_KEY_UNAVAILABLE);
-    }
+    return buildClaudeSignInSpawnEnvironment(process.env);
   }
 }
 

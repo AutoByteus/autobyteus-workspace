@@ -498,7 +498,8 @@ or because Gradle's cache already holds a dependency the runner must download.
   inherited `*_API_KEY` variables, see [Test vault](#test-vault)). Run every E2E, live
   suite or probe that starts a server under `env -i` with an explicit allowlist:
   `env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" …` plus the test's own gate
-  variables. Never unset single variables instead: a partial unset leaves `DATABASE_URL`,
+  variables. For live keys, prepare that HOME first ([Test vault](#test-vault)).
+  Never unset single variables instead: a partial unset leaves `DATABASE_URL`,
   `ENABLE_*` and `*_API_KEY` from the live app's shell, and a server started with the live
   `DATABASE_URL` runs its migrations against the user's database. Give the temp `HOME`
   its resolved path (`HOME="$(cd "$(mktemp -d)" && pwd -P)"`): on macOS `/var` is a symlink to
@@ -580,12 +581,13 @@ or because Gradle's cache already holds a dependency the runner must download.
     run adds its own conversations to the user's `agy` history. Say so in your report.
   - **Claude Code (`claude`).** It keeps its login, settings and saved sessions under
     `CLAUDE_CONFIG_DIR` (default `$HOME/.claude`). For a test-owned Claude, give the server a
-    throwaway `HOME` and `CLAUDE_CONFIG_DIR`, and set `CLAUDE_AGENT_SDK_AUTH_MODE=api-key` with the
-    [test vault](#test-vault): the server then hands the vault's `provider.anthropic.api-key` to
-    the CLI child only, so nothing of the user's `~/.claude` is read or written. A built server
+    throwaway `HOME` and `CLAUDE_CONFIG_DIR`, and set `AUTOBYTEUS_CLAUDE_AUTH=api-key` with the
+    [test vault](#test-vault): the CLI receives a loopback relay address and pass, not the
+    provider key. Nothing of the user's `~/.claude` is read or written. A built server
     gets the vault through `startBuiltTestServer({ testVaultSetting })` (read the setting with
     `capturedTestVaultSetting()`: the test setup takes `AUTOBYTEUS_TEST_VAULT` out of the
-    environment); an in-process suite calls `initializeLiveServerVault()`. Example:
+    environment); in-process Claude clients also need the process and per-run relays
+    (see `autobyteus-server-ts/tests/helpers/live-claude-home.ts`). Example:
     `autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-live.e2e.test.ts`.
   - **A recorder in front of a CLI** (`CLAUDE_CODE_EXECUTABLE_PATH`, `CODEX_APP_SERVER_COMMAND`,
     `GROK_BUILD_COMMAND`) runs the real CLI unchanged and keeps what the server sends it. Inside an
@@ -713,60 +715,68 @@ or because Gradle's cache already holds a dependency the runner must download.
 
 ## Test vault
 
-Set `AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault` for any test that needs real provider
-keys, together with the test's live gate. Keys are never taken from `.env` files or
-environment variables: test setups delete inherited `*_API_KEY` variables.
+A live test uses a **sharing node**, not a folder. The owner chooses the test keys
+in Settings → Key Vault and grants access under Sharing. Use only a designated test
+node and a test grant. Its HTTPS address is the value of `AUTOBYTEUS_TEST_VAULT`
+(for example `https://127.0.0.1:29780` on the same host). Use the address reachable
+from the actual test process. The setting is not an access key.
 
-- **Setup, once per machine (the user).** `pnpm test-vault setup --source <absolute path>`
-  reads an owner-private secrets file the user chooses (`OPENAI_API_KEY=…` lines; agents
-  never pick it) and prints the setting to use. Configured keys are skipped; `--replace`
-  replaces them. `pnpm test-vault status` shows the location and the configured and missing
-  secret IDs (never values); `pnpm test-vault remove` deletes the vault files.
-- **Test-only secrets.** A live check may need a secret that is not a provider key. Its alias in
-  the source file maps to a test-only secret ID; the suite's header names it, and
-  [Secret Management](autobyteus-server-ts/docs/modules/secret_management.md#test-vault) lists
-  them. Only `test-vault setup` accepts these aliases; `secrets:import` into an application vault
-  refuses them.
-- **Read-only, like a test database.** A server started with the variable reads the test vault
-  instead of its own: `pnpm test:e2e:real` (its preflight prints `Vault: test vault …`), an
-  isolated instance, a server you start yourself. Settings saves fail with
-  `SECRET_VAULT_READ_ONLY`. A selected vault that is missing or unusable stops the server
-  (`TEST_VAULT_NOT_FOUND`, `TEST_VAULT_UNAVAILABLE`); a server on the real
-  `~/.autobyteus/server-data` ignores the variable.
-- **Except an editable test instance.** An isolated instance started with `--edit-test-vault`
-  (command below) saves provider keys from its Settings into the test vault; every worktree,
-  live suite and isolated instance uses them at its next start. It is how a key that ran out of
-  credits or stopped working is replaced. Deleting a custom provider in such an instance removes
-  that provider's key for every worktree. Other secrets stay refused, and secrets without a
-  Settings screen (the Claude login token, the GitHub test token) still go through
-  `test-vault setup`. Test setups and built test servers drop an inherited value; only
-  `autobyteus-server-ts/tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts` sets it, for servers it
-  starts itself on a throwaway vault.
-- **Scripts need only the variable.** autobyteus-ts reads it itself: in a script run with
-  `node` or `tsx`, `new XLLM(model, config)` and `LLMFactory.createLLM(id)` get keys without a
-  resolver or setup code (Gemini still takes its mode explicitly).
-- **Live test runs opt in; deterministic runs ignore it.** `autobyteus-ts` Vitest live tests
-  also need `RUN_LIVE_PROVIDER_TESTS=1` (without it the setup removes the variable). Server
-  live suites use the gate their file header names (usually a `RUN_*` flag; some take
-  `<NAME>_LIVE_E2E=<runtime>`). `pnpm test:e2e`, server unit/integration and the default
-  `pnpm -C autobyteus-ts test` keep their own vaults even with the variable exported.
-- **A missing key is never a pass.** It is reported as a skip with its reason
-  (`missing capability <secret id> (test vault <dir>)`), as is a classified provider refusal;
-  `AUTOBYTEUS_LIVE_STRICT=1` turns them into failures. A refusal for credentials or credits
-  names the test-vault key to replace (`replace test-vault key <secret id> …`).
-- **Set it on the command or in a live-testing shell, not in your shell profile.** Other tools
-  started from that shell (web probes, manual servers) would read the test vault too.
+- **Access file.** The owner saves the complete grant in
+  `~/.autobyteus-test/vault-access-key` in the test caller's home. Use a private
+  directory (0700), regular file (0600, current owner, no symlink, at most 256
+  bytes), or owner-only ACL on Windows. Do not print the file, put its contents
+  in an argument or environment variable, or copy it to artifacts. Never source
+  provider keys from an environment variable or an environment file.
+- **Read-only.** Only the sharing node's owner can change keys. A selected test
+  instance cannot edit them or switch the source. Invalid addresses and access
+  files are refused (`TEST_VAULT_ADDRESS_INVALID`, `TEST_VAULT_ACCESS_KEY_INVALID`);
+  check that Sharing is on, the address answers and the grant has not been
+  revoked. There is no fallback to another key source. The real application
+  data directory ignores the selector; never use it for tests.
+- **Opt in per process.** Server Vitest captures the selector and removes it
+  from the environment. Gated suites use `initializeLiveServerVault()` or pass
+  `capturedTestVaultSetting()` unchanged to a built server. Never resolve the
+  address as a path. Core scripts using autobyteus-ts need the selector and
+  access file; core live tests also need `RUN_LIVE_PROVIDER_TESTS=1`. Server
+  tests use the gate in their header. Deterministic runs keep their own data.
+  Don't export the selector in a profile.
+- **Missing capabilities.** Check the suite's required secret IDs and live
+  gate. A missing capability or a classified provider refusal is a skip with a
+  reason, never a pass. `AUTOBYTEUS_LIVE_STRICT=1` makes such skips failures
+  in suites using the live capability checks. A successful preflight alone
+  does not prove a provider call.
+
+**Private HOME (macOS/Linux).** For a clean-shell live command that uses
+`ISO_HOME`, run its header command inside the subshell below, in place of
+the example preflight. Use an already provisioned, owner-validated test grant.
+Do not start a sign-in test this way if it explicitly needs another identity.
 
 ```bash
-AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_LIVE_PROVIDER_TESTS=1 pnpm -C autobyteus-ts exec vitest run <live test file>
-AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm test:e2e:real:preflight
-AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_<GATE>=1 pnpm -C autobyteus-server-ts exec vitest run <gated e2e file> --no-watch
-AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm --silent isolated-app start --build
-AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm --silent isolated-app start --edit-test-vault --build
+(
+  set -eu
+  AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780  # use your test node
+  TMPDIR="${TMPDIR:-/tmp}"
+  ISO_HOME="$(cd "$(mktemp -d)" && pwd -P)"
+  trap 'rm -rf -- "$ISO_HOME"' EXIT
+  # Use the same validated installer as the suites (requires a current autobyteus-ts build).
+  (
+    cd "$(git rev-parse --show-toplevel)"
+    env -i PATH="$PATH" HOME="$HOME" node --input-type=module -e '
+      import { installTestVaultAccess } from "./test-support/test-vault/install-test-vault-access.mjs";
+      installTestVaultAccess(process.argv[1], process.argv[2]);
+    ' "$ISO_HOME" "$AUTOBYTEUS_TEST_VAULT"
+  )
+  env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" \
+    AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" pnpm test:e2e:real:preflight
+)
 ```
 
-Gated suites name their keys and gate in the file header. See
-[Secret Management](autobyteus-server-ts/docs/modules/secret_management.md#test-vault).
+A suite creating another private HOME must install the access file there
+**before** changing HOME or starting the reader. Server tests can call
+`prepareLiveHome(home)` (capture the caller's home before any early switch);
+Node browser probes use `installTestVaultAccess` for their opted-in nodes only.
+Remove the copy on teardown even if keeping diagnostic artifacts. No provider
+key, CLI login, or other caller files belong in this copy.
 
 ## Environment-specific setup: headless Linux and containers
 

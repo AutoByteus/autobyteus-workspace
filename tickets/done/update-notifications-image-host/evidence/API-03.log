@@ -1,0 +1,28 @@
+Mon Dec 21 05:28:51 UTC 2026
+ 05:28:51 up 4 days,  5:36,  0 user,  load average: 2.95, 3.08, 3.54
+iso 3 env NODE_OPTIONS=--import /tmp/vcA0M7u/net.mjs R149_NET_LOG=/tmp/vcA0M7u/3/net UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR=/tmp/vcA0M7u/3/r PERSONAL_SETTINGS_E2E_EVIDENCE_DIR=/tmp/vcA0M7u/3/r corepack pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/update-notifications-live.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-02, API-12 (AC-001, AC-005, AC-022 node side, REQ-002): a due source is checked with one quota-free head read; nothing is updated; open windows are told 1279ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-03 (RUS-001, 209 REQ-010): read state survives a restart, and a restart inside the interval makes no automatic request 1342ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-04 (209 AC-008, AC-012): a newer revision replaces the same notification as unread; an offline pass keeps it and the row's Update 1200ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-05 (209 AC-005, AC-009, AC-011): a manual Update marks the notification handled with no outcome; Clear removes only handled ones; both survive a restart 237ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify 4590ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-08 (AC-010, AC-006, REQ-008): switching packages on while an update waits applies it at the next tick through the pipeline, recorded as updated automatically 117ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-09 (AC-007, AC-008b, DEC-019): with skill sources on, local edits and added files are replaced by GitHub's revision, without a confirmation 55ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-10 (AC-009, REQ-009): a failing automatic update leaves the package unchanged, is notified once per revision and retried at most once per interval 2482ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-11 (AC-002 server side, REQ-001): intervals outside 15 min..24 h are refused; a shorter interval applies to the next pass of its kind only 1104ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-07 (AC-004 server side, REQ-004, QR-003): GitHub's throttling of the head read stops the pass and every later request until its time, also after a restart; the card's wait time is reported 3567ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-17 (209 CR-001, QR-005): an unreadable skill-source registry at start leaves the server and the package notification working 258ms
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-18 (209 AC-011): removing a source removes its notification 26ms
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Duration  36.23s (transform 12.52s, setup 224ms, import 17.66s, tests 16.77s, environment 0ms)
+Vitest exit 0
+SD-11 passed-through fetches by host
+     88 127.0.0.1
+Observed Node TCP peers
+     25 peer 127.0.0.1
+Mon Dec 21 05:29:28 UTC 2026
+Receipt excerpts:
+Socket feed frames: 24
+API-10 initial, retry, read after retry, retry timestamp changed: AUTO_FAILED AUTO_FAILED True True

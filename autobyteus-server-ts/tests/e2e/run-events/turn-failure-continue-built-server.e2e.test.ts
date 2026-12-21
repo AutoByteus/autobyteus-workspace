@@ -1,3 +1,4 @@
+import { prepareLiveHome } from "../helpers/live-test-home.js";
 /**
  * A failed turn and the user's Continue (autobyteus-83), on the BUILT server (`dist/app.js` as its own process on a test-owned data
  * root), driven through GraphQL and the agent, Team and Org WebSockets as the desktop and phone apps do. Nothing real is called:
@@ -39,7 +40,7 @@
  *   TFC-15  a measurement, gated separately: a stopped Team of many members whose latest turns failed, each with a long raw trace; the web's
  *           history list read (with and without the failure flag) and the run-status snapshot are timed before and after the traces grow.
  *
- * Gate: RUN_TURN_FAILURE_CONTINUE_E2E=1 (TFC-15 also RUN_TURN_FAILURE_CONTINUE_LARGE_TEAM=1; TFC-14 also RUN_TURN_FAILURE_CONTINUE_LIVE_CLAUDE=1 and AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault). Prerequisite: `pnpm -C autobyteus-server-ts build` for this worktree. No credentials.
+ * Gate: RUN_TURN_FAILURE_CONTINUE_E2E=1 (TFC-15 also RUN_TURN_FAILURE_CONTINUE_LARGE_TEAM=1; TFC-14 also RUN_TURN_FAILURE_CONTINUE_LIVE_CLAUDE=1 and AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780). Prerequisite: `pnpm -C autobyteus-server-ts build` for this worktree. No credentials.
  * Linux and macOS. Run (in autobyteus-server-ts):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" RUN_TURN_FAILURE_CONTINUE_E2E=1 \
  *     pnpm exec vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch
@@ -180,6 +181,7 @@ class TestNode {
     const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
     Object.assign(env, { HOME: path.join(this.root, "home"), CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_STATE: this.codexState, CODEX_FAKE_LOG: this.codexLog,
       CODEX_FAKE_MODEL: CODEX_MODEL, CODEX_FAKE_RESET_AT: RESET_AT, ...this.env, ...builtServerLaunchEnvironment() });
+    if (env.AUTOBYTEUS_TEST_VAULT) prepareLiveHome(path.join(this.root, "home"));
     const child = spawn(process.execPath, [path.join(SERVER_DIR, "dist", "app.js"), "--data-dir", this.root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: SERVER_DIR, env, stdio: ["ignore", "pipe", "pipe"] });
     children.push(child);
@@ -1128,7 +1130,7 @@ describe.skipIf(!LIVE_CLAUDE)("A real Claude run fails its first turn and Contin
     first.close();
     await node.stop(session);
     // Signed in: the node reads the test vault itself (read-only) and Claude uses its API key.
-    node.useEnv({ AUTOBYTEUS_TEST_VAULT: LIVE_VAULT!, CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" });
+    node.useEnv({ AUTOBYTEUS_TEST_VAULT: LIVE_VAULT!, AUTOBYTEUS_CLAUDE_AUTH: "api-key" });
     session = await node.start();
     const watcher = await connect(session, surface.rootPath); sockets.push(watcher);
     const answer = await ask(surface, watcher, runId, failed.turn_id, null, 150_000);

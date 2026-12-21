@@ -1,0 +1,11 @@
+API-08k2 | 3a2186ba07 + E2E changes | macOS Node v22.23.1 Mon Dec 21 00:22:26 CET 2026 | env -i temporary HOME TMPDIR PATH AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:9 RUN_GROK_VERSIONS_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/08k2.log
+ ❯ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts (50 tests | 50 skipped) 5ms
+ FAIL  tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts [ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts ]
+Error: Use a disposable vault only.
+ ❯ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts:238:43
+ Test Files  1 failed (1)
+      Tests  50 skipped (50)
+   Duration  10.87s (transform 7.63s, setup 128ms, import 10.29s, tests 5ms, environment 0ms)
+exit=1
+Expected refusal before either installer or key creation.

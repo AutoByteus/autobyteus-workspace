@@ -5,7 +5,7 @@ export type AgentRuntimeUpdateState = 'CHECKING' | 'UP_TO_DATE' | 'UPDATE_AVAILA
 export type AgentRuntimeAccountState = 'CHECKING' | 'SIGNED_IN' | 'SIGNED_OUT' | 'UNKNOWN' | 'NOT_APPLICABLE'
 /**
  * BROWSER: the page starts the runtime's own login; COMMAND_LINE: the user signs in from its command line;
- * API_KEY_SETTING: the runtime uses a provider key from the AutoByteus vault, saved in Settings → API Keys.
+ * API_KEY_SETTING: the runtime uses a provider key from the AutoByteus vault, saved in Settings → Key Vault.
  */
 export type AgentRuntimeSignInRoute = 'BROWSER' | 'COMMAND_LINE' | 'API_KEY_SETTING'
 export type AgentRuntimeOperationKind = 'UPDATE' | 'SWITCH_CHANNEL' | 'INSTALL' | 'SIGN_IN'
@@ -51,6 +51,7 @@ export interface AgentRuntime {
   /** Node installs: the version skipped by Update; null on user installs. */
   skippedVersion: AgentRuntimeSkippedVersion | null
   account: { state: AgentRuntimeAccountState }
+  auth?: import('~/generated/graphql').AgentRuntimeAuth | null
   signInRoute: AgentRuntimeSignInRoute
   installInstructionsUrl: string
   runningAgentCount: number

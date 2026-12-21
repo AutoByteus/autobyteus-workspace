@@ -1,3 +1,4 @@
+import { keyProblemOfError, keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { PreparedLocalExecutionTermination } from "../domain/prepared-local-execution-termination.js";
 
 /**
@@ -34,10 +35,12 @@ export class AgentActivationFence {
  * The cause of an activation failure: its own code when it carries one, its message, and the
  * `<code>: <message>` description callers receive (the code is not repeated if the message starts with it).
  */
-export const describeActivationFailure = (error: unknown): Readonly<{ code: string | null; message: string; description: string }> => {
-  const message = error instanceof Error ? error.message : String(error);
+export const describeActivationFailure = (error: unknown): Readonly<{ code: string | null; message: string; description: string; keyProblem?: KeyProblem }> => {
+  const keyProblem = keyProblemOfError(error);
+  const message = keyProblem ? keyProblemText(keyProblem) : error instanceof Error ? error.message : String(error);
   const raw = error instanceof Error && "code" in error ? (error as { code?: unknown }).code : undefined;
   const code = typeof raw === "string" && raw.trim() ? raw : null;
+  if (keyProblem) return { code, message, description: message, keyProblem };
   return { code, message, description: code && !message.startsWith(code) ? `${code}: ${message}` : message };
 };
 

@@ -3,7 +3,9 @@ import { Readable, Transform, pipeline } from "node:stream";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { AgentToolsMcpLocalAccessGate } from "../../agent-tools/mcp/agent-tools-mcp-local-access.js";
 import type { SecretManagementService } from "../../secret-management/services/secret-management-service.js";
-import type { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
+import type { RunKeys } from "../../secret-management/run-keys.js";
+import type { ResolvedKey } from "autobyteus-ts/secrets/resolved-key.js";
+import { isRefusedApiKey } from "autobyteus-ts/llm/errors/refused-api-key.js";
 import { createServerLogger } from "../../logging/server-app-logger.js";
 import {
   buildUpstreamUrl,
@@ -11,7 +13,7 @@ import {
   type CredentialProxyForwarder,
   type ForwardResponse,
 } from "../credential-proxy-forwarder.js";
-import type { RunPassRegistry } from "../run-pass-registry.js";
+import type { PassHolder, RunPassRegistry } from "../run-pass-registry.js";
 import { AnthropicMessagesStreamReader } from "./anthropic-messages-stream-reader.js";
 import type { ProviderCallObservation, ProviderCallPurpose } from "./provider-call-observation.js";
 import type { ProviderCallObservers } from "./provider-relay-access.js";
@@ -21,9 +23,12 @@ import {
   providerRelayRefusalText,
   type ProviderRelayRefusal,
 } from "./provider-relay-refusals.js";
-import { providerRelayBaseUrl, type ProviderRelay, type ProviderRelays } from "./provider-relays.js";
+import { providerRelayBaseUrl, providerRelayKeyErrorText, type ProviderRelay, type ProviderRelays } from "./provider-relays.js";
 
 const logger = createServerLogger("credential-proxy");
+
+/** How much of an error reply is read to tell a refused key from another error (C11). */
+const MAX_ERROR_TEXT_BYTES = 64 * 1024;
 
 /** At most one activity report per call per second. */
 const ACTIVITY_INTERVAL_MS = 1_000;
@@ -33,7 +38,8 @@ export type ProviderRelayRouteDependencies = Readonly<{
   passes: Pick<RunPassRegistry, "lookup">;
   relays: ProviderRelays;
   observers: ProviderCallObservers;
-  management: () => SecretManagementService;
+  management: () => Pick<SecretManagementService, "resolveKey">;
+  runKeys: Pick<RunKeys, "keyFor" | "noteRefusedByProvider">;
   forwarder: CredentialProxyForwarder;
   proxyBaseUrl: () => string;
   /** Set exactly on a relayed node (C1): every call goes to the relay node, never to the provider. */
@@ -129,7 +135,7 @@ export const registerProviderRelayRoutes = async (
         }
         response = relayed.response;
       } else {
-        const unrelayed = await forwardWithVaultKey(deps, relay, request, rawPathAndQuery, () => report({ kind: "started", callId, purpose }));
+        const unrelayed = await forwardWithVaultKey(deps, relay, holder, request, rawPathAndQuery, () => report({ kind: "started", callId, purpose }));
         if ("refusal" in unrelayed) {
           finishedWithoutReply(unrelayed.refusal.status);
           return send(reply, unrelayed.refusal);
@@ -151,32 +157,42 @@ export const registerProviderRelayRoutes = async (
   });
 };
 
-/** An unrelayed node's call: its own vault key for the relay's API-key route (no other kind is granted there). */
+/**
+ * An unrelayed node's call with its own vault key (no other kind is granted there): the key the run works with, or,
+ * for the node pass, the key in use. A key the provider refuses is noted at the run (C11).
+ */
 const forwardWithVaultKey = async (
   deps: ProviderRelayRouteDependencies,
   relay: ProviderRelay,
+  holder: PassHolder,
   request: FastifyRequest,
   rawPathAndQuery: string,
   started: () => void,
 ): Promise<Readonly<{ response: ForwardResponse }> | Readonly<{ refusal: ProviderRelayRefusal }>> => {
   const route = relay.routes.apiKey;
-  let key: SecretValue;
+  let key: ResolvedKey;
   try {
-    if (route.source.kind !== "vault") throw new Error("not a vault credential");
-    key = await deps.management().resolveForUse(route.source.consumer);
-  } catch {
-    return { refusal: providerRelayRefusal("RELAY_KEY_NOT_SET", providerRelayRefusalText.keyMissing(relay)) };
+    key = await (holder.kind === "run"
+      ? deps.runKeys.keyFor(holder.runId, route.source.consumer)
+      : deps.management().resolveKey(route.source.consumer));
+  } catch (error) {
+    return { refusal: providerRelayRefusal("RELAY_KEY_NOT_SET", providerRelayKeyErrorText(relay, error)) };
   }
   started();
   try {
-    const secret = key.revealToTrustedConsumer();
+    const secret = key.value.revealToTrustedConsumer();
     const response = await deps.forwarder.forward({
       route: route.route,
       credential: Object.freeze({ headers: route.attach({ secret, accountId: null }), secrets: Object.freeze([secret]) }),
       request: { method: request.method, rawPathAndQuery, headers: request.headers, body: request.raw },
       proxyRouteBase: providerRelayBaseUrl(deps.proxyBaseUrl(), relay.id),
     });
-    return { response };
+    if (response.status !== 400 && response.status !== 401) return { response };
+    const { text, body } = await readErrorText(response.body);
+    if (holder.kind === "run" && isRefusedApiKey(response.status, text)) {
+      await deps.runKeys.noteRefusedByProvider(holder.runId, key);
+    }
+    return { response: { ...response, body } };
   } catch (error) {
     if (error instanceof CredentialProxyError && error.code === "UPSTREAM_UNREACHABLE") {
       return { refusal: providerRelayRefusal("UPSTREAM_UNREACHABLE", providerRelayRefusalText.upstreamUnreachable(relay)) };
@@ -184,6 +200,30 @@ const forwardWithVaultKey = async (
     logger.error(`Provider relay call failed (${error instanceof Error ? error.name : "error"}).`);
     return { refusal: providerRelayRefusal("PROXY_FAILED", providerRelayRefusalText.proxyFailed()) };
   }
+};
+
+/** The start of an error reply as text, and a body that still gives the caller every byte of it. */
+const readErrorText = async (
+  body: ForwardResponse["body"],
+): Promise<Readonly<{ text: string; body: ForwardResponse["body"] }>> => {
+  if (!(body instanceof Readable)) return { text: body?.subarray(0, MAX_ERROR_TEXT_BYTES).toString("utf8") ?? "", body };
+  const chunks: Buffer[] = [];
+  let length = 0;
+  const iterator = body[Symbol.asyncIterator]();
+  let ended = false;
+  while (!ended && length < MAX_ERROR_TEXT_BYTES) {
+    const next = await iterator.next();
+    ended = next.done === true;
+    if (next.done) break;
+    const chunk = Buffer.from(next.value as Uint8Array);
+    chunks.push(chunk);
+    length += chunk.length;
+  }
+  const read = Buffer.concat(chunks);
+  const text = read.subarray(0, MAX_ERROR_TEXT_BYTES).toString("utf8");
+  if (ended) return { text, body: read };
+  const rest = { [Symbol.asyncIterator]: () => iterator };
+  return { text, body: Readable.from((async function* () { yield read; yield* rest; })()) };
 };
 
 /**

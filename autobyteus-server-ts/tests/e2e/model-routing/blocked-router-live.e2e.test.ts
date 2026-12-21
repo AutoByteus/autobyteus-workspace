@@ -1,8 +1,10 @@
+import { prepareLiveHome } from "../helpers/live-test-home.js";
 /**
  * AC-021: live, opt-in. A new node with only the test vault, no signed-in HOME.
  * Inspect availableAgentRuntimes before any prompts. D-25 requires a live block on
  * Codex, Claude, Antigravity or an ACP runtime, a usable Grok model and Claude Sonnet 5.5 as the router.
- * env -i PATH="$PATH" HOME=<private-temp> TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ * env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" \
  *   RUN_BLOCKED_ROUTER_LIVE=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/blocked-router-live.e2e.test.ts --no-watch
  */
 import { randomUUID } from "node:crypto";
@@ -36,8 +38,9 @@ describe.skipIf(!gated)("Live blocked working agent → Model Router", () => {
     const sockets: WebSocket[] = [];
     let server: Awaited<ReturnType<typeof startBuiltTestServer>> | undefined;
     try {
+      prepareLiveHome(home);
       server = await startBuiltTestServer({ runtimeRoot, testVaultSetting: vault, environment: {
-        HOME: home, CLAUDE_CONFIG_DIR: path.join(home, ".claude"), CLAUDE_AGENT_SDK_AUTH_MODE: "api-key",
+        HOME: home, CLAUDE_CONFIG_DIR: path.join(home, ".claude"), AUTOBYTEUS_CLAUDE_AUTH: "api-key",
         OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9",
       } });
       const base = server.serverUrl;

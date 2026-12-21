@@ -9,10 +9,8 @@ export const TEST_UPDATE_FEED_URL_ENV = 'AUTOBYTEUS_ELECTRON_TEST_UPDATE_FEED_UR
 const isolatedBaseline = createRequire(import.meta.url)('../../electron/server/isolatedBaselineEnv.json')
 const BASELINE_NAMES = new Set(isolatedBaseline.names.map((name) => name.toUpperCase()))
 
-/** The test-vault selector (a directory, never a key). */
+/** The test-vault selector (an HTTPS address, never a key). */
 export const TEST_VAULT_SETTING_ENV = isolatedBaseline.testVaultSetting
-/** Makes the selected test vault editable for provider keys; set only from `launch.editTestVault`. */
-export const TEST_VAULT_EDIT_SETTING_ENV = isolatedBaseline.testVaultEditSetting
 
 /** True when the caller selects a test vault. */
 export const hasTestVaultSelector = (sourceEnv) => {
@@ -32,9 +30,7 @@ const isBaselineName = (name) => {
  * the agent CLIs' config folders; `isolatedBaselineEnv.json`) and the test-vault selector, then the caller's
  * explicit `extraEnv`, then the launch values (autobyteus-623). Everything else the caller inherited (the live app's
  * database, data and memory roots, settings, provider keys, `ELECTRON_RUN_AS_NODE`) stays out. The test update feed
- * is set only by an explicit `launch.testUpdateFeedUrl`, so an isolated instance stays quiet without the opt-in. The
- * test-vault edit setting is set only by `launch.editTestVault` (autobyteus-779): an inherited or extra value is
- * dropped, so only `--edit-test-vault` makes an instance's Settings save into the test vault.
+ * is set only by an explicit `launch.testUpdateFeedUrl`, so an isolated instance stays quiet without the opt-in.
  */
 export function buildIsolatedLaunchEnvironment({
   sourceEnv,
@@ -53,7 +49,5 @@ export function buildIsolatedLaunchEnvironment({
   })
   delete output[TEST_UPDATE_FEED_URL_ENV]
   if (launch.testUpdateFeedUrl) output[TEST_UPDATE_FEED_URL_ENV] = launch.testUpdateFeedUrl
-  delete output[TEST_VAULT_EDIT_SETTING_ENV]
-  if (launch.editTestVault) output[TEST_VAULT_EDIT_SETTING_ENV] = 'true'
   return Object.freeze(output)
 }

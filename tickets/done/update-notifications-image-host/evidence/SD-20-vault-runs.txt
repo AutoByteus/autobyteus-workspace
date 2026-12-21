@@ -1,0 +1,19 @@
+autobyteus-149 SR-005 trial on the integrated tree 1262c5d03e (origin/personal 37759a4616 merged), this image host, agent-runtime-update-notifications alone, 2026-12-21. Change: SD-19-vault-fix.diff on top of the implemented SR-004 change.
+
+run 1 (host recorder): Tests 3 passed (3) | hosts: 126 127.0.0.1
+run 2: Tests 3 passed (3)
+run 3: Tests 3 passed (3)
+run 4: Tests 3 passed (3)
+run 5: Tests 3 passed (3)
+run 6: Tests 3 passed (3)
+load averages during runs 2-6: about 2.2-3.0
+
+flip (helper facts mode node): Tests 3 failed (3); first errors:
+AssertionError: expected { intervals: { …(3) }, …(3) } to match object { checksAgentRuntimes: true, …(2) }
+AssertionError: expected { …(4) } to match object { …(2) }
+Error: outcomes recorded: not met within 20000 ms
+no SECRET_VAULT error in the flip run: 0 matches
+
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+no-unused check: no findings in the suite

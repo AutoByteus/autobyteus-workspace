@@ -1,0 +1,8 @@
+API-08j | 3e242225ef + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:51:39 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/08j.log
+ ✓ tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts (2 tests | 1 skipped) 5052ms
+   ✓ AC-015: all four API key choices say why a new node has no key; no sign-in fallback  5051ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Duration  5.88s (transform 175ms, setup 131ms, import 122ms, tests 5.05s, environment 0ms)
+exit=0

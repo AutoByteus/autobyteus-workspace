@@ -6,6 +6,7 @@ import {
 import type {
   AgentRuntimeAccountState, AgentRuntimeKind, AgentRuntimeOperation, AgentRuntimeStatus, AgentRuntimeUpdateState,
 } from "../../../runtime-management/agent-runtimes/agent-runtime-types.js";
+import type { RuntimeAuth } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { isExternalProviderRuntimeKind, runtimeKindFromString } from "../../../runtime-management/runtime-kind-enum.js";
 import { agentRuntimeInstallMode } from "../../../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
 
@@ -77,6 +78,26 @@ export class AgentRuntimeOperationInfo {
   @Field(() => String, { nullable: true }) error!: string | null;
 }
 
+/** Why the Key Vault has no usable key for a runtime; the page words it from these parts. */
+@ObjectType()
+export class AgentRuntimeKeyProblem {
+  @Field(() => String) problem!: string;
+  @Field(() => String) keyring!: string;
+  @Field(() => String, { nullable: true }) label!: string | null;
+  @Field(() => String, { nullable: true }) vaultName!: string | null;
+  @Field(() => String, { nullable: true }) vaultAddress!: string | null;
+}
+
+/** "Sign-in or API key" of a runtime: the setting and its choice, and the provider's key in use or why there is none. */
+@ObjectType()
+export class AgentRuntimeAuth {
+  @Field(() => String) setting!: string;
+  @Field(() => String) choice!: string;
+  @Field(() => String) providerName!: string;
+  @Field(() => String, { nullable: true }) keyLabel!: string | null;
+  @Field(() => AgentRuntimeKeyProblem, { nullable: true }) keyProblem!: AgentRuntimeKeyProblem | null;
+}
+
 @ObjectType()
 export class AgentRuntime {
   @Field(() => String) runtimeKind!: string;
@@ -86,6 +107,8 @@ export class AgentRuntime {
   /** Node installs: the version skipped by Update; null on user installs. */
   @Field(() => AgentRuntimeSkippedVersion, { nullable: true }) skippedVersion!: AgentRuntimeSkippedVersion | null;
   @Field(() => AgentRuntimeAccount) account!: AgentRuntimeAccount;
+  /** Null when there is nothing to choose (a relayed node, DeepSeek Harness). */
+  @Field(() => AgentRuntimeAuth, { nullable: true }) auth!: AgentRuntimeAuth | null;
   @Field(() => AgentRuntimeSignInRouteKind) signInRoute!: AgentRuntimeSignInRouteKind;
   @Field(() => String) installInstructionsUrl!: string;
   @Field(() => Int) runningAgentCount!: number;
@@ -132,7 +155,15 @@ const toOperation = (operation: AgentRuntimeOperation): AgentRuntimeOperationInf
   };
 };
 
-const toAgentRuntime = (status: AgentRuntimeStatus): AgentRuntime => ({
+const toAuth = ({ keyProblem, ...auth }: RuntimeAuth): AgentRuntimeAuth => ({
+  ...auth,
+  keyProblem: keyProblem && {
+    problem: keyProblem.problem, keyring: keyProblem.keyring, label: keyProblem.label,
+    vaultName: keyProblem.vault?.name ?? null, vaultAddress: keyProblem.vault?.address ?? null,
+  },
+});
+
+const toAgentRuntime = (status: AgentRuntimeStatus, auth: RuntimeAuth | null): AgentRuntime => ({
   runtimeKind: status.runtimeKind,
   installed: status.installed,
   installedVersion: status.installedVersion,
@@ -148,6 +179,7 @@ const toAgentRuntime = (status: AgentRuntimeStatus): AgentRuntime => ({
   },
   skippedVersion: status.skippedVersion,
   account: { state: ACCOUNT_STATES[status.accountState] },
+  auth: auth && toAuth(auth),
   signInRoute: SIGN_IN_ROUTE_KINDS[status.signInRoute],
   installInstructionsUrl: status.installInstructionsUrl,
   runningAgentCount: status.runningAgentCount,
@@ -177,8 +209,9 @@ const withRuntimeErrors = async <T>(action: () => T | Promise<T>): Promise<T> =>
 @Resolver()
 export class AgentRuntimesResolver {
   @Query(() => [AgentRuntime])
-  agentRuntimes(): AgentRuntime[] {
-    return getAgentRuntimeStatusService().list().map(toAgentRuntime);
+  agentRuntimes(): Promise<AgentRuntime[]> {
+    const service = getAgentRuntimeStatusService();
+    return Promise.all(service.list().map(async (status) => toAgentRuntime(status, await service.readAuth(status.runtimeKind))));
   }
 
   /** Whether this node's runtimes' own logins can open a browser on this node's desktop. Read-only. */

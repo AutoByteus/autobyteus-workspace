@@ -1,0 +1,19 @@
+API-07g | ae4b9174af | macOS Node v22.23.1 Mon Dec 21 00:56:11 CET 2026 | clean HOME PATH TMPDIR DOTENV_CONFIG_PATH=/dev/null node /private/tmp/kv779-HFAiPL/matrix.mjs --skip-server-build --browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --output-dir=/private/tmp/kv779-HFAiPL/07g
+INVALID 422 INVALID
+feedback Enter the full address, as the other node shows it.
+UNENCRYPTED 422 UNENCRYPTED
+feedback Use the address that starts with https://, as the other node shows it.
+KEY_INCOMPLETE 422 KEY_INCOMPLETE
+feedback The access key is not complete. Paste all of it.
+UNREACHABLE 422 UNREACHABLE
+feedback 127.0.0.1:55586 does not answer. Check the address, and that AutoByteus is running and up to date there.
+WRONG_NODE 422 WRONG_NODE
+feedback This access key is not from the node at 127.0.0.1:55544. Nothing was sent to it. Check the address and the access key.
+SHARING_OFF 422 SHARING_OFF
+feedback Sharing is off on 127.0.0.1:55521. Turn it on there.
+REFUSED 422 REFUSED
+feedback 127.0.0.1:55521 refused the access key. Check the access key.
+connected label Studio; no editor or marker
+Pass: /private/tmp/kv779-HFAiPL/07g/result.json
+exit=0
+cleanup {'frontend': 'terminated:70470', 'backend': 'terminated:70456', 'tempRoot': 'removed'}

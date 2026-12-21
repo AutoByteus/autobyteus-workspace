@@ -1,3 +1,4 @@
+import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
 import type { ApplicationAgentConversationHistory } from "../../application-agent-communication/domain/application-agent-conversation-history.js";
 import type { ScopedAgentToolMcpSessionAuthority } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
@@ -103,7 +104,7 @@ export class ApplicationExecutionScope {
         if (this.access.teamRunReads.getActiveTeamRun(teamRunId)) return;
         this.assertAcceptingRuns();
         const restored = await this.access.teamRuns.restoreForInput(teamRunId);
-        if ("accepted" in restored) throw new Error(restored.message);
+        if ("accepted" in restored) throw new Error(restored.message, { cause: restored });
       },
       prepareIdleShutdown: (teamRunId) => this.access.teamRuns.prepareIdleShutdownAsOwner(teamRunId),
       interruptTeamMember: async (teamRunId, memberRunId) => {
@@ -281,10 +282,13 @@ export class ApplicationExecutionScope {
 }
 
 const mapInputDisposition = (
-  result: { accepted: boolean; message?: string },
+  result: AgentOperationResult,
 ): ApplicationExecutionInputDisposition => result.accepted
   ? ACCEPTED
-  : Object.freeze({ kind: "REJECTED", message: result.message ?? null });
+  : Object.freeze({
+      kind: "REJECTED", message: result.message ?? null,
+      ...(result.keyProblem ? { keyProblem: result.keyProblem } : {}),
+    });
 
 /**
  * Record E `request` (autobyteus-732, SR-010): every input an app sends, a launch's initial input included, passes here,

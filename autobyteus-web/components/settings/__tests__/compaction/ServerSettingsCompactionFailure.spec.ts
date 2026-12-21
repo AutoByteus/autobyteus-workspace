@@ -65,7 +65,6 @@ describe('Server settings Compaction failure journey', () => {
         CodexFullAccessCard: true,
         LiveResponseStreamingCard: true,
         FeaturedCatalogItemsCard: true,
-        WebSearchConfigurationCard: true,
         UpdateChecksCard: true,
       },
     },

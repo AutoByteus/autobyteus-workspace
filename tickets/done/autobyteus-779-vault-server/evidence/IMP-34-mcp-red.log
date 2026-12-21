@@ -1,0 +1,25 @@
+IMP-34-mcp-red | nice -n 10 pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=1 --no-watch tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts -t "next gateway call"; nice -n 10 pnpm -C autobyteus-ts exec vitest run --maxWorkers=1 --no-watch tests/unit/tools/mcp/base-managed-mcp-server.test.ts -t "finishes connecting"
+d6089a39b2 + new cases before production changes (scope still imported from executor) | macOS Node 22.23.1 | 2026-12-21 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{ir6-red,ir6-connecting-red}.txt
+
+ir6-red
+ ❯ tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts (15 tests | 2 failed | 13 skipped) 1482ms
+ FAIL  tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts > MCP server secrets in the vault > uses the new pair on the next gateway call after a save in Others, but keeps the active native instance
+ FAIL  tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts > MCP server secrets in the vault > uses the new pair on the next gateway call after a save in MCP page, but keeps the active native instance
+AssertionError: expected [ 'test-dummy-env-secret-1', …(1) ] to deeply equal [ 'test-dummy-env-secret-2', …(1) ]
+-   "test-dummy-env-secret-2",
++   "test-dummy-env-secret-1",
+    "test-dummy-env-secret-3",
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 skipped (15)
+   Duration  4.44s (transform 1.41s, setup 131ms, import 2.34s, tests 1.48s, environment 0ms)
+
+ir6-connecting-red
+ ❯ tests/unit/tools/mcp/base-managed-mcp-server.test.ts (7 tests | 1 failed | 6 skipped) 5ms
+ FAIL  tests/unit/tools/mcp/base-managed-mcp-server.test.ts > BaseManagedMcpServer > discards a session that finishes connecting after its instance was closed
+AssertionError: promise resolved "undefined" instead of rejecting
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Duration  160ms (transform 52ms, setup 50ms, import 16ms, tests 5ms, environment 0ms)
+
+Expected failures (each command exit 1). Same immediate next-use symptom as API-03f, tested at the save service and gateway executor without HTTP. Connecting case: call resolved after close. Corrected runs: IMP-35 and IMP-36.

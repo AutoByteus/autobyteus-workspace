@@ -56,7 +56,7 @@ import {
  * installed agy does not offer it). Signed-in CLIs need the real
  * HOME, USER and LOGNAME; give the rest a clean environment:
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" SHELL=/bin/bash \
- *     AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_LONG_COMMAND_LIMITS_E2E=1 \
+ *     AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_LONG_COMMAND_LIMITS_E2E=1 \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agent-tools/long-command-time-limits-live.e2e.test.ts --no-watch \
  *     --maxConcurrency=12 -t LCL-LONG
  * (vitest runs 5 concurrent cases by default; the long cases are meant to run side by side.)

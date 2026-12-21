@@ -1,7 +1,7 @@
 <template>
-  <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-    <table class="min-w-[1220px] w-full divide-y divide-slate-200 text-sm">
-      <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+  <div class="overflow-x-auto">
+    <table class="min-w-[1220px] w-full text-sm [&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0">
+      <thead :class="tableHead">
         <tr>
           <th class="px-3 py-3" :aria-sort="sortAriaSort('task')">
             <button
@@ -204,6 +204,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import type { TokenUsageSortDirection, TokenUsageTaskSortKey, TokenUsageTaskStatisticsRow } from '~/types/tokenUsageRunStatistics';
 import TokenUsageCostBreakdown from './TokenUsageCostBreakdown.vue';
 import { createTokenUsageStatisticsFormatter, shortId } from './tokenUsageStatisticsUi';
+import { tableHead } from '~/components/settings/styles/settingsStyles';
 
 const props = defineProps<{ rows: TokenUsageTaskStatisticsRow[] }>();
 

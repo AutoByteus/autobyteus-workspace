@@ -7,11 +7,6 @@ const endpointStub = {
   template: '<button data-testid="server-settings-endpoint-cards-stub" @click="$emit(\'notify\', { type: \'success\', message: \'Endpoint settings saved\' })">Endpoint Cards</button>',
 }
 
-const webSearchStub = {
-  emits: ['notify'],
-  template: '<button data-testid="web-search-configuration-card-stub" @click="$emit(\'notify\', { type: \'error\', message: \'Search save failed\' })">Web Search</button>',
-}
-
 const mountComponent = () => mount(ServerSettingsBasicsPanel, {
   global: {
     stubs: {
@@ -23,7 +18,6 @@ const mountComponent = () => mount(ServerSettingsBasicsPanel, {
       LiveResponseStreamingCard: { template: '<div data-testid="live-response-streaming-card-stub">Live response</div>' },
       ShowInternalAgentsCard: { template: '<div data-testid="show-internal-agents-card-stub">Internal agents</div>' },
       FeaturedCatalogItemsCard: { template: '<div data-testid="featured-catalog-items-card-stub">Featured Catalog</div>' },
-      WebSearchConfigurationCard: webSearchStub,
       CompactionConfigCard: { template: '<div data-testid="compaction-config-card-stub">Compaction</div>' },
       UpdateChecksCard: { template: '<div data-testid="update-checks-card-stub">Update checks</div>' },
     },
@@ -51,7 +45,7 @@ describe('ServerSettingsBasicsPanel', () => {
     expect(wrapper.find('[data-testid="live-response-streaming-card-stub"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="show-internal-agents-card-stub"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="featured-catalog-items-card-stub"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="web-search-configuration-card-stub"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="web-search-configuration-card-stub"]').exists()).toBe(false)
     // autobyteus-337 (REQ-007): GitHub is set up on the Integrations page, not in Basics.
     expect(wrapper.text()).not.toContain('GitHub')
     expect(wrapper.find('[data-testid="compaction-config-card-stub"]').exists()).toBe(true)
@@ -62,13 +56,11 @@ describe('ServerSettingsBasicsPanel', () => {
     expect(wrapper.text()).not.toContain('XML tool calling')
   })
 
-  it('owns Basics notifications emitted by endpoint and web search cards', async () => {
+  it('owns Basics notifications emitted by endpoint cards', async () => {
     const wrapper = mountComponent()
 
     await wrapper.get('[data-testid="server-settings-endpoint-cards-stub"]').trigger('click')
     expect(wrapper.get('[data-testid="server-settings-basics-notification"]').text()).toContain('Endpoint settings saved')
 
-    await wrapper.get('[data-testid="web-search-configuration-card-stub"]').trigger('click')
-    expect(wrapper.get('[data-testid="server-settings-basics-notification"]').text()).toContain('Search save failed')
   })
 })

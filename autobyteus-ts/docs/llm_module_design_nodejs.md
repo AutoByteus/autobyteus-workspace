@@ -108,7 +108,7 @@ Two OpenAI-style paths coexist:
 - **Built-in OpenAI-style providers** such as DeepSeek, Grok, Kimi, Qwen, GLM,
   and the retained MiniMax M3 entry still use `OpenAICompatibleLLM`.
 - Qwen resolves its OpenAI-compatible endpoint through
-  `src/llm/qwen-provider-config.ts`. A nonblank `QWEN_BASE_URL` wins; otherwise
+  `src/llm/qwen-provider-config.ts`. The selected key’s base URL wins; otherwise
   the built-in international DashScope URL is used. Both paths use the same
   base-URL normalizer before `QwenLLM` construction. Endpoint selection is
   independent from model identity, while the Qwen API key remains owned by the
@@ -511,21 +511,15 @@ Every client and factory takes an optional `ProviderApiKeyResolver`
 first builds its SDK client, in this order:
 
 1. the resolver it was given (the AutoByteus server always passes its own);
-2. the environment default: when `AUTOBYTEUS_TEST_VAULT` names a test vault
-   directory, the key is read from that vault, read-only, the way an ORM reads
-   `DATABASE_URL`. The vault modules (`src/secrets/vault/`) and `node:sqlite`
-   are loaded by dynamic import only then, and each vault is opened once per
-   process;
+2. for a standalone script, `AUTOBYTEUS_TEST_VAULT` names a test sharing
+   node by HTTPS address. `test-shared-vault.ts` loads the caller's owner-only
+   `~/.autobyteus-test/vault-access-key` and the shared client reads the selected
+   key. It never opens a shared database or changes the selection;
 3. otherwise `MissingApiKeyError(provider)`.
 
-`src/secrets/vault/` is the single owner of the vault format's read side:
-crypto, root-key file, records and store interface, the read-only store,
-verification, `readSecretEntry`, provider-key naming (`providerSecretId`) and
-the test-vault location policy (refusing the user's app data folders). A key
-the vault lacks fails with a missing-capability error naming the secret, the
-vault and `pnpm test-vault setup`; a provider without a vault entry fails with
-`SECRET_PROVIDER_UNKNOWN`. Applications that own a vault call
-`disableEnvironmentProviderApiKeySource()` at startup. Usage is in
+An invalid address, invalid grant or refused lookup does not fall back to
+ambient keys. The server disables the environment default at startup with
+`disableEnvironmentProviderApiKeySource()`. See
 [TESTING.md](../../TESTING.md#test-vault).
 
 ## 9. Testing

@@ -28,78 +28,37 @@ The phone has no Profile section (no phone upload); it shows the picture the
 node keeps. The demo node's person has none.
 
 
-Settings -> API Key Management is a write-only credential surface backed by the
-server's centralized encrypted vault:
+## Settings: Key Vault
 
-- `providerCredentialSettings(runtimeKind)` returns each provider once with its
-  descriptor, `catalogMode = STATIC | DISCOVERED`, and one provider-owned
-  `apiKeyConfigured` fact. It does not read or wait for model discovery;
-- `providerModelCatalogSnapshots(runtimeKind)` independently returns the
-  current in-process LLM, audio, image, and video rows plus source state. The
-  snapshot read initializes curated/static registries without network access
-  and never starts a dynamic source;
-- stored credential values are never returned;
-- ordinary built-in providers support Save/create-or-overwrite and value-free
-  configured status, with no standalone credential-removal action;
-- Gemini uses its specialized three-option Settings flow for Save/overwrite,
-  first-time Save-and-use, and Use-this-mode;
-- Gemini initially renders three compact option rows. Configure expands and
-  focuses exactly one editor at a time. Key inputs remain write-only password
-  fields, the visibility control affects only the transient typed value, and a
-  successful save clears that input;
-- Qwen uses a dedicated Base URL + API-key form rather than the ordinary
-  built-in key-only editor. Both values are required; the URL must be absolute
-  HTTP(S), and the server probes its `/models` contract before persistence. The
-  key stays write-only and is cleared after a successful committed mutation;
-- Qwen renders the server-owned `DEFAULT` or `CONFIGURED` endpoint source and
-  value-free key status. It never infers configured state by comparing the
-  effective URL with a frontend default. A failed durable URL commit reports
-  that the previous pair was restored; the bounded double-failure result tells
-  the user to save a valid pair again before using Qwen;
-- configured and active state are value-free badges derived from the
-  authoritative setup state and remain accurate after a Settings reload; and
-- successful credential/setup commands return the updated value-free setting
-  (and specialized Gemini/Qwen setup state) so the client applies committed
-  state directly without refetching or awaiting a catalog operation. The
-  frontend credential store copies credential-query rows into a store-owned
-  array and publishes a replacement array for each returned setting; it must
-  not mutate Apollo's read-only result or an earlier published array. This
-  keeps successful saves from being mislabeled as failures after the server
-  has committed, while rejected saves leave the prior configured status intact.
+Open **Settings → Key Vault** (`?section=vault`) on the node you want to configure.
+The owner sees labels, purposes and state, never saved values. A locked vault
+shows a reason, not an empty list. A narrow Settings window uses one scrolling
+panel at a time; the back bar and browser Back return to the previous list and
+scroll position. Narrow layout does not grant Settings access to a paired phone.
 
-API Keys starts the credential read and local catalog snapshot independently,
-but it awaits only the credential read before rendering provider navigation and
-the selected credential editor. Static providers show curated rows immediately
-and never show Reload. `OLLAMA`, `LMSTUDIO`, and saved custom
-providers are `DISCOVERED`: selecting a cold source starts only that provider's
-`ensureProviderModelCatalog` operation. A later read reuses its in-process
-snapshot; only provider-local Reload forces `reloadProviderModelCatalog`. There
-is no page-level, global, static-provider, or all-capability Reload operation.
-
-Dynamic progress and failure stay inside the selected model section. Source
-state distinguishes `IDLE`, `LOADING`, `READY`, `PARTIAL`, `REFRESHING`,
-`STALE_ERROR`, and `ERROR`. Credential controls remain available during model
-loading/failure; current rows remain visible while refreshing; retained rows
-use stale copy only after their own failed refresh; and a partial response with
-no rows is unavailable/partial rather than an authoritative empty catalog.
-
-A successful Qwen mutation is the committed setup result. The client then
-applies the returned setup and credential setting directly. Qwen's static
-catalog (`qwen3.7-max`, `qwen3.8-max`, `deepseek-v4-pro`,
-`deepseek-v4-flash-0731`, `glm-5.2`, and `qwen3-max`) does not require endpoint
-discovery or Reload. Catalog rows show the friendly names `DeepSeek V4 Pro (Qwen)`,
-`DeepSeek V4 Flash 0731 (Qwen)`, and `GLM-5.2 (Qwen)` across Settings and the
-shared agent, team, application/member, and binding selection paths. Their
-option values remain the collision-safe `qwen:...` model identifiers, and Qwen
-provider requests continue to send the exact unprefixed model values. A stored
-selector missing from the current catalog remains visible by its raw identifier
-for repair instead of receiving a guessed friendly name. If a subordinate
-operation fails, the UI keeps the committed configured state rather than
-relabeling the save as failed. The removed `qwen3.8-max-preview` value must not
-reappear after save, catalog read, or recovery.
-
-A built-in provider credential save returns after the vault commit and starts
-no model-catalog operation on either side.
+- **API keys.** Add a labelled key, click its name to rename it, or use **Use**
+  to select it. Labels must be unique within the keyring. Confirm removal;
+  removing the selection leaves no key in use. A running agent keeps the key
+  it took until stop or refusal. New runs and stopped runs continued later take
+  the current choice. After a refusal, correct the choice and continue.
+  Qwen's endpoint and Vertex Search's serving configuration travel with their
+  respective keys. A custom provider keeps one local key; its replacement
+  must pass the provider check. Model discovery is separate from saving keys.
+- **Others.** Replace one application field, MCP secret or connected integration
+  token without resetting the other fields. GitHub must accept a replacement
+  before it is saved. An existing Claude relay login token is listed only;
+  there is no login-token editor. Changing an MCP secret can interrupt a gateway
+  call. The next gateway use starts the updated server. Active native runs
+  keep their instance; new runs get the replacement.
+- **Sharing.** Off by default. On the node with the keys, turn sharing on and
+  create a separate access key for each trusted node. Copy it when shown;
+  it cannot be displayed again. On the other node enter the sharing node's
+  HTTPS address and the full access key. This gives it read access to **all**
+  keyrings, not just one provider. It can choose its own key in use but
+  cannot change the shared keys. Its own keyrings stay stored and unused,
+  not a fallback. Disconnect to use them again. Use **Check again** after a
+  connection failure. Remove a grant on the sharing node to revoke it.
+  See [cache and revocation](../../autobyteus-server-ts/docs/modules/secret_management.md#sharing-and-connection).
 
 The remote AutoByteus LLM provider has been removed: Settings shows no
 `AutoByteus` provider row and no "AutoByteus LLM Hosts" endpoint card. A saved
@@ -812,7 +771,7 @@ states.
 
 ## Settings: Agent Runtimes
 
-Settings -> **Agent Runtimes** (`?section=agent-runtimes`, right after API Keys)
+Settings -> **Agent Runtimes** (`?section=agent-runtimes`, after Key Vault)
 lists Codex, Claude, Antigravity, Grok and DeepSeek Harness for the node the
 window is bound to.
 On a desktop or a server run from source the user installs runtimes; AutoByteus
@@ -825,11 +784,10 @@ below).
   installed**, its update state (Checking for updates…, Up to date, Update
   available (version X), Check failed), and its account (Signed in, Not signed
   in, Sign-in unknown, or "–" when Codex is set up with a model provider that
-  needs no OpenAI sign-in). DeepSeek Harness has no sign-in of its own: its
-  model calls use the DeepSeek key saved in Settings → API Keys, so its
-  account reads **API key set** or **API key not set**, the latter with "Save
-  its API key in Settings → API Keys." ("… of that node." in a remote node's
-  window), and it has no Sign in button.
+  needs no OpenAI sign-in). On non-relayed nodes choose **Sign-in** or **API key** for
+  Claude, Codex, Grok or Antigravity. Changes apply to the next run. Check the
+  label or missing-key reason here; manage the key in **Key Vault**. DeepSeek
+  Harness always uses a key. On relayed nodes the relay configuration decides.
 - **Finding runtimes.** The page uses the same lookup AutoByteus uses to run
   agents (PATH and the existing per-runtime command settings), so it shows
   exactly what agent runs will use. A runtime that is not installed shows

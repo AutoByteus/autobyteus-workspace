@@ -18,7 +18,8 @@
       <div class="ml-3 min-w-0 flex-1">
         <p :id="titleId" class="font-bold text-red-900 dark:text-red-200" data-testid="turn-failure-title">{{ title }}</p>
         <p v-if="resetText" class="mt-0.5 text-sm" data-testid="turn-failure-reset">{{ resetText }}</p>
-        <p v-if="!isUsageLimit" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
+        <p v-if="keyFacts" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
+        <p v-else-if="!isUsageLimit" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
         <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
 
         <TurnFailureRouterLine v-if="open && isUsageLimit" :reading="segment.switchProposal" />
@@ -46,6 +47,7 @@
           >
             {{ t('turnFailure.switchModel') }}
           </TurnFailureButton>
+          <TurnFailureButton v-if="keyProblem && !onPhone" variant="secondary" data-testid="turn-failure-open-vault" @click="openVault">{{ t('turnFailure.key.openVault') }}</TurnFailureButton>
         </div>
 
         <p v-if="refusalText" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-900 dark:text-red-200" role="status" data-testid="turn-failure-refusal">
@@ -62,7 +64,7 @@
           @cancel="pickerOpen = false"
         />
 
-        <details v-if="isUsageLimit && segment.message" class="mt-2 text-xs">
+        <details v-if="(isUsageLimit || keyProblem?.problem === 'KEY_REJECTED_BY_PROVIDER') && segment.message" class="mt-2 text-xs">
           <summary class="cursor-pointer font-medium text-red-700 dark:text-red-400">{{ t('turnFailure.showMessage') }}</summary>
           <pre class="mt-1 overflow-auto whitespace-pre-wrap rounded bg-red-100 p-2 font-mono dark:bg-gray-700"><code>{{ segment.message }}</code></pre>
         </details>
@@ -74,6 +76,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
+import { vaultOption } from '~/types/keyVault';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import TurnFailureRouterLine from '~/components/conversation/TurnFailureRouterLine.vue';
 import { readSwitchProposal } from '~/services/runContinuation/switchProposalReading';
@@ -121,10 +124,37 @@ onMounted(async () => {
 const resetText = computed(() => isUsageLimit.value && resetAt.value
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
   : '');
-const title = computed(() => isUsageLimit.value
+/**
+ * A turn that failed because of a key says which provider, key and vault, and what to do; "Open
+ * Key Vault" opens that provider's keys, or Sharing when the connection is the problem. The phone has no Key Vault page.
+ */
+const keyProblem = computed(() => props.segment.keyProblem ?? null);
+const onPhone = useRoute().path.startsWith('/mobile');
+const keyNames = computed(() => ({
+  provider: keyProblem.value ? t(`settings.vault.keyring.${vaultOption(keyProblem.value.keyring)}`) : '', label: keyProblem.value?.label ?? '', node: keyProblem.value?.vault?.name ?? '',
+}));
+const keyTitle = computed(() => {
+  const problem = keyProblem.value!;
+  const unnamed = (problem.problem === 'KEY_REMOVED' || problem.problem === 'KEY_REJECTED_BY_PROVIDER') && !problem.label;
+  return t(`turnFailure.key.title.${problem.problem}${unnamed ? '_UNNAMED' : ''}`, keyNames.value);
+});
+const keyFacts = computed(() => {
+  const problem = keyProblem.value;
+  if (!problem) return '';
+  const inTitle = ['NO_KEY_IN_USE', 'KEY_REMOVED', 'KEY_REJECTED_BY_PROVIDER'].includes(problem.problem);
+  const key = inTitle ? null : problem.label ? t('turnFailure.key.key', keyNames.value) : t('turnFailure.key.provider', keyNames.value);
+  const from = problem.vault ? t('turnFailure.key.vault', problem.vault) : t('turnFailure.key.ownVault');
+  return [key, from].filter(Boolean).join(' · ');
+});
+const openVault = () => {
+  const { problem, keyring } = keyProblem.value!;
+  const sharing = ['VAULT_NOT_REACHABLE', 'ACCESS_KEY_REFUSED', 'SHARING_OFF'].includes(problem);
+  void navigateTo(sharing ? '/settings?section=vault&tab=sharing' : `/settings?section=vault&provider=${vaultOption(keyring) ?? ''}`);
+};
+const title = computed(() => keyProblem.value ? keyTitle.value : isUsageLimit.value
   ? t('turnFailure.title.usageLimit', { runtime: agentRuntimeName(props.segment.runtimeKind) })
   : t('turnFailure.title.other'));
-const guidance = computed(() => !isUsageLimit.value
+const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value) : !isUsageLimit.value
   ? t('turnFailure.guidance.other')
   : resetText.value ? t('turnFailure.guidance.usageLimit') : t('turnFailure.guidance.usageLimitLater'));
 

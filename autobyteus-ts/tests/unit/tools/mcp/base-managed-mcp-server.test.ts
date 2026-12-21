@@ -78,6 +78,21 @@ describe('BaseManagedMcpServer', () => {
     );
   });
 
+  it('discards a session that finishes connecting after its instance was closed', async () => {
+    const session = { callTool: vi.fn(), close: vi.fn() };
+    server.createSessionMock.mockResolvedValue(session);
+
+    const call = server.callTool('echo', { text: 'unused' });
+    expect(server.connectionState).toBe(ServerState.CONNECTING);
+    await server.close();
+
+    await expect(call).rejects.toThrow('closed');
+    expect(session.callTool).not.toHaveBeenCalled();
+    expect(session.close).toHaveBeenCalledOnce();
+    expect(server.cleanupCount).toBe(1);
+    expect(server.connectionState).toBe(ServerState.CLOSED);
+  });
+
   it('runs cleanup on close', async () => {
     const listTools = vi.fn().mockResolvedValue({ tools: [] });
     const callTool = vi.fn().mockResolvedValue({ ok: true });

@@ -21,25 +21,28 @@ describe('SecretManagementProviderApiKeyResolver', () => {
     expectedConsumer,
   ) => {
     const expected = SecretValue.fromString('synthetic-resolved-key');
-    const resolveForUse = vi.fn().mockResolvedValue(expected);
+    const resolveKey = vi.fn().mockResolvedValue({ value: expected });
     const resolver = new SecretManagementProviderApiKeyResolver(
       subject,
-      () => ({ resolveForUse }) as never,
+      () => ({ keyringOf: () => "ring", resolveKey }) as never,
     );
 
     await expect(resolver.resolve(providerId, slot)).resolves.toBe(expected);
-    expect(resolveForUse).toHaveBeenCalledWith(expectedConsumer);
+    expect(resolveKey).toHaveBeenCalledWith(expectedConsumer);
   });
 
   it('has no status, raw SecretId, or fallback resolution surface', () => {
     const resolver = new SecretManagementProviderApiKeyResolver(
       { kind: 'llm' },
-      () => ({ resolveForUse: vi.fn() }) as never,
+      () => ({ keyringOf: () => null, resolveForUse: vi.fn() }) as never,
     );
     expect(Object.getOwnPropertyNames(Object.getPrototypeOf(resolver)).sort()).toEqual([
+      'baseUrlOf',
       'constructor',
       'consumer',
+      'noteRefused',
       'resolve',
+      'valueFor',
     ]);
   });
 
@@ -47,6 +50,7 @@ describe('SecretManagementProviderApiKeyResolver', () => {
     const notFoundResolver = new SecretManagementProviderApiKeyResolver(
       { kind: 'llm' },
       () => ({
+        keyringOf: () => null,
         resolveForUse: vi.fn().mockRejectedValue(
           new SecretVaultError('NOT_FOUND', false, 'SECRET_NOT_FOUND'),
         ),
@@ -59,7 +63,7 @@ describe('SecretManagementProviderApiKeyResolver', () => {
 
     const blankResolver = new SecretManagementProviderApiKeyResolver(
       { kind: 'llm' },
-      () => ({ resolveForUse: vi.fn().mockResolvedValue(SecretValue.fromString('  ')) }) as never,
+      () => ({ keyringOf: () => null, resolveForUse: vi.fn().mockResolvedValue(SecretValue.fromString('  ')) }) as never,
     );
     await expect(blankResolver.resolve('GEMINI')).rejects.toBeInstanceOf(MissingApiKeyError);
   });
@@ -68,7 +72,7 @@ describe('SecretManagementProviderApiKeyResolver', () => {
     const vaultError = new SecretVaultError('ACCESS_DENIED', false, 'SECRET_ACCESS_DENIED');
     const resolver = new SecretManagementProviderApiKeyResolver(
       { kind: 'llm' },
-      () => ({ resolveForUse: vi.fn().mockRejectedValue(vaultError) }) as never,
+      () => ({ keyringOf: () => null, resolveForUse: vi.fn().mockRejectedValue(vaultError) }) as never,
     );
 
     await expect(resolver.resolve('GEMINI')).rejects.toBe(vaultError);

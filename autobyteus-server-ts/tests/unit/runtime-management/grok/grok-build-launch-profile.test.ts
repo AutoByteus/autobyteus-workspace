@@ -19,8 +19,8 @@ const runRequest = (overrides: Partial<AcpRunLaunchRequest> = {}): AcpRunLaunchR
 afterEach(() => { vi.unstubAllEnvs(); });
 
 describe("grokBuildLaunchProfile", () => {
-  it("launches one non-leader ACP stdio agent without model or effort arguments, relayed only on a relayed node", async () => {
-    expect(grokBuildLaunchProfile.relay).toEqual({ relayId: "xai", runtimeKind: "grok_build", use: "whenRelayed" });
+  it("uses the node's sign-in or relay choice with no model or effort arguments", async () => {
+    expect(grokBuildLaunchProfile.relay).toEqual({ runtimeKind: "grok_build", hasOwnSignIn: true });
     expect((await grokBuildLaunchProfile.runLaunch(runRequest())).args)
       .toEqual(["agent", "--no-leader", "stdio"]);
     expect((await grokBuildLaunchProfile.discoveryLaunch({ relayBaseUrl: null, nodeRelayAccess: null })).args).toEqual(["agent", "--no-leader", "stdio"]);
@@ -43,6 +43,7 @@ describe("grokBuildLaunchProfile", () => {
     vi.stubEnv("GROK_AUTH_PROVIDER_ACCESS_TOKEN", "user-token");
     const relay = { baseUrl: "http://127.0.0.1:5000/relay/xai", pass: "rp_pass", relayCredentialKind: "apiKey" as const };
     const apiKey = await grokBuildLaunchProfile.runLaunch(runRequest({ relayAccess: relay }));
+    expect(apiKey.args).toEqual(["agent", "--no-leader", "stdio"]);
     expect(apiKey.env).toMatchObject({ GROK_XAI_API_BASE_URL: "http://127.0.0.1:5000/relay/xai/v1", XAI_API_KEY: "rp_pass" });
     expect(apiKey.env.GROK_AUTH_PROVIDER_ACCESS_TOKEN).toBeUndefined();
     const login = await grokBuildLaunchProfile.runLaunch(runRequest({ relayAccess: { ...relay, relayCredentialKind: "loginToken" } }));

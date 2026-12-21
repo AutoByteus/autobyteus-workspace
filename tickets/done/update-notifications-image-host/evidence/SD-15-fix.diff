@@ -1,0 +1,93 @@
+diff --git a/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts b/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+index 982b961fe8..ce8828247d 100644
+--- a/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+@@ -38,6 +38,11 @@ import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../helpers/os-latency-unde
+ //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/personal-settings/package-personal-settings.e2e.test.ts --no-watch
+ // PERSONAL_SETTINGS_E2E_EVIDENCE_DIR keeps a JSON receipt (GitHub requests, settings files, backups).
+
++// A node with user installs (not an AutoByteus image), whatever the host:
++// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
++vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
++  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
++
+ vi.mock("../../../src/api/graphql/schema.js", async (importOriginal) => {
+   const actual = await importOriginal<typeof import("../../../src/api/graphql/schema.js")>();
+   let built: ReturnType<typeof actual.buildGraphqlSchema> | null = null;
+diff --git a/autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts b/autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+index c28f594835..951963a02a 100644
+--- a/autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+@@ -27,6 +27,11 @@ import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notif
+ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+ import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub, type AgentRuntimeRow } from "../helpers/agent-runtimes-e2e-harness.js";
+
++// The desktop's embedded node has user installs (never an AutoByteus image), whatever the host:
++// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
++vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
++  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
++
+ const fake = await vi.hoisted(async () => {
+   process.env.AUTOBYTEUS_DESKTOP_EMBEDDED_NODE = "1";
+   const { prepareFakeRuntimes } = await import("../helpers/agent-runtimes-e2e-harness.js");
+@@ -80,6 +85,11 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
+     }
+   };
+   const nextTick = async (jumpMs?: number) => {
++    // A runtime check reads versions under a 10 s command limit on this same fake clock; a tick taken while one runs
++    // would fire that limit and the runtime would read as not installed (autobyteus-149). On a real node a check
++    // finishes well within a tick, so the tick waits for it.
++    await until(async () => Object.values(await client.rows()).every((row) => row.updates.state !== "CHECKING"),
++      "no runtime check in flight");
+     if (jumpMs) vi.setSystemTime(Date.now() + jumpMs);
+     await vi.advanceTimersByTimeAsync(TICK_INTERVAL_MS);
+   };
+diff --git a/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts b/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+index 4f371137b9..7f408057e9 100644
+--- a/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+@@ -41,6 +41,11 @@ import { headReadRepository, headReadResponse } from "../helpers/github-head-rea
+ //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/update-notifications-live.e2e.test.ts --no-watch
+ // UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR keeps a JSON receipt of the GitHub requests and feed frames.
+
++// A node with user installs (not an AutoByteus image), whatever the host:
++// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
++vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
++  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
++
+ type Frame = { type: string };
+ type Feed = { socket: WebSocket; frames: Frame[] };
+ type Notification = { kind: string; sourceId: string; name: string; repositoryUrl: string | null; defaultBranch: string | null;
+diff --git a/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts b/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
+new file mode 100644
+index 0000000000..49f0624e19
+--- /dev/null
++++ b/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
+@@ -0,0 +1,27 @@
++import { isDesktopEmbeddedNode } from "../../src/config/desktop-embedded-node.js";
++import type * as NodePolicy from "../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
++
++/**
++ * The agent-runtime node policy with this process's node facts pinned to user installs on a node that is not a
++ * temporary computer: a desktop or standalone node, not an AutoByteus image. The policy's rules stay its own; only the
++ * facts it reads from the host (`/opt/autobyteus/system-level`, `AUTOBYTEUS_TEMPORARY_COMPUTER`) are fixed. A suite
++ * about such a node uses it, so the host it runs on decides nothing: on an image host the real facts turned the runtime
++ * switch on by default and made every update pass check the agent runtimes against the real npm registry
++ * (autobyteus-149). The image node's own defaults are covered by
++ * `tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts`,
++ * `tests/unit/update-notifications/update-automation-settings-service.test.ts` ("autobyteus-344 C-8") and
++ * `tests/unit/compositions/update-notifications-composition.test.ts`.
++ *
++ *   vi.mock("../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
++ *     (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
++ */
++export const withUserInstallNodeFacts = (policy: typeof NodePolicy): typeof NodePolicy => {
++  const facts: NodePolicy.AgentRuntimeNodeFacts = { mode: "user", temporary: false };
++  return {
++    ...policy,
++    agentRuntimeInstallMode: () => facts.mode,
++    isTemporaryComputer: () => facts.temporary,
++    installsAgentRuntimesByDefault: () => policy.installsAgentRuntimesByDefaultOf(facts),
++    checksAgentRuntimes: () => policy.checksAgentRuntimesOf(facts, isDesktopEmbeddedNode()),
++  };
++};

@@ -571,6 +571,26 @@ describe("AppConfig", () => {
     await fsPromises.rm(configDir, { recursive: true, force: true });
   });
 
+  it("keeps a setting on a failed durable removal and removes it on retry", async () => {
+    const original = "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nQWEN_BASE_URL=https://old.example/v1\n";
+    const dir = await createTempConfigDir(original);
+    const file = path.join(dir, ".env");
+    const config = new AppConfig({ appDataDir: dir });
+    config.initialize();
+    const rename = vi.spyOn(fs, "renameSync").mockImplementationOnce(() => { throw new Error("synthetic failure"); });
+    try {
+      expect(() => config.deleteDurably("QWEN_BASE_URL")).toThrow(AppConfigError);
+      expect(config.get("QWEN_BASE_URL")).toBe("https://old.example/v1");
+      expect(await fsPromises.readFile(file, "utf-8")).toBe(original);
+      config.deleteDurably("QWEN_BASE_URL");
+      expect(config.get("QWEN_BASE_URL")).toBeUndefined();
+      expect(await fsPromises.readFile(file, "utf-8")).toBe("AUTOBYTEUS_SERVER_HOST=http://localhost:8000\n");
+    } finally {
+      rename.mockRestore();
+      await fsPromises.rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("requires initialization and retains the sensitive-setting guard for durable writes", async () => {
     const configDir = await createTempConfigDir("AUTOBYTEUS_SERVER_HOST=http://localhost:8000\n");
     const config = new AppConfig({ appDataDir: configDir });

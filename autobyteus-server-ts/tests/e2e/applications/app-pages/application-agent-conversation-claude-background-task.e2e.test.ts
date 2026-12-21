@@ -1,3 +1,4 @@
+import { prepareLiveHome } from "../../helpers/live-test-home.js";
 /**
  * A Claude turn that leaves a background command running, as an application sees it, through the BUILT Studio server
  * (autobyteus-789 Known Risk 1, U-003; the native runtime's case is CONV-08 in `application-agent-conversation.e2e.test.ts`).
@@ -12,9 +13,10 @@
  *            (TERMINATED, RUN_TERMINATED idle_shutdown)
  *
  * Paid inference (a few short haiku turns) with the test vault's Anthropic key: the server gets a throwaway HOME and
- * CLAUDE_CONFIG_DIR and CLAUDE_AGENT_SDK_AUTH_MODE=api-key (TESTING.md "Claude Code"), so nothing of the user's
+ * CLAUDE_CONFIG_DIR and AUTOBYTEUS_CLAUDE_AUTH=api-key (TESTING.md "Claude Code"), so nothing of the user's
  * ~/.claude is read or written. Gated:
- *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts
  * after `pnpm -C autobyteus-server-ts build`, with the `claude` CLI on PATH. Model: CLAUDE_E2E_MODEL (default: the
  * node's first model whose identifier holds "haiku").
@@ -139,6 +141,7 @@ describeIf("A Claude background command outlives its turn, as an application see
   beforeAll(async () => {
     const home = folder("home");
     runtimeRoot = path.join(testRuntimeRoot, `conv789k-${Date.now()}`);
+    prepareLiveHome(home);
     server = await startBuiltTestServer({
       runtimeRoot,
       port: await reserveLoopbackPort(),
@@ -147,7 +150,7 @@ describeIf("A Claude background command outlives its turn, as an application see
       environment: {
         HOME: home,
         CLAUDE_CONFIG_DIR: path.join(home, "claude-config"),
-        CLAUDE_AGENT_SDK_AUTH_MODE: "api-key",
+        AUTOBYTEUS_CLAUDE_AUTH: "api-key",
         OLLAMA_HOSTS: "http://127.0.0.1:9",
         LMSTUDIO_HOSTS: "http://127.0.0.1:9",
       },

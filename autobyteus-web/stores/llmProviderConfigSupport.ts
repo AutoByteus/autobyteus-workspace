@@ -96,16 +96,6 @@ export interface RuntimeCatalogSnapshot {
 export interface CustomLlmProviderDraftInput { name: string; baseUrl: string; apiKey: string }
 export interface CustomLlmProviderProbeModel { id: string; name: string }
 export interface CustomLlmProviderProbeResult { discoveredModels: CustomLlmProviderProbeModel[] }
-export type QwenEndpointSource = 'DEFAULT' | 'CONFIGURED'
-export interface QwenSetupStatus { effectiveBaseUrl: string; endpointSource: QwenEndpointSource }
-export interface QwenConfigurationInput { baseUrl: string; apiKey: string }
-export interface QwenConfigurationCommandResult {
-  setup: QwenSetupStatus
-  credentialSetting: ProviderCredentialSetting
-}
-export const defaultQwenSetupStatus = (): QwenSetupStatus => ({
-  effectiveBaseUrl: '', endpointSource: 'DEFAULT',
-})
 export type GeminiConfigurationOption = 'AI_STUDIO' | 'VERTEX_EXPRESS' | 'VERTEX_PROJECT'
 export interface GeminiSetupConfigState {
   activeMode: GeminiConfigurationOption | null
@@ -117,34 +107,12 @@ export interface GeminiConfigurationCommandResult {
   setup: GeminiSetupConfigState
   credentialSetting: ProviderCredentialSetting
 }
-export interface GeminiOptionSaveInput {
-  option: GeminiConfigurationOption
-  apiKey?: string | null
-  project?: string | null
-  location?: string | null
-}
 export const defaultGeminiSetup = (): GeminiSetupConfigState => ({
   activeMode: null,
   aiStudioConfigured: null,
   vertexExpressConfigured: null,
   vertexProject: null,
 })
-export const isGeminiOptionConfigured = (
-  setup: GeminiSetupConfigState,
-  option: GeminiConfigurationOption,
-): boolean => option === 'AI_STUDIO'
-  ? setup.aiStudioConfigured === true
-  : option === 'VERTEX_EXPRESS'
-    ? setup.vertexExpressConfigured === true
-    : setup.vertexProject !== null
-export const isGeminiOptionAvailable = (
-  setup: GeminiSetupConfigState,
-  option: GeminiConfigurationOption,
-): boolean => option === 'AI_STUDIO'
-  ? setup.aiStudioConfigured !== null
-  : option === 'VERTEX_EXPRESS'
-    ? setup.vertexExpressConfigured !== null
-    : true
 export const normalizeCatalogRuntimeKind = (runtimeKind: string): string => {
   if (typeof runtimeKind !== 'string') throw new Error('runtimeKind is required')
   const normalized = runtimeKind.trim().toLowerCase()

@@ -19,7 +19,7 @@ const LS_REFS_MAIN = `0050${SHA} HEAD symref-target:refs/heads/main\n0000`;
 const NOT_VISIBLE = "GitHub repository not found, or it is private: https://github.com/acme/private-pack. To use a private repository, connect GitHub on this node.";
 const REJECTED = "GitHub rejected this node's GitHub token (expired or revoked). Reconnect GitHub on this node.";
 const NO_ACCESS = "GitHub repository not found, or this node's GitHub token can't read it: https://github.com/acme/private-pack. Give the token access to this repository with Contents: read.";
-const VAULT_UNAVAILABLE = "GitHub repository not found, or it is private: https://github.com/acme/private-pack. This node's secret vault is unavailable, so its GitHub token can't be used.";
+const VAULT_UNAVAILABLE = "GitHub repository not found, or it is private: https://github.com/acme/private-pack. This node's key vault is unavailable, so its GitHub token can't be used.";
 
 type Call = { url: string; authorization: string | null };
 

@@ -24,7 +24,7 @@
  * them, and disabling the skill refuses its next call (DEC-002); a team-local member with the skill gets them; and, last,
  * removing the source with the Skills page's `removeSkillSource` removes the card and the connection and refuses a
  * running agent's next call (DEC-015).
- * Gates (a skip is not a pass), always with RUN_GITHUB_PROXY_E2E=1 and AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault:
+ * Gates (a skip is not a pass), always with RUN_GITHUB_PROXY_E2E=1 and AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780:
  *   - AGY scripted (no model): RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-shell-env-probe-cli.mjs
  *   - native AutoByteus with LM Studio: RUN_LMSTUDIO_E2E=1 (LMSTUDIO_TARGET_TEXT_MODEL, default qwen3.6-35b-a3b)
  *   - Claude: RUN_CLAUDE_E2E=1 (CLAUDE_E2E_TOOL_MODEL, default haiku)

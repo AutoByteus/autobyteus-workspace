@@ -1,0 +1,24 @@
+API-08m | cc3b9c8399 | Mon Dec 21 00:30:17 CET 2026 | isolated docker run image autobyteus/autobyteus-server:1.5.16-beta.1 name=kv779-hfaipl-08m tmpfs home/data, read-only worktree package, grok_build empty
+node:internal/modules/cjs/loader:1430
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module 'ws'
+Require stack:
+- /opt/autobyteus/server-package/package.json
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at file:///probe/probe.mjs:8:51
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [ '/opt/autobyteus/server-package/package.json' ]
+}
+
+Node.js v22.23.5
+exit=1

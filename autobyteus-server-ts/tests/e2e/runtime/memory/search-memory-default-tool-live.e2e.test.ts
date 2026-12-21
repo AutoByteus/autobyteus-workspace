@@ -44,7 +44,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
  * Gate: SEARCH_MEMORY_LIVE_E2E=<runtime> (one runtime per run; a skip is not a pass):
  *   agy        (no model) ANTIGRAVITY_CLI_COMMAND=<abs>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs,
  *              HOME = a throwaway folder
- *   autobyteus (paid) AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault; SEARCH_MEMORY_E2E_NATIVE_PROVIDER (default DEEPSEEK)
+ *   autobyteus (paid) AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780; SEARCH_MEMORY_E2E_NATIVE_PROVIDER (default DEEPSEEK)
  *              and SEARCH_MEMORY_E2E_MODEL (default deepseek-v4-flash)
  *   claude     (paid, host login: real HOME, USER, LOGNAME) SEARCH_MEMORY_E2E_MODEL (default haiku)
  *   codex      (paid, host login) SEARCH_MEMORY_E2E_MODEL (default gpt-6.1-terra, effort medium)

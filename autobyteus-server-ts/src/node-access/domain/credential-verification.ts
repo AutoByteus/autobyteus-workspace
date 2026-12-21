@@ -12,7 +12,7 @@ export type CredentialVerification =
 
 /** Verifies a bearer credential of one kind (by its prefix). */
 export type BearerCredentialVerifier = Readonly<{
-  /** The credential prefix this verifier owns (`own_`, `mra_`, `mhub_`). */
+  /** The credential prefix this verifier owns (`own_`, `mra_`, `mhub_`, `vak_`). */
   prefix: string;
   verify(credential: string): CredentialVerification | Promise<CredentialVerification>;
 }>;

@@ -1,3 +1,4 @@
+import { prepareLiveHome } from "../helpers/live-test-home.js";
 /**
  * A restart keeps a person's runs running on the external runtimes (autobyteus-638, AC-001, AC-002): Antigravity (the
  * scripted AGY CLI), Claude Agent SDK (the real `claude` CLI) and Codex App Server (the real `codex` CLI), across real
@@ -17,10 +18,10 @@
  *                                        existing renewal line of autobyteus-599 appears; runs without account credits)
  *
  * Isolation (TESTING.md): AGY runs under the suite's own HOME. Claude: HOME and CLAUDE_CONFIG_DIR are the suite's,
- * CLAUDE_AGENT_SDK_AUTH_MODE=api-key, the vault's key reaches the CLI child only. Codex: a throwaway CODEX_HOME holding a
+ * AUTOBYTEUS_CLAUDE_AUTH=api-key, the CLI receives only a relay pass. Codex: a throwaway CODEX_HOME holding a
  * link to the host's auth.json; its sessions are written there and removed with it.
  * Gates (each runtime alone): RUN_AGY_FAILURE_E2E=1 with ANTIGRAVITY_CLI_COMMAND=<abs agy-failure-cli.mjs>;
- *   RUN_CLAUDE_E2E=1 with AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault; RUN_CODEX_E2E=1 (the host's ~/.codex/auth.json).
+ *   RUN_CLAUDE_E2E=1 with AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780; RUN_CODEX_E2E=1 (the host's ~/.codex/auth.json).
  * Built server first: pnpm -C autobyteus-server-ts build. Command (the real HOME only to find the CLIs):
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" <gate> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts --no-watch
@@ -82,6 +83,7 @@ const liveNode = (label: string, runtimeEnvironment: (root: string) => Promise<R
   const outputs: string[] = [];
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server!.serverUrl, query, variables);
   const launch = async () => {
+    prepareLiveHome(environment.HOME);
     server = await startBuiltTestServer({ runtimeRoot,
       ...(TEST_VAULT ? { testVaultSetting: TEST_VAULT } : {}), environment });
   };
@@ -214,7 +216,7 @@ describe.runIf(CLAUDE_ENABLED)("a restart keeps a Claude run running (the real C
   const live = liveNode("claude", async (root) => {
     const home = path.join(root, "claude-home");
     await fs.mkdir(path.join(home, "config"), { recursive: true });
-    return { HOME: home, CLAUDE_CONFIG_DIR: path.join(home, "config"), CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" };
+    return { HOME: home, CLAUDE_CONFIG_DIR: path.join(home, "config"), AUTOBYTEUS_CLAUDE_AUTH: "api-key" };
   });
   let model = "";
   beforeAll(async () => { await live.setUp(); model = await live.pickModel("claude_agent_sdk", ["haiku"]); }, 300_000);

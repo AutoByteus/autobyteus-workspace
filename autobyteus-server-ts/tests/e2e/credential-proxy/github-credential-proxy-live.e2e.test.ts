@@ -16,12 +16,12 @@
  *    connection goes), the folder is imported and connected, and `curl` reaches issue #1 through the proxy. The token
  *    appears in no command output and no file of the data dir.
  * Writes one comment on issue #1 of the test repository per run.
- * Gate: RUN_GITHUB_PROXY_E2E=1, with AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault holding `test.github.token`
+ * Gate: RUN_GITHUB_PROXY_E2E=1, with AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 holding `test.github.token`
  * (read-only). Without the secret the test is skipped with its reason (AUTOBYTEUS_LIVE_STRICT=1 fails instead). The
  * token expires 2026-11-25; after that GitHub refuses it (renew the token).
  * Prerequisites: network access to api.github.com, codeload.github.com and github.com; `bash`, `curl` and `jq` on PATH;
  * a current build (`pnpm -C autobyteus-ts build`, then `pnpm -C autobyteus-server-ts build`).
- * Command: AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_GITHUB_PROXY_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts --no-watch
+ * Command: AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_GITHUB_PROXY_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts --no-watch
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -42,7 +42,7 @@ import { readLiveTestSecret } from "../../../../test-support/test-vault/live-tes
 import { ApplicationDatabaseLocation } from "../../../src/config/application-database-location.js";
 import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/secret-vault-bootstrap.js";
 import { SecretVaultRepository } from "../../../src/secret-management/persistence/secret-vault-repository.js";
-import { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
+import { createVaultOwners } from "../../../src/secret-management/vault-owners.js";
 import { SkillService } from "../../../src/skills/services/skill-service.js";
 import { SkillSourceService } from "../../../src/skills/services/skill-source-service.js";
 import { GitHubSkillSourceStore } from "../../../src/skills/stores/github-skill-source-store.js";
@@ -191,7 +191,7 @@ describe.skipIf(!GATE)("GitHub through the Integrations page against real GitHub
     await initializePrisma({ datasourceUrl: location.databaseUrl });
     const repository = new SecretVaultRepository();
     const bootstrap = await new SecretVaultBootstrap(location, repository).initializeOrVerify();
-    const management = new SecretManagementService(repository, bootstrap.rootKey, bootstrap.metadata, bootstrap.health);
+    const { service: management, entries } = createVaultOwners(repository, bootstrap);
 
     const definitions = new DeliveryDefinitions();
     const connections = new IntegrationConnectionService({
@@ -263,7 +263,7 @@ describe.skipIf(!GATE)("GitHub through the Integrations page against real GitHub
     } finally {
       await connections.disconnect("github").catch(() => undefined);
       await host.close();
-      management.close();
+      entries.close();
       await shutdownPrisma();
     }
   }, 300_000);

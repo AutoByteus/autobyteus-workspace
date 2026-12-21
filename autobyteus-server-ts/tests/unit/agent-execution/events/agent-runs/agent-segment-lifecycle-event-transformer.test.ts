@@ -34,7 +34,7 @@ const createHarness = () => {
   const pipeline = new AgentRunEventPipeline(
     [],
     [new AgentSegmentLifecycleEventTransformer()],
-    [new LifecycleStatusEventTransformer()],
+    [new LifecycleStatusEventTransformer(() => null)],
   );
   const process = (events: AgentRunEvent[]) => pipeline.process({
     runContext: runContext as never,

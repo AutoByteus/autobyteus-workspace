@@ -75,7 +75,6 @@ const providerSettings = (appDataDir: string) => {
     { probeEndpoint: vi.fn(async () => []) },
     { requireService: () => secretService, getHealth: async () => ({ state: "LOCKED" }) } as never,
     { getSetupStatus: async () => ({ aiStudioStatus: "MISSING", vertexExpressStatus: "MISSING", vertexProjectStatus: "MISSING" }) } as never,
-    { get: () => undefined, setDurably: vi.fn() } as never,
   );
   return { service, secretService };
 };

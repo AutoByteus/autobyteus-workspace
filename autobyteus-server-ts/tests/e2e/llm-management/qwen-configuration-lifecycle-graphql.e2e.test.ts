@@ -4,18 +4,11 @@ import { promises as fsPromises } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { createRequire } from 'node:module';
+import { addKey, vaultRequest } from '../helpers/key-vault.js';
+import type { KeyringSummary } from 'autobyteus-ts/secrets/shared-vault-messages.js';
 import { spawn } from 'node:child_process';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { graphql as graphqlFn } from 'graphql';
-import { buildGraphqlSchema } from '../../../src/api/graphql/schema.js';
+import { afterEach, describe, expect, it } from 'vitest';
 import { appConfigProvider } from '../../../src/config/app-config-provider.js';
-import {
-  QWEN_CONFIGURATION_REPAIR_REQUIRED,
-  QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED,
-  QwenConfigurationError,
-  getLlmProviderService,
-} from '../../../src/llm-management/llm-providers/services/llm-provider-service.js';
 import { resetSecretVaultRuntimeForTests } from '../../../src/secret-management/secret-vault-runtime.js';
 import {
   createSanitizedTestEnvironment,
@@ -35,28 +28,6 @@ type GraphqlPayload<T> = {
   }>;
 };
 
-type QwenStatus = {
-  effectiveBaseUrl: string;
-  endpointSource: 'DEFAULT' | 'CONFIGURED';
-  apiKeyConfigured: boolean;
-};
-
-type QwenStatusPayload = {
-  qwenSetupStatus: Omit<QwenStatus, 'apiKeyConfigured'>;
-  providerCredentialSettings: Array<{
-    provider: { id: string };
-    apiKeyConfigured: boolean;
-  }>;
-};
-
-type QwenCommandResult = {
-  setup: Omit<QwenStatus, 'apiKeyConfigured'>;
-  credentialSetting: {
-    provider: { id: string };
-    apiKeyConfigured: boolean;
-  };
-};
-
 type CatalogModel = {
   modelIdentifier: string;
   value: string;
@@ -73,31 +44,6 @@ const serverEnvironment = {
   OLLAMA_HOSTS: ' ',
   LMSTUDIO_HOSTS: ' ',
 };
-
-const statusQuery = `
-  query QwenLifecycleStatus {
-    qwenSetupStatus {
-      effectiveBaseUrl
-      endpointSource
-    }
-    providerCredentialSettings(runtimeKind: "autobyteus") {
-      provider { id }
-      apiKeyConfigured
-    }
-  }
-`;
-
-const saveMutation = `
-  mutation SaveQwenLifecycleConfiguration($input: QwenConfigurationInput!) {
-    saveQwenConfiguration(input: $input) {
-      setup { effectiveBaseUrl endpointSource }
-      credentialSetting {
-        provider { id }
-        apiKeyConfigured
-      }
-    }
-  }
-`;
 
 const catalogQuery = `
   query QwenLifecycleCatalog {
@@ -133,37 +79,9 @@ const requireData = <T>(payload: GraphqlPayload<T>): T => {
   return payload.data!;
 };
 
-const readQwenStatus = async (serverUrl: string): Promise<QwenStatus> => {
-  const data = requireData(await postGraphql<QwenStatusPayload>(serverUrl, statusQuery));
-  const credential = data.providerCredentialSettings.find(
-    ({ provider }) => provider.id === 'QWEN',
-  );
-  expect(credential).toBeDefined();
-  return {
-    ...data.qwenSetupStatus,
-    apiKeyConfigured: credential!.apiKeyConfigured,
-  };
-};
-
-const mapQwenCommandResult = (result: QwenCommandResult): QwenStatus => ({
-  ...result.setup,
-  apiKeyConfigured: result.credentialSetting.apiKeyConfigured,
-});
-
-const obstructDurableEnvironmentCommit = async <T>(
-  environmentPath: string,
-  action: () => Promise<T>,
-): Promise<T> => {
-  const backupPath = `${environmentPath}.qwen-e2e-backup`;
-  await fsPromises.rename(environmentPath, backupPath);
-  await fsPromises.mkdir(environmentPath);
-  try {
-    return await action();
-  } finally {
-    await fsPromises.rm(environmentPath, { recursive: true, force: true });
-    await fsPromises.rename(backupPath, environmentPath);
-  }
-};
+const route = '/keyrings/provider.qwen.api-key/keys';
+const readQwen = async (url: string) => (await vaultRequest<{ keyrings: KeyringSummary[] }>(url, ''))
+  .keyrings.find(item => item.id === 'provider.qwen.api-key');
 
 const readOwnedFiles = async (root: string): Promise<Buffer[]> => {
   const values: Buffer[] = [];
@@ -275,22 +193,18 @@ afterEach(async () => {
   }
 });
 
-describe('Qwen configuration GraphQL lifecycle E2E', () => {
-  it('commits one probed pair durably, compensates failures, restarts, and routes every exact Qwen model', async () => {
+describe('Qwen Key Vault and GraphQL catalog E2E', () => {
+  it('commits one probed pair durably, rejects invalid pairs atomically, restarts, and routes every exact Qwen model', async () => {
     const suffix = `${process.pid}-${Date.now()}-${randomUUID()}`;
     const runtimeRoot = path.join(testRuntimeRoot, `qwen-configuration-${suffix}`);
     const database = testRuntimeDatabase(runtimeRoot);
     ownedTargets.push({ runtimeRoot, database });
 
-    const noPriorFailureKey = `qwen-e2e-${randomUUID()}`;
     const durableKey = `qwen-e2e-${randomUUID()}`;
-    const rejectedReplacementKey = `qwen-e2e-${randomUUID()}`;
     const badProbeKey = `qwen-e2e-${randomUUID()}`;
     const providerPrivateMarker = `provider-private-${randomUUID()}`;
     const allSensitiveValues = [
-      noPriorFailureKey,
       durableKey,
-      rejectedReplacementKey,
       badProbeKey,
       providerPrivateMarker,
     ];
@@ -358,105 +272,24 @@ describe('Qwen configuration GraphQL lifecycle E2E', () => {
       });
       runningServers.add(firstServer);
 
-      const initial = await readQwenStatus(firstServer.serverUrl);
-      expect(initial.endpointSource).toBe('DEFAULT');
-      expect(initial.apiKeyConfigured).toBe(false);
-
-      const noPriorFailure = await obstructDurableEnvironmentCommit(
-        firstServer.runtimeEnvironmentPath,
-        () => postGraphql<{ saveQwenConfiguration: QwenCommandResult }>(
-          firstServer.serverUrl,
-          saveMutation,
-          { input: { baseUrl: qwenBaseUrl, apiKey: noPriorFailureKey } },
-        ),
-      );
-      expect(noPriorFailure.errors).toEqual([
-        expect.objectContaining({
-          message: expect.stringContaining('previous configuration is still active'),
-          extensions: expect.objectContaining({
-            code: QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED,
-          }),
-        }),
-      ]);
-      const afterNoPriorFailure = await readQwenStatus(firstServer.serverUrl);
-      expect(afterNoPriorFailure).toEqual(initial);
-
-      const failedProbe = await postGraphql<{ saveQwenConfiguration: QwenCommandResult }>(
-        firstServer.serverUrl,
-        saveMutation,
-        { input: { baseUrl: qwenBaseUrl, apiKey: badProbeKey } },
-      );
-      expect(failedProbe.errors).toHaveLength(1);
-      expect(JSON.stringify(failedProbe)).not.toContain(badProbeKey);
-      expect(JSON.stringify(failedProbe)).not.toContain(providerPrivateMarker);
-      expect(await readQwenStatus(firstServer.serverUrl)).toEqual(initial);
-
-      const savedCommand = requireData(await postGraphql<{ saveQwenConfiguration: QwenCommandResult }>(
-        firstServer.serverUrl,
-        saveMutation,
-        { input: { baseUrl: `${qwenBaseUrl}/`, apiKey: durableKey } },
-      )).saveQwenConfiguration;
-      expect(savedCommand.credentialSetting.provider.id).toBe('QWEN');
-      const saved = mapQwenCommandResult(savedCommand);
-      expect(saved).toEqual({
-        effectiveBaseUrl: qwenBaseUrl,
-        endpointSource: 'CONFIGURED',
-        apiKeyConfigured: true,
-      });
-      expect(JSON.stringify(saved)).not.toContain(durableKey);
-
-      const firstCatalog = requireData(await postGraphql<{
-        providerModelCatalogSnapshots: CatalogProvider[];
-      }>(firstServer.serverUrl, catalogQuery)).providerModelCatalogSnapshots;
-      const qwenProvider = firstCatalog.find(({ ownerProvider: candidate }) => candidate.id === 'QWEN');
-      expect(qwenProvider).toBeDefined();
-      const qwenModels = new Map(qwenProvider!.llmModels.map((model) => [model.value, model]));
-      expect(qwenModels.get('qwen3.8-max')).toMatchObject({
-        modelIdentifier: 'qwen3.8-max', providerId: 'QWEN', maxContextTokens: 1_000_000,
-      });
-      expect(qwenModels.get('deepseek-v4-pro')).toMatchObject({
-        modelIdentifier: 'qwen:deepseek-v4-pro', providerId: 'QWEN', maxContextTokens: 1_000_000,
-      });
-      expect(qwenModels.get('glm-5.2')).toMatchObject({
-        modelIdentifier: 'qwen:glm-5.2', providerId: 'QWEN', maxContextTokens: 198_000,
-      });
-      expect(qwenProvider!.llmModels.some(({ value }) => value === 'qwen3.8-max-preview')).toBe(false);
-      expect(firstCatalog.find(({ ownerProvider: candidate }) => candidate.id === 'DEEPSEEK')?.llmModels)
-        .toEqual(expect.arrayContaining([
-          expect.objectContaining({ modelIdentifier: 'deepseek-v4-pro', value: 'deepseek-v4-pro' }),
-        ]));
-      expect(firstCatalog.find(({ ownerProvider: candidate }) => candidate.id === 'GLM')?.llmModels)
-        .toEqual(expect.arrayContaining([
-          expect.objectContaining({
-            modelIdentifier: 'glm-5.3',
-            value: 'glm-5.3',
-            maxContextTokens: 1_000_000,
-          }),
-        ]));
-
-      const restoredFailure = await obstructDurableEnvironmentCommit(
-        firstServer.runtimeEnvironmentPath,
-        () => postGraphql<{ saveQwenConfiguration: QwenCommandResult }>(
-          firstServer.serverUrl,
-          saveMutation,
-          { input: { baseUrl: `${qwenBaseUrl}/`, apiKey: rejectedReplacementKey } },
-        ),
-      );
-      expect(restoredFailure.errors).toEqual([
-        expect.objectContaining({
-          message: expect.stringContaining('previous configuration is still active'),
-          extensions: expect.objectContaining({
-            code: QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED,
-          }),
-        }),
-      ]);
-      expect(await readQwenStatus(firstServer.serverUrl)).toEqual(saved);
-
-      const environmentAfterCommit = await fsPromises.readFile(firstServer.runtimeEnvironmentPath, 'utf8');
-      expect(environmentAfterCommit.match(/^QWEN_BASE_URL=/gm)).toHaveLength(1);
-      expect(environmentAfterCommit).toContain(`QWEN_BASE_URL=${qwenBaseUrl}`);
-      for (const sensitive of allSensitiveValues) expect(environmentAfterCommit).not.toContain(sensitive);
-
+      const url = firstServer.serverUrl;
+      const refused = await vaultRequest(url, route, 'POST', { label: 'Work', value: badProbeKey, baseUrl: qwenBaseUrl }, 422);
+      expect(refused).toMatchObject({ code: 'QWEN_KEY_REFUSED' });
+      expect(await readQwen(url)).toBeUndefined();
+      const saved = await addKey(url, 'provider.qwen.api-key', durableKey, 'Work', { baseUrl: qwenBaseUrl });
+      expect(saved.keys).toMatchObject([{ label: 'Work', baseUrl: qwenBaseUrl }]);
+      const edit = route + '/' + saved.inUse;
+      const rejected = await vaultRequest(url, edit, 'PATCH', { value: badProbeKey }, 422);
+      expect(rejected).toMatchObject({ code: 'QWEN_KEY_REFUSED' });
+      expect(await readQwen(url)).toEqual(saved);
+      const renamed = await vaultRequest<KeyringSummary>(url, edit, 'PATCH', { label: 'Office' });
+      expect(renamed.keys[0]).toEqual({ ...saved.keys[0], label: 'Office' });
+      expect(probeAuthorizations.map(auth => auth === 'Bearer ' + durableKey ? 'good' :
+        auth === 'Bearer ' + badProbeKey ? 'bad' : 'unknown')).toEqual(['bad', 'good', 'bad']);
+      for (const marker of allSensitiveValues) {
+        expect(JSON.stringify([refused, saved, rejected, renamed]).includes(marker)).toBe(false);
+      }
+      expect(await fsPromises.readFile(firstServer.runtimeEnvironmentPath, 'utf8')).not.toMatch(/^QWEN_BASE_URL=/m);
       const firstServerOutput = firstServer.output();
       await firstServer.stop();
       runningServers.delete(firstServer);
@@ -466,7 +299,7 @@ describe('Qwen configuration GraphQL lifecycle E2E', () => {
         environment: serverEnvironment,
       });
       runningServers.add(secondServer);
-      expect(await readQwenStatus(secondServer.serverUrl)).toEqual(saved);
+      expect(await readQwen(secondServer.serverUrl)).toEqual(renamed);
       const restartedCatalog = requireData(await postGraphql<{
         providerModelCatalogSnapshots: CatalogProvider[];
       }>(secondServer.serverUrl, catalogQuery)).providerModelCatalogSnapshots;
@@ -489,65 +322,11 @@ describe('Qwen configuration GraphQL lifecycle E2E', () => {
         { authorization: `Bearer ${durableKey}`, model: 'deepseek-v4-pro', path: '/compatible-mode/v1/chat/completions' },
         { authorization: `Bearer ${durableKey}`, model: 'glm-5.2', path: '/compatible-mode/v1/chat/completions' },
       ]);
-      expect(probeAuthorizations).toEqual(expect.arrayContaining([
-        `Bearer ${noPriorFailureKey}`,
-        `Bearer ${badProbeKey}`,
-        `Bearer ${durableKey}`,
-        `Bearer ${rejectedReplacementKey}`,
-      ]));
-
-      const keyOnlyEnvironmentSource = (await fsPromises.readFile(
-        path.join(runtimeRoot, '.env'),
-        'utf8',
-      )).split(/\r?\n/)
-        .filter((line) => !line.startsWith('QWEN_BASE_URL='))
-        .join('\n');
-      await fsPromises.writeFile(
-        path.join(runtimeRoot, '.env'),
-        keyOnlyEnvironmentSource.endsWith('\n') ? keyOnlyEnvironmentSource : `${keyOnlyEnvironmentSource}\n`,
-        { mode: 0o600 },
-      );
-      const keyOnlyServer = await startBuiltTestServer({
-        runtimeRoot,
-        environment: serverEnvironment,
-      });
-      runningServers.add(keyOnlyServer);
-      expect(await readQwenStatus(keyOnlyServer.serverUrl)).toEqual({
-        effectiveBaseUrl: initial.effectiveBaseUrl,
-        endpointSource: 'DEFAULT',
-        apiKeyConfigured: true,
-      });
-      const keyOnlyServerOutput = keyOnlyServer.output();
-      await keyOnlyServer.stop();
-      runningServers.delete(keyOnlyServer);
-
-      const schema = await buildGraphqlSchema();
-      const require = createRequire(import.meta.url);
-      const typeGraphqlRoot = path.dirname(require.resolve('type-graphql'));
-      const graphqlPath = require.resolve('graphql', { paths: [typeGraphqlRoot] });
-      const graphql = (await import(graphqlPath)).graphql as typeof graphqlFn;
-      const repairBoundary = vi.spyOn(getLlmProviderService(), 'saveQwenConfiguration')
-        .mockRejectedValueOnce(new QwenConfigurationError(QWEN_CONFIGURATION_REPAIR_REQUIRED));
-      const repairResult = await graphql({
-        schema,
-        source: saveMutation,
-        variableValues: { input: { baseUrl: qwenBaseUrl, apiKey: durableKey } },
-      });
-      repairBoundary.mockRestore();
-      expect(repairResult.errors).toEqual([
-        expect.objectContaining({
-          message: expect.stringContaining('needs repair'),
-          extensions: expect.objectContaining({ code: QWEN_CONFIGURATION_REPAIR_REQUIRED }),
-        }),
-      ]);
-      expect(JSON.stringify(repairResult)).not.toContain(durableKey);
-
       const ownedFileContents = [
         ...(await readOwnedFiles(runtimeRoot)),
         ...(await readOwnedFiles(path.dirname(database.databasePath))),
         Buffer.from(firstServerOutput),
         Buffer.from(serverOutput),
-        Buffer.from(keyOnlyServerOutput),
         Buffer.from(routeProbeOutput),
       ];
       for (const content of ownedFileContents) {

@@ -1,0 +1,15 @@
+API-03f-build | 17e68a5119 + E2E changes | macOS Node v22.23.1 Mon Dec 21 01:25:19 CET 2026 | env -i temporary HOME, PATH, TMPDIR DOTENV_CONFIG_PATH=/dev/null nice -n 10 pnpm -C autobyteus-server-ts build
+Full log: /private/tmp/kv779-HFAiPL/03f-build.log
+
+> autobyteus-server-ts@0.1.1 build:full /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-provider-discussion/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit=0
+autobyteus-server-ts/dist/mcp-server-management/services/mcp-config-service.js:226:            await McpServerInstanceManager.getInstance().closeServerInstance(MCP_GATEWAY_EXECUTION_SCOPE_ID, serverId);
+autobyteus-ts/dist/tools/mcp/server-instance-manager.js:51:    async closeServerInstance(agentId, serverId) {
+03f file blobs (red, current):
+fb45b57e3f343d8aac7ab80e61857f125915ab19
+fb45b57e3f343d8aac7ab80e61857f125915ab19

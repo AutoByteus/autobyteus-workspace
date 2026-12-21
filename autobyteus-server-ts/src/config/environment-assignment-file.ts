@@ -26,10 +26,12 @@ export const removeEnvironmentAssignmentFromFile = (
 export const replaceEnvironmentAssignmentFileDurably = (
   configFile: string,
   key: string,
-  value: string,
+  value: string | null,
 ): void => {
   const content = fs.readFileSync(configFile, "utf-8");
-  const replacement = upsertEnvironmentAssignment(content, key, value);
+  const replacement = value === null
+    ? removeEnvironmentAssignment(content, key)
+    : upsertEnvironmentAssignment(content, key, value);
   const mode = fs.statSync(configFile).mode & 0o777;
   const temporaryFile = path.join(
     path.dirname(configFile),

@@ -88,7 +88,6 @@ pnpm --dir <repo> isolated-app start --build
 #   --data-root <path>   use an existing directory you own; it is never deleted
 #   --keep               keep the auto-created data root when the instance stops
 #   --test-update-feed <url>  check this local test update feed for app updates
-#   --edit-test-vault    let Settings save provider keys into the selected test vault
 ```
 
 `--test-update-feed http://127.0.0.1:<port>` (or `http://localhost:<port>`, an optional path
@@ -280,34 +279,18 @@ An isolated instance starts empty.
 
 - **Agent packages and demo data:** create them through the instance UI, like a user would, for
   example with the helper in a scripted scene. There is no lifecycle import command.
-- **Provider keys:** start (and `restart`) the instance with `AUTOBYTEUS_TEST_VAULT` set. Its
-  server then reads the standing test vault read-only; nothing is imported into the instance:
+- **Provider keys:** use a designated test sharing node. Give its HTTPS address
+  on both start and restart, for example:
 
   ```bash
-  AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm --silent isolated-app start --build
+  AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 pnpm --silent isolated-app start --build
   ```
 
-  The instance's Settings show the vault's providers as configured; a Settings save is refused
-  with `SECRET_VAULT_READ_ONLY`. If no vault is there, the instance's server stops with
-  `TEST_VAULT_NOT_FOUND` (the user creates it once with `pnpm test-vault setup`). Use a worktree
-  build (`--build`/`--from-worktree`): only builds with this support forward the variable. The
-  lifecycle command never reads your production vault. See
-  [TESTING.md](../TESTING.md#test-vault).
-- **Changing a test key:** start the instance with `--edit-test-vault` as well. Its Settings →
-  API keys then save provider keys into the test vault, which every worktree, live suite and
-  isolated instance reads at its next start:
-
-  ```bash
-  AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm --silent isolated-app start --edit-test-vault --build
-  ```
-
-  Only provider keys are saved; MCP, application configuration and integration secrets are still
-  refused with `SECRET_VAULT_READ_ONLY`, and secrets without a Settings screen (the Claude login
-  token, the GitHub test token) still go through `pnpm test-vault setup`. Deleting a custom
-  provider in such an instance deletes its key from the shared vault. `restart` keeps the
-  option. Without `AUTOBYTEUS_TEST_VAULT` the start is refused (`USAGE_ERROR`); an app whose
-  `isolated-launch.json` states a contract below 2 cannot forward the setting and is refused
-  with `APP_TEST_VAULT_EDIT_UNSUPPORTED` (use `--from-worktree --build`).
+  First prepare the caller's owner-only `~/.autobyteus-test/vault-access-key`
+  as in [Test vault](../TESTING.md#test-vault). Use the address reachable from the
+  instance, never a directory. The source is fixed and read-only; replace keys on
+  the sharing node. Check the address, Sharing switch and grant if refused. Never
+  put a grant or provider key in the command, logs or environment.
 
 ## Troubleshooting
 
@@ -315,7 +298,6 @@ An isolated instance starts empty.
 | --- | --- |
 | `CONTROL_PORT_IN_USE` | Only with an explicit `--control-port`: another instance (named in the message) or program uses that port. Omit `--control-port` to get a free port, or pass another port. Do not stop an instance you did not start. |
 | `APP_NOT_FOUND` | No installed app (or Linux). Pass `--app` or use `--from-worktree`/`--build`. |
-| `APP_TEST_VAULT_EDIT_UNSUPPORTED` | `--edit-test-vault` with an app build (named in the message) whose isolated-launch contract is below 2: it would not pass the edit setting to its server. Use `--from-worktree --build`, or a release that carries contract 2. |
 | `APP_ISOLATION_UNSUPPORTED` | The app build (named in the message) has no isolated-launch support: its resources lack a valid `isolated-launch.json`. Use `--from-worktree`/`--build`, or update the installed app to a release with isolated-launch support. |
 | `APPIMAGE_EXTRACTION_REQUIRED` | `--app` points at a packed AppImage. Run `<file>.AppImage --appimage-extract` in a directory you choose, then `start --app <that directory>/squashfs-root/autobyteus` (the extracted executable), or use `--from-worktree`/`--build`. |
 | `APP_EXITED_BEFORE_READY` / `READINESS_TIMEOUT` | Read the log lines in the message or `logPath`. A rejected `--data-root` (overlapping production paths, symlink, missing) is reported there. |

@@ -32,7 +32,9 @@ import { releaseAgent, releaseTurn } from "../../helpers/grok-release-turn.js";
 import { expectClosed, providerTurns } from "../../helpers/grok-provider-turns.js";
 import { offeredTools, startGrokLocalModel } from "../../../support/grok-local-model.js";
 
-import { closeLiveServerVault, initializeLiveServerVault } from "../../../../../test-support/test-vault/live-server-vault.js";
+import { capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
+import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
+import { addKey } from "../../helpers/key-vault.js";
 
 const target = vi.hoisted(() => ({ origin: "" }));
 const relayKey = "synthetic-relay-" + randomUUID();
@@ -225,6 +227,7 @@ async function checkRequest(runId: string, marker: string, modelId: string, effo
 
 if (enabled) {
   // A WS client can disconnect before a late provider wake. Session cleanup must not hide a missing turn end.
+  let closeFixture: (() => Promise<void>) | undefined;
   const unclosed: string[] = [];
   const close = AcpAgentSession.prototype.close;
   const guard = vi.spyOn(AcpAgentSession.prototype, "close").mockImplementation(function(this: AcpAgentSession) {
@@ -232,6 +235,7 @@ if (enabled) {
     return close.call(this);
   });
   beforeAll(async () => {
+    if (capturedTestVaultSetting()) throw new Error("Use a disposable vault only.");
     root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "grok-versions-")));
     vi.stubEnv("HOME", root);
     model = await startGrokLocalModel(relayKey);
@@ -242,8 +246,10 @@ if (enabled) {
     vi.stubEnv("GROK_BUILD_COMMAND", path.join(root, "not-installed"));
     await fs.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(root);
-    if ((await initializeLiveServerVault()).kind === "test") throw new Error("Use a disposable vault only.");
+    closeFixture = await openFixtureKeyrings(); // refuses a testTarget; disposable DB for both CLI lines
     server = await startStudioE2eRuntimeServer();
+    const ring = await addKey(server.mainUrl.origin, "provider.grok.api-key", relayKey);
+    expect(ring.inUse).toBe(ring.keys[0]!.id);
   }, 120_000);
 
   afterAll(async () => {
@@ -253,7 +259,7 @@ if (enabled) {
       if (root) await noAgent();
     } finally {
       guard.mockRestore();
-      await closeLiveServerVault();
+      await closeFixture?.();
       vi.unstubAllEnvs();
       await model?.close();
       if (root) await fs.rm(root, { recursive: true, force: true });
@@ -572,9 +578,12 @@ for (const { line, installer } of versions) {
     }, 40_000);
     it("routes a provider-key turn through the node's xAI relay", async () => {
       const relay = server.credentialProxyHost.providerRelayAccess;
-      await graphql('mutation($k: String!){saveProviderApiKey(providerId:"GROK", apiKey:$k){apiKeyConfigured}}', { k: relayKey });
-      const node = vi.spyOn(relay, "isRelayed").mockReturnValue(true);
+      const choose = (value: "api-key" | "sign-in") => graphql(
+        'mutation($value:String!){updateServerSetting(key:"AUTOBYTEUS_GROK_AUTH", value:$value)}', { value });
+      expect(relay.routeFor("grok_build").kind).toBe("direct");
       try {
+        await choose("api-key");
+        expect(relay.routeFor("grok_build")).toEqual({ kind: "relay", relayId: "xai", relayCredentialKind: "apiKey" });
         model.relayCalls.length = 0;
         const run = await runAgent(await definition(name(), "Use relay"));
         try {
@@ -583,7 +592,8 @@ for (const { line, installer } of versions) {
           expect(contentTextOf(frames)).toContain("RELAY-ANSWER");
           expect(model.relayCalls).toEqual([true]);
         } finally { await stop(run); }
-      } finally { node.mockRestore(); }
+      } finally { await choose("sign-in"); }
+      expect(relay.routeFor("grok_build").kind).toBe("direct");
     }, 70_000);
     it("loads workspace skills without enabling native orchestration and ignores zero usage", async () => {
       const workspaceRootPath = await fs.mkdtemp(path.join(root, "skills-"));

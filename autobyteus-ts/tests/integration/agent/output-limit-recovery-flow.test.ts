@@ -1,3 +1,4 @@
+import { stubProviderClient } from '../../helpers/stub-provider-client.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -192,7 +193,7 @@ describe('output-limit recovery through the agent loop', () => {
         { type: 'message_stop' }],
     ];
     const requests: any[] = [];
-    (llm as any).clientPromise = Promise.resolve({ messages: { create: vi.fn(async (params: any) => {
+    (llm as any).providerClient = stubProviderClient({ messages: { create: vi.fn(async (params: any) => {
       requests.push(structuredClone(params));
       return (async function* () { for (const event of streams[requests.length - 1]!) yield event; })();
     }) } });
@@ -226,7 +227,7 @@ describe('output-limit recovery through the agent loop', () => {
       [{ choices: [{ index: 0, delta: { content: 'Sunny.' }, finish_reason: 'stop' }] }],
     ];
     const requests: any[] = [];
-    (llm as any).clientPromise = Promise.resolve({ chat: { completions: { create: vi.fn(async (params: any) => {
+    (llm as any).providerClient = stubProviderClient({ chat: { completions: { create: vi.fn(async (params: any) => {
       requests.push(structuredClone(params));
       return (async function* () { for (const chunk of streams[requests.length - 1]!) yield chunk; })();
     }) } } });

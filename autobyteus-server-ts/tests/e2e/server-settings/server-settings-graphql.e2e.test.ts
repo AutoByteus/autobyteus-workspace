@@ -20,7 +20,7 @@ import {
 } from "../../../src/runtime-management/codex/codex-sandbox-mode-setting.js";
 import { FEATURED_CATALOG_ITEMS_SETTING_KEY } from "../../../src/config/featured-catalog-items-setting.js";
 import { CLAUDE_ONE_HOUR_PROMPT_CACHE_SETTING_KEY } from "../../../src/runtime-management/claude/claude-prompt-cache-setting.js";
-import { buildClaudeSdkSpawnEnvironment } from "../../../src/runtime-management/claude/client/claude-sdk-spawn-environment.js";
+import { buildClaudeSignInSpawnEnvironment } from "../../../src/runtime-management/claude/client/claude-sdk-spawn-environment.js";
 import {
   DEFAULT_STREAMING_CONTENT_FLUSH_INTERVAL_MS,
   STREAMING_CONTENT_FLUSH_INTERVAL_SETTING_KEY,
@@ -410,7 +410,7 @@ describe("Server settings GraphQL e2e", () => {
     const listedSetting = async () =>
       (await execGraphql<Listed>(listQuery)).getServerSettings.find((entry) => entry.key === CLAUDE_ONE_HOUR_PROMPT_CACHE_SETTING_KEY);
     // What the server hands the next Claude Code child (ClaudeSdkClient builds it from process.env at spawn time).
-    const nextSpawnOneHourVariable = () => buildClaudeSdkSpawnEnvironment(process.env).ENABLE_PROMPT_CACHING_1H;
+    const nextSpawnOneHourVariable = () => buildClaudeSignInSpawnEnvironment(process.env).ENABLE_PROMPT_CACHING_1H;
     const envFile = () => fs.readFileSync(path.join(tempDir, ".env"), "utf-8");
 
     try {

@@ -1,3 +1,4 @@
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { MemoryRunSubject } from "./discovered-run.js";
 import type { ContextFileReference } from "autobyteus-ts/agent/message/context-file-reference.js";
 import type { RawTraceMedia } from "autobyteus-ts/memory/models/raw-trace-item.js";
@@ -30,6 +31,7 @@ type MemoryTraceEventBase = {
   errorKind?: string | null;
   runtimeKind?: string;
   llmModelIdentifier?: string;
+  keyProblem?: KeyProblem;
   ts: number;
 };
 

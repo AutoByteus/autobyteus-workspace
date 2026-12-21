@@ -1,0 +1,64 @@
+IMP-12-guards | commands followed by status below; pnpm check:module-cycles --ticket rerun after committing (other hygiene results identical to tracked-import check)
+28a8486a23 source; cycles before test-only 4059af41a8 | macOS Node 22.23.1 | 2026-12-20 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{finalgates,cycles3}.txt
+
+finalgates
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-server-ts/src/key-vault/key-vault.ts, autobyteus-server-ts/src/secret-management/keyrings/node-keyrings.ts, autobyteus-server-ts/src/shutdown/client-connection-close.ts; commit or stash them and rerun
+pnpm check:module-cycles --ticket = 2
+check:test-catalog: 3658 test files in 65 groups, 717 folder lines; OK
+pnpm check:test-catalog = 0
+python3 scripts/check_licensing.py = 0
+Repository artifact hygiene check failed.
+Tracked code importing files that are not tracked: 6
+ - autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts -> ../../../../../test-support/test-vault/synthetic-test-vault.js
+ - autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts -> ../../../../../test-support/test-vault/synthetic-test-vault.js
+ - autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts -> ../../../../../test-support/test-vault/synthetic-test-vault.js
+ - autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts -> ../../../../../test-support/test-vault/synthetic-test-vault.js
+ - autobyteus-server-ts/tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts -> ../../../../../test-support/test-vault/synthetic-test-vault.js
+ - autobyteus-server-ts/tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts -> ../../../../src/secret-management/test-vault/read-only-test-vault.js
+python3 scripts/check_repository_artifact_hygiene.py = 1
+pnpm -C autobyteus-web guard:web-boundary = 0
+pnpm -C autobyteus-web guard:localization-boundary = 0
+pnpm -C autobyteus-web audit:localization-literals = 0
+[icons] the bundle is current.
+pnpm -C autobyteus-web icons:check = 0
+
+cycles3
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 4452aedf72b287adb90d2fb36a465a7dfbedc974
+base:      b2d014b1be6a4b3efd1079093b5bc9690e486171
+candidate: 28a8486a2361eecbc3c57a31b4b1ce434c79b57a (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (7)
+  files of autobyteus-server-ts/src: enlarged or merged, 416 members; prior groups [409]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-process.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-relay-provider.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-config.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-unresumable-thread.ts, autobyteus-server-ts/src/agent-execution/backends/shared/run-provider-relay.ts, ...
+  files of autobyteus-ts/src: unchanged, 2 members; prior groups [4]; members that were in no cyclic group: none
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 78 members; prior groups [77]; members that were in no cyclic group: key-vault
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 242 members; prior groups [242]; members that were in no cyclic group: key-vault
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 276 members; prior groups [275]; members that were in no cyclic group: api/rest/vault, key-vault
+  folders at depth 2 of autobyteus-web: unchanged, 95 members; prior groups [95]; members that were in no cyclic group: none
+  folders at depth 3 of autobyteus-web: unchanged, 109 members; prior groups [109]; members that were in no cyclic group: none
+result: no new reciprocal folder pair (exit 0)
+review: 7 finding(s) above need a recorded disposition; they do not change the exit status
+
+3419d9633f including staged IR-001 artifacts | macOS Node 22.23.1 | 2026-12-20 | IMP-12
+pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-provider-discussion
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3658 test files in 65 groups, 717 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10079
+Repository artifact hygiene check failed.
+Tracked files scanned: 126627
+Path-length threshold: 200
+
+Tracked code importing files that are not tracked: 6
+Action: Add the imported file to git (check `git check-ignore -v <file>`: an ignore rule may hide it), or fix the import. A clean checkout cannot build while these are missing.
+ - autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts -> ../../../../../test-support/test-vault/synthetic-test-vault.js
+ - autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts -> ../../../../../test-support/test-vault/synthetic-test-vault.js
+ - autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts -> ../../../../../test-support/test-vault/synthetic-test-vault.js
+ - autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts -> ../../../../../test-support/test-vault/synthetic-test-vault.js
+ - autobyteus-server-ts/tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts -> ../../../../../test-support/test-vault/synthetic-test-vault.js
+ - autobyteus-server-ts/tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts -> ../../../../src/secret-management/test-vault/read-only-test-vault.js

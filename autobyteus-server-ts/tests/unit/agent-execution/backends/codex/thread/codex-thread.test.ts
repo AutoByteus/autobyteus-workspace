@@ -38,6 +38,7 @@ const createRunContext = (input: {
     }),
     runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(),
       codexThreadConfig: {
+        provider: null,
         model: "gpt-5.4-mini",
         workingDirectory: input.workingDirectory,
         reasoningEffort:

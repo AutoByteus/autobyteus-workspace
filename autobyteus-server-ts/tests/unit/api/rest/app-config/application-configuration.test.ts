@@ -72,10 +72,10 @@ describe("application configuration REST routes (autobyteus-37)", () => {
       const missing = await app.inject({ method: "GET", url: "/rest/applications/nope/configuration" });
       expect(missing.statusCode).toBe(404);
 
-      configuration.saveChanges.mockRejectedValueOnce(new ApplicationConfigurationVaultError("VAULT_READ_ONLY"));
-      const readOnly = await app.inject({ method: "PUT", url: "/rest/applications/app-1/configuration", payload: { changes: [] } });
-      expect(readOnly.statusCode).toBe(409);
-      expect(readOnly.json()).toMatchObject({ code: "VAULT_READ_ONLY" });
+      configuration.saveChanges.mockRejectedValueOnce(new ApplicationConfigurationVaultError());
+      const unavailable = await app.inject({ method: "PUT", url: "/rest/applications/app-1/configuration", payload: { changes: [] } });
+      expect(unavailable.statusCode).toBe(409);
+      expect(unavailable.json()).toMatchObject({ code: "VAULT_UNAVAILABLE" });
     } finally { await app.close(); }
   });
 

@@ -1,3 +1,4 @@
+import { prepareLiveHome } from "../helpers/live-test-home.js";
 /**
  * A run whose runtime reaches its usage limit continues on another runtime (autobyteus-646, AC-001..AC-004), on the
  * BUILT server (`dist/app.js` as its own process on a test-owned data root), driven through GraphQL and the agent and
@@ -66,7 +67,7 @@
  * Optional: USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR keeps a JSON receipt per case.
  * UL-23 V32 instruction-based learning: use the same live gates as UL-16, synthetic indexed journals only.
  * Run alone with -t UL-23 in three separate invocations with separate receipt directories; inspect each summary.
- * UL-16 also needs RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 and AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault
+ * UL-16 also needs RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 and AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780
  * (`provider.anthropic.api-key`); it runs alone with `-t UL-16`, about 2 minutes.
  */
 import { once } from "node:events";
@@ -231,6 +232,7 @@ class TestNode {
       // UL-08: every AGY turn fails ("Report runtime case: quota"); its usage read shows the extra model's group used up.
       ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "runtime_error", AGY_FAKE_EXTRA_MODELS: AGY_LIMITED_MODEL,
       AGY_FAKE_USAGE_FILE: path.join(this.root, "agy-usage.json"), ...this.env, ...builtServerLaunchEnvironment() });
+    if (env.AUTOBYTEUS_TEST_VAULT) prepareLiveHome(path.join(this.root, "home"));
     const child = spawn(process.execPath, [path.join(SERVER_DIR, "dist", "app.js"), "--data-dir", this.root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: SERVER_DIR, env, stdio: ["ignore", "pipe", "pipe"] });
     children.push(child);
@@ -371,7 +373,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     await model.listen();
     // UL-16/23/31 only: the node reads the test vault (read-only) and Claude Agent SDK uses its API key; HOME is the node's.
     node = await TestNode.create({ LMSTUDIO_HOSTS: model.origin,
-      ...(LIVE_ROUTER ? { AUTOBYTEUS_TEST_VAULT: VAULT!, CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" } : {}) });
+      ...(LIVE_ROUTER ? { AUTOBYTEUS_TEST_VAULT: VAULT!, AUTOBYTEUS_CLAUDE_AUTH: "api-key" } : {}) });
     await agyUsage("Retiring test model");
     await node.setCodex("ok");
     // First start discards only the retired logs. Keep a sentinel beside them.
