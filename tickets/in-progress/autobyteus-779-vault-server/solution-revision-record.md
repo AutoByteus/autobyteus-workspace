@@ -385,3 +385,7 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 - Decision (design; AC-019 unchanged): next use of an MCP server is the next start of its instance. Running runs keep theirs; new runs get the new value; after every committed save of a server, `McpConfigService` closes the gateway's instance (`McpServerInstanceManager.closeServerInstance`), and the gateway's next call starts it again. Applications read at every use and need nothing. Answers to CRR-007's questions: 1 yes; 2 no; 3 yes for runs; 4 yes, same save; 5 nothing to do.
 - Changed: data-contract C12, design-spec DS-008. Large/High unchanged; to `/architecture_reviewer`.
 - Review (SR-036): ARCH-REV-008 Pass, 9.9, two Lows. AR-015 fixed in C12 (gateway runs take the new value at their next call). The reviewer handed off to `/implementation_engineer`.
+
+## Evidence decision DEC-044 (2026-12-21)
+
+- Trigger: `/api_e2e_engineer`, API-08i: Google 429 on the Gemini test key. The founder accepted the gap for the beta: "I accept your recommendations". Check before a stable release: FU-008. Requirements and design unchanged. Route: Evidence Decision to `/api_e2e_engineer`.
