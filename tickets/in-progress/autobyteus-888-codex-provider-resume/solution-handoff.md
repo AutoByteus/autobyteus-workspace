@@ -22,8 +22,7 @@ v1.5.20-beta.5 let the user switch Codex, Claude, Antigravity and Grok between t
 - No reading of secrets, no change to live data or settings, no retries or restarts of live runs, no paid calls. The founder's running app stays as it is.
 - No live repair or release without the founder's explicit approval.
 - Models, the founder on 2026-12-21: go for implementation. "For testing, please don't use 6.3 Astra. Testing will use much cheaper model … 6.1 [Terra]."
-  - Implementation and delivery: Codex `gpt-6.3-astra` as configured.
-  - API/E2E engineer: Codex `gpt-6.1-terra`. It is still configured with `gpt-6.3-astra`; only the founder can change it, in the app. **No handoff to it before the Solution Designer says that this is done.**
+  - He clarified the same day what he meant: the model of the agents inside the tests, not the testing engineer's own ("Why does the testing engineer needs to change its model? I think the testing is in the separate like a electron instance"). All teammates stay as configured; the hold on API/E2E is lifted.
   - Live Codex tests of every role: `gpt-6.1-terra` (`TESTING.md`, "Live Codex model").
 - The four runtimes of the founder have to stay signed in: no test signs in or out on them.
 
