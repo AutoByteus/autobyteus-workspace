@@ -2,8 +2,8 @@
 
 ## Review Meta
 
-- Review Round: 1 (round 8 of all reviews)
-- Trigger: `/api_e2e_engineer`, API-REV-003 Pass, 95.0%
+- Review Round: 2 (round 9 of all reviews); the correction `9bbbd0988b..0cd729246c` only
+- Trigger: `/api_e2e_engineer`, API-REV-004 Pass, 95.0%, answering CRR-008
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md), [agent-tools-proposal.md](agent-tools-proposal.md)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md) (SR-020)
@@ -13,20 +13,20 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-005); Test Impact Plan in [implementation-handoff.md](implementation-handoff.md)
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (CRR-007, Pass)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-008`
+- Current Code Review Revision ID: `CRR-009`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
-- API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-003)
+- API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-003, API-REV-004)
 - Delivery Revision Record Reviewed As Context: N/A
 - API/E2E Result: Pass
 - Final Validation Confidence: 95.0%, as reported
-- Prior unresolved test-review findings rechecked: none
+- Prior unresolved test-review findings rechecked: TR-001, TR-002, TR-003, all resolved
 - Project testing guideline(s) applied: `TESTING.md`; no conflict
 - Supported Product Scenario Basis Confirmed: `Yes`
 
 ## Changed Durable Test Scope
 
-Reviewed: every e2e change from `d7f22c4af6` (included) to `b36b758b47`. All nine files are updated; none is added or removed.
+Reviewed in round 1: every e2e change from `d7f22c4af6` (included) to `b36b758b47`, nine files. Reviewed in round 2: the correction. No test file is added or removed.
 
 | Durable Test Path | Related Use Case / Requirement | Coherent Test Responsibility | Notes |
 | --- | --- | --- | --- |
@@ -39,6 +39,9 @@ Reviewed: every e2e change from `d7f22c4af6` (included) to `b36b758b47`. All nin
 | `autobyteus-web/tests/e2e/run-settings/run-settings-live-probe.mjs` | AC-018…023 | Settings with logged-in CLIs | R07, changed but not run |
 | `autobyteus-web/tests/e2e/settings/agent-settings-focused-cases.mjs` | AC-008, AC-011…014, AC-016, AC-018, AC-019, AC-022, AC-023 | Settings of the focused agent and its Team | AFS-003 extended; AFS-729 is new |
 | `autobyteus-web/tests/e2e/settings/settings-saved-model-refresh-cases.mjs` | AC-017 | Saved choices shown again | SSR-002 rewritten for the confirmation |
+| `autobyteus-web/tests/e2e/run-settings/existing-run-model-config-probe.mjs` | AC-017, REQ-009, REQ-011 | Settings editor against fixed GraphQL answers | Round 2: B and F follow the new rule; older steps and fixture answers repaired |
+| `autobyteus-web/tests/e2e/settings/switch-settings-cases.mjs` | AC-009, DC-12 | Desktop and phone Settings after a runtime switch | Round 2: the right lock sentence per kind; the router's reason read from the record and the notice |
+| `autobyteus-web/package.json`, `autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs`, `autobyteus-web/tests/e2e/runtime-switch/runtime-switch-members-probe.mjs` | — | Script and descriptions | Round 2: AFS-729 in the script, new case lines, RSM-05's sentence. Three of round 1's files got description lines too |
 
 - No durable test file changed: `No`
 
@@ -51,22 +54,22 @@ Reviewed: every e2e change from `d7f22c4af6` (included) to `b36b758b47`. All nin
 | Fixtures, setup, helpers reuse meaningful repetition | Pass | `stopMember`, `showTeam`, `exerciseBusyTeam`, `holdChoice` |
 | Isolation and determinism | Pass | Write gates are released and spies restored in `finally`; waits are bounded and labelled. The gates only delay; the one injected fault (release refused) is stated |
 | Large files remain coherent | Pass | — |
-| No stale, duplicated, disabled or compatibility-only tests remain | **Fail** | TR-001, TR-002 |
-| Coverage agrees with the investigation and the execution evidence | **Fail** | The handoff's Test Impact Plan gives both stale probes to API/E2E as "Needs Update". The investigation does not name the first, and says of the second only that its unsaved edits stay valid. R07 is reported openly as not run |
+| No stale, duplicated, disabled or compatibility-only tests remain | Pass (was Fail) | TR-001 and TR-002 resolved |
+| Coverage agrees with the investigation and the execution evidence | Pass (was Fail) | TR1b, TR2, TR2b, TR3 and TR3catalog cover the correction. R07 is reported openly as not run |
 | Callers and fixtures exercise an independently established scenario | Pass | UC-011 and UC-017, MP-001, MP-003 |
 | Each test enters through its scenario's real trigger | Pass | Real tool calls, WebSocket messages, GraphQL and clicks |
 
-The new and changed cases themselves are sound; nothing in them needs rework. The findings are about probes that were left behind.
-
 ## Findings
 
-| Finding ID | Test Path / Scenario | Evidence | Required Action | Classification / Owner |
-| --- | --- | --- | --- | --- |
-| TR-001 | `autobyteus-web/tests/e2e/run-settings/existing-run-model-config-probe.mjs`, API-E2E-004-B and -F | Run by me at `a4c9ef4a8b`: 5 of 6 cases fail. **B** waits for "Saved. Changes apply when this run resumes."; the product says "Saved. reviewer uses the new settings from its next message." **F** still asserts the reversed rule: a Team change leaves a member with its own saved setting out, and no confirmation. REQ-009, REQ-011 and AC-017 say the opposite. **F** also expects a Team's runtime to be locked; at the base it was, now it can be changed. **A** and **E** expect a locked runtime for a stopped agent, which the base already did not show; **D** fails because A's save never happened | Update B and F to the approved rule: the confirmation names the reviewer, and the save reaches it. Correct the older locked-runtime steps of A and E in the same file, labelled as a baseline fix (`TESTING.md`, Rule 9). Run the probe. If a page error remains, find its cause: my run also logged connections refused by the browser to the fixture's port 9 and an Apollo error | `Local Fix`, `/api_e2e_engineer` |
-| TR-002 | `autobyteus-web/tests/e2e/settings/switch-settings-cases.mjs:197`, kinds `crew` and `draft` | Read, not run. The check wants "Stop this copy" for every running copy. For a member of a Team copy the product now says "Stop <name> to change its settings." (`RunSubjectCard.vue:33`, `delegatedLaunchRows.ts:137-148`). The kind `copy` keeps the old sentence | Expect the sentence that fits: the new one with the member's name for `crew` and `draft`, the old one for `copy`. Run those three kinds | `Local Fix`, `/api_e2e_engineer` |
-| TR-003 (Low) | How the new cases are started and described | `package.json:136` (`test:e2e:agent-settings-focused`), which the case file's header gives as "Run alone", lists AFS-001 to AFS-003 only, so it skips AFS-729 without a word. The headers of the AFS and MSP files and the probe's list do not describe AFS-729 and MSP-729-1, and the DCM header has no line for DCM-733 to DCM-736. RSM-05's header (`runtime-switch-members-probe.mjs:18-19`) still says that a Team's runtime is locked in the app | Add AFS-729 to the script, one line for each new case, and correct RSM-05's sentence | `Local Fix`, `/api_e2e_engineer` |
+None open.
 
-Not findings, checked: "Stop this copy" in AFS-001, AFS-002 and DCP-001 is about a single agent copy and still right. MSP-61 to MSP-65, SSR-001, SSR-003, SSR-004, R08 and the other RSM cases do not depend on the changed rules.
+| Finding ID | Resolution | Evidence |
+| --- | --- | --- |
+| TR-001 | Resolved. B expects the reviewer's own "Saved" sentence. F expects the preview on the reviewer, the confirmation that names it, no write before the yes, one save with all four scopes, and the lead's same-edit exception kept. A, D and E follow the runtime choice that the base already offered. The page errors had two causes in the fixture, a missing `modelListReadable` answer and three startup calls that left it; both are answered now, not hidden | `06cf2e1d45`, `cdc9b0912c`, `cc554df6cd`; TR1b: 6 of 6, no page or console error |
+| TR-002 | Resolved. `copy` expects the single agent's sentence; `crew` and `draft` expect "Stop <name> to change its settings." | `cdc9b0912c`; TR2: `copy` and `draft` pass; TR2b: `crew` passes |
+| TR-003 | Resolved | `0cd729246c`; TR3, TR3catalog |
+
+**A reversed assertion, checked:** `crew` used to require the Model Router's reason on the member's card and now requires that it is not there. This is the approved design, not a weakened test: "Member lines and the member card show no source label" (`ui-ux-spec.md:202`, DC-12). The case now also reads the source and the reason from the saved record, and the reason in the live and the replayed notice.
 
 ## Checks Run By This Review
 
@@ -75,16 +78,16 @@ Not findings, checked: "Stop this copy" in AFS-001, AFS-002 and DCP-001 is about
 | The whole `delegated-copy-model-change.e2e.test.ts`. The evidence had only filtered runs of DCM-729 to DCM-736, though older cases changed too | `a4c9ef4a8b` | 20 passed, 0 skipped |
 | `existing-run-model-config-probe.mjs`, once, 40 s limit | `a4c9ef4a8b` | Fail, see TR-001; its temporary page was removed |
 
-Nothing else was run again.
+Both are of round 1. In round 2 nothing was run again: the correction's own runs cover it, and `delegated-copy-model-change` changed in comments only.
 
 ## Follow-ups
 
-- Follow-ups this review added: None. Every finding is about a test of this ticket's behavior in a file its test plan already names.
+- Follow-ups this review added: None
 
 ## Latest Authoritative Result
 
-- Result: **Fail**, a small test-only correction
-- Changed durable test paths reviewed: the nine above
-- Unresolved finding IDs: TR-001, TR-002, TR-003 (Low)
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: no product defect was found, and the acceptance results of API-REV-003 stand. Only the corrected probes need to run; no live manager chat needs repeating. DEC-022 stays the founder's decision before any merge of the manager branch.
+- Result: **Pass**
+- Changed durable test paths reviewed: all in the table above
+- Unresolved finding IDs: none
+- Recommended Recipient: `/delivery_engineer`
+- Notes: the software source at `33757900d1` is unchanged since CRR-002. DEC-022 stays the founder's decision before any merge of the manager branch (`ae70cd6`). R07 was changed and not run, because it needs personal logins. The strict module graph check is due at integration.

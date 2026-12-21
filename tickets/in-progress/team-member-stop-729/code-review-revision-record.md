@@ -12,6 +12,7 @@
 | CRR-006 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review, round 6 / API-REV-002, H2 to H5 | Pass | Fail (Local Fix) | CR-016, CR-017, CR-018 |
 | CRR-007 | [code-review-report.md](code-review-report.md) | Implementation Review, round 7 / IR-005 | Fail (Local Fix) | Pass | CR-016, CR-017, CR-018 |
 | CRR-008 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | API/E2E Test-Code Review, round 1 / API-REV-003 | Pass (CRR-007, source) | Fail (Local Fix, API/E2E) | TR-001, TR-002, TR-003 |
+| CRR-009 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | API/E2E Test-Code Review, round 2 / API-REV-004 | Fail (Local Fix, API/E2E) | Pass | TR-001, TR-002, TR-003 |
 
 ## Revision Entries
 
@@ -241,7 +242,41 @@ CR-001…CR-015 stay resolved.
 
 None. CR-001…CR-018 stay resolved.
 
-- New or remaining finding IDs: TR-001, TR-002, TR-003 (Low)
+- New or remaining finding IDs:
+  - TR-001: `existing-run-model-config-probe.mjs` B waits for the old saved text; F leaves a member with its own setting out of a Team change without a confirmation; older locked-runtime steps in A, E and F. My run: 5 of 6 cases failed.
+  - TR-002: `switch-settings-cases.mjs:197` expects "Stop this copy" for a member of a Team copy too.
+  - TR-003 (Low): the focused script skips AFS-729; new cases and RSM-05 are not described correctly.
 - Material score or classification changes: none; test review has no scorecard
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: R07 is changed and not run, because it needs personal logins. TR-002 is established by reading only.
+
+### CRR-009 — The left-behind probes follow the approved rules
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: API/E2E Test-Code Review, round 2
+- Review scope: the correction `9bbbd0988b..0cd729246c`, nine paths
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), TR-001 to TR-003
+- Relevant solution revision IDs: SR-020
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-008, Fail
+- Current authoritative result: **Pass**
+- What changed in the review result and why: all three findings are resolved. One assertion was reversed along the way (no router reason on a Team member's card); the approved UI spec asks for it.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open | Resolved | API-REV-004 | Diff read; TR1b 6 of 6 without browser errors |
+| TR-002 | Open | Resolved | API-REV-004 | Diff read; TR2 (`copy`, `draft`), TR2b (`crew`) |
+| TR-003 | Open (Low) | Resolved | API-REV-004 | Script and headers read; TR3, TR3catalog |
+
+CR-001…CR-018 stay resolved.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: DEC-022 is open; the manager's default model is untested; R07 is not run.
