@@ -28,7 +28,7 @@ type Kind = keyof typeof settings;
 type Json = Record<string, any>;
 const selected = process.env.RUN_VAULT_TOOL_E2E;
 const kinds = Object.keys(settings) as Kind[];
-const rows = "{agentRuntimes { runtimeKind installed account { state } auth { setting choice keyLabel keyProblem { problem } } }}";
+const rows = "{agentRuntimes { runtimeKind installed accounts { state } auth { setting choice keyLabel keyProblem { problem } } }}";
 
 // Never log arbitrary provider text, URLs, credentials or application messages.
 function diagnosticTags(message: unknown) {

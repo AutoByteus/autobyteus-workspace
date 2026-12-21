@@ -161,7 +161,7 @@ const gql = async (node, query, variables = {}) => {
   if (!response.ok || body.errors?.length) throw new Error(`GraphQL failed: ${JSON.stringify(body.errors ?? body)}`);
   return body.data;
 };
-const apiRows = async node => Object.fromEntries((await gql(node, '{agentRuntimes{runtimeKind installed installedVersion updates{state latestVersion} account{state} runningAgentCount operation{kind state}}}'))
+const apiRows = async node => Object.fromEntries((await gql(node, '{agentRuntimes{runtimeKind installed installedVersion updates{state latestVersion} accounts{state} runningAgentCount operation{kind state}}}'))
   .agentRuntimes.map(row => [row.runtimeKind, row]));
 
 // ---------------------------------------------------------------- browser helpers

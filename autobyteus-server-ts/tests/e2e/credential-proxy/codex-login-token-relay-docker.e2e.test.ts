@@ -224,10 +224,10 @@ const runtimeStates = async (): Promise<Record<string, string>> => {
   await containerGql("mutation { checkAgentRuntimes }").catch(() => undefined);
   let states: Json[] = [];
   await until(async () => {
-    states = (await containerGql<{ agentRuntimes: Json[] }>("{ agentRuntimes { runtimeKind installed account { state } } }")).agentRuntimes;
-    return !states.some((r) => r.account?.state === "CHECKING");
+    states = (await containerGql<{ agentRuntimes: Json[] }>("{ agentRuntimes { runtimeKind installed accounts { state } } }")).agentRuntimes;
+    return !states.some((r) => r.accounts[0]?.state === "CHECKING");
   }, "runtime checks", 120_000);
-  return Object.fromEntries(states.map((r) => [r.runtimeKind, r.installed ? r.account?.state : "NOT_INSTALLED"]));
+  return Object.fromEntries(states.map((r) => [r.runtimeKind, r.installed ? r.accounts[0]?.state : "NOT_INSTALLED"]));
 };
 const modelsOf = async (runtimeKind: string, providerId?: string): Promise<string[]> => {
   if (providerId) {
