@@ -1,0 +1,22 @@
+API-03 · aedc8e0f0e Linux arm64 · API-01 isolation; verbose excerpt
+iso API-03 env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-2b/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs ORG_FOLLOWS_E2E_EVIDENCE_DIR=/tmp/api145-fSd2vlwK/API-03/receipts corepack pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+Mon Dec 21 02:57:44 UTC 2026
+ 02:57:44 up 4 days,  3:05,  0 user,  load average: 2.81, 2.60, 2.71
+Other test/build jobs (preflight):
+end preflight
+ ✓ tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts > An Org is a container whose units follow their definitions (built server, scripted AGY) > OF-01 (REQ-001, AC-001): the Org is a container; its direct agent and its Team are runs of their own, members Offline 9ms
+ ✓ tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts > An Org is a container whose units follow their definitions (built server, scripted AGY) > OF-02 (REQ-003, AC-003): the direct agent messages a Team member by its Org address; the message is in both units' logs 516ms
+ ✓ tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts > An Org is a container whose units follow their definitions (built server, scripted AGY) > OF-03 (REQ-002, AC-002): the Team's definition gains a member: the Team unit follows; the Org's tree shows it at its Org address 300ms
+ ✓ tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts > An Org is a container whose units follow their definitions (built server, scripted AGY) > OF-04 (REQ-004, AC-004): an Org rule to a Team member is left out while the member is gone, back when it returns; its sender is told both times 494ms
+ ✓ tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts > An Org is a container whose units follow their definitions (built server, scripted AGY) > OF-06 (design R-8, SR-014): a run a Team unit's member delegated reaches another unit's member by its Org address; related runs' message, no counterpart 685ms
+ ✓ tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts > An Org is a container whose units follow their definitions (built server, scripted AGY) > OF-05 (REQ-009, AC-008): the Org definition adds an agent (a new unit, Offline) and unmounts the Team (a former unit, refused by name) 225ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  22.37s (transform 10.13s, setup 181ms, import 13.59s, tests 7.59s, environment 0ms)
+exit 0
+Mon Dec 21 02:58:08 UTC 2026
+Selected fields from scripted fixture receipts:
+OF-02 accepted: True message ID equal in both logs: True
+OF-04 handoff counts before/removed/restored: 2 1 2
+OF-04 removed member accepted: False OF-05 unmounted team accepted: False
+OF-06 delegated copy send accepted: True
