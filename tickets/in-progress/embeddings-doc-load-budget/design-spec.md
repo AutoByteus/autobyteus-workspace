@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Requirements: requirements-doc.md, **Approved** SR-001 (UC-001, REQ-001, AC-001–002). Evidence: investigation-notes.md E1–E4. Design: SR-002, 2026-12-21 UTC, Solution Designer.
+- Requirements: requirements-doc.md, **Approved** SR-001 (UC-001, REQ-001, AC-001–002). Evidence: investigation-notes.md E1–E4. Design: SR-002, wording revised SR-003 (ARCH-REV-001 AR-001, AR-002), 2026-12-21 UTC, Solution Designer.
 
 ## Task Size And Architectural Risk (Mandatory)
 
@@ -23,10 +23,10 @@ with exactly:
 
 ```md
 - `tests/integration/projects/project-task-index-status-load.integration.test.ts`: the gated load check of one
-  Settings status poll at 20 Projects × 1,000 Tasks (`RUN_PROJECT_INDEX_STATUS_LOAD=1`), after QR-001. Outside a
-  container the first poll after a restart must take under 1 s. In a container (`runsInContainer()`) three restarts
-  each read the Projects list and then poll once, and the median poll may take up to the greater of 1.25 times the
-  median list read and that median plus 50 ms. On every host each later refresh must take under 300 ms.
+  Settings status poll at 20 Projects × 1,000 Tasks (`RUN_PROJECT_INDEX_STATUS_LOAD=1`). Outside a container the
+  first poll after a restart must take under 1 s. In a container (`runsInContainer()`) three restarts each read the
+  Projects list and then poll once, and the median poll may take up to the greater of 1.25 times the median list read
+  and that median plus 50 ms. On every host each later refresh must take under 300 ms.
 ```
 
 Nothing else in the file changes. The lines stay under the file's usual width, and the list style is unchanged.
@@ -53,7 +53,7 @@ Nothing else in the file changes. The lines stay under the file's usual width, a
 
 ## Design Walk (Mandatory)
 
-Each sentence of the new bullet is read against the merged test (E2):
+Each sentence of the new bullet is read against the merged test's timing checks (E2). The state check at `:139` (17 ready, 3 needing an update, on every host) is a fixture check, not a budget; the bullet does not restate it.
 
 | New text | Test |
 | --- | --- |

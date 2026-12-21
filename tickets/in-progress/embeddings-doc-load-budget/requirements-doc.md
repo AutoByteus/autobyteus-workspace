@@ -42,7 +42,7 @@
 
 | ID | Use cases | Requirement | Basis |
 | --- | --- | --- | --- |
-| REQ-001 | UC-001 | The bullet states every assertion of the merged suite: | E2 |
+| REQ-001 | UC-001 | The bullet states every timing check of the merged suite (not the fixture's state check at `:139`): | E2 |
 |  |  | its size (20 Projects × 1,000 Tasks) and gate; | |
 |  |  | outside a container, the first poll after a restart takes under 1 s; | |
 |  |  | in a container (`runsInContainer()`), three restarts each read the Projects list and then poll once, and the median poll takes at most the greater of 1.25 × the median list read and that median + 50 ms; | |
@@ -52,5 +52,5 @@
 
 | ID | Requirement | Check |
 | --- | --- | --- |
-| AC-001 | REQ-001 | Read the new bullet against the merged test (`FIRST_LOAD_BUDGET_MS`, `REFRESH_BUDGET_MS`, `CONTAINER_RESTARTS`, `CONTAINER_FIRST_LOAD_ALLOWANCE`, `CONTAINER_NOISE_FLOOR_MS`, and the assertions at `:139–145`). Every number and comparison matches: strict `<` for 1 s and 300 ms; `≤` for the container comparison. |
+| AC-001 | REQ-001 | Read the new bullet against the merged test (`FIRST_LOAD_BUDGET_MS`, `REFRESH_BUDGET_MS`, `CONTAINER_RESTARTS`, `CONTAINER_FIRST_LOAD_ALLOWANCE`, `CONTAINER_NOISE_FLOOR_MS`, and the timing assertions at `:140–145`). Every number and comparison matches: strict `<` for 1 s and 300 ms; `≤` for the container comparison. |
 | AC-002 | — | `git diff` touches only that bullet in `embeddings.md`, plus ticket records. |
