@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (SR-003)
-- Current solution revision ID: `SR-005` (SR-003 requirements with the Product UI integrated; SR-005 adds the several-Teams Save)
+- Current solution revision ID: `SR-008` (SR-003 requirements with the Product UI integrated; SR-005 adds the several-Teams Save; SR-007 the final Product package; SR-008 the left side stays as it is)
 - Package identifier: `team-member-stop-729`
 - Request / ticket: autobyteus-729, rewritten 2026-12-13: "Team members: stopping one member must not stop the others; and changing the team's settings applies to every member" (Part 1: the member stop; Part 2: the former autobyteus-777, screenshot 43.png)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
@@ -90,6 +90,7 @@ UC-002…UC-012 (Changed and New).
 - Orgs: an Org's own agents and the members of a Team inside an Org keep today's stop, which stops the Org (DEC-006).
 - Application teams (refused today, A-27).
 - Runs on another node.
+- **The left side of the desktop window** (founder, 2026-12-21: "I want the workspace separator still exist"): the menu, the runs / Workspaces list and the slider between them stay exactly as they are on personal. This ticket does not change them. The left side drawn in the Product references belongs to autobyteus-775 and is not part of this ticket.
 - The composer Stop (UC-001) and the Team status rule (UC-014): built, unchanged.
 - AGY's own stop semantics (546 Round C).
 - Workspace and tool-approval settings, which stay locked as today.
@@ -191,7 +192,7 @@ None.
   - The Team view: "Stop <Team>"; the Team's runtime, model and thinking open while it runs; "Changes here apply to every member (N members)."; members with status dots; the result previewed in blue on each member that will change.
   - The confirmation: desktop centred dialog, phone bottom sheet; content as REQ-011.
   - Saved texts: "Saved. <member> uses the new settings from its next message." and "Saved. Every member uses the new settings from its next message."
-- Explicitly illustrative content or permitted variation: names, models, counts, reasons, tree content and timings (the spec's Implementation Fidelity Boundary).
+- Explicitly illustrative content or permitted variation: names, models, counts, reasons, tree content and timings (the spec's Implementation Fidelity Boundary). **Also the whole left side of every desktop reference (the icon menu and the separate Workspaces panel): not normative, do not build it** (Out Of Scope). Only the Settings area, its dialog and the members' status dots are.
 - Reference-only mechanisms, not requirements:
   - the design world;
   - the seeds `autobyteus.prototype.teamStop` and `autobyteus.prototype.teamRace`;

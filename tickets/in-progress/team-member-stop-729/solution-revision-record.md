@@ -11,6 +11,7 @@
 | SR-005 | Mixed (Architecture Design revision + Requirements refinement + Product wording) | Architecture review ARCH-REV-001: Fail, AR-001 (High) … AR-007; Product wording e068727a | AR-001…AR-007 | Requirements Approved; design Ready for architecture review | Requirements Approved (SR-005); design Ready for architecture re-review | REQ-011 (several Teams), AC-026; DS-003 (fences), DS-005 steps 5–7, DS-007; `TeamMemberControl`; removal of `checkStoppedSelections` | All findings addressed; A-39 corrected; FU-729-08 |
 | SR-006 | Architecture Design revision | ARCH-REV-002: Fail, only AR-007 (Medium) open | AR-007 | design Ready for re-review (SR-005) | design Ready for re-review (SR-006) | Team editability contract; `team-run-history-service.ts` row; A-54 | `ownerOfRun` input dropped; the existing live-only wrapper keeps the application lock |
 | SR-007 | UI integration (Product round 2) | The founder asked for a real UI review before architecture review; the reviewer paused at his word | UIR-01…UIR-05 → Product DC-10…DC-13 | requirements and design citing design repo e068727a (VIS-001…020, DC-01…09) | both citing a2ce51a1 (VIS-001…023, DC-01…13); design Ready for architecture re-review (SR-007) | requirements supplements, AC-024, REQ-016 trace; design view rows (`settingSummary`, `RunSubjectHeader`, `RunMembersSection`/`RunMemberRow`, `RunSubjectCard`, `delegatedLaunchRows`, `ExistingRunSettings`, `MobileRunSettings`); inventory | View-level only; no server, contract or behaviour change |
+| SR-008 | Scope clarification | The founder, 2026-12-21: the workspace separator must stay; this ticket is about team members | — | the Product references' left side read as normative | the left side is out of scope and not normative | requirements Out Of Scope and UI section; design "Deliberately left alone" | No design or code change; no code of this ticket touched the left side |
 
 ## Revision Entries
 
@@ -176,3 +177,10 @@
 - Design: the view rows take DC-10…DC-13. No server, GraphQL, store contract or data flow change.
 - Classification stays `Large` / `High`. Route: `/architecture_reviewer` (resume the re-review of SR-006 plus this view-only delta).
 
+### SR-008: The left side of the window stays as it is (2026-12-21)
+
+- Trigger: the founder saw the preview without the separator and asked for it back: "I want the workspace separator still exist … this ticket is about team members."
+- Finding: the app still has the separator (personal 37759a4616, `AppLeftPanel.vue`), and this branch changes no left-side file. The preview and VIS-001…VIS-023 show autobyteus-775's design (menu column, separate runs panel, no slider), which was integrated in the design repository at 391bddc0 before this ticket's design started. 775 is not merged in the app.
+- Change: the left side is out of scope, and the left side of the references is not normative.
+- Open with the founder: whether 775 itself is dropped. It is not this ticket's to change.
+- No renewed architecture review: no design element changed. Classification stays `Large` / `High`.

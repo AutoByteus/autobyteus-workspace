@@ -111,6 +111,7 @@ The node applies the patches it receives (A-24, A-37).
   - Application Teams; runs on another node.
   - `TeamMemberRuntimeSwitch`'s behavior.
   - The composer Stop; AGY's process model; rule files.
+  - The desktop left side (`AppLeftPanel.vue`, `LeftSidebarStrip.vue`, `layouts/default.vue`, `useAppLeftPanelSectionResize`), with its slider: no file of it changes here. The Product references show autobyteus-775's left side; it is not normative for this ticket (SR-008, founder 2026-12-21).
 - Follow-ups: FU-729-05 (Orgs); FU-729-01…03 unchanged; FU-729-04 is absorbed into REQ-007.
 
 ## Terminology
