@@ -23,3 +23,9 @@ I checked the diff, implementation handoff, API Cases and Acceptance-Criteria Pr
 ## Release decision
 
 Solution Designer clarified the API handoff caution on 2026-12-21 before pushing: no newer no-push instruction. Push verified merge and records to origin/personal per RELEASE.md, not the ticket branch. No release notes, packaging, version, tag, publication, deployment, rollout or data migration.
+
+## Repository finalization
+
+Archived under tickets/done/architecture-scan-bounds on codex/architecture-scan-bounds as 4d3593859d. Ticket secret scan passed. Re-fetched unchanged target, merged --no-ff on finalize/architecture-scan-bounds as 756257b430f0998d63a1935942b70e8e94cdb51b. Confirmed second parent 4d3593859d, first parent 2e9eb4e7d2 and tree identical to ticket before gates. Only records changed since handoff; proposal and follow-ups match e9b9bdb87b by blob. Repeated strict pnpm check:module-cycles on 756257b430 against origin/personal (target/base 2e9eb4e7d2), unchanged 76/220/254, zero new pairs and no findings. Licensing, hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified remote SHA. User's personal checkout fast-forwarded from 2e9eb4e7d2 to 756257b430. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 756257b430 restores the prior bounds, unused declarations and corresponding diagnostic baseline. No production or external rollback.
