@@ -12,6 +12,7 @@
 | SR-006 | Architecture Design revision | ARCH-REV-002: Fail, only AR-007 (Medium) open | AR-007 | design Ready for re-review (SR-005) | design Ready for re-review (SR-006) | Team editability contract; `team-run-history-service.ts` row; A-54 | `ownerOfRun` input dropped; the existing live-only wrapper keeps the application lock |
 | SR-007 | UI integration (Product round 2) | The founder asked for a real UI review before architecture review; the reviewer paused at his word | UIR-01…UIR-05 → Product DC-10…DC-13 | requirements and design citing design repo e068727a (VIS-001…020, DC-01…09) | both citing a2ce51a1 (VIS-001…023, DC-01…13); design Ready for architecture re-review (SR-007) | requirements supplements, AC-024, REQ-016 trace; design view rows (`settingSummary`, `RunSubjectHeader`, `RunMembersSection`/`RunMemberRow`, `RunSubjectCard`, `delegatedLaunchRows`, `ExistingRunSettings`, `MobileRunSettings`); inventory | View-level only; no server, contract or behaviour change |
 | SR-008 | Scope clarification | The founder, 2026-12-21: the workspace separator must stay; this ticket is about team members | — | the Product references' left side read as normative | the left side is out of scope and not normative | requirements Out Of Scope and UI section; design "Deliberately left alone" | No design or code change; no code of this ticket touched the left side |
+| SR-009 | Requirements addition (proposed) | The founder, 2026-12-21: "we should design the tools as well" | — | no agent tool for an existing Team's settings | proposal Ready for Approval | `agent-tools-proposal.md` | Approved baseline and design unchanged until he approves; then design and architecture review for the tools |
 
 ## Revision Entries
 
@@ -184,3 +185,10 @@
 - Change: the left side is out of scope, and the left side of the references is not normative.
 - Open with the founder: whether 775 itself is dropped. It is not this ticket's to change.
 - No renewed architecture review: no design element changed. Classification stays `Large` / `High`.
+
+### SR-009: Agent tools for a delegated Team's settings, proposed (2026-12-21)
+
+- Trigger: the founder and the PM's messages about #498: the task manager must be able to check and change each member's runtime, model and effort on an already delegated Team.
+- Proposal: `agent-tools-proposal.md`, two opt-in tools, `get_team_run_settings` and `update_team_run_settings`. The change tool stops only the members it changes and saves in one step.
+- Approval: waiting for the founder. Architecture design of the tools starts after it.
+- Also: Product round 3 restored the left side (design branch `design/team-member-stop-729`, 03362075; not merged). Checked VIS-007, VIS-009 and that the preview answers; the founder looks before it is approved.

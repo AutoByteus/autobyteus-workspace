@@ -3,6 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (SR-003)
+- Proposed addition, `Ready for Approval` by the founder and not part of the approved baseline yet: agent tools to read and change a delegated Team's settings, `agent-tools-proposal.md` (UC-015…UC-017, REQ-017…REQ-021, AC-027…AC-034, DEC-011…DEC-016; SR-009)
 - Current solution revision ID: `SR-008` (SR-003 requirements with the Product UI integrated; SR-005 adds the several-Teams Save; SR-007 the final Product package; SR-008 the left side stays as it is)
 - Package identifier: `team-member-stop-729`
 - Request / ticket: autobyteus-729, rewritten 2026-12-13: "Team members: stopping one member must not stop the others; and changing the team's settings applies to every member" (Part 1: the member stop; Part 2: the former autobyteus-777, screenshot 43.png)
