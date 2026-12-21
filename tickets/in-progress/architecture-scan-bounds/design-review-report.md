@@ -5,7 +5,7 @@
 - Upstream Requirements Doc: `tickets/in-progress/architecture-scan-bounds/requirements-doc.md` (SR-001, Approved)
 - Upstream Investigation Notes: `tickets/in-progress/architecture-scan-bounds/investigation-notes.md` (E1–E10)
 - Upstream Solution Revision Record: `tickets/in-progress/architecture-scan-bounds/solution-revision-record.md`
-- Reviewed Design Spec: `tickets/in-progress/architecture-scan-bounds/design-spec.md` (SR-003, records commit `06c0b5c700`; SR-002 reviewed in round 1)
+- Reviewed Design Spec: `tickets/in-progress/architecture-scan-bounds/design-spec.md` (SR-004, records commit `26a3b2d4eb`; SR-002 in round 1, SR-003 in round 2)
 - Supplemental Task Artifacts Reviewed:
   - `solution-handoff.md`;
   - `follow-ups.md` (FU-001, FU-002);
@@ -14,13 +14,13 @@
 - My evidence, added to `evidence/`:
   - `AR-01-dead-declarations.diff`: the removal behind AR-001, on top of SD-00;
   - `AR-02-files-read-per-case.txt`: the files each architecture case reads.
-- Relevant Solution Revision IDs: SR-001, SR-002, SR-003
+- Relevant Solution Revision IDs: SR-001, SR-002, SR-003, SR-004
 - Architecture Review Revision Record: `tickets/in-progress/architecture-scan-bounds/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: the Design Impact revision SR-003, for ARCH-REV-001 AR-001–AR-003. Small/Low.
-- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail 9.63)
-- Latest Authoritative Round: 2
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: the Design Impact revision SR-004, for the Implementation Engineer's IR-001 DI-001 (`evidence/IMP-04-typecheck.excerpt.log`): the server typecheck gate fails on a lower count until `typecheck-baseline.json` is shrunk. Small/Low. Implementation's tests commit `6f0988be1b` waits on this.
+- Prior Review Round Reviewed: 2 (ARCH-REV-002, Pass 10)
+- Latest Authoritative Round: 3
 - Current-State Evidence Basis:
   - base `origin/personal` `2e9eb4e7d2`;
   - my own runs in a throwaway worktree (removed afterwards) on this container host (10 CPUs, load average about 2.6), one heavy job at a time. I applied SD-00 with `git apply`, then the helper text of design step 1;
@@ -31,7 +31,7 @@
 - Task size: `Small`. 10 test files, 44 + / 35 − (SD-00).
 - Architectural risk: `Low`. Tests only: one new constant and no production change.
 - Independent Architecture Review required by the classification: `No` by size and risk, `Yes` by the standing rule. This is not a routing inconsistency.
-- Classification evidence or correction required: none. With SR-003 the change is 10 files, 44 + / 423 −, still Small/Low.
+- Classification evidence or correction required: none. With SR-004 the change is 10 test files (44 + / 423 −) plus 2 lines dropped from `typecheck-baseline.json`, still Small/Low.
 
 ## Use Cases And Behavior Basis
 
@@ -93,7 +93,7 @@ The other 21 have no bound. Round 2: the Current-State Read now says so (AR-003 
 
 | Spine ID | Readable | Narrative | Facade vs Owner | Naming | One Owner Per Node | Off-Spine Off Main | Secondary Attached | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UC-001: vitest runs a whole-tree case → `withTimeout(body, WHOLE_TREE_SCAN_TIMEOUT_MS)` → the synchronous scan returns → under 60 s it passes or fails on its assertions; over 60 s it fails as timed out | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
+| UC-001: vitest runs a whole-tree case → `withTimeout(body, WHOLE_TREE_SCAN_TIMEOUT_MS)` → the synchronous scan returns → under 60 s it passes or fails on its assertions; over 60 s it fails as timed out. A case that never returns is not interrupted at any bound (E13) | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
 | UC-002: a new whole-tree case → imports `WHOLE_TREE_SCAN_TIMEOUT_MS` from `tests/helpers/whole-tree-scan-timeout.ts` → passes it as the third argument of `it()` | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
 
 ## Boundary Encapsulation Verdict
@@ -152,6 +152,14 @@ The other 21 have no bound. Round 2: the Current-State Read now says so (AR-003 
 
 `Pass` (round 2). In round 1 this failed (AR-001, AR-002); the record of that round follows.
 
+- **Round 3 (SR-004): the typecheck baseline.**
+  - The server gate (`pnpm -C S typecheck` = `node ./scripts/typecheck.mjs` with `pnpm prepare:source` first; `scripts/typecheck-gate/run-typecheck-gate.mjs:121–139`) fails when a test file's count goes down, until `--update-baseline` shrinks the file; the update refuses growth (TESTING.md:42).
+  - **My miss in rounds 1–2.** I checked with raw `tsc` and compared error sets, not with the project's gate, so I did not see that the removal needs the baseline shrink. Implementation's DI-001 caught it.
+  - On `26a3b2d4eb` (tests as in implementation's `6f0988be1b`: 10 files, 44 + / 423 −, the same as my round-2 build), with a frozen install in a fresh worktree:
+    - `pnpm typecheck` exits 1: APC 0 (baseline 4), AFB 0 (baseline 1), 840 in 272 against 845 in 274;
+    - `pnpm typecheck:update-baseline` exits 0, and its diff drops exactly the two lines `typecheck-baseline.json:24–25` (APC 4, AFB 1), nothing else;
+    - `pnpm typecheck` then exits 0: PASS, 840 in 272 against 840 in 272.
+  - A baseline that only shrinks is a build input that needs only the typecheck gate on a fresh clone (TESTING.md:354–356); the design makes that AC-006. I ran the server half above. The web typecheck reads none of these files and is implementation's AC-006 run.
 - **Round 2 (SR-003).** Design step 3 and REQ-005 remove the 30 declarations by name, with `evidence/AR-01-dead-declarations.diff`, and step 2 removes the AFB :1735 comment. I applied SD-00, the helper text, the comment removal and AR-01, then removed the one double blank line in AFB (APC had none, as the design says). Result: 10 files, 44 + / 423 −.
   - `tsc --noUnusedLocals --noUnusedParameters`: nothing in the 10 files.
   - The only added lines are the 27 bounds, the 9 imports and the helper.
@@ -215,11 +223,20 @@ None.
 
 ## Review Decision
 
-`Pass` (round 2).
+`Pass` (round 3).
 
 ## Findings
 
-None open. Round 2: AR-001, AR-002 and AR-003 are resolved by SR-003 and verified on my build. The round-1 text follows for the record.
+Round 3: implementation's DI-001 is resolved by SR-004 and verified. AR-001 to AR-003 stay resolved (round 2). One new Low:
+
+### AR-004 · Low · recording · Use Cases And Behavior Basis
+
+- **Problem.** SR-004 corrects the hang claim in the design (E13), but two earlier statements still make it:
+  - `investigation-notes.md` E7, line 42: "still ends a real hang within a minute";
+  - `solution-handoff.md` line 30: "A real hang now fails after 60 s, not 5 s".
+- **Required action.** Reword both as in the design: a slow scan that finishes fails after 60 s, and a case that never returns is not interrupted at any bound. This does not change the implementation.
+
+The round-1 text follows for the record.
 
 ### AR-001 · Medium · Design Impact · Removal And Legacy
 
@@ -248,7 +265,7 @@ None open. Round 2: AR-001, AR-002 and AR-003 are resolved by SR-003 and verifie
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 10 | — |
+| 1 | Use Cases And Behavior Basis | 9.5 | AR-004 (Low, recording) |
 | 2 | Data Contract And Persisted Data | N/A | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | N/A | — |
@@ -260,7 +277,7 @@ None open. Round 2: AR-001, AR-002 and AR-003 are resolved by SR-003 and verifie
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: **10 / 10** (8 applicable categories). Round 1 was 9.63, lowest 8.
+Overall: **9.94 / 10** (8 applicable categories); lowest 9.5. Round 1 was 9.63 (lowest 8); round 2 was 10.
 
 ## Classification
 
@@ -272,16 +289,17 @@ N/A (Pass). Round 1 was `Design Impact`.
 
 ## Residual Risks
 
-- **A real hang now fails after 60 s, not 5 s.** This is accepted in the design and does not slow a passing run.
+- **A slow scan that finishes after 60 s fails; before, it failed after 5 s.** A case that never returns is not interrupted at any bound (E13). Accepted in the design.
 - **One host.** The 60 s margin (more than 3 times the worst 18 s) holds unless a machine is much slower.
 - **Base failures, recorded only:** NAS-80, plus the seven migration-order tests in the full run (Mac autobyteus-827).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 2)
+- Review Decision: `Pass` (round 3)
 - Material-Premise Gate: `Pass`
-- Score: 10 / 10 (8 applicable categories)
+- Score: 9.94 / 10 (8 applicable categories); lowest 9.5 (AR-004, Low)
 - Notes:
+  - Round 3: SR-004 resolves implementation's DI-001. On `26a3b2d4eb`, the gate fails before the shrink, `typecheck:update-baseline` drops exactly APC 4 and AFB 1, and the gate then passes (840 in 272). AR-004 (Low): two stale hang statements in the investigation and handoff. My rounds 1–2 checked with raw `tsc` instead of the project's gate.
   - Round 2: SR-003 resolves AR-001–AR-003. On the final change, the typecheck is 0 and 840 in 272 (exactly the 5 expected errors go), the unused-name check is clean, AC-001 is exact, and AC-002 passes.
   - The bound itself is sound. My probe confirms the 27 cases, AC-001 and AC-002 hold on the change, and the typecheck is at its baseline.
   - The fail is the whole-file check: APC and AFB keep 30 uncalled declarations (386 lines), which the design should remove.
