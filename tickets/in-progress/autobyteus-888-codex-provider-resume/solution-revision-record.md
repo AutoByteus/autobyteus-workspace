@@ -18,4 +18,5 @@
 - Contract: D1 (a run's account), D2 (the choice at the update).
 - Classification: `Medium`, `High` (new persisted data, a migration, billing).
 - Intended behavior changed: `No`.
-- Next: independent architecture review, once the founder has confirmed the team's runtime and model.
+- Go-ahead: the founder, 2026-12-21, "Now you can work on it", in answer to the question about Claude Opus with high reasoning on his sign-in.
+- Next: independent architecture review (`/architecture_reviewer`).

@@ -116,7 +116,7 @@ None.
 - Specification: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`, commit `150d759c1ed7f609947eb73ac738a7a1c94a0bbc` on `personal`
 - Reference: `components/settings/agent-runtimes/{AgentRuntimeRow,AgentRuntimeAccountChange,AgentRuntimesManager}.vue` and `localization/messages/{en,zh-CN}/agentRuntimesSettings.ts` of that repository. Take only what the 888 spec describes: these files also hold unshipped parts of autobyteus-498.
 - Normative screenshots: `visual-references/` VIS-001 to VIS-022 (key names and versions in them are examples)
-- User confirmation: founder's review 2026-12-21 ("This is nice, much better now", then three wording and layout corrections, all applied)
+- User confirmation: founder's review 2026-12-21 ("This is nice, much better now", then three wording and layout corrections, all applied; "Now the UI, I will [ap]prove the UI. Now you can work on it.", 2026-12-21)
 
 ## Quality And Non-Functional Requirements
 
