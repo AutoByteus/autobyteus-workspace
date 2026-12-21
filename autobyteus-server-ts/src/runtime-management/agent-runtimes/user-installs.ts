@@ -55,11 +55,7 @@ export class UserInstalls implements AgentRuntimeInstaller {
     return null;
   }
 
-  startUsePrevious(): never {
-    throw new Error("User installs keep no previous version.");
-  }
-
-  copiesOf(): null {
+  skippedVersionOf(): null {
     return null;
   }
 

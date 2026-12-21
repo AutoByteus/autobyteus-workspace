@@ -9,7 +9,7 @@ export type RuntimeInstallOutcome =
   | Readonly<{ result: "installed"; version: string }>
   | Readonly<{ result: "failed"; error: string }>;
 
-/** One running update, install or return to the previous version. `finished` never rejects. */
+/** One running update, install or channel switch. `finished` never rejects. */
 export type RuntimeInstallOperation = Readonly<{
   /** Its label: "codex update" (user installs) or "install codex 0.178.0" (node installs). */
   command: string;
@@ -18,9 +18,6 @@ export type RuntimeInstallOperation = Readonly<{
   cancel(): void;
   finished: Promise<RuntimeInstallOutcome>;
 }>;
-
-/** The node's kept copies of one agent runtime besides the active one. */
-export type RuntimeCopies = Readonly<{ previousVersion: string | null; skipped: RuntimeSkippedVersion | null }>;
 
 /**
  * Where a node's agent runtimes come from and how they change: the user's own installs (the vendors' commands) or
@@ -36,10 +33,8 @@ export interface AgentRuntimeInstaller {
   ): RuntimeInstallOperation;
   /** Null on user installs, or when installs are not allowed now. */
   startInstall(strategy: AgentRuntimeStrategy): RuntimeInstallOperation | null;
-  /** Called only when `copiesOf(kind).previousVersion` is not null. */
-  startUsePrevious(strategy: AgentRuntimeStrategy): RuntimeInstallOperation;
-  /** Null on user installs. */
-  copiesOf(runtimeKind: AgentRuntimeKind): RuntimeCopies | null;
+  /** A version that failed its start check on this node. Null on user installs. */
+  skippedVersionOf(runtimeKind: AgentRuntimeKind): RuntimeSkippedVersion | null;
   /** Told the kind whose active copy changed outside a row operation; user installs never call it. */
   setCopiesChangedListener(listener: ((runtimeKind: AgentRuntimeKind) => void) | null): void;
 }

@@ -8,8 +8,8 @@ import { FakeNodeInstaller } from "../runtime-management/agent-runtimes/fake-nod
 
 /**
  * autobyteus-344 DS-005 (AR-001, C-11): what the notification of an agent runtime says after the node rolled back a
- * version that did not start, at the next check and the next pass, until a newer version replaces it; and after the
- * owner went back to the previous version. Real `UpdatePass`, `UpdateNotificationService`, `runtimeUpdateSource` and
+ * version that did not start, at the next check and the next pass, until a newer version replaces it. Real
+ * `UpdatePass`, `UpdateNotificationService`, `runtimeUpdateSource` and
  * `AgentRuntimeStatusService`; the node installs are a fake installer whose operations settle when the test says so.
  */
 const MINUTE = 60_000;
@@ -57,7 +57,7 @@ const harness = () => {
     await notifications.reconcile();
   };
   const later = (minutes: number) => { offsetMs += minutes * MINUTE; };
-  return { installer, status, notifications, claude, runPass, later, get records() { return records; } };
+  return { installer, status, notifications, claude, runPass, later };
 };
 
 afterEach(() => { vi.restoreAllMocks(); });
@@ -73,7 +73,7 @@ describe("Agent-runtime notifications after a node rollback (autobyteus-344 DS-0
     // The automatic update installs 2.1.350, which does not start: the installer rolls back and skips it.
     await h.runPass(() => {
       expect(h.installer.started.at(-1)).toMatchObject({ what: "update", kind: CLAUDE, args: ["/bin/claude_agent_sdk", "1.0.0", "2.1.350"] });
-      h.installer.copies.set(CLAUDE, { previousVersion: null, skipped: { version: "2.1.350", reason: "failedCheck" } });
+      h.installer.skipped.set(CLAUDE, { version: "2.1.350" });
       h.installer.started.at(-1)!.settle({ result: "failed", error: FAILURE });
     });
     const failed = await h.claude();
@@ -85,7 +85,7 @@ describe("Agent-runtime notifications after a node rollback (autobyteus-344 DS-0
     // (VERSION_SKIPPED), records nothing and installs nothing: the failure stays as it was.
     h.later(INTERVAL_MINUTES + 1);
     await h.runPass();
-    expect(h.status.row(CLAUDE)).toMatchObject({ latestVersion: "2.1.350", skippedVersion: { version: "2.1.350", reason: "failedCheck" } });
+    expect(h.status.row(CLAUDE)).toMatchObject({ latestVersion: "2.1.350", skippedVersion: { version: "2.1.350" } });
     expect(h.installer.started).toHaveLength(1);
     expect(await h.claude()).toEqual(failed);
 
@@ -95,32 +95,9 @@ describe("Agent-runtime notifications after a node rollback (autobyteus-344 DS-0
     await h.runPass(() => {
       expect(h.installer.started.at(-1)).toMatchObject({ what: "update", kind: CLAUDE, args: ["/bin/claude_agent_sdk", "1.0.0", "2.1.351"] });
       vi.mocked(h.status.strategies[1]!.readVersion).mockResolvedValue("2.1.351");
-      h.installer.copies.set(CLAUDE, { previousVersion: "1.0.0", skipped: null });
+      h.installer.skipped.delete(CLAUDE);
       h.installer.started.at(-1)!.settle({ result: "installed", version: "2.1.351" });
     });
     expect(await h.claude()).toMatchObject({ latestRevision: "2.1.351", state: "HANDLED", handledRevision: "2.1.351", outcome: "AUTO_UPDATED" });
-  });
-
-  it("after Use previous version, no notice comes back for the version the owner left, and nothing reinstalls it", async () => {
-    const h = harness();
-    vi.mocked(h.status.strategies[1]!.readVersion).mockResolvedValue("2.1.350");
-    h.installer.copies.set(CLAUDE, { previousVersion: "1.0.0", skipped: null });
-    await h.status.service.checkAll();
-    await settle();
-    await h.notifications.reconcile();
-    expect(await h.claude()).toBeUndefined();
-
-    h.status.service.startUsePrevious(CLAUDE);
-    vi.mocked(h.status.strategies[1]!.readVersion).mockResolvedValue("1.0.0");
-    h.installer.copies.set(CLAUDE, { previousVersion: "2.1.350", skipped: { version: "2.1.350", reason: "wentBack" } });
-    h.installer.started.at(-1)!.settle({ result: "installed", version: "1.0.0" });
-    await settle(); await settle();
-    expect(h.status.row(CLAUDE)).toMatchObject({ installedVersion: "1.0.0", latestVersion: "2.1.350" });
-
-    // At the next check and pass: the source reports the installed version as the newest, so no "2.1.350 available".
-    h.later(INTERVAL_MINUTES + 1);
-    await h.runPass();
-    expect(await h.claude()).toBeUndefined();
-    expect(h.installer.started.map((entry) => entry.what)).toEqual(["usePrevious"]);
   });
 });

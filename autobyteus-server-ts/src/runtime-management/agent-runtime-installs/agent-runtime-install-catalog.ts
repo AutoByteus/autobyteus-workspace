@@ -35,7 +35,6 @@ export type AgentRuntimeInstallEntry = Readonly<{
   runtimeKind: AgentRuntimeKind;
   source: RuntimeInstallSource;
   entry: string;
-  earlierEntry?: string;
   runner: "node" | "native";
   /** The vendor's switch that turns its own self-update off, exported by the shim. */
   selfUpdateSwitch: Readonly<{ name: string; value: string }> | null;
@@ -88,7 +87,6 @@ export const AGENT_RUNTIME_INSTALL_CATALOG: readonly AgentRuntimeInstallEntry[] 
       }),
     },
     entry: "grok",
-    earlierEntry: "node_modules/@xai-official/grok/bin/grok-native",
     runner: "native",
     selfUpdateSwitch: { name: "GROK_DISABLE_AUTOUPDATER", value: "1" },
     nodeEngine: null,

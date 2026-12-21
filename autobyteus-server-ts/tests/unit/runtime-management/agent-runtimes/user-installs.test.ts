@@ -51,14 +51,13 @@ describe("UserInstalls", () => {
     expect(await failed.finished).toEqual({ result: "failed", error: "claude update exited with code 1." });
   });
 
-  it("a cancel ends the vendor process; it never installs, keeps or skips a version", async () => {
+  it("a cancel ends the vendor process; it never installs or skips a version", async () => {
     const h = harness();
     const operation = h.installs.startUpdate(h.claude, "/opt/bin/claude", "2.1.302");
     operation.cancel();
     expect(h.processes[0]!.cancelled).toBe(true);
     expect((await operation.finished).result).toBe("failed");
     expect(h.installs.startInstall()).toBeNull();
-    expect(h.installs.copiesOf()).toBeNull();
-    expect(() => h.installs.startUsePrevious()).toThrow("User installs keep no previous version.");
+    expect(h.installs.skippedVersionOf()).toBeNull();
   });
 });
