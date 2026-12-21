@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | API-REV-001 → latest base | N/A | Blocked: Design Impact | [Delivery report](release-deployment-report.md), [integration log](evidence/DR-001-integration.log) |
 | DR-002 | API-REV-002 after SR-005/006 | Blocked | Verified | Delivery report, docs sync and handoff summary |
+| DR-003 | Verified archive | Verified | Merged and pushed | Delivery report and revision record |
 
 ## DR-001 — Runtime auth lookup now requires a vault
 
@@ -17,3 +18,7 @@
 - Prior DR-001 blocked. IR-002 added only the approved runtime setup and teardown on the integrated branch. ARCH-REV-003, CRR-002 and API-REV-002 passed. Re-fetch: personal still 37759a4616.
 - Verified AC-001–006 at 97.5% from the evidence in [delivery report](release-deployment-report.md). The runtime suite now passes 3/3 five times; API-07 observed an empty, ready vault and restored DB. Other integrated results stand. No accepted gaps.
 - [Docs sync](docs-sync-report.md) no impact; [handoff](handoff-summary.md) current. Proceed to archive and finalization without release. Terminal return not yet eligible pending merge, checkout and safe cleanup.
+
+## DR-003 — Verified merge on personal
+
+DR-002 verified; archive 41a74fd5a1, merge c5e075527f. Final gates passed. Remote and user checkout confirmed at the merge. Docs and summary unchanged. No release. After the records push, checkout refresh and safe cleanup, send the authoritative terminal receipt and follow-ups to Solution Designer.

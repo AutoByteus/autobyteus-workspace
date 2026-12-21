@@ -61,3 +61,11 @@ API-06-R2 strict against 37759a4616 on e058677435: 76/220/254, zero new pairs or
 [Docs sync](docs-sync-report.md): no impact. [Handoff](handoff-summary.md) updated. Archive preparation only strips excess blank EOF lines/trailing whitespace from SD evidence. Applied normalized SD-10/15 against original suites and SD-19 against 4414cd4cd7 in scratch; all nine patch result hashes matched the recorded index prefixes. Original evidence retained at 92436b813a.
 
 RELEASE.md at a8485b2853 applies without deviation. No release per solution handoff; no version, tag, publication, release notes, pipeline, deployment, migration or persisted-data work. Finalize by --no-ff on origin/personal only, no ticket branch push. If rollback is needed for a regression, revert the target merge with git revert -m 1 via the normal review path.
+
+## DR-003 · Repository finalization
+
+Archived in tickets/done/update-notifications-image-host on codex/update-notifications-image-host at 41a74fd5a102758fbdeef4bfa5a56ab3425629e7. Artifact hygiene including portable paths, diff check and secret gate passed. No SDK output staged. Fetched unchanged personal and merged --no-ff in finalize/update-notifications-image-host at **c5e075527f11d41753605724fed96541fd11d7e1**. Confirmed first parent 37759a4616, second 41a74fd5a1 and identical tree to ticket before gates.
+
+On c5e075527f: pnpm check:module-cycles (integrated strict target/base origin/personal 37759a4616) 76/220/254, zero new pairs, no findings; python3 scripts/check_licensing.py, python3 scripts/check_repository_artifact_hygiene.py, pnpm check:test-catalog (3,665 files), scripts/check_secrets.sh origin/personal..HEAD (24 commits) passed. Re-fetched unchanged target, pushed HEAD:personal only and confirmed remote SHA. User checkout /home/autobyteus/workspace/autobyteus-workspace fast-forwarded from 61c1561f6d to c5e075527f on personal. Existing untracked directories retained. No release or deployment. For rollback use git revert -m 1 c5e075527f via review; no external state.
+
+The final records-only push, subsequent checkout SHA and actual cleanup are reported in the terminal receipt after they complete. Only remove the integrated ticket worktree and its two local branches. No ticket branch was published.
