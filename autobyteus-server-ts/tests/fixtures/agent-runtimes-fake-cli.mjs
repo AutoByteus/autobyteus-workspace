@@ -102,7 +102,9 @@ const codexAppServer = () => {
         const account = state(accountFile, "signedOut");
         if (account === "error") { send({ id: message.id, error: { code: -32603, message: "account service unavailable" } }); return; }
         result = account === "signedIn"
-          ? { account: { type: "chatgpt", email: email(), planType: "plus" }, requiresOpenaiAuth: true, workspaceRouting: null }
+          ? { account: { type: "chatgpt", ...(state("codex-workspaces", "") === "pair"
+            ? { email: secret("codex-pair@example.invalid"), workspaceName: addedId ? "Studio" : "Personal" }
+            : { email: email() }), planType: "plus" }, requiresOpenaiAuth: true, workspaceRouting: null }
           : { account: null, requiresOpenaiAuth: account !== "notRequired", workspaceRouting: null };
         break;
       }
