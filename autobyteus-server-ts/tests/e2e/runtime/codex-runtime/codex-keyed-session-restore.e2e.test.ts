@@ -54,7 +54,7 @@ it.runIf(mode === "loopback" || mode === "sign-in")("continues a keyed Codex con
   try {
     await live.setUp();
     const { runId, dir } = await live.createRun("codex_app_server", model, "orchard", { reasoning_effort: "medium" }, false);
-    const seed = await live.talk(runId, "Remember the codeword PLUM. Reply only OK. No tools.", "on key");
+    const seed = await live.talk(runId, "Remember the codeword PLUM. Reply only OK.", "on key");
     expect(seed.text).toContain("OK");
     const old = (await live.metadata(dir())).platformAgentRunId;
     expect(old).toBeTruthy();
@@ -80,7 +80,7 @@ it.runIf(mode === "loopback" || mode === "sign-in")("continues a keyed Codex con
       expect(/logged in using chatgpt/i.test(status), "requires a ChatGPT login, not an API key").toBe(true);
     }
     await live.launch();
-    const answer = await live.talk(runId, "Reply only with the earlier codeword. No tools.", "after restart");
+    const answer = await live.talk(runId, "Read only this run’s previous work journal from the hand-over notice with cat. Reply only with the earlier codeword.", "after restart");
     const fresh = await live.metadata(dir());
     expect(fresh.platformAgentRunId).toBeTruthy();
     expect(fresh.platformAgentRunId).not.toBe(old);
