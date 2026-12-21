@@ -1,0 +1,12 @@
+IMP-36 Mon Dec 21 05:15:09 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 d5ea0fe881
+node autobyteus-web/scripts/typecheck.mjs
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-36
+
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 51.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0
