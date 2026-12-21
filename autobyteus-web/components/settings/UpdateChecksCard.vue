@@ -1,7 +1,7 @@
 <template>
   <!-- The node's update checks: the background-check switch with an honest list of what goes over the network, how often
        each kind is checked, and the automatic-update switches, the full home of the same settings the Notification Center
-       offers at each category. The runtime parts show only in the own window of the desktop's embedded node. -->
+       offers at each category. The runtime parts show in the embedded node’s own window and in every window of a node that checks its runtimes. -->
   <section class="rounded-3xl border border-slate-200 bg-white px-6 py-5 shadow-sm" data-testid="update-checks-card">
     <div class="mb-4 min-w-0">
       <h3 class="text-2xl font-semibold leading-tight text-gray-900">{{ $t('settings.notifications.setting.title') }}</h3>

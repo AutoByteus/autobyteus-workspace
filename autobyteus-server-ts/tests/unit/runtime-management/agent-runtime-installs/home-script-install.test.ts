@@ -39,7 +39,7 @@ describe("Grok installer", () => {
     expect(fs.existsSync(stagingDir + ".install.sh")).toBe(false);
   });
 
-  it.each(["exit 1", "exit 0", 'mkdir -p "$GROK_BIN_DIR"; ln -s /bin/sh "$GROK_BIN_DIR/agent-host"'])(
+  it.each(["exit 1", "exit 0", 'mkdir -p "$GROK_BIN_DIR"; touch "$HOME/../other"; ln -s "$HOME/../other" "$GROK_BIN_DIR/agent-host"'])(
     "rejects a failed, missing or external program: %s", async (script) => {
       expect(await run(script).install.finished).toMatchObject({ ok: false });
       expect(fs.existsSync(path.join(stagingDir, "grok"))).toBe(false);

@@ -4,7 +4,7 @@ import { extractRuntimeVersion } from "../agent-runtimes/runtime-version.js";
 import { antigravityManifestUrl } from "../agent-runtimes/strategies/antigravity-agent-runtime-strategy.js";
 import type { AgentRuntimeInstallEntry } from "./agent-runtime-install-catalog.js";
 
-type VersionSource = Readonly<{
+export type VersionSource = Readonly<{
   fetchText: (url: string) => Promise<string>;
   agyManifestUrl?: string | null;
 }>;

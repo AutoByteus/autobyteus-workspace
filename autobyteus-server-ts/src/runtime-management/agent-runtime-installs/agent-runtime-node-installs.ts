@@ -7,7 +7,7 @@ import type { AgentRuntimeKind, NewestVersionReading, RuntimeNewerChannel } from
 import { runRuntimeCommand, SHORT_COMMAND_TIMEOUT_MS } from "../agent-runtimes/runtime-command-runner.js";
 import { fetchRuntimeSource } from "../agent-runtimes/runtime-source-fetch.js";
 import { compareRuntimeVersions, extractRuntimeVersion } from "../agent-runtimes/runtime-version.js";
-import { readNewest } from "./runtime-newest-version.js";
+import { readNewest, type VersionSource } from "./runtime-newest-version.js";
 import {
   AGENT_RUNTIME_INSTALL_CATALOG, installEntryOfCommand, installEntryOfKind, NODE_INSTALL_COMMANDS,
   type AgentRuntimeInstallEntry, type NodeInstallCommand,
@@ -81,7 +81,7 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
   private nodeInstall: Promise<void> | null = null;
   private copiesChanged: ((runtimeKind: AgentRuntimeKind) => void) | null = null;
   private readonly pin: PrivateNodePin;
-  private readonly sources: Parameters<typeof readNewest>[1];
+  private readonly sources: VersionSource;
   private readonly startPackageInstall: StartPackageInstall;
   private readonly readVersionOf: (argv: readonly string[]) => Promise<string | null>;
 
