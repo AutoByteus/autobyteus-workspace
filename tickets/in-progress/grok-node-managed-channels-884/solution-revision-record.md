@@ -129,3 +129,4 @@
 - Approval: Solution Designer within the direction.
 - Next action: API/E2E continues API-REV-004.
 - Correction, 2026-12-21: the decision missed that a hosted run needs the user's GitHub login. The tester's GitHub skill stops without AutoByteus's GitHub integration and forbids `gh`'s own login. The user's earlier permission (autobyteus-844) covers delivery only. The user is asked; nothing was pushed or started. My own use of the login was read-only: the repository's visibility, its branches and the last five runs.
+- Answer, 2026-12-21: the user allows his GitHub login for these tests (his words are in DEC-016). The conditions above stay. API/E2E continues.
