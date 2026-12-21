@@ -1,0 +1,23 @@
+# IMP-01a | e6f4550264 | 2026-12-21T01:16:48Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# install_frozen
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-144-xRZbj7pO/IMP-01a.log
+Done in 2s using pnpm v10.28.2
+# exit 0
+# IMP-01b | e6f4550264 | 2026-12-21T01:16:50Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec prisma generate
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-144-xRZbj7pO/IMP-01b.log
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 211ms
+# exit 0
+# IMP-01c | e6f4550264 | 2026-12-21T01:16:51Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts prepare:shared
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-144-xRZbj7pO/IMP-01c.log
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build: Done
+# exit 0
+# install_frozen = iso env npm_config_store_dir=/home/autobyteus/workspace/.pnpm-store npm_config_offline=true corepack pnpm install --frozen-lockfile --ignore-scripts
+# Initial application CLI bin-link warnings before devkit build; no application package is required by these tests.

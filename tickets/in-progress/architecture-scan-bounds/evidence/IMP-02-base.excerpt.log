@@ -1,0 +1,14 @@
+# IMP-02 | e6f4550264 | 2026-12-21T01:17:00Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.tests.json --noEmit --pretty false
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-144-xRZbj7pO/IMP-02.log. git diff 2e9eb4e7d2 e6f4550264 -- . :!tickets/in-progress/architecture-scan-bounds is empty.
+# Diagnostic totals (all test errors, distinct files):
+845
+274
+# All diagnostics under tests/architecture:
+tests/architecture/others/agent-provider-composition-boundaries.test.ts(201,20): error TS18048: 'node.arguments' is possibly 'undefined'.
+tests/architecture/others/agent-provider-composition-boundaries.test.ts(222,3): error TS18048: 'node.arguments' is possibly 'undefined'.
+tests/architecture/others/agent-provider-composition-boundaries.test.ts(321,7): error TS18048: 'occurrence.node.arguments' is possibly 'undefined'.
+tests/architecture/others/agent-provider-composition-boundaries.test.ts(346,43): error TS18048: 'node.arguments' is possibly 'undefined'.
+tests/architecture/others/application-framework-boundaries.test.ts(1479,39): error TS2345: Argument of type 'Expression | undefined' is not assignable to parameter of type 'Node'.
+# exit 2

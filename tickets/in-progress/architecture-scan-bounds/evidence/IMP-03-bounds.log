@@ -1,0 +1,77 @@
+# IMP-03 | 6f0988be1b | 2026-12-21T01:19:17Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# AC-001/004/005; git diff --stat 2e9eb4e7d2 HEAD -- . :!tickets/in-progress/architecture-scan-bounds
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+ .../agent-provider-composition-boundaries.test.ts  | 293 +--------------------
+ .../others/app-data-migration-boundaries.test.ts   |   5 +-
+ .../application-computers-dependency-rules.test.ts |   7 +-
+ .../others/application-database-opens.test.ts      |   3 +-
+ .../application-framework-boundaries.test.ts       | 133 +---------
+ .../others/node-access-boundaries.test.ts          |   5 +-
+ .../others/person-profile-boundaries.test.ts       |   3 +-
+ .../others/runtime-labels-source-check.test.ts     |   3 +-
+ .../architecture/others/tracked-imports.test.ts    |   7 +-
+ .../tests/helpers/whole-tree-scan-timeout.ts       |   8 +
+ 10 files changed, 44 insertions(+), 423 deletions(-)
+# cd autobyteus-server-ts; grep -rn 'TIMEOUT_MS\|}, [0-9_]\+);' tests/architecture
+tests/architecture/build-release/server-package-contents.test.ts:34:  beforeAll(() => { files = listPackedFiles(); }, 120_000);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:222:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:247:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:260:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:279:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:297:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:312:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:362:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:407:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:432:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:440:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/agent-provider-composition-boundaries.test.ts:6:import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+tests/architecture/others/app-data-migration-boundaries.test.ts:120:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/app-data-migration-boundaries.test.ts:124:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/app-data-migration-boundaries.test.ts:7:import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+tests/architecture/others/application-computers-dependency-rules.test.ts:51:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/application-computers-dependency-rules.test.ts:58:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/application-computers-dependency-rules.test.ts:64:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/application-computers-dependency-rules.test.ts:6:import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+tests/architecture/others/application-database-opens.test.ts:58:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/application-database-opens.test.ts:5:import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+tests/architecture/others/application-framework-boundaries.test.ts:1616:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/application-framework-boundaries.test.ts:1740:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/application-framework-boundaries.test.ts:2185:  }, 30_000);
+tests/architecture/others/application-framework-boundaries.test.ts:2641:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/application-framework-boundaries.test.ts:2697:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/application-framework-boundaries.test.ts:2733:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/application-framework-boundaries.test.ts:2757:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/application-framework-boundaries.test.ts:27:import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+tests/architecture/others/node-access-boundaries.test.ts:118:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/node-access-boundaries.test.ts:6:import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+tests/architecture/others/node-access-boundaries.test.ts:89:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/person-profile-boundaries.test.ts:28:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/person-profile-boundaries.test.ts:5:import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+tests/architecture/others/runtime-labels-source-check.test.ts:33:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/runtime-labels-source-check.test.ts:5:import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+tests/architecture/others/tracked-imports.test.ts:30:  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+tests/architecture/others/tracked-imports.test.ts:7:import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+tests/architecture/others/web-generated-graphql-current.test.ts:64:  }, 180_000);
+# Compare all it() calls with TypeScript AST against base; the expected case lines come from design step 2. Compare the signed-off removal list and helper.
+# Full local comparison script /tmp/imp-144-xRZbj7pO/check.cjs
+build-release/server-package-contents.test.ts 5 bodies identical, changed bounds at base lines -
+others/agent-provider-composition-boundaries.test.ts 13 bodies identical, changed bounds at base lines 457,507,520,532,551,569,584,635,680,705
+others/agent-tool-result-boundaries.test.ts 5 bodies identical, changed bounds at base lines -
+others/app-data-migration-boundaries.test.ts 3 bodies identical, changed bounds at base lines 117,121
+others/application-agent-addressing-boundaries.test.ts 6 bodies identical, changed bounds at base lines -
+others/application-computers-dependency-rules.test.ts 3 bodies identical, changed bounds at base lines 45,52,59
+others/application-database-opens.test.ts 2 bodies identical, changed bounds at base lines 54
+others/application-framework-boundaries.test.ts 26 bodies identical, changed bounds at base lines 1716,1736,2573,2762,2818,2854
+others/e2e-node-credential-paths.test.ts 4 bodies identical, changed bounds at base lines -
+others/node-access-boundaries.test.ts 4 bodies identical, changed bounds at base lines 74,90
+others/person-profile-boundaries.test.ts 2 bodies identical, changed bounds at base lines 25
+others/projects-boundaries.test.ts 4 bodies identical, changed bounds at base lines -
+others/runtime-labels-source-check.test.ts 1 bodies identical, changed bounds at base lines 25
+others/studio-start-declares-mcp-startup-load.test.ts 2 bodies identical, changed bounds at base lines -
+others/tracked-imports.test.ts 2 bodies identical, changed bounds at base lines 29
+others/user-file-replies.test.ts 3 bodies identical, changed bounds at base lines -
+others/web-generated-graphql-current.test.ts 1 bodies identical, changed bounds at base lines -
+PASS 86 cases: same call, title, function text and order. Shared bound on exactly 27 design cases; 59 unchanged.
+Removed exactly two old local constants and 30 listed top-level declarations; 3 expect calls in the uncalled sr013RequiredObjectProperty only. Helper matches step 1.
+AGENT_MANAGER_FIELDS AGENT_MANAGER_TESTS AGENT_RUN_SERVICE_TESTS AGENT_RUN_TESTS AGENT_TEAM_MANAGER_CONSTRUCTION_TESTS AGENT_TEAM_MANAGER_FIELDS AGENT_TEAM_MANAGER_INITIALIZATION_TESTS MIXED_BACKEND_FACTORY_TESTS MIXED_HANDLE_TESTS MIXED_MANAGER_TESTS ROOT_TEAM_RUN_TESTS Sr013AstOccurrence agentTeamManagerOccurrences agentTeamManagerOccurrencesFromSource hasExplicitObjectProperties isExplicitFactoryCallback requiredDeactivatorInitializer requiredFactoryCallbackInitializer requiredTeamBackendFactoryInitializer sr013BuilderCalls sr013NewOccurrences sr013OccurrencePaths sr013RelativePath sr013RequiredObjectProperty sr013SourceFiles sr013UnwrapExpression validateSyntheticAgentManagerOptions validateSyntheticDeactivator validateSyntheticFactoryOptions validateSyntheticTeamManagerOptions
+# All paths match SD-00, no rule files, no config, no src edits.
