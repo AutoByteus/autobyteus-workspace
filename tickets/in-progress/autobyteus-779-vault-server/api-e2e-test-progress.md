@@ -152,3 +152,6 @@ See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md.
 | Mon Dec 21 04:24:31 CET 2026 | API-09 | Checkpoint | Pass | 09e web at baseline. 09f synthetic doc recipe, command audit and node --check. 09g hygiene recheck. |
 | Mon Dec 21 04:24:55 CET 2026 | API-09 | Completed | Pass | 09g hygiene passed with both new test-support files staged. No baseline edits, no paid requests. |
 | Mon Dec 21 04:26:08 CET 2026 | API-REV-006 | Completed | Pass | 85% repository, 96% final for beta. 4f47aebf99; TR-001–004 re-review required. |
+| Mon Dec 21 04:51:44 CET 2026 | API-01r7 | Started | | DR-001 CRR-011: IR-007 integrated checks and prior case applicability. No live gate. |
+| Mon Dec 21 04:53:01 CET 2026 | API-01r7 | Completed | Pass | Four shared paths, 0 of 91 test/support deltas. IMP-39..43 sufficient; 04p/08j/09b and availability still valid. No suite or provider rerun. |
+| Mon Dec 21 04:53:01 CET 2026 | API-REV-007 | Completed | Pass | IR-007, CRR-011, DR-001: 85% repository, 96% final beta scope. No durable test changes. |

@@ -301,3 +301,16 @@ Prior executed evidence is Still Valid. No product delta. No real CLI, user home
   type gate and hygiene. AGENTS.md and isolated-app docs remain with delivery.
 Temporary setup probes exercise these gated setup boundaries without rerunning successful product
 checks, model calls, operator CLI discovery or computer workloads. Keep the durable suites' real gates.
+
+## Round 7 — DR-001 merge, IR-007 / CRR-011
+Validated 270bf036a7 (API-REV-006 and CRR-010). Apply the existing four-group plan in
+implementation-handoff.md § IR-007 integrated rerun and reuse, not a second broad plan.
+Code at 5a3af08238; reviewed tree d700965e0d. No approved change to scenarios or thresholds.
+- API-01r7 Reused: inspect IMP-39..43 against the prior candidate and CRR-011. Check the
+  seven proxy edits, shared merge paths and all 91 durable path identities; check also
+  execution inputs and incoming tests per TESTING.md. Record the comparison, not a rerun.
+- Specifically reassess API-04p (C1/AC-016), 08j and 04o (C9/AC-015, AAR), 09b (Claude node
+  and run grants) and 04q Org canaries. Keep only evidence whose runtime behavior and test
+  setup still match. If a changed path invalidates it, recheck only that synthetic boundary.
+- No live provider, old vault, provisioned node, packaged or unrelated suite execution.
+  No prior source/test findings remain open. No new durable tests planned for narrowed exports.

@@ -8,6 +8,7 @@
 | API-REV-004 | code_reviewer CRR-008 after API-F03 | SR-036 ARCH-REV-008, IR-006, CRR-007/008 | API-REV-003 Fail 86% | Blocked 93%, awaiting DEC-044 |
 | API-REV-005 | solution_designer DEC-044 bccc8056cf | SR-036 ARCH-REV-008, IR-006, CRR-008 unchanged | API-REV-004 Blocked 93% | Pass 96% for beta scope |
 | API-REV-006 | code_reviewer CRR-009 TR-001–004 beb549fa05 | SR-036 ARCH-REV-008, IR-006, CRR-008; test corrections 4f47aebf99 | API-REV-005 Pass 96%, test review Fail | Pass 96% for beta scope, re-review requested |
+| API-REV-007 | code_reviewer CRR-011 d700965e0d after DR-001 | SR-036 ARCH-REV-008, IR-007, CRR-010 tests / CRR-011 source | API-REV-006 Pass 96% | Pass 96% beta scope, evidence reuse |
 
 ### API-REV-001 — First Key Vault validation
 - First execution of part 2; no prior failure to resolve. API-01 reuses selected checks; API-02–04 add and adapt
@@ -79,3 +80,12 @@
 - 85% repository, 96% final over beta scope; broader validation Required, reuse approved evidence.
   No additional live calls or completed journey reruns. DEC-043/044/045 remain Not Tested in the
   affected cases. FU-007 owner clarified at 0dfae4e950. Request review of only these four fixes.
+
+### API-REV-007 — DR-001 base conflict resolved
+- API-REV-006 and CRR-010 at 270bf036a7 → 08ec816f3a, 5a3af08238, b711fb347e;
+  IR-007 (81c9b3ef8f), CRR-011 (d700965e0d). No unresolved findings. No API test edits.
+- API-01r7 compared merge inputs, affected runtime and the 91 durable paths. IMP-39–43
+  and API-04p, 08j, 09b, 04e/o/q and MCP evidence still hold; see Cases, Round 7 and
+  evidence/api-e2e/API-01r7.log. No repeated suite or live calls. No change to the exceptions.
+- 85% repository, 96% final, Pass for beta scope. Broader validation Required, reused.
+  Large / High reviewed route: request proportional review of reuse only. Release not performed.

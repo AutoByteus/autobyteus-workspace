@@ -1,8 +1,9 @@
 # API/E2E Execution Coverage Report — autobyteus-779 part 2
 ## Round
-**Round 6 Pass for beta scope — 96% (API-REV-006).** CRR-009 test-only corrections TR-001–004
-in 4f47aebf99; request re-review of those four points. API-REV-005 Pass 96% stands. Source
-CRR-008 unchanged. task_size=Large, architectural_risk=High. No stable release or delivery approval.
+**Round 7 Pass for beta scope — 96% (API-REV-007).** DR-001 integration through d700965e0d,
+IR-007 / CRR-011. Prior API-REV-006 Pass 96%; CRR-010 test review passed. No durable test
+delta under API/E2E ownership. task_size=Large, architectural_risk=High. Request proportional
+review of the reuse decision; this is not release approval.
 First validation CRR-002/API-REV-001 failed at API-F01, now resolved. Base merged in IR-005. See api-e2e-coverage-investigation.md,
 api-e2e-test-progress.md and api-e2e-revision-record.md. Commands in the first line of each evidence/api-e2e/API-*.log;
 reused IMP evidence is one directory up. A pass of a targeted subset never counts a gated skip.
@@ -10,6 +11,8 @@ reused IMP evidence is one directory up. A pass of a targeted subset never count
 ## Cases
 | ID | Command / evidence | Result | Observation |
 |---|---|---|---|
+| API-01r7 | API-01r7.log, ../IMP-39-merge-emit.log | Pass, comparison | Four shared paths. No change to 91 API-owned test/support paths or execution inputs; identical JS for all three shared relay modules. See Round 7. |
+| API-01r7 Reused | ../IMP-40-relay.log, ../IMP-41-architecture.log, ../IMP-42-types.log, ../IMP-43-integrated-gates.log | Pass | 96 + 174 unit, 35 loopback integration, 56 architecture. Both type gates at current baseline, integrated gates passed. No new API suite execution. |
 | API-01 | Reused, exact commands and paths in evidence/IMP-{15-tools,16-recheck,17-server,18-coverage,19-catalog}.log issued on macOS Node 22.23.1 | Pass for selected checks only | IMP-15: 140+89 after red; IMP-16: 34 incl. C8/relay, prepared build; IMP-17: 91 integration, 361 plus corrected NAS title rerun (1); IMP-18: 192+55+2 server/web; IMP-19 mapped test paths. No subsequent production edits to those paths through ff5de9e28c. No gated skips credited. |
 | API-02 | Built nodes, private test HOME; exact commands in API-02a.log, API-02b.log | Pass (selection and lifecycle subset) | 3 + 2 passed. Script resolves synthetic key, server disables default; C8 fixed address, duplicate, restart and node choice, removal and grant refusals. Not a real run, timer or outage test. |
 | API-03 | Built loopback nodes / exact commands in API-03a,b,c,d logs | Pass (24) | Qwen 1; provider incl. Gemini 6; applications 14 incl. API-21 and API-26; current-database negative import rollback and restart + removed provider 3. No live credentials. |
@@ -247,6 +250,8 @@ identified by open files under its unique test root. Rounds 1–2: no Docker or 
 provisioning node, real CLI homes or old vault.
 Pre-existing untracked SDK and Brief Studio dist folders left alone.
 ## Durable Coverage Changed In The Codebase
+Round 7: **none**. CRR-010 reviewed the cumulative paths below. The new implementation-owned
+provider-relays unit assertions are covered by CRR-011 and IMP-40. No API/E2E path was altered.
 Round 6: 4f47aebf99 (TR-001–004). 31 test/support paths plus the project testing instructions.
 Cumulative: 91 distinct test/support paths (9 added, 81 updated, 1 removed). Only the following
 delta needs re-review:
@@ -602,6 +607,49 @@ implementations of the gated journeys. Removed the probe from test discovery bef
 - FU-007: 0dfae4e950 records that the founder will personally check GitHub. All real exceptions
   remain Not Tested. No change to DEC-042 through DEC-045 or the approved release scope.
 
-**Result: Pass for beta scope.** Confidence remains 85% repository, 96% final; the scorecard
+**Round 6 result: Pass for beta scope.** Confidence remains 85% repository, 96% final; the scorecard
 and broader validation decision stand. This evidence resolves test setup, not the live exceptions.
-Request proportional re-review of TR-001–004 only.
+TR-001–004 re-review passed in CRR-010 (270bf036a7).
+
+## Round 7 — DR-001 integrated candidate, IR-007 / CRR-011
+
+Applied the [recorded base refresh plan](implementation-handoff.md#ir-007-integrated-rerun-and-reuse-dr-001).
+The reference is the tested branch at CRR-010 (270bf036a7), not every incoming change in isolation.
+025f67cc5c added only architecture records. 08ec816f3a merged 150b52b217; 5a3af08238 finished
+the overlap; b711fb347e included 6aebb86d93 (embeddings documentation). The non-ticket tree at
+091fc694a7, checked by implementation, matches reviewed d700965e0d. Further base movement through
+61c1561f6d is ticket documentation only; not merged here.
+
+API-01r7: compared git path sets at each merge and the nine API test commits. No changed durable
+path or suite setup. Checked all seven credential-proxy source deltas: after removing export modifiers
+on type declarations and ProviderRelaySettingsError and the unused RelayReplyMarker declaration,
+source matches. No consumer imports that class. IMP-39 confirms the three overlapping modules
+emit identical JavaScript and all 25 outputs match current source. IMP-40 tests the actual merged
+relay and availability callers, including the distinction between absent and unreadable keys and a
+paired run's null local key ID. IMP-41 includes the fourth shared path, the database-open scan.
+IMP-42 server 840/272 (incoming baseline shrank), web 85/35, both production 0. IMP-43 includes
+strict integrated cycles, codegen, contract dist, catalog, licensing and hygiene. No new reciprocal
+pair; existing group dispositions are with IR-007.
+
+**Reuse by case (no fresh API/E2E runs):**
+- API-04p: same peer fixture, C1 selector, request, forwarding and refusal behavior. Retain the
+  403 RELAY_KEY_NOT_SET / zero upstream then 200 / one upstream checks. IMP-40 repeats 13 peer,
+  17 host and 5 provider cases. This is not a real Antigravity run.
+- API-08j: unchanged gated no-key branch, authentication setting reader and refusal reason.
+  Retain all four choices, not the filtered live case. API-04e and 04o: unchanged GraphQL and
+  available-runtime read path. Retain AAR-01/02 and the other inventory cases; IMP-40 exercised
+  the combined status, resolver, availability and concurrency consumers.
+- API-09b within 09abc2: same private-home setup, Claude discovery client, run preparation and
+  pass registry. Retain distinct node and run passes at the SDK boundary, not a live tool call.
+- API-04q and 03f-r4/03g-r4/04s: Org export cleanup and removal of an unused class do not
+  change the team or Org launch path. Configured MCP adapter exports do not affect gateway
+  replacement or run lifetime. IMP-39/40 cover those incoming module surfaces.
+- Other recorded outcomes stand on their named revisions. The incoming project-index timing
+  harness does not drive these journeys. No shared setup, schema, list or renderer change.
+  No rerun of already proven cases, no real provider or sharing-node access. No promotion of
+  Not Tested results: DEC-043/044/045 are accepted gaps for beta only. FU-006/007/008 remain;
+  AC-022, integrated release checks and final base verification belong to delivery.
+
+**Pass, 85% repository / 96% final**, over the same beta scope. Broader validation Required;
+prior evidence retained, no new realism claim or score increase. No new API test code. Request
+proportional review of the merge evidence delta on the Large / High route.
