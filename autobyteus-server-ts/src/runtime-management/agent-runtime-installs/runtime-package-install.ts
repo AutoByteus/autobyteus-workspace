@@ -41,12 +41,12 @@ const describe = (result: RuntimeProcessResult, label: string): Readonly<{ ok: b
   return { ok, output: ok || result.output ? result.output : `${label} exited with code ${String(result.exitCode)}.` };
 };
 
-/** Run the vendor installer in a disposable home. Its bin directory must win over the system's. */
+/** Give the installer a disposable home and its own bin first, not the server's credentials. */
 const homeEnvironment = (home: string, binDir: string, settings: Record<string, string>): NodeJS.ProcessEnv => {
   const temp = path.join(home, ".tmp");
   fs.mkdirSync(temp, { recursive: true });
   return {
-    ...process.env, ...settings, HOME: home, TMPDIR: temp,
+    ...settings, HOME: home, TMPDIR: temp,
     PATH: [path.join(home, binDir), process.env.PATH ?? ""].join(path.delimiter),
   };
 };

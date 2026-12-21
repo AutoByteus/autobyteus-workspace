@@ -25,11 +25,11 @@ describe("Grok installer", () => {
     ["stable", "https://x.ai/cli/install.sh", "grok"],
     ["unified", "https://x.ai/cli/unified/install.sh", "agent-host"],
   ])("keeps only the real file for %s and isolates the installer's environment", async (channel, url, program) => {
-    for (const key of ["GROK_HOME", "GROK_BIN_DIR", "GROK_CHANNEL", "GROK_DEPLOYMENT_KEY"]) vi.stubEnv(key, "not-the-installer");
+    for (const key of ["GROK_HOME", "GROK_BIN_DIR", "GROK_CHANNEL", "GROK_DEPLOYMENT_KEY", "SERVER_ONLY_SECRET"]) vi.stubEnv(key, "not-the-installer");
     const { install, fetch } = run([
       "set -eu", 'test "$1" = 2.0.25', 'test "$GROK_HOME" = "$HOME/.grok"', 'test "$GROK_BIN_DIR" = "$HOME/.grok/bin"',
       'test "$TMPDIR" = "$HOME/.tmp"', 'test -d "$TMPDIR"', 'test "$GROK_CHANNEL" = stable', 'test -z "$GROK_DEPLOYMENT_KEY"',
-      'test "${PATH%%:*}" = "$GROK_BIN_DIR"', 'mkdir -p "$GROK_BIN_DIR"', 'echo installed > "$HOME/program"',
+      'test -z "${SERVER_ONLY_SECRET-}"', 'test "${PATH%%:*}" = "$GROK_BIN_DIR"', 'mkdir -p "$GROK_BIN_DIR"', 'echo installed > "$HOME/program"',
       'ln -s "$HOME/program" "$GROK_BIN_DIR/' + program + '"',
     ].join("\n"), channel);
     expect(await install.finished).toMatchObject({ ok: true });
