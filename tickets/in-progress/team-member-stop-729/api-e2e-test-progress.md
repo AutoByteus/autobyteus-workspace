@@ -126,3 +126,52 @@
 | 2026-12-21T12:07:04Z | H4m | Completed | outcome Fail ["asks wait or stop","stopped until yes","status then model read","preview with effort and question"] | exit=1, gpt-5.4-mini, H4m.log |
 | 2026-12-21T12:07:05Z | H5m | Started | | gpt-5.4-mini, load 8.9248046875, existing heavy candidates 0 |
 | 2026-12-21T12:07:43Z | H5m | Completed | outcome Fail ["stopped until yes","status then model read","preview with effort and question"] | exit=1, gpt-5.4-mini, H5m.log |
+| 2026-12-21T12:07:57Z | D2 | Started | | DCP-005,DCP-002,DCR-003,DC-17, load 8.4541015625 |
+| 2026-12-21T12:11:38Z | D2 | Completed | Inspect | exit=1, DCP-005,DCP-002,DCR-003,DC-17 |
+| 2026-12-21T12:11:59Z | D2 | Reviewed | 2 Pass, 2 Fail | DCP-005 hydration; DC-17 chat surface no workspace gear. DCP-002/DCR-003 passed |
+| 2026-12-21T12:11:59Z | D3 | Started | | DCP-005,DC-17,AFS-729, load 14.79443359375 |
+| 2026-12-21T12:14:34Z | D3 | Completed | Inspect | exit=1, DCP-005,DC-17,AFS-729 |
+| 2026-12-21T12:14:53Z | D3 | Reviewed | 1 Pass, 2 test failures | DCP-005 fixed; DC-17 correctly says Running (localized Active), AFS-729 clicked behind open menu |
+| 2026-12-21T12:15:45Z | G14 | Started |  | mobile case ID uniqueness, one file |
+| 2026-12-21T12:16:17Z | G14 | Completed | Pass | 5/5 case ID guard |
+| 2026-12-21T12:16:25Z | G15 | Started |  | hygiene and license |
+| 2026-12-21T12:16:39Z | G15 | Completed | Pass | hygiene and license |
+| 2026-12-21T12:16:54Z | D4 | Started | | DC-17,AFS-729, load 18.01416015625 |
+| 2026-12-21T12:18:30Z | D4 | Completed | Inspect | exit=0, DC-17,AFS-729 |
+| 2026-12-21T12:18:38Z | D4 | Reviewed | Pass | SC-05 active peer, AFS-729 five-member |
+| 2026-12-21T12:18:38Z | E4build | Started | | pnpm -C autobyteus-web build:mobile-web, load 12.63037109375 |
+| 2026-12-21T12:19:07Z | E4build | Completed | exit=0 | pnpm -C autobyteus-web build:mobile-web |
+| 2026-12-21T12:19:23Z | E4 | Started | | MSP-729-1, load 13.83056640625 |
+| 2026-12-21T12:19:40Z | G16 | Started |  | verify contract and localization reuse |
+| 2026-12-21T12:19:48Z | G16 | Completed | Pass | no contract changes, IMP-43/67 reused |
+| 2026-12-21T12:20:50Z | E4 | Completed | Inspect | exit=1, MSP-729-1 |
+| 2026-12-21T12:21:04Z | E4 | Reviewed | Fail | test locator expects flash, actual Gemini test |
+| 2026-12-21T12:21:04Z | E5 | Started | | MSP-729-1, load 11.60302734375 |
+| 2026-12-21T12:22:20Z | E5 | Completed | Inspect | exit=1, MSP-729-1 |
+| 2026-12-21T12:22:28Z | E5 | Reviewed | Fail | reset summaries equality timed out. Capture settings before and after to distinguish rendering from changed choice. |
+| 2026-12-21T12:22:28Z | D5 | Started | | AFS-003,DCP-005, load 11.76611328125 |
+| 2026-12-21T12:25:01Z | D5 | Completed | Inspect | exit=0, AFS-003,DCP-005 |
+| 2026-12-21T12:25:02Z | D5 | Reviewed | Pass | post-restart isolated change and held delegated member |
+| 2026-12-21T12:25:02Z | E6 | Started | | MSP-729-1, load 14.20458984375 |
+| 2026-12-21T12:26:37Z | E6 | Completed | Inspect | exit=1, MSP-729-1 |
+| 2026-12-21T12:26:53Z | E6 | Reviewed | Fail | mobile confirmed path stays in Settings (MobileRunSettings.vue:249); incorrect wait for unmount |
+| 2026-12-21T12:26:58Z | C3h | Started |  | DCM-736 retired worker model |
+| 2026-12-21T12:27:32Z | C3h | Completed | Pass | DCM-736 retired model fails; reoffer resumes |
+| 2026-12-21T12:27:41Z | E7 | Started | | MSP-729-1, load 15.37646484375 |
+| 2026-12-21T12:28:49Z | E7 | Completed | Inspect | exit=0, MSP-729-1 |
+| 2026-12-21T12:28:59Z | E7 | Reviewed | Pass | MSP-729-1 stopped on Save, previews, sheet, cancel then confirm |
+| 2026-12-21T12:29:00Z | G17 | Started | | pnpm -C autobyteus-server-ts typecheck, load 9.7744140625 |
+| 2026-12-21T12:30:06Z | G17 | Completed | exit=0 | pnpm -C autobyteus-server-ts typecheck |
+| 2026-12-21T12:30:06Z | G18 | Started | | pnpm test:conversation-order --maxWorkers=2, load 12.12060546875 |
+| 2026-12-21T12:32:20Z | G18 | Checkpoint |  | writers 11/11, ordering 50/50; compaction still running |
+| 2026-12-21T12:32:20Z | G21 | Started |  | final tracked paths + test catalog, b36b758b47 |
+| 2026-12-21T12:32:30Z | G21 | Completed | Pass | 3669/65, nine files diff check |
+| 2026-12-21T12:33:27Z | G18 | Completed | exit=0 | pnpm test:conversation-order --maxWorkers=2 |
+| 2026-12-21T12:33:27Z | G19 | Started | | bash autobyteus-ios/scripts/prepare-demo-web.sh --build, load 17.1298828125 |
+| 2026-12-21T12:34:02Z | G19 | Completed | exit=0 | bash autobyteus-ios/scripts/prepare-demo-web.sh --build |
+| 2026-12-21T12:34:02Z | G20 | Started | | nice -n 15 pnpm check:module-cycles --ticket, load 14.58740234375 |
+| 2026-12-21T12:34:08Z | G20 | Completed | exit=0 | nice -n 15 pnpm check:module-cycles --ticket |
+| 2026-12-21T12:34:17Z | B2 | Started | | RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts --no-watch --maxWorkers=1, load 13.212890625 |
+| 2026-12-21T12:34:35Z | B2 | Completed | exit=0 | RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts --no-watch --maxWorkers=1 |
+| 2026-12-21T12:37:15Z | R3cleanup | Started |  | Remove only API-729 private scratch after archiving selected evidence. |
+| 2026-12-21T12:37:53Z | R3cleanup | Completed | Pass | Scratch removed; no live grants, phone servers, or private instance left. |

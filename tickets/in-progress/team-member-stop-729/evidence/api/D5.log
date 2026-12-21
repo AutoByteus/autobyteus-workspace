@@ -1,0 +1,75 @@
+D5 Mon Dec 21 12:22:28 UTC 2026 cf293d42f + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --desktop --skip-build --cases AFS-003,DCP-005 --output-dir /private/tmp/api729.xc5yHvcj/D5-out
+asar 09ac4967ab2390af80b58c86cb8f070856146963c0989f8f2aa99976a4d550c6
+AFS-003 Pass 61742
+{
+ "busy": {
+  "team": "running",
+  "lead": "running",
+  "follower": "running",
+  "pinned": "running"
+ },
+ "leadResumed": [
+  "dlc-retiring-model"
+ ],
+ "mixed": {
+  "team": "running",
+  "lead": "idle",
+  "follower": "running",
+  "pinned": "offline"
+ },
+ "followerResumed": [
+  "dlc-alt-model"
+ ],
+ "pinnedResumed": [
+  "dlc-alt-model"
+ ],
+ "afterRestart": {
+  "/lead": "dlc-alt-model",
+  "/follower": "gemini-3.8-flash-low",
+  "/pinned": "dlc-alt-model",
+  "/": "dlc-alt-model"
+ }
+}
+DCP-005 Pass 47164
+{
+ "memberBusy": "Running",
+ "ownBefore": {
+  "team": "dlc-alt-model",
+  "members": {
+   "lead": "dlc-alt-model",
+   "engineer": "grok-4.7",
+   "unoffered": "dlc-alt-model"
+  }
+ },
+ "before": {
+  "team": "Alt test modelAntigravity CLI \u00b7 Auto-approve",
+  "lead": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "engineer": "Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: High \u00b7 Auto-approve",
+  "member": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ },
+ "after": {
+  "team": "Alt test modelAntigravity CLI \u00b7 Auto-approve",
+  "lead": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "engineer": "Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: High \u00b7 Auto-approve",
+  "member": "Customized \u00b7 Gemini test \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ },
+ "ownAfter": {
+  "team": "dlc-alt-model",
+  "members": {
+   "lead": "dlc-alt-model",
+   "engineer": "grok-4.7",
+   "unoffered": "gemini-3.8-flash-low"
+  }
+ },
+ "memberResume": [
+  [
+   "gemini-3.8-flash-low",
+   "afd0cc85-036b-4dda-ae6c-3e4da82ec12c"
+  ]
+ ],
+ "leadResume": []
+}
+engineer execution equal True
+engineer choice {'runtime_kind': 'grok_build', 'llm_model_identifier': 'grok-4.7', 'llm_config': None}
+cleanup [{'desktop': {'instanceId': 'iso-62737-1d56', 'wasRunning': True, 'forced': True, 'dataRoot': '/private/tmp/api729.xc5yHvcj/tmp/autobyteus-isolated-root-RMfwsR', 'dataRootRemoved': True, 'controlPortReleased': True, 'serverPortReleased': True, 'logPath': None}}, {'pid': 19492, 'stop': 'SIGTERM'}, {'removed': '/private/tmp/api729.xc5yHvcj/tmp/delegated-launch-defaults-oKiqY3'}]

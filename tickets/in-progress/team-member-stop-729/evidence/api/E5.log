@@ -1,0 +1,6 @@
+E5 Mon Dec 21 12:21:04 UTC 2026 cf293d42f + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-729-1 --output-dir=/private/tmp/api729.xc5yHvcj/E5-out
+{'cases': {'MSP-729-1': 'Fail'}, 'unknownBrowserErrors': 0}
+MSP-729-1 Fail Timed out waiting for restore the saved member choices
+[]
+cleanup {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}
