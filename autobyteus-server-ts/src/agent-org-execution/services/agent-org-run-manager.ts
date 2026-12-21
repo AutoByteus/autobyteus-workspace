@@ -24,7 +24,7 @@ import { ContainerConfigTrees } from "../container/container-config-trees.js";
 /** A live Org: an Org container (org-teams-follow-definition): its units are runs of their own. */
 export type LiveAgentOrg = LiveAgentOrgContainer;
 
-export type AgentOrgRunManagerOptions = Readonly<{
+type AgentOrgRunManagerOptions = Readonly<{
   modelSelectionValidator?: RunModelSelectionValidator;
   workspaces?: Pick<WorkspaceManager, "ensureWorkspaceByRootPath">;
   memoryDir: string;
@@ -35,7 +35,7 @@ export type AgentOrgRunManagerOptions = Readonly<{
   containers: AgentOrgContainers;
 }>;
 
-export type InactiveAgentOrgHistoryMutationResult<T> =
+type InactiveAgentOrgHistoryMutationResult<T> =
   | Readonly<{ kind: "managed" }>
   | Readonly<{ kind: "completed"; value: T }>;
 

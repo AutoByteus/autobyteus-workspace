@@ -15,7 +15,7 @@ import type {
   AgentOrgRunSelectionScopeKind,
 } from "../domain/agent-org-run-config.js";
 
-export type AgentOrgRunSelectionTarget = Readonly<{
+type AgentOrgRunSelectionTarget = Readonly<{
   patch: AgentOrgRunSelectionPatch;
   launchConfiguration: AgentLaunchConfiguration;
   /** The member's pending switch before this save (a default scope has none). */

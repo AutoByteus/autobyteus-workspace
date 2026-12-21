@@ -9,7 +9,7 @@ import type { AgentOrgUnit } from "../domain/agent-org-container-file.js";
 import type { PlannedAgentUnit, PlannedTeamUnit } from "./agent-org-container-plan.js";
 
 /** What a unit is created with: its container back-link and, for an application's Org, the Org's binding (contract §11). */
-export type UnitCreationContext = Readonly<{ containedIn: ContainedIn; applicationBinding: TeamRunApplicationBinding | null }>;
+type UnitCreationContext = Readonly<{ containedIn: ContainedIn; applicationBinding: TeamRunApplicationBinding | null }>;
 
 /**
  * The container's narrow port to its units' own run services (DS-001, DS-003): a unit is an ordinary Team or agent run,

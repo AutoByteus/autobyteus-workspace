@@ -10,10 +10,6 @@ import type { AgentToolMcpSession } from "../agent-tool-mcp-session.js";
 import { normalizeConfiguredMcpToolResult } from "./configured-mcp-tool-result-normalizer.js";
 import type { ConfiguredMcpAgentToolSource } from "./configured-mcp-agent-tool-source.js";
 
-type ConfiguredMcpRegistryToolAdapterDeps = {
-  registry?: Pick<ToolRegistry, "getToolDefinition" | "createTool">;
-};
-
 export class ConfiguredMcpRegistryToolAdapter implements AgentToolMcpToolAdapter {
   readonly definition: AgentToolMcpSupportedToolDefinition;
 
@@ -65,5 +61,5 @@ export class ConfiguredMcpRegistryToolAdapter implements AgentToolMcpToolAdapter
 const toolFailure = (message: string) =>
   toAgentToolMcpToolResult({ content: [{ type: "text", text: message }], isError: true });
 
-export const resolveExecutionAgentId =(session: AgentToolMcpSession): string =>
+const resolveExecutionAgentId = (session: AgentToolMcpSession): string =>
   session.owner.collaborationIdentity?.agentRunId.trim() || session.owner.runId;

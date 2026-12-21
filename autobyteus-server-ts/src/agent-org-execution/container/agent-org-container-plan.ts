@@ -35,7 +35,7 @@ export type AgentOrgContainerPlan = Readonly<{
 }>;
 
 /** An Org address in a Team unit's own space (contract §3): the Team's address stripped (`/set/x` → `/x`). */
-export const teamSpaceAddressOf = (teamAddress: AgentTeamAddress, orgAddress: AgentTeamAddress): AgentTeamAddress => {
+const teamSpaceAddressOf = (teamAddress: AgentTeamAddress, orgAddress: AgentTeamAddress): AgentTeamAddress => {
   if (!isAgentTeamAddressAncestor(teamAddress, orgAddress)) throw new Error(`'${orgAddress}' is not inside the Team at '${teamAddress}'.`);
   return createAgentTeamAddress(orgAddress.slice(teamAddress.length).split("/").filter(Boolean));
 };
@@ -48,7 +48,7 @@ const insideTeam = (teamAddress: string, address: string): boolean =>
  * The Org-level rules among compiled Org rules: a rule wholly inside one mounted Team (its `from` and `to` both in that
  * Team) is that Team's own rule and lives in its Team file; every other rule stays with the container (contract §2, §9).
  */
-export const orgLevelRules = (handoffs: readonly CollaborationHandoff[], teamAddresses: readonly string[]): CollaborationHandoff[] =>
+const orgLevelRules = (handoffs: readonly CollaborationHandoff[], teamAddresses: readonly string[]): CollaborationHandoff[] =>
   handoffs.filter((handoff) => !teamAddresses.some((team) => insideTeam(team, handoff.from) && insideTeam(team, handoff.to)));
 
 /**

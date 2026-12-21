@@ -27,7 +27,7 @@ import type { AgentOrgRunHistoryCatalogService } from "../../run-history/service
 import { createRootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import { getProjectTaskService, type ProjectTaskService } from "../../projects/services/project-task-service.js";
 
-export type AgentOrgLaunchConfigurationInput = Readonly<{
+type AgentOrgLaunchConfigurationInput = Readonly<{
   runtimeKind: RuntimeKind | string;
   llmModelIdentifier: string;
   llmConfig?: Readonly<Record<string, unknown>> | null;
@@ -35,12 +35,12 @@ export type AgentOrgLaunchConfigurationInput = Readonly<{
   workspaceRootPath?: string | null;
 }>;
 
-export type AgentOrgPlacementOverrideInput = Readonly<{
+type AgentOrgPlacementOverrideInput = Readonly<{
   address: string;
   configuration: Partial<AgentOrgLaunchConfigurationInput>;
 }>;
 
-export type CreateAgentOrgRunCommand = Readonly<{
+type CreateAgentOrgRunCommand = Readonly<{
   agentOrgDefinitionId: string;
   rootConfiguration: AgentOrgLaunchConfigurationInput;
   teamOverrides?: readonly AgentOrgPlacementOverrideInput[] | null;

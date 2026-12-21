@@ -8,7 +8,7 @@ const logger = createServerLogger("credential-proxy.provider-relay-activity");
  * C5: one relayed call (or refusal) as the relay node records it. Never a header value, a body, a key, a token or a
  * pass; the path has no query.
  */
-export type ProviderRelayActivityRecord = Readonly<{
+type ProviderRelayActivityRecord = Readonly<{
   at: string;
   peerNodeId: string;
   relayId: string;

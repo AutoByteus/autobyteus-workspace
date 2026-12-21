@@ -11,7 +11,7 @@ type ConfiguredMcpAgentToolSourceResolverDeps = {
   registry?: Pick<ToolRegistry, "getToolDefinition">;
 };
 
-export type ResolveConfiguredMcpAgentToolSourcesInput = {
+type ResolveConfiguredMcpAgentToolSourcesInput = {
   requestedToolNames: Iterable<string>;
 };
 
