@@ -1,0 +1,12 @@
+API-05 | Mon Dec 21 11:49:01 CET 2026 | Darwin arm64 v22.23.1 23ea96132f + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts
+Full run (local): /tmp/api498.d0P8fX/05b
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'codex' sign-in, Use, shared history and logout 1087ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'claude' sign-in, Use, shared history and logout 426ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'grok' sign-in, Use, shared history and logout 346ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'agy' sign-in, Use, shared history and logout 650ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > a busy turn keeps its limit identity; Continue moves the thread, expiry never moves it 2088ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  18.28s (transform 8.38s, setup 189ms, import 11.36s, tests 6.25s, environment 0ms)
+Run 'account_test_af12cfc58e964c0b911bb6cee464dfca': Codex turn 'fake-turn-61442-2' got a 401 and Codex is not signed in: RUNTIME_NOT_SIGNED_IN.

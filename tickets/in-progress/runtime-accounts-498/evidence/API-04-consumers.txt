@@ -1,0 +1,51 @@
+API-04 | Mon Dec 21 11:43:11 CET 2026 | Darwin arm64 v22.23.1 039ed2045d | pnpm -C autobyteus-server-ts build && pnpm -C autobyteus-server-ts test:integration:prepare
+Integration test prerequisites are present.
+Full run (local): /tmp/api498.d0P8fX/04a
+API-04 | Mon Dec 21 11:44:12 CET 2026 | Darwin arm64 v22.23.1 039ed2045d + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts -t all four API key choices
+ ✓ tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts > AC-015: all four API key choices say why a new node has no key; no sign-in fallback 3725ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Duration  4.59s (transform 198ms, setup 150ms, import 122ms, tests 3.73s, environment 0ms)
+Full run (local): /tmp/api498.d0P8fX/04b
+API-04 | Mon Dec 21 11:44:30 CET 2026 | Darwin arm64 v22.23.1 039ed2045d + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts
+ × tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009) 6581ms
+   → expected '{"checkedAt":"2026-12-21T10:44:45.560…' not to match /@|subscription|planType|"plan"|credi…/i
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-882 reads Grok 2.x limits without confusing rounded zero with exhaustion or using on-demand credit 16020ms
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-02 leaves out signed-out and missing runtimes and providers without a key; marks a sign-in it could not check (REQ-002, REQ-007) 599ms
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-03 slow steps end at their own deadlines: the answer arrives within 20 s, the hung processes are stopped and the next read works (AC-008, AC-011) 17562ms
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-04 over Agent Tools MCP: a Codex run whose definition lists the tool gets the same report; one whose definition does not, does not; several readers at once share one read and all get Codex (AC-002, AC-012, AC-013) 54176ms
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-06 discovered providers are asked on every read: LM Studio answering is listed, not answering is left out; a keyed custom endpoint not answering is listed with its models unknown (AC-007, REQ-002, REQ-007) 12885ms
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-05 no provider key or account value in any response, the server's log file, its output or its data files (REQ-008, QR-002) 19ms
+ FAIL  tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009)
+AssertionError: expected '{"checkedAt":"2026-12-21T10:44:45.560…' not to match /@|subscription|planType|"plan"|credi…/i
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Duration  123.89s (transform 8.33s, setup 157ms, import 10.88s, tests 112.42s, environment 0ms)
+Full run (local): /tmp/api498.d0P8fX/04c
+API-04 | Mon Dec 21 11:46:40 CET 2026 | Darwin arm64 v22.23.1 039ed2045d + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts -t AAR-01 lists
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009) 7019ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+   Duration  22.83s (transform 10.08s, setup 183ms, import 13.10s, tests 9.08s, environment 0ms)
+Full run (local): /tmp/api498.d0P8fX/04d
+API-04 | Mon Dec 21 11:47:11 CET 2026 | Darwin arm64 v22.23.1 23ea96132f + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-01 Application launch readiness for Codex keeps its rule and reason text through the sign-in reader (SCN-A3) 2390ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-02 Application launch readiness for Claude: signed out (JSON + exit 1) keeps today's reason, signed in is runnable 2295ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004) 2540ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008) 2827ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  24.48s (transform 8.57s, setup 150ms, import 11.28s, tests 12.61s, environment 0ms)
+Full run (local): /tmp/api498.d0P8fX/04e
+API-04 | Mon Dec 21 11:47:42 CET 2026 | Darwin arm64 v22.23.1 23ea96132f + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1884ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2907ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6527ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  22.20s (transform 7.16s, setup 160ms, import 9.30s, tests 12.31s, environment 0ms)

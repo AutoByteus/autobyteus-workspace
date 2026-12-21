@@ -1,0 +1,10 @@
+API-03 | Mon Dec 21 11:42:41 CET 2026 | Darwin arm64 v22.23.1 26e7097d55 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts
+Full run (local): /tmp/api498.d0P8fX/03b
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'codex' sign-in, Use, shared history and logout 1111ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'claude' sign-in, Use, shared history and logout 571ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'grok' sign-in, Use, shared history and logout 488ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts > isolates 'agy' sign-in, Use, shared history and logout 1400ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  15.82s (transform 7.48s, setup 163ms, import 10.07s, tests 5.06s, environment 0ms)
