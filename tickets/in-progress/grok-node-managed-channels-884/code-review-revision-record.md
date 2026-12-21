@@ -8,6 +8,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative.
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-001 | N/A | Pass | CR-001 (`Low`) |
 | CRR-002 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail, `Local Fix` (implementation) | CR-002 (`High`, new); CR-001 open |
+| CRR-003 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-002 | Fail | Pass | CR-001, CR-002 resolved |
 
 ## Revision Entries
 
@@ -50,6 +51,7 @@ None
 - Prior authoritative result: `Pass` (CRR-001)
 - Current authoritative result: `Fail`, `Local Fix`
 - What changed in the review result and why: a copy change announced during a check is dropped, so the row mixes the old installed version with the new channel. Round 1 did not follow the announcement into the status service's guard.
+- Origin, at `25e0ae5271`: a check read the installed version from the old copy; `reconcileCommand` switched and announced; `checkInBackground` returned because the row was checking (`agent-runtime-status-service.ts:230`); the running check then read channel and newest version from the new copy. The guard is older than the ticket, but AC-008 failed on it in the path every existing node takes, so it was `This ticket`. The defect was visible in the source.
 - Supported product scenario / material-premise basis changes: UC-004's row is `Contradicted`; its stored copy is still confirmed
 
 #### Prior Finding Resolution
@@ -62,3 +64,31 @@ None
 - Material score or classification changes: category 1 from 10 to 7; size and risk unchanged
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the exact timing in 05c is not recorded; 05p shows the mechanism
+
+### CRR-003 — `A changed copy now replaces the running check`
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md)
+- Review entry point and round: `Implementation Review`, round 3
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, [implementation-handoff.md](implementation-handoff.md); CR-001, CR-002, APIF-001
+- Relevant solution revision IDs: SR-003, SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-002)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: both open findings are resolved in the current code
+- Supported product scenario / material-premise basis changes: UC-004 is `Confirmed` again
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-002 | Open (`High`) | Resolved | IR-002, `d5ea0fe881` | `recheckChangedCopy` supersedes the running check through the generation number and keeps its scope; IMP-29 fails before, IMP-30 passes after |
+| CR-001 | Open (`Low`) | Resolved | IR-002, `d5ea0fe881` | `autobyteus-web/docs/settings.md:747` names xAI |
+
+- New or remaining finding IDs: none; follow-up FU-003 added
+- Material score or classification changes: category 1 from 7 to 10, category 10 from 9.5 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the repair on a real image, RK-001 and the later merge with `personal`
