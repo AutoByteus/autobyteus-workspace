@@ -378,3 +378,9 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 ## Evidence decision DEC-045 (2026-12-21)
 
 - Trigger: `/api_e2e_engineer`, API-08o: GitHub refuses the test token (401). Decision: accept the gap, rerun with a new token (FU-007). DEC-044's later follow-up renumbered FU-008. Requirements and design unchanged. Grok AC-015 passed on the merge (Mac 2.0.25, Linux 1.0.106), so PRE-001 is closed.
+
+## SR-036 (2026-12-21): when an owner uses a new value
+
+- Trigger: `/code_reviewer` CRR-007 (CR-007, Design Impact) for API-F03 (API-03f/03g): after a save in Others, the MCP gateway keeps the old value of a STDIO server until the node restarts. Its instance is cached per scope and the gateway's scope never ends (predates the ticket; the MCP page's save does the same).
+- Decision (design; AC-019 unchanged): next use of an MCP server is the next start of its instance. Running runs keep theirs; new runs get the new value; after every committed save of a server, `McpConfigService` closes the gateway's instance (`McpServerInstanceManager.closeServerInstance`), and the gateway's next call starts it again. Applications read at every use and need nothing. Answers to CRR-007's questions: 1 yes; 2 no; 3 yes for runs; 4 yes, same save; 5 nothing to do.
+- Changed: data-contract C12, design-spec DS-008. Large/High unchanged; to `/architecture_reviewer`.

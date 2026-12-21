@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-035` (refused starts, inputs and restores, IR-003; SR-034: every ERROR of a run with a key problem, ARCH-REV-005; SR-033: every place an application reads a run's error, ARCH-REV-004; SR-032: C11 texts after CRR-003; SR-029 revised for ARCH-REV-002)
+- Current solution revision ID: `SR-036` (new MCP values reach the gateway, CRR-007; SR-035: refused starts, inputs and restores, IR-003; SR-034: every ERROR of a run with a key problem, ARCH-REV-005; SR-033: every place an application reads a run's error, ARCH-REV-004; SR-032: C11 texts after CRR-003; SR-029 revised for ARCH-REV-002)
 - Approved requirements: `requirements-doc.md`, approved by the founder on 2026-12-19 (`SR-005`), changed since with his words up to `SR-026`; DEC-038 to DEC-040 decided by the Solution Designer within that direction
 - Behavior-defining supplement: the Product Team's design, revision 20 (`915ede80`), `ui-ux-spec.md` and `ui-copy.md`; passed the Solution Designer's check, accepted by the founder, 2026-12-20: "wonderful i tested pass. now you can continue your job"; integrated as `44d4652f`: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/vault-settings-779/`
 - User approval of the design: the founder accepted the data model on 2026-12-20 ("if you think that the relationship is clean, then that's fine"); no further approval asked for
@@ -179,6 +179,7 @@ Words of `data-contract.md` ("Words"). Besides them: **key problem** (C11), and 
 - DS-005: `page -> key-vault-routes -> KeyVault -> NodeKeyrings -> SharedVaultClient (list) -> VaultConnectionStore -> VaultEntries`
 - DS-006: `Run start -> runtime launch -> ProviderRelayAccess -> RunPassRegistry -> runtime process -> proxy route -> RunKeys -> provider`; on a relayed node the proxy route sends the call to the relay node instead
 - DS-008: `page -> key-vault-routes -> OtherSecrets -> ApplicationConfigurationService | McpConfigService | IntegrationConnectionService -> VaultEntries`
+- DS-008, MCP server saved (SR-036): `McpConfigService.saveDraft` commits → `McpServerInstanceManager.closeServerInstance(MCP_GATEWAY_EXECUTION_SCOPE_ID, serverId)`. New in `autobyteus-ts/src/tools/mcp/server-instance-manager.ts`: `closeServerInstance(agentId, serverId)` detaches the one entry, then closes it, logging a failed close, as `cleanupMcpServerInstancesForAgent` does. The scope id moves to `mcp-gateway/mcp-gateway-scope.ts`, imported by the gateway executor and by `McpConfigService` (so the config service does not import the executor; the cycle check confirms). Runs' own instances are not touched; applications need nothing (C12). Test: API-03f (gateway gets the new value after a save without restart), a running in-process run keeps its instance, a run started after the save gets the new value, the MCP page's save does the same.
 - DS-009: `server start -> SecretVaultRuntime -> VaultEntries open -> app-data migrations -> proxy listens -> runs restored`
 - DS-010: `menu -> pages/settings.vue -> page`
 

@@ -1,7 +1,7 @@
 # Data Contract: labelled keys, vault sharing, connected nodes, tests (autobyteus-779 part 2)
 
 - Status: `Validated` with prototypes (34 of 34 checks of C1 to C8; `https` on the node's own port with H-1 and H-2; C9 with A-1 and C-1; see [Validation](#validation)). The fields added later (`baseUrl`, `servingConfig`, `nodeName`, `lastUse`, C10 to C13) were walked through the use cases in `design-spec.md`; their first run is in the build
-- Solution revision: `SR-035` (C11: errors and refusals carry the key problem too; SR-034: C11: every `ERROR` of a run with a key problem; SR-033: what an application reads; SR-032: the failed turn's texts; SR-029: C1 and C2: who writes and reads; SR-028: C4, C6, C8, C11 and C13 after the architecture review; C9 and C13 new in SR-027; names on the screen only, DEC-021: "the Vault page" below is the Key Vault page)
+- Solution revision: `SR-036` (C12: when an owner uses a new value; SR-035: C11: errors and refusals carry the key problem too; SR-034: C11: every `ERROR` of a run with a key problem; SR-033: what an application reads; SR-032: the failed turn's texts; SR-029: C1 and C2: who writes and reads; SR-028: C4, C6, C8, C11 and C13 after the architecture review; C9 and C13 new in SR-027; names on the screen only, DEC-021: "the Vault page" below is the Key Vault page)
 - Approved requirements: `requirements-doc.md` (`Approved`, SR-005); the founder asked on 2026-12-19 for this
   contract first, then a prototype ("write down the data contract … then you validate whether this is possible").
 - Design rule: `DESIGN.md` rule 13 (contract first, prototype against the real dependencies);
@@ -398,7 +398,12 @@ Rewritten in SR-018 (REQ-019, DEC-031). An answer to the Vault page, derived at 
   one place. A refusal carries that owner's reason and changes nothing.
 - An entry that no configuration names is left out. The internal entries (`vault.*`) are never listed.
 
-Not validated yet: each of the saves, the custom provider's too, and when a running MCP server or application takes the new value.
+**When the owner uses a new value (SR-036; AC-019 "from its next use"):**
+- *Application:* its backend reads the value at every use (`resolveSecretForBackend`), so its next read has the new value. Nothing to restart.
+- *MCP server:* "next use" is the next start of that server's instance. A run that is running keeps the instance it has, as it keeps its key (REQ-003); a run started after the save gets the new value. The MCP gateway (scope `mcp-gateway/default`, used by every run of the other runtimes) never ends, so after every committed save of a server (Others or the MCP page: the one save, `saveDraft`), `McpConfigService` closes the gateway's instance of that server; the gateway's next call starts it with the new value. A gateway call running at that moment ends with an error: accepted, the owner chose to change the server.
+- *Integration:* checked and saved by its own service, as today; each use reads the saved token.
+
+Not validated yet: each of the saves, the custom provider's too (API/E2E API-03f is the MCP reproduction).
 
 ## C13. What the Key Vault page asks its node (added in SR-027)
 
