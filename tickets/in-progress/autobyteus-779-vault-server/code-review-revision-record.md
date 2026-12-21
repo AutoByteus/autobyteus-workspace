@@ -13,6 +13,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review, round 5 (API-REV-002, API-F02; evidence `492b7a0797`) | Pass (CRR-004) | Requirement Gap (prerequisite) | CR-006 new |
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 (IR-005 merge intersection; `08450c177b`, `58b7928b5c`, evidence `bfd99794a4`) | Requirement Gap (CRR-005) | Pass, 10 | CR-006 satisfied in source (882), live rerun pending |
 | CRR-007 | `code-review-report.md` | API/E2E Failure-Origin Review, round 7 (API-REV-003, API-F03; `dd3105ac9e`, `c3927930b0`) | Pass (CRR-006) | Design Impact | CR-007 new; CR-006 resolved by API-08h-r3 per API/E2E |
+| CRR-008 | `code-review-report.md` | Implementation Review, round 8 (IR-006, `d6089a39b2..31c37f4ffa`, evidence `2fff2fe560`) | Design Impact (CRR-007) | Pass, 10 | CR-007 resolved in source |
 
 ## Revision Entries
 
@@ -204,3 +205,30 @@ None (no open findings after CRR-004).
 - Material score or classification changes: none (failure-origin round); partial round 1 review gap recorded
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the same question for a running application worker after an application secret save is open and untested.
+
+### CRR-008 — IR-006: a saved MCP server reaches the gateway
+
+- Canonical review report updated: `code-review-report.md` (section at the top)
+- Review entry point and round: Implementation Review, round 8
+- Review scope: `Targeted Delta Review` (only CR-007's area: MCP save and instance lifetime)
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md` (IR-006), IMP-34 to IMP-38; CR-007
+- Relevant solution revision IDs: SR-036
+- Relevant architecture-review revision IDs: ARCH-REV-008
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Design Impact (CRR-007)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: every committed save closes the gateway's instance of that server (detach, then close); the next gateway call starts it with the new value; a late session after close is discarded; native runs keep theirs.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-007 | Design Impact | Resolved in source | SR-036, ARCH-REV-008, IR-006 | code read; 103 TS and 100 + 21 server cases passed; API-03f rerun pending |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
+- Remaining risks or uncertainty: E2E import (+1 type gate) owned by API/E2E; API-03f live rerun.

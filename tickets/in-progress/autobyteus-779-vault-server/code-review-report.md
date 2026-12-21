@@ -1,6 +1,63 @@
 # Code Review Report: Key Vault (autobyteus-779, part 2)
 
-## Latest Round: API/E2E Failure-Origin Review (CRR-007, round 7)
+## Latest Round: Implementation Review (CRR-008, round 8)
+
+Earlier rounds follow below.
+
+### Review Round Meta
+
+- Review Entry Point: `Implementation Review`; Current Code Review Revision ID: `CRR-008`; Current Review Round: 8; Prior Round: 7 (CRR-007, Design Impact CR-007); Latest Authoritative Round: 8
+- Review Scope: `Targeted Delta Review`: source `d6089a39b2..31c37f4ffa` touches only the MCP save and instance lifetime (CR-007's area): `mcp-config-service.ts`, new `mcp-gateway/mcp-gateway-scope.ts`, `mcp-gateway-tool-executor.ts`, `autobyteus-ts` `server-instance-manager.ts` and `base-managed-mcp-server.ts`, plus tests. Handoff and checks `2fff2fe560` (IMP-34 to IMP-38).
+- Design basis: SR-036 (C12 "When the owner uses a new value", DS-008), ARCH-REV-008 Pass (AR-015)
+
+### Behavior Checked Against SR-036
+
+| Rule | Code | Result |
+| --- | --- | --- |
+| After every committed save (Others and the MCP page share `saveDraft`), close only the gateway's instance of that server | `mcp-config-service.ts:278-280`: inside the write lock, after the file write and `coreConfigService.addConfig(saved)`, before obsolete vault entries are removed; a failed write returns earlier and closes nothing | Pass |
+| Detach first, then close; a failed close is logged, not thrown | `server-instance-manager.ts` `closeServerInstance` and shared `closeDetachedServer` (also used by `cleanupMcpServerInstancesForAgent`) | Pass |
+| Next gateway call starts the server with the new value | `McpServerProxy.callTool` looks the instance up on every call (`proxy.ts:21`), with no await before the state check, so a detached instance is not reused | Pass |
+| A call in flight fails; a session that finishes connecting after close is discarded | `base-managed-mcp-server.ts:66-81`: after `createClientSession`, a `CLOSED` instance throws, keeps `CLOSED` and runs cleanup (closes the late session) | Pass |
+| Native runs keep their own instances | only the scope `mcp-gateway/default` is closed | Pass |
+| No new dependency cycle | scope constant in its own leaf file, imported by the executor and the config service (IMP-38: no new pair) | Pass |
+
+Note: `McpConfigService` reads `McpServerInstanceManager.getInstance()` at the call, like its other core singletons, which it reads in its constructor (`:165-166`). Not a finding.
+
+### Prior Findings
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| CR-007 (Design Impact) | Resolved in source; API-03f rerun by API/E2E pending | SR-036 implemented; IMP-34 red then green; reviewer run below |
+
+### Checks Run (round 8)
+
+macOS, Node 22, isolated `HOME`, one worker, load 5.6; `autobyteus-ts` dist contains `closeServerInstance`; integration prerequisites present.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| `autobyteus-ts` MCP | `vitest run tests/unit/tools/mcp` | 11 files, 103 passed |
+| Server MCP | `vitest run tests/integration/mcp-server-management tests/integration/mcp-gateway tests/unit/mcp-server-management tests/unit/mcp-gateway` | 14 passed, 1 skipped (gated); 100 passed, 4 skipped |
+| Changed server tests | `mcp-secrets-in-vault.integration` (new: Others save, MCP page save, interrupt only on a committed save) and `mcp-gateway-routes.integration` | 2 files, 21 passed |
+| Gates | reused IMP-36 to IMP-38 (build, web and repository gates, cycles) | accepted |
+
+### For API/E2E (not a source finding)
+
+- Server type gate +1, `tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts:30` (TS2459): import `MCP_GATEWAY_EXECUTION_SCOPE_ID` from `../../../../src/mcp-gateway/mcp-gateway-scope.js`. Then rerun API-03f first on a rebuilt dist.
+
+### Residual Risks (round 8)
+
+- The close runs inside the save's write lock, so a save waits for a slow STDIO shutdown; acceptable.
+- A running native run keeps the old value until it ends, by design (C12, REQ-003).
+
+### Latest Result (round 8)
+
+- Review Decision: `Pass`; Score 10/10, every category 10; no open source findings
+- Recommended Recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
+
+---
+
+
+## Round 7: API/E2E Failure-Origin Review (CRR-007)
 
 Earlier rounds follow below.
 
@@ -508,7 +565,7 @@ Round 1 (`3419d9633f`):
 
 ## Latest Authoritative Result
 
-Round 7 (CRR-007, failure-origin): `Design Impact`, CR-007 (when a saved MCP or application secret reaches a running owner), recipient `/solution_designer` (section at the top). Round 6 (CRR-006): `Pass`, 10/10, merge intersection; CR-006 satisfied in source by autobyteus-882, live rerun pending; recipient `/api_e2e_engineer` (section at the top). Round 5 (CRR-005, failure-origin): `Requirement Gap` (prerequisite, Grok 2.0 MCP readiness), CR-006, recipient `/solution_designer` (section at the top). Round 4 (CRR-004): `Pass`, 10/10, no open findings, recipient `/api_e2e_engineer` (section at the top). Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
+Round 8 (CRR-008): `Pass`, 10/10; CR-007 resolved in source, API-03f rerun pending; recipient `/api_e2e_engineer` (section at the top). Round 7 (CRR-007, failure-origin): `Design Impact`, CR-007 (when a saved MCP or application secret reaches a running owner), recipient `/solution_designer` (section at the top). Round 6 (CRR-006): `Pass`, 10/10, merge intersection; CR-006 satisfied in source by autobyteus-882, live rerun pending; recipient `/api_e2e_engineer` (section at the top). Round 5 (CRR-005, failure-origin): `Requirement Gap` (prerequisite, Grok 2.0 MCP readiness), CR-006, recipient `/solution_designer` (section at the top). Round 4 (CRR-004): `Pass`, 10/10, no open findings, recipient `/api_e2e_engineer` (section at the top). Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
 
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
