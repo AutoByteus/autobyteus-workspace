@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { AgentRuntimeError } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
-import { AGY, build, CLAUDE, CODEX, GROK, settle } from "./agent-runtime-status-fixtures.js";
+import type { SignInReading } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
+import type { NewestVersionReading } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
+import { AGY, build, CLAUDE, CODEX, deferred, GROK, settle } from "./agent-runtime-status-fixtures.js";
 import { FakeNodeInstaller } from "./fake-node-installer.js";
 
 const node = (input: Parameters<typeof build>[0] = {}) => {
@@ -13,6 +15,68 @@ const codeOf = (action: () => void): string | null => {
   try { action(); } catch (error) { return (error as AgentRuntimeError).code; }
   return null;
 };
+
+describe("AgentRuntimeStatusService on image adoption (CR-002)", () => {
+  it.each(["page", "background"])("replaces a %s check before it can announce the old version on the new channel", async (source) => {
+    const started = deferred<void>();
+    const old = deferred<string>();
+    const readVersion = vi.fn(async () => "2.0.25").mockImplementationOnce(() => {
+      started.resolve();
+      return old.promise;
+    });
+    const h = node({ strategies: { [GROK]: { readVersion } } });
+    const announced: string[] = [];
+    h.service.setUpdateStateListener(() => {
+      const status = h.service.listUpdateStates().find((state) => state.runtimeKind === GROK)!;
+      if (status.checked) announced.push(`${status.installedVersion} -> ${status.latestVersion}`);
+    });
+
+    const first = source === "page" ? h.service.checkAll() : h.service.checkInBackground(GROK);
+    await started.promise;
+    h.installer.readings.set(GROK, { version: "2.0.25", channel: "unified", newerChannel: null });
+    const changed = h.service.checkInBackground(GROK);
+    old.resolve("1.0.106");
+    await Promise.all([first, changed]);
+    await settle();
+
+    expect(h.row(GROK)).toMatchObject({
+      installedVersion: "2.0.25", latestVersion: "2.0.25", channel: "unified", newerChannel: null,
+      updateState: "upToDate", accountState: source === "page" ? "signedIn" : "notApplicable",
+    });
+    expect(announced).toEqual(["2.0.25 -> 2.0.25"]);
+    expect(readVersion).toHaveBeenCalledTimes(2);
+    expect(h.read.mock.calls.filter(([kind]) => kind === GROK)).toHaveLength(source === "page" ? 1 : 0);
+    await h.service.close();
+  });
+
+  it("ignores an old channel and sign-in arriving after the replacement check", async () => {
+    const oldLatest = deferred<NewestVersionReading>();
+    const oldAccount = deferred<SignInReading>();
+    const readVersion = vi.fn(async () => "2.0.25").mockResolvedValueOnce("1.0.106");
+    const account = vi.fn(async (): Promise<SignInReading> => ({ state: "signedIn" })).mockReturnValueOnce(oldAccount.promise);
+    const h = node({ strategies: { [GROK]: { readVersion } }, readings: { [GROK]: account } });
+    const readNewest = h.installer.readNewestVersion.bind(h.installer);
+    vi.spyOn(h.installer, "readNewestVersion").mockImplementation((strategy) =>
+      strategy.runtimeKind === GROK && readVersion.mock.calls.length === 1 ? oldLatest.promise : readNewest(strategy));
+
+    await h.service.checkAll();
+    expect(h.row(GROK)).toMatchObject({ installedVersion: "1.0.106", updateState: "checking", accountState: "checking" });
+    h.installer.readings.set(GROK, { version: "2.0.25", channel: "unified", newerChannel: null });
+    await h.service.checkInBackground(GROK);
+    await settle();
+    const current = h.row(GROK);
+    expect(current).toMatchObject({ installedVersion: "2.0.25", channel: "unified", accountState: "signedIn", updateState: "upToDate" });
+
+    const announce = vi.fn();
+    h.service.setUpdateStateListener(announce);
+    oldLatest.resolve({ version: "1.0.116", channel: "stable", newerChannel: null });
+    oldAccount.resolve({ state: "signedOut", detail: "" });
+    await settle();
+    expect(h.row(GROK)).toEqual(current);
+    expect(announce).not.toHaveBeenCalled();
+    await h.service.close();
+  });
+});
 
 describe("AgentRuntimeStatusService on node installs: updates (DS-003, C-11)", () => {
   it("refuses a Switch while Grok agents run, then passes the offer without a vendor command", async () => {
