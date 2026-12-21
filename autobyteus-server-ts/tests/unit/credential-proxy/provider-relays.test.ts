@@ -138,6 +138,18 @@ describe("provider relay access", () => {
     expect(passes.grantProviderRelay(RUN, "deepseek", "apiKey")).toMatch(/^rp_/);
   });
 
+  it("distinguishes a missing key from a vault that could not answer", async () => {
+    const { access, management } = accessWith("MISSING");
+    expect(await access.statusOf("deepseek_harness")).toEqual({
+      state: "signedOut", detail: expect.stringContaining("No DeepSeek key in use."),
+    });
+
+    management.describeKey.mockRejectedValueOnce(new Error("vault offline"));
+    expect(await access.statusOf("deepseek_harness")).toEqual({
+      state: "unknown", detail: expect.stringContaining("could not be read"),
+    });
+  });
+
   it("refuses an unknown relay", async () => {
     await expect(accessWith("CONFIGURED").access.prepareForRun(RUN, "other", "deepseek_harness")).rejects.toThrow("PROVIDER_RELAY_UNKNOWN: other");
   });
@@ -153,7 +165,7 @@ describe("provider relay access", () => {
   });
 
   it("relayed: the kind per runtime by C1 (AR-003): Claude login token, native Anthropic API key, Grok unavailable", async () => {
-    const { access, passes, management } = accessWith("MISSING", RELAYED);
+    const { access, passes, management, keyFor } = accessWith("MISSING", RELAYED);
     expect(access.isRelayed()).toBe(true);
     expect(access.routeFor("claude_agent_sdk")).toEqual({ kind: "relay", relayId: "anthropic", relayCredentialKind: "loginToken" });
     expect(access.routeFor("codex_app_server")).toEqual({ kind: "relay", relayId: "openai", relayCredentialKind: "apiKey" });
@@ -167,8 +179,9 @@ describe("provider relay access", () => {
     // No local vault check on a relayed node (AR-002): the relay node holds the keys.
     const claude = await access.prepareForRun(RUN, "anthropic", "claude_agent_sdk");
     const native = await access.prepareForRun({ runId: "run-2", agentDefinitionId: "a" }, "anthropic", "autobyteus");
-    expect(claude.relayCredentialKind).toBe("loginToken");
-    expect(native.relayCredentialKind).toBe("apiKey");
+    expect(claude).toMatchObject({ relayCredentialKind: "loginToken", keyId: null });
+    expect(native).toMatchObject({ relayCredentialKind: "apiKey", keyId: null });
+    expect(keyFor).not.toHaveBeenCalled();
     expect(management.describeKey).not.toHaveBeenCalled();
     await expect(access.prepareForRun(RUN, "xai", "grok_build")).rejects.toBeInstanceOf(ProviderRelayUnavailableError);
     await expect(access.prepareForRun(RUN, "gemini", "autobyteus")).rejects.toThrow("RELAY_NOT_LISTED");

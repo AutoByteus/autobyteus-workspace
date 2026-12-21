@@ -27,7 +27,7 @@ export type RelayCredentialRoute = Readonly<{
 }>;
 
 /** The API-key route: its credential is always a labelled key of the vault. */
-export type VaultKeyRoute = RelayCredentialRoute & Readonly<{ source: Extract<RelayCredentialSource, { kind: "vault" }> }>;
+type VaultKeyRoute = RelayCredentialRoute & Readonly<{ source: Extract<RelayCredentialSource, { kind: "vault" }> }>;
 
 /**
  * One provider relay (app-owned, never read from an imported source, C3): its route per relay credential kind (no
