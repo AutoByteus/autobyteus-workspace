@@ -65,9 +65,12 @@ export const harness = async (input: Readonly<{
   const announced: string[] = [];
   const settings = { automatic: input.automatic ?? true, temporary: input.temporary ?? false };
   const newest = { ...input.newest };
+  const feeds: { unified: string | null } = { unified: "2.0.25" };
   const fetchText = vi.fn(async (url: string) => {
+    if (url === "https://x.ai/cli/stable" && newest.grok) return newest.grok;
+    if (url === "https://x.ai/cli/unified/latest" && feeds.unified) return feeds.unified;
     const command = url.includes("registry.npmjs.org")
-      ? (["codex", "claude", "grok", "dsh"] as const).find((name) => {
+      ? (["codex", "claude", "dsh"] as const).find((name) => {
         const source = installEntryOfCommand(name).source;
         return source.kind === "npm" && url.includes(source.packageName);
       })
@@ -99,7 +102,7 @@ export const harness = async (input: Readonly<{
         if (plan.throws) throw new Error(plan.throws);
         if (plan.fail) return { ok: false, output: plan.fail };
         const program = path.join(request.stagingDir, request.entry.entry);
-        versionProgram(program, request.entry.command, plan.prints ?? request.version);
+        versionProgram(program, request.entry.command, plan.prints ?? request.version + (request.channel === "unified" ? " [unified]" : ""));
         return { ok: true, output: "" };
       })();
       return { latestLine: () => "added 1 package", cancel: () => undefined, finished };
@@ -124,7 +127,7 @@ export const harness = async (input: Readonly<{
   });
   const cleanup = () => fs.rmSync(root, { recursive: true, force: true });
   return {
-    root, store, imageBin, installs, reopen, settings, newest, downloads, packageInstalls, announced, fetchText,
+    root, store, imageBin, installs, reopen, settings, newest, downloads, packageInstalls, announced, fetchText, feeds,
     shim, run, state, strategyOf, cleanup, pin,
   };
 };
