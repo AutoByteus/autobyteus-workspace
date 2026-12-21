@@ -1121,4 +1121,29 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     }
     await terminate("team", root.rootId);
   }, 180_000);
+
+  it("DCM-736: a teammate cannot wake a stopped member on a retired model; delivery recovers when offered", async () => {
+    const root = await startRoot("team");
+    const id = (await teamCopyMembers(root, root.rootId)).worker!.agentRunId;
+    const send = () => root.managerCalls(callTool("send_message_to", { recipient_address: "/worker", content: "Check notes." }));
+    await expect(send()).resolves.toMatchObject({ accepted: true });
+    await started(id, "worker on initial model");
+    const stopped = await graphql(`mutation($team:String!,$id:String!){stopTeamRunMember(teamRunId:$team,memberRunId:$id){success}}`,
+      { team: root.rootId, id });
+    expect(stopped.stopTeamRunMember.success).toBe(true);
+    await expect(ownTeamSave(root.rootId, [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/worker", ...choice(ALT2) }]))
+      .resolves.toMatchObject({ success: true });
+    const from = (await agyLaunches()).length;
+    process.env["AGY_FAKE_EXTRA_MODELS"] = ALT;
+    try {
+      const refusal = await send();
+      expect(refusal.accepted ?? false).toBe(false);
+      expect(refusal.message).toContain(ALT2);
+      expect(await launchesOf(id, from)).toEqual([]);
+    } finally { process.env["AGY_FAKE_EXTRA_MODELS"] = `${ALT},${ALT2}`; }
+    await expect(send()).resolves.toMatchObject({ accepted: true });
+    await until(async () => (await launchesOf(id, from)).length > 0, "worker recovered", 60_000);
+    expect(await launchesOf(id, from)).toEqual([ALT2]);
+    await terminate("team", root.rootId);
+  }, 180_000);
 });
