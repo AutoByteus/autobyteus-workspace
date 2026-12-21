@@ -7,6 +7,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative.
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-001 | N/A | Pass | CR-001 (`Low`) |
+| CRR-002 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail, `Local Fix` (implementation) | CR-002 (`High`, new); CR-001 open |
 
 ## Revision Entries
 
@@ -34,3 +35,30 @@ None
 - Material score or classification changes: none (`Medium`, `High`)
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: real image, real Grok on both lines, RK-001 and the later merge with `personal`
+
+### CRR-002 — `The row can keep the old version after a node takes the new image`
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md)
+- Review entry point and round: `API/E2E Failure-Origin Review`, round 2
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md); APIF-001 (cases 05c, 05p)
+- Relevant solution revision IDs: SR-003, SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-001
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-001)
+- Current authoritative result: `Fail`, `Local Fix`
+- What changed in the review result and why: a copy change announced during a check is dropped, so the row mixes the old installed version with the new channel. Round 1 did not follow the announcement into the status service's guard.
+- Supported product scenario / material-premise basis changes: UC-004's row is `Contradicted`; its stored copy is still confirmed
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (`Low`) | Open | CRR-001 | `autobyteus-web/docs/settings.md:747` is unchanged |
+
+- New or remaining finding IDs: CR-002 (`High`), CR-001 (`Low`)
+- Material score or classification changes: category 1 from 10 to 7; size and risk unchanged
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the exact timing in 05c is not recorded; 05p shows the mechanism
