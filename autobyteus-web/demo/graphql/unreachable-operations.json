@@ -251,7 +251,6 @@
     "UpdateServerSetting": "settings",
     "UpdateSkill": "skills",
     "UploadSkillFile": "skills",
-    "UseAgentRuntimePreviousVersion": "settings",
     "UseEmbeddingModel": "settings",
     "UseGeminiMode": "settings",
     "UseVpnNetwork": "peers",

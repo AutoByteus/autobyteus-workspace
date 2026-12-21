@@ -16,8 +16,7 @@ export const AgentRuntimes = gql`
         channel
         newerChannel { channel version switchCommand }
       }
-      previousVersion
-      skippedVersion { version reason }
+      skippedVersion { version }
       account { state }
       signInRoute
       installInstructionsUrl
