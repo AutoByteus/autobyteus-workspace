@@ -9,7 +9,7 @@ import { fetchRuntimeSource } from "../agent-runtimes/runtime-source-fetch.js";
 import { compareRuntimeVersions, extractRuntimeVersion } from "../agent-runtimes/runtime-version.js";
 import { readNewest, type VersionSource } from "./runtime-newest-version.js";
 import {
-  AGENT_RUNTIME_INSTALL_CATALOG, installEntryOfCommand, installEntryOfKind, NODE_INSTALL_COMMANDS,
+  AGENT_RUNTIME_INSTALL_CATALOG, installEntryOfCommand, installEntryOfKind,
   type AgentRuntimeInstallEntry, type NodeInstallCommand,
 } from "./agent-runtime-install-catalog.js";
 import {

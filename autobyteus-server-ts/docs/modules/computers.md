@@ -197,7 +197,7 @@ This is a temporary computer's creation (`create_computer`); a kept one's is in 
    `AUTOBYTEUS_TEMPORARY_COMPUTER=1` (autobyteus-344): its node runs the image's agent runtimes as they are and never
    checks, installs or updates them (a kept computer's node does, as every node of the image; see
    [Agent Runtimes](agent_runtimes.md#node-installs)). A kept computer's node keeps its runtimes in its data volume,
-   about 2 GB for the five and up to about 4 GB while previous versions are kept.
+   about 2 GB for the five and up to about 4 GB before old folders are removed.
 5. For the node kind: its setup code over `docker exec`; once its published port answers `GET /rest/health`, the
    code is exchanged once for an owner credential kept in memory for the creation only. Pairing under node keys,
    this node driving both sides (a grant made on the computer's node for this node, then `POST /rest/remote/pair`);
