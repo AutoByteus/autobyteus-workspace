@@ -1,0 +1,70 @@
+# Execution coverage • 888 • API-REV-001
+IR-001 a0b73eee27, Medium / Low (direct). Worktree codex/autobyteus-888-codex-provider-resume. Commands relative to worktree root; evidence under evidence/api-e2e unless noted. macOS ARM64, env -i, throwaway HOME, one worker; supplied live suites disabled.
+
+## Cases
+|ID|Command or steps / config|Result|Evidence • observation|
+|---|---|---|---|
+|API-01|Build; Vitest 19 paths incl. mixed callers, scripted RUN_AGY_FAILURE_E2E, RUN_TURN_FAILURE_CONTINUE_E2E, RUN_USAGE_LIMIT_SWITCH_E2E. JS syntax/load, scan. Exact CLI in log|Pass|[API-01.log](evidence/api-e2e/API-01.log) • 67 passed, 130 gated skips. 19 files loaded. No removed names.|
+|API-02|API_CHECK=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 --reporter=verbose tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts|Pass|[API-02.log](evidence/api-e2e/API-02.log) • 22 passed. Four direct route assertions before AR-01; statuses from scripted CLI, AAR-04 over MCP.|
+|API-02b|node $T/probes/upgrade-account.mjs|Pass|[API-02b.log](evidence/api-e2e/API-02b.log) • Failed index write preserved settings. 17 rows Default in use; no copied setting; restart still SUCCEEDED attempts 2.|
+|API-03|RUN_CLAUDE_RESTORE_LOOPBACK=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 --reporter=verbose tests/e2e/runtime/claude-runtime/claude-keyed-session-restore.e2e.test.ts|Pass|[API-03.log](evidence/api-e2e/API-03.log) • Real CLI, APRICOT on a synthetic pass; PLUM on direct route through test helper, same session, history, no marker or key in home.|
+|API-06a|RUN_CODEX_PROVIDER_RESTORE=loopback pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 --reporter=verbose tests/e2e/runtime/codex-runtime/codex-keyed-session-restore.e2e.test.ts|Pass|[API-06a.log](evidence/api-e2e/API-06a.log) • Local rehearsal only. Fixed fixture SSE delta and 426 for WebSocket upgrade; 1 marker. No subscription in this case.|
+|API-01b|node model-list-journeys-probe.mjs --cli scripted; rerun --cases API-12|Pass|[API-01b.log](evidence/api-e2e/API-01b.log) • 4 passed initially; Team probe waited on wrong socket. API-12 passed using the member stream, including restart and second reply.|
+|API-04|Ticket cycles/catalog, git grep, diff checks, both typechecks, pnpm test:conversation-order|Pass|[API-04.log](evidence/api-e2e/API-04.log) • 3669 files/65 groups; no new cycle; no production errors, tests match both baselines; 85 conversation-order checks.|
+|API-04b|TESTING.md mac ARM workflow lines in evidence: clone --no-local, hygiene/licensing, frozen install, build:electron:mac -- --arm64, Prisma + terminal verifiers|Pass|[API-04b.log](evidence/api-e2e/API-04b.log) • cebf3d0cea; unsigned package, host and bundled checks incl. Electron spawn. No release.|
+|API-06|RUN_CODEX_PROVIDER_RESTORE=sign-in pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 --reporter=verbose tests/e2e/runtime/codex-runtime/codex-keyed-session-restore.e2e.test.ts|Pass|[API-06.log](evidence/api-e2e/API-06.log) • Codex 0.179.0 ChatGPT login verified. Terra medium recovered PLUM after exactly one handover; no second old-key call.|
+|API-05|node $T/probes/account-rows.mjs FRESH_OUTPUT; Nuxt + built node; Chrome with attached owner|Pass|[API-05.log](evidence/api-e2e/API-05.log) • 8 exact DOM checks, 2 Enter navigations, no writes or page errors. API-05-*.png screenshots.|
+|API-07|Both diff checks; artifact hygiene; pnpm check:test-catalog|Pass|[API-07.log](evidence/api-e2e/API-07.log) • 3669 / 65; tracked evidence paths pass.|
+
+## Tested builds, environment and reuse
+
+- W = /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume. T = tickets/in-progress/autobyteus-888-codex-provider-resume. Logs give exact command variants and local paths. Node 22.23.1 / pnpm 10.28.2, macOS ARM64, env -i with PATH, USER/LOGNAME, TMPDIR and private HOME, one Vitest worker. Server built at IR-001 with all E2E code outside the product build. API-01/02 work captured in 142d307aa9; 03/06a in cb990a74d8; 01b observer fix in cebf3d0cea; API-05 probe and API-06 prompt correction in c181f711d2. The latter changes only two string literals in an isolated E2E, run in that final form. No package input or type surface changed after the clean build. No baseline edit; no base merge during validation.
+- [IR-001](implementation-handoff.md) tests reused for direct launch null grants, provider refusal classification, peer routing, mobile demo (IMP-16), localization guards (IMP-14) and slot variants. Same source through ce4b368274; no source or unit/integration imports changed by this round. IMP-15 known NAS-83..89 on personal (FU-003 / 827 B) outside this scope, not passed. No broad repeat of unchanged suites. No legacy setting reader, dual write, new migration ID or versioned compatibility path added. API-02b checks recovery from a real failed write and a completed ledger; the saved beta prefix is an identity check only.
+- Durable test inventory: [investigation](api-e2e-coverage-investigation.md) lists all 21 supplied paths. Delete only key-vault-runtime-tool and the Grok local key case; preserve Grok's private DB guard. Also change test-support/live-e2e/live-e2e-harness.ts and runtime-management/agent-runtimes-graphql.e2e.test.ts, add test-support/test-vault/vault-claude.{mjs,d.mts}, tests/e2e/helpers/{test-owned-claude,session-restore-server}.ts and tests/e2e/runtime/{claude-runtime/claude-keyed-session-restore,codex-runtime/codex-keyed-session-restore}.e2e.test.ts. Exact paths via git diff --name-status a0b73eee27..c181f711d2. Ticket probes: probes/{upgrade-account,account-rows}.mjs. Vitest gates remain opt-in. Extra subscription opt-in for CPC-004..006 so API cases never silently consume a login. Mixed-runtime suites keep HOME for the other CLI and use an isolated CLAUDE_CONFIG_DIR and test bearer.
+
+## Acceptance-Criteria Proof
+
+Case links above give commands, excerpts and full-log locations. IMP evidence is reused at IR-001 because the implementation, affected owner-level tests and product imports did not change; the API work changes only test callers/helpers. No result depends on a skipped test or on a previous release.
+
+|ID|UC, requirement|Evidence and what it proves|
+|---|---|---|
+|AC-015|011 / 009|API-05 page matrix; API-02 AR-01..11 real HTTP status, sign-in/cancel and no credential disclosure, [IMP-10](evidence/IMP-10-account-preview.log) checking and language/layout variants, [IMP-09](evidence/IMP-09-readers.log) final 33 component tests.|
+|AC-016|012 / 010|API-02 starts the studio with all four residues in its settings and asserts direct routes before reading the four fake CLI states. [IMP-09](evidence/IMP-09-readers.log) provider-relays.test.ts:108–124 independently asserts null run grant, discovery, status override and key, zero vault calls. API-03 and API-06 exercise actual CLI processes.|
+|AC-017|013 / 011|API-06a proves restart with both ends on loopback; API-06 proves the signed-in answer. See Codex keyed-session test: old rollout provider, same run, changed thread, exactly one archived boundary and one active system.runtime_handover line for that old ID, no old-key POST after restart.|
+|AC-018|014 / 011|API-03 real Claude CLI and built server, synthetic x-api-key launch then normal direct route. Second request includes APRICOT and PLUM, same platform ID, no complete segment or renewal marker.|
+|AC-019|013,018 / 013|[IMP-08](evidence/IMP-08-migration-caller-codegen.log) 19 Codex thread-manager tests incl. lines 470–482 and 512–513: modelProviderNotConfigured and exact P-1 prefixed refusal both yield SavedRuntimeSessionMissingError before a turn; unrelated auth/network do not. API-06a/06 then exercise the common recovery; a real node changing roles mid-run was not required.|
+|AC-020|015 / 010,012|API-02b startup failure, recovery and restart on a released-format fixture; 17 Default labels, unchanged original rows, no old mode and no generated auth setting. [IMP-03](evidence/IMP-03-runtime-unit.log) other modes and cleanup retry.|
+|AC-021|012 / 012|API-04 scan: only legacy removal in the migration. [IMP-09](evidence/IMP-09-readers.log) populated advanced settings (51 server-settings tests, final run), [IMP-14](evidence/IMP-14-guards.log) removed-owner scan.|
+|AC-022|016 / 014|API-05 real missing and Work labels plus keyboard vault navigation. [IMP-10](evidence/IMP-10-account-preview.log) separate unreachable, access refused, sharing off and paired state; [IMP-09](evidence/IMP-09-readers.log) resolver and keyOf cases, paired key null.|
+|AC-023|017 / 014|[IMP-08](evidence/IMP-08-migration-caller-codegen.log) 14 relayed launch shapes; [IMP-09](evidence/IMP-09-readers.log) 23 provider-relays cases; [IMP-13](evidence/IMP-13-relay-integration.log) peer 13 + relay 5 with real local endpoints and stand-in upstreams. Includes Codex, Claude and Grok token handling, Gemini API-key forwarding, no unpaired fallback, native and DeepSeek unchanged.|
+|AC-024|Test support|API-01/01b retained callers load and non-live checks pass. API-03 synthetic sharing node, loopback pass and request header check, no key in CLI home. [IMP-06](evidence/IMP-06-claude-unit.log) verifies provider forwarding shape. No paid Anthropic response claimed.|
+
+## Broader validation decision
+Required • post-repository 645/7 = 92.1%. Scores (requirements, directness, integration, environment, failures, UI, durable): 88/95/91/92/97/86/96. The preview bypasses real node reads and loopback cannot prove a subscription answer. Use headless Chrome via credential-attached local Nuxt/isolated built server, simulated CLI state and disposable vault, and one isolated signed-in Codex scenario (private config plus TESTING.md login link, no credential output). No unrelated real model, no founder app access. Close owned processes and remove all disposable roots. Desktop package verification is separate; no shell-specific launcher change.
+
+## Validation confidence and broader decision
+
+Simple mean of seven categories. The first score is repository evidence (including the local rehearsal), before the integrated Account journey and signed-in handover. Percentage estimates are not a line-coverage measurement.
+
+|Category|Repository|Final|Evidence, limits and possible improvement|
+|---|---:|---:|---|
+|Requirements and AC proof|88|98|Synthetic rehearsal does not prove a signed-in answer. API-05/06 supply the missing direct checks; additional live vendor variants are not required.|
+|Changed boundary|95|99|Real status readers, caller, migration, typed refusal, WS and work journal. Exact reverse-direction P-1 at the RPC boundary, not a second paid conversation.|
+|Integration realism|91|96|Real app server, CLI and restart; sharing and relay endpoints local. Vendor-side behavior outside this check, especially Anthropic billing.|
+|Environment and identity|92|97|Private homes, separate CLI profiles, synthetic deployment settings and isolated login link. A second OS would add confidence, not exercised here.|
+|Failure, recovery and lifecycle|97|98|Failure/retry and completed migration; unrelated RPC errors remain errors; account failures, no marker on Claude, one on Codex. More device combinations optional.|
+|User surface|86|96|IMP-10 uses the real component with fixture state. API-05 adds built backend and actual Settings route. No changed Electron-specific UI; signing flow and real CLI login screens are not under test.|
+|Durable coverage|96|97|New opt-in session proofs, state tests and migrated callers. Live quota, Docker and third-party installers deliberately not exercised.|
+
+Mean: repository 92.1%, after broader validation **97.3%** (681/7), minimum 96%. All critical criteria directly covered. No further broader validation needed.
+
+## Desktop, dependencies, limits and cleanup
+
+- Agent Runtimes is a shared Nuxt page. API-05 used English and Simplified Chinese on fresh browser contexts attached to an owned node. Both widths matched the five expected account texts exactly. No setting mutations or account controls. The vault action opened DEEPSEEK by keyboard. See [wide](evidence/api-e2e/API-05-en-1440-key.png) and [stacked](evidence/api-e2e/API-05-zh-CN-390-missing.png). Nuxt emitted #app-manifest pre-transform messages during startup; zero browser page errors, all eight scenarios passed. Electron packaging and PTY tested independently, not the founder's running app.
+- API-06 used only gpt-6.1-terra, medium, Codex CLI 0.179.0. Two short signed-in answers for this single scenario. The first correctly said the journal was needed, since the prompt forbade tools. The corrected prompt specifically allowed reading this run's journal. The answer recovered the word not repeated in that prompt. Both seeds were synthetic. No API billing, no other real inference. API-03 used Claude 2.1.353 with local replies only.
+- Not Tested by direction: live portions of the supplied 21 files, paid providers, real installer downloads, Docker and timing-only optional gates. Live Claude quota is not evidence; AC-024 requires the helper request, proved synthetically. No real network relay subscription, mobile device, other OS release runner, signing or notarization. These are not requirements for this non-release. No evidence decision or user-only step pending.
+- Browser and owned services stopped; ports released (API-05). Credential link removed. Removed temporary node roots, browser profiles, and test-only homes. Guarded cleanup moved the scratch clone, its build cache and generated untracked SDK dist folders to macOS Trash (not emptied); raw local logs remain under /private/tmp/ab888-65L0ms. No edits to user data or app. No release.
+
+## Latest authoritative result
+
+**Pass — API-REV-001.** Medium / Low. Test review: Not Required — direct low-risk route. No open in-scope finding. Hand off to Delivery for integration only; no release or deployment.
