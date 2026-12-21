@@ -9,6 +9,7 @@
 | IR-003 | Architecture Reviewer, design-review-report.md round 5 | DI-002 and DI-003 | Rework / Implementation Completed | SR-007; ARCH-REV-005; CRR/API-REV/DR N/A | Ready for independent code review |
 | IR-004 | Code Reviewer round 1, Architecture Reviewer round 6 | CR-001–009 | Rework / Implementation Completed | SR-008; ARCH-REV-006; CRR-001; API-REV/DR N/A | Return for independent code review |
 | IR-005 | Code Reviewer round 2 | CR-004 | Rework / Local Fix completed | SR-008; ARCH-REV-006; CRR-002; API-REV/DR N/A | Return for independent code review |
+| IR-006 | Solution Designer resume and Architecture Reviewer rounds 8/9 | AR-014–021 | Rework / Implementation Completed | SR-009–012; ARCH-REV-007–009; prior CRR-003; API-REV/DR N/A | Ready for independent source review |
 
 ### IR-001 — First-use history retention
 
@@ -43,3 +44,9 @@
 - Prior IR-004 returned for review; Code Reviewer round 2 CRR-002 Fail, Local Fix CR-004 (`code-review-report.md` / `code-review-revision-record.md`). Other eight verified resolved. Current: Implementation Completed for re-review. SR-008 / ARCH-REV-006, Large / High confirmed; API-REV / DR N/A.
 - UC-003/005, REQ-006, UXJ-005, VIS-021: a54de9833e changes only the join in AgentRuntimeAccounts.vue and the exact English and zh-CN assertions in AgentRuntimesManager.spec.ts. The resolved Chinese locale joins the third sentence without an ASCII space.
 - IMP-16, evidence 7ee2c79acb: new Chinese full-note test red before, 37 passing after. Browser zh-CN at 1280 and 390 px, localization guards, catalog and ticket module check passed. Base integration, independent validation and ASM-001–003 remain separate. No real-account actions.
+
+### IR-006 — Base update and approved accounts redesign
+
+- Prior IR-005 passed source review CRR-003 (`code-review-report.md` and `code-review-revision-record.md`). API/E2E work paused at 7c0fa0c126. Trigger: Solution Designer's resume after user approval SR-010, `solution-revision-record.md` SR-009–012. `design-review-report.md` and `architecture-review-revision-record.md` ARCH-REV-007 returned AR-014–018, resolved at ARCH-REV-008; AR-019/020 incorporated in ARCH-REV-009 Pass, AR-021 Low implemented. API-REV and DR N/A.
+- UC-001–012, REQ-001–011. Merge e7372ed79c (7c0fa0c126 + 4f85e08da4). 7f6c9511bf identity file and environments, baf9e418c7 PTY and transport, caeab0c9c8 login outcome and node routes, 5e886fbf00 process/turn contracts and failure readers, e1411a36ce Settings and card UI. 4bd2b0db0b identity capture for shared leases, cad9c89b11 line-scoped removal, f5b10da7b1 docs, 181ceedbda / 4996fcd8b8 member input type and cycle containment; 1eb9c3de02 unreadable-run admission and Linux hold-failure tests.
+- IMP-17–20 at fe9fc6b23e: intersecting merge suites, 785 server checks plus focused reruns, terminal, 144 web, types, generated contracts, mobile demo, bilingual Nuxt preview, zero new reciprocal pairs. See implementation-handoff.md for commands, evidence, coverage decisions and residual risks. Real account actions not run. Earlier API/E2E probes need redesign updates. Result: Implementation Completed, task_size Large, architectural_risk High confirmed; Code Review required.
