@@ -1,4 +1,4 @@
-# Handoff: Architecture Design Complete (SR-006)
+# Handoff: Architecture Design Complete (SR-007)
 
 - Package: `grok-node-managed-channels-884`, Task autobyteus-884. Requested by the Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`, for the user.
 - Classification: `Architecture Design Complete`, task_size `Medium`, architectural_risk `High` (Docker image, system level, copies in existing data volumes).
@@ -12,7 +12,7 @@
 2. The image's system level goes from 3 to 4 (DEC-004), so existing containers get the new server and Grok 2.x only after they are recreated. The user was told.
 3. SR-006, the user's decision DEC-012: no code for Grok copies that an older AutoByteus installed from npm. `earlierEntry` and its fallback are removed. The Switch and Grok 1.x support on nodes stay as built.
 4. FU-008 and FU-003 of #882 are part of this ticket (UC-006, UC-007).
-5. SR-003 answers ARCH-REV-002: the node's `state.json` gets the optional field `seenImage`, so a restart never changes the version (AR-004); only `[unified]` in `grok --version` counts as a channel name (AR-005); `user-installs.ts` is in the mapping (AR-006).
+5. **SR-007, the user's decision DEC-013: "Use previous version" is removed completely, for all agent runtimes.** The node records only the copy in use. `seenImage` of SR-003 is withdrawn with it. Only `[unified]` in `grok --version` counts as a channel name (AR-005 of SR-003).
 6. The findings of ARCH-REV-001 (AR-001 to AR-003) and the reviewer's question about recreated containers are answered in the SR-002 entry of the [solution revision record](solution-revision-record.md).
 
 ## Documents
@@ -35,8 +35,8 @@
 
 - **Can the image's npm install use Grok's own updater afterwards?** Yes, `grok update` works, but only within 1.x. Grok refuses to change the channel of an npm install.
 - **Which program does the managed launcher run after that?** Still the node's own copy. The launcher names a fixed copy, so Grok's own updater does not change what agents run. This was tested with a launcher of the same shape; a restart rewrites the same launcher.
-- **What does the design do?** The node installs with xAI's own installer and keeps the start check, the running-agent rule and "Use previous version". The Switch on a node uses the same path.
+- **What does the design do?** The node installs with xAI's own installer and keeps the start check and the running-agent rule. "Use previous version" is removed on the user's decision. The Switch on a node uses the same path.
 
 ## Next Action
 
-Architecture review of SR-006, then implementation of the removal and the usual route.
+Architecture review of SR-007, which includes SR-006, then implementation of the removals and the usual route.

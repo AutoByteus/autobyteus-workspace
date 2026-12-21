@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-006`
-- Approved requirements: [requirements-doc.md](requirements-doc.md) at SR-006. DEC-001 to DEC-003, DEC-007, DEC-010 and DEC-012 by the user, the rest by the Solution Designer within the direction.
+- Current solution revision ID: `SR-007`
+- Approved requirements: [requirements-doc.md](requirements-doc.md) at SR-007. DEC-001 to DEC-003, DEC-007, DEC-010, DEC-012 and DEC-013 by the user, the rest by the Solution Designer within the direction.
 - User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation notes: [investigation-notes.md](investigation-notes.md)
@@ -12,7 +12,7 @@
 
 ## Current-State Read
 
-`AgentRuntimeNodeInstalls` owns the node's store `<data>/agent-runtimes/`: it reads the newest version, installs into staging, checks, switches the launcher script, rolls back and keeps one previous copy. The catalog says where each runtime comes from. Grok's source there is npm, and the image's Dockerfile also uses npm. npm has only Grok 1.x, and Grok refuses to change the channel of an npm install. So the reason a node can't reach 2.x is one wrong install source, in two places. A second fault is that the node never reads which channel its Grok belongs to: it returns `channel: null`, and its `startSwitchChannel` throws. The rule "offer the unified channel when it is newer" lives inside the Grok strategy's user-install command, so a node can't use it. The safeguards of the node store are right, except one: at every start the node takes a newer image copy unless its version is the one skipped version. When another version takes that place, a plain restart takes the image's copy again (AR-004). With a 2.x image that would change the channel.
+`AgentRuntimeNodeInstalls` owns the node's store `<data>/agent-runtimes/`: it reads the newest version, installs into staging, checks, switches the launcher script, rolls back and keeps one previous copy. The catalog says where each runtime comes from. Grok's source there is npm, and the image's Dockerfile also uses npm. npm has only Grok 1.x, and Grok refuses to change the channel of an npm install. So the reason a node can't reach 2.x is one wrong install source, in two places. A second fault is that the node never reads which channel its Grok belongs to: it returns `channel: null`, and its `startSwitchChannel` throws. The rule "offer the unified channel when it is newer" lives inside the Grok strategy's user-install command, so a node can't use it. The checks around an install are right. "Use previous version" (autobyteus-344) adds a second kept copy, a second reason for a skipped version and rules about both at every start; the user wants it gone.
 
 `RuntimeProcessOperation` stops only the process it started. xAI's script starts eight parallel downloads without a time limit, so stopping the script alone does not end them (review finding AR-001).
 
@@ -23,7 +23,7 @@
 - Task size: `Medium`. About 18 production files in small, known areas: runtime installs, the Docker image and its checks, and ACP/Grok turn ends.
 - Architectural risk: `High`.
 - Rationale: it changes what every new Docker image and every self-updating node runs, raises the image's system level, and changes how kept copies in existing data volumes are found. A mistake would show up on nodes that update by themselves.
-- Escalation trigger: `state.json` needs a field beyond `seenImage`; `grok --version` does not name the channel on a node; the installer writes outside its own home on a real node; `/compact` or a failure can't be recognised as described on either Grok line.
+- Escalation trigger: `state.json` needs a new field; `grok --version` does not name the channel on a node; the installer writes outside its own home on a real node; `/compact` or a failure can't be recognised as described on either Grok line.
 
 ## Architecture Investigation Evidence
 
@@ -34,7 +34,7 @@ The evidence is in [investigation-notes.md](investigation-notes.md#runtime-probe
 | Rows 5, 6, 7: the 2.x installer in a separate home, exact version, both architectures | The new install source; keep one file | none |
 | Row 8: that one file runs agents with a tool in a home used by 1.x | The node's copy needs no Grok configuration | A signed-in turn on a node (RK-001) |
 | Rows 14, 15, 18: only 2.x prints `[unified]`; 1.x prints no tag, `[stable]` or `[alpha]`, from its own cache; both installers stay inside their home | The channel is read from the installed Grok by one test, `[unified]` or not; one install method for both channels | none |
-| Row 19: the reviewer's two restart cases and the prototype | `seenImage` | none |
+| Row 21: the store without a previous version, real class | One recorded copy; when the old folder goes | none |
 | Row 16 and the reviewer's check: a signal to the process group ends the script and all downloads | How an install is stopped | none |
 | Row 9: the `error` field of `turn_completed` | The failure text of an own prompt | none |
 | Row 10: 2.x compaction frames | The trigger comes from the message, not from the frame | none |
@@ -43,7 +43,7 @@ The evidence is in [investigation-notes.md](investigation-notes.md#runtime-probe
 
 1. Grok's install source becomes xAI's own installers: unified in the image, and the installed channel's on a node.
 2. One rule for channels, used by node installs and by user installs: the installed Grok's channel gives the row's text and its updates, and a newer unified version gives the Switch.
-   A new image is taken once; a restart changes nothing.
+   A newer image copy is always used. "Use previous version" is removed for all agent runtimes.
 3. A stopped or timed-out node install ends with everything it started.
 4. An own prompt's failure ends its turn as failed with the reason.
 5. A compaction's trigger follows the user's message.
@@ -61,8 +61,8 @@ The evidence is in [investigation-notes.md](investigation-notes.md#runtime-probe
 | --- | --- | --- | --- | --- |
 | UC-001 | Changed | `Dockerfile.monorepo` RUN layer -> `npm install -g @xai-official/grok` -> `/usr/bin/grok` | the same layer -> xAI's script in a scratch home -> `/usr/local/bin/grok`, like `agy` | DS-001 |
 | UC-002 | Changed | update pass or Update -> `AgentRuntimeStatusService` -> `AgentRuntimeNodeInstalls.readNewestVersion` / `startUpdate` -> npm -> staging -> check -> launcher | the same, with the installed channel's feed and script in place of npm | DS-002 |
-| UC-003 | Changed | `startUsePrevious` -> launcher of the kept copy | the same; the program is found in both folder layouts | DS-002 |
-| UC-004 | Changed | `open` / `reconcile`: a newer image copy is taken at every start unless skipped | the same, but only when the image's version differs from `seenImage`; it can go from 1.x to 2.x (DEC-002) | DS-002 |
+| UC-003 | Removed | `AgentRuntimeRow` -> GraphQL -> `startUsePrevious` -> launcher of the kept copy | none | - |
+| UC-004 | Changed | `open` / `reconcile`: active, previous and skipped decide | the newer one of the image's copy and the copy in use; it can go from 1.x to 2.x (DEC-002) | DS-002 |
 | UC-005 | Passing through | launcher -> ACP session | the same | - |
 | UC-006 | Changed | `turn_completed` -> `prompt_completed` -> `endTurnFor` -> `TURN_COMPLETED` | -> `prompt_completed` with the failure -> `failTurn` -> `ERROR` (turn, terminal) | DS-003 |
 | UC-007 | Changed | `auto_compact_*` -> `converter.compaction` -> trigger by frame | the same -> trigger by the running message | DS-004 |
@@ -84,16 +84,17 @@ None beyond the evidence files.
 
 ## Data Contract
 
-**`state.json`** gets one optional field per command:
+**`state.json`** per command, after the change:
 
 | Field | Meaning | Written by | Read by |
 | --- | --- | --- | --- |
-| `seenImage` | The version of the image's copy that this store has already looked at | `reconcileCommand` only, at each start, when it could read the image's version | `reconcileCommand`: the image is new when its version differs |
+| `active` | The copy in use, `{ source: "image" \| "store", version }` | `switchTo` | the launcher's text, `reconcileCommand`, updates |
+| `skipped` | `{ version, reason: "failedCheck" }`: a version that did not start on this node | `installVersion` | updates, the row |
 
-- Absent: no image was looked at. The image's copy counts as new, as today, so a recreated existing node gets 2.x.
-- `switchTo` carries the current value on, so no update, Switch or return can drop it.
-- An image whose version can't be read leaves the value as it is. The next start tries again.
-- An older server ignores the field and drops it at its next write. That is the absent case.
+- Removed: `previous`, the reason `wentBack`, and `seenImage` (never released).
+- The reader is tolerant: it ignores `previous` and a `skipped` with another reason than `failedCheck`, and the next write drops them. So a version the user once went back from is a normal update again.
+- `reason` stays in the file, because it tells a real failure from an old `wentBack`. In the code and in the API it has only one value left, so it goes there: `skippedVersion { version }`.
+- An older server reads the new file as it is.
 
 The installed channel is not stored. It is read from the program that runs: only unified builds print `[unified]`.
 
@@ -130,34 +131,29 @@ Session effect: `prompt_completed` gets `failure: string | null`, the agent's te
 Example store after a Switch from 1.0.116 to 2.0.26 on an image with 2.0.25:
 
 ```text
-agent-runtimes/state.json   {"runtimes":{"grok":{"active":{"source":"store","version":"2.0.26"},"previous":{"source":"store","version":"1.0.116"},"seenImage":"2.0.25"}}}
+agent-runtimes/state.json   {"runtimes":{"grok":{"active":{"source":"store","version":"2.0.26"}}}}
 agent-runtimes/grok/2.0.26/grok
-agent-runtimes/grok/1.0.116/grok
+agent-runtimes/grok/1.0.116/grok      (not recorded; deleted at the next start or update)
 ```
 
 ### Data Contract Validation
 
 | UC ID | Flow Step | Reads | Writes | Served? |
 | --- | --- | --- | --- | --- |
-| UC-002 | Update on 1.x | active 1.0.112, no `[unified]` -> `stable` | active 1.0.116, previous 1.0.112 | Yes |
+| UC-002 | Update on 1.x | active 1.0.112, no `[unified]` -> `stable` | active 1.0.116 | Yes |
 | UC-009 | Check on 1.x | no `[unified]` -> `stable`; unified's newest 2.0.25 | nothing; the row offers 2.0.25 | Yes |
-| UC-009 | Switch, no kept 2.x | active 1.0.116 | active 2.0.25, previous 1.0.116 | Yes |
-| UC-009 | Switch to the version the user went back from | active 1.0.116, previous 2.0.25, skipped 2.0.25 | active 2.0.25 without a download, previous 1.0.116 | Yes |
-| UC-009 | The same after a stable update replaced the kept 2.0.25 | skipped 2.0.25 | active 2.0.25, skip cleared | Yes |
-| UC-003 | Go back, restart, next check | previous 1.x | active 1.x, skipped 2.0.25; the check stays on stable | Yes |
-| UC-004 | New image over a volume of an older AutoByteus | active 1.x names a copy without the program `grok`, no `seenImage`, image 2.0.25 | active image, no previous, `seenImage` 2.0.25; the old folder is pruned | Yes, by the existing rule for a missing copy |
-| UC-004 | New image over a copy this version installed | active store 2.0.25, image 2.0.27 | active image, previous 2.0.25 | Yes |
-| UC-004 | Restart after going back from the image's 2.0.25, Switch to 2.0.26 and going back again | active 1.x, skipped 2.0.26, `seenImage` 2.0.25, image 2.0.25 | unchanged | Yes |
-| UC-004 | Restart after going back, a stable update, and going back again | active 1.0.117, skipped 1.0.118, `seenImage` 2.0.25 | unchanged | Yes |
-| UC-004 | After that, a new image with 2.0.27 | `seenImage` 2.0.25, image 2.0.27 | active image, previous 1.x, `seenImage` 2.0.27 | Yes |
-| UC-004 | New image after going back from the same 2.x | skipped = the image's version | unchanged, 1.x stays | Yes |
+| UC-009 | Switch | active 1.0.116 | active 2.0.25 | Yes |
+| UC-009 | Switch to a version that failed before | skipped 2.0.25 | active 2.0.25, skip cleared | Yes |
+| UC-003 | State of a released version | active 2.1.340, previous 2.1.346, skipped 2.1.346 `wentBack` | active 2.1.340 only; 2.1.346 is offered as an update | Yes |
+| UC-004 | New image over a volume of an older AutoByteus | active 1.x names a copy without the program `grok`, image 2.0.25 | active image; the old folder is pruned | Yes, by the existing rule for a missing copy |
+| UC-004 | New image over a copy this version installed | active store 2.0.25, image 2.0.27 | active image; the folder 2.0.25 goes at the next start | Yes |
 
 ## Persisted Data / State Transition Decision
 
 - Subject: the Grok copies in `<data>/agent-runtimes/grok/<version>/`, at most two per node, and `state.json`.
 - Decision: no migration and no code for old data.
 - Grok copies installed from npm: `Discard`, decided by the user (DEC-012). The store already treats a copy whose program is not at `entry` as missing: `open` runs the image's Grok at once, `reconcileCommand` drops the reference, and `prune` removes the folder. Nothing names npm. What is lost is a program; sign-in, settings and conversations are in `/root` and stay.
-- `state.json`: the reader is tolerant and a missing `seenImage` has a true meaning, so files of older servers work as they are.
+- `state.json`: no migration; what the reader does with old fields is in the Data Contract. The user gave up the kept versions (DEC-013).
 - An older server that meets a new-style copy treats it as missing in the same way.
 
 ## Data-Flow Spine Inventory
@@ -165,7 +161,7 @@ agent-runtimes/grok/1.0.116/grok
 | Spine ID | Scope | Use Cases | Start | End | Governing Owner |
 | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | UC-001 | image build | `/usr/local/bin/grok` | `Dockerfile.monorepo` |
-| DS-002 | Primary | UC-002, UC-003, UC-004, UC-009 | update pass, Update, Switch, Use previous version, server start | launcher `bin/grok` | `AgentRuntimeNodeInstalls` |
+| DS-002 | Primary | UC-002, UC-003, UC-004, UC-009 | update pass, Update, Switch, server start | launcher `bin/grok` | `AgentRuntimeNodeInstalls` |
 | DS-005 | Primary | UC-008, UC-009 | the runtime's check | the row's channel and Switch | `AgentRuntimeStatusService`, by the installer's reading |
 | DS-003 | Return-Event | UC-006 | Grok's `turn_completed` | turn end event | `AcpAgentSession` |
 | DS-004 | Return-Event | UC-007 | Grok's compaction frame | `COMPACTION_STATUS` | `AcpAgentSession` with its converter |
@@ -200,13 +196,22 @@ The status service, GraphQL and the row then do for a node what they do for a Ma
 | `startInstall` (Grok is missing) | `source.firstChannel` | Refused, as today |
 | `startSwitchChannel` | the offer's | Allowed: the user asked for exactly this version |
 
-The skip check therefore moves from `installVersion` to the first two. After a success, `installVersion` keeps an older skip only when the skipped version is newer than the new copy (`<` instead of `<=`), so a version in use is never marked as skipped. If the offered version is the kept previous copy, `startSwitchChannel` returns `startUsePrevious`: the copy is there already.
+The skip check therefore moves from `installVersion` to the first two. After a success, `installVersion` keeps an older skip only when the skipped version is newer than the new copy (`<` instead of `<=`), so a version in use is never marked as skipped.
 
 In its first step the package installer runs `bash <staging>.install.sh <version>` with the channel's script, `HOME=<staging>/.home`, `TMPDIR=<staging>/.home/.tmp`, the source's `environment(home)`, and `<home>/<binDir>` first on `PATH`. It creates the temporary folder first.
 
 On exit 0 the installer moves the real file behind the channel's program to `<staging>/<entry>` and removes `<staging>/.home`. If the program is missing or lies outside `.home`, the install fails. If the script fails, times out or is cancelled, the owner removes the staging folder. The start check requires exactly the requested version, as for npm; only Antigravity's `script` source accepts a newer one.
 
-**DS-002, server start (UC-004).** `reconcileCommand` takes the image's copy over the store's active copy when it is newer, its version differs from `seenImage` and is not skipped. It then writes the image's version as `seenImage`. The skip check stays: the user can have gone back from a version that a later image brings. The rule has no check for a command, so it holds for all five agent runtimes. For the others it means the same: what the user went back to survives a restart.
+**DS-002, server start (UC-004).** `reconcileCommand` has one rule for all five agent runtimes: the image's copy when it is newer than the store copy in use, or when no store copy is usable; else the store copy. It asks nothing about skips: an image copy that prints its version does start here. A skip that is not newer than the copy in use is cleared. If the image's copy is in use and its version can't be read this time, the reference stays, so the launcher keeps running it.
+
+**DS-002, the old copy (REQ-013).** `switchTo` records only the copy in use. The replaced folder is not deleted at that moment, because an agent can have started from it during the download, and Codex and DeepSeek Harness load more files from their folder while they run. `prune` runs
+- at the start of `installVersion`: updates and switches are refused while agents of that runtime run, so nothing runs from an older folder then;
+- in `reconcileCommand` at server start. There it also spares the store copy that `open` had started with, in case the image's copy has just replaced it; that one goes at the start after.
+
+So at most one unused copy per runtime lies on the disk, as today. No state, row or API names it. `applyNodePin` looks at the copy in use only.
+
+**UC-003, the removal.** Everything in this list goes, without a replacement: `startUsePrevious` in the installer interface, both installers and the status service; the operation `usePrevious`; `previousVersion`; `RuntimeCopies` (the port keeps one method for the skipped version); the error `AGENT_RUNTIME_NO_PREVIOUS_VERSION`; the GraphQL mutation, operation kind and fields; the rule C-11 for a version the owner left, in `listUpdateStates`; the row's button, states, messages and texts in both languages, also in the page's description; the glossary's "Previous version".
+A new app asks a node for fewer fields, so it works with older nodes. An older app asks a new node for removed fields, and its Agent Runtimes page for that node fails until the app is updated. App and nodes are updated together, as for #882; the release note says so.
 
 **DS-002, stopping an install (REQ-010).** `RuntimeProcessOperation` stays the one owner of stopping. It gets an option `processGroup: true`. With it the process is started as the leader of its own group (`detached`), and `stop()` sends SIGTERM, and SIGKILL after 3 s, to the group, with `signalProcessGroups` of `src/utils/process-tree.ts`. All children then close the output, so `finished` settles.
 - The package installer sets it for every node install: npm, Antigravity's script and Grok's.
@@ -283,9 +288,13 @@ The frame's `reason` and `no_estimate` are not used: they describe the size esti
 | `src/runtime-management/agent-runtime-installs/agent-runtime-install-catalog.ts` | Modify | Grok's new entry; `homeScript`; `installEnvironment` removed |
 | `src/runtime-management/agent-runtime-installs/runtime-package-install.ts` | Modify | The `homeScript` install; the process group; the time-out text; Grok's leftovers in the npm branch removed |
 | `src/runtime-management/agent-runtimes/runtime-process-operation.ts` | Modify | `processGroup` |
-| `src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts` | Modify | The Switch; the skip check at its callers; `seenImage` in `reconcileCommand` and `switchTo` |
-| `src/runtime-management/agent-runtime-installs/node-installs-state.ts` | Modify | `seenImage`, read tolerantly and written exactly |
-| `src/runtime-management/agent-runtimes/user-installs.ts` | Modify | A null command throws |
+| `src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts` | Modify | The Switch; the skip check at its callers; one copy in use; when folders are pruned; `startUsePrevious` removed |
+| `src/runtime-management/agent-runtime-installs/node-installs-state.ts` | Modify | Only `active` and `skipped` |
+| `src/runtime-management/agent-runtimes/user-installs.ts` | Modify | A null command throws; `startUsePrevious` removed |
+| `src/runtime-management/agent-runtimes/agent-runtime-installer.ts`, `agent-runtime-status-service.ts`, `src/api/graphql/types/agent-runtimes.ts` | Modify | UC-003 removed. The service has 515 lines and gets shorter |
+| `autobyteus-web`: `AgentRuntimeRow.vue`, `AgentRuntimesManager.vue`, `agentRuntimesPresentation.ts`, `composables/settings/useAgentRuntimes.ts`, `types/agentRuntimes.ts`, the query and mutation files, `generated/graphql.ts`, `demo/graphql/unreachable-operations.json`, `localization/messages/{en,zh-CN}/agentRuntimesSettings.ts` | Modify | UC-003 removed |
+| `docs/modules/update_notifications.md` | Modify | The paragraph on "Use previous version" goes |
+| Tests: container NI-03 goes, NI-02, NI-06, NI-07, NI-08 without returning; `grok-node-channels.test.ts`: "retains npm copies", "uses a kept copy for Switch", A, B and both C go; the unit, resolver, component and notification tests lose their cases for going back; `agent-runtime-rollback-notifications.test.ts` keeps only the version that did not start | Modify | UC-003 removed; no fixture has the old npm layout |
 | `tests/e2e/helpers/agent-runtimes-e2e-harness.ts` | Modify | The nullable command |
 | `src/runtime-management/agent-runtimes/strategies/grok-agent-runtime-strategy.ts` | Modify | Use the shared rule; `newerUnified` removed |
 | `src/runtime-management/agent-runtimes/agent-runtime-types.ts`, `src/api/graphql/types/agent-runtimes.ts`, `autobyteus-web/types/agentRuntimes.ts`, `autobyteus-web/generated/graphql.ts` | Modify | The nullable command |
@@ -318,10 +327,10 @@ No new folder. `grok-release-channels.ts` sits beside the other Grok runtime fil
 | --- | --- | --- |
 | Keep npm as a fallback source for Grok | Rejected | It would install an older product line without saying so |
 | The channel in `state.json` | Rejected | The program names it; a stored copy could disagree |
-| Treating every image up to the skipped version as skipped, instead of `seenImage` | Rejected | It misses the case with a stable update (row 19) |
 | Clearing or reading Grok's `version.json` | Rejected | It is Grok's own file |
 | `grok update --channel unified` inside a node | Rejected | Grok refuses it for npm copies and when signed out, and the launcher would still run the old copy (rows 2 to 4) |
-| Hiding the Switch when "Use previous version" names the same version | Rejected | DEC-008 |
+| Hiding the button "Use previous version" but keeping its code | Rejected | DEC-013: "completely" |
+| Deleting the old copy right after an update | Rejected | It can break an agent that started during the download (DEC-014) |
 | A second program path for copies installed from npm (`earlierEntry`, in SR-001 to SR-004) | Rejected, removed | DEC-012: the code assumes the correct installation |
 
 ## Change / Refactor Sequence
@@ -333,8 +342,8 @@ No new folder. `grok-release-channels.ts` sits beside the other Grok runtime fil
 
 ## Key Tradeoffs
 
-- **Two installers on nodes, not one:** a node that went back to 1.x could be left without 1.x updates, and only the unified script would be needed. But then the row would follow another rule than on a Mac. The second script is one row of data and goes with 1.x (FU-002).
-- **Version shown by xAI as stable:** new images run a newer Grok than xAI's `stable`. The user decided this. The start check, skipping and "Use previous version" limit the damage of a bad release.
+- **Two installers on nodes, not one:** a node on 1.x could be left without 1.x updates, and only the unified script would be needed. But then the row would follow another rule than on a Mac. The second script is one row of data and goes with 1.x (FU-002).
+- **Version shown by xAI as stable:** new images run a newer Grok than xAI's `stable`. The user decided this. The start check and skipping keep out a version that does not start. A version that starts but works badly stays until the next one (DEC-013).
 - **System level 4:** existing containers need the new image before they get newer servers. The alternative, keeping npm's Grok 1.x in the image, is against REQ-001.
 
 ## Risks
@@ -352,15 +361,15 @@ No new folder. `grok-release-channels.ts` sits beside the other Grok runtime fil
 | UC-002, node on 1.x, automatic updates on | Pass | Goes to 1.0.116 and stays on stable |
 | UC-002, a download hangs until the time limit, or the server closes | Fixed (AR-001) | The process group ends at once; staging is removed; the row says it timed out |
 | UC-002, the row's version is older than the active copy, because a new image was adopted meanwhile | Pass | `startUpdate` reads the active copy's channel and its newest version again |
-| UC-009, after going back from 2.0.25 | Pass | Switch and "Use previous version" both lead to the kept copy (DEC-008) |
 | UC-009, the offered version does not start | Pass | Undone, skipped for updates and for the image; the row still offers Switch, so the user can try again |
 | UC-009, the server restarts after a Switch | Pass | State and launcher name the store copy; an image with the same version changes nothing |
 | UC-009, unified feed not readable | Pass | The row names its own channel and offers nothing, as on a Mac |
 | UC-002, `GROK_HOME` set on the node | Fixed | The installer would write into the user's home. The source now always sets it |
 | UC-003, then restart, then the next check | Pass | 1.x stays in use. The node stays on stable and offers unified |
 | UC-004, image and store have the same version | Pass | Existing rule |
-| UC-004, restart after going back twice (both cases of AR-004) | Fixed | `seenImage` added; run with the real class, row 19 |
-| UC-004, the image's Grok can't be read at one start | Pass | `seenImage` stays; taken at the next start |
+| UC-002, an agent starts while the update downloads | Fixed | Its folder stays until the next start or update (row 21) |
+| UC-003, a released state with `previous` and `wentBack` | Pass | Ignored and dropped; the version is offered again |
+| UC-004, the image's Grok can't be read at one start | Fixed | The reference stays and the launcher keeps running it (row 21) |
 | UC-009, 1.x with an old `version.json` (AR-005) | Fixed | `[alpha]` counts as stable, so check, update and Switch work |
 | Temporary computer | Pass | Uses the image copy; installs nothing |
 | UC-006, nothing waits | Pass | Failed with the reason |
@@ -372,10 +381,10 @@ No new folder. `grok-release-channels.ts` sits beside the other Grok runtime fil
 
 ## Guidance For Implementation
 
-- **Unit tests:** the store with an old-layout copy as active and as previous copy (update, go back, reopen); the installer's environment, its result (only `grok` in the folder) and its failures (exit 1, cancelled, program missing); newest version, channel and offer for `[unified]`, `[stable]`, `[alpha]`, no tag and an unreadable version; both restart cases of AR-004, a state without `seenImage`, and a new image after them (`evidence/seen-image-prototype.txt` has them; 13 existing tests compare `state.json` exactly and need the field); the Switch (new version, kept version, version gone back from, version that failed before, running agents); updates never leave the channel; a script that leaves a background child holding the output, stopped and timed out; an own prompt that fails alone, and with a message waiting; the trigger for typed, joined, stopped and automatic compactions.
+- **Unit tests:** the cases of `evidence/no-previous-version-prototype.txt`; a released `state.json` with `previous` and `wentBack`; the installer's environment, its result (only `grok` in the folder) and its failures (exit 1, cancelled, program missing); newest version, channel and offer for `[unified]`, `[stable]`, `[alpha]`, no tag and an unreadable version; the Switch (new version, kept version, version that failed before, running agents); updates never leave the channel; a script that leaves a background child holding the output, stopped and timed out; an own prompt that fails alone, and with a message waiting; the trigger for typed, joined, stopped and automatic compactions.
 - **Real Grok, no account:** add an own prompt that fails (HTTP 400) and the trigger of `/compact` to `grok-build-real-versions.e2e.test.ts` for 1.x and 2.x. `tests/support/grok-local-model.ts` needs a step that answers with an error.
-- **Container test, on `:beta` with a level file:** this branch's package needs level 4 and `:beta` provides 3, so the image's starter refuses it. Mount a one-line file with `4` read-only over `/opt/autobyteus/system-level`. This stands for a node of the new image whose user has Grok 1.x: `:beta` brings Grok 1.0.106 from npm. Put a `version.json` with an older `stable_version` into the node's `/root/.grok` first, so that 1.x prints `[alpha]`. NI-02 updates Grok to the newest 1.x (stable). Then: the offer, the Switch to 2.x, one file in the version folder, unchanged files in `/root/.grok`, "Use previous version", a restart, and Switch again. Run a Grok agent through the launcher with the stand-in model. `probes/managed-copies.sh` shows the setup.
-- **On an image built from this branch, once:** AC-001, "Up to date on the unified channel" without Switch, and AC-006: recreate a container of the previous image with its volumes. The row must settle on the image's version and channel without another click (APIF-001). The second return and restart (AC-005) is covered by unit tests, and on `:beta` for the versions its image allows. No fixture with the old npm layout stays in the repository.
+- **Container test, on `:beta` with a level file:** this branch's package needs level 4 and `:beta` provides 3, so the image's starter refuses it. Mount a one-line file with `4` read-only over `/opt/autobyteus/system-level`. This stands for a node of the new image whose user has Grok 1.x: `:beta` brings Grok 1.0.106 from npm. Put a `version.json` with an older `stable_version` into the node's `/root/.grok` first, so that 1.x prints `[alpha]`. NI-02 updates Grok to the newest 1.x (stable). Then: the offer, the Switch to 2.x, one file in the version folder, unchanged files in `/root/.grok`, a restart: the unified version must still run. Run a Grok agent through the launcher with the stand-in model. `probes/managed-copies.sh` shows the setup.
+- **On an image built from this branch, once:** AC-001, "Up to date on the unified channel" without Switch, and AC-006: recreate a container of the previous image with its volumes. The row must settle on the image's version and channel without another click (APIF-001). No fixture with the old npm layout stays in the repository.
 - **Other container suites:** a small helper `tests/support/docker-node-system-level.ts` reads the level from `docker/system-level.json` and returns the mount argument; the four suites use it. For computers, the test image that takes this worktree's server package also takes the level file. `TESTING.md` says so, and that the mount is allowed only when what is tested does not depend on the changed system part; otherwise build the image. Once an image with the level is published, the mount changes nothing.
 - Before the merge, `RELEASE.md` requires the Server Docker Release's `build_only` run for changes under `docker/`. It publishes nothing. It is not the beta. The beta (UC-010) follows after the merge and changes nothing in this design.
 - Never touch the containers `autobyteus-server-0`, `-1` and `-2`, and never read `~/.grok/auth.json` or the shell's `GROK_API_KEY`. Run Grok under `env -i` with a throwaway home.

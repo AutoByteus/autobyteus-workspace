@@ -9,7 +9,8 @@
 | SR-003 | Design, with one data field | ARCH-REV-002 | AR-004, AR-005, AR-006 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-004; REQ-003; AC-002, AC-005; DEC-009 | Architecture review: Pass (ARCH-REV-003) |
 | SR-004 | Requirements | The user asks for a beta | N/A | Approved, design reviewed | Approved, design unchanged | UC-010; REQ-011; AC-014, AC-015; DEC-010 | Implementation continues |
 | SR-005 | Evidence decision | API-REV-002 | N/A | Approved | Approved, unchanged | AC-008; DEC-011 | Validation continues when the load allows |
-| SR-006 | Mixed | The user, first through `/code_reviewer` | N/A | Approved, implemented (CRR-003 Pass) | Approved, design Ready | UC-003, UC-004, UC-009; REQ-006, REQ-011; AC-005, AC-006, AC-015; DEC-002, DEC-012 | Ready for review |
+| SR-006 | Mixed | The user, first through `/code_reviewer` | N/A | Approved, implemented (CRR-003 Pass) | Approved, design Ready | UC-003, UC-004, UC-009; REQ-006, REQ-011; AC-005, AC-006, AC-015; DEC-002, DEC-012 | Architecture review: Pass (ARCH-REV-004), then held for SR-007 |
+| SR-007 | Mixed | The user | AR-008 | Approved, SR-006 reviewed | Approved, design Ready | UC-003, UC-004, UC-009; REQ-003, REQ-006, REQ-012, REQ-013; AC-005, AC-012, AC-016; DEC-008, DEC-009, DEC-013, DEC-014 | Ready for review |
 
 ## Revision Entries
 
@@ -83,3 +84,14 @@
 - Task size and risk: unchanged, Medium and High; the delta itself is a removal.
 - DEC-011 stays: the real checks on a rebuilt image, with AC-006 in its new form.
 - Next action: architecture review of the delta.
+
+### SR-007 — "Use previous version" is removed
+
+- Phase and classification: requirement change by the user, number 9 in `investigation-notes.md`; the design follows. It includes SR-006.
+- Intended behavior changed: no agent runtime offers going back. The node records only the copy in use. What a version does that fails its start check is unchanged: the version in use stays.
+- Approval: DEC-013 by the user; DEC-014 and REQ-013 by the Solution Designer within the direction.
+- Withdrawn: DEC-008 and DEC-009 with `seenImage`. It was never released and only served users who had gone back.
+- AR-008: no fixture keeps the old npm layout. The design's mapping says which tests go.
+- Unchanged: the shared Switch rule and 1.x support on nodes, stopping an install, the row's re-check after an adoption, UC-006, UC-007 and the beta.
+- Task size and risk: Medium and High. More files change now, but almost all of it is removal along existing lines.
+- Next action: architecture review of SR-007.
