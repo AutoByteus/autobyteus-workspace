@@ -1,0 +1,18 @@
+IMP-63 Mon Dec 21 08:23:40 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4ac3a41ebc
+bash -ec echo\ \"Contract\ rows\ in\ 673baca1f7:\"\;\ git\ show\ 673baca1f7:autobyteus-server-ts/docs/design/node_access_model.md\ \|\ grep\ -E\ \'\^\\\|\ NAS-8\[3-9\]\ \'\;\ echo\ \'Last\ change\ of\ contract:\'\;\ git\ log\ -1\ --oneline\ 673baca1f7\ --\ autobyteus-server-ts/docs/design/node_access_model.md\;\ git\ diff\ --exit-code\ 673baca1f7\ HEAD\ --\ autobyteus-server-ts/docs/design/node_access_model.md\ autobyteus-server-ts/tests/architecture/others/node-access-boundaries.test.ts\;\ echo\ \'Guard\ and\ contract\ unchanged\'\;\ if\ git\ grep\ -nE\ \'NAS-8\[3-9\]\|nas_8\[3-9\]\'\ 673baca1f7\ --\ autobyteus-server-ts/tests\ autobyteus-web\ scripts/tests\;\ then\ exit\ 1\;\ else\ test\ \$\?\ -eq\ 1\;\ echo\ \'0\ matching\ ID\ references\ in\ upstream\ input\ trees\'\;\ fi
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-63
+
+Contract rows in 673baca1f7:
+| NAS-83 | Trusted node outside admitted networks | Valid vault grant | Shared list or read over node TLS, sharing on | Allowed; no network permission added |
+| NAS-84 | Untrusted client | No valid grant | Same read | No key or list |
+| NAS-85 | Vault client | Valid grant | Management, other route or socket | Refused |
+| NAS-86 | Phone | Phone credential | Key Vault view or write | Refused |
+| NAS-87 | Connected node | Revoked grant or sharing off | Next shared request | Refused; discard cached values on refusal |
+| NAS-88 | Forwarder on unaccepted network | Forwarded HTTPS | Shared read | Network check still required |
+| NAS-89 | Wrong certificate and no valid public chain | Grant held locally | Connect to replacement node | No credential sent |
+Last change of contract:
+f5001aa506 docs(779): document Key Vault, verify integration and archive beta candidate
+Guard and contract unchanged
+0 matching ID references in upstream input trees
+exit=0
