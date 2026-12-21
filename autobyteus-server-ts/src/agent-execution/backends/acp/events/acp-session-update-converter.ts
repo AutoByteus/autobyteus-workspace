@@ -25,7 +25,7 @@ type OpenSegment = { id: string; kind: "text" | "reasoning" };
 type AcpCompactionEffect = Extract<AcpSessionEffect, { kind: "compaction" }>;
 
 /** A compaction the agent reported started and has not completed. */
-type OpenCompaction = { operationId: string; sessionId: string };
+type OpenCompaction = { operationId: string; sessionId: string; trigger: "manual" | "auto" };
 
 const ABANDON_REASON = {
   ended: "Turn ended before the compaction completed.",
@@ -159,24 +159,28 @@ export class AcpSessionUpdateConverter {
 
   /**
    * A provider compaction within the turn. One compaction runs at a time per session, so a
-   * completion pairs with the open start in order (no shared id is required); a completion
-   * without a start is a manual compaction.
+   * completion pairs with the open start in order and keeps its trigger. Without a start
+   * use the running prompt when the profile recognizes commands; a lone completion
+   * with no prompt signal still indicates a manual compaction.
    */
-  compaction(sessionId: string, effect: AcpCompactionEffect): AgentRunEvent[] {
+  compaction(sessionId: string, effect: AcpCompactionEffect, compactCommand: boolean | null = null): AgentRunEvent[] {
     const turnId = this.turnId;
     if (!turnId || !this.profile.buildCompactionStatusPayload) return [];
     const base = { sessionId, turnId, eventId: effect.eventId, details: effect.details, reason: null };
     if (effect.phase === "started") {
       const events = this.closeOpenCompaction(turnId, ABANDON_REASON.superseded);
       const operationId = effect.eventId ?? this.nextCompactionId(turnId);
-      this.openCompaction = { operationId, sessionId };
-      events.push(this.compactionStatus({ ...base, phase: "started", operationId, trigger: "auto" }));
+      const trigger = compactCommand ? "manual" : "auto";
+      this.openCompaction = { operationId, sessionId, trigger };
+      events.push(this.compactionStatus({ ...base, phase: "started", operationId, trigger }));
       return events;
     }
     const open = this.openCompaction;
     this.openCompaction = null;
     const operationId = open?.operationId ?? effect.eventId ?? this.nextCompactionId(turnId);
-    const trigger = effect.phase === "completed" ? (open ? "auto" : "manual") : (open ? "auto" : null);
+    const trigger = open?.trigger ?? (this.profile.isCompactCommand
+      ? (compactCommand === false ? "auto" : "manual")
+      : (effect.phase === "completed" ? "manual" : null));
     return [this.compactionStatus({ ...base, phase: effect.phase, operationId, trigger })];
   }
 
@@ -226,7 +230,7 @@ export class AcpSessionUpdateConverter {
     this.openCompaction = null;
     return [this.compactionStatus({
       sessionId: open.sessionId, turnId, phase: "abandoned", operationId: open.operationId,
-      eventId: null, details: {}, trigger: "auto", reason,
+      eventId: null, details: {}, trigger: open.trigger, reason,
     })];
   }
 

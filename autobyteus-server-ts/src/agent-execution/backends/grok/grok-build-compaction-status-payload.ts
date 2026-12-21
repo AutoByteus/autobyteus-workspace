@@ -31,9 +31,8 @@ const SOURCE_SURFACES: Readonly<Record<AcpCompactionStatusInput["phase"], string
 };
 
 /**
- * Maps a Grok compaction update to a compaction effect. Automatic compaction reports
- * `auto_compact_started` then `auto_compact_completed`; a manual `/compact` reports only the
- * completion. The only id is each notification's own `_meta.eventId`.
+ * Grok can send auto_compact_started for a typed /compact too. The trigger comes
+ * from the running prompt, not the frame name. Each frame has its own _meta.eventId.
  */
 export const interpretGrokCompactionUpdate = (
   update: Record<string, unknown>,
@@ -66,7 +65,7 @@ export const buildGrokBuildCompactionStatusPayload = (input: AcpCompactionStatus
       boundary_key: key("started", input.eventId ?? input.operationId),
       status: "compacting",
       rotation_eligible: false,
-      trigger: "auto",
+      trigger: input.trigger,
       ...(asNumber(details.tokens_used) !== null ? { tokens_used: asNumber(details.tokens_used) } : {}),
       ...(asNumber(details.context_window) !== null ? { context_window: asNumber(details.context_window) } : {}),
       ...(asNumber(details.percentage) !== null ? { percentage: asNumber(details.percentage) } : {}),
