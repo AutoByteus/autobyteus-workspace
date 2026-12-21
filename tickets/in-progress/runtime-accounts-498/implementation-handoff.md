@@ -2,12 +2,110 @@
 
 ## Current implementation and upstream basis
 
-**IR-010 · Application binding and stream across account moves · Return for independent source review.** Node-local accounts are listed by the identity the vendor reports. Add and Sign in run the vendor's command in a reconnectable terminal under the runtime row. Switch changes the selection, not the current turn. On the next input an idle process on an older sign-in or another account is retired and restored. A failed-turn card looks up a name and a matching reset without storing an email with the turn.
+**IR-011 · Switch stops every agent of the runtime; each continues from its work journal · ready for independent source review.** It implements SR-015 and SR-016 together. Node-local accounts are listed by the identity the vendor reports; Add and Sign in run the vendor's command in a terminal under the runtime row. Since IR-011 a Switch ends the runtime's agents at once, idle or working, and each goes on in a new conversation of the account in use. Conversations are no longer shared between accounts.
 
-- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498`, branch `codex/runtime-accounts-498`. IR-008 passed CRR-006 (`code-review-report.md`, `code-review-revision-record.md`), resolving CR-015. Independent API-REV-001 on that baseline reports API-05a Fail. CRR-007 identified CR-016 (Design Impact); CRR-008 found no new issue on IR-009 but retained Fail pending CR-016. IR-010 addresses it under SR-014. DR: N/A.
-- Basis here: `requirements-doc.md` (user approved SR-010), `investigation-notes.md` through E-42, `solution-revision-record.md` SR-009–014, `design-spec.md` and `solution-handoff.md` SR-014. `design-review-report.md` / `architecture-review-revision-record.md`: ARCH-REV-007 returned AR-014–018; ARCH-REV-008 passed SR-011; ARCH-REV-009 passed SR-012 with AR-021 Low; ARCH-REV-010 passed SR-013 with AR-022 Low; ARCH-REV-011 passed SR-014, AR-022 resolved, AR-023 text clarified. User approval of the technical corrections follows the architecture pass rule. UI authority: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-accounts-redesign-498/ui-ux-spec.md` and its prototype, not the original 498 mockups.
-- `implementation-revision-record.md` IR-010. Current source 08b4565549; focused rework delta `f762d9aa61..08b4565549`, cumulative `4f85e08da4..08b4565549`. Previous IR-009 2dce1180f8, IMP-25 59c49af2fc; intervening API/E2E checkpoints 882df91aea, f762d9aa61. API/E2E owns intervening tests and evidence after 77da47bb13 through 74aac57671. Earlier merge e7372ed79c and redesign `e7372ed79c..4996fcd8b8`; IR-006 evidence fe9fc6b23e, IMP-17–20. No rebase, push, merge into personal or release.
-- Classification **confirmed task_size=Large, architectural_risk=High**: four runtimes, process lifetime, concurrency, protected folders, data-loss guards, typed contracts, node access and UI. Code Review route; direct-route self-review N/A. No further design escalation.
+- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498`, branch `codex/runtime-accounts-498`. Source `e3f06aca87`, page probe `35d8507f31`, evidence `09343558fd` (IMP-27 to IMP-31). **Delta to review: `15e135ac89..35d8507f31`**; cumulative `4f85e08da4..35d8507f31`. No rebase, push, merge into `personal` or release. `origin/personal` is still `4f85e08da4`.
+- Basis: `requirements-doc.md`, `investigation-notes.md` through E-45, `solution-revision-record.md` and `design-spec.md` through SR-016, `design-review-report.md` ARCH-REV-013 Pass (AR-026 and AR-027, Low, are already in the design text). By the user's standing rule that pass is the approval. Earlier: CRR-009 passed IR-010; API-REV-001 is still Fail on API-05a until API/E2E runs again. DR N/A.
+- UI authority: the approved redesign at `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-accounts-redesign-498/`, with the changed note texts from the design spec.
+- **Confirmed task_size=Large, architectural_risk=High**: four runtimes, process lifetime, concurrency, protected folders, typed contracts and UI. Independent source review applies.
+- The sections of IR-010 and earlier describe those rounds. Where they speak of quiet ends, a move at the next message or shared conversations, IR-011 replaces them.
+
+## IR-011 — SR-015 and SR-016: stop at Switch, hand over, repeat an overtaken start
+
+### What it does, and where
+
+Server paths are relative to `autobyteus-server-ts/src`.
+
+| Use case | What happens now | Where |
+| --- | --- | --- |
+| UC-003 Switch | The selection is saved, then every live run of the runtime that is on an outdated account is stopped, in parallel, each by its owner. Switch answers `workingAgentsStopped` and `agentsNotStopped`; the page shows the stopped or the not-stopped sentence | `runtime-accounts.ts` `isOutdated`; `runtime-account-run-stopper.ts`; `agent-runtime-status-service.ts`; `AgentRuntimeAccounts.vue` |
+| UC-003 a silent program | The interrupt waits at most 10 s, then the runtime is released. A run that still can't be ended counts as not stopped: it refuses messages with the reason until its program answers | `AgentRunManager.stopForAccountChange` |
+| UC-004, 006 the next message | A saved conversation of another account is refused before any program starts. The existing renewal then starts a fresh one, whose first input carries the hand-over text. A run nobody spoke with starts plainly | `backends/shared/conversation-account.ts` (`conversation_account.json` in the run's folder); the four launch owners; `standalone-agent-run-lifecycle-service.ts`; `configured-agent-session-renewal.ts` |
+| UC-004, 011 a start that is overtaken | The start's owner asks once the start is finished. An outdated run is ended and started again before the waiting message is posted, so the message arrives once | `resolveInsideTransition`; `ConfiguredAgentExecutionHandle.initializeReady` |
+| UC-005 sign-in | The runs from before it are outdated when it ends. The first reading that finds another person also makes the runs started since then outdated | `RuntimeAccounts.signInEnded`, `recordIdentity`, `onOutdated` |
+| UC-007 Remove | Stops what is left on the account; refuses with `ACCOUNT_AGENTS_NOT_STOPPED` when one can't be stopped | `runtime-account-actions.ts` |
+| Applications | A bound run is stopped and started again at once on the account in use, after the stop is answered. SR-014's binding and stream are kept | lifecycle service `stopForAccountChange` |
+
+**Removed:** the quiet end and the move at a message, the shared history links and their checks (`ACCOUNT_HISTORY_NOT_SHARED`), `ACCOUNT_HAS_WORKING_AGENTS`, `workingOnPreviousAccount`, `backgroundWorkOf`, `finishQuietEnd`, and the mover argument in every root, host and delivery constructor.
+
+**Stored data:** Directly Usable, no migration. One small file per run, written when its conversation is known; it holds ids only. A run without it counts as begun on the user's own sign-in, which is true for every run from before accounts.
+
+### For the reviewer to look at
+
+1. **A bug the end-to-end test found.** A Team member's message during the interrupt of the stop met the still-live run and was refused. `AgentActivationFence.runHoldingInputs` now makes such an input wait; `startForInput` asks for it first. Red and green are in IMP-27. The trial change did not have this case for a member.
+2. **A repeated start that can't release its first run** refuses the message with the reason, and the member shows its own status again, not "initializing".
+3. **Small differences from the design's wording.** Antigravity's account is asked before `agy models`, so before any program (the design names `launch`). `configured-agent-execution-support.ts` and `root-team-run.ts` are not back to `personal`'s text, because the 500-line limit moved code there.
+4. **An Org container refuses the stop command** (`MEMBER_STOP_UNSUPPORTED`): its units' own roots do the stop.
+5. **Known and accepted:** a second Switch while an overtaken start releases its first run can wait for that repeated start (ARCH-REV-013, residual risk).
+6. **Texts.** The refusal in AR-026 still reads "AGENT_RUN_RELEASED: exact runtime release has fenced input." (the reviewer's suggestion, not a finding). The approved Chinese note uses 它们 ("them") also for one agent. I changed neither.
+7. **The stand-in program was corrected** (`agent-runtimes-fake-cli.mjs`): Claude's interrupted turn now names the messages it answered, and Codex answers every held interrupt, not only the first.
+
+### IR-011 test impact plan (before edits)
+
+SR-015/016, ARCH-REV-013 Pass, AR-026/027 (Low), E-43 to E-45. UC-002 to 007, UC-011; REQ-005/006; AC-005/006/014. Large / High. Base source `15e135ac89`.
+
+**Groups picked (TESTING.md, TEST-CATALOG.md):**
+
+| Group | Why |
+| --- | --- |
+| `runtime-management` | Account rules, sign-in end, Switch and Remove results, GraphQL, the page |
+| `agent-runs` | Stop, repeated start, renewal, transition lane, stopper |
+| `runtime-switch` | The renewal and its marker words; `switchAgentRuntime` back to `personal` |
+| `claude-runtime`, `codex-runtime`, `grok-runtime`, `acp-runtime`, `antigravity-runtime` | The four launch owners, `processAccount`, Antigravity's folder |
+| `teams`, `orgs`, `collaboration` | Member handle, member command, Org members, stand-ins that name the mover |
+| `app-runtime`, `streaming` | An application's binding and stream across a stop and restore |
+| `run-history`, `work-journal`, `remote-collaboration` | Callers that build a lifecycle service or a root; the hand-over text |
+| `others` | Cycles, boundaries, generated client, catalog |
+
+Not picked: the phone, desktop shell, projects, provider keys and extensions. They read none of the changed fields, and the search below finds nothing there.
+
+**Search:** every name that goes or is renamed (`accountMover`, `endIfNotCurrent`, `endIdleRunsOn`, `countWorkingRunsOn`, `endAgentIfQuiet`, `endIfQuiet`, `isCurrent`, `workingOnPreviousAccount`, `ACCOUNT_HAS_WORKING_AGENTS`, `ACCOUNT_HISTORY_NOT_SHARED`, `backgroundWorkOf`, `historyEntry`), in unit, integration, e2e and gated files, server and web; and every construction of a changed owner.
+
+| Tests | Decision |
+| --- | --- |
+| `runtime-accounts.test.ts` | **Update.** `isCurrent` → every row of "Which run is outdated", with the listener. The sharing refusals go; Switch and Remove results change |
+| `runtime-account-run-mover.test.ts` | **Replace** by `runtime-account-run-stopper.test.ts`: the background and quiet rules are withdrawn |
+| `standalone-agent-run-lifecycle-service.test.ts` | **Update.** The move at a message goes. Add the stop, the repeated start, the plain start of a run nobody spoke with, the Application restore after the answer |
+| `configured-agent-execution-handle.test.ts` | **Update.** The same for a member |
+| `team-member-runtime-switch.test.ts`, `standalone-root-runtime-switch.test.ts`, `live-agent-root-of.test.ts` | **Update.** `stopAgent`, no quiet end |
+| `standalone-application-host-lifecycle.test.ts`, `required-host-owners.test.ts`, and the 20 files that pass `keepAccount` | **Update.** The mover is no input any more |
+| Backend stand-ins without `processAccount()` | **Update** (six, named by the trial) |
+| `claude-provider-turn-race.test.ts`, `agy-turn-lifecycle.test.ts`, `codex-agent-run-backend.test.ts` | **Update** where they state the old process account or the image reader's arguments |
+| `conversation-account.test.ts`, `outdated-account` cases | **Add** (`backends/shared`, `agent-runs`) |
+| Launch owners: no program starts for a "no"; the account is known before the program starts; a reopen stays on the run's account | **Add**, for each of the four |
+| `agent-run-manager` stop: time limit, unanswered interrupt | **Add** |
+| `application-account-moves.e2e.test.ts` | **Replaced** by `application-account-switch.e2e.test.ts`: the evidence's 11 cases as 10, its two launch cases are one |
+| `runtime-accounts-graphql.e2e.test.ts` | **Update** result fields and codes |
+| `runtime-account-switch-agents.e2e.test.ts` (new) | **Added**, 15 cases, from `handover-agent.case.ts` and `handover-start.case.ts`, plus AR-026's steps |
+| `AgentRuntimesManager.spec.ts` | **Update** texts and fields |
+| The page probe's `account-failure-cases.mjs` | **Update** (found while checking): Continue goes on in a new conversation |
+| `agentRuntimesSettingsCatalog.spec.ts` | **Still valid**: it names none of the changed texts |
+| `followRun`, `whenSettled`, lifecycle observer, application stream | **Keep** |
+
+**Gap check:** Grok and Antigravity were not run on this path by anyone, nor an Org's units end to end. They get unit coverage here with stand-ins. Linux and real accounts stay open (ASM-001, ASM-003, DEC-009).
+
+### IR-011 checks run
+
+Commands, environment and output are in the evidence files. Only stand-in programs and synthetic accounts; no real sign-in, vendor call or real email.
+
+| Check | Commit | What it runs | Result |
+| --- | --- | --- | --- |
+| [IMP-27](evidence/IMP-27-server-suites.txt) server suites | `e3f06aca87`¹ | All affected unit groups, the edited integration files, `tests/architecture` | 4,639 passed, 4 failed cases and 1 failed suite. After the fix of one stand-in and the commit, 3 of the cases pass. **2 remain, both not from this ticket:** NAS-83 to 89 (red on `personal`) and `server-package-contents` (FU-006) |
+| IMP-27 red, then green | before and after the fix | A member's message during the stop | 1 failed, then 320 passed |
+| [IMP-28](evidence/IMP-28-e2e.txt) end to end | `e3f06aca87` | The whole `runtime-management` e2e folder over HTTP and WebSocket, with the 15 agent cases, 10 application cases and 8 account cases | 66 passed, 18 skipped (live suites) |
+| IMP-28, neighbours | `e3f06aca87`¹ | Run history, project delegation and update notifications on the same stand-in | included in 70 passed, 20 skipped |
+| [IMP-29](evidence/IMP-29-conversation-order.txt) conversation order | `e3f06aca87` | After rebuilding the server | 85 passed |
+| [IMP-30](evidence/IMP-30-gates.txt) gates | `35d8507f31`¹ | Types server and web, catalog, licensing, hygiene, generated client, demo operations, web guards, 327 web tests | All passed; production type errors 0, test baselines 773 and 85 unchanged |
+| IMP-30 module cycles | `35d8507f31` | Integrated, against `origin/personal` | **0 new reciprocal pairs.** The 5 findings are the ones IR-010 recorded and are accepted for the same reasons (one-way calls to an owner; the observer's type-only import) |
+| [IMP-31](evidence/IMP-31-page.txt) page | `35d8507f31` | The page probe on a real node; the notes and the refusal in English and Chinese, 1280 and 390 px | 14 passed, 1 not applicable on macOS; no browser errors, no overflow |
+
+¹ The server suites, the neighbours and the type checks ran on the working tree that became this commit. Afterwards only one blank line, one line of a test stand-in and the `.mjs` probe changed.
+
+Largest changed source files: 500 non-empty lines (three, all at the limit, none above).
+
+**Frontend feedback loop:** done (IMP-31). I looked at the notes after Switch (stopped, one not stopped, three not stopped, Claude's extra line), and at a refused Remove by keyboard: focus stays on Remove, the question stays open, and nothing overflows at 390 px. The pictures use set answers of Switch and Remove; the probe uses a real node.
+
+**Not run:** Grok and Antigravity agents through a Switch end to end (their account actions are, and their launch owners have unit tests); an Org's units end to end; Linux; Windows; real accounts (ASM-001, ASM-003, DEC-009).
 
 ## IR-010 — SR-014: the application keeps the same run across a move
 
@@ -129,14 +227,14 @@ Server paths are relative to `autobyteus-server-ts/src`; UI to `autobyteus-web`.
 | --- | --- | --- |
 | 001, 009, 010 / AC-001, 002, 013 | `runtime-management/runtime-accounts`: RuntimeAccountsFile stores one atomic account list. Identity fields and equality have one owner. RuntimeAccountReadings and the GraphQL types return the four modes. Non-local reads bypass the file. The Settings row and its consumers tolerate no active line. Check activity is independent of the last sign-in readings (IR-008, IMP-23/24). Grok reads identity by release line without sending a prompt (IR-009, IMP-25). | 7f6c9511bf, caeab0c9c8, e1411a36ce; IMP-18 status, strategies, discovery and mounted page |
 | 002, 011, 012 / AC-003, 015, 016 | RuntimeAccountActions and RuntimeSignInTerminal run login argv without a shell, retain bounded in-memory output and wait for group exit before reading, signing out or removing. Pending Add is not a selection. The node-gated WebSocket shares the terminal codec. AgentRuntimeSignIn uses xterm with shared appearance/transport; setup targets the current id. | baf9e418c7, caeab0c9c8, e1411a36ce, 4bd2b0db0b, 1eb9c3de02; IMP-18/20. End-to-end gate and vendor checks remain. |
-| 003–005 / AC-004–006 | AgentRuntimeStatusService checks the target before selection. RuntimeAccountRunMover owns busy/unknown handling. Standalone transition and configured-member readiness cover quiet end and restore, including concurrent callers. IR-010 preserves application binding and stream across replacement (IMP-26). Codex shares by account, sign-in revision and canonical folder, including leases first created by a status read. | 5e886fbf00, 4bd2b0db0b, 181ceedbda, 4996fcd8b8; IMP-17/18 owner tests |
+| 003–005 / AC-004–006 | AgentRuntimeStatusService checks the target before selection. **Stopping and continuing: see IR-011.** IR-010 preserves application binding and stream across replacement (IMP-26). Codex shares by account, sign-in revision and canonical folder, including leases first created by a status read. | 5e886fbf00, 4bd2b0db0b, 181ceedbda, 4996fcd8b8; IMP-17/18 owner tests |
 | 006, 008 / AC-007, 008, 010 | Each backend stamps the generating process at terminal ERROR for late classification. Only `account_identity_id` (optional) follows a failure into presentation, memory, history and replay. AvailableAgentRuntimesService isolates a targeted reading. TurnFailureSegment resolves the email after the reading, uses nodeRuntimeReading.resetOf and the shared nodeAccountIdentities lookup; signed-out guidance depends on the selected line. | 5e886fbf00, e1411a36ce; IMP-18 server failure/stream tests, contract build, web matching and cards; IMP-20 |
-| 007 / AC-009; AC-012, 014 across 002–005 | Removal checks protected lines and history before ending idle runs, sign-out and deletion. It cannot remove a working or signing-in line. IR-010 restores an application's idle run immediately (IMP-26). Shared history links and settings policy remain from SR-006. | 7f6c9511bf, caeab0c9c8, cad9c89b11; IMP-18 disposable homes. Real cross-account continuation is not established by these checks. |
+| 007 / AC-009; AC-012, 014 across 002–005 | Removal checks protected lines, stops the runs left on the account (IR-011), signs out and deletes. It cannot remove a signing-in line. The settings policy remains from SR-006; shared history links are gone. | 7f6c9511bf, caeab0c9c8, cad9c89b11; IMP-18 disposable homes. Real cross-account continuation is not established by these checks. |
 | All / AC-011 | Account homes separate; credentials remain vendor-managed. No login transcript stored. Settings and card identity lookups, not trace fields, carry email. Agent-visible notices do not get account names or paths. | IMP-18; independent leak sweep and remote validation still required |
 
 ## Design health, compatibility and stored data
 
-- Feature / No Design Issue Found / No Refactor Needed confirmed. No new design deviations or dead-code follow-ups. Credential variable lists and the import-free mover remain single owners. The status service delegates the terminal, mutations and readings. GLOSSARY, server agent-runtime docs and web Settings updated at f5b10da7b1.
+- Feature / No Design Issue Found / No Refactor Needed confirmed. No new design deviations or dead-code follow-ups. Credential variable lists remain single owners; the stopper replaced the mover (IR-011). The status service delegates the terminal, mutations and readings. GLOSSARY, server agent-runtime docs and web Settings updated at f5b10da7b1.
 - AR-019: advance identity revision only after save; unreadable selection rejects the next input without ending the conversation. AR-020: used corrected process account, slot key, platform and cycle contract. AR-021: added `everyGroupMemberEnded` and tests in utils/process-tree; earlier table API unchanged. Linux command PTY holds the slave through exit and stops its child on hold-open failure. Windows server means WSL Linux, not a native Windows PTY.
 - **Directly Usable — No Migration** (design Data Contract). No account file means the user's own sign-in. Existing traces without an id remain readable; a record without an identity cannot borrow a reset from a several-account reading. No migration for the unreleased shapes, no rename/label readers, per-account usage, copied command or compatibility shims. Dead superseded production paths removed; the old API/E2E fixtures are not a production compatibility path.
 - Rechecked the project design and source limits. IMP-19: max 500 effective lines; split the member failure type without importing the live-run class into support. Three churn signals reviewed: RuntimeAccounts delegates persistence and strategies, the Accounts cell delegates terminal transport, and useTerminalSession shrank. At IR-006 no new reciprocal pairs, unchanged file groups; see IMP-26 for IR-010. Four existing folder-group advisories retained for one-way owner calls; see dispositions in IMP-19.
@@ -172,7 +270,7 @@ Used the approved redesign's row and account cell, manager container columns, ad
 
 ## Independent coverage still required
 
-- Independent source review of IR-010 first. API-REV-001 (`api-e2e-execution-coverage-report.md`, `api-e2e-revision-record.md`) remains Fail until revalidated. Recheck API-05a on the installed application, the moving turn and later messages, Continue, delayed subscription, Stop/Remove, failed restore and reopen. Include the application's Team (API-05b) and remaining applicable runtime/platform checks. No independent pass or delivery authorization inferred.
+- Independent source review of IR-011 first. API-REV-001 (`api-e2e-execution-coverage-report.md`, `api-e2e-revision-record.md`) remains Fail until revalidated. Recheck API-05a on the installed application under IR-011's rules: a working and an idle agent at Switch, later messages, Continue, delayed subscription, Stop/Remove, failed restore and reopen. Include the application's Team (API-05b) and remaining applicable runtime/platform checks. No independent pass or delivery authorization inferred.
 - DEC-010's two fenced Grok lines passed separately in the API/E2E checkpoint f762d9aa61. Reuse unchanged results only. DEC-009, ASM-001/002 remain the user's checks together with API/E2E, after automation and only with the user ready. Antigravity multi-account remains disabled outside macOS (ASM-003).
 
 ---

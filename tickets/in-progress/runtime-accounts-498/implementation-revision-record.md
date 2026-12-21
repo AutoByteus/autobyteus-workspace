@@ -14,6 +14,7 @@
 | IR-008 | Code Reviewer round 5 | CR-015 | Rework / Local Fix completed | SR-009–012; ARCH-REV-007–009; CRR-005; API-REV/DR N/A | Return for independent source review |
 | IR-009 | Architecture Reviewer round 10, API-10g evidence question | AR-022 | Rework / Implementation Completed | SR-013; ARCH-REV-010; prior CRR-006; API-REV-001; DR N/A | Return for independent source review |
 | IR-010 | Architecture Reviewer round 11 after API-05a and Code Reviewer rounds 7–8 | CR-016, AR-023 (text) | Rework / Implementation Completed | SR-014; ARCH-REV-011; CRR-007/008; API-REV-001; DR N/A | Return for independent source review |
+| IR-011 | Architecture Reviewer round 13 after the changed Switch rule | AR-024 to AR-027 | Rework / Implementation Completed | SR-015, SR-016; ARCH-REV-012, ARCH-REV-013; prior CRR-009; API-REV-001; DR N/A | Return for independent source review |
 
 ### IR-001 — First-use history retention
 
@@ -78,3 +79,12 @@
 - Prior IR-009: Code Reviewer `code-review-report.md` and `code-review-revision-record.md`, CRR-007 failure-origin review and CRR-008 Fail for CR-016 High (API-05a, API-REV-001 in `api-e2e-execution-coverage-report.md` and `api-e2e-revision-record.md`). No new Grok finding. E-42 / SR-014 design revision, Architecture Reviewer `design-review-report.md` and `architecture-review-revision-record.md` ARCH-REV-011 Pass, AR-023 text clarified. DR N/A. Large / High confirmed.
 - REQ-006, UC-004/006/007, AC-005; DS-005 and DS-007. Delta f762d9aa61..08b4565549. Lifecycle and stream follow the id at publication; verify a real end after the lane settles. Remove restores an idle application run immediately. Owner Stop is serialized, idle shutdown and stream opening wait. Adjusted fixtures and added run, stream and transition regressions.
 - IMP-26 at 9420e80834: reproduced both symptoms on prior source. 377 server and 85 conversation-order checks passed, including all affected stand-ins, plus build, type, catalog, licensing, hygiene and cycles (no new pair; extracted observer disposition in SR-014). No live account work. Current result: implementation complete, return for source review. API-05a revalidation, API-05b and independent verdict still pending.
+
+### IR-011 — Switch stops every agent, and each continues from its work journal
+
+- Prior IR-010: passed Code Reviewer round 9 (`code-review-report.md`, `code-review-revision-record.md` CRR-009). Trigger: the user's change of the rule, SR-015 (E-43, E-44), and SR-016 (E-45) after ARCH-REV-012 Fail; Architecture Reviewer `design-review-report.md` / `architecture-review-revision-record.md` ARCH-REV-013 Pass with AR-026 and AR-027 (Low, design text only). API-REV-001 unchanged, DR N/A. Large / High confirmed.
+- UC-002 to 007, UC-011; REQ-005, REQ-006; AC-005, 006, 014. Delta `15e135ac89..35d8507f31`: source and tests `e3f06aca87`, page probe `35d8507f31`.
+  - Added: the outdated rule, the run stopper, the conversation account of a run, the stop with a 10-second limit, the repeated start in both start owners, and inputs that wait for a stop.
+  - Removed: quiet ends, the move at a message, shared conversations and their refusals.
+- Evidence `09343558fd`, IMP-27 to IMP-31. 4,639 server tests, 66 end-to-end cases, 85 conversation-order cases and 327 web tests passed; types, catalog, guards and cycles passed (0 new pairs). Two architecture tests stay red for reasons outside this ticket (NAS-83 to 89, FU-006). A member's message during a stop was refused; reproduced, fixed and covered.
+- Not run: Grok, Antigravity and an Org's units end to end on this path, Linux, real accounts. Current result: implementation complete, return for source review.
