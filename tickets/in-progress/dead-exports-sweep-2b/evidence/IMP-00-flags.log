@@ -1,0 +1,43 @@
+# IMP-00 | 9cc4973d1f | 2026-12-21T02:40:40Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# python3 -I /tmp/rank-dead.py autobyteus-server-ts; filter four subtrees; compare to SD-02
+# iso: env -i scratch HOME=/tmp/imp-145-2jxLahOk/home TMPDIR=/tmp/imp-145-2jxLahOk/temp private loopback only, Corepack offline
+6941503b3d837a276d7adabff45fa13110ac547468dccff4aa96c8d75d1c6d0b  /tmp/rank-dead.py
+  1779 /tmp/imp-145-2jxLahOk/before-all
+    35 /tmp/imp-145-2jxLahOk/before
+  1814 total
+TEST-ONLY src/credential-proxy/provider-relays/provider-relay-settings.ts parseRelayedNodeSettings
+TEST-ONLY src/credential-proxy/provider-relays/provider-relays.ts createProviderRelayTable
+UNUSED-EXPORT src/agent-org-execution/container/agent-org-container-plan.ts orgLevelRules
+UNUSED-EXPORT src/agent-org-execution/container/agent-org-container-plan.ts teamSpaceAddressOf
+UNUSED-EXPORT src/agent-org-execution/container/agent-org-unit-runs.ts UnitCreationContext
+UNUSED-EXPORT src/agent-org-execution/container/org-container-directory.ts OrgContainerDirectoryFiles
+UNUSED-EXPORT src/agent-org-execution/container/org-execution-tree-composition.ts orgAgentNodeOf
+UNUSED-EXPORT src/agent-org-execution/container/org-unit-views.ts OrgUnitViewSources
+UNUSED-EXPORT src/agent-org-execution/container/org-view-composition.ts UnitAgentStatus
+UNUSED-EXPORT src/agent-org-execution/domain/agent-org-container-file.ts AgentOrgUnitKind
+UNUSED-EXPORT src/agent-org-execution/membership/org-membership-change.ts OrgMembershipPlan
+UNUSED-EXPORT src/agent-org-execution/membership/org-membership-planner.ts followsOrgDefinition
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-execution-index.ts AgentOrgMessagePlacement
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-collaborators.ts AgentOrgRunCollaborators
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-config-mutator.ts AgentOrgRunSelectionTarget
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-manager.ts AgentOrgRunManagerOptions
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-manager.ts InactiveAgentOrgHistoryMutationResult
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-planner.ts AgentOrgRunIdentityAllocation
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-service.ts AgentOrgLaunchConfigurationInput
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-service.ts AgentOrgPlacementOverrideInput
+UNUSED-EXPORT src/agent-org-execution/services/agent-org-run-service.ts CreateAgentOrgRunCommand
+UNUSED-EXPORT src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts ResolveConfiguredMcpAgentToolSourcesInput
+UNUSED-EXPORT src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts ConfiguredMcpAgentToolSourceDiagnosticCode
+UNUSED-EXPORT src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts resolveExecutionAgentId
+UNUSED-EXPORT src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts ProviderRelayActivityRecord
+UNUSED-EXPORT src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts RelayedCallReply
+UNUSED-EXPORT src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts RelayedCallRequest
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-access.ts ProviderRelayRoute
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-access.ts RelayedRuntimeStatus
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts RelayedProviderCall
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-refusals.ts RelayReplyMarker
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relay-settings.ts ProviderRelaySettingsError
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relays.ts ProviderOriginMap
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relays.ts ProviderRelayStreamReaderKind
+UNUSED-EXPORT src/credential-proxy/provider-relays/provider-relays.ts RelayCredentialSource
+PASS: same 35 flags as SD-02 on base 7003bfef84.

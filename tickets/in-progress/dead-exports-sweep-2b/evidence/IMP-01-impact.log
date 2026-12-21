@@ -1,0 +1,78 @@
+# IMP-01 | 9cc4973d1f | 2026-12-21T02:41:45Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# git grep -IwF 34 names and importers in tracked code, catalog plus transitive scans
+# iso: env -i scratch HOME=/tmp/imp-145-2jxLahOk/home TMPDIR=/tmp/imp-145-2jxLahOk/temp private loopback only, Corepack offline
+git grep -IwF, all 34 removed names against tracked base excluding tickets and test-results:
+AgentOrgLaunchConfigurationInput 5 line(s), autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
+AgentOrgMessagePlacement 3 line(s), autobyteus-server-ts/src/agent-org-execution/services/agent-org-execution-index.ts
+AgentOrgPlacementOverrideInput 4 line(s), autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
+AgentOrgRunCollaborators 1 line(s), autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts
+AgentOrgRunIdentityAllocation 2 line(s), autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-planner.ts
+AgentOrgRunManagerOptions 4 line(s), autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts
+AgentOrgRunSelectionTarget 6 line(s), autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-config-mutator.ts
+AgentOrgUnitKind 2 line(s), autobyteus-server-ts/src/agent-org-execution/domain/agent-org-container-file.ts
+ConfiguredMcpAgentToolSourceDiagnosticCode 2 line(s), autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts
+ConfiguredMcpRegistryToolAdapterDeps 1 line(s), autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts
+CreateAgentOrgRunCommand 2 line(s), autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
+InactiveAgentOrgHistoryMutationResult 2 line(s), autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts
+OrgContainerDirectoryFiles 2 line(s), autobyteus-server-ts/src/agent-org-execution/container/org-container-directory.ts
+OrgMembershipPlan 2 line(s), autobyteus-server-ts/src/agent-org-execution/membership/org-membership-change.ts
+OrgUnitViewSources 2 line(s), autobyteus-server-ts/src/agent-org-execution/container/org-unit-views.ts
+ProviderOriginMap 3 line(s), autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts
+ProviderRelayActivityRecord 2 line(s), autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts
+ProviderRelayRoute 5 line(s), autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts
+ProviderRelaySettingsError 6 line(s), autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts
+ProviderRelayStreamReaderKind 2 line(s), autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts
+RelayCredentialSource 3 line(s), autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts
+RelayReplyMarker 1 line(s), autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-refusals.ts
+RelayedCallReply 4 line(s), autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts
+RelayedCallRequest 2 line(s), autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts
+RelayedProviderCall 2 line(s), autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts
+RelayedRuntimeStatus 3 line(s), autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts
+ResolveConfiguredMcpAgentToolSourcesInput 2 line(s), autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts
+UnitAgentStatus 3 line(s), autobyteus-server-ts/src/agent-org-execution/container/org-view-composition.ts
+UnitCreationContext 3 line(s), autobyteus-server-ts/src/agent-org-execution/container/agent-org-unit-runs.ts
+followsOrgDefinition 2 line(s), autobyteus-server-ts/src/agent-org-execution/membership/org-membership-planner.ts
+orgAgentNodeOf 2 line(s), autobyteus-server-ts/src/agent-org-execution/container/org-execution-tree-composition.ts
+orgLevelRules 2 line(s), autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts
+resolveExecutionAgentId 2 line(s), autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts
+teamSpaceAddressOf 2 line(s), autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts
+All hits are confined to the declaring file; no test, config, script, dynamic name, or other package names any of them.
+Retained local and external uses, base (including the old dead class):
+7003bfef84:autobyteus-server-ts/src/agent-org-execution/container/live-agent-org-container.ts:7:import { agentOrgCollaboratorPortFor } from "../services/agent-org-run
+7003bfef84:autobyteus-server-ts/src/agent-org-execution/container/live-agent-org-container.ts:121:  collaboratorPort(): CollaboratorRootPort { return agentOrgCollabor
+7003bfef84:autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts:18:export const agentOrgCollaboratorPortFor = (tree: AgentOrgRunExecut
+7003bfef84:autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts:75:    return agentOrgCollaboratorPortFor(this.options.getTree());
+7003bfef84:autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts:75:export const parseRelayedNodeSettings = (read: (key: string) => str
+7003bfef84:autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts:106:  readOnce ??= { settings: parseRelayedNodeSettings((key) => appCo
+7003bfef84:autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts:82:export const createProviderRelayTable = (origin: ProviderOriginMap = sameOr
+7003bfef84:autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts:163:  constructor(relays: readonly ProviderRelay[] = createProviderRelayTable(
+7003bfef84:autobyteus-server-ts/src/run-history/services/run-collaborator-port.ts:4:import { agentOrgCollaboratorPortFor } from "../../agent-org-execution/services/ag
+7003bfef84:autobyteus-server-ts/src/run-history/services/run-collaborator-port.ts:50:      return tree ? agentOrgCollaboratorPortFor(tree) : null;
+
+Import specifier candidates 39 other files: ['autobyteus-server-ts/tests/architecture/others/projects-boundaries.test.ts', 'autobyteus-server-ts/tests/e2e/computers/helpers/keyless-relay-seam.mjs', 'autobyteus-server-ts/tests/helpers/provider-relay-access-double.ts'] missing: []
+AC-003 by test catalog group (pnpm test-catalog:files) plus others architecture gate:
+agent-runs : process-run-supervisor-ownership.test.ts
+agent-tools : configured-mcp-registry-tool-adapter.test.ts
+app-runtime : standalone-application-host-delegation.test.ts
+collaboration : collaboration-participant-messages.test.ts, collaboration-tree-own-step.test.ts, org-owned-team-local-agent.test.ts, root-restore-admission.test.ts
+deepseek-runtime : deepseek-harness-acp-run.test.ts, deepseek-harness-live.e2e.test.ts, deepseek-harness-scripted-provider.e2e.test.ts
+grok-runtime : grok-build-real-versions.e2e.test.ts
+migrations : agent-org-history-first-message-summary-v1-app-data-migration.test.ts, agent-org-token-attribution-transition-classification.test.ts
+node-access : provider-relay-peer.integration.test.ts, provider-relay.integration.test.ts, provider-relays.test.ts, relayed-launch-shapes.test.ts, server-setting-secret-names.test.ts
+orgs : agent-org-container-lifecycle.test.ts, agent-org-inspection-child-statuses.test.ts, agent-org-run-config-options.test.ts, agent-org-run-config-wire.test.ts, agent-org-run-config.test.ts, agent-org-run-manager-model-selection-save.test.ts, agent-org-run-service-history-order.test.ts, agent-org-run-service-model-selection.test.ts, agent-org-unit-runs.test.ts, org-container-messaging.test.ts, org-container-storage-contract.test.ts, org-container-stored.integration.test.ts, org-delegated-run-messaging.test.ts, org-follows-definition.test.ts, org-view-composition.test.ts
+projects : ad-hoc-tasks.test.ts
+run-history : agent-org-run-history-catalog-service.test.ts, run-delete-episodic-catalog.test.ts
+SPECIFIER SCAN: indirect lookup of the 25 module names (barrel, namespace import, dynamic import or require):
+autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts:46:  const actual = await importOriginal<typeof import("../../../../src/credential-proxy/provider-relays/provider-relays.js")>();
+autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts:40:  const actual = await importOriginal<typeof import("../../../../src/credential-proxy/provider-relays/provider-relays.js")>();
+
+Check changed files against relative server runtime graph of test-support/conversation-order:
+1312 paths (conservative, includes type-only edges); intersection: ['autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts', 'autobyteus-server-ts/src/agent-org-execution/container/agent-org-unit-runs.ts', 'autobyteus-server-ts/src/agent-org-execution/container/org-container-directory.ts', 'autobyteus-server-ts/src/agent-org-execution/container/org-execution-tree-composition.ts', 'autobyteus-server-ts/src/agent-org-execution/container/org-view-composition.ts', 'autobyteus-server-ts/src/agent-org-execution/domain/agent-org-container-file.ts', 'autobyteus-server-ts/src/agent-org-execution/membership/org-membership-change.ts', 'autobyteus-server-ts/src/agent-org-execution/membership/org-membership-planner.ts', 'autobyteus-server-ts/src/agent-org-execution/services/agent-org-execution-index.ts', 'autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts', 'autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-config-mutator.ts', 'autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts', 'autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-planner.ts', 'autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts', 'autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts', 'autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts', 'autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts']
+Runtime-only: TS ESNext / ES2022 transpiled traversal from all test-support/conversation-order TS files into relative server imports (including literal dynamic imports).
+Visited 661 paths; unresolved server imports: none ; touched runtime dependencies: 6
+history-frames-writers.integration.test.ts -> file-change-event-processor.ts -> file-change-payload-builder.ts -> workspace-manager.ts -> workspace-removal-guard.ts -> agent-team-run-manager.ts -> team-run-package-catalog.ts -> root-run-package-readiness-index.ts -> root-run-package-current-validator.ts -> agent-org-container-file.ts
+history-frames-writers.integration.test.ts -> file-change-event-processor.ts -> file-change-payload-builder.ts -> workspace-manager.ts -> workspace-removal-guard.ts -> agent-run-manager.ts -> agent-run-restore-context-factory.ts -> codex-thread-bootstrapper.ts -> codex-app-server-client-manager.ts -> codex-app-server-launch-config.ts -> provider-relay-process-access.ts -> provider-relay-access.ts
+history-frames-writers.integration.test.ts -> file-change-event-processor.ts -> file-change-payload-builder.ts -> workspace-manager.ts -> workspace-removal-guard.ts -> agent-run-manager.ts -> agent-run-restore-context-factory.ts -> codex-thread-bootstrapper.ts -> codex-app-server-client-manager.ts -> codex-app-server-launch-config.ts -> provider-relay-process-access.ts -> provider-relay-settings.ts
+history-frames-writers.integration.test.ts -> file-change-event-processor.ts -> file-change-payload-builder.ts -> workspace-manager.ts -> workspace-removal-guard.ts -> agent-run-manager.ts -> agent-run-restore-context-factory.ts -> codex-thread-bootstrapper.ts -> codex-app-server-client-manager.ts -> codex-app-server-launch-config.ts -> provider-relay-process-access.ts -> provider-relay-access.ts -> provider-relays.ts
+history-frames-writers.integration.test.ts -> file-change-event-processor.ts -> file-change-payload-builder.ts -> workspace-manager.ts -> workspace-removal-guard.ts -> agent-run-manager.ts -> agent-run.ts -> dispatch-processed-agent-run-events.ts -> default-agent-run-event-pipeline.ts -> token-usage-run-persistence-transformer.ts -> token-usage-run-store.ts -> token-usage-display-field-capturer.ts -> collaboration-execution-location-service.ts -> agent-org-execution-tree-location-service.ts -> agent-org-execution-index.ts
+history-frames-writers.integration.test.ts -> file-change-event-processor.ts -> file-change-payload-builder.ts -> workspace-manager.ts -> workspace-removal-guard.ts -> agent-run-manager.ts -> agent-run.ts -> dispatch-processed-agent-run-events.ts -> default-agent-run-event-pipeline.ts -> token-usage-run-persistence-transformer.ts -> token-usage-run-store.ts -> token-usage-display-field-capturer.ts -> collaboration-execution-location-service.ts -> agent-org-execution-tree-location-service.ts -> org-execution-tree-composition.ts
