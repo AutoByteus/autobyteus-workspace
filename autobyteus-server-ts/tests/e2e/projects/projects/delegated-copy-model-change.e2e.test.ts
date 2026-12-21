@@ -1,4 +1,8 @@
 import "reflect-metadata";
+import { AgentTeamRunManager } from "../../../../src/agent-team-execution/services/agent-team-run-manager.js";
+import { TeamRunHistoryCatalogService } from "../../../../src/run-history/services/team-run-history-catalog-service.js";
+import { TeamRunExecutionTreeStore } from "../../../../src/run-history/store/team-run-execution-tree-store.js";
+import { ConfiguredAgentExecutionHandle } from "../../../../src/agent-collaboration/execution/backends/configured-agent-execution-handle.js";
 import fs from "node:fs/promises";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import os from "node:os";
@@ -26,6 +30,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
 // launch is logged with its argv, so the model a copy resumes on is proven at the runtime (`--model`).
 // DCM-009 (autobyteus-348) a stopped agent copy switches its agent runtime (AGY -> Grok) in the Team, Org and Agent roots: the next
 //   message archives exactly the AGY agent's records as one segment and starts the new file with one marker.
+// DCM-731/732 (autobyteus-729): real activation during a delayed tree write, member and whole-Team.
 // DCM-729/730 (autobyteus-729): manager opts in to delegated tools; Grok holds a real prompt open for
 //   refusal and cancellation; AGY records the resumed model (one member, individual copy, whole Team).
 // The update() helper below submits exact API scopes, not Settings drafts. A raw "/" patch alone is not
@@ -787,7 +792,7 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     await terminate(kind, root.rootId);
   }, 240_000);
 
-  it("DCM-729: delegated tools refuse a running member, interrupt only with permission and restart on the saved model", async () => {
+  it.each([false, true])("DCM-729: interrupt only with permission, report interrupted even on release refusal (%s)", async refuse => {
     const root = await startRoot("team");
     const ask = (name: string, input: object) => root.managerCalls(callTool(name, input));
     const crew = await ask("delegate_task", { recipient_address: `/${segment(names.crew!)}`, description: "Review the notes." });
@@ -809,6 +814,26 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     await expect(ask("update_agent_runtime_model", change)).resolves.toMatchObject({ updated: false, running: ["slow"] });
     expect(await read()).toEqual(initial);
     expect((await grokMethods()).slice(before)).not.toContain("session/cancel");
+    if (refuse) {
+      // Only the release after the real interrupt refuses. No replacement stop,
+      // fake tool answer or simulated "running" state.
+      const handle = ConfiguredAgentExecutionHandle.prototype;
+      const release = handle.releaseRuntime;
+      const gate = vi.spyOn(handle, "releaseRuntime").mockImplementation(async function (this: ConfiguredAgentExecutionHandle, close) {
+        if (this.identity.agentRunId === slow.agentRunId && close === false) {
+          throw new Error("test release refused");
+        }
+        return release.call(this, close);
+      });
+      try {
+        const failed = await ask("update_agent_runtime_model", { ...change, stop_if_running: true });
+        expect(failed).toMatchObject({ updated: false, interrupted: ["slow"], message: expect.stringContaining("test release refused") });
+        expect((await grokMethods()).slice(before)).toContain("session/cancel");
+        expect(await read()).toEqual(initial);
+      } finally { gate.mockRestore(); }
+      await terminate("team", root.rootId);
+      return;
+    }
     const result = await ask("update_agent_runtime_model", { ...change, stop_if_running: true });
     expect(result, JSON.stringify(result)).toMatchObject({ updated: true, interrupted: ["slow"] });
     expect((await grokMethods()).slice(before)).toContain("session/cancel");
@@ -867,4 +892,95 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     }
     await terminate("team", root.rootId);
   }, 300_000);
+
+  // Hold just this Team's write. Never fake the outcome, activation, shutdown or catalog.
+  const holdChoice = (id: string) => {
+    const store = TeamRunExecutionTreeStore.prototype;
+    const write = store.write;
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const events: string[] = [];
+    const spy = vi.spyOn(store, "write").mockImplementation(async function (this: TeamRunExecutionTreeStore, dir, tree) {
+      if (tree.rootTeam.teamRunId !== id ||
+          !tree.rootTeam.members.some(member => member.launchConfiguration.llmModelIdentifier === ALT)) {
+        return write.call(this, dir, tree);
+      }
+      events.push("writing");
+      await pending;
+      const result = await write.call(this, dir, tree);
+      events.push(result.outcome);
+      return result;
+    });
+    return { events, release, close: () => { release(); spy.mockRestore(); } };
+  };
+
+  it("DCM-731: teammate delivery waits for the live Settings write before activating the stopped worker", async () => {
+    const root = await startRoot("team");
+    const worker = (await teamCopyMembers(root, root.rootId)).worker!;
+    const send = () => root.managerCalls(callTool("send_message_to", { recipient_address: "/worker", content: "Review these notes." }));
+    await expect(send()).resolves.toMatchObject({ accepted: true });
+    await started(worker.agentRunId, "worker on initial model");
+    const stopped = await graphql(`mutation($team:String!,$id:String!){stopTeamRunMember(teamRunId:$team,memberRunId:$id){success message}}`,
+      { team: root.rootId, id: worker.agentRunId });
+    expect(stopped.stopTeamRunMember).toMatchObject({ success: true });
+    const from = (await agyLaunches()).length;
+    const hold = holdChoice(root.rootId);
+    const reserve = vi.spyOn(ConfiguredAgentExecutionHandle.prototype, "reserveInput");
+    const save = ownTeamSave(root.rootId, [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/worker", runtimeKind: AGY,
+      llmModelIdentifier: ALT, llmConfig: null }]);
+    try {
+      await until(() => hold.events.includes("writing"), "live worker write");
+      const delivery = send();
+      await until(() => reserve.mock.contexts.some(handle => handle.identity.agentRunId === worker.agentRunId), "worker reservation");
+      expect(await launchesOf(worker.agentRunId, from)).toEqual([]);
+      hold.release();
+      await expect(save).resolves.toMatchObject({ success: true, outcome: "UPDATED" });
+      await expect(delivery).resolves.toMatchObject({ accepted: true });
+      await until(async () => (await launchesOf(worker.agentRunId, from)).length > 0, "worker restarted", 60_000);
+      expect(await launchesOf(worker.agentRunId, from)).toEqual([ALT]);
+      expect(hold.events.slice(0, 2)).toEqual(["writing", "committed"]);
+    } finally { hold.close(); reserve.mockRestore(); await save; }
+    await terminate("team", root.rootId);
+  }, 180_000);
+
+  it("DCM-732: a user message during a tool's whole-Team Save restores after the end record, on the new choice", async () => {
+    const root = await startRoot("team");
+    const crew = await root.managerCalls(callTool("delegate_task", { recipient_address: `/${segment(names.trio!)}`, description: "Review." }));
+    expect(crew.delegated, JSON.stringify(crew)).toBe(true);
+    const id = crew.target_team_run_id as string;
+    const lead = crew.target_team_coordinator_agent_run_id as string;
+    await started(lead, "lead started");
+    const from = (await agyLaunches()).length;
+    const hold = holdChoice(id);
+    const catalog = TeamRunHistoryCatalogService.prototype;
+    const end = catalog.recordTeamRunTerminated;
+    const stop = vi.spyOn(catalog, "recordTeamRunTerminated").mockImplementation(async function (this: TeamRunHistoryCatalogService, input) {
+      await end.call(this, input);
+      if (input.teamRunId === id) hold.events.push("ended");
+    });
+    const restore = vi.spyOn(AgentTeamRunManager.prototype, "restoreTeamRun");
+    const resume = catalog.recordTeamRunRestored;
+    const start = vi.spyOn(catalog, "recordTeamRunRestored").mockImplementation(async function (this: TeamRunHistoryCatalogService, input) {
+      if (input.tree.rootTeam.teamRunId === id) hold.events.push("restoring");
+      await resume.call(this, input);
+    });
+    const save = root.managerCalls(callTool("update_agent_runtime_model", {
+      target_team_run_id: id, runtime_model: { runtime: AGY, model: ALT }, stop_if_running: true,
+    }));
+    try {
+      await until(() => hold.events.includes("writing"), "whole-Team write", 60_000);
+      const view = await connect("agent-team", id, frames => frames.some(frame => frame.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"));
+      const prior = restore.mock.calls.length;
+      sendE2eSendMessageCommand(view.socket, { agent_run_id: lead, content: "One more review." });
+      await until(() => restore.mock.calls.slice(prior).some(([run]) => run === id), "input requesting restore");
+      expect(hold.events).toEqual(["writing"]);
+      hold.release();
+      await expect(save).resolves.toMatchObject({ updated: true });
+      await until(async () => (await launchesOf(lead, from)).length > 0, "lead relaunched", 60_000);
+      expect(hold.events.slice(0, 4)).toEqual(["writing", "committed", "ended", "restoring"]);
+      expect(await launchesOf(lead, from)).toEqual([ALT]);
+      expect(await isRunActive({ teamRunId: id })).toBe(true);
+    } finally { hold.close(); restore.mockRestore(); stop.mockRestore(); start.mockRestore(); await save; }
+    await terminate("team", root.rootId);
+  }, 180_000);
 });
