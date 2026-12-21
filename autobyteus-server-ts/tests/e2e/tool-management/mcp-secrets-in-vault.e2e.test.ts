@@ -30,6 +30,7 @@ import {
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { startHttpTestServer, type HttpTestServer } from "../../../../autobyteus-ts/tests/integration/tools/mcp/mcp-test-server-launcher.js";
 import { connectMcpGatewayClient } from "../helpers/mcp-gateway-client.js";
+import { vaultRequest } from "../helpers/key-vault.js";
 
 type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 type Entry = { name: string; value: string | null; state: string };
@@ -39,7 +40,10 @@ const NODE_FIXTURE = fileURLToPath(new URL("../../../../autobyteus-ts/tests/fixt
 const ENV_SECRET = "test-dummy-env-secret-a1";
 const SAVED_SECRET = "test-dummy-env-secret-b2";
 const TOKEN_SECRET = "test-dummy-token-secret-c3";
-const SECRETS = [ENV_SECRET, SAVED_SECRET, TOKEN_SECRET];
+const FIRST = "test-dummy-primary-d4";
+const OTHER = "test-dummy-secondary-e5";
+const REPLACEMENT = "test-dummy-rotated-f6";
+const SECRETS = [ENV_SECRET, SAVED_SECRET, TOKEN_SECRET, FIRST, OTHER, REPLACEMENT];
 
 const LIST = `query { mcpServers {
   ... on StdioMcpServerConfig { serverId env { name value state } }
@@ -198,6 +202,34 @@ describe("MCP server secrets in the vault through the built server", () => {
 
     const [env] = await callThroughGateway([{ name: "saved_report_env_and_cwd", args: { name: "SERVICE_PASSWORD" } }]);
     expect(reportedEnv(env!)).toBe(SAVED_SECRET);
+  }, 120_000);
+
+  it("AC-019: the next MCP client uses the one secret changed in Others and keeps the second", async () => {
+    const names = ["SERVICE_PASSWORD", "SERVICE_TOKEN"];
+    const id = "paired";
+    await gql(CONFIGURE, { input: {
+      serverId: id, transportType: "STDIO", enabled: true, toolNamePrefix: id,
+      stdioConfig: { command: process.execPath, args: [NODE_FIXTURE], cwd: null,
+        env: names.map((name, i) => ({ name, secret: true, value: i === 0 ? FIRST : OTHER })) },
+    } });
+    const result = await gql<{ discoverAndRegisterMcpServerTools: { success: boolean } }>(DISCOVER, { id });
+    expect(result.discoverAndRegisterMcpServerTools.success).toBe(true);
+    const readPair = async () => (await callThroughGateway(
+      names.map(name => ({ name: "paired_report_env_and_cwd", args: { name } })),
+    )).map(reportedEnv);
+    expect(await readPair()).toEqual([FIRST, OTHER]);
+
+    type Owner = { ownerId: string; kind: string; secrets: { field: string; label: string; state: string }[] };
+    const page = await vaultRequest<{ owners: Owner[] }>(server!.serverUrl, "/others", "PUT", {
+      kind: "mcp-server", ownerId: id, field: "env:SERVICE_PASSWORD", value: REPLACEMENT,
+    });
+    for (const secret of SECRETS) expect(JSON.stringify(page)).not.toContain(secret);
+    const owner = page.owners.find(entry => entry.kind === "mcp-server" && entry.ownerId === id);
+    expect(owner?.secrets).toHaveLength(2);
+    for (const label of names) {
+      expect(owner?.secrets).toContainEqual(expect.objectContaining({ field: "env:" + label, label, state: "set" }));
+    }
+    expect(await readPair()).toEqual([REPLACEMENT, OTHER]);
   }, 120_000);
 
   it("resolves the stored secrets from the vault after a restart, and no value leaks", async () => {
