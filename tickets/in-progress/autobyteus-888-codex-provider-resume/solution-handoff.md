@@ -1,6 +1,6 @@
 # Solution Handoff — autobyteus-888
 
-- Result: `Architecture Design Complete`, SR-004. Task size `Medium`, architectural risk `High`. Route: `/architecture_reviewer`.
+- Result: `Architecture Design Complete`, SR-005 (after ARCH-REV-001). Task size `Medium`, architectural risk `High`. Route: `/architecture_reviewer`.
 - Task: autobyteus-888 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, from `/project_task_manager`.
 
 ## The request, in short
@@ -27,9 +27,9 @@ On 2026-12-21 the founder switched the account of the runtimes on Settings → A
 
 ## Where a second look helps most
 
-- Whether any way to a ready agent bypasses the two owners (`StandaloneAgentRunLifecycleService`, `ConfiguredAgentExecutionHandle`).
-- `retireIfAccountChanged` inside the owners' lanes: races with a message, a stop, a start.
-- Grok's own folder.
+- "Every Way To A Ready Agent" (AR-001): is a caller missing?
+- "Following An Application's Agent" (AR-002): order and failure.
+- DEC-006.
 
 ## Documents (this folder)
 

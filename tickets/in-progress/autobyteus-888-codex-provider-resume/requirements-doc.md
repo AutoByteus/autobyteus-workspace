@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved`. Current solution revision: `SR-003` (replaces SR-001).
+- Status: `Approved`. Current solution revision: `SR-003` (replaces SR-001); clarified in SR-005 (AC-013, DEC-006).
 - Package: `autobyteus-888-codex-provider-resume`. Task autobyteus-888, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
 - Owner: Solution Designer. Date: 2026-12-21
@@ -74,6 +74,8 @@ Rejected: keeping a conversation on the account it started with (SR-001; the fou
 | AC-010 | On "API key" without a usable key: refused with the key's reason; no call on the sign-in | REQ-007 |
 | AC-011 | After a save the row shows "Checking…" and then the account in use | REQ-008 |
 | AC-012 | Relayed nodes, DeepSeek and the own runtime behave as before | – |
+| AC-013 | An application's open agent: after a change its next message is answered on the chosen account, the application receives the answer, its binding stays `ATTACHED` and no `RUN_TERMINATED` is sent; both for a continued session and for a handover | REQ-002 |
+| AC-014 | An ordinary standalone conversation left open: the first message after a change uses the chosen account, both directions | REQ-002 |
 
 ## Verification Intent
 
@@ -88,6 +90,7 @@ Local stand-ins for the providers prove the routes without cost. With the test k
 | DEC-003 | The existing handover is used unchanged, its line included ("The saved Codex session of this run was no longer available, so a new session continues from the work journal.") | Solution Designer |
 | DEC-004 | Grok on a key gets a Grok folder of its own inside AutoByteus's data. It is the only way that works (E-22 to E-24). The user's Grok settings do not apply there | Solution Designer |
 | DEC-005 | Nothing new is stored about a run's account | Solution Designer |
+| DEC-006 | A message that an application's agent sends straight to another running agent is answered on that agent's current account; its next message from anywhere else changes it. Rare, one answer at most per message | Solution Designer |
 
 ## Product Design
 
