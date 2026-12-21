@@ -1,0 +1,13 @@
+# IMP-06 | d479bdce43 | 2026-12-21T05:06:09Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts typecheck
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# Excerpt, full log: /tmp/imp-149-Sb83KHoW/IMP-06.log
+> pnpm prepare:source
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 324ms
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 21.6s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 66.2s
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+# exit 0

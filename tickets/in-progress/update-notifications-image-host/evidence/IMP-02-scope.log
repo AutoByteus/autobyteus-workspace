@@ -1,0 +1,24 @@
+# IMP-02 | d479bdce43 | 2026-12-21T04:59:57Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# git grep, git diff --stat 61c1561f6d HEAD; SR-003 text, call paths and byte-preservation check
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+ .../package-personal-settings.e2e.test.ts          |  5 ++++
+ .../agent-runtime-update-notifications.e2e.test.ts | 10 ++++++++
+ .../update-notifications-live.e2e.test.ts          |  5 ++++
+ .../tests/helpers/user-install-node-facts.ts       | 27 ++++++++++++++++++++++
+ 4 files changed, 47 insertions(+)
+
+All 27 helper lines match design-spec exactly (including the JSDoc example).
+SD-15 line 81 had ../../src in the example, unlike the three suite calls. Example uses ../../../src as in SR-003 design. No executable discrepancy.
+git grep -n user-install-node-facts -- S/tests:
+autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:42:// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
+autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:44:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:31:// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
+autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:33:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:45:// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
+autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:47:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+autobyteus-server-ts/tests/helpers/user-install-node-facts.ts:16: *     (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+
+tests/e2e/update-notifications/update-notifications-live.e2e.test.ts restored by subtracting only approved additions: byte-identical to base; 12 cases; 73 expect calls.
+tests/e2e/personal-settings/package-personal-settings.e2e.test.ts restored by subtracting only approved additions: byte-identical to base; 7 cases; 52 expect calls.
+tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts restored by subtracting only approved additions: byte-identical to base; 3 cases; 24 expect calls.
+One shared facts definition; all three identical mocks resolve. All assertions, cases, skips and time limits preserved. No production, test infrastructure, baseline or rule changes.
