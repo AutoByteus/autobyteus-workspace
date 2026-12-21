@@ -9,6 +9,7 @@ The latest [design-review-report.md](design-review-report.md) is authoritative.
 | ARCH-REV-001 | Round 1, `Architecture Design Complete` | SR-001 | N/A | Fail, `Design Impact` | 9.6; 8 (categories 1 and 11) | AR-001, AR-002, AR-003 |
 | ARCH-REV-002 | Round 2, SR-002 | SR-002 | Fail | Fail, `Design Impact` | 9.4; 7 (categories 1 and 2) | AR-001 to AR-003 resolved; AR-004, AR-005, AR-006 new |
 | ARCH-REV-003 | Round 3, SR-003 | SR-003 | Fail | Pass | 9.95; 9.5 (category 11) | AR-004 to AR-006 resolved; AR-007 new (`Low`) |
+| ARCH-REV-004 | Round 4, SR-006 | SR-004, SR-005, SR-006 | Pass | Pass | 9.95; 9.5 (category 10) | AR-007 resolved; AR-008 new (`Low`) |
 
 ## Revision Entries
 
@@ -80,3 +81,25 @@ None
 - Score change and the findings behind it: 9.4 to 9.95. Categories 1, 2 and 9 are back at 10; category 11 is 9.5 (AR-007)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: RK-001 (a signed-in 2.x turn on a node); see Residual Risks in the report
+
+### ARCH-REV-004 — `No code for the old npm copies`
+
+- Canonical design review report: [design-review-report.md](design-review-report.md)
+- Review round and trigger: round 4, SR-006 (user decision DEC-012), after the implementation passed code review (CRR-003)
+- Triggering role, report path, and finding IDs: Solution Designer, [design-spec.md](design-spec.md); none
+- Relevant solution revision IDs: `SR-006`; `SR-004` and `SR-005` do not change the design
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Pass`
+- What changed in the review result: Grok copies from npm are discarded by the existing rule for a missing copy. `earlierEntry` and its fallback go.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-007 | Open | Resolved | IR-001 | `reconcileCommand` drops `seenImage` when the active image copy can't be read; test C passes, also after the removal |
+
+- New or remaining finding IDs: AR-008 (`Low`)
+- Material classification changes: none
+- Score change and the findings behind it: 9.95 stays. Category 11 is back at 10, category 10 is 9.5 (AR-008)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: RK-001; the merge with 100 new base commits

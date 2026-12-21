@@ -1,6 +1,6 @@
 # Design Review Report
 
-Ticket: autobyteus-884, the latest Grok on AutoByteus's Docker image and nodes. Round 3 (SR-003): **Pass**, 9.95, with one `Low` finding (AR-007).
+Ticket: autobyteus-884, the latest Grok on AutoByteus's Docker image and nodes. Round 4 (SR-006): **Pass**, 9.95, with one `Low` finding (AR-008).
 
 ## Review Round Meta
 
@@ -9,16 +9,16 @@ Ticket: autobyteus-884, the latest Grok on AutoByteus's Docker image and nodes. 
 - Upstream Solution Revision Record: [solution-revision-record.md](solution-revision-record.md)
 - Reviewed Design Spec: [design-spec.md](design-spec.md)
 - Supplemental Task Artifacts Reviewed: `evidence/*.txt`, `probes/*`, [follow-ups.md](follow-ups.md)
-- Relevant Solution Revision IDs: `SR-003`
+- Relevant Solution Revision IDs: `SR-006` (with `SR-004` and `SR-005`, which do not change the design)
 - Architecture Review Revision Record: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: `3`
-- Trigger: `Architecture Design Complete` for SR-003
-- Prior Review Round Reviewed: `2` (`ARCH-REV-002`)
-- Latest Authoritative Round: `3`
-- Current-State Evidence Basis: branch `codex/autobyteus-884-grok-node-managed-channels` at `0bb071b5b8` (base `150b52b217`); xAI's installer script, read and run; the local `:beta` image; my checks in [evidence/arch-rev-001-checks.txt](evidence/arch-rev-001-checks.txt), [evidence/arch-rev-002-checks.txt](evidence/arch-rev-002-checks.txt) and [evidence/arch-rev-003-checks.txt](evidence/arch-rev-003-checks.txt)
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: `4`
+- Trigger: `Architecture Design Complete` for SR-006, a removal on the implemented design
+- Prior Review Round Reviewed: `3` (`ARCH-REV-003`)
+- Latest Authoritative Round: `4`
+- Current-State Evidence Basis: branch `codex/autobyteus-884-grok-node-managed-channels` at `7e112260c3`, with the implementation (base `150b52b217`); xAI's installer script, read and run; the local `:beta` image; my checks in [evidence/arch-rev-001-checks.txt](evidence/arch-rev-001-checks.txt), [evidence/arch-rev-002-checks.txt](evidence/arch-rev-002-checks.txt), [evidence/arch-rev-003-checks.txt](evidence/arch-rev-003-checks.txt) and [evidence/arch-rev-004-checks.txt](evidence/arch-rev-004-checks.txt)
 
-`origin/personal` has moved by 10 commits since the base. Outside `tickets/` they change only `docs/modules/embeddings.md`.
+`origin/personal` has moved by 100 commits since the base. It does not touch the node store or the image's system part. A trial merge has one conflict, in the generated `autobyteus-web/generated/graphql.ts`.
 
 ## Routing Classification Review
 
@@ -31,20 +31,20 @@ Ticket: autobyteus-884, the latest Grok on AutoByteus's Docker image and nodes. 
 ## Use Cases And Behavior Basis
 
 - Overall Basis Status: `Confirmed`
-- Approved requirements / intended behavior understood: the image has the newest Grok 2.x, installed with xAI's installer. One rule names the channel and offers the Switch for every install, by the Grok that is installed. An update never changes the channel, and a restart changes nothing. The two faults of #882 are fixed.
+- Approved requirements / intended behavior understood: the image has the newest Grok 2.x, installed with xAI's installer. One rule names the channel and offers the Switch for every install, by the Grok that is installed. An update never changes the channel, and a restart changes nothing. The two faults of #882 are fixed. The code has no special case for Grok copies that an older AutoByteus installed from npm; losing them is the user's decision (DEC-012). The Switch and Grok 1.x on nodes stay, also by his decision.
 - Relevant existing behavior and evidence confirmed: the node store, going back and skipping, adoption of an image copy at start, the row's channel and Switch, the end of an ACP turn, the compaction's trigger
 - Scope guardrail confirmed: yes. UC-004 is now in scope as changed. Its rule sits in the shared store, so it holds for all five agent runtimes, and the requirements say so.
 - Every prospective blocking `Design Impact` finding is traceable to an approved ID: `Yes` (none is open)
 - Remaining material ambiguity: none
 - Use cases missing from the design: none
-- Statements the design relies on: they hold, except one row of the walk (AR-007)
+- Statements the design relies on: they hold. One sentence of the guidance contradicts DEC-012 (AR-008)
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | Changed | Pass | Pass | Pass (DS-001) | Confirmed | - |
 | UC-002 | Changed | Pass | Pass | Pass (DS-002) | Confirmed | - |
 | UC-003 | Changed | Pass | Pass | Pass (DS-002) | Confirmed | - |
-| UC-004 | Changed | Pass | Pass | Pass (DS-002) | Confirmed | AR-007, in passing |
+| UC-004 | Changed | Pass | Pass | Pass (DS-002) | Confirmed | AR-008, in passing |
 | UC-005 | Passing through | Pass | Pass | Pass | Confirmed | - |
 | UC-006 | Changed | Pass | Pass | Pass (DS-003) | Confirmed | - |
 | UC-007 | Changed | Pass | Pass | Pass (DS-004) | Confirmed | - |
@@ -71,7 +71,7 @@ Ticket: autobyteus-884, the latest Grok on AutoByteus's Docker image and nodes. 
 
 | Record / Message | Each Field Has A Meaning, A Writer And A Reader? | Identities, Relationships And Lifecycle Are Explicit? | Each In-Scope Flow Walked Through It, With An Example Per Case? | Checked Against Existing Data And Real Dependencies? | The Layers Above Follow It? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| Grok's catalog entry (`homeScript`, `entry`, `earlierEntry`) | Pass | Pass | Pass | Pass: the script's arguments, its environment and the feed's plain text were read and run | Pass | Pass |
+| Grok's catalog entry (`homeScript`, `entry`) | Pass | Pass | Pass | Pass: the script's arguments, its environment and the feed's plain text were read and run | Pass | Pass |
 | `prompt_completed.failure` | Pass | Pass | Pass | Pass | Pass | Pass |
 | Grok's channel, read from `grok --version` | Pass: `[unified]` or not; Grok 1.x's own tag is not used | Pass | Pass | Pass | Pass | Pass |
 | `state.json`, new optional `seenImage` | Pass: one writer and one reader, `reconcileCommand` | Pass: a missing field, an older server and an unreadable image are defined | Pass | Pass | Pass | Pass |
@@ -82,7 +82,7 @@ Ticket: autobyteus-884, the latest Grok on AutoByteus's Docker image and nodes. 
 
 | Area / Stored Subject | Approved Decision | Evidence Is Sufficient? | Choice Is Proportionate? | Migration Safety Is Complete If Required? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| Grok copies in the node's store | `Directly Usable — No Migration` | Pass | Pass | N/A | Pass | `open`, `reconcileCommand`, `prune` and `startUsePrevious` were walked with an npm copy as active and as previous copy. All go through `copyExists` or `runArgv`, so `earlierEntry` is enough. |
+| Grok copies from npm in the node's store | `Discard`, by the user (DEC-012) | Pass: four old states run with the real class | Pass: the existing rule for a missing copy does it; nothing names npm | N/A | Pass | The image's 2.x runs right after `open`, the old folders are removed and the row is checked again. Sign-in, settings and conversations are in `/root` and stay |
 | `state.json` | Optional field, no migration | Pass | Pass | N/A | Pass | A file of an older server has no `seenImage`, so the image counts as new and a recreated node gets 2.x. The reader drops unknown and invalid fields already |
 
 ## Spine Inventory Verdict
@@ -121,7 +121,7 @@ Ticket: autobyteus-884, the latest Grok on AutoByteus's Docker image and nodes. 
 
 ## Dependency Graph Verdict
 
-Module graph of the current code: `scripts/module-cycles/check.mjs`, on a clone of `bbdc2e17b6` with the planned imports of SR-002 added (carried from `ARCH-REV-002`; SR-003 adds no import). The change adds no reciprocal folder pair. The one new folder edge (`agent-runtime-installs` -> `runtime-management/grok`) lies inside a cyclic group that already exists. `grok-release-channels.ts` imports only `runtime-version.ts`.
+Module graph of the current code: `scripts/module-cycles/check.mjs`, on a clone of `bbdc2e17b6` with the planned imports of SR-002 added (carried from `ARCH-REV-002`; SR-003 and SR-006 add no import). The change adds no reciprocal folder pair. The one new folder edge (`agent-runtime-installs` -> `runtime-management/grok`) lies inside a cyclic group that already exists. `grok-release-channels.ts` imports only `runtime-version.ts`.
 
 The planned graph is explicit: `Pass`. The users of `grok-release-channels.ts` are named, and so are the forbidden checks for a command or channel name.
 
@@ -186,6 +186,7 @@ Empty indirection check: `Pass`
 
 | Item / Area | Piece To Remove Named? | Replacement Clear? | Scope Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
+| `earlierEntry`, `programOf`, the old-layout fixtures | Pass | Pass | Fail for one guidance sentence | Pass with a `Low` | AR-008 |
 | npm source, `installEnvironment`, `.grok-home`, the Dockerfile's npm install | Pass | Pass | Pass | Pass | - |
 | `newerUnified`; the throwing `startSwitchChannel` | Pass | Pass | Pass | Pass | - |
 | The rule "no start frame means manual" | Pass | Pass | Pass | Pass | AR-003 resolved |
@@ -194,7 +195,7 @@ Empty indirection check: `Pass`
 
 | Area | Compatibility Path Exists? | Clean-Cut Removal Explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- |
-| `earlierEntry` | Yes, one data field | Pass | Pass | The address of existing data that UC-003 needs; it goes with 1.x (FU-002) |
+| Copies installed from npm | No, removed | Pass | Pass | `earlierEntry` and `programOf` go; the folder layout has one form again |
 
 ## Change / Refactor Safety Verdict
 
@@ -210,31 +211,19 @@ Empty indirection check: `Pass`
 
 ## Design Walk Verdict
 
-`Pass`. My walks, with the real class and the designer's prototype where the store is concerned:
+`Pass`. This round's walks, with the removal applied to the implemented class:
 
-- **UC-004, the two cases of AR-004:** 1.x stays after the restart. A later new image is still taken. A state file without the field works.
-- **UC-004, every writer of the state:** update, Switch, going back, rollback and a failed check all keep `seenImage`, because `switchTo` and `setSkipped` start from the current state.
-- **UC-004, an image that is older than the active copy, or that has the skipped version:** it is marked as seen and nothing changes.
-- **UC-004, the image's copy is in use and can't be read at one start:** the design's row is not true for this state (AR-007).
-- **UC-002 and UC-009 on 1.x with an old `version.json`:** `[alpha]` counts as stable, so check, update and Switch work.
-- **UC-008:** a null command can't occur for user installs, and it throws there.
-- The Switch path, DEC-008, DS-003, DS-004 and DS-005 are unchanged from round 2 and hold.
+- **UC-004, an old volume with npm copies:** as active and previous copy, beside an image copy, and with a skipped version. In each case the image's 2.x runs from the first moment, the old references and folders go, and the row is checked again without a click.
+- **UC-004, an old skipped 1.x version stays in the state:** it has no effect on 2.x.
+- **UC-003, going back and restarting:** with copies in the new layout, the restart cases of AR-004 and AR-007 still pass.
+- **UC-009:** a node of the new image normally has 2.x and nothing to switch to. The user was asked and keeps the shared rule (DEC-012).
+- **UC-010:** the beta changes no code and no spine.
+
+The other walks are unchanged from `ARCH-REV-003`.
 
 ## Material Premise Validation (Only When Needed)
 
-### `MP-005` — `The image's Grok is in use, and its version can't be read at one start`
-
-- Related approved requirement or established contract: REQ-003 ("A restart changes nothing")
-- Relevant use case(s): UC-004
-- Initiating basis kind: `Operational`
-- Independent product-supported initiating trigger or applicable governing contract: none shown. The design names the case itself, as an existing recovery.
-- Support evidence: the read has a limit of 10 s. `grok --version` of 2.0.25 takes 0.03 s, and 0.22 s with a tenth of a CPU ([evidence/arch-rev-003-checks.txt](evidence/arch-rev-003-checks.txt)). A server stop during those moments could also break the read.
-- Forward path: start -> `reconcileCommand` -> the read gives nothing -> the previous 1.x becomes active, `seenImage` stays 2.0.25 -> next start: the image is not new -> 1.x stays
-- Lifecycle preconditions and material consequence: the node stays on 1.x until the user presses Switch or a new image comes. The row says stable and offers the Switch. No data is lost.
-- Reachability: `Unclear`, and very unlikely
-- Review consequence / proportionate response: not blocking. AR-007 corrects the design's own statement.
-
-`MP-001` to `MP-004` are answered by SR-002 and SR-003.
+None in this round. `MP-005` is answered: the implementation drops `seenImage` when the active image copy can't be read. `MP-001` to `MP-004` were answered by SR-002 and SR-003.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -246,20 +235,19 @@ None.
 
 ## Findings
 
-AR-001 to AR-006 are resolved (see the revision record).
+AR-001 to AR-007 are resolved (see the revision record).
 
-### AR-007 — "Taken at the next start" is not true when the image's copy was in use
+### AR-008 — The guidance still asks for tests with old-layout copies
 
 - Type: `Design Impact` (writing)
-- Severity and category: `Low`, category 11
-- Protects: UC-004, REQ-003
+- Severity and category: `Low`, category 10
+- Protects: DEC-012, REQ-006, AC-005
 - Scope status: `Within Approved Scope`
 - Required update changes approved behavior: `No`
-- Concrete problem: the walk says about an image that can't be read at one start: "`seenImage` stays; taken at the next start". That holds only for an image the store has not looked at yet, which is the designer's test C. If the image's 2.0.25 is already in use with a 1.x copy as previous, the node falls back to 1.x, and the next start does not return to 2.x. Today it does.
-- Evidence: [evidence/arch-rev-003-checks.txt](evidence/arch-rev-003-checks.txt), section 2
-- Material premise: MP-005. I found no likely trigger, so this does not block.
-- Required update, in passing by implementation: when the active copy is the image's and its version can't be read, `reconcileCommand` drops `seenImage`. The next readable start then takes the image again, as the design's row says. Add this state to test C.
-- Why proportionate: one condition in the method that is changed anyway
+- Concrete problem: the unit-test sentence still says "the store with an old-layout copy as active and as previous copy (update, go back, reopen)". Two items below it, the same section says that no fixture with the old layout stays. The design also does not name the fixtures. They matter: six unit tests start from the old layout, among them the restart cases A, B and C. They must be moved to the new layout, not deleted with it.
+- Evidence: [evidence/arch-rev-004-checks.txt](evidence/arch-rev-004-checks.txt), section 2; `grok-node-channels.test.ts` (`existing`), `tests/e2e/helpers/grok-node-installs.ts` (`seed`)
+- Required update, in passing by implementation: change the path in `existing` to `grok/<version>/grok` and keep the tests. With that one change all 12 pass. Remove the old-layout `seed` of the container test and give its cases another start. AC-006 is a one-time check with a real container of the previous image.
+- Why proportionate: one path in a unit fixture, and the fixture the user wants gone
 - Recommended recipient: `/implementation_engineer`
 
 ## Review Scorecard
@@ -275,10 +263,10 @@ AR-001 to AR-006 are resolved (see the revision record).
 | 7 | `Interface Boundaries` | 10 | - |
 | 8 | `Shared Structures` | 10 | - |
 | 9 | `Owner-To-File Mapping` | 10 | - |
-| 10 | `Removal And Legacy` | 10 | - |
-| 11 | `Design Walk` | 9.5 | AR-007 |
+| 10 | `Removal And Legacy` | 9.5 | AR-008 |
+| 11 | `Design Walk` | 10 | - |
 
-- Overall: **10.0 / 10** (9.95, one decimal). Categories 3 to 8 and 10 are carried from `ARCH-REV-002`.
+- Overall: **10.0 / 10** (9.95, one decimal). Categories 3 to 9 are carried from `ARCH-REV-003`.
 
 ## Classification
 
@@ -298,6 +286,6 @@ AR-001 to AR-006 are resolved (see the revision record).
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
-- Material-Premise Gate: `Pass` (MP-005 is unclear and drives no blocking finding)
-- Score: overall `10.0/10` (9.95); category 11: 9.5 (AR-007)
-- Notes: the round 2 findings are resolved, checked with the real class.
+- Material-Premise Gate: `Pass`
+- Score: overall `10.0/10` (9.95); category 10: 9.5 (AR-008)
+- Notes: the removal is safe. It was run on the implemented code with four kinds of old volumes.
