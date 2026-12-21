@@ -10,6 +10,7 @@
 | CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, round 4 / IR-003 | Fail (Local Fix) | Fail (Local Fix) | CR-013, CR-014, CR-015 |
 | CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review, round 5 / IR-004 | Fail (Local Fix) | Pass | CR-014, CR-015 |
 | CRR-006 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review, round 6 / API-REV-002, H2 to H5 | Pass | Fail (Local Fix) | CR-016, CR-017, CR-018 |
+| CRR-007 | [code-review-report.md](code-review-report.md) | Implementation Review, round 7 / IR-005 | Fail (Local Fix) | Pass | CR-016, CR-017, CR-018 |
 
 ## Revision Entries
 
@@ -180,7 +181,41 @@ CR-001…CR-013 stay resolved.
 
 None. CR-001…CR-015 stay resolved.
 
-- New or remaining finding IDs: CR-016, CR-017, CR-018 (High); FU-729-16 (follow-up)
+- New or remaining finding IDs, all High, category 1; FU-729-16 (follow-up)
+  - CR-016 (H2, H4): the manager does not open its skill, and nothing it always sees names the new work. Required: `agent.md` asks for the skill to be read first; it and the skill's description name the new work; it states that a runtime, model or effort request is a settings change, and that no stopped team resumes without preview and yes.
+  - CR-017 (H5): the yes before a resume is not where the manager sends a message. Required: the messaging instruction and a scenario row start with the status check, and say that a message starts a stopped team; CR-014's rule stays.
+  - CR-018 (H3): the go-on message reads as a rule for failed saves only. Required: say it for every result, and that the change is not finished before it.
 - Material score or classification changes: category 1: 10 → 7; no new scorecard run
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: one run per phrase on one small model. If the corrected text fails on a model that the manager really runs on, the next result is a `Design Impact`.
+
+### CRR-007 — The instructions say it where the manager reads and acts
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 7
+- Review scope: `Targeted Delta Review` of `d1c91f2..ae70cd6` in `autobyteus-agents`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md), CR-016, CR-017, CR-018
+- Relevant solution revision IDs: SR-016, SR-018 (DEC-014, DEC-020)
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-006, Fail
+- Current authoritative result: **Pass**, 10/10
+- What changed in the review result and why: all three text findings are resolved; three small candidates (C-28 to C-30) were rejected.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-016 | Open (High) | Resolved | IR-005, IMP-75 | `agent.md` lines 3, 8, 12 and 14, and the skill's description. IMP-75 shows them in what the native runtime gives the model before any file is read |
+| CR-017 | Open (High) | Resolved | IR-005, IMP-76 | Start of step 3, the new scenario row, and the `stopped` rule in step 2. The rule for an unreadable status is unchanged |
+| CR-018 | Open (High) | Resolved | IR-005, IMP-76 | Last rule of step 2 |
+
+CR-001…CR-015 stay resolved.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1: 7 → 10
+- Recommended recipient: `/api_e2e_engineer`; informational note to `/implementation_engineer`
+- Remaining risks or uncertainty: whether a live model follows the text is unproven until H2 to H5 run again. A repeat failure on a model that the manager really runs on is a `Design Impact`. The manager's branch is not merged before the founder's yes.
