@@ -13,6 +13,7 @@
 | SR-007 | Mixed | The user | AR-008 | Approved, SR-006 reviewed | Approved, design Ready | UC-003, UC-004, UC-009; REQ-003, REQ-006, REQ-012, REQ-013; AC-005, AC-012, AC-016; DEC-008, DEC-009, DEC-013, DEC-014 | Architecture review: Fail (ARCH-REV-005, AR-009) |
 | SR-008 | Design | ARCH-REV-005 | AR-009 | Approved, SR-007 reviewed | Approved, design Ready | UC-004; REQ-013; AC-016 | Architecture review: Pass (ARCH-REV-006) |
 | SR-009 | Evidence | `/delivery_engineer` before the merge | N/A | Approved, reviewed | Approved, unchanged | REQ-011; DEC-015 | Delivery continues |
+| SR-010 | Evidence decision | API-REV-004 | N/A | Approved | Approved, unchanged | AC-006, AC-008; DEC-011, DEC-016 | Validation continues on hosted ARM64 runners |
 
 ## Revision Entries
 
@@ -116,3 +117,14 @@
 - The signed-in checks: DESIGN.md rule 14 and RELEASE.md, "Release smoke check". The user asked for the beta (DEC-010).
 - Approval: DEC-015 by the Solution Designer; it applies the user's decision and the project's rules.
 - Next action: Delivery continues.
+
+### SR-010 — The merged code is checked on hosted ARM64 runners
+
+- Phase and classification: evidence decision. Requirements and design are unchanged.
+- Trigger: API/E2E could not start any heavy check on the merged code (`497ec9be6a`); the 1-minute load was 45.7 to 79.18, the limit is 20.
+- Looked at on 2026-12-21, 09:41: load 72 to 77 with 27% to 74% of the CPU idle and 78% of the memory free. 32 Spotlight index workers, about 60 mostly idle processes marked as runnable, and the work of two other tickets. No quiet window can be promised. The disk has 45 GB free (98% used), which is little for an image build and a desktop build.
+- Options: wait for the Mac; go over the load limit; a hosted runner; accept the pre-merge evidence. The merge changed how a runtime's row is read (it now also reads the sign-in choice), so the pre-merge recreation does not prove the first settled row. Going over the limit would break a rule of TESTING.md for a deadline nobody set.
+- Decision: DEC-016. The repository is public, so its standard runners cost nothing. Precedent: autobyteus-876 (DEC-003 there).
+- Conditions: a throwaway branch; its commit removes every other workflow, so that nothing else can start; `permissions: contents: read`; no secrets; made-up data and the stand-in model only; no login, no push of an image, no release workflow. The branch and its runs are deleted afterwards, and the output is kept in the ticket.
+- Approval: Solution Designer within the direction.
+- Next action: API/E2E continues API-REV-004.
