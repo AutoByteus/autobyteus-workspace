@@ -19,4 +19,3 @@ grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
 [cli]
 channel = "unified"
 installer = "internal"
-
