@@ -209,3 +209,9 @@
 - Requirements: DEC-018; REQ-005 and REQ-006 say it. Follow-ups FU-729-09…13 added.
 - Approval: Solution Designer within the founder's direction; he sees it in the preview.
 - Design: one more line in the `Needs Revision` list. Classification stays `Large` / `High`. No review handoff yet; it waits for the founder's answer on the tools.
+
+### SR-012: The confirmation's button says Save (2026-12-21)
+
+- Trigger: the founder, looking at the round 4 preview: "make the button … cancel and save … because we're basically saving."
+- Change: "Change all members?" keeps its title; its buttons are [Cancel] and [Save], desktop and phone, English and Chinese (DEC-019, REQ-011).
+- Approval: the founder's words. Behaviour is unchanged; the design's confirmation row takes the new word. Classification stays `Large` / `High`.
