@@ -8,6 +8,7 @@
 | IR-002 | Code Reviewer / CRR-001 / round 1 | CR-001…CR-012 | Local Fix | SR-017, ARCH-REV-005, CRR-001 | Ready for independent re-review |
 | IR-003 | Code Reviewer / CRR-003 / failure-origin round 3, H1 | CR-013 | Local Fix | SR-016, SR-018, ARCH-REV-005, CRR-003, API-REV-001, DR N/A | Manager definition ready for independent source review |
 | IR-004 | Code Reviewer / CRR-004 / round 4 | CR-014, CR-015 | Local Fix | SR-016, SR-018, ARCH-REV-005, CRR-004, API-REV-001, DR N/A | Manager skill ready for independent re-review |
+| IR-005 | Code Reviewer / CRR-006 / failure-origin round 6, H2–H5 | CR-016…018 | Local Fix | SR-016, SR-018, ARCH-REV-005, CRR-006, API-REV-002, DR N/A | Manager instructions ready for independent re-review |
 
 ## Revision Entries
 
@@ -43,3 +44,10 @@
 - Prior: IR-003 ba35b54, CRR-004 Fail (CR-001…013 resolved). Current: [implementation-handoff.md](implementation-handoff.md), `autobyteus-agents` d1c91f2 on the same branch and worktree as IR-003. Only `agents/project-task-manager/skills/project-task-management/SKILL.md` changed.
 - REQ-019/021: the status tool refuses peer teams (SC-08) and earlier chats' teams (SC-09). Step 2 preserves ordinary messages in both cases; for a new Task or continuation of a closed Task, disclose that settings are unavailable and ask whether to proceed. A known stopped team still requires the full member list and the user's yes. Step 7 and the transfer scenario point to this rule.
 - Checks: IMP-71 reproduced missing instructions, IMP-72 text checks passed, IMP-73 delta, links and unchanged config passed. Not live model evidence. Large / High confirmed; Code Reviewer next. H1, live AC-034 and remaining API/E2E cases still pending. No merge or push.
+
+### IR-005 — Make settings, restart consent and continuation explicit at the decision point
+
+- Trigger: /code_reviewer, [CRR-006](code-review-report.md) round 6 [record](code-review-revision-record.md), CR-016…018 (High). Local Fix. SR-016, SR-018 (DEC-014, DEC-020) / ARCH-REV-005 / CRR-006 / [API-REV-002](api-e2e-revision-record.md) / DR N/A.
+- Prior: IR-004 d1c91f2 passed CRR-005 (a99da8ce6a) and H1. Live [H2–H5](api-e2e-execution-coverage-report.md) failed REQ-021 / AC-034, CRR-006 Fail. CR-001…015 remain resolved. Current: [implementation-handoff.md](implementation-handoff.md) and `autobyteus-agents` ae70cd6 on the same worktree and branch.
+- Delta under `agents/project-task-manager/`: `agent.md` directs an immediate skill read, identifies settings requests and requires preview and consent before resuming. `skills/project-task-management/SKILL.md` adds the settings scope to its description, checks status before messaging a team in step 3 and the scenario table, and makes continuation of each interrupted worker part of every update outcome in step 2. Status refusals still follow CR-014. No config, software source or test change.
+- Validation: IMP-74/75 native catalog and agent text went from five checks false to five true. IMP-76 wording order, config, preserved behavior text and links passed. Large / High confirmed; Code Reviewer next, then isolated H2–H5 rerun. No claim that prompting alone resolves the live failures. FU-729-16 remains separate. No merge or push.
