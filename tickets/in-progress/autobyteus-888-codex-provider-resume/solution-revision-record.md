@@ -53,5 +53,5 @@
 - Intended behavior changed: `Yes`. New IDs; the old ones are withdrawn (text at `09b03bdbb9`).
 - Design: new, `Medium`, `Low`. The re-review of SR-005 was stopped; ARCH-REV-001 covers none of this.
 - Evidence added: E-30 to E-37, P-6.
-- Page: the approved question is no longer needed; the design repository gets the simpler Account cell from the page's designer.
+- Page: DC-05, merged at `fd5fbcb0333ed5ac5a2c8dd5d8e9c12708024862`: only the sign-in state; checked. It adds DEC-011 (DeepSeek's real reason).
 - Next: `/implementation_engineer`, once the founder has confirmed Codex `gpt-6.3-astra` for the implementation, API/E2E and delivery engineers.

@@ -25,9 +25,9 @@
 
 ## Change Scope
 
-- In scope: UC-011 to UC-015, UC-018.
+- In scope: UC-011 to UC-015, UC-018; the page part of UC-016.
 - Left alone: the handover; the relays, their routes, passes and key binding (`RunKeys`); relayed nodes; `usesApiKey` in the sign-in reader (relayed nodes and DeepSeek); Model Routing; the Key Vault page.
-- Follow-ups: none.
+- Follow-ups: FU-002 (the documents of autobyteus-498).
 
 ## Data Contract And Persisted Data
 
@@ -83,7 +83,7 @@ One spine governs: `Message -> run owner -> backend -> route -> provider`; its g
 | The parts on the choice | `docs/modules/agent_runtimes.md` ("Runtime authentication"), `secret_management.md` ("Claude Agent SDK Authentication"), `credential_proxy.md` (264-268, 295, 305), web `docs/settings.md`, `TESTING.md:584` |
 | Tests of the choice | `key-vault-runtime-tool.e2e.test.ts` as a whole; the Grok case "routes a provider-key turn through the node's xAI relay"; the choice cases in the unit tests |
 
-`keyInUse`, `noKey` and `openVault` stay for DeepSeek. The code comments that explain "an API key of the Key Vault" for the four runtimes are corrected where they stand.
+The page follows the UI/UX spec (`/Users/normy/autobyteus_org/autobyteus-web-design`, `fd5fbcb0333ed5ac5a2c8dd5d8e9c12708024862`, `tickets/done/runtime-account-choice-888/ui-ux-spec.md`). `keyInUse`, `noKey` and `openVault` stay for DeepSeek. The code comments that explain "an API key of the Key Vault" for the four runtimes are corrected where they stand.
 
 No alias, no reading of the old settings, no hidden switch for tests.
 

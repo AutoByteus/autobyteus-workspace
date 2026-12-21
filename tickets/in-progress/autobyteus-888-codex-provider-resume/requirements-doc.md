@@ -7,7 +7,7 @@
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
 - Owner: Solution Designer. Date: 2026-12-21
 - Approved by: the founder, 2026-12-21, in the conversation: "Okay, let's completely remove that feature. Yeah, we don't support it. Switch to API key for that runtime. It's always just like earlier … remove that feature completely. It's just checking whether you're [signed in] or not." He answered a message that named what is lost (see Who Loses Something).
-- Behavior-defining supplements: none. The page only loses parts.
+- Behavior-defining supplement: the UI/UX specification `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`, `personal` `fd5fbcb0333ed5ac5a2c8dd5d8e9c12708024862` (DC-05), checked by the Solution Designer against the founder's words.
 
 ## Problem And Desired Outcome
 
@@ -25,7 +25,7 @@
 | UC-013 | The user continues a Codex conversation that was started on a key | One handover: a new session continues from the work journal, with the existing marker line, and the message is answered on the sign-in | – | Changed (the setting no longer brings it back to the key) | On "sign-in" the handover already works |
 | UC-014 | The user continues a Claude, Antigravity or Grok conversation that was started on a key | The same session continues on the sign-in. If the sign-in does not offer the saved model (Argon and Gemini 3.x in Antigravity, E-21), today's refusal; the user picks another model | As UC-012 | Changed | As UC-013 |
 | UC-015 | A user updates from a stable version in which Claude used an API key (`CLAUDE_AGENT_SDK_AUTH_MODE=api-key`) | Claude uses its sign-in. The old setting is removed | Not signed in: the page and the run say so | Changed | The setting becomes `AUTOBYTEUS_CLAUDE_AUTH=api-key` |
-| UC-016 | DeepSeek Harness, page and runs | Same as current: always the key in use, named on the page, with the reason and "Open Key Vault" when there is none | – | Passing through | Same |
+| UC-016 | DeepSeek Harness, page and runs | Always the key in use, named on the page. Without one: the reason and "Open Key Vault"; the reason now also says when the vault cannot be reached, refuses the access key or has sharing off (DEC-011) | – | Changed in that text only | "No DeepSeek key in use" in every case |
 | UC-017 | A relayed node; AutoByteus's own runtime; the Key Vault page | Same as current | – | Passing through | Same |
 | UC-018 | A Codex conversation started on the sign-in is continued after its node became relayed (its calls go through the relay node's API key) | One handover, then the answer | Any other Codex error stays an error | Changed | The incident's error at every message (E-8) |
 
@@ -38,7 +38,7 @@ Told to the founder before his decision:
 
 ## Scope Guardrail (Mandatory)
 
-- **In scope:** UC-011 to UC-015 and UC-018.
+- **In scope:** UC-011 to UC-015, UC-018, and the reason text of UC-016.
 - **Out of scope:** Model Routing; several accounts per runtime (autobyteus-498); the live runs of 2026-12-21.
 - **Preserved:** UC-016, UC-017; the saved keys and their labels; history, workspace, files and Tasks of every run; the user's own settings of the runtimes.
 - **Prerequisites:** none.
@@ -82,6 +82,7 @@ All of it can be proved without a paid call: local stand-ins, unit tests and the
 | DEC-008 | Settings left over from the beta are ignored, not migrated. Nothing reads them; they are not secret and can be removed in the advanced server settings | Solution Designer |
 | DEC-009 | A conversation that was on a key uses the existing handover (Codex) or its own session (the others). No new text | Solution Designer |
 | DEC-010 | The fix of Codex's refusal stays, because a node that becomes relayed meets the same refusal (UC-018) | Solution Designer |
+| DEC-011 | DeepSeek's row gives the real reason when the vault cannot give a key (the spec's VIS-011). The server now sends it anyway, and "No DeepSeek key in use" would send the user to the wrong place | Solution Designer |
 
 ## Release
 
