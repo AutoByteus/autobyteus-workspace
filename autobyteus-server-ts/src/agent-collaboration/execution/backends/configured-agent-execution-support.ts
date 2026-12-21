@@ -1,5 +1,11 @@
+import type { AgentRun } from "../../../agent-execution/domain/agent-run.js";
+import type { AgentRunInputRejectionCode } from "../../../agent-execution/input/agent-run-input-contract.js";
 import { keyProblemOfError, keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { PreparedLocalExecutionTermination } from "../domain/prepared-local-execution-termination.js";
+
+export type MemberInputStart =
+  | Readonly<{ started: true; run: AgentRun }>
+  | Readonly<{ started: false; code: AgentRunInputRejectionCode; message: string; keyProblem?: KeyProblem }>;
 
 /**
  * A per-agent activation fence (AR-001): while an operation holds it, no activation of the agent

@@ -1,5 +1,4 @@
-import { type AccountMove } from "../../../agent-execution/services/runtime-account-run-mover.js";
-import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
+import type { AccountMove } from "../../../agent-execution/services/runtime-account-run-mover.js";
 import { readRunProjectContext, type RunProjectRoot } from "../../../agent-execution/domain/run-project-context.js";
 import { StoredModelNotOfferedError, storedModelStartRefusal, type StoredModelStartChecks } from "../../../llm-management/services/run-model-selection-refusal.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
@@ -10,15 +9,10 @@ import { AgentRunConfig } from "../../../agent-execution/domain/agent-run-config
 import type { AgentRun } from "../../../agent-execution/domain/agent-run.js";
 import { isAgentRunEvent } from "../../../agent-execution/domain/agent-run-event.js";
 import { createUnsentInputFailureObserver } from "../../../agent-execution/input/unsent-input-failure-observer.js";
-import type {
-  AgentRunInputOptions,
-  AgentRunInputRejectionCode,
-  AgentRunInputReservationResult,
-} from "../../../agent-execution/input/agent-run-input-contract.js";
+import type { AgentRunInputOptions, AgentRunInputReservationResult } from "../../../agent-execution/input/agent-run-input-contract.js";
 import { AgentRunManager } from "../../../agent-execution/services/agent-run-manager.js";
 import type { AgentConversationActivityInspector } from "../../../agent-memory/services/agent-conversation-activity-inspector.js";
-import type { WorkspaceManager } from "../../../workspaces/workspace-manager.js";
-import { getWorkspaceManager } from "../../../workspaces/workspace-manager.js";
+import { getWorkspaceManager, type WorkspaceManager } from "../../../workspaces/workspace-manager.js";
 import { AgentRunMemoryLocator } from "../services/agent-run-memory-locator.js";
 import type { AgentRunMemoryPlacement } from "../../../agent-memory/domain/agent-run-memory-placement.js";
 import {
@@ -38,17 +32,14 @@ import type {
   RetainedAgentExecutionControl,
 } from "../domain/configured-agent-execution.js";
 import { CollaborationAgentActivationError } from "../domain/configured-agent-execution.js";
-import { AgentActivationFence, finishQuietEnd, completedLocalTermination, describeActivationFailure, wrapPreparedLocalTermination } from "./configured-agent-execution-support.js";
+import { AgentActivationFence, finishQuietEnd, completedLocalTermination, describeActivationFailure, wrapPreparedLocalTermination, type MemberInputStart } from "./configured-agent-execution-support.js";
 import { platformBindingChangeExecution, platformBindingChangeSessionId } from "../domain/collaboration-agent-platform-binding.js";
 import type { RuntimeSwitchMemory } from "../../../agent-execution/domain/runtime-switch-memory-port.js";
 import type { ConfiguredAgentSwitchAttempt } from "./configured-agent-switch-attempt.js";
-import type {
-  CollaborationAgentStatusSnapshot,
-} from "../domain/collaboration-agent-execution-event.js";
+import type { CollaborationAgentStatusSnapshot } from "../domain/collaboration-agent-execution-event.js";
 import type { PreparedLocalExecutionTermination } from "../domain/prepared-local-execution-termination.js";
 import type { AgentRunActivationOperation } from "../../../agent-execution/services/agent-run-activation-operation.js";
-import type { ConfiguredAgentActivationOperation } from "./configured-agent-activation-planner.js";
-import { ConfiguredAgentActivationPlanner } from "./configured-agent-activation-planner.js";
+import { ConfiguredAgentActivationPlanner, type ConfiguredAgentActivationOperation } from "./configured-agent-activation-planner.js";
 import { beginMemberSessionRenewal } from "./configured-agent-session-renewal.js";
 import { ConfiguredAgentStatusOverlay } from "./configured-agent-status-overlay.js";
 import { turnFailedOf } from "../../../agent-execution/turn-failures/turn-failure-records.js";
@@ -190,10 +181,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
    * not-accepting, without an error status. Any other failure is an activation failure: the member
    * shows `error` and the caller gets the cause.
    */
-  private async startForInput(): Promise<
-    | Readonly<{ started: true; run: AgentRun }>
-    | Readonly<{ started: false; code: AgentRunInputRejectionCode; message: string; keyProblem?: KeyProblem }>
-  > {
+  private async startForInput(): Promise<MemberInputStart> {
     let initializing = false;
     try {
       return { started: true, run: await this.ensureReady(() => { initializing = this.publishCommandStatus("initializing"); }) };
