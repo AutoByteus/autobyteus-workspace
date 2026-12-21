@@ -1,0 +1,20 @@
+IMP-24 | IR-008 CR-015 | 4b11218ef1 | 2026-12-21 | macOS arm64, Node 22.23.1 / pnpm 10.28.2
+From the ticket root: bash /tmp/ra498/r8/show. Loopback Nuxt dev with a temporary page mounting AgentRuntimesManager. Headless Chrome, intercepted node replies, synthetic accounts only. No real backend or vendor process. Original screenshots and log: /tmp/ra498/r8/view.4HkPd.
+
+First read: a known signed-in row. Simulate restart without unmount or rebind: on the next poll, installed but no sign-in reading, checkInProgress false. The cell now shows Checking… but the Check again button stays enabled (idle and narrow). Press Enter on Check again. The same account is still unread but now checkInProgress is true; the button shows Checking… and is disabled (running). The first 2 s poll returns the new reading, checkInProgress false; the button is enabled and the announcement says Checked for updates (ready). Other rows preserve their lines and Switch. Each screenshot name begins IMP-24-. Width pairs below: viewport and document, in px. Idle/Ready print isEnabled; Running prints isDisabled.
+Read 1 first 0 ms since prior; check requests 1
+Read 2 restart 10017 ms since prior; check requests 1
+Idle: Checking… Check again true
+idle [ 1280, 1280 ]
+narrow [ 390, 390 ]
+Read 3 running 783 ms since prior; check requests 2
+Running: Checking… Checking… true
+running [ 390, 390 ]
+Read 4 done 2007 ms since prior; check requests 2
+Ready: In use:
+next@example.invalid
+
+Add account Check again true Checked for updates.
+ready [ 1280, 1280 ]
+browser errors: []
+cleanup: page removed true server exit null SIGTERM
