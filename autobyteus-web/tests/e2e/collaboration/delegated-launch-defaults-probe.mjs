@@ -1648,11 +1648,17 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
   assert(JSON.stringify(r.memberFirst.map(([model]) => model)) === JSON.stringify([ALT]), 'member did not run on the Team value first', r.memberFirst)
 
   // 729 AC-009: stop this member only, not the copy or its delegator.
+  const held = await callFromComposer(page, 'begin long review', 'send_message_to', { recipient_address: memberAddress, content: 'HOLD_TURN review' })
+  assert(held.includes('"accepted":true'), 'long review not accepted')
   await openTeamRun(page, r.teamRunId, ids.home)
   await openSettings(page)
   const memberCard = await focusedCard(page, r.members[member])
   const stop = page.locator(sel('run-member-stop'))
   assert(await stop.getAttribute('aria-label') === 'Stop ' + member && await modelLocked(memberCard), 'Wrong member stop or lock')
+  r.memberBusy = await waitFor('member actually working', async () => {
+    const status = await page.locator(sel('run-subject-status')).innerText()
+    return status.trim() === 'Running' && status
+  }, 30000)
   await stop.click()
   await waitFor('member alone unlocked', async () => !(await stop.isVisible()) && !(await modelLocked(memberCard)), 60000)
   const active = async id => (await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){isActive}}', { id })).getTeamRunResumeConfig.isActive

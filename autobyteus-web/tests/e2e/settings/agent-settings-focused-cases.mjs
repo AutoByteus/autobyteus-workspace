@@ -17,7 +17,7 @@
 //   AFS-003 (AC-004, AC-005) A stopped Team: edit one member and Save, the others unchanged; "Team settings": change the Team's
 //           model and Save: after confirmation both members resume on it.
 // Run alone: pnpm -C autobyteus-web test:e2e:agent-settings-focused --output-dir <fresh dir>
-// test-catalog-run: --cases AFS-001,AFS-002,AFS-003
+// test-catalog-run: --cases AFS-001,AFS-002,AFS-003,AFS-729
 import { randomUUID } from 'node:crypto'
 
 export function registerAgentSettingsFocusedCases(h) {
@@ -536,8 +536,91 @@ export function registerAgentSettingsFocusedCases(h) {
       }
       r.followerResumed = await next('follower', ALT)
       r.pinnedResumed = await next('pinned', ALT)
+
+      // 729 AC-019: after the Team-wide change and restart, a new exception is local again.
+      await openSettings(page)
+      await focus('follower')
+      await waitFor('live follower stop', async () => await stop.getAttribute('aria-label') === 'Stop follower')
+      await stop.click()
+      await waitFor('follower editable', async () => !(await facts(page)).modelLocked && !await stop.isVisible())
+      await chooseModel(page, subjectCard(page), AGY, MODEL)
+      await saveSettings(page)
+      await waitSaved(page)
+      const restarted = pick(await teamTree(r.teamRunId), 'rootTeam')
+      r.afterRestart = Object.fromEntries(restarted.members.map(m => [m.address, pick(pick(m, 'launchConfiguration'), 'llmModelIdentifier')]))
+      r.afterRestart['/'] = pick(pick(restarted, 'defaultLaunchConfiguration'), 'llmModelIdentifier')
+      assert(r.afterRestart['/follower'] === MODEL && ['/', '/pinned', '/lead'].every(key => r.afterRestart[key] === ALT),
+        'only the stopped follower diverges after restart', r.afterRestart)
       await gql('mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success message}}', { id: r.teamRunId }).catch(() => {})
     } finally { await offerAgyModels([MODEL, ALT]) }
     return r
+  })
+
+  defineRecordedCase('AFS-729', 'AC-013,016,022,023: five offline members, live Team lock, drill-in, preview, revert, unopposed Save', async page => {
+    const t = tag(), r = keep({ name: 'Editorial Five ' + t })
+    const ids = {}
+    for (const name of ['lead', 'editor', 'reporter', 'checker', 'planner']) ids[name] = await createAgent('Five ' + name + ' ' + t)
+    const definition = await createTeam(r.name, ids, 'lead')
+    await offerAgyModels([MODEL, ALT, RETIRING])
+    try {
+      await newChatFor(page, '/agent-teams', r.name)
+      await chooseModel(page, page.locator(sel('chat-composer')), AGY, MODEL)
+      await typeAndSend(page, 'Hello lead.')
+      await page.waitForURL(/\/workspace/, { timeout: 180000 })
+      const id = await waitFor('Editorial Five', async () => (await teamRunIds(definition))[0], 60000)
+      await openTeamRun(page, id, definition)
+      await openSettings(page)
+      const stop = page.locator(sel('existing-run-stop'))
+      const group = page.locator(sel('run-settings-switch-group'))
+      const agent = page.locator(sel('run-settings-switch-agent'))
+      if (await group.getAttribute('aria-pressed') === 'true') await agent.click()
+      await waitFor('lead can stop', async () => await stop.getAttribute('aria-label') === 'Stop lead')
+      await stop.click()
+      await waitFor('lead editable', async () => !(await facts(page)).modelLocked && !await stop.isVisible())
+      await group.click()
+      const rows = page.locator('[data-test="existing-run-settings"] [data-test^="run-member-/"]')
+      const summaries = () => rows.allTextContents()
+      r.locked = await facts(page)
+      r.offline = await summaries()
+      assert(r.offline.length === 5 && r.offline.every(text => text.includes('Stopped')) && r.locked.modelLocked && await stop.getAttribute('aria-label') === 'Stop ' + r.name, 'live Team still locked', r.locked)
+      await stop.click()
+      await waitFor('Team editable', async () => !(await facts(page)).modelLocked)
+      const card = page.locator(sel('existing-run-root-card'))
+      const note = page.getByText('Changes here apply to every member (5 members).', { exact: true })
+      await note.waitFor()
+      await card.locator(sel('chat-model-trigger')).first().click()
+      const menu = page.locator(sel('chat-model-menu'))
+      await menu.locator(sel('chat-runtime-' + AGY)).click()
+      await menu.locator(sel('chat-model-list-' + AGY)).waitFor()
+      await menu.locator(sel('chat-model-drill-back')).click()
+      await menu.locator(sel('chat-runtime-' + AGY)).waitFor()
+      r.drillBack = true
+      await menu.locator(sel('chat-runtime-' + AGY)).click()
+      await menu.locator(sel('chat-model-list-' + AGY)).locator(sel('chat-model-option-' + ALT)).first().click()
+      await menu.waitFor({ state: 'hidden' })
+      await note.waitFor()
+      r.preview = await summaries()
+      assert(r.preview.length === 5 && r.preview.every(row => row.includes(ALT_LABEL)), 'all five preview the choice', r.preview)
+      await shot(page, 'AFS-729-five')
+      await agent.click()
+      await chooseModel(page, subjectCard(page), AGY, RETIRING)
+      await group.click()
+      r.pinned = await summaries()
+      assert(r.pinned.filter(row => row.includes(ALT_LABEL)).length === 4 && r.pinned.some(row => row.includes(RETIRING_LABEL)), 'keep current member edit', r.pinned)
+      await page.locator(sel('existing-run-cancel')).click()
+      await waitFor('preview reverted', async () => (await summaries()).filter(row => row.includes(MODEL_LABEL)).length === 5)
+      await chooseModel(page, card, AGY, ALT)
+      await saveSettings(page)
+      await waitSaved(page)
+      const root = pick(await teamTree(id), 'rootTeam')
+      r.stored = [pick(root, 'defaultLaunchConfiguration'), ...root.members.map(m => pick(m, 'launchConfiguration'))].map(c => pick(c, 'llmModelIdentifier'))
+      assert(r.stored.length === 6 && r.stored.every(value => value === ALT), 'Team and all members changed', r.stored)
+      await backToConversation(page)
+      await openSettings(page)
+      if (await group.getAttribute('aria-pressed') !== 'true') await group.click()
+      r.reopened = await summaries()
+      assert(r.reopened.filter(row => row.includes(ALT_LABEL)).length === 5 && (await facts(page)).model.includes(ALT_LABEL), 'reopened settings', r.reopened)
+      return r
+    } finally { await offerAgyModels([MODEL, ALT]) }
   })
 }
