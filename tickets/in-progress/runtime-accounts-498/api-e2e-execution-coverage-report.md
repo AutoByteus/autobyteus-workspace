@@ -2,8 +2,9 @@
 
 ## Round
 
-- Plan: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md), section "API-REV-002 plan, resumed". History: [api-e2e-revision-record.md](api-e2e-revision-record.md), current revision **API-REV-002**. Progress: [api-e2e-test-progress.md](api-e2e-test-progress.md)
+- Plan: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md), section "API-REV-002 plan, resumed". History: [api-e2e-revision-record.md](api-e2e-revision-record.md), current revision **API-REV-003**. Progress: [api-e2e-test-progress.md](api-e2e-test-progress.md)
 - Trigger: Code Reviewer, CRR-010 (IR-011, SR-015 and SR-016). It ended the hold of CRR-009
+- This revision: CR-017 (CRR-011), a correction in the restart test only. Its case 05e ran again; every other result is API-REV-002's
 - Prior round: API-REV-001, Fail (API-05a). Its report is in git at `f762d9aa61` and before
 - Base merged since: No (4f85e08da4)
 - Added to the plan while testing: API-09w (Switch in the browser while an agent works) and API-05b/05d for all four runtimes, because AC-005 names each runtime for a single agent, a Team member and an application's agent
@@ -19,7 +20,7 @@ Product source is `e3f06aca87` in every row; later commits change tests and docu
 
 | Env | Commit | Platform | Runtime | Settings |
 |---|---|---|---|---|
-| E1 | 0fc70fe9e1 + the tests of 0edbcd79ee and 4e76a2be57 | macOS arm64 | Node 22.23.1, built server where named | `env -i`, disposable homes, stand-in vendor programs, synthetic accounts, no vendor network call |
+| E1 | 0fc70fe9e1 + the tests of 0edbcd79ee and 4e76a2be57 | macOS arm64 | Node 22.23.1, built server where named | `env -i`, disposable homes, stand-in vendor programs, synthetic accounts. The vendors' update servers are answered by a stand-in; until 0127a5a8f2 the restart test (05e, and in 02h) did ask the real ones, without account data |
 | E2 | as E1 | macOS arm64, `sandbox-exec` | **Real** codex-cli 0.179.0, Claude Code 2.1.354, Grok 2.0.25 and 1.0.116 | Loopback only (an outside address is refused with EPERM first); the person's sign-ins, folders and keychain unreadable; model answers scripted |
 | E3 | 4e76a2be57, clean copy | Ubuntu 24.04 arm64 container, `--network none` | Node 22.23.5, server built there | As E1 |
 | E4 | as E1 | macOS, headless Chrome | Built server and Nuxt | 1440 to 390 px, English and Chinese |
@@ -33,7 +34,7 @@ Product source is `e3f06aca87` in every row; later commits change tests and docu
 | API-05b | 003–007 / 005, 006, 009, 014 | Application's Agent and Team | `application-account-switch.e2e.test.ts` | E1 | Pass | API-05-switch-suites.txt | 16 passed: Codex 10; Claude, Grok, Antigravity each as Agent and Team, chosen in the application's setup | First runs failed in my test: a DELETE with a content type and no body; the reply's TEXT_DELTA compared as a turn event |
 | API-05c | 003–005, 007 / 004–006, 009, 014 | Single agent on each runtime | `runtime-account-switch-every-runtime.e2e.test.ts` | E1 | Pass | same | 5 passed, with the Antigravity agent that only a background command keeps busy | — |
 | API-05d | 003–005 / 005, 006 | An Org's Agent and its Team's Agent, each runtime | `runtime-account-switch-org-units.e2e.test.ts` | E1 | Pass | same | 4 passed; the Org stays open, an Agent never started is not touched | — |
-| API-05e | 004 / 005, 014 | Built server restarted between Switch and message, there and back, and once with no change | `runtime-account-switch-restart-built-server.e2e.test.ts` | E1 | Pass | same | 1 passed over four runtimes and three restarts | TESTING.md rule 10. First run pressed Switch without opening the page, which always checks first |
+| API-05e | 004 / 005, 014 | Built server restarted between Switch and message, there and back, and once with no change | `runtime-account-switch-restart-built-server.e2e.test.ts` | E1, test 0127a5a8f2 | Pass | API-05e-no-outside-call.txt | 1 passed over four runtimes and three restarts; no OUTSIDE line after the fix, vendors answered by the stand-in | TESTING.md rule 10. Rerun after CR-017. Before the fix the built server asked three vendors, the list of extensions on GitHub and Prisma |
 | API-03h | 011 / 015 | First sign-in, ended, signed in as somebody else | `runtime-account-first-sign-in.e2e.test.ts` | E1 | Pass | same | 4 passed | Closes the open part of AC-015 |
 | API-02r | all | Every server suite that uses the changed stand-in or helper: accounts, readings, tools, notifications, applications, history, delegation | command in the file | E1 | Pass | same | 147 passed, 31 gated skipped, 0 failed | Repeats API-02, 03, 04, 11 of API-REV-001 on this source |
 | API-02h | as 05c, 05d | The four suites after the helper was split | command in the file | E1 | Pass | same | 29 passed | — |
@@ -100,7 +101,7 @@ Directly usable, no migration. A conversation with no account record counts as t
 
 ## Durable coverage changed
 
-Commits `0edbcd79ee` and `4e76a2be57`. Relative to `autobyteus-server-ts/tests/`:
+Commits `0edbcd79ee`, `4e76a2be57` and, for CR-017, `0127a5a8f2` (the restart test only). Relative to `autobyteus-server-ts/tests/`:
 
 | Path | Change | Cases |
 |---|---|---|
@@ -121,6 +122,7 @@ No test was removed. The changes of API-REV-001 were not reviewed yet, as that r
 | Dependency | Method | Limit |
 |---|---|---|
 | Vendor accounts and models | Synthetic identities; scripted answers on loopback | Vendor acceptance ¹ |
+| Vendors' update servers | Stand-in inside the node; the restart test loads the Settings probe's | Real answers not read |
 | Vendor programs in durable tests | One shared stand-in | Checked against three vendors' real programs in API-10* |
 | Grok 2.x sign-in in API-10g2 | Stand-in for login and status | ¹ |
 
@@ -134,4 +136,4 @@ Probe files next to the server's configuration, homes, sandbox profiles, the Gro
 - User-only: DEC-009 with ASM-001. Accepted risk: DEC-004 (real Antigravity). Not offered: ASM-003.
 - Evidence decisions requested: none open.
 - Accepted in the design, not failures: a message a moment before the stop is refused with its reason; a second Switch can wait for a start the first one overtook; a conversation from before this ticket is resumed on the user's own sign-in.
-- New follow-up: FU-009. No push, release, real sign-in or real email.
+- New follow-ups: FU-009, FU-010. No push, release, real sign-in or real email.

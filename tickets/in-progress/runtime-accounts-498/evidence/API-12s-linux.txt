@@ -1,5 +1,6 @@
 API-12s | API-REV-002 | bash tickets/in-progress/runtime-accounts-498/evidence/API-12s-linux.sh
-Stand-in vendor programs and synthetic accounts in a container without network; no real sign-in, vendor call or email.
+Stand-in vendor programs and synthetic accounts in a container without network; no real sign-in or email.
+The restart test of this commit asked for the vendors' newest versions; without a network no request got out (CR-017, corrected in 0127a5a8f2).
 
 == Linux
 API-12s | Tue Dec 22 00:09:22 CET 2026 | 4e76a2be57 | sha256:e02691d6c08382940b5a289a8ce4d8ee5290cc8e11b4783e26087d0cc526fb3e arm64

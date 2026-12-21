@@ -121,3 +121,5 @@ See api-e2e-execution-coverage-report.md and api-e2e-coverage-investigation.md
 | Tue Dec 22 00:09:22 CET 2026 | API-12s | Started | - | Linux container, clean copy of the commit, suites without network |
 | Tue Dec 22 00:14:22 CET 2026 | API-12s | Completed | Pass | 33 passed, 1 macOS-only skipped; Ubuntu 24.04 arm64, no network, commit 4e76a2be57 |
 | Tue Dec 22 00:16:15 CET 2026 | API-REV-002 | Completed | Pass | 96.4%; report, revision record and evidence written; next: Code Review of the test changes |
+| Tue Dec 22 00:20:48 CET 2026 | API-05e | Started | - | CR-017: outside connections recorded and refused, before and after the fix |
+| Tue Dec 22 00:31:39 CET 2026 | API-05e | Completed | Pass | no request leaves the built server; the committed test passes; five other switch suites clean of vendor calls |

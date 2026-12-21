@@ -1,5 +1,6 @@
 API-05b, 05c, 05d, 05e, 03h, 02r, 02h | API-REV-002 | source e3f06aca87 (head 0fc70fe9e1) and the tests committed as 0edbcd79ee and 4e76a2be57
-2026-12-21/22, macOS arm64, Node 22.23.1. Stand-in vendor programs, synthetic accounts, disposable folders; no real sign-in, vendor call or email.
+2026-12-21/22, macOS arm64, Node 22.23.1. Stand-in vendor programs, synthetic accounts, disposable folders; no real sign-in or email.
+No vendor call, except in 02h: its run of the restart test asked the vendors' update servers for their newest versions (CR-017, corrected in 0127a5a8f2).
 
 == API-05b applications: an Agent and a Team through Switch
 API-05b | Tue Dec 22 00:06:21 CET 2026 | Darwin arm64 v22.23.1 0edbcd79ee + working tests
@@ -47,13 +48,7 @@ Test Files  1 passed (1)
 Tests  4 passed (4)
 Duration  48.57s (transform 7.71s, setup 200ms, import 10.14s, tests 37.73s, environment 0ms)
 
-== API-05e built server restarted between Switch and message, there and back, and once with no change
-API-05e | Mon Dec 21 23:41:58 CET 2026 | Darwin arm64 v22.23.1 0fc70fe9e1 + working tests
-cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose runtime-account-switch-restart-built-server.e2e.test.ts
-✓ runtime-account-switch-restart-built-server.e2e.test.ts > each runtime's agent goes on after a restart: handed over once when the account changed, there and back; the same conversation when not 21118ms
-Test Files  1 passed (1)
-Tests  1 passed (1)
-Duration  32.94s (transform 6.23s, setup 132ms, import 8.19s, tests 24.23s, environment 0ms)
+== API-05e built server restarted between Switch and message: see API-05e-no-outside-call.txt (rerun after CR-017)
 
 == API-03h first sign-in, ended, signed in as somebody else
 API-03h | Mon Dec 21 23:40:46 CET 2026 | Darwin arm64 v22.23.1 0fc70fe9e1 + working tests

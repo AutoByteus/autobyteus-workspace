@@ -5,6 +5,7 @@
 |---|---|---|---|---|
 | API-REV-001 | Code Reviewer, code-review-report.md CRR-006 round 6 | SR-009–012, ARCH-REV-007–009, IR-006–008 | N/A | Fail, 79.1% |
 | API-REV-002 | Code Reviewer, code-review-report.md CRR-010 | SR-013–016, IR-009–011, CRR-007–010 | Fail, 79.1% | Pass, 96.4% |
+| API-REV-003 | Code Reviewer, api-e2e-test-review-report.md CRR-011, CR-017 | unchanged | Pass, 96.4% | Pass, 96.4% |
 
 ### API-REV-001 — Switch ends the application's binding
 
@@ -31,3 +32,13 @@
 - Updated: the investigation's resumed plan, the whole report, the progress log, `follow-ups.md` (FU-009).
 - Result: **Pass, 96.4%** (before: Fail, 79.1%). No open failure.
 - Remaining: the user's check on real accounts (DEC-009, ASM-001); the real Antigravity program (DEC-004, accepted risk); Windows, Intel and signing in the pipeline.
+
+### API-REV-003 — The restart test keeps to this machine
+
+- Trigger: CR-017, Local Fix. Confirmed with a recorder that refuses each outside connection: the built server asked Codex's, Claude's and Antigravity's update servers, and also the list of extensions on GitHub and, through Prisma, `checkpoint.prisma.io`. It did not ask x.ai.
+- Change: `0127a5a8f2`, the restart test only. The Settings probe's stand-in answers inside the built server; Prisma's check is off; the list of extensions is at a closed local port; `recheck()` waits for the readings, and the newest versions are asserted.
+- Proof: `evidence/API-05e-no-outside-call.txt`. No request leaves the built server or a program it starts. The other five switch suites were run with the recorder too: no vendor call.
+- Corrected statements: the header of the test, E1 and 05e in the report, the headers of `API-05-switch-suites.txt` and `API-12s-linux.txt`.
+- Not run again: Linux (API-12s ran the test before this change, without a network).
+- New follow-up: FU-010, the same Prisma check in the shared test setup and at each server start.
+- Result: **Pass, 96.4%**, unchanged. Remaining: as in API-REV-002.
