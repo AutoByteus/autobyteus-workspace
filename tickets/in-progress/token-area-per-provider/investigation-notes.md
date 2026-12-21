@@ -111,3 +111,9 @@ See requirements-doc.md once written; the list as reported to the founder on 202
 - Checks on this base: the reproduction and the contract prototype pass (8 of 8).
 - 2026-12-20, PM: release hold. No beta or stable from `personal` until the autobyteus-882 fix (Grok 2.x startup; `346594bde1` offers a switch to an incompatible Grok) is merged with passing checks, confirmed by the 882 coordinator. Before any release of this ticket, delivery checks that the hold is lifted. No release is being prepared here.
 - 2026-12-20, PM: the autobyteus-882 release hold is lifted (v1.5.20-beta.4 shipped). This authorizes no new release; this ticket's own gates stand.
+
+## Product Design (requested 2026-12-21)
+
+- Delegated to `/product_team` with `product-design-request.md`: team run `product_team_9a038b61f3b74d618094b769e13ba6b1`, coordinator `product_ui_ux_designer_88f3f978ca5c4eaebd4f6715a400591f`. No Task ID (part of autobyteus-687).
+- On return: review for logic and consistency against the request's "What I Will Check", the contract and the requirements; send findings back until it passes; then the founder checks.
+- Facts found on 2026-12-21 (base 37759a4616): several labelled keys per provider (`secret-management/keyrings/`); `RunKeys.keyFor` is asked for every call paid by a key (`provider-client.ts` for the own runtime, `provider-relay-proxy-routes.ts` `forwardWithVaultKey` for the others) but gives out a held key without a check (`run-keys.ts`); a key problem already reaches the failed turn (`default-agent-run-event-pipeline.ts` l.36); a relay node reads no usage from calls it makes for others; media clients emit no usage; the page's per-call token and cost fields are read only by its own adding-up (`tokenUsageMeterStore.ts`, `tokenUsageUnitPriceSummary.ts`).
