@@ -7,7 +7,9 @@
 
 ## Current Implementation Summary
 
-Initial [IR-001](implementation-revision-record.md), SR-001–003, ARCH-REV-001–003. CRR / API-REV / DR and prior implementation findings: N/A. Includes the remaining architecture note AR-007. Grok comes from xAI, Update follows the active copy, and Switch works on nodes using the existing controls. The node records the last image version it saw. Failed Grok prompts no longer disappear behind successful replies, and compaction uses the running command.
+**SR-004 delivery update (601f2c9614):** The user requires **one beta after validation and merge into `personal`**, including verification of the published image (UC-010, REQ-011, DEC-010). This replaces the earlier no-release instruction. Design SR-003 and ARCH-REV-003 still stand. This is a handoff addendum, not another implementation round.
+
+Initial [IR-001](implementation-revision-record.md), requirements SR-004, design SR-003, ARCH-REV-001–003. CRR / API-REV / DR and prior implementation findings: N/A. Includes the remaining architecture note AR-007. Grok comes from xAI, Update follows the active copy, and Switch works on nodes using the existing controls. The node records the last image version it saw. Failed Grok prompts no longer disappear behind successful replies, and compaction uses the running command.
 
 ## Routing Classification
 
@@ -26,6 +28,7 @@ Initial [IR-001](implementation-revision-record.md), SR-001–003, ARCH-REV-001�
 | 007 | Grok profile recognizes /compact alone or followed by whitespace; messageSent records it per request. Converter keeps the running prompt's trigger through end/abandonment. Without a start, use the prompt; without either, manual. | IMP-09→10/17, real versions still needed. |
 | 008 | Grok strategy and node catalog use grok-release-channels. User installs keep the vendor check, local command and remote instruction. | IMP-04/11b; user installation untouched. |
 | 009 | Existing status-service refusals and mutation → node startSwitchChannel. Reuse an equal previous copy, otherwise stage and check the offered version. Only explicit Switch may retry a skip. switchArgv/switchCommand nullable across server, GraphQL, generated types, web and helper; node has no command. Existing AgentRuntimeRow works in either window. | IMP-04/07/11b/14/15/17. Node run pending. |
+| 010 | Delivery follows RELEASE.md to publish and check one beta after merge. No product code change. | AC-014/015 pending; see release handoff below. |
 
 Scope Guardrail: **Yes**. No change to accounts, launch settings, stream/storage schema, installer policy of user installs, or the UI action layout. Key references updated: Docker README, GLOSSARY, agent_runtimes, settings, grok_build_runtime and agent_memory.
 
@@ -65,7 +68,7 @@ IR-001, before production changes at 127a5beb90. Approved requirements and desig
 | agent-runs, streaming, run-history, teams, orgs, collaboration, app-runtime, phone, conversation-view, background-tasks, compaction, token-usage, memory, restart-resume | 3/4, turn ends/errors and trigger. Keep reader/stream/ledger assertions, other compaction triggers, interruptions and usage. Update real Grok test for failure and manual triggers. |
 | computers, projects, server-lifecycle, migrations, remote-collaboration, node-access, desktop-shell, skills, agent-tools, mcp-and-tool-lists, remote-access | 5/7/9, node, container test dependencies, managed-launch and deployment path. Keep unrelated launcher/home and all stored-data assertions. Update four container suites, shared level test support, Computers fixture guidance; extend node suite incl. NI-02 Claude download, Switch and managed launcher. |
 
-API/E2E owns executable API/E2E changes and runs (including container suites, tests/support fixtures, real versions, TESTING.md); implementation handles source, unit tests, Docker smoke script and contract types. All remaining hits in picked groups still valid. No change to release channel, paid calls or production sign-in.
+API/E2E owns executable API/E2E changes and runs (including container suites, tests/support fixtures, real versions, TESTING.md); implementation handles source, unit tests, Docker smoke script and contract types. All remaining hits in picked groups still valid. No product change to AutoByteus release channels or production sign-in. No paid calls.
 
 Unpicked: composer, memory-sync, work-journal, agent-definitions, agent-packages, context-files, user-files, file-explorer, workspaces, terminal (no editing, workspace, file, journal or package behavior); app-catalog, app-pages, app-sdks, extensions, llm-providers, ios-app, android-app, web-shell, message-gateway, ts-llm, ts-tools, ts-agent, ts-memory, ts-other, stream-contracts (no platform app, SDK, provider library, shell, gateway or stream schema change).
 
@@ -137,4 +140,14 @@ REQ-004/009 and DS-005 reuse Settings components; no new interaction spec. Revie
 1. **Code review first**, including AR-007, removal, use of previous on explicit retry, group signalling, isolation, two turn paths and the graph disposition. Then API/E2E makes its independent selection and owns remaining executable tests, support code and TESTING.md. These were not run as implementation checks.
 2. Follow design “Guidance For Implementation”. Add HTTP 400 to tests/support/grok-local-model.ts and own-prompt failure, joined/next input and manual /compact to grok-build-real-versions.e2e.test.ts for 1.x + 2.x. Local model only. Use env -i and disposable homes, no credentials. Check the nullable node offer and user command, idle/busy, ordinary and automatic Update, Switch and unchanged sign-in fixture with the actual launcher.
 3. Add tests/support/docker-node-system-level.ts and wire agent-runtime-node-installs-container, running-runs-docker-node, github-private-repository-docker-node and codex-login-token-relay-docker plus Computers image setup and TESTING.md. Only for tests independent of the changed system part, mount a disposable read-only level file (from system-level.json) over /opt/autobyteus/system-level on older :beta. In NI-02 slow Claude's npm download, not Grok. Exercise a stale stable_version, stable Update, Switch, one-file store and clean staging, previous, restart, Switch again, agent tool and answer.
-4. Separately test an actual image from this branch (not a mount substitute): native 2.x, no npm or Switch, old npm volume adoption, both rollback paths and restarts. Smoke both architectures. Before merge delivery must arrange the nonpublishing Server Docker Release `build_only` run per RELEASE.md. Nothing here authorizes merge, release or deployment. Never use the user's Grok, auth files, shell key, paid providers or autobyteus-server-0/-1/-2. Keep RK-001 and the Task Manager answers in [handoff.md](handoff.md) with the final result.
+4. Separately test an actual image from this branch (not a mount substitute): native 2.x, no npm or Switch, old npm volume adoption, both rollback paths and restarts. Smoke both architectures. Before merge delivery must arrange the nonpublishing Server Docker Release `build_only` run per RELEASE.md. This pre-merge run is not the beta. Never use the user's Grok, auth files, shell key, paid providers or autobyteus-server-0/-1/-2. Keep RK-001 and the Task Manager answers in [handoff.md](handoff.md) with the final result.
+
+## Release handoff for Delivery — SR-004
+
+- **AC-014:** After validation, merge into `personal` and successful release checks, publish **one beta** containing #884, with every artifact required by RELEASE.md, including both Docker architectures. Follow the guide for any failed check or job; report anything missing. No stable release, deployment, change to live containers or installation on the user's machines.
+- **Release notes:** Delivery must include this section in the ticket's `release-notes.md`:
+
+  > ## What you need to do
+  > If you already run AutoByteus in Docker, recreate each existing container once with the new image to get Grok 2.x and newer server versions. Keep the existing root-home, data and Chromium volumes. Your Grok sign-in stays in place.
+
+- **AC-015:** Verify the **published** beta in throwaway containers with test-owned volumes only. A fresh node must run Grok 2.x and show “Up to date on the unified channel” without Switch. Recreate a node from the preceding image with a stored Grok 1.x copy using the beta image and the same test volumes. Confirm 2.x is active and 1.x is kept as the previous version. Never use `autobyteus-server-0`, `-1` or `-2`. Record these checks separately from the pre-merge smoke.
