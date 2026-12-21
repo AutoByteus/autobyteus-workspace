@@ -163,9 +163,9 @@ export const AGENT_RUNTIMES_QUERY = `query AgentRuntimes {
   agentRuntimes {
     runtimeKind installed installedVersion
     updates { state latestVersion channel newerChannel { channel version switchCommand } }
-    accounts { id label active state signInCommand usage { state limits { name remainingPercent resetsAt } } }
+    accountsMode checkInProgress accounts { id own active state email organization }
     signInRoute installInstructionsUrl runningAgentCount
-    operation { accountId kind state command step fromVersion toVersion error }
+    operation { accountId outcome outcomeAccountId kind state command step fromVersion toVersion error }
     checkedAt
   }
 }`;
@@ -178,14 +178,16 @@ export type AgentRuntimeRow = {
     state: string; latestVersion: string | null; channel: string | null;
     newerChannel: { channel: string; version: string; switchCommand: string | null } | null;
   };
+  accountsMode: string;
+  checkInProgress: boolean;
   accounts: Array<{
-    id: string; label: string | null; active: boolean; state: string; signInCommand: string | null;
-    usage: { state: string; limits: Array<{ name: string; remainingPercent: number | null; resetsAt: string | null }> };
+    id: string; own: boolean; active: boolean; state: string; email: string | null; organization: string | null;
   }>;
   signInRoute: string;
   installInstructionsUrl: string;
   runningAgentCount: number;
   operation: null | {
+    outcome: string | null; outcomeAccountId: string | null;
     accountId: string | null; kind: string; state: string; command: string | null; step: string | null;
     fromVersion: string | null; toVersion: string | null; error: string | null;
   };
@@ -213,8 +215,13 @@ export const createGraphqlClient = (url: URL, realFetch: typeof fetch) => {
     const result = await post(AGENT_RUNTIMES_QUERY);
     return (result.data.agentRuntimes as AgentRuntimeRow[]).map((row) => row.runtimeKind);
   };
-  const mutate = (field: "checkAgentRuntimes" | "updateAgentRuntime" | "switchAgentRuntimeChannel" | "startAgentRuntimeSignIn" | "cancelAgentRuntimeSignIn", runtimeKind?: string, accountId = "default") => {
-    if (field === "startAgentRuntimeSignIn" || field === "cancelAgentRuntimeSignIn") {
+  const mutate = (field: "checkAgentRuntimes" | "updateAgentRuntime" | "switchAgentRuntimeChannel" | "startAgentRuntimeSignIn" | "endAgentRuntimeSignIn", runtimeKind?: string, accountId = "default") => {
+    if (field === "endAgentRuntimeSignIn") {
+      return post(`mutation Action($runtimeKind: String!) {
+        endAgentRuntimeSignIn(runtimeKind: $runtimeKind) { code accountId }
+      }`, { runtimeKind });
+    }
+    if (field === "startAgentRuntimeSignIn") {
       return post(`mutation Action($runtimeKind: String!, $accountId: String!) {
         ${field}(runtimeKind: $runtimeKind, accountId: $accountId) { code accountId }
       }`, { runtimeKind, accountId });

@@ -246,25 +246,23 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
   it("AR-06 refuses what the page never offers, with codes and safe messages", async () => {
     expect(await expectCode(client.mutate("updateAgentRuntime", GROK), "AGENT_RUNTIME_NOT_INSTALLED")).toBe("This runtime is not installed.");
     expect(await client.mutate("startAgentRuntimeSignIn", GROK)).toEqual({ data: { startAgentRuntimeSignIn: { code: "AGENT_RUNTIME_NOT_INSTALLED", accountId: null } } });
-    for (const kind of [CLAUDE, AGY]) {
-      expect(await client.mutate("startAgentRuntimeSignIn", kind)).toEqual({ data: { startAgentRuntimeSignIn: { code: "AGENT_RUNTIME_SIGN_IN_UNSUPPORTED", accountId: null } } });
-    }
     for (const kind of ["autobyteus", "no_such_runtime"]) {
       expect(await expectCode(client.mutate("updateAgentRuntime", kind), "AGENT_RUNTIME_UNKNOWN")).toBe(`Unknown agent runtime '${kind}'.`);
     }
   }, 30_000);
 
-  it("AR-07 Sign in starts the runtime's own login, passes nothing of it to the client, and ends Signed in (AC-007, AC-011)", async () => {
+  it("AR-07 Sign in starts the runtime's own login, keeps terminal output out of GraphQL, and ends Signed in (AC-007, AC-011)", async () => {
     expect(await client.mutate("startAgentRuntimeSignIn", CODEX)).toEqual({ data: { startAgentRuntimeSignIn: { code: null, accountId: null } } });
     await until(() => isProcessAlive(states.pid("codex", "login")), "codex login started");
     const running = await row(CODEX);
-    expect(running.operation).toEqual({ accountId: "default", kind: "SIGN_IN", state: "RUNNING", command: null, step: null, fromVersion: null, toVersion: null, error: null });
+    expect(running.operation).toEqual({ outcome: null, outcomeAccountId: null, accountId: "default", kind: "SIGN_IN", state: "RUNNING", command: null, step: null, fromVersion: null, toVersion: null, error: null });
     expect(running.accounts[0]!.state).toBe("SIGNED_OUT");
     expect(await expectCode(client.mutate("updateAgentRuntime", CODEX), "AGENT_RUNTIME_BUSY")).toBe("This runtime is already updating or signing in.");
 
     states.set("codex-login", "complete");
     const signedIn = await waitRow(CODEX, "signed in", (r) => r.accounts[0]!.state === "SIGNED_IN");
-    expect(signedIn.operation).toBeNull();
+    expect(signedIn.operation).toMatchObject({ state: "FINISHED", outcome: "signedIn", outcomeAccountId: "default" });
+    expect(signedIn.accounts[0]).toMatchObject({ active: true, email: "codex-own@example.invalid" });
     await until(() => !isProcessAlive(states.pid("codex", "login")), "codex login exited");
   }, 60_000);
 
@@ -276,12 +274,12 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     expect(await client.mutate("startAgentRuntimeSignIn", CODEX)).toEqual({ data: { startAgentRuntimeSignIn: { code: null, accountId: null } } });
     await until(() => isProcessAlive(states.pid("codex", "login")), "codex login started");
     const pid = states.pid("codex", "login");
-    expect(await client.mutate("cancelAgentRuntimeSignIn", CODEX)).toEqual({ data: { cancelAgentRuntimeSignIn: { code: null, accountId: null } } });
+    expect(await client.mutate("endAgentRuntimeSignIn", CODEX)).toEqual({ data: { endAgentRuntimeSignIn: { code: null, accountId: null } } });
     const cancelled = await waitRow(CODEX, "cancelled", (r) => r.operation === null);
     expect(cancelled.accounts[0]!.state).toBe("SIGNED_OUT");
     await until(() => !isProcessAlive(pid), "codex login stopped", 10_000);
     // Cancel with nothing running is harmless.
-    expect(await client.mutate("cancelAgentRuntimeSignIn", CODEX)).toEqual({ data: { cancelAgentRuntimeSignIn: { code: null, accountId: null } } });
+    expect(await client.mutate("endAgentRuntimeSignIn", CODEX)).toEqual({ data: { endAgentRuntimeSignIn: { code: null, accountId: null } } });
   }, 60_000);
 
   it("AR-09 a runtime installed later appears on the next check; a login that never finishes times out, even ignoring SIGTERM (AC-005, AC-007 time-out, QR-003)", async () => {
@@ -305,7 +303,7 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     // Try again starts a new login; it can be cancelled.
     expect(await client.mutate("startAgentRuntimeSignIn", GROK)).toEqual({ data: { startAgentRuntimeSignIn: { code: null, accountId: null } } });
     expect((await row(GROK)).operation?.state).toBe("RUNNING");
-    await client.mutate("cancelAgentRuntimeSignIn", GROK);
+    await client.mutate("endAgentRuntimeSignIn", GROK);
     await waitRow(GROK, "cancelled", (r) => r.operation === null, 15_000);
   }, 90_000);
 
@@ -318,7 +316,7 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     states.set("codex-account", "signedOut");
   }, 60_000);
 
-  it("AR-11 no sign-in URL, code or account detail appears in any API response, log or data file (AC-011, REQ-008)", async () => {
+  it("AR-11 only Settings and the private account file carry emails; no URL or code in responses, logs or files (AC-011, REQ-008)", async () => {
     // Make the signed-in answers (with account e-mails) pass through the server once more.
     states.set("claude-account", "signedIn");
     states.set("codex-account", "signedIn");
@@ -341,12 +339,22 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     expect(fs.existsSync(logFile), "server log file exists").toBe(true);
     expect(fs.statSync(logFile).size, "trace-level server log was written").toBeGreaterThan(0);
     const corpora: Record<string, string> = {
-      apiResponses: client.responses.join("\n"),
+      apiResponses: client.responses.map(body => {
+        const response = JSON.parse(body);
+        for (const row of response.data?.agentRuntimes ?? []) {
+          for (const account of row.accounts) delete account.email;
+        }
+        return JSON.stringify(response);
+      }).join("\n"),
       stdoutAndStderr: captured.join(""),
       ...Object.fromEntries(dataFiles.map((file) => [path.relative(fake.dataDir, file), fs.readFileSync(file, "latin1")])),
     };
     expect(client.responses.length).toBeGreaterThan(50);
-    const hits = Object.entries(corpora).flatMap(([where, text]) => markers.filter((marker) => text.includes(marker)).map((marker) => `${where}: ${marker}`));
+    const metadata = path.join("agent-runtime-accounts", "accounts.json");
+    expect(corpora[metadata]).toContain("codex-own@example.invalid");
+    const hits = Object.entries(corpora).flatMap(([where, text]) =>
+      markers.filter(marker => !(where === metadata && marker.endsWith("@example.invalid")) && text.includes(marker))
+        .map(marker => `${where}: ${marker}`));
     console.info(`[AR-11] scanned ${client.responses.length} API responses, ${captured.length} stdout/stderr writes, ${dataFiles.length} data files; markers ${markers.length}; hits ${hits.length}`);
     expect(hits).toEqual([]);
   }, 60_000);
@@ -383,7 +391,7 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     const whileSigningIn = await read();
     expect(whileSigningIn.agentRuntimeSignInBrowserAvailable).toBe(true);
     expect(whileSigningIn.agentRuntimes.find((r) => r.runtimeKind === CODEX)!.operation).toMatchObject({ accountId: "default", kind: "SIGN_IN", state: "RUNNING", command: null, step: null, error: null });
-    expect(await client.mutate("cancelAgentRuntimeSignIn", CODEX)).toEqual({ data: { cancelAgentRuntimeSignIn: { code: null, accountId: null } } });
+    expect(await client.mutate("endAgentRuntimeSignIn", CODEX)).toEqual({ data: { endAgentRuntimeSignIn: { code: null, accountId: null } } });
     await waitRow(CODEX, "cancelled", (r) => r.operation === null, 15_000);
     expect((await read()).agentRuntimeSignInBrowserAvailable).toBe(true);
   }, 60_000);

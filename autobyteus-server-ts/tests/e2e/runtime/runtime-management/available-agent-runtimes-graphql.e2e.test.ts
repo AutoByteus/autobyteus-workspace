@@ -241,7 +241,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     // AC-003: Codex weekly window used up, no credits → "Weekly" 0 % and every model blocked until its reset.
     const codexReset = new Date(1793390273 * 1000).toISOString();
     expect(entries[CODEX]).toEqual({
-      runtime: CODEX, accountId: "default", name: "Codex App Server",
+      runtime: CODEX, accountIdentityId: expect.stringMatching(/^[0-9a-f-]{36}$/), name: "Codex App Server",
       limits: [{ name: "Weekly", remainingPercent: 0, resetsAt: codexReset }],
       models: [expect.objectContaining({ id: CODEX_MODEL, blocked: { until: codexReset, by: "Weekly" } })],
     });
@@ -276,7 +276,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
 
     // AC-006: Grok "Billing period" resets at the period end; used % absent → null with its note.
     expect(entries[GROK]).toEqual({
-      runtime: GROK, accountId: "default", name: "Grok Build",
+      runtime: GROK, accountIdentityId: expect.stringMatching(/^[0-9a-f-]{36}$/), name: "Grok Build",
       limits: [{ name: "Billing period", remainingPercent: null, resetsAt: "2026-10-29T00:00:00.000Z" }],
       limitsNote: "Grok does not report how much of the period is used.",
       models: [{ id: "grok-4.7", name: "Grok 4.7", contextTokens: 256000 }],
@@ -323,9 +323,10 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     for (const secret of [...Object.values(KEYS), ...states.emittedSecrets(), "FAKE-SECRET-xai-user-id", "FAKE-SECRET-xai-team-id"]) {
       expect(text.includes(secret), `answer leaks ${secret}`).toBe(false);
     }
-    // The local Default marker is not a vendor account id. Validate it before excluding it from the scan.
-    const entriesToScan = report.agentRuntimes.map(({ accountId, ...entry }) => {
-      expect(accountId).toBe(entry.runtime === "autobyteus" ? undefined : "default");
+    // Only opaque per-identity UUIDs may appear. No vendor account ids.
+    const entriesToScan = report.agentRuntimes.map(({ accountIdentityId, ...entry }) => {
+      if (entry.runtime === "autobyteus") expect(accountIdentityId).toBeUndefined();
+      else expect(accountIdentityId).toMatch(/^[a-f0-9-]{36}$/);
       return entry;
     });
     expect(JSON.stringify({ ...report, agentRuntimes: entriesToScan })).not.toMatch(/@|subscription|planType|"plan"|credits|email|account|user_?id|team_?id/i);
@@ -412,7 +413,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     const entries = byRuntime(report);
     expect(report.agentRuntimes.map((entry) => entry.runtime), "an install check that timed out counts as not installed").toEqual([CODEX, CLAUDE, AGY, "autobyteus"]);
     expect(entries[AGY]).toEqual({
-      runtime: AGY, accountId: "default", name: "Antigravity CLI", signIn: "not checked",
+      runtime: AGY, name: "Antigravity CLI", signIn: "not checked",
       limits: "unknown: Antigravity CLI usage limits timed out",
       models: "unknown: Antigravity CLI model list timed out",
     });
@@ -471,12 +472,9 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     expect(JSON.parse(called.body.result.content[0].text), "text and structured content are the same report").toEqual(viaMcp);
     const viaGraphql = (await read()).report;
     const withoutTime = (report: Report) => ({ ...report, checkedAt: "<time>" });
-    // Account ids are for matching a failure card to its own reset, never for the agent.
-    expect(viaMcp.agentRuntimes.every(entry => !("accountId" in entry))).toBe(true);
-    expect(byRuntime(viaGraphql)[CODEX]!.accountId).toBe("default");
-    const agentRuntimes = viaGraphql.agentRuntimes.map(({ accountId: _id, ...entry }) => entry);
-    expect(withoutTime(viaMcp), "the page's report without account ids or nulls")
-      .toEqual(omitEmptyToolResultFields(withoutTime({ ...viaGraphql, agentRuntimes })));
+    expect(byRuntime(viaGraphql)[CODEX]!.accountIdentityId).toMatch(/^[a-f0-9-]{36}$/);
+    expect(withoutTime(viaMcp), "the page's report without nulls, including its opaque identity ids")
+      .toEqual(omitEmptyToolResultFields(withoutTime(viaGraphql)));
     evidence("AAR-04 mcp-report-runtimes", viaMcp.agentRuntimes.map((entry) => entry.runtime));
 
     // Several readers at the same moment: three page reads and the agent's tool call (SCN-A2) share one read (AC-013).
@@ -562,7 +560,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     expect(JSON.stringify(down)).not.toContain(CUSTOM_KEY);
   }, 120_000);
 
-  it("AAR-05 no provider key or account value in any response, the server's log file, its output or its data files (REQ-008, QR-002)", () => {
+  it("AAR-05 no provider key or private account data in responses or logs; emails only in the private account file (REQ-008, QR-002)", () => {
     const secrets = [...Object.values(KEYS), CUSTOM_KEY, ...states.emittedSecrets(), "FAKE-SECRET-xai-user-id", "FAKE-SECRET-xai-team-id"];
     expect(secrets.length).toBeGreaterThan(Object.keys(KEYS).length);
     const files: string[] = [];
@@ -582,7 +580,10 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     ];
     evidence("AAR-05 scanned", { responses: responses.length, outputChunks: captured.length, files: files.map((file) => path.relative(fake.dataDir, file)), secrets: secrets.length });
     for (const [where, text] of haystacks) {
-      for (const secret of secrets) expect(text.includes(secret), `${secret} in ${where}`).toBe(false);
+      for (const secret of secrets) {
+        if (where === path.join("agent-runtime-accounts", "accounts.json") && secret.endsWith("@example.invalid")) continue;
+        expect(text.includes(secret), `${secret} in ${where}`).toBe(false);
+      }
     }
   });
 });

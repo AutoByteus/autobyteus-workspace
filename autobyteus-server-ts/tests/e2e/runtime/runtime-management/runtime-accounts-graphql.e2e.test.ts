@@ -9,7 +9,7 @@ import { agentStreamFramesOf, waitConnected, type AgentStreamFrame } from "../..
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
@@ -22,6 +22,7 @@ import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 const fake = await vi.hoisted(async () => {
   const { prepareFakeRuntimes } = await import("../../helpers/agent-runtimes-e2e-harness.js");
   const runtime = prepareFakeRuntimes({ label: "accounts-498", grokInstalled: true });
+  vi.stubEnv("DISPLAY", ":42");
   vi.stubEnv("HOME", runtime.root);
   vi.stubEnv("CODEX_HOME", runtime.root + "/codex");
   vi.stubEnv("DEEPSEEK_HARNESS_COMMAND", runtime.root + "/missing/dsh");
@@ -54,6 +55,7 @@ beforeAll(async () => {
       fs.writeFileSync(path.join(home, cli === "codex" ? "config.toml" : "settings.json"), cli === "codex" ? "# setting" : "{}");
     }
   }
+  states.set("interactive", "yes");
   appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
   closeKeys = await openFixtureKeyrings();
   sources = installVendorSourceStub();
@@ -69,7 +71,7 @@ async function recheck() {
   expect(await client.mutate("checkAgentRuntimes")).toEqual({ data: { checkAgentRuntimes: true } });
   await until(async () => {
     const rows = await client.rows();
-    return providers.every(({ kind }) => rows[kind]!.checkedAt !== before[kind]!.checkedAt);
+    return providers.every(({ kind }) => !rows[kind]!.checkInProgress && rows[kind]!.checkedAt !== before[kind]!.checkedAt);
   }, "account readings finished", 60_000);
 }
 
@@ -84,8 +86,8 @@ afterAll(async () => {
   }
 });
 
-const actionsFor = (kind: string) => async (verb: "add" | "rename" | "use" | "remove", id?: string, label?: string) => {
-  const args = { runtimeKind: kind, ...(id && { accountId: id }), ...(label !== undefined && { label }) };
+const actionsFor = (kind: string) => async (verb: "add" | "use" | "remove", id?: string) => {
+  const args = { runtimeKind: kind, ...(id && { accountId: id }) };
   const keys = Object.keys(args);
   const response = await client.post(`mutation(${keys.map(k => "$" + k + ": String!").join(",")}) {
     result: ${verb}AgentRuntimeAccount(${keys.map(k => k + ": $" + k).join(",")}) { code accountId workingOnPreviousAccount }
@@ -94,57 +96,78 @@ const actionsFor = (kind: string) => async (verb: "add" | "rename" | "use" | "re
   return response.data.result as { code: string | null; accountId: string | null; workingOnPreviousAccount: number | null };
 };
 
-it.each(providers)("isolates $cli sign-in, Use, shared history and logout", async ({ kind, cli, store, home, instruction }) => {
+function attach(kind: string) {
+  const url = new URL("/ws/agent-runtimes/" + kind + "/sign-in", baseUrl.href.replace(/^http/, "ws"));
+  const socket = new WebSocket(url);
+  const result = { socket, text: "", ended: false };
+  socket.on("message", data => {
+    const frame = JSON.parse(String(data));
+    if (frame.type === "output") result.text += Buffer.from(frame.data, "base64").toString();
+    if (frame.type === "ended") result.ended = true;
+  });
+  return result;
+}
+
+async function login(kind: string, accountId: string | null = null, outcome = "added") {
+  const row = async () => (await client.rows())[kind]!;
+  if (accountId === null) expect(await actionsFor(kind)("add")).toMatchObject({ code: null, accountId: null });
+  else expect(await client.mutate("startAgentRuntimeSignIn", kind, accountId))
+    .toMatchObject({ data: { startAgentRuntimeSignIn: { code: null } } });
+  expect((await row()).operation).toMatchObject({ kind: "SIGN_IN", state: "RUNNING", accountId });
+  const first = attach(kind);
+  try {
+    await until(() => first.text.includes("FAKE-SECRET-pty-prompt"), "interactive prompt");
+    first.socket.send(JSON.stringify({ type: "resize", cols: 97, rows: 35 }));
+    await until(() => first.text.includes("size:97x35"), "resize reached program");
+  } finally { first.socket.close(); }
+  const second = attach(kind);
+  const observer = attach(kind);
+  try {
+    await until(() => [second, observer].every(w => w.text.includes(first.text)), "reattach and replay");
+    second.socket.send(JSON.stringify({ type: "input", data: Buffer.from("FAKE-SECRET-input\r").toString("base64") }));
+    await until(() => second.ended && observer.ended, "terminal ended");
+    for (const w of [second, observer]) expect(w.text).toContain("login finished");
+  } finally {
+    second.socket.close();
+    observer.socket.close();
+  }
+  await until(async () => (await row()).operation?.state !== "RUNNING", "login checked");
+  const op = (await row()).operation;
+  expect(op).toMatchObject({ state: "FINISHED", outcome });
+  return op!.outcomeAccountId!;
+}
+
+it.each(providers)("isolates $cli PTY sign-in, Use, shared history and logout", async ({ kind, cli, store, home, instruction }) => {
   const row = async () => (await client.rows())[kind]!;
   const action = actionsFor(kind);
-  expect((await row()).accounts).toMatchObject([{ id: "default", active: true, state: "SIGNED_IN" }]);
-  expect((await action("add", undefined, " ")).code).toBe("ACCOUNT_LABEL_REFUSED");
+  const own = { id: "default", own: true, active: true, state: "SIGNED_IN", email: cli + "-own@example.invalid" };
+  expect(await row()).toMatchObject({ accountsMode: "SEVERAL", accounts: [own] });
+  expect((await action("remove", "default")).code).toBe("ACCOUNT_IS_DEFAULT");
   if (home && store) expect(fs.existsSync(path.join(home, store))).toBe(false);
-  const added = await action("add", undefined, "Work");
-  expect(added.code).toBeNull();
-  const id = added.accountId!;
+  const id = await login(kind);
   expect(id).toMatch(/^[a-f0-9-]{36}$/);
-  expect((await action("add", undefined, " work ")).code).toBe("ACCOUNT_LABEL_REFUSED");
-  const folder = path.join(fake.dataDir, "runtime-accounts", kind, id);
+  const folder = path.join(fake.dataDir, "agent-runtime-accounts", kind, id);
   expect(fs.statSync(folder).mode & 0o777).toBe(0o700);
   await expect(checkShareable(folder, { appDataDir: fake.dataDir, testCredentialsDir: null })).rejects.toMatchObject({ reason: "appData" });
-  const accounts = (await row()).accounts;
-  expect(accounts).toMatchObject([
-    { id: "default", active: true, state: "SIGNED_IN", usage: { state: "read" } },
-    { id, label: "Work", active: false, state: "SIGNED_OUT", usage: { limits: [] } },
-  ]);
-  expect((await action("use", id)).code).toBe("ACCOUNT_NOT_SIGNED_IN");
-  expect((await row()).accounts[0]!.active).toBe(true);
-  if (cli === "claude" || cli === "agy") {
-    const command = accounts[1]!.signInCommand!;
-    expect(command).toBe(cli === "claude" ? `CLAUDE_CONFIG_DIR="${folder}" claude auth login` : `HOME="${folder}" agy login`);
-    expect(folder).toMatch(/^[/a-zA-Z0-9._ -]+$/);
-    // Run only the expected command, with the two names bound exclusively to our stand-ins.
-    execFileSync("/bin/sh", ["-c", command], { env: { PATH: fake.binDir + ":" + path.dirname(process.execPath),
-      HOME: fake.root, FAKE_RUNTIME_STATE_DIR: fake.stateDir } });
-    await recheck();
-  } else {
-    expect(accounts[1]!.signInCommand).toBeNull();
-    expect(await client.mutate("startAgentRuntimeSignIn", kind, id)).toMatchObject({ data: { startAgentRuntimeSignIn: { code: null } } });
-    expect((await row()).operation).toMatchObject({ kind: "SIGN_IN", accountId: id, state: "RUNNING" });
-    states.set(cli + "-login", "complete");
-    await until(async () => (await row()).operation === null, cli + " login finished");
-  }
+  const email = cli + "-added@example.invalid";
+  expect((await row()).accounts).toMatchObject([own, { id, own: false, active: false, state: "SIGNED_IN", email }]);
+  expect(await login(kind, null, "alreadyListed")).toBe(id);
+  expect(fs.readdirSync(path.dirname(folder))).toEqual([id]);
   const key = cli + "-account-" + id;
   expect(states.read(key)).toBe("signedIn");
-  expect((await row()).accounts[1]).toMatchObject({ state: "SIGNED_IN", usage: { state: "read" } });
+  states.set(key, "signedOut");
+  expect((await action("use", id)).code).toBe("ACCOUNT_NOT_SIGNED_IN");
+  expect((await row()).accounts).toMatchObject([own, { id, active: false, state: "SIGNED_OUT", email }]);
+  expect(await login(kind, id, "signedIn")).toBe(id);
   if (cli === "codex") {
     states.set(key, "error");
-    await recheck();
-    expect((await row()).accounts).toMatchObject([{ active: true, state: "SIGNED_IN" }, { id, state: "UNKNOWN" }]);
+    expect((await action("use", id)).code).toBe("ACCOUNT_SIGN_IN_UNREADABLE");
+    expect((await row()).accounts).toMatchObject([own, { id, state: "UNKNOWN", email }]);
     states.set(key, "signedIn");
-    await recheck();
   }
   expect(await action("use", id)).toMatchObject({ code: null, workingOnPreviousAccount: 0 });
   expect((await row()).accounts.filter(a => a.active).map(a => a.id)).toEqual([id]);
   expect((await action("remove", id)).code).toBe("ACCOUNT_IS_ACTIVE");
-  expect((await action("rename", id, "Studio")).code).toBeNull();
-  expect((await row()).accounts[1]!.label).toBe("Studio");
   if (instruction && home) {
     for (const file of [instruction, "skills/fixture", cli === "codex" ? "config.toml" : "settings.json"]) {
       expect(fs.realpathSync(path.join(folder, file))).toBe(fs.realpathSync(path.join(home, file)));
@@ -161,7 +184,7 @@ it.each(providers)("isolates $cli sign-in, Use, shared history and logout", asyn
   expect(fs.existsSync(folder)).toBe(false);
   expect((await row()).accounts).toMatchObject([{ id: "default", active: true, state: "SIGNED_IN" }]);
   if (history) expect(fs.readFileSync(history, "utf8")).toBe("prior message");
-  const metadata = path.join(fake.dataDir, "runtime-accounts", "accounts.json");
+  const metadata = path.join(fake.dataDir, "agent-runtime-accounts", "accounts.json");
   expect(fs.statSync(metadata).mode & 0o777).toBe(0o600);
   expect(states.emittedSecrets()).toContain("FAKE-SECRET-logout");
   expect(client.responses.join("") + fs.readFileSync(metadata, "utf8")).not.toContain("FAKE-SECRET");
@@ -170,10 +193,7 @@ it.each(providers)("isolates $cli sign-in, Use, shared history and logout", asyn
 it("a busy turn keeps its limit identity; Continue moves the thread, expiry never moves it", async () => {
   const kind = "codex_app_server";
   const action = actionsFor(kind);
-  const added = await action("add", undefined, "Work");
-  expect(added.code).toBeNull();
-  const id = added.accountId!;
-  states.set("codex-account-" + id, "signedIn");
+  const id = await login(kind);
   states.set("codex-track-accounts", "yes");
   states.set("codex-turn", "holdLimit");
   await recheck();
@@ -208,7 +228,18 @@ it("a busy turn keeps its limit identity; Continue moves the thread, expiry neve
     states.set("release-limit", "complete");
     const failure = () => frames.find(f => f.type === "TURN_FAILED")?.payload;
     await until(() => !!failure(), "Work limit card");
-    expect(failure()).toMatchObject({ error_kind: "usage_limit", account_id: id, account_label: "Work" });
+    const identities = async () => {
+      const result = await client.post(`query { agentRuntimeAccountIdentities(runtimeKind: "codex_app_server") {
+        identityId active email signedOut
+      }}`);
+      expect(result.errors).toBeUndefined();
+      return result.data.agentRuntimeAccountIdentities;
+    };
+    const identity = failure()!.account_identity_id;
+    expect(identity).toMatch(/^[a-f0-9-]{36}$/);
+    expect(identity).not.toBe(id);
+    expect(failure()).toMatchObject({ error_kind: "usage_limit" });
+    expect(await identities()).toContainEqual({ identityId: identity, active: false, email: "codex-added@example.invalid", signedOut: false });
     states.set("codex-turn", "complete");
     socket.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { turn_id: failure()!.turn_id, switch_to: null } }));
     const answer = () => frames.find(f => f.type === "CONTINUE_TURN_RESULT")?.payload;
@@ -227,7 +258,7 @@ it("a busy turn keeps its limit identity; Continue moves the thread, expiry neve
     send("Check delivery");
     const expired = () => frames.find(f => f.type === "TURN_FAILED" && f.payload.code === "RUNTIME_NOT_SIGNED_IN");
     await until(() => !!expired(), "signed-out failure");
-    expect(expired()!.payload.message).toContain("“Work”");
+    expect(expired()!.payload.account_identity_id).toBe(identity);
     expect(expired()!.payload.message).toContain("Settings → Agent Runtimes");
     expect(expired()!.payload.message).not.toContain("runtime-accounts/");
     expect(turns()[3].account).toBe(id);
@@ -244,10 +275,107 @@ it("a busy turn keeps its limit identity; Continue moves the thread, expiry neve
     expect(history.errors).toBeUndefined();
     const stored = history.data.agentRunHistoryPage.frames as AgentStreamFrame[];
     expect(stored.find(f => f.type === "TURN_FAILED" && f.payload.turn_id === failure()!.turn_id)?.payload)
-      .toMatchObject({ account_label: "Work", account_id: id });
+      .toMatchObject({ account_identity_id: identity });
+    expect(JSON.stringify([stored, frames])).not.toMatch(/@example\.invalid|FAKE-SECRET|runtime-accounts\//);
+    expect(await identities()).not.toContainEqual(expect.objectContaining({ identityId: identity }));
     expect(states.read("codex-thread-start-instructions.jsonl")).not.toContain("runtime-accounts/");
   } finally {
     socket.terminate();
     await client.post("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: run.runId });
   }
 }, 120_000);
+
+it("a refused window gets no login output; a cancelled or failed Add leaves no account", async () => {
+  const kind = "codex_app_server";
+  const root = path.join(fake.dataDir, "agent-runtime-accounts", kind);
+  const action = actionsFor(kind);
+  const row = async () => (await client.rows())[kind]!;
+  for (const cancel of [true, false]) {
+    expect((await action("add")).code).toBeNull();
+    const window = attach(kind);
+    try {
+      await until(() => window.text.includes("FAKE-SECRET-pty-prompt"), "login running");
+      const pending = fs.readdirSync(root).find(file => file.endsWith(".pending"))!;
+      const id = pending.slice(0, -".pending".length);
+      expect((await action("add")).code).toBe("AGENT_RUNTIME_BUSY");
+      expect((await client.mutate("updateAgentRuntime", kind)).errors?.[0]?.extensions?.code).toBe("AGENT_RUNTIME_BUSY");
+      if (cancel) {
+        const denied = new WebSocket(window.socket.url, { headers: { authorization: "Bearer invalid-fixture" } });
+        const frames: string[] = [];
+        denied.on("message", data => frames.push(String(data)));
+        expect(await new Promise(resolve => denied.on("close", resolve))).toBe(4401);
+        expect(frames).toEqual([]);
+      } else {
+        window.socket.send(JSON.stringify({ type: "input", data: Buffer.from("decline\r").toString("base64") }));
+        await until(async () => (await row()).operation?.state === "DID_NOT_FINISH", "failed Add");
+      }
+      expect(await client.mutate("endAgentRuntimeSignIn", kind)).toMatchObject({ data: { endAgentRuntimeSignIn: { code: null } } });
+      await until(() => window.ended, "login ended");
+      expect((await row()).operation).toBeNull();
+      expect((await row()).accounts).toMatchObject([{ active: true, own: true, state: "SIGNED_IN" }]);
+      expect(states.read("codex-account-" + id)).toBe("signedOut");
+      expect(fs.readdirSync(root)).toEqual([]);
+    } finally { window.socket.close(); }
+  }
+}, 60_000);
+
+it("distinguishes a new organization from a duplicate and retires the old identity", async () => {
+  const kind = "claude_agent_sdk";
+  const action = actionsFor(kind);
+  const id = await login(kind);
+  const key = "claude-account-" + id;
+  const identities = async () => (await client.post(`query { agentRuntimeAccountIdentities(runtimeKind: "claude_agent_sdk") {
+    identityId email organization active
+  }}`)).data.agentRuntimeAccountIdentities;
+  const prior = (await identities())[1].identityId;
+  expect(prior).toBeTruthy();
+  const email = "claude-own@example.invalid";
+  states.set(key, "signedOut");
+  await recheck();
+  states.set(key + "-email", email);
+  states.set(key + "-org", "South");
+  await login(kind, id, "signedInAsOther");
+  const pair = await identities();
+  expect(pair).toMatchObject([{ email, organization: "North", active: true }, { email, organization: "South", active: false }]);
+  expect(pair[1].identityId).not.toBe(prior);
+  states.set(key, "signedOut");
+  await recheck();
+  states.set(key + "-org", "North");
+  await login(kind, id, "listedTwice");
+  expect(await identities()).toMatchObject([{ email, organization: "North" }, { email, organization: "North" }]);
+  states.set(key, "signedOut");
+  await recheck();
+  states.set(key + "-email", "unavailable");
+  await login(kind, id, "signedIn");
+  expect((await identities())[1]).toMatchObject({ identityId: null, email: null });
+  expect((await action("remove", id)).code).toBeNull();
+}, 60_000);
+
+it("refuses a corrupt account list and unshared history without changing the selection or signing out", async () => {
+  const kind = "codex_app_server";
+  const action = actionsFor(kind);
+  const id = await login(kind);
+  const root = path.join(fake.dataDir, "agent-runtime-accounts");
+  const metadata = path.join(root, "accounts.json");
+  const saved = fs.readFileSync(metadata);
+  try {
+    fs.writeFileSync(metadata, "{");
+    expect((await client.rows())[kind]).toMatchObject({ accountsMode: "UNREADABLE", accounts: [] });
+    expect((await action("use", id)).code).toBe("ACCOUNTS_UNREADABLE");
+    expect((await action("remove", id)).code).toBe("ACCOUNTS_UNREADABLE");
+    expect(fs.readFileSync(metadata, "utf8")).toBe("{");
+  } finally { fs.writeFileSync(metadata, saved); }
+  const store = path.join(root, kind, id, "sessions");
+  fs.unlinkSync(store);
+  fs.mkdirSync(store);
+  const message = path.join(store, "turn");
+  fs.writeFileSync(message, "earlier");
+  expect((await action("use", id)).code).toBe("ACCOUNT_HISTORY_NOT_SHARED");
+  expect((await action("remove", id)).code).toBe("ACCOUNT_HISTORY_NOT_SHARED");
+  expect(states.read("codex-account-" + id)).toBe("signedIn");
+  expect(fs.readFileSync(message, "utf8")).toBe("earlier");
+  expect((await client.rows())[kind]!.accounts[0]!.active).toBe(true);
+  fs.unlinkSync(message);
+  fs.rmdirSync(store);
+  expect((await action("remove", id)).code).toBeNull();
+}, 60_000);

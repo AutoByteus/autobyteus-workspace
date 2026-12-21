@@ -105,7 +105,8 @@ describe("Sign in before any runtime check (real studio server, scripted runtime
       installed: true, installedVersion: "0.150.0", checkedAt: null, updates: { state: "NOT_CHECKED", latestVersion: null },
       operation: { kind: "SIGN_IN", state: "RUNNING" },
     });
-    expect(after[CODEX]!.accounts, "no sign-in reading before the login").toEqual(before[CODEX]!.accounts);
+    expect(after[CODEX]!.accounts, "no sign-in reading before the login").toEqual([{ ...before[CODEX]!.accounts[0], state: "CHECKING" }]);
+    expect(after[CODEX]!.checkInProgress).toBe(false);
     const others = (rows: Record<string, AgentRuntimeRow>) => Object.values(rows).filter((entry) => entry.runtimeKind !== CODEX);
     expect(others(after), "no other runtime is touched").toEqual(others(before));
     expect(sources.requests, "no latest-version source is asked").toEqual([]);
@@ -123,7 +124,8 @@ describe("Sign in before any runtime check (real studio server, scripted runtime
     expect((await row(CODEX)).operation).toMatchObject({ kind: "SIGN_IN", state: "RUNNING" });
     states.set("codex-login", "complete");
     const signedIn = await waitRow(CODEX, "signed in", (r) => r.accounts[0]!.state === "SIGNED_IN");
-    expect(signedIn.operation).toBeNull();
+    expect(signedIn.operation).toMatchObject({ state: "FINISHED", outcome: "signedIn", outcomeAccountId: "default" });
+    expect(signedIn.accounts[0]).toMatchObject({ active: true, email: "codex-own@example.invalid" });
   }, 60_000);
 
   it("SB-03 still refuses a runtime that is not installed, and starts no login", async () => {

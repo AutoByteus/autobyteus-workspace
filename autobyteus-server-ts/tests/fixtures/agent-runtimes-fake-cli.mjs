@@ -57,11 +57,11 @@ if (!stateDir) {
   process.stderr.write("FAKE_RUNTIME_STATE_DIR is not set\n");
   process.exit(70);
 }
-// A second login is selected only by the actual vendor variable the node (or displayed
-// login command) provided. Keep all synthetic state outside the account folder.
+// A second login is selected only by the actual vendor variable the node provided.
+// Keep all synthetic state outside the account folder.
 const location = { codex: process.env.CODEX_HOME, claude: process.env.CLAUDE_CONFIG_DIR,
   grok: process.env.GROK_AUTH_PATH, agy: process.env.HOME }[name];
-const addedId = location?.match(/\/runtime-accounts\/[^/]+\/([0-9a-f-]{36})(?:\/auth\.json)?$/)?.[1];
+const addedId = location?.match(/\/agent-runtime-accounts\/[^/]+\/([0-9a-f-]{36})(?:\/auth\.json)?$/)?.[1];
 const accountFile = addedId ? `${name}-account-${addedId}` : `${name}-account`;
 const state = (file, fallback) => {
   try { return fs.readFileSync(path.join(stateDir, file), "utf8").trim() || fallback; } catch { return fallback; }
@@ -83,6 +83,7 @@ const usageFixture = (file) => fs.readFileSync(path.join(path.dirname(fs.realpat
 const DEFAULT_VERSIONS = { codex: "0.150.0", claude: "2.1.200", agy: "1.4.3", grok: "1.0.62" };
 const version = () => state(`${name}-version`, DEFAULT_VERSIONS[name]);
 
+const email = () => secret(state(accountFile + "-email", name + (addedId ? "-added" : "-own") + "@example.invalid"));
 const codexAppServer = () => {
   const send = (value) => out(`${JSON.stringify(value)}\n`);
   let thread = 0;
@@ -101,7 +102,7 @@ const codexAppServer = () => {
         const account = state(accountFile, "signedOut");
         if (account === "error") { send({ id: message.id, error: { code: -32603, message: "account service unavailable" } }); return; }
         result = account === "signedIn"
-          ? { account: { type: "chatgpt", email: secret("FAKE-SECRET-codex-user@example.invalid"), planType: "plus" }, requiresOpenaiAuth: true, workspaceRouting: null }
+          ? { account: { type: "chatgpt", email: email(), planType: "plus" }, requiresOpenaiAuth: true, workspaceRouting: null }
           : { account: null, requiresOpenaiAuth: account !== "notRequired", workspaceRouting: null };
         break;
       }
@@ -209,6 +210,25 @@ const grokAcpAgent = () => {
 };
 
 const main = async () => {
+  if (name === "grok" && joined === "whoami" || name === "agy" && joined === "login --status") {
+    if (state(accountFile, "signedOut") !== "signedIn") return out("Not signed in\n");
+    return out((name === "grok" ? "Logged in as " : "Signed in as ") + email() + "\n");
+  }
+  // The interactive fixture requires a real terminal and never reads a vendor credential.
+  const login = { claude: "auth login", agy: "login", codex: "login", grok: "login --oauth" };
+  if (joined === login[name] && state("interactive", "") === "yes") {
+    recordPid("login");
+    if (!process.stdin.isTTY) process.exit(2);
+    out(secret("FAKE-SECRET-pty-prompt") + "\n");
+    process.stdout.on("resize", () => out("size:" + process.stdout.columns + "x" + process.stdout.rows + "\n"));
+    readline.createInterface({ input: process.stdin }).once("line", line => {
+      if (line === "FAKE-SECRET-input") write(accountFile, "signedIn");
+      else process.exitCode = 1;
+      out("login finished\n");
+      process.stdin.pause();
+    });
+    return;
+  }
   if ((name === "claude" && joined === "auth login") || (name === "agy" && joined === "login")) {
     write(accountFile, "signedIn");
     return;
@@ -267,7 +287,7 @@ const main = async () => {
     if (joined === "auth status --json") {
       if (state("claude-auth", "") === "hang") return hang("auth");
       if (state(accountFile, "signedOut") === "signedIn") {
-        out(`${JSON.stringify({ loggedIn: true, authMethod: "claude.ai", apiProvider: "firstParty", email: secret("FAKE-SECRET-claude-user@example.invalid"), orgId: secret("FAKE-SECRET-claude-org"), subscriptionType: "max" }, null, 2)}\n`);
+        out(`${JSON.stringify({ loggedIn: true, authMethod: "claude.ai", apiProvider: "firstParty", email: email(), orgName: state(accountFile + "-org", "North"), orgId: secret("FAKE-SECRET-claude-org"), subscriptionType: "max" }, null, 2)}\n`);
         return;
       }
       // Claude 2.1.302 signed out: this JSON on stdout and exit code 1.
@@ -347,6 +367,7 @@ const main = async () => {
     }
     if (joined === "login --oauth") {
       recordPid("login");
+      process.on("SIGHUP", () => {}); // Exercise hard-stop escalation in a PTY.
       process.on("SIGTERM", () => { fs.appendFileSync(path.join(stateDir, "grok-login-signals.log"), "SIGTERM ignored\n"); });
       out(`Opening your browser to sign in…\n${secret("https://accounts.x.ai/oauth2/auth?client_id=grok-cli&code_challenge=FAKE-SECRET-grok-challenge")}\n`);
       await waitFor("grok-login");
