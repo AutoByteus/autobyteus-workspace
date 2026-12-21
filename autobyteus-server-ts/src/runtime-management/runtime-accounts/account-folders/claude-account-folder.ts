@@ -1,7 +1,7 @@
 import path from "node:path";
 import { CLAUDE_CREDENTIAL_ENV } from "../../runtime-credentials/runtime-credential-env.js";
 import type { RuntimeAccountFolder } from "./runtime-account-folder-types.js";
-import { historyEntry, linkSettings, shellValue } from "./link-shared-entries.js";
+import { historyEntry, linkSettings } from "./link-shared-entries.js";
 
 export const claude: RuntimeAccountFolder = {
   name: "Claude Agent SDK", credentials: CLAUDE_CREDENTIAL_ENV, supported: () => true,
@@ -13,5 +13,4 @@ export const claude: RuntimeAccountFolder = {
     ]);
   },
   environment: folder => ({ CLAUDE_CONFIG_DIR: folder }),
-  command: folder => (folder ? "CLAUDE_CONFIG_DIR=" + shellValue(folder) + " " : "") + "claude auth login",
 };

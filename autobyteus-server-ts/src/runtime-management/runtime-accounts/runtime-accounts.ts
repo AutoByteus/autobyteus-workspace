@@ -6,39 +6,41 @@ import { accountFolders } from "./account-folders/runtime-account-folder.js";
 import { UnsharedEntry } from "./account-folders/link-shared-entries.js";
 import { RuntimeAccountHistoryNotSharedError } from "./runtime-account-history-error.js";
 import { RuntimeAccountsFile } from "./runtime-accounts-file.js";
-import { RuntimeAccountError, type AccountList, type AddedAccount, type RuntimeAccountEnvironment } from "./runtime-account-types.js";
-export type { RuntimeAccountEnvironment } from "./runtime-account-types.js";
+import { displayIdentity, identityOf, sameIdentity, type RuntimeIdentity } from "./runtime-account-identity.js";
+import {
+  RuntimeAccountError, unreadable, type AccountList, type AccountsMode, type ProcessAccount, type RuntimeAccountEnvironment,
+} from "./runtime-account-types.js";
+export type { RuntimeAccountEnvironment, ProcessAccount } from "./runtime-account-types.js";
 
-function added(entry: AccountList, id: string) {
-  if (id === "default") throw new RuntimeAccountError("ACCOUNT_IS_DEFAULT");
+function find(entry: AccountList, id: string) {
   const account = entry.accounts.find(a => a.id === id);
   if (!account) throw new RuntimeAccountError("ACCOUNT_NOT_FOUND");
   return account;
 }
 
-function cleanLabel(entry: AccountList, label: string, except?: string) {
-  const clean = label.trim();
-  const key = clean.toLowerCase();
-  if (!key || key === "default" || entry.accounts.some(a => a.id !== except && a.label.toLowerCase() === key))
-    throw new RuntimeAccountError("ACCOUNT_LABEL_REFUSED");
-  return clean;
-}
-
 export class RuntimeAccounts {
   private readonly file: RuntimeAccountsFile;
+  private readonly revisions = new Map<string, { number: number; unread: boolean }>();
+
   constructor(dataFolder: string, private readonly home = os.homedir(), private readonly platform = process.platform) {
-    this.file = new RuntimeAccountsFile(path.resolve(dataFolder, "runtime-accounts"));
+    this.file = new RuntimeAccountsFile(path.resolve(dataFolder, "agent-runtime-accounts"), Object.keys(accountFolders));
   }
 
   supports(kind: string) {
     return Object.hasOwn(accountFolders, kind) && accountFolders[kind]!.supported(this.platform);
   }
 
+  accountsMode(kind: string): AccountsMode {
+    try {
+      return this.file.canSave(kind) && this.supports(kind) ? "SEVERAL" : "OWN_ONLY";
+    } catch { return "UNREADABLE"; }
+  }
+
   private folder(kind: string, id: string) { return path.join(this.file.root, kind, id); }
 
-  private prepare(kind: string, account: AddedAccount, checkOnly = false) {
+  private prepare(kind: string, id: string, checkOnly = false) {
     const layout = accountFolders[kind]!;
-    const folder = this.folder(kind, account.id);
+    const folder = this.folder(kind, id);
     try {
       if (!this.supports(kind)) throw new Error();
       for (const directory of [this.file.root, path.dirname(folder), folder]) {
@@ -48,80 +50,153 @@ export class RuntimeAccounts {
       }
       layout.prepare(folder, this.home, checkOnly);
     } catch (error) {
-      console.warn("ACCOUNT_HISTORY_NOT_SHARED", kind, account.id, error instanceof UnsharedEntry ? error.entry : "folder");
-      throw new RuntimeAccountHistoryNotSharedError(layout.name, account.label);
+      console.warn("ACCOUNT_HISTORY_NOT_SHARED", kind, id, error instanceof UnsharedEntry ? error.entry : "folder");
+      throw new RuntimeAccountHistoryNotSharedError(layout.name);
     }
   }
 
   list(kind: string) {
     const entry = this.file.entry(kind);
-    return [{ id: "default", label: null }, ...entry.accounts].map(({ id, label }) =>
-      ({ id, label, active: id === entry.activeAccountId }));
+    return entry.accounts.map(({ id, identity, identityId }) =>
+      ({ id, identityId: identityId ?? null, active: id === entry.activeAccountId, ...displayIdentity(identity) }));
   }
 
-  add(kind: string, label: string) {
+  private revision(kind: string, id: string) {
+    const key = kind + "/" + id;
+    if (!this.revisions.has(key)) this.revisions.set(key, { number: 0, unread: false });
+    return this.revisions.get(key)!;
+  }
+
+  signInEnded(kind: string, id: string) {
+    const revision = this.revision(kind, id);
+    revision.number++;
+    revision.unread = true;
+  }
+
+  isCurrent(kind: string, process: ProcessAccount) {
+    return this.file.entry(kind).activeAccountId === process.accountId && this.isLatest(process, kind);
+  }
+
+  isLatest(account: ProcessAccount, kind: string) {
+    return this.revision(kind, account.accountId).number === account.signInRevision;
+  }
+
+  /** Called only for a signed-in reading. A stale report may corroborate, never replace, an identity. */
+  recordIdentity(account: RuntimeAccountEnvironment, report?: RuntimeIdentity) {
+    const { runtimeKind: kind, accountId: id } = account;
+    const revision = this.revision(kind, id);
+    const identity = identityOf(kind, report);
+    const entry = this.file.entry(kind);
+    const before = entry.accounts.find(a => a.id === id);
+    const same = sameIdentity(identity, before?.identity);
+    const duplicate = entry.accounts.find(a => a.id !== id && sameIdentity(a.identity, identity))?.id;
+    const ignored = !before || (!this.isLatest(account, kind) && !same);
+    const changed = !!before?.identity && !!identity && !same;
+    if (ignored) return { ignored, identityId: undefined, changed: false, duplicate: undefined };
+    if (same || (!identity && !revision.unread)) {
+      if (this.isLatest(account, kind)) revision.unread = false;
+      return { ignored, identityId: before.identityId, changed, duplicate };
+    }
+    const identityId = identity ? randomUUID() : undefined;
+    try {
+      if (identity || before.identity) this.file.change(kind, list => {
+        const line = find(list, id);
+        if (identity && identityId) Object.assign(line, { identity, identityId });
+        else { delete line.identity; delete line.identityId; }
+      });
+      if (identityId) revision.number++; // AR-019: only a committed new identity invalidates processes.
+      revision.unread = false;
+      return { ignored, identityId, changed, duplicate };
+    } catch {
+      console.warn("RUNTIME_IDENTITY_NOT_SAVED", kind);
+      return { ignored, identityId: undefined, changed: false, duplicate: undefined };
+    }
+  }
+
+  beginAdd(kind: string) {
     if (!this.supports(kind)) throw new RuntimeAccountError("ACCOUNT_NOT_FOUND");
+    if (!this.file.canSave(kind)) throw unreadable();
     const id = randomUUID();
-    this.file.entry(kind, entry => {
-      const account = { id, label: cleanLabel(entry, label) };
-      try { this.prepare(kind, account); }
-      catch (error) {
-        fs.rmSync(this.folder(kind, id), { recursive: true, force: true });
-        throw error;
+    const folder = this.folder(kind, id);
+    try {
+      for (const dir of [this.file.root, path.dirname(folder)]) {
+        fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+        if (!fs.lstatSync(dir).isDirectory()) throw unreadable();
       }
-      entry.accounts.push(account);
-    });
-    return id;
+      fs.writeFileSync(folder + ".pending", "", { flag: "wx", mode: 0o600 });
+    } catch { throw unreadable(); }
+    const add = this.environment(kind, id);
+    try { this.prepare(kind, id); }
+    catch (error) { this.discardAdd(add); throw error; }
+    return add;
   }
 
-  rename(kind: string, id: string, label: string) {
-    this.file.entry(kind, entry => { added(entry, id).label = cleanLabel(entry, label, id); });
+  /** The marker is retired only after the rename. A crash between them leaves a listed, protected folder. */
+  finishAdd(add: RuntimeAccountEnvironment, report?: RuntimeIdentity) {
+    const { runtimeKind: kind, accountId: id } = add;
+    const marker = this.folder(kind, id) + ".pending";
+    if (!fs.lstatSync(marker, { throwIfNoEntry: false })?.isFile()) throw new RuntimeAccountError("ACCOUNT_NOT_FOUND");
+    const identity = identityOf(kind, report);
+    const duplicate = this.file.entry(kind).accounts.find(a => sameIdentity(identity, a.identity));
+    if (duplicate) return { duplicate: duplicate.id };
+    this.file.change(kind, entry => {
+      if (entry.accounts.some(a => a.id === id)) throw new RuntimeAccountError("ACCOUNT_NOT_FOUND");
+      entry.accounts.push(identity ? { id, identity, identityId: randomUUID() } : { id });
+    });
+    try { fs.unlinkSync(marker); } catch { console.warn("RUNTIME_ADD_MARKER_RETAINED", kind); }
+    return { duplicate: undefined };
+  }
+
+  discardAdd(add: RuntimeAccountEnvironment) {
+    const { runtimeKind: kind, accountId: id } = add;
+    const folder = this.folder(kind, id);
+    if (id === "default" || !fs.lstatSync(folder + ".pending", { throwIfNoEntry: false })?.isFile()) return;
+    if (this.file.entry(kind).accounts.some(a => a.id === id)) return;
+    fs.rmSync(folder, { recursive: true, force: true });
+    fs.unlinkSync(folder + ".pending");
+  }
+
+  leftoverAdds() {
+    return Object.keys(accountFolders).flatMap(kind => {
+      try { return this.file.pending(kind).map(id => this.environment(kind, id)); }
+      catch { console.warn("RUNTIME_ADD_CHECK_FAILED", kind); return []; }
+    });
   }
 
   use(kind: string, id: string) {
-    this.file.entry(kind, entry => {
-      if (id !== "default") this.prepare(kind, added(entry, id));
+    this.file.change(kind, entry => {
+      find(entry, id);
+      if (id !== "default") this.prepare(kind, id);
       entry.activeAccountId = id;
     });
   }
 
   assertRemovable(kind: string, id: string) {
     const entry = this.file.entry(kind);
-    added(entry, id);
+    if (id === "default") throw new RuntimeAccountError("ACCOUNT_IS_DEFAULT");
+    find(entry, id);
     if (id === entry.activeAccountId) throw new RuntimeAccountError("ACCOUNT_IS_ACTIVE");
   }
 
   assertHistoryShared(kind: string, id: string) {
-    this.prepare(kind, added(this.file.entry(kind), id), true);
+    if (id !== "default") this.prepare(kind, find(this.file.entry(kind), id).id, true);
   }
 
   remove(kind: string, id: string) {
     this.assertRemovable(kind, id);
     this.assertHistoryShared(kind, id);
-    this.file.entry(kind, entry => {
-      fs.rmSync(this.folder(kind, id), { recursive: true, force: true });
-      entry.accounts = entry.accounts.filter(a => a.id !== id);
-    });
+    this.file.change(kind, entry => { entry.accounts = entry.accounts.filter(a => a.id !== id); });
+    fs.rmSync(this.folder(kind, id), { recursive: true, force: true });
+    this.revisions.delete(kind + "/" + id);
   }
 
-  isActive(kind: string, id: string) { return this.file.entry(kind).activeAccountId === id; }
-
-  labelOf(kind: string, id: string | null) {
-    if (!id) return null;
-    const entry = this.file.entry(kind);
-    return id === "default" ? (entry.accounts.length ? "Default" : null) : added(entry, id).label;
-  }
-
-  signInCommandOf(kind: string, id: string) {
-    return accountFolders[kind]?.command?.(id === "default" ? null : this.folder(kind, id)) ?? null;
-  }
-
-  environmentOf(kind: string, id: string): RuntimeAccountEnvironment {
-    if (id === "default") return { runtimeKind: kind, accountId: id, build: base => base };
-    added(this.file.entry(kind), id);
+  private environment(kind: string, id: string, identityId?: string): RuntimeAccountEnvironment {
+    const signInRevision = this.revision(kind, id).number;
+    const process = { runtimeKind: kind, accountId: id, signInRevision, ...(identityId && { identityId }) };
+    if (id === "default") return { ...process, build: base => base };
     const layout = accountFolders[kind]!;
     const vars = layout.environment(this.folder(kind, id));
-    return { runtimeKind: kind, accountId: id, build(base) {
+    return { ...process, build(base) {
       const env: NodeJS.ProcessEnv = {};
       for (const key of Object.keys(base)) {
         if (!layout.credentials.includes(key.toUpperCase())) env[key] = base[key];
@@ -130,15 +205,20 @@ export class RuntimeAccounts {
     } };
   }
 
-  activeEnvironment(kind: string) {
-    return this.environmentOf(kind, this.file.entry(kind).activeAccountId);
+  environmentOf(kind: string, id: string) {
+    if (id !== "default") find(this.file.entry(kind), id);
+    return this.environment(kind, id);
   }
 
-  launchFor(kind: string) {
-    const account = this.activeEnvironment(kind);
-    if (account.accountId !== "default")
-      this.prepare(kind, added(this.file.entry(kind), account.accountId));
-    return account;
+  activeEnvironment(kind: string) {
+    return this.environment(kind, this.file.entry(kind).activeAccountId);
+  }
+
+  launchFor(kind: string, requestedId?: string) {
+    const entry = this.file.entry(kind);
+    const line = find(entry, requestedId ?? entry.activeAccountId);
+    if (line.id !== "default") this.prepare(kind, line.id);
+    return this.environment(kind, line.id, line.identityId);
   }
 }
 

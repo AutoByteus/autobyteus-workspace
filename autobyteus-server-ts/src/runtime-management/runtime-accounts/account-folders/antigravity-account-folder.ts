@@ -32,5 +32,4 @@ export const antigravity: RuntimeAccountFolder = {
     }
   },
   environment: folder => ({ HOME: folder, BASH_ENV: path.join(folder, ".bashrc") }),
-  command: folder => (folder ? "HOME=" + shellValue(folder) + " " : "") + "agy login",
 };

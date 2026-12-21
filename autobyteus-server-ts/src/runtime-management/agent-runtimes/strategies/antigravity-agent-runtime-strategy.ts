@@ -1,3 +1,4 @@
+import { identityOf } from "../../runtime-accounts/runtime-account-identity.js";
 import { RuntimeKind } from "../../runtime-kind-enum.js";
 import {
   antigravityCommand, listAntigravityModels, toAgyDiscoveryDiagnostic,
@@ -25,7 +26,7 @@ export const antigravityManifestUrl = (platform: NodeJS.Platform, arch: string):
 
 export const createAntigravityAgentRuntimeStrategy = (): AgentRuntimeStrategy => ({
   runtimeKind: RuntimeKind.ANTIGRAVITY_CLI,
-  // The user runs agy login from the command line (UD-008).
+  // Applications setup keeps its command-line hint.
   signInRoute: "commandLine",
   installInstructionsUrl: "https://antigravity.google/docs/getting-started?tab=cli",
   resolveExecutable: antigravityCommand,
@@ -40,10 +41,15 @@ export const createAntigravityAgentRuntimeStrategy = (): AgentRuntimeStrategy =>
     return { version, channel: null, newerChannel: null };
   },
   /** `agy models` through model discovery, which already classifies the signed-out answer. */
-  async readSignIn(_executable, _cwd, options): Promise<SignInReading> {
+  async readSignIn(executable, _cwd, options): Promise<SignInReading> {
     try {
-      await listAntigravityModels(options);
-      return { state: "signedIn" };
+      const [, who] = await Promise.all([
+        listAntigravityModels(options),
+        runRuntimeCommand(executable, ["login", "--status"], commandBound(options.deadline, USAGE_TIMEOUT_MS),
+          options.account.build(process.env)),
+      ]);
+      const email = who.exitCode === 0 ? /Signed in as (\S+)/.exec(who.stdout)?.[1] : undefined;
+      return { state: "signedIn", identity: identityOf("antigravity_cli", { email }) };
     } catch (error) {
       const diagnostic = toAgyDiscoveryDiagnostic(error);
       return diagnostic.code === "AGY_SIGN_IN_REQUIRED"
@@ -60,6 +66,7 @@ export const createAntigravityAgentRuntimeStrategy = (): AgentRuntimeStrategy =>
     if (result.exitCode !== 0) throw new Error("agy /usage failed.");
     return parseAntigravityUsageLimits(result.stdout);
   },
+  signInArgv: executable => [executable, "login"],
   signOutArgv: executable => [executable, "logout"],
   updateArgv: (executable) => [executable, "update"],
 });

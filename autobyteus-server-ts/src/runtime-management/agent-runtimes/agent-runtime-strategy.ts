@@ -45,6 +45,6 @@ export interface AgentRuntimeStrategy {
   /** The vendor's own update command (DEC-001). */
   updateArgv(executable: string): readonly string[];
   signOutArgv?(executable: string): readonly string[];
-  /** The vendor's own browser login; present only for the BROWSER route (Codex, Grok). */
+  /** The vendor's own login. The Applications route does not determine terminal support. */
   signInArgv?(executable: string): readonly string[];
 }

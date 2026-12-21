@@ -6,14 +6,13 @@ import { RuntimeAccounts } from "../../../../src/runtime-management/runtime-acco
 import { AgentRuntimeStatusService } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
 import { UserInstalls } from "../../../../src/runtime-management/agent-runtimes/user-installs.js";
 import { CODEX, settle, strategy } from "./agent-runtime-status-fixtures.js";
-import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 
 let home: string;
 let data: string;
 let source: string;
 let accounts: RuntimeAccounts;
-const folder = (kind: string, id: string) => path.join(data, "runtime-accounts", kind, id);
-const metadata = () => path.join(data, "runtime-accounts", "accounts.json");
+const folder = (kind: string, id: string) => path.join(data, "agent-runtime-accounts", kind, id);
+const metadata = () => path.join(data, "agent-runtime-accounts", "accounts.json");
 
 beforeEach(() => {
   home = fs.mkdtempSync(path.join(tmpdir(), "accounts-"));
@@ -29,23 +28,26 @@ afterEach(() => {
   fs.rmSync(home, { force: true, recursive: true });
 });
 
+function add(kind: string) {
+  const account = accounts.beginAdd(kind);
+  accounts.finishAdd(account, { email: "work@example.test" });
+  return account.accountId;
+}
+
 describe("RuntimeAccounts with disposable vendor homes", () => {
-  it("persists only named accounts and selection, preserving Default and refusing bad labels or removals", () => {
+  it("persists reported accounts and selection, preserving Default and refusing invalid removals", () => {
     const base = { HOME: home };
     expect(accounts.launchFor(CODEX).build(base)).toBe(base);
     expect(fs.existsSync(metadata())).toBe(false);
-    const id = accounts.add(CODEX, " Work ");
-    for (const name of ["", "  ", "DeFault", "work"]) expect(() => accounts.add(CODEX, name)).toThrow("ACCOUNT_LABEL_REFUSED");
-    expect(accounts.labelOf(CODEX, "default")).toBe("Default");
-    expect(accounts.isActive(CODEX, "default")).toBe(true);
+    const id = add(CODEX);
+    expect(accounts.isCurrent(CODEX, accounts.launchFor(CODEX))).toBe(true);
     accounts.use(CODEX, id);
-    accounts.rename(CODEX, id, "Personal");
     expect(() => accounts.remove(CODEX, id)).toThrow("ACCOUNT_IS_ACTIVE");
     expect(() => accounts.remove(CODEX, "default")).toThrow("ACCOUNT_IS_DEFAULT");
     expect(() => accounts.use(CODEX, "../missing")).toThrow("ACCOUNT_NOT_FOUND");
     expect(new RuntimeAccounts(data, home).launchFor(CODEX).accountId).toBe(id);
     expect(JSON.parse(fs.readFileSync(metadata(), "utf8"))).toEqual({ runtimes: {
-      [CODEX]: { activeAccountId: id, accounts: [{ id, label: "Personal" }] },
+      [CODEX]: { activeAccountId: id, accounts: [{ id: "default" }, { id, identityId: expect.any(String), identity: { email: "work@example.test" } }] },
     } });
     if (process.platform !== "win32") {
       expect(fs.statSync(metadata()).mode & 0o777).toBe(0o600);
@@ -53,7 +55,7 @@ describe("RuntimeAccounts with disposable vendor homes", () => {
     }
     fs.writeFileSync(metadata(), "bad JSON");
     expect(() => accounts.launchFor(CODEX)).toThrow("Repair accounts.json");
-    expect(() => accounts.add(CODEX, "Other")).toThrow("Repair accounts.json");
+    expect(() => accounts.beginAdd(CODEX)).toThrow("Repair accounts.json");
     expect(fs.readFileSync(metadata(), "utf8")).toBe("bad JSON");
   });
 
@@ -63,7 +65,7 @@ describe("RuntimeAccounts with disposable vendor homes", () => {
     ["grok_build", "GROK_AUTH_PATH", "XAI_API_KEY", []],
     ["antigravity_cli", "HOME", "GEMINI_API_KEY", ["conversations", "brain", "implicit", "conversation_summaries.db"]],
   ] as const)("isolates %s but shares first-use history through Remove", (kind, variable, inherited, entries) => {
-    const id = accounts.add(kind, "Work");
+    const id = add(kind);
     accounts.use(kind, id);
     const env = accounts.launchFor(kind).build({ [inherited]: "synthetic", [variable]: "old", LANG: "en" });
     expect(env[inherited]).toBeUndefined();
@@ -82,11 +84,11 @@ describe("RuntimeAccounts with disposable vendor homes", () => {
     accounts.remove(kind, id);
     expect(fs.existsSync(folder(kind, id))).toBe(false);
     expect(targets.every(file => fs.existsSync(file))).toBe(true);
-    expect(accounts.labelOf(kind, "default")).toBeNull();
+    expect(accounts.list(kind)).toHaveLength(1);
   });
 
   it("rechecks links at Use and launch, repairs empty directories only, leaves private settings alone", () => {
-    const id = accounts.add(CODEX, "Work");
+    const id = add(CODEX);
     const local = folder(CODEX, id);
     const entry = path.join(local, "sessions");
     fs.unlinkSync(entry);
@@ -101,6 +103,71 @@ describe("RuntimeAccounts with disposable vendor homes", () => {
     expect(() => accounts.launchFor(CODEX)).toThrow(expect.objectContaining({ code: "ACCOUNT_HISTORY_NOT_SHARED" }));
     expect(fs.readlinkSync(entry)).toBe(source);
   });
+});
+
+it("records only known fields, rotates after commit, ignores stale reports, and clears an unreported new identity", () => {
+  const first = accounts.launchFor(CODEX);
+  expect(first.identityId).toBeUndefined();
+  const identity = { email: "person@example.test", workspace: "Space", organization: "not Codex" };
+  const id = accounts.recordIdentity(first, identity).identityId;
+  expect(id).toBeTruthy();
+  expect(accounts.isCurrent(CODEX, first)).toBe(false);
+  const known = accounts.launchFor(CODEX);
+  expect(known.identityId).toBe(id);
+  expect(fs.readFileSync(metadata(), "utf8")).not.toContain("not Codex");
+  expect(accounts.recordIdentity(known).identityId).toBe(id);
+  expect(accounts.recordIdentity(first, { ...identity, email: identity.email.toUpperCase() }).identityId).toBe(id);
+  expect(accounts.recordIdentity(first, { ...identity, workspace: "Other" }).ignored).toBe(true);
+  accounts.signInEnded(CODEX, "default");
+  expect(accounts.isCurrent(CODEX, known)).toBe(false);
+  accounts.recordIdentity(accounts.activeEnvironment(CODEX));
+  expect(accounts.launchFor(CODEX).identityId).toBeUndefined();
+  expect(accounts.list(CODEX)[0]?.email).toBeNull();
+});
+
+it("does not invalidate a running process if the new identity cannot be saved", () => {
+  const before = accounts.launchFor(CODEX);
+  vi.spyOn(fs, "renameSync").mockImplementation(() => { throw new Error("read only"); });
+  expect(accounts.recordIdentity(before, { email: "missing@example.test" }).identityId).toBeUndefined();
+  expect(accounts.isCurrent(CODEX, before)).toBe(true);
+});
+
+it("matches a duplicate by workspace and email; cleans up only unlisted pending additions", () => {
+  const identity = { email: "one@example.test", workspace: "X" };
+  accounts.recordIdentity(accounts.activeEnvironment(CODEX), identity);
+  const other = accounts.beginAdd(CODEX);
+  const dupe = accounts.beginAdd(CODEX);
+  expect(accounts.list(CODEX)).toHaveLength(1);
+  accounts.finishAdd(other, { ...identity, workspace: "Y" });
+  expect(accounts.finishAdd(dupe, identity).duplicate).toBe("default");
+  fs.writeFileSync(folder(CODEX, other.accountId) + ".pending", "");
+  expect(accounts.leftoverAdds().map(a => a.accountId)).toEqual([dupe.accountId]);
+  accounts.discardAdd(dupe);
+  expect(accounts.leftoverAdds()).toEqual([]);
+  expect(fs.existsSync(folder(CODEX, other.accountId))).toBe(true);
+});
+
+it("preserves a broken selection on disk, refuses existing runs and confines other runtimes to their own account", () => {
+  const current = accounts.launchFor(CODEX);
+  add(CODEX);
+  fs.writeFileSync(metadata(), "{");
+  expect(accounts.accountsMode(CODEX)).toBe("UNREADABLE");
+  expect(() => accounts.isCurrent(CODEX, current)).toThrow("Repair accounts.json");
+  expect(accounts.accountsMode("grok_build")).toBe("OWN_ONLY");
+  expect(accounts.launchFor("grok_build").accountId).toBe("default");
+  expect(() => accounts.beginAdd("grok_build")).toThrow("Repair accounts.json");
+  expect(fs.readFileSync(metadata(), "utf8")).toBe("{");
+});
+
+it("drops malformed identity pairs without losing the selection or overwriting another runtime", () => {
+  const id = add(CODEX);
+  accounts.use(CODEX, id);
+  const saved = JSON.parse(fs.readFileSync(metadata(), "utf8"));
+  saved.runtimes[CODEX].accounts[1].identity.email = 4;
+  fs.writeFileSync(metadata(), JSON.stringify(saved));
+  expect(accounts.launchFor(CODEX)).toMatchObject({ accountId: id });
+  expect(accounts.launchFor(CODEX).identityId).toBeUndefined();
+  expect(new RuntimeAccounts(data, home, "linux").accountsMode("antigravity_cli")).toBe("OWN_ONLY");
 });
 
 async function page() {
@@ -121,7 +188,7 @@ async function page() {
 
 it("refuses private history before ending an idle run or starting sign-out; then removes safely", async () => {
   const { service, endIdleRunsOn, createProcess } = await page();
-  const id = await service.addAccount(CODEX, "Work");
+  const id = add(CODEX);
   const entry = path.join(folder(CODEX, id), "sessions");
   fs.unlinkSync(entry);
   fs.mkdirSync(entry);
@@ -150,7 +217,7 @@ it("follows a linked Default conversation store and ignores a dangling Default s
   fs.symlinkSync(shared, path.join(claude, "projects"), "dir");
   fs.symlinkSync(path.join(home, "missing"), path.join(claude, "skills"), "dir");
   const kind = "claude_agent_sdk";
-  const id = accounts.add(kind, "Work");
+  const id = add(kind);
   accounts.use(kind, id);
   expect(accounts.launchFor(kind).accountId).toBe(id);
   expect(fs.realpathSync(path.join(folder(kind, id), "projects"))).toBe(fs.realpathSync(shared));
@@ -158,14 +225,14 @@ it("follows a linked Default conversation store and ignores a dangling Default s
 });
 
 it("contains a corrupt file to account data, refuses changes and checks again after repair", async () => {
-  const id = accounts.add(CODEX, "Work");
+  const id = add(CODEX);
   const saved = fs.readFileSync(metadata(), "utf8");
   fs.writeFileSync(metadata(), "{");
   const { service, read } = await page();
   expect(service.list()[0]).toMatchObject({ runtimeKind: CODEX, installed: true, accounts: [] });
   expect(read).not.toHaveBeenCalled();
   expect(() => accounts.launchFor(CODEX)).toThrow();
-  await expect(service.addAccount(CODEX, "Other")).rejects.toThrow();
+  await expect(service.addAccount(CODEX)).rejects.toThrow();
   await expect(service.useAccount(CODEX, id)).rejects.toThrow();
   await expect(service.removeAccount(CODEX, id)).rejects.toThrow();
   expect(fs.readFileSync(metadata(), "utf8")).toBe("{");
@@ -178,16 +245,16 @@ it("contains a corrupt file to account data, refuses changes and checks again af
 });
 
 it("counts the previous account after Use and keeps a committed switch if the count fails", async () => {
-  const id = accounts.add(CODEX, "Work");
+  const id = add(CODEX);
   const { service, countWorkingRunsOn } = await page();
   countWorkingRunsOn.mockImplementationOnce(async () => {
-    expect(accounts.isActive(CODEX, id)).toBe(true);
+    expect(accounts.activeEnvironment(CODEX).accountId === id).toBe(true);
     return 2;
   });
   await expect(service.useAccount(CODEX, id)).resolves.toEqual({ workingOnPreviousAccount: 2 });
   expect(countWorkingRunsOn).toHaveBeenCalledExactlyOnceWith(CODEX, "default");
   countWorkingRunsOn.mockRejectedValueOnce(new Error("cannot count"));
   await expect(service.useAccount(CODEX, "default")).resolves.toEqual({ workingOnPreviousAccount: null });
-  expect(accounts.isActive(CODEX, "default")).toBe(true);
+  expect(accounts.activeEnvironment(CODEX).accountId === "default").toBe(true);
   await service.close();
 });

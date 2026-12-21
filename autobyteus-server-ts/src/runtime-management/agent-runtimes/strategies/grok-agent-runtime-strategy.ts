@@ -1,3 +1,4 @@
+import { identityOf } from "../../runtime-accounts/runtime-account-identity.js";
 import { RuntimeKind } from "../../runtime-kind-enum.js";
 import { grokBuildCommand, grokBuildLaunchProfile } from "../../grok/grok-build-launch-profile.js";
 import { runAcpExtensionRequest } from "../../acp/acp-discovery-handshake.js";
@@ -37,11 +38,19 @@ export const createGrokAgentRuntimeStrategy = (): AgentRuntimeStrategy => ({
   },
   /** `grok models` prints "You are not authenticated." (exit 0) when signed out. */
   async readSignIn(executable, _cwd, options): Promise<SignInReading> {
-    const result = await runRuntimeCommand(executable, ["models"], commandTimeout(options.deadline, NETWORK_COMMAND_TIMEOUT_MS), options.account.build(process.env));
+    const timeout = commandTimeout(options.deadline, NETWORK_COMMAND_TIMEOUT_MS);
+    const env = options.account.build(process.env);
+    const [result, who] = await Promise.all([
+      runRuntimeCommand(executable, ["models"], timeout, env),
+      runRuntimeCommand(executable, ["whoami"], timeout, env),
+    ]);
     if (`${result.stdout}\n${result.stderr}`.includes(SIGNED_OUT_ANSWER)) {
       return { state: "signedOut", detail: SIGNED_OUT_ANSWER };
     }
-    if (result.exitCode === 0) return { state: "signedIn" };
+    if (result.exitCode === 0) {
+      const email = who.exitCode === 0 ? /Logged in as (\S+)/.exec(who.stdout)?.[1] : undefined;
+      return { state: "signedIn", identity: identityOf("grok_build", { email }) };
+    }
     return { state: "unknown", detail: result.error?.message ?? `grok models exited with ${String(result.exitCode)}.` };
   },
   readUsageLimits: async (_executable, _cwd, { deadline, account }) => {

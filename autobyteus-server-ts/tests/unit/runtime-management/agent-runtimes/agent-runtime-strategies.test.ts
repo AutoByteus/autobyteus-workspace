@@ -35,7 +35,7 @@ if (args === '--version') {
   if (mode === 'broken') process.exitCode = 3;
   else out(process.env.FAKE_RUNTIME_VERSION_TEXT + '\\n');
 } else if (args === 'auth status --json') {
-  if (mode === 'json-in') out(JSON.stringify({ loggedIn: true, authMethod: 'claude.ai' }));
+  if (mode === 'json-in') out(JSON.stringify({ loggedIn: true, authMethod: 'claude.ai', email: 'claude@example.test', orgName: 'Lab' }));
   // Real Claude 2.1.302 signed out: the JSON on stdout and exit 1 (CR-001).
   else if (mode === 'json-out') { out(JSON.stringify({ loggedIn: false, authMethod: 'none' })); process.exitCode = 1; }
   else if (mode === 'json-no-field') out(JSON.stringify({ authMethod: 'none' }));
@@ -43,6 +43,7 @@ if (args === '--version') {
   else if (mode === 'text-in') out('Logged in using a subscription.\\n');
   else if (mode === 'text-other') out('Something else.\\n');
   else { process.stderr.write('auth status broke\\n'); process.exitCode = 1; }
+} else if (args === 'whoami') { out('Logged in as grok@example.test');
 } else if (args === 'models') {
   if (mode === 'grok-out') out('You are not authenticated.\\n');
   else if (mode === 'grok-in') out('grok-4.7\\tGrok 4.7\\n');
@@ -86,14 +87,16 @@ describe("the five strategies", () => {
     expect(strategies.map((strategy) => [strategy.runtimeKind, strategy.signInRoute, strategy.installInstructionsUrl, !!strategy.signInArgv]))
       .toEqual([
         [RuntimeKind.CODEX_APP_SERVER, "browser", "https://learn.chatgpt.com/docs/codex/cli", true],
-        [RuntimeKind.CLAUDE_AGENT_SDK, "commandLine", "https://code.claude.com/docs/en/setup", false],
-        [RuntimeKind.ANTIGRAVITY_CLI, "commandLine", "https://antigravity.google/docs/getting-started?tab=cli", false],
+        [RuntimeKind.CLAUDE_AGENT_SDK, "commandLine", "https://code.claude.com/docs/en/setup", true],
+        [RuntimeKind.ANTIGRAVITY_CLI, "commandLine", "https://antigravity.google/docs/getting-started?tab=cli", true],
         [RuntimeKind.GROK_BUILD, "browser", "https://docs.x.ai/build/overview", true],
         [RuntimeKind.DEEPSEEK_HARNESS, "apiKeySetting", "https://github.com/deepseek-ai/deepseek-harness", false],
       ]);
     expect(strategies.map((strategy) => strategy.updateArgv("x"))).toEqual([
       ["x", "update"], ["x", "update"], ["x", "update"], ["x", "update"], ["npm", "install", "-g", "@deepseek-ai/dsh@latest"],
     ]);
+    expect(strategies[1]!.signInArgv!("claude")).toEqual(["claude", "auth", "login"]);
+    expect(strategies[2]!.signInArgv!("agy")).toEqual(["agy", "login"]);
     expect(strategies[0]!.signInArgv!("codex")).toEqual(["codex", "login"]);
     expect(strategies[3]!.signInArgv!("grok")).toEqual(["grok", "login", "--oauth"]);
   });
@@ -129,6 +132,8 @@ describe("Codex sign-in (account/read, the rule application readiness has always
   };
 
   it.each([
+    [{ account: { email: "code@example.test", workspaceName: "Lab" } },
+      { state: "signedIn", identity: { email: "code@example.test", workspace: "Lab" } }],
     [{ account: { type: "chatgpt" }, requiresOpenaiAuth: true }, { state: "signedIn" }],
     [{ account: null, requiresOpenaiAuth: false }, { state: "notRequired" }],
     // Missing or non-boolean requiresOpenaiAuth with no account stays "no sign-in required", as before.
@@ -166,7 +171,7 @@ describe("Codex sign-in (account/read, the rule application readiness has always
 
 describe("Claude sign-in (claude auth status --json)", () => {
   it.each([
-    ["json-in", { state: "signedIn" }],
+    ["json-in", { state: "signedIn", identity: { email: "claude@example.test", organization: "Lab" } }],
     // Signed out exits 1 with the JSON; describeFailure gives the empty stderr after "unavailable: " (today's text).
     ["json-out", { state: "signedOut", detail: "" }],
     ["json-no-field", { state: "signedOut", detail: "" }],
@@ -202,7 +207,7 @@ describe("Claude sign-in (claude auth status --json)", () => {
 describe("Grok (grok models, grok update --check --json)", () => {
   it.each([
     ["grok-out", { state: "signedOut", detail: "You are not authenticated." }],
-    ["grok-in", { state: "signedIn" }],
+    ["grok-in", { state: "signedIn", identity: { email: "grok@example.test" } }],
     ["grok-fail", { state: "unknown", detail: "grok models exited with 2." }],
   ])("sign-in %s", async (mode, expected) => {
     useFake("GROK_BUILD_COMMAND", mode);
@@ -286,6 +291,7 @@ describe("Antigravity", () => {
     await writeFile(agy, `#!/usr/bin/env node
 const arg = process.argv[2];
 if (arg === '--help') process.stdout.write('--agent --new-project --add-dir --conversation --input-format --output-format --dangerously-skip-permissions\\n');
+else if (arg === 'login') process.stdout.write('Signed in as agy@example.test');
 else if (arg === 'models') {
   if (process.env.FAKE_RUNTIME_MODE === 'signed-out') { process.stderr.write('Error: Please sign in to view available models.\\n'); process.exitCode = 1; }
   else if (process.env.FAKE_RUNTIME_MODE === 'network') { process.stderr.write('Error: dial tcp: connection refused\\n'); process.exitCode = 1; }
@@ -302,7 +308,7 @@ else if (arg === 'models') {
     expect(strategy.resolveExecutable()).toBe(agy);
 
     vi.stubEnv("FAKE_RUNTIME_MODE", "signed-in");
-    await expect(strategy.readSignIn(agy, "/w", { account: defaultAccount })).resolves.toEqual({ state: "signedIn" });
+    await expect(strategy.readSignIn(agy, "/w", { account: defaultAccount })).resolves.toEqual({ state: "signedIn", identity: { email: "agy@example.test" } });
     vi.stubEnv("FAKE_RUNTIME_MODE", "signed-out");
     await expect(strategy.readSignIn(agy, "/w", { account: defaultAccount })).resolves.toMatchObject({ state: "signedOut" });
     vi.stubEnv("FAKE_RUNTIME_MODE", "network");

@@ -1,3 +1,4 @@
+import type { RuntimeIdentity } from "../runtime-accounts/runtime-account-identity.js";
 import { type RuntimeAccountEnvironment } from "../runtime-accounts/runtime-accounts.js";
 import type { ReadDeadline } from "../read-deadline.js";
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
@@ -10,7 +11,7 @@ import { relayedNodeSettings } from "../../credential-proxy/provider-relays/prov
  * in its reason text; it never reaches GraphQL or logs (REQ-008).
  */
 export type SignInReading =
-  | Readonly<{ state: "signedIn" }>
+  | Readonly<{ state: "signedIn"; identity?: RuntimeIdentity }>
   | Readonly<{ state: "signedOut"; detail: string }>
   /** Codex with no account and an OpenAI sign-in that is not required (custom provider, DEC-008). */
   | Readonly<{ state: "notRequired" }>

@@ -1,65 +1,123 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import type { AccountList } from "./runtime-account-types.js";
+import { unreadable, type AccountList } from "./runtime-account-types.js";
+import { identityOf } from "./runtime-account-identity.js";
 
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
-const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+const uuid = (value: unknown): value is string =>
+  typeof value === "string" && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value);
+const own = (): AccountList => ({ activeAccountId: "default", accounts: [{ id: "default" }] });
+const stat = (p: string) => fs.lstatSync(p, { throwIfNoEntry: false });
 
-function valid(value: unknown): value is AccountList {
-  if (!record(value) || !Array.isArray(value.accounts)) return false;
-  const ids = new Set(["default"]);
-  const labels = new Set(["default"]);
-  for (const a of value.accounts) {
-    if (!record(a) || typeof a.id !== "string" || !uuid.test(a.id) || ids.has(a.id)
-      || typeof a.label !== "string" || !a.label.trim() || labels.has(a.label.trim().toLowerCase())) return false;
+function decode(kind: string, raw: unknown): AccountList | null {
+  if (!record(raw) || !Array.isArray(raw.accounts)) return null;
+  const accounts: AccountList["accounts"] = [];
+  const ids = new Set<string>();
+  for (const a of raw.accounts) {
+    if (!record(a) || typeof a.id !== "string" || ids.has(a.id)
+      || (ids.size === 0 ? a.id !== "default" : !uuid(a.id))) return null;
     ids.add(a.id);
-    labels.add(a.label.trim().toLowerCase());
+    const identity = identityOf(kind, a.identity);
+    accounts.push(identity && uuid(a.identityId) ? { id: a.id, identity, identityId: a.identityId } : { id: a.id });
   }
-  return typeof value.activeAccountId === "string" && ids.has(value.activeAccountId);
+  return typeof raw.activeAccountId === "string" && ids.has(raw.activeAccountId)
+    ? { activeAccountId: raw.activeAccountId, accounts } : null;
 }
 
+/** All reads and read/modify/rename transactions are synchronous. No parser or filesystem error escapes. */
 export class RuntimeAccountsFile {
   private readonly file: string;
-  constructor(readonly root: string) { this.file = path.join(root, "accounts.json"); }
+  constructor(readonly root: string, private readonly kinds: string[]) { this.file = path.join(root, "accounts.json"); }
 
-  private read(): Record<string, unknown> {
+  private read(): Record<string, unknown> | null {
     try {
-      const root = fs.lstatSync(this.root, { throwIfNoEntry: false });
+      const root = stat(this.root);
       if (!root) return {};
-      if (!root.isDirectory()) throw new Error();
-      const entry = fs.lstatSync(this.file, { throwIfNoEntry: false });
+      if (!root.isDirectory()) return null;
+      const entry = stat(this.file);
       if (!entry) return {};
-      if (!entry.isFile() || entry.nlink !== 1) throw new Error();
+      if (!entry.isFile() || entry.nlink !== 1) return null;
       const content: unknown = JSON.parse(fs.readFileSync(this.file, "utf8"));
       if (record(content) && record(content.runtimes)) return content.runtimes;
-    } catch { /* Never log the contents or paths from a parser or filesystem error. */ }
-    console.warn("RUNTIME_ACCOUNTS_UNREADABLE");
-    throw new Error("Cannot read runtime accounts. Repair accounts.json before starting a sign-in runtime.");
+    } catch { /* Handled by the affected runtime, not a global failure. */ }
+    return null;
   }
 
-  /** No asynchronous boundary between reading a snapshot, applying the change and committing it. */
-  entry(kind: string, change?: (entry: AccountList) => void): AccountList {
-    const runtimes = this.read();
-    const entry = Object.hasOwn(runtimes, kind) ? runtimes[kind] : { activeAccountId: "default", accounts: [] };
-    if (!valid(entry)) {
-      console.warn("RUNTIME_ACCOUNTS_INVALID", kind);
-      throw new Error(`Invalid accounts for ${kind}. Repair accounts.json before starting this runtime.`);
+  private names(kind: string) {
+    const directory = path.join(this.root, kind);
+    for (const dir of [this.root, directory]) {
+      const entry = stat(dir);
+      if (!entry) return [];
+      if (!entry.isDirectory()) throw unreadable();
     }
-    if (change) {
-      change(entry);
-      if (entry.accounts.length) runtimes[kind] = entry;
-      else delete runtimes[kind];
-      const temp = this.file + "." + randomUUID();
-      try {
-        fs.writeFileSync(temp, JSON.stringify({ runtimes }), { flag: "wx", mode: 0o600 });
-        fs.renameSync(temp, this.file);
-      } catch {
-        fs.rmSync(temp, { force: true });
-        throw new Error("Could not save runtime accounts.");
-      }
+    return fs.readdirSync(directory);
+  }
+
+  private hasAdded(kind: string) {
+    try {
+      return this.names(kind).some(id => uuid(id) && !stat(path.join(this.root, kind, id + ".pending"))?.isFile());
+    } catch { return true; } // Cannot rule out another sign-in.
+  }
+
+  private snapshot(kind: string) {
+    const all = this.read();
+    const entry = all && (Object.hasOwn(all, kind) ? decode(kind, all[kind]) : own());
+    if (entry) return { entry, all };
+    console.warn("RUNTIME_ACCOUNTS_UNREADABLE", "accounts.json", kind);
+    if (this.hasAdded(kind)) throw unreadable();
+    // Never replace a broken file if it could contain the selection for another runtime.
+    return { entry: own(), all: all ?? (this.kinds.some(k => this.hasAdded(k)) ? null : {}) };
+  }
+
+  canSave(kind: string) {
+    if (!this.snapshot(kind).all) return false;
+    try {
+      let dir = this.root;
+      while (!stat(dir) && dir !== path.dirname(dir)) dir = path.dirname(dir);
+      if (!stat(dir)?.isDirectory()) return false;
+      fs.accessSync(dir, fs.constants.W_OK | fs.constants.X_OK);
+      const file = stat(this.file);
+      return !file || (file.isFile() && file.nlink === 1);
+    } catch { return false; }
+  }
+
+  entry(kind: string): AccountList { return this.snapshot(kind).entry; }
+
+  change(kind: string, apply: (entry: AccountList) => void) {
+    const { entry, all } = this.snapshot(kind);
+    if (!all) throw unreadable();
+    apply(entry);
+    all[kind] = entry;
+    const temp = this.file + "." + randomUUID();
+    try {
+      fs.mkdirSync(this.root, { recursive: true, mode: 0o700 });
+      const file = stat(this.file);
+      if (!stat(this.root)?.isDirectory() || (file && (!file.isFile() || file.nlink !== 1))) throw unreadable();
+      fs.writeFileSync(temp, JSON.stringify({ runtimes: all }), { flag: "wx", mode: 0o600 });
+      fs.renameSync(temp, this.file);
+    } catch {
+      try { fs.rmSync(temp, { force: true }); } catch { /* best effort */ }
+      throw unreadable();
     }
-    return entry;
+  }
+
+  pending(kind: string) {
+    const all = this.read();
+    if (!all) return [];
+    const entry = Object.hasOwn(all, kind) ? decode(kind, all[kind]) : own();
+    if (!entry) return [];
+    const result: string[] = [];
+    for (const name of this.names(kind)) {
+      if (!name.endsWith(".pending")) continue;
+      const id = name.slice(0, -8);
+      const marker = path.join(this.root, kind, name);
+      if (!uuid(id) || !stat(marker)?.isFile()) continue;
+      const dir = stat(path.join(this.root, kind, id));
+      if (!dir || entry.accounts.some(a => a.id === id)) fs.unlinkSync(marker);
+      else if (dir.isDirectory()) result.push(id);
+    }
+    return result;
   }
 }
