@@ -37,7 +37,11 @@ class ServerDockerCliLatestDefaultsTest(unittest.TestCase):
 
     def test_new_clis_use_official_latest_in_the_cache_busted_layer(self) -> None:
         layer = self.cli_install_layer()
-        self.assertIn('npm install -g --include=optional --ignore-scripts=false "@xai-official/grok@latest"', layer)
+        self.assertNotIn('@xai-official/grok', layer)
+        download = layer.index('curl -fsSL https://x.ai/cli/unified/install.sh -o "${cli_scratch}/grok-install.sh"')
+        check = layer.index('test "$(head -c 2 "${cli_scratch}/grok-install.sh")" = ' + "'#!'")
+        self.assertLess(download, check)
+        self.assertLess(check, layer.index('bash "${cli_scratch}/grok-install.sh"'))
         self.assertIn('curl -fsSL --compressed https://antigravity.google/cli/install.sh -o ', layer)
         self.assertIn('bash "${cli_scratch}/agy-install.sh" --dir "${cli_scratch}/agy-bin"', layer)
         self.assertNotIn("| bash", layer)
@@ -54,7 +58,9 @@ class ServerDockerCliLatestDefaultsTest(unittest.TestCase):
     def test_installers_use_disposable_state_and_publish_outside_home(self) -> None:
         layer = self.cli_install_layer()
         self.assertIn('cli_scratch="$(mktemp -d)"', layer)
-        self.assertIn('GROK_HOME="${cli_scratch}/grok" npm install', layer)
+        self.assertIn('HOME="${cli_scratch}/grok-home" GROK_HOME="${cli_scratch}/grok-home/.grok"', layer)
+        self.assertIn('TMPDIR="${cli_scratch}/grok-home/tmp"', layer)
+        self.assertIn('install -m 0755 "$(readlink -f "${cli_scratch}/grok-home/.grok/bin/agent-host")" /usr/local/bin/grok', layer)
         self.assertIn('HOME="${cli_scratch}/home" bash', layer)
         self.assertLess(layer.index('test -x "${cli_scratch}/agy-bin/agy"'), layer.index('install -m 0755'))
         self.assertLess(layer.index('agy_version='), layer.index('install -m 0755'))
@@ -68,7 +74,7 @@ class ServerDockerCliLatestDefaultsTest(unittest.TestCase):
         layer = self.cli_install_layer()
         self.assertLess(layer.index('rm -rf "$cli_scratch"'), layer.index('grok_native='))
         self.assertIn('readlink -f "$(command -v grok)"', layer)
-        self.assertIn('test "$grok_native" = "$(npm root -g)/@xai-official/grok/bin/grok-native"', layer)
+        self.assertIn('test "$grok_native" = /usr/local/bin/grok', layer)
         self.assertIn('test -x "$grok_native"', layer)
         self.assertIn('od -An -tx1 -N4 "$grok_native"', layer)
         self.assertIn("= '7f454c46'", layer)  # ELF magic, not the JS bootstrap.

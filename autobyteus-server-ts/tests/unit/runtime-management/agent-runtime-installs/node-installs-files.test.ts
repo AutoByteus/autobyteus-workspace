@@ -120,6 +120,14 @@ describe("the catalog and the private Node pin (C-5, C-6)", () => {
     expect(Object.keys(PRIVATE_NODE_PIN.sha256).sort()).toEqual(["linux-arm64", "linux-x64"]);
   });
 
+  it("keeps the image on the first Grok installer's URL", () => {
+    const { source } = installEntryOfCommand("grok");
+    if (source.kind !== "homeScript") throw new Error("Missing Grok installer");
+    const dockerfile = fs.readFileSync(new URL("../../../../docker/Dockerfile.monorepo", import.meta.url), "utf8");
+    expect(source.firstChannel).toBe("unified");
+    expect(dockerfile).toContain("curl -fsSL " + source.channels[source.firstChannel]!.installer);
+  });
+
   it("the image's Node for dsh has the same pin, and dsh's wrapper runs the catalog's entry", () => {
     const dockerfile = fs.readFileSync(new URL("../../../../docker/Dockerfile.monorepo", import.meta.url), "utf8");
     const afterSystemPart = dockerfile.split("# ---- end of the system part (system-level.json) ----")[1] ?? "";
