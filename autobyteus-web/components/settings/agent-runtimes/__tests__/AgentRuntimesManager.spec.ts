@@ -297,7 +297,7 @@ describe('AgentRuntimesManager', () => {
     expect(has('runtime-codex_app_server-accounts-unused')).toBe(false)
   })
 
-  it.each([2, 0, null])('explains the switch after Use with previous working count %s', async workingOnPreviousAccount => {
+  const useWork = async (workingOnPreviousAccount: number | null) => {
     set('codex_app_server', { auth: codexAuth, accounts: twoAccounts() })
     await mountPage()
     expect(get('runtime-codex_app_server-accounts').text()).toContain('Weekly')
@@ -308,10 +308,26 @@ describe('AgentRuntimesManager', () => {
     await get('account-use').trigger('click')
     await flushPromises()
     expect(mutations().at(-1)).toEqual({ name: 'UseAgentRuntimeAccount', variables: { runtimeKind: 'codex_app_server', accountId: 'work-id' } })
-    expect(get('account-switch-note').text()).toContain('Open conversations use it from their next message.')
-    expect(get('account-switch-note').text().includes('Agents that are working finish on “Default”.')).toBe(Boolean(workingOnPreviousAccount))
     expect(get('runtime-codex_app_server-signin').text()).toContain('Work')
     expect(has('account-remove')).toBe(false)
+    return get('account-switch-note').text()
+  }
+
+  it.each([2, 0, null])('explains the switch after Use with previous working count %s', async workingOnPreviousAccount => {
+    const note = 'New agents use “Work” now. Open conversations use it from their next message.'
+    expect(await useWork(workingOnPreviousAccount)).toBe(
+      workingOnPreviousAccount ? note + ' Agents that are working finish on “Default”.' : note,
+    )
+  })
+
+  it('joins the zh-CN switch note without a space before the working-agent sentence', async () => {
+    const prior = localizationRuntime.preferenceMode.value
+    try {
+      await localizationRuntime.setPreference('zh-CN')
+      expect(await useWork(2)).toBe('新智能体现在使用“Work”。已打开的对话从下一条消息起使用它。正在工作的智能体会在“默认”上完成。')
+    } finally {
+      await localizationRuntime.setPreference(prior)
+    }
   })
 
   it('refuses private history without leaving confirmation and returns focus on Cancel', async () => {

@@ -189,7 +189,7 @@ const use = async (account: RuntimeAccount) => {
     if (!code) {
       switchNote.value = t('settings.agentRuntimes.accounts.switched', { label: to })
       if (previous && workingOnPreviousAccount && workingOnPreviousAccount > 0) {
-        switchNote.value += ' ' + t('settings.agentRuntimes.accounts.switchedWorking', { label: labelOf(previous) })
+        switchNote.value += (locale.value.startsWith('zh') ? '' : ' ') + t('settings.agentRuntimes.accounts.switchedWorking', { label: labelOf(previous) })
       }
     }
     return code
