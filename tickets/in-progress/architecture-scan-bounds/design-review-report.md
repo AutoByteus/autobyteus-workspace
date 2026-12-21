@@ -1,0 +1,277 @@
+# Design Review Report
+
+## Review Round Meta
+
+- Upstream Requirements Doc: `tickets/in-progress/architecture-scan-bounds/requirements-doc.md` (SR-001, Approved)
+- Upstream Investigation Notes: `tickets/in-progress/architecture-scan-bounds/investigation-notes.md` (E1–E10)
+- Upstream Solution Revision Record: `tickets/in-progress/architecture-scan-bounds/solution-revision-record.md`
+- Reviewed Design Spec: `tickets/in-progress/architecture-scan-bounds/design-spec.md` (SR-002, records commit `52cd78a5ec`)
+- Supplemental Task Artifacts Reviewed:
+  - `solution-handoff.md`;
+  - `follow-ups.md` (FU-001, FU-002);
+  - `testing-md-proposal.md`, read for context only: it goes to the user through the Project Task Manager;
+  - `evidence/SD-00-trial.diff`, `SD-01-classify.tsv`, `SD-02-durations.md`, `SD-M6-trial-1s.log`, `SD-M7-base-1s.log`.
+- My evidence, added to `evidence/`:
+  - `AR-01-dead-declarations.diff`: the removal behind AR-001, on top of SD-00;
+  - `AR-02-files-read-per-case.txt`: the files each architecture case reads.
+- Relevant Solution Revision IDs: SR-001, SR-002
+- Architecture Review Revision Record: `tickets/in-progress/architecture-scan-bounds/architecture-review-revision-record.md`
+- Current Architecture Review Revision ID: `ARCH-REV-001`
+- Current Review Round: 1
+- Trigger: Architecture Design Complete. Task autobyteus-144 (standalone), Small/Low, reviewed under the standing user rule.
+- Prior Review Round Reviewed: N/A
+- Latest Authoritative Round: 1
+- Current-State Evidence Basis:
+  - base `origin/personal` `2e9eb4e7d2`;
+  - my own runs in a throwaway worktree (removed afterwards) on this container host (10 CPUs, load average about 2.6), one heavy job at a time. I applied SD-00 with `git apply`, then the helper text of design step 1;
+  - S = `autobyteus-server-ts`; APC = `agent-provider-composition-boundaries.test.ts`; AFB = `application-framework-boundaries.test.ts`.
+
+## Routing Classification Review
+
+- Task size: `Small`. 10 test files, 44 + / 35 − (SD-00).
+- Architectural risk: `Low`. Tests only: one new constant and no production change.
+- Independent Architecture Review required by the classification: `No` by size and risk, `Yes` by the standing rule. This is not a routing inconsistency.
+- Classification evidence or correction required: none. AR-001 adds about 386 deleted lines in two of the same files, which is still Small/Low.
+
+## Use Cases And Behavior Basis
+
+- Overall Basis Status: `Confirmed`
+
+### Current code (verified)
+
+**The timeout.**
+- `S/vitest.config.ts` sets no `testTimeout`, so vitest's default of 5 s applies (E2).
+- vitest 4.1.12's `withTimeout` (`@vitest/runner` `chunk-artifact.js:2261`) also fails a synchronous case that returns after its limit ("took too long in microtask", `:2288–2291`).
+- So a per-case bound applies to these synchronous scans, and raising it is the right lever.
+
+**The 27 whole-tree cases.** I checked the classification by running the cases, not by reading the code.
+- A probe setup file counted, per case, the files read, the folders walked and the child processes spawned (`evidence/AR-02-files-read-per-case.txt`).
+- Exactly the 27 cases the design lists walk a whole root: S `src`, S `tests`, the web app, the applications, or the repository through `tracked-imports`' Python check. They read 2,384 to 9,680 files each; the cases that filter early (APC :507, the three application-computers cases) still walk S `src` (536 folders).
+- Every other case walks a subfolder (at most 801 files: projects-boundaries' "apart" case over five `src` subfolders), builds a fixture under `/tmp`, reads named files, or spawns codegen.
+- So the design's set is complete, and it is drawn by the kind of work, not by duration, as UC-002 needs.
+
+**The existing bounds (E3).** On base, the 27 cases carry four local forms on 6 cases:
+- APC's `WHOLE_SOURCE_SCAN_TIMEOUT_MS` (3 cases);
+- AFB's bare `30_000` (:1736) and bare `15_000` (:2818);
+- tracked-imports' `REPOSITORY_SCAN_TIMEOUT_MS` (1 case).
+
+The other 21 have no bound. The design's Current-State Read says 23 and 4, and "three local forms" (AR-003).
+
+| UC ID | UC Status | Design Alignment | Trigger / Evidence | Spines Coherent | Review Status | Required Action |
+| --- | --- | --- | --- | --- | --- | --- |
+| UC-001 (a loaded full run does not time out on whole-tree work) | Flaky under load | Pass | Pass (E1, E5–E9; my 1 s runs) | Pass | Confirmed | None |
+| UC-002 (a new whole-tree case imports the one bound) | Changed | Pass | Pass (E3; the AC-001 grep on my build) | Pass | Confirmed | None |
+
+## Supplemental Artifact Coherence Verdict
+
+| Artifact | Purpose/Scope | Linked | Complete | Consistent | Status/Approval | Required Action |
+| --- | --- | --- | --- | --- | --- | --- |
+| `evidence/SD-00-trial.diff` | Pass | Pass | Pass | Pass. It applies cleanly, 10 files, 44 + / 35 − | Pass | None |
+| `evidence/SD-01-classify.tsv` | Pass | Pass (E4) | Fail. E4 says it records "which root it walks", but it has no root column. AFB :2305 and :2536 are marked `WALK`, yet they read named files or in-memory sources, and they are in neither of the design's lists | Pass for the 27 (my probe agrees) | Pass | AR-003 |
+| `evidence/SD-02-durations.md` | Pass | Pass | Pass | Pass. My durations are within its spread | Pass | None |
+| `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | None |
+| `testing-md-proposal.md` | Pass | Pass | Pass | Pass. Not applied (AC-005) | Pass | None |
+
+## Task Design Health Assessment Verdict
+
+| Assessment Area | Result | Evidence | Required Action |
+| --- | --- | --- | --- |
+| Assessment present | Pass | design-spec | None |
+| Root cause explicit | Pass | Growing synchronous work under the 5 s default, with four local workarounds (E1–E3) | None |
+| Decision explicit | Pass | One named bound now; a shared scan is a follow-up (E8, FU-001) | None |
+| Decision supported | Pass | E8: the first case still pays the full scan, so a bound is needed either way | None |
+
+## Data Contract Verdict
+
+`N/A`. No stored or exchanged data.
+
+## Persisted-Data Transition Verdict
+
+`N/A`.
+
+## Spine Inventory Verdict
+
+| Spine ID | Readable | Narrative | Facade vs Owner | Naming | One Owner Per Node | Off-Spine Off Main | Secondary Attached | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| UC-001: vitest runs a whole-tree case → `withTimeout(body, WHOLE_TREE_SCAN_TIMEOUT_MS)` → the synchronous scan returns → under 60 s it passes or fails on its assertions; over 60 s it fails as timed out | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
+| UC-002: a new whole-tree case → imports `WHOLE_TREE_SCAN_TIMEOUT_MS` from `tests/helpers/whole-tree-scan-timeout.ts` → passes it as the third argument of `it()` | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
+
+## Boundary Encapsulation Verdict
+
+`N/A`. No boundary changes: one exported number.
+
+## Existing Capability / Subsystem Reuse Verdict
+
+`Pass`.
+- `S/tests/helpers/` is the shared helper folder of the server's tests (536 test files import from it).
+- It already holds a file of named, load-dependent vitest limits: `os-latency-under-load.ts`, which TESTING.md cites.
+- On base no architecture test imports from `tests/helpers/`. The design says they do "the same way"; this is wording only, recorded in AR-003. The new edge is a test file importing a leaf, which is normal for tests.
+
+## Ownership Overlap Verdict
+
+| Item | Owners | Design's Verdict | Holds Against The Code? | Problem It Causes, If Any |
+| --- | --- | --- | --- | --- |
+| The bound of a synchronous whole-tree scan | `S/tests/helpers/whole-tree-scan-timeout.ts` (new); it replaces APC's and tracked-imports' local constants and AFB's two bare numbers | One owner | Pass. `git grep "TIMEOUT_MS\s*="` across S `tests` finds no other holder | None |
+| Near neighbour: `os-latency-under-load.ts` (OS file-event and server-start latency) | `S/tests/helpers/os-latency-under-load.ts:1–12` | Not named by the design | Pass. Separate owners: that file is for the operating system's latency ("Only the tests that wait for such latency use these"), while this is CPU work that grows with the repository. A change to the fseventsd measurements would touch only that file | None. Naming it in the overlap check would be clearer (Residual Risks) |
+
+## Dependency Graph Verdict
+
+`Pass`.
+- New edges: 9 files in `S/tests/architecture/others/` import `S/tests/helpers/whole-tree-scan-timeout.ts`.
+- The helper imports nothing, so no cycle is possible. No source import changes, and the module-cycle checker covers source only.
+- The relative path `../../helpers/whole-tree-scan-timeout.js` resolves; the typecheck shows it.
+
+## Interface Boundary Verdict
+
+`N/A`.
+
+## Subsystem / Capability-Area Allocation Verdict
+
+`Pass`. Test-only code stays under S `tests`.
+
+## Reusable Owned Structures Verdict
+
+`Pass`. One constant, defined once and used by 9 files (`git grep -lw` finds 10 files: the helper and the 9).
+
+## Shared Structure Tightness Verdict
+
+`Pass`. One number, with a doc comment that names the work it bounds and its measurements.
+
+## File Responsibility Mapping Verdict
+
+| File | Singular | Matches Owner | Re-tightened | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `S/tests/helpers/whole-tree-scan-timeout.ts` (new) | Pass | Pass | N/A | Pass | |
+| 9 architecture test files | Pass | Pass | N/A | Pass | APC and AFB keep dead declarations: scored under Removal (AR-001) |
+
+## Subsystem / Folder / File Placement Verdict
+
+`Pass`. See the Reuse verdict above.
+
+## Removal / Decommission Completeness Verdict
+
+`Fail` (AR-001, AR-002).
+
+- **What the design removes.** The two local constants with their comments, and the two bare numbers. AC-001 on my build shows exactly 27 `}, WHOLE_TREE_SCAN_TIMEOUT_MS);` lines and 9 imports. The only other bounds are `server-package-contents` `120_000`, `web-generated-graphql-current` `180_000` and the fixture case AFB :2285 `30_000`.
+- **The whole-file check of the 10 touched files** (`tsc --noUnusedLocals --noUnusedParameters`, then a fixed-point removal, plus an AST scan for write-only properties):
+  - **APC:** 22 declarations nothing calls, 268 lines.
+    - Round 1 (15 declarations): `AGENT_MANAGER_TESTS`, `AGENT_RUN_TESTS`, `ROOT_TEAM_RUN_TESTS`, `AGENT_RUN_SERVICE_TESTS`, `MIXED_MANAGER_TESTS`, `MIXED_BACKEND_FACTORY_TESTS`, `MIXED_HANDLE_TESTS`, `AGENT_TEAM_MANAGER_CONSTRUCTION_TESTS`, `AGENT_TEAM_MANAGER_INITIALIZATION_TESTS`, `requiredTeamBackendFactoryInitializer`, `agentTeamManagerOccurrences`, `validateSyntheticDeactivator`, `validateSyntheticFactoryOptions`, `validateSyntheticTeamManagerOptions`, `validateSyntheticAgentManagerOptions`.
+    - Then unused once those are gone (7): `AGENT_MANAGER_FIELDS`, `AGENT_TEAM_MANAGER_FIELDS`, `hasExplicitObjectProperties`, `requiredDeactivatorInitializer`, `requiredFactoryCallbackInitializer`, `isExplicitFactoryCallback`, `agentTeamManagerOccurrencesFromSource`.
+  - **AFB:** 8 declarations, 118 lines.
+    - Round 1 (4): `sr013NewOccurrences`, `sr013BuilderCalls`, `sr013OccurrencePaths`, `sr013RequiredObjectProperty`.
+    - Then (4): `Sr013AstOccurrence`, `sr013SourceFiles`, `sr013RelativePath`, `sr013UnwrapExpression`.
+  - The other 8 files are clean, and no file has a write-only property.
+  - The last callers went in `37d05c7f71` ("feat: add flat agent organizations", 2026-09-01), so these helpers have guarded nothing since then.
+  - `sr013RequiredObjectProperty` holds 3 `expect` calls. No case calls it, so removing it removes no assertion that runs.
+- **With the removal** (`evidence/AR-01-dead-declarations.diff`, 2 files, 386 −):
+  - build typecheck 0;
+  - test typecheck 840 errors in 272 files, down from 845 in 274. The 5 errors that go were all inside the dead code; the remaining set is otherwise identical;
+  - APC and AFB: 39 / 39 tests pass.
+- **A stale comment** (AR-002). AFB :1735 on base says "Scans the whole source tree: well under a second alone, but slower under full-suite load (baseline timing fix)". It is the reason for the bare `30_000` the design replaces. Its fact is wrong: 2.8 s alone in M2, 2.0 s in my run. The helper's doc comment now carries the reason. The design deletes the matching comments of the two constants, but keeps this one.
+
+## Legacy / Backward-Compatibility Verdict
+
+`Pass`. No alias and no re-export of the old names.
+
+## Change / Refactor Safety Verdict
+
+| Area | Realistic | Temporary Seams | Cleanup | Verdict |
+| --- | --- | --- | --- | --- |
+| Helper → `git apply` SD-00 → replace the helper text → typecheck → the 1 s run → full `test:unit` alone | Pass | Pass | Pass | Pass |
+
+## Example Adequacy Verdict
+
+`Pass`. Exact helper text and exact diff.
+
+## Design Walk Verdict
+
+`Pass` on behavior; the recorded base count is not reproducible (AR-003). My walk, one heavy job at a time:
+
+- **AC-001:** as under Removal: exactly the expected lines.
+- **AC-002:** `vitest run tests/architecture --testTimeout=1000 --maxWorkers=1`.
+  - **Change:** 85 / 86 pass, and the only failure is NAS-80.
+  - **Base**, two runs:
+    - first run: only NAS-80 failed, with no timeout;
+    - second run, with the JSON reporter: NAS-80 failed, and AFB :2573 timed out at 1,040 ms. The cases over 1 s were APC :569 (3,160 ms), web codegen (2,602 ms), APC :584 and :635, AFB :1736 and tracked-imports, all of which already have a bound on base.
+  - So the base count at 1 s depends on the run. The design's "times out 6" (M7) is one run's count, not a reproducible expectation. The check on the change, which AC-002 decides, is sound.
+- **AC-004:** build typecheck 0; the test typecheck has 845 errors in 274 files before and after, with an identical set.
+- **AC-003** (full `test:unit`, about 20 minutes): not rerun. The design's M5 shows only the 8 known failures. It is implementation's check.
+
+## Material Premise Validation
+
+No assumed scenario is involved. The loaded round is real (E1, three earlier tickets).
+
+## Unresolved Approved-Behavior Or Current-State Gaps
+
+None.
+
+## Review Decision
+
+`Fail` (round 1). Classification: `Design Impact`.
+
+## Findings
+
+### AR-001 · Medium · Design Impact · Removal And Legacy
+
+- **Problem.** Two of the touched files keep 30 declarations nothing calls: 22 in APC and 8 in AFB, 386 lines in all (listed under Removal). The design touches both files and says nothing about them.
+- **Basis.** The user's standing direction: unused code is redundant and is removed, and a touched file is checked as a whole file (applied in autobyteus-133, -139 and -146). This protects the Change Scope of UC-001 and UC-002: the two files this change edits.
+- **Evidence.** `evidence/AR-01-dead-declarations.diff`. With it, typecheck 0 / 840 in 272 (5 baseline errors go with the dead code), and APC and AFB 39 / 39 pass.
+- **Required action:**
+  - The design removes these 30 declarations, with their leading comments, and lists them. The diff is a starting point and was made with a fixed-point script, so the blank lines around it need tidying.
+  - REQ-004 and AC-004 allow the removal of uncalled declarations: no assertion that runs changes, since the 3 `expect` calls in `sr013RequiredObjectProperty` are never called.
+  - The AC-004 baseline becomes 840 in 272.
+  - This needs no new product behavior; the Solution Designer approves it within the standing direction.
+
+### AR-002 · Low · Design Impact (wording) · Removal And Legacy
+
+- **Problem.** The comment at AFB :1735 (base) explains the bare `30_000` the design replaces, and states a wrong fact ("well under a second alone"; it is 2–2.8 s).
+- **Required action.** Remove it, as the comments of the two constants are removed.
+
+### AR-003 · Low · recording · Use Cases And Behavior Basis, Design Walk
+
+- **Current-State Read.** Say that 21 cases have no bound and 6 carry four local forms. E3 already says four.
+- **SD-01.** It has no root column, although E4 says it records the root. It marks AFB :2305 and :2536 `WALK`, but they read named files or in-memory sources, and they are in neither of the design's lists. Add the roots, or cite `AR-02-files-read-per-case.txt`.
+- **The reuse claim.** "imported by architecture tests the same way" does not hold: no architecture test imports `tests/helpers/` on base.
+- **AC-002.** It states the base result ("times out 6 cases") as a fact. My two base runs gave 0 and 1. Record it as one run's count, or drop it from the check.
+
+## Review Scorecard
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 9.5 | AR-003 |
+| 2 | Data Contract And Persisted Data | N/A | — |
+| 3 | Data-Flow Spines | 10 | — |
+| 4 | Boundary Encapsulation | N/A | — |
+| 5 | Ownership Overlap And Reuse | 10 | — |
+| 6 | Dependency Graph | 10 | — |
+| 7 | Interface Boundaries | N/A | — |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — |
+| 10 | Removal And Legacy | 8 | AR-001 (Medium), AR-002 |
+| 11 | Design Walk | 9.5 | AR-003 |
+
+Overall: **9.63 / 10** (8 applicable categories); lowest 8 (Removal And Legacy). Below the 9.5 bar, so the review fails.
+
+## Classification
+
+`Design Impact` (AR-001). AR-002 and AR-003 are to be fixed in the same revision.
+
+## Recommended Recipient
+
+`/solution_designer`.
+
+## Residual Risks
+
+- **A real hang now fails after 60 s, not 5 s.** This is accepted in the design and does not slow a passing run.
+- **One host.** The 60 s margin (more than 3 times the worst 18 s) holds unless a machine is much slower.
+- **Suggestion:** name `os-latency-under-load.ts` in the overlap check as the near neighbour, and say why it is a separate owner.
+- **Base failures, recorded only:** NAS-80, plus the seven migration-order tests in the full run (Mac autobyteus-827).
+
+## Latest Authoritative Result
+
+- Review Decision: `Fail`
+- Material-Premise Gate: `Pass`
+- Score: 9.63 / 10 (8 applicable categories); lowest 8 (Removal And Legacy, AR-001)
+- Notes:
+  - The bound itself is sound. My probe confirms the 27 cases, AC-001 and AC-002 hold on the change, and the typecheck is at its baseline.
+  - The fail is the whole-file check: APC and AFB keep 30 uncalled declarations (386 lines), which the design should remove.
