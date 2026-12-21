@@ -55,6 +55,12 @@ if (!stateDir) {
   process.stderr.write("FAKE_RUNTIME_STATE_DIR is not set\n");
   process.exit(70);
 }
+// A second login is selected only by the actual vendor variable the node (or displayed
+// login command) provided. Keep all synthetic state outside the account folder.
+const location = { codex: process.env.CODEX_HOME, claude: process.env.CLAUDE_CONFIG_DIR,
+  grok: process.env.GROK_AUTH_PATH, agy: process.env.HOME }[name];
+const addedId = location?.match(/\/runtime-accounts\/[^/]+\/([0-9a-f-]{36})(?:\/auth\.json)?$/)?.[1];
+const accountFile = addedId ? `${name}-account-${addedId}` : `${name}-account`;
 const state = (file, fallback) => {
   try { return fs.readFileSync(path.join(stateDir, file), "utf8").trim() || fallback; } catch { return fallback; }
 };
@@ -90,7 +96,7 @@ const codexAppServer = () => {
         result = { userAgent: `autobyteus/${version()} (fake)`, codexHome: path.join(stateDir, "codex-home"), platformFamily: "unix", platformOs: "macos" };
         break;
       case "account/read": {
-        const account = state("codex-account", "signedOut");
+        const account = state(accountFile, "signedOut");
         if (account === "error") { send({ id: message.id, error: { code: -32603, message: "account service unavailable" } }); return; }
         result = account === "signedIn"
           ? { account: { type: "chatgpt", email: secret("FAKE-SECRET-codex-user@example.invalid"), planType: "plus" }, requiresOpenaiAuth: true, workspaceRouting: null }
@@ -176,6 +182,14 @@ const grokAcpAgent = () => {
 };
 
 const main = async () => {
+  if ((name === "claude" && joined === "auth login") || (name === "agy" && joined === "login")) {
+    write(accountFile, "signedIn");
+    return;
+  }
+  if (joined === (name === "claude" ? "auth logout" : "logout")) {
+    write(accountFile, "signedOut");
+    return out(secret("FAKE-SECRET-logout"));
+  }
   if (name === "grok" && joined === "--version" && state("grok-version-mode", "") === "hang") return hang("version");
   if (joined === "--version") {
     if (name === "codex") return out(`codex-cli ${version()}\n`);
@@ -190,7 +204,7 @@ const main = async () => {
       out("Starting local login server on http://localhost:1455.\nIf your browser did not open, navigate to this URL to authenticate:\n\n");
       out(`${secret("https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_FAKE&code_challenge=FAKE-SECRET-codex-challenge&state=FAKE-SECRET-codex-state")}\n`);
       await waitFor("codex-login");
-      write("codex-account", "signedIn");
+      write(accountFile, "signedIn");
       return out("Successfully logged in\n");
     }
     if (joined === "update") {
@@ -225,7 +239,7 @@ const main = async () => {
     }
     if (joined === "auth status --json") {
       if (state("claude-auth", "") === "hang") return hang("auth");
-      if (state("claude-account", "signedOut") === "signedIn") {
+      if (state(accountFile, "signedOut") === "signedIn") {
         out(`${JSON.stringify({ loggedIn: true, authMethod: "claude.ai", apiProvider: "firstParty", email: secret("FAKE-SECRET-claude-user@example.invalid"), orgId: secret("FAKE-SECRET-claude-org"), subscriptionType: "max" }, null, 2)}\n`);
         return;
       }
@@ -248,7 +262,7 @@ const main = async () => {
       const mode = state("agy-models-mode", "");
       if (mode === "hang") return hang("models");
       if (mode === "fail") { err("Error: model service unavailable\n"); process.exitCode = 1; return; }
-      if (state("agy-account", "signedOut") === "signedIn") return out(`${state("agy-models", "gemini-3.8-flash-low\tGemini test").replace(/\\t/g, "\t").replace(/\\n/g, "\n")}\n`);
+      if (state(accountFile, "signedOut") === "signedIn") return out(`${state("agy-models", "gemini-3.8-flash-low\tGemini test").replace(/\\t/g, "\t").replace(/\\n/g, "\n")}\n`);
       // agy 1.4.3 signed out (empty HOME).
       err("Fetching available models...\nError: Please sign in to view available models. Launch the CLI without arguments to sign in.\n");
       process.exitCode = 1;
@@ -277,7 +291,7 @@ const main = async () => {
     if (args[0] === "agent" && args.at(-1) === "stdio") return grokAcpAgent();
     if (joined === "models") {
       // grok 1.0.62 in an empty HOME prints this with exit 0.
-      if (state("grok-account", "signedOut") === "signedOut") return out("You are not authenticated.\n\nDefault model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n");
+      if (state(accountFile, "signedOut") === "signedOut") return out("You are not authenticated.\n\nDefault model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n");
       return out("Default model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n");
     }
     if (joined === "update") {
@@ -309,7 +323,7 @@ const main = async () => {
       process.on("SIGTERM", () => { fs.appendFileSync(path.join(stateDir, "grok-login-signals.log"), "SIGTERM ignored\n"); });
       out(`Opening your browser to sign in…\n${secret("https://accounts.x.ai/oauth2/auth?client_id=grok-cli&code_challenge=FAKE-SECRET-grok-challenge")}\n`);
       await waitFor("grok-login");
-      write("grok-account", "signedIn");
+      write(accountFile, "signedIn");
       return out("Signed in.\n");
     }
   }
