@@ -1,5 +1,5 @@
 import type { RuntimeAccounts } from "../runtime-accounts/runtime-accounts.js";
-import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
+import type { AgentRuntimeStrategy, RuntimeClientHold } from "./agent-runtime-strategy.js";
 import type { AgentRuntimeSignInReader } from "./agent-runtime-sign-in-reader.js";
 import type { AgentRuntimeAccountEntry, AgentRuntimeAccountState } from "./agent-runtime-types.js";
 import { createReadDeadline } from "../read-deadline.js";
@@ -59,11 +59,12 @@ export class RuntimeAccountReadings {
     const pending: Reading = { ...this.readings.get(id) ?? { state: "checking", usage: noUsage } };
     this.readings.set(id, pending);
     const kind = this.strategy.runtimeKind;
-    const account = this.accounts.environmentOf(kind, id);
-    const hold = this.local ? this.strategy.holdClient?.(this.home, account) : null;
+    let hold: RuntimeClientHold | null | undefined;
     let reading: Reading = { state: "unknown", usage: unknownUsage };
     try {
-      const result = await this.signIn(id);
+      const account = this.accounts.environmentOf(kind, id);
+      if (this.local) hold = this.strategy.holdClient?.(this.home, account);
+      const result = await this.reader.read(kind, { cwd: this.home, account });
       const state = result.state === "notRequired" ? "notApplicable" : result.state;
       reading = { state, usage: noUsage };
       if (state === "signedIn" && this.local) {

@@ -192,7 +192,9 @@ export class AvailableAgentRuntimesService {
     if (!strategy) return null;
     const target = this.readTarget(strategy.runtimeKind, options?.accountId);
     if (!target) return null;
-    const key = `${kind}:${target.accountId ?? "unscoped"}`;
+    // A turn may still be under classification when the user selects its account again.
+    const scope = options?.accountId != null ? "failure" : "active";
+    const key = `${scope}:${kind}:${target.accountId ?? "unscoped"}`;
     const pending = this.runtimeReads.get(key);
     if (pending) return pending;
     const releases: Promise<void>[] = [];

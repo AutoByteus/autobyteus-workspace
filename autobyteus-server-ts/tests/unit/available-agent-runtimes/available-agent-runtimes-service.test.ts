@@ -560,3 +560,21 @@ it("keeps inactive limits separate from the active report, and skips removed acc
     expect(read).not.toHaveBeenCalled();
   } finally { active.mockRestore(); }
 });
+
+it("does not feed a late inactive read into routing when the user switches back during it", async () => {
+  const accounts = getRuntimeAccounts();
+  const kind = RuntimeKind.ANTIGRAVITY_CLI;
+  const active = vi.spyOn(accounts, "activeEnvironment")
+    .mockReturnValueOnce({ runtimeKind: kind, accountId: "work", build: env => env })
+    .mockReturnValue(accounts.environmentOf(kind, "default"));
+  const read = vi.fn(async () => ({ state: "not_reported" as const }));
+  const s = service({ strategies: [strategy(kind, { readUsageLimits: read })] });
+  try {
+    const late = s.readRuntime(kind, { accountId: "default" });
+    const routing = s.readRuntime(kind);
+    const [failure, selection] = await Promise.all([late, routing]);
+    expect(failure?.accountId).toBe("default");
+    expect(selection?.accountId).toBe("default");
+    expect(read).toHaveBeenCalledTimes(2);
+  } finally { active.mockRestore(); }
+});
