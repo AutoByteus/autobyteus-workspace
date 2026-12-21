@@ -1,4 +1,4 @@
-# Handoff: Architecture Design Complete (SR-004)
+# Handoff: Architecture Design Complete (SR-006)
 
 - Package: `grok-node-managed-channels-884`, Task autobyteus-884. Requested by the Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`, for the user.
 - Classification: `Architecture Design Complete`, task_size `Medium`, architectural_risk `High` (Docker image, system level, copies in existing data volumes).
@@ -10,7 +10,7 @@
 
 1. **What changed since SR-001.** The user wants one Switch rule for every install: what is installed decides, not who installed it. So a node names its channel and offers the Switch like a Mac, and updates never change the channel. New images still have the latest Grok, so they normally show no Switch. His words are in [investigation-notes.md](investigation-notes.md#initial-request-and-clarifications), number 6. This also meets the Task's text again.
 2. The image's system level goes from 3 to 4 (DEC-004), so existing containers get the new server and Grok 2.x only after they are recreated. The user was told.
-3. Copies that nodes installed from npm must stay usable (`earlierEntry`).
+3. SR-006, the user's decision DEC-012: no code for Grok copies that an older AutoByteus installed from npm. `earlierEntry` and its fallback are removed. The Switch and Grok 1.x support on nodes stay as built.
 4. FU-008 and FU-003 of #882 are part of this ticket (UC-006, UC-007).
 5. SR-003 answers ARCH-REV-002: the node's `state.json` gets the optional field `seenImage`, so a restart never changes the version (AR-004); only `[unified]` in `grok --version` counts as a channel name (AR-005); `user-installs.ts` is in the mapping (AR-006).
 6. The findings of ARCH-REV-001 (AR-001 to AR-003) and the reviewer's question about recreated containers are answered in the SR-002 entry of the [solution revision record](solution-revision-record.md).
@@ -39,4 +39,4 @@
 
 ## Next Action
 
-Implementation, then the usual route. SR-004 adds the beta release and changes no code.
+Architecture review of SR-006, then implementation of the removal and the usual route.

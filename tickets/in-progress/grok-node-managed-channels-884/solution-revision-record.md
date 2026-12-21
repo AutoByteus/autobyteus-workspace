@@ -9,6 +9,7 @@
 | SR-003 | Design, with one data field | ARCH-REV-002 | AR-004, AR-005, AR-006 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-004; REQ-003; AC-002, AC-005; DEC-009 | Architecture review: Pass (ARCH-REV-003) |
 | SR-004 | Requirements | The user asks for a beta | N/A | Approved, design reviewed | Approved, design unchanged | UC-010; REQ-011; AC-014, AC-015; DEC-010 | Implementation continues |
 | SR-005 | Evidence decision | API-REV-002 | N/A | Approved | Approved, unchanged | AC-008; DEC-011 | Validation continues when the load allows |
+| SR-006 | Mixed | The user, first through `/code_reviewer` | N/A | Approved, implemented (CRR-003 Pass) | Approved, design Ready | UC-003, UC-004, UC-009; REQ-006, REQ-011; AC-005, AC-006, AC-015; DEC-002, DEC-012 | Ready for review |
 
 ## Revision Entries
 
@@ -70,3 +71,15 @@
 - Evidence: one-minute load 24.79 to 37.93 at 05:19 to 05:21 UTC (API/E2E), 48 at 06:21 on this Mac's clock (Solution Designer); limit 20 in `TESTING.md`. The busiest processes were Docker's virtual machine, with work inside the user's container `autobyteus-server-0`, and macOS indexing. No heavy run of this ticket was going.
 - Requirements, design and approvals: unchanged.
 - Next action: API/E2E runs its other checks, then the real ones when the load allows.
+
+### SR-006 — No code for the old npm copies
+
+- Phase and classification: requirement change by the user, number 8 in `investigation-notes.md`; the design follows.
+- Intended behavior changed: Grok copies that an older AutoByteus installed from npm are not kept usable. The new image's Grok runs from the first start, and going back to the old 1.x is not possible.
+- Not changed, by the user's words: Grok 1.x support and the shared Switch rule on nodes. The Solution Designer had first proposed to remove those too; the user declined.
+- Approval: DEC-012 by the user.
+- Design: `earlierEntry`, its fallback `programOf` and the old-layout fixtures go. `copyExists` and `runArgv` use `entry` alone, as before this ticket. The persisted-data decision is `Discard` for these copies, through the existing rule for a missing copy. `seenImage`, the status re-check, both channels and the Switch stay.
+- Also to change: `docs/modules/agent_runtimes.md` (the sentence on existing 1.x store copies), release notes (the old Grok 1.x is gone after recreating).
+- Task size and risk: unchanged, Medium and High; the delta itself is a removal.
+- DEC-011 stays: the real checks on a rebuilt image, with AC-006 in its new form.
+- Next action: architecture review of the delta.

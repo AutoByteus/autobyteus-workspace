@@ -28,6 +28,8 @@ So: the image has the latest Grok, and one rule decides the row and the Switch e
 
 7. After the design review: "Oh, by the way, there should be a beta release. Write this in the requirement." (SR-004)
 
+8. On old copies from npm, first to the Code Reviewer: "We don't try to create a compatible, because that was not compatible. [...] I'll keep our code clean". Then here: "It's not about removing the 1.x support from Docker nodes. [...] It's just the user needs to install the newest Docker anyways"; "the source code just doesn't try to be compatible with how the incorrect grug were installed in the Docker"; "the source code is creating in a way which assumes that the Docker is already used the correct installation [...] We don't write any really dirty code to assume that the user used the NPM to install." (SR-006)
+
 The user was told in this conversation that existing containers, such as 8001, need to be recreated once with the new Docker image before they have Grok 2.x.
 
 The Project Task Manager also asked whether the image's npm install of Grok can use Grok's own updater afterwards, and which program the managed launcher then runs. Answered under Runtime Findings, rows 1 to 4.
@@ -69,6 +71,7 @@ All in throwaway containers of `autobyteus/autobyteus-server:beta` (linux-arm64)
 
 | 18 | What Grok 1.x prints after `--version` with its cache `~/.grok/version.json` | No cache: no tag. Cache newer or equal: `[stable]`. Cache older than the program: `[alpha]`, also for a stable build and after an agent start. 2.0.25 prints `[unified]` in every case. `grok update --check --json` writes the cache; servers from v1.5.8-beta.2 until v1.5.17-beta.5 ran it on nodes | Reproduced by the architecture reviewer. It corrects row 14, which had empty homes | `evidence/arch-rev-002-checks.txt`, section 1 |
 | 19 | Restart after going back twice, image 2.0.25 | Today's rule takes 2.0.25 again. With `seenImage` 1.x stays, and a later image 2.0.27 is still taken; a state file without the field works | Reproduced with the real class: the fault by the reviewer, the rule in a scratch clone by me | `evidence/arch-rev-002-checks.txt`, section 2; `evidence/seen-image-prototype.txt` |
+| 20 | A volume of an older AutoByteus (npm copies 1.0.116 active, 1.0.112 previous, with and without a skipped version), image 2.0.25, `earlierEntry` and `programOf` removed | The launcher runs 2.0.25 right after `open`, and also after `reconcile` | Real `AgentRuntimeNodeInstalls` with fake programs in a scratch clone, 2 of 2 passed, 2026-12-21; the test was thrown away on purpose (DEC-012) | This row |
 
 The live node (read only, 2026-12-20): 8001 runs the store copy 1.0.116 with 1.0.112 as the previous version; both came from npm.
 
@@ -82,7 +85,7 @@ The live node (read only, 2026-12-20): 8001 runs the store copy 1.0.116 with 1.0
 ## Persisted Data And State Facts
 
 - `<data>/agent-runtimes/state.json`: per command `active`, `previous`, `skipped`. It holds one skipped version and does not say which image was looked at (row 19), so it needs one optional field.
-- Existing Grok store copies hold their program at `node_modules/@xai-official/grok/bin/grok-native`. `copyExists` and `runArgv` look for the catalog's one `entry`; if that entry changes, a kept 1.x copy looks missing and is removed at the next start.
+- Existing Grok store copies hold their program at `node_modules/@xai-official/grok/bin/grok-native`. `copyExists` and `runArgv` look for the catalog's one `entry`; if that entry changes, a kept 1.x copy looks missing and is removed at the next start. The user accepts that (DEC-012).
 - An older server that finds a new-style copy treats it as missing and returns to the previous or the image copy (`open`, `reconcileCommand`).
 - `docker/system-level.json` (level 3) covers the Dockerfile part that installs Grok. Any change there needs level 4 (`check-system-level.mjs`), and a node refuses a server package that needs a higher level than its image provides (`docker/starter/system-facts.mjs:19`). So existing containers get the new server, and Grok 2.x, only after they are recreated with the new image; a level 4 package on `:beta` is refused with `NEEDS_NEW_IMAGE` (`evidence/arch-rev-001-checks.txt`). Therefore 1.x is in use under the new server only after "Use previous version". Levels 2 and 3 were raised the same way.
 
