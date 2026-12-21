@@ -1,6 +1,6 @@
 # Implementation Handoff: Key Vault (autobyteus-779, part 2)
 
-**IR-006 · Ready for independent source review, Large / High.** Source `31c37f4ffa`. SR-036 closes the saved MCP server's gateway instance; both save paths passed local next-use checks. **Not release-ready:** one stale E2E import in the server type gate (IMP-37). API-03f remains failed until independently rerun. Release held.
+**IR-007 · DR-001 Local Fix ready for independent source review, Large / High.** Requested merge `08ec816f3a`, source through `5a3af08238`, integrated checks at `091fc694a7` on personal `6aebb86d93`. Build, type, repository and selected overlap checks pass. No delivery sign-off or release.
 
 ## Upstream Artifact Package
 
@@ -9,7 +9,8 @@
 - Product Design revision 20 (`915ede80`, accepted files integrated at `44d4652f`): `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/vault-settings-779/{ui-ux-spec.md,ui-copy.md}`.
 - Rework: [code review](code-review-report.md) and [code review history](code-review-revision-record.md), CRR-001 Fail (`f362e96c8e`), CR-001–004. [Implementation revisions](implementation-revision-record.md), IR-002 passed CRR-002 (`ff5de9e28c`, 9.95, CR-004 Low retained). [API/E2E](api-e2e-execution-coverage-report.md) and [record](api-e2e-revision-record.md): API-REV-001 Fail, API-F01, API-04g/h. CRR-003 (`a9d72ae6f6`) classified CR-005 as Design Impact. IMP-24 returned IR-003 to design. IR-004 after SR-035 (6a38f536dd, d283521631); ARCH-REV-007 Pass 9.95, AR-014 Low (route 5318b8f813). DR: N/A.
 - IR-005: CRR-004 Pass 10/10 (`c4731c8965`, CR-004/005 resolved); API-REV-002 (`492b7a0797`) resolved API-F01 but failed on API-F02 (API-08h–08h4, Grok 2.0.25). CRR-005 (`e19eb426a0`) CR-006 → PRE-001, satisfied upstream by autobyteus-882. Solution Designer requested the base refresh (`bea9be9978`). Approved behavior and design unchanged. No new SR, ARCH-REV or DR.
-- Current IR-006: CRR-006 Pass 10/10 (`3a2186ba07`). API-REV-003 (`c3927930b0`) resolved API-F02 but failed on API-F03 (API-03f/g, `dd3105ac9e`). CRR-007 (`08d5fda4ca`) CR-007 Design Impact → SR-036 (`73b7a9d293`), ARCH-REV-008 Pass 9.9, AR-014/015 Low; C12 clarification `d6089a39b2`. Approved behavior unchanged. DR: N/A.
+- IR-006: CRR-006 Pass 10/10 (`3a2186ba07`). API-REV-003 (`c3927930b0`) resolved API-F02 but failed on API-F03 (API-03f/g, `dd3105ac9e`). CRR-007 (`08d5fda4ca`) CR-007 Design Impact → SR-036 (`73b7a9d293`), ARCH-REV-008 Pass 9.9, AR-014/015 Low; C12 clarification `d6089a39b2`. Approved behavior unchanged. DR: N/A.
+- Current IR-007: [Delivery report](release-deployment-report.md) and [DR-001](delivery-revision-record.md), Local Fix at initial integration. CRR-008 Pass 10/10 (`17e68a5119`, CR-007 resolved). API-REV-004 verified MCP next use, API-REV-005/006 Pass for beta scope (96%). [Test review](api-e2e-test-review-report.md): CRR-009 TR-001–004 corrected by `4f47aebf99`; CRR-010 Pass `270bf036a7` before integration. No new SR or ARCH-REV (SR-036 / ARCH-REV-008). No requirement change.
 
 ## Current Implementation Summary
 
@@ -18,6 +19,19 @@ Keys replaces three provider write paths with one labelled keyring owner and sel
 IR-002 corrects C8 physical path comparison and the Vertex AI Search guidance. It also brings launch/relay fixtures and the catalog up to date; see IR-002 in the revision record. No change of intended behavior, boundary, persistence decision or routing; no new rendered surface. IMP-04/08 remain applicable.
 
 IR-003 implements the reviewed C11 split for UC-003/008/009, REQ-003/017, AC-002/006. `AgentTurnFailures` logs the original text through provider-secret redaction; the failed turn, its record, diagnostic and terminal errors, and native error answer get the owner text. The application sees only provider and owner action from `ts/secrets/key-problem.ts`. Strict ERROR contracts, projection and parser pass the optional problem; no new SDK fields or migration. The single-agent observer pairs a native error answer with its own turn end; the team listener still treats diagnostics as failures. No change to the status policy. CR-004's repeated “like” removed.
+
+### IR-007: DR-001 base refresh
+
+No runtime policy changed. Diff the resolution against `025f67cc5c`, not just the incoming branch. Four shared paths under `autobyteus-server-ts`:
+
+| File | Integrated decision |
+| --- | --- |
+| `src/credential-proxy/provider-relays/provider-relay-access.ts` (only conflict) | Keep the exported `ProviderRelayRunAccess` used by shared run preparation and Codex conversation setup, including `keyId: string \| null`. A local grant carries the ID of the key selected for that run; a paired node gets null and never asks for a local key. Keep the node/discovery grant separate. As in 145, keep route and status aliases file-local. Use only the ticket's extended status: signedIn, signedOut with detail or unknown with detail, null for direct sign-in. No two-state duplicate. |
+| `src/credential-proxy/provider-relays/provider-relay-refusals.ts` | Automatic: remove unused RelayReplyMarker, keep the ticket's removal of the earlier missing-key text; C11 remains the source of the explanation. |
+| `src/credential-proxy/provider-relays/provider-relays.ts` | Automatic: local stream reader kind, credential source and origin mapper; retain the vault-specific route with key-problem text. No other file imports the ticket's VaultKeyRoute, so the follow-up keeps it local. It still narrows the API-key route. |
+| `tests/architecture/others/application-database-opens.test.ts` | Automatic: keep 144's whole-tree timeout on the server scan and the ticket's deletion of the editable test-vault writer exemption. Remove the orphan comment. Real open exclusions and storage-owner assertion unchanged. |
+
+`08ec816f3a` is the requested merge. `5a3af08238` finishes the two cleanups above and pins the missing vs unavailable result and paired null identity in `tests/unit/credential-proxy/provider-relays.test.ts`. The later base-only documentation advance and two ticket records leave the tested source identical. No new architecture decision or approval. No deploy, live provider, operator vault or temporary sharing node access.
 
 ### IR-006: next use of a saved MCP server (SR-036)
 
@@ -60,7 +74,7 @@ IR-004 source map (`5427587427`, `c664113f97`, all server paths under `autobyteu
 ## Routing Classification
 
 - **Large / High confirmed**, design “Task Size And Architectural Risk.” Shared TS, server, standalone app host, web, desktop launch and presentation contract changes include persisted user data, authentication, process boundaries and network admission.
-- Route now: **Code Reviewer** for IR-006 SR-036 source and test delta, then API/E2E on pass. The unresolved test-gate item is independent API/E2E work, not an accepted waiver. Direct-route self-review N/A.
+- Route now: **Code Reviewer** for IR-007 DR-001 merge intersection and local delta; API/E2E evaluates only affected evidence after review. Direct-route self-review N/A.
 
 ## Reviewed Behavior Implementation Trace
 
@@ -75,21 +89,23 @@ Paths rooted at `autobyteus-server-ts/src/` unless prefixed TS (`autobyteus-ts/s
 | 007 | Connect/change/disconnect after verification | `NodeKeyrings` → TS `secrets/{vault-access-key,shared-vault-https,shared-vault-client}.ts` → `vault-connection-store.ts`; page refresh persists changed node name in order with choices/disconnect | IMP-06,08,11; verified socket, failed change not saved |
 | 008, 009 | Shared reads, bounded outage cache and explicit key problem | `SecretManagementService` → `NodeKeyrings` → `SharedVaultClient`; memory-only 60 s / 30 s / 24 h; TS `secrets/key-problem.ts` → `agent-execution/.../agent-turn-failures.ts`, presentation contract, history replay and web `TurnFailureSegment.vue` | IMP-01,03,06,21,22; IR-003 adds application projector, both conversation versions, agent/team lifecycle listeners and binding launch. IR-004 covers lazy start/reopen, Continue and stored errors (IMP-25–27); API-F01 resolved in API-REV-002 |
 | 011, 012 | Removed by DEC-032/003 | No copy-to-vault or company-vault feature | Not applicable |
-| 013 | Address-selected tests | TS `secrets/test-shared-vault.ts`, `provider-api-key-resolver.ts`, server `secret-vault-source.ts`, `test-support/test-vault/`, launcher and Electron env. Local app DB stays; C8 source is fixed. File tools deny the access file and node certificate directory, even when created later under an aliased parent | IMP-09–11 synthetic only; IMP-12/13 legacy E2E fixtures pending |
-| 014, 015 | Four runtime settings; relayed Antigravity | `credential-proxy/provider-relays/{runtime-auth-setting,provider-relay-access,provider-relay-proxy-routes}.ts` → `routeFor`, `agent-execution/backends/shared/run-provider-relay.ts`, runtime launch profiles, Codex thread reopen, Antigravity Gemini relay, `compositions/standalone-credential-proxy.ts`; web Agent Runtimes | IMP-01,03,04; address/pass instead of provider key. IR-005 PRE-001: Grok launch and pass, IMP-29–31. API-REV-002 AC-015 remains open for real Grok. |
+| 013 | Address-selected tests | TS `secrets/test-shared-vault.ts`, `provider-api-key-resolver.ts`, server `secret-vault-source.ts`, `test-support/test-vault/`, launcher and Electron env. Local app DB stays; C8 source is fixed. File tools deny the access file and node certificate directory, even when created later under an aliased parent | IMP-09–11 synthetic only; IMP-41 scan, API-REV-006 for independent setup evidence |
+| 014, 015 | Four runtime settings; relayed Antigravity | `credential-proxy/provider-relays/{runtime-auth-setting,provider-relay-access,provider-relay-proxy-routes}.ts` → `routeFor`, `agent-execution/backends/shared/run-provider-relay.ts`, runtime launch profiles, Codex thread reopen, Antigravity Gemini relay, `compositions/standalone-credential-proxy.ts`; web Agent Runtimes | IMP-01,03,04; address/pass instead of provider key. IR-005 PRE-001: Grok launch and pass, IMP-29–31. Grok API-08h-r3 passed in API-REV-003. IMP-39/40 preserve grants/status; beta-only exceptions below. |
 | 016 | Preserve existing keys | Startup `app-data-migrations/migrations/label-saved-keys/` → `OwnKeyrings.labelSavedKeys` | C7 below, IMP-01,11 |
 | 017, 018 | Preserve single-entry consumers and other relays | `SecretManagementService` → `VaultEntries` for MCP/app/integration, existing peer handler → `resolveForUse` per call for relay | IMP-01,10; full regression downstream |
-| 019 | Others delegates to existing owners | `VaultOtherSecretsTab.vue` → `key-vault/other-secrets.ts` → application, MCP, integration services | IMP-03/04; MCP save → gateway-only refresh, IMP-34–36; API-03f and owner refusal/reopen downstream |
+| 019 | Others delegates to existing owners | `VaultOtherSecretsTab.vue` → `key-vault/other-secrets.ts` → application, MCP, integration services | IMP-03/04; MCP save → gateway-only refresh, IMP-34–36; API-03f-r4 confirmed next use |
 | 020 | Responsive navigation and Settings layout | web `pages/settings.vue`, `composables/settings/`, shared styles, `VaultSideMenu` and adjacent Settings pages; REQ-020/021 | IMP-03,04,07,08; limitations below |
 | All | REQ-022 beta | Delivery only after merge and release gates | Open, not an implementation action |
 
-Scope Guardrail: **Yes**. Key files and areas above. No integration of the base branch, live credential handling, API/E2E authoring, deployment or release in this round.
+Scope Guardrail: **Yes**. Key files and areas above. Base integrated into the ticket only. No live credential handling, API/E2E authoring, target-branch change, deployment or release in this round.
 
 ## Task Design Health Assessment Implementation Check
 
 - Larger Requirement; Duplicated Policy Or Coordination; **Refactor Needed Now**. Matched: Yes. The atomic key-and-facts writer, shared provider route decision, one launch form for key access and removal of the repeated relayed-kind list address the four specified issues. Design Impact: N/A.
 
 ## Legacy / Compatibility Removal Check
+
+- IR-007: one status type, no compatibility export. Only type visibility changed in the three production overlaps. No new persisted data or schema transition. Largest manually changed source: 248 nonempty lines; no size exception.
 
 - IR-006: removed the old executor export. The TS manager shares the close path for one or all detached instances. Largest changed production file: 423 nonempty lines (`mcp-config-service.ts`), largest source delta 32 lines. No persisted-data change or fallback.
 
@@ -103,7 +119,7 @@ Scope Guardrail: **Yes**. Key files and areas above. No integration of the base 
 
 ## Important Assumptions, Known Risks And Environment
 
-- Local macOS, Node 22.23.1. Checks used synthetic data, isolated HOME and loopback; no founder account or live vault. The committed address cutover intentionally makes the old root AGENTS/TESTING folder instructions obsolete. API/E2E and Delivery must sync testing instructions and project docs (including NA-3) under their ownership. Do **not** run the old folder commands on step 2.
+- Local macOS, Node 22.23.1. Checks used synthetic data, isolated HOME and loopback; no founder account or live vault. The selector is the HTTPS address; root AGENTS.md (`7bbce1e8f0`) and TESTING.md reflect that. Do not use old folder commands. Delivery owns the remaining long-lived docs sync, not this merge fix.
 - SSR/browser, SQLite, host launch, credential transport and persistence changed together. A local render and narrow checks do not substitute for independent review, post-merge gates, live providers or release testing. No confidence score or real-system pass claimed.
 - Historical IMP-20 excess (+20 test diagnostics and six stale imports) cleared in API-05a/b after `893692109b`, before IR-003. IMP-28 is pre-merge; see IMP-29–33 for IR-005 at base `02ef7b30b0`. Generated untracked SDK, devkit and Brief Studio dist outputs are not source changes.
 
@@ -243,11 +259,12 @@ CRR-001 on `3419d9633f`: rerun the three failing server files, file-tool boundar
 - Step 2 covers the registered node TLS listener, admission decisions, transport, selection cache and synthetic sharing persistence in node-access and ts-other, plus client launcher and setup groups. No real test vault is read, converted or provisioned (SR-031).
 
 - C8 expanded the search to `git grep -nE 'testVault:|TEST_VAULT_EDIT_LAUNCH|edit-test-vault|open-test-vault|synthetic-test-vault|isolatedLaunchContract'` across tests, launch scripts and setup. **Needs Update**: `computers` unit and run-binding-deletion integration fixtures (protected test credentials directory), `desktop-shell` marker integration and environment tests (contract 1), `ts-other` resolver and shared live helpers (address). **Replace**: server E2E fixture consumers in IMP-12/13; test-vault-editing E2E now tests read-only addresses instead (API/E2E to author). **Add**: `ts-tools` workspace-path-utils missing-path symlink case, C8 denial and local provider stand-in; `node-access` page exclusivity, rename/disconnect, Qwen refusal and same-tick invalidation. Retain all other cases in the picked groups not expressly replaced or retired, including single-secret and existing relay behavior. Removed AC-010/012 not targeted; transport targets AC-005–009.
-- Selected implementation checks: IMP-01–14 for IR-001, IMP-15–20 for IR-002, IMP-21–24 for IR-003, IMP-25–28 for IR-004, IMP-29–33 for IR-005, and IMP-34–38 for IR-006. Coverage recommendations (Continue, live/reopen, leakage across processes, release) remain independent work where not exercised in the listed checks.
+- Selected implementation checks: IMP-01–14 for IR-001, IMP-15–20 for IR-002, IMP-21–24 for IR-003, IMP-25–28 for IR-004, IMP-29–33 for IR-005, IMP-34–38 for IR-006, and IMP-39–43 for IR-007. Coverage recommendations (Continue, live/reopen, leakage across processes, release) remain independent work where not exercised in the listed checks.
 
 ## Implementation checkpoints
 
-- **Keys: `deafd36340`** is the step 1 code snapshot that can still read the old folder. Real provisioning was a separate Solution Designer operation (DEC-042; see solution revision record), not performed by implementation. Live checks with real keys on step 2 remain **open**. Earlier isolated migration-order test repair `2435819d10`. Catalog cleanup `f5015d4289`, then style leaf `7772becce3` to break the Token Usage reciprocal dependency. Remaining step-1 test-vault dependency goes with the reader removal (IMP-12).
+- **Keys: `deafd36340`** is the step 1 code snapshot that can still read the old folder. Real provisioning was a separate Solution Designer operation (DEC-042; see solution revision record), not performed by implementation. Live checks were not run by implementation; see the API/E2E report for executed checks and Not Tested gaps. Earlier isolated migration-order test repair `2435819d10`. Catalog cleanup `f5015d4289`, then style leaf `7772becce3` to break the Token Usage reciprocal dependency. Remaining step-1 test-vault dependency goes with the reader removal (IMP-12).
+- **IR-007**: `08ec816f3a` merged the requested base, `5a3af08238` closed the overlap checks in source, `b711fb347e` took documentation only, `1923badc36` preserved DR-001 and `091fc694a7` saved the test plan.
 - **IR-006**: `31c37f4ffa` SR-036 targeted gateway lifecycle and regression cases.
 - **IR-005**: `08450c177b` merges the requested personal into the ticket, `58b7928b5c` restores the holder type export and tests the intersection.
 - **IR-004**: `5427587427` SR-035 and AR-014, IMP-24 → IMP-25. `c664113f97` keeps the input disposition at the host to remove a type edge (IMP-28). No API/E2E edits.
@@ -258,7 +275,7 @@ CRR-001 on `3419d9633f`: rerun the three failing server files, file-tool boundar
 
 ## Checks Run
 
-macOS, Node 22.23.1, 2026-12-20 (IR-005/006 checks 2026-12-21), isolated HOME and synthetic inputs. Initial working-tree checks are grouped at their resulting checkpoint, with their affected reruns identified in the excerpts.
+macOS, Node 22.23.1, 2026-12-20 (IR-005–007 checks 2026-12-21), isolated HOME and synthetic inputs. Initial working-tree checks are grouped at their resulting checkpoint, with their affected reruns identified in the excerpts.
 
 | Check | Revision | Scope and result | Evidence |
 | --- | --- | --- | --- |
@@ -300,8 +317,23 @@ macOS, Node 22.23.1, 2026-12-20 (IR-005/006 checks 2026-12-21), isolated HOME an
 | IMP-36 | 31c37f4ffa | Server/SDK integration preparation passed. Server MCP group, resolver, agent resource and architecture checks **209 passed** (21 files); in-process integrations **43 passed**, 4 gated SQLite / Google Slides cases skipped. Includes both saves with a real throwaway STDIO process, held and new native scopes, failed write and interruption after plain-field edit. | [server and gateway](evidence/IMP-36-mcp-server.log) |
 | IMP-37 | 31c37f4ffa | **Server typecheck FAIL**: production 0, tests 846/275 vs 845/274. Only excess: `tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts(30,10): error TS2459: Module '"../../../../src/mcp-gateway/mcp-gateway-tool-executor.js"' declares 'MCP_GATEWAY_EXECUTION_SCOPE_ID' locally, but it is not exported.` E2E import change below, no baseline edit. Web **PASS**, production 0, baseline 85/35. | [type gates](evidence/IMP-37-mcp-type.log) |
 | IMP-38 | 31c37f4ffa | Catalog 3665, licensing, artifact hygiene and integrated module cycles passed. Seven group notes below. No GraphQL operations or contract inputs changed; reuse IMP-33. | [repository gates](evidence/IMP-38-mcp-gates.log) |
+| IMP-39 | 025f67cc5c → 08ec816f3a → 5a3af08238 → 091fc694a7 | Both merges and ordered parents verified. All 25 emitted files match source. Relative to the validated code, **19 identical JS** including the three shared relay paths, five files lose export modifiers only, one loses the unused Org class and import. All 34 removed/narrowed names and VaultKeyRoute absent from public declarations. Run grant still exported with nullable keyId, one local three-state status. | [merge and emit comparison](evidence/IMP-39-merge-emit.log) |
+| IMP-40 | 5a3af08238, 091fc694a7 | Server and integration prerequisites built. **96 passed** in six focused unit files, **35 passed** in three host/provider/peer integrations, **174 passed** in 14 caller files. Synthetic data, no live providers. | [launch and forwarding](evidence/IMP-40-relay.log) |
+| IMP-41 | 091fc694a7 | All nine incoming architecture scans **56 passed**. Includes both database-open assertions, node access, tracked imports and provider composition. | [architecture](evidence/IMP-41-architecture.log) |
+| IMP-42 | 091fc694a7 | Both full type gates passed. Production 0 in each. Test diagnostics at baseline: server 840 in 272 files, web 85 in 35. No local baseline adjustment. | [type gates](evidence/IMP-42-types.log) |
+| IMP-43 | 091fc694a7 | Generated GraphQL and three contract packages current. Catalog 3665, licensing and hygiene passed. Strict cycles at target/base 6aebb86d93: **no new reciprocal folder pair**, seven existing groups below. | [integrated gates](evidence/IMP-43-integrated-gates.log) |
 
-IR-006 no base merge; rechecked the TS and server owners, their lifecycle callers and project gates. No broader unrelated suites, operator data, real CLI, E2E/API, packaging, deployment or release work. SR-036 requires the API-03f reproduction and TESTING requires the E2E import update; role ownership reserves E2E edits/execution for API/E2E after review. IMP-34/36 are in-process evidence only. Keep API-03f **failed** until the independent rerun.
+### IR-007 integrated rerun and reuse (DR-001)
+
+- **Inputs.** Reviewed/validated `270bf036a7` → `025f67cc5c` (two architecture records only). From merge base `02ef7b30b0`, `git diff --name-only` excluding ticket records: 580 own paths, 37 incoming from `150b52b217`, four in both as mapped above. `08ec816f3a` parents verified, path sets match both ways. Incoming 145 narrows exports, 144 updates architecture scans, 146 changes a gated project timing harness. Follow-up `5a3af08238` and 147 documentation merge `b711fb347e` with `6aebb86d93` (580 own, one incoming `docs/modules/embeddings.md` under server, none in both). Combined checks at `091fc694a7`.
+- **1. Integrated gates**: IMP-42/43. No baseline edits here: incoming 144 removed five existing test diagnostics in two architecture tests. The only new helper is private to the nine scans. No overlapping setup, list, migration, Prisma, build config, dependency or lockfile change. No full-suite or fresh-package rerun under this role.
+- **2. Shared paths**: IMP-39/40. Verify all 25 modules and emitted declarations against the two parents. The three overlapping modules match the pre-merge JavaScript, even including comments. Run relays, launch shapes, proxy core, native construction, status service and resolver. Database guard included once under group 4.
+- **3. Ticket cases reaching incoming code**: IMP-40. Rerun IMP-30's affected relay and launch consumers (also ACP, DeepSeek, Grok, configured MCP, provider construction and app launch), availability, app readiness and targeted Org cases. From IMP-31 rerun host, provider relay and peer with the newly built server. Reuse unchanged integration-catalog, Git, connection, layout, token analytics, turn replay and skills checks. Reuse IMP-35/36 for saved MCP server lifecycle: 145's adapter does not change gateway caching. No stale failure is credited as a pass.
+- **4. Incoming cases reaching the ticket**: IMP-41, all nine changed architecture files. The NAS-80 guard passes with IR-002's explicit title. The project index load harness change (146) concerns test setup and timing only; no shared exercised change. No migration or product list intersection. Other unchanged API, device, storage, rendered UI and migration results stand on their recorded revisions, subject to API/E2E review.
+
+### IR-006 prior evidence
+
+IR-006 no base merge; rechecked the TS and server owners, their lifecycle callers and project gates. No broader unrelated suites, operator data, real CLI, E2E/API, packaging, deployment or release work. SR-036 requires the API-03f reproduction and TESTING requires the E2E import update; role ownership reserves E2E edits/execution for API/E2E after review. IMP-34/36 are in-process evidence only. API-03f remained failed at that point. API-REV-004 later recorded the passing rerun.
 
 ### IR-005 post-merge rerun plan and results
 
@@ -324,7 +356,9 @@ Commands, exercised test paths and temporary full-output locations are in the ev
 - Catalog union (IMP-19) is a candidate list, **not** a claim of running 2,956 entries. Applied TESTING steps 2–4: selected changed tests, direct owner hits and callers exercising changed launch/turn, secret, Settings or storage paths. Examples: real loopback provider relay + fake provider, actual startup/pre-close hooks, vault SQLite consumers, registered file tools, search drivers, run and host lifecycle, Claude and Codex session paths. Excluded tests exercising unrelated behavior in the same groups. API/E2E owns broader journeys and live/system gates.
 - CRR-001 121-unit selection: reused 118 files from its successful results at `3419d9633f`, reran the two failing files and C8. Its “24 integrations” included one GitHub unit file (IMP-16) and two gated live Codex probes (not run). Of the 21 integration files, one prior unchanged computer fixture (IMP-11), relay rerun (IMP-16), 19 files selected in IMP-17, including live-gated skips. Beyond this set IMP-17/18 exercised additional cases from the catalog. See IMP-19 for mapping. No live gates enabled, no credentials handled. Retain the C-07 application-stream note in CRR-001 for the Solution Designer; it was not an implementation finding.
 
-### Module cycle dispositions (IMP-12, IMP-20, IMP-28, IMP-33, IMP-38)
+### Module cycle dispositions (IMP-12, IMP-20, IMP-28, IMP-33, IMP-38, IMP-43)
+
+IR-007: integrated strict mode, target `origin/personal` and base `6aebb86d93`, HEAD `091fc694a7`. No new reciprocal folder pair. Same seven group notes as IR-006 (server files 416, TS files 2, server depths 78/243/277, web depths 95/109). Keep the existing dispositions below: the conflict resolution adds no runtime imports or module edges, and the incoming Org cleanup is on both sides of this comparison.
 
 IR-006: integrated strict mode, target `origin/personal` and base `02ef7b30b0`, HEAD `31c37f4ffa`. No new reciprocal pair. One additional server edge at each folder depth inside existing groups: configuration imports the shared gateway scope from an import-free leaf, not the executor. Keep this edge to ensure the save targets exactly the scope used for calls. Same seven groups and otherwise unchanged dispositions as IR-005.
 
@@ -341,6 +375,8 @@ Ticket mode, target `origin/personal` at `4452aedf72`, merge base `b2d014b1be`, 
 
 ## Frontend Rendered-Result Check
 
+- IR-007: Not Applicable. No rendered code or runtime behavior change; reuse earlier rendered results.
+
 - IR-006: Not Applicable. Server-side lifecycle only; no changes to Settings or rendered interaction.
 
 - IR-005: no new rendered design or manual frontend resolution. The automatic TokenUsageAnalyticsView merge keeps personal's NO_USAGE check and the ticket's style separation. IMP-31 Nuxt cases exercise the combined view. No new manual render claimed.
@@ -356,9 +392,6 @@ Ticket mode, target `origin/personal` at `4452aedf72`, merge base `b2d014b1be`, 
 
 ## Downstream Coverage Hints And Executable Validation Still Required
 
-- **First after review:** rerun API-03f (`tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts` on rebuilt dist). No server restart or rediscovery. Check preservation of the second field, the MCP-page save, continuing gateway calls versus existing and new native instances and a call in progress (AR-015). Check the other AC-019 owners separately. The in-process tests below REST do not change API-F03's status.
-- **E2E import:** in `autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts:30`, import `MCP_GATEWAY_EXECUTION_SCOPE_ID` from `../../../../src/mcp-gateway/mcp-gateway-scope.js` instead of `mcp-gateway-tool-executor.js`; keep the cleanup at line 161. API/E2E owns that file. Do not add a re-export or change the type baseline. See IMP-37.
-- Previous IR-005 requests: CRR-006 passed, API-REV-003 repaired Grok coverage and recorded API-08h-r3 on 2.0.25. IMP-32 is historical. Continue from the [API/E2E record](api-e2e-revision-record.md), respecting the recorded evidence decisions DEC-043, DEC-044 and DEC-045. No repeat request here for the already validated Grok intersection.
-- Refresh both project typechecks, tracked imports and hygiene after E2E updates where affected. Rebuild the isolated desktop from this branch in an appropriate environment, then repeat the packaged marker assertion (IMP-14) and validate the isolated test address. Current stale output is not evidence about the new build. Recheck fresh-start builds, mobile demo build, packaging and module cycles on integration.
-- Independent coverage: all retained ACs, especially local vs shared choice over restart, outage/expiry and refusal vs held runs, strict marker non-disclosure in disk/logs/events/child environments, two machines over a LAN, admitted gateway, Windows certificate ACLs, Docker published port, Others save refusals, C7 released-data upgrade/retry. For each runtime exercise Continue after missing → selected, refused → replaced, refused → other key. Cover model change/compaction, Codex concurrent app-server and real sign-in transitions, relayed Antigravity tool calls and failure replay for agent/team/Org and phone.
-- **Live checks with real keys on step 2 remain outside implementation**; see the API/E2E report for executed checks and open gaps. Only the Solution Designer owns real provisioning (step 1 `deafd36340`, SR-031, DEC-042). No such copy by implementation. Delivery owns REQ-022 after gates; release held, no release without the founder’s word. No stable.
+- **After source review:** API/E2E should assess the synthetic relay intersection only. IMP-39 shows identical emitted runtime for the shared modules; IMP-40 repeats local vs paired access, unavailable/missing status, launch shapes, availability callers and real loopback forwarding with disposable values. No API/helper change in this integration. Reuse API-04p (paired Antigravity 403 then synthetic success), API-08j (four missing-key reasons), API-09b within API-09abc2 (Claude discovery and run grants) and existing runtime availability evidence where unchanged. These are not new API/E2E runs or live turns by implementation. **No additional provider calls.**
+- Historical IMP-37 and API-03f are resolved: import fixed in `988b5fd221`, independent MCP next-use pass in API-REV-004; see API-REV-006 for retained results and limitations. CRR-010 already reviewed the test fixes. DEC-043 (Claude), DEC-044 (Antigravity), DEC-045 (GitHub) remain beta-only Not Tested exceptions; no stable or physical two-machine claim.
+- Return through the reviewed route, not directly to finalization. Delivery owns current-base verification, long-lived docs sync (including isolated-app instructions; preserve corrected root AGENTS.md and TESTING.md), packaging, release checks, and any requested beta per REQ-022 and founder instructions. No target-branch change, publication or deployment in IR-007.
