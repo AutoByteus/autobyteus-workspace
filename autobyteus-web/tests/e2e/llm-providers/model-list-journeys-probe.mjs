@@ -166,17 +166,30 @@ const pageText = (page) => page.locator('main').innerText()
 const WS_TIMEOUT = 120000
 /** The user (or an agent) acts over the run's backend WebSocket; used to seed history and to wake a copy through its host. */
 const socketSend = async (route, rootId, payload, until = null) => {
-  const socket = new WebSocket(ownerSocketUrl(`${backendUrl.replace('http', 'ws')}/ws/${route}/${rootId}`))
-  const frames = []
-  socket.addEventListener('message', (event) => { try { frames.push(JSON.parse(event.data)) } catch {} })
-  await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }) })
-  await waitFor(`${route} socket ready`, () => frames.some((f) => f.type === 'CONNECTED') || frames.length > 0, 30000, 200)
-  const messageId = `probe-${Math.random().toString(16).slice(2)}`
-  socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { message_id: messageId, dedupe_key: `agent_run_input:probe:${messageId}`, context_file_paths: [], image_urls: [], ...payload } }))
-  if (until) await waitFor(`${route} turn end`, () => frames.some(until), WS_TIMEOUT, 300)
-  else await delay(1500)
-  await delay(500); socket.close()
-  return frames
+  const sockets = []
+  const open = async path => {
+    const socket = new WebSocket(ownerSocketUrl(`${backendUrl.replace('http', 'ws')}/ws/${path}`))
+    sockets.push(socket)
+    const frames = []
+    socket.addEventListener('message', (event) => { try { frames.push(JSON.parse(event.data)) } catch {} })
+    await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }) })
+    await waitFor(`${route} socket ready`, () => frames.length > 0, 30000, 200)
+    return { socket, frames }
+  }
+  try {
+    const root = await open(`${route}/${rootId}`)
+    // 688 C-6: the Team takes the command; only the member streams its turn.
+    const { frames } = route === 'agent-team'
+      ? await open(`agent/${payload.agent_run_id}?root_kind=agent_team&root_run_id=${rootId}`) : root
+    const messageId = `probe-${Math.random().toString(16).slice(2)}`
+    root.socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { message_id: messageId, dedupe_key: `agent_run_input:probe:${messageId}`, context_file_paths: [], image_urls: [], ...payload } }))
+    if (until) await waitFor(`${route} turn end`, () => frames.some(until), WS_TIMEOUT, 300)
+    else await delay(1500)
+    await delay(500)
+    return frames
+  } finally {
+    for (const socket of sockets) socket.close()
+  }
 }
 const turnEnded = (frame) => /TURN_COMPLETED|TURN_INTERRUPTED/.test(frame.type) || (frame.type === 'ROOT_EXECUTION_EVENT' && /turn_(completed|interrupted)/i.test(JSON.stringify(frame.payload)))
 const talkAgent = (runId, content) => socketSend('agent', runId, { agent_run_id: runId, content }, turnEnded)
