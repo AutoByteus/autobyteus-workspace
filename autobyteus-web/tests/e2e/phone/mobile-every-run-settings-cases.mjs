@@ -29,7 +29,7 @@ import { historyEntriesOfFrames } from '../helpers/history-entries.mjs';
  */
 export const runEveryRunSettingsCases = async (probe) => {
   const { runCase, page, stack, alpha, sel, toList, openRow, ensureUnfolded, rowsOf, menuOpen, runScreen, shot, sendOver, waitFor, sleep, assert } = probe;
-  const ids = ['MSP-67', 'MSP-68', 'MSP-69', 'MSP-70', 'MSP-71', 'MSP-72'];
+  const ids = ['MSP-67', 'MSP-68', 'MSP-69', 'MSP-70', 'MSP-71', 'MSP-72', 'MSP-729-1'];
   if (probe.selected && !ids.some((id) => probe.selected.has(id))) return;
 
   const gql = (query, variables) => alpha.gql(query, variables);
@@ -364,6 +364,87 @@ export const runEveryRunSettingsCases = async (probe) => {
       && (await orgRun(orgRunId)).isActive, '729 AC-020 Team Save reaches both members, Org unaffected', group);
     await terminate.org(orgRunId).catch(() => undefined);
     return details;
+  });
+
+  // 729 AC-018,020,022: five-member preview, a conflicting own effort, and the real bottom sheet.
+  await runCase('MSP-729-1', async () => {
+    const people = { lead: 'writer', editor: 'checker', aide: 'helper', approver: 'approver', planner: 'ptm' };
+    const nodes = Object.entries(people).map(([memberName, key]) => ({ memberName, ref: stack.ids[key], refScope: 'SHARED' }));
+    const definition = (await gql('mutation($i:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$i){id}}', {
+      i: { name: 'Editorial Five', description: 'Phone settings probe', instructions: 'Edit.', coordinatorMemberName: 'lead', nodes },
+    })).createAgentTeamDefinition;
+    const own = { runtimeKind: 'grok_build', llmModelIdentifier: 'grok-4.7', llmConfig: { reasoning_effort: 'low' } };
+    const created = (await gql('mutation($i:CreateAgentTeamRunInput!){createAgentTeamRun(input:$i){success message teamRunId}}', { i: {
+      teamDefinitionId: definition.id, teamConfigs: [{ teamAddress: '/', ...stack.runConfig }],
+      memberConfigs: nodes.map(({ memberName, ref }) => ({ memberAddress: '/' + memberName, agentDefinitionId: ref,
+        ...stack.runConfig, ...(memberName === 'approver' ? own : {}) })) } })).createAgentTeamRun;
+    assert(created.success, created.message);
+    const id = created.teamRunId;
+    const before = await teamRun(id);
+    const send = (member, content) => sendOver(stack.wsUrl('agent-team/' + id), {
+      message_id: randomUUID(), dedupe_key: 'team_member_input:probe:' + randomUUID(), context_file_paths: [], image_urls: [],
+      agent_run_id: before.members[member].agentRunId, content,
+    });
+    await send('/editor', 'Ready. Marker EDITOR.');
+    await send('/lead', 'HOLD_TURN lead');
+    await openPath('team:' + id, [/^lead$/i]);
+    await openSettings();
+    const live = await showTeam();
+    const rows = settings.locator('ul > li');
+    const summaries = () => rows.allTextContents();
+    await waitFor('working, idle, stopped', async () => {
+      const text = await summaries();
+      return text.some(t => /running/i.test(t)) && text.some(t => /idle/i.test(t)) && text.some(t => /stopped|offline/i.test(t));
+    }, 30_000);
+    const mixed = await summaries();
+    await stopFromSettings(async () => !(await teamRun(id)).isActive);
+    const allFive = settings.getByText('Changes here apply to every member (5 members).', { exact: true });
+    await allFive.waitFor();
+    const launches = async () => {
+      const tree = (await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id })).getTeamRunResumeConfig.executionTree;
+      const root = tree.root_team;
+      return [root.default_launch_configuration, ...root.members.map(m => m.launch_configuration)]
+        .map(c => [c.runtime_kind, c.llm_model_identifier, c.llm_config]);
+    };
+    const original = await launches();
+    const saved = await summaries();
+    const edit = async () => {
+      await choose('runtime', /Grok/i);
+      await choose('model', /grok/i);
+      await allFive.waitFor();
+      const preview = await summaries();
+      assert(preview.length === 5 && preview.every(t => /grok/i.test(t)), 'five previews', preview);
+      return preview;
+    };
+    const preview = await edit();
+    await shot(page, 'MSP-729-1-preview');
+    await choose('runtime', /Antigravity/i);
+    await choose('model', /Gemini test/i);
+    // On the first load the catalog can still be resolving IDs to display names.
+    const saveButton = page.locator(sel('mobile-run-settings-save'));
+    await shot(page, 'MSP-729-1-revert');
+    const reverted = await summaries();
+    assert(reverted.filter(t => /Gemini test/i.test(t)).length === 4
+      && reverted.some(t => /approver/i.test(t) && /grok/i.test(t) && /low/i.test(t))
+      && await saveButton.isDisabled(), 'restore the saved member choices', { saved, reverted, original });
+    await edit();
+    await saveButton.click();
+    const sheet = page.locator(sel('mobile-team-confirm'));
+    const confirmation = await sheet.innerText();
+    assert(/approver/i.test(confirmation) && /will lose their own setting/i.test(confirmation), 'missing own choice', confirmation);
+    await shot(page, 'MSP-729-1-confirm');
+    await sheet.getByRole('button', { name: 'Cancel' }).click();
+    await sheet.waitFor({ state: 'hidden' });
+    assert(JSON.stringify(await launches()) === JSON.stringify(original), 'cancel wrote settings');
+    await saveButton.click();
+    await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+    await sheet.waitFor({ state: 'hidden' });
+    await waitFor('Team Save committed', async () => Object.values((await teamRun(id)).members).every(grok), 30_000);
+    const after = await teamRun(id);
+    assert(!after.isActive && Object.values(after.members).every(grok), 'five-member Save', after);
+    const stored = await launches();
+    assert(stored.every(c => JSON.stringify(c) === JSON.stringify(stored[0])), 'all members follow the Team', stored);
+    return { live, mixed, saved, preview, reverted, original, confirmation, stored, after };
   });
 
   await runCase('MSP-71', async () => {
