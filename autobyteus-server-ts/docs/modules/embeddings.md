@@ -204,6 +204,9 @@ Nothing in the layer is created or loaded at server startup.
   rule and the worker's load failure.
 - `tests/e2e/projects/llm-providers/embedding-settings.e2e.test.ts`: the Settings GraphQL queries and mutations over Studio HTTP.
 - `tests/integration/projects/project-task-index-status-load.integration.test.ts`: the gated load check of one
-  Settings status poll at 20 Projects × 1,000 Tasks (`RUN_PROJECT_INDEX_STATUS_LOAD=1`; budget 1 s).
+  Settings status poll at 20 Projects × 1,000 Tasks (`RUN_PROJECT_INDEX_STATUS_LOAD=1`). Outside a container the
+  first poll after a restart must take under 1 s. In a container (`runsInContainer()`) three restarts each read the
+  Projects list and then poll once, and the median poll may take up to the greater of 1.25 times the median list read
+  and that median plus 50 ms. On every host each later refresh must take under 300 ms.
 - `tests/integration/embeddings/embedding-model-quality.integration.test.ts`: the gated real-model check of the
   catalog on the production stack (`RUN_EMBEDDING_MODEL_E2E=1`; options in the file header).
