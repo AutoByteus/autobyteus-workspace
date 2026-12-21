@@ -209,7 +209,9 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
   it("AR-04 Update that exits 0 without a newer version is a failure with the vendor's text, version unchanged (AC-003)", async () => {
     states.set("claude-update", "upToDate");
     expect(await client.mutate("updateAgentRuntime", CLAUDE)).toEqual({ data: { updateAgentRuntime: true } });
-    const failed = await waitRow(CLAUDE, "update finished", (r) => r.operation?.state === "FAILED");
+    // runChange publishes the failure before its automatic version recheck finishes.
+    const failed = await waitRow(CLAUDE, "failed update re-checked",
+      (r) => r.operation?.state === "FAILED" && r.updates.state !== "CHECKING");
     expect(failed.operation).toMatchObject({ kind: "UPDATE", command: "claude update", fromVersion: "2.1.200", toVersion: null, step: null });
     expect(failed.operation!.error).toContain("Claude is up to date!");
     expect(failed.installedVersion).toBe("2.1.200");
