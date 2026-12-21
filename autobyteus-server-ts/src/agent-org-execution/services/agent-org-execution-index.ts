@@ -44,7 +44,7 @@ export type AgentOrgIndexedTeamExecution = Readonly<{
   source: ConfiguredTeamExecutionNode;
 }>;
 /** One message target: the receiving Agent run of an Agent address, or a Team's coordinator. */
-export type AgentOrgMessagePlacement = CollaborationMessagePlacement;
+type AgentOrgMessagePlacement = CollaborationMessagePlacement;
 /** Immutable fixed-depth lookup over one strict AgentOrg tree. */
 export class AgentOrgExecutionIndex implements MessageRecipientIndexPort, MentionViewerIndexPort {
   readonly root;

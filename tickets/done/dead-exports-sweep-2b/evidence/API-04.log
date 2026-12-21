@@ -1,0 +1,22 @@
+API-04 · aedc8e0f0e Linux arm64 · API-01 isolation; verbose excerpt
+iso API-04 env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-2b/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs CMR_E2E_EVIDENCE_DIR=/tmp/api145-fSd2vlwK/API-04/receipts corepack pnpm -C autobyteus-server-ts exec vitest run tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+Mon Dec 21 02:58:08 UTC 2026
+ 02:58:08 up 4 days,  3:05,  0 user,  load average: 2.95, 2.65, 2.73
+Other test/build jobs (preflight):
+end preflight
+ ✓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts > configured MCP tools across a restart and later changes (scripted AGY) > CMR-01: a restored run gets its configured MCP tool after the background load, with no false removal; a new run hears it came 19565ms
+ ✓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts > configured MCP tools across a restart and later changes (scripted AGY) > CMR-02: a server that fails at the restart: held while not settled, then a confirmed removal 10675ms
+ ✓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts > configured MCP tools across a restart and later changes (scripted AGY) > CMR-03: re-discovery gives the tool back with "Now available"; a re-discovery with no change says nothing 9281ms
+ ✓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts > configured MCP tools across a restart and later changes (scripted AGY) > CMR-04: disable, enable and delete reach the running agent with true notices 13579ms
+ ✓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts > configured MCP tools across a restart and later changes (scripted AGY) > CMR-05: a definition save during a held re-discovery: the removal waits until settled 14078ms
+ ↓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts > configured MCP tools across a restart (the real Claude CLI) > CMR-01-CLAUDE: the restored run gets the tool after the load (at once), no false removal; a new run hears it came
+ ↓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts > configured MCP tools across a restart (the real Codex app-server) > CMR-01-CODEX: the restored run gets the tool at its next turn start, no false removal; a new run hears it came
+ Test Files  1 passed (1)
+      Tests  5 passed | 2 skipped (7)
+   Duration  73.78s (transform 442ms, setup 190ms, import 422ms, tests 72.30s, environment 0ms)
+exit 0
+Mon Dec 21 02:59:22 UTC 2026
+Selected fields from scripted fixture receipts:
+CMR-01 restored call ok: True new call ok: True
+CMR-01 restored notices: [] new notices: ['[Platform notice — tools updated]\n\nYour tools changed. Now available: cmr_echo.']
+configured-mcp-agy.json ['label', 'runtimeKind', 'cases', 'model']

@@ -6,7 +6,7 @@ export type ConfiguredMcpAgentToolSource = {
   mcpServerId: string;
 };
 
-export type ConfiguredMcpAgentToolSourceDiagnosticCode =
+type ConfiguredMcpAgentToolSourceDiagnosticCode =
   | "configured_mcp_tool_collision"
   | "configured_mcp_tool_missing"
   | "configured_mcp_tool_not_mcp_origin"

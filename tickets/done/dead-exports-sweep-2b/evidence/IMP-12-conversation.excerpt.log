@@ -1,0 +1,17 @@
+# IMP-12 | ff1d4e7a52 | 2026-12-21T02:50:46Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm test:conversation-order --maxWorkers=2
+# iso: env -i scratch HOME=/tmp/imp-145-2jxLahOk/home TMPDIR=/tmp/imp-145-2jxLahOk/temp private loopback only, Corepack offline
+# Excerpt, full log: /tmp/imp-145-2jxLahOk/IMP-12.log
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/conversation-order/vitest.config.mts --run --maxWorkers=2
+[guard:web-boundary] Passed.
+> cross-env NUXT_TEST=true vitest --config ../test-support/conversation-order/vitest.config.mts --run --maxWorkers=2
+ RUN  v3.2.7 /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-2b/autobyteus-web
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 280ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4014ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 35888ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  02:50:51
+   Duration  53.58s (transform 12.41s, setup 25.14s, collect 14.28s, tests 40.18s, environment 1.69s, prepare 796ms)
+
+# exit 0

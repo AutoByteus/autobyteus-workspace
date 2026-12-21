@@ -1,0 +1,54 @@
+# IMP-04 | 94c0af45f6 | 2026-12-20T23:22:35Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# AC-001/004/005; git diff --numstat 02ef7b30b0 HEAD -- . :!tickets/in-progress/project-index-load-suite-setup
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+43	11	autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+# git grep -nE 'getProjectTaskService|releaseProjectTaskServiceProcessInstance|seeded\.(projects|tasks)' HEAD -- autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+# Empty (grep exit 1).
+# git archive 02ef7b30b0, apply evidence/SD-12-final-trial.diff under scratch. git hash-object: base, SD-12, final.
+bd71c45e4da9beea06df1b5717b2c78184ecb0a7
+53c3d97f122d4552865fda631622a0926eba46ca
+66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+# diff -U0 SD-12 vs final (only step 9):
+--- /tmp/imp-146-7WQNWxHW/SD-12/autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts	2026-12-20 23:10:28.726439010 +0000
++++ autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts	2026-12-20 23:20:37.047735691 +0000
+@@ -55 +55 @@
+-  const seeded = { ms: 0, projects: 0, tasks: 0 };
++  const seeded = { ms: 0 };
+@@ -81,2 +80,0 @@
+-      seeded.projects++;
+-      seeded.tasks += TASKS;
+# Final AST (same syntax walk as IMP-03)
+autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+55 VariableDeclaration seeded = { ms: 0 }
+93 BinaryExpression seeded.ms = Date.now() - started
+128 PropertyAssignment seedingMs: seeded.ms
+# Literal comparisons: unchanged statements, with only "else" added to the 1 s check.
+retained: const PROJECTS = Number(env["TEST_STATUS_LOAD_PROJECTS"] ?? 20);
+retained: const TASKS = Number(env["TEST_STATUS_LOAD_TASKS"] ?? 1000);
+retained: const FIRST_LOAD_BUDGET_MS = 1000;
+retained: const REFRESH_BUDGET_MS = 300;
+retained: expect(await search.indexAllProjects()).toBe(PROJECTS);
+retained: for (let i = 0; i < 10; i++) runs.push((await poll()).ms);
+retained: expect(states).toEqual({ ready: PROJECTS - 3, needsUpdate: 3 });
+retained: expect(first.ms).toBeLessThan(FIRST_LOAD_BUDGET_MS);
+retained: expect(Math.max(...runs)).toBeLessThan(REFRESH_BUDGET_MS);
+Non-container branch retains < 1000; all hosts retain refresh < 300.
+# Final control path (git grep)
+22:import { runsInContainer } from "../../../src/server-addressing/runs-in-container.js";
+27:import { releaseComposedProjectTaskService } from "../../helpers/explicit-host-collaborators.js";
+38:// run: CONTAINER_RESTARTS times a restart, a Projects list read, then the first load (the Projects page, then the
+42:const CONTAINER_RESTARTS = 3;
+43:const CONTAINER_FIRST_LOAD_ALLOWANCE = 1.25;
+44:const CONTAINER_NOISE_FLOOR_MS = 50;
+45:const reset = () => { resetProjectServiceForTests(); releaseComposedProjectTaskService(); resetProjectStoreForTests(); resetProjectTaskContextStoreForTests(); };
+47:const projectsListRead = async () => {
+99:    if (fake) await fake.index.shutdown();
+100:    if (root) await fs.rm(root, { recursive: true, force: true });
+113:    const projectsList = [await projectsListRead()];
+118:    const container = runsInContainer();
+120:    while (container && firstLoads.length < CONTAINER_RESTARTS) {
+123:      projectsList.push(await projectsListRead());
+133:      containerFirstLoadAllowance: CONTAINER_FIRST_LOAD_ALLOWANCE, containerNoiseFloorMs: CONTAINER_NOISE_FLOOR_MS,
+140:    if (container) {
+142:      expect(median(firstLoads)).toBeLessThanOrEqual(Math.max(listMs * CONTAINER_FIRST_LOAD_ALLOWANCE, listMs + CONTAINER_NOISE_FLOOR_MS));
+144:    else expect(first.ms).toBeLessThan(FIRST_LOAD_BUDGET_MS);

@@ -1,0 +1,40 @@
+fc9c737e443c255777b39029108fafac9d7d998e
+no changes since product commit outside ticket
+43	11	autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+02ef7b30b0
+const FIRST_LOAD_BUDGET_MS = 1000;
+const REFRESH_BUDGET_MS = 300;
+describe.runIf(enabled)("Embedding section status load (QR-001)", () => {
+    expect(states).toEqual({ ready: PROJECTS - 3, needsUpdate: 3 });
+    expect(first.ms).toBeLessThan(FIRST_LOAD_BUDGET_MS);
+    expect(Math.max(...runs)).toBeLessThan(REFRESH_BUDGET_MS);
+HEAD
+const FIRST_LOAD_BUDGET_MS = 1000;
+const REFRESH_BUDGET_MS = 300;
+describe.runIf(enabled)("Embedding section status load (QR-001)", () => {
+    expect(states).toEqual({ ready: PROJECTS - 3, needsUpdate: 3 });
+      expect(median(firstLoads)).toBeLessThanOrEqual(Math.max(listMs * CONTAINER_FIRST_LOAD_ALLOWANCE, listMs + CONTAINER_NOISE_FLOOR_MS));
+    else expect(first.ms).toBeLessThan(FIRST_LOAD_BUDGET_MS);
+    expect(Math.max(...runs)).toBeLessThan(REFRESH_BUDGET_MS);
+#!/bin/bash
+set -eu
+d=$(dirname "$0")/$1; shift
+mkdir -p "$d"/{home,tmp,data,vite}
+exec env -i PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME="$d/home" TMPDIR="$d/tmp" COREPACK_HOME=/root/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 NO_COLOR=1 unshare -Urnm --propagation private bash -ec '
+ip link set lo up
+mount --bind "$1/data" autobyteus-server-ts/tests/.tmp
+mount --bind "$1/vite" autobyteus-server-ts/node_modules/.vite
+if test -f "$1/mutant"; then
+ f=autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+ mount --bind "$1/mutant" "$f"
+ mount -o remount,bind,ro "$f"
+fi
+shift
+exec "$@"
+' iso "$d" "$@"
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+v22.23.5
+10.28.2
+Linux aarch64
+container-marker-present

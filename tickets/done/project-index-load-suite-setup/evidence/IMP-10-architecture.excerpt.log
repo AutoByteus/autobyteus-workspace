@@ -1,0 +1,35 @@
+# IMP-10 | 94c0af45f6 | 2026-12-20T23:24:21Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# vit tests/architecture
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+# vit = iso pnpm -C autobyteus-server-ts exec vitest run <paths> --no-watch --maxWorkers=1 --reporter=verbose; full local log /tmp/imp-146-7WQNWxHW/IMP-10.log
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations 25ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed) 5ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions 426ms
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 944ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts > projects subsystem boundaries > keeps the workspace subsystem unaware of projects 5ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts > projects subsystem boundaries > reads workspace registration only through WorkspaceManager 8ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts > projects subsystem boundaries > keeps GraphQL transport off the project store 21ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts > projects subsystem boundaries > keeps Project Tasks and execution-internal delegated tasks apart (REQ-012, SR-021/SR-023) 130ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 5471ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2407ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 76ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 85 passed (86)
+   Duration  67.12s (transform 7.78s, setup 907ms, import 12.08s, tests 51.21s, environment 1ms)
+# exit 1
+# Pre-existing NAS-80 (autobyteus-827 B): base report at tickets/done/dead-exports-sweep-2a/evidence/IMP-09-architecture.excerpt.log
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+# Test at S/tests/architecture/others/node-access-boundaries.test.ts:90-118 looks at contract IDs and test names. All naming inputs changed from 863d1a9a0f to base and from base to candidate:
+autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts
+# Prior change inserted comments and vi.mock only (no test names); this change inserts or removes no NAS scenario ID.
+@@ -34,0 +35,6 @@ import {
++// The node under test is a node on a computer, not in a container, wherever the suite runs: NA-3's network admission is
++// what this suite checks. In a container a node admits every arrival (NA-4), which `tests/unit/node-access/
++// network-admission.test.ts` ("NA-4 …") and the container branch of `studio-server-http-contract.integration.test.ts`
++// cover; reading the real `/.dockerenv` here made NAS-07, NAS-11 and NAS-29 fail on every container host (autobyteus-142).
++vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false }));
++
+# git grep -nE NAS-[0-9]+ (base and HEAD, changed file only): empty.

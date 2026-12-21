@@ -1,0 +1,108 @@
+# IMP-07 | 4bb7fc5d66 | 2026-12-21T01:31:51Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/architecture --testTimeout=1000 --maxWorkers=1 --no-watch --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-144-xRZbj7pO/IMP-07.log
+# Before/after (UTC) and host load:
+Mon Dec 21 01:31:51 AM UTC 2026
+ 01:31:51 up 4 days,  1:39,  0 user,  load average: 3.68, 3.17, 3.00
+# Other test jobs at start (none):
+Mon Dec 21 01:32:51 AM UTC 2026
+ 01:32:51 up 4 days,  1:40,  0 user,  load average: 3.27, 3.15, 3.00
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/architecture-scan-bounds/autobyteus-server-ts
+# Architecture case outcomes and reported durations, all 86:
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps each supported root on one exact workspace, builder, Host, and authority family 4ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps application capability injection tight on the tokenless run-session foundation 3ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > closes retired symbols and provider-specific construction below supported roots 1422ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps activation provider-local and deactivation at the AgentRun resource owner 1ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > autobyteus-80: the application platform builds no run owner; its scope holds the process's run access 119ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps configured Agent and flat-Team construction inside their owned factories 710ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps AgentTeamRunManager creation explicit and process access lookup-only 351ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > binds exactly one production flat-Team factory, in the one process run root (autobyteus-80) 344ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > closes complete Agent manager and AgentRun construction to production roots 4209ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > selects one host validator and propagates it to the one process lifecycle root (autobyteus-80) 3371ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps context translation provider-neutral and all path authority explicit 3339ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > creates one frozen context path value per host and gives it to the one run root (autobyteus-80) 344ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > rejects retired root-bound execution construction symbols 447ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 1716ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps required tool registration behind the single lifecycle readiness owner 2565ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > extracts every governed import form without reading comments or arbitrary strings 5ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces every named AFB-001 private runtime category while retaining exact inputs 9ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces each GraphQL and Studio presentation direction in AFB-002 6ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces every AFB-003 outward owner direction with only the named catalog-transition seam 9ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > fails closed for malformed Vue and unresolved governed source 3ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > resolves Vue external-script imports from that script while keeping SFC-owned diagnostics 2ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > governs Vue external-script targets under AFB-002 and AFB-005 3ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > resolves package imports only from the owning manifest 4ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > uses each AFB-005 importer's own manifest and project root 4ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > resolves named aliases and namespace members for every direct AFB-004 callee 5ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > accepts only the two named assembly roots as process-owner selection exemptions 3ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: rejects every construction of the run machinery in the application platform, and accepts its type import 47ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces the exact scope, orchestration, and platform assembly call shapes 49ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact ApplicationExecutionScope containment and consumer shapes 65ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > rejects synthetic live-aggregate escape and direct consumer access 1ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority 2024ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards SR-003 completion-only correlation and the two lifecycle control callsites 342ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the revised root-neutral Agent and flat-Team execution boundary 1354ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: only application-platform/execution and the Model Router call the owner's Stop; the run services route every other Stop 364ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments 1ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration 376ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of orchestration, and the run's application context reads only the contracts 83ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: the application platform imports no run history catalog; its rows come as ApplicationRunRows 36ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80 UC-016, UC-017: the node's collaboration asks RunningAgents whether a run is an application's; no path reads the stamp itself 28ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts > sealed app-data migration area > allows no import between production code and migration code, nor between migration folders 1283ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts > sealed app-data migration area > reaches every frozen file from a migration folder 1121ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts > sealed app-data migration area > fails on each kind of crossing and reports an unused frozen file 4ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts > old runtime labels > do not occur as string literals in current source outside the sealed migration area 1574ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations 23ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed) 5ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions 422ms
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 919ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 5406ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts > the server package > lists exactly dist, prisma, application-packages and the base image pin 1ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts > the server package > declares the Prisma CLI as a production dependency, once 0ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts > the server package > has no file nothing refers to (canuse-ok.txt is gone) 0ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts > the server package > packs the runtime content and nothing else 1ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts > the server package > keeps every migration folder of prisma/ in the package 2ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2393ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 71ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts > person profile boundaries > is imported only by its GraphQL resolver 487ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts > person profile boundaries > imports nothing of agent execution, memory, journals, transcripts or run history 1ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts > autobyteus-752 dependency rules (SR-006) > application-orchestration never imports application-computers (it asks through ApplicationComputerRemoval) 175ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts > autobyteus-752 dependency rules (SR-006) > the computer manager's module imports no application module and no agent execution 131ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts > autobyteus-752 dependency rules (SR-006) > the page computer routes reach computers only through ApplicationComputerService 105ms
+ ✓ tests/architecture/others/application-database-opens.test.ts > application database opens > application storage has no bare new DatabaseSync( outside openApplicationDatabase 6ms
+ ✓ tests/architecture/others/application-database-opens.test.ts > application database opens > every other bare open in the server is an explicitly excluded one 364ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts > server E2E node credential paths > composes in-process nodes only through startStudioE2eRuntimeServer 101ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts > server E2E node credential paths > opens the MCP gateway only through connectMcpGatewayClient 99ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts > server E2E node credential paths > flags a directly composed node, naming the file, the cause and the helper 1ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts > server E2E node credential paths > flags a gateway transport without the helper across lines, and leaves other MCP transports alone 0ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts > projects subsystem boundaries > keeps the workspace subsystem unaware of projects 5ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts > projects subsystem boundaries > reads workspace registration only through WorkspaceManager 7ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts > projects subsystem boundaries > keeps GraphQL transport off the project store 23ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts > projects subsystem boundaries > keeps Project Tasks and execution-internal delegated tasks apart (REQ-012, SR-021/SR-023) 148ms
+ ✓ tests/architecture/others/user-file-replies.test.ts > user file replies (autobyteus-416) > streams a file only in sendUserFile 98ms
+ ✓ tests/architecture/others/user-file-replies.test.ts > user file replies (autobyteus-416) > leaves the user-file headers to sendUserFile 42ms
+ ✓ tests/architecture/others/user-file-replies.test.ts > user file replies (autobyteus-416) > finds sendUserFile in every file route (F1-F15) and a stream in every named exception 5ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts > agent tool result boundaries (one result rule) > scans the platform tool adapters 24ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts > agent tool result boundaries (one result rule) > has no removed serializer left 19ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts > agent tool result boundaries (one result rule) > serializes no tool result with JSON.stringify outside the allow-list 18ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts > agent tool result boundaries (one result rule) > builds structuredContent only in the MCP structured helper 19ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts > agent tool result boundaries (one result rule) > keeps each allow-list entry needed (no stale entry) 1ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts > logical application-agent addressing boundaries > keeps the public contract exact and rooted-member canonical 1ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts > logical application-agent addressing boundaries > keeps authorization as the sole public-to-runtime translator 2ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts > logical application-agent addressing boundaries > removes old target, URL, and application-role shapes from supported production copies 23ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts > logical application-agent addressing boundaries > keeps only logical root/member backend builders 0ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts > logical application-agent addressing boundaries > requires owned current-schema projectors and the one private physical role constant 0ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts > logical application-agent addressing boundaries > keeps old wire literals only as explicit rejection fixtures 1ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts > the Studio start path declares the startup load of configured MCP tools > declares it once, right after the Studio is built and before restart resume and the background load 2ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts > the Studio start path declares the startup load of configured MCP tools > is not declared by the in-process E2E host, which runs no startup load 0ms
+# Failure identities and first assertion lines:
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+# Summary:
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 85 passed (86)
+   Duration  58.93s (transform 7.27s, setup 896ms, import 11.74s, tests 43.43s, environment 1ms)
+# exit 1
+# Compared failure files and title prefixes to SD-02-durations.md M2: exact 1 matches; no extra failures.
+# Vitest test/hook timeouts: 0. APC and AFB: 39/39 passed.

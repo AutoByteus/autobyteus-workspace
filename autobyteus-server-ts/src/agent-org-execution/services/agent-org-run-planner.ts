@@ -15,7 +15,7 @@ export type ResolvedAgentOrgLaunchPlan = Readonly<{
   launch: ReturnType<CollaborationLaunchConfigurationResolver["resolveOrg"]>;
 }>;
 
-export type AgentOrgRunIdentityAllocation = Readonly<{
+type AgentOrgRunIdentityAllocation = Readonly<{
   allocateAgent(agentDefinitionId: string): Promise<string>;
   allocateTeam(teamDefinitionName: string): string;
   allocateOrg(orgDefinitionName: string): string;

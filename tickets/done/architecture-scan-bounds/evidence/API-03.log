@@ -1,0 +1,175 @@
+API-03; 6089fabaa6 Linux arm64; API-01.log harness and reporter. Verbose excerpt.
+iso API-03 corepack pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/app-data-migration-boundaries.test.ts tests/architecture/others/application-computers-dependency-rules.test.ts tests/architecture/others/application-database-opens.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/node-access-boundaries.test.ts tests/architecture/others/person-profile-boundaries.test.ts tests/architecture/others/runtime-labels-source-check.test.ts tests/architecture/others/tracked-imports.test.ts --testTimeout=1000 --no-watch --maxWorkers=1 --reporter=verbose --reporter=/tmp/api144-DX4p4sd7/reporter.mjs
+ 02:08:11 up 4 days,  2:15,  0 user,  load average: 2.07, 2.57, 2.85
+Mon Dec 21 02:08:11 UTC 2026
+Other test/build jobs (preflight):
+end preflight
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 1759ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps required tool registration behind the single lifecycle readiness owner 2545ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > extracts every governed import form without reading comments or arbitrary strings 6ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces every named AFB-001 private runtime category while retaining exact inputs 11ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces each GraphQL and Studio presentation direction in AFB-002 6ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces every AFB-003 outward owner direction with only the named catalog-transition seam 7ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > fails closed for malformed Vue and unresolved governed source 3ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > resolves Vue external-script imports from that script while keeping SFC-owned diagnostics 2ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > governs Vue external-script targets under AFB-002 and AFB-005 3ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > resolves package imports only from the owning manifest 4ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > uses each AFB-005 importer's own manifest and project root 4ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > resolves named aliases and namespace members for every direct AFB-004 callee 5ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > accepts only the two named assembly roots as process-owner selection exemptions 3ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: rejects every construction of the run machinery in the application platform, and accepts its type import 47ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces the exact scope, orchestration, and platform assembly call shapes 50ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact ApplicationExecutionScope containment and consumer shapes 67ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > rejects synthetic live-aggregate escape and direct consumer access 1ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority 2138ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards SR-003 completion-only correlation and the two lifecycle control callsites 355ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the revised root-neutral Agent and flat-Team execution boundary 1413ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: only application-platform/execution and the Model Router call the owner's Stop; the run services route every other Stop 370ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments 1ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration 393ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of orchestration, and the run's application context reads only the contracts 91ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: the application platform imports no run history catalog; its rows come as ApplicationRunRows 37ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80 UC-016, UC-017: the node's collaboration asks RunningAgents whether a run is an application's; no path reads the stamp itself 28ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps each supported root on one exact workspace, builder, Host, and authority family 3ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps application capability injection tight on the tokenless run-session foundation 3ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > closes retired symbols and provider-specific construction below supported roots 1500ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps activation provider-local and deactivation at the AgentRun resource owner 1ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > autobyteus-80: the application platform builds no run owner; its scope holds the process's run access 117ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps configured Agent and flat-Team construction inside their owned factories 715ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps AgentTeamRunManager creation explicit and process access lookup-only 356ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > binds exactly one production flat-Team factory, in the one process run root (autobyteus-80) 350ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > closes complete Agent manager and AgentRun construction to production roots 4161ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > selects one host validator and propagates it to the one process lifecycle root (autobyteus-80) 3483ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps context translation provider-neutral and all path authority explicit 3504ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > creates one frozen context path value per host and gives it to the one run root (autobyteus-80) 353ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > rejects retired root-bound execution construction symbols 470ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts > sealed app-data migration area > allows no import between production code and migration code, nor between migration folders 1417ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts > sealed app-data migration area > reaches every frozen file from a migration folder 1108ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts > sealed app-data migration area > fails on each kind of crossing and reports an unused frozen file 3ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations 24ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed) 5ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions 534ms
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 905ms
+ ✓ tests/architecture/others/application-database-opens.test.ts > application database opens > application storage has no bare new DatabaseSync( outside openApplicationDatabase 6ms
+ ✓ tests/architecture/others/application-database-opens.test.ts > application database opens > every other bare open in the server is an explicitly excluded one 380ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts > autobyteus-752 dependency rules (SR-006) > application-orchestration never imports application-computers (it asks through ApplicationComputerRemoval) 180ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts > autobyteus-752 dependency rules (SR-006) > the computer manager's module imports no application module and no agent execution 142ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts > autobyteus-752 dependency rules (SR-006) > the page computer routes reach computers only through ApplicationComputerService 110ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2416ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 78ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts > person profile boundaries > is imported only by its GraphQL resolver 522ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts > person profile boundaries > imports nothing of agent execution, memory, journals, transcripts or run history 1ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts > old runtime labels > do not occur as string literals in current source outside the sealed migration area 1648ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 55 passed (56)
+   Duration  37.87s (transform 376ms, setup 554ms, import 1.42s, tests 33.86s, environment 1ms)
+exit 1
+helper hash after exit and HEAD:
+a56a206afce445bc7a68169f36004caec38324b0
+a56a206afce445bc7a68169f36004caec38324b0
+Mon Dec 21 02:08:50 UTC 2026
+ 02:08:50 up 4 days,  2:16,  0 user,  load average: 2.64, 2.65, 2.86
+Actual test registrations [file, name, Vitest timeout ms, result]
+["application-framework-boundaries.test.ts","keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005",60000,"passed"]
+["application-framework-boundaries.test.ts","keeps required tool registration behind the single lifecycle readiness owner",60000,"passed"]
+["application-framework-boundaries.test.ts","extracts every governed import form without reading comments or arbitrary strings",1000,"passed"]
+["application-framework-boundaries.test.ts","enforces every named AFB-001 private runtime category while retaining exact inputs",1000,"passed"]
+["application-framework-boundaries.test.ts","enforces each GraphQL and Studio presentation direction in AFB-002",1000,"passed"]
+["application-framework-boundaries.test.ts","enforces every AFB-003 outward owner direction with only the named catalog-transition seam",1000,"passed"]
+["application-framework-boundaries.test.ts","fails closed for malformed Vue and unresolved governed source",1000,"passed"]
+["application-framework-boundaries.test.ts","resolves Vue external-script imports from that script while keeping SFC-owned diagnostics",1000,"passed"]
+["application-framework-boundaries.test.ts","governs Vue external-script targets under AFB-002 and AFB-005",1000,"passed"]
+["application-framework-boundaries.test.ts","resolves package imports only from the owning manifest",1000,"passed"]
+["application-framework-boundaries.test.ts","uses each AFB-005 importer's own manifest and project root",1000,"passed"]
+["application-framework-boundaries.test.ts","resolves named aliases and namespace members for every direct AFB-004 callee",1000,"passed"]
+["application-framework-boundaries.test.ts","accepts only the two named assembly roots as process-owner selection exemptions",1000,"passed"]
+["application-framework-boundaries.test.ts","autobyteus-80: rejects every construction of the run machinery in the application platform, and accepts its type import",30000,"passed"]
+["application-framework-boundaries.test.ts","enforces the exact scope, orchestration, and platform assembly call shapes",1000,"passed"]
+["application-framework-boundaries.test.ts","guards the exact ApplicationExecutionScope containment and consumer shapes",1000,"passed"]
+["application-framework-boundaries.test.ts","rejects synthetic live-aggregate escape and direct consumer access",1000,"passed"]
+["application-framework-boundaries.test.ts","guards the exact SR-011 host definition and public/general run authority",60000,"passed"]
+["application-framework-boundaries.test.ts","guards SR-003 completion-only correlation and the two lifecycle control callsites",60000,"passed"]
+["application-framework-boundaries.test.ts","guards the revised root-neutral Agent and flat-Team execution boundary",60000,"passed"]
+["application-framework-boundaries.test.ts","autobyteus-80: only application-platform/execution and the Model Router call the owner's Stop; the run services route every other Stop",60000,"passed"]
+["application-framework-boundaries.test.ts","autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments",1000,"passed"]
+["application-framework-boundaries.test.ts","autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration",1000,"passed"]
+["application-framework-boundaries.test.ts","autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of orchestration, and the run's application context reads only the contracts",1000,"passed"]
+["application-framework-boundaries.test.ts","autobyteus-80: the application platform imports no run history catalog; its rows come as ApplicationRunRows",1000,"passed"]
+["application-framework-boundaries.test.ts","autobyteus-80 UC-016, UC-017: the node's collaboration asks RunningAgents whether a run is an application's; no path reads the stamp itself",1000,"passed"]
+["agent-provider-composition-boundaries.test.ts","keeps each supported root on one exact workspace, builder, Host, and authority family",1000,"passed"]
+["agent-provider-composition-boundaries.test.ts","keeps application capability injection tight on the tokenless run-session foundation",1000,"passed"]
+["agent-provider-composition-boundaries.test.ts","closes retired symbols and provider-specific construction below supported roots",60000,"passed"]
+["agent-provider-composition-boundaries.test.ts","keeps activation provider-local and deactivation at the AgentRun resource owner",1000,"passed"]
+["agent-provider-composition-boundaries.test.ts","autobyteus-80: the application platform builds no run owner; its scope holds the process's run access",60000,"passed"]
+["agent-provider-composition-boundaries.test.ts","keeps configured Agent and flat-Team construction inside their owned factories",60000,"passed"]
+["agent-provider-composition-boundaries.test.ts","keeps AgentTeamRunManager creation explicit and process access lookup-only",60000,"passed"]
+["agent-provider-composition-boundaries.test.ts","binds exactly one production flat-Team factory, in the one process run root (autobyteus-80)",60000,"passed"]
+["agent-provider-composition-boundaries.test.ts","closes complete Agent manager and AgentRun construction to production roots",60000,"passed"]
+["agent-provider-composition-boundaries.test.ts","selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)",60000,"passed"]
+["agent-provider-composition-boundaries.test.ts","keeps context translation provider-neutral and all path authority explicit",60000,"passed"]
+["agent-provider-composition-boundaries.test.ts","creates one frozen context path value per host and gives it to the one run root (autobyteus-80)",60000,"passed"]
+["agent-provider-composition-boundaries.test.ts","rejects retired root-bound execution construction symbols",60000,"passed"]
+["app-data-migration-boundaries.test.ts","allows no import between production code and migration code, nor between migration folders",60000,"passed"]
+["app-data-migration-boundaries.test.ts","reaches every frozen file from a migration folder",60000,"passed"]
+["app-data-migration-boundaries.test.ts","fails on each kind of crossing and reports an unused frozen file",1000,"passed"]
+["node-access-boundaries.test.ts","registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations",1000,"passed"]
+["node-access-boundaries.test.ts","lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed)",1000,"passed"]
+["node-access-boundaries.test.ts","leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions",60000,"passed"]
+["node-access-boundaries.test.ts","names every scenario of the contract's table (NAS-01…) in at least one test",60000,"failed"]
+["application-database-opens.test.ts","application storage has no bare new DatabaseSync( outside openApplicationDatabase",1000,"passed"]
+["application-database-opens.test.ts","every other bare open in the server is an explicitly excluded one",60000,"passed"]
+["application-computers-dependency-rules.test.ts","application-orchestration never imports application-computers (it asks through ApplicationComputerRemoval)",60000,"passed"]
+["application-computers-dependency-rules.test.ts","the computer manager's module imports no application module and no agent execution",60000,"passed"]
+["application-computers-dependency-rules.test.ts","the page computer routes reach computers only through ApplicationComputerService",60000,"passed"]
+["tracked-imports.test.ts","finds no tracked code importing an untracked file in this repository",60000,"passed"]
+["tracked-imports.test.ts","fails on tracked code importing an untracked or ignored file, and passes once it is tracked",1000,"passed"]
+["person-profile-boundaries.test.ts","is imported only by its GraphQL resolver",60000,"passed"]
+["person-profile-boundaries.test.ts","imports nothing of agent execution, memory, journals, transcripts or run history",1000,"passed"]
+["runtime-labels-source-check.test.ts","do not occur as string literals in current source outside the sealed migration area",60000,"passed"]
+API-03 comparison script: node audit.cjs from repo root, same cases.jsonl as rows above
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const ts=require(path.resolve('autobyteus-server-ts/node_modules/typescript'))
+const {execFileSync}=require('node:child_process')
+const spec=fs.readFileSync('tickets/in-progress/architecture-scan-bounds/design-spec.md','utf8')
+const rows=[...spec.matchAll(/^\| `([^\x60]+\.test\.ts)` \| ([^|]+) \|/gm)]
+assert.equal(rows.length,9)
+const observed=fs.readFileSync(__dirname+'/API-03/tmp/cases.jsonl','utf8').trim().split('\n').map(JSON.parse)
+const expected=new Map()
+for(const [,file,lines] of rows){
+ const scan=new Set(lines.replace(/\([^)]*\)/g,'').split(',').map(Number))
+ const src=execFileSync('git',['show','2e9eb4e7d2:autobyteus-server-ts/tests/architecture/others/'+file],{encoding:'utf8'})
+ const sf=ts.createSourceFile(file,src,ts.ScriptTarget.Latest,true)
+ function walk(node){
+   if(ts.isCallExpression(node) && node.expression.getText(sf)==='it'){
+     const line=sf.getLineAndCharacterOfPosition(node.getStart(sf)).line+1
+     const key=file+' '+node.arguments[0].text
+     const ms=scan.has(line)?60000:file==='application-framework-boundaries.test.ts'&&line===2285?30000:1000
+     assert(!expected.has(key)); expected.set(key,ms)
+   }
+   ts.forEachChild(node,walk)
+ }
+ walk(sf)
+}
+const counted={}
+for(const [file,title,time,state] of observed){
+ const key=file+' '+title
+ assert.equal(time,expected.get(key),key)
+ expected.delete(key)
+ counted[time]=(counted[time]||0)+1
+}
+assert.equal(expected.size,0)
+assert.equal(counted[60000],27)
+assert.equal(counted[30000],1)
+console.log('PASS all',observed.length,'test registrations match design base lines by exact file/title:',counted)
+console.log('Failure identities:',observed.filter(a=>a[3]!=='passed'))
+PASS all 56 test registrations match design base lines by exact file/title: { '1000': 28, '30000': 1, '60000': 27 }
+Failure identities: [
+  [
+    'node-access-boundaries.test.ts',
+    "names every scenario of the contract's table (NAS-01…) in at least one test",
+    60000,
+    'failed'
+  ]
+]

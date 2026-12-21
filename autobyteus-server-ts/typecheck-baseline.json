@@ -21,8 +21,6 @@
   "tests/app-data-migrations/team-run-execution-tree-v1/token-usage-team-run-v1-row-planner.test.ts": 1,
   "tests/app-data-migrations/team-run-execution-tree-v2/team-run-execution-tree-v2-app-data-migration.test.ts": 5,
   "tests/app-data-migrations/team-run-history-index-v2/team-run-history-index-v2-migration.test.ts": 3,
-  "tests/architecture/others/agent-provider-composition-boundaries.test.ts": 4,
-  "tests/architecture/others/application-framework-boundaries.test.ts": 1,
   "tests/e2e/agent-definitions/agent-definitions/general-agent-identity.e2e.test.ts": 1,
   "tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts": 1,
   "tests/e2e/agent-org-runs/scoped-org-history-graphql.e2e.test.ts": 1,

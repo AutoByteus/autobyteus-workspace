@@ -1,0 +1,55 @@
+{
+  "projects": 4,
+  "tasksPerProject": 50,
+  "seedingMs": 678,
+  "states": {
+    "needsUpdate": 3,
+    "ready": 1
+  },
+  "firstLoadMs": 15,
+  "refreshMs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "medianRefreshMs": 1,
+  "maxRefreshMs": 1,
+  "firstLoadBudgetMs": 1000,
+  "refreshBudgetMs": 300,
+  "container": true,
+  "projectsListMs": [
+    12,
+    15,
+    14
+  ],
+  "firstLoadsMs": [
+    15,
+    16,
+    14
+  ],
+  "medianProjectsListMs": 14,
+  "medianFirstLoadMs": 15,
+  "containerFirstLoadAllowance": 1.25,
+  "hostLoadAverage": {
+    "before": [
+      3.24,
+      2.98,
+      3.02
+    ],
+    "after": [
+      3.24,
+      2.98,
+      3.02
+    ]
+  },
+  "node": "v22.23.5",
+  "platform": "linux-arm64",
+  "cpus": 10
+}

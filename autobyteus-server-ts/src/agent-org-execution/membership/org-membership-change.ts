@@ -12,7 +12,7 @@ import type { AgentOrgContainerPlan, PlannedOrgUnit } from "../container/agent-o
 export type OrgDefinitionView = Readonly<{ orgDefinitionId: string; plan: AgentOrgContainerPlan }>;
 
 /** What following the definition changes in one container, before any new unit run exists. */
-export type OrgMembershipPlan = Readonly<{
+type OrgMembershipPlan = Readonly<{
   /** Units the definition has that the container never had: each becomes a run of its own (Offline). */
   toCreate: readonly PlannedOrgUnit[];
   /** Former units back (same address, kind and definition): their runs are kept. */

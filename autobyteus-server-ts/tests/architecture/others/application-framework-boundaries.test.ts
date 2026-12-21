@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import { parse as parseVueSfc } from "@vue/compiler-sfc";
 import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
 
 type AfbPolicyId = "AFB-001" | "AFB-002" | "AFB-003" | "AFB-004" | "AFB-005";
 
@@ -1365,124 +1366,6 @@ const formatViolation = (violation: BoundaryViolation): string =>
   + ` reason=${violation.reason}`
   + ` correction=${violation.correction}`;
 
-type Sr013AstOccurrence = Readonly<{
-  file: string;
-  sourceFile: ts.SourceFile;
-  node: ts.NewExpression | ts.CallExpression;
-}>;
-
-const sr013SourceFiles = (): string[] => [
-  ...walkSourceFiles(join(REPOSITORY_ROOT, "autobyteus-server-ts/src")),
-  ...walkSourceFiles(join(REPOSITORY_ROOT, "autobyteus-server-ts/tests")),
-].filter((file) => /\.[cm]?tsx?$/.test(file));
-
-const sr013RelativePath = (file: string): string =>
-  normalizePath(relative(REPOSITORY_ROOT, file));
-
-const sr013NewOccurrences = (symbol: string): Sr013AstOccurrence[] => {
-  const occurrences: Sr013AstOccurrence[] = [];
-  for (const file of sr013SourceFiles()) {
-    const sourceFile = ts.createSourceFile(
-      file,
-      readFileSync(file, "utf8"),
-      ts.ScriptTarget.Latest,
-      true,
-      ts.ScriptKind.TS,
-    );
-    const aliases = new Set([symbol]);
-    const namespaces = new Set<string>();
-    for (const statement of sourceFile.statements) {
-      if (!ts.isImportDeclaration(statement)
-        || !statement.importClause
-        || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
-      const bindings = statement.importClause.namedBindings;
-      if (bindings && ts.isNamedImports(bindings)) {
-        for (const binding of bindings.elements) {
-          if ((binding.propertyName?.text ?? binding.name.text) === symbol) {
-            aliases.add(binding.name.text);
-          }
-        }
-      } else if (bindings && ts.isNamespaceImport(bindings)) {
-        namespaces.add(bindings.name.text);
-      }
-    }
-    const visit = (node: ts.Node): void => {
-      if (ts.isNewExpression(node)) {
-        const direct = ts.isIdentifier(node.expression)
-          && aliases.has(node.expression.text);
-        const namespaced = ts.isPropertyAccessExpression(node.expression)
-          && ts.isIdentifier(node.expression.expression)
-          && namespaces.has(node.expression.expression.text)
-          && node.expression.name.text === symbol;
-        if (direct || namespaced) occurrences.push({ file, sourceFile, node });
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(sourceFile);
-  }
-  return occurrences;
-};
-
-const sr013UnwrapExpression = (expression: ts.Expression): ts.Expression => {
-  let current = expression;
-  while (
-    ts.isAsExpression(current)
-    || ts.isTypeAssertionExpression(current)
-    || ts.isParenthesizedExpression(current)
-    || ts.isNonNullExpression(current)
-    || ts.isSatisfiesExpression(current)
-  ) {
-    current = current.expression;
-  }
-  return current;
-};
-
-const sr013BuilderCalls = (): Sr013AstOccurrence[] => {
-  const occurrences: Sr013AstOccurrence[] = [];
-  for (const file of sr013SourceFiles()) {
-    const sourceFile = ts.createSourceFile(
-      file,
-      readFileSync(file, "utf8"),
-      ts.ScriptTarget.Latest,
-      true,
-      ts.ScriptKind.TS,
-    );
-    const visit = (node: ts.Node): void => {
-      if (ts.isCallExpression(node)
-        && ts.isPropertyAccessExpression(node.expression)
-        && node.expression.name.text === "build"
-        && node.arguments[0]) {
-        const argument = sr013UnwrapExpression(node.arguments[0]);
-        if (ts.isObjectLiteralExpression(argument)
-          && objectPropertyValue(argument, ["teamContext"])
-          && objectPropertyValue(argument, ["agentNode"])) {
-          occurrences.push({ file, sourceFile, node });
-        }
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(sourceFile);
-  }
-  return occurrences;
-};
-
-const sr013OccurrencePaths = (occurrences: readonly Sr013AstOccurrence[]): string[] =>
-  occurrences.map((occurrence) => sr013RelativePath(occurrence.file)).sort();
-
-const sr013RequiredObjectProperty = (
-  occurrence: Sr013AstOccurrence,
-  argumentIndex: number,
-  propertyName: string,
-): ts.Expression => {
-  const rawArgument = occurrence.node.arguments?.[argumentIndex];
-  const argument = rawArgument ? sr013UnwrapExpression(rawArgument) : undefined;
-  expect(ts.isObjectLiteralExpression(argument), `${sr013RelativePath(occurrence.file)} argument ${argumentIndex}`).toBe(true);
-  const value = objectPropertyValue(argument as ts.ObjectLiteralExpression, [propertyName]);
-  expect(value, `${sr013RelativePath(occurrence.file)}.${propertyName}`).toBeDefined();
-  expect(isNullOrUndefined(value!), `${sr013RelativePath(occurrence.file)}.${propertyName}`).toBe(false);
-  return value!;
-};
-
 const temporaryRoots: string[] = [];
 
 /**
@@ -1730,9 +1613,8 @@ describe("application framework architecture boundaries", () => {
     // autobyteus-80: the application platform constructs none of the run machinery.
     expect([...result.constructionCounts.entries()]).toEqual([]);
     checker.assertNamedAssemblySelections();
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
-  // Scans the whole source tree: well under a second alone, but slower under full-suite load (baseline timing fix).
   it("keeps required tool registration behind the single lifecycle readiness owner", () => {
     type ToolSpec = Readonly<{
       key?: string;
@@ -1855,7 +1737,7 @@ describe("application framework architecture boundaries", () => {
     expect(identifierLocations.filter(({ filePath, name }) =>
       forbiddenCoreOwnerFiles.includes(filePath) && name === "registerTools",
     )).toEqual([]);
-  }, 30_000);
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("extracts every governed import form without reading comments or arbitrary strings", () => {
     const root = createFixtureRepository();
@@ -2569,7 +2451,6 @@ describe("application framework architecture boundaries", () => {
     }
   });
 
-
   it("guards the exact SR-011 host definition and public/general run authority", () => {
     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
     const readServerSource = (relativePath: string): string =>
@@ -2757,7 +2638,7 @@ describe("application framework architecture boundaries", () => {
       // The node's default follow sources (autobyteus-688 F-API-3): a member's published AgentRun by its run ID, composed only by createAgentStreamHandler beside the stream handler's default run service.
       "autobyteus-server-ts/src/services/agent-streaming/agent-run-follower.ts:getAgentRunService",
     ].sort());
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("guards SR-003 completion-only correlation and the two lifecycle control callsites", () => {
     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
@@ -2813,7 +2694,7 @@ describe("application framework architecture boundaries", () => {
     );
     expect(normalStop).not.toContain("hostBridgeClient.close(");
     expect(normalStop.indexOf("runtime.stop()")).toBeLessThan(normalStop.indexOf("respondSuccess"));
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("guards the revised root-neutral Agent and flat-Team execution boundary", () => {
     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
@@ -2849,7 +2730,7 @@ describe("application framework architecture boundaries", () => {
     const teamRunConfig = readFileSync(join(serverSourceRoot, "agent-team-execution/domain/team-run-config.ts"), "utf8");
     expect(teamRunConfig).toContain("children: readonly TeamRunAgentNode[];");
     expect(factory).not.toMatch(/RootTeamRun|AgentOrgRun|ExecutionTreeStore|RunManager\.getInstance|registerRoot/);
-  }, 15_000);
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("autobyteus-80: only application-platform/execution and the Model Router call the owner's Stop; the run services route every other Stop", () => {
     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
@@ -2873,7 +2754,7 @@ describe("application framework architecture boundaries", () => {
     for (const owner of owners) {
       expect(readFileSync(join(REPOSITORY_ROOT, owner), "utf8"), owner).toMatch(/return this\.terminate(?:AgentRun|TeamRun)AsOwner\(/);
     }
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments", () => {
     const root = mkdtempSync(join(tmpdir(), "afb-module-imports-"));

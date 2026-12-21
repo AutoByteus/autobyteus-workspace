@@ -1,0 +1,428 @@
+diff --git a/autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts b/autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts
+index 8b40018110..d3bff633ff 100644
+--- a/autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts
+@@ -64,89 +64,6 @@ const governedConstructorOccurrences = (
+   return found;
+ };
+
+-const AGENT_MANAGER_TESTS = [
+-  "autobyteus-server-ts/tests/e2e/memory/memory/codex-live-memory-persistence.e2e.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-manager.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.lmstudio.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-execution/codex-runtime/codex-agent-run-backend-factory.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-agent-member-handle-agent-tools-mcp-cleanup.test.ts",
+-];
+-const AGENT_RUN_TESTS = [
+-  "autobyteus-server-ts/tests/e2e/agent/agent-command-correlated-status.e2e.test.ts",
+-  "autobyteus-server-ts/tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-execution/compaction/recursive-memory-compactor-leaf.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent/agent-status-websocket.integration.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-memory/agent-run-memory-recorder.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/teams/teammate-input-claude-active-turn-admission.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-agent-member-handle-task-notification-projection.test.ts",
+-  "autobyteus-server-ts/tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts",
+-];
+-const ROOT_TEAM_RUN_TESTS = [
+-  "autobyteus-server-ts/tests/integration/agent-team-execution/task-delegation-tool-lifecycle.integration.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/teams/root-team-run-termination.test.ts",
+-  "autobyteus-server-ts/tests/unit/application-orchestration/application-team-input-root-dispatch.test.ts",
+-];
+-const AGENT_MANAGER_FIELDS = [
+-  "autoByteusBackendFactory",
+-  "codexBackendFactory",
+-  "claudeBackendFactory",
+-  "activationRegistry",
+-  "memoryRecorder",
+-  "providerInputNormalizer",
+-  "agentToolMcpRunSessionDeactivator",
+-] as const;
+-const AGENT_TEAM_MANAGER_FIELDS = [
+-  "memoryDir",
+-  "mixedTeamRunBackendFactory",
+-  "taskExecutionIdentity",
+-  "modelSelectionValidator",
+-] as const;
+-const AGENT_RUN_SERVICE_TESTS = [
+-  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-service.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/run-history/memory-layout-and-projection.integration.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-create-service.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-restore-service.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-termination-service.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts",
+-] as const;
+-const MIXED_MANAGER_TESTS = [
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-team-manager.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/team-manager-member-interrupt.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/team-run-resolver-configured-overlap.test.ts",
+-];
+-const MIXED_BACKEND_FACTORY_TESTS = [
+-  "autobyteus-server-ts/tests/integration/agent-team-execution/mixed-team-run-backend-factory.integration.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-sub-team-run-factory.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-team-run-backend-factory.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/team-run-resolver-configured-overlap.test.ts",
+-];
+-const MIXED_HANDLE_TESTS = [
+-  "autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-agent-member-handle-agent-tools-mcp-cleanup.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-agent-member-handle-memory-invariant.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-agent-member-handle-native-activation.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-agent-member-handle-task-notification-projection.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-agent-member-handle-termination.test.ts",
+-];
+-const AGENT_TEAM_MANAGER_CONSTRUCTION_TESTS = [
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/teams/team-run-model-selection-save.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts",
+-  "autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts",
+-  "autobyteus-server-ts/tests/unit/agent-team-execution/teams/agent-team-run-manager-lifecycle.test.ts",
+-];
+-const AGENT_TEAM_MANAGER_INITIALIZATION_TESTS = [
+-  "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts",
+-];
+-
+ const objectPropertyInitializer = (
+   argument: ts.Expression | undefined,
+   propertyName: string,
+@@ -166,14 +83,6 @@ const objectPropertyInitializer = (
+     : null;
+ };
+
+-const hasExplicitObjectProperties = (
+-  argument: ts.Expression | undefined,
+-  names: readonly string[],
+-  sourceFile: ts.SourceFile,
+-): boolean => names.every((name) =>
+-  isExplicitNarrowInitializer(objectPropertyInitializer(argument, name, sourceFile)),
+-);
+-
+ const directNewOccurrences = (
+   path: string,
+   symbol: string,
+@@ -188,189 +97,12 @@ const directNewOccurrences = (
+   return found;
+ };
+
+-const requiredDeactivatorInitializer = (
+-  node: ts.CallExpression | ts.NewExpression,
+-  sourceFile: ts.SourceFile,
+-): string | null => {
+-  const symbol = ts.isNewExpression(node) && ts.isIdentifier(node.expression)
+-    ? node.expression.text
+-    : "AgentRunManager";
+-  const argument = node.arguments[symbol === "FlatTeamExecutionManager" ? 1 : 0];
+-  return objectPropertyInitializer(
+-    argument,
+-    "agentToolMcpRunSessionDeactivator",
+-    sourceFile,
+-  );
+-};
+-
+-const requiredFactoryCallbackInitializer = (
+-  node: ts.NewExpression,
+-  sourceFile: ts.SourceFile,
+-): string | null => objectPropertyInitializer(
+-  node.arguments?.[0],
+-  "createTeamManager",
+-  sourceFile,
+-);
+-
+-const requiredTeamBackendFactoryInitializer = (
+-  node: ts.CallExpression | ts.NewExpression,
+-  sourceFile: ts.SourceFile,
+-): string | null => objectPropertyInitializer(
+-  node.arguments[0],
+-  "mixedTeamRunBackendFactory",
+-  sourceFile,
+-);
+-
+ const isExplicitNarrowInitializer = (initializer: string | null): boolean =>
+   initializer !== null
+   && !/^(?:null|undefined)$/.test(initializer)
+   && !/\bas\s+(?:any|never)\b/.test(initializer)
+   && !/(?:getAgentTool|getMixedTeam|getInstance|sessionManager)/.test(initializer);
+
+-const isExplicitFactoryCallback = (initializer: string | null): boolean =>
+-  initializer !== null
+-  && !/^(?:null|undefined)$/.test(initializer)
+-  && !/^\s*[\w$.]+\s+as\s+(?:any|never)\s*$/.test(initializer)
+-  && !/(?:getMixedTeam|getInstance|sessionManager)/.test(initializer);
+-
+-const agentTeamManagerOccurrences = (
+-  path: string,
+-): Array<{ kind: "construct" | "initialize"; node: ts.CallExpression | ts.NewExpression }> => {
+-  const found: Array<{
+-    kind: "construct" | "initialize";
+-    node: ts.CallExpression | ts.NewExpression;
+-  }> = [];
+-  const visit = (node: ts.Node): void => {
+-    if (
+-      ts.isNewExpression(node)
+-      && ts.isIdentifier(node.expression)
+-      && node.expression.text === "AgentTeamRunManager"
+-    ) found.push({ kind: "construct", node });
+-    if (
+-      ts.isCallExpression(node)
+-      && ts.isPropertyAccessExpression(node.expression)
+-      && ts.isIdentifier(node.expression.expression)
+-      && node.expression.expression.text === "AgentTeamRunManager"
+-      && node.expression.name.text === "initializeProcessInstance"
+-    ) found.push({ kind: "initialize", node });
+-    ts.forEachChild(node, visit);
+-  };
+-  visit(parse(path));
+-  return found;
+-};
+-
+-const validateSyntheticDeactivator = (snippet: string): boolean => {
+-  const sourceFile = ts.createSourceFile(
+-    "fixture.ts",
+-    snippet,
+-    ts.ScriptTarget.Latest,
+-    true,
+-    ts.ScriptKind.TS,
+-  );
+-  let valid = false;
+-  const visit = (node: ts.Node): void => {
+-    if (ts.isNewExpression(node) || ts.isCallExpression(node)) {
+-      const initializer = requiredDeactivatorInitializer(node, sourceFile);
+-      if (isExplicitNarrowInitializer(initializer)) valid = true;
+-    }
+-    ts.forEachChild(node, visit);
+-  };
+-  visit(sourceFile);
+-  return valid;
+-};
+-
+-const validateSyntheticFactoryOptions = (snippet: string): boolean => {
+-  const sourceFile = ts.createSourceFile(
+-    "fixture.ts",
+-    snippet,
+-    ts.ScriptTarget.Latest,
+-    true,
+-    ts.ScriptKind.TS,
+-  );
+-  let valid = false;
+-  const visit = (node: ts.Node): void => {
+-    if (
+-      ts.isNewExpression(node)
+-      && ts.isIdentifier(node.expression)
+-      && node.expression.text === "FlatTeamRunBackendFactory"
+-    ) {
+-      valid = isExplicitFactoryCallback(
+-        requiredFactoryCallbackInitializer(node, sourceFile),
+-      );
+-    }
+-    ts.forEachChild(node, visit);
+-  };
+-  visit(sourceFile);
+-  return valid;
+-};
+-
+-const validateSyntheticTeamManagerOptions = (snippet: string): boolean => {
+-  const sourceFile = ts.createSourceFile(
+-    "fixture.ts",
+-    snippet,
+-    ts.ScriptTarget.Latest,
+-    true,
+-    ts.ScriptKind.TS,
+-  );
+-  let valid = false;
+-  for (const occurrence of agentTeamManagerOccurrencesFromSource(sourceFile)) {
+-    valid = hasExplicitObjectProperties(
+-      occurrence.node.arguments[0],
+-      AGENT_TEAM_MANAGER_FIELDS,
+-      sourceFile,
+-    );
+-  }
+-  return valid;
+-};
+-
+-const validateSyntheticAgentManagerOptions = (snippet: string): boolean => {
+-  const sourceFile = ts.createSourceFile(
+-    "fixture.ts",
+-    snippet,
+-    ts.ScriptTarget.Latest,
+-    true,
+-    ts.ScriptKind.TS,
+-  );
+-  let valid = false;
+-  const visit = (node: ts.Node): void => {
+-    const isConstructor = ts.isNewExpression(node) && ts.isIdentifier(node.expression) &&
+-      node.expression.text === "AgentRunManager";
+-    const isInitializer = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+-      ts.isIdentifier(node.expression.expression) &&
+-      node.expression.expression.text === "AgentRunManager" &&
+-      node.expression.name.text === "initializeProcessInstance";
+-    if (isConstructor || isInitializer) {
+-      valid = hasExplicitObjectProperties(node.arguments[0], AGENT_MANAGER_FIELDS, sourceFile);
+-    }
+-    ts.forEachChild(node, visit);
+-  };
+-  visit(sourceFile);
+-  return valid;
+-};
+-
+-const agentTeamManagerOccurrencesFromSource = (
+-  sourceFile: ts.SourceFile,
+-): Array<{ node: ts.CallExpression | ts.NewExpression }> => {
+-  const found: Array<{ node: ts.CallExpression | ts.NewExpression }> = [];
+-  const visit = (node: ts.Node): void => {
+-    if (
+-      ts.isNewExpression(node)
+-      && ts.isIdentifier(node.expression)
+-      && node.expression.text === "AgentTeamRunManager"
+-    ) found.push({ node });
+-    if (
+-      ts.isCallExpression(node)
+-      && ts.isPropertyAccessExpression(node.expression)
+-      && ts.isIdentifier(node.expression.expression)
+-      && node.expression.expression.text === "AgentTeamRunManager"
+-      && node.expression.name.text === "initializeProcessInstance"
+-    ) found.push({ node });
+-    ts.forEachChild(node, visit);
+-  };
+-  visit(sourceFile);
+-  return found;
+-};
+-
+ describe("agent provider composition boundaries", () => {
+   it("keeps each supported root on one exact workspace, builder, Host, and authority family", () => {
+     // The Studio root is `build-studio-server.ts` with its application assembly in `studio-application-services.ts`
+diff --git a/autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts b/autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts
+index 6651626cb1..d920c10d47 100644
+--- a/autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts
+@@ -1366,124 +1366,6 @@ const formatViolation = (violation: BoundaryViolation): string =>
+   + ` reason=${violation.reason}`
+   + ` correction=${violation.correction}`;
+
+-type Sr013AstOccurrence = Readonly<{
+-  file: string;
+-  sourceFile: ts.SourceFile;
+-  node: ts.NewExpression | ts.CallExpression;
+-}>;
+-
+-const sr013SourceFiles = (): string[] => [
+-  ...walkSourceFiles(join(REPOSITORY_ROOT, "autobyteus-server-ts/src")),
+-  ...walkSourceFiles(join(REPOSITORY_ROOT, "autobyteus-server-ts/tests")),
+-].filter((file) => /\.[cm]?tsx?$/.test(file));
+-
+-const sr013RelativePath = (file: string): string =>
+-  normalizePath(relative(REPOSITORY_ROOT, file));
+-
+-const sr013NewOccurrences = (symbol: string): Sr013AstOccurrence[] => {
+-  const occurrences: Sr013AstOccurrence[] = [];
+-  for (const file of sr013SourceFiles()) {
+-    const sourceFile = ts.createSourceFile(
+-      file,
+-      readFileSync(file, "utf8"),
+-      ts.ScriptTarget.Latest,
+-      true,
+-      ts.ScriptKind.TS,
+-    );
+-    const aliases = new Set([symbol]);
+-    const namespaces = new Set<string>();
+-    for (const statement of sourceFile.statements) {
+-      if (!ts.isImportDeclaration(statement)
+-        || !statement.importClause
+-        || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+-      const bindings = statement.importClause.namedBindings;
+-      if (bindings && ts.isNamedImports(bindings)) {
+-        for (const binding of bindings.elements) {
+-          if ((binding.propertyName?.text ?? binding.name.text) === symbol) {
+-            aliases.add(binding.name.text);
+-          }
+-        }
+-      } else if (bindings && ts.isNamespaceImport(bindings)) {
+-        namespaces.add(bindings.name.text);
+-      }
+-    }
+-    const visit = (node: ts.Node): void => {
+-      if (ts.isNewExpression(node)) {
+-        const direct = ts.isIdentifier(node.expression)
+-          && aliases.has(node.expression.text);
+-        const namespaced = ts.isPropertyAccessExpression(node.expression)
+-          && ts.isIdentifier(node.expression.expression)
+-          && namespaces.has(node.expression.expression.text)
+-          && node.expression.name.text === symbol;
+-        if (direct || namespaced) occurrences.push({ file, sourceFile, node });
+-      }
+-      ts.forEachChild(node, visit);
+-    };
+-    visit(sourceFile);
+-  }
+-  return occurrences;
+-};
+-
+-const sr013UnwrapExpression = (expression: ts.Expression): ts.Expression => {
+-  let current = expression;
+-  while (
+-    ts.isAsExpression(current)
+-    || ts.isTypeAssertionExpression(current)
+-    || ts.isParenthesizedExpression(current)
+-    || ts.isNonNullExpression(current)
+-    || ts.isSatisfiesExpression(current)
+-  ) {
+-    current = current.expression;
+-  }
+-  return current;
+-};
+-
+-const sr013BuilderCalls = (): Sr013AstOccurrence[] => {
+-  const occurrences: Sr013AstOccurrence[] = [];
+-  for (const file of sr013SourceFiles()) {
+-    const sourceFile = ts.createSourceFile(
+-      file,
+-      readFileSync(file, "utf8"),
+-      ts.ScriptTarget.Latest,
+-      true,
+-      ts.ScriptKind.TS,
+-    );
+-    const visit = (node: ts.Node): void => {
+-      if (ts.isCallExpression(node)
+-        && ts.isPropertyAccessExpression(node.expression)
+-        && node.expression.name.text === "build"
+-        && node.arguments[0]) {
+-        const argument = sr013UnwrapExpression(node.arguments[0]);
+-        if (ts.isObjectLiteralExpression(argument)
+-          && objectPropertyValue(argument, ["teamContext"])
+-          && objectPropertyValue(argument, ["agentNode"])) {
+-          occurrences.push({ file, sourceFile, node });
+-        }
+-      }
+-      ts.forEachChild(node, visit);
+-    };
+-    visit(sourceFile);
+-  }
+-  return occurrences;
+-};
+-
+-const sr013OccurrencePaths = (occurrences: readonly Sr013AstOccurrence[]): string[] =>
+-  occurrences.map((occurrence) => sr013RelativePath(occurrence.file)).sort();
+-
+-const sr013RequiredObjectProperty = (
+-  occurrence: Sr013AstOccurrence,
+-  argumentIndex: number,
+-  propertyName: string,
+-): ts.Expression => {
+-  const rawArgument = occurrence.node.arguments?.[argumentIndex];
+-  const argument = rawArgument ? sr013UnwrapExpression(rawArgument) : undefined;
+-  expect(ts.isObjectLiteralExpression(argument), `${sr013RelativePath(occurrence.file)} argument ${argumentIndex}`).toBe(true);
+-  const value = objectPropertyValue(argument as ts.ObjectLiteralExpression, [propertyName]);
+-  expect(value, `${sr013RelativePath(occurrence.file)}.${propertyName}`).toBeDefined();
+-  expect(isNullOrUndefined(value!), `${sr013RelativePath(occurrence.file)}.${propertyName}`).toBe(false);
+-  return value!;
+-};
+-
+ const temporaryRoots: string[] = [];
+
+ /**

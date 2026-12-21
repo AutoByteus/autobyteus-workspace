@@ -1,0 +1,41 @@
+# IMP-09 | ff1d4e7a52 | 2026-12-21T02:46:53Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/architecture --maxWorkers=1 --no-watch --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-145-2jxLahOk/home TMPDIR=/tmp/imp-145-2jxLahOk/temp private loopback only, Corepack offline
+# Excerpt, full log: /tmp/imp-145-2jxLahOk/IMP-09.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-2b/autobyteus-server-ts
+# Per-file counts from verbose output: pass / skip / fail
+  5   0   0  tests/architecture/build-release/server-package-contents.test.ts
+ 13   0   0  tests/architecture/others/agent-provider-composition-boundaries.test.ts
+  5   0   0  tests/architecture/others/agent-tool-result-boundaries.test.ts
+  3   0   0  tests/architecture/others/app-data-migration-boundaries.test.ts
+  6   0   0  tests/architecture/others/application-agent-addressing-boundaries.test.ts
+  3   0   0  tests/architecture/others/application-computers-dependency-rules.test.ts
+  2   0   0  tests/architecture/others/application-database-opens.test.ts
+ 26   0   0  tests/architecture/others/application-framework-boundaries.test.ts
+  4   0   0  tests/architecture/others/e2e-node-credential-paths.test.ts
+  3   0   1  tests/architecture/others/node-access-boundaries.test.ts
+  2   0   0  tests/architecture/others/person-profile-boundaries.test.ts
+  4   0   0  tests/architecture/others/projects-boundaries.test.ts
+  1   0   0  tests/architecture/others/runtime-labels-source-check.test.ts
+  2   0   0  tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts
+  2   0   0  tests/architecture/others/tracked-imports.test.ts
+  3   0   0  tests/architecture/others/user-file-replies.test.ts
+  1   0   0  tests/architecture/others/web-generated-graphql-current.test.ts
+# Single failure, previously present; Mac autobyteus-827 B.
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 804ms
+   → expected [ 'NAS-80' ] to deeply equal []
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
++   "NAS-80",
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 85 passed (86)
+   Start at  02:46:54
+   Duration  59.80s (transform 7.58s, setup 904ms, import 11.61s, tests 44.07s, environment 1ms)
+
+# exit 1
+# NAS-80 origin check, 2026-12-21T02:48:30Z at ff1d4e7a52.
+# git grep -n '^| NAS-80 |' 7003bfef84 -- autobyteus-server-ts/docs/design/node_access_model.md (prefix)
+7003bfef84:autobyteus-server-ts/docs/design/node_access_model.md:217:| NAS-80 | Phone or owner (autobyteus-848, N-2) | Phone or
+# git grep -inE 'nas[-_]80' 7003bfef84 -- autobyteus-server-ts/tests autobyteus-web scripts/tests
+# No hit. git diff --exit-code 7003bfef84 HEAD -- autobyteus-server-ts/docs/design/node_access_model.md autobyteus-server-ts/tests autobyteus-web scripts/tests
+# Diff exit 0: assertion, contract and all three search trees unchanged. The missing test name predates this change.

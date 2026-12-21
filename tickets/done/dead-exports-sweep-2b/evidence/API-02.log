@@ -1,0 +1,59 @@
+API-02 · aedc8e0f0e Linux arm64 · iso API-02 node org.mjs from root
+Mon Dec 21 02:57:14 UTC 2026
+import path from 'node:path'
+import fs from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const {testRuntimeRoot,startBuiltTestServer,removeOwnedTestRuntime,createSanitizedTestEnvironment,executeGraphql}
+  = await import(path.resolve('test-support/live-e2e/test-runtime-bootstrap.mjs'))
+const runtimeRoot=await fs.mkdtemp(path.join(testRuntimeRoot,'api145-org-'))
+const workspace=path.join(runtimeRoot,'workspace'), home=path.join(runtimeRoot,'home')
+const start=()=>startBuiltTestServer({runtimeRoot,environment:createSanitizedTestEnvironment({HOME:home})})
+let node
+const gql=(q,v={})=>executeGraphql(node.serverUrl,q,v)
+const mention='query($id:String!){collaboratorMentionCandidates(rootSubjectKind:"agent_org",rootRunId:$id){availability candidates{kind definitionId name}}}'
+try {
+  await Promise.all([home,workspace].map(p=>fs.mkdir(p,{mode:0o700})))
+  node=await start()
+  const snapshots=(await gql('query {providerModelCatalogSnapshots(runtimeKind:"autobyteus"){llmModels{modelIdentifier canonicalName configSchema}}}')).providerModelCatalogSnapshots
+  const model=snapshots.flatMap(s=>s.llmModels).find(m=>m.canonicalName==='gpt-5.6-luna'&&m.configSchema?.properties?.reasoning_effort)
+  assert.ok(model)
+  const name='api145-owned'
+  const agent=(await gql('mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}',
+    {input:{name,role:'Owned fixture',description:'API-02 candidate parity',instructions:'Wait for explicit input.',category:'api-e2e'}})).createAgentDefinition
+  const org=(await gql('mutation($input:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$input){id}}',
+    {input:{name:'api145-org',description:'Test Org',instructions:'Wait for explicit input.',members:['lead','worker'].map(memberName=>({memberName,ref:agent.id,refType:'AGENT',refScope:'SHARED'})),handoffs:[]}})).createAgentOrgDefinition
+  const run=(await gql('mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success agentOrgRunId}}',
+    {input:{agentOrgDefinitionId:org.id,rootConfiguration:{runtimeKind:'autobyteus',llmModelIdentifier:model.modelIdentifier,llmConfig:{reasoning_effort:'low'},autoExecuteTools:false,workspaceRootPath:workspace},agentOverrides:[],teamOverrides:[]}})).createAgentOrgRun
+  assert.ok(run.success)
+  const id=run.agentOrgRunId
+  async function check(phase,active) {
+    const history=(await gql('query($id:String!){getAgentOrgRootHistory(orgRunId:$id){is_active org}}',{id})).getAgentOrgRootHistory
+    assert.equal(history.is_active,active)
+    assert.equal(history.org.rootOrg.members.length,2)
+    const result=(await gql(mention,{id})).collaboratorMentionCandidates
+    assert.equal(result.availability,'AVAILABLE')
+    const owned=result.candidates.filter(c=>c.definitionId===agent.id&&c.kind==='agent')
+    assert.deepEqual(owned,[{kind:'agent',definitionId:agent.id,name}])
+    console.log(phase, 'active=',active,'members=2 availability=AVAILABLE owned entries=1')
+    return result.candidates.map(c=>[c.kind,c.definitionId,c.name]).sort()
+  }
+  const live=await check('live',true)
+  const stopped=await gql('mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success}}',{id})
+  assert.equal(stopped.terminateAgentOrgRun.success,true)
+  assert.deepEqual(await check('stopped',false),live)
+  await node.stop(); node=null
+  node=await start()
+  assert.deepEqual(await check('restart',false),live)
+  const unknown=await fetch(node.serverUrl+'/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:mention,variables:{id:'missing-api145-org'}})})
+  const payload=await unknown.json()
+  assert.ok(payload.errors?.length && !payload.data?.collaboratorMentionCandidates)
+  console.log('Candidate identity sets equal; unknown root rejected.')
+} finally {
+  try {await node?.stop()} finally {await removeOwnedTestRuntime(runtimeRoot)}
+}
+Output:
+live active= true members=2 availability=AVAILABLE owned entries=1
+stopped active= false members=2 availability=AVAILABLE owned entries=1
+restart active= false members=2 availability=AVAILABLE owned entries=1
+Candidate identity sets equal; unknown root rejected.
+exit 0

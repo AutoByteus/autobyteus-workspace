@@ -1,0 +1,56 @@
+API-01 · aedc8e0f0e · inventory and reuse
+Mon Dec 21 02:56:31 UTC 2026
+aedc8e0f0e372e9bb0039cfb98cd685367e8f864
+no changes since product outside ticket
+2	2	autobyteus-server-ts/src/agent-org-execution/container/agent-org-container-plan.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/container/agent-org-unit-runs.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/container/org-container-directory.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/container/org-execution-tree-composition.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/container/org-unit-views.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/container/org-view-composition.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/domain/agent-org-container-file.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/membership/org-membership-change.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/membership/org-membership-planner.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/services/agent-org-execution-index.ts
+0	48	autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-config-mutator.ts
+2	2	autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-manager.ts
+1	1	autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-planner.ts
+3	3	autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
+1	1	autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source-resolver.ts
+1	1	autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-agent-tool-source.ts
+1	5	autobyteus-server-ts/src/agent-tools/mcp/configured-mcp/configured-mcp-registry-tool-adapter.ts
+1	1	autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-activity-log.ts
+2	2	autobyteus-server-ts/src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.ts
+2	2	autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-access.ts
+1	1	autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-peer-forwarder.ts
+0	1	autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-refusals.ts
+1	1	autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relay-settings.ts
+3	3	autobyteus-server-ts/src/credential-proxy/provider-relays/provider-relays.ts
+autobyteus-server-ts/src/agent-org-execution/container/live-agent-org-container.ts:7:import { agentOrgCollaboratorPortFor } from "../services/agent-org-run-collaborators.js";
+autobyteus-server-ts/src/agent-org-execution/container/live-agent-org-container.ts:121:  collaboratorPort(): CollaboratorRootPort { return agentOrgCollaboratorPortFor(this.getExecutionTreeSnapshot()); }
+autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts:7:export const agentOrgCollaboratorPortFor = (tree: AgentOrgRunExecutionTreeSnapshot): CollaboratorRootPort => {
+autobyteus-server-ts/src/run-history/services/run-collaborator-port.ts:4:import { agentOrgCollaboratorPortFor } from "../../agent-org-execution/services/agent-org-run-collaborators.js";
+autobyteus-server-ts/src/run-history/services/run-collaborator-port.ts:50:      return tree ? agentOrgCollaboratorPortFor(tree) : null;
+autobyteus-server-ts/dist/agent-org-execution/container/live-agent-org-container.js:2:import { agentOrgCollaboratorPortFor } from "../services/agent-org-run-collaborators.js";
+autobyteus-server-ts/dist/agent-org-execution/container/live-agent-org-container.js:78:    collaboratorPort() { return agentOrgCollaboratorPortFor(this.getExecutionTreeSnapshot()); }
+autobyteus-server-ts/dist/run-history/services/run-collaborator-port.js:3:import { agentOrgCollaboratorPortFor } from "../../agent-org-execution/services/agent-org-run-collaborators.js";
+autobyteus-server-ts/dist/run-history/services/run-collaborator-port.js:37:            return tree ? agentOrgCollaboratorPortFor(tree) : null;
+IMP-08 list identical to SD-02; unique file count:
+36
+#!/bin/bash
+set -eu
+d=$(dirname "$0")/$1; shift
+mkdir -p "$d"/{home,tmp,data,vite}
+exec env -i PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME="$d/home" TMPDIR="$d/tmp" COREPACK_HOME=/root/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 NO_COLOR=1 unshare -Urnm --propagation private bash -ec '
+ip link set lo up
+mount --bind "$1/data" autobyteus-server-ts/tests/.tmp
+mount --bind "$1/vite" autobyteus-server-ts/node_modules/.vite
+shift
+exec "$@"
+' iso "$d" "$@"
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+v22.23.5
+10.28.2
+Linux aarch64
+agy version 1.2.11

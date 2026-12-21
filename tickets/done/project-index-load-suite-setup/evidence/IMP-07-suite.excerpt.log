@@ -1,0 +1,11 @@
+# IMP-07 | 94c0af45f6 | 2026-12-20T23:21:05Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# full IMP-07
+# iso: env -i scratch HOME=/tmp/imp-146-7WQNWxHW/home TMPDIR=/tmp/imp-146-7WQNWxHW/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-146-7WQNWxHW/IMP-07.log
+# iso env RUN_PROJECT_INDEX_STATUS_LOAD=1 TEST_STATUS_LOAD_OUT=/tmp/imp-146-7WQNWxHW/IMP-07.json pnpm -C autobyteus-server-ts exec vitest run tests/integration/projects/project-task-index-status-load.integration.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+ ✓ tests/integration/projects/project-task-index-status-load.integration.test.ts > Embedding section status load (QR-001) > answers the first load within 1000 ms (in a container: no slower than the Projects list) and every refresh within 300 ms 7577ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  85.07s (transform 4.30s, setup 206ms, import 5.95s, tests 78.17s, environment 0ms)
+# exit 0
+# No index-status-load-* folder left in this private TMPDIR after the suite runs.

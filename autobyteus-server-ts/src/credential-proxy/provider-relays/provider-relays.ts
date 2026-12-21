@@ -5,10 +5,10 @@ import type { DeliveryRoute } from "../delivery-definitions.js";
 import type { RelayCredentialKind } from "./provider-relay-settings.js";
 
 /** The stream protocols a relay reads usage and stop reason from. */
-export type ProviderRelayStreamReaderKind = "anthropic-messages";
+type ProviderRelayStreamReaderKind = "anthropic-messages";
 
 /** Where a relay node finds the credential of one route: its vault, or its own Codex or Grok login (C10). */
-export type RelayCredentialSource =
+type RelayCredentialSource =
   | Readonly<{ kind: "vault"; consumer: SecretConsumerIdentity }>
   | Readonly<{ kind: "codexLogin" }>
   | Readonly<{ kind: "grokLogin" }>;
@@ -76,7 +76,7 @@ const apiKeyRoute = (
 const OPENAI_COMPATIBLE_CHAT = [rule("POST", /^\/v1\/chat\/completions$/), rule("GET", /^\/v1\/models(\/[^/]+)?$/)];
 
 /** Maps a provider's own origin to where a relay forwards (tests point every origin at a fake provider). */
-export type ProviderOriginMap = (providerOrigin: string) => string;
+type ProviderOriginMap = (providerOrigin: string) => string;
 const sameOrigin: ProviderOriginMap = (origin) => origin;
 
 /**

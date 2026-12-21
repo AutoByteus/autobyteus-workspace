@@ -12,7 +12,7 @@ import type { StandaloneAgentRunRoot } from "../../standalone-agent-run-root/dom
 import type { AgentOrgUnit } from "../domain/agent-org-container-file.js";
 import type { LiveUnitView, OrgUnitViews, UnitViewFrame } from "./org-view-composition.js";
 
-export type OrgUnitViewSources = Readonly<{
+type OrgUnitViewSources = Readonly<{
   /** A Team unit's root while it is managed (never restored here). */
   teamRoot(teamRunId: string): RootTeamRun | null;
   /** An agent unit's root while it is live (never restored here). */

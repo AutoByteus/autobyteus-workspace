@@ -13,7 +13,7 @@ import { composeOrgExecutionTree, type OrgUnitFile } from "./org-execution-tree-
 import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
 
 /** One live agent's status, as its unit root reports it. */
-export type UnitAgentStatus = Readonly<{ agentRunId: string; status: string; backgroundTasksRunning: number;
+type UnitAgentStatus = Readonly<{ agentRunId: string; status: string; backgroundTasksRunning: number;
   /** The agent's latest turn failed and the failure is open (autobyteus-83). */
   lastTurnFailed: boolean; trigger?: string | null;
   errorMessage?: string | null }>;

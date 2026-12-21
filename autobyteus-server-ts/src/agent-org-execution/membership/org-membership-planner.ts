@@ -14,7 +14,7 @@ const NO_IDENTITIES = Object.freeze({
 });
 
 /** Whether an Org container follows its definition (contract §11: an application's Org does not, as its units do not). */
-export const followsOrgDefinition = (file: AgentOrgContainerFile): boolean => file.applicationBinding === null;
+const followsOrgDefinition = (file: AgentOrgContainerFile): boolean => file.applicationBinding === null;
 
 /**
  * What an Org container's definition is now, for that container (REQ-009, design DS-006): the units its definition

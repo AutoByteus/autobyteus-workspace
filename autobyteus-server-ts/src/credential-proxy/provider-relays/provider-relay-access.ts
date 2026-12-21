@@ -41,7 +41,7 @@ const NATIVE_PROVIDER_RELAY: Readonly<Record<string, string>> = Object.freeze({
  * How one runtime (or native provider) reaches its model provider on this node: `direct` (its own sign-in), through a relay with the relay credential kind its calls declare, or not at all (a relayed node
  * whose relay node offers no credential for it).
  */
-export type ProviderRelayRoute =
+type ProviderRelayRoute =
   | Readonly<{ kind: "direct" }>
   | Readonly<{ kind: "relay"; relayId: string; relayCredentialKind: RelayCredentialKind }>
   | Readonly<{ kind: "unavailable"; reason: string }>;
@@ -53,7 +53,7 @@ export type ProviderRelayAccessGrant = Readonly<{ baseUrl: string; pass: string;
 export type ProviderRelayRunAccess = ProviderRelayAccessGrant & Readonly<{ keyId: string | null }>;
 
 /** The sign-in state of a runtime that calls through a relay: the key or C1 decides, not the runtime's own login. */
-export type RelayedRuntimeStatus = Readonly<{ state: "signedIn" }> | Readonly<{ state: "signedOut" | "unknown"; detail: string }>;
+type RelayedRuntimeStatus = Readonly<{ state: "signedIn" }> | Readonly<{ state: "signedOut" | "unknown"; detail: string }>;
 
 /** C9 for the Agent Runtimes page: the owner's choice and the provider's key in use, or why there is none. */
 export type RuntimeAuth = Readonly<{

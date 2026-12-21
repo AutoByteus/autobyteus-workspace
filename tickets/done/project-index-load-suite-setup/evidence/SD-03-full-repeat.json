@@ -1,0 +1,41 @@
+{
+  "projects": 20,
+  "tasksPerProject": 1000,
+  "seedingMs": 63595,
+  "states": {
+    "needsUpdate": 3,
+    "ready": 17
+  },
+  "firstLoadMs": 1348,
+  "refreshMs": [
+    28,
+    27,
+    24,
+    24,
+    25,
+    25,
+    23,
+    26,
+    25,
+    23
+  ],
+  "medianRefreshMs": 25,
+  "maxRefreshMs": 28,
+  "firstLoadBudgetMs": 1000,
+  "refreshBudgetMs": 300,
+  "hostLoadAverage": {
+    "before": [
+      3.1,
+      2.98,
+      3
+    ],
+    "after": [
+      3.1,
+      2.98,
+      3
+    ]
+  },
+  "node": "v22.23.5",
+  "platform": "linux-arm64",
+  "cpus": 10
+}

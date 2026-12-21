@@ -1,6 +1,5 @@
 /** The relay node's own reply marking (C4): every reply its relay handler sends carries it. */
 export const RELAY_REPLY_HEADER = "x-autobyteus-relay-reply";
-export type RelayReplyMarker = "forwarded" | "refused";
 
 /** Refusals of the local relay route and of the relay node's handler (C4), before any provider call. */
 export type ProviderRelayRefusalCode =

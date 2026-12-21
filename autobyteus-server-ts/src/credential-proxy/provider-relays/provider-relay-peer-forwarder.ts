@@ -25,7 +25,7 @@ export type RelayedCallResult =
 const refused = (refusal: ProviderRelayRefusal): RelayedCallResult => Object.freeze({ kind: "refused", refusal });
 
 /** A runtime's call as the local relay route received it, already checked against its pass and the relay's paths. */
-export type RelayedProviderCall = Readonly<{
+type RelayedProviderCall = Readonly<{
   relayId: string;
   relayCredentialKind: RelayCredentialKind;
   method: string;

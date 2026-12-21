@@ -1,0 +1,35 @@
+# IMP-00 | e6f4550264 | 2026-12-21T01:18:10Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# Test plan: catalog pick, whole-file scope, repository search including gated clients.
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+### `others`: Others (always run)
+- Proves: Checks that read the whole code base: architecture rules, boundary guards, test helpers.
+- Needed when: Every ticket.
+- Code: `autobyteus-server-ts/tests/architecture`; boundary guards; test helpers
+- Folders:
+  - `autobyteus-server-ts/tests/architecture/others/`
+  - `autobyteus-server-ts/tests/integration/others/`
+  - `autobyteus-server-ts/tests/unit/e2e-helpers/`
+# Scope from SD-00, AR-01; 86 architecture cases classified in SD-01, walks confirmed by AR-02.
+autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts
+autobyteus-server-ts/tests/architecture/others/app-data-migration-boundaries.test.ts
+autobyteus-server-ts/tests/architecture/others/application-computers-dependency-rules.test.ts
+autobyteus-server-ts/tests/architecture/others/application-database-opens.test.ts
+autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts
+autobyteus-server-ts/tests/architecture/others/node-access-boundaries.test.ts
+autobyteus-server-ts/tests/architecture/others/person-profile-boundaries.test.ts
+autobyteus-server-ts/tests/architecture/others/runtime-labels-source-check.test.ts
+autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts
+86
+# git grep -nwE of all 30 names and old and new timeout constants on 2e9eb4e7d2, tracked directories except tickets; matches by file
+WHOLE_TREE_SCAN_TIMEOUT_MS|REPOSITORY_SCAN_TIMEOUT_MS|WHOLE_SOURCE_SCAN_TIMEOUT_MS|AGENT_MANAGER_TESTS|AGENT_RUN_TESTS|ROOT_TEAM_RUN_TESTS|AGENT_RUN_SERVICE_TESTS|MIXED_MANAGER_TESTS|MIXED_BACKEND_FACTORY_TESTS|MIXED_HANDLE_TESTS|AGENT_TEAM_MANAGER_CONSTRUCTION_TESTS|AGENT_TEAM_MANAGER_INITIALIZATION_TESTS|requiredTeamBackendFactoryInitializer|agentTeamManagerOccurrences|validateSyntheticDeactivator|validateSyntheticFactoryOptions|validateSyntheticTeamManagerOptions|validateSyntheticAgentManagerOptions|AGENT_MANAGER_FIELDS|AGENT_TEAM_MANAGER_FIELDS|hasExplicitObjectProperties|requiredDeactivatorInitializer|requiredFactoryCallbackInitializer|isExplicitFactoryCallback|agentTeamManagerOccurrencesFromSource|sr013NewOccurrences|sr013BuilderCalls|sr013OccurrencePaths|sr013RequiredObjectProperty|Sr013AstOccurrence|sr013SourceFiles|sr013RelativePath|sr013UnwrapExpression
+     33 autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts
+     19 autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts
+      2 autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+# Old constants' sites:
+2e9eb4e7d2:autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts:9:const WHOLE_SOURCE_SCAN_TIMEOUT_MS = 30_000;
+2e9eb4e7d2:autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts:583:  }, WHOLE_SOURCE_SCAN_TIMEOUT_MS);
+2e9eb4e7d2:autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts:633:  }, WHOLE_SOURCE_SCAN_TIMEOUT_MS);
+2e9eb4e7d2:autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts:678:  }, WHOLE_SOURCE_SCAN_TIMEOUT_MS);
+2e9eb4e7d2:autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts:21:const REPOSITORY_SCAN_TIMEOUT_MS = 60_000;
+2e9eb4e7d2:autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts:33:  }, REPOSITORY_SCAN_TIMEOUT_MS);
