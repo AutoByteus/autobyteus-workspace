@@ -5,13 +5,13 @@
 - Paths below are relative to `tickets/in-progress/team-member-stop-729/`. Branch `codex/autobyteus-729-team-member-stop`, worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729`, base `37759a4616`. The user explicitly requested continuation after the pause.
 - Basis: [approved requirements](requirements-doc.md) through SR-016, including [agent-tools-proposal.md](agent-tools-proposal.md); [investigation](investigation-notes.md) including the December 21 rebase; [solution history](solution-revision-record.md); [design](design-spec.md) SR-017 plus SR-018 step 5d (4e2f800853, DEC-020). Product authority: [round 4](ui-review-sd-round-4.md), design repo personal cdced301, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md` and its references. SR-008: no desktop sidebar redesign.
 - Independent architecture review applicable: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md), ARCH-REV-005 **Pass**. AR-011: no imports of execution/task from running. Architecture-owned local report edits are not part of this implementation commit.
-- Rework trigger: [CRR-003](code-review-report.md) / [review history](code-review-revision-record.md) at 1ae89e4be3, Local Fix CR-013 from [API-REV-001](api-e2e-revision-record.md), [H1](api-e2e-execution-coverage-report.md). [CRR-002](code-review-revision-record.md#crr-002--the-twelve-local-fixes-hold) at c17a77a7ed passed the IR-002 software changes, CR-001…012 remain resolved.
+- Rework trigger: [CRR-004](code-review-report.md) / [review history](code-review-revision-record.md) at 0f11ea9f6c, Local Fix CR-014, CR-015. CR-001…013 resolved. Earlier [API-REV-001](api-e2e-revision-record.md), [H1](api-e2e-execution-coverage-report.md) still needs an independent rerun.
 
 ## Current Implementation Summary
 
-Rework **IR-003**, [implementation-revision-record.md](implementation-revision-record.md). SR-016, SR-018 / ARCH-REV-005 / CRR-003 / API-REV-001 / DR: N/A. CR-013, REQ-021, AC-034. Prior: IR-002.
+Rework **IR-004**, [implementation-revision-record.md](implementation-revision-record.md). SR-016, SR-018 / ARCH-REV-005 / CRR-004 / API-REV-001 / DR: N/A. CR-014, CR-015, REQ-019 and REQ-021, SC-08, SC-09, AC-034. Prior: IR-003.
 
-- **Review delta:** `autobyteus-agents`, worktree `/Users/normy/autobyteus_org/autobyteus-agents-worktrees/manager-tools-729`, branch `codex/autobyteus-729-manager-tools`, main `baa75f08525296a48fbb80c3cb47e117d4472974` → `ba35b5460a3cc7028d6bcd539748c19e73b7ba63`. Run `git diff baa75f0..ba35b54` there. Only the Project Task Manager's configuration and bundled skill changed. No software source or test change in IR-003. The agents branch is local, **not merged**; the founder's yes is required for merge.
+- **Review delta:** `autobyteus-agents`, worktree `/Users/normy/autobyteus_org/autobyteus-agents-worktrees/manager-tools-729`, branch `codex/autobyteus-729-manager-tools`, main `baa75f08525296a48fbb80c3cb47e117d4472974` → IR-003 `ba35b54` → IR-004 `d1c91f2e87a7bc680feb03ce37aac099dab17ef4`. Run `git diff ba35b54..d1c91f2` there. Only the Project Task Manager's bundled skill changed this round. No software source or test change in IR-003/004. The agents branch is local, **not merged**; the founder's yes is required for merge.
 
 - A Settings stop names the selected member or the whole Team explicitly. The node accepts only stopped scopes for changes from Settings; **Save never stops work**. A live ordinary Team can save a stopped member. A Team-wide edit requires the Team stopped, applies to all members except direct exceptions in this edit, and warns about overrides it would remove.
 - Three opt-in tools let the exact delegator inspect status, read choices and change choices of local delegated runs. The node—not the tool client—decides whether it can stop the targets, rechecks activity, and orders the write with delivery. Defaults protect running work. No new authorization for peer or unrelated runs.
@@ -41,6 +41,18 @@ Rework **IR-003**, [implementation-revision-record.md](implementation-revision-r
 | UC-016, UC-017 | Change only valid, different choices | update_agent_runtime_model → RuntimeChoiceCheck → shared save with idle or explicit all; standalone lifecycle lane / Team transition / member fences | No silent abort of busy work. Reports interruptions, including on failure; no partial settings write |
 | UC-018 | Read own delegated activity | get_agent_status → DelegatedAgentStatus → runOwnActivity and delegatedRunStatusOf | One status read; same native and MCP contract, no downward import from running into task |
 
+### IR-004 corrective trace (CRR-004)
+
+In `agents/project-task-manager/skills/project-task-management/SKILL.md`, step 2 now distinguishes a known stop from a refusal to read status (CR-014). No authorization change: the status and model tools still only inspect a local copy whose most recent delegator is this chat.
+
+| Text walkthrough | Ordinary message | New Task or continuing a closed one |
+| --- | --- | --- |
+| SC-08: team on another node; status read refused | Send to coordinator by run ID with the peer node. No extra prompt. | Disclose that settings are not visible; ask whether to proceed, wait for yes. |
+| SC-09: earlier manager chat's team; status read refused | Send to coordinator by run ID as before. No extra prompt. | Same disclosure and decision. Consent does not override a server refusal. |
+| Team status reads stopped | Show every member's current runtime, model and effort and wait for yes before sending anything. | Same confirmation before resuming; dispatch approval alone is insufficient. |
+
+CR-015: step 7 and the “Move a Task to another worker” row both point to the step 2 rule before delegation to an existing team. IMP-71…73 check text and scope, not delivery on a real node.
+
 ### IR-003 corrective trace (CRR-003)
 
 In `autobyteus-agents/agents/project-task-manager/`, REQ-021 connects the manager to UC-015…018. AC-034 is **not yet proven** by a live chat.
@@ -49,7 +61,7 @@ In `autobyteus-agents/agents/project-task-manager/`, REQ-021 connects the manage
 | --- | --- | --- |
 | Opt in | `agent-config.json` adds only get_agent_status, get_agent_runtime_model, update_agent_runtime_model and list_available_agent_runtimes. No change to default launch, other tools or skills. | IMP-68/69 |
 | Change a local copy | `skills/project-task-management/SKILL.md` step 2: user request only, inspect status and choices, find exact model/effort, target named members separately from the whole team. Ask wait or stop for running work, including a busy refusal. Check interrupted even on failure, message each cut-off worker to go on subject to the resume rule. | IMP-70 |
-| Resume a stopped team | Step 2 requires showing each member's current runtime, model and effort and waiting for the user's yes before any message or delegation by ID. Steps 4, 6, 7 and scenario rows cover explicit dispatch approval, follow-ups, releases, reopening and continuation after interruption. | IMP-70 |
+| Resume a stopped team | When status reads stopped, step 2 requires showing each member's current runtime, model and effort and waiting for the user's yes before any message or delegation by ID. Steps 4, 6, 7 and scenario rows cover explicit dispatch approval, follow-ups, releases, reopening and continuation after interruption. See IR-004 above for unavailable status. | IMP-70, IMP-72 |
 
 ### IR-002 corrective trace (CRR-001)
 
@@ -99,6 +111,8 @@ Behavior Change and Feature; Duplicated Policy Or Coordination + Missing Invaria
 macOS, Node 22.23.1 / pnpm 10.28.2, worktree-local installed dependencies. Implementation tests used isolated fixtures and scratch HOME, no provider credentials, no installed user app or data. No dependency or deployment changes. Untracked SDK build products, pre-rebase working logs and architecture-owned edits were left alone. No merge, push or release.
 
 ## Test Impact Plan
+
+**IR-004 / CRR-004 — before skill edits, 2026-12-21.** N/A — no test catalog in `autobyteus-agents`; same owner search as IR-003. CR-014: check step 2 against SC-08 (peer node) and SC-09 (earlier chat): ordinary message versus assigning a new Task or continuing a closed one, plus the known-stopped case. CR-015: check the worker-transfer bullet and table row before delegation. Compare with ba35b54, inspect the full delta, check package links and unchanged tool list. No software or frontend changes; live chat remains downstream.
 
 **IR-003 / CRR-003 — before step 5d, 2026-12-21.** CR-013 affects only the Project Task Manager package in `autobyteus-agents`. N/A — no test catalog or suite there (`git grep -lE 'project-task-manager|project-task-management' -- '*.py' '*.test.*' '*.spec.*' '*.mjs'`: no matches). Follow its README and package authoring checklist. Reproduce the four missing registrations against baa75f0 ([H1](evidence/api/H1-required.log)); check exact JSON delta, configured skills, local links, and review instructions and all resume paths against REQ-021. No change to software test groups, source or frontend: reuse earlier results for unchanged paths only. API/E2E owns the independent H1 rerun and live AC-034 per DEC-020.
 
@@ -203,10 +217,20 @@ Coverage decisions:
 | `team-status-live-probe`, `projects-left-navigation-probe`, `workspace-folder-picker-probe`, `mobile-send-delivery-cases`, `send-delivery-probe` | teams, projects, workspaces, phone, composer | Still Valid | UC-013 | Run-list Team stop / agent-run stops, unchanged |
 | others: architecture tests (`agent-provider-composition-boundaries`, `web-generated-graphql-current`), `check:test-catalog`, guards | others | Rerun | — | Always |
 
-- Selected checks: IR-001 IMP-01…50, IR-002 IMP-51…67, IR-003 IMP-68…70. Scope clarification for the software search: `git grep -lE` over `*.test.*`, `*.spec.*`, `*.mjs` (excluding tickets) matched the owners and removed names recorded above. New test files use the feature's existing group folder; the catalog check remains green. Implementation only changed existing API/E2E operation references mechanically; the behavioral rewrite belongs to API/E2E.
+- Selected checks: IR-001 IMP-01…50, IR-002 IMP-51…67, IR-003 IMP-68…70, IR-004 IMP-71…73. Scope clarification for the software search: `git grep -lE` over `*.test.*`, `*.spec.*`, `*.mjs` (excluding tickets) matched the owners and removed names recorded above. New test files use the feature's existing group folder; the catalog check remains green. Implementation only changed existing API/E2E operation references mechanically; the behavioral rewrite belongs to API/E2E.
 - Final deltas: `delegatedLaunchDraftStore.spec.ts` adds invalid ID routing. `team-launch-save.test.ts` covers the identical-save race. `delegated-agent-tools.test.ts` covers native and MCP against the same contracts; `agent-team-run-manager.integration.test.ts` includes the related-Team ordering test. Existing `root-team-run-termination.test.ts` carries the root cases. Existing status, application, delivery, journal, run-list and boundary guards retained. Non-selected groups in the December 16 list exclude all additions in the December 21 amendment.
 
 ## Checks Run
+
+### IR-004 — Local Fix / CRR-004
+
+macOS arm64, Python 3.9.6. Exact commands in logs. No merge or push. Prior software evidence and IMP-69 for the unchanged config stand. No API/E2E, live model or peer run here.
+
+| Check ID | Command / steps | Commit tested | Code and criteria | Result | Evidence / signal |
+| --- | --- | --- | --- | --- | --- |
+| IMP-71 | Inspect text for both refusal cases, stop confirmation and two transfer pointers | ba35b54 | Manager skill, CR-014/015 | Fail (reproduced) | [Before](evidence/implementation/ir004/IMP-71-status-base.log): “Status refused: (no instruction)” and two missing pointers |
+| IMP-72 | Repeat text checks; review both scenarios against the step 2 rules above | d1c91f2 | SC-08, SC-09, CR-014/015 | Pass | [After](evidence/implementation/ir004/IMP-72-status-rules.log): 9 wording checks present, including both pointers before delegation |
+| IMP-73 | Diff and scope checks, config identity, package links, table shape, preserved rules | d1c91f2 | Manager package, REQ-019/021 | Pass | [Scope](evidence/implementation/ir004/IMP-73-skill-scope.log): one file +6/−3, 105 nonempty lines, “0 broken link(s), 0 unnamed link(s)” |
 
 ### IR-003 — Local Fix / CRR-003
 
@@ -299,7 +323,7 @@ Environment **M**: macOS, Node 22.23.1, scratch HOME and clean environment, 2026
 
 ## Frontend Rendered-Result Check
 
-- IR-003: **Not Applicable**. Only an agent definition and skill changed. No change to rendering or UI controls.
+- IR-003/004: **Not Applicable**. Only an agent definition and skill changed. No change to rendering or UI controls.
 - **IR-002 / IMP-58, 59, 62**: exercised the mounted desktop and phone components with the same isolated fixtures and compared the revised layouts to the Product Team spec (focus rule (e), TR-007…010, motion, DC-17). Verified focus on Cancel, blur to body → Tab back inside, Escape from body, return to Save and to Stop after restart. Checked the phone switches and sheet, and confirmed disabled actions and Escape while saving in the regular component tests. In offline Chrome with reduced motion, both spinners' computed animation names were `none`. Pulse class separately checked in IMP-64.
 - 2026-12-21, e6a4f1463d + IR-002 edits. Desktop 640×685: [stopped writer still shows Error, no Stop](evidence/implementation/ir002/IMP-59-failed.png), [confirmation](evidence/implementation/ir002/IMP-59-dialog.png), [saving](evidence/implementation/ir002/IMP-59-saving.png). Phone 412×915: [Error and Team notice in member view](evidence/implementation/ir002/IMP-59-phone.png), [same Team name in Team view](evidence/implementation/ir002/IMP-59-notice.png), [disabled sheet buttons while saving](evidence/implementation/ir002/IMP-59-sheet.png). Inspected spacing, wrapping, status color and disabled controls. The notice screenshots use a fixed canSave fixture and do not test save eligibility. Remote copy badge: mounted component test, not a second computer. Same connected and localization limitations as IR-001.
 
@@ -318,4 +342,4 @@ Environment **M**: macOS, Node 22.23.1, scratch HOME and clean environment, 2026
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-After source review, API/E2E should rerun H1 against **ba35b54** and run H (AC-034, Not Tested) per DEC-020. Copy the actual branch definition into the isolated instance only; use TESTING.md's vault and live gate, one heavy job at a time. Verify the requested member's saved model and effort, the full list and no resume before an explicit yes. Continue C3, D/E/F and G per [API-REV-001](api-e2e-revision-record.md). No release, live-system or manager-enablement claim. No merge of the agents branch without the founder's yes.
+After source review, API/E2E should rerun H1 against **d1c91f2** and run H (AC-034, Not Tested) per DEC-020. Copy the actual branch definition into the isolated instance only; use TESTING.md's vault and live gate, one heavy job at a time. Verify the requested member's saved model and effort, the full list and no resume before an explicit yes. Continue C3, D/E/F and G per [API-REV-001](api-e2e-revision-record.md). No release, live-system or manager-enablement claim. No merge of the agents branch without the founder's yes.

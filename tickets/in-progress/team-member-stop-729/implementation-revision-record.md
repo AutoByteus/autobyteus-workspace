@@ -7,6 +7,7 @@
 | IR-001 | Solution Designer; initial implementation after ARCH-REV-005 Pass and user's resume | N/A | Initial Baseline | SR-017, ARCH-REV-005 | Ready for independent source review |
 | IR-002 | Code Reviewer / CRR-001 / round 1 | CR-001…CR-012 | Local Fix | SR-017, ARCH-REV-005, CRR-001 | Ready for independent re-review |
 | IR-003 | Code Reviewer / CRR-003 / failure-origin round 3, H1 | CR-013 | Local Fix | SR-016, SR-018, ARCH-REV-005, CRR-003, API-REV-001, DR N/A | Manager definition ready for independent source review |
+| IR-004 | Code Reviewer / CRR-004 / round 4 | CR-014, CR-015 | Local Fix | SR-016, SR-018, ARCH-REV-005, CRR-004, API-REV-001, DR N/A | Manager skill ready for independent re-review |
 
 ## Revision Entries
 
@@ -35,3 +36,10 @@
 - Delta: REQ-021 / AC-034, UC-015…018. Under `agents/project-task-manager/`, `agent-config.json` gains only four tool entries. `skills/project-task-management/SKILL.md` covers user-requested changes, wait or stop, messages to interrupted workers even after failed saves, and each member's runtime/model/effort plus a yes before resuming a stopped team. Dispatch, follow-up, release, closed-Task and scenario instructions apply that rule.
 - Checks: IMP-68 reproduced four missing entries; IMP-69 exact config delta, package resolution and links passed; IMP-70 consent and scenario checks passed. These checks do not prove live model behavior.
 - Route: Large / High confirmed; Code Reviewer for CR-013. H1 rerun, isolated AC-034 chat and open API/E2E cases remain downstream. No merge before the founder's yes; no launch against the main checkout.
+
+### IR-004 — Distinguish unreadable status from a stopped team
+
+- Trigger: /code_reviewer, [CRR-004](code-review-report.md) round 4 [record](code-review-revision-record.md), CR-014 and CR-015. Local Fix. SR-016, SR-018 / ARCH-REV-005 / CRR-004 / API-REV-001 / DR N/A.
+- Prior: IR-003 ba35b54, CRR-004 Fail (CR-001…013 resolved). Current: [implementation-handoff.md](implementation-handoff.md), `autobyteus-agents` d1c91f2 on the same branch and worktree as IR-003. Only `agents/project-task-manager/skills/project-task-management/SKILL.md` changed.
+- REQ-019/021: the status tool refuses peer teams (SC-08) and earlier chats' teams (SC-09). Step 2 preserves ordinary messages in both cases; for a new Task or continuation of a closed Task, disclose that settings are unavailable and ask whether to proceed. A known stopped team still requires the full member list and the user's yes. Step 7 and the transfer scenario point to this rule.
+- Checks: IMP-71 reproduced missing instructions, IMP-72 text checks passed, IMP-73 delta, links and unchanged config passed. Not live model evidence. Large / High confirmed; Code Reviewer next. H1, live AC-034 and remaining API/E2E cases still pending. No merge or push.
