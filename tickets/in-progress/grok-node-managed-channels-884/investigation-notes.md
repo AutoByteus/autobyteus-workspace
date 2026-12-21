@@ -20,7 +20,13 @@ The Task asked for a user-controlled switch between channels on nodes. The user 
 
 5. "It doesn't make any sense that we installed one older version. [...] On the Mac, it was installed by the user, so the user possibly installed the older stable version, so that's why we need to handle this. But in the Docker, I think it will be automatically the latest version. The reason is that because it was from our Docker itself, right? [...] I also have like a computer as well."
 
-Answers 4 and 5 are read as: Docker always runs the latest Grok, through a new image and through the normal automatic update, also on the computers AutoByteus provides; the channel switch is only for installs the user made. The user was told this reading before the work continued.
+Answers 4 and 5 were first read as "no channel switch on nodes" (SR-001). The user corrected that (2026-12-21):
+
+6. "whether there's a switch button depends on whether what is installed in the Docker right But because the Docker is controlled by us, so of course we want to update the Docker. [...] Of course we want to update the Docker now to use the latest version. [...] But the logic itself [...] It doesn't matter, it's the same set of logic."
+
+So: the image has the latest Grok, and one rule decides the row and the Switch everywhere, by the Grok that is installed (SR-002).
+
+The user was told in this conversation that existing containers, such as 8001, need to be recreated once with the new Docker image before they have Grok 2.x.
 
 The Project Task Manager also asked whether the image's npm install of Grok can use Grok's own updater afterwards, and which program the managed launcher then runs. Answered under Runtime Findings, rows 1 to 4.
 
@@ -54,6 +60,11 @@ All in throwaway containers of `autobyteus/autobyteus-server:beta` (linux-arm64)
 | 12 | xAI's 1.x installer, run with the server's `PATH` | Writes `grok`, `agent` and `gork` links into `/usr/local/bin`. The 2.x installer does not | Reproduced | `evidence/managed-copies.txt`, part links |
 | 13 | A 2.x conversation opened by 1.x | 1.x answers `FS_NOT_FOUND`; AutoByteus renews the session (autobyteus-599). A 1.x conversation opened by 2.x continues | Reproduced in #882 | `../../done/grok-update-channels-882/evidence/grok-2-agent-runs/2x-session-on-1x.txt`, `restore-1x-on-2x.txt` |
 
+| 14 | `grok --version` of three copies | 2.0.25 ends with `[unified]`; 1.0.116 (xAI's installer) and 1.0.106 (npm) have no tag | Reproduced | `evidence/version-names-channel.txt` |
+| 15 | Both installers with `GROK_HOME`, `GROK_BIN_DIR`, `TMPDIR` in one home and its `bin` first on `PATH` | Exit 0; no link outside | Reproduced | `evidence/version-names-channel.txt` |
+| 16 | Each installer with hanging downloads, then SIGTERM to its process group | 17 processes before, none after 1 s | Reproduced | `evidence/stop-process-group.txt` |
+| 17 | The same through `RuntimeProcessOperation` as it is today | Does not end at its time limit, only when the downloads end | Reproduced by the architecture reviewer | `evidence/arch-rev-001-checks.txt` |
+
 The live node (read only, 2026-12-20): 8001 runs the store copy 1.0.116 with 1.0.112 as the previous version; both came from npm.
 
 ## External Contracts
@@ -68,7 +79,7 @@ The live node (read only, 2026-12-20): 8001 runs the store copy 1.0.116 with 1.0
 - `<data>/agent-runtimes/state.json`: per command `active`, `previous`, `skipped`. Its shape can stay as it is.
 - Existing Grok store copies hold their program at `node_modules/@xai-official/grok/bin/grok-native`. `copyExists` and `runArgv` look for the catalog's one `entry`; if that entry changes, a kept 1.x copy looks missing and is removed at the next start.
 - An older server that finds a new-style copy treats it as missing and returns to the previous or the image copy (`open`, `reconcileCommand`).
-- `docker/system-level.json` (level 3) covers the Dockerfile part that installs Grok. Any change there needs level 4 (`check-system-level.mjs`), and a node refuses a server package that needs a higher level than its image provides (`docker/starter/system-facts.mjs:19`). So existing containers get the new server only after they are recreated with the new image. Levels 2 and 3 were raised the same way.
+- `docker/system-level.json` (level 3) covers the Dockerfile part that installs Grok. Any change there needs level 4 (`check-system-level.mjs`), and a node refuses a server package that needs a higher level than its image provides (`docker/starter/system-facts.mjs:19`). So existing containers get the new server, and Grok 2.x, only after they are recreated with the new image; a level 4 package on `:beta` is refused with `NEEDS_NEW_IMAGE` (`evidence/arch-rev-001-checks.txt`). Therefore 1.x is in use under the new server only after "Use previous version". Levels 2 and 3 were raised the same way.
 
 ## Supplemental Artifact Inventory
 
@@ -76,6 +87,10 @@ The live node (read only, 2026-12-20): 8001 runs the store copy 1.0.116 with 1.0
 | --- | --- |
 | `evidence/*.txt` | Results named above |
 | `probes/*` | The scripts that made them; each header says how to run it |
+
+## How The Page Carries A Switch
+
+`AgentRuntimeStatusService.startSwitchChannel`, GraphQL and `AgentRuntimeRow.vue` depend only on the installer's reading (`channel`, `newerChannel`). For node installs `updatesHere` is true in every window, so the row shows the button and never the command. Only `AgentRuntimeNodeInstalls` returns null for both today.
 
 ## Assumptions, Unknowns, And Risks
 

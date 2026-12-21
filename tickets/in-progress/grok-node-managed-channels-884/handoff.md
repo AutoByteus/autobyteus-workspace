@@ -1,17 +1,18 @@
-# Handoff: Architecture Design Complete (SR-001)
+# Handoff: Architecture Design Complete (SR-002)
 
 - Package: `grok-node-managed-channels-884`, Task autobyteus-884. Requested by the Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`, for the user.
 - Classification: `Architecture Design Complete`, task_size `Medium`, architectural_risk `High` (Docker image, system level, copies in existing data volumes).
 - Route: independent architecture review.
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884`, branch `codex/autobyteus-884-grok-node-managed-channels`, base `origin/personal` `150b52b217`. Finalization target: `origin/personal`.
-- Requirements: approved at SR-001. The user decided DEC-001 to DEC-003 himself; the rest is within the direction.
+- Requirements: approved at SR-002. The user decided DEC-001 to DEC-003 and DEC-007 himself; the rest is within the direction.
 
 ## What To Know First
 
-1. **The user changed the Task's main point.** The Task text asks for a channel switch on nodes and says "no automatic channel switches". The user then decided that where AutoByteus installs Grok, it is always the latest (2.x), by a new image and by the normal update. There is no switch on nodes. His words are in [investigation-notes.md](investigation-notes.md#initial-request-and-clarifications). The switch stays for installs the user made.
-2. The image's system level goes from 3 to 4 (DEC-004), so existing containers get the new server only after they are recreated.
+1. **What changed since SR-001.** The user wants one Switch rule for every install: what is installed decides, not who installed it. So a node names its channel and offers the Switch like a Mac, and updates never change the channel. New images still have the latest Grok, so they normally show no Switch. His words are in [investigation-notes.md](investigation-notes.md#initial-request-and-clarifications), number 6. This also meets the Task's text again.
+2. The image's system level goes from 3 to 4 (DEC-004), so existing containers get the new server and Grok 2.x only after they are recreated. The user was told.
 3. Copies that nodes installed from npm must stay usable (`earlierEntry`).
 4. FU-008 and FU-003 of #882 are part of this ticket (UC-006, UC-007).
+5. The findings of ARCH-REV-001 (AR-001 to AR-003) and the reviewer's question about recreated containers are answered in the SR-002 entry of the [solution revision record](solution-revision-record.md).
 
 ## Documents
 
@@ -33,8 +34,8 @@
 
 - **Can the image's npm install use Grok's own updater afterwards?** Yes, `grok update` works, but only within 1.x. Grok refuses to change the channel of an npm install.
 - **Which program does the managed launcher run after that?** Still the node's own copy. The launcher names a fixed copy, so Grok's own updater does not change what agents run. This was tested with a launcher of the same shape; a restart rewrites the same launcher.
-- **What does the design do?** The node installs with xAI's own installer and keeps the start check, the running-agent rule and "Use previous version".
+- **What does the design do?** The node installs with xAI's own installer and keeps the start check, the running-agent rule and "Use previous version". The Switch on a node uses the same path.
 
 ## Next Action
 
-Architecture review of SR-001.
+Architecture review of SR-002.

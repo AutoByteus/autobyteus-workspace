@@ -4,7 +4,8 @@
 
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SR-001 | Mixed | Initial baseline and design | N/A | N/A | Requirements Approved, design Ready | All | Ready for the configured route |
+| SR-001 | Mixed | Initial baseline and design | N/A | N/A | Requirements Approved, design Ready | All | Architecture review: Fail |
+| SR-002 | Mixed | The user's correction; ARCH-REV-001 | AR-001, AR-002, AR-003 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-002, UC-004, UC-008, UC-009; REQ-002 to REQ-004, REQ-006, REQ-010; AC-002, AC-003, AC-005 to AC-008, AC-012, AC-013; DEC-001, DEC-002, DEC-007, DEC-008 | Ready for review |
 
 ## Revision Entries
 
@@ -19,3 +20,19 @@
 - Task size and risk: see `design-spec.md`.
 - Remaining gaps: RK-001 (no signed-in 2.x turn inside a Docker node).
 - Next action: architecture review, as `handoff.md` records.
+
+### SR-002 — One Switch rule for every install
+
+- Phase and classification: Mixed: requirement change by the user, and `Design Impact` from the architecture review.
+- Triggering evidence: the user's message quoted as number 6 in `investigation-notes.md`; `design-review-report.md` round 1.
+- Intended behavior changed: a node names the channel of its installed Grok and offers the Switch by the same rule as a Mac. Updates never change the channel. SR-001 had moved nodes to 2.x by an update and had no Switch there. The image with the latest Grok is unchanged.
+- Approval: DEC-007 by the user's own words; DEC-008 and REQ-010 by the Solution Designer within the direction.
+- Findings:
+  - AR-001: DS-002 says how an install is stopped, for which processes, and on Windows; a time-out shows as one; file mapping and unit test added; REQ-010, AC-013.
+  - AR-002: UC-002, REQ-003, the example and the walk start from real states; the user was told that existing containers must be recreated; the container test's node, the check on a built image and the other suites are described.
+  - AR-003: the documents and comments are in the file mapping.
+  - The reviewer's question whether a new image may replace a node's own 1.x: yes, DEC-002 says why.
+- Design sections changed: Current State, Data Contract, DS-002, DS-005 (new), mapping, removal, rejection log, walk, guidance. DS-001 is unchanged. In DS-004, the case without a start frame now asks the running prompt. DS-003 is unchanged.
+- Task size and risk: unchanged, Medium and High.
+- Remaining gaps: RK-001.
+- Next action: architecture review of SR-002.
