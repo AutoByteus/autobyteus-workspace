@@ -1,0 +1,21 @@
+IMP-01 | 2026-12-21 | codex/runtime-accounts-498 @ 37759a46160b9ca8ccb40b86abb4beb7c92b3217
+macOS arm64, Node 22.23.1, real codex app-server, disposable homes, loopback stand-in Responses API
+Step: bash /tmp/ra498/probe.sh (full script below, run from worktree root)
+
+set -eu
+h="$(cd "$(mktemp -d)" && pwd -P)"
+trap 'rm -rf "$h"' EXIT
+cd tickets/in-progress/runtime-accounts-498/evidence
+env -i HOME="$h" TMPDIR="$h" PATH="$PATH" node IMP-01-first-conversation.mjs "$(command -v codex)"
+
+Observed stdout:
+codex-cli 0.179.0
+{"initialDefaultSessions":true,"workIsLink":true,"workTurn":"completed","resumeOnDefault":"found","resumeAfterRemove":"found","rolloutPreserved":true}
+{"initialDefaultSessions":false,"workIsLink":false,"workTurn":"completed","resumeOnDefault":"not found","resumeAfterRemove":"not found","rolloutPreserved":false}
+Exit 1.
+
+Only the prototype definitions, not its driver, were used. Each case had an isolated Default
+config.toml pointing at the loopback responder. Both used the same synthetic sign-in state
+as E-20; no sign-in commands, logout commands, usage or sign-in status reads. The probe
+checks that the new rollout exists under Work before switching. "found" means thread/resume
+answered with the same thread id. No AutoByteus run or work journal was involved.
