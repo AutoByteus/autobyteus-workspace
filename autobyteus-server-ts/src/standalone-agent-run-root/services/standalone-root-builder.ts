@@ -12,7 +12,7 @@ import type { AgentLaunchConfiguration } from "../../agent-team-execution/domain
 import type { StandaloneRootPackageStore } from "../persistence/standalone-root-package-store.js";
 import { StandaloneAgentRunRoot } from "../domain/standalone-agent-run-root.js";
 import type { StandaloneRunAgentHandle } from "../domain/standalone-run-agent-handle.js";
-import { isStandaloneRootMessageEvent, type StandaloneRootEvent } from "../domain/standalone-root-event.js";
+import type { StandaloneRootEvent } from "../domain/standalone-root-event.js";
 import type { StandaloneRunAgent, StandaloneRootMessagesFile } from "../domain/standalone-run-agent.js";
 import { StandaloneRootPersistenceCoordinator } from "./standalone-root-persistence-coordinator.js";
 import type { DelegatedFrom } from "../../run-history/store/agent-run-metadata-types.js";

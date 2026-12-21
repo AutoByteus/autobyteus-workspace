@@ -1,6 +1,6 @@
 import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { SwitchProposalPayload } from "../../agent-execution/domain/switch-proposal-payload.js";
-import type { AgentInputStateDto, CompactionRecoveryEventDto, CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
+import type { AgentInputStateDto, CompactionRecoveryEventDto } from "@autobyteus/agent-presentation-contracts";
 import type { JsonValue } from "@autobyteus/team-stream-contracts";
 import type { AgentRunStatusHint } from "../../agent-execution/domain/agent-run-event.js";
 import type { CollaborationMemberExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";

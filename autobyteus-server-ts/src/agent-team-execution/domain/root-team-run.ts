@@ -19,7 +19,7 @@ import { teamLeafAgentStatusSnapshots } from "./team-leaf-agent-statuses.js";
 import { memberMemoryDirOf } from "./team-member-memory-dirs.js";
 import { createTeamRootExecutionIdentity, type CollaborationMemberExecutionIdentity, type RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { TeamMemberExecutionCommand } from "./team-member-execution-command.js";
-import { TeamRunEventSourceType, type TeamRunEvent } from "./team-run-event.js";
+import type { TeamRunEvent } from "./team-run-event.js";
 import type { TeamRunExecutionTreeSnapshot } from "./team-run-execution-tree.js";
 import type { TeamRunEnding } from "./team-run-lifecycle.js";
 import type { TeamRun } from "./team-run.js";
@@ -40,7 +40,6 @@ import {
 } from "../../agent-collaboration/execution/task/task-delegation-command.js";
 import type { IdleShutdownFireOutcome, TaskExecutionIdleTimers } from "../../agent-collaboration/execution/task/task-execution-idle-shutdown-schedule.js";
 import { OTHER_RUN_LOG, OWN_RUN_LOG } from "../../run-history/store/message-log-owners.js";
-import { peerRunLinksOf } from "../../agent-collaboration/execution/remote/peer-run-link.js";
 import { RemoteRunLinks, type RemoteInboundMessage, type RemoteInboundWorkPacket } from "../../agent-collaboration/execution/remote/remote-run-links.js";
 import type { PeerRunMessageInput } from "../../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { teamRunRemoteLinks } from "./team-run-remote-links.js";

@@ -22,9 +22,6 @@ import { getClaudeRuntimeSettingSources } from "./claude-sdk-setting-sources.js"
 import { withClaudeControlQuery } from "./claude-sdk-control-query.js";
 import { isDeadlineExceeded, type ReadDeadline } from "../../read-deadline.js";
 import type { ClaudeSdkSessionBinding } from "./claude-sdk-session-binding.js";
-import {
-  ClaudeSdkInputChannel,
-} from "./claude-sdk-streaming-session.js";
 
 type ClaudeSdkFunctionName = "query";
 
