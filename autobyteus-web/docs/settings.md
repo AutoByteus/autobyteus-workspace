@@ -1089,7 +1089,8 @@ Unedited rows follow the switch immediately, even while another row has edits.
 If a switch changes a row you are editing, your draft stays visible. A note
 shows the new model and runtime, naming the member where applicable. Save waits
 until the conflict is resolved. **Refresh** replaces the affected drafts with
-the current values and keeps unrelated edits. A running copy stays locked.
+the current values and keeps unrelated edits. A live Team copy
+locks its Team choice, not its stopped members.
 
 The saved-run view uses the start surfaces' visual language:
 
@@ -1163,7 +1164,10 @@ The saved-run view uses the start surfaces' visual language:
     because one address can hold several copies. A copy is named as its tree row
     names it, its slot from the server (`name`, SR-091); a Team copy's members by
     their addresses.
-  - **Source labels:**
+  - **Source labels:** A delegated Team member's editable Settings card
+    shows its model without the source label or Model Router reason. The
+    conversation notice still shows the router's reason. Where present,
+    source labels mean:
     - Agent default;
     - Team default;
     - Inherited from the run;
@@ -1203,7 +1207,8 @@ The saved-run view uses the start surfaces' visual language:
     save, in row order (`updateStoppedAgentRunSelection`, or for a Team
     copy `updateTeamRunSelections` with a `CONFIGURED_TEAM` patch at `/` or a
     `CONFIGURED_AGENT` patch at a member's address). A live target refuses the
-    write. Confirmations appear one at a time just before each Team's write,
+    write, but a stopped member does not require the whole Team to stop.
+    Confirmations appear one at a time just before each Team's write,
     numbered when more than one is needed. Cancel or refusal keeps this and all
     later edits; earlier writes stand. A failure names
     the copies saved and the one not saved; nothing is rolled back. Right after Save
@@ -1316,7 +1321,7 @@ values remain visible as historical residuals instead of being normalized,
 duplicated, or silently written back. Missing catalog/schema state keeps Save
 locked. These residual rules describe the unchanged saved model, not transfer
 of old settings into a replacement. The server revalidates every Agent/Team
-scope against its fixed runtime and selected model, returning field-addressed
+scope against its requested runtime and model, returning field-addressed
 validation errors when applicable. A setting the current schema no longer
 declares cannot be edited and is left out by the server when the run's settings
 are saved (it is not an error); read-only and historical views still show it as

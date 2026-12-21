@@ -1670,7 +1670,8 @@ own a Settings-scoped canonical network load, local draft, schema readiness,
 mutation state, and reconciliation; the view only renders state and emits
 intents. `existingRunConfigStore.discardChanges()` backs Cancel, and
 `reloadCanonical()` refreshes editability after the view's stop action
-(`useRunStopAction`, the same per-kind terminate action as the workspace tree). Cached
+(`useRunStopAction` selects `stopTeamRunMember` for one member and Team
+termination for the Team view). Cached
 history lifecycle state may conservatively relock the current target but cannot
 unlock it or supersede the Settings-owned read.
 
@@ -1690,14 +1691,10 @@ initial draft is unavailable. Request IDs and window-node binding revisions
 reject stale completions after root/node changes. No persistence format,
 launch-default policy, conversation identity or stop/resume contract changes.
 
-Existing-run editing is intentionally narrow. Runtime kind,
-workspace, automatic-tool policy, definition/provider identity, concrete run
-IDs, Team topology, and addresses are fixed presentation (shown with a lock
-icon). The model/settings pair is writable when the canonical editability
-contract says the persisted run is available, unarchived, and inactive. The
-Members list stays readable while locked, but the view exposes no launch action,
-workspace authoring (except a stopped Org's placed-Team workspace), runtime
-selection, or stopped-run Reset.
+Run IDs, definition identity, automatic-tool policy, Team topology and
+addresses are fixed. The Members list stays readable while locked. Eligible
+stopped subjects can change runtime, model and settings without launching;
+only a stopped Org's placed-Team workspace is editable.
 
 Saved standalone Team root/member workspaces use the canonical execution
 tree's `workspace_root_path` as the sole displayed value, shown as a locked
@@ -1710,7 +1707,7 @@ not mutate saved Team workspace paths.
 `existingRunModelOptionsClient` reads server-owned Agent or configured-Team
 options for the saved subject. It receives self-contained current and
 replacement descriptors; it does not intersect server choices with a second
-frontend catalog. Replacements stay within the fixed runtime. Claude Agent
+frontend catalog. Model offers are scoped to the selected runtime. Claude Agent
 SDK, Codex App Server, Antigravity CLI, Grok Build and DeepSeek Harness use the backend's distinct offered
 IDs without a platform capacity comparison. For AutoByteus, a replacement with verified
 positive non-decreasing context capacity keeps the session; one with a smaller or unknown
@@ -1740,14 +1737,14 @@ enter Settings for a fresh read, edit, Save, then let a later message restore th
 same identity with the saved model/settings pair.
 
 For Team runs, `existingTeamModelConfigDraft.ts` projects the exact flat V2 root
-and direct configured Agents. A root pair edit follows only original links
-established by draft-start runtime/model/settings equality. Divergent or
-mixed-runtime Agents and explicitly directly edited scopes remain stable; direct edits
-remain sticky even after later equality.
-The resulting mutation contains exact configured-Team/configured-Agent patches
-only. Task nodes and fixed launch identity are not patch targets, and no Reset is
-offered because historical snapshots do not preserve definition-override
-provenance. All intended scopes must validate against their own original saved
+and direct configured Agents. A stopped member is editable even in a live
+Team. A root change requires the Team itself to be stopped. It previews on
+every member except direct edits in this draft. Reverting the root restores
+each untouched member's original selection. Reset uses the current Team
+selection, not the definition. Save asks before overwriting saved differences;
+a restart while confirmation is pending closes it and retains edits.
+`updateTeamRunSelections` takes exact configured-Team/configured-Agent patches.
+Task nodes and fixed launch identity are not patch targets. All intended scopes must validate against their own original saved
 baseline before the one tree write; incompatible direct Agents are not silently
 removed from the patch set.
 
@@ -1755,13 +1752,13 @@ removed from the patch set.
 values that current controls can represent remain normal fields; stale, removed,
 or unrepresentable values remain visible once as historical residuals. Catalog
 or schema unavailability keeps Save locked, and the server validates every
-submitted scope against its fixed runtime and selected model before persistence.
+submitted scope against its requested runtime and selected model before persistence.
 Historical residuals belong to the unchanged canonical model; replacement does
 not transfer its old explicit keys into the target schema.
 
 Save requires a stopped, editable, schema-ready, changed draft. The
 revision-free Agent/Team mutations return canonical state, editability, outcome,
-and field errors. Both commands require `llmModelIdentifier` and explicitly
+and field errors. Both commands require `runtimeKind`, `llmModelIdentifier` and explicitly
 present nullable `llmConfig` per selection. Agent `canonicalSelection` replaces
 the former config-only response; Team retains `canonicalExecutionTree`. A
 supported restore that wins the General lifecycle lane
@@ -1772,9 +1769,9 @@ verification lock persists through failed reads; Retry rereads canonical state,
 installs the pair/tree, and clears stale feedback without a second mutation.
 Navigation discards unsaved values.
 There is no configuration revision, retained-draft rebase, or browser
-multi-writer merge policy. A successful update changes only persisted
-model/settings pairs and is consumed on the same run/provider conversation's
-next normal message/restore. It never starts/hot-mutates a backend or performs
+multi-writer merge policy. A successful Settings save records the launch choices;
+the next message uses them on the same run, with any pending runtime switch.
+It never starts/hot-mutates a backend or performs
 Save-time compaction, history conversion, or reset. Existing runtime compaction
 algorithms remain; future model-specific budgets/timing need not be identical.
 Frontend and backend use the complete-pair API together, without an old-client

@@ -686,3 +686,8 @@ that last delegated that run can use it. A team member is named under its team, 
   A whole-team choice stops the team, named choices alone stop only the affected members.
   Check `updated` and `interrupted` even on failure. A failed Save does not restart anyone. A message
   resumes the same run with its saved choice and history.
+
+The node does not ask the user before delivering a message to a stopped Team.
+If a delegator should ask first, have it read status and the saved choices,
+show them to the user and wait for confirmation before sending. This is an
+instruction for the delegator, not an enforced restriction on message delivery.

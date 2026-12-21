@@ -197,11 +197,10 @@ the whole Save; it is not silently omitted. See
 The browser may plan bounded propagation from a parent edit, but the server
 receives the resulting exact-scope patches (`selectionPatches`, each with its
 `runtimeKind`) rather than inheritance intent. The
-planner links direct Agents using draft-start runtime/model/settings equality.
-It preserves Agents that started divergent or were edited directly, even when a
-later direct edit equals its parent. Mixed-runtime Agents do not link,
-and stopped-run editing exposes no Reset-to-definition action because the V2
-snapshot does not preserve original override provenance. No configuration
+planner applies a changed Team default even to members with different saved
+choices, except members explicitly edited in this draft. It asks before
+overwriting saved differences. Reset uses the current Team choice, not a
+definition lookup. No configuration
 revision, rebase, or cross-client merge protocol is part of this boundary.
 
 Post-write canonical read uncertainty returns `PERSISTENCE_INDETERMINATE` with
