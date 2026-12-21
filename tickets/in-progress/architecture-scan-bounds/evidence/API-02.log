@@ -1,0 +1,79 @@
+API-02; 6089fabaa6 Linux arm64; API-01.log harness and reporter. Verbose excerpt.
+iso API-02 corepack pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/application-computers-dependency-rules.test.ts -t keeps\ the\ complete\ current\|closes\ complete\ Agent\ manager\|the\ page\ computer\ routes\|extracts\ every\ governed\ import\ form --testTimeout=1000 --no-watch --maxWorkers=1 --reporter=verbose --reporter=/tmp/api144-DX4p4sd7/reporter.mjs
+ 02:07:52 up 4 days,  2:15,  0 user,  load average: 1.99, 2.60, 2.86
+Mon Dec 21 02:07:52 UTC 2026
+Other test/build jobs (preflight):
+end preflight
+--- autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts	2026-12-21 01:18:35.709771351 +0000
++++ /tmp/api144-DX4p4sd7/API-02/mutant	2026-12-21 02:07:52.699667006 +0000
+@@ -7,2 +7,2 @@
+  */
+-export const WHOLE_TREE_SCAN_TIMEOUT_MS = 60_000;
++export const WHOLE_TREE_SCAN_TIMEOUT_MS = 1;
+a56a206afce445bc7a68169f36004caec38324b0
+f8cbae3d65c643919517106a8dbe19644df73882
+ × tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 1825ms
+   → Test timed out in 1ms.
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > extracts every governed import form without reading comments or arbitrary strings 5ms
+ × tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > closes complete Agent manager and AgentRun construction to production roots 4299ms
+   → Test timed out in 1ms.
+ × tests/architecture/others/application-computers-dependency-rules.test.ts > autobyteus-752 dependency rules (SR-006) > the page computer routes reach computers only through ApplicationComputerService 150ms
+   → Test timed out in 1ms.
+ FAIL  tests/architecture/others/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > closes complete Agent manager and AgentRun construction to production roots
+Error: Test timed out in 1ms.
+ FAIL  tests/architecture/others/application-computers-dependency-rules.test.ts > autobyteus-752 dependency rules (SR-006) > the page computer routes reach computers only through ApplicationComputerService
+Error: Test timed out in 1ms.
+ FAIL  tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+Error: Test timed out in 1ms.
+ Test Files  3 failed (3)
+      Tests  3 failed | 1 passed | 38 skipped (42)
+   Duration  8.95s (transform 291ms, setup 281ms, import 1.09s, tests 6.28s, environment 0ms)
+exit 1
+helper hash after exit and HEAD:
+a56a206afce445bc7a68169f36004caec38324b0
+a56a206afce445bc7a68169f36004caec38324b0
+Mon Dec 21 02:08:02 UTC 2026
+ 02:08:02 up 4 days,  2:15,  0 user,  load average: 2.07, 2.59, 2.85
+Actual test registrations [file, name, Vitest timeout ms, result]
+["application-framework-boundaries.test.ts","keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005",1,"failed"]
+["application-framework-boundaries.test.ts","keeps required tool registration behind the single lifecycle readiness owner",1,"skipped"]
+["application-framework-boundaries.test.ts","extracts every governed import form without reading comments or arbitrary strings",1000,"passed"]
+["application-framework-boundaries.test.ts","enforces every named AFB-001 private runtime category while retaining exact inputs",1000,"skipped"]
+["application-framework-boundaries.test.ts","enforces each GraphQL and Studio presentation direction in AFB-002",1000,"skipped"]
+["application-framework-boundaries.test.ts","enforces every AFB-003 outward owner direction with only the named catalog-transition seam",1000,"skipped"]
+["application-framework-boundaries.test.ts","fails closed for malformed Vue and unresolved governed source",1000,"skipped"]
+["application-framework-boundaries.test.ts","resolves Vue external-script imports from that script while keeping SFC-owned diagnostics",1000,"skipped"]
+["application-framework-boundaries.test.ts","governs Vue external-script targets under AFB-002 and AFB-005",1000,"skipped"]
+["application-framework-boundaries.test.ts","resolves package imports only from the owning manifest",1000,"skipped"]
+["application-framework-boundaries.test.ts","uses each AFB-005 importer's own manifest and project root",1000,"skipped"]
+["application-framework-boundaries.test.ts","resolves named aliases and namespace members for every direct AFB-004 callee",1000,"skipped"]
+["application-framework-boundaries.test.ts","accepts only the two named assembly roots as process-owner selection exemptions",1000,"skipped"]
+["application-framework-boundaries.test.ts","autobyteus-80: rejects every construction of the run machinery in the application platform, and accepts its type import",30000,"skipped"]
+["application-framework-boundaries.test.ts","enforces the exact scope, orchestration, and platform assembly call shapes",1000,"skipped"]
+["application-framework-boundaries.test.ts","guards the exact ApplicationExecutionScope containment and consumer shapes",1000,"skipped"]
+["application-framework-boundaries.test.ts","rejects synthetic live-aggregate escape and direct consumer access",1000,"skipped"]
+["application-framework-boundaries.test.ts","guards the exact SR-011 host definition and public/general run authority",1,"skipped"]
+["application-framework-boundaries.test.ts","guards SR-003 completion-only correlation and the two lifecycle control callsites",1,"skipped"]
+["application-framework-boundaries.test.ts","guards the revised root-neutral Agent and flat-Team execution boundary",1,"skipped"]
+["application-framework-boundaries.test.ts","autobyteus-80: only application-platform/execution and the Model Router call the owner's Stop; the run services route every other Stop",1,"skipped"]
+["application-framework-boundaries.test.ts","autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments",1000,"skipped"]
+["application-framework-boundaries.test.ts","autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration",1000,"skipped"]
+["application-framework-boundaries.test.ts","autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of orchestration, and the run's application context reads only the contracts",1000,"skipped"]
+["application-framework-boundaries.test.ts","autobyteus-80: the application platform imports no run history catalog; its rows come as ApplicationRunRows",1000,"skipped"]
+["application-framework-boundaries.test.ts","autobyteus-80 UC-016, UC-017: the node's collaboration asks RunningAgents whether a run is an application's; no path reads the stamp itself",1000,"skipped"]
+["agent-provider-composition-boundaries.test.ts","keeps each supported root on one exact workspace, builder, Host, and authority family",1000,"skipped"]
+["agent-provider-composition-boundaries.test.ts","keeps application capability injection tight on the tokenless run-session foundation",1000,"skipped"]
+["agent-provider-composition-boundaries.test.ts","closes retired symbols and provider-specific construction below supported roots",1,"skipped"]
+["agent-provider-composition-boundaries.test.ts","keeps activation provider-local and deactivation at the AgentRun resource owner",1000,"skipped"]
+["agent-provider-composition-boundaries.test.ts","autobyteus-80: the application platform builds no run owner; its scope holds the process's run access",1,"skipped"]
+["agent-provider-composition-boundaries.test.ts","keeps configured Agent and flat-Team construction inside their owned factories",1,"skipped"]
+["agent-provider-composition-boundaries.test.ts","keeps AgentTeamRunManager creation explicit and process access lookup-only",1,"skipped"]
+["agent-provider-composition-boundaries.test.ts","binds exactly one production flat-Team factory, in the one process run root (autobyteus-80)",1,"skipped"]
+["agent-provider-composition-boundaries.test.ts","closes complete Agent manager and AgentRun construction to production roots",1,"failed"]
+["agent-provider-composition-boundaries.test.ts","selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)",1,"skipped"]
+["agent-provider-composition-boundaries.test.ts","keeps context translation provider-neutral and all path authority explicit",1,"skipped"]
+["agent-provider-composition-boundaries.test.ts","creates one frozen context path value per host and gives it to the one run root (autobyteus-80)",1,"skipped"]
+["agent-provider-composition-boundaries.test.ts","rejects retired root-bound execution construction symbols",1,"skipped"]
+["application-computers-dependency-rules.test.ts","application-orchestration never imports application-computers (it asks through ApplicationComputerRemoval)",1,"skipped"]
+["application-computers-dependency-rules.test.ts","the computer manager's module imports no application module and no agent execution",1,"skipped"]
+["application-computers-dependency-rules.test.ts","the page computer routes reach computers only through ApplicationComputerService",1,"failed"]
