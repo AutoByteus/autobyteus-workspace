@@ -4,6 +4,9 @@
  * pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts --no-watch
  */
 import "reflect-metadata";
+import WebSocket from "ws";
+import { agentStreamFramesOf, waitConnected, type AgentStreamFrame } from "../../helpers/agent-stream-frames.js";
+import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -26,6 +29,7 @@ const fake = await vi.hoisted(async () => {
   return runtime;
 });
 const states = fakeRuntimeState(fake.stateDir);
+let baseUrl: URL;
 let server: FastifyInstance;
 let sources: ReturnType<typeof installVendorSourceStub>;
 let client: ReturnType<typeof createGraphqlClient>;
@@ -54,6 +58,7 @@ beforeAll(async () => {
   closeKeys = await openFixtureKeyrings();
   sources = installVendorSourceStub();
   const started = await startStudioE2eRuntimeServer("127.0.0.1");
+  baseUrl = started.mainUrl;
   server = started.fastify;
   client = createGraphqlClient(started.mainUrl, sources.realFetch);
   await recheck();
@@ -79,18 +84,19 @@ afterAll(async () => {
   }
 });
 
+const actionsFor = (kind: string) => async (verb: "add" | "rename" | "use" | "remove", id?: string, label?: string) => {
+  const args = { runtimeKind: kind, ...(id && { accountId: id }), ...(label !== undefined && { label }) };
+  const keys = Object.keys(args);
+  const response = await client.post(`mutation(${keys.map(k => "$" + k + ": String!").join(",")}) {
+    result: ${verb}AgentRuntimeAccount(${keys.map(k => k + ": $" + k).join(",")}) { code accountId workingOnPreviousAccount }
+  }`, args);
+  expect(response.errors).toBeUndefined();
+  return response.data.result as { code: string | null; accountId: string | null; workingOnPreviousAccount: number | null };
+};
+
 it.each(providers)("isolates $cli sign-in, Use, shared history and logout", async ({ kind, cli, store, home, instruction }) => {
   const row = async () => (await client.rows())[kind]!;
-  const action = async (verb: "add" | "rename" | "use" | "remove", id?: string, label?: string) => {
-    const args = { runtimeKind: kind, ...(id && { accountId: id }), ...(label !== undefined && { label }) };
-    const keys = Object.keys(args);
-    const response = await client.post(`mutation(${keys.map(k => "$" + k + ": String!").join(",")}) {
-      result: ${verb}AgentRuntimeAccount(${keys.map(k => k + ": $" + k).join(",")}) { code accountId workingOnPreviousAccount }
-    }`, args);
-    expect(response.errors).toBeUndefined();
-    return response.data.result as { code: string | null; accountId: string | null; workingOnPreviousAccount: number | null };
-  };
-
+  const action = actionsFor(kind);
   expect((await row()).accounts).toMatchObject([{ id: "default", active: true, state: "SIGNED_IN" }]);
   expect((await action("add", undefined, " ")).code).toBe("ACCOUNT_LABEL_REFUSED");
   if (home && store) expect(fs.existsSync(path.join(home, store))).toBe(false);
@@ -159,4 +165,89 @@ it.each(providers)("isolates $cli sign-in, Use, shared history and logout", asyn
   expect(fs.statSync(metadata).mode & 0o777).toBe(0o600);
   expect(states.emittedSecrets()).toContain("FAKE-SECRET-logout");
   expect(client.responses.join("") + fs.readFileSync(metadata, "utf8")).not.toContain("FAKE-SECRET");
+}, 120_000);
+
+it("a busy turn keeps its limit identity; Continue moves the thread, expiry never moves it", async () => {
+  const kind = "codex_app_server";
+  const action = actionsFor(kind);
+  const added = await action("add", undefined, "Work");
+  expect(added.code).toBeNull();
+  const id = added.accountId!;
+  states.set("codex-account-" + id, "signedIn");
+  states.set("codex-track-accounts", "yes");
+  states.set("codex-turn", "holdLimit");
+  await recheck();
+  expect((await action("use", id)).code).toBeNull();
+  const workspace = path.join(fake.root, "workspace");
+  fs.mkdirSync(workspace);
+  const definition = await client.post("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}", {
+    input: { name: "Account test", role: "assistant", instructions: "Help.", description: "Test", toolNames: [] },
+  });
+  expect(definition.errors).toBeUndefined();
+  const created = await client.post("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}", {
+    input: { agentDefinitionId: definition.data.createAgentDefinition.id, workspaceRootPath: workspace,
+      runtimeKind: kind, llmModelIdentifier: "gpt-5.6-luna", autoExecuteTools: true },
+  });
+  expect(created.errors).toBeUndefined();
+  const run = created.data.createAgentRun;
+  expect(run.success, run.message).toBe(true);
+  const socket = new WebSocket(new URL("/ws/agent/" + run.runId, baseUrl.href.replace(/^http/, "ws")));
+  const frames: AgentStreamFrame[] = [];
+  socket.on("message", data => frames.push(...agentStreamFramesOf(JSON.parse(String(data)))));
+  const turns = () => (states.read("turns.jsonl") ?? "").split("\n").filter(Boolean).map(line => JSON.parse(line));
+  const send = (content: string) => sendE2eSendMessageCommand(socket, { agent_run_id: run.runId, content });
+  try {
+    await waitConnected(frames);
+    send("Find my parcel");
+    await until(() => turns().length > 0, "Work turn in progress");
+    const first = turns()[0];
+    expect(first).toMatchObject({ account: id, text: expect.stringContaining("Find my parcel") });
+    expect(await action("use", "default")).toMatchObject({ code: null, workingOnPreviousAccount: 1 });
+    expect((await action("remove", id)).code).toBe("ACCOUNT_HAS_WORKING_AGENTS");
+    expect(states.read("codex-account-" + id)).toBe("signedIn");
+    states.set("release-limit", "complete");
+    const failure = () => frames.find(f => f.type === "TURN_FAILED")?.payload;
+    await until(() => !!failure(), "Work limit card");
+    expect(failure()).toMatchObject({ error_kind: "usage_limit", account_id: id, account_label: "Work" });
+    states.set("codex-turn", "complete");
+    socket.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { turn_id: failure()!.turn_id, switch_to: null } }));
+    const answer = () => frames.find(f => f.type === "CONTINUE_TURN_RESULT")?.payload;
+    await until(() => !!answer(), "Continue accepted");
+    expect(answer()!.outcome).toBe("accepted");
+    await until(() => turns().length >= 2, "Continue reaches Codex");
+    expect(turns()[1]).toMatchObject({ account: "default", threadId: first.threadId,
+      text: expect.stringContaining("Continue the task where it was left off.") });
+    const idle = () => frames.filter(f => f.type === "AGENT_STATUS").at(-1)?.payload.status === "idle";
+    await until(idle, "Default turn idle");
+    expect(await action("use", id)).toMatchObject({ code: null, workingOnPreviousAccount: 0 });
+    send("Check the tracking");
+    await until(() => turns().length >= 3 && idle(), "return to Work");
+    expect(turns()[2]).toMatchObject({ account: id, threadId: first.threadId, text: expect.stringContaining("Check the tracking") });
+    states.set("codex-turn", "expire");
+    send("Check delivery");
+    const expired = () => frames.find(f => f.type === "TURN_FAILED" && f.payload.code === "RUNTIME_NOT_SIGNED_IN");
+    await until(() => !!expired(), "signed-out failure");
+    expect(expired()!.payload.message).toContain("“Work”");
+    expect(expired()!.payload.message).toContain("Settings → Agent Runtimes");
+    expect(expired()!.payload.message).not.toContain("runtime-accounts/");
+    expect(turns()[3].account).toBe(id);
+    await recheck();
+    expect((await client.rows())[kind]!.accounts[1]).toMatchObject({ id, active: true, state: "SIGNED_OUT" });
+    states.set("codex-turn", "complete");
+    expect((await action("use", "default")).code).toBeNull();
+    expect((await action("remove", id)).code).toBeNull();
+    send("Check again");
+    await until(() => turns().length >= 5 && idle(), "post-removal turn");
+    expect(turns()[4]).toMatchObject({ account: "default", threadId: first.threadId, text: expect.stringContaining("Check again") });
+    expect(turns()).toHaveLength(5);
+    const history = await client.post("query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}", { id: run.runId });
+    expect(history.errors).toBeUndefined();
+    const stored = history.data.agentRunHistoryPage.frames as AgentStreamFrame[];
+    expect(stored.find(f => f.type === "TURN_FAILED" && f.payload.turn_id === failure()!.turn_id)?.payload)
+      .toMatchObject({ account_label: "Work", account_id: id });
+    expect(states.read("codex-thread-start-instructions.jsonl")).not.toContain("runtime-accounts/");
+  } finally {
+    socket.terminate();
+    await client.post("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: run.runId });
+  }
 }, 120_000);

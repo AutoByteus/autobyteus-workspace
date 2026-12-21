@@ -17,6 +17,8 @@
 //   grok-latest                  latest version `grok update --check --json` reports (default = installed)
 //   <codex|grok>-login           write `complete` to let a waiting login finish signed in
 //   codex-models                 comma-separated model ids for app-server `model/list` (default gpt-5.6-luna)
+//   codex-track-accounts         yes records synthetic turns, keeps thread ids on resume and supports
+//                                holdLimit (fail on release-limit=complete) and expire (401 retry) in codex-turn.
 //   codex-turn                   inProgress (a turn runs until it is stopped) | complete (each turn ends at once,
 //                                with no output, as a real turn ends)                               (default inProgress)
 // The Claude Agent SDK's own start (stream-json) gets one model, `claude-fake-sonnet`; the `claude-models` state file
@@ -130,7 +132,14 @@ const codexAppServer = () => {
         thread += 1;
         result = { thread: { id: `fake-thread-${process.pid}-${thread}` } };
         break;
+      case "thread/backgroundTerminals/list":
+        result = { data: [], nextCursor: null };
+        break;
       case "thread/resume":
+        if (state("codex-track-accounts", "") === "yes") {
+          result = { thread: { id: message.params.threadId } };
+          break;
+        }
         thread += 1;
         result = { thread: { id: `fake-thread-${process.pid}-${thread}` } };
         break;
@@ -140,6 +149,24 @@ const codexAppServer = () => {
         send({ id: message.id, result });
         // By default the turn stays in progress: the agent keeps running until it is stopped.
         send({ method: "turn/started", params: { threadId: message.params?.threadId, turn: result.turn } });
+        if (state("codex-track-accounts", "") === "yes") {
+          const threadId = message.params.threadId;
+          const text = message.params.input.map(item => item.text ?? "").join(" ");
+          append("turns.jsonl", JSON.stringify({ threadId, text, account: addedId ?? "default" }));
+          if (state("codex-turn", "") === "expire") {
+            write(accountFile, "signedOut");
+            const error = { message: "Unauthorized", codexErrorInfo: "unauthorized" };
+            send({ method: "error", params: { threadId, turnId: result.turn.id, error, willRetry: true } });
+          }
+          if (state("codex-turn", "") === "holdLimit") {
+            void waitFor("release-limit").then(() => {
+              const error = { message: "You've hit your usage limit.", codexErrorInfo: "usageLimitExceeded" };
+              send({ method: "error", params: { threadId, turnId: result.turn.id, error, willRetry: false } });
+              send({ method: "thread/status/changed", params: { threadId, status: { type: "failed" } } });
+              send({ method: "turn/completed", params: { threadId, turn: { id: result.turn.id, status: "failed", error } } });
+            });
+          }
+        }
         if (state("codex-turn", "inProgress") === "complete") {
           send({ method: "thread/status/changed", params: { threadId: message.params?.threadId, status: { type: "idle" } } });
           send({ method: "turn/completed", params: { threadId: message.params?.threadId, turn: { id: result.turn.id, status: "completed", error: null } } });
