@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (round 3). The source review below it is round 2's
+- Review Entry Point: `Implementation Review` (round 4)
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-016), [agent-tools-proposal.md](agent-tools-proposal.md)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
@@ -14,19 +14,19 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-005 (Pass, AR-011 Low)
 - Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md)
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
-- Relevant Implementation Revision IDs: IR-001, IR-002
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: 3
-- Review Scope: `N/A` (failure-origin round); round 2 was a `Targeted Delta Review`
-- Review Scope Evidence (round 2): `1e40559254..33757900d1` without tickets is 44 files, +333/−107, and every change answers a finding of CRR-001. The server fix passes one optional callback along the existing stop path (manager → root → frozen scope → handle); it changes no spine, no owner and no stored or GraphQL shape. All of the delta was read; checks outside it are carried from CRR-001
-- Trigger: API-REV-001 Fail, case H1
-- Prior Review Round Reviewed: 2 (CRR-002, Pass)
-- Latest Authoritative Round: 3
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: 4
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): round 4 is `baa75f0..ba35b54` of `autobyteus-agents`, two files of one agent, and answers CR-013 only; no software source changed after `33757900d1`. Round 2: `1e40559254..33757900d1` without tickets is 44 files, +333/−107, and every change answers a finding of CRR-001. The server fix passes one optional callback along the existing stop path (manager → root → frozen scope → handle); it changes no spine, no owner and no stored or GraphQL shape. All of the delta was read; checks outside it are carried from CRR-001
+- Trigger: Local Fix ready (IR-003)
+- Prior Review Round Reviewed: 3 (CRR-003, Fail)
+- Latest Authoritative Round: 4
 - Coverage Investigation Reviewed: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report Reviewed: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
 - API/E2E Revision Record Reviewed: [api-e2e-revision-record.md](api-e2e-revision-record.md); relevant ID: API-REV-001
-- Failing Case IDs: H1 (AC-034, REQ-021)
+- Failing Case IDs (round 3): H1 (AC-034, REQ-021)
 - Failing command: count each of the four tool names in `agents/project-task-manager/agent-config.json` of `autobyteus-agents` at baa75f0852; a zero fails
 - Expected / observed: each name listed / none listed, 4 missing
 - Failure Evidence Paths: [H1-required.log](evidence/api/H1-required.log), [H-tools.log](evidence/api/H-tools.log)
@@ -38,20 +38,29 @@
 - Independent source review required by the classification: `Yes`
 - Classification evidence or correction required: confirmed; the change crosses the node's lifecycle lanes, GraphQL, desktop, phone and the agent tools.
 
-## API/E2E Failure-Origin Review (round 3)
+## Manager Definition Review (round 4)
 
-- **The failing check is approved behavior.** REQ-021 (founder, 2026-12-21, SR-016) asks that the Project Task Manager's definition list the three new tools and `list_available_agent_runtimes`, and that its instructions say when to use them. AC-034 starts from the founder's own request in the manager's chat. H1 is a true precondition of AC-034, not a stand-in for it.
-- **The failure is real.** I read the definition at baa75f0852, which is still `main` and `origin/main`. None of the four names is in `agent-config.json`, and the skill `project-task-management` has none of REQ-021's four instructions. No branch or worktree for 729 exists in that repository.
-- **It is not a fault of the software repository.** The four names are exactly the ones the server registers. The tools are opt-in (REQ-020), so a definition without them gives the manager no tool. The test, its fixture and its environment are right.
-- **Origin: approved work that was never built.** The design listed the manager's definition in its Change Scope, but no build step produced it. The implementation handoff said so openly. SR-018 has since added the missing step (5d) and DEC-020 has settled where it is built and tested, so the design needs no further change.
-- **Review gap: yes, mine.** The Change Scope and REQ-021 were in the package. CRR-001 and CRR-002 should have recorded REQ-021 as not built. I treated the definition as downstream work and passed. CRR-002's Pass therefore holds for the software repository at `33757900d1`, not for the whole ticket.
-- **AC-034's live chat is Not Tested,** not failed.
+- Reviewed: `git diff baa75f0..ba35b54` in `/Users/normy/autobyteus_org/autobyteus-agents-worktrees/manager-tools-729`, the whole skill `project-task-management`, and the server code that its instructions rely on. The worktree is clean, main is still baa75f0, and nothing is pushed.
+- `agent-config.json`: exactly the four names are added, spelled as the server registers them.
+- REQ-021's four instructions are all in step 2 of the skill. The yes before a resume is kept apart from the approval to dispatch, to change or to stop.
+- The instructions match the tools: status and choices list each member's name and run ID; `running`, `interrupted` and `updated` are the answers' fields; named choices go in `runtime_model.members`; a refused change is asked about, not forced; a message to an interrupted member's run ID does start it again.
+- One rule reaches further than REQ-021 and stops messages that work today (CR-014). One existing place that resumes a copy has no pointer to the rule (CR-015).
 
 | Candidate ID | Observation | Scenario / Contract | Consequence | Evidence | Disposition | Scope | Reason / Response |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-19 | The manager's definition has no tool and no instruction of REQ-021 | UC-015…UC-018 from the manager's chat; REQ-021 (Supported Normal Scenario) | The founder's request in the manager's chat cannot be carried out | Definition and skill at baa75f0852 | Promote | This ticket | CR-013 |
+| C-19 | The manager's definition had no tool and no instruction of REQ-021 | UC-015…UC-018, REQ-021 | The founder's request could not be carried out | Definition at baa75f0 | Promote | This ticket | CR-013, resolved |
+| C-20 | The status check before every message has no answer for a copy whose status cannot be read | SC-08, SC-09 | Messages and follow-ups to such a copy are held back | Skill lines 32 and 83; `delegated-run-resolver.ts` `ownRun`; `cross-run-message-delivery.ts` `deliverUnrelated` | Promote | This ticket | CR-014 |
+| C-21 | "Move a Task to another worker" hands a Task to an earlier copy without naming the rule | REQ-021 (engineering: one consistent instruction) | The one resume path a reader could take as exempt | Skill line 99 and its table row | Promote | This ticket | CR-015 |
+| C-22 | An individual stopped agent is resumed without a yes | REQ-021 | None | REQ-021 names a stopped team only | Reject | — | As approved |
 
-## Review Scope (round 2)
+| Scenario ID | Actor | Goal | Entry | Shape | Forward path | Expected outcome | Independent evidence | Validity |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SC-08 | Founder | Pass something on to a team that works on another computer | The manager's chat | Normal | status tool refuses ("on another node") → step 2 | The message goes out, as today | Skill step 6: "follow-ups go by run ID as for any copy"; design Change Scope leaves runs on another node alone | Supported Normal Scenario |
+| SC-09 | Founder | In a new manager chat, pass something on to a team that is still running and is on the board | The manager's chat | Normal | status tool refuses ("only the agent that last delegated this run") → step 2 | The message goes out, as today | Skill step 1: the board is the memory between conversations; the design's risk list names the new chat | Supported Normal Scenario |
+
+**Failure origin of H1 (round 3, CRR-003):** approved work that was never built, with a review gap of mine. Details are in the [revision record](code-review-revision-record.md). AC-034's live chat is still Not Tested.
+
+## Review Scope (software repository, rounds 1 and 2)
 
 - Changed implementation and behavior reviewed: this round, the delta `1e40559254..33757900d1`; round 1, the cumulative diff `37759a4616..1e40559254` (162 files). Tickets excluded. No source changed after `33757900d1`.
 - Files / areas reviewed over both rounds: every changed source file on the server and the web, all changed unit and integration tests, the renamed e2e tests, the module docs and the localization catalogs.
@@ -197,50 +206,61 @@ New or reclassified premises: None.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 (10 in round 2) | CR-013 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-014 |
 | 2 | `Data Contract And Data-Model Tightness` | 10, carried from CRR-001 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10, carried from CRR-001 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10, carried from CRR-001 | — |
 | 5 | `Dependency Graph And Direction` | 10 (was 8) | — |
 | 6 | `API / Interface / Query / Command Clarity` | 10, carried from CRR-001 | — |
 | 7 | `Separation Of Concerns And File Placement` | 10, carried from CRR-001 | — |
-| 8 | `Naming Quality And Local Readability` | 10 (was 9.5) | — |
+| 8 | `Naming Quality And Local Readability` | 9.5 | CR-015 |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10, carried from CRR-001 | — |
 | 10 | `Cleanup Completeness` | 10 (was 8) | — |
 | 11 | `Tests And API/E2E Readiness` | 10 (was 8) | — |
 
-Only category 1 is changed by round 3, because approved behavior is missing; the rest is round 2's. The scorecard was not run again.
+Overall: **9.7/10**. The bar is 9.2 in every category, so the review fails on category 1. Categories other than 1 and 8 are carried from round 2; the definition change does not touch them.
 
 ## Findings
 
-### CR-013 — The Project Task Manager cannot use the new tools (`High`, category 1; REQ-021, AC-034; C-19)
+Both are `Local Fix`, owned by `/implementation_engineer`. The place is `agents/project-task-manager/skills/project-task-management/SKILL.md` at `ba35b54`.
 
-`agents/project-task-manager` in `autobyteus-agents` was never changed. Without the tool names the manager has no such tools, and without the instructions it would not ask before it stops work or resumes a stopped team.
+### CR-014 — The resume rule also holds back messages to teams whose status cannot be read (`High`, category 1; REQ-021, REQ-019; C-20)
 
-Required, as design step 5d and DEC-020 say:
+Line 32 says to check the team's status before messaging a copy, that this applies to every message, and: "If you cannot verify the choices, say why and do not resume." The status tool refuses two kinds of copy that the manager keeps on its board:
 
-- A new worktree on branch `codex/autobyteus-729-manager-tools` from `autobyteus-agents` main baa75f0. Do not touch the main checkout, and do not merge before the founder's yes.
-- `agent-config.json` lists `get_agent_status`, `get_agent_runtime_model`, `update_agent_runtime_model` and `list_available_agent_runtimes`. Nothing else in the file changes.
-- The skill says: change a runtime or model only when the user asks; when something is running, ask whether to wait or to stop it; message whoever was cut off to go on; before resuming a stopped team, show each member's runtime, model and effort and get the user's yes.
-- The last rule must fit the skill's existing text. `SKILL.md` already tells the manager to resume copies in "Same worker for a follow-up" and "More work on a closed Task", and in the matching rows of the scenario table. Those places must not lead it to resume a stopped team without the yes.
+- **a team on another computer.** The tools are local only (REQ-019). Line 83 still says that follow-ups to it "go by run ID as for any copy".
+- **a team that an earlier manager chat delegated.** Only the chat that delegated it can read it (DEC-015).
 
-CR-001…CR-012 stay resolved ([CRR-002](code-review-revision-record.md#crr-002--the-twelve-local-fixes-hold)).
+For both, a manager that follows the text cannot verify, so it holds back the message, even when the team is running. Before this change both messages went out. A stopped team of an earlier chat is not started by such a message. A stopped team on another computer can be, on settings that cannot be shown here; the design leaves runs on another node as they are.
+
+Required:
+
+- The check and the yes apply when the manager can see that the team is stopped, which is what REQ-021 asks for.
+- When the status tool refuses to read a copy, a message to it goes out as before this change.
+- When the manager would give such a copy a new Task or continue a closed one, and it cannot see the settings, it says so and asks whether to go on. It does not refuse for good.
+- Check the text against both scenarios, SC-08 and SC-09.
+
+### CR-015 — "Move a Task to another worker" does not point to the resume rule (`Low`, category 8; C-21)
+
+Line 99 and its table row delegate the Task to "a copy on your board that did that kind of work", which can be a stopped team. Every other such place now points to step 2, so this one reads like an exception. Add the same short pointer.
+
+CR-001…CR-013 are resolved ([revision record](code-review-revision-record.md)).
 
 ## Follow-ups
 
-- FU-729-15 (from round 1, red on the base): already sent by the Solution Designer. Rounds 2 and 3 add none.
+- FU-729-15 (from round 1, red on the base): already sent by the Solution Designer. Rounds 2 to 4 add none.
 
 ## Classification
 
-`Local Fix`, implementation-owned: a bounded piece of approved scope with an approved design step. Large / High stays.
+`Local Fix`, implementation-owned: a bounded correction of the new text. The requirements and the design need no change. Large / High stays.
 
 ## Recommended Recipient
 
-- `/implementation_engineer`. The result returns here for source review of the new branch, then to `/api_e2e_engineer` for H1, the live chat of AC-034 and the open cases.
+- `/implementation_engineer`. The result returns here, then goes to `/api_e2e_engineer`.
 
 ## Checks Run By This Review
 
-Round 3 read the definition, the skill, the branches of `autobyteus-agents` and the server's tool names; no suite was run. The table is of rounds 1 and 2.
+Round 4, in the manager's worktree: `check-links.py` 0 broken, `check-private-info.py` clean, `git diff --check` clean, 22 tool names without a duplicate. IMP-68…IMP-70 are reused. No live chat was run; how a model follows the text is API/E2E's to prove. The table is of rounds 1 and 2.
 
 Node 22.23.1, no provider keys.
 
@@ -264,11 +284,11 @@ Reused from the handoff without a rerun: IMP-51…IMP-53 (red, then green), IMP-
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail** (failure origin confirmed). Round 2's Pass holds for the software repository's source at `33757900d1`
-- Review Entry Point: `API/E2E Failure-Origin Review`
+- Review Decision: **Fail**
+- Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: category 1 = 7 (CR-013); every other category 10, from round 2
-- Failure Origin: approved scope not implemented (REQ-021), with an earlier review gap
+- Score: overall 9.7/10; category 1 = 7 (CR-014), category 8 = 9.5 (CR-015)
+- Failure Origin: N/A
 - Recommended Recipient: `/implementation_engineer`
-- Notes: nothing in the software repository has to change for CR-013. API-REV-001's e2e test changes have not been reviewed; that review follows a passed API/E2E round.
+- Notes: CR-013 is resolved. The software repository's source stands as passed in CRR-002. API-REV-001's e2e test changes have not been reviewed; that review follows a passed API/E2E round.

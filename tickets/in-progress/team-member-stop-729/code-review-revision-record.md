@@ -7,6 +7,7 @@
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, round 1 / IR-001 | N/A | Fail (Local Fix) | CR-001…CR-012 |
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review, round 2 / IR-002 | Fail (Local Fix) | Pass | CR-001…CR-012 |
 | CRR-003 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review, round 3 / API-REV-001, H1 | Pass | Fail (Local Fix) | CR-013 |
+| CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, round 4 / IR-003 | Fail (Local Fix) | Fail (Local Fix) | CR-013, CR-014, CR-015 |
 
 ## Revision Entries
 
@@ -97,3 +98,32 @@ None. CR-001…CR-012 stay resolved and are not affected.
 - Material score or classification changes: category 1: 10 → 7 (CR-013); no new scorecard run
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: AC-034's live chat is Not Tested. The new branch is not merged before the founder's yes. The remaining API/E2E cases are open.
+
+### CRR-004 — The manager has its tools; the resume rule reaches too far
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review` of `baa75f0..ba35b54` in `autobyteus-agents`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md), CR-013
+- Relevant solution revision IDs: SR-016, SR-018 (DEC-020)
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-003, Fail
+- Current authoritative result: **Fail**, 9.7/10
+- What changed in the review result and why: the four tools and REQ-021's instructions are there and match the tools. The new check before every message has no answer for a team whose status the tool refuses to read, so messages that work today are held back.
+- Supported product scenario / material-premise basis changes: SC-08 (a team on another computer) and SC-09 (a team of an earlier manager chat) added; both rest on the skill's existing text and the design
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-013 | Open (High) | Resolved | IR-003, IMP-68…70 | Diff read: exactly four names, all registered by the server; the four instructions in step 2; the named follow-up, release, reopening and table places point to them |
+
+CR-001…CR-012 stay resolved.
+
+- New or remaining finding IDs: CR-014 (High), CR-015 (Low)
+- Material score or classification changes: category 1 stays 7 (CR-013 → CR-014); category 8: 10 → 9.5 (CR-015)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: how a live model follows the text is unproven until AC-034 runs.
