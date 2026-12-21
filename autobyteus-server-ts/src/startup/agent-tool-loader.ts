@@ -7,6 +7,7 @@ export type RequiredAgentToolUnitKey =
   | "core"
   | "browser"
   | "task_delegation"
+  | "delegated_agents"
   | "project_tasks"
   | "memory"
   | "computers"
@@ -60,6 +61,12 @@ const serverOwnedSpecs: LoaderSpec[] = [
     displayName: "Task Delegation Tools",
     modulePath: "../agent-tools/task-delegation/register-task-delegation-tools.js",
     exportName: "registerTaskDelegationTools",
+  },
+  {
+    key: "delegated_agents",
+    displayName: "Delegated Agent Tools",
+    modulePath: "../agent-tools/delegated-agents/register-delegated-agents-tools.js",
+    exportName: "registerDelegatedAgentsTools",
   },
   {
     key: "agent_communication",

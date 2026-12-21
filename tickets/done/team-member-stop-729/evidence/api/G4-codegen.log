@@ -1,0 +1,9 @@
+G4 Mon Dec 21 10:54:55 UTC 2026 a99da8ce6a + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web codegen:check
+[SUCCESS] Load GraphQL documents
+[STARTED] Generate
+[SUCCESS] Generate
+[SUCCESS] Generate to /private/tmp/api729.xc5yHvcj/tmp/codegen-local-ZVhWsv/graphql.ts
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.
+exit=0

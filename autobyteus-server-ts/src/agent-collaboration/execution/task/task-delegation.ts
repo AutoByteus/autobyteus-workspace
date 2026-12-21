@@ -2,7 +2,7 @@ import { RuntimeChoiceError, type RuntimeChoice } from "../../runtime-choice/run
 import { delegatedLaunchList } from "./delegated-launch-list.js";
 import { ownNameRefusal, prepareWork, type NewRunWork } from "./new-run-work.js";
 import type { DelegatorCatalog } from "./delegator-catalog.js";
-import type { RunOwnDelegation, RunOwnDelegations } from "./run-own-delegation.js";
+import type { DelegatedRunResolver } from "./delegated-run-resolver.js";
 import { taskExecutionConversationUnavailable, type RunConversationAvailability } from "./run-conversation-availability.js";
 import type { AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
 import type { DelegationPlacement, RemoteAgentPlacement } from "../../collaborators/catalog-delegation.js";
@@ -14,20 +14,15 @@ import type { PeerRunStateNotices } from "../remote/peer-run-state-notices.js";
 import { REMOTE_REFUSAL, REMOTE_ROOT_REFUSAL_TEXT } from "../remote/remote-refusal-codes.js";
 import type { DelegationIndex } from "../../delegation/delegation-index.js";
 import { DelegatedRunStartError, type DelegatedRunStarter } from "../delegation/delegated-run-starter.js";
-import { sameRootExecutionIdentity, type CollaborationMemberExecutionIdentity, type RootExecutionIdentity } from "../domain/root-execution-identity.js";
+import type { CollaborationMemberExecutionIdentity, RootExecutionIdentity } from "../domain/root-execution-identity.js";
 import { type DelegationWork } from "../../../model-routing/domain/model-routing-types.js";
 import { getAgentTeamAddressBasename, type AgentTeamAddress } from "../../domain/agent-team-address.js";
-import { runIdentityOf, runReferenceOf, taskExecutionResourceRejectionCode, type TaskExecutionResourcePort } from "./task-execution-resource-port.js";
+import { runReferenceOf, taskExecutionResourceRejectionCode, type TaskExecutionResourcePort } from "./task-execution-resource-port.js";
 import type { TaskExecutionReference } from "./task-execution-reference.js";
 import { TaskDelegationError, type AssignToExistingDelegatedRunInput, type DelegatedRun, type SpawnTaskInput, type TaskDelegationOutcome } from "./task-delegation-command.js";
 import {
   TASK_ASSIGNMENT_MESSAGE_TYPE, buildExistingDelegatedRunTaskMessage, requireTaskString, validateTaskReferenceFiles, type DelegatedProjectTask,
 } from "./task-execution-input.js";
-/** The refusal for an ID that is not a run this sender's run delegated to (unknown, or another run's). */
-const notADelegatedRunOfThisRun = (run: TaskExecutionReference): TaskDelegationError => new TaskDelegationError("TASK_DELEGATED_RUN_NOT_ASSIGNABLE",
-  `${"agentRunId" in run ? run.agentRunId : run.teamRunId} is not one of your task agents. Use a run id that delegate_task returned to you, `
-  + "or delegate to a new task agent with recipient_address.");
-
 /** The work packet a new run starts with (its first input), as the delegated run's own root posts it. */
 export type WorkPacket = Readonly<{
   delegator: CollaborationMemberExecutionIdentity;
@@ -103,7 +98,7 @@ const asRunIdRefusal = (error: unknown): TaskDelegationOutcome | null =>
 export class TaskDelegation {
   constructor(private readonly dependencies: Readonly<{
     tasks(): TaskExecutionResourcePort;
-    tree(): Pick<DelegationIndex, "currentTaskOf" | "tasksOf" | "runOfAgent" | "topOf">;
+    tree(): Pick<DelegationIndex, "currentTaskOf">;
     /** A message to another run (DS-2, `CrossRunMessageDelivery`): stored in both runs' logs, the receiver woken. */
     deliverToRun(input: Readonly<{ sender: CollaborationMemberExecutionIdentity; senderDisplayName: string; targetAgentRunId: string; content: string;
       messageType: string; referenceFiles: readonly string[] }>): Promise<AgentOperationResult | null>;
@@ -135,8 +130,8 @@ export class TaskDelegation {
     conversationOf(execution: TaskExecutionReference, entry: Readonly<{ agentRunId: string; address: string }>): Promise<RunConversationAvailability>;
     /** A delegated run's start from its delegator's catalog at an address its own catalog does not offer: its delegator's (CR-461-041). */
     delegatorCatalog: Pick<DelegatorCatalog, "placementAt">;
-    /** A run no Task names any more: its delegation as its own file records it (SR-072 F-24). */
-    ownDelegations: Pick<RunOwnDelegations, "of">;
+    /** Resolves the latest assignment, or the origin if no Task names the run. */
+    delegatedRuns: Pick<DelegatedRunResolver, "resolve">;
   }>) {}
 
   /**
@@ -335,40 +330,6 @@ export class TaskDelegation {
   }
 
   /**
-   * An ID of the other kind names the field to use, and a team run's coordinator names the team's run ID (base's
-   * refusals, REQ-009); `null` otherwise, a team's member included, which gets base's "not one of your task agents" (SR-071).
-   */
-  private async wrongRunId(execution: TaskExecutionReference): Promise<TaskDelegationError | null> {
-    const tree = this.dependencies.tree();
-    const refuse = (text: string) => new TaskDelegationError("TASK_DELEGATED_RUN_NOT_ASSIGNABLE", text);
-    if ("teamRunId" in execution) {
-      const id = execution.teamRunId;
-      return tree.tasksOf({ agentRunId: id }).length ? refuse(`${id} is a task agent's run id; use target_agent_run_id "${id}".`) : null;
-    }
-    const id = execution.agentRunId;
-    if (tree.tasksOf({ teamRunId: id }).length) return refuse(`${id} is a task agent team's run id; use target_team_run_id "${id}".`);
-    const run = await tree.runOfAgent(id);
-    if (run?.rootSubjectKind !== "agent_team") return null;
-    const entries = tree.tasksOf({ teamRunId: run.rootRunId });
-    if (!entries.length) return null;
-    return entries.some((entry) => entry.entryAgentRunId === id)
-      ? refuse(`${id} is the coordinator of task agent team ${run.rootRunId}; use target_team_run_id "${run.rootRunId}".`)
-      : null;
-  }
-
-  /**
-   * A run no Task names, given a new Task by run ID (SR-072 F-24): the delegation its own file records, when the sender
-   * is that delegator; base's refusals otherwise (an ID of the other kind, or "not one of your task agents").
-   */
-  private async ownDelegationFor(execution: TaskExecutionReference, senderAgentRunId: string): Promise<RunOwnDelegation> {
-    const wrong = await this.wrongRunId(execution);
-    if (wrong) throw wrong;
-    const own = await this.dependencies.ownDelegations.of(execution);
-    if (!own || own.delegatedFrom.delegatorAgentRunId !== senderAgentRunId) throw notADelegatedRunOfThisRun(execution);
-    return own;
-  }
-
-  /**
    * `delegate_task` with a run's own ID and `task_id` (DS-6, `model.py` `delegate_existing`): a follow-up Task for a run
    * the sender assigned. The saved Task first (its refusals come before the run's), then the run: one this node's Task
    * records name; the Task side checks the sender is its last assigner and the conditions, and appends the run's new
@@ -390,16 +351,8 @@ export class TaskDelegation {
       }
       const saved = await tasks.resolveAssignment(requireTaskString(input.assign.taskId, "task_id"));
       ({ taskId, taskReference } = saved);
-      const entries = this.dependencies.tree().tasksOf(execution);
-      const current = [...entries].sort((a, b) => a.linkedAt.localeCompare(b.linkedAt)).at(-1);
+      const { last, own, current } = await this.dependencies.delegatedRuns.resolve({ sender: input.sender, senderRun: input.senderRun, execution });
       nodeId = current?.nodeId;
-      // A run no Task names any more is its delegator's, by its own file (SR-072 F-24, U11), as base accepted it.
-      const own: RunOwnDelegation | null = current ? null : await this.ownDelegationFor(execution, input.sender.agentRunId);
-      // A run of another tree was never among the sender's task agents (base hosted it in another root): base's text,
-      // before the Task side's assigner check (CR-461-049, SR-071).
-      const tree = this.dependencies.tree();
-      if (current && !sameRootExecutionIdentity(tree.topOf(runIdentityOf(execution)), tree.topOf(input.senderRun))) throw notADelegatedRunOfThisRun(execution);
-      const last = current ?? own!;
       entryAgentRunId = last.entryAgentRunId;
       // autobyteus-587 RF-14 (SR-011): a delegated run on another node is named with its node, a local one never; read only, first.
       const peer = await this.peerNamed(input.assign.node);

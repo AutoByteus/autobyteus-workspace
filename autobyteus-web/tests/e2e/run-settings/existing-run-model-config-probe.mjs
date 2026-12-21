@@ -8,6 +8,7 @@ import process from 'node:process'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import { parseRunStatusServerMessage } from '@autobyteus/collaboration-stream-contracts'
 import { teamRunExecutionTreeDtoSchema } from '@autobyteus/team-stream-contracts'
 
 const require = createRequire(import.meta.url)
@@ -294,6 +295,7 @@ const operationResponse = async (operationName, variables) => {
     await initialAgentRead
     return { data: { getAgentRunResumeConfig: {
       runId: 'agent-run-browser-1',
+      displayName: 'Browser Probe Agent', application: null,
       isActive: false,
       metadataConfig: {
         agentDefinitionId: 'agent-definition-browser-1',
@@ -313,6 +315,8 @@ const operationResponse = async (operationName, variables) => {
     await initialTeamRead
     return { data: { getTeamRunResumeConfig: {
       teamRunId: 'team-run-browser-1',
+      displayName: 'Browser Probe Team', application: null,
+      liveSequenceId: null, baseChangeSequence: 0, lastMessageChangeSequence: 0,
       isActive: false,
       executionTree: clone(state.teamTree),
       modelConfigEditability: { editable: true, reason: null },
@@ -324,7 +328,7 @@ const operationResponse = async (operationName, variables) => {
       providerName: model.providerName, displayName: model.name, canonicalName: model.canonicalName,
       description: model.description, configSchema: model.configSchema, recommended: false } : null
   }
-  const options = (current) => ({ __typename: 'RunModelOptionsObject', currentModelIdentifier: current,
+  const options = (current) => ({ __typename: 'RunModelOptionsObject', currentModelIdentifier: current, modelListReadable: true,
     currentModel: choice(current),
     replacements: state.replacementsEnabled && current !== 'browser-larger-model'
       ? [choice('browser-larger-model')] : [],
@@ -345,33 +349,33 @@ const operationResponse = async (operationName, variables) => {
   if (operationName === 'GetProviderModelCatalogSnapshots') return { data: { providerModelCatalogSnapshots: [catalogSnapshot] } }
   if (operationName === 'GetRuntimeAvailabilityKinds') return { data: { runtimeAvailabilityKinds: ['autobyteus'] } }
   if (operationName === 'GetRuntimeAvailability') return { data: { runtimeAvailability: { runtimeKind: variables.runtimeKind, enabled: true, reason: null } } }
-  if (operationName === 'UpdateStoppedAgentRunModelConfig') {
+  if (operationName === 'UpdateStoppedAgentRunSelection') {
     state.agentMutations.push(clone(variables))
     await delay(250)
     if (state.agentMutationMode === 'run-active') {
-      return { data: { updateStoppedAgentRunModelConfig: {
+      return { data: { updateStoppedAgentRunSelection: {
         success: false,
         outcome: 'RUN_ACTIVE',
         message: 'A supported external workflow resumed this run.',
         isActive: true,
         editability: { editable: false, reason: 'RUN_ACTIVE' },
-        canonicalSelection: { llmModelIdentifier: state.agentModel, llmConfig: clone(state.agentConfig) },
+        canonicalSelection: { runtimeKind: 'autobyteus', llmModelIdentifier: state.agentModel, llmConfig: clone(state.agentConfig) },
         fieldErrors: [],
       } } }
     }
     state.agentModel = variables.input.llmModelIdentifier
     state.agentConfig = clone(variables.input.llmConfig)
-    return { data: { updateStoppedAgentRunModelConfig: {
+    return { data: { updateStoppedAgentRunSelection: {
       success: true,
       outcome: 'UPDATED',
       message: 'Agent model settings saved.',
       isActive: false,
       editability: { editable: true, reason: null },
-      canonicalSelection: { llmModelIdentifier: state.agentModel, llmConfig: clone(state.agentConfig) },
+      canonicalSelection: { runtimeKind: 'autobyteus', llmModelIdentifier: state.agentModel, llmConfig: clone(state.agentConfig) },
       fieldErrors: [],
     } } }
   }
-  if (operationName === 'UpdateStoppedTeamRunSelections') {
+  if (operationName === 'UpdateTeamRunSelections') {
     const previousTree = clone(state.teamTree)
     const nextTree = clone(state.teamTree)
     state.teamMutations.push(clone(variables))
@@ -389,13 +393,13 @@ const operationResponse = async (operationName, variables) => {
     state.teamTree = teamRunExecutionTreeDtoSchema.parse(nextTree)
     if (state.teamMutationMode === 'indeterminate') {
       state.failTeamReads = 1
-      return { data: { updateStoppedTeamRunSelections: {
+      return { data: { updateTeamRunSelections: {
         success: false, outcome: 'PERSISTENCE_INDETERMINATE', message: 'Verify the saved outcome before saving again.',
         isActive: false, editability: { editable: true, reason: null },
         canonicalExecutionTree: previousTree, fieldErrors: [],
       } } }
     }
-    return { data: { updateStoppedTeamRunSelections: {
+    return { data: { updateTeamRunSelections: {
       success: true,
       outcome: 'UPDATED',
       message: 'Team model settings saved.',
@@ -487,7 +491,18 @@ try {
   page.on('console', (message) => evidence.browserEvents.push({ type: `console:${message.type()}`, text: message.text() }))
   page.on('pageerror', (error) => evidence.browserEvents.push({ type: 'pageerror', text: error.message }))
   page.on('requestfailed', (request) => evidence.browserEvents.push({ type: 'requestfailed', text: `${request.method()} ${request.url()} ${request.failure()?.errorText || ''}` }))
-  // The probe owns every boundary the page reaches: health, the definition change feed, and GraphQL.
+  // No live backend. Own the editor's GraphQL calls and the window's startup probes and feeds.
+  await page.route('**/rest/voice-input', route => route.fulfill({ json: { available: false } }))
+  await page.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined)
+  await page.routeWebSocket(/\/ws\/run-status(\?|$)/, ws => ws.onMessage(raw => {
+    const message = JSON.parse(String(raw))
+    if (message.type !== 'SUBSCRIBE') return
+    const runs = message.payload.runs.map(({ kind, runId }) => ({
+      kind, runId, answer: 'ok', node: null, status: 'offline', backgroundTasksRunning: 0,
+      lastTurnFailed: false, lastActivityAt: null, agents: [],
+    }))
+    ws.send(JSON.stringify(parseRunStatusServerMessage({ type: 'RUN_STATUS_SNAPSHOT', payload: { runs } })))
+  }))
   await page.route('**/rest/health', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }))
   await page.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'connected' })))
   await page.route('**/graphql', async (route) => {
@@ -540,9 +555,13 @@ try {
     await page.locator(sel(`chat-thinking-option-reasoning_effort-${effort}`)).click()
     await closeMenus()
   }
-  const chooseLockedModel = async (address, identifier) => {
+  const openRuntimeMenu = async (address) => {
     await scopeCard(address).locator(sel('chat-model-trigger')).click()
-    await page.locator(sel('chat-model-locked-runtime')).waitFor({ state: 'visible', timeout: timeoutMs })
+    await page.locator(sel('chat-runtime-autobyteus')).waitFor({ state: 'visible', timeout: timeoutMs })
+    assert(await page.locator(sel('chat-model-locked-runtime')).count() === 0, 'Stopped run must allow runtime selection')
+  }
+  const chooseModel = async (address, identifier) => {
+    await openRuntimeMenu(address)
     await page.locator(`${sel('chat-model-menu')} ${sel('chat-model-search')}`).fill(identifier)
     await page.locator(sel(`chat-model-search-option-${identifier}`)).click()
     await closeMenus()
@@ -551,7 +570,7 @@ try {
   const statusTexts = () => page.locator('[role="status"]').allTextContents()
   const alertTexts = () => page.locator('[role="alert"]').allTextContents()
 
-  await runScenario('API-E2E-004-A', 'Agent Settings loads network-fresh, locks runtime identity, and saves a same-model selection', async () => {
+  await runScenario('API-E2E-004-A', 'Agent Settings loads network-fresh, offers runtime selection, and saves a same-model selection', async () => {
     await page.goto(`${baseUrl}${routePath}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs })
     await page.locator('[data-test="existing-run-model-config-probe"]').waitFor({ state: 'visible', timeout: timeoutMs })
     await page.waitForFunction(() => Boolean(window.__existingRunModelConfigProbe), null, { timeout: timeoutMs })
@@ -565,9 +584,7 @@ try {
     assert(await isLocked('/', 'approval') && (await rootCard().locator(sel('run-setting-approval')).innerText()).includes('Ask first'), 'Saved Agent opt-out must stay Ask first and fixed')
     assert(await isLocked('/', 'workspace'), 'Saved Agent workspace must be fixed')
     assert(await page.locator(sel('existing-run-settings')).getAttribute('data-state') === 'stopped', 'Agent must read as stopped and editable')
-    await rootCard().locator(sel('chat-model-trigger')).click()
-    await page.locator(sel('chat-model-locked-runtime')).waitFor({ state: 'visible', timeout: timeoutMs })
-    assert(await page.locator(`${sel('chat-model-menu')} [data-runtime]`).count() === 0, 'Existing Agent runtime must remain fixed (no runtime list)')
+    await openRuntimeMenu('/')
     await closeMenus()
     await chooseEffort('/', 'high')
     await waitFor('Agent Save enablement', async () => await saveButton().count() > 0 && await saveButton().isEnabled())
@@ -577,9 +594,10 @@ try {
     assert(state.agentMutations.length === 1, 'Exactly one Agent mutation must be sent', state.agentMutations)
     assert(JSON.stringify(state.agentMutations[0]) === JSON.stringify({ input: {
       agentRunId: 'agent-run-browser-1',
+      runtimeKind: 'autobyteus',
       llmModelIdentifier: 'gpt-5.6-luna',
       llmConfig: modelConfig('high'),
-    } }), 'Agent mutation must contain run ID and the required selection with no revision/runtime input', state.agentMutations[0])
+    } }), 'Agent mutation must contain run ID and the required selection with its runtime and no revision input', state.agentMutations[0])
     await page.screenshot({ path: path.join(outputDir, 'API-E2E-004-A-agent-saved.png'), fullPage: true })
     return { mutation: state.agentMutations[0], resumeReads: state.agentResumeReads }
   })
@@ -602,7 +620,7 @@ try {
     await chooseEffort('/reviewer', 'high')
     await waitFor('Team Save enablement', async () => await saveButton().count() > 0 && await saveButton().isEnabled())
     await saveButton().click()
-    await waitFor('Team save completion', async () => (await statusTexts()).some((text) => text.includes('Saved. Changes apply when this run resumes.')))
+    await waitFor('Team save completion', async () => (await statusTexts()).some((text) => text.includes('Saved. reviewer uses the new settings from its next message.')))
     assert(await saveButton().count() === 0, 'Team Save must return to a clean baseline')
     assert(state.teamMutations.length === 1, 'Exactly one Team mutation must be sent', state.teamMutations)
     assert(JSON.stringify(state.teamMutations[0]) === JSON.stringify({ input: {
@@ -660,6 +678,7 @@ try {
     assert(runState === 'active', 'The run must read as running after RUN_ACTIVE', runState)
     assert(JSON.stringify(state.agentMutations.at(-1)) === JSON.stringify({ input: {
       agentRunId: 'agent-run-browser-1',
+      runtimeKind: 'autobyteus',
       llmModelIdentifier: 'gpt-5.6-luna',
       llmConfig: modelConfig('low'),
     } }), 'RUN_ACTIVE attempt must remain revision-free and contain the required selection', state.agentMutations.at(-1))
@@ -667,14 +686,14 @@ try {
     return { mutation: state.agentMutations.at(-1), resumeReadsBeforeSave, resumeReadsAfterSave: state.agentResumeReads, runState, alerts: await alertTexts() }
   })
 
-  await runScenario('API-E2E-004-E', 'Compatible Agent replacement uses the locked-runtime model menu, target defaults and the complete canonical pair', async () => {
+  await runScenario('API-E2E-004-E', 'Compatible Agent replacement uses the runtime menu, target defaults and the complete canonical pair', async () => {
     state.replacementsEnabled = true
     state.agentMutationMode = 'success'
     // Isolate this stopped-subject case from the explicit active lock asserted in D.
     await page.reload({ waitUntil: 'domcontentloaded' })
     await rootCard().locator(sel('chat-thinking-trigger')).waitFor({ state: 'visible', timeout: timeoutMs })
     const mutationsBefore = state.agentMutations.length
-    await chooseLockedModel('/', 'browser-larger-model')
+    await chooseModel('/', 'browser-larger-model')
     await waitFor('replacement dirty Save', async () => await saveButton().count() > 0 && await saveButton().isEnabled())
     const trigger = rootCard().locator(sel('chat-model-trigger'))
     assert(/browser.larger/i.test(await trigger.innerText()), 'Model menu must display the target', await trigger.innerText())
@@ -690,7 +709,7 @@ try {
     return { mutation, canonicalModel: state.agentModel, canonicalConfig: state.agentConfig }
   })
 
-  await runScenario('API-E2E-004-F', 'Flat Team replacement preserves divergent and directly edited Agents and verifies one all-scope save with Refresh', async () => {
+  await runScenario('API-E2E-004-F', 'Team replacement confirms the saved reviewer override, keeps the unsaved lead edit and verifies one Save with Refresh', async () => {
     state.teamMutationMode = 'indeterminate'
     await page.locator('[data-test="show-team"]').click()
     await waitFor('Team members render', async () => await page.locator('[data-test^="run-member-/"]').count() === 3)
@@ -701,12 +720,18 @@ try {
     assert(await effortOf('/lead') === 'low', 'Lead begins linked to the saved root')
     await chooseEffort('/lead', 'high')
     assert(await effortOf('/reviewer') === 'high', 'Reviewer begins divergent from its earlier saved edit')
-    await chooseLockedModel('/', 'browser-larger-model')
+    await chooseModel('/', 'browser-larger-model')
     await waitFor('Team replacement Save', async () => await saveButton().count() > 0 && await saveButton().isEnabled())
     assert(await effortOf('/lead') === 'high', 'Directly edited lead must not inherit root replacement defaults')
     assert(await effortOf('/coordinator') === 'low', 'Linked coordinator follows replacement defaults')
-    assert(await effortOf('/reviewer') === 'high', 'Divergent reviewer remains unchanged')
+    assert(await effortOf('/reviewer') === 'low', 'Reviewer previews the replacement defaults')
     await saveButton().click()
+    const dialog = page.getByRole('dialog', { name: 'Change all members?', exact: true })
+    await dialog.waitFor({ state: 'visible', timeout: timeoutMs })
+    const confirmation = await dialog.innerText()
+    assert(/Will lose their own setting[\s\S]*reviewer/i.test(confirmation), 'Confirm loss of the saved reviewer setting', confirmation)
+    assert(state.teamMutations.length === beforeMutations, 'No Team write before confirmation')
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     const refresh = page.locator(sel('existing-run-refresh'))
     await refresh.waitFor({ state: 'visible', timeout: timeoutMs })
     assert((!(await saveButton().count()) || await saveButton().isDisabled()) && await isLocked('/', 'model'), 'Unverified outcome must lock duplicate Save and the model control')
@@ -717,28 +742,28 @@ try {
     assert(state.teamMutations.length === beforeMutations + 1, 'Refresh must not repeat the mutation')
     assert(state.teamResumeReads === beforeReads + 2, 'One failed and one successful canonical verification', { before: beforeReads, after: state.teamResumeReads })
     const patches = state.teamMutations.at(-1).input.selectionPatches
-    assert(JSON.stringify(patches.map(p => p.scopeAddress).sort()) === JSON.stringify(['/', '/coordinator', '/lead'].sort()), 'One save includes root, linked coordinator and independently edited lead; saved divergent reviewer is excluded', patches)
+    assert(JSON.stringify(patches.map(p => p.scopeAddress).sort()) === JSON.stringify(['/', '/coordinator', '/lead', '/reviewer'].sort()), 'One save includes root, coordinator, directly edited lead and confirmed reviewer', patches)
     const expectedTree = clone(priorTree)
-    for (const address of ['/', '/coordinator']) {
+    for (const address of ['/', '/coordinator', '/reviewer']) {
       const patch = patches.find(patch => patch.scopeAddress === address)
-      assert(patch.llmModelIdentifier === 'browser-larger-model' && patch.llmConfig === null, 'Linked selections commit the exact replacement/null pair', patch)
+      assert(patch.runtimeKind === 'autobyteus' && patch.llmModelIdentifier === 'browser-larger-model' && patch.llmConfig === null, 'Team selections commit the exact replacement/null pair', patch)
       const node = findConfigured(expectedTree, address)
       const launchConfig = address === '/' ? node.default_launch_configuration : node.launch_configuration
       Object.assign(launchConfig, { llm_model_identifier: 'browser-larger-model', llm_config: null })
     }
     const leadPatch = patches.find(patch => patch.scopeAddress === '/lead')
-    assert(JSON.stringify(leadPatch) === JSON.stringify({ scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/lead', runtimeKind: leadPatch.runtimeKind,
+    assert(JSON.stringify(leadPatch) === JSON.stringify({ scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/lead', runtimeKind: 'autobyteus',
       llmModelIdentifier: 'gpt-5.6-luna', llmConfig: modelConfig('high') }), 'Directly edited lead retains its own model/settings pair', leadPatch)
     findConfigured(expectedTree, '/lead').launch_configuration.llm_config = modelConfig('high')
-    assert(JSON.stringify(state.teamTree) === JSON.stringify(teamRunExecutionTreeDtoSchema.parse(expectedTree)), 'Canonical flat tree preserves divergent member, identities, task records and all fixed configuration', state.teamTree)
+    assert(JSON.stringify(state.teamTree) === JSON.stringify(teamRunExecutionTreeDtoSchema.parse(expectedTree)), 'Canonical flat tree applies the confirmed replacement and preserves identities, task records and all fixed configuration', state.teamTree)
     for (const address of ['/lead', '/reviewer']) await openMember(address)
     assert(await effortOf('/lead') === 'high', 'Verification restores directly edited member value')
-    assert(await effortOf('/reviewer') === 'high', 'Verification preserves divergent member value')
+    assert(await effortOf('/reviewer') === 'low', 'Verification restores the confirmed Team choice on reviewer')
     assert(!(await alertTexts()).some(text => text.includes('Verify the saved outcome')), 'Verified feedback must clear obsolete error')
     await page.setViewportSize({ width: 390, height: 844 })
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Verified expanded flat members must fit the narrow viewport')
     await page.screenshot({ path: path.join(outputDir, 'API-E2E-004-F-team-verified-narrow.png'), fullPage: true })
-    return { mutation: state.teamMutations.at(-1), verificationReads: state.teamResumeReads - beforeReads }
+    return { confirmation, mutation: state.teamMutations.at(-1), verificationReads: state.teamResumeReads - beforeReads }
   })
 
   const pageErrors = evidence.browserEvents.filter((event) => event.type === 'pageerror' || event.type === 'console:error')

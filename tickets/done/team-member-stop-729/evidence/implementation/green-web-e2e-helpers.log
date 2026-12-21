@@ -1,0 +1,34 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | tests/e2e/__tests__/stop-generation-wire.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/e2e/__tests__/mobile-shell-case-ids.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/e2e/__tests__/mobile-shell-case-ids.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/e2e/__tests__/stop-generation-wire.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts (12 tests) 6ms
+ ✓ tests/e2e/__tests__/mobile-shell-case-ids.spec.ts (4 tests) 13ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  10:37:30
+   Duration  7.35s (transform 3.88s, setup 13.58s, collect 38ms, tests 19ms, environment 478ms, prepare 265ms)
+

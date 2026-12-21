@@ -1,0 +1,1116 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<worktree>/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/unit/agent-collaboration/collaboration/configured-root-first-work.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:34574) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/configured-root-first-work.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 962[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/peer-run-state-notices.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 641[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler-system-instruction-debug.test.ts[2m > [22m[2mAgent stream system-instruction diagnostics[2m > [22m[2mretains identifiers and derived length without serializing exact prompt content
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-stream-handler-system-instruction-debug.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 776[2mms[22m[39m
+     [33m[2m✓[22m[39m retains identifiers and derived length without serializing exact prompt content [33m 775[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/collaboration/member-session-renewal.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:38137) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/member-session-renewal.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 807[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/runtime-switch/runtime-switch-member-activation.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:38457) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/agent-collaboration/runtime-switch/runtime-switch-member-activation.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 654[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:38459) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mconnects to a run identity and sends CONNECTED plus projected status without restoring runtime
+[22m[39mCreated agent session 355ae470-f3d4-4108-8f38-b235b97fb895 for run agent-123
+Agent WebSocket connected: session=355ae470-f3d4-4108-8f38-b235b97fb895, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mconnects to run events through the AgentRun subject for active runtime-managed runs
+[22m[39mCreated agent session d80b01b3-ead7-4d47-96d8-e6fab486d5f7 for run runtime-run-1
+Agent WebSocket connected: session=d80b01b3-ead7-4d47-96d8-e6fab486d5f7, run=runtime-run-1
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mnumbers a run's events as frames after its snapshot (SR-087)
+[22m[39mCreated agent session 8bee6945-1866-43ae-ad26-24f45e6ca007 for run agent-123
+Agent WebSocket connected: session=8bee6945-1866-43ae-ad26-24f45e6ca007, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mnumbers a run's events as frames after its snapshot (SR-087)
+[22m[39mPlatform detection: Windows=false
+App root directory: <worktree>/autobyteus-server-ts
+App data directory: <worktree>/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mcarries the active run's current input state in its snapshot, so a reconnecting page sees queued input (autobyteus-540 D-8)
+[22m[39mCreated agent session 6039a103-e008-4c62-aa85-9a4f9e8abc08 for run agent-123
+Agent WebSocket connected: session=6039a103-e008-4c62-aa85-9a4f9e8abc08, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mgives a turn not yet confirmed at the base from its frames, in the snapshot (SR-087)
+[22m[39mCreated agent session 8e05b838-2cd4-4c41-a3ab-a570bbf36e6a for run agent-123
+Agent WebSocket connected: session=8e05b838-2cd4-4c41-a3ab-a570bbf36e6a, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mgives a turn not yet confirmed at the base from its frames, in the snapshot (SR-087)
+[22m[39mCreated agent session c3e62dd1-839f-4db5-8bf6-04a298ef5549 for run agent-123
+Agent WebSocket connected: session=c3e62dd1-839f-4db5-8bf6-04a298ef5549, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mregisters the websocket connection for run-scoped live message broadcasts
+[22m[39mCreated agent session 37beceed-2224-4914-b837-2c66be12568a for run agent-123
+Agent WebSocket connected: session=37beceed-2224-4914-b837-2c66be12568a, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mpublishes terminal offline status to an already-connected websocket when a run terminates
+[22m[39mCreated agent session 66380a5b-8c1e-4188-8803-d14e86008925 for run run-terminate-1
+Agent WebSocket connected: session=66380a5b-8c1e-4188-8803-d14e86008925, run=run-terminate-1
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mhandles SEND_MESSAGE through the command coordinator and returns an ACK
+[22m[39mCreated agent session 7d237e76-89ce-4b85-aa5b-89f8b852e444 for run agent-123
+Agent WebSocket connected: session=7d237e76-89ce-4b85-aa5b-89f8b852e444, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mdefers runtime binding on identity-only connect until SEND_MESSAGE activates through the coordinator
+[22m[39mCreated agent session a341031d-7c89-4427-b895-a160ddaf6461 for run agent-123
+Agent WebSocket connected: session=a341031d-7c89-4427-b895-a160ddaf6461, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2manswers a Stop to a stopped agent run as nothing to stop, without activating it (autobyteus-533 AC-003)
+[22m[39mCreated agent session 5b0e89da-705b-4a03-b863-545f8996bb04 for run agent-123
+Agent WebSocket connected: session=5b0e89da-705b-4a03-b863-545f8996bb04, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mkeeps tool approval active-only: an offline host is not started (AR-002)
+[22m[39mCreated agent session e64e1497-864b-4789-bd68-bcfbf2245e4e for run agent-123
+Agent WebSocket connected: session=e64e1497-864b-4789-bd68-bcfbf2245e4e, run=agent-123
+
+[90mstderr[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mkeeps tool approval active-only: an offline host is not started (AR-002)
+[22m[39mAgent websocket session 'e64e1497-864b-4789-bd68-bcfbf2245e4e' lost its active run subscription for run 'agent-123'.
+
+[90mstderr[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mkeeps tool approval active-only: an offline host is not started (AR-002)
+[22m[39mAgent websocket session 'e64e1497-864b-4789-bd68-bcfbf2245e4e' lost its active run subscription for run 'agent-123'.
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mreturns exactly one same-socket acknowledgement for an accepted interrupt
+[22m[39mCreated agent session bd99f957-d091-4509-8f41-e893444967c4 for run agent-123
+Agent WebSocket connected: session=bd99f957-d091-4509-8f41-e893444967c4, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mrejects an empty interrupt command id before runtime execution
+[22m[39mCreated agent session 385393f1-ad3b-43e6-8c42-f3c57b0085b8 for run agent-123
+Agent WebSocket connected: session=385393f1-ad3b-43e6-8c42-f3c57b0085b8, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2manswers a Stop whose run has nothing to stop (NO_ACTIVE_TURN) as accepted (autobyteus-533 AC-001)
+[22m[39mCreated agent session 1820385e-b233-4704-9871-36c943f97db0 for run agent-123
+Agent WebSocket connected: session=1820385e-b233-4704-9871-36c943f97db0, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2manswers a Stop whose run has nothing to stop (RUN_NOT_ACTIVE) as accepted (autobyteus-533 AC-001)
+[22m[39mCreated agent session fd30e81a-750a-4cae-83c7-87c4bc96517e for run agent-123
+Agent WebSocket connected: session=fd30e81a-750a-4cae-83c7-87c4bc96517e, run=agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mmaps interrupt provider failures without emitting lifecycle status
+[22m[39mCreated agent session 3f01e3af-3e89-4283-88f4-162498966e39 for run agent-123
+Agent WebSocket connected: session=3f01e3af-3e89-4283-88f4-162498966e39, run=agent-123
+
+[90mstderr[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mmaps interrupt provider failures without emitting lifecycle status
+[22m[39mINTERRUPT_GENERATION rejected for agent run agent-123: [PROVIDER_REJECTED] Cannot interrupt now.
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mhandles tool approvals for active sessions
+[22m[39mCreated agent session 7146677d-57b5-4675-a653-d389995e9b2e for run agent-123
+Agent WebSocket connected: session=7146677d-57b5-4675-a653-d389995e9b2e, run=agent-123
+
+[90mstderr[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts[2m > [22m[2mAgentStreamHandler[2m > [22m[2mignores messages for unknown sessions
+[22m[39mMessage for unknown session: missing
+
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 492[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstderr[2m | tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts[2m > [22m[2mAgentOrgStreamHandler[2m > [22m[2mSR-078 (CR-461-069): a stopped Org its migration could not convert answers base's reasons, never a schema error[2m > [22m[2man admitted Org whose stored file cannot be parsed: answered as not restorable, the schema detail in the log only
+[22m[39m[2026-12-15T13:50:28.725Z] [WARN] [agent-collaboration.root-restore] ROOT_NOT_RESTORABLE {
+  kind: 'AgentOrg run',
+  runId: 'org-run-1',
+  detail: 'Invalid AgentOrg execution tree: rootOrg.members[0].schemaVersion must be 2'
+}
+
+ [32m✓[39m tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts [2m([22m[2m39 tests[22m[2m)[22m[32m 237[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-101: CONNECTED comes after every read, right before the snapshot, so a command sent on CONNECTED finds the session
+[22m[39mCreated agent session c1c15394-244b-4752-8fc9-50e6f2a5287d for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-101: CONNECTED comes after every read, right before the snapshot, so a command sent on CONNECTED finds the session
+[22m[39mPlatform detection: Windows=false
+App root directory: <worktree>/autobyteus-server-ts
+App data directory: <worktree>/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-101: CONNECTED comes after every read, right before the snapshot, so a command sent on CONNECTED finds the session
+[22m[39mAgent Team WebSocket connected: session=c1c15394-244b-4752-8fc9-50e6f2a5287d, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-101: CONNECTED comes after every read, right before the snapshot, so a command sent on CONNECTED finds the session
+[22m[39mClosed agent session c1c15394-244b-4752-8fc9-50e6f2a5287d
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-007 a: a membership change while live sends an in-band snapshot (its leaving member marked) in the session's order, and no frame of its own
+[22m[39mCreated agent session 68f7dcd7-dc9b-4eee-9e1e-987c9ab11465 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-007 a: a membership change while live sends an in-band snapshot (its leaving member marked) in the session's order, and no frame of its own
+[22m[39mAgent Team WebSocket connected: session=68f7dcd7-dc9b-4eee-9e1e-987c9ab11465, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-007 a: a membership change while live sends an in-band snapshot (its leaving member marked) in the session's order, and no frame of its own
+[22m[39mClosed agent session 68f7dcd7-dc9b-4eee-9e1e-987c9ab11465
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mF-API-10: a membership change followed at once by a member's status keeps the view's sequence contiguous
+[22m[39mCreated agent session 10bbe0c6-ebff-4a27-a35f-cea50e0cb5a0 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mF-API-10: a membership change followed at once by a member's status keeps the view's sequence contiguous
+[22m[39mAgent Team WebSocket connected: session=10bbe0c6-ebff-4a27-a35f-cea50e0cb5a0, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mF-API-10: a membership change followed at once by a member's status keeps the view's sequence contiguous
+[22m[39mClosed agent session 10bbe0c6-ebff-4a27-a35f-cea50e0cb5a0
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mconnects with one atomic snapshot (tree, statuses) before lifecycle changes
+[22m[39mCreated agent session 6ffcb014-3ff5-466c-8d75-91ef89d33135 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mconnects with one atomic snapshot (tree, statuses) before lifecycle changes
+[22m[39mAgent Team WebSocket connected: session=6ffcb014-3ff5-466c-8d75-91ef89d33135, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mconnects with one atomic snapshot (tree, statuses) before lifecycle changes
+[22m[39mClosed agent session 6ffcb014-3ff5-466c-8d75-91ef89d33135
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mstreams strict live status N and the member's following status N+1 after the snapshot barrier
+[22m[39mCreated agent session 0116955b-4f6e-48f0-b6be-004931857b1d for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mstreams strict live status N and the member's following status N+1 after the snapshot barrier
+[22m[39mAgent Team WebSocket connected: session=0116955b-4f6e-48f0-b6be-004931857b1d, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mstreams strict live status N and the member's following status N+1 after the snapshot barrier
+[22m[39mClosed agent session 0116955b-4f6e-48f0-b6be-004931857b1d
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-80 UC-021: an installed application's team is shown live, and every command on its view is refused; nothing reaches it
+[22m[39mCreated agent session 0c10f63b-af86-4627-a435-59ec8d5909a1 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-80 UC-021: an installed application's team is shown live, and every command on its view is refused; nothing reaches it
+[22m[39mAgent Team WebSocket connected: session=0c10f63b-af86-4627-a435-59ec8d5909a1, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-80 UC-021: an installed application's team is shown live, and every command on its view is refused; nothing reaches it
+[22m[39mClosed agent session 0c10f63b-af86-4627-a435-59ec8d5909a1
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mcontinues the member's failed turn in its own folder and answers the client with the outcome
+[22m[39mCreated agent session 43227fde-e734-4a7f-8560-556b50011fdc for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mcontinues the member's failed turn in its own folder and answers the client with the outcome
+[22m[39mAgent Team WebSocket connected: session=43227fde-e734-4a7f-8560-556b50011fdc, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mcontinues the member's failed turn in its own folder and answers the client with the outcome
+[22m[39mClosed agent session 43227fde-e734-4a7f-8560-556b50011fdc
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mContinue restores the team, posts the continue notice to the member through the restored root, once
+[22m[39mCreated agent session 3707301e-f512-41ec-a54d-a1daaeb23e55 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mContinue restores the team, posts the continue notice to the member through the restored root, once
+[22m[39mAgent Team WebSocket connected: session=3707301e-f512-41ec-a54d-a1daaeb23e55, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mContinue restores the team, posts the continue notice to the member through the restored root, once
+[22m[39mClosed agent session 3707301e-f512-41ec-a54d-a1daaeb23e55
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mSwitch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice
+[22m[39mCreated agent session 82b7f283-2f19-4bdc-8015-d35f95f37518 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mSwitch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice
+[22m[39mAgent Team WebSocket connected: session=82b7f283-2f19-4bdc-8015-d35f95f37518, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mSwitch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice
+[22m[39mClosed agent session 82b7f283-2f19-4bdc-8015-d35f95f37518
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mpasses the picked model, and the node's words of a refused switch
+[22m[39mCreated agent session f8cff681-dc75-4964-aa65-ea9930ead857 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mpasses the picked model, and the node's words of a refused switch
+[22m[39mAgent Team WebSocket connected: session=f8cff681-dc75-4964-aa65-ea9930ead857, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mpasses the picked model, and the node's words of a refused switch
+[22m[39mClosed agent session f8cff681-dc75-4964-aa65-ea9930ead857
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team is restored like a message to it: the view goes live, then the continue
+[22m[39mCreated agent session d8dbb2e1-529d-4126-8c3d-fb93b0703327 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team is restored like a message to it: the view goes live, then the continue
+[22m[39mAgent Team WebSocket connected: session=d8dbb2e1-529d-4126-8c3d-fb93b0703327, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team is restored like a message to it: the view goes live, then the continue
+[22m[39mClosed agent session d8dbb2e1-529d-4126-8c3d-fb93b0703327
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma closed Task's team is not continuable: nothing is restored or continued
+[22m[39mCreated agent session 94601183-7724-4afc-96c7-710789710cd4 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma closed Task's team is not continuable: nothing is restored or continued
+[22m[39mAgent Team WebSocket connected: session=94601183-7724-4afc-96c7-710789710cd4, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma closed Task's team is not continuable: nothing is restored or continued
+[22m[39mClosed agent session 94601183-7724-4afc-96c7-710789710cd4
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team the restore admission refuses is not continuable: nothing is restored or continued
+[22m[39mCreated agent session d8eaf2ef-a05d-49f4-b318-8c471975566f for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team the restore admission refuses is not continuable: nothing is restored or continued
+[22m[39mAgent Team WebSocket connected: session=d8eaf2ef-a05d-49f4-b318-8c471975566f, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team the restore admission refuses is not continuable: nothing is restored or continued
+[22m[39mClosed agent session d8eaf2ef-a05d-49f4-b318-8c471975566f
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma member this team does not hold is not continuable: nothing is restored or continued
+[22m[39mCreated agent session 3391f7ba-abc2-473f-a14f-354cbe525c07 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma member this team does not hold is not continuable: nothing is restored or continued
+[22m[39mAgent Team WebSocket connected: session=3391f7ba-abc2-473f-a14f-354cbe525c07, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma member this team does not hold is not continuable: nothing is restored or continued
+[22m[39mClosed agent session 3391f7ba-abc2-473f-a14f-354cbe525c07
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma peer row is not continued here (not offered across nodes, DEC-014): nothing is restored
+[22m[39mCreated agent session d3cc3a41-60a7-4e9c-86c8-0459cfa4970b for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma peer row is not continued here (not offered across nodes, DEC-014): nothing is restored
+[22m[39mAgent Team WebSocket connected: session=d3cc3a41-60a7-4e9c-86c8-0459cfa4970b, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma peer row is not continued here (not offered across nodes, DEC-014): nothing is restored
+[22m[39mClosed agent session d3cc3a41-60a7-4e9c-86c8-0459cfa4970b
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma continuation that throws is still answered: nothing changed, try again
+[22m[39mCreated agent session 71611a36-f7fa-4b38-ad65-4de36a9fb42f for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma continuation that throws is still answered: nothing changed, try again
+[22m[39mAgent Team WebSocket connected: session=71611a36-f7fa-4b38-ad65-4de36a9fb42f, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma continuation that throws is still answered: nothing changed, try again
+[22m[39mClosed agent session 71611a36-f7fa-4b38-ad65-4de36a9fb42f
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2man installed application's team refuses it like every command
+[22m[39mCreated agent session a3744da0-7f1f-4177-b576-6bc2df3967ea for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2man installed application's team refuses it like every command
+[22m[39mAgent Team WebSocket connected: session=a3744da0-7f1f-4177-b576-6bc2df3967ea, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2man installed application's team refuses it like every command
+[22m[39mClosed agent session a3744da0-7f1f-4177-b576-6bc2df3967ea
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mroutes SEND_MESSAGE by the exact concrete AgentRun ID and records activity once
+[22m[39mCreated agent session c3c9a470-5769-47d2-8731-866dc1932b45 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mroutes SEND_MESSAGE by the exact concrete AgentRun ID and records activity once
+[22m[39mAgent Team WebSocket connected: session=c3c9a470-5769-47d2-8731-866dc1932b45, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mroutes SEND_MESSAGE by the exact concrete AgentRun ID and records activity once
+[22m[39mClosed agent session c3c9a470-5769-47d2-8731-866dc1932b45
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreports exact-target rejection without persistent or address fallback
+[22m[39mCreated agent session 6ca6ba1e-285e-4c39-89c2-ae1682c3ff67 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreports exact-target rejection without persistent or address fallback
+[22m[39mAgent Team WebSocket connected: session=6ca6ba1e-285e-4c39-89c2-ae1682c3ff67, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreports exact-target rejection without persistent or address fallback
+[22m[39mClosed agent session 6ca6ba1e-285e-4c39-89c2-ae1682c3ff67
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when the exact AgentRun rejects message admission
+[22m[39mCreated agent session 45e11ffa-7ec8-450d-86b4-e8e7b7ef3db0 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when the exact AgentRun rejects message admission
+[22m[39mAgent Team WebSocket connected: session=45e11ffa-7ec8-450d-86b4-e8e7b7ef3db0, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when the exact AgentRun rejects message admission
+[22m[39mClosed agent session 45e11ffa-7ec8-450d-86b4-e8e7b7ef3db0
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when message execution throws
+[22m[39mCreated agent session c3c23d42-cdce-457c-b63c-330906f940d5 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when message execution throws
+[22m[39mAgent Team WebSocket connected: session=c3c23d42-cdce-457c-b63c-330906f940d5, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when message execution throws
+[22m[39mClosed agent session c3c23d42-cdce-457c-b63c-330906f940d5
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-461 SR-063, SR-084: an open Team view gets its tree's changes in the run's sequence, after its snapshot, each once
+[22m[39mCreated agent session 9b7161b7-3eb1-4e09-a86b-a2908f0d8ec0 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-461 SR-063, SR-084: an open Team view gets its tree's changes in the run's sequence, after its snapshot, each once
+[22m[39mAgent Team WebSocket connected: session=9b7161b7-3eb1-4e09-a86b-a2908f0d8ec0, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-461 SR-063, SR-084: an open Team view gets its tree's changes in the run's sequence, after its snapshot, each once
+[22m[39mClosed agent session 9b7161b7-3eb1-4e09-a86b-a2908f0d8ec0
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mconnects from the run's stored tree: every member offline, a fresh base, lifecycle stopped; the run stays stopped
+[22m[39mCreated agent session 14eb7271-6e87-482d-8d40-eec298876a53 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mconnects from the run's stored tree: every member offline, a fresh base, lifecycle stopped; the run stays stopped
+[22m[39mAgent Team WebSocket connected: session=14eb7271-6e87-482d-8d40-eec298876a53, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mconnects from the run's stored tree: every member offline, a fresh base, lifecycle stopped; the run stays stopped
+[22m[39mClosed agent session 14eb7271-6e87-482d-8d40-eec298876a53
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma Stop for a member of the stopped team finds nothing to stop (autobyteus-533 AC-003); a tool approval is refused; neither restores it
+[22m[39mCreated agent session 8ffe8488-3780-424d-93ec-159c6ed28eec for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma Stop for a member of the stopped team finds nothing to stop (autobyteus-533 AC-003); a tool approval is refused; neither restores it
+[22m[39mAgent Team WebSocket connected: session=8ffe8488-3780-424d-93ec-159c6ed28eec, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma Stop for a member of the stopped team finds nothing to stop (autobyteus-533 AC-003); a tool approval is refused; neither restores it
+[22m[39mClosed agent session 8ffe8488-3780-424d-93ec-159c6ed28eec
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'NO_ACTIVE_TURN', message: 'AgentRun \'m\' has no canonical active turn to interrupt.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mCreated agent session cc0faece-6551-4928-a5e7-01f6aee2cdd5 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'NO_ACTIVE_TURN', message: 'AgentRun \'m\' has no canonical active turn to interrupt.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mAgent Team WebSocket connected: session=cc0faece-6551-4928-a5e7-01f6aee2cdd5, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'NO_ACTIVE_TURN', message: 'AgentRun \'m\' has no canonical active turn to interrupt.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mClosed agent session cc0faece-6551-4928-a5e7-01f6aee2cdd5
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_ACTIVE', message: 'AgentRun \'m\' is shut down in root \'team-run-root\'.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mCreated agent session 65912541-c031-4202-9a80-2b6943a357ba for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_ACTIVE', message: 'AgentRun \'m\' is shut down in root \'team-run-root\'.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mAgent Team WebSocket connected: session=65912541-c031-4202-9a80-2b6943a357ba, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_ACTIVE', message: 'AgentRun \'m\' is shut down in root \'team-run-root\'.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mClosed agent session 65912541-c031-4202-9a80-2b6943a357ba
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mCreated agent session cf57914a-7e29-4e98-b615-acf0a4603e4d for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mAgent Team WebSocket connected: session=cf57914a-7e29-4e98-b615-acf0a4603e4d, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mClosed agent session cf57914a-7e29-4e98-b615-acf0a4603e4d
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_FOUND', message: 'AgentRun \'m\' is not in root \'team-run-root\'.' } is answered { state: 'failed', code: 'RUN_NOT_FOUND' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mCreated agent session 29caff31-f833-4f5e-894f-13943eb135a6 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_FOUND', message: 'AgentRun \'m\' is not in root \'team-run-root\'.' } is answered { state: 'failed', code: 'RUN_NOT_FOUND' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mAgent Team WebSocket connected: session=29caff31-f833-4f5e-894f-13943eb135a6, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_FOUND', message: 'AgentRun \'m\' is not in root \'team-run-root\'.' } is answered { state: 'failed', code: 'RUN_NOT_FOUND' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mClosed agent session 29caff31-f833-4f5e-894f-13943eb135a6
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-066 (ARCH-REV-039 note 1): a peer child's message and interrupt reach its node through its handle; the stopped team stays stopped
+[22m[39mCreated agent session 5e50510a-4f6b-4927-bb3f-c941830b1e1b for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-066 (ARCH-REV-039 note 1): a peer child's message and interrupt reach its node through its handle; the stopped team stays stopped
+[22m[39mAgent Team WebSocket connected: session=5e50510a-4f6b-4927-bb3f-c941830b1e1b, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-066 (ARCH-REV-039 note 1): a peer child's message and interrupt reach its node through its handle; the stopped team stays stopped
+[22m[39mClosed agent session 5e50510a-4f6b-4927-bb3f-c941830b1e1b
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma member's message restores the team on that input: the view is live (one in-band snapshot, then followed) before the message is posted, so the run's events after it reach the view (SR-048)
+[22m[39mCreated agent session bb47d265-ffb2-4fe9-ba42-a430dd19d2f8 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma member's message restores the team on that input: the view is live (one in-band snapshot, then followed) before the message is posted, so the run's events after it reach the view (SR-048)
+[22m[39mAgent Team WebSocket connected: session=bb47d265-ffb2-4fe9-ba42-a430dd19d2f8, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma member's message restores the team on that input: the view is live (one in-band snapshot, then followed) before the message is posted, so the run's events after it reach the view (SR-048)
+[22m[39mClosed agent session bb47d265-ffb2-4fe9-ba42-a430dd19d2f8
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live team that stops: the same stream continues with a stored-mode snapshot; the view keeps its tree
+[22m[39mCreated agent session c96a47a8-fbb0-449c-839b-1985a430909f for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live team that stops: the same stream continues with a stored-mode snapshot; the view keeps its tree
+[22m[39mAgent Team WebSocket connected: session=c96a47a8-fbb0-449c-839b-1985a430909f, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live team that stops: the same stream continues with a stored-mode snapshot; the view keeps its tree
+[22m[39mClosed agent session c96a47a8-fbb0-449c-839b-1985a430909f
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069, CR-461-073): the view connect asks the restore admission before reading the stored file: refused, it answers TEAM_RUN_STATE_PACKAGE_NOT_CATALOGED with its text and closes
+[22m[39mCreated agent session 6ce33152-e91f-42ed-8339-58f4e4c969a7 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069, CR-461-073): the view connect asks the restore admission before reading the stored file: refused, it answers TEAM_RUN_STATE_PACKAGE_NOT_CATALOGED with its text and closes
+[22m[39mClosed agent session 6ce33152-e91f-42ed-8339-58f4e4c969a7
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069, CR-461-073): the view connect asks the restore admission before reading the stored file: refused, it answers TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED with its text and closes
+[22m[39mCreated agent session a224fd98-32f0-4c96-aaf4-6be8f868adca for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069, CR-461-073): the view connect asks the restore admission before reading the stored file: refused, it answers TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED with its text and closes
+[22m[39mClosed agent session a224fd98-32f0-4c96-aaf4-6be8f868adca
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): an admitted run whose stored file cannot be parsed is answered as not restorable; the schema detail goes to the log only
+[22m[39mCreated agent session 1ca44ca1-739a-4788-a7c2-24e5312748dc for run team-run-root
+
+[90mstderr[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): an admitted run whose stored file cannot be parsed is answered as not restorable; the schema detail goes to the log only
+[22m[39m[2026-12-15T13:50:29.843Z] [WARN] [agent-collaboration.root-restore] ROOT_NOT_RESTORABLE {
+  kind: 'Team run',
+  runId: 'team-run-root',
+  detail: 'team-run-v1: rootTeam.members[0].memberRouteKey is required'
+}
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): an admitted run whose stored file cannot be parsed is answered as not restorable; the schema detail goes to the log only
+[22m[39mClosed agent session 1ca44ca1-739a-4788-a7c2-24e5312748dc
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): the first message answers the admission's own reason code and text; nothing is restored or posted
+[22m[39mCreated agent session c23ade2f-d093-4499-a0c5-8761c0b42453 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): the first message answers the admission's own reason code and text; nothing is restored or posted
+[22m[39mAgent Team WebSocket connected: session=c23ade2f-d093-4499-a0c5-8761c0b42453, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): the first message answers the admission's own reason code and text; nothing is restored or posted
+[22m[39mClosed agent session c23ade2f-d093-4499-a0c5-8761c0b42453
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma run with no stored tree closes with TEAM_NOT_FOUND; disconnect stops following the run
+[22m[39mCreated agent session fb6e7754-e43a-49e7-abc1-153264aeb18d for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma run with no stored tree closes with TEAM_NOT_FOUND; disconnect stops following the run
+[22m[39mClosed agent session fb6e7754-e43a-49e7-abc1-153264aeb18d
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma stopped run is refused before it is restored: nothing registers, no snapshot or status follows, nothing is posted
+[22m[39mCreated agent session 38ce93c1-de3b-4086-816f-a45ded9ca7b3 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma stopped run is refused before it is restored: nothing registers, no snapshot or status follows, nothing is posted
+[22m[39mAgent Team WebSocket connected: session=38ce93c1-de3b-4086-816f-a45ded9ca7b3, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma stopped run is refused before it is restored: nothing registers, no snapshot or status follows, nothing is posted
+[22m[39mClosed agent session 38ce93c1-de3b-4086-816f-a45ded9ca7b3
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2man input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time
+[22m[39mCreated agent session ccd180c1-feec-481c-aba7-d2dfe86e81c3 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2man input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time
+[22m[39mAgent Team WebSocket connected: session=ccd180c1-feec-481c-aba7-d2dfe86e81c3, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2man input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time
+[22m[39mClosed agent session ccd180c1-feec-481c-aba7-d2dfe86e81c3
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma live run refuses the message and an approval; an interrupt still reaches it
+[22m[39mCreated agent session 720898cc-eeb1-4bb3-924a-394789fd8003 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma live run refuses the message and an approval; an interrupt still reaches it
+[22m[39mAgent Team WebSocket connected: session=720898cc-eeb1-4bb3-924a-394789fd8003, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma live run refuses the message and an approval; an interrupt still reaches it
+[22m[39mClosed agent session 720898cc-eeb1-4bb3-924a-394789fd8003
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2mafter the assigner reopens it, the user's message is posted
+[22m[39mCreated agent session 84dd3fa4-94ed-48f3-9463-72e2d42a2ffe for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2mafter the assigner reopens it, the user's message is posted
+[22m[39mAgent Team WebSocket connected: session=84dd3fa4-94ed-48f3-9463-72e2d42a2ffe, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2mafter the assigner reopens it, the user's message is posted
+[22m[39mClosed agent session 84dd3fa4-94ed-48f3-9463-72e2d42a2ffe
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2mis refused with base's text before the run is restored, sent as TEAM_SEND_MESSAGE_REJECTED
+[22m[39mCreated agent session 7963feab-5988-41bd-aad1-c8ec1bb2dcfb for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2mis refused with base's text before the run is restored, sent as TEAM_SEND_MESSAGE_REJECTED
+[22m[39mAgent Team WebSocket connected: session=7963feab-5988-41bd-aad1-c8ec1bb2dcfb, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2mis refused with base's text before the run is restored, sent as TEAM_SEND_MESSAGE_REJECTED
+[22m[39mClosed agent session 7963feab-5988-41bd-aad1-c8ec1bb2dcfb
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2ma live run is not asked (nothing is restored)
+[22m[39mCreated agent session 0c7f7e2b-5c68-4039-a665-6af4696efde2 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2ma live run is not asked (nothing is restored)
+[22m[39mAgent Team WebSocket connected: session=0c7f7e2b-5c68-4039-a665-6af4696efde2, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2ma live run is not asked (nothing is restored)
+[22m[39mClosed agent session 0c7f7e2b-5c68-4039-a665-6af4696efde2
+
+ [32m✓[39m tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts [2m([22m[2m43 tests[22m[2m)[22m[32m 249[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/run-status-agents.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 219[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/remote/outgoing-files.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 179[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/collaboration-tree-own-step.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 130[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/app-runtime/application-run-status-sd01.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:39399) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/services/agent-streaming/app-runtime/application-run-status-sd01.test.ts[2m > [22m[2mSD-01 (autobyteus-80): an application's working run, as the studio's run view sees it[2m > [22m[2mafter: one run manager; the view gets the run's real status and its frames, read-only, and offline once it stops
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/unit/services/agent-streaming/app-runtime/application-run-status-sd01.test.ts[2m > [22m[2mSD-01 (autobyteus-80): an application's working run, as the studio's run view sees it[2m > [22m[2mafter: one run manager; the view gets the run's real status and its frames, read-only, and offline once it stops
+[22m[39mPlatform detection: Windows=false
+App root directory: <worktree>/autobyteus-server-ts
+App data directory: <worktree>/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/unit/services/agent-streaming/app-runtime/application-run-status-sd01.test.ts[2m > [22m[2mSD-01 (autobyteus-80): an application's working run, as the studio's run view sees it[2m > [22m[2mbefore: the app's run in the platform's own run manager; the studio's view reads its stored offline and no frames
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/unit/services/agent-streaming/app-runtime/application-run-status-sd01.test.ts[2m > [22m[2mSD-01 (autobyteus-80): an application's working run, as the studio's run view sees it[2m > [22m[2mbefore: the app's run in the platform's own run manager; the studio's view reads its stored offline and no frames
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/unit/services/agent-streaming/app-runtime/application-run-status-sd01.test.ts[2m > [22m[2mSD-01 (autobyteus-80): an application's working run, as the studio's run view sees it[2m > [22m[2mbefore: the app's run in the platform's own run manager; the studio's view reads its stored offline and no frames
+[22m[39m[AgentSegmentLifecycleRejected] {
+  runtimeKind: [32m'codex_app_server'[39m,
+  runId: [32m'run-lead-radar'[39m,
+  turnId: [32m'turn-1'[39m,
+  eventType: [32m'SEGMENT_CONTENT'[39m,
+  segmentId: [32m'segment-1'[39m,
+  reason: [32m'SEGMENT_NOT_STARTED'[39m
+}
+
+ [32m✓[39m tests/unit/services/agent-streaming/app-runtime/application-run-status-sd01.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/collaboration/agent-collaboration-stream-handler.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/services/agent-streaming/collaboration/agent-collaboration-stream-handler.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:39454) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCR-461-041: an address its own root does not offer is answered with its delegator's catalog copy; with none, the refusal stands
+[22m[39mThe agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCR-461-041: an address its own root does not offer is answered with its delegator's catalog copy; with none, the refusal stands
+[22m[39mThe agents of agent_team run 'software_engineering_team_0218' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCR-461-050 (CM-1): a delegated run's own name, or an address inside it, is itself; refused before any placement
+[22m[39mThe agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCR-461-050 (CM-1): a delegated run's own name, or an address inside it, is itself; refused before any placement
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCR-461-003 (race table row 5): an agent run whose Task closes while it starts is refused at its gate head, discarded, and nothing starts
+[22m[39mThe agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCR-461-003 (race table row 5): an agent run whose Task closes while it starts is refused at its gate head, discarded, and nothing starts
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCR-461-003 (race table row 5): a team run whose Task closes while it starts is refused at its gate head, discarded, and nothing starts
+[22m[39mThe agents of agent_team run 'product_team_e03d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCR-461-003 (race table row 5): a team run whose Task closes while it starts is refused at its gate head, discarded, and nothing starts
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCR-461-003: the gate-head check lets the packet through while the Task is open
+[22m[39mThe agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCR-461-003: the gate-head check lets the packet through while the Task is open
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCM-6: a new run of a Project Task works in the Project's first linked folder; a missing link refuses before anything starts
+[22m[39mThe agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mCM-6: a new run of a Project Task works in the Project's first linked folder; a missing link refuses before anything starts
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mreports a non-following member's configured origin from the team when there is no own source
+[22m[39mThe agents of agent_team run 'product_team_e03d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mreports a non-following member's configured origin from the team when there is no own source
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mreturns the team's chosen launch and chooser for a follower on the wire
+[22m[39mThe agents of agent_team run 'product_team_e03d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mreturns the team's chosen launch and chooser for a follower on the wire
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mD1: a sender with no Task assigns described work to a new Task with no Project; the run carries its origin; the entry, then the packet, then markStarted
+[22m[39mThe agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mD1: a sender with no Task assigns described work to a new Task with no Project; the run carries its origin; the entry, then the packet, then markStarted
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2ma saved Task by task_id is assigned to the new team run, with its coordinator (D3-like)
+[22m[39mThe agents of agent_team run 'product_team_e03d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2ma saved Task by task_id is assigned to the new team run, with its coordinator (D3-like)
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mD5: a member of a run working on an open Task delegates sub-work of that Task; task_id is refused (CM-6)
+[22m[39mThe agents of agent_team run 'product_team_e03d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mD5: a member of a run working on an open Task delegates sub-work of that Task; task_id is refused (CM-6)
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2ma work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+[22m[39mThe agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2ma work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+[22m[39mThe agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mtoExistingRun (S8, DS-6: a follow-up Task by run ID)[2m > [22m[2mrefusals keep today's texts: another agent than its last assigner, a sender that works on a Task, a run no Task names
+[22m[39mThe agents of agent_team run 'software_engineering_team_0218' are left out: its own file was not found.
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mtoExistingRun (S8, DS-6: a follow-up Task by run ID)[2m > [22m[2mCR-461-043: a run that cannot be restored is refused with base's text before anything changes, and no path is shown
+[22m[39m[2026-12-15T13:50:34.035Z] [WARN] [agent-collaboration.task-execution] TASK_EXECUTION_CONVERSATION_UNAVAILABLE {
+  execution: { teamRunId: 'software_engineering_team_0218' },
+  address: '/software_engineering_team',
+  entryAddress: '/solution_designer',
+  activity: 'none',
+  reason: null
+}
+
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2mtoExistingRun (S8, DS-6: a follow-up Task by run ID)[2m > [22m[2mCR-461-043: a run that cannot be restored is refused with base's text before anything changes, and no path is shown
+[22m[39m[2026-12-15T13:50:34.035Z] [WARN] [agent-collaboration.task-execution] TASK_EXECUTION_CONVERSATION_UNAVAILABLE {
+  execution: { teamRunId: 'software_engineering_team_0218' },
+  address: '/software_engineering_team',
+  entryAddress: '/solution_designer',
+  activity: 'indeterminate',
+  reason: 'raw_traces.jsonl could not be read (ENOENT)'
+}
+
+ [32m✓[39m tests/unit/agent-collaboration/delegation/task-delegation.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/result-catalogue.test.ts [2m([22m[2m87 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/delegation/delegation-index.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:39457) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/agent-collaboration/delegation/delegation-index.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 95[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/run-status-service.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:39772) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts [2m([22m[2m44 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/cross-run-message-delivery.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:40096) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts[2m > [22m[2mProcessRunSupervisor ownership[2m > [22m[2mowns one Agent, standalone Team, and AgentOrg process manager family
+[22m[39mPlatform detection: Windows=false
+App root directory: <worktree>/autobyteus-server-ts
+App data directory: <worktree>/autobyteus-server-ts/tests/.tmp/server-data
+AgentRunManager initialized.
+
+[90mstdout[2m | tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts[2m > [22m[2mProcessRunSupervisor ownership[2m > [22m[2mgives the agent history catalog the Org history it is built before: a unit run's standing is its Org's
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts[2m > [22m[2mProcessRunSupervisor ownership[2m > [22m[2mcontinues the exact Org, Team, Agent shutdown order and aggregates failures
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts[2m > [22m[2mProcessRunSupervisor ownership[2m > [22m[2mreleases AgentRunManager when exclusive Team manager initialization fails
+[22m[39mAgentRunManager initialized.
+AgentRunManager initialized.
+
+[90mstdout[2m | tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts[2m > [22m[2mProcessRunSupervisor ownership[2m > [22m[2munwinds both root managers when process AgentRunService binding fails
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts[2m > [22m[2mProcessRunSupervisor ownership[2m > [22m[2mrefuses a second process RunFileChangeService and unwinds its earlier bindings
+[22m[39mAgentRunManager initialized.
+
+ [32m✓[39m tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/run-tree-records.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/collaboration-tree-reach.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/collaboration/configured-agent-activation-planner.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:40723) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/configured-agent-activation-planner.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:40732) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/task/closed-task-fence.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/delegation-index-agents.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/collaborators/collaborator-admission-launch-defaults.test.ts[2m > [22m[2mAC-004 four-member choice matrix[2m > [22m[2mbypasses routing (enabled=false) and overrides even a blocked default
+[22m[39mmatrix: [33mfalse[39m named only [["/mix/a","codex_app_server","selected","delegator"],["/mix/b","codex_app_server","selected","delegator"],["/mix/c","codex_app_server","sol-6.1","agent_default"],["/mix/d","claude_agent_sdk","opus","team_default"]]
+
+[90mstdout[2m | tests/unit/agent-collaboration/collaborators/collaborator-admission-launch-defaults.test.ts[2m > [22m[2mAC-004 four-member choice matrix[2m > [22m[2mbypasses routing (enabled=false) and overrides even a blocked default
+[22m[39mmatrix: [33mfalse[39m whole [["/mix/a","codex_app_server","selected","delegator"],["/mix/b","codex_app_server","selected","delegator"],["/mix/c","codex_app_server","whole","delegator"],["/mix/d","codex_app_server","whole","delegator"]]
+
+[90mstdout[2m | tests/unit/agent-collaboration/collaborators/collaborator-admission-launch-defaults.test.ts[2m > [22m[2mAC-004 four-member choice matrix[2m > [22m[2mbypasses routing (enabled=true) and overrides even a blocked default
+[22m[39mmatrix: [33mtrue[39m named only [["/mix/a","codex_app_server","selected","delegator"],["/mix/b","codex_app_server","selected","delegator"],["/mix/c","codex_app_server","sol-6.1","agent_default"],["/mix/d","claude_agent_sdk","opus","team_default"]]
+
+[90mstdout[2m | tests/unit/agent-collaboration/collaborators/collaborator-admission-launch-defaults.test.ts[2m > [22m[2mAC-004 four-member choice matrix[2m > [22m[2mbypasses routing (enabled=true) and overrides even a blocked default
+[22m[39mmatrix: [33mtrue[39m whole [["/mix/a","codex_app_server","selected","delegator"],["/mix/b","codex_app_server","selected","delegator"],["/mix/c","codex_app_server","whole","delegator"],["/mix/d","codex_app_server","whole","delegator"]]
+
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/collaborator-admission-launch-defaults.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler-follow.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:40744) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler-follow.test.ts[2m > [22m[2mAgentStreamHandler follows its run (SR-064)[2m > [22m[2ma stopped child restored by its delegator's Task message streams on the open session, with no reconnect or send
+[22m[39mCreated agent session 8be8d7f0-8dd9-4daa-a6e2-3ea5cc342995 for run child-run
+Agent WebSocket connected: session=8be8d7f0-8dd9-4daa-a6e2-3ea5cc342995, run=child-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler-follow.test.ts[2m > [22m[2mAgentStreamHandler follows its run (SR-064)[2m > [22m[2ma stopped child restored by its delegator's Task message streams on the open session, with no reconnect or send
+[22m[39mPlatform detection: Windows=false
+App root directory: <worktree>/autobyteus-server-ts
+App data directory: <worktree>/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler-follow.test.ts[2m > [22m[2mAgentStreamHandler follows its run (SR-064)[2m > [22m[2mafter a stop the session stays open with the stopped status, and binds again on the next restore
+[22m[39mCreated agent session b873c8dd-0234-44e9-8dec-1d2892c471cb for run child-run
+Agent WebSocket connected: session=b873c8dd-0234-44e9-8dec-1d2892c471cb, run=child-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler-follow.test.ts[2m > [22m[2mAgentStreamHandler follows its run (SR-064)[2m > [22m[2man own send during the restore binds once and does not duplicate events
+[22m[39mCreated agent session 964e11b9-37a1-40fe-be0d-b32c5dafe27a for run child-run
+Agent WebSocket connected: session=964e11b9-37a1-40fe-be0d-b32c5dafe27a, run=child-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler-follow.test.ts[2m > [22m[2mAgentStreamHandler follows its run (SR-064)[2m > [22m[2mCR-461-103: a run that unregisters before its final status shows that status, not the live one read at the unregistration
+[22m[39mCreated agent session 3544352d-23c6-4698-b791-f4b641166a7c for run child-run
+Agent WebSocket connected: session=3544352d-23c6-4698-b791-f4b641166a7c, run=child-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-handler-follow.test.ts[2m > [22m[2mAgentStreamHandler: an installed application's run, read-only (autobyteus-80 UC-004)[2m > [22m[2mbefore: a session that follows the run by a root never sees an application's run start (it has none), and would command it
+[22m[39mCreated agent session 25ecef1b-6b50-4edd-b135-46a2b5562050 for run child-run
+Agent WebSocket connected: session=25ecef1b-6b50-4edd-b135-46a2b5562050, run=child-run
+
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-stream-handler-follow.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-member-stream.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:40753) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-member-stream.test.ts[2m > [22m[2ma member's own agent stream (autobyteus-688 C-6)[2m > [22m[2ma stopped member: found through its root, its offline status, its stored window's history frames
+[22m[39mCreated agent session f9483a13-f58c-438c-a437-e5dd6ea35712 for run member-run
+Agent WebSocket connected: session=f9483a13-f58c-438c-a437-e5dd6ea35712, run=member-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-member-stream.test.ts[2m > [22m[2ma member's own agent stream (autobyteus-688 C-6)[2m > [22m[2ma live member: its own status, its window, then its own numbered frames
+[22m[39mCreated agent session e040cf62-7755-4bad-8b73-b9e941044b55 for run member-run
+Agent WebSocket connected: session=e040cf62-7755-4bad-8b73-b9e941044b55, run=member-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-member-stream.test.ts[2m > [22m[2ma member's own agent stream (autobyteus-688 C-6)[2m > [22m[2mtakes no command: a member's commands keep its root's route
+[22m[39mCreated agent session b940597a-7389-4fd2-b71a-297905f2db5a for run member-run
+Agent WebSocket connected: session=b940597a-7389-4fd2-b71a-297905f2db5a, run=member-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-member-stream.test.ts[2m > [22m[2ma Team member's stream follows the member through its Team (F-API-3, DEC-018)[2m > [22m[2ma stream opened before the member's start binds when its run is published: an in-band snapshot
+[22m[39mCreated agent session 2bf8d129-20f8-404b-a3b3-8bf9914b04ea for run member-run
+Agent WebSocket connected: session=2bf8d129-20f8-404b-a3b3-8bf9914b04ea, run=member-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-member-stream.test.ts[2m > [22m[2ma Team member's stream follows the member through its Team (F-API-3, DEC-018)[2m > [22m[2ma failed start shows its error card, unnumbered; a later successful start's snapshot follows (N-4)
+[22m[39mCreated agent session 87380c42-a372-4f67-8283-c1c2bc437994 for run member-run
+Agent WebSocket connected: session=87380c42-a372-4f67-8283-c1c2bc437994, run=member-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-member-stream.test.ts[2m > [22m[2ma Team member's stream follows the member through its Team (F-API-3, DEC-018)[2m > [22m[2monce a run is bound it is the only source: a root ERROR for the member is not relayed
+[22m[39mCreated agent session 028a7317-b6a5-41c9-8b94-205be24bd8d7 for run member-run
+Agent WebSocket connected: session=028a7317-b6a5-41c9-8b94-205be24bd8d7, run=member-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-member-stream.test.ts[2m > [22m[2ma Team member's stream follows the member through its Team (F-API-3, DEC-018)[2m > [22m[2ma member whose Team stopped, then was restored and failed to start, shows the card (N-4)
+[22m[39mCreated agent session e22b3ede-bacf-46d6-af76-e0b923f27050 for run member-run
+Agent WebSocket connected: session=e22b3ede-bacf-46d6-af76-e0b923f27050, run=member-run
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-member-stream.test.ts[2m > [22m[2ma Team member's stream follows the member through its Team (F-API-3, DEC-018)[2m > [22m[2manother member's events are not this member's
+[22m[39mCreated agent session aa485ca5-3394-41ab-a57f-9600333c527d for run member-run
+Agent WebSocket connected: session=aa485ca5-3394-41ab-a57f-9600333c527d, run=member-run
+
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-stream-member-stream.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+[90mstderr[2m | tests/unit/agent-collaboration/execution/task/delegated-run-restorability.test.ts[2m > [22m[2mDelegatedRunRestorability[2m > [22m[2ma team run whose coordinator's conversation cannot be read: base's code and text, naming the team, the coordinator, the problem and the next step
+[22m[39m[2026-12-15T13:50:44.285Z] [WARN] [agent-collaboration.task-execution] TASK_EXECUTION_CONVERSATION_UNAVAILABLE {
+  execution: { teamRunId: 'eng' },
+  address: '/software_engineering_team',
+  entryAddress: '/lead',
+  activity: 'indeterminate',
+  reason: 'line 3 is not JSON'
+}
+
+[90mstderr[2m | tests/unit/agent-collaboration/execution/task/delegated-run-restorability.test.ts[2m > [22m[2mDelegatedRunRestorability[2m > [22m[2man agent run with no saved conversation: base's text for none
+[22m[39m[2026-12-15T13:50:44.288Z] [WARN] [agent-collaboration.task-execution] TASK_EXECUTION_CONVERSATION_UNAVAILABLE {
+  execution: { agentRunId: 'research' },
+  address: '/research',
+  entryAddress: '/lead',
+  activity: 'none',
+  reason: null
+}
+
+[90mstderr[2m | tests/unit/agent-collaboration/execution/task/delegated-run-restorability.test.ts[2m > [22m[2mDelegatedRunRestorability[2m > [22m[2ma run whose Task was deleted is checked by its own file's delegation
+[22m[39m[2026-12-15T13:50:44.288Z] [WARN] [agent-collaboration.task-execution] TASK_EXECUTION_CONVERSATION_UNAVAILABLE {
+  execution: { agentRunId: 'research' },
+  address: '/research',
+  entryAddress: '/lead',
+  activity: 'indeterminate',
+  reason: 'line 3 is not JSON'
+}
+
+ [32m✓[39m tests/unit/agent-collaboration/execution/task/delegated-run-restorability.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+[90mstderr[2m | tests/unit/agent-collaboration/execution/task/run-conversation-availability.test.ts[2m > [22m[2mPRB-01 inverted: a delegated run's saved conversation includes its work packet[2m > [22m[2man Agent run with nothing saved: refused with the unchanged text (AC-002b, REQ-006)
+[22m[39m[2026-12-15T13:50:44.619Z] [WARN] [agent-collaboration.task-execution] TASK_EXECUTION_CONVERSATION_UNAVAILABLE {
+  execution: { agentRunId: 'data_engineer_nothing_saved' },
+  address: '/data_engineer',
+  entryAddress: '/data_engineer',
+  activity: 'none',
+  reason: null
+}
+
+ [32m✓[39m tests/unit/agent-collaboration/execution/task/run-conversation-availability.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/delegation-index-child-rows.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/collaboration/configured-agent-switch-activation.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:41373) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/configured-agent-switch-activation.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-stream-websocket-egress.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/peer-run-link.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/continue-turn-command.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/refusal-texts-vocabulary.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/collaborator-admission.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-stream-sequence.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstderr[2m | tests/unit/services/agent-streaming/streaming/agent-stream-sequence.test.ts[2m > [22m[2mAgentStreamSequence snapshot[2m > [22m[2ma run whose stored turns could not be read refuses a snapshot instead of guessing
+[22m[39mAgent stream sequence for 'run-1' could not read the run's stored turns: Error: unreadable
+
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-stream-sequence.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/collaborators/runtime-choice.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/runtime-choice.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/communication/root-communication-engine-publication.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/execution/task/delegator-catalog.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:42744) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/agent-collaboration/execution/task/delegator-catalog.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/message-recipient-resolution.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-exhaustion.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/sequenced-content-cadence-scheduler.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:43390) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts[2m > [22m[2mthe restore admission of a stopped team or org root (SR-078, CR-461-069)[2m > [22m[2ma team root's first input: refused by admission with its reason, nothing restored; a restore failing after admission is not restorable, no schema text
+[22m[39m[2026-12-15T13:50:55.202Z] [WARN] [agent-collaboration.root-restore] ROOT_NOT_RESTORABLE {
+  kind: 'Team run',
+  runId: 'team',
+  detail: 'team-run-v1: rootTeam.members[0].memberRouteKey is required'
+}
+
+[90mstderr[2m | tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts[2m > [22m[2mthe restore admission of a stopped team or org root (SR-078, CR-461-069)[2m > [22m[2mCR-461-083 (F-65): a damaged stored file is the reason, in plain words, with what to do; the parser's text stays in the log
+[22m[39m[2026-12-15T13:50:55.204Z] [WARN] [agent-collaboration.root-restore] ROOT_NOT_RESTORABLE {
+  kind: 'Team run',
+  runId: 'team',
+  detail: 'The team could not be read.'
+}
+
+[90mstderr[2m | tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts[2m > [22m[2mthe restore admission of a stopped team or org root (SR-078, CR-461-069)[2m > [22m[2mCR-461-083 (F-65): a damaged stored file is the reason, in plain words, with what to do; the parser's text stays in the log
+[22m[39m[2026-12-15T13:50:55.205Z] [WARN] [agent-collaboration.root-restore] ROOT_NOT_RESTORABLE {
+  kind: 'AgentOrg run',
+  runId: 'org',
+  detail: 'team_communication_messages_active.jsonl:line 2 is not valid JSON.'
+}
+
+[90mstderr[2m | tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts[2m > [22m[2mthe restore admission of a stopped team or org root (SR-078, CR-461-069)[2m > [22m[2man org root: the catalog's reason; a restore failing after admission is not restorable
+[22m[39m[2026-12-15T13:50:55.206Z] [WARN] [agent-collaboration.root-restore] ROOT_NOT_RESTORABLE {
+  kind: 'AgentOrg run',
+  runId: 'org',
+  detail: 'team-run-v1: rootTeam.members[0].memberRouteKey is required'
+}
+
+ [32m✓[39m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/collaboration-tree-context.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/child-rows-feed.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/collaboration-tree-in-run.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/task-run-control.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/run-messages-feed.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/communication-commit-path.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/run-tree-view.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/teams/team-org-view-base-shapes.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/collaboration/peer-run-stream-session.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/delegation-index-forest.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/communication/root-communication-engine-recorded-refusal.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/communication/root-communication-engine-received-files.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/delegated-run-starter.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-defaults-only.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/run-history/services/delegated-run-listing-and-guard.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/teams/team-tool-approval-command-handler.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/communication/root-message-append.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-run-event-message-mapper.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/running/running-agents-listing.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/teams/team-execution-view-projector.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session-manager.test.ts[2m > [22m[2mAgentSessionManager[2m > [22m[2mcreates sessions successfully
+[22m[39mCreated agent session s1 for run agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session-manager.test.ts[2m > [22m[2mAgentSessionManager[2m > [22m[2mthrows when creating a duplicate session
+[22m[39mCreated agent session s1 for run agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session-manager.test.ts[2m > [22m[2mAgentSessionManager[2m > [22m[2mallows multiple sessions for the same agent
+[22m[39mCreated agent session s1 for run agent-123
+Created agent session s2 for run agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session-manager.test.ts[2m > [22m[2mAgentSessionManager[2m > [22m[2mretrieves sessions by ID
+[22m[39mCreated agent session s1 for run agent-123
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session-manager.test.ts[2m > [22m[2mAgentSessionManager[2m > [22m[2mretrieves sessions for an agent
+[22m[39mCreated agent session s1 for run agent-1
+Created agent session s2 for run agent-1
+Created agent session s3 for run agent-2
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session-manager.test.ts[2m > [22m[2mAgentSessionManager[2m > [22m[2mcloses sessions and removes them
+[22m[39mCreated agent session s1 for run agent-123
+Closed agent session s1
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session-manager.test.ts[2m > [22m[2mAgentSessionManager[2m > [22m[2mcloses all sessions for an agent
+[22m[39mCreated agent session s1 for run agent-1
+Created agent session s2 for run agent-1
+Created agent session s3 for run agent-2
+Closed agent session s1
+Closed agent session s2
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session-manager.test.ts[2m > [22m[2mAgentSessionManager[2m > [22m[2mcloses all sessions
+[22m[39mCreated agent session s1 for run agent-1
+Created agent session s2 for run agent-2
+Closed agent session s1
+Closed agent session s2
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session-manager.test.ts[2m > [22m[2mAgentSessionManager[2m > [22m[2mlists active sessions
+[22m[39mCreated agent session s1 for run agent-1
+Created agent session s2 for run agent-2
+
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-session-manager.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/internal-agent-eligibility.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/message-view-scope.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-execution/agent-runs/agent-run-status-projection-service.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:44945) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/agent-execution/agent-runs/agent-run-status-projection-service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-run-follower.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:45305) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-run-follower.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/remote/peer-run-nodes.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/run-tree-changes.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/launch-source-dto-projection.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/communication/received-message-envelope.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/running/running-agents.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/communication/root-communication-engine-refusals.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/task/run-own-delegation.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/run-view-stream-shown-events.test.ts[2m > [22m[2ma root's view stream numbers only what its view shows (autobyteus-688 C-6)[2m > [22m[2ma reader that fails is its own: the view and the other readers still get the event
+[22m[39mA reader of a run's events failed: reader failed
+
+ [32m✓[39m tests/unit/agent-collaboration/delegation/run-view-stream-shown-events.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/root-event-publisher-live-sequence.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/frozen-root-termination-scope.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/catalog-address-map.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/run-view-stream-sequencing.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/root-communication-runtime-builder.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/run-display-name.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-view-base-shapes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/row-open-target.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/delegator-source.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/collaborator-member-launch.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session.test.ts[2m > [22m[2mAgentSession[2m > [22m[2mconnects and reports connected state
+[22m[39mAgentSession s1 connected to run agent-1
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session.test.ts[2m > [22m[2mAgentSession[2m > [22m[2mprevents connecting a closed session
+[22m[39mAgentSession s2 closed
+
+[90mstdout[2m | tests/unit/services/agent-streaming/streaming/agent-session.test.ts[2m > [22m[2mAgentSession[2m > [22m[2mcloses and resets connected state
+[22m[39mAgentSession s3 connected to run agent-3
+AgentSession s3 closed
+
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-session.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/payload-serialization.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaborators/launch-configuration-notes.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/task-worker-status-notice.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/listed-top-run.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/delegation/run-view-streams.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/agent-stream-broadcaster.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/member-instance-scope.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/user-interrupt-outcome.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/execution/error-classified-presentation.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/collaboration-logical-address.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-collaboration/collaboration/collaboration-launch-configuration-resolver.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/streaming/in-order-view-delivery.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m105 passed[39m[22m[90m (105)[39m
+[2m      Tests [22m [1m[32m931 passed[39m[22m[90m (931)[39m
+[2m   Start at [22m 14:50:11
+[2m   Duration [22m 53.90s[2m (transform 6.85s, setup 3.64s, import 34.17s, tests 6.59s, environment 5ms)[22m
+

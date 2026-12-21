@@ -30,6 +30,12 @@
 //          <the agent's name, as the view shows it>. Please try again."; Stop is offered again.
 // Every Stop round is followed by the next message to the same run, which restores the AGY run that the Stop took
 // offline; a message that never reaches the node is recorded as `sendStalls` (autobyteus-533 CG-07) with its frames.
+//   SGD-09 (a three-member Team)  autobyteus-729 REQ-001, REQ-004, REQ-005, AC-001, AC-007  A Team "Stop Three" of
+//          members a (coordinator), b and c, each member opened by its row; all three hold a turn; the user's Stop in b's
+//          composer: exactly one Stop is sent, naming b; b leaves Running; a and c stay Running for at least 3 s and the
+//          Team stays running and stored active. Then a and c are stopped by their own Stops: the live Team's own state
+//          (the probe's own /ws/run-status subscription) and its row's dot read idle, not offline; after Terminate both
+//          read offline.
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build`; Chrome.
 // Run: `pnpm -C autobyteus-web test:e2e:stop-generation --output-dir <fresh dir>` [--latency-ms 150] [--gaps 0,60,150,300,600]
@@ -170,7 +176,7 @@ try {
   const leadRunId = tree.root_team.members.find((m) => m.address === '/lead').agent_run_id;
   const targets = {
     agent: { kind: 'agent', runId: run.runId, name: names.agent, runIds: [run.runId] },
-    team: { kind: 'team', teamRunId: team.teamRunId, agentRunId: leadRunId, name: names.lead, runIds: [team.teamRunId, leadRunId] },
+    team: { kind: 'team', teamRunId: team.teamRunId, agentRunId: leadRunId, name: names.lead, teamName: names.team, runIds: [team.teamRunId, leadRunId] },
   };
   evidence.runs = { agent: run.runId, team: team.teamRunId, lead: leadRunId };
 
@@ -223,7 +229,7 @@ try {
       await runRow.click();
     } else {
       const teamRow = page.locator(`[data-test="workspace-team-row-${target.teamRunId}"]`).first();
-      if (!(await teamRow.isVisible().catch(() => false))) await page.locator(`[data-test="workspace-team-definition-row-${slug(names.team)}"]`).first().click();
+      if (!(await teamRow.isVisible().catch(() => false))) await page.locator(`[data-test="workspace-team-definition-row-${slug(target.teamName)}"]`).first().click();
       await teamRow.click();
     }
     await until('composer', async () => (await textarea().count()) >= 1, 30_000);
@@ -440,6 +446,112 @@ try {
       return details;
     });
   }
+
+  /** A run's own state and its agents' statuses, as a window reads them: the probe's own /ws/run-status subscription. */
+  const watchRunStatus = async (kind, runId) => {
+    const socket = new NodeWebSocket(ownerSocketUrl(`${stack.backendUrl.replace(/^http/, 'ws')}/ws/run-status`));
+    const frames = [];
+    socket.on('message', (raw) => { try { frames.push({ at: Date.now(), ...JSON.parse(String(raw)) }); } catch { /* not JSON */ } });
+    await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
+    socket.send(JSON.stringify({ type: 'SUBSCRIBE', payload: { runs: [{ kind, runId }] } }));
+    await until('the run-status snapshot', () => frames.some((f) => f.type === 'RUN_STATUS_SNAPSHOT'), 30_000);
+    /** The latest snapshot of the run, with each later change applied in order. */
+    const now = () => {
+      const agents = {}; let run = null;
+      for (const f of frames) {
+        if (f.type === 'RUN_STATUS_SNAPSHOT') for (const entry of f.payload.runs) if (entry.runId === runId) { run = entry.status; for (const a of entry.agents) agents[a.agentRunId] = a.status; }
+        if (f.type === 'RUN_STATE_CHANGED' && f.payload.runId === runId) run = f.payload.status;
+        if (f.type === 'RUN_STATUS_CHANGED' && f.payload.runId === runId) agents[f.payload.agentRunId] = f.payload.status;
+      }
+      return { run, agents };
+    };
+    return { now, states: () => frames.filter((f) => f.payload?.runId === runId && f.type === 'RUN_STATE_CHANGED').map((f) => f.payload.status), close: () => socket.close() };
+  };
+  /** The node's stored record of a Team run (what the run list reads). */
+  const storedTeam = async (teamRunId) => {
+    const data = await gql('query{listWorkspaceRunHistory(limitPerAgent:20){teamDefinitions{runs{teamRunId isActive terminatedAt}}}}');
+    const found = data.listWorkspaceRunHistory.flatMap((w) => w.teamDefinitions).flatMap((d) => d.runs).find((r) => r.teamRunId === teamRunId);
+    return found ? { isActive: found.isActive, terminated: Boolean(found.terminatedAt) } : null;
+  };
+
+  await runCase('SGD-09', async () => {
+    const memberNames = { a: `Stop A ${tag}`, b: `Stop B ${tag}`, c: `Stop C ${tag}` };
+    const threeName = `Stop Three ${tag}`;
+    const memberDefs = {};
+    for (const m of ['a', 'b', 'c']) memberDefs[m] = await def(memberNames[m]);
+    const threeDef = (await gql('mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}', { input: { name: threeName, description: threeName,
+      instructions: 'Work together.', coordinatorMemberName: 'a', nodes: ['a', 'b', 'c'].map((m) => ({ memberName: m, ref: memberDefs[m], refScope: 'SHARED' })) } })).createAgentTeamDefinition.id;
+    const created = (await gql('mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}', { input: { teamDefinitionId: threeDef,
+      teamConfigs: [{ teamAddress: '/', ...config }], memberConfigs: ['a', 'b', 'c'].map((m) => ({ memberAddress: `/${m}`, agentDefinitionId: memberDefs[m], ...config })) } })).createAgentTeamRun;
+    assert(created.success, created.message);
+    const threeTree = (await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id: created.teamRunId })).getTeamRunResumeConfig.executionTree;
+    const members = Object.fromEntries(['a', 'b', 'c'].map((m) => [m, threeTree.root_team.members.find((x) => x.address === `/${m}`).agent_run_id]));
+    const three = { kind: 'team', teamRunId: created.teamRunId, agentRunId: members.a, name: memberNames.a, teamName: threeName, runIds: [created.teamRunId, ...Object.values(members)] };
+    evidence.runs.three = { team: created.teamRunId, ...members };
+    const named = (agents) => Object.fromEntries(Object.entries(members).map(([m, id]) => [m, agents[id] ?? null]));
+    const dot = () => page.locator(`[data-test="workspace-team-row-${three.teamRunId}"] [data-test="team-aggregate-status-dot"]`).first();
+    const openMember = async (address) => {
+      const row = page.locator(`[data-test="workspace-team-member-${three.teamRunId}-${address}"]`).first();
+      if (!(await row.isVisible().catch(() => false))) await page.locator(`[data-test="workspace-team-row-${three.teamRunId}"]`).first().click();
+      await row.click();
+      await until('composer', async () => (await textarea().count()) >= 1, 30_000);
+      await startStopTrace(page, SCOPE);
+      await sleep(1500);
+    };
+    const status = await watchRunStatus('agent_team', three.teamRunId);
+    const details = { members: Object.keys(members) };
+    try {
+      // The Team's view focuses its coordinator a; its first message starts it. Then each member holds a turn.
+      await open(three);
+      await until('first send', async () => { await textarea().fill('hello'); await sleep(300); return primary().isEnabled(); }, 60_000);
+      await primary().click();
+      await sleep(4000);
+      for (const m of ['b', 'c', 'a']) { await openMember(`/${m}`); await holdTurn(three, `SGD-09-${m}`); }
+      await until('a, b and c running', () => Object.values(members).every((id) => status.now().agents[id] === 'running'), 60_000);
+      details.before = { run: status.now().run, members: named(status.now().agents) };
+
+      // The user's Stop in b's composer.
+      await openMember('/b');
+      const from = wire.log.length;
+      await primary().click();
+      await until('b left Running', () => status.now().agents[members.b] !== 'running', 30_000);
+      const leftAt = Date.now();
+      const samples = [];
+      while (Date.now() - leftAt < 3000) { samples.push({ at: Date.now() - leftAt, run: status.now().run, members: named(status.now().agents) }); await sleep(250); }
+      samples.push({ at: Date.now() - leftAt, run: status.now().run, members: named(status.now().agents) });
+      const stops = wire.since(from).filter((f) => f.dir === 'up' && f.type === 'INTERRUPT_GENERATION');
+      details.stopOnB = { stops: stops.map((f) => ({ agentRunId: f.agentRunId === members.b ? 'b' : f.agentRunId })), samples, stored: await storedTeam(three.teamRunId) };
+      await page.screenshot({ path: path.join(outputDir, 'SGD-09-stop-on-b.png') });
+      assert(stops.length === 1 && stops[0].agentRunId === members.b, 'exactly one Stop sent, naming b', details);
+      assert(samples.every((x) => x.members.b !== 'running'), 'b left Running', details);
+      assert(samples.every((x) => x.members.a === 'running' && x.members.c === 'running' && x.run === 'running'), 'a and c stayed Running for 3 s; the Team stayed running', details);
+      assert(details.stopOnB.stored?.isActive === true && !details.stopOnB.stored.terminated, 'the stored Team stayed active', details);
+
+      // a and c by their own Stops: every member stopped, the Team still live (REQ-005): idle, its row green.
+      for (const m of ['a', 'c']) {
+        await openMember(`/${m}`);
+        await primary().click();
+        await until(`${m} left Running`, () => status.now().agents[members[m]] !== 'running', 30_000);
+      }
+      await until('the Team reads idle', () => status.now().run === 'idle', 30_000).catch(() => undefined);
+      await until('its row\'s dot reads idle', async () => (await dot().getAttribute('data-status')) === 'idle', 30_000).catch(() => undefined);
+      details.allStopped = { run: status.now().run, members: named(status.now().agents), dot: await dot().getAttribute('data-status'), stored: await storedTeam(three.teamRunId) };
+      await page.screenshot({ path: path.join(outputDir, 'SGD-09-all-stopped.png') });
+      assert(details.allStopped.stored?.isActive === true, 'the Team is still live after its members\' Stops', details);
+      assert(details.allStopped.run === 'idle' && details.allStopped.dot === 'idle', 'a live Team whose members all stopped reads idle (its row green), not offline', details);
+
+      // The Team stopped: offline.
+      const terminated = (await gql('mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success message}}', { id: three.teamRunId })).terminateAgentTeamRun;
+      await until('the Team reads offline', () => status.now().run === 'offline', 30_000).catch(() => undefined);
+      await until('its row\'s dot reads offline', async () => (await dot().getAttribute('data-status')) === 'offline', 30_000).catch(() => undefined);
+      details.terminated = { answer: terminated.success, run: status.now().run, dot: await dot().getAttribute('data-status'), states: status.states() };
+      await page.screenshot({ path: path.join(outputDir, 'SGD-09-terminated.png') });
+      assert(terminated.success && details.terminated.run === 'offline' && details.terminated.dot === 'offline', 'the stopped Team reads offline', details);
+      return details;
+    } finally {
+      status.close();
+    }
+  });
   evidence.result = Object.values(evidence.cases).length && Object.values(evidence.cases).every((c) => c.result === 'Pass') && !evidence.browserErrors.length ? 'Pass' : 'Fail';
 } catch (error) {
   evidence.failure = String(error?.stack ?? error);

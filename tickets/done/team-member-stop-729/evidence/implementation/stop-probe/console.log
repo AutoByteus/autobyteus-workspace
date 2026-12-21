@@ -1,0 +1,92 @@
+2026-12-04T09:34:26.224Z debug [vite] connecting...
+2026-12-04T09:34:26.260Z debug [vite] connected.
+2026-12-04T09:34:29.609Z error Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+2026-12-04T09:34:29.610Z warning [Vue Router warn]: uncaught error during route navigation:
+2026-12-04T09:34:29.610Z error TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:54658/_nuxt/pages/workspace.vue
+2026-12-04T09:34:29.610Z error [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:54658/_nuxt/pages/workspace.vue
+2026-12-04T09:34:29.610Z warning [Vue Router warn]: Unexpected error when starting the router: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:54658/_nuxt/pages/workspace.vue
+2026-12-04T09:34:29.612Z log serverStore: Initializing server config
+2026-12-04T09:34:29.613Z log serverStore: Not in Electron environment. Skipping server initialization.
+2026-12-04T09:34:30.457Z debug [vite] connecting...
+2026-12-04T09:34:30.551Z debug [vite] connected.
+2026-12-04T09:34:32.928Z log serverStore: Initializing server config
+2026-12-04T09:34:32.928Z log serverStore: Not in Electron environment. Skipping server initialization.
+2026-12-04T09:34:32.940Z info <Suspense> is an experimental feature and its API will likely change.
+2026-12-04T09:34:33.287Z log Workspace.vue: Mounted. Fetching server settings and loading profiles...
+2026-12-04T09:34:33.315Z log [useTerminalSession] Connecting to: ws://127.0.0.1:54657/ws/terminal/4d74d4f0-990c-42c5-abce-11354eb855a9
+2026-12-04T09:34:33.332Z log [useTerminalSession] Connected
+2026-12-04T09:34:33.384Z log Agent WebSocket connected
+2026-12-04T09:34:33.399Z log Agent WebSocket connected
+2026-12-04T09:34:33.402Z log Team WebSocket transport connected
+2026-12-04T09:34:36.959Z debug [vite] connecting...
+2026-12-04T09:34:36.986Z debug [vite] connected.
+2026-12-04T09:34:37.884Z log serverStore: Initializing server config
+2026-12-04T09:34:37.885Z log serverStore: Not in Electron environment. Skipping server initialization.
+2026-12-04T09:34:37.887Z info <Suspense> is an experimental feature and its API will likely change.
+2026-12-04T09:34:37.980Z log Workspace.vue: Mounted. Fetching server settings and loading profiles...
+2026-12-04T09:34:37.993Z log [useTerminalSession] Connecting to: ws://127.0.0.1:54657/ws/terminal/0bba7a92-0c0e-481a-8375-322232d9c617
+2026-12-04T09:34:38.006Z log [useTerminalSession] Connected
+2026-12-04T09:34:38.024Z log Agent WebSocket connected
+2026-12-04T09:34:38.031Z log Agent WebSocket connected
+2026-12-04T09:34:38.032Z log Team WebSocket transport connected
+2026-12-04T09:34:47.881Z log Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm
+2026-12-04T09:34:48.561Z log Agent WebSocket connected
+2026-12-04T09:35:00.695Z log Agent WebSocket connected
+2026-12-04T09:35:05.161Z log Agent WebSocket connected
+2026-12-04T09:35:10.660Z log Agent WebSocket connected
+2026-12-04T09:35:11.462Z log Agent WebSocket disconnected: the path dropped after the Stop reached the node
+2026-12-04T09:35:11.462Z log Agent WebSocket disconnected: the path dropped after the Stop reached the node
+2026-12-04T09:35:12.463Z log Agent WebSocket connected
+2026-12-04T09:35:12.463Z log Team WebSocket transport connected
+2026-12-04T09:35:12.476Z log Agent WebSocket connected
+2026-12-04T09:35:13.343Z log Agent WebSocket connected
+2026-12-04T09:35:14.174Z log Agent WebSocket disconnected: the path dropped with the Stop on it
+2026-12-04T09:35:14.175Z log Agent WebSocket disconnected: the path dropped with the Stop on it
+2026-12-04T09:35:15.189Z log Agent WebSocket connected
+2026-12-04T09:35:15.189Z log Team WebSocket transport connected
+2026-12-04T09:35:15.191Z log Agent WebSocket connected
+2026-12-04T09:35:18.412Z log Agent WebSocket connected
+2026-12-04T09:35:19.373Z log Agent WebSocket disconnected: the page's path is down
+2026-12-04T09:35:19.375Z log Agent WebSocket disconnected: the page's path is down
+2026-12-04T09:35:19.657Z warning Stop was not sent: the stream is disconnected.
+2026-12-04T09:35:20.385Z log Agent WebSocket disconnected: path down
+2026-12-04T09:35:20.385Z log Agent WebSocket disconnected: path down
+2026-12-04T09:35:21.342Z log Agent WebSocket disconnected: path down
+2026-12-04T09:35:21.348Z log Workspace.vue: Mounted. Fetching server settings and loading profiles...
+2026-12-04T09:35:22.398Z log Agent WebSocket disconnected: path down
+2026-12-04T09:35:22.919Z log Agent WebSocket disconnected: path down
+2026-12-04T09:35:23.040Z log Agent WebSocket disconnected: path down
+2026-12-04T09:35:25.356Z log Agent WebSocket disconnected: path down
+2026-12-04T09:35:26.053Z log Team WebSocket transport connected
+2026-12-04T09:35:28.039Z log Agent WebSocket connected
+2026-12-04T09:35:32.439Z warning Could not stop Stopper 0c00: [INTERRUPT_EXECUTION_FAILED] AgentRun 'stopper_0c00_845e85d0d84b45f9b3c4abe0b93add3a' could not interrupt its canonical turn.
+2026-12-04T09:35:33.362Z log Agent WebSocket connected
+2026-12-04T09:35:36.393Z log Workspace.vue: Mounted. Fetching server settings and loading profiles...
+2026-12-04T09:36:09.191Z log Agent WebSocket disconnected: the path dropped after the Stop reached the node
+2026-12-04T09:36:10.194Z log Team WebSocket transport connected
+2026-12-04T09:36:10.196Z log Agent WebSocket connected
+2026-12-04T09:36:11.873Z log Agent WebSocket disconnected: the path dropped with the Stop on it
+2026-12-04T09:36:12.873Z log Team WebSocket transport connected
+2026-12-04T09:36:12.882Z log Agent WebSocket connected
+2026-12-04T09:36:16.837Z log Agent WebSocket disconnected: the page's path is down
+2026-12-04T09:36:17.123Z warning Stop was not sent: the Team stream is disconnected.
+2026-12-04T09:36:17.843Z log Agent WebSocket disconnected: path down
+2026-12-04T09:36:18.751Z log Agent WebSocket disconnected: path down
+2026-12-04T09:36:19.755Z log Agent WebSocket disconnected: path down
+2026-12-04T09:36:19.853Z log Agent WebSocket disconnected: path down
+2026-12-04T09:36:20.271Z log Agent WebSocket disconnected: path down
+2026-12-04T09:36:20.282Z log Workspace.vue: Mounted. Fetching server settings and loading profiles...
+2026-12-04T09:36:21.766Z log Agent WebSocket disconnected: path down
+2026-12-04T09:36:21.824Z warning Stop was not sent: the Team stream is disconnected.
+2026-12-04T09:36:24.042Z log Team WebSocket transport connected
+2026-12-04T09:36:25.772Z log Agent WebSocket connected
+2026-12-04T09:36:28.273Z log Agent WebSocket connected
+2026-12-04T09:36:28.821Z warning Could not stop lead: [INTERRUPT_EXECUTION_FAILED] AgentRun 'stop_lead_0c00_a2aae5d54f9e47eba691e9f7265b207b' could not interrupt its canonical turn.
+2026-12-04T09:36:33.053Z log Agent WebSocket connected
+2026-12-04T09:36:33.053Z log Team WebSocket transport connected
+2026-12-04T09:36:39.004Z log Agent WebSocket connected
+2026-12-04T09:36:41.555Z log Agent WebSocket connected
+2026-12-04T09:36:44.110Z log Agent WebSocket connected
+2026-12-04T09:36:46.460Z log Agent WebSocket connected
+2026-12-04T09:36:51.191Z log Agent WebSocket connected
+2026-12-04T09:36:52.822Z log Agent WebSocket connected

@@ -5,14 +5,14 @@ import { TerminateAgentTeamRun } from '~/graphql/mutations/agentTeamRunMutations
 
 const io = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn(), agentSave: vi.fn(), teamSave: vi.fn() }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: io.query, mutate: io.mutate }) }))
-vi.mock('../existingRunModelConfigMutationClient', () => ({ updateStoppedAgentSelection: io.agentSave, updateStoppedTeamSelections: io.teamSave }))
+vi.mock('../existingRunModelConfigMutationClient', () => ({ updateStoppedAgentSelection: io.agentSave, updateTeamSelections: io.teamSave }))
 
 import { loadDelegatedRunOptions, saveDelegatedRuns, terminateDelegatedRun } from '../delegatedLaunchSelectionClient'
 import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamTestFixtures'
 
 /**
  * autobyteus-461 SR-064 … SR-066: a delegator's Settings reach each delegated run as itself: its options by its own query,
- * its change by its own stopped-run save in row order, its Stop by its own terminate.
+ * its change by its own Save in row order, its Stop by its own terminate.
  */
 const targets = new Map<any, any>([
   ['agent:writer', { kind: 'agent', agentRunId: 'writer' }],
@@ -27,15 +27,16 @@ const ok = { success: true, message: 'Saved.', fieldErrors: [] }
 beforeEach(() => { vi.clearAllMocks() })
 
 describe('delegated runs reached as themselves', () => {
-  it('saves each run by its own save in row order: an agent run, then one Team save with its own scope and a member (CR-461-089: the Team\'s choice is its default only)', async () => {
+  it('groups the Team choice, a follower and an explicit override in one write after the agent', async () => {
     io.agentSave.mockResolvedValue(ok); io.teamSave.mockResolvedValue(ok)
     const result = await saveDelegatedRuns({ targets, nameOf: (key) => key,
-      changes: [{ key: 'agent:writer', selection: selection('opus') }, { key: 'team:eng', selection: selection('sonnet') }, { key: 'agent:dev', selection: selection('haiku') }] })
+      changes: [{ key: 'agent:writer', selection: selection('opus') }, { key: 'team:eng', selection: selection('sonnet') },
+        { key: 'agent:lead', selection: selection('sonnet') }, { key: 'agent:dev', selection: selection('haiku') }] })
     expect(result.success).toBe(true)
     expect(io.agentSave).toHaveBeenCalledWith({ agentRunId: 'writer', ...selection('opus') })
     expect(io.teamSave).toHaveBeenCalledWith({ teamRunId: 'eng', selectionPatches: [
       { scopeKind: 'CONFIGURED_TEAM', scopeAddress: '/', ...selection('sonnet') },
-      // A member with no choice of its own keeps its own launch: no patch reaches '/lead'.
+      { scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/lead', ...selection('sonnet') },
       { scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/dev', ...selection('haiku') },
     ] })
     expect(io.agentSave.mock.invocationCallOrder[0]).toBeLessThan(io.teamSave.mock.invocationCallOrder[0]!)

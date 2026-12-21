@@ -36,3 +36,12 @@ export const foldTeamAggregateStatus = (
   }
   return aggregate;
 };
+
+/**
+ * The status of a Team or Org run that is live (autobyteus-729 DEC-004): the team status rule over its live statuses,
+ * but never offline, which means stopped. With no agent working, starting or in error it is idle.
+ */
+export const foldLiveTeamStatus = (statuses: readonly (string | null | undefined)[]): AgentExecutionStatus => {
+  const status = foldTeamAggregateStatus(statuses, "live");
+  return status === "offline" ? "idle" : status;
+};

@@ -57,7 +57,29 @@ const submitRuntimeSwitch: PlatformToolConverter = (call, result) =>
   actionLine(`Submit runtime switch: ${asText(call.args.runtime) ?? "?"} / ${asText(call.args.model) ?? "?"}`, result,
     messageParts(asText(call.args.reason) ?? null));
 
+const targetName = (args: Record<string, unknown>, output?: string | null) => {
+  if (output) {
+    try { const name = asText(JSON.parse(output)?.name); if (name) return name; } catch { /* a plain refusal */ }
+  }
+  return asText(args.target_team_run_id) ?? asText(args.target_agent_run_id) ?? "(unknown)";
+};
+
+const agentStatus: PlatformToolConverter = (call, result) => readLine("Get status of " + targetName(call.args, result?.output), result);
+const agentRuntime: PlatformToolConverter = (call, result) => readLine("Get runtime and model of " + targetName(call.args, result?.output), result);
+const changeRuntime: PlatformToolConverter = (call, result) => {
+  const model = call.args.runtime_model as Record<string, unknown> | undefined;
+  const show = (choice: Record<string, unknown>) => asText(choice.runtime) + " / " + asText(choice.model);
+  const changes = model?.runtime ? [targetName(call.args, result?.output) + " to " + show(model)] : [];
+  if (Array.isArray(model?.members)) {
+    for (const member of model.members) if (member?.name) changes.push(member.name + " to " + show(member));
+  }
+  return actionLine("Change " + (changes.join(", ") || targetName(call.args)), result);
+};
+
 export const discoveryToolConverters: ReadonlyMap<string, PlatformToolConverter> = new Map([
+  ["get_agent_status", agentStatus],
+  ["get_agent_runtime_model", agentRuntime],
+  ["update_agent_runtime_model", changeRuntime],
   ["list_available_agents", listAvailableAgents],
   ["list_peer_nodes", listPeerNodes],
   ["list_running_agents", listRunningAgents],

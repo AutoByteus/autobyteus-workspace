@@ -6,8 +6,8 @@ import {
   treeDelegatedLaunchNodes,
   treeDelegatedSaveTargets,
   type DelegatedRowControl,
-  type DelegatedSaveTarget,
 } from '~/utils/runSettings/delegatedLaunchRows'
+import type { DelegatedSaveTarget } from '~/types/runSettings/RunSettings'
 import type { RunMemberNode, RunMemberTreeDeps } from '~/utils/runSettings/runMemberTree'
 import type { DelegatedTargetKey } from '~/services/runConfigEditing/delegatedLaunchSelectionClient'
 import type { ExistingRunConfigDraft } from '~/types/agent/ExistingRunConfigDraft'

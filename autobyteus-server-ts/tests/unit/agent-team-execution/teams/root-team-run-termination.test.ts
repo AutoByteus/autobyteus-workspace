@@ -23,6 +23,7 @@ const buildRoot = (input: {
   freezeForRootTermination?: ReturnType<typeof vi.fn>;
   onTerminated?: ReturnType<typeof vi.fn>;
   tryPrepareTerminationIfQuiescent?: ReturnType<typeof vi.fn>;
+  closedTaskRefusal?: () => ReturnType<ConstructorParameters<typeof RootTeamRun>[0]["closedTasks"]["refusal"]>;
 }) => {
   const lead = testAgentNode("/lead", { agentRunId: "lead-run" });
   const config = testTeamRunConfig({
@@ -56,7 +57,7 @@ const buildRoot = (input: {
     readConsistent: vi.fn(),
     enterRootFailStop: vi.fn(),
   };
-  const root = new RootTeamRun({ modelSelectionValidator: ACCEPTING_MODEL_SELECTION_VALIDATOR, delegationIndex: noDelegations(), taskRecords: openTaskRecords(), closedTasks: { refusal: () => null }, receivedFiles: NO_FILES_RECEIVED,
+  const root = new RootTeamRun({ modelSelectionValidator: ACCEPTING_MODEL_SELECTION_VALIDATOR, delegationIndex: noDelegations(), taskRecords: openTaskRecords(), closedTasks: { refusal: input.closedTaskRefusal ?? (() => null) }, receivedFiles: NO_FILES_RECEIVED,
     rootRun: rootRun as never,
     config,
     tree,
@@ -209,5 +210,19 @@ describe("RootTeamRun termination stabilization", () => {
       await expect(root.shutDownIfQuiet()).resolves.toBe("shut_down");
       await expect(root.shutDownIfQuiet()).resolves.toBe("not_applicable");
     });
+  });
+});
+
+describe("RootTeamRun member stop (autobyteus-729 REQ-002)", () => {
+  const scope: FrozenTeamRunTerminationScope = { fenceAgentRunsForRootShutdown: vi.fn(async () => ({ accepted: true })), finish: vi.fn(async () => ({ accepted: true })) };
+  const closed = () => ({ accepted: false, code: "TASK_AGENT_RESOURCE_CLOSED", message: "closed" }) as const;
+
+  it("goes to that member as `stop` in the gate, also when the Team's Task is closed (as an interrupt); a message there is still refused", async () => {
+    const { root, lead, executeDirectAgentCommand } = buildRoot({ scope, closedTaskRefusal: closed });
+    await expect(root.executeAgentCommand(lead.agentRunId, { kind: "stop" })).resolves.toEqual({ accepted: true });
+    expect(executeDirectAgentCommand).toHaveBeenCalledExactlyOnceWith(lead.agentRunId, { kind: "stop" });
+    await expect(root.executeAgentCommand(lead.agentRunId, { kind: "post_message", message: new AgentInputUserMessage("x") }))
+      .resolves.toMatchObject({ accepted: false, code: "TASK_AGENT_RESOURCE_CLOSED" });
+    expect(root.isActive()).toBe(true);
   });
 });

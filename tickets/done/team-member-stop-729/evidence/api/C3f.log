@@ -1,0 +1,8 @@
+C3f Mon Dec 21 11:23:54 UTC 2026 5b20e8aa32 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts --no-watch -t DCM-731 --maxWorkers=1
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (17 tests | 16 skipped) 2926ms
+     ✓ DCM-731: teammate delivery waits for the live Settings write before activating the stopped worker  1366ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 16 skipped (17)
+   Duration  14.47s (transform 8.12s, setup 133ms, import 10.89s, tests 2.93s, environment 0ms)
+exit=0

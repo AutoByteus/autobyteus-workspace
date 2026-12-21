@@ -29,19 +29,23 @@ export function desktopAdapter({ webDir, outDir, chromium, assert, waitFor }) {
       const browser = await chromium.connectOverCDP(instance.controlEndpoint)
       const context = browser.contexts()[0]
       const main = await waitFor('owned desktop renderer', () => context.pages().find(p => p.url().includes('/renderer/index.html')))
+      await main.locator('#__nuxt main').first().waitFor({ timeout: 60000 })
       await main.goto(`${main.url().split('#')[0]}#/nodes`)
-      await main.getByTestId('node-name-input').fill('Settings refresh owned backend')
-      await main.getByTestId('node-url-input').fill(backendUrl)
-      await main.getByTestId('add-node-button').click()
-      const input = main.locator('[data-testid^="node-name-"]').filter({ visible: true })
-      const remote = await waitFor('registered owned remote node', async () => {
-        for (const node of await input.all()) if (await node.inputValue() === 'Settings refresh owned backend') return node
-        return null
-      })
-      const id = (await remote.getAttribute('data-testid')).slice('node-name-'.length)
-      const opened = context.waitForEvent('page')
-      await main.getByTestId(`focus-node-${id}`).click()
-      const page = await opened
+      // Connect this desktop to the probe's backend exactly as a second owner.
+      // No reachable LAN address is needed: the launcher knows the loopback address.
+      const { formatAccessCode } = await import('../../../../autobyteus-server-ts/dist/node-access/domain/access-code.js')
+      const { nodeId } = await (await fetch(backendUrl + '/rest/remote-access/status')).json()
+      const issued = await fetch(backendUrl + '/rest/node-access/setup-codes', { method: 'POST' })
+      assert(issued.ok, 'The launch owner could not issue a desktop setup code')
+      const code = formatAccessCode({ ...await issued.json(), nodeId, address: backendUrl })
+      await main.getByTestId('add-node-name').fill('Settings refresh owned backend')
+      // Do not put an access code in a Playwright diagnostic if input fails.
+      await main.getByTestId('add-node-code').fill(code).catch(() => { throw new Error('Access code field unavailable') })
+      await main.getByTestId('add-node-submit').click()
+      const open = main.locator('[data-testid^="node-row-"]').filter({ hasText: 'Settings refresh owned backend' })
+        .locator('[data-testid^="node-open-"]')
+      await open.waitFor({ timeout: 60000 })
+      const [page] = await Promise.all([context.waitForEvent('page'), open.click()])
       await page.waitForLoadState('domcontentloaded')
       await page.setViewportSize({ width: 1512, height: 952 })
       await page.locator('#__nuxt').waitFor()

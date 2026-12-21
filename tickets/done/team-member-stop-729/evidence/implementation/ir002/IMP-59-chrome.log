@@ -1,0 +1,9 @@
+IMP-59-chrome Mon Dec 21 10:04:50 UTC 2026 e6a4f1463d + working tree; macOS Node v22.23.1 isolated Chrome
+Render IMP-58 mounted HTML with app Tailwind CSS, offline Playwright chromium.launch installed Chrome, reducedMotion=reduce. Compare computed animationName to none.
+dialog 640 685 reduced motion pulse/spin animation names: []
+saving 640 685 reduced motion pulse/spin animation names: [ 'none' ]
+failed 640 685 reduced motion pulse/spin animation names: []
+phone 412 915 reduced motion pulse/spin animation names: []
+notice 412 915 reduced motion pulse/spin animation names: []
+sheet 412 915 reduced motion pulse/spin animation names: [ 'none' ]
+exit=0

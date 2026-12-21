@@ -26,7 +26,7 @@ import { testClaudeEnv } from "../helpers/test-owned-claude.js";
  *   TFC-10  ARCH-REV-009's residual: a turn stopped before it wrote any record (and so none of its failure): is the status the same
  *           on the run's live ending frame and on the not-live lists?
  *   TFC-11  QR-001: a key-looking string in a provider's error is stored and shown redacted.
- *   TFC-13  a Settings switch (`updateStoppedTeamRunSelections`) of a stopped Team's failed member, then a typed message: the hand-over
+ *   TFC-13  a Settings switch (`updateTeamRunSelections`) of a stopped Team's failed member, then a typed message: the hand-over
  *           reaches the new runtime before the text and rides the stored row as its `preface` (AC-016 b).
  *   TFC-16  Model Routing on: a live Org's direct agent unit reaches its usage limit and the node switches it (autobyteus-646 DEC-003, turned on for Org
  *           agent units by SR-015: the unit's standing comes from its Org); the unit continues on AutoByteus, the Org's tree holds the new launch.
@@ -532,8 +532,8 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     // loads with that read, and a save before it is answered MODEL_UNAVAILABLE ("Refresh the model list and choose again"). Read it as the form does.
     await until(async () => JSON.stringify((await session.gql(`{availableAgentRuntimes}`)).availableAgentRuntimes).includes(autobyteusModel), "the node lists the scripted AutoByteus model", 60_000);
     // The Settings save of a stopped Team's member (the phone's and the desktop's ⋮ → Settings → Save): runtime and model of `/lead`.
-    const saved = (await session.gql(`mutation($input:UpdateStoppedTeamRunSelectionsInput!){updateStoppedTeamRunSelections(input:$input){success outcome message isActive fieldErrors{path message}}}`,
-      { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/lead", runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: null }] } })).updateStoppedTeamRunSelections;
+    const saved = (await session.gql(`mutation($input:UpdateTeamRunSelectionsInput!){updateTeamRunSelections(input:$input){success outcome message isActive fieldErrors{path message}}}`,
+      { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/lead", runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: null }] } })).updateTeamRunSelections;
     expect(saved, JSON.stringify(saved)).toMatchObject({ success: true });
     const switched = ((await node.teamTree(teamRunId)).rootTeam.members as Json[]).find((member) => member.agentRunId === lead)!;
     expect(switched.launchConfiguration, "the Team tree holds the member's new launch").toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel });

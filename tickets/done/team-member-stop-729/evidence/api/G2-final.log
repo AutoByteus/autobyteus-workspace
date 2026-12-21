@@ -1,0 +1,23 @@
+G2 Mon Dec 21 10:32:17 UTC 2026 4e2f800853 + working tree macOS v22.23.1 pnpm check:test-catalog; uptime; rg Settings
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3669 test files in 65 groups, 717 folder lines; OK
+exit=0
+11:32  up 4 days, 15:55, 7 users, load averages: 25.62 35.26 33.99
+10:node, shown beside their messages on the desktop and the phone
+13:the desktop and the phone." (en, zh-CN).
+27:The phone has no Profile section (no phone upload); it shows the picture the
+37:scroll position. Narrow layout does not grant Settings access to a paired phone.
+257:desktop's (or phone's) own record of a node it can open, with its own entry ID (`entryId`).
+258:In the web code `nodeId` always means a node's ID; windows, registry changes and the phone
+471:  phone keep their own handling. An address already in the list,
+1079:**When the model switches during a run.** On desktop and phone, open Settings
+1087:shows the new model and runtime, naming the member where applicable. Save waits
+1094:  **This agent** stops only that member (`stopTeamRunMember`); **Team settings**
+1123:    own card, a line naming its group, and a **Team settings** / **Organization
+1135:  but Save waits for another stop. The phone uses the same switch and rules,
+1225:- **Save bar** names changed members or the Team and explains that a saved
+1289:Team-wide change previews the new choice on every member except those edited
+1293:A member-only save never needs that confirmation. The mutation sends

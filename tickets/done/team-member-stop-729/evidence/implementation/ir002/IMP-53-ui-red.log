@@ -1,0 +1,427 @@
+IMP-53-ui-red Mon Dec 21 09:59:00 UTC 2026 e6a4f1463d + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/mobile/views/__tests__/MobileRunSettings.spec.ts components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts composables/runSettings/__tests__/useRunStopAction.spec.ts stores/__tests__/run-settings/existingRunConfigStore.spec.ts stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.20-beta.5 test:nuxt <worktree>/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 components/mobile/views/__tests__/MobileRunSettings.spec.ts components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts composables/runSettings/__tests__/useRunStopAction.spec.ts stores/__tests__/run-settings/existingRunConfigStore.spec.ts stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/run-settings/existingRunConfigStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/run-settings/existingRunConfigStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ stores/__tests__/run-settings/existingRunConfigStore.spec.ts (38 tests | 1 failed) 175ms
+   ✓ existingRunConfigStore > follows a clean launch without discarding edits on a different scope, then refreshes just the marked one 5ms
+   ✓ existingRunConfigStore > leaves a standalone edit untouched until the held launch changes, including while a read is in flight 1ms
+   ✓ existingRunConfigStore > ignores a follow response for the previous run 1ms
+   ✓ existingRunConfigStore > locks Settings until its network load completes and ignores a superseded selection response 1ms
+   ✓ existingRunConfigStore > loads one canonical AgentOrg subject and saves recursive changed scopes as one aggregate command 16ms
+   ✓ existingRunConfigStore > keeps submitted AgentOrg root/member edits correctable after determinate validation failure 5ms
+   ✓ existingRunConfigStore > retains AgentOrg edits for determinate MODEL_UNAVAILABLE without canonical refresh 2ms
+   ✓ existingRunConfigStore > retains AgentOrg edits for determinate MODEL_LIST_UNAVAILABLE without canonical refresh 3ms
+   ✓ existingRunConfigStore > retains AgentOrg edits for determinate SCHEMA_UNAVAILABLE without canonical refresh 2ms
+   ✓ existingRunConfigStore > retains AgentOrg edits for determinate PERSISTENCE_FAILED without canonical refresh 1ms
+   ✓ existingRunConfigStore > replaces an attempted AgentOrg draft only after indeterminate canonical refresh 2ms
+   ✓ existingRunConfigStore > allows cached lifecycle state to relock during loading but never unlocks from cache 1ms
+   ✓ existingRunConfigStore > blocks another Save after an indeterminate result until canonical verification succeeds 1ms
+   ✓ existingRunConfigStore > verifies an indeterminate Team model Save without resubmission (refresh fails: false) 52ms
+   ✓ existingRunConfigStore > verifies an indeterminate Team model Save without resubmission (refresh fails: true) 53ms
+   ✓ existingRunConfigStore > fails closed when the server reports that the fixed model or schema is unavailable 1ms
+   ✓ existingRunConfigStore > requires every configured Team scope to be representable before enabling Save 1ms
+   ✓ existingRunConfigStore > saves a Team member under another agent runtime without waiting for the old runtime's replacement list (autobyteus-348) 1ms
+   ✓ existingRunConfigStore > keeps an Agent RUN_ACTIVE draft locked without refresh, rebase, or revision input 1ms
+   ✓ existingRunConfigStore > keeps the edit when a restart requires Stop and a new canonical read 2ms
+   ✓ existingRunConfigStore > keeps a Team RUN_ACTIVE plan locked and sends only narrow patches 1ms
+   ✓ saves a model-only change and installs the canonical pair, not the submitted model 1ms
+   ✓ does not let missing replacement metadata block current-model settings 0ms
+   ✓ words an unreadable model list for another model with the server's message, while the run's own model stays editable (SR-004) 0ms
+   ✓ Cancel and reload after a lifecycle change (REQ-014/015) > Cancel restores the saved model, thinking and member cascade without a request 1ms
+   ✓ Cancel and reload after a lifecycle change (REQ-014/015) > reloadCanonical re-reads the current run through its canonical loader 0ms
+   ✓ saves workspace-only and mixed Org intentions independently; invalid destination stays unsavable 3ms
+   ✓ Org destination request guards > ignores superseded destination options and a late response from an old window binding 2ms
+   ✓ Org destination request guards > debounces typed destinations and never queries an invalid blank destination 3ms
+   ✓ Org destination request guards > ignores late Org canonical loads after a window binding change 0ms
+   ✓ Org destination request guards > does not install a late save into a replacement editor for the same Org 1ms
+   ✓ ignores an old agent root-only Save after a node switch with the same run ID 0ms
+   ✓ ignores an old team root-only Save after a node switch with the same run ID 0ms
+   ✓ Agent runtime switch in the saved run settings (autobyteus-316) > choosing another agent runtime is a change that can be saved without the replacement list, and the save names the agent runtime 1ms
+   ✓ Agent runtime switch in the saved run settings (autobyteus-316) > a model or thinking edit keeps the draft agent runtime, and Cancel restores the saved one 1ms
+   ✓ Agent runtime switch in the saved run settings (autobyteus-316) > selecting the original agent runtime again with its model is no change 0ms
+   ✓ cancels a pending confirmation on restart, preserves edits and locks only changed scopes 1ms
+   × distinguishes a member Reset from a manual undo and a Team-wide edit on restart 6ms
+     → expected 'member_running' to be 'member_started' // Object.is equality
+stderr | components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts (13 tests | 2 failed) 120ms
+   ✓ Settings: a focused delegated copy (SR-006, autobyteus-366) > shows one card with its badge and source, and no list of copies or switch 21ms
+   ✓ Settings: a focused delegated copy (SR-006, autobyteus-366) > a Team copy's member shows its own card and note, names its Team, and switches to the Team and its agents 23ms
+   ✓ Settings: a focused delegated copy (SR-006, autobyteus-366) > the switch asks for the group and back 5ms
+   ✓ Settings: a focused delegated copy (SR-006, autobyteus-366) > edits route to the copy that is shown 9ms
+   ✓ RunMemberRow launch note (AC-011) > shows why a member's own default is not used 3ms
+   ✓ Settings: stop and change a copy (SR-007) > a running copy's header stops that copy, not the run; its model stays locked and says why 4ms
+   ✓ Settings: stop and change a copy (SR-007) > stops only the focused member of a Team copy 5ms
+   × Settings: stop and change a copy (SR-007) > keeps the plain Active badge for a live remote Team without local member activity 12ms
+     → expected 'Idle' to be 'Active' // Object.is equality
+   × Settings: stop and change a copy (SR-007) > shows Error for a stopped member with an open failure, but leaves Stop hidden 10ms
+     → expected 'Stopped' to be 'Error' // Object.is equality
+   ✓ Settings: stop and change a copy (SR-007) > stops the entire Team copy only on its group view 10ms
+   ✓ Settings: stop and change a copy (SR-007) > a stopped copy's model is editable while the run runs; approval stays locked, no stop and no hint 3ms
+   ✓ Settings: stop and change a copy (SR-007) > shows a stopped copy member as editable and sends its model Reset to the member, not the live Team 6ms
+   ✓ Settings: stop and change a copy (SR-007) > a remote copy is read-only with its node chip, and has no stop 8ms
+stderr | components/mobile/views/__tests__/MobileRunSettings.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/views/__tests__/MobileRunSettings.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/mobile/views/__tests__/MobileRunSettings.spec.ts (14 tests | 1 failed) 91ms
+   ✓ the phone Settings for the open run (autobyteus-458) > keeps the edit beside the switch notice until Refresh 19ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-005 shows the run's name and status line and New run's rows with the run's saved runtime and model; Save is disabled 6ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-006 another runtime clears the model; Save is enabled only for a changed selection with a model; Save returns to the conversation 8ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-006 a Save that rebuilds the open run's context reads the run again only for another run; Save returns to the conversation 5ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-008 the stop subject stays the same while the open run's context changes (a failed stop keeps its message) 4ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-007 a refused Save shows the node's message in a red card; the screen stays 4ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-008 a live idle run: the red stop icon, rows and Save disabled; one tap stops, the run is read again, the rows open 5ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-008 a live running run: the red stop icon, rows and Save disabled; one tap stops, the run is read again, the rows open 4ms
+   × the phone Settings for the open run (autobyteus-458) > a Team member: its own scope in its Team run; the stop follows the switch; the line says "in <Team>" 22ms
+     → expected 'Stopped · in Marketing Team' to be 'Error · in Marketing Team' // Object.is equality
+   ✓ the phone Settings for the open run (autobyteus-458) > an Org member: its scope in its Org run 3ms
+   ✓ the phone Settings for the open run (autobyteus-458) > a task team's member: its address in the task team's own run; the stop names only its member 4ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-005 a task agent opened under a standalone Team's member: its own run, never the member that delegated it 2ms
+   ✓ the phone Settings for the open run (autobyteus-458) > REQ-004 a run on another node: its name and status line, the sentence naming the node; no rows, no Save, no stop 2ms
+   ✓ the phone Settings for the open run (autobyteus-458) > leaving clears the store (unsaved choices are dropped) 3ms
+stderr | stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts (19 tests | 1 failed) 42ms
+   ✓ delegatedLaunchDraftStore > binds to a run, loads its copies' options and starts over for another run 5ms
+   ✓ delegatedLaunchDraftStore > re-reads the copies' options in the background: the options shown stay until the answer, and a failed read keeps them (REQ-010) 3ms
+   ✓ delegatedLaunchDraftStore > merges a re-read per copy: a readable copy replaces, an unreadable one keeps its options, and the read answers false 2ms
+   ✓ delegatedLaunchDraftStore > an unreadable first read is unavailable with the server's message, and a stale unreadable answer is not a failure 2ms
+   ✓ delegatedLaunchDraftStore > an options answer made stale by another run or a newer read is not applied and is not a failure 2ms
+   ✓ delegatedLaunchDraftStore > has nothing to re-read without a bound run 0ms
+   ✓ delegatedLaunchDraftStore > a change back to what ran is no change; an offered replacement is allowed, another model is not 2ms
+   ✓ delegatedLaunchDraftStore > saves the changes by each run's own save and clears the edit; the runs, not the store, record them (SR-064) 3ms
+   ✓ delegatedLaunchDraftStore > a row whose run is running refuses the Save before any write, naming it (SR-064) 1ms
+   ✓ delegatedLaunchDraftStore > keeps the edit and reports a refusal, naming the runs already saved; the rows are read again (SR-064) 1ms
+   ✓ delegatedLaunchDraftStore > never sends a member stop to whole-Team termination, even with an invalid member ID 1ms
+   ✓ delegatedLaunchDraftStore > tracks a Stop in flight per run, stops the run as itself and reports a refusal (SR-066) 0ms
+   ✓ delegatedLaunchDraftStore > treats another agent runtime as a change the server validates: allowed whatever the old runtime offers, undone when chosen back (autobyteus-348) 2ms
+   ✓ ignores an old mutation completion after navigating away and back to the same root 2ms
+   ✓ ignores an old readback completion after navigating away and back to the same root 2ms
+   ✓ several Team copies in one Settings save > refreshes a switched member in one copy without losing other unsaved settings 2ms
+   ✓ several Team copies in one Settings save > confirms in row order and keeps the remaining edits on cancel at the second Team 3ms
+   ✓ several Team copies in one Settings save > confirms in row order and keeps the remaining edits on restart at the second Team 2ms
+   × recognizes a copy member Reset, but not a manual undo or a Team edit, as its own unsaved change 3ms
+     → store.hasOwnEdit is not a function
+stderr | composables/runSettings/__tests__/useRunStopAction.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/runSettings/__tests__/useRunStopAction.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | composables/runSettings/__tests__/useRunStopAction.spec.ts > useRunStopAction (REQ-014, DEC-003) > shows the pending verb while stopping and the failure copy when it does not stop
+Failed to stop the run from its settings: Error: The run did not stop.
+    at Object.stop (<worktree>/autobyteus-web/composables/runSettings/useRunStopAction.ts:68:46)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at <worktree>/autobyteus-web/composables/runSettings/__tests__/useRunStopAction.spec.ts:61:5
+    at file://<worktree>/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+stderr | composables/runSettings/__tests__/useRunStopAction.spec.ts > useRunStopAction (REQ-014, DEC-003) > shows the pending verb while stopping and the failure copy when it does not stop
+Failed to stop the run from its settings: Error: offline
+    at <worktree>/autobyteus-web/composables/runSettings/__tests__/useRunStopAction.spec.ts:67:37
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file://<worktree>/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+stderr | composables/runSettings/__tests__/useRunStopAction.spec.ts > stops only the focused team member and reports a refusal without reloading
+Failed to stop the run from its settings: Error: busy
+    at <worktree>/autobyteus-web/composables/runSettings/__tests__/useRunStopAction.spec.ts:76:49
+    at file://<worktree>/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file://<worktree>/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file://<worktree>/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file://<worktree>/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file://<worktree>/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSuite (file://<worktree>/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runFiles (file://<worktree>/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:1787:3)
+
+ ❯ composables/runSettings/__tests__/useRunStopAction.spec.ts (5 tests | 1 failed) 10ms
+   ✓ useRunStopAction (REQ-014, DEC-003) > passes the caller's shell to the Org stop; the desktop by default 1ms
+   ✓ useRunStopAction (REQ-014, DEC-003) > uses the tree’s action and wording per run type, then re-reads the run 2ms
+   ✓ useRunStopAction (REQ-014, DEC-003) > shows the pending verb while stopping and the failure copy when it does not stop 3ms
+   ✓ stops only the focused team member and reports a refusal without reloading 1ms
+   × allows B to stop while A is pending, without duplicating either stop 2ms
+     → expected [ [ 't', 'a' ] ] to deeply equal [ [ 't', 'a' ], [ 't', 'b' ] ]
+stderr | components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts (3 tests | 1 failed) 30ms
+   ✓ names only replaced settings, focuses Cancel, traps Tab in either direction and cancels on Escape 13ms
+   ✓ uses the short title for one Team, then disables both actions while saving 8ms
+   × recaptures Tab and handles Escape after focus falls to the page, then returns to the opener 9ms
+     → expected <body><div …(2)></div>
+…(5)</body> to be <button type="button" …(1)></button> // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts > Settings: stop and change a copy (SR-007) > keeps the plain Active badge for a live remote Team without local member activity
+AssertionError: expected 'Idle' to be 'Active' // Object.is equality
+
+Expected: "Active"
+Received: "Idle"
+
+ ❯ components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts:152:68
+    150|     const group = { ...remote(focus.group!), children: focus.group!.ch…
+    151|     wrapper = settings({ ...focus, subject: remote(focus.subject), gro…
+    152|     expect(wrapper.get('[data-test="run-subject-status"]').text()).toB…
+       |                                                                    ^
+    153|     expect(wrapper.find('[data-test="run-member-stop"]').exists()).toB…
+    154|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts > Settings: stop and change a copy (SR-007) > shows Error for a stopped member with an open failure, but leaves Stop hidden
+AssertionError: expected 'Stopped' to be 'Error' // Object.is equality
+
+Expected: "Error"
+Received: "Stopped"
+
+ ❯ components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts:159:68
+    157|     const focus = copyOf(runningRows([]), 'team_member:se-copy:cr-run')
+    158|     wrapper = settings(focus, { subjectFailed: true })
+    159|     expect(wrapper.get('[data-test="run-subject-status"]').text()).toB…
+       |                                                                    ^
+    160|     expect(wrapper.find('[data-test="run-member-stop"]').exists()).toB…
+    161|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts > recaptures Tab and handles Escape after focus falls to the page, then returns to the opener
+AssertionError: expected <body><div …(2)></div>
+…(5)</body> to be <button type="button" …(1)></button> // Object.is equality
+
+- Expected
++ Received
+
++ <body>
++   <div
++     data-v-app=""
++     id="__nuxt"
++   >
++     <!---->
++   </div>
++   <div
++     data-v-app=""
++   />
++   <div
++     data-v-app=""
++   />
++   <button />
++   <div
++     data-v-app=""
++   >
++     <!--teleport start-->
++     <!--teleport end-->
++   </div>
++
++   <div
++     class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
++   >
++     <div
++       aria-describedby="v-1"
++       aria-labelledby="v-0"
++       aria-modal="true"
++       class="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-white p-6 shadow-xl"
++       role="dialog"
++     >
++       <h2
++         class="break-words text-lg font-semibold text-gray-900"
++         id="v-0"
++       >
++         Change all members of Review? (2 of 3)
++       </h2>
++       <div
++         class="break-words mt-2 text-sm text-gray-600"
++         id="v-1"
++       >
++         <p>
++           Every member will use new · Codex App Server, except lead.
++         </p>
++         <h3
++           class="mt-5 text-xs font-medium text-gray-500"
++         >
++           Will lose their own setting
++         </h3>
++         <ul
++           class="mt-2 space-y-2"
++         >
++
++           <li
++             class="flex items-center gap-2.5"
++           >
++             <span
++               aria-hidden="true"
++               class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-100"
++             >
++               W
++             </span>
++             <div
++               class="min-w-0"
++             >
++               <div
++                 class="truncate font-medium text-gray-900"
++               >
++                 writer
++               </div>
++               <div
++                 class="text-xs text-gray-500"
++               >
++                 old · Codex App Server
++               </div>
++             </div>
++           </li>
++
++         </ul>
++       </div>
++       <div
++         class="mt-5 flex justify-end gap-3 text-sm font-medium"
++       >
+          <button
+            class="min-h-9 rounded-md border border-gray-300 px-4 text-gray-700 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
+            type="button"
+          >
+            Cancel
+          </button>
++         <button
++           class="flex min-h-9 items-center gap-2 rounded-md bg-indigo-600 px-4 text-white hover:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
++           type="button"
++         >
++           <!--v-if-->
++            Save
++         </button>
++       </div>
++     </div>
++   </div>
++
++ </body>
+
+ ❯ components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts:65:34
+     63|   expect(document.activeElement).toBe(document.body)
+     64|   press('Tab')
+     65|   expect(document.activeElement).toBe(cancel)
+       |                                  ^
+     66|   cancel.blur()
+     67|   press('Escape')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  composables/runSettings/__tests__/useRunStopAction.spec.ts > allows B to stop while A is pending, without duplicating either stop
+AssertionError: expected [ [ 't', 'a' ] ] to deeply equal [ [ 't', 'a' ], [ 't', 'b' ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "t",
+      "a",
+    ],
+-   [
+-     "t",
+-     "b",
+-   ],
+  ]
+
+ ❯ composables/runSettings/__tests__/useRunStopAction.spec.ts:101:46
+     99|   expect(action.pending.value).toBe(true)
+    100|   await action.stop()
+    101|   expect(mocks.stopTeamRunMember.mock.calls).toEqual([['t', 'a'], ['t'…
+       |                                              ^
+    102|   resolve()
+    103|   await first
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts > recognizes a copy member Reset, but not a manual undo or a Team edit, as its own unsaved change
+TypeError: store.hasOwnEdit is not a function
+ ❯ stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts:325:16
+    323|   const member: RunMemberDelegatedFacts = { ...team, target: 'agent:wr…
+    324|   store.edit('team:t', original, { ...original, llmModelIdentifier: 'n…
+    325|   expect(store.hasOwnEdit('agent:writer')).toBe(false)
+       |                ^
+    326|   store.discard()
+    327|   store.resetMember('agent:writer', [team, member], { field: 'model' }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  stores/__tests__/run-settings/existingRunConfigStore.spec.ts > distinguishes a member Reset from a manual undo and a Team-wide edit on restart
+AssertionError: expected 'member_running' to be 'member_started' // Object.is equality
+
+Expected: "member_started"
+Received: "member_running"
+
+ ❯ stores/__tests__/run-settings/existingRunConfigStore.spec.ts:993:18
+    991|   expect(store.dirty).toBe(true)
+    992|   feed.statuses['member-run'] = 'idle'
+    993|   expect(lock()).toBe('member_started')
+       |                  ^
+    994|   feed.statuses['member-run'] = 'offline'
+    995|   store.updateTeamScopeModelConfig('/member', saved)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  components/mobile/views/__tests__/MobileRunSettings.spec.ts > the phone Settings for the open run (autobyteus-458) > a Team member: its own scope in its Team run; the stop follows the switch; the line says "in <Team>"
+AssertionError: expected 'Stopped · in Marketing Team' to be 'Error · in Marketing Team' // Object.is equality
+
+Expected: "Error · in Marketing Team"
+Received: "Stopped · in Marketing Team"
+
+ ❯ components/mobile/views/__tests__/MobileRunSettings.spec.ts:261:78
+    259|     mocks.store.switchedUnderEdit = { '/': agentSelection }
+    260|     await flushPromises()
+    261|     expect(wrapper.get('[data-testid="mobile-run-settings-status"]').t…
+       |                                                                              ^
+    262|     expect(wrapper.find('[data-testid="mobile-run-settings-stop"]').ex…
+    263|     expect(rows(wrapper).props('disabled')).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  7 failed | 85 passed (92)
+   Start at  10:59:04
+   Duration  20.13s (transform 5.37s, setup 16.20s, collect 1.09s, tests 468ms, environment 939ms, prepare 562ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

@@ -505,3 +505,10 @@ gates explicitly, and add durable route/session/executor coverage.
 - direct provider-native external MCP config materialization for configured MCP
   servers; and
 - moving native AutoByteus in-process tools to this HTTP MCP route.
+
+### Delegated runs
+
+The opt-in `get_agent_status`, `get_agent_runtime_model` and `update_agent_runtime_model` adapters
+require a bound collaboration member. They share the [native contract](./agent_tools.md#delegated-run-tools),
+including the last-delegator check and the explicit permission required to interrupt work. MCP
+returns the same object as structured content and JSON text.

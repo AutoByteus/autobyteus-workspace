@@ -8,6 +8,7 @@ const specs = [
   ["../agent-tools/computers/computer-native-tools.js", "registerComputerTools", "computers"],
   ["../agent-tools/browser/register-browser-tools.js", "registerBrowserTools", "browser"],
   ["../agent-tools/task-delegation/register-task-delegation-tools.js", "registerTaskDelegationTools", "task_delegation"],
+  ["../agent-tools/delegated-agents/register-delegated-agents-tools.js", "registerDelegatedAgentsTools", "delegated_agents"],
   ["../agent-tools/agent-communication/register-agent-communication-tools.js", "registerAgentCommunicationTools", "agent_communication"],
   ["../agent-tools/agent-discovery/register-agent-discovery-tools.js", "registerAgentDiscoveryTools", "agent_discovery"],
   ["../agent-tools/agent-runtimes/register-agent-runtimes-tools.js", "registerAgentRuntimesTools", "agent_runtimes"],
@@ -41,11 +42,11 @@ const buildModuleLoader = (input: {
 };
 
 describe("AgentToolRegistryReadiness", () => {
-  it("registers Core first, nine server units next, and Search last with ordered results", async () => {
+  it("registers Core first, server units next, and Search last with ordered results", async () => {
     const publisher = { publish: vi.fn() };
     const observations: Array<{ key: string; dependency: unknown }> = [];
     const modules = buildModuleLoader({
-      onRegister: (key, dependency) => observations.push({ key, dependency }),
+      onRegister: (key, dependency) => { observations.push({ key, dependency }); },
     });
 
     const results = await new AgentToolRegistryReadiness(
@@ -60,6 +61,7 @@ describe("AgentToolRegistryReadiness", () => {
       "computers",
       "browser",
       "task_delegation",
+      "delegated_agents",
       "agent_communication",
       "agent_discovery",
       "agent_runtimes",
@@ -106,6 +108,7 @@ describe("AgentToolRegistryReadiness", () => {
     expect(modules.loads).not.toContain("search");
     expect(modules.loader).toHaveBeenCalledTimes(specs.length - 1);
     const aggregate = await first.catch((error: unknown) => error as AggregateError);
+    if (!(aggregate instanceof AggregateError)) throw new Error("Missing registration error");
     expect(aggregate.errors.map((error) => String(error))).toEqual(expect.arrayContaining([
       expect.stringContaining("Task Delegation Tools"),
       expect.stringContaining("delegation registry unavailable"),
@@ -119,7 +122,7 @@ describe("AgentToolRegistryReadiness", () => {
       .registerRequiredGroups()
       .catch((error: unknown) => error as AggregateError);
 
-    expect(failure).toBeInstanceOf(AggregateError);
+    if (!(failure instanceof AggregateError)) throw new Error("Missing registration error");
     expect(failure.errors.map((error) => String(error))).toEqual(expect.arrayContaining([
       expect.stringContaining("Media Tools"),
       expect.stringContaining("registerMediaTools"),

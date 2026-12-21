@@ -1,3 +1,4 @@
+import { DelegatedRunResolver } from "../../../../src/agent-collaboration/execution/task/delegated-run-resolver.js";
 import { RuntimeChoiceError } from "../../../../src/agent-collaboration/runtime-choice/runtime-choice.js";
 import { toDelegateTaskResult, toTaskDelegationToolErrorPayload } from "../../../../src/agent-tools/task-delegation/task-delegation-tool-serialization.js";
 import type { RunOwnDelegation } from "../../../../src/agent-collaboration/execution/task/run-own-delegation.js";
@@ -38,7 +39,7 @@ const harness = (reader: RunFilesReader = NO_RUN_PARTS, fromDelegator: LocalDele
   const recordCollaborating = vi.fn(async () => undefined);
   const delegation = new TaskDelegation({ callBoundMsOf: id => id === "designer" ? 3_600_000 : 60_000, outgoing: NO_OUTGOING_FILES, tasks: () => tasks, tree: () => tree, starter, deliverWorkPacket, discard, recordCollaborating,
     deliverToRun: vi.fn(async () => ({ accepted: true })), channel: () => null, ...NO_PEER_RUN_PORTS,
-    reachingAddress: (sender, receiverRun) => tree.collaborationTreeOf(receiverRun).reachingAddressOf(sender), ownDelegations: { of: async () => null }, delegatorCatalog: { placementAt: vi.fn(async () => fromDelegator) }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }) });
+    reachingAddress: (sender, receiverRun) => tree.collaborationTreeOf(receiverRun).reachingAddressOf(sender), delegatedRuns: new DelegatedRunResolver(tree, { of: async () => null }), delegatorCatalog: { placementAt: vi.fn(async () => fromDelegator) }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }) });
   const folders: (string | null)[] = [];
   const delegate = (senderRun: RootExecutionIdentity, sender: string, spawn: Record<string, unknown>, placement: LocalDelegationPlacement | null = agentPlacement) => delegation.toNewRun({
     sender: createCollaborationMemberExecutionIdentity({ root: senderRun, memberAddress: `/${sender}` as never, agentRunId: sender }),
@@ -298,7 +299,7 @@ describe("TaskDelegation.toNewRun", () => {
       tree.build();
       tasks.setEntriesListener(tree);
       const delegation = new TaskDelegation({ callBoundMsOf: id => id === M.rootRunId ? 3_600_000 : 60_000, outgoing: outgoing as never, tasks: () => tasks, tree: () => tree, starter: {} as never, deliverWorkPacket: vi.fn(), discard: vi.fn(),
-        channel: () => channel as never, ...NO_PEER_RUN_PORTS, deliverToRun: vi.fn(async () => ({ accepted: true })), recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, ownDelegations: { of: async () => null }, delegatorCatalog: { placementAt: async () => null }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }) });
+        channel: () => channel as never, ...NO_PEER_RUN_PORTS, deliverToRun: vi.fn(async () => ({ accepted: true })), recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, delegatedRuns: new DelegatedRunResolver(tree, { of: async () => null }), delegatorCatalog: { placementAt: async () => null }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }) });
       const delegate = (referenceFiles?: readonly string[]) => delegation.toPeerRun({ sender: createCollaborationMemberExecutionIdentity({ root: M, memberAddress: "/project_task_manager" as never, agentRunId: M.rootRunId }),
         senderRun: M, spawn: { recipient_address: "/research_team", description: "Research it.", ...(referenceFiles ? { reference_files: referenceFiles } : {}) } as never, placement });
       return { tasks, tree, delegate, outgoing };
@@ -406,7 +407,7 @@ describe("TaskDelegation.toNewRun", () => {
       const deliverToPeerRun = vi.fn(async () => { calls.push("deliver"); return { accepted: true }; });
       const delegation = new TaskDelegation({ callBoundMsOf: () => 60_000, outgoing, nodes, tasks: () => tasks, tree: () => tree, starter: {} as never, deliverWorkPacket: vi.fn(), discard: vi.fn(),
         deliverToRun: vi.fn(async () => ({ accepted: true })), channel: () => channel as never, deliverToPeerRun, peerNotices,
-        recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, ownDelegations: { of: async () => null },
+        recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, delegatedRuns: new DelegatedRunResolver(tree, { of: async () => null }),
         delegatorCatalog: { placementAt: async () => null }, conversationOf: vi.fn(async () => ({ entryAddress: "/solution_designer", activity: { kind: "present" as const } })) });
       const give = (copy: Record<string, string>, node?: string, sender = M.rootRunId) => delegation.toExistingRun({
         sender: createCollaborationMemberExecutionIdentity({ root: M, memberAddress: `/${sender}` as never, agentRunId: sender }), senderRun: M,
@@ -461,7 +462,7 @@ describe("TaskDelegation.toNewRun", () => {
       await tasks.markStarted({ teamRunId: E.rootRunId });
       const delegation = new TaskDelegation({ callBoundMsOf: () => 60_000, outgoing: NO_OUTGOING_FILES, tasks: () => tasks, tree: () => tree, starter: {} as never, deliverWorkPacket: vi.fn(), discard: vi.fn(), deliverToRun,
         channel: () => null, ...NO_PEER_RUN_PORTS, recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null,
-        ownDelegations: { of: async (execution) => ownDelegation && "teamRunId" in execution && execution.teamRunId === E.rootRunId ? ownDelegation : null },
+        delegatedRuns: new DelegatedRunResolver(tree, { of: async (execution) => ownDelegation && "teamRunId" in execution && execution.teamRunId === E.rootRunId ? ownDelegation : null }),
         delegatorCatalog: { placementAt: async () => null }, conversationOf: vi.fn(async () => ({ entryAddress: "/solution_designer", activity })) });
       const give = (senderRun: RootExecutionIdentity, sender: string, copy: Record<string, string>, taskId = "abc-2") => delegation.toExistingRun({
         sender: createCollaborationMemberExecutionIdentity({ root: senderRun, memberAddress: `/${sender}` as never, agentRunId: sender }), senderRun,
@@ -490,7 +491,7 @@ describe("TaskDelegation.toNewRun", () => {
       await tasks.linkNewTaskExecution({ role: "assigned", taskId: "T1", recipientAddress: "/software_engineering_team",
         delegatedFrom: { delegatingRun: M, delegatorAgentRunId: M.rootRunId }, execution: { teamRunId: E.rootRunId }, teamCoordinatorAgentRunId: "solution_designer_65a9" });
       const delegation = new TaskDelegation({ callBoundMsOf: () => 60_000, outgoing: NO_OUTGOING_FILES, tasks: () => tasks, tree: () => tree, starter: {} as never, deliverWorkPacket: vi.fn(), discard: vi.fn(), deliverToRun: vi.fn(),
-        channel: () => null, ...NO_PEER_RUN_PORTS, recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, ownDelegations: { of: async () => null }, delegatorCatalog: { placementAt: async () => null },
+        channel: () => null, ...NO_PEER_RUN_PORTS, recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, delegatedRuns: new DelegatedRunResolver(tree, { of: async () => null }), delegatorCatalog: { placementAt: async () => null },
         conversationOf: async () => ({ entryAddress: "/solution_designer", activity: { kind: "present" as const } }) });
       const give = (agentRunId: string) => delegation.toExistingRun({ sender: createCollaborationMemberExecutionIdentity({ root: M, memberAddress: `/${M.rootRunId}` as never, agentRunId: M.rootRunId }),
         senderRun: M, assign: { delegatedRun: { agentRunId } as never, taskId: "abc-2" } });

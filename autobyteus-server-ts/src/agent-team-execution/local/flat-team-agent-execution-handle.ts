@@ -84,11 +84,11 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
     return (await this.getHandle()).approveToolInvocation(invocationId, approved, reason);
   }
   async interrupt() { return this.handle ? this.handle.interrupt() : { accepted: true as const }; }
-  async fenceForRootShutdown() {
+  async fenceForRootShutdown(onFenced?: (address: string) => void) {
     this.rootShutdownFenced = true;
     const construction = this.construction;
     if (construction) await construction.catch(() => null);
-    return this.handle ? this.handle.fenceForRootShutdown() : { accepted: true as const };
+    return this.handle ? this.handle.fenceForRootShutdown(onFenced) : { accepted: true as const };
   }
   cancelActivation(): void {
     this.rootShutdownFenced = true;

@@ -1,0 +1,313 @@
+IMP-29-mobile-demo Mon Dec 21 08:59:53 UTC 2026 f798f77f23 + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/mobile/views/__tests__/MobileRunSettings.spec.ts utils/mobile/__tests__/mobileRunSettingsScope.spec.ts components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts demo/__tests__/web-shell stores/__tests__/teams/agentTeamRunStore.spec.ts scripts/__tests__/build-release/mobileBuildChecks.spec.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.20-beta.5 test:nuxt <worktree>/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 components/mobile/views/__tests__/MobileRunSettings.spec.ts utils/mobile/__tests__/mobileRunSettingsScope.spec.ts components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts demo/__tests__/web-shell stores/__tests__/teams/agentTeamRunStore.spec.ts scripts/__tests__/build-release/mobileBuildChecks.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/teams/agentTeamRunStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/teams/agentTeamRunStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > does not mutate local lifecycle when backend termination rejects
+Error terminating Team 'team-terminate-reject': Error: not found
+    at Proxy.terminateTeamRun (<worktree>/autobyteus-web/stores/agentTeamRunStore.ts:222:58)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at <worktree>/autobyteus-web/stores/__tests__/teams/agentTeamRunStore.spec.ts:457:12
+    at file://<worktree>/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+stdout | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > launches a flat mixed-runtime draft with exact direct memberAddress inputs and focus
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > launches a flat mixed-runtime draft with exact direct memberAddress inputs and focus
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:723:13)
+    at new WebSocket (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:101:7)
+    at WebSocketClient.connect (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:52:17)
+    at AgentStreamingService.connect (<worktree>/autobyteus-web/services/agentStreaming/AgentStreamingService.ts:188:19)
+    at AgentRunStreamReconnection.requestConnect (<worktree>/autobyteus-web/services/agentStreaming/agentRunStreamReconnection.ts:76:22)
+    at showMemberStream (<worktree>/autobyteus-web/services/agentStreaming/memberAgentStreams.ts:117:23)
+    at showTeamMember (<worktree>/autobyteus-web/services/teamExecution/teamMemberStreams.ts:19:10)
+    at showFocusedTeamMember (<worktree>/autobyteus-web/services/teamExecution/teamMemberStreams.ts:30:3)
+    at markCommittedTeamRunHydrationAuthority (<worktree>/autobyteus-web/services/runHydration/teamRunHydrationCommit.ts:15:3)
+    at Proxy.launchDraft (<worktree>/autobyteus-web/stores/agentTeamRunStore.ts:493:9)
+
+stdout | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > registers the one flat Team root workspace and creates exactly one TeamRun
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > registers the one flat Team root workspace and creates exactly one TeamRun
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:723:13)
+    at new WebSocket (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:101:7)
+    at WebSocketClient.connect (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:52:17)
+    at AgentStreamingService.connect (<worktree>/autobyteus-web/services/agentStreaming/AgentStreamingService.ts:188:19)
+    at AgentRunStreamReconnection.requestConnect (<worktree>/autobyteus-web/services/agentStreaming/agentRunStreamReconnection.ts:76:22)
+    at showMemberStream (<worktree>/autobyteus-web/services/agentStreaming/memberAgentStreams.ts:117:23)
+    at showTeamMember (<worktree>/autobyteus-web/services/teamExecution/teamMemberStreams.ts:19:10)
+    at showFocusedTeamMember (<worktree>/autobyteus-web/services/teamExecution/teamMemberStreams.ts:30:3)
+    at markCommittedTeamRunHydrationAuthority (<worktree>/autobyteus-web/services/runHydration/teamRunHydrationCommit.ts:15:3)
+    at Proxy.launchDraft (<worktree>/autobyteus-web/stores/agentTeamRunStore.ts:493:9)
+
+stdout | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > admits one exact draft before allocation and blocks edits, selection changes, and duplicate allocation until success
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > admits one exact draft before allocation and blocks edits, selection changes, and duplicate allocation until success
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:723:13)
+    at new WebSocket (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:101:7)
+    at WebSocketClient.connect (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:52:17)
+    at AgentStreamingService.connect (<worktree>/autobyteus-web/services/agentStreaming/AgentStreamingService.ts:188:19)
+    at AgentRunStreamReconnection.requestConnect (<worktree>/autobyteus-web/services/agentStreaming/agentRunStreamReconnection.ts:76:22)
+    at showMemberStream (<worktree>/autobyteus-web/services/agentStreaming/memberAgentStreams.ts:117:23)
+    at showTeamMember (<worktree>/autobyteus-web/services/teamExecution/teamMemberStreams.ts:19:10)
+    at showFocusedTeamMember (<worktree>/autobyteus-web/services/teamExecution/teamMemberStreams.ts:30:3)
+    at markCommittedTeamRunHydrationAuthority (<worktree>/autobyteus-web/services/runHydration/teamRunHydrationCommit.ts:15:3)
+    at Proxy.launchDraft (<worktree>/autobyteus-web/stores/agentTeamRunStore.ts:493:9)
+
+stdout | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > preserves and unlocks the exact selected draft after allocation failure, then permits one later canonical launch
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > preserves and unlocks the exact selected draft after allocation failure, then permits one later canonical launch
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:723:13)
+    at new WebSocket (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:101:7)
+    at WebSocketClient.connect (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:52:17)
+    at AgentStreamingService.connect (<worktree>/autobyteus-web/services/agentStreaming/AgentStreamingService.ts:188:19)
+    at AgentRunStreamReconnection.requestConnect (<worktree>/autobyteus-web/services/agentStreaming/agentRunStreamReconnection.ts:76:22)
+    at showMemberStream (<worktree>/autobyteus-web/services/agentStreaming/memberAgentStreams.ts:117:23)
+    at showTeamMember (<worktree>/autobyteus-web/services/teamExecution/teamMemberStreams.ts:19:10)
+    at showFocusedTeamMember (<worktree>/autobyteus-web/services/teamExecution/teamMemberStreams.ts:30:3)
+    at markCommittedTeamRunHydrationAuthority (<worktree>/autobyteus-web/services/runHydration/teamRunHydrationCommit.ts:15:3)
+    at Proxy.launchDraft (<worktree>/autobyteus-web/stores/agentTeamRunStore.ts:493:9)
+
+stdout | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > first-send launch uses the admitted selected draft and sends once to the exact promoted execution
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/teams/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > first-send launch uses the admitted selected draft and sends once to the exact promoted execution
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:723:13)
+    at new WebSocket (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:101:7)
+    at WebSocketClient.connect (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:52:17)
+    at AgentStreamingService.connect (<worktree>/autobyteus-web/services/agentStreaming/AgentStreamingService.ts:188:19)
+    at AgentRunStreamReconnection.requestConnect (<worktree>/autobyteus-web/services/agentStreaming/agentRunStreamReconnection.ts:76:22)
+    at showMemberStream (<worktree>/autobyteus-web/services/agentStreaming/memberAgentStreams.ts:117:23)
+    at showTeamMember (<worktree>/autobyteus-web/services/teamExecution/teamMemberStreams.ts:19:10)
+    at showFocusedTeamMember (<worktree>/autobyteus-web/services/teamExecution/teamMemberStreams.ts:30:3)
+    at markCommittedTeamRunHydrationAuthority (<worktree>/autobyteus-web/services/runHydration/teamRunHydrationCommit.ts:15:3)
+    at Proxy.launchDraft (<worktree>/autobyteus-web/stores/agentTeamRunStore.ts:493:9)
+
+ ✓ stores/__tests__/teams/agentTeamRunStore.spec.ts (33 tests) 136ms
+stderr | components/mobile/views/__tests__/MobileRunSettings.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/views/__tests__/MobileRunSettings.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/views/__tests__/MobileRunSettings.spec.ts (14 tests) 85ms
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > copies the freshly saved config (different member model=false) through the real loader into New chat and the Create serializer, without touching the source
+[runTree] Could not read the tree of agent_team:source. Error: Unexpected query: GetRunTree
+    at Object.<anonymous> (<worktree>/autobyteus-web/components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts:62:11)
+    at Object.mockCall (file://<worktree>/node_modules/.pnpm/@vitest+spy@3.2.7/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.spy [as query] (file://<worktree>/node_modules/.pnpm/tinyspy@4.0.6/node_modules/tinyspy/dist/index.js:47:80)
+    at read (<worktree>/autobyteus-web/stores/runTreeStore.ts:105:46)
+    at Proxy.hold (<worktree>/autobyteus-web/stores/runTreeStore.ts:125:22)
+    at Proxy.wrappedAction (file://<worktree>/node_modules/.pnpm/pinia@2.3.1_typescript@5.9.3_vue@3.5.44_typescript@5.9.3_/node_modules/pinia/dist/pinia.mjs:1399:26)
+    at immediate (<worktree>/autobyteus-web/composables/runSettings/useDelegatedRunRows.ts:39:37)
+    at callWithErrorHandling (<worktree>/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:200:19)
+    at callWithAsyncErrorHandling (<worktree>/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:207:17)
+    at baseWatchOptions.call (<worktree>/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:917:47)
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > copies the freshly saved config (different member model=false) through the real loader into New chat and the Create serializer, without touching the source
+Your picture could not be read. Error: Unexpected query: GetPersonProfile
+    at Object.<anonymous> (<worktree>/autobyteus-web/components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts:62:11)
+    at Object.mockCall (file://<worktree>/node_modules/.pnpm/@vitest+spy@3.2.7/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.spy [as query] (file://<worktree>/node_modules/.pnpm/tinyspy@4.0.6/node_modules/tinyspy/dist/index.js:47:80)
+    at <worktree>/autobyteus-web/stores/personProfileStore.ts:25:37
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > copies the freshly saved config (different member model=true) through the real loader into New chat and the Create serializer, without touching the source
+[runTree] Could not read the tree of agent_team:source. Error: Unexpected query: GetRunTree
+    at Object.<anonymous> (<worktree>/autobyteus-web/components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts:62:11)
+    at Object.mockCall (file://<worktree>/node_modules/.pnpm/@vitest+spy@3.2.7/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.spy [as query] (file://<worktree>/node_modules/.pnpm/tinyspy@4.0.6/node_modules/tinyspy/dist/index.js:47:80)
+    at read (<worktree>/autobyteus-web/stores/runTreeStore.ts:105:46)
+    at Proxy.hold (<worktree>/autobyteus-web/stores/runTreeStore.ts:125:22)
+    at Proxy.wrappedAction (file://<worktree>/node_modules/.pnpm/pinia@2.3.1_typescript@5.9.3_vue@3.5.44_typescript@5.9.3_/node_modules/pinia/dist/pinia.mjs:1399:26)
+    at immediate (<worktree>/autobyteus-web/composables/runSettings/useDelegatedRunRows.ts:39:37)
+    at callWithErrorHandling (<worktree>/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:200:19)
+    at callWithAsyncErrorHandling (<worktree>/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:207:17)
+    at baseWatchOptions.call (<worktree>/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:917:47)
+
+stdout | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > copies the freshly saved config (different member model=true) through the real loader into New chat and the Create serializer, without touching the source
+Agent WebSocket disconnected: undefined
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > copies the freshly saved config (different member model=true) through the real loader into New chat and the Create serializer, without touching the source
+Agent WebSocket error: Error: WebSocket error
+    at WebSocket.socket.onerror (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:85:28)
+    at callListener (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/event-target.js:290:14)
+    at WebSocket.onError (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/event-target.js:230:9)
+    at WebSocket.emit (node:events:519:28)
+    at emitErrorAndClose (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:1074:13)
+    at ClientRequest.<anonymous> (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:912:5)
+    at ClientRequest.emit (node:events:519:28)
+    at emitErrorEvent (node:_http_client:108:11)
+    at Socket.socketErrorListener (node:_http_client:575:5)
+    at Socket.emit (node:events:519:28)
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > copies the freshly saved config (different member model=true) through the real loader into New chat and the Create serializer, without touching the source
+Team 'new-team': its focused member did not open. MemberOpenFailedError: AgentRun 'new-agent' could not be opened: its stream was lost.
+    at <worktree>/autobyteus-web/services/agentStreaming/memberAgentStreams.ts:114:41
+    at AgentStreamingService.notifyConnection (<worktree>/autobyteus-web/services/agentStreaming/AgentStreamingService.ts:423:59)
+    at handleDisconnect (<worktree>/autobyteus-web/services/agentStreaming/AgentStreamingService.ts:398:10)
+    at WebSocketClient.emit (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:128:10)
+    at WebSocket.socket.onclose (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:75:12)
+    at callListener (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/event-target.js:290:14)
+    at WebSocket.onClose (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/event-target.js:220:9)
+    at WebSocket.emit (node:events:519:28)
+    at WebSocket.emitClose (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:282:12)
+    at emitErrorAndClose (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:1075:13)
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > copies the freshly saved config (different member model=true) through the real loader into New chat and the Create serializer, without touching the source
+Your picture could not be read. Error: Unexpected query: GetPersonProfile
+    at Object.<anonymous> (<worktree>/autobyteus-web/components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts:62:11)
+    at Object.mockCall (file://<worktree>/node_modules/.pnpm/@vitest+spy@3.2.7/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.spy [as query] (file://<worktree>/node_modules/.pnpm/tinyspy@4.0.6/node_modules/tinyspy/dist/index.js:47:80)
+    at <worktree>/autobyteus-web/stores/personProfileStore.ts:25:37
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > coalesces clicks; a failed read opens New chat with the team defaults
+Your picture could not be read. Error: Unexpected query: GetPersonProfile
+    at Object.<anonymous> (<worktree>/autobyteus-web/components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts:62:11)
+    at Object.mockCall (file://<worktree>/node_modules/.pnpm/@vitest+spy@3.2.7/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.spy [as query] (file://<worktree>/node_modules/.pnpm/tinyspy@4.0.6/node_modules/tinyspy/dist/index.js:47:80)
+    at <worktree>/autobyteus-web/stores/personProfileStore.ts:25:37
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > coalesces clicks; a failed read opens New chat with the team defaults
+Could not copy the Team run settings; the team defaults are used. Error: Read offline
+    at Proxy.refreshTeamResumeConfig (<worktree>/autobyteus-web/stores/runHistoryStore.ts:376:42)
+    at runNextTicks (node:internal/process/task_queues:64:5)
+    at processImmediate (node:internal/timers:452:9)
+    at loadTeamRunLaunchSeed (<worktree>/autobyteus-web/services/runConfigEditing/teamRunLaunchSeed.ts:17:18)
+    at Object.copyTeamRun (<worktree>/autobyteus-web/composables/runSettings/useRunStart.ts:79:20)
+    at createNewTeamRun (<worktree>/autobyteus-web/components/workspace/team/TeamWorkspaceView.vue:64:5)
+
+stdout | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > coalesces clicks; a failed read opens New chat with the team defaults
+Agent WebSocket disconnected: undefined
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > coalesces clicks; a failed read opens New chat with the team defaults
+Agent WebSocket error: Error: WebSocket error
+    at WebSocket.socket.onerror (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:85:28)
+    at callListener (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/event-target.js:290:14)
+    at WebSocket.onError (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/event-target.js:230:9)
+    at WebSocket.emit (node:events:519:28)
+    at emitErrorAndClose (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:1074:13)
+    at ClientRequest.<anonymous> (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:912:5)
+    at ClientRequest.emit (node:events:519:28)
+    at emitErrorEvent (node:_http_client:108:11)
+    at Socket.socketErrorListener (node:_http_client:575:5)
+    at Socket.emit (node:events:519:28)
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > coalesces clicks; a failed read opens New chat with the team defaults
+Team 'new-team': its focused member did not open. MemberOpenFailedError: AgentRun 'new-agent' could not be opened: its stream was lost.
+    at <worktree>/autobyteus-web/services/agentStreaming/memberAgentStreams.ts:114:41
+    at AgentStreamingService.notifyConnection (<worktree>/autobyteus-web/services/agentStreaming/AgentStreamingService.ts:423:59)
+    at handleDisconnect (<worktree>/autobyteus-web/services/agentStreaming/AgentStreamingService.ts:398:10)
+    at WebSocketClient.emit (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:128:10)
+    at WebSocket.socket.onclose (<worktree>/autobyteus-web/services/agentStreaming/transport/WebSocketClient.ts:75:12)
+    at callListener (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/event-target.js:290:14)
+    at WebSocket.onClose (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/event-target.js:220:9)
+    at WebSocket.emit (node:events:519:28)
+    at WebSocket.emitClose (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:282:12)
+    at emitErrorAndClose (<worktree>/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:1075:13)
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > opens nothing for a late copy after selection
+Your picture could not be read. Error: Unexpected query: GetPersonProfile
+    at Object.<anonymous> (<worktree>/autobyteus-web/components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts:62:11)
+    at Object.mockCall (file://<worktree>/node_modules/.pnpm/@vitest+spy@3.2.7/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.spy [as query] (file://<worktree>/node_modules/.pnpm/tinyspy@4.0.6/node_modules/tinyspy/dist/index.js:47:80)
+    at <worktree>/autobyteus-web/stores/personProfileStore.ts:25:37
+    at runNextTicks (node:internal/process/task_queues:64:5)
+    at processImmediate (node:internal/timers:452:9)
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > opens nothing for a late copy after unmount
+Your picture could not be read. Error: Unexpected query: GetPersonProfile
+    at Object.<anonymous> (<worktree>/autobyteus-web/components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts:62:11)
+    at Object.mockCall (file://<worktree>/node_modules/.pnpm/@vitest+spy@3.2.7/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.spy [as query] (file://<worktree>/node_modules/.pnpm/tinyspy@4.0.6/node_modules/tinyspy/dist/index.js:47:80)
+    at <worktree>/autobyteus-web/stores/personProfileStore.ts:25:37
+    at runNextTicks (node:internal/process/task_queues:64:5)
+    at processImmediate (node:internal/timers:452:9)
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > opens nothing for a late copy after replacement
+Your picture could not be read. Error: Unexpected query: GetPersonProfile
+    at Object.<anonymous> (<worktree>/autobyteus-web/components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts:62:11)
+    at Object.mockCall (file://<worktree>/node_modules/.pnpm/@vitest+spy@3.2.7/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.spy [as query] (file://<worktree>/node_modules/.pnpm/tinyspy@4.0.6/node_modules/tinyspy/dist/index.js:47:80)
+    at <worktree>/autobyteus-web/stores/personProfileStore.ts:25:37
+    at runNextTicks (node:internal/process/task_queues:64:5)
+    at processImmediate (node:internal/timers:452:9)
+
+stderr | components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts > Team canonical Save -> Back -> "+" (New chat prefilled, REQ-013) > opens nothing for a late copy after newer-intent
+Your picture could not be read. Error: Unexpected query: GetPersonProfile
+    at Object.<anonymous> (<worktree>/autobyteus-web/components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts:62:11)
+    at Object.mockCall (file://<worktree>/node_modules/.pnpm/@vitest+spy@3.2.7/node_modules/@vitest/spy/dist/index.js:96:15)
+    at Object.spy [as query] (file://<worktree>/node_modules/.pnpm/tinyspy@4.0.6/node_modules/tinyspy/dist/index.js:47:80)
+    at <worktree>/autobyteus-web/stores/personProfileStore.ts:25:37
+    at runNextTicks (node:internal/process/task_queues:64:5)
+    at processImmediate (node:internal/timers:452:9)
+
+ ✓ components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts (7 tests) 236ms
+stderr | demo/__tests__/web-shell/demoWorld.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | demo/__tests__/web-shell/demoWorld.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ demo/__tests__/web-shell/demoWorld.spec.ts (7 tests) 28ms
+stderr | utils/mobile/__tests__/mobileRunSettingsScope.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/mobile/__tests__/mobileRunSettingsScope.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/mobile/__tests__/mobileRunSettingsScope.spec.ts (7 tests) 3ms
+stderr | demo/__tests__/web-shell/demoInventory.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | demo/__tests__/web-shell/demoInventory.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ demo/__tests__/web-shell/demoInventory.spec.ts (3 tests) 16ms
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 202ms
+
+ Test Files  7 passed (7)
+      Tests  79 passed (79)
+   Start at  09:59:57
+   Duration  24.78s (transform 6.99s, setup 19.02s, collect 2.18s, tests 705ms, environment 1.02s, prepare 729ms)
+
+exit=0

@@ -1,3 +1,4 @@
+import { SETTINGS_LAUNCH_SOURCE } from "../../../agent-collaboration/domain/launch-configuration-source.js";
 import { requiredRuntimeKind, TeamScopeModelOptionsObject } from "./run-model-config.js";
 import {
   Arg,
@@ -47,6 +48,20 @@ export class TerminateAgentTeamRunResult {
   message!: string;
 
   /** A refusal's code: `RUN_OWNED_BY_APPLICATION` for a member run of an application's team (autobyteus-732). */
+  @Field(() => String, { nullable: true })
+  code?: string | null;
+}
+
+/** autobyteus-729: the stop of one member of a live Team run; `message` is the node's reason when it did not stop. */
+@ObjectType()
+export class StopTeamRunMemberResult {
+  @Field(() => Boolean)
+  success!: boolean;
+
+  @Field(() => String)
+  message!: string;
+
+  /** `RUN_NOT_FOUND`, `RUN_NOT_ACTIVE`, `RUN_OWNED_BY_APPLICATION`, or the member's release code. */
   @Field(() => String, { nullable: true })
   code?: string | null;
 }
@@ -131,16 +146,17 @@ export class TeamRunSelectionPatchInput {
 }
 
 @InputType()
-export class UpdateStoppedTeamRunSelectionsInput {
+export class UpdateTeamRunSelectionsInput {
   @Field(() => String)
   teamRunId!: string;
 
   @Field(() => [TeamRunSelectionPatchInput])
   selectionPatches!: TeamRunSelectionPatchInput[];
+
 }
 
 @ObjectType()
-export class UpdateStoppedTeamRunSelectionsResult {
+export class UpdateTeamRunSelectionsResult {
   @Field(() => Boolean)
   success!: boolean;
 
@@ -161,6 +177,7 @@ export class UpdateStoppedTeamRunSelectionsResult {
 
   @Field(() => [RunModelConfigFieldErrorObject])
   fieldErrors!: RunModelConfigFieldErrorObject[];
+
 }
 
 @Resolver()
@@ -211,23 +228,43 @@ export class AgentTeamRunResolver {
     }
   }
 
+  /** autobyteus-729 (REQ-002): stops one member of a live Team run; the Team and its other members keep running. */
+  @Mutation(() => StopTeamRunMemberResult)
+  async stopTeamRunMember(
+    @Arg("teamRunId", () => String) teamRunId: string,
+    @Arg("memberRunId", () => String) memberRunId: string,
+  ): Promise<StopTeamRunMemberResult> {
+    try {
+      const result = await this.teamRunService.stopTeamRunMember(teamRunId, memberRunId);
+      return result.accepted
+        ? { success: true, message: "Stopped.", code: null }
+        : { success: false, message: result.message ?? "the node did not stop it", code: result.code ?? null };
+    } catch (error) {
+      if (error instanceof RunOwnedByApplicationError) return { success: false, message: error.message, code: error.code };
+      logger.error(`Error stopping member ${memberRunId} of team run ${teamRunId}: ${String(error)}`);
+      return { success: false, message: error instanceof Error ? error.message : String(error), code: null };
+    }
+  }
+
   @Query(() => [TeamScopeModelOptionsObject])
   teamRunModelOptions(@Arg("teamRunId", () => String) teamRunId: string): Promise<TeamScopeModelOptionsObject[]> {
     return this.runModelConfigService.teamRunModelOptions(teamRunId);
   }
 
-  @Mutation(() => UpdateStoppedTeamRunSelectionsResult)
-  async updateStoppedTeamRunSelections(
-    @Arg("input", () => UpdateStoppedTeamRunSelectionsInput)
-    input: UpdateStoppedTeamRunSelectionsInput,
-  ): Promise<UpdateStoppedTeamRunSelectionsResult> {
+  /** A Team run's model-settings Save, live or stopped (autobyteus-729). */
+  @Mutation(() => UpdateTeamRunSelectionsResult)
+  async updateTeamRunSelections(
+    @Arg("input", () => UpdateTeamRunSelectionsInput)
+    input: UpdateTeamRunSelectionsInput,
+  ): Promise<UpdateTeamRunSelectionsResult> {
     try {
       if (input.selectionPatches.some((patch) => !Object.hasOwn(patch, "llmConfig"))) {
         throw new Error("Every Team patch must contain llmConfig and it may be null.");
       }
-      const result = await this.runModelConfigService.updateStoppedTeamRunSelections({
+      const result = await this.runModelConfigService.updateTeamRunSelections({
         teamRunId: input.teamRunId,
         selectionPatches: input.selectionPatches.map((patch) => ({ ...patch, runtimeKind: requiredRuntimeKind(patch.runtimeKind, patch.scopeAddress) })),
+        mayStop: "none", launchSource: SETTINGS_LAUNCH_SOURCE,
       });
       return {
         success: result.success,
@@ -239,7 +276,7 @@ export class AgentTeamRunResolver {
         fieldErrors: [...result.fieldErrors],
       };
     } catch (error) {
-      console.error("Stopped Team model-config update failed unexpectedly.", error);
+      console.error("Team model-config update failed unexpectedly.", error);
       return {
         success: false,
         outcome: "INTERNAL_ERROR",

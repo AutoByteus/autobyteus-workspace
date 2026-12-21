@@ -57,7 +57,8 @@ export type DemoOperations = {
   TerminateAgentTeamRun: [G.TerminateAgentTeamRunMutationVariables, G.TerminateAgentTeamRunMutation];
   UpdateStoppedAgentOrgRunConfig: [G.UpdateStoppedAgentOrgRunConfigMutationVariables, G.UpdateStoppedAgentOrgRunConfigMutation];
   UpdateStoppedAgentRunSelection: [G.UpdateStoppedAgentRunSelectionMutationVariables, G.UpdateStoppedAgentRunSelectionMutation];
-  UpdateStoppedTeamRunSelections: [G.UpdateStoppedTeamRunSelectionsMutationVariables, G.UpdateStoppedTeamRunSelectionsMutation];
+  StopTeamRunMember: [G.StopTeamRunMemberMutationVariables, G.StopTeamRunMemberMutation];
+  UpdateTeamRunSelections: [G.UpdateTeamRunSelectionsMutationVariables, G.UpdateTeamRunSelectionsMutation];
 };
 
 export type DemoOperationName = keyof DemoOperations;

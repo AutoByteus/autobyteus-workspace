@@ -107,9 +107,9 @@ suite("A late team history index v2: its follow-up restores the delegated team r
     // The follow-up restored the delegated team's row in the same start.
     expect(await hasRow(delegatedTeam), `the delegated team's row is restored; rows: ${JSON.stringify(await indexRows()).slice(0, 800)}; before: ${JSON.stringify(delegatedRowBefore)}`).toBe(true);
     // Its stopped-run Settings save, which needs its row, works.
-    const saved = (await second.gql(`mutation($input:UpdateStoppedTeamRunSelectionsInput!){updateStoppedTeamRunSelections(input:$input){success outcome message}}`,
+    const saved = (await second.gql(`mutation($input:UpdateTeamRunSelectionsInput!){updateTeamRunSelections(input:$input){success outcome message}}`,
       { input: { teamRunId: delegatedTeam, selectionPatches: [{ scopeKind: "CONFIGURED_TEAM", scopeAddress: "/", runtimeKind: "antigravity_cli", llmModelIdentifier: ALT, llmConfig: null }] } }))
-      .updateStoppedTeamRunSelections as Rec;
+      .updateTeamRunSelections as Rec;
     expect(saved, JSON.stringify(saved)).toMatchObject({ success: true });
     await second.stop();
     server = null;

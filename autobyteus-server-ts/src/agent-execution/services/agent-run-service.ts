@@ -35,7 +35,7 @@ import {
 } from "./standalone-agent-run-lifecycle-service.js";
 import type { StandaloneRunLifecyclePort } from "./standalone-run-ports.js";
 import type { RunModelConfigUpdateResult } from "../../run-history/domain/run-model-config.js";
-import type { StoppedRunSelectionInput } from "./standalone-stopped-run-selection-updater.js";
+import type { StoppedRunSelectionInput, AgentSelectionChange, AgentSelectionChangeResult } from "./standalone-stopped-run-selection-updater.js";
 
 export interface CreateAgentRunInput {
   agentDefinitionId: string;
@@ -422,14 +422,16 @@ export class AgentRunService {
     return owned ?? this.lifecycleService.activateRunAgent(runId, { memberExecutionContext: null });
   }
 
-  /** Saves a stopped run's selection; a registered root of the run then follows it (FU-008), and a failed follow never fails the saved edit. */
-  /** The ordinary stopped-run Save checked without writing (SR-039: a delegator's Settings checks every run first). */
-  checkStoppedSelection(input: StoppedRunSelectionInput): Promise<RunModelConfigUpdateResult<AgentRunMetadata | null> | null> {
-    return this.lifecycleService.checkStoppedSelection(input);
+  async updateSelection(input: AgentSelectionChange): Promise<AgentSelectionChangeResult> {
+    return this.followSavedSelection(input, await this.lifecycleService.updateSelection(input));
   }
 
   async updateStoppedSelection(input: StoppedRunSelectionInput): Promise<RunModelConfigUpdateResult<AgentRunMetadata | null>> {
-    const result = await this.lifecycleService.updateStoppedSelection(input);
+    return this.followSavedSelection(input, await this.lifecycleService.updateStoppedSelection(input));
+  }
+
+  /** A registered root follows the committed launch. A failed follow never fails the saved edit. */
+  private async followSavedSelection<T extends RunModelConfigUpdateResult<AgentRunMetadata | null>>(input: StoppedRunSelectionInput, result: T): Promise<T> {
     if (result.outcome === "UPDATED") {
       await this.standaloneRuns.refreshInheritedLaunch(normalizeRequiredRunId(input.agentRunId)).catch((error) => {
         logger.warn(`Run '${input.agentRunId}' saved its selection but its root could not follow it: ${error instanceof Error ? error.message : String(error)}`);

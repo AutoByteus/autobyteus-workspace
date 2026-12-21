@@ -18,12 +18,11 @@ import { buildInitialTeamRunExecutionTree, buildTeamRunConfigFromExecutionTree }
 import type { TeamCommunicationMessagesSnapshot } from "../../services/team-communication/team-communication-messages-file.js";
 import { TeamRunPackageCatalog } from "../../run-history/services/team-run-package-catalog.js";
 import type { RunModelSelectionValidator } from "../../llm-management/services/run-model-selection-service.js";
-import type { RunModelConfigUpdateResult } from "../../run-history/domain/run-model-config.js";
-import { teamModelConfigUpdateResult } from "./team-model-config-update-result.js";
+import { teamModelConfigUpdateResult, type TeamModelConfigUpdateResult } from "./team-model-config-update-result.js";
 import type { TeamMembershipPlanner } from "../membership/team-membership-planner.js";
 import { followLiveTeamRun } from "../membership/team-definition-change-listener.js";
 import type { TeamChangeNoticeSource } from "../membership/team-change-notice-source.js";
-import type { TeamRunSelectionPatch } from "./team-run-selection-mutator.js";
+import { applyTeamRunSelectionPatches } from "./team-run-selection-mutator.js";
 import type { TeamRunCopiedFrom, TeamRunExecutionTreeSnapshot } from "../domain/team-run-execution-tree.js";
 import { createTeamRootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import {
@@ -33,7 +32,9 @@ import {
 import { materializeTeamRoot } from "./team-root-materializer.js";
 import { AgentRunMemoryLocator } from "../../agent-collaboration/execution/services/agent-run-memory-locator.js";
 import type { RunTaskRecords } from "../../agent-collaboration/execution/task/task-execution-resource-port.js";
-import { planStoppedTeamLaunchSave } from "./team-run-delegated-launch-plan.js";
+import { saveStoppedTeamLaunches } from "./team-stopped-launch-save.js";
+import { activeMembers, runningMemberAddresses } from "./team-launch-save.js";
+import { planTeamLaunchSave, type TeamLaunchSaveRequest } from "./team-launch-save-plan.js";
 import { storedRemoteLinkCheck, type RemoteInboundQuery, type StoredRemoteLinkCheck } from "../../agent-collaboration/execution/remote/remote-run-links.js";
 import { teamRunRemoteLinks } from "../domain/team-run-remote-links.js";
 import type { DelegatedFrom } from "../../run-history/store/agent-run-metadata-types.js";
@@ -286,70 +287,59 @@ export class AgentTeamRunManager {
     });
   }
 
-  /** The check of a stopped Team run's Save without writing (SR-039: a delegator's Settings checks every run first). */
-  async checkStoppedSelections(input: {
-    teamRunId: string;
-    selectionPatches: readonly TeamRunSelectionPatch[];
-  }): Promise<RunModelConfigUpdateResult<TeamRunExecutionTreeSnapshot | null> | null> {
-    return this.planStoppedSelections(required(input.teamRunId, "teamRunId"), input.selectionPatches)
-      .then((plan) => plan.kind === "refused" ? plan.result : null);
-  }
-
-  /** AR-004: one all-or-nothing Save of a stopped Team run's own model settings, in one tree write. */
-  async updateStoppedSelections(input: {
-    teamRunId: string;
-    selectionPatches: readonly TeamRunSelectionPatch[];
-  }): Promise<RunModelConfigUpdateResult<TeamRunExecutionTreeSnapshot | null>> {
+  /** A restore for an arriving message waits here until the stop and the stored Save have both finished. */
+  updateSelections(input: TeamLaunchSaveRequest, recordStopped?: () => Promise<void>): Promise<TeamModelConfigUpdateResult> {
     const teamRunId = required(input.teamRunId, "teamRunId");
     return this.withRootTransition(teamRunId, async () => {
-      const planned = await this.planStoppedSelections(teamRunId, input.selectionPatches);
-      if (planned.kind === "refused") return planned.result;
-      const { tree, nextTree } = planned;
-      if (isDeepStrictEqual(nextTree, tree)) {
-        return teamModelConfigUpdateResult("UNCHANGED", "Team model settings are already up to date.", tree, false);
+      const root = this.getManagedTeamRun(teamRunId);
+      const save = () => saveStoppedTeamLaunches({ ...input, teamRunId }, this.teamMemoryDir(teamRunId),
+        this.executionTreeStore, this.packageCatalog, this.modelSelectionValidator);
+      if (!root) return save();
+      const tree = root.getExecutionTreeSnapshot();
+      if (!root.isActive()) return teamModelConfigUpdateResult("RUN_ACTIVE", "This team is starting or stopping. Try again.", tree, true);
+      if (!input.selectionPatches.some(p => p.scopeAddress.trim() === "/")) return root.saveLaunches(input);
+      if (input.mayStop === "none") return teamModelConfigUpdateResult("RUN_ACTIVE",
+        tree.rootTeam.teamDefinitionName + " is running. Stop it to change its settings. Nothing was saved.", tree, true);
+      const result = await this.stopAndSaveTeam(root, input, save);
+      // Do not let a waiting restore publish its start before the service records this stop.
+      if (result.stopped.team && recordStopped) {
+        try { await recordStopped(); }
+        catch (error) {
+          // The write already has an outcome. A catalog failure must not hide it or the interrupted work.
+          console.error("Could not record the Team stop for " + teamRunId, error);
+          return { ...result, message: result.message + " Could not record the Team stop." };
+        }
       }
-      const write = await this.executionTreeStore.write(this.teamMemoryDir(teamRunId), nextTree);
-      // Once renamed, unreadable canonical state requires verification, not an ordinary failure.
-      const canonical = await this.executionTreeStore.read(this.teamMemoryDir(teamRunId), teamRunId).catch(() => null);
-      if (write.outcome === "finalization_indeterminate" ||
-          (write.outcome === "committed" && !canonical)) {
-        return teamModelConfigUpdateResult(
-          "PERSISTENCE_INDETERMINATE",
-          "Update outcome is being verified. Refresh the Team configuration before saving again.",
-          canonical ?? tree,
-          false,
-        );
-      }
-      if (write.outcome !== "committed" || !canonical || !isDeepStrictEqual(canonical, nextTree)) {
-        return teamModelConfigUpdateResult("PERSISTENCE_FAILED", "Team model settings were not saved.", canonical ?? tree, false);
-      }
-      return teamModelConfigUpdateResult(
-        "UPDATED",
-        "Team model settings updated. They will be used when this team resumes.",
-        canonical,
-        false,
-      );
+      return result;
     });
   }
 
-  private async planStoppedSelections(teamRunId: string, selectionPatches: readonly TeamRunSelectionPatch[]): Promise<
-    | Readonly<{ kind: "refused"; result: RunModelConfigUpdateResult<TeamRunExecutionTreeSnapshot | null> }>
-    | Readonly<{ kind: "planned"; tree: TeamRunExecutionTreeSnapshot; nextTree: TeamRunExecutionTreeSnapshot }>> {
-    const refused = (result: RunModelConfigUpdateResult<TeamRunExecutionTreeSnapshot | null>) => ({ kind: "refused" as const, result });
-    const tree = await this.executionTreeStore.read(this.teamMemoryDir(teamRunId), teamRunId);
-    if (!tree) return refused(teamModelConfigUpdateResult("NOT_FOUND", "Team run was not found.", null, false));
-    await this.packageCatalog.awaitReady();
-    if (!this.packageCatalog.isAdmitted(teamRunId)) {
-      return refused(teamModelConfigUpdateResult("NOT_FOUND", "Team run is not an admitted current package.", tree, false));
+  private async stopAndSaveTeam(root: RootTeamRun, input: TeamLaunchSaveRequest, save: () => Promise<TeamModelConfigUpdateResult>) {
+    const tree = root.getExecutionTreeSnapshot();
+    const plan = await planTeamLaunchSave({ tree, configuredPatches: input.selectionPatches, validator: this.modelSelectionValidator });
+    if (plan.kind === "refused") return teamModelConfigUpdateResult(plan.outcome, plan.message, tree, true, false, plan.fieldErrors);
+    if (isDeepStrictEqual(tree, applyTeamRunSelectionPatches(tree, plan.targets, input.launchSource))) {
+      return teamModelConfigUpdateResult("UNCHANGED", "Team model settings are already up to date.", tree, true);
     }
-    if (this.hasManagedTeamRun(teamRunId)) {
-      return refused(teamModelConfigUpdateResult("RUN_ACTIVE",
-        "This team became active through another connected workflow. Stop it, reopen Settings, and try again.", tree, true));
+    const busy = () => runningMemberAddresses(root.getLeafAgentStatusSnapshots());
+    const working = input.mayStop === "all" ? busy() : [];
+    const fenced = new Set<string>();
+    const interruptions = () => working.filter(address => fenced.has(address));
+    try {
+      const quiet = input.mayStop === "idle" ? await root.tryPrepareShutdownIfQuiet() : null;
+      if (!quiet && input.mayStop === "idle") return activeMembers(tree, busy(), "idle");
+      const stop = await (quiet ? quiet.finish() : root.terminate(null, address => fenced.add(address)));
+      if (!stop.accepted) throw new Error(stop.message ?? stop.code ?? "stop refused");
+    } catch (error) {
+      return { ...teamModelConfigUpdateResult("STOP_FAILED", "Team stop failed: " + String(error) + ". Nothing was saved.", tree, root.isActive()),
+        stopped: { team: false, interruptedAddresses: interruptions() } };
     }
-    if (tree.archivedAt) return refused(teamModelConfigUpdateResult("RUN_ARCHIVED", "Archived Team runs cannot be edited.", tree, false, true));
-    const plan = await planStoppedTeamLaunchSave({ tree, configuredPatches: selectionPatches, validator: this.modelSelectionValidator });
-    if (plan.kind === "refused") return refused(teamModelConfigUpdateResult(plan.outcome, plan.message, tree, false, false, plan.fieldErrors));
-    return { kind: "planned", tree, nextTree: plan.nextTree };
+    const stopped = { team: true, interruptedAddresses: interruptions() };
+    try {
+      return { ...await save(), stopped };
+    } catch (error) {
+      return { ...teamModelConfigUpdateResult("INTERNAL_ERROR", "Team stopped; Save failed: " + String(error), tree, false), stopped };
+    }
   }
 
   getLifecycleSnapshot(rootTeamRunId: string): TeamRunLifecycleSnapshot {

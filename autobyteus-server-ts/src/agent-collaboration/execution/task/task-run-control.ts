@@ -1,4 +1,4 @@
-import { foldTeamAggregateStatus, type AgentExecutionStatus } from "@autobyteus/collaboration-stream-contracts";
+import { foldLiveTeamStatus, type AgentExecutionStatus } from "@autobyteus/collaboration-stream-contracts";
 import { normalizeAgentApiStatus } from "../../../agent-execution/domain/agent-status-payload.js";
 import type { AgentRunService } from "../../../agent-execution/services/agent-run-service.js";
 import type { TeamRunService } from "../../../agent-team-execution/services/team-run-service.js";
@@ -39,15 +39,29 @@ export class TaskRunControl {
   }
 }
 
-/** A run's own live status by its identity (an agent run's agent; a team run's members, folded); `null` when not running. */
-export const runOwnStatus = (runs: Readonly<{
+export type RunActivityReaders = Readonly<{
   agentRuns: Pick<AgentRunService, "getAgentRun">;
   teamRuns: Pick<TeamRunService, "getActiveTeamRun">;
-}>, execution: TaskExecutionReference): AgentExecutionStatus | null => {
+}>;
+type Activity = Readonly<{ status: AgentExecutionStatus; backgroundTasksRunning: number }>;
+type MemberActivity = Activity & Readonly<{ agentRunId: string; memberAddress: string }>;
+
+/** The live read never resolves or activates a run. Keep the existing Task status fold separate from background work. */
+export const runOwnActivity = (runs: RunActivityReaders, execution: TaskExecutionReference):
+  (Activity & { members: readonly MemberActivity[] }) | null => {
   if ("agentRunId" in execution) {
-    const run = runs.agentRuns.getAgentRun(execution.agentRunId);
-    return run ? normalizeAgentApiStatus(run.getStatusSnapshot().status) : null;
+    const snapshot = runs.agentRuns.getAgentRun(execution.agentRunId)?.getStatusSnapshot();
+    return snapshot ? { status: normalizeAgentApiStatus(snapshot.status), backgroundTasksRunning: snapshot.background_tasks_running, members: [] } : null;
   }
   const team = runs.teamRuns.getActiveTeamRun(execution.teamRunId);
-  return team ? foldTeamAggregateStatus(team.getLeafAgentStatusSnapshots().map((snapshot) => snapshot.details.status), "live") : null;
+  if (!team) return null;
+  const members = team.getLeafAgentStatusSnapshots().map(({ execution, details }) => ({
+    memberAddress: execution.memberAddress, agentRunId: execution.agentRunId, status: details.status,
+    backgroundTasksRunning: details.backgroundTasksRunning,
+  }));
+  return { status: foldLiveTeamStatus(members.map(member => member.status)),
+    backgroundTasksRunning: members.reduce((count, member) => count + member.backgroundTasksRunning, 0), members };
 };
+
+export const runOwnStatus = (runs: RunActivityReaders, execution: TaskExecutionReference): AgentExecutionStatus | null =>
+  runOwnActivity(runs, execution)?.status ?? null;

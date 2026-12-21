@@ -1,0 +1,163 @@
+TR1b Mon Dec 21 12:54:23 UTC 2026 cdc9b0912c + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web test:e2e:existing-run-model-config --timeout-ms=40000 --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr1b
+
+> autobyteus@1.5.20-beta.5 test:e2e:existing-run-model-config /Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-web
+> node tests/e2e/run-settings/existing-run-model-config-probe.mjs --timeout-ms=40000 --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr1b
+
+Existing run model-config probe passed. Evidence: /private/tmp/729rev4-a4c9ef4a8b/tr1b/existing-run-model-config-evidence.json
+exit=0
+{
+  "startedAt": "2026-12-21T12:54:23.724Z",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cleanup": {
+    "context": "closed",
+    "browser": "closed",
+    "devServer": {
+      "status": "terminated",
+      "pid": 51389,
+      "initialExitCode": null,
+      "initialSignalCode": null,
+      "sigtermTarget": "process-group",
+      "exitedAfterSigterm": true,
+      "finalExitCode": 0,
+      "finalSignalCode": null,
+      "processGroupExited": true
+    },
+    "devLog": "closed",
+    "temporaryPage": "removed"
+  },
+  "finishedAt": "2026-12-21T12:54:39.753Z",
+  "result": "Pass",
+  "scenarios": {
+    "API-E2E-004-A": {
+      "mutation": {
+        "input": {
+          "agentRunId": "agent-run-browser-1",
+          "runtimeKind": "autobyteus",
+          "llmModelIdentifier": "gpt-5.6-luna",
+          "llmConfig": {
+            "reasoning_effort": "high",
+            "reasoning_summary": "auto"
+          }
+        }
+      },
+      "resumeReads": 1
+    },
+    "API-E2E-004-B": {
+      "mutation": {
+        "input": {
+          "teamRunId": "team-run-browser-1",
+          "selectionPatches": [
+            {
+              "scopeKind": "CONFIGURED_AGENT",
+              "scopeAddress": "/reviewer",
+              "runtimeKind": "autobyteus",
+              "llmModelIdentifier": "gpt-5.6-luna",
+              "llmConfig": {
+                "reasoning_effort": "high",
+                "reasoning_summary": "auto"
+              }
+            }
+          ]
+        }
+      },
+      "memberAddresses": [
+        "/coordinator",
+        "/lead",
+        "/reviewer"
+      ],
+      "savedPaths": [
+        "/workspace/browser-probe",
+        "/workspace/browser-probe",
+        "/workspace/member-not-registered",
+        null
+      ],
+      "resumeReads": 1
+    },
+    "API-E2E-004-C": {
+      "viewportWidth": 390,
+      "documentScrollWidth": 390,
+      "saveRect": {
+        "left": 293.25,
+        "right": 357,
+        "width": 63.75,
+        "top": 782,
+        "bottom": 814
+      }
+    },
+    "API-E2E-004-D": {
+      "mutation": {
+        "input": {
+          "agentRunId": "agent-run-browser-1",
+          "runtimeKind": "autobyteus",
+          "llmModelIdentifier": "gpt-5.6-luna",
+          "llmConfig": {
+            "reasoning_effort": "low",
+            "reasoning_summary": "auto"
+          }
+        }
+      },
+      "resumeReadsBeforeSave": 2,
+      "resumeReadsAfterSave": 2,
+      "runState": "active",
+      "alerts": [
+        "A supported external workflow resumed this run. "
+      ]
+    },
+    "API-E2E-004-E": {
+      "mutation": {
+        "input": {
+          "agentRunId": "agent-run-browser-1",
+          "runtimeKind": "autobyteus",
+          "llmModelIdentifier": "browser-larger-model",
+          "llmConfig": null
+        }
+      },
+      "canonicalModel": "browser-larger-model",
+      "canonicalConfig": null
+    },
+    "API-E2E-004-F": {
+      "confirmation": "Change all members?\n\nEvery member will use browser-larger-model · AutoByteus · Thinking: Low, except lead.\n\nWill lose their own setting\nR\nreviewer\ngpt-5.6-luna · AutoByteus · Thinking: High\nCancel\nSave",
+      "mutation": {
+        "input": {
+          "teamRunId": "team-run-browser-1",
+          "selectionPatches": [
+            {
+              "scopeKind": "CONFIGURED_TEAM",
+              "scopeAddress": "/",
+              "runtimeKind": "autobyteus",
+              "llmModelIdentifier": "browser-larger-model",
+              "llmConfig": null
+            },
+            {
+              "scopeKind": "CONFIGURED_AGENT",
+              "scopeAddress": "/coordinator",
+              "runtimeKind": "autobyteus",
+              "llmModelIdentifier": "browser-larger-model",
+              "llmConfig": null
+            },
+            {
+              "scopeKind": "CONFIGURED_AGENT",
+              "scopeAddress": "/lead",
+              "runtimeKind": "autobyteus",
+              "llmModelIdentifier": "gpt-5.6-luna",
+              "llmConfig": {
+                "reasoning_effort": "high",
+                "reasoning_summary": "auto"
+              }
+            },
+            {
+              "scopeKind": "CONFIGURED_AGENT",
+              "scopeAddress": "/reviewer",
+              "runtimeKind": "autobyteus",
+              "llmModelIdentifier": "browser-larger-model",
+              "llmConfig": null
+            }
+          ]
+        }
+      },
+      "verificationReads": 2
+    }
+  },
+  "errorEvents": []
+}

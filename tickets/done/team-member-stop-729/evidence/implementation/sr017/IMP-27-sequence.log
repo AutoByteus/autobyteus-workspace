@@ -1,0 +1,90 @@
+IMP-27-sequence Mon Dec 21 08:57:48 UTC 2026 f798f77f23 + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts stores/__tests__/run-settings/existingRunConfigStore.spec.ts stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts services/runConfigEditing/__tests__/delegatedRunSaves.spec.ts utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.20-beta.5 test:nuxt <worktree>/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts stores/__tests__/run-settings/existingRunConfigStore.spec.ts stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts services/runConfigEditing/__tests__/delegatedRunSaves.spec.ts utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/run-settings/existingRunConfigStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/run-settings/existingRunConfigStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/run-settings/existingRunConfigStore.spec.ts (37 tests) 165ms
+stderr | stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts (16 tests) 34ms
+stderr | services/runConfigEditing/__tests__/delegatedRunSaves.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | services/runConfigEditing/__tests__/delegatedRunSaves.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/runConfigEditing/__tests__/delegatedRunSaves.spec.ts (5 tests) 7ms
+stderr | utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts (6 tests) 5ms
+stderr | components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts (2 tests | 1 failed) 28ms
+   × names only replaced settings, focuses Cancel, traps Tab in either direction and cancels on Escape 16ms
+     → expected ' Save' to be 'Save' // Object.is equality
+   ✓ uses the short title for one Team, then disables both actions while saving 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts > names only replaced settings, focuses Cancel, traps Tab in either direction and cancels on Escape
+AssertionError: expected ' Save' to be 'Save' // Object.is equality
+
+Expected: "Save"
+Received: " Save"
+
+ ❯ components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts:30:29
+     28|   expect(dialog.querySelector('li')!.textContent).toContain('old')
+     29|   expect(cancel!.textContent).toBe('Cancel')
+     30|   expect(save!.textContent).toBe('Save')
+       |                             ^
+     31|   expect(document.activeElement).toBe(cancel)
+     32|   press('Tab', true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 65 passed (66)
+   Start at  09:57:52
+   Duration  14.98s (transform 4.42s, setup 12.17s, collect 762ms, tests 240ms, environment 699ms, prepare 437ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

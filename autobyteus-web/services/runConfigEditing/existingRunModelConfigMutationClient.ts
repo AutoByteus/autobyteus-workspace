@@ -1,6 +1,6 @@
 import { getApolloClient } from '~/utils/apolloClient'
 import { UpdateStoppedAgentRunSelection } from '~/graphql/mutations/runHistoryMutations'
-import { UpdateStoppedTeamRunSelections } from '~/graphql/mutations/agentTeamRunMutations'
+import { UpdateTeamRunSelections } from '~/graphql/mutations/agentTeamRunMutations'
 import type { RunModelConfigEditability } from '~/stores/runHistoryTypes'
 import type { ExistingAgentRunSelection, ExistingRunModelConfigFieldError } from '~/types/agent/ExistingRunModelConfigDraft'
 import type { ExistingTeamModelConfigPatch } from './existingTeamModelConfigDraft'
@@ -44,13 +44,13 @@ export const updateStoppedAgentSelection = async (input: {
   return requiredResult(response, 'updateStoppedAgentRunSelection')
 }
 
-export const updateStoppedTeamSelections = async (input: {
+export const updateTeamSelections = async (input: {
   teamRunId: string
   selectionPatches: readonly ExistingTeamModelConfigPatch[]
 }): Promise<TeamModelConfigMutationResult> => {
   const response = await getApolloClient().mutate<Record<string, TeamModelConfigMutationResult>>({
-    mutation: UpdateStoppedTeamRunSelections,
+    mutation: UpdateTeamRunSelections,
     variables: { input },
   })
-  return requiredResult(response, 'updateStoppedTeamRunSelections')
+  return requiredResult(response, 'updateTeamRunSelections')
 }

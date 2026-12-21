@@ -1,0 +1,9 @@
+B0 Mon Dec 21 10:25:49 UTC 2026 4e2f800853 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-server-ts build
+> autobyteus-server-ts@0.1.1 build:full /Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit=0

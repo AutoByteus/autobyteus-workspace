@@ -39,7 +39,7 @@
   "TerminateAgentTeamRun": 2,
   "UpdateStoppedAgentOrgRunConfig": 1,
   "UpdateStoppedAgentRunSelection": 5,
-  "UpdateStoppedTeamRunSelections": 3
+  "UpdateTeamRunSelections": 3
  },
  "rest": {
   "GET /mobile": 19,

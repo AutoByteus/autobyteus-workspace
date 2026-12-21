@@ -1,3 +1,5 @@
+import { SETTINGS_LAUNCH_SOURCE } from "../../../../src/agent-collaboration/domain/launch-configuration-source.js";
+const settingsSave = { mayStop: "none", launchSource: SETTINGS_LAUNCH_SOURCE } as const;
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { StudioRunModelConfigService } from "../../../../src/run-history/services/studio-run-model-config-service.js";
@@ -48,6 +50,7 @@ const teamResume = Object.freeze({
   displayName: null,
   isActive: false,
   executionTree: teamTree,
+  liveSequenceId: null, baseChangeSequence: 0, lastMessageChangeSequence: null,
   modelConfigEditability: editable,
 });
 
@@ -56,16 +59,16 @@ const harness = () => {
   const getAgentRunResumeConfig = vi.fn(async () => agentResume);
   const getTeamRunResumeConfig = vi.fn(async () => teamResume);
   const updateStoppedSelection = vi.fn(async () => ({ subject: "agent-general", success: true }));
-  const updateStoppedSelections = vi.fn(async () => ({ subject: "team-general", success: true }));
+  const updateSelections = vi.fn(async () => ({ subject: "team-general", success: true }));
   const launchSaved = vi.fn();
-  const listOptionsMany = vi.fn(async (contexts) => contexts.map(context => ({ currentModelIdentifier: context.currentModelIdentifier, modelListReadable: true, currentModel: null, replacements: [], unavailableReason: null })));
+  const listOptionsMany = vi.fn(async (contexts) => contexts.map((context: { currentModelIdentifier: string }) => ({ currentModelIdentifier: context.currentModelIdentifier, modelListReadable: true, currentModel: null, replacements: [], unavailableReason: null })));
   return {
     listOptionsMany,
     hasLiveRunOwnership,
     getAgentRunResumeConfig,
     getTeamRunResumeConfig,
     updateStoppedSelection,
-    updateStoppedSelections,
+    updateSelections,
     launchSaved,
     service: new StudioRunModelConfigService({
       launchSaved,
@@ -74,7 +77,7 @@ const harness = () => {
       agentResumeConfigService: { getAgentRunResumeConfig },
       teamResumeConfigService: { getTeamRunResumeConfig },
       agentRunService: { updateStoppedSelection } as never,
-      teamRunService: { updateStoppedSelections } as never,
+      teamRunService: { updateSelections } as never,
     }),
   };
 };
@@ -130,7 +133,7 @@ describe("StudioRunModelConfigService", () => {
   it("rejects Application-owned Agent and Team updates with canonical state and zero General write", async () => {
     const agent = harness();
     agent.hasLiveRunOwnership.mockResolvedValue(true);
-    const agentInput = { agentRunId: "agent-run-1", llmModelIdentifier: "model-1", llmConfig: { reasoning_effort: "high" } };
+    const agentInput = { agentRunId: "agent-run-1", runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "model-1", llmConfig: { reasoning_effort: "high" } };
     await expect(agent.service.updateStoppedAgentRunSelection(agentInput)).resolves.toMatchObject({
       success: false,
       outcome: "RUN_ACTIVE",
@@ -143,22 +146,22 @@ describe("StudioRunModelConfigService", () => {
 
     const team = harness();
     team.hasLiveRunOwnership.mockResolvedValue(true);
-    const teamInput = {
+    const teamInput = { ...settingsSave,
       teamRunId: "team-run-1",
       selectionPatches: [{ scopeKind: "CONFIGURED_TEAM" as const, scopeAddress: "/", runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "model-1", llmConfig: null }],
     };
-    await expect(team.service.updateStoppedTeamRunSelections(teamInput)).resolves.toMatchObject({
+    await expect(team.service.updateTeamRunSelections(teamInput)).resolves.toMatchObject({
       success: false,
       outcome: "RUN_ACTIVE",
       isActive: true,
       canonical: teamTree,
     });
-    expect(team.updateStoppedSelections).not.toHaveBeenCalled();
+    expect(team.updateSelections).not.toHaveBeenCalled();
   });
 
   it("delegates exact updates to unchanged General facades only after release", async () => {
     const agent = harness();
-    const agentInput = { agentRunId: "agent-run-1", llmModelIdentifier: "model-1", llmConfig: null };
+    const agentInput = { agentRunId: "agent-run-1", runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "model-1", llmConfig: null };
     await expect(agent.service.updateStoppedAgentRunSelection(agentInput))
       .resolves.toEqual({ subject: "agent-general", success: true });
     expect(agent.updateStoppedSelection).toHaveBeenCalledWith(agentInput);
@@ -166,13 +169,13 @@ describe("StudioRunModelConfigService", () => {
     expect(agent.launchSaved).toHaveBeenCalledWith({ rootSubjectKind: "agent", rootRunId: "agent-run-1" });
 
     const team = harness();
-    const teamInput = {
+    const teamInput = { ...settingsSave,
       teamRunId: "team-run-1",
       selectionPatches: [{ scopeKind: "CONFIGURED_AGENT" as const, scopeAddress: "/coordinator", runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "model-1", llmConfig: null }],
     };
-    await expect(team.service.updateStoppedTeamRunSelections(teamInput))
+    await expect(team.service.updateTeamRunSelections(teamInput))
       .resolves.toEqual({ subject: "team-general", success: true });
-    expect(team.updateStoppedSelections).toHaveBeenCalledWith(teamInput);
+    expect(team.updateSelections).toHaveBeenCalledWith(teamInput);
     expect(team.launchSaved).toHaveBeenCalledWith({ rootSubjectKind: "agent_team", rootRunId: "team-run-1" });
   });
 
@@ -185,7 +188,7 @@ describe("StudioRunModelConfigService", () => {
     const agent = harness();
     agent.hasLiveRunOwnership.mockRejectedValue(new Error("binding database unavailable"));
     await expect(agent.service.updateStoppedAgentRunSelection({
-      agentRunId: "agent-run-1", llmModelIdentifier: "model-1",
+      agentRunId: "agent-run-1", runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "model-1",
       llmConfig: null,
     })).resolves.toMatchObject({
       success: false,
@@ -197,7 +200,7 @@ describe("StudioRunModelConfigService", () => {
 
     const team = harness();
     team.hasLiveRunOwnership.mockRejectedValue(new Error("binding database unavailable"));
-    await expect(team.service.updateStoppedTeamRunSelections({
+    await expect(team.service.updateTeamRunSelections({ ...settingsSave,
       teamRunId: "team-run-1",
       selectionPatches: [],
     })).resolves.toMatchObject({
@@ -205,6 +208,6 @@ describe("StudioRunModelConfigService", () => {
       outcome: "INTERNAL_ERROR",
       canonical: teamTree,
     });
-    expect(team.updateStoppedSelections).not.toHaveBeenCalled();
+    expect(team.updateSelections).not.toHaveBeenCalled();
   });
 });

@@ -133,7 +133,7 @@
     "test:e2e:workspace-views-chooser": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases WVC-001,WVC-002,WVC-003,WVC-004",
     "test:e2e:run-history-read-budget": "node tests/e2e/run-history/run-history-read-budget-probe.mjs",
     "test:e2e:tool-list-updates": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases TLU-001",
-    "test:e2e:agent-settings-focused": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases AFS-001,AFS-002,AFS-003",
+    "test:e2e:agent-settings-focused": "node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases AFS-001,AFS-002,AFS-003,AFS-729",
     "test:e2e:workspace-folder-picker": "node tests/e2e/workspaces/workspace-folder-picker-probe.mjs",
     "test:e2e:composer-context-file-removal": "node tests/e2e/context-files/composer-context-file-removal-probe.mjs",
     "test:e2e:delegated-team-default-collapse": "node tests/e2e/collaboration/delegated-team-default-collapse-probe.mjs",

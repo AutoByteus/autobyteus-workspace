@@ -33,6 +33,13 @@ export const RUNNING_AGENT_ENTRY_FIELDS: Readonly<Record<RunningAgentEntry["kind
 export const runningAgentStateOf = (status: RemoteAgentStatus): RunningAgentState =>
   status === "idle" ? "idle" : status === "error" ? "error" : "running";
 
+/** Activity of a delegated run or member. A background task is work even when its last turn failed. */
+export const delegatedRunStatusOf = (activity: Readonly<{ status: RemoteAgentStatus; backgroundTasksRunning: number }> | null):
+  RunningAgentState | "stopped" => {
+  if (!activity || activity.status === "offline") return "stopped";
+  return activity.backgroundTasksRunning > 0 ? "running" : runningAgentStateOf(activity.status);
+};
+
 type Common = Readonly<{
   name: string; address?: string | null; workspace?: string | null; state: RunningAgentState; startedAt?: string | null; project?: string | null;
 }>;

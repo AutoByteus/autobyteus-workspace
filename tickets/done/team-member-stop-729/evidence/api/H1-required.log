@@ -1,0 +1,7 @@
+H1 Mon Dec 21 10:25:02 UTC 2026 4e2f800853 macOS; awk missing-count assertion on H-tools.log
+MISSING get_agent_status
+MISSING get_agent_runtime_model
+MISSING update_agent_runtime_model
+MISSING list_available_agent_runtimes
+missing 4
+exit=1

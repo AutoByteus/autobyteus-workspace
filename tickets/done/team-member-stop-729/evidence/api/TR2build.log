@@ -1,0 +1,5 @@
+TR2build Mon Dec 21 12:48:43 UTC 2026 9bbbd0988b + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web build:mobile-web
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-web/dist-mobile/public
+exit=0

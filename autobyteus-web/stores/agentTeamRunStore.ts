@@ -1,7 +1,7 @@
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { defineStore } from 'pinia';
 import { getApolloClient } from '~/utils/apolloClient';
-import { CreateAgentTeamRun, TerminateAgentTeamRun } from '~/graphql/mutations/agentTeamRunMutations';
+import { CreateAgentTeamRun, TerminateAgentTeamRun, StopTeamRunMember } from '~/graphql/mutations/agentTeamRunMutations';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useContextFileUploadStore } from '~/stores/contextFileUploadStore';
@@ -196,7 +196,14 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
     },
     /** Closes every Team stream this page holds: the phone's session ended (autobyteus-435 REQ-010). */
     disconnectAllTeamStreams(): void { for (const rootTeamRunId of [...teamStreamingServices.keys()]) this.disconnectTeamStream(rootTeamRunId); },
-    async terminateTeamRun(rootTeamRunId: string): Promise<boolean> {
+    async stopTeamRunMember(teamRunId: string, memberRunId: string): Promise<void> {
+      const { data, errors } = await getApolloClient().mutate<import('~/generated/graphql').StopTeamRunMemberMutation>({
+        mutation: StopTeamRunMember, variables: { teamRunId, memberRunId },
+      });
+      if (errors?.length) throw new Error(errors.map(entry => entry.message).join(', '));
+      if (!data?.stopTeamRunMember.success) throw new Error(data?.stopTeamRunMember.message || 'Member stop failed.');
+    },
+    async terminateTeamRun(rootTeamRunId: string, reportFailure?: (reason: string) => void): Promise<boolean> {
       const team = useAgentTeamContextsStore().getTeamContextById(rootTeamRunId);
       if (!rootTeamRunId.trim() || this.stopPendingTeamIds[rootTeamRunId] || (team && !team.view.isRootTeamActive())) return false;
       const view = team?.view;
@@ -239,7 +246,11 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
         history.markTeamAsInactive(rootTeamRunId);
         void history.refreshTreeQuietly();
         return true;
-      } catch (error) { console.error(`Error terminating Team '${rootTeamRunId}':`, error); return false; }
+      } catch (error) {
+        console.error(`Error terminating Team '${rootTeamRunId}':`, error);
+        reportFailure?.(error instanceof Error ? error.message : String(error));
+        return false;
+      }
       finally { const next = { ...this.stopPendingTeamIds }; delete next[rootTeamRunId]; this.stopPendingTeamIds = next; }
     },
     async terminateActiveTeam() {

@@ -271,13 +271,14 @@ export class AgentRunManager {
     return this.activationRegistry.ownsPublishedOrRetired(expectedRun);
   }
 
-  async terminateAgentRun(runId: string): Promise<boolean> {
+  async terminateAgentRun(runId: string, onFenced?: () => void): Promise<boolean> {
     const normalizedRunId = normalizeRequiredRunId(runId);
     try {
       const activeRun = this.getActiveRun(normalizedRunId);
       if (!activeRun) return false;
       // Stop now: interrupt the active turn and cancel unstarted queued input before preparing.
       if (!(await activeRun.fenceInputAndInterruptForRootShutdown()).accepted) return false;
+      onFenced?.();
       const prepared = await this.prepareAgentRunTermination(activeRun);
       return (await prepared.commit().finish()).accepted;
     } catch (error) {

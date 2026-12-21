@@ -1,0 +1,7 @@
+G14 Mon Dec 21 12:15:45 UTC 2026 9ec0bf6969 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web exec vitest run tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts --maxWorkers=1
+ ✓ tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts (5 tests) 23ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  12.21s (transform 6.24s, setup 11.42s, collect 20ms, tests 23ms, environment 306ms, prepare 208ms)
+exit=0

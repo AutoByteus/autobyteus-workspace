@@ -233,11 +233,18 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   }
 
 
-  /** User Stop (DS-002): interrupt, then release the exact runtime with input left open (restorable). */
+  /**
+   * User Stop (DS-002): interrupt, then release the exact runtime with input left open (restorable). A member that had a
+   * runtime then reads `offline` and says so on its stream (autobyteus-729 V-1: the release itself publishes nothing).
+   */
   async releaseRuntimeForUserStop(): Promise<AgentOperationResult> {
+    const hadRuntime = Boolean(this.agentRun || this.activationOperation);
     if (this.agentRun?.isActive()) await this.agentRun.interrupt().catch(() => undefined);
-    return this.releaseRuntime(false);
+    const result = await this.releaseRuntime(false);
+    if (result.accepted && hadRuntime) this.publishStatus();
+    return result;
   }
+  private publishStatus(): void { this.options.callbacks.publishAgentEvent(this.identity, { kind: "status_overlay", snapshot: this.getStatusSnapshot() }); }
 
   replaceSelection(selection: ConfiguredAgentSelection): void {
     if (!this.isStopped()) {
@@ -250,14 +257,15 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     this.platformAgentRunId = platformAgentRunId?.trim() || null;
   }
 
-  async fenceForRootShutdown(): Promise<AgentOperationResult> {
+  async fenceForRootShutdown(onFenced?: (address: string) => void): Promise<AgentOperationResult> {
     // Fence before the stale check so root shutdown can never re-activate a dead member.
     this.cancelActivation();
     if (this.readinessAttempt) await this.readinessAttempt.catch(() => null);
     const run = this.agentRun;
-    return run && !this.isStale(run)
-      ? run.fenceInputAndInterruptForRootShutdown()
-      : { accepted: true };
+    if (!run || this.isStale(run)) return { accepted: true };
+    const result = await run.fenceInputAndInterruptForRootShutdown();
+    if (result.accepted) onFenced?.(this.identity.memberAddress);
+    return result;
   }
 
   cancelActivation(): void {
@@ -299,7 +307,8 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     if (!run) return this.activationOperation ? null : completedLocalTermination(() => this.dispose());
     const prepared = await this.manager.tryPrepareAgentRunTerminationIfQuiescent(run);
     if (!prepared) return null;
-    return this.wrapTermination(prepared);
+    // autobyteus-729 DS-002: a member stopped while quiet (a live Save, a switch, a member leaving) reads `offline` and says so.
+    return this.wrapTermination(prepared, true);
   }
 
   async terminate(): Promise<AgentOperationResult> {
@@ -497,8 +506,9 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     }
   }
 
-  private wrapTermination(prepared: Parameters<typeof wrapPreparedLocalTermination>[0]): PreparedLocalExecutionTermination {
-    return wrapPreparedLocalTermination(prepared, { agentRunId: this.identity.agentRunId, onFinished: () => { this.agentRun = null; this.dispose(); } });
+  private wrapTermination(prepared: Parameters<typeof wrapPreparedLocalTermination>[0], announce = false): PreparedLocalExecutionTermination {
+    return wrapPreparedLocalTermination(prepared, { agentRunId: this.identity.agentRunId,
+      onFinished: () => { this.agentRun = null; this.dispose(); if (announce) this.publishStatus(); } });
   }
   private get displayName(): string { return this.identity.memberAddress.split("/").at(-1) ?? this.identity.agentRunId; }
   private cleanupError(runId: string, cause: Error): CollaborationAgentActivationError {

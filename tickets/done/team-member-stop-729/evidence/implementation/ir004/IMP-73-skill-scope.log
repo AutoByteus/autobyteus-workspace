@@ -1,0 +1,37 @@
+IMP-73-skill-scope | REQ-019,021 / CR-014,015 | autobyteus-agents
+Mon Dec 21 10:48:00 UTC 2026
+Darwin 25.5.0 arm64
+Python 3.9.6
+codex/autobyteus-729-manager-tools
+d1c91f2e87a7bc680feb03ce37aac099dab17ef4
+A=agents/project-task-manager
+S="$A/skills/project-task-management/SKILL.md"
+test -z "$(git status --porcelain)"
+test "$(git rev-parse main)" = "$(git rev-parse baa75f0)"
+test "$(git rev-parse HEAD^)" = "$(git rev-parse ba35b54)"
+test "$(git diff --name-only ba35b54 HEAD)" = "$S"
+git diff --check baa75f0 HEAD
+git diff --numstat ba35b54 HEAD
+git diff --exit-code ba35b54 HEAD -- "$A/agent-config.json"
+python3 agents/agent-package-creator/skills/agent-package-creation/scripts/check-links.py "$A"
+python3 - "$S" <<'PY'
+import pathlib, subprocess, sys
+skill = pathlib.Path(sys.argv[1])
+now = skill.read_text()
+before = subprocess.check_output(['git', 'show', 'ba35b54:' + str(skill)]).decode()
+def preserved(markdown):
+    top, rest = markdown.split("### A copy's runtime and model")
+    part = rest[rest.index('- **Change a runtime, model or effort'):]
+    return top, [x for x in part.splitlines() if 'Move a Task to another worker' not in x]
+assert preserved(now) == preserved(before)
+assert all(row.count('|') == 3 for row in now.splitlines() if row.startswith('|'))
+assert "say why and do not resume" not in now
+print("Config unchanged; change/interrupt rules, steps 3-7 and scenario rows except transfer preserved")
+print(sum(bool(line.strip()) for line in now.splitlines()), "nonempty lines")
+PY
+--- result ---
+6	3	agents/project-task-manager/skills/project-task-management/SKILL.md
+0 broken link(s), 0 unnamed link(s)
+Config unchanged; change/interrupt rules, steps 3-7 and scenario rows except transfer preserved
+105 nonempty lines
+exit=0

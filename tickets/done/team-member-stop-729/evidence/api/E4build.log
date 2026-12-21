@@ -1,0 +1,5 @@
+E4build Mon Dec 21 12:18:38 UTC 2026 cf293d42f + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web build:mobile-web
+The /mobile build holds no demo code.
+Mobile web assets written to /private/tmp/api729.xc5yHvcj/fresh729/autobyteus-web/dist-mobile/public
+exit=0

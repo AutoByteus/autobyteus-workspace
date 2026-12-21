@@ -1,0 +1,9 @@
+G18 Mon Dec 21 12:30:06 UTC 2026 b36b758b47 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm test:conversation-order --maxWorkers=2
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 417ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 9827ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 183012ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  196.11s (transform 9.37s, setup 21.40s, collect 12.48s, tests 193.26s, environment 751ms, prepare 408ms)
+exit=0

@@ -19,7 +19,7 @@ import { teamLeafAgentStatusSnapshots } from "./team-leaf-agent-statuses.js";
 import { memberMemoryDirOf } from "./team-member-memory-dirs.js";
 import { createTeamRootExecutionIdentity, type CollaborationMemberExecutionIdentity, type RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { TeamMemberExecutionCommand } from "./team-member-execution-command.js";
-import { TeamRunEventSourceType, type TeamRunEvent } from "./team-run-event.js";
+import type { TeamRunEvent } from "./team-run-event.js";
 import type { TeamRunExecutionTreeSnapshot } from "./team-run-execution-tree.js";
 import type { TeamRunEnding } from "./team-run-lifecycle.js";
 import type { TeamRun } from "./team-run.js";
@@ -40,7 +40,6 @@ import {
 } from "../../agent-collaboration/execution/task/task-delegation-command.js";
 import type { IdleShutdownFireOutcome, TaskExecutionIdleTimers } from "../../agent-collaboration/execution/task/task-execution-idle-shutdown-schedule.js";
 import { OTHER_RUN_LOG, OWN_RUN_LOG } from "../../run-history/store/message-log-owners.js";
-import { peerRunLinksOf } from "../../agent-collaboration/execution/remote/peer-run-link.js";
 import { RemoteRunLinks, type RemoteInboundMessage, type RemoteInboundWorkPacket } from "../../agent-collaboration/execution/remote/remote-run-links.js";
 import type { PeerRunMessageInput } from "../../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { teamRunRemoteLinks } from "./team-run-remote-links.js";
@@ -53,6 +52,7 @@ import type { CollaborationAgentPlatformBindingChange } from "../../agent-collab
 import { TeamAgentPlatformBindingCommitter } from "../services/team-agent-platform-binding-committer.js";
 import { TeamMemberRuntimeSwitchCommitter } from "../services/team-member-runtime-switch-committer.js";
 import { TeamMemberRuntimeSwitch } from "../services/team-member-runtime-switch.js";
+import { TeamLaunchSave } from "../services/team-launch-save.js";
 import type { RunModelSelectionValidator } from "../../llm-management/services/run-model-selection-service.js";
 import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest } from "../../agent-collaboration/execution/domain/agent-runtime-switch-request.js";
 import type { FrozenTeamRunTerminationScope } from "./frozen-team-run-termination-scope.js";
@@ -95,6 +95,7 @@ export class RootTeamRun {
   private readonly communication: RootCommunicationEngine;
   private readonly platformBindings: TeamAgentPlatformBindingCommitter;
   private readonly memberSwitch: TeamMemberRuntimeSwitch;
+  private readonly launchSave: TeamLaunchSave;
   private readonly membershipChanges: TeamMembershipCommitter;
   private readonly members: TeamRunMemberAuthority;
   private readonly materializationGate: RootTeamRunMaterializationGate;
@@ -126,7 +127,6 @@ export class RootTeamRun {
     changeNotices: Pick<TeamChangeNoticeSource, "recordChange">;
     /** The host's channel to peer nodes (autobyteus-500 FU-011). */
     remoteChannel: RemoteRunChannelAccess;
-    /** The host's file transfer between nodes (autobyteus-587). */
     /** The node's received files, placed into a member's folder (autobyteus-587). */
     receivedFiles: ReceivedFilesPlacement;
     /** autobyteus-646: a member's automatic runtime switch is validated like a save of that member. */
@@ -192,9 +192,10 @@ export class RootTeamRun {
     const treeCommits = { persistence: options.persistence, getTree: () => this.tree, assertAdmitting: () => this.assertAdmitting(),
       replaceTree: (tree: TeamRunExecutionTreeSnapshot) => this.replaceTree(tree), enterLifecycleFailStop: () => this.enterLifecycleFailStop() };
     this.platformBindings = new TeamAgentPlatformBindingCommitter(treeCommits);
+    const memberControl = async (agentRunId: string) => (await this.requireContainingTeamRun(agentRunId)).directAgentControl(agentRunId);
+    this.launchSave = new TeamLaunchSave({ ...treeCommits, validator: options.modelSelectionValidator, memberControl, statuses: () => this.getLeafAgentStatusSnapshots() });
     this.memberSwitch = new TeamMemberRuntimeSwitch({ getTree: () => this.tree, validator: options.modelSelectionValidator,
-      committer: new TeamMemberRuntimeSwitchCommitter(treeCommits),
-      memberControl: async (agentRunId) => (await this.requireContainingTeamRun(agentRunId)).directAgentControl(agentRunId),
+      committer: new TeamMemberRuntimeSwitchCommitter(treeCommits), memberControl,
       post: (agentRunId, message, postOptions) => this.executeAgentCommand(agentRunId, { kind: "post_message", message, ...(postOptions ? { postOptions } : {}) }) });
     this.membershipChanges = new TeamMembershipCommitter({ rootIdentity: this.rootIdentity, persistence: options.persistence, getTree: () => this.tree,
       assertAdmitting: () => this.assertAdmitting(), isAdmitting: () => this.isAdmitting(), replaceTree: (tree) => this.replaceTree(tree),
@@ -213,9 +214,7 @@ export class RootTeamRun {
   get rootIdentity(): RootExecutionIdentity { return createTeamRootExecutionIdentity(this.teamRunId); }
   isActive(): boolean { return this.lifecycle === "active" && this.options.rootRun.isActive(); }
   /** Running work only: delegated children count only while initializing or running. */
-  hasOpenExecutionWork(): boolean {
-    return this.options.rootRun.hasOpenExecutionWork();
-  }
+  hasOpenExecutionWork(): boolean { return this.options.rootRun.hasOpenExecutionWork(); }
   /** The Team's live sequence and change sequence, as its next stream snapshot would report them (autobyteus-358). */
   getLivePosition(): RootLivePosition { return this.options.publisher.getLivePosition(); }
   getExecutionCheckpoint(): TeamRunExecutionCheckpoint {
@@ -349,10 +348,7 @@ export class RootTeamRun {
     return this.delivery.acceptRemoteWorkPacket(input, this.getCoordinatorAgentRunId(), (message, agentRunId, postOptions) => this.executeAgentCommand(agentRunId, { kind: "post_message", message, postOptions }));
   }
 
-  async executeAgentCommand(
-    agentRunId: string,
-    command: TeamMemberExecutionCommand,
-  ): Promise<AgentOperationResult> {
+  async executeAgentCommand(agentRunId: string, command: TeamMemberExecutionCommand): Promise<AgentOperationResult> {
     return this.materializationGate.run(async () => {
       // A member that left takes no new message, only its own approvals and interrupt while it finishes its turn.
       const execution = command.kind === "post_message" ? this.index.getAgent(agentRunId) : this.index.getAgentForOwnCommand(agentRunId);
@@ -360,8 +356,10 @@ export class RootTeamRun {
         return { accepted: false, code: "RUN_NOT_FOUND", message: `AgentRun '${agentRunId}' is not in root '${this.teamRunId}'.` };
       }
       // DS-15: a delegated team run whose Task is closed takes no input (a message or an approval), as base fenced a delegated run.
-      const refusal = command.kind === "interrupt" ? null : this.options.closedTasks.refusal(createTeamRootExecutionIdentity(this.teamRunId), Boolean(this.tree.delegatedFrom));
+      const refusal = command.kind === "interrupt" || command.kind === "stop" ? null : this.options.closedTasks.refusal(createTeamRootExecutionIdentity(this.teamRunId), Boolean(this.tree.delegatedFrom));
       if (refusal) return refusal;
+      // autobyteus-729: a member stop where nothing of that member runs is accepted as it is (explicit, not a refusal).
+      if (command.kind === "stop" && !this.members.isLiveAgent(agentRunId)) return { accepted: true };
       if (command.kind !== "post_message" && !this.members.isLiveAgent(agentRunId)) {
         return { accepted: false, code: RUN_NOT_ACTIVE, message: `AgentRun '${agentRunId}' is shut down in root '${this.teamRunId}'.` };
       }
@@ -382,6 +380,10 @@ export class RootTeamRun {
     });
   }
 
+  /** autobyteus-729 DS-003: the Save of this live run's model settings, in its gate (`TeamLaunchSave` holds the members' fences). */
+  saveLaunches(...input: Parameters<TeamLaunchSave["run"]>): ReturnType<TeamLaunchSave["run"]> {
+    return this.materializationGate.run(async () => { this.assertAdmitting(); return this.launchSave.run(...input); });
+  }
   /** autobyteus-646 R-1: one member switches runtime in this run's gate; the other members keep running. */
   switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome> {
     return this.materializationGate.run(async () => { this.assertAdmitting(); return this.memberSwitch.run(agentRunId, request); });
@@ -447,14 +449,14 @@ export class RootTeamRun {
       quiet.cancel(); if (!this.termination && this.lifecycle === "terminating") this.lifecycle = "active"; } };
   }
 
-  terminate(quiet: PreparedLocalExecutionTermination | null = null): Promise<AgentOperationResult> {
+  terminate(quiet: PreparedLocalExecutionTermination | null = null, onFenced?: (address: string) => void): Promise<AgentOperationResult> {
     if (this.lifecycle === "terminated") return Promise.resolve({ accepted: true });
     if (this.termination) { quiet?.cancel(); return this.termination; }
     this.delegatedIdle?.dispose();
     this.lifecycle = "terminating";
     this.communication.closeAdmission();
     void this.materializationGate.closeAndDrain();
-    const termination = this.runTermination(quiet);
+    const termination = this.runTermination(quiet, onFenced);
     this.termination = termination;
     void termination.then((result) => {
       if (result.accepted) this.workerStatus?.stopped();
@@ -465,12 +467,12 @@ export class RootTeamRun {
     return termination;
   }
 
-  private async runTermination(quiet: PreparedLocalExecutionTermination | null): Promise<AgentOperationResult> {
+  private async runTermination(quiet: PreparedLocalExecutionTermination | null, onFenced?: (address: string) => void): Promise<AgentOperationResult> {
     await this.materializationGate.closeAndDrain();
     // A quiet shutdown (DS-004) fences nothing: every member and child already prepared its quiescent termination.
     const committed = quiet?.commit() ?? null;
     if (!committed) this.frozenTerminationScope ??= this.options.rootRun.freezeForRootTermination();
-    const fenced = committed ? { accepted: true } : await this.frozenTerminationScope!.fenceAgentRunsForRootShutdown();
+    const fenced = committed ? { accepted: true } : await this.frozenTerminationScope!.fenceAgentRunsForRootShutdown(onFenced);
     if (!fenced.accepted) return fenced;
     await this.options.persistence.drain();
     const result = committed ? await committed.finish() : await this.frozenTerminationScope!.finish();
@@ -493,13 +495,8 @@ export class RootTeamRun {
     }
   }
 
-  private isAdmitting(): boolean {
-    return this.lifecycle === "active" && this.options.rootRun.isActive();
-  }
-
-  private assertAdmitting(): void {
-    if (!this.isAdmitting()) throw new Error(`RootTeamRun '${this.teamRunId}' is not accepting operations.`);
-  }
+  private isAdmitting(): boolean { return this.lifecycle === "active" && this.options.rootRun.isActive(); }
+  private assertAdmitting(): void { if (!this.isAdmitting()) throw new Error(`RootTeamRun '${this.teamRunId}' is not accepting operations.`); }
 
   /** Where a current member keeps its memory, and so its failed turns (autobyteus-83). */
   memberMemoryDirOf(agentRunId: string): string | null { return memberMemoryDirOf(this.index, this.options.memoryLocator, agentRunId); }

@@ -99,12 +99,13 @@ const harness = (input: {
   const metadataService = {
     readMetadataState: vi.fn(async () => states.length > 1 ? states.shift() : states[0]),
   };
-  const agentRunManager = testActivationManager({
-    getActiveRun: vi.fn(() => null),
+  const preparations = {
+    getActiveRun: vi.fn((): unknown => null),
     newPreparation: vi.fn(async () => input.preparedCandidate),
     platformPreparation: vi.fn(async () => input.restoredCandidate),
     restorePreparation: vi.fn(async () => input.restoredCandidate),
-  });
+  };
+  const agentRunManager = { ...testActivationManager(preparations), ...preparations };
   const historyCatalogService = {
     recordRunStarted: input.recordRunStarted ?? vi.fn(async (input: StartedInput) => startedMetadata(input)),
     recordRunSummary: vi.fn(async () => undefined),
@@ -124,11 +125,12 @@ const harness = (input: {
     workspaceManager: workspaceManager as never,
     switching: input.switching ?? null,
     modelSelectionValidator: {
-      validate: input.validateModelConfig ?? vi.fn(async ({ selection }) => ({
+      validateMany: vi.fn(),
+      validate: input.validateModelConfig ?? vi.fn(async ({ selection }: { selection: unknown }) => ({
         kind: "valid" as const,
-        selection,
+        selection, continuation: "same_session",
       })),
-    },
+    } as never,
   });
   return { service, metadataService, agentRunManager, historyCatalogService, workspaceManager };
 };
@@ -703,7 +705,7 @@ describe("StandaloneAgentRunLifecycleService", () => {
     const mentions = [{ kind: "agent_team" as const, definitionId: "product-team" }];
     const port = (outcome: "posted" | "rejected" | "failed"): StandaloneRunCommandPort => ({
       inputRefusal: async () => null,
-      postUserMessage: vi.fn(async (input) => {
+      postUserMessage: vi.fn<StandaloneRunCommandPort["postUserMessage"]>(async (input) => {
         expect(input.mentions).toEqual(mentions);
         input.onActiveRunReady?.(activeRun as never);
         if (outcome === "rejected") return { kind: "admission_rejected", run: activeRun as never,
@@ -864,7 +866,7 @@ describe("StandaloneAgentRunLifecycleService previous runtime release", () => {
       metadataService: { readMetadataState: vi.fn(async () => ({ kind: "present", metadata: started })) } as never,
       historyCatalogService: { recordRunStarted: vi.fn(async (target: AgentRunMetadata) => target) } as never,
       workspaceManager: { ensureWorkspaceByRootPath: vi.fn(async () => ({ workspaceId: "workspace-1" })) } as never,
-      modelSelectionValidator: { validate: vi.fn() },
+      modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn() },
     });
     const beginActivation = vi.spyOn(manager, "beginActivation");
     const previous = (await service.activateRunAgent(RUN_ID, HELPER)).run;
@@ -997,7 +999,7 @@ describe("StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-31
       record: vi.fn((_dir: string, ticket: { runtimeSwitch: { key: string } }) => { order.push(`record:${ticket.runtimeSwitch.key}`); }),
       discard: vi.fn((_dir: string, _ticket: unknown) => { order.push("discard"); }),
     };
-    return { memory, switching: { memory } as RuntimeSwitching };
+    return { memory, switching: { memory } as unknown as RuntimeSwitching };
   };
   const codexCandidate = (order: string[] = [], extra: Parameters<typeof candidate>[0] = {}) =>
     candidate({ runtimeKind: RuntimeKind.CODEX_APP_SERVER, platformAgentRunId: THREAD_ID, order, ...extra });
@@ -1100,7 +1102,7 @@ describe("StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-31
     const current = harness({ metadataStates: [{ kind: "present", metadata: switchedMetadata() }], switching });
     current.agentRunManager.beginActivation.mockReturnValueOnce({
       prepare: () => Promise.reject(new AggregateError([new Error("start failed"), new Error("cleanup failed")], "AgentRun preparation and cleanup failed.")),
-      inspect: () => "quarantined",
+      inspect: () => "closing",
       cancel: () => undefined,
       releasePrivate: async () => ({ kind: "quarantined", error: new Error("cleanup failed") }),
     });
@@ -1145,5 +1147,72 @@ describe("StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-31
     const current = harness({ metadataStates: [{ kind: "present", metadata: switchedMetadata() }] });
     await expect(current.service.activateRunAgent(RUN_ID, HOST)).rejects.toThrow("cannot make");
     expect(current.agentRunManager.newPreparation).not.toHaveBeenCalled();
+  });
+});
+
+describe("a delegated agent's Save inside its activation lane", () => {
+  const change = (mayStop: "idle" | "all", model = "sonnet") => ({
+    agentRunId: RUN_ID, mayStop, launchSource: { origin: "delegator", chooser: "lead", fallbacks: [] } as const,
+    runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: model, llmConfig: null,
+  });
+  const fixture = (busy: boolean, failWrite = false) => {
+    const before = metadata({ startedAt: "2026-08-17T20:05:00.000Z", platformAgentRunId: CLAUDE_SESSION_ID });
+    const updated = { ...before, llmModelIdentifier: "sonnet" };
+    const commit = vi.fn(async () => failWrite ? { kind: "not_committed" } : { kind: "committed", metadata: updated });
+    const h = harness({ metadataStates: [before, before, updated].map(metadata => ({ kind: "present", metadata })),
+      restoredCandidate: candidate(), commitRunRuntimeSwitch: commit });
+    const recorded = vi.fn(async () => {});
+    const stop = vi.fn(async (_id?: string, fenced?: () => void) => {
+      fenced?.();
+      h.agentRunManager.getActiveRun.mockReturnValue(null);
+      return true;
+    });
+    const prepare = vi.fn(async () => busy ? null : { commit: () => ({ finish: async () => ({ accepted: await stop() }) }) });
+    Object.assign(h.historyCatalogService, { recordRunTerminated: recorded });
+    Object.assign(h.agentRunManager, { terminateAgentRun: stop, tryPrepareAgentRunTerminationIfQuiescent: prepare });
+    h.agentRunManager.getActiveRun.mockReturnValue({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
+      getStatusSnapshot: () => ({ status: busy ? "processing" : "idle", background_tasks_running: 0 }) } as never);
+    return { ...h, recorded, stop, prepare, commit };
+  };
+
+  it("does not interrupt for an unchanged choice, or without permission", async () => {
+    const h = fixture(true);
+    expect(await h.service.updateSelection(change("all", "haiku"))).toMatchObject({ outcome: "UNCHANGED", interrupted: false });
+    expect(await h.service.updateSelection(change("idle"))).toMatchObject({ outcome: "RUN_ACTIVE", interrupted: false });
+    expect(h.stop).not.toHaveBeenCalled();
+    expect(h.commit).not.toHaveBeenCalled();
+  });
+
+  it.each(["idle", "all"] as const)("stops (%s) and orders a waiting restore after the one commit", async mode => {
+    const h = fixture(mode === "all");
+    let waiting!: ReturnType<typeof h.service.activateRunAgent>;
+    h.recorded.mockImplementationOnce(async () => {
+      waiting = h.service.activateRunAgent(RUN_ID, HOST);
+      await Promise.resolve();
+      expect(h.agentRunManager.platformPreparation).not.toHaveBeenCalled();
+    });
+    expect(await h.service.updateSelection(change(mode))).toMatchObject({ outcome: "UPDATED", interrupted: mode === "all" });
+    expect(h.commit).toHaveBeenCalledWith(expect.objectContaining({ launchSource: change(mode).launchSource }));
+    expect(h.stop).toHaveBeenCalledOnce();
+    expect(await waiting).toMatchObject({ metadata: { llmModelIdentifier: "sonnet" } });
+    expect(h.commit).toHaveBeenCalledOnce();
+  });
+
+  it("reports the interruption after a failed write and skips the write after a failed stop", async () => {
+    const h = fixture(true, true);
+    expect(await h.service.updateSelection(change("all"))).toMatchObject({ outcome: "PERSISTENCE_FAILED", interrupted: true });
+    expect(h.recorded).toHaveBeenCalledOnce();
+  });
+
+  it.each(["fence", "finish", "throw", "record"])("keeps the interruption if a later step failed (%s)", async stage => {
+    const h = fixture(true);
+    if (stage === "record") h.recorded.mockRejectedValueOnce(new Error("record failed"));
+    else h.stop.mockImplementationOnce(async (_id, fenced) => {
+      if (stage !== "fence") fenced?.();
+      if (stage === "throw") throw new Error("release failed");
+      return false;
+    });
+    expect(await h.service.updateSelection(change("all"))).toMatchObject({ outcome: "STOP_FAILED", interrupted: stage !== "fence" });
+    expect(h.commit).not.toHaveBeenCalled();
   });
 });

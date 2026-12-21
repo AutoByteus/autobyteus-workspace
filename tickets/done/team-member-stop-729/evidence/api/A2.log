@@ -1,0 +1,15 @@
+A2 Mon Dec 21 11:49:29 UTC 2026 inspect reusable evidence (not rerun)
+[stop-generation] SGD-01 Pass
+[stop-generation] SGD-03 Pass
+[stop-generation] SGD-05 Pass
+[stop-generation] SGD-07 Pass
+[stop-generation] SGD-02 Pass
+[stop-generation] SGD-04 Pass
+[stop-generation] SGD-06 Pass
+[stop-generation] SGD-08 Pass
+[stop-generation] SGD-09 Pass
+2026-12-15T13:52:25.062Z
+ning","b":"offline","c":"running"}},{"at":2765,"run":"running","members":{"a":"running","b":"offline","c":"running"}},{"at":3016,"run":"running","members":{"a":"running","b":"offline","c":"running"}}],"stored":{"isActive":true,"terminated":false}},"allStopped":{"run":"idle","members":{"a":"offline","b":"offline","c":"offline"},"dot":"idle","stored":{"isActive":true,"terminated":false}},"terminated":{"answer":true,"run":"offline","dot":"offline","states":["initializing","initializing","running","idle","initializing","initializing","running","idle","offline"]},"seconds":22}
+ ✓ tests/unit/agent-collaboration/execution/run-status-service.test.ts (27 tests) 46ms
+      Tests  118 passed (118)
+ ✓ stores/__tests__/teams/agentTeamRunStore.spec.ts (33 tests) 136ms

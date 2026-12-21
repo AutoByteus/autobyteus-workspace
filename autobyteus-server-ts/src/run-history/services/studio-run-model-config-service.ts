@@ -4,11 +4,11 @@ import type { RunModelOptions } from "../../llm-management/domain/run-model-sele
 import type { AgentLaunchConfiguration } from "../../agent-team-execution/domain/team-run-config.js";
 import type { LiveApplicationRunOwnershipReader } from "../../runtime-management/domain/application-owned-run.js";
 import type { AgentRunService } from "../../agent-execution/services/agent-run-service.js";
-import type { TeamRunExecutionTreeSnapshot } from "../../agent-team-execution/domain/team-run-execution-tree.js";
-import type { TeamRunSelectionPatch } from "../../agent-team-execution/services/team-run-selection-mutator.js";
+import type { TeamLaunchSaveRequest } from "../../agent-team-execution/services/team-launch-save-plan.js";
 import type { TeamRunService } from "../../agent-team-execution/services/team-run-service.js";
+import { NO_TEAM_STOPS, type TeamModelConfigUpdateResult } from "../../agent-team-execution/services/team-model-config-update-result.js";
 import type { RunModelConfigUpdateResult } from "../domain/run-model-config.js";
-import type { StoppedRunSelectionInput } from "../../agent-execution/services/standalone-stopped-run-selection-updater.js";
+import type { StoppedRunSelectionInput, AgentSelectionChange, AgentSelectionChangeResult } from "../../agent-execution/services/standalone-stopped-run-selection-updater.js";
 import { stoppedRunHandOver } from "../../agent-execution/services/standalone-agent-run-eligibility.js";
 import type { AgentRunMetadata } from "../store/agent-run-metadata-types.js";
 import type {
@@ -34,8 +34,8 @@ export class StudioRunModelConfigService {
     applicationRunOwnership: LiveApplicationRunOwnershipReader;
     agentResumeConfigService: Pick<AgentRunResumeConfigService, "getAgentRunResumeConfig">;
     teamResumeConfigService: Pick<TeamRunHistoryService, "getTeamRunResumeConfig">;
-    agentRunService: Pick<AgentRunService, "updateStoppedSelection">;
-    teamRunService: Pick<TeamRunService, "updateStoppedSelections">;
+    agentRunService: Pick<AgentRunService, "updateStoppedSelection" | "updateSelection">;
+    teamRunService: Pick<TeamRunService, "updateSelections">;
     /** A saved launch (SR-086 G-B1): the trees that hold the run's row show it at once (`ChildRowsFeed.rowChanged`). */
     launchSaved(run: RootExecutionIdentity): void;
   }>) {}
@@ -93,7 +93,7 @@ export class StudioRunModelConfigService {
     return scopes.map(({ scopeKind, scopeAddress }, index) => ({ scopeKind, scopeAddress, ...options[index]! }));
   }
 
-  async updateStoppedAgentRunSelection(input: StoppedRunSelectionInput): Promise<RunModelConfigUpdateResult<AgentRunMetadata | null>> {
+  private async agentRefusal(input: StoppedRunSelectionInput): Promise<RunModelConfigUpdateResult<AgentRunMetadata | null> | null> {
     let canonical: AgentRunResumeConfig | null = null;
     try {
       canonical = await this.dependencies.agentResumeConfigService
@@ -125,15 +125,27 @@ export class StudioRunModelConfigService {
         fieldErrors: Object.freeze([]),
       });
     }
+    return null;
+  }
+
+  async updateAgentRunSelection(input: AgentSelectionChange): Promise<AgentSelectionChangeResult> {
+    const refusal = await this.agentRefusal(input);
+    if (refusal) return { ...refusal, interrupted: false };
+    const result = await this.dependencies.agentRunService.updateSelection(input);
+    if (result.success) this.dependencies.launchSaved(createAgentRootExecutionIdentity(input.agentRunId));
+    return result;
+  }
+
+  async updateStoppedAgentRunSelection(input: StoppedRunSelectionInput): Promise<RunModelConfigUpdateResult<AgentRunMetadata | null>> {
+    const refusal = await this.agentRefusal(input);
+    if (refusal) return refusal;
     const result = await this.dependencies.agentRunService.updateStoppedSelection(input);
     if (result.success) this.dependencies.launchSaved(createAgentRootExecutionIdentity(input.agentRunId));
     return result;
   }
 
-  async updateStoppedTeamRunSelections(input: {
-    teamRunId: string;
-    selectionPatches: readonly TeamRunSelectionPatch[];
-  }): Promise<RunModelConfigUpdateResult<TeamRunExecutionTreeSnapshot | null>> {
+  /** A Team run's model-settings Save, live or stopped (autobyteus-729); a live application's Team is refused here. */
+  async updateTeamRunSelections(input: TeamLaunchSaveRequest): Promise<TeamModelConfigUpdateResult> {
     let canonical: TeamRunResumeConfig | null = null;
     try {
       canonical = await this.dependencies.teamResumeConfigService
@@ -152,6 +164,7 @@ export class StudioRunModelConfigService {
           editability: ACTIVE_EDITABILITY,
           canonical: canonical.executionTree,
           fieldErrors: Object.freeze([]),
+          runningMemberAddresses: Object.freeze([]), stopped: NO_TEAM_STOPS,
         });
       }
     } catch {
@@ -163,9 +176,10 @@ export class StudioRunModelConfigService {
         editability: INTERNAL_ERROR_EDITABILITY,
         canonical: canonical?.executionTree ?? null,
         fieldErrors: Object.freeze([]),
+        runningMemberAddresses: Object.freeze([]), stopped: NO_TEAM_STOPS,
       });
     }
-    const result = await this.dependencies.teamRunService.updateStoppedSelections(input);
+    const result = await this.dependencies.teamRunService.updateSelections(input);
     if (result.success) this.dependencies.launchSaved(createTeamRootExecutionIdentity(input.teamRunId));
     return result;
   }

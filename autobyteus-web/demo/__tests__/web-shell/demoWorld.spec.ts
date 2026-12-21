@@ -91,3 +91,25 @@ describe('the demo world', () => {
     expect((await save(stopped)).updateStoppedAgentRunSelection.outcome).toBe('UNCHANGED');
   });
 });
+
+it('keeps a live demo Team idle when all its members stop and saves only the stopped member', async () => {
+  const local = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
+  const team = local.allRuns().find(run => run.kind === 'team' && local.statusOf(run) === 'running')!;
+  const teamRunId = team.runId;
+  const writer = team.agents.find(agent => agent.status === 'running')!;
+  const address = '/' + writer.memberName;
+  const save = async (scopeAddress: string) => (await demoGraphqlHandlers.UpdateTeamRunSelections({ input: { teamRunId,
+    selectionPatches: [{ scopeKind: scopeAddress === '/' ? 'CONFIGURED_TEAM' : 'CONFIGURED_AGENT', scopeAddress,
+      runtimeKind: 'autobyteus', llmModelIdentifier: 'demo/sample-reasoning-model', llmConfig: null }],
+  } }, local)).updateTeamRunSelections;
+  expect((await save(address)).outcome).toBe('RUN_ACTIVE');
+  for (const agent of team.agents) {
+    await demoGraphqlHandlers.StopTeamRunMember({ teamRunId, memberRunId: agent.agentRunId }, local);
+  }
+  expect(local.statusOf(team)).toBe('idle');
+  expect((await save('/')).outcome).toBe('RUN_ACTIVE');
+  expect((await save(address)).success).toBe(true);
+  expect(writer.launch.llmModelIdentifier).toBe('demo/sample-reasoning-model');
+  local.runtime.terminate(team);
+  expect(local.statusOf(team)).toBe('offline');
+});

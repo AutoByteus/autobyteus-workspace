@@ -1,0 +1,219 @@
+IMP-07-delegation Mon Dec 21 08:25:48 UTC 2026 341a694394 + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-collaboration/delegation/task-delegation.test.ts tests/unit/agent-collaboration/collaborators/runtime-choice.test.ts tests/unit/agent-tools/task-delegation tests/unit/agent-team-execution/teams/closure-stop-during-delivery-team.test.ts tests/unit/standalone-agent-run-root/agent-runs/closure-stop-during-delivery.test.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/agent-collaboration/delegation/task-delegation.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CR-461-041: an address its own root does not offer is answered with its delegator's catalog copy; with none, the refusal stands
+The agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CR-461-041: an address its own root does not offer is answered with its delegator's catalog copy; with none, the refusal stands
+The agents of agent_team run 'software_engineering_team_0218' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CR-461-050 (CM-1): a delegated run's own name, or an address inside it, is itself; refused before any placement
+The agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CR-461-050 (CM-1): a delegated run's own name, or an address inside it, is itself; refused before any placement
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CR-461-003 (race table row 5): an agent run whose Task closes while it starts is refused at its gate head, discarded, and nothing starts
+The agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CR-461-003 (race table row 5): an agent run whose Task closes while it starts is refused at its gate head, discarded, and nothing starts
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CR-461-003 (race table row 5): a team run whose Task closes while it starts is refused at its gate head, discarded, and nothing starts
+The agents of agent_team run 'product_team_e03d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CR-461-003 (race table row 5): a team run whose Task closes while it starts is refused at its gate head, discarded, and nothing starts
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CR-461-003: the gate-head check lets the packet through while the Task is open
+The agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CR-461-003: the gate-head check lets the packet through while the Task is open
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CM-6: a new run of a Project Task works in the Project's first linked folder; a missing link refuses before anything starts
+The agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > CM-6: a new run of a Project Task works in the Project's first linked folder; a missing link refuses before anything starts
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > reports a non-following member's configured origin from the team when there is no own source
+The agents of agent_team run 'product_team_e03d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > reports a non-following member's configured origin from the team when there is no own source
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > returns the team's chosen launch and chooser for a follower on the wire
+The agents of agent_team run 'product_team_e03d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > returns the team's chosen launch and chooser for a follower on the wire
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > D1: a sender with no Task assigns described work to a new Task with no Project; the run carries its origin; the entry, then the packet, then markStarted
+The agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > D1: a sender with no Task assigns described work to a new Task with no Project; the run carries its origin; the entry, then the packet, then markStarted
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a saved Task by task_id is assigned to the new team run, with its coordinator (D3-like)
+The agents of agent_team run 'product_team_e03d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a saved Task by task_id is assigned to the new team run, with its coordinator (D3-like)
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > D5: a member of a run working on an open Task delegates sub-work of that Task; task_id is refused (CM-6)
+The agents of agent_team run 'product_team_e03d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > D5: a member of a run working on an open Task delegates sub-work of that Task; task_id is refused (CM-6)
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+The agents of agent run 'image_maker_33f0' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+The agents of agent run 'project_task_manager_7c8d' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > toExistingRun (S8, DS-6: a follow-up Task by run ID) > refusals keep today's texts: another agent than its last assigner, a sender that works on a Task, a run no Task names
+The agents of agent_team run 'software_engineering_team_0218' are left out: its own file was not found.
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > toExistingRun (S8, DS-6: a follow-up Task by run ID) > CR-461-043: a run that cannot be restored is refused with base's text before anything changes, and no path is shown
+[2026-12-21T08:25:54.760Z] [WARN] [agent-collaboration.task-execution] TASK_EXECUTION_CONVERSATION_UNAVAILABLE {
+  execution: { teamRunId: 'software_engineering_team_0218' },
+  address: '/software_engineering_team',
+  entryAddress: '/solution_designer',
+  activity: 'none',
+  reason: null
+}
+
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > toExistingRun (S8, DS-6: a follow-up Task by run ID) > CR-461-043: a run that cannot be restored is refused with base's text before anything changes, and no path is shown
+[2026-12-21T08:25:54.761Z] [WARN] [agent-collaboration.task-execution] TASK_EXECUTION_CONVERSATION_UNAVAILABLE {
+  execution: { teamRunId: 'software_engineering_team_0218' },
+  address: '/software_engineering_team',
+  entryAddress: '/solution_designer',
+  activity: 'indeterminate',
+  reason: 'raw_traces.jsonl could not be read (ENOENT)'
+}
+
+ ✓ tests/unit/agent-collaboration/delegation/task-delegation.test.ts (36 tests) 38ms
+ ✓ tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts (8 tests) 14ms
+stdout | tests/unit/agent-team-execution/teams/closure-stop-during-delivery-team.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-team-execution/teams/closure-stop-during-delivery-team.test.ts (1 test) 56ms
+ ✓ tests/unit/agent-tools/task-delegation/task-delegation-work-source.test.ts (43 tests) 12ms
+stdout | tests/unit/agent-collaboration/collaborators/runtime-choice.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-collaboration/collaborators/runtime-choice.test.ts (7 tests) 11ms
+stdout | tests/unit/standalone-agent-run-root/agent-runs/closure-stop-during-delivery.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/standalone-agent-run-root/agent-runs/closure-stop-during-delivery.test.ts (2 tests) 111ms
+stdout | tests/unit/agent-tools/task-delegation/peer-launch-refusal.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-tools/task-delegation/peer-launch-refusal.test.ts (2 tests) 7ms
+
+ Test Files  7 passed (7)
+      Tests  99 passed (99)
+   Start at  09:25:49
+   Duration  9.90s (transform 3.55s, setup 349ms, import 8.24s, tests 248ms, environment 0ms)
+
+exit=0

@@ -1,0 +1,6 @@
+G19 Mon Dec 21 12:33:27 UTC 2026 cf293d42f + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+bash autobyteus-ios/scripts/prepare-demo-web.sh --build
+The demo answers all 280 compiled operations (handled or listed as unreachable).
+Demo web assets written to /private/tmp/api729.xc5yHvcj/fresh729/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /private/tmp/api729.xc5yHvcj/fresh729/autobyteus-ios/DemoWeb ( 13M).
+exit=0

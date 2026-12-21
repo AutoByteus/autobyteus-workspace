@@ -107,7 +107,7 @@ export const resetMemberOverride = (
   current: AgentConfigOverride | null | undefined,
   parent: Settings,
   reset: RunMemberSettingReset,
-  deps: MemberOverrideDeps,
+  deps: Pick<MemberOverrideDeps, 'schemaFor'>,
   options: MemberOverrideOptions = {},
 ): AgentConfigOverride | null => {
   if (!current || reset.field === 'all') return null

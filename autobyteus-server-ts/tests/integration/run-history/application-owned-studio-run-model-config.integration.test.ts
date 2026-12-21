@@ -141,7 +141,7 @@ describe("Application-owned Studio run-model configuration integration", () => {
       }),
       terminateAgentRun,
       resolveAgentRun: vi.fn(),
-      updateStoppedSelection: generalAgentUpdate,
+      updateSelection: vi.fn(), updateStoppedSelection: generalAgentUpdate,
     };
 
     const teamRunService = {
@@ -179,7 +179,7 @@ describe("Application-owned Studio run-model configuration integration", () => {
       }),
       terminateTeamRun,
       resolveActiveTeamRun: vi.fn(),
-      updateStoppedSelections: generalTeamUpdate,
+      updateSelections: generalTeamUpdate,
     };
 
     const runBindingLaunchService = new ApplicationRunBindingLaunchService({
@@ -235,9 +235,10 @@ describe("Application-owned Studio run-model configuration integration", () => {
     } as never);
 
     const studioFor = (gate: ApplicationOrchestrationStartupGate) => new StudioRunModelConfigService({
-      modelSelectionService: { listOptions: vi.fn() },
+      modelSelectionService: { listOptions: vi.fn(), listOptionsMany: vi.fn() },
       applicationRunOwnership: new ApplicationRunOwnershipService({
         startupGate: gate,
+        teamExecution: teamRunService as never,
         lookupStore,
         bindingStore,
       }),
@@ -342,7 +343,7 @@ describe("Application-owned Studio run-model configuration integration", () => {
         : studio.getTeamRunResumeConfig(runId);
       const update = (studio: StudioRunModelConfigService) => subject === "AGENT"
         ? studio.updateStoppedAgentRunSelection(updateInput as never)
-        : studio.updateStoppedTeamRunSelections(updateInput as never);
+        : studio.updateTeamRunSelections(updateInput as never);
 
       expect(lookupStore.getLookupByRunId(runId)).toEqual({
         runId,
@@ -449,7 +450,7 @@ describe("Application-owned Studio run-model configuration integration", () => {
     const failedGate = new ApplicationOrchestrationStartupGate();
     const studio = harness.studioFor(failedGate);
     const pendingUpdate = studio.updateStoppedAgentRunSelection({
-      agentRunId: binding.runtime.agentRunId, llmModelIdentifier: "model-1",
+      agentRunId: binding.runtime.agentRunId, runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "model-1",
       llmConfig: null,
     });
     await expect(failedGate.runStartupRecovery(async () => {

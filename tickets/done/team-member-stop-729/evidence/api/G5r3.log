@@ -1,0 +1,23 @@
+G5 Mon Dec 21 11:37:38 UTC 2026 cf293d42f0 macOS v22.23.1 shallow no-local fresh clone
+cf293d42f0006eea45af55b8ec3a24cb015601d7
+/dev/disk3s1   1.8Ti   1.8Ti    35Gi    99%     39M  369M   10%   /System/Volumes/Data
+Repository artifact hygiene check passed.
+Tracked files scanned: 127658
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Licensing is consistent.
+Tracked files scanned: 10125
+Scope: all 14 workspace projects
+Done in 8.1s using pnpm v10.28.2
+/dev/disk3s1   1.8Ti   1.8Ti    35Gi    99%     39M  369M   10%   /System/Volumes/Data
+set -eu
+d=$(cd "$(dirname "$0")" && pwd -P)
+echo "G5 $(date -u) $(git rev-parse --short HEAD) macOS $(node -v) shallow no-local fresh clone"
+git clone -q --no-local --depth 1 --single-branch "$PWD" "$d/fresh729"
+cd "$d/fresh729"
+git rev-parse HEAD
+df -h .|tail -1
+python3 scripts/check_repository_artifact_hygiene.py
+python3 scripts/check_licensing.py
+pnpm install --frozen-lockfile
+df -h .|tail -1

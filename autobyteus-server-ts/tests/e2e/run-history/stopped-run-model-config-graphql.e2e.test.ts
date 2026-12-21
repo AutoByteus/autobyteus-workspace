@@ -163,7 +163,7 @@ const updateTeam = (serverUrl: string, input: {
     llmConfig: JsonRecord | null;
   }>;
 }) => executeGraphql<{
-  updateStoppedTeamRunSelections: {
+  updateTeamRunSelections: {
     success: boolean;
     outcome: string;
     message: string;
@@ -173,15 +173,15 @@ const updateTeam = (serverUrl: string, input: {
     fieldErrors: Array<{ path: string; message: string }>;
   };
 }>(serverUrl, `
-  mutation UpdateStoppedTeam($input: UpdateStoppedTeamRunSelectionsInput!) {
-    updateStoppedTeamRunSelections(input: $input) {
+  mutation UpdateStoppedTeam($input: UpdateTeamRunSelectionsInput!) {
+    updateTeamRunSelections(input: $input) {
       success outcome message isActive
       editability { editable reason }
       canonicalExecutionTree
       fieldErrors { path message }
     }
   }
-`, { input }).then((result) => result.updateStoppedTeamRunSelections);
+`, { input }).then((result) => result.updateTeamRunSelections);
 
 const agentResume = (serverUrl: string, runId: string) => executeGraphql<{
   getAgentRunResumeConfig: {
@@ -453,7 +453,7 @@ describe("stopped run model-config GraphQL lifecycle", () => {
         agentResult: __type(name: "UpdateStoppedAgentRunSelectionResult") {
           fields { name }
         }
-        teamInput: __type(name: "UpdateStoppedTeamRunSelectionsInput") {
+        teamInput: __type(name: "UpdateTeamRunSelectionsInput") {
           inputFields { name }
         }
         optionResult: __type(name: "RunModelOptionsObject") {
@@ -586,9 +586,30 @@ describe("stopped run model-config GraphQL lifecycle", () => {
       success: false,
       outcome: "RUN_ACTIVE",
       isActive: true,
-      editability: { editable: false, reason: "RUN_ACTIVE" },
+      editability: { editable: true, reason: null },
     });
     expect(fs.readFileSync(treePath, "utf8")).toBe(activeFile);
+
+    // 729 AC-011: the Team itself remains active. A member can be stopped twice
+    // and saved alone, without changing its siblings, identity or Team default.
+    const liveTree = readJson(treePath);
+    const reviewer = liveTree.rootTeam.members.find((member: JsonRecord) => member.address === "/reviewer");
+    expect(reviewer.agentRunId).toBeTruthy();
+    const stopReviewer = () => executeGraphql<{ stopTeamRunMember: { success: boolean } }>(first.serverUrl, `
+      mutation StopReviewer($teamRunId: String!, $memberRunId: String!) {
+        stopTeamRunMember(teamRunId: $teamRunId, memberRunId: $memberRunId) { success message code }
+      }
+    `, { teamRunId, memberRunId: reviewer.agentRunId });
+    await expect(stopReviewer()).resolves.toMatchObject({ stopTeamRunMember: { success: true } });
+    await expect(stopReviewer()).resolves.toMatchObject({ stopTeamRunMember: { success: true } });
+    const reviewerOnly = patches.filter((patch) => patch.scopeAddress === "/reviewer");
+    await expect(updateTeam(first.serverUrl, { teamRunId, selectionPatches: reviewerOnly })).resolves.toMatchObject({
+      success: true, outcome: "UPDATED", isActive: true,
+    });
+    const savedLive = readJson(treePath);
+    expect(findPersistedScopeConfig(savedLive, "/reviewer")).toEqual(UPDATED_CONFIG);
+    expect(withoutSelectedTeamLlmConfigs(savedLive, ["/reviewer"])).toEqual(withoutSelectedTeamLlmConfigs(liveTree, ["/reviewer"]));
+    await expect(teamResume(first.serverUrl, teamRunId)).resolves.toMatchObject({ isActive: true });
 
     const terminated = await executeGraphql<{
       terminateAgentTeamRun: { success: boolean };
@@ -614,8 +635,8 @@ describe("stopped run model-config GraphQL lifecycle", () => {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          query: `mutation RequiredTeamPair($input: UpdateStoppedTeamRunSelectionsInput!) {
-            updateStoppedTeamRunSelections(input: $input) { success outcome }
+          query: `mutation RequiredTeamPair($input: UpdateTeamRunSelectionsInput!) {
+            updateTeamRunSelections(input: $input) { success outcome }
           }`,
           variables: { input: { teamRunId, selectionPatches: [patch] } },
         }),
@@ -624,7 +645,7 @@ describe("stopped run model-config GraphQL lifecycle", () => {
       if (!Object.hasOwn(patch, "llmModelIdentifier")) {
         expect(JSON.stringify(payload.errors)).toContain("llmModelIdentifier");
       } else {
-        expect(payload.data.updateStoppedTeamRunSelections.success).toBe(false);
+        expect(payload.data.updateTeamRunSelections.success).toBe(false);
       }
       expect(fs.readFileSync(treePath, "utf8")).toBe(stoppedFile);
     }
@@ -711,7 +732,7 @@ describe("stopped run model-config GraphQL lifecycle", () => {
     await expect(teamResume(second.serverUrl, teamRunId)).resolves.toMatchObject({
       teamRunId,
       isActive: true,
-      modelConfigEditability: { editable: false, reason: "RUN_ACTIVE" },
+      modelConfigEditability: { editable: true, reason: null },
     });
   }, 180_000);
 

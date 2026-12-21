@@ -1,0 +1,278 @@
+IMP-51-stops-red Mon Dec 21 09:56:00 UTC 2026 e6a4f1463d + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-team-execution/teams/team-launch-save.test.ts tests/unit/agent-team-execution/teams/team-run-model-selection-save.test.ts tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts (50 tests | 3 failed) 346ms
+     ✓ rejects a omitted root-selected model validator 2ms
+     ✓ rejects a null root-selected model validator 0ms
+     ✓ rejects a undefined root-selected model validator 0ms
+     ✓ rejects a pre-existing run before any provider candidate is constructed while history is degraded 2ms
+     ✓ shares one prepared activation and durably records the provider UUID before publication 53ms
+     ✓ attaches the root-built agent member context at config build and requires it for an eligible run (AR-003) 1ms
+     ✓ activates application-owned runs without a member context and refuses one 1ms
+     ✓ stops a live host and records it terminated; a host that is not running is left as is 0ms
+     ✓ restores a started external run from only its exact durable provider identity 1ms
+     ✓ G-5 (b): a started run whose saved model its runtime no longer offers is refused at restore; nothing starts 1ms
+     ✓ G-5 R2 (SR-015, F-1 / E-002): the run of a retired agent answers as at base, its own not-found, not the model refusal 0ms
+     ✓ G-5 (c, d): a stored model that is offered restores as before 0ms
+     ✓ G-5 (c, d): a stored model that is list_unreadable restores as before 0ms
+     ✓ fails closed for an invalid external provider identity null 0ms
+     ✓ fails closed for an invalid external provider identity standalone-run-1 0ms
+     ✓ restores native local state through the generic path and clears a legacy self binding 1ms
+     ✓ aborts a prepared candidate and permits retry only when unchanged prepared metadata is confirmed 1ms
+     ✓ quarantines an indeterminate started commit and never creates a replacement in-process 0ms
+     ✓ validates and commits only the model configuration of an inactive run 1ms
+     ✓ refuses a model-configuration update when the run became active 1ms
+     ✓ holds restore behind a stopped-model-config commit in the same per-run lane 63ms
+     ✓ orders the exact external command resolver after a stopped Save and restores the committed config 63ms
+     ✓ returns RUN_ACTIVE when the exact external command resolver activates before Save 1ms
+     ✓ hands mentions to the run's root and maps its admission outcome to the command ack 1ms
+     ✓ returns the plain retryable error as the command ack and accepts the next send (AC-004, AC-008) 1ms
+     ✓ never quarantines a reclaim refused while the previous runtime still owes its release 0ms
+     ✓ keeps application-owned runs on the plain path: a mention is unavailable and nothing is posted 1ms
+     ✓ releases a runtime that stopped by itself, then restores the same conversation (AC-002, AC-003) 3ms
+     ✓ starts exactly one replacement, only after the previous runtime has stopped (AC-005) 62ms
+     ✓ stops waiting after 30 s with the retryable error; a later send finds the finished release (QR-001) 54ms
+     ✓ a later send joins a release still in flight after a timed-out wait 11ms
+     ✓ a failed release is not quarantined and the next send retries it (AC-004, AC-008) 2ms
+     ✓ takes a ticket, starts a fresh session of the new agent runtime, records the marker, commits without the pending switch and publishes (AC-002) 1ms
+     ✓ the explicit pending field decides, not the missing session ID: a started run with no pending switch and no session is not a switch 0ms
+     ✓ a failure to start the new session leaves nothing: the records it wrote are discarded, no marker, no commit 1ms
+     ✓ a candidate for another agent runtime is aborted and discarded before the archive step 0ms
+     ✓ a failure of the archive step aborts the candidate first and only then discards; sending again completes the switch with a new ticket 1ms
+     ✓ nothing is discarded when the candidate's release cannot be confirmed: it may still write 0ms
+     ✓ when the preparation threw and its own cleanup is not confirmed, nothing is discarded 0ms
+     ✓ a commit that did not land leaves the marker and the pending original: the candidate is aborted, nothing is discarded, sending again retries (generalized retry rule) 1ms
+     ✓ an existing restore whose commit did not land is still indeterminate, never retried as unchanged (the retry flag is false for a plain restore) 0ms
+     ✓ a lifecycle built without the port fails closed on a pending switch before anything changes 0ms
+     ✓ does not interrupt for an unchanged choice, or without permission 1ms
+     ✓ stops (idle) and orders a waiting restore after the one commit 0ms
+     ✓ stops (all) and orders a waiting restore after the one commit 0ms
+     ✓ reports the interruption after a failed write and skips the write after a failed stop 0ms
+     ✓ keeps the interruption if a later step failed (fence) 0ms
+     × keeps the interruption if a later step failed (finish) 5ms
+     × keeps the interruption if a later step failed (throw) 1ms
+     × keeps the interruption if a later step failed (record) 3ms
+stdout | tests/unit/agent-team-execution/teams/team-run-model-selection-save.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/agent-team-execution/teams/team-run-model-selection-save.test.ts (21 tests | 2 failed) 330ms
+     ✓ rejects a non-admitted root before model selection or writing 25ms
+     ✓ validates every native original baseline independently: a decreasing model on a configured member hands over instead of being refused (autobyteus-53 AC-004, AC-008), while the Team default (no session, DEC-007) is checked but never reads capacity 15ms
+     ✓ autobyteus-18 AC-005: a stopped Team run a peer node delegated here saves a configured member's runtime switch with its pending switch, as a local Team, and keeps its back-link 13ms
+     ✓ an unavailable model on one scope refuses the whole save and writes nothing, independently of another scope’s valid selection (does not omit an incompatible child) 13ms
+     ✓ commits one native tree preserving configured identities and task records; later Save uses new baseline, and a decreasing Team default (no session) is still accepted directly (DEC-007) 13ms
+     ✓ preserves 'committed' / 'ok' through Team owner, Studio and resolver 13ms
+     ✓ preserves 'committed' / 'throws' through Team owner, Studio and resolver 12ms
+     ✓ preserves 'committed' / 'missing' through Team owner, Studio and resolver 13ms
+     ✓ preserves 'finalization_indeterminate' / 'ok' through Team owner, Studio and resolver 14ms
+     ✓ preserves 'finalization_indeterminate' / 'throws' through Team owner, Studio and resolver 13ms
+     ✓ preserves 'finalization_indeterminate' / 'missing' through Team owner, Studio and resolver 13ms
+     ✓ preserves 'not_committed' / 'ok' through Team owner, Studio and resolver 21ms
+     ✓ preserves 'not_committed' / 'throws' through Team owner, Studio and resolver 28ms
+     ✓ preserves 'not_committed' / 'missing' through Team owner, Studio and resolver 14ms
+     ✓ does not stop a live team for Settings, invalid or unchanged choices, or without permission to cut off its work 14ms
+     ✓ stops (idle), writes once and releases the transition on the new choice 13ms
+     ✓ stops (all), writes once and releases the transition on the new choice 18ms
+     ✓ only reports work cut off before a failed whole-Team stop (fence) 16ms
+     × only reports work cut off before a failed whole-Team stop (finish) 20ms
+     × only reports work cut off before a failed whole-Team stop (throw) 14ms
+     ✓ reports the stop even if the write failed 13ms
+ ❯ tests/unit/agent-team-execution/teams/team-launch-save.test.ts (9 tests | 2 failed) 24ms
+     ✓ Settings never stops a member (idle), even alongside a stopped member 13ms
+     ✓ Settings never stops a member (running), even alongside a stopped member 1ms
+     ✓ holds activation through the tree write and swap, while the other members work on 1ms
+     ✓ takes overlapping fences in address order even when the requests disagree 1ms
+     ✓ cancels every quiet reservation on a busy refusal; the explicit retry reports only interrupted work 1ms
+     ✓ stops an idle member but never for an unchanged or invalid choice 0ms
+     × reports both interruptions when the second release refused 5ms
+     × reports both interruptions when the second release threw 1ms
+     ✓ fail-stops after durability if replacing the live tree fails 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts > a delegated agent's Save inside its activation lane > keeps the interruption if a later step failed (finish)
+ FAIL  tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts > a delegated agent's Save inside its activation lane > keeps the interruption if a later step failed (throw)
+ FAIL  tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts > a delegated agent's Save inside its activation lane > keeps the interruption if a later step failed (record)
+AssertionError: expected { outcome: 'STOP_FAILED', …(7) } to match object { outcome: 'STOP_FAILED', …(1) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "interrupted": true,
++   "interrupted": false,
+    "outcome": "STOP_FAILED",
+  }
+
+ ❯ tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts:1215:60
+    1213|       return false;
+    1214|     });
+    1215|     expect(await h.service.updateSelection(change("all"))).toMatchObje…
+       |                                                            ^
+    1216|     expect(h.commit).not.toHaveBeenCalled();
+    1217|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/unit/agent-team-execution/teams/team-launch-save.test.ts > live Team member Save > reports both interruptions when the second release refused
+ FAIL  tests/unit/agent-team-execution/teams/team-launch-save.test.ts > live Team member Save > reports both interruptions when the second release threw
+AssertionError: expected { success: false, …(8) } to match object { outcome: 'STOP_FAILED', …(1) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "outcome": "STOP_FAILED",
+    "stopped": {
+      "interruptedAddresses": [
+        "/a",
+-       "/b",
+      ],
+    },
+  }
+
+ ❯ tests/unit/agent-team-execution/teams/team-launch-save.test.ts:126:58
+    124|     if (failure === "refused") f.b.state.refuse = true;
+    125|     else f.b.stop.mockRejectedValueOnce(new Error("release failed"));
+    126|     expect(await f.save.run(request("all", "/a", "/b"))).toMatchObject…
+       |                                                          ^
+    127|     expect(f.write).not.toHaveBeenCalled();
+    128|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/unit/agent-team-execution/teams/team-run-model-selection-save.test.ts > whole-Team changes under the root transition > only reports work cut off before a failed whole-Team stop (finish)
+ FAIL  tests/unit/agent-team-execution/teams/team-run-model-selection-save.test.ts > whole-Team changes under the root transition > only reports work cut off before a failed whole-Team stop (throw)
+AssertionError: expected { success: false, …(8) } to match object { outcome: 'STOP_FAILED', …(1) }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "outcome": "STOP_FAILED",
+    "stopped": {
+-     "interruptedAddresses": [
+-       "/member",
+-     ],
++     "interruptedAddresses": [],
+      "team": false,
+    },
+  }
+
+ ❯ tests/unit/agent-team-execution/teams/team-run-model-selection-save.test.ts:233:72
+    231|       return { accepted: false };
+    232|     });
+    233|     expect(await h.manager.updateSelections(request("all"), recorded))…
+       |                                                                        ^
+    234|       outcome: "STOP_FAILED", stopped: { team: false, interruptedAddre…
+    235|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  7 failed | 73 passed (80)
+   Start at  10:56:01
+   Duration  7.59s (transform 3.54s, setup 183ms, import 6.05s, tests 700ms, environment 0ms)
+
+exit=1
