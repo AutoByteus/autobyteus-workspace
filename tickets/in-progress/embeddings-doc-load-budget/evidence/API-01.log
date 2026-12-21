@@ -1,0 +1,63 @@
+Mon Dec 21 03:30:15 UTC 2026
+7b2085831a95637e17cee6aa827f287b7656caf2
+git show HEAD:autobyteus-server-ts/docs/modules/embeddings.md lines 204–212
+   204	  rule and the worker's load failure.
+   205	- `tests/e2e/projects/llm-providers/embedding-settings.e2e.test.ts`: the Settings GraphQL queries and mutations over Studio HTTP.
+   206	- `tests/integration/projects/project-task-index-status-load.integration.test.ts`: the gated load check of one
+   207	  Settings status poll at 20 Projects × 1,000 Tasks (`RUN_PROJECT_INDEX_STATUS_LOAD=1`). Outside a container the
+   208	  first poll after a restart must take under 1 s. In a container (`runsInContainer()`) three restarts each read the
+   209	  Projects list and then poll once, and the median poll may take up to the greater of 1.25 times the median list read
+   210	  and that median plus 50 ms. On every host each later refresh must take under 300 ms.
+   211	- `tests/integration/embeddings/embedding-model-quality.integration.test.ts`: the gated real-model check of the
+   212	  catalog on the production stack (`RUN_EMBEDDING_MODEL_E2E=1`; options in the file header).
+ca78080e8d:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts 66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+150b52b217:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts 66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+d072f808b5:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts 66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+HEAD:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts 66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+git show HEAD:autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts timing excerpts
+    32	const enabled = env["RUN_PROJECT_INDEX_STATUS_LOAD"] === "1";
+    33	const PROJECTS = Number(env["TEST_STATUS_LOAD_PROJECTS"] ?? 20);
+    34	const TASKS = Number(env["TEST_STATUS_LOAD_TASKS"] ?? 1000);
+    35	const FIRST_LOAD_BUDGET_MS = 1000;
+    36	const REFRESH_BUDGET_MS = 300;
+    37	// In a container the first load is compared with the Projects list (`projects`: every Project's Tasks read) in the same
+    38	// run: CONTAINER_RESTARTS times a restart, a Projects list read, then the first load (the Projects page, then the
+    39	// Embedding section), and the medians compared. Single reads of either spread about ±15% on a loaded host
+    40	// (autobyteus-146), so the medians, and the allowance for what noise is left. At the QR-001 backlog (reads near 1 s) the
+    41	// factor decides; the floor only keeps a small smoke run (reads of a few ms) from failing on timer and GC noise.
+    42	const CONTAINER_RESTARTS = 3;
+    43	const CONTAINER_FIRST_LOAD_ALLOWANCE = 1.25;
+    44	const CONTAINER_NOISE_FLOOR_MS = 50;
+    45	const reset = () => { resetProjectServiceForTests(); releaseComposedProjectTaskService(); resetProjectStoreForTests(); resetProjectTaskContextStoreForTests(); };
+    46	const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!;
+    49	  await getProjectService().listProjects();
+    50	  return performance.now() - started;
+    51	};
+    52
+   109	    };
+   110	    // A restarted server: no in-memory jobs (fingerprints from the store), and no kept Task fingerprints.
+   111	    await fake.index.shutdown();
+   112	    startSearch();
+   113	    const projectsList = [await projectsListRead()];
+   114	    const loadBefore = os.loadavg();
+   115	    const first = await poll();
+   116	    const runs: number[] = [];
+   117	    for (let i = 0; i < 10; i++) runs.push((await poll()).ms);
+   118	    const container = runsInContainer();
+   119	    const firstLoads = [first.ms];
+   120	    while (container && firstLoads.length < CONTAINER_RESTARTS) {
+   121	      await fake.index.shutdown();
+   122	      startSearch();
+   123	      projectsList.push(await projectsListRead());
+   124	      firstLoads.push((await poll()).ms);
+   125	    }
+   139	    expect(states).toEqual({ ready: PROJECTS - 3, needsUpdate: 3 });
+   140	    if (container) {
+   141	      const listMs = median(projectsList);
+   142	      expect(median(firstLoads)).toBeLessThanOrEqual(Math.max(listMs * CONTAINER_FIRST_LOAD_ALLOWANCE, listMs + CONTAINER_NOISE_FLOOR_MS));
+   143	    }
+   144	    else expect(first.ms).toBeLessThan(FIRST_LOAD_BUDGET_MS);
+   145	    expect(Math.max(...runs)).toBeLessThan(REFRESH_BUDGET_MS);
+Both IMP-01 inputs unchanged.
+32:const enabled = env["RUN_PROJECT_INDEX_STATUS_LOAD"] === "1";
+53:describe.runIf(enabled)("Embedding section status load (QR-001)", () => {
