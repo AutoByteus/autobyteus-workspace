@@ -246,3 +246,11 @@
 - Design: `mayStop` with three values became `stopFirst`, true or false; the quiet stops and `MEMBERS_RUNNING` are gone; DS-013 added (an individual agent: check, stop, save in its lane); `DelegatedTeamSettings` became `DelegatedRuntimeModel`.
 - From the uncommitted step 4, the `offline` after a quiet stop is no longer needed and is taken back when the build resumes.
 - Classification: `Large` / `High`, unchanged. Route: `/architecture_reviewer`, **still held** for his go.
+
+### SR-016: A status tool, and running work is cut off only when told (2026-12-21)
+
+- Trigger: the founder's further talk: a silent stop is not transparent for the manager, which cannot see today whether its own agents run (A-70).
+- His decisions: a tool for the status of an agent or team; `stop_if_running` in the change tool; no separate stop tool. "Yeah, I like it now … now you can continue."
+- Requirements: UC-018, REQ-022, AC-037, AC-038 new; UC-017 back; DEC-013 as recorded there, replacing the SR-015 answer.
+- Design: `mayStop` (`none`, `idle`, `all`) replaces SR-015's `stopFirst`, now also for an individual agent; `get_agent_status` with `DelegatedAgentStatus` (DS-014); the caller check moved into `DelegatedRunResolver.ownRun`. The quiet stop's `offline` in the uncommitted step 4 stays.
+- Classification: `Large` / `High`, unchanged. Route: `/architecture_reviewer`, held until he says to send it.
