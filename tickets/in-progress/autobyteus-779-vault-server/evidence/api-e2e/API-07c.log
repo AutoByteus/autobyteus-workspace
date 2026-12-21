@@ -1,0 +1,11 @@
+API-07c | ae4b9174af | macOS Node v22.23.1 Mon Dec 21 00:52:33 CET 2026 | clean HOME PATH TMPDIR DOTENV_CONFIG_PATH=/dev/null node /private/tmp/kv779-HFAiPL/matrix.mjs --skip-server-build --browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --output-dir=/private/tmp/kv779-HFAiPL/07c
+(node:44489) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Error: This integration is not imported.
+    at assert (file:///private/tmp/kv779-HFAiPL/matrix.mjs:36:64)
+    at gql (file:///private/tmp/kv779-HFAiPL/matrix.mjs:209:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///private/tmp/kv779-HFAiPL/matrix.mjs:213:3
+Fail: /private/tmp/kv779-HFAiPL/07c/result.json
+exit=1
+cleanup {'frontend': 'terminated:44507', 'backend': 'terminated:46423', 'tempRoot': 'removed'}

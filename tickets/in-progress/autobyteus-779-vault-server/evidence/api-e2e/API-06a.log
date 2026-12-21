@@ -1,0 +1,16 @@
+API-06a | 5b43008aa2 | Mon Dec 21 00:37:42 CET 2026 | macOS arm64 Node v22.23.1 temporary HOME | git clone --no-local --single-branch --depth 1, checkout detached, hygiene, licensing, pnpm install --frozen-lockfile, unsigned ARM64 desktop per TESTING.md
+5b43008aa2a7285df0b19c9f924bab88d27fdf38
+Repository artifact hygiene check passed.
+Tracked files scanned: 127105
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Licensing is consistent.
+Full log: /private/tmp/kv779-HFAiPL/06a.log
+NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64
+✓ Normalized execute bits on 3 node-pty spawn-helper file(s)
+  • packaging       platform=darwin arch=arm64 electron=42.11.16 appOutDir=electron-dist/mac-arm64
+  Normalized execute bits on 3 node-pty spawn-helper file(s)
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.4.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.4.zip
+exit=0

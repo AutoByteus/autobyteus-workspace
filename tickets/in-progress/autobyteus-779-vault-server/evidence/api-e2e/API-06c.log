@@ -1,0 +1,12 @@
+API-06c | Mon Dec 21 00:46:48 CET 2026 | macOS 5b43008aa2 | node --experimental-strip-types /private/tmp/kv779-HFAiPL/iso.mjs pnpm --silent isolated-app start --from-worktree, stop, list; private HOME & TMPDIR, Playwright CDP
+selector true
+{
+  instanceId: 'iso-53634-9a87',
+  controlPort: 53634,
+  serverPort: 53635,
+  executablePath: '/private/tmp/kv779-HFAiPL/clean/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus'
+}
+renderer locator.click: Timeout 15500ms exceeded. [ 'toast-container', 'nodes-network-icon', 'application-full-mode' ]
+registry 16 bytes, record absent true ports closed [ true, true ] data removed true
+sharing fixture and credential removed true
+exit=1

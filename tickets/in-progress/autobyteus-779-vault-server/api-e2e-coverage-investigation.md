@@ -170,3 +170,78 @@ API-06a new build proof for IMP-14. TESTING fresh-start conditions (scripts, gen
 Separate shallow --no-local temporary clone, detached 5b43008aa2, temporary HOME. Desktop workflow:
 root guards first, frozen install, Mac ARM64 packaging, bundled Prisma + terminal, then packaged marker.
 No release keys, sign, publish, system installs, interaction with user's app, other architectures or workflow dispatch.
+
+API-07b: reuse provider-api-key-save-probe.mjs environment/cleanup, add a scratch matrix with
+built Studio, Nuxt dev, Chromium, two locales at 360×640, 390×844, 1512×859. Configure a real STDIO
+MCP fixture via configureMcpServer with two synthetic fields, REST saves and no-value assertions.
+Provider link, list and Back position, viewport resize with field focused (not physical keyboard),
+grant created once and revoked, per-menu box, scroll and overflow measurements, screenshots.
+
+API-06c: fresh clone packaged instance via pnpm isolated-app start --from-worktree, private
+registry and HOME, CDP renderer against local and synthetic shared Anthropic fixture. Stop only
+returned IDs, verify registry, ports and data cleanup. No installed app or test login.
+API-03e: IMP-01 label migration unit + IMP-11 lifecycle do not cross built startup on failed
+migration retry. Use same released-row writer as removed-remote-provider-leftover-startup in scratch.
+Only synthetic SQLite/temporary server settings. Inject a failed index insert, check ledger, absence
+of partial index and readability of original rows, release fault, verify label, choice and legacy
+facts across startup and restart. Same crypto module and schema as 02ef7b30b0 (git diff).
+
+API-04p Use Temporary Executable Probe Only: IMP-31 peer suite valid, deliberately not rerunning unmodified
+cases. No new CLI or external request: select Antigravity's C1 route, exercise a real credential host
+and peer, change only relay-side key availability in a temporary variant of provider-relay-peer.integration.
+Assert refusal before any provider contact, followed by one request to the loopback sink with the relay
+key and no local key ID. This is supplementary, not completion of AC-016.
+
+API-07c combined owner probe (temporary): only fixture rows in an ephemeral database. GitHub /user
+is an in-memory fetch stub, external fetch refused. Loopback custom provider, imported configuration
+probe, two STDIO fields, synthetic login token. Check page and API markers, service refusal and retained
+values, then stop and quarantine only this scratch database's key file to exercise unreadable UI.
+
+API-02e C8 temporary: clean synthetic grant HOME, actual testSharedVaultTarget, cold resolve by
+a new client after sharing is turned off, after revoke, after stop. Check reason AND naming;
+start test server pointing at that stopped node and check owner response. No paid launch.
+API-07g C13 connection: two built sharing fixtures and third built consumer. Seven 422 reasons from
+data-contract.md:448, each own text (old version guidance is in UNREACHABLE per solution revision
+record:141); on refusal prior own source stays. Real HTTPS success after replacing revoked grant.
+API-07h AC-021: only additional Nuxt component paths for these menu sections without recorded green
+cases in IMP excerpts; reuse settings page, KeyVault and token analytics checks. No unrelated VPN,
+node, phone pairing or shared folder components. No new server or real credential test.
+
+07h Needs Update: components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts:113
+looked up the import area by closest('.bg-gray-50'). No such ancestor since REQ-021 / AC-021's
+unframed white surface (diff vs 02ef7b30b0, AgentPackagesManager.vue:109). No user requirement
+for a grey frame. Preserve the actual contract: anchor to the package source label's for target,
+assert that the same area holds input, import button and GitHub connection line, keep both copy checks.
+Only such selector in components/settings and pages. No product edits or snapshot replacement.
+
+API-04q first execution remote-delegation-two-server canary: fixture lines 975–980 changed on this
+branch. Run the consecutive RC-01..07 only, which exercise the new REST setup on two built nodes,
+pairing/refusal, standalone, Team and Org. CLI is tests/fixtures/agy-failure-cli.mjs, never real AGY.
+Do not claim RC-20 full unrelated traffic audit or change project package fixtures. Dist checked present.
+API-07j: live provider and login-free local control via model-routing-settings-probe.mjs, never
+run previously. Two disposable built servers and five REST keys; scripted tools. Verify availability,
+usage and negative cases and the new setup, not quota consumption.
+API-04r supplemental SR-034 case from CRR-004. Use temporary built-code probe: real RunKeys
+and LifecycleStatusEventTransformer with successful synthetic lookup then refusal. Send unrelated
+diagnostics on the same and a different run, then after a good lookup. No new runtime launch.
+
+API-03f Add Durable Coverage AC-019: 07f checks stored fields, IMP-31 service delivery, but neither
+proves next use through the MCP gateway after Others changes one field of a registered two-secret
+server. Extend the ordered built-server mcp-secrets-in-vault E2E with its own synthetic STDIO config,
+assert initial and next client use, labels, sibling isolation and value-free owner API. Include the
+additional synthetic values in the existing scan. No real token, no test-vault selector.
+API-03f failed: new gateway client still reports the previous primary value. API-03g diagnosis
+only in a disposable copy: unique client names, verify persisted reference changed, measure immediate,
+delayed, rediscovered and post-restart values. Never log any values; keep the original oracle.
+
+### Reassessment of broad scope and finding
+The initial all-server plan is narrowed under TESTING.md:208 and the Solution Designer's post-merge
+intersection direction. Compared 02ef7b30b0..HEAD. No test-runtime-bootstrap.mjs or tests/setup change.
+Only registered non-upgrade shared-vault reads have special TLS admission and the new vault_client
+credential; common owner, phone and peer permission paths are not replaced. New helper files have
+specific callers; live harness changes apply only to explicit live scenarios. Exercise shared reads,
+owner REST, GraphQL, WS, peer and gateway separately: 02,03,04,06,07; IMP-06/11/16/17 gate checks;
+preflight and real server/core 05,08. No claim for a full server suite, all CLI permutations or private
+sign-ins. The new red AC-019 (03f,g) requires disposition before more MCP checks. Not a regression
+of the older E2Es, which never issued an Others update and immediately called a tool through a new
+gateway client. C12 explicitly left activation timing open. Keep the failing next-use oracle.

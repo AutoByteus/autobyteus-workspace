@@ -1,0 +1,13 @@
+API-04q | 957a5431e0 + E2E changes | macOS Node v22.23.1 Mon Dec 21 00:59:21 CET 2026 | env -i temporary HOME, PATH, TMPDIR DOTENV_CONFIG_PATH=/dev/null RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-provider-discussion/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts -t RC-0[1-7] --no-watch --maxWorkers=1
+Full log (local): /private/tmp/kv779-HFAiPL/04q.log
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (70 tests | 63 skipped) 30043ms
+     ✓ RC-02 AC-101: before the nodes pair, delegate_task naming the other node is refused (not a peer) and nothing is sent  560ms
+     ✓ RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; there is no publish API  10177ms
+     ✓ RC-04 245 AC-202/203/204/207: beta refuses each target it can't start, with the reason, before anything starts; nothing is left on alpha  5995ms
+     ✓ RC-05 AC-104/105: a standalone delegator delegates to Publisher on beta and the two runs message each other both ways (view open)  3350ms
+     ✓ RC-06 AC-104/105/107, 492 DS-006, 587 RF-14: a Team coordinator delegates; messages both ways with the Team view open; a later local message appears; the other member is told to name the node, then reaches the remote run unlinked while it runs  2568ms
+     ✓ RC-07 AC-104/105: an Org member delegates; messages both ways with the Org view open; a later local message appears  1888ms
+ Test Files  1 passed (1)
+      Tests  7 passed | 63 skipped (70)
+   Duration  31.13s (transform 397ms, setup 128ms, import 468ms, tests 30.04s, environment 0ms)
+exit=0

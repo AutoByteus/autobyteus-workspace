@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | API-REV-001 | code_reviewer, code-review-report.md round 2 | SR-029–031, ARCH-REV-003, IR-001/002, CRR-001/002 | N/A | Fail 55% |
 | API-REV-002 | code_reviewer CRR-004 after API-F01 | SR-032–035, ARCH-REV-004–007, IR-003/004, CRR-003/004 | API-REV-001 Fail 55% | Fail 76% |
+| API-REV-003 | code_reviewer CRR-006 after API-F02 | SR-035 ARCH-REV-007, IR-005, CRR-005/006 | API-REV-002 Fail 76% | Fail 86% |
 
 ### API-REV-001 — First Key Vault validation
 - First execution of part 2; no prior failure to resolve. API-01 reuses selected checks; API-02–04 add and adapt
@@ -25,3 +26,21 @@
   No additional real calls to either. Next Round: rerun Grok first; Linux, desktop build, UI matrix,
   network, relay, upgrade and regression remainder in report Cases. Current files: investigation,
   execution coverage report, progress and evidence/api-e2e (logs by ID, 07a screenshot).
+
+### API-REV-003 — Grok intersection resolved; newly exercised MCP consumer fails
+
+- CR-006 / PRE-001: merge 08450c177b includes autobyteus-882; reviewed follow-up 58b7928b5c.
+  Reran original live Grok 08h first; 08h-r3 passed on 2.0.25. CLI coverage repair cc3b9c8399;
+  08k 50 passed including 1.0.116, 08k2 selector refused. 04o and IMP-31 cover the proxy. 08m3,
+  08n2 real Linux Grok and Codex tools. DEC-045 GitHub accepted gap, FU-007. DEC-043 still applies
+  to Claude. No unapproved retry; DEC-044 Antigravity awaits the founder.
+- First independent outstanding checks: 02d,e LAN and offline, 03e upgrade failure and retry, 04p–r
+  simulated peer, Team/Org and sticky C11, 06 fresh package and isolated renderer, 07b–j both
+  languages, refusal UI, owner storage and Model Routing. Fixed a stale style locator in 957a5431e0.
+  05h–j type checks at baseline, no excess. No production edits. The report lists scope and skips.
+- API-F03 (AC-019): dd3105ac9e, 03f ordered MCP E2E 3 passed/1 failed. Next gateway use still
+  reports old primary value. 03g separate clients and rediscovery unchanged; new after restart only.
+  Preliminary Local Fix, Implementation Engineer, subject to Code Reviewer failure-origin review.
+  No passing-test review yet. Recheck 03f first. Post-repository confidence 77%, broader 86%.
+- Updated investigation, execution report, progress and case evidence in evidence/api-e2e. See
+  API-03f.log, API-03g.log for failure and differential; API-07f.log is storage evidence only.

@@ -1,6 +1,6 @@
 # API/E2E Execution Coverage Report — autobyteus-779 part 2
 ## Round
-**Round 3 in progress — CRR-006, merge intersection.** Prior API-REV-002 Fail, 76%, API-F02 (Grok launch). CRR-004; task_size=Large, architectural_risk=High.
+**Round 3 Fail — API-F03, AC-019. 86% (API-REV-003, CRR-006).** Prior API-REV-002 Fail, 76%, API-F02 (Grok launch). CRR-004; task_size=Large, architectural_risk=High.
 First validation CRR-002/API-REV-001 failed at API-F01, now resolved. Base merged in IR-005. See api-e2e-coverage-investigation.md,
 api-e2e-test-progress.md and api-e2e-revision-record.md. Commands in the first line of each evidence/api-e2e/API-*.log;
 reused IMP evidence is one directory up. A pass of a targeted subset never counts a gated skip.
@@ -24,7 +24,7 @@ reused IMP evidence is one directory up. A pass of a targeted subset never count
 | API-08a,b | DEC-042, API-08a,b logs | Pass (2+1) | Server OpenAI, core DeepSeek. |
 | API-08c–f | API-08c,d,e,f logs | Not Tested | Claude tool Mac/Linux. 08c auth only; 08f Anthropic 400 quota. DEC-043 beta only, FU-006. |
 | API-08g,g2 | Logs by ID | Pass (1 Mac) | Missing CODEX_HOME directory broke discovery; create it empty. gpt-6.1-terra medium, TOOL_EXECUTION_SUCCEEDED, TURN_COMPLETED and actual workspace nonce. |
-| API-08h,h2,h3,h4 | Logs by ID | **Fail – API-F02** | Grok catalog OK, creation refused. 08h4 ACP trace below. |
+| API-08h,h2,h3,h4 | Logs by ID | Fail round 2, resolved by 08h-r3 | Grok catalog OK, creation refused. 08h4 ACP trace below. |
 | API-08i | API-08i.log | Not Tested | AGY direct completion and positive relay, 429. DEC-044 pending; no further attempts. |
 | API-08j | API-08j.log | Pass (1) | New node, four NO_KEY_IN_USE reasons. Not a tool call or proof of account refresh. |
 | API-08h-r3 | API-08h-r3.log, same command as 08h3 after 882 merge | Pass on Mac | 2.0.25 unified, grok-4.7 real API key; TOOL_EXECUTION_SUCCEEDED and tool receipt verified. Supersedes 08h–h4. |
@@ -37,9 +37,22 @@ reused IMP evidence is one directory up. A pass of a targeted subset never count
 | API-08n,n2 | API-08n,n2 logs, API-08l-cleanup.log | Pass | Codex 0.174.0 no key then gpt-6.1-terra medium real tool receipt verified. Container and volume inventory identical to before. |
 | API-08o | API-08o.log | Not Tested | Live GitHub connection rejected at HTTP 401 before Grok script. DEC-045, FU-007; no retry. |
 | API-02d | API-02d.log | Pass | Four Linux processes, two containers. UNENCRYPTED zero bytes, WRONG_NODE at same address. Follower Three, pin Two. TLS wire 16611/24270 bytes, no synthetic markers. |
-| API-02/03/04 remainder | Separate from merger rechecks | Pending | Owner integrations, upgrade, team/Org, remote-delegation-two-server, sticky unrelated ERROR before next good key. |
-| API-05/06 remainder | Desktop packaging | Pending | Fresh desktop build and IMP-14 marker retest. Shared E2E selection to reassess per directed merge scope. |
-| API-07/08 remainder | User surface | Pending | Locales phone and desktop menu, keyboard and navigation, full sharing UI, negative relay. No real Claude, GitHub or AGY retries under current allocation. |
+| API-02e | API-02e.log | Pass | C8 cold test client: sharing off, revoked, stopped; each names host and reason. Built test instance reports address and NOT_REACHABLE. |
+| API-03e | API-03e.log | Pass | 17 released-format rows. Failed write, recovery, label Default, restart, original values and facts. |
+| API-03f,g | API-03f.log, API-03g.log | **Fail – API-F03** | 3 old cases pass. New next-use test fails. Diagnostic distinguishes saved config from active MCP process. |
+| API-04p | API-04p.log | Pass (simulation) | Real C1 Antigravity route, host and paired loopback relay. No upstream on 403 RELAY_KEY_NOT_SET then key at fake provider only from relay. No AGY CLI turn. |
+| API-04q | API-04q.log | Pass 7 selected, 63 filtered | Two built nodes, scripted CLI. RC-01..07 canary setup, refusal, pairing, standalone, Team, Org. Not RC-20 full unrelated traffic. |
+| API-04r | API-04r.log | Pass | SR-034 diagnostic on same run is the key problem until a good lookup. Another run unaffected. |
+| API-05i,j | API-05i.log, API-05j.log | Pass | After 957a5431e0 web 0 production, 85 tests/35 files at baseline. Server 0 production, 845/274 baseline, catalog and hygiene green. |
+| API-06a,b | API-06a.log, API-06b.log | Pass | Fresh macOS arm64 unsigned DMG+zip, Prisma, terminal including spawn, marker 4 passed; resolves IMP-14. |
+| API-06c,d | Logs by ID | Pass via deep link | 06c sidebar action timeout. 06d packaged CDP from #/chat to Settings via URL, shared label/no editor then local input. Both controls and cleanup verified. |
+| API-07b | API-07b.log, API-07b.json and 07b PNGs | Pass | EN and zh-CN, Chrome 360×640, 390×844, 1512×859. 116 menu and detail measurements; 12 writes. Grant create, hide, revoke. |
+| API-07c–f | Logs by ID, 07f PNGs | Pass UI/storage after probe fixes | Application, MCP, GitHub stub, login token display only, custom provider; unreadable restart. Not proof of new MCP use (03f). |
+| API-07g | API-07g.log and PNG | Pass | Seven 422 reasons, distinct feedback, source stays own; valid grant then connected read-only UI. |
+| API-07h,i | API-07h.log, API-07i.log | Pass after test fix | 163/164 before stale frame selector correction, 13/13 focused after. No product edits. |
+| API-07j | API-07j.log | Pass | Model Routing MRP-01..07 two nodes. 29 markers, 329 replies, 205 files, 0 hits. |
+| API-05 broad suite | TESTING.md:208 and investigation addendum | Not run, bounded | No full unrelated E2E or unselected remote audit claimed. No all-client bootstrap replacement. |
+| API-08 dependent gates | Live-only CLI, computer, mobile, delegated and private-repository tests | Not Tested | No additional Claude/GitHub/AGY, personal sign-ins or private repo. 08i DEC-044 waiting. |
 | API-08 other providers | DEC-042 missing keys | Not Tested | No live Mistral, Qwen, MiniMax, LM Studio, Serper or Vertex Search; no implicit substitutions. |
 
 ## Routing Classification / Tested Builds And Environments
@@ -54,6 +67,48 @@ Round 1 only: test launch credentials and synthetic keys. 04h uses an in-process
 Round 2: SR-032–035, ARCH-REV-004–007, IR-003/004 c664113f97, 2c7eed4922, CRR-004 c4731c8965.
 Reuse IMP-27 dist. Test commits 4aed9e40e5, cf2bda28d2, 08865b1917. 08 live gates use one copied
 0600 access file in temporary HOME and the DEC-042 loopback address, no login, no real data roots.
+
+## API-F03 — AC-019, UC-019, REQ-019 / C12 and C13 — next MCP use still gets the old secret
+
+**Preliminary Local Fix, Implementation Engineer, subject to focused failure-origin review.**
+This is a user-visible failure, not a general request to change MCP. After setting the new
+secret in Others, even a new client of this node's MCP gateway uses the previous value.
+The owner could still be making requests as the previous account, or have a tool that
+continues to fail after replacing an expired value. No real service or credential used here.
+
+Reproduce from repository root on the reviewed server build (58b7928b5c, IMP-29; tests dd3105ac9e)
+with the existing STDIO fixture and Vitest test runtime. No paid gate, test address or sign-in.
+API-03f.log, test lines 206–233, assertion at 232:
+
+```sh
+env -i HOME="$(mktemp -d)" PATH="$PATH:/usr/sbin:/sbin" TMPDIR="$TMPDIR" \
+  pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 \
+  tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts
+```
+
+- Configure and discover a two-field STDIO server through GraphQL and read the pair
+  through /mcp/gateway. Close the client. PUT /rest/vault/others with kind mcp-server,
+  ownerId paired and field env:SERVICE_PASSWORD returns 200, with both labels and no
+  marker. Another client connects, lists tools and calls the real gateway again.
+  Expected [replacement, sibling]; observed [original, sibling]. Original three E2Es pass.
+- API-03g.log: distinct client names with the same test node. Reference in mcps.json
+  changed for the primary field only. Immediate, after two seconds, even after explicit
+  discoverAndRegisterMcpServerTools: old. After node restart: new. Sibling unchanged
+  every time. Diagnostic exit 0 means observations completed, not an AC pass. Temporary
+  copy removed from tests, script retained in scratch as 03g.ts. 07f confirms successful
+  browser save and storage separately; it never established next-use behavior.
+- Read path to review: autobyteus-server-ts/src/key-vault/other-secrets.ts:122–128 →
+  mcp-server-management/services/mcp-config-service.ts:238–288. replaceSecret says
+  next **connection**. saveDraft updates config but only unregisters a disabled server.
+  mcp-gateway/mcp-gateway-tool-executor.ts:7,35 uses mcp-gateway/default for every client;
+  autobyteus-ts/src/tools/mcp/server/proxy.ts:21 → server-instance-manager.ts:34–51
+  returns a managed instance for that agent/server before consulting the new config.
+  This looks like retained downstream process state, not a failed save. Fresh gateway
+  client does not guarantee a fresh STDIO process. C12 explicitly left timing unvalidated.
+  AC-019 says next **use**. If meeting that requires a lifecycle decision outside DS-008,
+  review as Design Impact; do not silently substitute “after node restart” for the AC.
+- First recheck: unchanged 03f. Then check lifecycle of active versus new clients,
+  independent server/field, storage and marker scan. API-F01 and API-F02 stay resolved.
 
 ## Historical classification — API-F02, CR-006 resolved on Mac by 882 and API-08h-r3
 
@@ -114,25 +169,25 @@ env -i PATH="$PATH:/usr/sbin:/sbin" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR
 Criticality for sign-off of the changed vault; unchanged regressions and delivery remain required at their stage.
 | AC | Critical | Cases / evidence and scope | Result |
 |---|---|---|---|
-| 001 | Yes | 02a,b and 03c metadata, 07a value-free writes, no combined Others inventory or unreadable UI | Not Proven |
+| 001 | Yes | 07b,07f application, MCP, provider and denied read after missing test root key; marker checks, PNGs; 03c locked vault | Proven |
 | 002 | Yes | 02b duplicate, 04h-r2 + i SDK sequence Test/Test/Test/Work/Work, no restart | Proven |
 | 003 | Yes | 02b pinned choice across reboot; 02d concurrent A follows Three while B retains Two | Proven |
 | 004 | Yes | 07a confirmed removal with no fallback, 02b removed active key, 04d no-key restore, 04m missing-key run | Proven |
 | 005 | Yes | 02b Mac, 02d Linux default off, no-other-computers reason, on with grants, incomplete and both refused when off | Proven |
-| 006 | Yes | 02c real run and marker scans on client, 04i owner stream/replay, 04m application isolation. All refusal texts not seen | Not Proven |
-| 007 | Yes | 02b real grant and refused changes, 02c DELETE followed by new run denied after 60.1s; one-click UI not exercised | Not Proven |
+| 006 | Yes | 02c real run and marker scans on client, 04i owner stream/replay, 04m isolation; 07g seven distinct errors | Proven |
+| 007 | Yes | 02b grants/refused writes, 02c revoked and denied after 60.1s, 07b one-click create then hide/revoke, 07g fresh connection | Proven |
 | 008 | Yes | 02c success when offline and warm, restart, VAULT_NOT_REACHABLE, recover, decoy never used | Proven |
 | 009 | Yes | 02d two network namespaces on private IPv4 LAN, TLS byte capture; 02b invalidated grant. Not physical Wi-Fi or public TLS | Proven |
-| 011 | Yes | 01 startup gate and 03d import/restart, not full old-release C7 upgrade | Not Proven |
-| 013 | Yes | 02a,b script and read-only node, 08a,b real server and core, 08g2 actual test instance. Check explicit offline naming on test harness | Not Proven |
+| 011 | Yes | 03e 17 synthetic released-format keys; failed insertion leaves originals readable. Retry then restart; IMP-11 resolver | Proven |
+| 013 | Yes | 02a,b fixed source, save denied; 02e cold address failures, 08a,b real server and core, 08g2 actual test instance, 06d packaged synthetic | Proven |
 | 015 Grok | Yes | 08h-r3 Mac 2.0.25, 08m3 Linux 1.0.106 actual turns, 08j/m2 reasons. 08k instructions + MCP + answer both lines, synthetic relay | Proven |
 | 015 Codex | Yes | 08g2 tool receipt Mac, 08j no-key reason, Linux 08n/n2 | Proven |
 | 015 Claude | Yes | 08c–f Not Tested quota; Mac and Linux real turn deferred FU-006 | Accepted Unverified Risk — DEC-043 beta only |
-| 015 Antigravity, 016 | Yes | 08i Google 429. IMP-17 peer Gemini query case is not an AGY turn. DEC-044 needs user; relay negative still due | Not Proven |
-| 017,018 | No | 04e settings, 01 and 03c application, IMP-31 relay and MCP integrations, 04o. UI remaining | Not Proven |
+| 015 Antigravity, 016 | Yes | 08i Google 429. 04p relay negative and synthetic positive. No completed real AGY direct or relayed turn. DEC-044 still pending | Not Proven |
+| 017,018 | No | 07f seeded login, no field. IMP-31 relay, MCP and synthetic GitHub integrations, 03c applications, 03f original cases and 04o (live exception below) | Proven |
 | 018 live GitHub | No | 08o Not Tested: rejected token. Real API/git and removal/stop deferred FU-007 | Accepted Unverified Risk — DEC-045 |
-| 019 | Yes | 03a–c Qwen, application read/update incl. API-21/26, not complete owner matrix or UI | Not Proven |
-| 020,021 | Yes | 07a only wide English Key Vault; full menu and locales pending | Not Proven |
+| 019 | Yes | 03c application, 07f all four owners UI/storage incl. refusals. **03f,g API-F03: MCP gateway uses the previous value** | Not Proven |
+| 020,021 | Yes | 07a,b all menu destinations, two languages, scroll offsets and emulated keyboard shrink; 07g–j interaction and Nuxt. IMP-03,04,07,08,31 complementary cases | Proven |
 | 022 | No | Delivery-owned beta only, no merge or publication in validation | Not Proven |
 
 010, 012 and 014 removed upstream. DEC-044 is not an acceptance.
@@ -140,27 +195,28 @@ Criticality for sign-off of the changed vault; unchanged regressions and deliver
 ## Validation Confidence Scorecard
 | Category | Repository | Final | Support and gap; next proof |
 |---|---:|---:|---|
-| Requirements and AC | 62% | 65% | 02–04 resolved C11; 07 and 08 extend direct proof but Grok fails |
-| Changed boundaries | 78% | 80% | Real native, SDK and WS; UI writes, missing Grok, package |
-| Integration realism | 78% | 86% | Real two-node/timer, paid server/core and Codex; remaining CLIs |
-| Environment, identity and fixtures | 72% | 78% | Isolated Mac, real sharing grants and signed-out homes; no Linux |
-| Failure and recovery | 89% | 89% | Refusal, recovery, Continue and outage, remaining runtime failures |
-| User surface | 30% | 48% | Unit evidence plus wide EN writes only; fresh desktop and interactive checks needed |
-| Durable coverage | 81% | 86% | Owner/app, outage, read-only and CLI gates; other CLI and web probes still pending |
+| Requirements and AC | 50% | 50% | A critical next-use action is red. AGY direct and peer positive still unverified. Recheck 03f first. |
+| Changed boundaries | 88% | 96% | Actual gateway, API, WS, storage, renderer and packaged identities; one external CLI path incomplete. |
+| Integration realism | 85% | 87% | Real nodes and live Grok/Codex through relay; AGY simulation lacks a complete paid request. |
+| Environment, identity and fixtures | 81% | 95% | Mac build, Linux containers, fixed test identity and signed-out tool runs; no physical second host. |
+| Failure and recovery | 83% | 86% | Upgrade retry, cold loss, refused writes and recovery tested. MCP client recovery requires restart. |
+| User surface | 63% | 95% | Actual packaged renderer, localized Chrome navigation and writes. Keyboard by resize only, not hardware. |
+| Durable coverage | 91% | 94% | Real-version checks, regression for next use, fixed Settings locator. Several layout and traffic checks remain temporary. |
 
-Mean 490/7 = **70%** repository, 532/7 = **76%** final. Below 95%, categories below 90%, a critical failure.
+Equal weights. Repository 541/7 = **77%** rounded. Broader 603/7 = **86%** rounded. Prior round 70% → 76%.
+Exclude only accepted gaps DEC-043 and DEC-045, not DEC-044. Critical failure, below 95% and categories
+below 90%: no pass. Even a decision on DEC-044 alone cannot clear API-F03.
 
 ## Broader Validation Decision / Desktop Application Validation
-**Required and partially executed.** 07a real Chrome with throwaway studio and frontend; 08a–i external
-providers via DEC-042. Necessary because neither CLI events nor provider refusal modes can be inferred
-from scripted adapters. API-F02 is decisive. Fresh clone with frozen release build sequence,
-isolated desktop launch and Settings on phone and desktop, LAN and Docker proof on corrected build still due.
-No release or signing attempted.
+**Required.** Actual Electron lifecycle, mobile layout, network and paid runs cannot be inferred
+from mocked CLI traffic. 02d, 06, 07 and 08 results above. No publishing or final release check.
+Blocked subset only: AC-015 Antigravity and AC-016 completion, existing decision request DEC-044.
+No further Google call. Claude and GitHub gaps accepted with FU-006 and FU-007; no retries.
 
 ## Persisted-Data Transition Checks / Compatibility
-03d import, restart and removed provider; 02b saved node choice, 04h replay. Not a substitute for C7 Default labels,
-mode, region, serving settings and rollback from a release-shaped database. C8 folder is retired, not a second read path.
-No compatibility layer added. Root folder instructions obsolete, not a basis for live tests.
+03e adds a pre-label row fixture to 03d import, 02b pinned choice and 04h replay. See Round 3.
+No legacy dual-read path. 03f confirms a restart can mask a stale MCP process; it is not acceptance.
+C8 replaces the folder. Root AGENTS/TESTING and isolated-app docs still need delivery sync.
 ## Dependencies Mocked Or Emulated / Temporary Methods And Cleanup
 Scripted Qwen and Anthropic HTTP and DeepSeek endpoint, CLI fixtures in 04e: deterministic choice, refusal and routing,
 not external billing or tool execution. Suite teardowns closed WS and nodes, removed owned runtime roots and synthetic
@@ -168,10 +224,15 @@ access files. Scratch diagnostic directory retained with non-live HOME caches an
 excerpts committed. Round 2 copied only the authorized 0600 DEC-042 access file without reading its contents; that copy
 was unlinked. Owned live harness and per-test roots removed. Browser probe reported cleanup. API-08h4
 temporary observer deleted. One AGY prompt, five internal retry log entries; terminated only the isolated agy
-identified by open files under its unique test root. No Docker or packaged desktop started; no change to
+identified by open files under its unique test root. Rounds 1–2: no Docker or packaged desktop started; no change to
 provisioning node, real CLI homes or old vault.
 Pre-existing untracked SDK and Brief Studio dist folders left alone.
 ## Durable Coverage Changed In The Codebase
+Round 3: M autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+(cc3b9c8399); M autobyteus-web/components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts
+(957a5431e0); M autobyteus-server-ts/tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts
+(dd3105ac9e, red until disposition). Test-code review deferred; focused failure-origin review now.
+
 Round 1 exact path manifest below: A added, M updated, D removed; diff `git diff 8d119a1758..893692109b`.
 02 covers node-access and helper key-vault; 03 provider/Qwen, migration and application; 04 runtime/settings and
 test-keyrings. Live-only fixtures, harness and invocation comments are preparation for 08, not executed coverage;
@@ -297,14 +358,14 @@ Recheck after quota reset before stable per FU-006. Evidence files API-08c.log t
 DEC-044 is an independent open evidence decision, not a cause of this failure. No credentials requested.
 Next round begins at the real Grok launch on the reviewed resolution, then the remaining cases above.
 
-## Round 3 — CRR-006 merge intersection in progress
+## Round 3 — CRR-006 merge intersection and outstanding first executions
 - API-F02 disposition: CR-006 PRE-001, 882 already on personal. Merge 08450c177b (bea9be9978 +
   02ef7b30b0 including 7d95038b99) then 58b7928b5c; implementation evidence bfd99794a4, reviewed
   3a2186ba07. No design change from SR-035 ARCH-REV-007. Earlier result remains historical.
 - Reuse evidence/IMP-29-merge.log for reviewed build, IMP-30-launch.log for 518 targeted units,
   IMP-31-proxy-web.log for 69 proxy and MCP cases plus 11 web, IMP-32-type.log web only and
   IMP-33-gates.log for unchanged contract dist, generated schema, licensing and cycles. These exercise
-  the merged production code. The only new edit is the incoming real-versions E2E, not a web import.
+  the merged production code. The subsequent test-only changes are listed above; 05i,j refresh the affected gates.
 - API-08h-r3.log **Pass**. First run, unmodified 08865b1917 regression on merged dist. Grok 2.0.25
   unified (public 1.0.116), grok-4.7, macOS, disposable signed-out HOME, fixed DEC-042 sharing node.
   TOOL_EXECUTION_SUCCEEDED, FILE_CHANGE, TURN_COMPLETED, verified receipt contents. No readiness
@@ -339,3 +400,56 @@ Next round begins at the real Grok launch on the reviewed resolution, then the r
   actual client. Searched the captured bytes in each direction for all three synthetic values, both
   bearer components, authorization and shared route; no matches. Only counts retained, tmpfs dropped.
   No physical second host, Tailscale or publicly signed reverse proxy tested.
+
+### Additional probes and cleanup
+Run scratch: /private/tmp/kv779-HFAiPL. The commands in API-*.log used temporary scripts at that
+path. No production edit, new compatibility flag, secret value or lasting app setup. Logs are excerpts.
+- 02e ran testSharedVaultTarget and SharedVaultClient with a fixture grant and matched host and
+  reason on each cold refusal. 03e used the same encrypted row format and schema as 02ef7b30b0
+  (no change to secret-vault-crypto.ts or Prisma schema), on a generated database with the label
+  index and its ledger entry absent. A trigger refused the first index INSERT: FAILED/attempt 1,
+  no index, settings intact, all 17 synthetic values still decrypt. The next boot after removing
+  the trigger succeeded (attempt 2), and another boot did not rerun. Original row bytes compared;
+  Qwen base, Vertex serving config and Claude mode checked. Not a real production DB or a beta update.
+- 04p: temporary variant generated by peer.py from provider-relay-peer.integration.test.ts; single
+  case in place of its test bodies, not the existing 13 cases. Relayed node throws on local vault read.
+  C1 gemini/apiKey for antigravity_cli, keyId null. Missing on relay: 403, RELAY_KEY_NOT_SET,
+  "The relay node has no Google AI Studio API key.", zero calls. Supplied on relay: upstream sees
+  its marker once. No log leak. Removed temporary test. 04r exercises built RunKeys in memory;
+  after refusal, TOOL_ERROR on A displays key feedback until next lookup; B keeps its diagnostic.
+- 06a,b at 5b43008aa2 (same product as IR-005), fresh frozen macOS build in detached shallow
+  clone; official workflow checks (release-desktop.yml:194–201,205–225). 06c navigation locator
+  did not work; no claim for that action. 06d used the same worktree package twice with a fresh
+  auto-created data root each time. Launcher start --from-worktree, attach with playwright-core,
+  open #/settings?section=vault&provider=ANTHROPIC, assert shared read-only Test then own empty
+  form with selector absent. No real CLI login. Stopped by exact IDs; ports closed, roots and records
+  deleted. Checked both private registries empty. Disposed the 15 GB build clone and scratch Docker
+  source and exported package after checks; kept evidence and temporary probe scripts.
+- 07b–g: scratch derivatives of provider-api-key-save-probe.mjs (matrix.mjs, archived variants
+  07c.mjs–07g.mjs) talking to test-owned built nodes. 07b geometry measurements are in API-07b.json,
+  not a claim of pixel matching. Max horizontal overflow zero, at most one actual vertical scroll area;
+  white panel at y=48 touching bar on phone, y=0 wide. Provider bar Back and browser Back, list
+  offsets 263 and 35 restored, four focused fields still visible at 280 CSS px less height. Both
+  locales. No physical keyboard, Tailscale, native Linux or Windows run. Reuse IMP-03,04,07,08 for
+  adjacent control, navigation and intermediate width checks, not as the merged layout proof.
+- 07c used connectIntegration without importing a skill; 07d used connectGitHub but selected a
+  category heading rather than the Login token button. 07e's generic "marker in response" was
+  thrown scanning page.content() after simulated rejection, not parsing a response. 07f verifies
+  only the one masked unsaved password field holds that draft; checks remaining markup, visible
+  text, REST/GraphQL replies and full markup after save. Rejected token leaves login intact;
+  rejected loopback custom key leaves old encrypted value. Valid replacements change them. Synthetic
+  GitHub /user only via in-memory fetch stub, external fetch refused, no live retry. Two application
+  fields including Not set, two STDIO fields, seeded Claude login with no input. Reverse check on
+  stopped fixture DB sees nine stored rows; quarantine own fixture root key, restart, observe reason.
+  07g connects via real UI after all C13 refusals; old-version guidance in no-answer text per
+  solution-revision-record.md:141. 07h removed ancestor no longer required by AC-021; 07i now anchors
+  the same-area assertions on the package label and control. 07j is the actual repository probe.
+- 08o GitHub was rejected before the runtime could execute the tool. No more live GitHub, Claude or
+  Antigravity attempts. Supplemental live-only variants (private GitHub, real Claude setup incl. model
+  list/mobile, computer and delegated workloads, login-token-specific cases) not executed without
+  those allocations or logins. Passing targeted cases never count these as passing. Next Round: 03f
+  first, then affected callers and any additional contract checks prompted by disposition. DEC-044
+  remains with Solution Designer and does not change the failure route.
+
+**Result: Fail.** Request focused failure-origin review for API-F03 only. No successful test-code
+review, delivery or release handoff. Evidence folder: evidence/api-e2e/ (case IDs above).

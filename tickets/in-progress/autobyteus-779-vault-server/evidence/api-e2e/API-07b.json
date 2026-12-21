@@ -1,0 +1,1497 @@
+{
+  "check": "API-07b | ae4b9174af | macOS Node v22.23.1 Mon Dec 21 00:47:33 CET 2026 | clean HOME PATH TMPDIR DOTENV_CONFIG_PATH=/dev/null node /private/tmp/kv779-HFAiPL/matrix.mjs --skip-server-build --browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --output-dir=/private/tmp/kv779-HFAiPL/07b",
+  "startedAt": "2026-12-20T23:47:33.599Z",
+  "result": "Pass",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "en-360 deep-link": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        72
+      ]
+    },
+    "en-360 list-back": {
+      "y": 263,
+      "after": 263
+    },
+    "en-360 keyboard": {
+      "height": 360,
+      "field": {
+        "x": 16,
+        "y": 126,
+        "width": 328,
+        "height": 44
+      },
+      "visible": true
+    },
+    "en-360 others": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        94
+      ]
+    },
+    "en-360 sharing": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-360 grant": "created once, hidden on return, revoked",
+    "en-360 settings-sheet-profile": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-360 settings-sheet-vault": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "vault-panel"
+      ],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-360 settings-sheet-agent-runtimes": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-360 settings-sheet-model-routing": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-360 settings-sheet-token-usage": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-360 settings-sheet-display": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "settings-page-content"
+      ],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-360 settings-sheet-language": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-360 settings-sheet-local-tools": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "MAIN"
+      ],
+      "first": [
+        24,
+        72
+      ]
+    },
+    "en-360 settings-sheet-mcp-servers": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        29,
+        77
+      ]
+    },
+    "en-360 settings-sheet-agent-packages": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-360 settings-sheet-server-settings-quick": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        61,
+        247
+      ]
+    },
+    "en-360 settings-sheet-server-settings-embedding": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        45,
+        89
+      ]
+    },
+    "en-360 settings-sheet-server-settings-advanced": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        149,
+        201
+      ]
+    },
+    "en-360 settings-sheet-server-settings-migrations": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        20,
+        68
+      ]
+    },
+    "en-360 settings-sheet-extensions": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-360 settings-sheet-updates": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "settings-page-content"
+      ],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 deep-link": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        124
+      ]
+    },
+    "zh-CN-360 list-back": {
+      "y": 263,
+      "after": 263
+    },
+    "zh-CN-360 keyboard": {
+      "height": 360,
+      "field": {
+        "x": 16,
+        "y": 124,
+        "width": 328,
+        "height": 44
+      },
+      "visible": true
+    },
+    "zh-CN-360 others": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        94
+      ]
+    },
+    "zh-CN-360 sharing": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 settings-sheet-profile": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 settings-sheet-vault": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "vault-panel"
+      ],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 settings-sheet-agent-runtimes": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "settings-page-content"
+      ],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 settings-sheet-model-routing": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 settings-sheet-token-usage": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 settings-sheet-display": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "settings-page-content"
+      ],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 settings-sheet-language": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 settings-sheet-local-tools": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "MAIN"
+      ],
+      "first": [
+        24,
+        72
+      ]
+    },
+    "zh-CN-360 settings-sheet-mcp-servers": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        29,
+        77
+      ]
+    },
+    "zh-CN-360 settings-sheet-agent-packages": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 settings-sheet-server-settings-quick": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        61,
+        247
+      ]
+    },
+    "zh-CN-360 settings-sheet-server-settings-embedding": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        45,
+        89
+      ]
+    },
+    "zh-CN-360 settings-sheet-server-settings-advanced": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        149,
+        192
+      ]
+    },
+    "zh-CN-360 settings-sheet-server-settings-migrations": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        20,
+        68
+      ]
+    },
+    "zh-CN-360 settings-sheet-extensions": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-360 settings-sheet-updates": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 deep-link": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        124
+      ]
+    },
+    "en-390 list-back": {
+      "y": 35,
+      "after": 35
+    },
+    "en-390 keyboard": {
+      "height": 564,
+      "field": {
+        "x": 16,
+        "y": 124,
+        "width": 358,
+        "height": 44
+      },
+      "visible": true
+    },
+    "en-390 others": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        94
+      ]
+    },
+    "en-390 sharing": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 settings-sheet-profile": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 settings-sheet-vault": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "vault-panel"
+      ],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 settings-sheet-agent-runtimes": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "settings-page-content"
+      ],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 settings-sheet-model-routing": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 settings-sheet-token-usage": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 settings-sheet-display": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 settings-sheet-language": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 settings-sheet-local-tools": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "MAIN"
+      ],
+      "first": [
+        24,
+        72
+      ]
+    },
+    "en-390 settings-sheet-mcp-servers": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        29,
+        77
+      ]
+    },
+    "en-390 settings-sheet-agent-packages": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 settings-sheet-server-settings-quick": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        61,
+        227
+      ]
+    },
+    "en-390 settings-sheet-server-settings-embedding": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        45,
+        89
+      ]
+    },
+    "en-390 settings-sheet-server-settings-advanced": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        149,
+        201
+      ]
+    },
+    "en-390 settings-sheet-server-settings-migrations": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        20,
+        68
+      ]
+    },
+    "en-390 settings-sheet-extensions": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-390 settings-sheet-updates": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 deep-link": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        124
+      ]
+    },
+    "zh-CN-390 list-back": {
+      "y": 35,
+      "after": 35
+    },
+    "zh-CN-390 keyboard": {
+      "height": 564,
+      "field": {
+        "x": 16,
+        "y": 124,
+        "width": 358,
+        "height": 44
+      },
+      "visible": true
+    },
+    "zh-CN-390 others": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        94
+      ]
+    },
+    "zh-CN-390 sharing": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 settings-sheet-profile": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 settings-sheet-vault": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "vault-panel"
+      ],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 settings-sheet-agent-runtimes": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "settings-page-content"
+      ],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 settings-sheet-model-routing": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 settings-sheet-token-usage": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 settings-sheet-display": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 settings-sheet-language": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 settings-sheet-local-tools": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "MAIN"
+      ],
+      "first": [
+        24,
+        72
+      ]
+    },
+    "zh-CN-390 settings-sheet-mcp-servers": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        29,
+        77
+      ]
+    },
+    "zh-CN-390 settings-sheet-agent-packages": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 settings-sheet-server-settings-quick": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        61,
+        227
+      ]
+    },
+    "zh-CN-390 settings-sheet-server-settings-embedding": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        45,
+        89
+      ]
+    },
+    "zh-CN-390 settings-sheet-server-settings-advanced": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        149,
+        192
+      ]
+    },
+    "zh-CN-390 settings-sheet-server-settings-migrations": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        20,
+        68
+      ]
+    },
+    "zh-CN-390 settings-sheet-extensions": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "zh-CN-390 settings-sheet-updates": {
+      "x": 0,
+      "y": 48,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        16,
+        64
+      ]
+    },
+    "en-1512 deep-link": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 others": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 sharing": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 settings-nav-profile": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 settings-nav-vault": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 settings-nav-agent-runtimes": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 settings-nav-model-routing": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 Token Statistics": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 settings-nav-display": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 settings-nav-language": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 Local Tools": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "MAIN"
+      ],
+      "first": [
+        280,
+        40
+      ]
+    },
+    "en-1512 MCP Servers": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        285,
+        45
+      ]
+    },
+    "en-1512 settings-nav-agent-packages": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 settings-nav-server-settings": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        462,
+        151
+      ]
+    },
+    "en-1512 settings-nav-server-settings-quick": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        462,
+        151
+      ]
+    },
+    "en-1512 settings-nav-server-settings-embedding": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        313,
+        61
+      ]
+    },
+    "en-1512 settings-nav-server-settings-advanced": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        604,
+        164
+      ]
+    },
+    "en-1512 settings-nav-server-settings-migrations": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 settings-nav-extensions": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "en-1512 settings-nav-updates": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 deep-link": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 others": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 sharing": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 settings-nav-profile": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 settings-nav-vault": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 settings-nav-agent-runtimes": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 settings-nav-model-routing": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 Token 统计": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 settings-nav-display": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 settings-nav-language": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 本地工具": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "MAIN"
+      ],
+      "first": [
+        280,
+        40
+      ]
+    },
+    "zh-CN-1512 MCP 服务器": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        285,
+        45
+      ]
+    },
+    "zh-CN-1512 settings-nav-agent-packages": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 settings-nav-server-settings": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        462,
+        151
+      ]
+    },
+    "zh-CN-1512 settings-nav-server-settings-quick": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        462,
+        151
+      ]
+    },
+    "zh-CN-1512 settings-nav-server-settings-embedding": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        313,
+        61
+      ]
+    },
+    "zh-CN-1512 settings-nav-server-settings-advanced": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        604,
+        164
+      ]
+    },
+    "zh-CN-1512 settings-nav-server-settings-migrations": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [
+        "DIV"
+      ],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 settings-nav-extensions": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    },
+    "zh-CN-1512 settings-nav-updates": {
+      "x": 256,
+      "y": 0,
+      "bg": "rgb(255, 255, 255)",
+      "overflow": 0,
+      "scrollers": [],
+      "first": [
+        288,
+        40
+      ]
+    }
+  },
+  "writes": [
+    {
+      "prefix": "en-360",
+      "url": "keyrings/provider.anthropic.api-key",
+      "status": 201,
+      "redacted": true
+    },
+    {
+      "prefix": "en-360",
+      "url": "others",
+      "status": 200,
+      "redacted": true
+    },
+    {
+      "prefix": "zh-CN-360",
+      "url": "keyrings/provider.anthropic.api-key",
+      "status": 200,
+      "redacted": true
+    },
+    {
+      "prefix": "zh-CN-360",
+      "url": "others",
+      "status": 200,
+      "redacted": true
+    },
+    {
+      "prefix": "en-390",
+      "url": "keyrings/provider.anthropic.api-key",
+      "status": 200,
+      "redacted": true
+    },
+    {
+      "prefix": "en-390",
+      "url": "others",
+      "status": 200,
+      "redacted": true
+    },
+    {
+      "prefix": "zh-CN-390",
+      "url": "keyrings/provider.anthropic.api-key",
+      "status": 200,
+      "redacted": true
+    },
+    {
+      "prefix": "zh-CN-390",
+      "url": "others",
+      "status": 200,
+      "redacted": true
+    },
+    {
+      "prefix": "en-1512",
+      "url": "keyrings/provider.anthropic.api-key",
+      "status": 200,
+      "redacted": true
+    },
+    {
+      "prefix": "en-1512",
+      "url": "others",
+      "status": 200,
+      "redacted": true
+    },
+    {
+      "prefix": "zh-CN-1512",
+      "url": "keyrings/provider.anthropic.api-key",
+      "status": 200,
+      "redacted": true
+    },
+    {
+      "prefix": "zh-CN-1512",
+      "url": "others",
+      "status": 200,
+      "redacted": true
+    }
+  ],
+  "browserErrors": [],
+  "cleanup": {
+    "frontend": "terminated:16401",
+    "backend": "terminated:16376",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "finishedAt": "2026-12-20T23:48:54.828Z"
+}

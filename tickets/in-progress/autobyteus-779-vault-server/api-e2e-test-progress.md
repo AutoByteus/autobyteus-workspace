@@ -95,3 +95,39 @@ See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md.
 | Mon Dec 21 00:34:01 CET 2026 | API-02 | Started | | 02d new Linux private LAN connection and wire markers; disposable synthetic nodes. |
 | Mon Dec 21 00:37:02 CET 2026 | API-02 | Completed | Pass | 02d two network namespaces, four nodes, TLS bytes 16611 up and 24270 down; no markers. |
 | Mon Dec 21 00:37:42 CET 2026 | API-06 | Started | | 06a fresh desktop build 5b43008aa2 isolated clone. |
+| Mon Dec 21 00:46:28 CET 2026 | API-06 | Checkpoint | Pass | 06a macOS arm64 package. 06b Prisma + terminal + marker starting. |
+| Mon Dec 21 00:46:48 CET 2026 | API-06 | Checkpoint | | 06c packaged renderer, synthetic shared and local HOME |
+| Mon Dec 21 00:47:33 CET 2026 | API-07 | Checkpoint | | 07b UI layout and owner matrix. |
+| Mon Dec 21 00:49:07 CET 2026 | API-06 | Checkpoint | | 06d packaged renderer, synthetic shared and local HOME |
+| Mon Dec 21 00:49:43 CET 2026 | API-07 | Checkpoint | Pass | 07b 116 samples, 12 writes, 0 page errors, temp root removed |
+| Mon Dec 21 00:49:46 CET 2026 | API-03 | Checkpoint | | 03e synthetic failed migration + retry and restart |
+| Mon Dec 21 00:49:53 CET 2026 | API-06 | Completed | Pass | 06b marker 4 passed, spawn OK. 06c sidebar action timeout. 06d direct Settings links, two packaged sessions; labels, no edit and local controls, ports and roots released. |
+| Mon Dec 21 00:50:26 CET 2026 | API-03 | Checkpoint | Pass | 03e 17 synthetic released rows, failure leaves old data usable; label and facts on retry + restart |
+| Mon Dec 21 00:50:26 CET 2026 | API-04 | Checkpoint | | 04p C1 route and peer refusal, synthetic only |
+| Mon Dec 21 00:50:41 CET 2026 | API-04 | Checkpoint | Pass | 04p peer refused before any upstream, then Gemini synthetic relay 200; removed temporary test |
+| Mon Dec 21 00:52:33 CET 2026 | API-07 | Checkpoint | | 07c UI layout and owner matrix. |
+| Mon Dec 21 00:53:19 CET 2026 | API-07 | Checkpoint | | 07d UI layout and owner matrix. |
+| Mon Dec 21 00:53:58 CET 2026 | API-07 | Checkpoint | | 07e UI layout and owner matrix. |
+| Mon Dec 21 00:54:47 CET 2026 | API-07 | Checkpoint | | 07f UI layout and owner matrix. |
+| Mon Dec 21 00:55:30 CET 2026 | API-02 | Checkpoint | | 02e C8 negative, synthetic |
+| Mon Dec 21 00:56:09 CET 2026 | API-02 | Completed | Pass | 02e C8 cold resolve names stopped node; changed settings and access cases |
+| Mon Dec 21 00:56:09 CET 2026 | API-07 | Checkpoint | Pass | 07f owner UI. Prior probe iterations: absent import, heading vs row, unsaved draft included in scan. 83 responses observed. |
+| Mon Dec 21 00:56:11 CET 2026 | API-07 | Checkpoint | | 07g UI layout and owner matrix. |
+| Mon Dec 21 00:56:56 CET 2026 | API-07 | Checkpoint | Pass | 07g all seven C13 reasons over UI with real 422s and successful connect. |
+| Mon Dec 21 00:57:10 CET 2026 | API-07 | Checkpoint | | 07h adjacent Settings component coverage not already recorded in IMP, 26 files. |
+| Mon Dec 21 00:58:49 CET 2026 | API-07 | Checkpoint | Needs Update | 07h 163 passed, 1 stale grey ancestor. Rerun focused nuxt AgentPackagesManager. |
+| Mon Dec 21 00:59:19 CET 2026 | API-07 | Completed | Pass | 07i all 13 pass after selector update. 25 other files pass in 07h. |
+| Mon Dec 21 00:59:19 CET 2026 | API-04 | Checkpoint | | 04q first canary setup, remote RC-01..07. Scripted CLI. |
+| Mon Dec 21 01:00:12 CET 2026 | API-04 | Completed | Pass | 04q 7/7 RC-01..07; 63 unrelated cases filtered out. |
+| Mon Dec 21 01:00:13 CET 2026 | API-07 | Checkpoint | | 07j routing, two built nodes, scripted runtimes, five synthetic keys |
+| Mon Dec 21 01:01:09 CET 2026 | API-04 | Checkpoint | | 04r SR-034 sticky state via built transformer |
+| Mon Dec 21 01:01:15 CET 2026 | API-04 | Completed | Pass | 04r SR-034 masks diagnostic for same run only until next successful key. |
+| Mon Dec 21 01:01:56 CET 2026 | API-07 | Completed | Pass | 07j MRP-01..07; 29 markers, 329 replies, 205 files, no hits. |
+| Mon Dec 21 01:01:56 CET 2026 | API-05 | Checkpoint | | 05i web typecheck after AgentPackagesManager adjustment. |
+| Mon Dec 21 01:03:44 CET 2026 | API-05 | Completed | Pass | 05i Nuxt/Electron gate 0 production; test 85 in 35 at baseline. |
+| Mon Dec 21 01:03:44 CET 2026 | API-03 | Checkpoint | | 03f AC-019 new two-field MCP client and ordered regression suite. |
+| Mon Dec 21 01:04:27 CET 2026 | API-03 | Checkpoint | Fail | 03f AC-019 new client got old value; 03g focused diagnostic with distinct client names |
+| Mon Dec 21 01:04:58 CET 2026 | API-03 | Completed | Fail | 03g changed reference, sibling retained. Old at 0s, 2s and rediscovery; new on restart. API-F03. |
+| Mon Dec 21 01:04:59 CET 2026 | API-05 | Checkpoint | | 05j type / hygiene after 03f, synthetic diagnostic removed. |
+| Mon Dec 21 01:07:04 CET 2026 | API-05 | Completed | Pass | 05j 0 production, server 845 in 274 baseline; catalog and hygiene green. |
+| Mon Dec 21 01:07:44 CET 2026 | API-REV-003 | Completed | Fail | 77% repository, 86% final; API-F03 next MCP use. DEC-044 separate pending decision. Focused review required. |
