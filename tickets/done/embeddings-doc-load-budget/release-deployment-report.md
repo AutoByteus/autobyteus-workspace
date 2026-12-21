@@ -19,3 +19,9 @@ I compared the committed bullet, approved replacement, merged suite, API Cases a
 ## Release decision
 
 Finalize only per solution handoff. No ticket branch publication under project workflow. No tag, version, release notes, packaging, publication, deployment, rollout or data migration.
+
+## Repository finalization
+
+Archived under tickets/done/embeddings-doc-load-budget on codex/embeddings-doc-load-budget as 37e59dfeb5. Ticket secret scan passed. Re-fetched unchanged target, merged --no-ff on finalize/embeddings-doc-load-budget as 6aebb86d938d273b27a240127352465d3a02903f. Confirmed second parent 37e59dfeb5, first parent 150b52b217 and tree identical to ticket before gates. Only records changed since handoff. Repeated strict pnpm check:module-cycles on 6aebb86d93 against origin/personal (target/base 150b52b217), unchanged 76/220/254, zero new pairs and no findings. Licensing, hygiene, catalog and Secret Gate passed again.
+
+Fetched unchanged target before push to personal and verified remote SHA. User's personal checkout fast-forwarded from 150b52b217 to 6aebb86d93. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 6aebb86d93 restores the old bullet. No external rollback.
