@@ -27,7 +27,7 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
-import { MCP_GATEWAY_EXECUTION_SCOPE_ID } from "../../../../src/mcp-gateway/mcp-gateway-tool-executor.js";
+import { MCP_GATEWAY_EXECUTION_SCOPE_ID } from "../../../../src/mcp-gateway/mcp-gateway-scope.js";
 import { connectMcpGatewayClient } from "../../helpers/mcp-gateway-client.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";

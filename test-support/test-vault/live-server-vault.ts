@@ -12,7 +12,6 @@ import {
   selectSecretVaultSource,
   type SecretVaultSource,
 } from '../../autobyteus-server-ts/src/secret-management/secret-vault-source.js';
-import { TEST_VAULT_SETUP_COMMAND } from '../../autobyteus-ts/src/secrets/vault/test-vault-location.js';
 import { LIVE_STRICT_GATE } from './live-provider-test.js';
 import { capturedTestVaultSetting } from './test-vault-selection.js';
 
@@ -55,8 +54,6 @@ export const initializeLiveServerVault = async (
   await resetSecretVaultRuntimeForTests();
   const source = selectSecretVaultSource({
     testVaultSetting: capturedTestVaultSetting(),
-    // Live suites never edit the test vault.
-    testVaultEditSetting: undefined,
     appDataDir: target.appDataDir,
     databaseLocation: target.databaseLocation,
   });
@@ -70,8 +67,8 @@ export const closeLiveServerVault = async (): Promise<void> => {
   await resetSecretVaultRuntimeForTests();
 };
 
-const describeSource = (): string => selectedSource?.kind === 'test'
-  ? `test vault ${selectedSource.directory}`
+const describeSource = (): string => selectedSource?.testTarget
+  ? `shared vault ${selectedSource.testTarget.address}`
   : `run database; set ${TEST_VAULT_SETTING_NAME} to use the test vault`;
 
 /**
@@ -82,7 +79,7 @@ const describeSource = (): string => selectedSource?.kind === 'test'
 export const requireLiveCapability = async (context: TestContext, id: string): Promise<void> => {
   const state = await getSecretVaultRuntime().requireService().getStatusForSecretId(secretId(id));
   if (state === 'CONFIGURED') return;
-  const reason = `missing capability ${id} (${describeSource()}); add it with ${TEST_VAULT_SETUP_COMMAND}`;
+  const reason = `missing capability ${id} (${describeSource()}); choose it in Settings → Key Vault on the sharing node`;
   console.warn(`[live provider skip] ${reason}`);
   if (process.env[LIVE_STRICT_GATE] === '1') throw new Error(`LIVE_PROVIDER_UNAVAILABLE: ${reason}`);
   context.skip(reason);

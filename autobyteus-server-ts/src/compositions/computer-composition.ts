@@ -1,3 +1,5 @@
+import { testVaultAccessKeyPath } from "autobyteus-ts/secrets/test-shared-vault.js";
+import path from "node:path";
 import { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
 import type { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
@@ -18,8 +20,6 @@ import type { RunLabels } from "../computers/computer-views.js";
 import { SharedFolders } from "../computers/shared-folders.js";
 import { SharedFoldersStore } from "../computers/shared-folders-store.js";
 
-/** The test vault setting a computer's folders may never contain (TESTING.md). */
-const TEST_VAULT_SETTING = "AUTOBYTEUS_TEST_VAULT";
 const ENGINE_ROLE = "computer-engine";
 
 /**
@@ -51,8 +51,8 @@ export const composeComputers = (input: Readonly<{
   const read = (key: string) => appConfigProvider.config.get(key);
   const plainImage = plainComputerImage();
   const hostNodeId = () => getNodeIdentityService().getNodeId();
-  const testVault = read(TEST_VAULT_SETTING)?.trim() || null;
-  const places = Object.freeze({ appDataDir: input.appDataDir, testVault });
+  const testCredentialsDir = path.dirname(testVaultAccessKeyPath());
+  const places = Object.freeze({ appDataDir: input.appDataDir, testCredentialsDir });
   let sharedFolders: SharedFolders | null = null;
   const engine = new ComputerEngine({
     role: new ComputerEngineRole(input.extensions), docker, hostNodeId,
@@ -84,7 +84,7 @@ export const composeComputers = (input: Readonly<{
     relayOffer: input.relayOffer,
     images: { plain: () => plainImage, node: () => computerNodeImage(read) },
     appDataDir: input.appDataDir,
-    testVault,
+    testCredentialsDir,
     // autobyteus-752 SR-005: a team member's run is activated and terminated through the same manager as an agent run
     // (its team's termination ends every member), so one check covers both.
     isRunActive: (runId) => AgentRunManager.getInstance().hasActiveRun(runId),

@@ -52,7 +52,9 @@ describe("AgentRuntimesResolver", () => {
     };
     const service = new AgentRuntimeStatusService({
       strategies: [strategy(RuntimeKind.CODEX_APP_SERVER as AgentRuntimeKind, "1.0.0"), strategy(RuntimeKind.GROK_BUILD as AgentRuntimeKind, null)],
-      signInReader: { read: async () => ({ state: "signedOut", detail: "SECRET-DETAIL" }) },
+      signInReader: { readAuth: async (kind) => kind !== "codex_app_server" ? null : ({
+        setting: "AUTOBYTEUS_CODEX_AUTH", choice: "sign-in", providerName: "OpenAI", keyLabel: "Work", keyProblem: null,
+      }), read: async () => ({ state: "signedOut", detail: "SECRET-DETAIL" }) },
       countRunningAgents: () => 0,
       installer: new UserInstalls(createProcess),
       createProcess,
@@ -62,20 +64,21 @@ describe("AgentRuntimesResolver", () => {
 
     await expect(resolver.checkAgentRuntimes()).resolves.toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
-    const [codex, grok] = resolver.agentRuntimes();
+    const [codex, grok] = (await resolver.agentRuntimes());
     expect(codex).toMatchObject({
       runtimeKind: "codex_app_server", installed: true, installedVersion: "1.0.0",
       updates: { state: "UPDATE_AVAILABLE", latestVersion: "2.0.0", channel: null, newerChannel: null },
+      auth: { setting: "AUTOBYTEUS_CODEX_AUTH", choice: "sign-in", keyLabel: "Work", keyProblem: null },
       account: { state: "SIGNED_OUT" }, signInRoute: "BROWSER", runningAgentCount: 0, operation: null,
     });
     expect(grok).toMatchObject({
       installed: false, installedVersion: null, updates: { state: "NOT_CHECKED" },
       account: { state: "NOT_APPLICABLE" }, signInRoute: "COMMAND_LINE", installInstructionsUrl: "https://install.example/grok_build",
     });
-    expect(JSON.stringify(resolver.agentRuntimes())).not.toContain("SECRET-DETAIL");
+    expect(JSON.stringify((await resolver.agentRuntimes()))).not.toContain("SECRET-DETAIL");
 
     await resolver.updateAgentRuntime("codex_app_server");
-    expect(resolver.agentRuntimes()[0]!.operation).toEqual({
+    expect((await resolver.agentRuntimes())[0]!.operation).toEqual({
       kind: "UPDATE", state: "RUNNING", command: "codex_app_server update", step: null,
       fromVersion: "1.0.0", toVersion: null, error: null,
     });
@@ -89,7 +92,7 @@ describe("AgentRuntimesResolver", () => {
     const resolver = new AgentRuntimesResolver();
     for (const signInBrowserAvailable of [true, false]) {
       handle = configureAgentRuntimeStatusService(new AgentRuntimeStatusService({
-        strategies: [], signInReader: { read: async () => ({ state: "signedIn" }) }, countRunningAgents: () => 0, signInBrowserAvailable,
+        strategies: [], signInReader: { readAuth: async () => null, read: async () => ({ state: "signedIn" }) }, countRunningAgents: () => 0, signInBrowserAvailable,
         installer: new UserInstalls(),
       }));
       expect(resolver.agentRuntimeSignInBrowserAvailable()).toBe(signInBrowserAvailable);
@@ -114,21 +117,21 @@ describe("AgentRuntimesResolver on node installs (autobyteus-344 C-7)", () => {
     const h = build({ strategies: { [GROK]: { readLatestVersion: async () => withNewerChannel } } });
     handle = configureAgentRuntimeStatusService(h.service);
     const resolver = new AgentRuntimesResolver();
-    const grok = () => resolver.agentRuntimes().find((row) => row.runtimeKind === GROK)!;
+    const grok = async () => (await resolver.agentRuntimes()).find((row) => row.runtimeKind === GROK)!;
     await resolver.checkAgentRuntimes();
     await settle();
-    expect(grok().updates.newerChannel).toEqual({
+    expect((await grok()).updates.newerChannel).toEqual({
       version: "2.0.25", channel: "unified", switchCommand: "grok update --channel unified",
     });
     await expect(resolver.switchAgentRuntimeChannel("codex_app_server")).rejects.toMatchObject({
       extensions: { code: "AGENT_RUNTIME_NO_NEWER_CHANNEL" },
     });
     await expect(resolver.switchAgentRuntimeChannel(GROK)).resolves.toBe(true);
-    expect(grok().operation).toMatchObject({ kind: "SWITCH_CHANNEL", state: "RUNNING", command: "grok update --channel unified" });
+    expect((await grok()).operation).toMatchObject({ kind: "SWITCH_CHANNEL", state: "RUNNING", command: "grok update --channel unified" });
     expect(h.processes).toHaveLength(1);
     h.processes[0]!.exit(1, "Sign in first.");
     await settle();
-    expect(grok().operation).toMatchObject({ kind: "SWITCH_CHANNEL", state: "FAILED", error: "Sign in first." });
+    expect((await grok()).operation).toMatchObject({ kind: "SWITCH_CHANNEL", state: "FAILED", error: "Sign in first." });
   });
 
   it("maps previous and skipped versions and the USE_PREVIOUS operation; refuses without a previous copy", async () => {
@@ -149,18 +152,18 @@ describe("AgentRuntimesResolver on node installs (autobyteus-344 C-7)", () => {
     };
     handle = configureAgentRuntimeStatusService(new AgentRuntimeStatusService({
       strategies: [strategy(RuntimeKind.CODEX_APP_SERVER as AgentRuntimeKind, "1.0.0"), strategy(RuntimeKind.CLAUDE_AGENT_SDK as AgentRuntimeKind, "1.0.0")],
-      signInReader: { read: async () => ({ state: "signedIn" }) }, countRunningAgents: () => 0, installer,
+      signInReader: { readAuth: async () => null, read: async () => ({ state: "signedIn" }) }, countRunningAgents: () => 0, installer,
     }));
     const resolver = new AgentRuntimesResolver();
     await resolver.checkAgentRuntimes();
-    expect(resolver.agentRuntimes()[0]).toMatchObject({ previousVersion: "0.9.0", skippedVersion: { version: "2.0.0", reason: "WENT_BACK" } });
-    expect(resolver.agentRuntimes()[1]).toMatchObject({ previousVersion: null, skippedVersion: null });
+    expect((await resolver.agentRuntimes())[0]).toMatchObject({ previousVersion: "0.9.0", skippedVersion: { version: "2.0.0", reason: "WENT_BACK" } });
+    expect((await resolver.agentRuntimes())[1]).toMatchObject({ previousVersion: null, skippedVersion: null });
     await expect(resolver.updateAgentRuntime("codex_app_server")).rejects.toMatchObject({
       message: "Version 2.0.0 was skipped on this node: you went back from it.", extensions: { code: "AGENT_RUNTIME_VERSION_SKIPPED" },
     });
     await expect(resolver.useAgentRuntimePreviousVersion("claude_agent_sdk")).rejects.toMatchObject({ extensions: { code: "AGENT_RUNTIME_NO_PREVIOUS_VERSION" } });
     await expect(resolver.useAgentRuntimePreviousVersion("codex_app_server")).resolves.toBe(true);
-    expect(resolver.agentRuntimes()[0]!.operation).toEqual({
+    expect((await resolver.agentRuntimes())[0]!.operation).toEqual({
       kind: "USE_PREVIOUS", state: "RUNNING", command: "use codex 0.9.0", step: null, fromVersion: "1.0.0", toVersion: null, error: null,
     });
   });

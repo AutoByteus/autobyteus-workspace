@@ -1,13 +1,9 @@
 <template>
   <!-- Settings → Profile (autobyteus-674 W-4): the person's picture on this node, shown beside their messages. -->
-  <section
-    class="mx-auto w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-    data-testid="settings-profile-panel"
-  >
-    <div class="space-y-2 border-b border-slate-200 pb-4">
-      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">{{ t('settings.profile.eyebrow') }}</p>
-      <h2 class="text-3xl font-semibold text-slate-900">{{ t('settings.profile.title') }}</h2>
-      <p class="text-sm text-slate-600">{{ t('settings.profile.description') }}</p>
+  <section data-testid="settings-profile-panel">
+    <div>
+      <h2 :class="pageTitle">{{ t('settings.profile.title') }}</h2>
+      <p :class="pageText">{{ t('settings.profile.description') }}</p>
     </div>
 
     <div class="mt-6 flex flex-wrap items-center gap-5">
@@ -32,7 +28,7 @@
         <div class="flex flex-wrap gap-2">
           <button
             type="button"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            :class="secondaryButton"
             :disabled="pending"
             data-testid="settings-profile-upload"
             @click="picker?.click()"
@@ -42,7 +38,7 @@
           <button
             v-if="store.avatarUrl"
             type="button"
-            class="rounded-lg px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+            :class="removeButton"
             :disabled="pending"
             data-testid="settings-profile-remove"
             @click="remove"
@@ -64,6 +60,7 @@ import PersonAvatar from '~/components/common/PersonAvatar.vue';
 import { useFileUploadStore } from '~/stores/fileUploadStore';
 import { usePersonProfileStore } from '~/stores/personProfileStore';
 import { useLocalization } from '~/composables/useLocalization';
+import { pageText, pageTitle, removeButton, secondaryButton } from '~/components/settings/styles/settingsStyles';
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 

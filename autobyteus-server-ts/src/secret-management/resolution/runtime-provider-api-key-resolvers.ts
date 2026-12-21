@@ -8,6 +8,12 @@ const runtimeService = () => getSecretVaultRuntime().requireService();
 export const createLlmProviderApiKeyResolver = (): ProviderApiKeyResolver =>
   new SecretManagementProviderApiKeyResolver({ kind: 'llm' }, runtimeService);
 
+/** For the model calls of one run, which keeps its key until it stops or the provider refuses it. */
+export const createRunProviderApiKeyResolver = (runId: string): ProviderApiKeyResolver =>
+  new SecretManagementProviderApiKeyResolver({ kind: 'llm' }, runtimeService, {
+    runId, keys: getSecretVaultRuntime().runKeys,
+  });
+
 export const createMediaProviderApiKeyResolver = (
   mediaKind: 'audio' | 'image' | 'video',
 ): ProviderApiKeyResolver =>

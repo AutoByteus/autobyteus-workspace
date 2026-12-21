@@ -1,0 +1,8 @@
+API-04a | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:16:49 CET 2026 | env -i temporary HOME, PATH, TMPDIR RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts -t 'refuses a dsh run|keeps a running session'
+Full log (local): /private/tmp/kv779-HFAiPL/04a.log
+ ✓ tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts (6 tests | 4 skipped) 5717ms
+     ✓ keeps a running session on A through Use and removal; restore requires a selection and takes C  5130ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 4 skipped (6)
+   Duration  17.52s (transform 8.30s, setup 121ms, import 11.20s, tests 5.72s, environment 0ms)
+exit=0

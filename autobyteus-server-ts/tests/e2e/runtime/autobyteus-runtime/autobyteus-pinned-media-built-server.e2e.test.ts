@@ -1,3 +1,4 @@
+import { prepareLiveHome } from "../../helpers/live-test-home.js";
 /**
  * Pinned media and the reasoning-refusal recovery of the native runtime on the BUILT server (autobyteus-102,
  * anthropic-thinking-prefix-binding).
@@ -35,11 +36,12 @@
  *
  * Gates: PM102-E2E-001 needs only a built server (`pnpm -C autobyteus-server-ts build`). PM102-E2E-002 and -003 need
  * RUN_NATIVE_PINNED_MEDIA_LIVE_E2E=1 and `provider.anthropic.api-key` in the test vault (AUTOBYTEUS_TEST_VAULT,
- * TESTING.md#test-vault; a missing key is reported as a skip with its reason `missing capability provider.anthropic.api-key (test vault <dir>)`,
+ * TESTING.md#test-vault; a missing key is reported as a skip with its reason `missing capability provider.anthropic.api-key (shared vault <address>)`,
  * never a pass; AUTOBYTEUS_LIVE_STRICT=1 turns it into a failure). From `autobyteus-server-ts`, in a clean environment:
- *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" NODE_ENV=development \
+ * Use an empty ISO_HOME by default. Only for live cases prepare it per TESTING.md#test-vault.
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" NODE_ENV=development \
  *     ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts --no-watch
- *   (live cases: add AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_NATIVE_PINNED_MEDIA_LIVE_E2E=1 after `env -i`)
+ *   (live cases: add AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" RUN_NATIVE_PINNED_MEDIA_LIVE_E2E=1 after `env -i`)
  * Optional: PM102_E2E_ANTHROPIC_MODEL (default claude-haiku-5-5; `claude-opus-5-5` also keeps thinking on this workload, while
  * `claude-sonnet-5-5` kept none in the runs of autobyteus-102, so the live cases skip there with that reason), PM102_E2E_EVIDENCE_DIR (case receipts: request summaries with
  * image digests, never image payloads or keys).
@@ -402,6 +404,7 @@ describe.runIf(LIVE)("pinned media and reasoning-refusal recovery on the built s
 
   const start = async (label: string) => {
     await fs.mkdir(path.join(runtimeRoot, "home"), { recursive: true });
+    prepareLiveHome(path.join(runtimeRoot, "home"));
     const running = await startBuiltTestServer({ runtimeRoot, testVaultSetting: TEST_VAULT,
       environment: { HOME: path.join(runtimeRoot, "home"), NODE_OPTIONS: `--import ${RECORDER}`, PROVIDER_CALL_RECORDER_FILE: recorderFor(label) } });
     started.push(running);

@@ -90,6 +90,18 @@ Out of scope:
 - `src/runtime-management/agent-runtime-installs/` — the node installs (see
   [Node Installs](#node-installs)).
 
+## Runtime authentication
+
+On a node without a provider relay peer, Settings → Agent Runtimes chooses
+`sign-in` (default) or `api-key` per runtime. The corresponding settings are
+`AUTOBYTEUS_CLAUDE_AUTH` (Anthropic), `AUTOBYTEUS_CODEX_AUTH` (OpenAI),
+`AUTOBYTEUS_GROK_AUTH` (xAI) and `AUTOBYTEUS_ANTIGRAVITY_AUTH` (Google AI
+Studio). A change applies to the next run. The row's `auth` shows the
+selection and key label or problem. In key mode the key decides readiness,
+not the CLI login checks below. There is no sign-in fallback for a missing key.
+DeepSeek Harness always uses its key. A relayed node uses the peer routing
+policy, not this selector. See [Credential Proxy](credential_proxy.md#provider-relays).
+
 ## Per-Runtime Strategies
 
 The Update column is a user install's update (`UserInstalls`); node installs
@@ -101,7 +113,7 @@ install the newest version instead (see [Node Installs](#node-installs)).
 | Claude | `claude auth status --json`, JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | No: command-line hint |
 | Antigravity | `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | No: command-line hint |
 | Grok | `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
-| DeepSeek Harness | the vault's value-free status of `provider.deepseek.api-key` (the key the credential proxy adds to its model calls): configured → signed in ("API key set"), missing → signed out ("API key not set") | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → API Keys |
+| DeepSeek Harness | the vault's value-free status of `provider.deepseek.api-key` (the key the credential proxy adds to its model calls): configured → signed in ("API key set"), missing → signed out ("API key not set") | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
 
 For Grok user installs the check's `latestVersion` is the only version used
 for Update, automatic updates and notifications. When the check names
@@ -275,7 +287,7 @@ launch check (`application-launch-host-capability-validator.ts`) reports a
 runtime whose availability is signed out (Antigravity's `agy models`) as
 `RUNTIME_AUTHENTICATION_UNAVAILABLE` with `SIGN_IN_REQUIRED`, not as
 unavailable, as normal launches do. On a relayed node the reader's relayed
-reading decides: Antigravity cannot run relayed and reads as signed out.
+reading decides: Antigravity requires the Gemini relay with an API key.
 
 ## Available Agent Runtimes
 

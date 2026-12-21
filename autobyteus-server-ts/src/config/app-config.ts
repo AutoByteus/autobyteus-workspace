@@ -498,6 +498,19 @@ export class AppConfig {
     return { persisted: true };
   }
 
+  /** For migrations: a failed file update must be retried, not silently applied to this process alone. */
+  deleteDurably(key: string): void {
+    this.assertGenericSettingAllowed(key, "removed");
+    if (!this.initialized || !this.configFile) throw new AppConfigError("Application configuration is not initialized.");
+    try {
+      replaceEnvironmentAssignmentFileDurably(this.configFile, key, null);
+    } catch {
+      throw new AppConfigError("Unable to durably remove application configuration.");
+    }
+    delete this.configData[key];
+    delete process.env[key];
+  }
+
   delete(key: string): void {
     this.assertGenericSettingAllowed(key, "removed");
     delete this.configData[key];

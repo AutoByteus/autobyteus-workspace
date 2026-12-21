@@ -1,3 +1,4 @@
+import { prepareLiveHome } from "../helpers/live-test-home.js";
 /**
  * Running agents keep their configured MCP tools across a restart and every later change of those tools (autobyteus-741),
  * on the BUILT server: real restarts (SIGTERM, the app's quit), the real startup order (runs restored before the
@@ -28,7 +29,7 @@
  * (gpt-6.1-terra or CODEX_E2E_MODEL). Isolation as TESTING.md says. Each runtime runs on its own built node with its own
  * data root, HOME and CLI home; nothing of the user's AutoByteus, Claude or Codex data is read or written.
  * Gates (each runtime alone): RUN_AGY_FAILURE_E2E=1 with ANTIGRAVITY_CLI_COMMAND=<abs agy-failure-cli.mjs>;
- *   RUN_CLAUDE_E2E=1 with AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault; RUN_CODEX_E2E=1 (the host's ~/.codex/auth.json).
+ *   RUN_CLAUDE_E2E=1 with AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780; RUN_CODEX_E2E=1 (the host's ~/.codex/auth.json).
  * Built server first: pnpm -C autobyteus-server-ts build. Command (the real HOME only to find the CLIs):
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" <gate> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts --no-watch
@@ -120,6 +121,7 @@ const configuredMcpNode = (label: string, runtimeKind: string, mode: Mode,
   /** Each session's server log, kept for the evidence (a failure's cause is read there). */
   const outputs: string[] = [];
   const launch = async () => {
+    prepareLiveHome(environment.HOME);
     server = await startBuiltTestServer({ runtimeRoot, ...(TEST_VAULT ? { testVaultSetting: TEST_VAULT } : {}), environment });
   };
   const stop = async () => { if (server) { outputs.push(server.output()); await server.stop(); server = null; } };
@@ -448,7 +450,7 @@ describe.runIf(CLAUDE_ENABLED)("configured MCP tools across a restart (the real 
   const node = configuredMcpNode("claude", "claude_agent_sdk", "live", async (root) => {
     const home = path.join(root, "claude-home");
     await fs.mkdir(path.join(home, "config"), { recursive: true });
-    return { HOME: home, CLAUDE_CONFIG_DIR: path.join(home, "config"), CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" };
+    return { HOME: home, CLAUDE_CONFIG_DIR: path.join(home, "config"), AUTOBYTEUS_CLAUDE_AUTH: "api-key" };
   });
   beforeAll(async () => { await node.setUp(); node.setModel(await node.pickModel(["haiku"])); }, 300_000);
   afterAll(async () => { await node.tearDown(); }, 180_000);

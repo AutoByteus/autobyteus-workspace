@@ -40,6 +40,44 @@ describe('McpServerInstanceManager', () => {
     return manager;
   };
 
+  it('detaches one server before close and preserves the other servers and scopes', async () => {
+    const manager = configured();
+    const closing = manager.getServerInstance('gateway', 'stdio_server');
+    const sibling = manager.getServerInstance('gateway', 'http_server');
+    const native = manager.getServerInstance('native', 'stdio_server');
+    let finishClose!: () => void;
+    const close = vi.spyOn(closing, 'close').mockReturnValue(new Promise<void>((resolve) => { finishClose = resolve; }));
+
+    const cleanup = manager.closeServerInstance('gateway', 'stdio_server');
+    const fresh = manager.getServerInstance('gateway', 'stdio_server');
+    expect(close).toHaveBeenCalledOnce();
+    expect(fresh).not.toBe(closing);
+    finishClose();
+    await cleanup;
+
+    expect(manager.getServerInstance('gateway', 'stdio_server')).toBe(fresh);
+    expect(manager.getServerInstance('gateway', 'http_server')).toBe(sibling);
+    expect(manager.getServerInstance('native', 'stdio_server')).toBe(native);
+  });
+
+  it('logs a failed single close without restoring or retrying the detached instance', async () => {
+    const manager = configured();
+    const closing = manager.getServerInstance('gateway', 'stdio_server');
+    const close = vi.spyOn(closing, 'close').mockRejectedValue(new Error('dummy close failure'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      await manager.closeServerInstance('gateway', 'stdio_server');
+      await manager.closeServerInstance('gateway', 'stdio_server');
+      expect(close).toHaveBeenCalledOnce();
+      expect(warn).toHaveBeenCalledWith(
+        "Closing MCP server 'stdio_server' for agent 'gateway' failed: Error: dummy close failure"
+      );
+      expect(manager.getServerInstance('gateway', 'stdio_server')).not.toBe(closing);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it("detaches an agent's instances before closing them, so a request during the close gets new ones", async () => {
     const manager = configured();
     const closing = manager.getServerInstance('agent_a', 'stdio_server');

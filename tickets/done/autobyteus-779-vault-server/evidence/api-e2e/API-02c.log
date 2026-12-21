@@ -1,0 +1,8 @@
+API-02c | c4731c8965 + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:31:49 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/secret-management/node-access/shared-node-outage.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/02c.log
+ ✓ tests/e2e/secret-management/node-access/shared-node-outage.e2e.test.ts (1 test) 73100ms
+   ✓ AC-006/007/008: cached while down, cold refusal, automatic recovery and one-minute revocation  73099ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  73.88s (transform 160ms, setup 151ms, import 75ms, tests 73.10s, environment 0ms)
+exit=0

@@ -31,6 +31,7 @@ const createRunContext = (
   }),
   runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(),
     codexThreadConfig: {
+      provider: null,
       model: null, workingDirectory: "/tmp/codex-reopen", reasoningEffort: null, serviceTier: null,
       approvalPolicy: CodexApprovalPolicy.ON_REQUEST, sandbox: "workspace-write", baseInstructions: null,
       developerInstructions: null,

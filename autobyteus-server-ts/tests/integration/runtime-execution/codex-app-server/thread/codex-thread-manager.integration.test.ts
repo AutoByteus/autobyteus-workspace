@@ -45,6 +45,7 @@ const createRunContext = (input: {
     }),
     runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(),
       codexThreadConfig: {
+        provider: null,
         model: input.model,
         workingDirectory: input.workingDirectory,
         reasoningEffort: input.reasoningEffort ?? "medium",

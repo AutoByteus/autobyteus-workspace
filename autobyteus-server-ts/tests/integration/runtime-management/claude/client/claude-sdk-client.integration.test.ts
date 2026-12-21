@@ -21,7 +21,7 @@ const claudeBinaryReady = spawnSync("claude", ["--version"], {
 }).status === 0;
 // Live: RUN_CLAUDE_E2E=1; each test needs the vault's `provider.anthropic.api-key` (the test vault, AUTOBYTEUS_TEST_VAULT)
 // and is skipped with TESTING.md's reason without it (`requireLiveClaudeKey`, autobyteus-685 E-5). The CLI runs on a
-// throwaway HOME and CLAUDE_CONFIG_DIR with the vault's key, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
+// throwaway HOME and CLAUDE_CONFIG_DIR with a provider relay, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
 const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1";
 let claudeHome: LiveClaudeHome | null = null;
 beforeAll(async () => {
@@ -78,7 +78,19 @@ const openLiveSession = async (
   client: ClaudeSdkClient,
   options: ClaudeSdkStreamingSessionOptions,
 ): Promise<LiveSession> => {
-  const session = await client.beginStreamingSession({ resolveOptions: () => options }).open();
+  if (!claudeHome) throw new Error("Claude live home is not started");
+  const { providerRelayAccess, runPasses } = claudeHome;
+  const runId = randomUUID();
+  const session = await client.beginStreamingSession({
+    resolveOptions: async () => ({
+      ...options,
+      providerRelay: await providerRelayAccess.prepareForRun(
+        { runId, agentDefinitionId: "live-claude" }, "anthropic", "claude_agent_sdk"),
+    }),
+  }).open().catch((error) => {
+    runPasses.revokeForRun(runId);
+    throw error;
+  });
   const frames: Array<Record<string, unknown>> = [];
   const results: Array<Record<string, unknown>> = [];
   let waiter: (() => void) | null = null;
@@ -112,7 +124,10 @@ const openLiveSession = async (
       }
       return results[consumed++]!;
     },
-    close: () => session.requestClose(),
+    close: () => {
+      session.requestClose();
+      runPasses.revokeForRun(runId);
+    },
   };
 };
 
@@ -270,12 +285,12 @@ describeCancelQueued("Claude CLI Stop contract (interrupt with cancelQueued)", (
   it.each(cliCandidates.map((candidate) => [candidate.label, candidate] as const))(
     "%s cancels a queued message atomically with the interrupt and keeps the process usable",
     async (_label, candidate) => {
-      vi.stubEnv("CLAUDE_CODE_EXECUTABLE_PATH", candidate.executablePath);
-      // Launch like a standalone server (no inherited Claude Code session variables), signed in with the test vault's key on
+      // Launch like a standalone server (no inherited Claude Code session variables), using the vault via the relay on
       // the suite's throwaway Claude home (api-key mode), never the CLI's own sign-in in the user's ~/.claude.
       const standaloneEnv = buildStandaloneClaudeProcessEnv();
       for (const key of Object.keys(process.env)) if (!(key in standaloneEnv)) vi.stubEnv(key, undefined);
-      vi.stubEnv("CLAUDE_AGENT_SDK_AUTH_MODE", "api-key");
+      vi.stubEnv("CLAUDE_CODE_EXECUTABLE_PATH", candidate.executablePath);
+      vi.stubEnv("AUTOBYTEUS_CLAUDE_AUTH", "api-key");
       const workspaceRoot = await createWorkspace("claude-cancel-queued");
       const client = new ClaudeSdkClient();
       const live = await openLiveSession(client, {

@@ -36,7 +36,7 @@ const listOf = (sharedRootFromHost = false) => new SharedFolders({
   sharedRootFromHost,
   store: new SharedFoldersStore(dataDir),
   engine: { applied: () => applied },
-  places: { appDataDir: dataDir, testVault: null, home },
+  places: { appDataDir: dataDir, testCredentialsDir: null, home },
 });
 const refusalOf = async <T extends Error>(promise: Promise<unknown>, type: new (...args: never[]) => T) => {
   const error = await promise.then(() => null, (caught: unknown) => caught);

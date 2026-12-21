@@ -1,5 +1,3 @@
-import { providerRelayKeyMissingText } from "./provider-relays.js";
-
 /** The relay node's own reply marking (C4): every reply its relay handler sends carries it. */
 export const RELAY_REPLY_HEADER = "x-autobyteus-relay-reply";
 
@@ -68,7 +66,6 @@ export const providerRelayRefusalText = {
   passInvalid: () => "The run pass is not valid: its run has ended, or it never had access.",
   notAllowed: (relay: RelayName) => `This run has no access to ${relay ? `the ${relay.providerName} relay` : "this relay"}.`,
   pathNotAllowed: (relay: RelayName) => `This path is not allowed for ${relay ? `the ${relay.providerName} relay` : "this relay"}.`,
-  keyMissing: (relay: RelayName) => (relay ? providerRelayKeyMissingText(relay) : "The API key is not set in AutoByteus."),
   upstreamUnreachable: (relay: RelayName) => `${relay?.providerName ?? "The provider"} could not be reached.`,
   proxyFailed: () => "The call failed in the proxy.",
   bodyTooLarge: () => "The call's body is larger than a relayed call may be (32 MiB).",

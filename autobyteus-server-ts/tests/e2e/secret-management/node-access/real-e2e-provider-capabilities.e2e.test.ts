@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 // From autobyteus-ts source, the same module graph the live harness builds its LLMs from.
 import { LLMUserMessage } from '../../../../../autobyteus-ts/src/llm/user-message.js';
 import type { ClaudeSdkStreamingSession } from '../../../../src/runtime-management/claude/client/claude-sdk-streaming-session.js';
@@ -220,18 +220,18 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
 
       if (scenario.operation === 'claude-api-key') {
         const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-api-key-real-e2e-'));
-        const client = execution.createApiKeyClaudeClient();
+        vi.stubEnv('AUTOBYTEUS_CLAUDE_AUTH', 'api-key');
+        let relay: Awaited<ReturnType<typeof execution.createApiKeyClaudeClient>> | undefined;
         let session: ClaudeSdkStreamingSession | null = null;
         try {
-          session = await safeExternalOperation(scenarioId, () => client.beginStreamingSession({ resolveOptions: () => ({
+          const opened = await safeExternalOperation(scenarioId, () => execution.createApiKeyClaudeClient());
+          relay = opened;
+          session = await safeExternalOperation(scenarioId, () => opened.client.beginStreamingSession({ resolveOptions: () => ({
             systemPrompt: '',
             sessionBinding: { kind: 'create', sessionId: randomUUID() },
             model: scenario.model!,
             workingDirectory: tempDirectory,
-            env: {
-              ...process.env,
-              CLAUDE_AGENT_SDK_AUTH_MODE: 'api-key',
-            },
+            providerRelay: opened.providerRelay,
             mcpServers: {},
             allowedTools: [],
           }) }).open());
@@ -251,7 +251,9 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
           });
           expect(observedEvents).toBeGreaterThan(0);
         } finally {
+          vi.unstubAllEnvs();
           session?.requestClose();
+          await relay?.close();
           await fs.rm(tempDirectory, { recursive: true, force: true });
         }
         return;

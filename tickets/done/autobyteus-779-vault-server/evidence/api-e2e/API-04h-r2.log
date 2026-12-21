@@ -1,0 +1,9 @@
+API-04h-r2 | c4731c8965 + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:24:02 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts -t 'AC-002: Use'
+Full log (local): /private/tmp/kv779-HFAiPL/04h-r2.log
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts (6 tests | 4 skipped) 5770ms
+     ✓ AC-002: Use changes new and restored runs; Continue after 401 (own)  1120ms
+     ✓ AC-002: Use changes new and restored runs; Continue after 401 (connected)  3760ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 4 skipped (6)
+   Duration  16.98s (transform 7.81s, setup 127ms, import 10.55s, tests 5.77s, environment 0ms)
+exit=0

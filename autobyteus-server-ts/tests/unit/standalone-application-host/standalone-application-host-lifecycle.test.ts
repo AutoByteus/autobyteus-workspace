@@ -71,6 +71,7 @@ const mocks = vi.hoisted(() => {
   return {
     app,
     appConfig,
+    proxy: { listen: vi.fn(async () => {}), close: vi.fn(async () => {}), providerRelayAccess: {}, runPasses: {} },
     applicationLifecycle,
     applicationHostManagement,
     mcpHost,
@@ -120,6 +121,9 @@ vi.mock("autobyteus-ts/secrets/provider-api-key-resolver.js", async (importOrigi
   ...await importOriginal<typeof import("autobyteus-ts/secrets/provider-api-key-resolver.js")>(),
   disableEnvironmentProviderApiKeySource: mocks.disableEnvironmentKeySource,
 }));
+vi.mock("../../../src/compositions/standalone-credential-proxy.js", () => ({
+  composeStandaloneCredentialProxy: () => mocks.proxy,
+}));
 vi.mock("repository_prisma", async (importOriginal) => ({
   ...await importOriginal<typeof import("repository_prisma")>(),
   initializePrisma: mocks.initializePrisma,
@@ -127,6 +131,7 @@ vi.mock("repository_prisma", async (importOriginal) => ({
 }));
 vi.mock("../../../src/config/app-config-provider.js", () => ({
   appConfigProvider: {
+    config: mocks.appConfig,
     initialize: mocks.initializeAppConfigProvider,
   },
 }));
@@ -363,10 +368,10 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       workspaceManager: mocks.workspaceManager,
       agentProviderFactoryBuilder: mocks.providerFactoryBuilder,
       agentToolMcpSessionAuthorities: mocks.mcpHost.sessionAuthorities,
-      // A standalone application host has no credential proxy: no integration variables, no provider relays, no passes.
+      // A standalone application host has provider relays and passes but no integration variables.
       integrationRunAccess: null,
-      providerRelayAccess: null,
-      runPasses: null,
+      providerRelayAccess: mocks.proxy.providerRelayAccess,
+      runPasses: mocks.proxy.runPasses,
       remoteChannel: expect.any(Function),
       peerDiscovery: expect.any(Function),
       // autobyteus-587 (CR-587-07): the node's received files, placed by the roots and swept after a history delete.
@@ -418,7 +423,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       agentToolMcpSessionAuthorities: mocks.mcpHost.sessionAuthorities,
       agentProviderFactoryBuilder: mocks.providerFactoryBuilder,
       workspaceManager: mocks.workspaceManager,
-      providerRelayAccess: null,
+      providerRelayAccess: mocks.proxy.providerRelayAccess,
       peerDiscovery: expect.any(Function),
       runtimeAvailabilityService: mocks.runtimeAvailabilityService,
       modelCatalogService: mocks.modelCatalogService,

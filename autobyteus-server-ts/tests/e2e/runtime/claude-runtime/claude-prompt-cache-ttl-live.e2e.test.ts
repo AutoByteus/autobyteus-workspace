@@ -10,13 +10,13 @@
  * environment (process table; only that variable is read, never a key).
  *
  * Cases (one server, in this order; settings change through GraphQL updateServerSetting, never by restart):
- *   CPC-E2E-001  API billing (CLAUDE_AGENT_SDK_AUTH_MODE=api-key, vault key), toggle never saved: turn 1 writes only
+ *   CPC-E2E-001  API billing (AUTOBYTEUS_CLAUDE_AUTH=api-key, vault key), toggle never saved: turn 1 writes only
  *                1h; after a gap longer than 5 minutes, turn 2 reads the turn-1 prefix from cache and writes only 1h.
  *   CPC-E2E-002  API billing, toggle saved "false": the next run writes only 5m (Claude Code's own API-billing
  *                default), which also shows these runs are API-billed.
  *   CPC-E2E-003  API billing, toggle saved "true", workspace .claude/settings.json {"promptCacheTtl":"5m"}: writes only
  *                5m; the user's own Claude Code setting wins over the AutoByteus default.
- *   CPC-E2E-004  Subscription (CLAUDE_AGENT_SDK_AUTH_MODE=cli, the operator's Claude login), toggle "true": the agent
+ *   CPC-E2E-004  Subscription (AUTOBYTEUS_CLAUDE_AUTH=sign-in, the operator's Claude login), toggle "true": the agent
  *                conversation writes only 1h.
  *   CPC-E2E-005  Subscription, toggle saved "false": the spawned CLI has no ENABLE_PROMPT_CACHING_1H and the agent
  *                conversation keeps Claude Code's own subscription default (1h).
@@ -33,7 +33,7 @@
  * transcript under ~/.claude/projects/ (temp workspace).
  * Run with a clean environment (no parent Claude Code session or live-app variables). From autobyteus-server-ts:
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
- *     AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" RUN_CLAUDE_PROMPT_CACHE_E2E=1 \
+ *     AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_CLAUDE_PROMPT_CACHE_E2E=1 \
  *     ./node_modules/.bin/vitest run tests/e2e/runtime/claude-runtime/claude-prompt-cache-ttl-live.e2e.test.ts --no-watch
  * Optional: CLAUDE_PROMPT_CACHE_E2E_MODEL (Claude runtime model identifier, default "haiku"),
  * CLAUDE_PROMPT_CACHE_E2E_GAP_MS (default 360000; keep it above 300000 so turn 2 can only find a 1-hour entry),
@@ -64,7 +64,7 @@ const MODEL = process.env.CLAUDE_PROMPT_CACHE_E2E_MODEL?.trim() || "haiku";
 const GAP_MS = Number(process.env.CLAUDE_PROMPT_CACHE_E2E_GAP_MS || 360_000);
 const EVIDENCE_DIR = process.env.CLAUDE_PROMPT_CACHE_E2E_EVIDENCE_DIR?.trim() || null;
 const TURN_TIMEOUT_MS = 240_000;
-const AUTH_MODE_KEY = "CLAUDE_AGENT_SDK_AUTH_MODE";
+const AUTH_MODE_KEY = "AUTOBYTEUS_CLAUDE_AUTH";
 const ONE_HOUR_VARIABLE = "ENABLE_PROMPT_CACHING_1H";
 /** Variables that would decide the TTL before the AutoByteus default; the cases need them absent. */
 const USER_TTL_VARIABLES = [ONE_HOUR_VARIABLE, "CLAUDE_CODE_PROMPT_CACHE_TTL", "CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL",
@@ -381,14 +381,14 @@ describeLive("Claude runtime prompt cache lifetime (live, autobyteus-273)", () =
     }
   }, 2 * TURN_TIMEOUT_MS);
 
-  it("CPC-E2E-004: subscription (cli mode), toggle on: the agent conversation writes 1h (AC-003)", async () => {
-    await saveSetting(AUTH_MODE_KEY, "cli");
+  it("CPC-E2E-004: subscription (sign-in), toggle on: the agent conversation writes 1h (AC-003)", async () => {
+    await saveSetting(AUTH_MODE_KEY, "sign-in");
     await saveSetting(CLAUDE_ONE_HOUR_PROMPT_CACHE_SETTING_KEY, "true");
     const run = await startRun(await newWorkspace("cpc-004"));
     try {
       const calls = await turn(run, "Reply with exactly the word FERN.");
       const observed = observeSpawnedCliOneHourVariable();
-      await record("CPC-E2E-004", { model: MODEL, authMode: "cli", setting: "true", calls, spawnedCli: observed });
+      await record("CPC-E2E-004", { model: MODEL, authMode: "sign-in", setting: "true", calls, spawnedCli: observed });
       expectSpawnedVariable(observed, "1", "subscription");
       expectWritesOnlyIn(calls, "1h", "subscription");
     } finally {
@@ -397,13 +397,13 @@ describeLive("Claude runtime prompt cache lifetime (live, autobyteus-273)", () =
   }, 2 * TURN_TIMEOUT_MS);
 
   it("CPC-E2E-005: subscription, toggle saved false: AutoByteus adds nothing and the conversation keeps Claude Code's 1h (AC-006, AC-003)", async () => {
-    await saveSetting(AUTH_MODE_KEY, "cli");
+    await saveSetting(AUTH_MODE_KEY, "sign-in");
     await saveSetting(CLAUDE_ONE_HOUR_PROMPT_CACHE_SETTING_KEY, "false");
     const run = await startRun(await newWorkspace("cpc-005"));
     try {
       const calls = await turn(run, "Reply with exactly the word GRANITE.");
       const observed = observeSpawnedCliOneHourVariable();
-      await record("CPC-E2E-005", { model: MODEL, authMode: "cli", setting: "false", calls, spawnedCli: observed });
+      await record("CPC-E2E-005", { model: MODEL, authMode: "sign-in", setting: "false", calls, spawnedCli: observed });
       expectSpawnedVariable(observed, null, "subscription, toggle off");
       expectWritesOnlyIn(calls, "1h", "subscription, toggle off");
     } finally {
@@ -412,13 +412,13 @@ describeLive("Claude runtime prompt cache lifetime (live, autobyteus-273)", () =
   }, 2 * TURN_TIMEOUT_MS);
 
   it("CPC-E2E-006: subscription, toggle on, workspace promptCacheTtl 5m: the user's setting wins over the variable (AC-002)", async () => {
-    await saveSetting(AUTH_MODE_KEY, "cli");
+    await saveSetting(AUTH_MODE_KEY, "sign-in");
     await saveSetting(CLAUDE_ONE_HOUR_PROMPT_CACHE_SETTING_KEY, "true");
     const run = await startRun(await newWorkspace("cpc-006", { promptCacheTtl: "5m" }));
     try {
       const calls = await turn(run, "Reply with exactly the word HAZEL.");
       const observed = observeSpawnedCliOneHourVariable();
-      await record("CPC-E2E-006", { model: MODEL, authMode: "cli", setting: "true", projectSettings: { promptCacheTtl: "5m" }, calls, spawnedCli: observed });
+      await record("CPC-E2E-006", { model: MODEL, authMode: "sign-in", setting: "true", projectSettings: { promptCacheTtl: "5m" }, calls, spawnedCli: observed });
       expectSpawnedVariable(observed, "1", "subscription, promptCacheTtl 5m");
       expectWritesOnlyIn(calls, "5m", "subscription, promptCacheTtl 5m");
     } finally {

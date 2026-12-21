@@ -1,0 +1,8 @@
+API-02a | ff5de9e28c + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:09:42 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/02a.log
+ ✓ tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts (3 tests) 5644ms
+     ✓ the server turns the default off: a client without a resolver fails, the server resolvers follow its source (AC-018)  2245ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  6.35s (transform 127ms, setup 129ms, import 45ms, tests 5.64s, environment 0ms)
+exit=0

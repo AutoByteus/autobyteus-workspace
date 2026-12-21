@@ -46,6 +46,16 @@ beforeEach(() => {
   reading.mockResolvedValue(REPORT);
 });
 
+it('names the refused key, its provider and its vault and offers the way to repair it', () => {
+  const wrapper = mountCard(segment({
+    errorKind: null, code: 'LLM_PROVIDER_ERROR', message: 'Key rejected',
+    keyProblem: { problem: 'KEY_REJECTED_BY_PROVIDER', keyring: 'provider.openai.api-key', label: 'Work', vault: null },
+  }));
+  expect(wrapper.text()).toContain('OpenAI refused the key “Work”');
+  expect(wrapper.get('[data-testid="turn-failure-open-vault"]').text()).toBe('Open Key Vault');
+  expect(wrapper.get('details').text()).toContain('Key rejected');
+});
+
 describe('the one proposal read per open failure (DS-009)', () => {
   it('keeps the in-flight Team read through equivalent target refreshes, then uses the stored state', async () => {
     const card = segment();

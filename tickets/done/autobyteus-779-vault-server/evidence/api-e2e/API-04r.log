@@ -1,0 +1,4 @@
+API-04r | Mon Dec 21 01:01:09 CET 2026 | macOS 957a5431e0 | isolated HOME env -i node /private/tmp/kv779-HFAiPL/04r.mjs
+before next key: same run displays key problem; separate run shows original diagnostic
+after next good key: original diagnostic
+exit=0

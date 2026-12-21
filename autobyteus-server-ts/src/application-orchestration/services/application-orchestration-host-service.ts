@@ -1,3 +1,5 @@
+import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
+import { throwApplicationRunError } from "./application-run-errors.js";
 import { toPublicApplicationAgentBinding, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import {
   ApplicationAgentTargetError,
@@ -39,6 +41,7 @@ import type { TeamRunHistoryService } from "../../run-history/services/team-run-
 import type {
   ApplicationAgentExecution,
   ApplicationExecutionConversationRuns,
+  ApplicationExecutionInputDisposition,
   ApplicationExecutionMemoryLookup,
   ApplicationPublishedArtifactAccess,
   ResolvedApplicationAgentExecutionTarget,
@@ -63,6 +66,15 @@ export type ApplicationRunRemoval = Pick<AgentRunHistoryService, "deleteApplicat
   & Pick<TeamRunHistoryService, "deleteApplicationTeamRun">;
 
 const cloneBinding = (binding: ApplicationAgentBindingRecord): ApplicationAgentBindingRecord => structuredClone(binding);
+
+/** Initial and later inputs, for agents and Team members, share this boundary. */
+const requireAcceptedInput = async (runId: string, post: Promise<ApplicationExecutionInputDisposition>): Promise<void> => {
+  const result = await post.catch(throwApplicationRunError);
+  if (result.kind === "NOT_AVAILABLE") throw new Error(`Application runtime '${runId}' is not available.`);
+  if (result.kind === "REJECTED") {
+    throw new Error(applicationErrorText(result.message, result.keyProblem) ?? "Application runtime rejected the input.");
+  }
+};
 
 export class ApplicationOrchestrationHostService {
   constructor(
@@ -483,17 +495,10 @@ export class ApplicationOrchestrationHostService {
     rejectUnsupportedApplicationRuntimeTargetName(input);
     const message = buildRuntimeInputMessage(input);
     if (binding.runtime.subject === "AGENT_RUN") {
-      const result = await this.dependencies.agentExecution.postAgentInput(
+      return requireAcceptedInput(
         binding.runtime.agentRunId,
-        message,
+        this.dependencies.agentExecution.postAgentInput(binding.runtime.agentRunId, message),
       );
-      if (result.kind === "NOT_AVAILABLE") {
-        throw new Error(`Application runtime '${binding.runtime.agentRunId}' is not available.`);
-      }
-      if (result.kind === "REJECTED") {
-        throw new Error(result.message ?? "Application runtime rejected the input.");
-      }
-      return;
     }
 
     const targetMemberAddress = buildApplicationRuntimeInputTargetAddress(input);
@@ -503,17 +508,10 @@ export class ApplicationOrchestrationHostService {
     if (targetMemberAddress && !targetAgentRunId) {
       throw new Error("Application runtime input target does not belong to the bound team runtime.");
     }
-    const result = await this.dependencies.teamExecution.postTeamInput(
+    return requireAcceptedInput(
       binding.runtime.teamRunId,
-      message,
-      targetAgentRunId,
+      this.dependencies.teamExecution.postTeamInput(binding.runtime.teamRunId, message, targetAgentRunId),
     );
-    if (result.kind === "NOT_AVAILABLE") {
-      throw new Error(`Application runtime '${binding.runtime.teamRunId}' is not available.`);
-    }
-    if (result.kind === "REJECTED") {
-      throw new Error(result.message ?? "Application runtime rejected the input.");
-    }
   }
 
   private async postAuthorizedRunInputInternal(
@@ -523,17 +521,14 @@ export class ApplicationOrchestrationHostService {
     rejectUnsupportedApplicationAgentInput(input);
     const message = buildRuntimeInputMessage(input);
     if (target.subject === "AGENT_RUN") {
-      const result = await this.dependencies.agentExecution.postAgentInput(target.agentRunId, message);
-      if (result.kind === "NOT_AVAILABLE") throw new Error(`Application runtime '${target.agentRunId}' is not available.`);
-      if (result.kind === "REJECTED") throw new Error(result.message ?? "Application runtime rejected the input.");
-      return;
+      return requireAcceptedInput(
+        target.agentRunId,
+        this.dependencies.agentExecution.postAgentInput(target.agentRunId, message),
+      );
     }
-    const result = await this.dependencies.teamExecution.postTeamInput(
+    return requireAcceptedInput(
       target.teamRunId,
-      message,
-      target.targetAgentRunId,
+      this.dependencies.teamExecution.postTeamInput(target.teamRunId, message, target.targetAgentRunId),
     );
-    if (result.kind === "NOT_AVAILABLE") throw new Error(`Application runtime '${target.teamRunId}' is not available.`);
-    if (result.kind === "REJECTED") throw new Error(result.message ?? "Application runtime rejected the input.");
   }
 }

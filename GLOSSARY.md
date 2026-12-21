@@ -627,14 +627,14 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Provider relay:** the credential proxy's app-owned forwarding of one
   provider's model calls (`/relay/<relayId>/…`), one relay per provider:
   `anthropic`, `openai`, `xai`, `deepseek`, `gemini`, `kimi`, `glm`, `qwen`,
-  `mistral`, `minimax`. On an unrelayed node only DeepSeek Harness uses one
-  (relay `deepseek`) and the node's own vault key is attached; on a relayed node
+  `mistral`, `minimax`. On an unrelayed node DeepSeek Harness and runtimes
+  set to API key use the local proxy; on a relayed node
   every supported runtime's calls go through one to the relay node. Not Model
   Routing or the Model Router, and not an integration.
 - **Relayed node:** a node with `AUTOBYTEUS_PROVIDER_RELAY_PEER` set (a computer's
   node, or a node its owner set up): it holds no provider credential and sends every
-  supported runtime's model calls through its relay node. Antigravity cannot run
-  there.
+  supported runtime's model calls through its relay node. Antigravity uses the Gemini
+  API-key route there.
 - **Relay node:** the paired peer a relayed node's calls go to; it attaches its
   own credential and keeps the provider relay activity log.
 - **Relay credential kind:** `apiKey` or `loginToken`: what the relay node
@@ -753,6 +753,13 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `listProjectSummaries` (a Project without its Tasks) or
   `TaskWorkerTaskSummary` (a Task worker's Task under its name). A summary is
   never a Task's one-line name: that is its title.
+
+## Key Vault
+
+- **Key Vault**: Settings on the selected node for managing keys, other secrets and sharing. Each node keeps its own encrypted vault.
+- **Keyring**: the labelled keys for one purpose, such as the Anthropic API key. The **key in use** is the selection for new runs. Labels identify keys, not accounts or permissions.
+- **Sharing node**: a node whose owner has enabled read access to all its keyrings. A **connected node** uses those keyrings instead of its own. It can follow the sharing node’s selection or choose for itself. Its other secrets stay local.
+- **Vault access key**: a revocable grant for reading those keyrings. Unlike a node access code, it neither pairs devices nor gives owner access. Unlike a provider relay, sharing lets a trusted node receive key values.
 
 ## Agent Runtimes
 

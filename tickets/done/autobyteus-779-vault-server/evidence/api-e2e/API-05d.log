@@ -1,0 +1,9 @@
+API-05d | c4731c8965 + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:34:15 CET 2026 | env -i temporary HOME, PATH, TMPDIR (cd autobyteus-server-ts && nice -n 10 node ./scripts/typecheck.mjs) && DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web codegen:check
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.7s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 35.6s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+Full log: /private/tmp/kv779-HFAiPL/05d.log
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.
+exit=0

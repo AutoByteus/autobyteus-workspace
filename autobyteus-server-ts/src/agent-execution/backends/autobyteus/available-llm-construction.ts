@@ -7,7 +7,10 @@ import { SecretValue } from 'autobyteus-ts/secrets/secret-value.js';
 import type { ProviderApiKeyResolver } from 'autobyteus-ts/secrets/provider-api-key-resolver.js';
 import { getModelAvailabilityService } from '../../../llm-management/services/model-availability-service.js';
 import { createGeminiRuntimeResolver } from '../../../llm-management/services/gemini-runtime-resolver-adapter.js';
-import { createLlmProviderApiKeyResolver } from '../../../secret-management/resolution/runtime-provider-api-key-resolvers.js';
+import {
+  createLlmProviderApiKeyResolver,
+  createRunProviderApiKeyResolver,
+} from '../../../secret-management/resolution/runtime-provider-api-key-resolvers.js';
 import {
   ProviderRelayUnavailableError,
   type ProviderRelayAccess,
@@ -24,7 +27,7 @@ const passResolver = (pass: string): ProviderApiKeyResolver => ({
 });
 
 /**
- * A native LLM for a run. Unrelayed: the node's own vault keys and the provider's address. On a relayed node (DS-001,
+ * A native LLM for a run. Unrelayed: the run's keys (`RunKeys`) and the provider's address. On a relayed node (DS-001,
  * FU-003): the model's provider goes through its relay (`routeForNativeProvider`), with the run's pass as its key and
  * the relay as its endpoint (Gemini on AI Studio); a provider the relay node offers no credential for, or a relayed
  * host without a credential proxy, refuses loudly. Local providers (Ollama, LM Studio, custom endpoints) stay direct.
@@ -60,7 +63,7 @@ export const createAvailableLlm = async (
   return LLMFactory.createLLM(
     modelIdentifier,
     configInput,
-    createLlmProviderApiKeyResolver(),
+    native ? createRunProviderApiKeyResolver(native.run.runId) : createLlmProviderApiKeyResolver(),
     needsGemini ? createGeminiRuntimeResolver() : undefined,
   );
 };

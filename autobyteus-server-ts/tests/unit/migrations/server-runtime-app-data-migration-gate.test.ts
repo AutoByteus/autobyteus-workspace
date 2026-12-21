@@ -1,4 +1,6 @@
 const ATTACHMENT_MIGRATION_ID = "20260926_team_context_file_execution_locators_v1";
+import os from "node:os";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const READABLE_MIGRATION_ID = "20260803_custom_provider_readable_identity";
@@ -204,6 +206,8 @@ describe("Studio app-data migration startup", () => {
         "/tmp/server-runtime-gate/test.db-wal",
         "/tmp/server-runtime-gate/test.db-shm",
         "/tmp/server-runtime-gate/test.db-journal",
+        path.join("/tmp/server-runtime-gate", "node-certificate"),
+        path.join(os.homedir(), ".autobyteus-test", "vault-access-key"),
       ]);
       expect(mocks.initializePrisma).toHaveBeenCalledWith({
         datasourceUrl: "file:/tmp/server-runtime-gate/test.db",

@@ -1,3 +1,6 @@
+import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
+import { agyRelayLaunch } from "../../../../runtime-management/antigravity-relay-launch.js";
+import { prepareRunProviderRelay } from "../../shared/run-provider-relay.js";
 import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
 import fs from "node:fs/promises";
 import { workspaceCollisionPolicyForScope } from "../../shared/workspace-skill-collision-policy.js";
@@ -65,6 +68,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
     /** The run's integration variables for the AGY process (`null`: none on this host). */
     private readonly integrationRunAccess: IntegrationRunAccess | null = null,
     private readonly semanticMemory: AgentSemanticMemory = getAgentSemanticMemory(),
+    private readonly providerRelayAccess: ProviderRelayAccess | null = null,
   ) {}
 
   beginPreparation(request: AgentRunBackendPreparationRequest) {
@@ -126,16 +130,18 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
   private async launch(config: AgentRunConfig, runId: string, capsule: AgyRunCapsule, expectedId: string | null,
     assertAccepting: () => void, ownProcess: (process: AgyStreamProcess) => void): Promise<AgyAgentRunBackend> {
     const compactionDetection = await this.resolveCompactionDetection(runId);
+    const run = { runId, agentDefinitionId: config.agentDefinitionId };
+    const relay = await prepareRunProviderRelay(this.providerRelayAccess, "antigravity_cli", run);
     const process = new AgyStreamProcess();
     ownProcess(process);
-    const integrationVariables = (await this.integrationRunAccess?.environmentForRun(
-      { runId, agentDefinitionId: config.agentDefinitionId }, globalThis.process.env)) ?? {};
+    const integrationVariables = (await this.integrationRunAccess?.environmentForRun(run, globalThis.process.env)) ?? {};
+    const relayLaunch = relay ? agyRelayLaunch(globalThis.process.env, relay) : null;
     assertAccepting();
       const init = await process.start({ capsulePath: capsule.path, agentName: capsule.manifest.agentName,
         workspacePath: capsule.manifest.workspacePath, model: config.llmModelIdentifier,
         conversationId: expectedId,
-        // Without integration variables the process inherits the server's environment, as before.
-        ...(Object.keys(integrationVariables).length > 0 ? { env: { ...globalThis.process.env, ...integrationVariables } } : {}) })
+        ...(relayLaunch ? { launchArgs: relayLaunch.args } : {}),
+        env: { ...(relayLaunch?.env ?? globalThis.process.env), ...integrationVariables } })
         .catch((error: unknown) => { throw startRefusal(error, expectedId); });
       if (expectedId && init.conversation_id !== expectedId) {
         // A lost runtime session (autobyteus-599, PRB-004; agy 1.5.14, kept: no minimum agy version): AGY warns that this exact conversation is not found and opens a new

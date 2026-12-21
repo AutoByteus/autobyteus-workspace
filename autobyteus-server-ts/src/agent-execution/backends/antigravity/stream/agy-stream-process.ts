@@ -56,9 +56,12 @@ export class AgyStreamProcess {
   async start(input: {
     capsulePath: string; agentName: string; workspacePath: string;
     model: string; conversationId: string | null; env?: NodeJS.ProcessEnv;
+    /** Arguments of the launch itself (an API key through the relay). */
+    launchArgs?: readonly string[];
   }): Promise<Extract<AgyStreamMessage, { event: "init" }>> {
     if (this.child) throw new Error("AGY_PROCESS_ALREADY_STARTED");
     const argv = [
+      ...(input.launchArgs ?? []),
       ...(input.conversationId ? ["--conversation", input.conversationId] : ["--new-project"]),
       "--agent", input.agentName, "--add-dir", input.workspacePath,
       "--model", input.model, "--input-format", "stream-json", "--output-format", "stream-json",

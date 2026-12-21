@@ -43,7 +43,7 @@ export const createDeepSeekHarnessLaunchProfile = (
   homeOf: () => DeepSeekHarnessHome = getDeepSeekHarnessHome,
 ): AcpAgentLaunchProfile => Object.freeze({
   agentLabel: DEEPSEEK_HARNESS_AGENT_LABEL,
-  relay: Object.freeze({ relayId: DEEPSEEK_HARNESS_RELAY_ID, runtimeKind: "deepseek_harness", use: "always" }),
+  relay: Object.freeze({ runtimeKind: "deepseek_harness", hasOwnSignIn: false }),
   command: deepSeekHarnessCommand,
 
   /** The run's instructions file and skills folder for the home patch; the run folder goes with `release`. */

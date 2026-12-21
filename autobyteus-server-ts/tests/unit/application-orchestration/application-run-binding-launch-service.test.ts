@@ -1,3 +1,9 @@
+import { keyProblemText, type KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
+import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
+import { prepareRunProviderRelay } from "../../../src/agent-execution/backends/shared/run-provider-relay.js";
+import { DefaultProviderRelayAccess, ProviderCallObservers } from "../../../src/credential-proxy/provider-relays/provider-relay-access.js";
+import { ProviderRelays } from "../../../src/credential-proxy/provider-relays/provider-relays.js";
+import { RunPassRegistry } from "../../../src/credential-proxy/run-pass-registry.js";
 import type { ApplicationAgentBindingRecord } from "../../../src/application-orchestration/domain/models.js";
 import { describe, expect, it, vi } from "vitest";
 import type {
@@ -401,5 +407,37 @@ describe("ApplicationRunBindingLaunchService explicit start kinds", () => {
     expect(teamRunService.createTeamRun).not.toHaveBeenCalled();
     expect(bindingStore.persistBinding).not.toHaveBeenCalled();
     expect(lookupStore.replaceBindingLookups).not.toHaveBeenCalled();
+  });
+});
+
+describe("C11: a start refused by the run's relay", () => {
+  it.each(["NO_KEY_IN_USE", "KEY_REJECTED_BY_PROVIDER"] as const)("%s: the application gets neither owner text nor cause", async (problem) => {
+    const keyProblem: KeyProblem = {
+      keyring: "provider.openai.api-key", problem, label: problem === "NO_KEY_IN_USE" ? null : "Private label",
+      vault: { name: "Other node", address: "https://other.example" },
+    };
+    const access = new DefaultProviderRelayAccess({
+      relayed: null, relays: new ProviderRelays(), passes: new RunPassRegistry(), observers: new ProviderCallObservers(),
+      management: () => { throw new Error("not used"); }, proxyBaseUrl: () => "http://127.0.0.1:5000",
+      runKeys: { keyFor: async () => { throw new SecretVaultError("KEY_UNAVAILABLE", false, problem, { keyProblem }); } },
+      authChoice: () => "api-key",
+    });
+    const refused = await prepareRunProviderRelay(access, "codex_app_server", { runId: "run", agentDefinitionId: "def" })
+      .catch((error: unknown) => error);
+    expect(refused).toMatchObject({ name: "AgentCreationError", keyProblem, message: keyProblemText(keyProblem) });
+    const { service, agentRunService, teamRunService, bindingStore } = buildService();
+    agentRunService.createAgentRun.mockRejectedValueOnce(refused);
+    teamRunService.createTeamRun.mockRejectedValueOnce(new AggregateError([refused], "Member start failed"));
+    for (const start of [
+      () => service.startAgentRunBinding(applicationId, buildAgentInput()),
+      () => service.startAgentTeamRunBinding(applicationId, buildTeamInput()),
+    ]) {
+      const error = await start().catch((reason: unknown) => reason);
+      expect(error).toBeInstanceOf(Error);
+      expect(error).toMatchObject({ message: "The OpenAI key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault." });
+      expect(error).not.toHaveProperty("cause");
+      expect(error).not.toHaveProperty("keyProblem");
+    }
+    expect(bindingStore.persistBinding).not.toHaveBeenCalled();
   });
 });

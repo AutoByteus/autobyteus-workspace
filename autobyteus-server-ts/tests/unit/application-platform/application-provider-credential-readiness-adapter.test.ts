@@ -264,25 +264,23 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
       expect(new Set(keys).size).toBe(3);
     });
 
-    it("on a relayed node passes on the reader's relayed reading: Antigravity cannot run relayed, Grok asks the relay", async () => {
+    it("on a relayed node passes on the reader's relayed reading: Antigravity and Grok ask the relay", async () => {
       const readSignIn = vi.fn();
       const strategy = (runtimeKind: RuntimeKind) => ({ runtimeKind, resolveExecutable: () => "x", readSignIn }) as unknown as AgentRuntimeStrategy;
-      const statusOf = vi.fn(() => ({ state: "signedIn" }) as const);
+      const statusOf = vi.fn(async () => ({ state: "signedIn" }) as const);
       const adapter = new ApplicationProviderCredentialReadinessAdapter({
         llmProviderService: { getProviderCredentialSetting: vi.fn() },
         signInReader: new AgentRuntimeSignInReader(
           [strategy(RuntimeKind.ANTIGRAVITY_CLI), strategy(RuntimeKind.GROK_BUILD)],
-          () => ({ isRelayed: () => true, statusOf }),
+          () => ({ routeFor: vi.fn(), authOf: vi.fn(), statusOf }),
         ),
       });
       await expect(adapter.getReadiness(authorityOf(adapter, RuntimeKind.ANTIGRAVITY_CLI))).resolves.toEqual({
-        configured: false,
-        reason: "Antigravity CLI authentication is unavailable: This runtime cannot run on a relayed node: it cannot call its provider through a relay.",
-        missing: { kind: "SIGN_IN" },
+        configured: true, reason: null, missing: null,
       });
       await expect(adapter.getReadiness(authorityOf(adapter, RuntimeKind.GROK_BUILD)))
         .resolves.toEqual({ configured: true, reason: null, missing: null });
-      expect(statusOf).toHaveBeenCalledExactlyOnceWith(RuntimeKind.GROK_BUILD);
+      expect(statusOf.mock.calls).toEqual([[RuntimeKind.ANTIGRAVITY_CLI], [RuntimeKind.GROK_BUILD]]);
       expect(readSignIn).not.toHaveBeenCalled();
     });
   });

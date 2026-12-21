@@ -1,3 +1,4 @@
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { AgentRunInputOptions } from "../../../agent-execution/input/agent-run-input-contract.js";
 import type { RuntimeSwitchCause } from "../../../run-history/store/agent-run-metadata-types.js";
@@ -39,11 +40,14 @@ export type AgentRuntimeSwitchOutcome =
    * not taken: the run's next input applies the switch (a person's "Continue" again; autobyteus-83 DEC-017).
    */
   | Readonly<{ kind: "switched_not_posted"; reason: string }>
-  | Readonly<{ kind: "failed"; reason: string }>;
+  | Readonly<{ kind: "failed"; reason: string; keyProblem?: KeyProblem }>;
 
 /** How a notice post to one agent of a live root ended (autobyteus-83): taken by the agent's run, or not, with the node's words. */
-export type NoticePostOutcome = Readonly<{ accepted: true }> | Readonly<{ accepted: false; reason: string }>;
+export type NoticePostOutcome = Readonly<{ accepted: true }> | Readonly<{ accepted: false; reason: string; keyProblem?: KeyProblem }>;
 
 /** An input post's result as a notice post's outcome. */
-export const noticePostOutcomeOf = (result: Readonly<{ accepted: boolean; message?: string | null; code?: string | null }>): NoticePostOutcome =>
-  result.accepted ? { accepted: true } : { accepted: false, reason: result.message ?? result.code ?? "not accepted" };
+export const noticePostOutcomeOf = (result: Readonly<{ accepted: boolean; message?: string | null; code?: string | null; keyProblem?: KeyProblem }>): NoticePostOutcome =>
+  result.accepted ? { accepted: true } : {
+    accepted: false, reason: result.message ?? result.code ?? "not accepted",
+    ...(result.keyProblem ? { keyProblem: result.keyProblem } : {}),
+  };

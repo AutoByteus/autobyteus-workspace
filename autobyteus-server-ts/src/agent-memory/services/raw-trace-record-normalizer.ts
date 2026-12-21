@@ -1,3 +1,4 @@
+import { readKeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { normalizeAcceptedInputIdentity } from '@autobyteus/agent-presentation-contracts';
 import {
   parseSystemInstructionTraceRecord,
@@ -91,6 +92,8 @@ export const toMemoryTraceEvent = (trace: RawTraceRecord): MemoryTurnTraceEvent 
     event.errorKind = asString(trace["error_kind"]);
     if (runtimeKind) event.runtimeKind = runtimeKind;
     if (llmModelIdentifier) event.llmModelIdentifier = llmModelIdentifier;
+    const keyProblem = readKeyProblem(trace["key_problem"]);
+    if (keyProblem) event.keyProblem = keyProblem;
   }
   // A notice's one id (autobyteus-526): the conversation shows it once beside its live copy.
   const noticeId = event.traceType === "system_task_notification" ? asString(trace.message_id) : null;

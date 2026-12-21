@@ -309,7 +309,7 @@ describe("AgentRunManager candidate lifecycle", () => {
         }),
         restoreBackend: vi.fn(),
       },
-      runPasses: new RegistryRunPassRevocation(passes),
+      runPasses: new RegistryRunPassRevocation(passes, { release: vi.fn() }),
     });
 
     await expect(manager.beginActivation({ kind: "new", runId: "run-failed-activation", config: createConfig() }).prepare())
@@ -324,7 +324,7 @@ describe("AgentRunManager candidate lifecycle", () => {
     const pass = passes.grantProviderRelay({ runId: "run-released", agentDefinitionId: "agent-a" }, "deepseek", "apiKey");
     const manager = createManager({
       codexBackendFactory: { createBackend: vi.fn(async () => createBackend({ runId: "run-released" })), restoreBackend: vi.fn() },
-      runPasses: new RegistryRunPassRevocation(passes),
+      runPasses: new RegistryRunPassRevocation(passes, { release: vi.fn() }),
     });
     const candidate = await manager.beginActivation({ kind: "new", runId: "run-released", config: createConfig() }).prepare();
     candidate.commitPublication();

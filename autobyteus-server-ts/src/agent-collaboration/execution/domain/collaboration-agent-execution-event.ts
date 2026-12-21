@@ -1,3 +1,4 @@
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { AgentRunEvent, AgentRunStatusHint } from "../../../agent-execution/domain/agent-run-event.js";
@@ -34,7 +35,7 @@ export type CollaborationAgentExecutionEvent =
   | Readonly<{ kind: "member_input"; message: AgentInputUserMessage; receivedAt?: string | null }>
   | Readonly<{ kind: "status_overlay"; snapshot: CollaborationAgentStatusSnapshot }>
   /** A member could not start; shown as an error card in that member's conversation. */
-  | Readonly<{ kind: "readiness_failure"; code: string; message: string }>;
+  | Readonly<{ kind: "readiness_failure"; code: string; message: string; keyProblem?: KeyProblem }>;
 
 export const createCollaborationAgentStatusSnapshot = (input: {
   execution: CollaborationMemberExecutionIdentity;

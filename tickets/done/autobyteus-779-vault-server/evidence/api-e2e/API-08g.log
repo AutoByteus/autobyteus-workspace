@@ -1,0 +1,7 @@
+API-08g | cf2bda28d2 + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:42:02 CET 2026 | env -i temporary HOME with DEC-042 file mode 0600 PATH TMPDIR AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_VAULT_TOOL_E2E=codex_app_server pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts -t 'AC-015: a live'
+Full log (local): /private/tmp/kv779-HFAiPL/08g.log
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Duration  5.34s (transform 207ms, setup 157ms, import 127ms, tests 4.49s, environment 0ms)
+exit=1
+TEST_GRAPHQL_REQUEST_FAILED at providerModelCatalogSnapshots (custom CODEX_HOME not created prior to spawn).

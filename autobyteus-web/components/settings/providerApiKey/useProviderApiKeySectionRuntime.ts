@@ -1,25 +1,19 @@
 import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { LLMProvider } from '~/types/llm'
 import {
   PROVIDER_SETTINGS_RUNTIME_KIND,
-  QwenConfigurationMutationError,
   useLLMProviderConfigStore,
   type CustomLlmProviderDraftInput,
   type CustomLlmProviderProbeResult,
   type ProviderCredentialSetting,
 } from '~/stores/llmProviderConfig'
-import { createGeminiConfigurationActions } from './providerApiKeyGeminiActions'
 
 export interface ProviderSummary {
   id: string
-  name: string
   label: string
-  totalModels: number | null
   isCustom: boolean
   isDraft?: boolean
-  providerType: string
   baseUrl?: string | null
   apiKeyConfigured: boolean
   catalogMode: ProviderCredentialSetting['provider']['catalogMode']
@@ -31,34 +25,25 @@ export interface ProviderSectionNotification {
 }
 
 const NEW_CUSTOM_PROVIDER_ID = '__new_custom_provider__'
-const CUSTOM_PROVIDER_TYPE = LLMProvider.OPENAI_COMPATIBLE
 
 export function useProviderApiKeySectionRuntime() {
   const store = useLLMProviderConfigStore()
   const { t } = useLocalization()
   const {
     providerCredentialSettings,
-    geminiSetup,
-    qwenSetup,
   } = storeToRefs(store)
 
-  const loading = ref(import.meta.env.MODE !== 'test')
-  const credentialError = ref<string | null>(null)
-  const saving = ref(false)
-  const activating = ref(false)
+  const loading = ref(true)
+  const credentialError = ref(false)
   const notification = ref<ProviderSectionNotification | null>(null)
   const selectedProviderId = ref('')
-  const providerEditorResetVersion = ref(0)
-  const qwenFormResetVersion = ref(0)
-  const qwenSaveErrorMessage = ref<string | null>(null)
-  const qwenSaveErrorCode = ref<string | null>(null)
   const customProviderDraft = reactive<CustomLlmProviderDraftInput>({ name: '', baseUrl: '', apiKey: '' })
   const isProbingCustomProvider = ref(false)
   const isSavingCustomProvider = ref(false)
   const isDeletingCustomProvider = ref(false)
   const customProviderProbeResult = ref<CustomLlmProviderProbeResult | null>(null)
   const customProviderError = ref<string | null>(null)
-  const lastCustomProviderProbeFingerprint = ref<string | null>(null)
+  let draftRevision = 0
   let notificationTimer: ReturnType<typeof setTimeout> | null = null
 
   const catalog = computed(() => store.catalogSnapshot(PROVIDER_SETTINGS_RUNTIME_KIND))
@@ -87,12 +72,6 @@ export function useProviderApiKeySectionRuntime() {
     store.providerRequestModeByKey[selectedRequestKey.value] === 'reload')
 
   const getDraftProviderLabel = () => t('settings.components.settings.ProviderAPIKeyManager.new_custom_provider')
-  const buildCustomProviderFingerprint = (value: CustomLlmProviderDraftInput): string =>
-    JSON.stringify({
-      name: value.name.trim(),
-      baseUrl: value.baseUrl.trim(),
-      apiKey: value.apiKey.trim(),
-    })
   const modelsForProvider = (providerId: string, kind: 'llm' | 'audio' | 'image' | 'video') => {
     const snapshot = store.providerSnapshot(PROVIDER_SETTINGS_RUNTIME_KIND, providerId)
     if (!snapshot) return []
@@ -101,37 +80,20 @@ export function useProviderApiKeySectionRuntime() {
     if (kind === 'image') return snapshot.imageModels
     return snapshot.videoModels
   }
-  const modelCountForProvider = (providerId: string): number | null => {
-    const snapshot = store.providerSnapshot(PROVIDER_SETTINGS_RUNTIME_KIND, providerId)
-    if (!snapshot) return null
-    if (snapshot.sources.some(source =>
-      source.state === 'IDLE' || source.state === 'LOADING' || source.state === 'ERROR')) return null
-    return modelsForProvider(providerId, 'llm').length
-      + modelsForProvider(providerId, 'audio').length
-      + modelsForProvider(providerId, 'image').length
-      + modelsForProvider(providerId, 'video').length
-  }
-
   const allProvidersWithModels = computed<ProviderSummary[]>(() => {
     const providers: ProviderSummary[] = providerCredentialSettings.value.map(setting => ({
       id: setting.provider.id,
-      name: setting.provider.name,
       label: setting.provider.name,
-      totalModels: modelCountForProvider(setting.provider.id),
       isCustom: setting.provider.isCustom,
-      providerType: setting.provider.providerType,
       baseUrl: setting.provider.baseUrl ?? null,
       apiKeyConfigured: setting.apiKeyConfigured,
       catalogMode: setting.provider.catalogMode,
     })).sort((left, right) => left.label.localeCompare(right.label))
     providers.push({
       id: NEW_CUSTOM_PROVIDER_ID,
-      name: getDraftProviderLabel(),
       label: getDraftProviderLabel(),
-      totalModels: null,
       isCustom: true,
       isDraft: true,
-      providerType: CUSTOM_PROVIDER_TYPE,
       baseUrl: null,
       apiKeyConfigured: false,
       catalogMode: 'STATIC',
@@ -141,21 +103,10 @@ export function useProviderApiKeySectionRuntime() {
 
   const selectedProviderSummary = computed(() =>
     allProvidersWithModels.value.find(({ id }) => id === selectedProviderId.value) ?? null)
-  const selectedProviderLabel = computed(() =>
-    selectedProviderSummary.value?.label ?? selectedProviderId.value)
   const selectedProviderLlmModels = computed(() => modelsForProvider(selectedProviderId.value, 'llm'))
   const selectedProviderAudioModels = computed(() => modelsForProvider(selectedProviderId.value, 'audio'))
   const selectedProviderImageModels = computed(() => modelsForProvider(selectedProviderId.value, 'image'))
   const selectedProviderVideoModels = computed(() => modelsForProvider(selectedProviderId.value, 'video'))
-  const selectedProviderConfigured = computed(() => selectedProviderSummary.value?.apiKeyConfigured === true)
-  const isProviderConfigured = (providerId: string): boolean =>
-    allProvidersWithModels.value.find(({ id }) => id === providerId)?.apiKeyConfigured === true
-
-  const customProviderDraftFingerprint = computed(() => buildCustomProviderFingerprint(customProviderDraft))
-  const isCustomProviderProbeStale = computed(() => Boolean(
-    lastCustomProviderProbeFingerprint.value
-    && lastCustomProviderProbeFingerprint.value !== customProviderDraftFingerprint.value,
-  ))
   const canProbeCustomProvider = computed(() => Boolean(
     customProviderDraft.name.trim()
     && customProviderDraft.baseUrl.trim()
@@ -163,7 +114,6 @@ export function useProviderApiKeySectionRuntime() {
   ))
   const canSaveCustomProvider = computed(() => Boolean(
     customProviderProbeResult.value
-    && !isCustomProviderProbeStale.value
     && !isSavingCustomProvider.value,
   ))
   const canReloadSelectedProvider = computed(() =>
@@ -185,7 +135,7 @@ export function useProviderApiKeySectionRuntime() {
   const resetCustomProviderProbeState = () => {
     customProviderProbeResult.value = null
     customProviderError.value = null
-    lastCustomProviderProbeFingerprint.value = null
+    draftRevision++
   }
   const resetCustomProviderDraft = () => {
     customProviderDraft.name = ''
@@ -197,22 +147,7 @@ export function useProviderApiKeySectionRuntime() {
     customProviderDraft.name = value.name
     customProviderDraft.baseUrl = value.baseUrl
     customProviderDraft.apiKey = value.apiKey
-    if (lastCustomProviderProbeFingerprint.value
-      && lastCustomProviderProbeFingerprint.value !== buildCustomProviderFingerprint(value)) {
-      customProviderError.value = null
-    }
-  }
-
-  const resolvePreferredProviderId = (): string => {
-    const realProviders = allProvidersWithModels.value.filter(({ isDraft }) => !isDraft)
-    return realProviders.find(({ apiKeyConfigured }) => apiKeyConfigured)?.id
-      ?? realProviders[0]?.id
-      ?? NEW_CUSTOM_PROVIDER_ID
-  }
-
-  const loadSelectedSpecialtySetup = async (providerId: string) => {
-    if (providerId === 'GEMINI') await store.fetchGeminiSetupConfig()
-    if (providerId === 'QWEN') await store.fetchQwenSetupStatus()
+    resetCustomProviderProbeState()
   }
 
   const ensureSelectedDynamicProvider = async (providerId: string) => {
@@ -226,17 +161,11 @@ export function useProviderApiKeySectionRuntime() {
 
   const initialize = async () => {
     loading.value = true
-    credentialError.value = null
-    const catalogRequest = store.fetchProvidersWithModels(PROVIDER_SETTINGS_RUNTIME_KIND)
+    credentialError.value = false
     try {
-      await store.fetchProviderCredentialSettings()
-      selectedProviderId.value = resolvePreferredProviderId()
-      void loadSelectedSpecialtySetup(selectedProviderId.value).catch(() => undefined)
-      void catalogRequest
-        .then(() => ensureSelectedDynamicProvider(selectedProviderId.value))
-        .catch(() => undefined)
-    } catch (error) {
-      credentialError.value = error instanceof Error ? error.message : String(error)
+      await store.fetchProviderCredentialSettings(true)
+    } catch {
+      credentialError.value = true
       showNotification(t('settings.components.settings.ProviderAPIKeyManager.failed_to_load_providers_and_models'), 'error')
     } finally {
       loading.value = false
@@ -244,15 +173,11 @@ export function useProviderApiKeySectionRuntime() {
   }
 
   const selectProvider = async (providerId: string) => {
-    if (selectedProviderId.value !== providerId) providerEditorResetVersion.value += 1
     selectedProviderId.value = providerId
     try {
-      await Promise.all([
-        loadSelectedSpecialtySetup(providerId),
-        ensureSelectedDynamicProvider(providerId),
-      ])
-    } catch (error) {
-      showNotification(error instanceof Error ? error.message : String(error), 'error')
+      await ensureSelectedDynamicProvider(providerId)
+    } catch {
+      showNotification(t('settings.components.settings.ProviderAPIKeyManager.failed_to_load_providers_and_models'), 'error')
     }
   }
 
@@ -266,87 +191,18 @@ export function useProviderApiKeySectionRuntime() {
       showNotification(t('settings.components.settings.ProviderAPIKeyManager.failed_to_reload_models_for_provider', { provider: providerLabel }), 'error')
     }
   }
-  const geminiActions = createGeminiConfigurationActions({
-    saving,
-    activating,
-    saveOption: (input, activateAfterSave) =>
-      store.saveGeminiConfigurationOption(input, activateAfterSave),
-    activateOption: (option) => store.activateGeminiConfigurationOption(option),
-    translate: t,
-    notify: showNotification,
-  })
-
-  const saveProviderApiKey = async (providerId: string, apiKey: string) => {
-    if (saving.value || !providerId || !apiKey.trim()) return false
-    saving.value = true
-    const providerLabel = allProvidersWithModels.value.find(({ id }) => id === providerId)?.label ?? providerId
-    try {
-      await store.setLLMProviderApiKey(providerId, apiKey)
-      providerEditorResetVersion.value += 1
-      saving.value = false
-      showNotification(t(
-        'settings.components.settings.ProviderAPIKeyManager.api_key_saved_successfully',
-        { provider: providerLabel },
-      ), 'success')
-      return true
-    } catch (error) {
-      console.error('Failed to save API key:', error)
-      showNotification(t(
-        'settings.components.settings.ProviderAPIKeyManager.failed_to_save_api_key',
-        { provider: providerLabel },
-      ), 'error')
-      saving.value = false
-      return false
-    }
-  }
-
-  const clearQwenSaveError = () => {
-    qwenSaveErrorMessage.value = null
-    qwenSaveErrorCode.value = null
-  }
-
-  const saveQwenConfiguration = async (input: { baseUrl: string; apiKey: string }) => {
-    if (saving.value || !input.baseUrl.trim() || !input.apiKey.trim()) return false
-    saving.value = true
-    clearQwenSaveError()
-    try {
-      await store.saveQwenConfiguration(input)
-    } catch (error) {
-      const code = error instanceof QwenConfigurationMutationError ? error.code : null
-      const message = code === 'QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED'
-        ? t('settings.components.settings.ProviderAPIKeyManager.qwen_previous_configuration_active')
-        : code === 'QWEN_CONFIGURATION_REPAIR_REQUIRED'
-          ? t('settings.components.settings.ProviderAPIKeyManager.qwen_configuration_repair_required')
-          : error instanceof Error && error.message
-            ? error.message
-            : t('settings.components.settings.ProviderAPIKeyManager.failed_to_save_qwen_configuration')
-      qwenSaveErrorCode.value = code
-      qwenSaveErrorMessage.value = message
-      showNotification(message, 'error')
-      saving.value = false
-      return false
-    }
-
-    qwenFormResetVersion.value += 1
-    saving.value = false
-    showNotification(
-      t('settings.components.settings.ProviderAPIKeyManager.qwen_configuration_saved'),
-      'success',
-    )
-    return true
-  }
-
   const probeCustomProviderDraft = async () => {
     if (!canProbeCustomProvider.value) return
+    const revision = draftRevision
     isProbingCustomProvider.value = true
     customProviderError.value = null
     try {
-      customProviderProbeResult.value = await store.probeCustomProvider({ ...customProviderDraft })
-      lastCustomProviderProbeFingerprint.value = customProviderDraftFingerprint.value
+      const result = await store.probeCustomProvider({ ...customProviderDraft })
+      if (revision === draftRevision) customProviderProbeResult.value = result
     } catch (error) {
+      if (revision !== draftRevision) return
       customProviderProbeResult.value = null
-      lastCustomProviderProbeFingerprint.value = null
-      customProviderError.value = error instanceof Error ? error.message : String(error)
+      customProviderError.value = t('settings.components.settings.ProviderAPIKeyManager.failed_to_load_providers_and_models')
     } finally {
       isProbingCustomProvider.value = false
     }
@@ -362,8 +218,8 @@ export function useProviderApiKeySectionRuntime() {
       resetCustomProviderDraft()
       showNotification(t('settings.components.settings.ProviderAPIKeyManager.custom_provider_saved_successfully'), 'success')
       return true
-    } catch (error) {
-      customProviderError.value = error instanceof Error ? error.message : String(error)
+    } catch {
+      customProviderError.value = t('settings.components.settings.ProviderAPIKeyManager.failed_to_save_custom_provider')
       showNotification(t('settings.components.settings.ProviderAPIKeyManager.failed_to_save_custom_provider'), 'error')
       return false
     } finally {
@@ -377,7 +233,7 @@ export function useProviderApiKeySectionRuntime() {
     isDeletingCustomProvider.value = true
     try {
       await store.deleteCustomProvider(providerId)
-      selectedProviderId.value = resolvePreferredProviderId()
+      selectedProviderId.value = ''
       showNotification(t(
         'settings.components.settings.ProviderAPIKeyManager.custom_provider_deleted_successfully',
         { provider: provider.label },
@@ -399,13 +255,9 @@ export function useProviderApiKeySectionRuntime() {
   return {
     loading,
     credentialError,
-    saving,
-    activating,
     notification,
     selectedProviderId,
     selectedProviderSummary,
-    selectedProviderLabel,
-    providerEditorResetVersion,
     isLoadingModels,
     isRefreshingModels,
     modelErrorMessage,
@@ -413,36 +265,25 @@ export function useProviderApiKeySectionRuntime() {
     hasStaleModelResult,
     hasUnavailableModelSource,
     catalogHasSuccessfulPayload: selectedCatalogHasTerminalPayload,
-    geminiSetup,
-    qwenSetup,
-    qwenFormResetVersion,
-    qwenSaveErrorMessage,
-    qwenSaveErrorCode,
     allProvidersWithModels,
     selectedProviderLlmModels,
     selectedProviderAudioModels,
     selectedProviderImageModels,
     selectedProviderVideoModels,
-    selectedProviderConfigured,
     canReloadSelectedProvider,
     isReloadingSelectedProvider,
-    isProviderConfigured,
     customProviderDraft,
     customProviderProbeResult,
     customProviderError,
     isProbingCustomProvider,
     isSavingCustomProvider,
     isDeletingCustomProvider,
-    isCustomProviderProbeStale,
     canProbeCustomProvider,
     canSaveCustomProvider,
     initialize,
     selectProvider,
     reloadSelectedProvider,
-    ...geminiActions,
-    saveProviderApiKey,
-    saveQwenConfiguration,
-    clearQwenSaveError,
+    resetCustomProviderDraft,
     updateCustomProviderDraft,
     probeCustomProviderDraft,
     saveCustomProviderDraft,

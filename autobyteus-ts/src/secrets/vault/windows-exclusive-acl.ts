@@ -1,3 +1,4 @@
+import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 export type WindowsAclCommandRunner = (
@@ -27,4 +28,13 @@ export const assertWindowsExclusiveAcl = (
   runCommand('powershell.exe', [
     '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script, filePath,
   ], { windowsHide: true, stdio: 'ignore' });
+};
+
+export const hardenWindowsAcl = (filePath: string): void => {
+  if (process.platform !== "win32") return;
+  const username = os.userInfo().username;
+  execFileSync("icacls.exe", [filePath, "/inheritance:r", "/grant:r", `${username}:(F)`], {
+    windowsHide: true,
+    stdio: "ignore",
+  });
 };

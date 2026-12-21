@@ -1,0 +1,69 @@
+API-08k | 3a2186ba07 + E2E changes | macOS Node v22.23.1 Mon Dec 21 00:15:57 CET 2026 | env -i temporary HOME TMPDIR PATH RUN_GROK_VERSIONS_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/08k.log
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts (50 tests) 309789ms
+     ✓ starts with AutoByteus tools and answers after a tool call  1332ms
+     ✓ restores history, instructions and model settings, then accepts model changes  33974ms
+     ✓ resets an obsolete effort and renews a lost conversation  5196ms
+     ✓ refuses a model not offered by Grok  431ms
+     ✓ uses a team tool as the coordinator  4181ms
+     ✓ projects approved file changes and shell result; denial does not run  1195ms
+     ✓ interrupts a running shell and counts its model usage once  727ms
+     ✓ shows a turn started by Grok when a background command ends  4001ms
+     ✓ answers a message joining a command wake  3409ms
+     ✓ stops a message joining a command wake  3195ms
+     ✓ answers a message waiting at command hand-over  5118ms
+     ✓ stops a message waiting at command hand-over  4911ms
+     ✓ waits for a late tool read; retries a failed reopen without accepting a previous read  18983ms
+     ✓ fails after the 15 second tool deadline and leaves no service  15582ms
+     ✓ reports that Grok stopped during wait without waiting out the deadline  557ms
+     ✓ routes a provider-key turn through the node's xAI relay  1025ms
+     ✓ loads workspace skills without enabling native orchestration and ignores zero usage  1630ms
+     ✓ starts with AutoByteus tools and answers after a tool call  2548ms
+     ✓ release proof control: exact  1628ms
+     ✓ release proof control: before tool  1666ms
+     ✓ release proof control: after marker  1574ms
+     ✓ release proof control: missing marker  1562ms
+     ✓ release proof control: empty  1586ms
+     ✓ release proof control: empty twice  1580ms
+     ✓ release proof control: denied  1674ms
+     ✓ release proof control: no tool  1526ms
+     ✓ release proof control: wrong ledger  6669ms
+     ✓ restores history, instructions and model settings, then accepts model changes  39037ms
+     ✓ resets an obsolete effort and renews a lost conversation  10362ms
+     ✓ refuses a model not offered by Grok  1194ms
+     ✓ uses a team tool as the coordinator  4990ms
+     ✓ projects approved file changes and shell result; denial does not run  1796ms
+     ✓ interrupts a running shell and counts its model usage once  1450ms
+     ✓ shows a turn started by Grok when a background command ends  4580ms
+     ✓ answers a message joining a command wake  3771ms
+     ✓ stops a message joining a command wake  3723ms
+     ✓ answers a message waiting at command hand-over  5546ms
+     ✓ stops a message waiting at command hand-over  5585ms
+     ✓ answers two joined messages before continuing a goal  1904ms
+     ✓ stops a goal with two joined messages  1894ms
+     ✓ shows watched output and command completion as separate notes  6737ms
+     ✓ waits for a late tool read; retries a failed reopen without accepting a previous read  21274ms
+     ✓ fails after the 15 second tool deadline and leaves no service  16310ms
+     ✓ reports that Grok stopped during wait without waiting out the deadline  1301ms
+     ✓ routes a provider-key turn through the node's xAI relay  1527ms
+     ✓ loads workspace skills without enabling native orchestration and ignores zero usage  1488ms
+     ✓ completes and interrupts /compact and continues after each  1982ms
+   ✓ restores a 1.x conversation on 2.x without duplicating instructions or retaining prompt size  9255ms
+ Test Files  1 passed (1)
+      Tests  50 passed (50)
+   Duration  319.89s (transform 7.36s, setup 116ms, import 9.58s, tests 309.79s, environment 0ms)
+exit=0
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_AGENT 1.x instructions once; list_available_agents returned fixture; answer received
+GROK_TIMEOUT 1.x 15503
+GROK_EXIT 1.x start 16
+GROK_EXIT 1.x wait 130
+Server setting 'AUTOBYTEUS_GROK_AUTH' updated
+Server setting 'AUTOBYTEUS_GROK_AUTH' updated
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_AGENT 2.x instructions once; list_available_agents returned fixture; answer received
+GROK_TIMEOUT 2.x 16248
+GROK_EXIT 2.x start 15
+GROK_EXIT 2.x wait 76
+Server setting 'AUTOBYTEUS_GROK_AUTH' updated
+Server setting 'AUTOBYTEUS_GROK_AUTH' updated

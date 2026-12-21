@@ -21,20 +21,10 @@ const GEMINI_COMMAND_FIELDS = gql`
   ${CREDENTIAL_SETTING_FIELDS}
 `
 
-export const SAVE_PROVIDER_API_KEY = gql`
-  mutation SaveProviderApiKey($providerId: String!, $apiKey: String!) {
-    saveProviderApiKey(providerId: $providerId, apiKey: $apiKey) {
+export const REPLACE_CUSTOM_PROVIDER_KEY = gql`
+  mutation ReplaceCustomProviderKey($providerId: String!, $apiKey: String!) {
+    replaceCustomProviderKey(providerId: $providerId, apiKey: $apiKey) {
       ...CredentialSettingFields
-    }
-  }
-  ${CREDENTIAL_SETTING_FIELDS}
-`
-
-export const SAVE_QWEN_CONFIGURATION = gql`
-  mutation SaveQwenConfiguration($input: QwenConfigurationInput!) {
-    saveQwenConfiguration(input: $input) {
-      setup { effectiveBaseUrl endpointSource }
-      credentialSetting { ...CredentialSettingFields }
     }
   }
   ${CREDENTIAL_SETTING_FIELDS}
@@ -77,24 +67,6 @@ export const DELETE_CUSTOM_PROVIDER = gql`
   mutation DeleteCustomProvider($providerId: String!) {
     deleteCustomProvider(providerId: $providerId) { providerId deleted }
   }
-`
-
-export const SAVE_GEMINI_AI_STUDIO = gql`
-  mutation SaveGeminiAiStudio($apiKey: String!, $activateAfterSave: Boolean!) {
-    saveGeminiAiStudio(apiKey: $apiKey, activateAfterSave: $activateAfterSave) {
-      ...GeminiCommandFields
-    }
-  }
-  ${GEMINI_COMMAND_FIELDS}
-`
-
-export const SAVE_GEMINI_VERTEX_EXPRESS = gql`
-  mutation SaveGeminiVertexExpress($apiKey: String!, $activateAfterSave: Boolean!) {
-    saveGeminiVertexExpress(apiKey: $apiKey, activateAfterSave: $activateAfterSave) {
-      ...GeminiCommandFields
-    }
-  }
-  ${GEMINI_COMMAND_FIELDS}
 `
 
 export const SAVE_GEMINI_VERTEX_PROJECT = gql`

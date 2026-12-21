@@ -1,5 +1,10 @@
 # Applications Module - Frontend
 
+Owners can replace a declared application secret from **Settings → Key
+Vault → Others**. The update goes through application configuration, changes
+only that field and takes effect on the next lookup. Other nodes do not get
+these secrets through key sharing.
+
 ## Scope
 
 Shows Applications as a first-class top-level module (always on since autobyteus-774: there is no switch), installs and manages the node's applications on the Applications page, launches the generic application shell without creating a platform-owned execution, hosts bundled application UIs inside the iframe surface, and lets each application backend own its own runtime orchestration.
@@ -241,7 +246,7 @@ only launching is refused (see `../../autobyteus-server-ts/docs/modules/applicat
   its server sentence. Identical problems of several members or slots are one line. Visible text holds no application
   id, slot key, member address, issue code or server sentence. Runtime names come from `agentRuntimeName`.
 - **Fixes, in this order:** choose another runtime or model (only for slots that cannot run for a runtime or model
-  reason and let the user choose), then the fix for what is missing: sign in; Settings → API Keys; Settings → Agent
+  reason and let the user choose), then the fix for what is missing: sign in; Settings → Key Vault; Settings → Agent
   Runtimes; or, for a saved choice that no longer works, Reset to defaults or choose again.
 - **Sign in** (`ApplicationRuntimeSignInFix.vue`) reuses Studio's own sign-in (`useAgentRuntimes`, see `settings.md`).
   Where this window can sign the runtime in, it is a button, and the page checks again by itself when the sign-in

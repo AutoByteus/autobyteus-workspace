@@ -58,7 +58,7 @@ type ProviderModels = Readonly<{ state: "read"; models: readonly ModelInfo[] }> 
 
 export type AvailableAgentRuntimesServiceDependencies = Readonly<{
   strategies: readonly AgentRuntimeStrategy[];
-  signInReader: Pick<AgentRuntimeSignInReader, "read">;
+  signInReader: Pick<AgentRuntimeSignInReader, "read" | "usesApiKey">;
   modelCatalog: Pick<ModelCatalogService, "runtimeModelSelectionCatalog" | "reloadProviderModelCatalog">;
   providerCredentials: Pick<LlmProviderService, "listProviderCredentialSettings">;
   providerUsageReaders: ProviderUsageReaders;
@@ -284,7 +284,9 @@ export class AvailableAgentRuntimesService {
     const [models, limits] = await Promise.all([
       runStep(this.caps.modelsMs, (deadline) =>
         this.dependencies.modelCatalog.runtimeModelSelectionCatalog(kind, this.homeDirectory, { deadline })),
-      runStep(this.caps.limitsMs, (deadline) => strategy.readUsageLimits(executable, this.homeDirectory, { deadline })),
+      runStep(this.caps.limitsMs, async (deadline): Promise<UsageLimitsReading> => this.dependencies.signInReader.usesApiKey(kind)
+        ? { state: "not_reported" }
+        : strategy.readUsageLimits(executable, this.homeDirectory, { deadline })),
     ]);
     const limitsReading: UsageLimitsReading | null = limits.ok ? limits.value : null;
     return {

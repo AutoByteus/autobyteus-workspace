@@ -1,0 +1,9 @@
+API-08g2 | 48a44c837c + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:43:51 CET 2026 | env -i temporary HOME with DEC-042 file mode 0600 PATH TMPDIR AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_VAULT_TOOL_E2E=codex_app_server pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts -t 'AC-015: a live'
+Full log (local): /private/tmp/kv779-HFAiPL/08g2.log
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Duration  13.38s (transform 187ms, setup 134ms, import 129ms, tests 12.41s, environment 0ms)
+exit=0
+ ✓ tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts (2 tests | 1 skipped) 12412ms
+AC-015 observation codex_app_server gpt-6.1-terra CONNECTED,AGENT_STATUS,AGENT_STREAM_SNAPSHOT,AGENT_INPUT_STATE,AGENT_COMMAND_ACK,SYSTEM_INSTRUCTIONS_SUPPLIED,TURN_STARTED,USER_MESSAGE,SEGMENT_START,SEGMENT_CONTENT_BATCH,SEGMENT_END,TOOL_EXECUTION_STARTED,TOOL_EXECUTION_SUCCEEDED,TOKEN_USAGE_UPDATED,TURN_COMPLETED []
+AC-015 codex_app_server gpt-6.1-terra API key; turn completed, tool receipt verified

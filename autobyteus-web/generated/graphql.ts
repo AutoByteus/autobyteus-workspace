@@ -472,6 +472,7 @@ export type AgentRunHistoryRoot = {
 export type AgentRuntime = {
   __typename?: 'AgentRuntime';
   account: AgentRuntimeAccount;
+  auth?: Maybe<AgentRuntimeAuth>;
   checkedAt?: Maybe<Scalars['DateTime']['output']>;
   installInstructionsUrl: Scalars['String']['output'];
   installed: Scalars['Boolean']['output'];
@@ -498,10 +499,28 @@ export enum AgentRuntimeAccountState {
   Unknown = 'UNKNOWN'
 }
 
+export type AgentRuntimeAuth = {
+  __typename?: 'AgentRuntimeAuth';
+  choice: Scalars['String']['output'];
+  keyLabel?: Maybe<Scalars['String']['output']>;
+  keyProblem?: Maybe<AgentRuntimeKeyProblem>;
+  providerName: Scalars['String']['output'];
+  setting: Scalars['String']['output'];
+};
+
 export enum AgentRuntimeInstallMode {
   Node = 'NODE',
   User = 'USER'
 }
+
+export type AgentRuntimeKeyProblem = {
+  __typename?: 'AgentRuntimeKeyProblem';
+  keyring: Scalars['String']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  problem: Scalars['String']['output'];
+  vaultAddress?: Maybe<Scalars['String']['output']>;
+  vaultName?: Maybe<Scalars['String']['output']>;
+};
 
 export type AgentRuntimeNewerChannel = {
   __typename?: 'AgentRuntimeNewerChannel';
@@ -2030,17 +2049,14 @@ export type Mutation = {
   removeWorkspace: RemoveWorkspaceResultInfo;
   renameFileOrFolder: Scalars['String']['output'];
   renamePeerNode: PeerNodeGql;
+  replaceCustomProviderKey: ProviderCredentialSettingObject;
   resetAgentOrgPersonalSetting: AgentOrgDefinition;
   resetAgentPersonalSetting: AgentDefinition;
   resetAgentTeamPersonalSetting: AgentTeamDefinition;
   retryEmbeddingModel: Scalars['Boolean']['output'];
   revokeMemoryHubSourceCredential: MemoryHubCredentialSummaryGql;
   runAppDataMigration: AppDataMigrationMutationResult;
-  saveGeminiAiStudio: GeminiConfigurationCommandResult;
-  saveGeminiVertexExpress: GeminiConfigurationCommandResult;
   saveGeminiVertexProject: GeminiConfigurationCommandResult;
-  saveProviderApiKey: ProviderCredentialSettingObject;
-  saveQwenConfiguration: QwenConfigurationCommandResult;
   setAutomaticUpdates: UpdateAutomationSettings;
   setExtensionEnabled?: Maybe<ExtensionItemGql>;
   setModelRouterLaunch: Scalars['JSON']['output'];
@@ -2049,7 +2065,6 @@ export type Mutation = {
   setModelRoutingTimeLimit: Scalars['JSON']['output'];
   setNodeVisibility: NodeVisibilityGql;
   setPersonAvatar: PersonProfile;
-  setSearchConfig: Scalars['String']['output'];
   setUpdateCheckInterval: UpdateAutomationSettings;
   setUpdateChecksEnabled: UpdateChecksCapability;
   startAgentRuntimeSignIn: Scalars['Boolean']['output'];
@@ -2087,6 +2102,7 @@ export type Mutation = {
   useAgentRuntimePreviousVersion: Scalars['Boolean']['output'];
   useEmbeddingModel: Scalars['Boolean']['output'];
   useGeminiMode: GeminiConfigurationCommandResult;
+  useSearchProvider: Scalars['String']['output'];
   useVpnNetwork: PrivateNetworkVpnGql;
   writeFileContent: Scalars['String']['output'];
 };
@@ -2546,6 +2562,12 @@ export type MutationRenamePeerNodeArgs = {
 };
 
 
+export type MutationReplaceCustomProviderKeyArgs = {
+  apiKey: Scalars['String']['input'];
+  providerId: Scalars['String']['input'];
+};
+
+
 export type MutationResetAgentOrgPersonalSettingArgs = {
   definitionId: Scalars['String']['input'];
   setting: PersonalSetting;
@@ -2574,33 +2596,10 @@ export type MutationRunAppDataMigrationArgs = {
 };
 
 
-export type MutationSaveGeminiAiStudioArgs = {
-  activateAfterSave: Scalars['Boolean']['input'];
-  apiKey: Scalars['String']['input'];
-};
-
-
-export type MutationSaveGeminiVertexExpressArgs = {
-  activateAfterSave: Scalars['Boolean']['input'];
-  apiKey: Scalars['String']['input'];
-};
-
-
 export type MutationSaveGeminiVertexProjectArgs = {
   activateAfterSave: Scalars['Boolean']['input'];
   location: Scalars['String']['input'];
   project: Scalars['String']['input'];
-};
-
-
-export type MutationSaveProviderApiKeyArgs = {
-  apiKey: Scalars['String']['input'];
-  providerId: Scalars['String']['input'];
-};
-
-
-export type MutationSaveQwenConfigurationArgs = {
-  input: QwenConfigurationInput;
 };
 
 
@@ -2646,15 +2645,6 @@ export type MutationSetNodeVisibilityArgs = {
 
 export type MutationSetPersonAvatarArgs = {
   avatarUrl?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type MutationSetSearchConfigArgs = {
-  provider: Scalars['String']['input'];
-  serpapiApiKey?: InputMaybe<Scalars['String']['input']>;
-  serperApiKey?: InputMaybe<Scalars['String']['input']>;
-  vertexAiSearchApiKey?: InputMaybe<Scalars['String']['input']>;
-  vertexAiSearchServingConfig?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2830,6 +2820,11 @@ export type MutationUseEmbeddingModelArgs = {
 
 export type MutationUseGeminiModeArgs = {
   mode: GeminiSetupMode;
+};
+
+
+export type MutationUseSearchProviderArgs = {
+  provider: Scalars['String']['input'];
 };
 
 
@@ -3164,6 +3159,7 @@ export type ProviderModelCatalogSnapshotObject = {
 
 export type Query = {
   __typename?: 'Query';
+  activeSearchProvider?: Maybe<Scalars['String']['output']>;
   agentBackgroundTaskView: AgentBackgroundTaskView;
   agentDefinition?: Maybe<AgentDefinition>;
   agentDefinitions: Array<AgentDefinition>;
@@ -3221,7 +3217,6 @@ export type Query = {
   getMemoryHubConnectionInfo: MemoryHubConnectionInfoGql;
   getMemorySyncStatus: MemorySyncStatusGql;
   getRunFileChanges: Array<RunFileChangeEntryObject>;
-  getSearchConfig: SearchConfig;
   getSecretVaultStatus: SecretVaultStatus;
   getServerSettings: Array<ServerSetting>;
   getStandaloneRunTokenUsageSummary: TokenUsageRunSummaryGraphql;
@@ -3274,7 +3269,6 @@ export type Query = {
   projects: Array<Project>;
   providerCredentialSettings: Array<ProviderCredentialSettingObject>;
   providerModelCatalogSnapshots: Array<ProviderModelCatalogSnapshotObject>;
-  qwenSetupStatus: QwenSetupStatus;
   remoteLaunchOptions: RemoteLaunchOptions;
   runFolderWorkJournal?: Maybe<WorkJournalView>;
   runTree: Scalars['JSON']['output'];
@@ -3797,28 +3791,6 @@ export type QueryWorkspaceRunHistoryArgs = {
   workspaceId: Scalars['String']['input'];
 };
 
-export type QwenConfigurationCommandResult = {
-  __typename?: 'QwenConfigurationCommandResult';
-  credentialSetting: ProviderCredentialSettingObject;
-  setup: QwenSetupStatus;
-};
-
-export type QwenConfigurationInput = {
-  apiKey: Scalars['String']['input'];
-  baseUrl: Scalars['String']['input'];
-};
-
-export enum QwenEndpointSource {
-  Configured = 'CONFIGURED',
-  Default = 'DEFAULT'
-}
-
-export type QwenSetupStatus = {
-  __typename?: 'QwenSetupStatus';
-  effectiveBaseUrl: Scalars['String']['output'];
-  endpointSource: QwenEndpointSource;
-};
-
 export type RawTraceFileSummary = {
   __typename?: 'RawTraceFileSummary';
   fileName: Scalars['String']['output'];
@@ -4013,17 +3985,6 @@ export type RuntimeCurrentModelDescriptorObject = {
   __typename?: 'RuntimeCurrentModelDescriptorObject';
   identifier: Scalars['String']['output'];
   model?: Maybe<ModelDetail>;
-};
-
-export type SearchConfig = {
-  __typename?: 'SearchConfig';
-  instructionCode?: Maybe<Scalars['String']['output']>;
-  provider: Scalars['String']['output'];
-  serpapiStorageState?: Maybe<Scalars['String']['output']>;
-  serperStorageState?: Maybe<Scalars['String']['output']>;
-  vaultHealth: Scalars['String']['output'];
-  vertexAiSearchServingConfig?: Maybe<Scalars['String']['output']>;
-  vertexAiSearchStorageState?: Maybe<Scalars['String']['output']>;
 };
 
 export type SecretVaultStatus = {
@@ -5451,20 +5412,13 @@ export type CredentialSettingFieldsFragment = { __typename?: 'ProviderCredential
 
 export type GeminiCommandFieldsFragment = { __typename?: 'GeminiConfigurationCommandResult', setup: { __typename?: 'GeminiSetupStateObject', activeMode?: GeminiSetupMode | null, aiStudioConfigured?: boolean | null, vertexExpressConfigured?: boolean | null, vertexProject?: { __typename?: 'GeminiVertexProjectObject', project: string, location: string } | null }, credentialSetting: { __typename?: 'ProviderCredentialSettingObject', apiKeyConfigured: boolean, provider: { __typename?: 'CatalogProviderObject', id: string, name: string, providerType: string, isCustom: boolean, baseUrl?: string | null, catalogMode: string } } };
 
-export type SaveProviderApiKeyMutationVariables = Exact<{
+export type ReplaceCustomProviderKeyMutationVariables = Exact<{
   providerId: Scalars['String']['input'];
   apiKey: Scalars['String']['input'];
 }>;
 
 
-export type SaveProviderApiKeyMutation = { __typename?: 'Mutation', saveProviderApiKey: { __typename?: 'ProviderCredentialSettingObject', apiKeyConfigured: boolean, provider: { __typename?: 'CatalogProviderObject', id: string, name: string, providerType: string, isCustom: boolean, baseUrl?: string | null, catalogMode: string } } };
-
-export type SaveQwenConfigurationMutationVariables = Exact<{
-  input: QwenConfigurationInput;
-}>;
-
-
-export type SaveQwenConfigurationMutation = { __typename?: 'Mutation', saveQwenConfiguration: { __typename?: 'QwenConfigurationCommandResult', setup: { __typename?: 'QwenSetupStatus', effectiveBaseUrl: string, endpointSource: QwenEndpointSource }, credentialSetting: { __typename?: 'ProviderCredentialSettingObject', apiKeyConfigured: boolean, provider: { __typename?: 'CatalogProviderObject', id: string, name: string, providerType: string, isCustom: boolean, baseUrl?: string | null, catalogMode: string } } } };
+export type ReplaceCustomProviderKeyMutation = { __typename?: 'Mutation', replaceCustomProviderKey: { __typename?: 'ProviderCredentialSettingObject', apiKeyConfigured: boolean, provider: { __typename?: 'CatalogProviderObject', id: string, name: string, providerType: string, isCustom: boolean, baseUrl?: string | null, catalogMode: string } } };
 
 export type EnsureProviderModelCatalogMutationVariables = Exact<{
   providerId: Scalars['String']['input'];
@@ -5502,22 +5456,6 @@ export type DeleteCustomProviderMutationVariables = Exact<{
 
 
 export type DeleteCustomProviderMutation = { __typename?: 'Mutation', deleteCustomProvider: { __typename?: 'DeleteCustomProviderResult', providerId: string, deleted: boolean } };
-
-export type SaveGeminiAiStudioMutationVariables = Exact<{
-  apiKey: Scalars['String']['input'];
-  activateAfterSave: Scalars['Boolean']['input'];
-}>;
-
-
-export type SaveGeminiAiStudioMutation = { __typename?: 'Mutation', saveGeminiAiStudio: { __typename?: 'GeminiConfigurationCommandResult', setup: { __typename?: 'GeminiSetupStateObject', activeMode?: GeminiSetupMode | null, aiStudioConfigured?: boolean | null, vertexExpressConfigured?: boolean | null, vertexProject?: { __typename?: 'GeminiVertexProjectObject', project: string, location: string } | null }, credentialSetting: { __typename?: 'ProviderCredentialSettingObject', apiKeyConfigured: boolean, provider: { __typename?: 'CatalogProviderObject', id: string, name: string, providerType: string, isCustom: boolean, baseUrl?: string | null, catalogMode: string } } } };
-
-export type SaveGeminiVertexExpressMutationVariables = Exact<{
-  apiKey: Scalars['String']['input'];
-  activateAfterSave: Scalars['Boolean']['input'];
-}>;
-
-
-export type SaveGeminiVertexExpressMutation = { __typename?: 'Mutation', saveGeminiVertexExpress: { __typename?: 'GeminiConfigurationCommandResult', setup: { __typename?: 'GeminiSetupStateObject', activeMode?: GeminiSetupMode | null, aiStudioConfigured?: boolean | null, vertexExpressConfigured?: boolean | null, vertexProject?: { __typename?: 'GeminiVertexProjectObject', project: string, location: string } | null }, credentialSetting: { __typename?: 'ProviderCredentialSettingObject', apiKeyConfigured: boolean, provider: { __typename?: 'CatalogProviderObject', id: string, name: string, providerType: string, isCustom: boolean, baseUrl?: string | null, catalogMode: string } } } };
 
 export type SaveGeminiVertexProjectMutationVariables = Exact<{
   project: Scalars['String']['input'];
@@ -5886,16 +5824,12 @@ export type DeleteServerSettingMutationVariables = Exact<{
 
 export type DeleteServerSettingMutation = { __typename?: 'Mutation', deleteServerSetting: string };
 
-export type SetSearchConfigMutationVariables = Exact<{
+export type UseSearchProviderMutationVariables = Exact<{
   provider: Scalars['String']['input'];
-  serperApiKey?: InputMaybe<Scalars['String']['input']>;
-  serpapiApiKey?: InputMaybe<Scalars['String']['input']>;
-  vertexAiSearchApiKey?: InputMaybe<Scalars['String']['input']>;
-  vertexAiSearchServingConfig?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type SetSearchConfigMutation = { __typename?: 'Mutation', setSearchConfig: string };
+export type UseSearchProviderMutation = { __typename?: 'Mutation', useSearchProvider: string };
 
 export type ReloadToolSchemaMutationVariables = Exact<{
   name: Scalars['String']['input'];
@@ -5964,7 +5898,7 @@ export type GetAgentOrgReferencedTeamQuery = { __typename?: 'Query', agentTeamDe
 export type AgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, previousVersion?: string | null, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand: string } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string, reason: AgentRuntimeSkipReason } | null, account: { __typename?: 'AgentRuntimeAccount', state: AgentRuntimeAccountState }, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, state: AgentRuntimeOperationState, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
+export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, previousVersion?: string | null, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand: string } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string, reason: AgentRuntimeSkipReason } | null, account: { __typename?: 'AgentRuntimeAccount', state: AgentRuntimeAccountState }, auth?: { __typename?: 'AgentRuntimeAuth', setting: string, choice: string, providerName: string, keyLabel?: string | null, keyProblem?: { __typename?: 'AgentRuntimeKeyProblem', problem: string, keyring: string, label?: string | null, vaultName?: string | null, vaultAddress?: string | null } | null } | null, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, state: AgentRuntimeOperationState, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
 
 export type GetAgentTeamDefinitionsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6137,11 +6071,6 @@ export type GetGeminiSetupConfigQueryVariables = Exact<{ [key: string]: never; }
 
 
 export type GetGeminiSetupConfigQuery = { __typename?: 'Query', getGeminiSetupConfig: { __typename?: 'GeminiSetupStateObject', activeMode?: GeminiSetupMode | null, aiStudioConfigured?: boolean | null, vertexExpressConfigured?: boolean | null, vertexProject?: { __typename?: 'GeminiVertexProjectObject', project: string, location: string } | null } };
-
-export type GetQwenSetupStatusQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type GetQwenSetupStatusQuery = { __typename?: 'Query', qwenSetupStatus: { __typename?: 'QwenSetupStatus', effectiveBaseUrl: string, endpointSource: QwenEndpointSource } };
 
 export type GetMcpServersQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6608,10 +6537,10 @@ export type GetServerSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetServerSettingsQuery = { __typename?: 'Query', getEffectiveStreamingContentFlushIntervalMs: number, getServerSettings: Array<{ __typename: 'ServerSetting', key: string, value: string, description: string, isEditable: boolean, isDeletable: boolean }> };
 
-export type GetSearchConfigQueryVariables = Exact<{ [key: string]: never; }>;
+export type ActiveSearchProviderQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetSearchConfigQuery = { __typename?: 'Query', getSearchConfig: { __typename?: 'SearchConfig', provider: string, vaultHealth: string, instructionCode?: string | null, serperStorageState?: string | null, serpapiStorageState?: string | null, vertexAiSearchStorageState?: string | null, vertexAiSearchServingConfig?: string | null } };
+export type ActiveSearchProviderQuery = { __typename?: 'Query', activeSearchProvider?: string | null };
 
 export type SwitchProposalQueryVariables = Exact<{
   root: RunRootInput;
@@ -9784,71 +9713,36 @@ export function useDisconnectIntegrationMutation(options: VueApolloComposable.Us
   return VueApolloComposable.useMutation<DisconnectIntegrationMutation, DisconnectIntegrationMutationVariables>(DisconnectIntegrationDocument, options);
 }
 export type DisconnectIntegrationMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<DisconnectIntegrationMutation, DisconnectIntegrationMutationVariables>;
-export const SaveProviderApiKeyDocument = gql`
-    mutation SaveProviderApiKey($providerId: String!, $apiKey: String!) {
-  saveProviderApiKey(providerId: $providerId, apiKey: $apiKey) {
+export const ReplaceCustomProviderKeyDocument = gql`
+    mutation ReplaceCustomProviderKey($providerId: String!, $apiKey: String!) {
+  replaceCustomProviderKey(providerId: $providerId, apiKey: $apiKey) {
     ...CredentialSettingFields
   }
 }
     ${CredentialSettingFieldsFragmentDoc}`;
 
 /**
- * __useSaveProviderApiKeyMutation__
+ * __useReplaceCustomProviderKeyMutation__
  *
- * To run a mutation, you first call `useSaveProviderApiKeyMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useSaveProviderApiKeyMutation` returns an object that includes:
+ * To run a mutation, you first call `useReplaceCustomProviderKeyMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useReplaceCustomProviderKeyMutation` returns an object that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
  *
  * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
  *
  * @example
- * const { mutate, loading, error, onDone } = useSaveProviderApiKeyMutation({
+ * const { mutate, loading, error, onDone } = useReplaceCustomProviderKeyMutation({
  *   variables: {
  *     providerId: // value for 'providerId'
  *     apiKey: // value for 'apiKey'
  *   },
  * });
  */
-export function useSaveProviderApiKeyMutation(options: VueApolloComposable.UseMutationOptions<SaveProviderApiKeyMutation, SaveProviderApiKeyMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SaveProviderApiKeyMutation, SaveProviderApiKeyMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<SaveProviderApiKeyMutation, SaveProviderApiKeyMutationVariables>(SaveProviderApiKeyDocument, options);
+export function useReplaceCustomProviderKeyMutation(options: VueApolloComposable.UseMutationOptions<ReplaceCustomProviderKeyMutation, ReplaceCustomProviderKeyMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<ReplaceCustomProviderKeyMutation, ReplaceCustomProviderKeyMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<ReplaceCustomProviderKeyMutation, ReplaceCustomProviderKeyMutationVariables>(ReplaceCustomProviderKeyDocument, options);
 }
-export type SaveProviderApiKeyMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SaveProviderApiKeyMutation, SaveProviderApiKeyMutationVariables>;
-export const SaveQwenConfigurationDocument = gql`
-    mutation SaveQwenConfiguration($input: QwenConfigurationInput!) {
-  saveQwenConfiguration(input: $input) {
-    setup {
-      effectiveBaseUrl
-      endpointSource
-    }
-    credentialSetting {
-      ...CredentialSettingFields
-    }
-  }
-}
-    ${CredentialSettingFieldsFragmentDoc}`;
-
-/**
- * __useSaveQwenConfigurationMutation__
- *
- * To run a mutation, you first call `useSaveQwenConfigurationMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useSaveQwenConfigurationMutation` returns an object that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
- *
- * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
- *
- * @example
- * const { mutate, loading, error, onDone } = useSaveQwenConfigurationMutation({
- *   variables: {
- *     input: // value for 'input'
- *   },
- * });
- */
-export function useSaveQwenConfigurationMutation(options: VueApolloComposable.UseMutationOptions<SaveQwenConfigurationMutation, SaveQwenConfigurationMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SaveQwenConfigurationMutation, SaveQwenConfigurationMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<SaveQwenConfigurationMutation, SaveQwenConfigurationMutationVariables>(SaveQwenConfigurationDocument, options);
-}
-export type SaveQwenConfigurationMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SaveQwenConfigurationMutation, SaveQwenConfigurationMutationVariables>;
+export type ReplaceCustomProviderKeyMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<ReplaceCustomProviderKeyMutation, ReplaceCustomProviderKeyMutationVariables>;
 export const EnsureProviderModelCatalogDocument = gql`
     mutation EnsureProviderModelCatalog($providerId: String!, $runtimeKind: String) {
   ensureProviderModelCatalog(providerId: $providerId, runtimeKind: $runtimeKind) {
@@ -10000,66 +9894,6 @@ export function useDeleteCustomProviderMutation(options: VueApolloComposable.Use
   return VueApolloComposable.useMutation<DeleteCustomProviderMutation, DeleteCustomProviderMutationVariables>(DeleteCustomProviderDocument, options);
 }
 export type DeleteCustomProviderMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<DeleteCustomProviderMutation, DeleteCustomProviderMutationVariables>;
-export const SaveGeminiAiStudioDocument = gql`
-    mutation SaveGeminiAiStudio($apiKey: String!, $activateAfterSave: Boolean!) {
-  saveGeminiAiStudio(apiKey: $apiKey, activateAfterSave: $activateAfterSave) {
-    ...GeminiCommandFields
-  }
-}
-    ${GeminiCommandFieldsFragmentDoc}`;
-
-/**
- * __useSaveGeminiAiStudioMutation__
- *
- * To run a mutation, you first call `useSaveGeminiAiStudioMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useSaveGeminiAiStudioMutation` returns an object that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
- *
- * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
- *
- * @example
- * const { mutate, loading, error, onDone } = useSaveGeminiAiStudioMutation({
- *   variables: {
- *     apiKey: // value for 'apiKey'
- *     activateAfterSave: // value for 'activateAfterSave'
- *   },
- * });
- */
-export function useSaveGeminiAiStudioMutation(options: VueApolloComposable.UseMutationOptions<SaveGeminiAiStudioMutation, SaveGeminiAiStudioMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SaveGeminiAiStudioMutation, SaveGeminiAiStudioMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<SaveGeminiAiStudioMutation, SaveGeminiAiStudioMutationVariables>(SaveGeminiAiStudioDocument, options);
-}
-export type SaveGeminiAiStudioMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SaveGeminiAiStudioMutation, SaveGeminiAiStudioMutationVariables>;
-export const SaveGeminiVertexExpressDocument = gql`
-    mutation SaveGeminiVertexExpress($apiKey: String!, $activateAfterSave: Boolean!) {
-  saveGeminiVertexExpress(apiKey: $apiKey, activateAfterSave: $activateAfterSave) {
-    ...GeminiCommandFields
-  }
-}
-    ${GeminiCommandFieldsFragmentDoc}`;
-
-/**
- * __useSaveGeminiVertexExpressMutation__
- *
- * To run a mutation, you first call `useSaveGeminiVertexExpressMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useSaveGeminiVertexExpressMutation` returns an object that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
- *
- * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
- *
- * @example
- * const { mutate, loading, error, onDone } = useSaveGeminiVertexExpressMutation({
- *   variables: {
- *     apiKey: // value for 'apiKey'
- *     activateAfterSave: // value for 'activateAfterSave'
- *   },
- * });
- */
-export function useSaveGeminiVertexExpressMutation(options: VueApolloComposable.UseMutationOptions<SaveGeminiVertexExpressMutation, SaveGeminiVertexExpressMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SaveGeminiVertexExpressMutation, SaveGeminiVertexExpressMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<SaveGeminiVertexExpressMutation, SaveGeminiVertexExpressMutationVariables>(SaveGeminiVertexExpressDocument, options);
-}
-export type SaveGeminiVertexExpressMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SaveGeminiVertexExpressMutation, SaveGeminiVertexExpressMutationVariables>;
 export const SaveGeminiVertexProjectDocument = gql`
     mutation SaveGeminiVertexProject($project: String!, $location: String!, $activateAfterSave: Boolean!) {
   saveGeminiVertexProject(
@@ -11685,43 +11519,33 @@ export function useDeleteServerSettingMutation(options: VueApolloComposable.UseM
   return VueApolloComposable.useMutation<DeleteServerSettingMutation, DeleteServerSettingMutationVariables>(DeleteServerSettingDocument, options);
 }
 export type DeleteServerSettingMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<DeleteServerSettingMutation, DeleteServerSettingMutationVariables>;
-export const SetSearchConfigDocument = gql`
-    mutation SetSearchConfig($provider: String!, $serperApiKey: String, $serpapiApiKey: String, $vertexAiSearchApiKey: String, $vertexAiSearchServingConfig: String) {
-  setSearchConfig(
-    provider: $provider
-    serperApiKey: $serperApiKey
-    serpapiApiKey: $serpapiApiKey
-    vertexAiSearchApiKey: $vertexAiSearchApiKey
-    vertexAiSearchServingConfig: $vertexAiSearchServingConfig
-  )
+export const UseSearchProviderDocument = gql`
+    mutation UseSearchProvider($provider: String!) {
+  useSearchProvider(provider: $provider)
 }
     `;
 
 /**
- * __useSetSearchConfigMutation__
+ * __useUseSearchProviderMutation__
  *
- * To run a mutation, you first call `useSetSearchConfigMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useSetSearchConfigMutation` returns an object that includes:
+ * To run a mutation, you first call `useUseSearchProviderMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useUseSearchProviderMutation` returns an object that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
  *
  * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
  *
  * @example
- * const { mutate, loading, error, onDone } = useSetSearchConfigMutation({
+ * const { mutate, loading, error, onDone } = useUseSearchProviderMutation({
  *   variables: {
  *     provider: // value for 'provider'
- *     serperApiKey: // value for 'serperApiKey'
- *     serpapiApiKey: // value for 'serpapiApiKey'
- *     vertexAiSearchApiKey: // value for 'vertexAiSearchApiKey'
- *     vertexAiSearchServingConfig: // value for 'vertexAiSearchServingConfig'
  *   },
  * });
  */
-export function useSetSearchConfigMutation(options: VueApolloComposable.UseMutationOptions<SetSearchConfigMutation, SetSearchConfigMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SetSearchConfigMutation, SetSearchConfigMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<SetSearchConfigMutation, SetSearchConfigMutationVariables>(SetSearchConfigDocument, options);
+export function useUseSearchProviderMutation(options: VueApolloComposable.UseMutationOptions<UseSearchProviderMutation, UseSearchProviderMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<UseSearchProviderMutation, UseSearchProviderMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<UseSearchProviderMutation, UseSearchProviderMutationVariables>(UseSearchProviderDocument, options);
 }
-export type SetSearchConfigMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SetSearchConfigMutation, SetSearchConfigMutationVariables>;
+export type UseSearchProviderMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<UseSearchProviderMutation, UseSearchProviderMutationVariables>;
 export const ReloadToolSchemaDocument = gql`
     mutation ReloadToolSchema($name: String!) {
   reloadToolSchema(name: $name) {
@@ -12233,6 +12057,19 @@ export const AgentRuntimesDocument = gql`
     }
     account {
       state
+    }
+    auth {
+      setting
+      choice
+      providerName
+      keyLabel
+      keyProblem {
+        problem
+        keyring
+        label
+        vaultName
+        vaultAddress
+      }
     }
     signInRoute
     installInstructionsUrl
@@ -13134,34 +12971,6 @@ export function useGetGeminiSetupConfigLazyQuery(options: VueApolloComposable.Us
   return VueApolloComposable.useLazyQuery<GetGeminiSetupConfigQuery, GetGeminiSetupConfigQueryVariables>(GetGeminiSetupConfigDocument, {}, options);
 }
 export type GetGeminiSetupConfigQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetGeminiSetupConfigQuery, GetGeminiSetupConfigQueryVariables>;
-export const GetQwenSetupStatusDocument = gql`
-    query GetQwenSetupStatus {
-  qwenSetupStatus {
-    effectiveBaseUrl
-    endpointSource
-  }
-}
-    `;
-
-/**
- * __useGetQwenSetupStatusQuery__
- *
- * To run a query within a Vue component, call `useGetQwenSetupStatusQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetQwenSetupStatusQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetQwenSetupStatusQuery();
- */
-export function useGetQwenSetupStatusQuery(options: VueApolloComposable.UseQueryOptions<GetQwenSetupStatusQuery, GetQwenSetupStatusQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetQwenSetupStatusQuery, GetQwenSetupStatusQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetQwenSetupStatusQuery, GetQwenSetupStatusQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetQwenSetupStatusQuery, GetQwenSetupStatusQueryVariables>(GetQwenSetupStatusDocument, {}, options);
-}
-export function useGetQwenSetupStatusLazyQuery(options: VueApolloComposable.UseQueryOptions<GetQwenSetupStatusQuery, GetQwenSetupStatusQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetQwenSetupStatusQuery, GetQwenSetupStatusQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetQwenSetupStatusQuery, GetQwenSetupStatusQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetQwenSetupStatusQuery, GetQwenSetupStatusQueryVariables>(GetQwenSetupStatusDocument, {}, options);
-}
-export type GetQwenSetupStatusQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetQwenSetupStatusQuery, GetQwenSetupStatusQueryVariables>;
 export const GetMcpServersDocument = gql`
     query GetMcpServers {
   mcpServers {
@@ -15895,39 +15704,31 @@ export function useGetServerSettingsLazyQuery(options: VueApolloComposable.UseQu
   return VueApolloComposable.useLazyQuery<GetServerSettingsQuery, GetServerSettingsQueryVariables>(GetServerSettingsDocument, {}, options);
 }
 export type GetServerSettingsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetServerSettingsQuery, GetServerSettingsQueryVariables>;
-export const GetSearchConfigDocument = gql`
-    query GetSearchConfig {
-  getSearchConfig {
-    provider
-    vaultHealth
-    instructionCode
-    serperStorageState
-    serpapiStorageState
-    vertexAiSearchStorageState
-    vertexAiSearchServingConfig
-  }
+export const ActiveSearchProviderDocument = gql`
+    query ActiveSearchProvider {
+  activeSearchProvider
 }
     `;
 
 /**
- * __useGetSearchConfigQuery__
+ * __useActiveSearchProviderQuery__
  *
- * To run a query within a Vue component, call `useGetSearchConfigQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetSearchConfigQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * To run a query within a Vue component, call `useActiveSearchProviderQuery` and pass it any options that fit your needs.
+ * When your component renders, `useActiveSearchProviderQuery` returns an object from Apollo Client that contains result, loading and error properties
  * you can use to render your UI.
  *
  * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
  *
  * @example
- * const { result, loading, error } = useGetSearchConfigQuery();
+ * const { result, loading, error } = useActiveSearchProviderQuery();
  */
-export function useGetSearchConfigQuery(options: VueApolloComposable.UseQueryOptions<GetSearchConfigQuery, GetSearchConfigQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetSearchConfigQuery, GetSearchConfigQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetSearchConfigQuery, GetSearchConfigQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetSearchConfigQuery, GetSearchConfigQueryVariables>(GetSearchConfigDocument, {}, options);
+export function useActiveSearchProviderQuery(options: VueApolloComposable.UseQueryOptions<ActiveSearchProviderQuery, ActiveSearchProviderQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<ActiveSearchProviderQuery, ActiveSearchProviderQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<ActiveSearchProviderQuery, ActiveSearchProviderQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<ActiveSearchProviderQuery, ActiveSearchProviderQueryVariables>(ActiveSearchProviderDocument, {}, options);
 }
-export function useGetSearchConfigLazyQuery(options: VueApolloComposable.UseQueryOptions<GetSearchConfigQuery, GetSearchConfigQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetSearchConfigQuery, GetSearchConfigQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetSearchConfigQuery, GetSearchConfigQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetSearchConfigQuery, GetSearchConfigQueryVariables>(GetSearchConfigDocument, {}, options);
+export function useActiveSearchProviderLazyQuery(options: VueApolloComposable.UseQueryOptions<ActiveSearchProviderQuery, ActiveSearchProviderQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<ActiveSearchProviderQuery, ActiveSearchProviderQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<ActiveSearchProviderQuery, ActiveSearchProviderQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<ActiveSearchProviderQuery, ActiveSearchProviderQueryVariables>(ActiveSearchProviderDocument, {}, options);
 }
-export type GetSearchConfigQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetSearchConfigQuery, GetSearchConfigQueryVariables>;
+export type ActiveSearchProviderQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<ActiveSearchProviderQuery, ActiveSearchProviderQueryVariables>;
 export const SwitchProposalDocument = gql`
     query SwitchProposal($root: RunRootInput!, $agentRunId: String!, $turnId: String!) {
   switchProposal(root: $root, agentRunId: $agentRunId, turnId: $turnId) {

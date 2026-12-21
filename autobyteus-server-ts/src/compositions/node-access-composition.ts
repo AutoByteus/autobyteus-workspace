@@ -1,3 +1,4 @@
+import type { VaultSharing } from "../secret-management/sharing/vault-sharing.js";
 import { NodeAccessGate } from "../api/security/node-access-gate.js";
 import { getNodeBrowserAccess } from "../api/security/node-browser-access.js";
 import { OpenSocketRegistry } from "../api/security/open-socket-registry.js";
@@ -99,6 +100,7 @@ export const startNodeAccess = async (input: Readonly<{
   listen?: ListenAddress | null;
   /** The process's application page tokens: they read a phone page pass on application page routes (autobyteus-781). */
   pageTokens: PhonePagePassReader;
+  vaultSharing: VaultSharing;
 }>): Promise<NodeAccess> => {
   const config = { getAppDataDir: () => input.appDataDir };
   const ownerCredentials = new OwnerCredentialService(new OwnerCredentialStore(config), launchCredential());
@@ -106,7 +108,7 @@ export const startNodeAccess = async (input: Readonly<{
   const memorySyncSourceCredentials = getMemoryHubCredentialService();
   const admission = new NetworkAdmission(getNodeNetworkService(), getNodeBrowserAccess().allowedClientNetworks);
   const resolver = new NodeCredentialResolver(
-    [ownerCredentials, phoneCredentials, memorySyncSourceCredentials],
+    [ownerCredentials, phoneCredentials, memorySyncSourceCredentials, input.vaultSharing],
     input.remoteCollaboration.peerRequestVerifier,
     { passes: input.pageTokens, devices: phoneCredentials },
   );
@@ -114,6 +116,7 @@ export const startNodeAccess = async (input: Readonly<{
     ownerCredentials,
     phoneCredentials,
     memorySyncSourceCredentials,
+    input.vaultSharing,
     input.remoteCollaboration.peers,
   ]);
   const setupCodes = new SetupCodeService(ownerCredentials);

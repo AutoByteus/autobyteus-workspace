@@ -36,7 +36,7 @@ import { startDelegatedCopy, type DelegatedCopy } from "../../helpers/delegated-
 // Run (one heavy run at a time, TESTING.md; started at a 1-minute load of 40 or less: autobyteus-701 DEC-005's bound for
 // these suites, not TESTING.md's general 20):
 //   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
-//     AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1 \
+//     AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1 \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/antigravity-runtime/agy-delegated-background-task.e2e.test.ts --no-watch
 const cliCandidates = resolveClaudeCliExecutableCandidates();
 const agyReady = spawnSync("agy", ["--version"], { stdio: "ignore" }).status === 0;
@@ -74,7 +74,7 @@ suite("Delegated AGY copy with a background daemon under idle shutdown (live E2E
     vi.stubEnv(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, String(GRACE_MS));
     appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "agy-delegated-background-live-"));
     // The Claude delegator: the vault's key in api-key mode, its own config folder (never the user's ~/.claude).
-    vi.stubEnv("CLAUDE_AGENT_SDK_AUTH_MODE", "api-key");
+    vi.stubEnv("AUTOBYTEUS_CLAUDE_AUTH", "api-key");
     vi.stubEnv("CLAUDE_CONFIG_DIR", await fs.mkdtemp(path.join(appDataDir, "claude-config-")));
     await fs.writeFile(path.join(appDataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(appDataDir);

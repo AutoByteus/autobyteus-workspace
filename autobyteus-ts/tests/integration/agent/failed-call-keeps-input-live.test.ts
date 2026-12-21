@@ -10,7 +10,8 @@
  * Prerequisites: a test vault with an Anthropic key (TESTING.md#test-vault). Small input: two short messages, at most 2048 output tokens.
  * Gate: RUN_LIVE_PROVIDER_TESTS=1 plus AUTOBYTEUS_TEST_VAULT. Model: ANTHROPIC_KEEP_INPUT_LIVE_MODEL (default claude-haiku-5-5).
  * Command:
- *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_LIVE_PROVIDER_TESTS=1 \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" RUN_LIVE_PROVIDER_TESTS=1 \
  *     pnpm -C autobyteus-ts exec vitest run tests/integration/agent/failed-call-keeps-input-live.test.ts
  */
 import { expect } from 'vitest';

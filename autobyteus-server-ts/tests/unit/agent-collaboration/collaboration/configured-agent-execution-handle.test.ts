@@ -1,3 +1,5 @@
+import { keyProblemText } from "autobyteus-ts/secrets/key-problem.js";
+import { keyProblems, wrappedRefusal } from "../../../helpers/key-problem-fixtures.js";
 import type { StoredModelOfferCheck } from "../../../../src/llm-management/services/run-model-selection-service.js";
 import type { StoredModelStartChecks } from "../../../../src/llm-management/services/run-model-selection-refusal.js";
 import { testActivationManager } from "../../../fixtures/agent-run-preparation-fixtures.js";
@@ -257,6 +259,17 @@ describe("member start failure: one step for both input entry points", () => {
     const f = build("agent_team", RuntimeKind.AUTOBYTEUS, "fresh", () => { if (gate.closed) throw new Error(gate.closed); });
     return { gate, f };
   };
+
+  it.each(keyProblems)("preserves $problem through a wrapped member start error and the readiness card", async (keyProblem) => {
+    for (const entry of entries) {
+      const f = build("agent_team", RuntimeKind.CODEX_APP_SERVER);
+      f.prepareNewAgentRun.mockRejectedValueOnce(wrappedRefusal(keyProblem));
+      const outcome = await f.handle[entry](work());
+      const message = keyProblemText(keyProblem);
+      expect(outcome).toMatchObject({ code: "AGENT_RUN_ACTIVATION_FAILED", message, keyProblem });
+      expect(cards(f)).toEqual([[f.identity, expect.objectContaining({ kind: "readiness_failure", message, keyProblem })]]);
+    }
+  });
 
   it.each(entries)("%s: a start failure returns AGENT_RUN_ACTIVATION_FAILED naming the cause, shows error and emits exactly one conversation card", async (entry) => {
     const f = build("agent_team");

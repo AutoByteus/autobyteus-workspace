@@ -1,0 +1,9 @@
+API-02b | ff5de9e28c + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:10:46 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/secret-management/node-access/test-vault-selection.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/02b.log
+ ✓ tests/e2e/secret-management/node-access/test-vault-selection.e2e.test.ts (2 tests) 15025ms
+     ✓ C8: a test address fixes the source; a save, Use, sharing or replacing the connection cannot change it  8257ms
+     ✓ C2/C4: a local choice survives restart; off and revocation clear previously resolved keys  6767ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  15.74s (transform 152ms, setup 133ms, import 68ms, tests 15.02s, environment 0ms)
+exit=0

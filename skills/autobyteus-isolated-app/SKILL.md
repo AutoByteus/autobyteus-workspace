@@ -42,9 +42,9 @@ Every command prints one JSON value: `{"schemaVersion":1,"ok":true,"command":"â€
 3. **Prepare content** through the instance UI (agent packages, demo agents); there is no import
    command.
 4. **Model access:** start (and `restart`) the instance with
-   `AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault` set; its server reads the test vault
-   read-only. Check it first with `pnpm --dir <root> test-vault status`; never import keys into
-   the instance and never read keys from `.env` or the environment. See TESTING.md#test-vault.
+   `AUTOBYTEUS_TEST_VAULT` set to the test sharing node's HTTPS address. The caller needs
+   the owner-only file `~/.autobyteus-test/vault-access-key` (TESTING.md#test-vault).
+   Access is read-only. Never import keys, read keys from the environment or `.env`, or log the grant.
 5. **Restart** with `pnpm --dir <root> isolated-app restart <instanceId>`. It keeps the id, ports,
    data root and ownership. The window gets a new tab id, so run `list-tabs` again; a recording of
    the old tab ends with `end_reason: target_closed`.

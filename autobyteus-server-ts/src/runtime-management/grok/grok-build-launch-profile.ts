@@ -106,11 +106,11 @@ export const normalizeGrokBuildModels = (modelState: unknown): ModelInfo[] => {
   return models;
 };
 
-/** The node's own xAI credentials, which a relayed Grok never sees. */
+/** The node's own xAI credentials, which a Grok that calls through the relay never sees. */
 const GROK_OWN_CREDENTIAL_ENV = ["XAI_API_KEY", "GROK_API_KEY", "GROK_AUTH_PROVIDER_ACCESS_TOKEN", "GROK_XAI_API_BASE_URL"] as const;
 
 /**
- * On a relayed node: xAI's address is the relay (`GROK_XAI_API_BASE_URL`, P-7) and the pass travels in the variable of
+ * With an API key, and on a relayed node: xAI's address is the relay (`GROK_XAI_API_BASE_URL`, P-7) and the pass travels in the variable of
  * the relay credential kind: `XAI_API_KEY` (API key) or `GROK_AUTH_PROVIDER_ACCESS_TOKEN` (login token, U-2).
  */
 const grokRelayEnvironment = (relay: AcpRelayAccess | null): NodeJS.ProcessEnv => {
@@ -134,9 +134,10 @@ const grokLaunch = (
   release: releaseNothing,
 });
 
+/** Grok uses its own sign-in or the xAI relay selected for this run. */
 export const grokBuildLaunchProfile: AcpAgentLaunchProfile = Object.freeze({
   agentLabel: GROK_BUILD_AGENT_LABEL,
-  relay: Object.freeze({ relayId: "xai", runtimeKind: "grok_build", use: "whenRelayed" }),
+  relay: Object.freeze({ runtimeKind: "grok_build", hasOwnSignIn: true }),
   command: grokBuildCommand,
   runLaunch: async (request: AcpRunLaunchRequest) => grokLaunch(true, request.relayAccess),
   discoveryLaunch: async (request: AcpDiscoveryLaunchRequest) => grokLaunch(false, request.nodeRelayAccess),

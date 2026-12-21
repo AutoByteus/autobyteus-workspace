@@ -9,7 +9,7 @@ import process from 'node:process';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from '../fixtures/probe-node-access.mjs';
+import { attachToBrowserContext, attachToProbeProcess, redactCredentials, withNodeCredential } from '../fixtures/probe-node-access.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -31,7 +31,7 @@ const timeoutMs = Number(arg('timeout-ms', '120000'));
 const evidence = {
   startedAt: new Date().toISOString(), result: 'Fail', platform: `${process.platform}-${process.arch}`,
   node: process.version, browserExecutable: executablePath || 'playwright-default',
-  cases: {}, graphql: [], browserErrors: [], cleanup: {}, error: null,
+  cases: {}, writes: [], browserErrors: [], cleanup: {}, error: null,
 };
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -80,13 +80,6 @@ const stop = async child => {
   }
   assert(exited(child), `Owned child ${child.pid} did not exit`);
   return `terminated:${child.pid}`;
-};
-const operationName = request => {
-  if (request.method() !== 'POST' || !request.url().includes('/graphql')) return null;
-  try {
-    const payload = request.postDataJSON();
-    return payload.operationName || payload.query?.match(/(?:query|mutation)\s+(\w+)/)?.[1] || null;
-  } catch { return null; }
 };
 const statusQuery = `query GetProviderCredentialSettings($runtimeKind: String) { providerCredentialSettings(runtimeKind: $runtimeKind) { provider { id name providerType isCustom baseUrl catalogMode } apiKeyConfigured } }`;
 const readStatus = async backendUrl => {
@@ -139,95 +132,92 @@ try {
   const initial = await readStatus(backendUrl);
   assert(initial.find(row => row.id === 'ANTHROPIC')?.configured === false, 'Fresh isolated Anthropic status is not false');
   assert(initial.find(row => row.id === 'OPENAI')?.configured === false, 'Fresh isolated OpenAI status is not false');
-  frontend = start('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
+  const envFile = path.join(ownedRoot, 'web.env');
+  await fs.writeFile(envFile, '');
+  frontend = start('pnpm', ['exec', 'nuxt', 'dev', '--dotenv', envFile, '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
     { ...process.env, NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl }, path.join(outputDir, 'frontend.log'));
   await waitFor('frontend readiness', async () => {
     if (exited(frontend)) throw new Error(`frontend exited ${frontend.exitCode}/${frontend.signalCode}`);
-    return fetch(`${frontendUrl}/settings?section=api-keys`).then(response => response.ok).catch(() => false);
+    return fetch(`${frontendUrl}/settings?section=vault`).then(response => response.ok).catch(() => false);
   });
   browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', timezoneId: 'UTC' });
+  const context = await browser.newContext({ viewport: { width: 1512, height: 859 }, locale: 'en-US', timezoneId: 'UTC' });
   await attachToBrowserContext(context);
   await context.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
   const page = await context.newPage();
   page.on('pageerror', error => evidence.browserErrors.push(`pageerror: ${error.message}`));
   page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`console: ${message.text()}`); });
-  page.on('response', async response => {
-    const name = operationName(response.request());
-    if (!name || !['SaveProviderApiKey', 'GetProviderCredentialSettings'].includes(name)) return;
-    let body = null;
-    try { body = await response.json(); } catch { /* retain HTTP status */ }
-    evidence.graphql.push({ operation: name, httpStatus: response.status(),
-      errorCount: body?.errors?.length || 0,
-      providerId: body?.data?.saveProviderApiKey?.provider?.id || null,
-      configured: body?.data?.saveProviderApiKey?.apiKeyConfigured ?? null,
-      responseHasApiKey: /"apiKey"|"keyValue"|synthetic-/i.test(JSON.stringify(body?.data ?? {})),
-    });
-  });
-  await page.goto(`${frontendUrl}/settings?section=api-keys`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-  await page.getByText('Not Configured', { exact: true }).waitFor({ state: 'visible', timeout: timeoutMs });
-  const input = page.locator('.provider-api-key-manager input[type="password"]');
-  const save = page.getByRole('button', { name: 'Save Key' });
-  assert(await input.count() === 1, 'Anthropic editor not selected');
-  await page.screenshot({ path: path.join(outputDir, 'before-save.png'), fullPage: true });
-
-  // A GraphQL rejection is a genuine failed command, unlike the former post-commit store error.
-  let rejected = false;
-  await page.route('**/graphql', async route => {
-    if (!rejected && operationName(route.request()) === 'SaveProviderApiKey') {
-      rejected = true;
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
-        data: null, errors: [{ message: 'Synthetic rejected save' }],
-      }) });
-      return;
-    }
-    await route.continue();
-  });
-  await input.fill('synthetic-rejection-not-a-real-key');
-  await save.click();
-  await page.getByRole('alert').filter({ hasText: 'Failed to save API key for Anthropic' }).waitFor({ state: 'visible', timeout: timeoutMs });
-  assert(await input.inputValue() === 'synthetic-rejection-not-a-real-key', 'Rejected save cleared the input');
-  assert(await page.getByText('Not Configured', { exact: true }).count() > 0, 'Rejected save claimed Configured');
-  assert((await readStatus(backendUrl)).find(row => row.id === 'ANTHROPIC')?.configured === false, 'Rejected save mutated backend');
-  evidence.cases['API-CASE-003'] = { result: 'Pass', rejected, inputRetained: true, statusUnchanged: true, backendUnchanged: true };
-  await page.unroute('**/graphql');
-  const browserErrorsAfterRejection = evidence.browserErrors.length;
-
-  const saveAndCheck = async (label, syntheticValue) => {
-    await input.fill(syntheticValue);
-    const beforeCount = evidence.graphql.filter(item => item.operation === 'SaveProviderApiKey').length;
-    await save.click();
-    await waitFor(`${label} GraphQL response`, () => evidence.graphql.filter(item => item.operation === 'SaveProviderApiKey').length > beforeCount);
-    const response = evidence.graphql.filter(item => item.operation === 'SaveProviderApiKey').at(-1);
-    assert(response.httpStatus === 200 && response.errorCount === 0 && response.providerId === 'ANTHROPIC' && response.configured === true,
-      `${label} mutation did not return successful configured state`);
-    assert(response.responseHasApiKey === false, `${label} mutation response leaked key-like data`);
-    await page.getByRole('status').filter({ hasText: 'API key for Anthropic saved successfully' }).waitFor({ state: 'visible', timeout: timeoutMs });
-    await page.getByText('Configured', { exact: true }).waitFor({ state: 'visible', timeout: timeoutMs });
-    assert(await input.inputValue() === '', `${label} did not clear input`);
-    assert(await page.getByRole('alert').filter({ hasText: 'Failed to save API key for Anthropic' }).count() === 0,
-      `${label} showed false failure`);
+  // C13 writes are REST; GraphQL remains the read surface for other consumers.
+  const markers = ['synthetic-invalid', 'synthetic-first', 'synthetic-replacement', 'synthetic-personal'];
+  const vaultWrite = response => response.url().includes('/rest/vault/keyrings/provider.anthropic.api-key/')
+    && ['POST', 'PATCH', 'PUT', 'DELETE'].includes(response.request().method());
+  const write = async (button, status) => {
+    const [response] = await Promise.all([page.waitForResponse(vaultWrite), button.click()]);
+    assert(response.status() === status, 'Unexpected vault write status ' + response.status());
+    const body = await response.text();
+    assert(!markers.some(value => body.includes(value)), 'Vault response exposed a value');
+    evidence.writes.push({ method: response.request().method(), status, valueFree: true });
   };
-  await saveAndCheck('first save', 'synthetic-anthropic-not-a-real-key');
-  await page.screenshot({ path: path.join(outputDir, 'after-save.png'), fullPage: true });
-  await saveAndCheck('repeat save', 'synthetic-anthropic-replacement-not-a-real-key');
-  const after = await readStatus(backendUrl);
-  assert(after.find(row => row.id === 'ANTHROPIC')?.configured === true, 'Backend status did not persist');
-  assert(after.find(row => row.id === 'OPENAI')?.configured === false, 'Unrelated OpenAI status changed');
+  const id = name => page.getByTestId('vault-' + name);
+  const form = id('form-add');
+  const work = id('key-Work');
+  const personal = id('key-Personal');
+  const endpoint = frontendUrl + '/settings?section=vault&provider=ANTHROPIC';
+  await page.goto(endpoint, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+  await id('keys-ANTHROPIC').waitFor({ timeout: timeoutMs });
+  await form.waitFor();
+  await page.screenshot({ path: path.join(outputDir, 'before-save.png') });
+  const first = form.getByTestId('vault-key-input');
+  await id('label-input').fill('Work');
+  // Simulate a server-side duplicate (a concurrent save) at the REST boundary.
+  await page.route('**/rest/vault/keyrings/provider.anthropic.api-key/keys', route =>
+    route.fulfill({ status: 409, json: { code: 'VAULT_LABEL_TAKEN' }, headers: {
+      'access-control-allow-origin': frontendUrl, 'access-control-allow-credentials': 'true',
+    } }), { times: 1 });
+  await first.fill(markers[0]);
+  await write(id('save'), 409);
+  await id('form-error').waitFor();
+  assert(!(await readStatus(backendUrl)).find(row => row.id === 'ANTHROPIC').configured, 'Rejected save persisted');
+  evidence.cases['API-CASE-001'] = { result: 'Pass', rejectedWrite: true };
+  const browserErrorsAfterRejection = evidence.browserErrors.length;
+  await first.fill(markers[1]);
+  await write(id('save'), 201);
+  await work.getByTestId('vault-in-use').waitFor();
+  const saved = work.getByTestId('vault-key-input');
+  assert(await saved.inputValue() === '', 'Saved value was not cleared');
+  await saved.fill(markers[2]);
+  await write(work.getByTestId('vault-save'), 200);
+  await work.getByTestId('vault-save').waitFor({ state: 'detached' });
+  assert(await saved.inputValue() === '', 'New value was not cleared');
   await page.reload({ waitUntil: 'domcontentloaded', timeout: timeoutMs });
-  await page.getByText('Configured', { exact: true }).waitFor({ state: 'visible', timeout: timeoutMs });
-  assert(await input.inputValue() === '', 'Refresh exposed a credential in input');
-  await page.locator('nav').getByRole('button', { name: /OpenAI/ }).click();
-  await page.getByText('Not Configured', { exact: true }).waitFor({ state: 'visible', timeout: timeoutMs });
+  await work.getByTestId('vault-in-use').waitFor({ timeout: timeoutMs });
+  assert(await saved.inputValue() === '', 'Refresh exposed a credential');
+  const configured = await readStatus(backendUrl);
+  assert(configured.find(row => row.id === 'ANTHROPIC')?.configured, 'Read-back not configured');
+  assert(!configured.find(row => row.id === 'OPENAI')?.configured, 'Unrelated provider changed');
+  await id('add').click();
+  await id('label-input').fill('Personal');
+  await first.fill(markers[3]);
+  await write(form.getByTestId('vault-save'), 201);
+  await write(personal.getByTestId('vault-use'), 200);
+  await personal.getByTestId('vault-in-use').waitFor();
+  const markup = await page.content();
+  assert(!markers.some(value => markup.includes(value)), 'Page includes a saved key');
+  await page.screenshot({ path: path.join(outputDir, 'after-save.png') });
+  await personal.getByTestId('vault-remove').click();
+  await id('remove-confirm').waitFor();
+  await write(id('remove-yes'), 200);
+  await id('no-key-in-use').waitFor();
+  await work.getByTestId('vault-use').waitFor();
   assert(evidence.browserErrors.slice(browserErrorsAfterRejection).every(item => !/Cannot assign to read only|Failed to save API key/i.test(item)),
     'Read-only mutation or false save error after successful browser save');
-  assert(evidence.graphql.every(item => !item.responseHasApiKey), 'Credential response leaked key-like field');
   evidence.cases['API-CASE-002'] = { result: 'Pass', initialAnthropic: false, firstAndRepeatSave: true,
-    refreshConfigured: true, unrelatedOpenAIUnchanged: true, valueFreeResponse: true, noReadOnlyError: true };
+    refreshConfigured: true, unrelatedOpenAIUnchanged: true, valueFreeResponse: true, noReadOnlyError: true,
+    confirmedRemoveWithoutFallback: true };
   evidence.result = 'Pass';
   await context.close();
 } catch (error) {
-  evidence.error = error?.stack || String(error);
+  evidence.error = redactCredentials(error?.stack || String(error));
   process.stderr.write(`${evidence.error}\n`);
 } finally {
   if (browser) await browser.close().catch(error => { evidence.cleanup.browserError = error.message; });
@@ -239,7 +229,7 @@ try {
   }
   if (Object.keys(evidence.cleanup).some(key => key.endsWith('Error'))) evidence.result = 'Fail';
   evidence.finishedAt = new Date().toISOString();
-  await fs.writeFile(path.join(outputDir, 'result.json'), JSON.stringify(evidence, null, 2));
+  await fs.writeFile(path.join(outputDir, 'result.json'), redactCredentials(JSON.stringify(evidence, null, 2)));
   process.stdout.write(`${evidence.result}: ${path.join(outputDir, 'result.json')}\n`);
   if (evidence.result !== 'Pass') process.exitCode = 1;
 }

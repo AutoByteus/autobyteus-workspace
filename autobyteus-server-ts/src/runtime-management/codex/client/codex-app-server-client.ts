@@ -397,6 +397,7 @@ export class CodexAppServerClient {
           new CodexAppServerRpcError(
             `Codex app server RPC error${typeof rpcError.code === "number" ? ` ${rpcError.code}` : ""}: ${rpcMessage ?? "Unknown error"}`,
             rpcMessage,
+            rpcErrorDataType(rpcError.data),
           ),
         );
         return;
@@ -475,8 +476,14 @@ function getOpenFileDescriptorCount(): number | null {
 }
 
 /** Explicit provider RPC rejection, distinct from transport/acceptance uncertainty; keeps the provider's own message. */
+const rpcErrorDataType = (data: unknown): string | null => {
+  const type = data && typeof data === "object" ? (data as { type?: unknown }).type : null;
+  return typeof type === "string" ? type : null;
+};
+
 export class CodexAppServerRpcError extends Error {
-  constructor(message: string, readonly rpcMessage: string | null) {
+  /** `dataType`: the error's own kind (`error.data.type`), when Codex names one. */
+  constructor(message: string, readonly rpcMessage: string | null, readonly dataType: string | null = null) {
     super(message);
     this.name = "CodexAppServerRpcError";
   }

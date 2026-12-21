@@ -1,4 +1,5 @@
 import { McpConfigService as CoreMcpConfigService, McpToolRegistrar } from "autobyteus-ts";
+import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
 import {
   McpTransportType,
@@ -10,6 +11,7 @@ import {
   type StreamableHttpMcpServerConfig,
 } from "autobyteus-ts/tools/mcp/types.js";
 import type { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definition.js";
+import { MCP_GATEWAY_EXECUTION_SCOPE_ID } from "../../mcp-gateway/mcp-gateway-scope.js";
 import type { DraftEntry, DraftValue, McpServerDraft } from "../domain/mcp-server-draft.js";
 import { fieldValueOf } from "../domain/mcp-config-fields.js";
 import type {
@@ -102,6 +104,33 @@ const draftFieldsOfKind = (draft: McpServerDraft, kind: DraftValue["kind"]): Mcp
   return entries
     .filter((entry) => entry.value.kind === kind)
     .map((entry) => ({ serverId: draft.serverId, field: entry.field }));
+};
+
+/** The server or its secret value is gone, so there is nothing to replace. */
+export class McpSecretReplaceError extends Error {
+  constructor(serverId: string, field: McpSecretField) {
+    super(`MCP server '${serverId}' has no secret value for ${field}.`);
+    this.name = "McpSecretReplaceError";
+  }
+}
+
+/** The draft that keeps everything of a saved server except one secret's value. */
+const draftWithNewSecret = (config: BaseMcpConfig, changed: McpSecretField, value: SecretValue): McpServerDraft => {
+  const valueOf = (field: McpSecretField): DraftValue => field === changed ? { kind: "newSecret", value } : { kind: "keep" };
+  const common = { serverId: config.server_id, enabled: config.enabled, toolNamePrefix: config.tool_name_prefix };
+  if (config.transport_type === McpTransportType.STDIO) {
+    const { command, args, cwd, env } = config as StdioMcpServerConfig;
+    return {
+      ...common, transportType: McpTransportType.STDIO, command, args, cwd,
+      env: Object.keys(env).map((name) => ({ name, value: valueOf(`env:${name}`) })),
+    };
+  }
+  const { url, headers, token } = config as StreamableHttpMcpServerConfig;
+  return {
+    ...common, transportType: McpTransportType.STREAMABLE_HTTP, url,
+    headers: Object.keys(headers).map((name) => ({ name, value: valueOf(`header:${name}`) })),
+    token: token === null ? null : valueOf("token"),
+  };
 };
 
 export class McpConfigService {
@@ -205,10 +234,30 @@ export class McpConfigService {
    */
   async configureMcpServer(draft: McpServerDraft): Promise<McpServerView> {
     logger.info(`Configuring MCP server with ID: ${draft.serverId}`);
+    return this.saveDraft(draft.serverId, () => draft);
+  }
 
+  /**
+   * A new value for one secret of a saved server (Settings → Key Vault); everything else of the server stays. The
+   * server uses it at its next connection.
+   */
+  async replaceSecret(serverId: string, field: McpSecretField, value: SecretValue): Promise<void> {
+    logger.info(`Replacing a secret of the MCP server with ID: ${serverId}`);
+    await this.saveDraft(serverId, (saved) => {
+      if (!saved || !isMcpSecretReference(fieldValueOf(saved, field))) throw new McpSecretReplaceError(serverId, field);
+      return draftWithNewSecret(saved, field, value);
+    });
+  }
+
+  /** The one save. `draftOf` is asked under the write lock, with the server as it is saved now. */
+  private async saveDraft(
+    serverId: string,
+    draftOf: (saved: BaseMcpConfig | null) => McpServerDraft,
+  ): Promise<McpServerView> {
     let unregistered = false;
     const save = this.withWriteLock(async () => {
-      const existingConfig = await this.provider.getByServerId(draft.serverId);
+      const existingConfig = await this.provider.getByServerId(serverId);
+      const draft = draftOf(existingConfig);
       const stored = await this.secretFields.store(draft, existingConfig);
       let saved: BaseMcpConfig;
       try {
@@ -219,7 +268,6 @@ export class McpConfigService {
         await this.secretFields.remove(stored.created);
         throw error;
       }
-      await this.secretFields.remove(stored.obsolete);
 
       this.coreConfigService.addConfig(saved);
       if (!saved.enabled && this.toolRegistrar.isServerRegistered(saved.server_id)) {
@@ -227,6 +275,9 @@ export class McpConfigService {
         unregistered = true;
         logger.info(`Unregistered tools for disabled server: ${saved.server_id}`);
       }
+      // Gateway callers share a long-lived instance. Native runs keep their own connections.
+      await McpServerInstanceManager.getInstance().closeServerInstance(MCP_GATEWAY_EXECUTION_SCOPE_ID, serverId);
+      await this.secretFields.remove(stored.obsolete);
       return saved;
     });
     let savedConfig: BaseMcpConfig;

@@ -1,0 +1,6 @@
+API-05a | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:27:36 CET 2026 | env -i temporary HOME, PATH, TMPDIR cd autobyteus-server-ts && nice -n 10 node ./scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.5s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 37.2s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+exit=0

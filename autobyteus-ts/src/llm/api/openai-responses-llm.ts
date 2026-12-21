@@ -1,5 +1,6 @@
 import { OpenAI as OpenAIClient } from 'openai';
 import { ResponseStreamEvent } from 'openai/resources/responses/responses.mjs';
+import { ProviderClient } from './provider-client.js';
 import { BaseLLM, type LLMInvocationOptions } from '../base.js';
 import { LLMModel } from '../models.js';
 import { LLMConfig } from '../utils/llm-config.js';
@@ -58,10 +59,7 @@ const responsesFinish = (response: unknown): LlmResponseFinish | null => {
 
 
 export class OpenAIResponsesLLM extends BaseLLM {
-  private clientPromise: Promise<OpenAIClient> | null = null;
-  private readonly apiKeyResolver: ProviderApiKeyResolver;
-  private readonly apiKeyProviderId: string;
-  private readonly baseUrl: string;
+  protected override readonly providerClient: ProviderClient<OpenAIClient>;
   protected _renderer: BasePromptRenderer;
 
   constructor(
@@ -72,23 +70,15 @@ export class OpenAIResponsesLLM extends BaseLLM {
     apiKeyProviderId: string,
   ) {
     super(model, config);
-    this.apiKeyResolver = resolveProviderApiKeyResolver(apiKeyResolver);
-    this.apiKeyProviderId = apiKeyProviderId;
-    this.baseUrl = baseUrl;
-    this._renderer = new OpenAIResponsesRenderer();
-  }
-
-  private getClient(): Promise<OpenAIClient> {
-    this.clientPromise ??= this.initializeClient();
-    return this.clientPromise;
-  }
-
-  private async initializeClient(): Promise<OpenAIClient> {
-    const secret = await this.apiKeyResolver.resolve(this.apiKeyProviderId);
-    return new OpenAIClient({
-      apiKey: secret.revealToTrustedConsumer(),
-      baseURL: this.baseUrl,
+    const resolver = resolveProviderApiKeyResolver(apiKeyResolver);
+    this.providerClient = new ProviderClient(resolver, async () => {
+      const key = await resolver.resolve(apiKeyProviderId);
+      return {
+        key, settings: [],
+        create: () => new OpenAIClient({ apiKey: key.revealToTrustedConsumer(), baseURL: baseUrl }),
+      };
     });
+    this._renderer = new OpenAIResponsesRenderer();
   }
 
   private createTokenUsage(usageData?: ResponseUsage | null): LlmTokenUsageObservation | null {
@@ -238,7 +228,7 @@ export class OpenAIResponsesLLM extends BaseLLM {
     try {
       const requestOptions = { ...(options.signal ? { signal: options.signal } : {}),
         ...(options.retryMode === 'single_attempt' ? { maxRetries: 0 } : {}) };
-      const client = await this.getClient();
+      const client = await this.providerClient.get();
       const response: any = await client.responses.create(params as any, requestOptions as any);
       const { content, reasoning } = this.extractOutputContent(response.output ?? []);
 
@@ -249,7 +239,7 @@ export class OpenAIResponsesLLM extends BaseLLM {
         usage: this.createTokenUsage(response.usage)
       });
     } catch (error: any) {
-      throw new Error(`Error in OPENAI Responses API request: ${error?.message ?? error}`);
+      throw new Error(`Error in OPENAI Responses API request: ${error?.message ?? error}`, { cause: error });
     }
   }
 
@@ -307,7 +297,7 @@ export class OpenAIResponsesLLM extends BaseLLM {
     try {
       const requestOptions = { ...(options.signal ? { signal: options.signal } : {}),
         ...(options.retryMode === 'single_attempt' ? { maxRetries: 0 } : {}) };
-      const client = await this.getClient();
+      const client = await this.providerClient.get();
       const stream = await client.responses.create(params as any, requestOptions as any) as unknown as AsyncIterable<ResponseStreamEvent>;
 
       for await (const event of stream) {
@@ -464,7 +454,7 @@ export class OpenAIResponsesLLM extends BaseLLM {
       }
 
     } catch (error: any) {
-      throw new Error(`Error in OPENAI Responses API streaming: ${error?.message ?? error}`);
+      throw new Error(`Error in OPENAI Responses API streaming: ${error?.message ?? error}`, { cause: error });
     }
   }
 

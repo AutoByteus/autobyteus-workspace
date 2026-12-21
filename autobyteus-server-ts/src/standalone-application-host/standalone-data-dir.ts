@@ -48,8 +48,6 @@ export const migrateStandaloneDatabase = (
   const databaseLocation = appConfig.getOperationalDatabaseLocation();
   const vaultSource = selectSecretVaultSource({
     testVaultSetting: appConfig.get(TEST_VAULT_SETTING_NAME),
-    // Standalone hosts never edit the test vault.
-    testVaultEditSetting: undefined,
     appDataDir: appConfig.getAppDataDir(),
     databaseLocation,
   });

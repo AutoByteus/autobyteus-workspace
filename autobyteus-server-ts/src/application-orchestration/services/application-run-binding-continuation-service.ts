@@ -1,3 +1,5 @@
+import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
+import { applicationFailureText, throwApplicationRunError } from "./application-run-errors.js";
 import {
   ApplicationAgentTargetError,
   type ApplicationAgentContinueResult,
@@ -59,8 +61,9 @@ const continueResult = (result: ContinueOutcome): ApplicationAgentContinueResult
     case "accepted": return { outcome: "ACCEPTED", reason: null };
     case "already_continued": return { outcome: "ALREADY_CONTINUED", reason: null };
     case "not_continuable": return { outcome: "NOT_CONTINUABLE", reason: null };
+    case "not_accepted": return { outcome: "NOT_ACCEPTED", reason: applicationErrorText(result.reason ?? null, result.keyProblem) };
     // A Continue without a switch has no other outcome.
-    default: return { outcome: "NOT_ACCEPTED", reason: result.outcome === "not_accepted" ? result.reason ?? null : null };
+    default: return { outcome: "NOT_ACCEPTED", reason: null };
   }
 };
 
@@ -110,7 +113,7 @@ export class ApplicationRunBindingContinuationService {
       return binding.runtime.subject === "AGENT_RUN"
         ? this.switchAgent(applicationId, binding, binding.runtime.agentRunId, input)
         : this.switchMember(applicationId, binding, binding.runtime.teamRunId, input);
-    });
+    }).catch(throwApplicationRunError);
   }
 
   /** Continues a conversation's failed turn on its current model (DS-004): an ended binding is reopened first. */
@@ -119,14 +122,14 @@ export class ApplicationRunBindingContinuationService {
     bindingId: string,
     input: ConversationMember & Readonly<{ turnId: string }>,
   ): Promise<ApplicationAgentContinueResult> {
-    return this.dependencies.queue.run(applicationId, bindingId, async () => {
+    return this.dependencies.queue.run<ApplicationAgentContinueResult>(applicationId, bindingId, async () => {
       const stored = await this.requireBinding(applicationId, bindingId);
       if (stored.status === "TERMINATING") return { outcome: "NOT_ACCEPTED", reason: "its run is ending" };
       const binding = await this.reopenEnded(applicationId, stored);
       return continueResult(binding.runtime.subject === "AGENT_RUN"
         ? await this.dependencies.agentExecution.continueFailedTurn(binding.runtime.agentRunId, input.turnId)
         : await this.dependencies.teamExecution.continueMemberTurn(binding.runtime.teamRunId, input.memberRunId!, input.turnId));
-    });
+    }).catch(throwApplicationRunError);
   }
 
   /**
@@ -159,7 +162,7 @@ export class ApplicationRunBindingContinuationService {
       if (binding.runtime.subject === "AGENT_RUN") await this.dependencies.agentExecution.restoreAgentRun(binding.runtime.agentRunId);
       else await this.dependencies.teamExecution.restoreTeamRunForInput(binding.runtime.teamRunId);
     } catch (error) {
-      throw new ApplicationAgentTargetError("RUN_NOT_RESTORED", error instanceof Error ? error.message : String(error));
+      throw new ApplicationAgentTargetError("RUN_NOT_RESTORED", applicationFailureText(error));
     }
     const attached = await this.dependencies.runObserverService.attachBinding(binding, { awaitInitialAttached: true });
     const reopened = attached ? await this.dependencies.bindingStore.getBinding(applicationId, binding.bindingId) : null;
@@ -233,7 +236,7 @@ export class ApplicationRunBindingContinuationService {
     switch (outcome.kind) {
       case "already_switched": return switchResult("ALREADY_SWITCHED");
       case "not_quiet": return switchResult("WORKING");
-      case "failed": return switchResult("REFUSED", outcome.reason);
+      case "failed": return switchResult("REFUSED", applicationErrorText(outcome.reason, outcome.keyProblem));
       // Nothing is posted with a member switch, so it is switched.
       case "switched": case "switched_not_posted": return switchResult("SWITCHED");
     }

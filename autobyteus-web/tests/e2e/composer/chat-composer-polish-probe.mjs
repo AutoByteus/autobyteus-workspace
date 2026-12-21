@@ -24,7 +24,7 @@
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build` (its workspace contract packages need `dist/`,
 // e.g. `pnpm -C autobyteus-application-sdk-contracts build`), Google Chrome, and the Anthropic key in the test vault
-// (run with AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault; the owned backend then offers the AutoByteus runtime's Claude
+// (run with AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780; the owned backend then offers the AutoByteus runtime's Claude
 // rows to T01–T03, and T02/T03 send one short message each to a real Claude run). T04 uses the Codex catalog when
 // available (logged-in `codex` CLI), else the Claude Agent SDK catalog; T08 reads the Claude CLI's model list (`claude`
 // on PATH or the SDK-bundled CLI; no sign-in is needed to list models).

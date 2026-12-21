@@ -1,3 +1,4 @@
+import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
 import type {
   ApplicationAgentConversationEntry,
@@ -60,7 +61,7 @@ export class ApplicationAgentConversationMapper {
       const usageLimit = event.errorKind === USAGE_LIMIT_ERROR_KIND;
       const continuable = event.turnId === open.turnId;
       return {
-        entryId: event.eventId, turnId: event.turnGroupId, at: atOf(event.ts), kind: "TURN_FAILURE", message: event.message,
+        entryId: event.eventId, turnId: event.turnGroupId, at: atOf(event.ts), kind: "TURN_FAILURE", message: applicationErrorText(event.message, event.keyProblem),
         failure: {
           runtimeKind: event.runtimeKind, llmModelIdentifier: event.llmModelIdentifier, runtimeName: agentRuntimeName(event.runtimeKind),
           usageLimit, resetsAt: continuable && usageLimit ? open.resetsAt : null, continuable,
@@ -126,7 +127,7 @@ export class ApplicationAgentConversationMapper {
         };
       }
       case "turn_failure":
-        return { ...base, kind: "TURN_FAILURE", message: event.message };
+        return { ...base, kind: "TURN_FAILURE", message: applicationErrorText(event.message, event.keyProblem) };
       default:
         return null;
     }

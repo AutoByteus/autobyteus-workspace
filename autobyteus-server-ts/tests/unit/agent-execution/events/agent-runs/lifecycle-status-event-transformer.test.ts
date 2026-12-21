@@ -41,7 +41,7 @@ const createHarness = (options: {
   const pipeline = new AgentRunEventPipeline(
     processors,
     [],
-    [new LifecycleStatusEventTransformer()],
+    [new LifecycleStatusEventTransformer(() => null)],
   );
   const event = (
     eventType: AgentRunEventType,

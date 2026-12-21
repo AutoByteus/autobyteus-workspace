@@ -89,7 +89,8 @@ export const historyRunEvents = (runId: string, replay: readonly HistoricalRepla
         break;
       case "turn_failure":
         push(AgentRunEventType.TURN_FAILED, { turn_id: item.turnId, code: item.code, message: item.message, error_kind: item.errorKind,
-          runtime_kind: item.runtimeKind, llm_model_identifier: item.llmModelIdentifier }, at);
+          runtime_kind: item.runtimeKind, llm_model_identifier: item.llmModelIdentifier,
+          ...(item.keyProblem ? { key_problem: item.keyProblem } : {}) }, at);
         break;
       case "compaction":
         push(AgentRunEventType.COMPACTION_STATUS, {

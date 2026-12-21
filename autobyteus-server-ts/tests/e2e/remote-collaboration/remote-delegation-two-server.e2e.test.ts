@@ -1,3 +1,4 @@
+import { addKey } from "../helpers/key-vault.js";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import http from "node:http";
@@ -973,8 +974,9 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     evidence.nodes = { alpha: { nodeId: alpha.nodeId, port: alpha.port, peerUrlOnBeta: toAlpha.url }, beta: { nodeId: beta.nodeId, port: beta.port, peerUrlOnAlpha: toBeta.url } };
     // Canary provider keys on both nodes (AC-111: they must never appear between the nodes).
     for (const [node, key] of [[alpha, CANARY.alpha], [beta, CANARY.beta]] as const) {
-      const saved = await node.gqlRaw(`mutation($k:String!){saveProviderApiKey(providerId:"OPENAI",apiKey:$k){apiKeyConfigured}}`, { k: key });
-      evidence.nodes[node.name].canaryKeySaved = saved.data?.saveProviderApiKey?.apiKeyConfigured === true ? true : JSON.stringify(saved.errors);
+      const saved = await addKey(node.baseUrl, "provider.openai.api-key", key);
+      expect(saved.inUse).toBe(saved.keys[0]!.id);
+      evidence.nodes[node.name].canaryKeySaved = true;
     }
     defs.delegator = await agentDefinition(alpha, "Delegator", ["create_task", "update_task"]);
     defs.manager = await agentDefinition(alpha, "Remote Manager", ["list_projects", "list_project_tasks", "create_task", "update_task"]);

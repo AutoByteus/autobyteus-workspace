@@ -7,7 +7,7 @@
 // gpt-5.4-mini or MOBILE_SHELL_LIVE_OPENAI_MODEL). Without the gate both cases are skipped (a skip is not a pass).
 //
 // A node of their own (`nu`, this worktree's built server) reads the test vault; its Claude is test-owned: the node's HOME
-// and CLAUDE_CONFIG_DIR are folders of the probe, and CLAUDE_AGENT_SDK_AUTH_MODE=api-key hands the vault's key to the CLI,
+// and CLAUDE_CONFIG_DIR are folders of the probe, and AUTOBYTEUS_CLAUDE_AUTH=api-key hands a relay pass to the CLI,
 // so nothing of the user's ~/.claude is read or written (TESTING.md "Claude Code"). Phones of the node's pairing (the
 // production bundle, 390×844) whose `Date` reads the real time plus an offset (timers still run).
 //   MSP-106 AC-001, AC-002, AC-003, AC-006 (D-2 rule (a), external)  A Team whose coordinator `/lead` runs on Claude.
@@ -39,7 +39,7 @@ export const runConversationOrderLiveCases = async (probe) => {
   const claudeConfig = path.join(root, 'nu', 'home', 'claude-config');
   await fs.mkdir(claudeConfig, { recursive: true });
   const node = await serverAt('nu', await freePort(), { AUTOBYTEUS_TEST_VAULT: process.env.AUTOBYTEUS_TEST_VAULT,
-    CLAUDE_AGENT_SDK_AUTH_MODE: 'api-key', CLAUDE_CONFIG_DIR: claudeConfig });
+    AUTOBYTEUS_CLAUDE_AUTH: 'api-key', CLAUDE_CONFIG_DIR: claudeConfig });
   const phoneOrigin = `http://${PHONE_HOST}:${node.port}`;
   const browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage', `--host-resolver-rules=MAP ${PHONE_HOST} 127.0.0.1`] });
   const contexts = [];

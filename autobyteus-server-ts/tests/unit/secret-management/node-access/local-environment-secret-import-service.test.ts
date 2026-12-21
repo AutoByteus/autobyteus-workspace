@@ -173,19 +173,19 @@ describe('LocalEnvironmentSecretImportService', () => {
     const inspectImportTarget = vi.fn().mockResolvedValue({
       targetIdentity: targetLocation.databasePath,
       targetState: 'READY',
-      entries: [],
+      entries: [
+        { secretId: 'provider.openai.api-key', plannedAction: 'SKIP_CONFIGURED' },
+        { secretId: 'search.serper.api-key', plannedAction: 'CREATE' },
+      ],
       counts: { create: 1, skipConfigured: 1, replace: 0, blocked: 0 },
     });
     const inspectorFactory = vi.fn().mockReturnValue({ inspectImportTarget });
-    const saveBatch = vi.fn().mockResolvedValue({
-      configuredCount: 1,
-      skippedCount: 1,
-      replacedCount: 0,
-    });
+    const importSavedKeys = vi.fn();
     const close = vi.fn();
     const runtimeFactory = vi.fn().mockResolvedValue({
       runtime: {
-        requireService: () => ({ getHealth: vi.fn().mockResolvedValue(readyHealth), saveBatch }),
+        getHealth: vi.fn().mockResolvedValue(readyHealth),
+        requireOwners: () => ({ ownKeyrings: { hasIndex: async () => true, importSavedKeys } }),
       },
       close,
     });
@@ -213,12 +213,9 @@ describe('LocalEnvironmentSecretImportService', () => {
       }),
     );
     expect(runtimeFactory).toHaveBeenCalledExactlyOnceWith(targetLocation);
-    expect(saveBatch).toHaveBeenCalledOnce();
-    expect(saveBatch.mock.calls[0]?.[0].map((entry: { secretId: string }) => entry.secretId)).toEqual([
-      'provider.openai.api-key',
-      'search.serper.api-key',
-    ]);
-    expect(saveBatch).toHaveBeenCalledWith(expect.any(Array), false);
+    expect(importSavedKeys).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({ keyring: 'search.serper.api-key' }),
+    ], []);
     expect(result).toMatchObject({
       targetIdentity: targetLocation.databasePath,
       targetState: 'READY',

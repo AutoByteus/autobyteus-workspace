@@ -1,0 +1,39 @@
+API-03f | 957a5431e0 + E2E changes | macOS Node v22.23.1 Mon Dec 21 01:03:44 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts
+Full local log: /private/tmp/kv779-HFAiPL/03f.log
+ ❯ tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts (4 tests | 1 failed) 8581ms
+     ✓ loads the plain file, offers its secrets for the move, and moves them with a backup  727ms
+     ✓ stores a value saved locked through GraphQL in the vault, and returns only its state 299ms
+     × AC-019: the next MCP client uses the one secret changed in Others and keeps the second 367ms
+     ✓ resolves the stored secrets from the vault after a restart, and no value leaks  3551ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts > MCP server secrets in the vault through the built server > AC-019: the next MCP client uses the one secret changed in Others and keeps the second
+AssertionError: expected [ 'test-dummy-primary-d4', …(1) ] to deeply equal [ 'test-dummy-rotated-f6', …(1) ]
+
+- Expected
++ Received
+
+  [
+-   "test-dummy-rotated-f6",
++   "test-dummy-primary-d4",
+    "test-dummy-secondary-e5",
+  ]
+
+ ❯ tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts:232:30
+    230|       expect(owner?.secrets).toContainEqual(expect.objectContaining({ …
+    231|     }
+    232|     expect(await readPair()).toEqual([REPLACEMENT, OTHER]);
+       |                              ^
+    233|   }, 120_000);
+    234|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  01:03:45
+   Duration  9.33s (transform 137ms, setup 121ms, import 143ms, tests 8.58s, environment 0ms)
+
+exit=1

@@ -1,10 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SecretValue } from "autobyteus-ts";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ClaudeSdkClient, type ClaudeSdkCanUseTool } from "../../../../../src/runtime-management/claude/client/claude-sdk-client.js";
 import { ClaudeSdkInputChannel } from "../../../../../src/runtime-management/claude/client/claude-sdk-streaming-session.js";
 import {
-  buildClaudeSdkSpawnEnvironment,
-  resolveClaudeSdkAuthMode,
+  buildClaudeSignInSpawnEnvironment,
 } from "../../../../../src/runtime-management/claude/client/claude-sdk-spawn-environment.js";
 
 const createMockQuery = () => {
@@ -76,20 +74,8 @@ describe("ClaudeSdkClient", () => {
     expect(await ambiguous.resolveSelectedModel("opus[1m]")).toEqual({ resolvedRawModelId: null, resolution: "ambiguous" });
   });
 
-  beforeEach(() => {
-    vi.stubEnv("CLAUDE_AGENT_SDK_AUTH_MODE", "cli");
-  });
-
   afterEach(() => {
     vi.unstubAllEnvs();
-  });
-
-  it("preserves the auto, cli, and api-key selector with cli as the default", () => {
-    expect(resolveClaudeSdkAuthMode({})).toBe("cli");
-    expect(resolveClaudeSdkAuthMode({ CLAUDE_AGENT_SDK_AUTH_MODE: "auto" })).toBe("auto");
-    expect(resolveClaudeSdkAuthMode({ CLAUDE_AGENT_SDK_AUTH_MODE: "cli" })).toBe("cli");
-    expect(resolveClaudeSdkAuthMode({ CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" })).toBe("api-key");
-    expect(resolveClaudeSdkAuthMode({ CLAUDE_AGENT_SDK_AUTH_MODE: "unsupported-mode" })).toBe("cli");
   });
 
   const stubProcessEnvironment = (values: Record<string, string>): void => {
@@ -98,49 +84,22 @@ describe("ClaudeSdkClient", () => {
   /** The defaults AutoByteus adds to every Claude Code child environment (autobyteus-273, autobyteus-483). */
   const CHILD_DEFAULTS = { ENABLE_PROMPT_CACHING_1H: "1", BASH_DEFAULT_TIMEOUT_MS: "7200000", BASH_MAX_TIMEOUT_MS: "7200000" };
 
-  it.each([
-    // cli: the CLI's own sign-in is used, so inherited API keys are removed.
-    ["cli", (env: NodeJS.ProcessEnv) => {
-      const { ANTHROPIC_API_KEY: _removed, ...kept } = env;
-      return { ...kept, ...CHILD_DEFAULTS };
-    }],
-    // auto without an OAuth token: the inherited environment is kept.
-    ["auto", (env: NodeJS.ProcessEnv) => ({ ...env, ...CHILD_DEFAULTS })],
-  ] as const)(
-    "does not resolve a vault key for %s and launches with the process environment under the auth policy",
-    async (mode, expectedSpawnEnvironment) => {
-      const resolveApiKey = vi.fn();
-      const queryFn = vi.fn(() => createMockQuery());
-      const client = new ClaudeSdkClient(resolveApiKey);
-      client.setCachedModuleForTesting({ query: queryFn });
-      stubProcessEnvironment({
-        CLAUDE_AGENT_SDK_AUTH_MODE: mode,
-        HOME: "/synthetic/home",
-        PATH: "/synthetic/bin",
-        ANTHROPIC_API_KEY: "synthetic-inherited-value",
-        CALLER_ADDITION: "preserved",
-      });
-      const expected = expectedSpawnEnvironment({ ...process.env });
-
-      await client.beginStreamingSession({ resolveOptions: () => ({
-        systemPrompt: "",
-        sessionBinding: createSessionBinding(),
-        model: "haiku",
-        workingDirectory: "/tmp/claude-original-mode",
-      }) }).open();
-
-      expect(resolveApiKey).not.toHaveBeenCalled();
-      const call = queryFn.mock.calls[0]?.[0] as { options: { env: Record<string, string> } };
-      expect(call.options.env).toEqual(expected);
-      expect(call.options.env.CALLER_ADDITION).toBe("preserved");
-    },
-  );
+  it("keeps the CLI sign-in and drops inherited API keys without a relay", async () => {
+    const query = vi.fn(() => createMockQuery());
+    const client = new ClaudeSdkClient();
+    client.setCachedModuleForTesting({ query });
+    stubProcessEnvironment({ ANTHROPIC_API_KEY: "synthetic-inherited", CALLER_ADDITION: "preserved" });
+    await client.beginStreamingSession({ resolveOptions: baseOptions }).open();
+    const call = query.mock.calls[0]?.[0] as { options: { env: Record<string, string> } };
+    expect(call.options.env).not.toHaveProperty("ANTHROPIC_API_KEY");
+    expect(call.options.env).toMatchObject({ CALLER_ADDITION: "preserved", ...CHILD_DEFAULTS });
+  });
 
   it("adds the run's integration variables to the run session's CLI spawn only", async () => {
     const queryFn = vi.fn(() => createMockQuery());
-    const client = new ClaudeSdkClient(vi.fn());
+    const client = new ClaudeSdkClient();
     client.setCachedModuleForTesting({ query: queryFn });
-    stubProcessEnvironment({ CLAUDE_AGENT_SDK_AUTH_MODE: "cli", HOME: "/synthetic/home" });
+    stubProcessEnvironment({ HOME: "/synthetic/home" });
     const extraEnvironment = { AUTOBYTEUS_GITHUB_API_URL: "http://127.0.0.1:5555/r/rp_test-dummy/github/api", GIT_TERMINAL_PROMPT: "0" };
 
     await client.beginStreamingSession({ resolveOptions: () => ({ ...baseOptions(), extraEnvironment }) }).open();
@@ -156,9 +115,9 @@ describe("ClaudeSdkClient", () => {
     vi.stubEnv("BASH_MAX_TIMEOUT_MS", undefined);
     vi.stubEnv("BASH_DEFAULT_TIMEOUT_MS", undefined);
     const queryFn = vi.fn(() => createMockQuery());
-    const client = new ClaudeSdkClient(vi.fn());
+    const client = new ClaudeSdkClient();
     client.setCachedModuleForTesting({ query: queryFn });
-    stubProcessEnvironment({ CLAUDE_AGENT_SDK_AUTH_MODE: "cli", HOME: "/synthetic/home" });
+    stubProcessEnvironment({ HOME: "/synthetic/home" });
 
     await client.beginStreamingSession({ resolveOptions: () => ({ ...baseOptions() }) }).open();
     await client.beginStreamingSession({ resolveOptions: () => ({ ...baseOptions() }) }).open();
@@ -177,9 +136,9 @@ describe("ClaudeSdkClient", () => {
   it("keeps a shell time limit the server's environment sets (autobyteus-483, AC-003)", async () => {
     vi.stubEnv("BASH_DEFAULT_TIMEOUT_MS", undefined);
     const queryFn = vi.fn((_input: { options: { env: Record<string, string> } }) => createMockQuery());
-    const client = new ClaudeSdkClient(vi.fn());
+    const client = new ClaudeSdkClient();
     client.setCachedModuleForTesting({ query: queryFn });
-    stubProcessEnvironment({ CLAUDE_AGENT_SDK_AUTH_MODE: "cli", BASH_MAX_TIMEOUT_MS: "900000" });
+    stubProcessEnvironment({ BASH_MAX_TIMEOUT_MS: "900000" });
 
     await client.beginStreamingSession({ resolveOptions: () => ({ ...baseOptions() }) }).open();
 
@@ -191,9 +150,9 @@ describe("ClaudeSdkClient", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
       const queryFn = vi.fn(() => createMockQuery());
-      const client = new ClaudeSdkClient(vi.fn());
+      const client = new ClaudeSdkClient();
       client.setCachedModuleForTesting({ query: queryFn });
-      stubProcessEnvironment({ CLAUDE_AGENT_SDK_AUTH_MODE: "cli", CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1" });
+      stubProcessEnvironment({ CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1" });
       await client.beginStreamingSession({ resolveOptions: () => ({ ...baseOptions() }) }).open();
       vi.stubEnv("CLAUDE_CODE_DISABLE_BACKGROUND_TASKS", undefined);
       await client.beginStreamingSession({ resolveOptions: () => ({ ...baseOptions() }) }).open();
@@ -201,82 +160,34 @@ describe("ClaudeSdkClient", () => {
       const warnings = warn.mock.calls.filter((call) => String(call[0]).includes("CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"));
       expect(warnings).toHaveLength(1);
       expect((queryFn.mock.calls[0]?.[0] as { options: { env: Record<string, string> } }).options.env)
-        .toMatchObject({ CLAUDE_AGENT_SDK_AUTH_MODE: "cli", CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1" });
+        .toMatchObject({ CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1" });
     } finally {
       warn.mockRestore();
     }
   });
 
-  it("resolves explicit api-key once immediately before launch and changes only ANTHROPIC_API_KEY besides the one-hour cache default", async () => {
-    const resolveApiKey = vi.fn(async () => SecretValue.fromString("synthetic-vault-key"));
-    const queryFn = vi.fn(() => createMockQuery());
-    const client = new ClaudeSdkClient(resolveApiKey);
-    client.setCachedModuleForTesting({ query: queryFn });
-    stubProcessEnvironment({
-      CLAUDE_AGENT_SDK_AUTH_MODE: "api-key",
-      HOME: "/synthetic/home",
-      PATH: "/synthetic/bin",
-      ANTHROPIC_API_KEY: "synthetic-ambient-key",
-      CLAUDE_CODE_API_KEY: "synthetic-caller-owned-value",
-      CALLER_ADDITION: "preserved",
-    });
-    const env = { ...process.env };
-
-    await client.beginStreamingSession({ resolveOptions: () => ({
-      systemPrompt: "",
-      sessionBinding: createSessionBinding(),
-      model: "haiku",
-      workingDirectory: "/tmp/claude-api-key-mode",
-      mcpServers: { demo: { transport: "mock" } },
-      allowedTools: ["Bash"],
-    }) }).open();
-
-    expect(resolveApiKey).toHaveBeenCalledOnce();
-    const call = queryFn.mock.calls[0]?.[0] as { options: Record<string, unknown> };
-    expect(call.options.env).toEqual({
-      ...env,
-      ANTHROPIC_API_KEY: "synthetic-vault-key",
-      ...CHILD_DEFAULTS,
-    });
-    expect(call.options).toEqual(expect.objectContaining({
-      mcpServers: { demo: { transport: "mock" } },
-      allowedTools: ["Bash"],
-      settingSources: ["user", "project", "local"],
-    }));
-    expect(call.options.tools).toEqual(EXPECTED_ENABLED_BUILT_IN_TOOLS);
-    expect(call.options.disallowedTools).toEqual(EXPECTED_DISALLOWED_BUILT_IN_TOOLS);
-  });
-
-  it("fails value-free before SDK launch when explicit api-key resolution fails", async () => {
-    vi.stubEnv("CLAUDE_AGENT_SDK_AUTH_MODE", "api-key");
-    const resolveApiKey = vi.fn(async () => {
-      throw new Error("synthetic-secret-bearing-cause");
-    });
-    const queryFn = vi.fn(() => createMockQuery());
-    const client = new ClaudeSdkClient(resolveApiKey);
-    client.setCachedModuleForTesting({ query: queryFn });
-
-    await expect(client.beginStreamingSession({ resolveOptions: () => ({
-      systemPrompt: "",
-      sessionBinding: createSessionBinding(),
-      model: "haiku",
-      workingDirectory: "/tmp/claude-api-key-failure",
-    }) }).open()).rejects.toThrow("CLAUDE_RUNTIME_API_KEY_UNAVAILABLE");
-    expect(resolveApiKey).toHaveBeenCalledOnce();
-    expect(queryFn).not.toHaveBeenCalled();
+  it("passes only the run pass and relay address to Claude with API key", async () => {
+    const query = vi.fn(() => createMockQuery());
+    const client = new ClaudeSdkClient();
+    client.setCachedModuleForTesting({ query });
+    stubProcessEnvironment({ ANTHROPIC_API_KEY: "synthetic-inherited", CLAUDE_CODE_OAUTH_TOKEN: "synthetic-token" });
+    const providerRelay = { baseUrl: "http://127.0.0.1:5000/relay/anthropic", pass: "rp_run", relayCredentialKind: "apiKey" as const };
+    await client.beginStreamingSession({ resolveOptions: () => ({ ...baseOptions(), providerRelay }) }).open();
+    const call = query.mock.calls[0]?.[0] as { options: { env: Record<string, string> } };
+    expect(call.options.env).toMatchObject({ ...CHILD_DEFAULTS, ANTHROPIC_API_KEY: "rp_run", ANTHROPIC_BASE_URL: providerRelay.baseUrl });
+    expect(call.options.env).not.toHaveProperty("CLAUDE_CODE_OAUTH_TOKEN");
+    expect(call.options).not.toHaveProperty("providerRelay");
   });
 
   it("keeps original cli process-environment filtering separate from vault resolution", () => {
     const env = {
-      CLAUDE_AGENT_SDK_AUTH_MODE: "cli",
       CLAUDE_CODE_OAUTH_TOKEN: "synthetic-oauth",
       ANTHROPIC_API_KEY: "synthetic-api-key",
       CLAUDE_CODE_API_KEY: "synthetic-code-key",
       KEEP_ME: "preserved",
     };
 
-    expect(buildClaudeSdkSpawnEnvironment(env)).toEqual({
-      CLAUDE_AGENT_SDK_AUTH_MODE: "cli",
+    expect(buildClaudeSignInSpawnEnvironment(env)).toEqual({
       CLAUDE_CODE_OAUTH_TOKEN: "synthetic-oauth",
       KEEP_ME: "preserved",
       ...CHILD_DEFAULTS,

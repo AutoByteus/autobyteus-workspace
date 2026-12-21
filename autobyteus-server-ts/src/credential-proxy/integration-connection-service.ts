@@ -27,7 +27,7 @@ const MESSAGES: Readonly<Record<IntegrationConnectionErrorCode, string>> = Objec
   TOKEN_CHECK_FAILED: "The token could not be checked with the service. Try again.",
   INTEGRATION_NOT_CONNECTED: "This integration is not connected on this node.",
   INTEGRATION_NOT_DELIVERABLE: "This version of AutoByteus can't connect this integration.",
-  VAULT_UNAVAILABLE: "The secret vault is unavailable.",
+  VAULT_UNAVAILABLE: "The key vault is unavailable.",
 });
 
 /** A connection failure with a code; never carries the token. */

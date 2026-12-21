@@ -1,0 +1,101 @@
+API-09abc2 | 0dfae4e950 + E2E changes | macOS Node v22.23.1 Mon Dec 21 04:20:49 CET 2026 | env -i temporary HOME, PATH, TMPDIR DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-server-ts exec vitest run tests/e2e/secret-management/node-access/api779-tr.e2e.test.ts --no-watch --maxWorkers=1
+Temporary probe source excerpts, not a second run. Only synthetic fixture data.
+const ring='provider.anthropic.api-key',marker='fake-'+randomUUID();
+const original={home:process.env.HOME,path:process.env.PATH};
+let source,claudeHome;
+const ownRoot=fs.mkdtempSync(path.join(os.tmpdir(),'tr779-'));
+const select=(address)=>captureTestVaultSelection({AUTOBYTEUS_TEST_VAULT: address});
+beforeAll(async()=>{
+  expect(capturedTestVaultSetting()).toBeFalsy();
+  source=await startSharingFixture({[ring]:marker});
+  fs.writeFileSync(path.join(ownRoot,'.env'),'AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n');
+  appConfigProvider.config.setCustomAppDataDir(ownRoot);
+  process.env.HOME=source.home;
+  select(source.address);
+},90000);
+afterAll(async()=>{
+  process.env.HOME=original.home; process.env.PATH=original.path;
+  select(''); await source?.close();
+  fs.rmSync(ownRoot,{recursive:true,force:true});
+});
+it('API-09a CPC-E2E-004..006 sign-in save via Studio', async()=>{
+  await initializeLiveServerVault();
+  const server=await startStudioE2eRuntimeServer();
+  const mainUrl=server.mainUrl;
+  try {
+    // gql and saveSetting copied from claude-prompt-cache-ttl-live.e2e.test.ts.
+    for(const choice of ['api-key','sign-in','sign-in','sign-in']){
+      await saveSetting('AUTOBYTEUS_CLAUDE_AUTH',choice);
+      expect(runtimeAuthChoice('claude_agent_sdk')).toBe(choice);
+    }
+    console.log("API-09a api-key then sign-in x3 persisted; runtime reads sign-in");
+  }finally{await server.fastify.close();await closeLiveServerVault();delete process.env.AUTOBYTEUS_CLAUDE_AUTH;}
+},90000);
+// openLiveSession copied from claude-sdk-client.integration.test.ts.
+it('API-09b standalone live home, discovery, SDK stream and manager route',async()=>{
+  claudeHome=await startLiveClaudeHome('tr779-claude');
+  try{
+    expect(runtimeAuthChoice('claude_agent_sdk')).toBe('api-key');
+    expect(getProcessProviderRelayAccess()===claudeHome.providerRelayAccess).toBe(true);
+    const run={runId:randomUUID(),agentDefinitionId:'test'};
+    const relay=await prepareRunProviderRelay(claudeHome.providerRelayAccess,'claude_agent_sdk',run);
+    expect(Boolean(relay?.keyId&&relay.relayCredentialKind==='apiKey')).toBe(true);
+    const calls=[];
+    const client=new ClaudeSdkClient();
+    client.setCachedModuleForTesting({query:({options})=>{calls.push(options.env);throw new Error('test stops before CLI');}});
+    process.env.PATH='/usr/bin:/bin';
+    await client.listModels().catch(()=>{});
+    await openLiveSession(client,{model:'haiku',workingDirectory:ownRoot,systemPrompt:'',sessionBinding:{kind:'create',sessionId:randomUUID()}}).catch(()=>{});
+    expect(calls.length).toBe(2);
+    for(const env of calls){
+      expect(env.ANTHROPIC_BASE_URL===relay.baseUrl&&new URL(relay.baseUrl).hostname==='127.0.0.1').toBe(true);
+      expect(Boolean(env.ANTHROPIC_API_KEY)&&!JSON.stringify(env).includes(marker)).toBe(true);
+    }
+    expect(calls[0].ANTHROPIC_API_KEY!==calls[1].ANTHROPIC_API_KEY).toBe(true);
+    console.log("API-09b model list + openLiveSession: separate passes, loopback only, no provider marker; manager path prepared run key");
+  }finally{process.env.PATH=original.path;await claudeHome.stop();}
+  expect(process.env.HOME===source.home&&!fs.existsSync(claudeHome.root)&&!getProcessProviderRelayAccess()).toBe(true);
+},90000);
+it('API-09c caller capture and browser setup boundaries',async()=>{
+  const caller=os.homedir();
+  for(const name of ['desktop','delegated','nu','lambda','model-list']){
+    const home=path.join(ownRoot,name,'home');
+    const hoisted=name==='desktop'||name==='delegated';
+    fs.mkdirSync(home,{recursive:true});
+    try{
+      if(hoisted) process.env.HOME=home;
+      expect(()=>testSharedVaultTarget(source.address,home)).toThrow();
+      const cleanup=hoisted?prepareLiveHome(home,caller):installTestVaultAccess(home,source.address);
+      expect(fs.statSync(testVaultAccessKeyPath(home)).mode&0o777).toBe(0o600);
+      const target=hoisted?(await initializeLiveServerVault()).testTarget:testSharedVaultTarget(source.address,home);
+      const client=new SharedVaultClient(target,async()=>name);
+      cleanup?.();
+      expect(fs.existsSync(testVaultAccessKeyPath(home))).toBe(false);
+      expect((await client.resolve(ring)).value.revealToTrustedConsumer()===marker).toBe(true);
+      console.log("API-09c",name,"empty refused, 0600, shared read OK, copy removed");
+    }finally{process.env.HOME=caller; if(hoisted)await closeLiveServerVault();}
+  }
+  expect(installTestVaultAccess(ownRoot,undefined)).toBeUndefined();
+  expect(fs.existsSync(testVaultAccessKeyPath(ownRoot))).toBe(false);
+  const bad=path.join(ownRoot,'invalid');
+  fs.mkdirSync(path.dirname(testVaultAccessKeyPath(bad)),{recursive:true});
+  fs.symlinkSync(source.file,testVaultAccessKeyPath(bad));
+  expect(()=>prepareLiveHome(ownRoot,bad)).toThrow();
+  expect(fs.existsSync(testVaultAccessKeyPath(ownRoot))).toBe(false);
+},90000);
+it('API-09c RR-09 built node preserves HTTPS selector across starts',async()=>{
+  const runtimeRoot=path.join(testRuntimeRoot,'rr-09-'+randomUUID());
+  const home=path.join(runtimeRoot,'home');
+  try{
+    const setting=capturedTestVaultSetting();
+    for(let i=0;i<2;i++){
+      prepareLiveHome(home);
+      const server=await startBuiltTestServer({runtimeRoot,environment:{HOME:home},testVaultSetting:setting});
+      try{
+        const page=await vaultRequest(server.serverUrl,'');
+        expect(page.vault.kind==='connected'&&page.vault.state==='READY'&&page.vault.address===source.address).toBe(true);
+      }finally{await server.stop();}
+    }
+    console.log('API-09c RR-09 twice READY; selector unchanged');
+  }finally{await removeOwnedTestRuntime(runtimeRoot);}
+},90000);

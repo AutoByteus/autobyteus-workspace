@@ -1,7 +1,7 @@
 <template>
-  <div class="h-full min-h-0 overflow-auto bg-slate-50">
-    <div class="mx-auto max-w-[1600px] p-4 sm:p-5 lg:p-6">
-      <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" :aria-label="t('settings.components.settings.TokenUsageAnalytics.runControls')">
+  <div class="h-full min-h-0 overflow-auto">
+    <div class="pb-6 pt-5 md:pb-8" :class="pageSides">
+      <section :aria-label="t('settings.components.settings.TokenUsageAnalytics.runControls')">
         <div class="flex flex-wrap items-end gap-3">
           <div class="flex flex-wrap items-end gap-2">
             <label class="grid gap-1 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">
@@ -10,7 +10,7 @@
                 id="token-usage-start-date"
                 v-model="startDate"
                 type="date"
-                class="rounded-lg border-slate-300 text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500"
+                class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500"
                 :aria-label="t('settings.components.settings.TokenUsageStatistics.startDateAriaLabel')"
                 :max="endDate"
               >
@@ -22,7 +22,7 @@
                 id="token-usage-end-date"
                 v-model="endDate"
                 type="date"
-                class="rounded-lg border-slate-300 text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500"
+                class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500"
                 :aria-label="t('settings.components.settings.TokenUsageStatistics.endDateAriaLabel')"
                 :min="startDate"
               >
@@ -45,7 +45,7 @@
           </div>
 
           <button
-            class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            :class="primaryButton"
             :disabled="store.isLoading"
             @click="fetchStatistics"
           >
@@ -59,7 +59,7 @@
         </p>
       </section>
 
-      <div v-if="store.isLoading" class="mt-4 flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white py-20 text-slate-600 shadow-sm" aria-busy="true">
+      <div v-if="store.isLoading" class="mt-4 flex flex-col items-center justify-center gap-3 py-20 text-slate-600" aria-busy="true">
         <div class="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-b-blue-600"></div>
         <div>{{ t('settings.components.settings.TokenUsageStatistics.loadingStatisticsLong') }}</div>
       </div>
@@ -68,16 +68,16 @@
         {{ displayError }}
       </div>
 
-      <div v-else-if="selectedGrouping === 'task' && store.getTaskRows.length === 0" class="mt-4 rounded-2xl border border-slate-200 bg-white p-6 text-slate-600 shadow-sm">
+      <div v-else-if="selectedGrouping === 'task' && store.getTaskRows.length === 0" class="mt-4 border-t border-gray-200 pt-6 text-slate-600">
         <div class="font-semibold text-slate-900">{{ t('settings.components.settings.TokenUsageStatistics.noTaskUsage') }}</div>
         <div class="mt-1 text-sm">{{ t('settings.components.settings.TokenUsageStatistics.tryWiderRangeOrModel') }}</div>
       </div>
 
-      <div v-else-if="selectedGrouping === 'model' && store.getModelRows.length === 0" class="mt-4 rounded-2xl border border-slate-200 bg-white p-6 text-slate-600 shadow-sm">
+      <div v-else-if="selectedGrouping === 'model' && store.getModelRows.length === 0" class="mt-4 border-t border-gray-200 pt-6 text-slate-600">
         <div class="font-semibold text-slate-900">{{ t('settings.components.settings.TokenUsageStatistics.noModelUsage') }}</div>
       </div>
 
-      <div v-else class="mt-4">
+      <div v-else class="mt-5">
         <TokenUsageTaskStatisticsTable v-if="selectedGrouping === 'task'" :rows="store.getTaskRows" />
         <TokenUsageModelStatisticsTable v-else :rows="store.getModelRows" />
       </div>
@@ -91,6 +91,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import { useTokenUsageRunStatisticsStore } from '~/stores/tokenUsageRunStatistics';
 import TokenUsageModelStatisticsTable from './TokenUsageModelStatisticsTable.vue';
 import TokenUsageTaskStatisticsTable from './TokenUsageTaskStatisticsTable.vue';
+import { pageSides, primaryButton } from '~/components/settings/styles/settingsStyles';
 
 const store = useTokenUsageRunStatisticsStore();
 const { t } = useLocalization();

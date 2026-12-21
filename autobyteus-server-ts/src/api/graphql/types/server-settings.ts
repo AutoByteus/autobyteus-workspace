@@ -20,38 +20,10 @@ export class ServerSetting {
   isDeletable!: boolean;
 }
 
-@ObjectType()
-export class SearchConfig {
-  @Field(() => String)
-  provider!: string;
-
-  @Field(() => String)
-  vaultHealth!: string;
-
-  @Field(() => String, { nullable: true })
-  instructionCode!: string | null;
-
-  @Field(() => String, { nullable: true })
-  serperStorageState!: string | null;
-
-  @Field(() => String, { nullable: true })
-  serpapiStorageState!: string | null;
-
-  @Field(() => String, { nullable: true })
-  vertexAiSearchStorageState!: string | null;
-
-  @Field(() => String, { nullable: true })
-  vertexAiSearchServingConfig!: string | null;
-}
-
 @Resolver()
 export class ServerSettingsResolver {
   private get serverSettingsService() {
     return getServerSettingsService();
-  }
-
-  private normalizeText(value: string | null | undefined): string {
-    return value?.trim() ?? "";
   }
 
   @Query(() => [ServerSetting])
@@ -71,9 +43,9 @@ export class ServerSettingsResolver {
     return this.serverSettingsService.getEffectiveStreamingContentFlushIntervalMs();
   }
 
-  @Query(() => SearchConfig)
-  async getSearchConfig(): Promise<SearchConfig> {
-    return getSearchProvisioningService().getConfigurationStatus();
+  @Query(() => String, { nullable: true })
+  activeSearchProvider(): string | null {
+    return getSearchProvisioningService().activeService();
   }
 
   @Mutation(() => String)
@@ -92,38 +64,7 @@ export class ServerSettingsResolver {
   }
 
   @Mutation(() => String)
-  async setSearchConfig(
-    @Arg("provider", () => String) provider: string,
-    @Arg("serperApiKey", () => String, { nullable: true }) serperApiKey?: string | null,
-    @Arg("serpapiApiKey", () => String, { nullable: true }) serpapiApiKey?: string | null,
-    @Arg("vertexAiSearchApiKey", () => String, { nullable: true }) vertexAiSearchApiKey?: string | null,
-    @Arg("vertexAiSearchServingConfig", () => String, { nullable: true }) vertexAiSearchServingConfig?: string | null,
-  ): Promise<string> {
-    const normalizedProvider = this.normalizeText(provider).toLowerCase();
-    const supportedProviders = new Set(["serper", "serpapi", "vertex_ai_search"]);
-
-    if (!supportedProviders.has(normalizedProvider)) {
-      return "Error updating search configuration: SEARCH_PROVIDER_UNSUPPORTED";
-    }
-
-    const normalizedSerperApiKey = this.normalizeText(serperApiKey);
-    const normalizedSerpapiApiKey = this.normalizeText(serpapiApiKey);
-    const normalizedVertexApiKey = this.normalizeText(vertexAiSearchApiKey);
-    const normalizedVertexServingConfig = this.normalizeText(vertexAiSearchServingConfig);
-    const apiKey = normalizedProvider === "serper"
-      ? normalizedSerperApiKey
-      : normalizedProvider === "serpapi"
-        ? normalizedSerpapiApiKey
-        : normalizedVertexApiKey;
-    try {
-      await getSearchProvisioningService().saveConfiguration({
-        provider: normalizedProvider,
-        apiKey: apiKey || null,
-        vertexServingConfig: normalizedVertexServingConfig || null,
-      });
-      return "Search configuration updated successfully.";
-    } catch {
-      return "Error updating search configuration: SEARCH_CONFIGURATION_REJECTED";
-    }
+  useSearchProvider(@Arg("provider", () => String) provider: string): Promise<string> {
+    return getSearchProvisioningService().use(provider);
   }
 }

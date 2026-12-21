@@ -1,0 +1,10 @@
+API-09abc | 0dfae4e950 + E2E changes | macOS Node v22.23.1 Mon Dec 21 04:20:05 CET 2026 | env -i temporary HOME, PATH, TMPDIR DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-server-ts exec vitest run tests/e2e/secret-management/node-access/api779-tr.e2e.test.ts --no-watch --maxWorkers=1
+Full log (local): /private/tmp/kv779-HFAiPL/09abc.log
+ ❯ tests/e2e/secret-management/node-access/api779-tr.e2e.test.ts (0 test)
+ FAIL  tests/e2e/secret-management/node-access/api779-tr.e2e.test.ts [ tests/e2e/secret-management/node-access/api779-tr.e2e.test.ts ]
+Error: Cannot find package 'autobyteus-ts/secrets/test-shared-vault.js' imported from /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-provider-discussion/autobyteus-server-ts/tests/helpers/install-test-vault-access.mjs
+ ❯ tests/helpers/install-test-vault-access.mjs:3:1
+ ❯ tests/e2e/helpers/live-test-home.ts:2:1
+ Test Files  1 failed (1)
+   Duration  867ms (transform 234ms, setup 140ms, import 0ms, tests 0ms, environment 0ms)
+exit=1

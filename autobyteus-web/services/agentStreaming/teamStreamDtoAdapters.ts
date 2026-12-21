@@ -44,6 +44,7 @@ export const toAgentProjectionMessage = (message: TeamAgentProjectionMessage, ag
       const common = {
         code: message.payload.code,
         message: message.payload.message,
+        ...(message.payload.key_problem ? { key_problem: message.payload.key_problem } : {}),
         ...(message.payload.details !== undefined ? { details: message.payload.details } : {}),
         ...(message.payload.provider_status !== undefined ? { provider_status: message.payload.provider_status } : {}),
         ...(message.payload.provider_code !== undefined ? { provider_code: message.payload.provider_code } : {}),

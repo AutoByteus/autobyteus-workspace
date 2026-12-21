@@ -8,6 +8,10 @@ import { resolveQwenBaseUrl } from '../qwen-provider-config.js';
 
 export class QwenLLM extends OpenAICompatibleLLM {
   constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
-    super(model, providerAddressThrough(resolveQwenBaseUrl(), endpoint), config, apiKeyResolver, LLMProvider.QWEN);
+    super(
+      model,
+      (keyBaseUrl) => providerAddressThrough(resolveQwenBaseUrl(keyBaseUrl), endpoint),
+      config, apiKeyResolver, LLMProvider.QWEN,
+    );
   }
 }

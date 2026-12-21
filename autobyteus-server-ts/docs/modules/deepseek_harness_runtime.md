@@ -11,7 +11,7 @@ Node 24 (`/usr/local/bin/dsh`), and such a node installs and updates it itself (
 
 dsh's model calls never hold the DeepSeek key. They go to the credential proxy's DeepSeek **provider relay**
 (see [Credential Proxy](./credential_proxy.md#provider-relays)), which checks the run's pass, adds the key from the
-vault (`provider.deepseek.api-key`, Settings → API Keys) and streams the reply back unchanged. On a relayed node the
+vault (`provider.deepseek.api-key`, Settings → Key Vault) and streams the reply back unchanged. On a relayed node the
 relay sends the call to the relay node, which adds its own key (autobyteus-581). The relay also reports
 each call to the run's session: that is where dsh's token usage, compaction boundaries and turn liveness come from,
 because dsh reports none of them over ACP.
@@ -133,15 +133,13 @@ Effects apply only within a turn.
 The row shows installed or not, the version, the latest version (`npm view @deepseek-ai/dsh version`) and the update
 command `npm install -g @deepseek-ai/dsh@latest` (user installs; with node installs the node installs the newest
 version from the npm registry into its store and runs it with its private Node). Its sign-in route is `API_KEY_SETTING`: the account line reads
-"API key set" or "API key not set", with a pointer to Settings → API Keys. dsh reports no usage limits.
+"API key set" or "API key not set", with a pointer to Settings → Key Vault. dsh reports no usage limits.
 
 ## Key handling
 
-- The DeepSeek key is read only by the relay, per call, and is revealed only while the upstream `x-api-key` header is
-  set.
-- A run without the key in the vault is refused at creation and restore: "RELAY_KEY_NOT_SET: The DeepSeek API key is
-  not set in AutoByteus. Save it in Settings → API Keys." A key removed during a run fails the next call with the same
-  text from the relay, which dsh shows as the turn's error.
+- The proxy attaches the selected key upstream. Missing selection blocks
+  start or restore. A running agent keeps its binding even if the owner
+  removes the selection; new runs require a key in use.
 - The pass ends with the run (release, or a failed activation); a later call is refused `RUN_PASS_INVALID`.
 
 ## Tests

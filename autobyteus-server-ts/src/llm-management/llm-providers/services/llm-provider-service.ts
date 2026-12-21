@@ -2,15 +2,11 @@ import { getProcessProviderRelayAccess } from '../../../credential-proxy/provide
 import {
   buildCustomProviderId,
   OpenAICompatibleEndpointDiscovery,
-  QWEN_BASE_URL_ENV_VAR,
   SecretValue,
   normalizeOpenAICompatibleEndpointBaseUrl,
-  resolveQwenBaseUrl,
 } from 'autobyteus-ts';
 import { LLMProvider } from 'autobyteus-ts/llm/providers.js';
 import type { SecretConsumerIdentity } from '../../../secret-management/domain/secret-id.js';
-import { appConfigProvider } from '../../../config/app-config-provider.js';
-import type { AppConfig } from '../../../config/app-config.js';
 import {
   getSecretVaultRuntime,
   type SecretVaultRuntime,
@@ -27,7 +23,7 @@ import {
   getGeminiConfigurationService,
   type GeminiConfigurationOption,
   type GeminiConfigurationService,
-  type GeminiOptionSaveCommand,
+  type GeminiVertexProject,
   type GeminiSetupStatus,
 } from '../../services/gemini-configuration-service.js';
 import {
@@ -42,9 +38,6 @@ import {
   type DeleteCustomProviderResult,
   type LlmProviderDescriptor,
   type ProviderCredentialSetting,
-  type QwenConfigurationInput,
-  type QwenConfigurationCommandResult,
-  type QwenSetupStatus,
 } from '../domain/models.js';
 import {
   getCustomLlmProviderStore,
@@ -52,22 +45,6 @@ import {
 } from '../stores/custom-llm-provider-store.js';
 
 const DEFAULT_RUNTIME_KIND = RuntimeKind.AUTOBYTEUS;
-
-export const QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED =
-  'QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED';
-export const QWEN_CONFIGURATION_REPAIR_REQUIRED =
-  'QWEN_CONFIGURATION_REPAIR_REQUIRED';
-
-export class QwenConfigurationError extends Error {
-  constructor(
-    readonly code:
-      | typeof QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED
-      | typeof QWEN_CONFIGURATION_REPAIR_REQUIRED,
-  ) {
-    super(code);
-    this.name = 'QwenConfigurationError';
-  }
-}
 
 const resolveRuntimeKind = (runtimeKind?: string | null): RuntimeKind =>
   runtimeKindFromString(runtimeKind, DEFAULT_RUNTIME_KIND) ?? DEFAULT_RUNTIME_KIND;
@@ -93,8 +70,6 @@ export class LlmProviderService {
     private readonly secretVaultRuntime: SecretVaultRuntime = getSecretVaultRuntime(),
     private readonly geminiConfigurationService: GeminiConfigurationService =
       getGeminiConfigurationService(),
-    private readonly appConfig: Pick<AppConfig, 'get' | 'setDurably'> =
-      appConfigProvider.config,
   ) {}
 
   async listProviderCredentialSettings(
@@ -196,92 +171,30 @@ export class LlmProviderService {
     return { providerId: removedProviderId, deleted: true };
   }
 
-  async setProviderApiKey(
-    providerId: string,
-    apiKey: string,
-  ): Promise<ProviderCredentialSetting> {
-    const normalizedProviderId = this.requireBuiltInProviderId(providerId);
-    if (normalizedProviderId === LLMProvider.QWEN) {
-      throw new Error('Qwen credentials must be saved with saveQwenConfiguration.');
-    }
+  /** The provider is asked with the new key first; only a key it accepts replaces the saved one. */
+  async replaceCustomProviderKey(providerId: string, apiKey: string): Promise<ProviderCredentialSetting> {
+    const provider = await this.customProviderStore.getProviderById(normalizeRequiredString(providerId, 'providerId'));
+    if (!provider) throw new Error(`Unknown provider '${providerId}'.`);
+    const newKey = normalizeRequiredString(apiKey, 'apiKey');
+    await this.discovery.probeEndpoint({ baseUrl: provider.baseUrl, apiKey: newKey });
     await this.secretVaultRuntime.requireService().saveForConsumer({
-      consumer: this.builtInConsumer(normalizedProviderId),
-      value: SecretValue.fromString(normalizeRequiredString(apiKey, 'apiKey')),
+      consumer: this.customConsumer(provider.id),
+      value: SecretValue.fromString(newKey),
     });
-    return this.getProviderCredentialSetting(normalizedProviderId, RuntimeKind.AUTOBYTEUS);
-  }
-
-  async getQwenSetupStatus(): Promise<QwenSetupStatus> {
-    const configuredBaseUrl = this.appConfig.get(QWEN_BASE_URL_ENV_VAR)?.trim() || undefined;
-    return {
-      effectiveBaseUrl: resolveQwenBaseUrl(configuredBaseUrl),
-      endpointSource: configuredBaseUrl ? 'CONFIGURED' : 'DEFAULT',
-    };
-  }
-
-  async saveQwenConfiguration(
-    input: QwenConfigurationInput,
-  ): Promise<QwenConfigurationCommandResult> {
-    const baseUrl = normalizeOpenAICompatibleEndpointBaseUrl(
-      normalizeRequiredString(input.baseUrl, 'baseUrl'),
-    );
-    const apiKey = normalizeRequiredString(input.apiKey, 'apiKey');
-    await this.discovery.probeEndpoint({ baseUrl, apiKey });
-
-    const consumer = this.builtInConsumer(LLMProvider.QWEN);
-    const secretService = this.secretVaultRuntime.requireService();
-    let previousSecret: SecretValue | null = null;
-    try {
-      if (await secretService.getStatusForConsumer(consumer) === 'CONFIGURED') {
-        previousSecret = await secretService.resolveForUse(consumer);
-      }
-      await secretService.saveForConsumer({
-        consumer,
-        value: SecretValue.fromString(apiKey),
-      });
-    } catch {
-      throw new Error('Could not save Qwen configuration. Your previous configuration is still active.');
-    }
-
-    try {
-      this.appConfig.setDurably(QWEN_BASE_URL_ENV_VAR, baseUrl);
-    } catch {
-      try {
-        if (previousSecret) {
-          await secretService.saveForConsumer({ consumer, value: previousSecret });
-        } else {
-          await secretService.removeForConsumer(consumer);
-        }
-      } catch {
-        throw new QwenConfigurationError(QWEN_CONFIGURATION_REPAIR_REQUIRED);
-      }
-      throw new QwenConfigurationError(
-        QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED,
-      );
-    }
-
-    return {
-      setup: await this.getQwenSetupStatus(),
-      credentialSetting: await this.getProviderCredentialSetting(
-        LLMProvider.QWEN,
-        RuntimeKind.AUTOBYTEUS,
-      ),
-    };
+    return this.getProviderCredentialSetting(provider.id, RuntimeKind.AUTOBYTEUS);
   }
 
   async getGeminiConfigurationStatus(): Promise<GeminiSetupStatus> {
     return this.geminiConfigurationService.getSetupStatus();
   }
 
-  async saveGeminiOptionConfiguration(
-    input: GeminiOptionSaveCommand,
+  async saveGeminiVertexProject(
+    input: GeminiVertexProject,
     activateAfterSave: boolean,
   ): Promise<GeminiConfigurationCommandResult> {
-    const result = await this.geminiConfigurationService.saveOptionConfiguration(
-      input,
-      activateAfterSave,
+    return this.geminiCommandResult(
+      await this.geminiConfigurationService.saveVertexProject(input, activateAfterSave),
     );
-    return this.geminiCommandResult(result);
   }
 
   async activateGeminiOption(
@@ -401,14 +314,6 @@ export class LlmProviderService {
       baseUrl: normalizeOpenAICompatibleEndpointBaseUrl(input.baseUrl),
       apiKey: normalizeRequiredString(input.apiKey, 'apiKey'),
     };
-  }
-
-  private requireBuiltInProviderId(providerId: string): LLMProvider {
-    const normalizedProviderId = normalizeRequiredString(providerId, 'providerId').toUpperCase();
-    if (!this.builtInCatalog.isBuiltInProviderId(normalizedProviderId)) {
-      throw new Error(`Unsupported built-in provider '${providerId}'.`);
-    }
-    return normalizedProviderId;
   }
 
   private customConsumer(providerId: string): SecretConsumerIdentity {

@@ -15,6 +15,7 @@ const fixture = () => {
       runId: 'run-1',
       config: new AgentRunConfig({ runtimeKind: RuntimeKind.CODEX_APP_SERVER, agentDefinitionId: 'def-1', llmModelIdentifier: 'fixture', autoExecuteTools: true, workspaceId: '/tmp', llmConfig: null }),
       runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(), codexThreadConfig: {
+        provider: null,
         model: 'fixture', workingDirectory: '/tmp', reasoningEffort: null, approvalPolicy: CodexApprovalPolicy.NEVER,
         sandbox: 'workspace-write', baseInstructions: null, developerInstructions: null, dynamicTools: [],
       } }),

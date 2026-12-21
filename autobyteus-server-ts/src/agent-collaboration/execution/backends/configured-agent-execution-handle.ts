@@ -1,3 +1,4 @@
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import { readRunProjectContext, type RunProjectRoot } from "../../../agent-execution/domain/run-project-context.js";
 import { StoredModelNotOfferedError, storedModelStartRefusal, type StoredModelStartChecks } from "../../../llm-management/services/run-model-selection-refusal.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
@@ -148,7 +149,10 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   /** Teammate delivery (input reservation). Starts the member on its first input; see `startForInput`. */
   async reserveInput(message: AgentInputUserMessage, options: AgentRunInputOptions = {}): Promise<AgentRunInputReservationResult> {
     const start = await this.startForInput();
-    if (!start.started) return { reserved: false, code: start.code, message: start.message };
+    if (!start.started) return {
+      reserved: false, code: start.code, message: start.message,
+      ...(start.keyProblem ? { keyProblem: start.keyProblem } : {}),
+    };
     this.assertInputAllowed();
     return start.run.reserveUserMessage(message, options);
   }
@@ -159,7 +163,11 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     const platformNotice = readPlatformInputPreface(message.metadata) !== null;
     const start = await this.startForInput();
     if (!start.started) {
-      return { accepted: false, code: start.code, message: start.message, agentRunId: this.identity.agentRunId, displayName: this.displayName };
+      return {
+        accepted: false, code: start.code, message: start.message,
+        agentRunId: this.identity.agentRunId, displayName: this.displayName,
+        ...(start.keyProblem ? { keyProblem: start.keyProblem } : {}),
+      };
     }
     const run = start.run;
     this.assertInputAllowed();
@@ -181,7 +189,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
    */
   private async startForInput(): Promise<
     | Readonly<{ started: true; run: AgentRun }>
-    | Readonly<{ started: false; code: AgentRunInputRejectionCode; message: string }>
+    | Readonly<{ started: false; code: AgentRunInputRejectionCode; message: string; keyProblem?: KeyProblem }>
   > {
     const initializing = this.publishCommandStatus("initializing");
     try {
@@ -194,9 +202,12 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
         if (initializing && this.getStatusSnapshot().details.status === "initializing") this.overlay.clear();
         return { started: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: closed };
       }
-      const cause = describeActivationFailure(error).description;
-      this.publishCommandStatus("error", cause);
-      return { started: false, code: "AGENT_RUN_ACTIVATION_FAILED", message: cause };
+      const { description, keyProblem } = describeActivationFailure(error);
+      this.publishCommandStatus("error", description);
+      return {
+        started: false, code: "AGENT_RUN_ACTIVATION_FAILED", message: description,
+        ...(keyProblem ? { keyProblem } : {}),
+      };
     }
   }
 
@@ -388,6 +399,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
           kind: "readiness_failure",
           code: card.code ?? "COLLABORATION_AGENT_ACTIVATION_FAILED",
           message: card.message,
+          ...(card.keyProblem ? { keyProblem: card.keyProblem } : {}),
         });
       }
       throw failure;

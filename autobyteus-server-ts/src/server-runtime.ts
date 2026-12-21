@@ -1,3 +1,5 @@
+import { testVaultAccessKeyPath } from "autobyteus-ts/secrets/test-shared-vault.js";
+import { nodeCertificateDirectory } from "./node-https/node-certificate.js";
 import { ServerProcessShutdown, StartupCancelled } from "./shutdown/server-process-shutdown.js";
 import type { FastifyInstance } from "fastify";
 import { initializePrisma, shutdownPrisma } from "repository_prisma";
@@ -16,11 +18,9 @@ import { disableEnvironmentProviderApiKeySource } from "autobyteus-ts/secrets/pr
 import { getSecretVaultRuntime } from "./secret-management/secret-vault-runtime.js";
 import { installRuntimeMcpSecretResolver } from "./secret-management/resolution/mcp-secret-resolver.js";
 import {
-  selectedTestVaultPaths,
   selectSecretVaultSource,
   type SecretVaultSource,
 } from "./secret-management/secret-vault-source.js";
-import { launchTestVaultEditSetting } from "./secret-management/test-vault/test-vault-edit-intake.js";
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { configureFileToolDeniedPaths } from "autobyteus-ts/tools/file/workspace-path-utils.js";
 import { RootRunPackageReadinessIndex } from "./run-history/services/root-run-package-readiness-index.js";
@@ -125,8 +125,6 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
   try {
     vaultSource = selectSecretVaultSource({
       testVaultSetting: config.get(TEST_VAULT_SETTING_NAME),
-      // The launch value only (captured before AppConfig loads the data folder's `.env`, DI-001).
-      testVaultEditSetting: launchTestVaultEditSetting(),
       appDataDir: config.getAppDataDir(),
       databaseLocation,
     });
@@ -142,7 +140,8 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
     `${databaseLocation.databasePath}-wal`,
     `${databaseLocation.databasePath}-shm`,
     `${databaseLocation.databasePath}-journal`,
-    ...selectedTestVaultPaths(vaultSource),
+    nodeCertificateDirectory(config.getAppDataDir()),
+    testVaultAccessKeyPath(),
   ]);
   prismaInitializationStarted = true;
   try {

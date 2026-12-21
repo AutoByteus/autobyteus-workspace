@@ -1,0 +1,9 @@
+API-05i | 957a5431e0 + E2E changes | macOS Node v22.23.1 Mon Dec 21 01:01:57 CET 2026 | env -i temporary HOME, PATH, TMPDIR DOTENV_CONFIG_PATH=/dev/null nice -n 10 pnpm -C autobyteus-web typecheck
+Full log: /private/tmp/kv779-HFAiPL/05i.log
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 47.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0

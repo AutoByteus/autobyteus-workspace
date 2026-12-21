@@ -137,7 +137,7 @@ describe("20261015_collaborators_to_delegated_runs_v1", () => {
     // Its follow-ups (SR-078) apply its steps to the items its predecessors finish later. Then autobyteus-491's removal of
     // the retired built-in agents' folders (it deletes two agent folders, no run tree or message log). After it, autobyteus-500's
     // attachment-link migration and its follow-up (FU-020: raw traces only; SR-017).
-    expect(definitions.slice(index + 3).map((definition) => definition.id))
+    expect(definitions.slice(index + 3, definitions.findIndex((entry) => entry.id === "20261216_remove_old_model_routing_logs") + 1).map((definition) => definition.id))
       .toEqual(["20261019_remove_work_trace_exports", "20261019_delegated_copy_own_file_complete_v1", "20261020_remove_skill_improvement_data", "20261024_node_identity_file_name", "20261024_memory_sync_source_id_names", "20261030_raw_trace_manifest_runtime_names", "20261111_delegated_runs_own_runs_v1", "20261114_preserved_items_after_task_agent_own_run_v1", "20261114_preserved_items_after_own_file_complete_v1", "20261114_preserved_items_after_append_only_logs_v1", "20261114_preserved_items_after_team_run_execution_tree_v1", "20261114_preserved_items_after_team_run_execution_tree_v2", "20261114_preserved_items_after_org_flat_team_families_v1", "20261114_preserved_items_after_collaborators_to_delegated_runs_v1", "20261114_preserved_items_after_team_run_history_index_v2", "20261114_preserved_items_after_remove_skill_improvement_data",
       // autobyteus-491's (released in v1.5.14-beta.1), then autobyteus-500 FU-020's attachment-link migration and its
       // follow-up, appended after it (SR-017 D-15).
@@ -152,7 +152,7 @@ describe("20261015_collaborators_to_delegated_runs_v1", () => {
       "20261201_peers_to_node_keys", "20261204_application_short_folders",
       // autobyteus-737: the Tailscale extension's id (its extensions/ folder and state.json only), then the peers' provider (peers.json only).
       "20261206_extension_private_network_tailscale_id", "20261206_peer_private_network_provider",
-      "20261207_sandboxes_to_computers", "20261211_remove_docker_desktop_computers"]);
+      "20261207_sandboxes_to_computers", "20261211_remove_docker_desktop_computers", "20261216_remove_old_model_routing_logs"]);
     expect(ours.id).toBe(COLLABORATORS_TO_DELEGATED_RUNS_V1_MIGRATION_ID);
     expect(ours).toMatchObject({ id: "20261015_collaborators_to_delegated_runs_v1", requiredOnStartup: true, executionPolicy: "STARTUP_ONLY" });
   });

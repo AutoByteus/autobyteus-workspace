@@ -1,0 +1,26 @@
+API-07f | ae4b9174af | macOS Node v22.23.1 Mon Dec 21 00:54:47 CET 2026 | clean HOME PATH TMPDIR DOTENV_CONFIG_PATH=/dev/null node /private/tmp/kv779-HFAiPL/matrix.mjs --skip-server-build --browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --output-dir=/private/tmp/kv779-HFAiPL/07f
+(node:62767) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+provider GET /v1/models accepted true
+open Configuration Probe
+write api saved
+write backup saved
+open weather-service
+write mcp saved
+open Login token
+open GitHub
+rejected unsaved input only, masked
+write bad refused
+write gh-new saved
+provider GET /v1/models accepted false
+rejected unsaved input only, masked
+write bad refused
+fixture prior stored rows 9
+provider GET /v1/models accepted true
+write custom-new saved
+response checks 83
+fixture after stored rows 9
+unreadable reason displayed
+Pass: /private/tmp/kv779-HFAiPL/07f/result.json
+exit=0
+cleanup {'frontend': 'terminated:62789', 'backend': 'terminated:64742', 'tempRoot': 'removed'}

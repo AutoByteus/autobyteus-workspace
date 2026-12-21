@@ -69,6 +69,7 @@ const createNativeToProjectionHarness = (memoryDir?: string) => {
       workspaceSkills: createTestRunWorkspaceSkills({ runId }),
       threadId: 'thread-1',
       codexThreadConfig: {
+        provider: null,
         model: 'gpt-5.6-sol',
         workingDirectory: '/tmp/codex-turn-lifecycle',
         reasoningEffort: 'medium',

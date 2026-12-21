@@ -1,0 +1,22 @@
+IMP-02 | pnpm -C autobyteus-server-ts typecheck (unresolved E2E test references)
+2026-12-20 | macOS, Node v22.23.1, isolated HOME | step 1 (deafd36340; working tree during implementation)
+Full temporary output: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T//ab779/servercheck2.txt
+
+tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts(194,52): error TS2345: Argument of type 'SecretVaultRepository' is not assignable to parameter of type 'VaultEntries'.
+tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts(266,18): error TS2339: Property 'close' does not exist on type 'SecretManagementService'.
+tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts(14,3): error TS2305: Module '"../../../src/llm-management/llm-providers/services/llm-provider-service.js"' has no exported member 'QWEN_CONFIGURATION_REPAIR_REQUIRED'.
+tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts(15,3): error TS2305: Module '"../../../src/llm-management/llm-providers/services/llm-provider-service.js"' has no exported member 'QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED'.
+tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts(16,3): error TS2305: Module '"../../../src/llm-management/llm-providers/services/llm-provider-service.js"' has no exported member 'QwenConfigurationError'.
+tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts(529,64): error TS2345: Argument of type '"saveQwenConfiguration"' is not assignable to parameter of type 'keyof LlmProviderService'.
+tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts(165,18): error TS2339: Property 'service' does not exist on type 'Readonly<{ location: Readonly<{ directory: string; databasePath: string; rootKeyPath: string; }>; owners: Readonly<{ entries: VaultEntries; ownKeyrings: OwnKeyrings; keyrings: NodeKeyrings; service: SecretManagementService; }>; close(): void; }>'.
+tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts(297,60): error TS2339: Property 'service' does not exist on type 'Readonly<{ location: Readonly<{ directory: string; databasePath: string; rootKeyPath: string; }>; owners: Readonly<{ entries: VaultEntries; ownKeyrings: OwnKeyrings; keyrings: NodeKeyrings; service: SecretManagementService; }>; close(): void; }>'.
+tests/e2e/server-settings/server-settings-graphql.e2e.test.ts(23,10): error TS2724: '"../../../src/runtime-management/claude/client/claude-sdk-spawn-environment.js"' has no exported member named 'buildClaudeSdkSpawnEnvironment'. Did you mean 'buildClaudeSignInSpawnEnvironment'?
+../test-support/live-e2e/live-e2e-harness.ts(1191,32): error TS2554: Expected 0 arguments, but got 1.
+../test-support/live-e2e/live-e2e-harness.ts(1192,7): error TS2322: Type '"agentRuntime"' is not assignable to type '"llm" | "llmMetadata" | "search" | "media" | "providerRelay" | "mcpServer" | "applicationConfiguration" | "integration"'.
+[typecheck] new test file with errors: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts (2)
+[typecheck] new test file with errors: tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts (4)
+[typecheck] new test file with errors: tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts (2)
+[typecheck] new test file with errors: tests/e2e/server-settings/server-settings-graphql.e2e.test.ts (1)
+[typecheck] more errors than the baseline: ../test-support/live-e2e/live-e2e-harness.ts (14, baseline 12)
+[typecheck] production errors: 0; test-file errors: 859 in 279 files (baseline 848 in 275 files)
+[typecheck] FAIL: fix the new type errors in the test files above

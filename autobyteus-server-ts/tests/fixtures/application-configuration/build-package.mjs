@@ -51,7 +51,7 @@ export default {
         launchRequestId: input.launchRequestId,
         executionResourceRef: team.executionResourceRef,
         launch: effectiveTeamLaunch(team),
-        initialInput: { text: input.text },
+        initialInput: input.deferInput ? null : { text: input.text },
       });
       return { bindingId: binding.bindingId, teamRunId: binding.runtime.teamRunId };
     },
@@ -70,7 +70,7 @@ export default {
           runtimeKind: leaf.runtimeKind,
           ...(leaf.llmConfig === null ? {} : { llmConfig: structuredClone(leaf.llmConfig) }),
         },
-        initialInput: { text: input.text },
+        initialInput: input.deferInput ? null : { text: input.text },
       });
       return { bindingId: binding.bindingId, agentRunId: binding.runtime.agentRunId };
     },

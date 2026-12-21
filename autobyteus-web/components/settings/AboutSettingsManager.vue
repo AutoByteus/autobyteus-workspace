@@ -1,173 +1,166 @@
 <template>
-  <div class="h-full overflow-auto bg-white p-6">
-    <div class="mx-auto w-full max-w-3xl space-y-4">
-      <section
-        class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
-        data-testid="settings-updates-panel"
-      >
-        <header class="mb-4">
-          <h2 class="text-lg font-semibold text-gray-900">{{ $t('settings.components.settings.AboutSettingsManager.autobyteus_updates') }}</h2>
-          <p class="mt-1 text-sm text-gray-600">{{ $t('settings.components.settings.AboutSettingsManager.version_details_and_desktop_app_update') }}</p>
-        </header>
+  <section data-testid="settings-updates-panel">
+    <header class="mb-6">
+      <h2 :class="pageTitle">{{ $t('settings.components.settings.AboutSettingsManager.autobyteus_updates') }}</h2>
+      <p :class="pageText">{{ $t('settings.components.settings.AboutSettingsManager.version_details_and_desktop_app_update') }}</p>
+    </header>
 
-        <dl class="grid gap-3 text-sm sm:grid-cols-3">
-          <div>
-            <dt class="text-gray-500">{{ $t('settings.components.settings.AboutSettingsManager.current_version') }}</dt>
-            <dd class="flex flex-wrap items-center gap-2 font-medium text-gray-900">
-              <span data-testid="settings-updates-version">{{ currentVersionLabel }}</span>
-              <span
-                v-if="appUpdateStore.currentVersionIsPrerelease"
-                class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800"
-                data-testid="settings-updates-beta-badge"
-              >{{ $t('settings.components.settings.AboutSettingsManager.betaBadge') }}</span>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-gray-500">{{ $t('settings.components.settings.AboutSettingsManager.update_status') }}</dt>
-            <dd class="font-medium text-gray-900" data-testid="settings-updates-status">{{ statusLabel }}</dd>
-          </div>
-          <div>
-            <dt class="text-gray-500">{{ $t('settings.components.settings.AboutSettingsManager.last_checked') }}</dt>
-            <dd class="font-medium text-gray-900" data-testid="settings-updates-last-checked">{{ lastCheckedLabel }}</dd>
-            <dd v-if="appUpdateStore.autoCheck" class="mt-0.5 text-xs font-normal text-gray-500" data-testid="settings-updates-auto-state">{{ autoCheckStateLabel }}</dd>
-          </div>
-        </dl>
+    <dl class="grid gap-3 text-sm sm:grid-cols-3">
+      <div>
+        <dt class="text-gray-500">{{ $t('settings.components.settings.AboutSettingsManager.current_version') }}</dt>
+        <dd class="flex flex-wrap items-center gap-2 font-medium text-gray-900">
+          <span data-testid="settings-updates-version">{{ currentVersionLabel }}</span>
+          <span
+            v-if="appUpdateStore.currentVersionIsPrerelease"
+            class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800"
+            data-testid="settings-updates-beta-badge"
+          >{{ $t('settings.components.settings.AboutSettingsManager.betaBadge') }}</span>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-gray-500">{{ $t('settings.components.settings.AboutSettingsManager.update_status') }}</dt>
+        <dd class="font-medium text-gray-900" data-testid="settings-updates-status">{{ statusLabel }}</dd>
+      </div>
+      <div>
+        <dt class="text-gray-500">{{ $t('settings.components.settings.AboutSettingsManager.last_checked') }}</dt>
+        <dd class="font-medium text-gray-900" data-testid="settings-updates-last-checked">{{ lastCheckedLabel }}</dd>
+        <dd v-if="appUpdateStore.autoCheck" class="mt-0.5 text-xs font-normal text-gray-500" data-testid="settings-updates-auto-state">{{ autoCheckStateLabel }}</dd>
+      </div>
+    </dl>
 
-        <p class="mt-4 rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-700" data-testid="settings-updates-message">
-          {{ statusMessage }}
-        </p>
+    <p class="mt-4 text-sm text-gray-700" data-testid="settings-updates-message">
+      {{ statusMessage }}
+    </p>
 
-        <p
-          v-if="autoCheckFailedNote"
-          class="mt-2 text-sm text-gray-600"
-          data-testid="settings-updates-auto-failed-note"
-        >{{ $t('settings.components.settings.AboutSettingsManager.autoCheck.failedNote') }}</p>
+    <p
+      v-if="autoCheckFailedNote"
+      class="mt-2 text-sm text-gray-600"
+      data-testid="settings-updates-auto-failed-note"
+    >{{ $t('settings.components.settings.AboutSettingsManager.autoCheck.failedNote') }}</p>
 
-        <!-- The app's own automatic check (REQ-012/013/016): its switch, its interval, and what it contacts. -->
-        <div
-          v-if="appUpdateStore.autoCheck"
-          class="mt-4 border-t border-gray-100 pt-4"
-          data-testid="settings-updates-auto-check"
+    <!-- The app's own automatic check (REQ-012/013/016): its switch, its interval, and what it contacts. -->
+    <div
+      v-if="appUpdateStore.autoCheck"
+      class="mt-4 border-t border-gray-100 pt-4"
+      data-testid="settings-updates-auto-check"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <p id="settings-updates-auto-check-label" class="text-sm font-medium text-gray-900">
+            {{ $t('settings.components.settings.AboutSettingsManager.autoCheck.label') }}
+          </p>
+          <p id="settings-updates-auto-check-description" class="mt-1 text-sm text-gray-600" data-testid="settings-updates-auto-check-description">
+            {{ $t('settings.components.settings.AboutSettingsManager.autoCheck.description') }}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          data-testid="settings-updates-auto-check-toggle"
+          class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
+          :class="autoCheckEnabled ? 'bg-blue-600' : 'bg-slate-300'"
+          :aria-checked="autoCheckEnabled"
+          aria-labelledby="settings-updates-auto-check-label"
+          aria-describedby="settings-updates-auto-check-description"
+          @click="toggleAutoCheck"
         >
-          <div class="flex items-start justify-between gap-4">
-            <div class="min-w-0">
-              <p id="settings-updates-auto-check-label" class="text-sm font-medium text-gray-900">
-                {{ $t('settings.components.settings.AboutSettingsManager.autoCheck.label') }}
-              </p>
-              <p id="settings-updates-auto-check-description" class="mt-1 text-sm text-gray-600" data-testid="settings-updates-auto-check-description">
-                {{ $t('settings.components.settings.AboutSettingsManager.autoCheck.description') }}
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              data-testid="settings-updates-auto-check-toggle"
-              class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
-              :class="autoCheckEnabled ? 'bg-emerald-500' : 'bg-slate-300'"
-              :aria-checked="autoCheckEnabled"
-              aria-labelledby="settings-updates-auto-check-label"
-              aria-describedby="settings-updates-auto-check-description"
-              @click="toggleAutoCheck"
-            >
-              <span
-                aria-hidden="true"
-                class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform"
-                :class="autoCheckEnabled ? 'translate-x-5' : 'translate-x-0.5'"
-              />
-            </button>
-          </div>
-          <div class="mt-3 rounded-lg bg-slate-50 px-4 py-3">
-            <UpdateIntervalField
-              test-key="app"
-              :label="$t('settings.components.settings.AboutSettingsManager.autoCheck.interval')"
-              :minutes="appUpdateStore.autoCheck.intervalMinutes"
-              :save="saveAutoCheckInterval"
-              :muted="!autoCheckEnabled"
-            />
-            <p v-if="!autoCheckEnabled" class="mt-1.5 text-xs leading-5 text-amber-800" data-testid="settings-updates-auto-check-no-effect">{{ $t('settings.components.settings.AboutSettingsManager.autoCheck.noEffect') }}</p>
-          </div>
-        </div>
-
-        <div
-          v-if="!updatesDisabled"
-          class="mt-4 flex items-start justify-between gap-4 border-t border-gray-100 pt-4"
-        >
-          <div class="min-w-0">
-            <p id="settings-updates-beta-channel-label" class="text-sm font-medium text-gray-900">
-              {{ $t('settings.components.settings.AboutSettingsManager.betaChannel.label') }}
-            </p>
-            <p class="mt-1 text-sm text-gray-600">
-              {{ $t('settings.components.settings.AboutSettingsManager.betaChannel.description') }}
-            </p>
-            <p
-              v-if="appUpdateStore.updateStaged"
-              class="mt-1 text-sm text-amber-700"
-              data-testid="settings-updates-beta-channel-downloaded-hint"
-            >
-              {{ $t('settings.components.settings.AboutSettingsManager.betaChannel.downloadedHint') }}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            role="switch"
-            data-testid="settings-updates-beta-channel-toggle"
-            class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
-            :class="isBetaChannel ? 'bg-emerald-500' : 'bg-slate-300'"
-            :aria-checked="isBetaChannel"
-            aria-labelledby="settings-updates-beta-channel-label"
-            :disabled="isChannelToggleDisabled"
-            @click="toggleBetaChannel"
-          >
-            <span
-              aria-hidden="true"
-              class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform"
-              :class="isBetaChannel ? 'translate-x-5' : 'translate-x-0.5'"
-            />
-          </button>
-        </div>
-
-        <!-- "Update automatically" (autobyteus-356): download, install and restart without a click; off by default. -->
-        <AutoUpdateSwitch v-if="!updatesDisabled" kind="app" variant="settings" />
-
-        <div v-if="!updatesDisabled" class="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="rounded-md bg-sky-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
-            data-testid="settings-updates-check-updates"
-            :disabled="!appUpdateStore.isElectron || isCheckDisabled"
-            @click="checkForUpdates"
-          >{{ $t('settings.components.settings.AboutSettingsManager.check_for_updates') }}</button>
-
-          <button
-            v-if="appUpdateStore.status === 'available'"
-            type="button"
-            class="rounded-md bg-emerald-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
-            data-testid="settings-updates-download-update"
-            @click="downloadUpdate"
-          >{{ $t('settings.components.settings.AboutSettingsManager.download_update') }}</button>
-
-          <button
-            v-if="appUpdateStore.status === 'downloaded'"
-            type="button"
-            class="rounded-md bg-emerald-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
-            data-testid="settings-updates-install-update"
-            @click="installUpdateAndRestart"
-          >{{ $t('settings.components.settings.AboutSettingsManager.install_and_amp_restart') }}</button>
-
-          <button
-            v-if="appUpdateStore.status === 'installing'"
-            type="button"
-            class="cursor-not-allowed rounded-md bg-emerald-500 px-3 py-2 text-sm font-medium text-white opacity-80"
-            data-testid="settings-updates-installing"
-            disabled
-          >
-            {{ $t('settings.components.settings.AboutSettingsManager.restarting') }}
-          </button>
-        </div>
-      </section>
+          <span
+            aria-hidden="true"
+            class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform"
+            :class="autoCheckEnabled ? 'translate-x-5' : 'translate-x-0.5'"
+          />
+        </button>
+      </div>
+      <div class="mt-3">
+        <UpdateIntervalField
+          test-key="app"
+          :label="$t('settings.components.settings.AboutSettingsManager.autoCheck.interval')"
+          :minutes="appUpdateStore.autoCheck.intervalMinutes"
+          :save="saveAutoCheckInterval"
+          :muted="!autoCheckEnabled"
+        />
+        <p v-if="!autoCheckEnabled" class="mt-1.5 text-xs leading-5 text-amber-800" data-testid="settings-updates-auto-check-no-effect">{{ $t('settings.components.settings.AboutSettingsManager.autoCheck.noEffect') }}</p>
+      </div>
     </div>
-  </div>
+
+    <div
+      v-if="!updatesDisabled"
+      class="mt-4 flex items-start justify-between gap-4 border-t border-gray-100 pt-4"
+    >
+      <div class="min-w-0">
+        <p id="settings-updates-beta-channel-label" class="text-sm font-medium text-gray-900">
+          {{ $t('settings.components.settings.AboutSettingsManager.betaChannel.label') }}
+        </p>
+        <p class="mt-1 text-sm text-gray-600">
+          {{ $t('settings.components.settings.AboutSettingsManager.betaChannel.description') }}
+        </p>
+        <p
+          v-if="appUpdateStore.updateStaged"
+          class="mt-1 text-sm text-amber-700"
+          data-testid="settings-updates-beta-channel-downloaded-hint"
+        >
+          {{ $t('settings.components.settings.AboutSettingsManager.betaChannel.downloadedHint') }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        role="switch"
+        data-testid="settings-updates-beta-channel-toggle"
+        class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
+        :class="isBetaChannel ? 'bg-blue-600' : 'bg-slate-300'"
+        :aria-checked="isBetaChannel"
+        aria-labelledby="settings-updates-beta-channel-label"
+        :disabled="isChannelToggleDisabled"
+        @click="toggleBetaChannel"
+      >
+        <span
+          aria-hidden="true"
+          class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform"
+          :class="isBetaChannel ? 'translate-x-5' : 'translate-x-0.5'"
+        />
+      </button>
+    </div>
+
+    <!-- "Update automatically" (autobyteus-356): download, install and restart without a click; off by default. -->
+    <AutoUpdateSwitch v-if="!updatesDisabled" kind="app" variant="settings" />
+
+    <div v-if="!updatesDisabled" class="mt-4 flex flex-wrap gap-2">
+      <button
+        type="button"
+        :class="['available', 'downloaded', 'installing'].includes(appUpdateStore.status) ? secondaryButton : primaryButton"
+        data-testid="settings-updates-check-updates"
+        :disabled="!appUpdateStore.isElectron || isCheckDisabled"
+        @click="checkForUpdates"
+      >{{ $t('settings.components.settings.AboutSettingsManager.check_for_updates') }}</button>
+
+      <button
+        v-if="appUpdateStore.status === 'available'"
+        type="button"
+        :class="primaryButton"
+        data-testid="settings-updates-download-update"
+        @click="downloadUpdate"
+      >{{ $t('settings.components.settings.AboutSettingsManager.download_update') }}</button>
+
+      <button
+        v-if="appUpdateStore.status === 'downloaded'"
+        type="button"
+        :class="primaryButton"
+        data-testid="settings-updates-install-update"
+        @click="installUpdateAndRestart"
+      >{{ $t('settings.components.settings.AboutSettingsManager.install_and_amp_restart') }}</button>
+
+      <button
+        v-if="appUpdateStore.status === 'installing'"
+        type="button"
+        :class="primaryButton"
+        data-testid="settings-updates-installing"
+        disabled
+      >
+        {{ $t('settings.components.settings.AboutSettingsManager.restarting') }}
+      </button>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -180,6 +173,7 @@ import { managedReadyMessageKey } from '~/utils/managedUpdateReadiness';
 import { describeInterval } from '~/utils/updateInterval';
 import UpdateIntervalField from '~/components/settings/UpdateIntervalField.vue';
 import AutoUpdateSwitch from '~/components/notifications/AutoUpdateSwitch.vue';
+import { pageText, pageTitle, primaryButton, secondaryButton } from '~/components/settings/styles/settingsStyles';
 
 const appUpdateStore = useAppUpdateStore();
 const { t, resolvedLocale } = useLocalization();

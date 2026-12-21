@@ -1,5 +1,2 @@
-/**
- * The test-vault selector: a vault directory, the way `DATABASE_URL` names a
- * database. Never a key. Kept apart from `vault/` so naming it loads no vault code.
- */
+/** The HTTPS address of the sharing node used by live tests. The access key is not a setting. */
 export const TEST_VAULT_SETTING_NAME = "AUTOBYTEUS_TEST_VAULT";

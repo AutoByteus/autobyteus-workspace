@@ -8,8 +8,8 @@ const mockServerSettingsService = vi.hoisted(() => ({
 }));
 
 const mockSearchProvisioningService = vi.hoisted(() => ({
-  getConfigurationStatus: vi.fn(),
-  saveConfiguration: vi.fn(),
+  activeService: vi.fn(),
+  use: vi.fn(),
 }));
 
 vi.mock("../../../../../../src/services/server-settings-service.js", () => ({
@@ -25,7 +25,6 @@ import { ServerSettingsResolver } from "../../../../../../src/api/graphql/types/
 describe("ServerSettingsResolver", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockSearchProvisioningService.saveConfiguration.mockResolvedValue(undefined);
   });
 
   it("maps available server settings from service", () => {
@@ -57,41 +56,18 @@ describe("ServerSettingsResolver", () => {
     expect(mockServerSettingsService.deleteSetting).toHaveBeenCalledWith("CUSTOM_SETTING");
   });
 
-  it("returns the rich, value-free search configuration status", async () => {
-    const status = {
-      provider: "serpapi",
-      backendHealth: "READY",
-      lifecycle: "WRITABLE",
-      instructionCode: null,
-      serperStorageState: "MISSING",
-      serpapiStorageState: "CONFIGURED",
-      vertexAiSearchStorageState: "MISSING",
-      vertexAiSearchServingConfig: null,
-    };
-    mockSearchProvisioningService.getConfigurationStatus.mockResolvedValue(status);
-    await expect(new ServerSettingsResolver().getSearchConfig()).resolves.toEqual(status);
+  it("reads only the active service; key metadata belongs to the Key Vault", () => {
+    mockSearchProvisioningService.activeService.mockReturnValueOnce(null).mockReturnValueOnce("serper");
+    const resolver = new ServerSettingsResolver();
+    expect(resolver.activeSearchProvider()).toBeNull();
+    expect(resolver.activeSearchProvider()).toBe("serper");
   });
 
-  it("rejects removed or unsupported search providers without provisioning", async () => {
-    await expect(new ServerSettingsResolver().setSearchConfig("google_cse"))
-      .resolves.toBe("Error updating search configuration: SEARCH_PROVIDER_UNSUPPORTED");
-    expect(mockSearchProvisioningService.saveConfiguration).not.toHaveBeenCalled();
-  });
-
-  it("forwards only the selected provider credential and serving configuration", async () => {
-    await expect(new ServerSettingsResolver().setSearchConfig(
-      " vertex_ai_search ", null, null, "synthetic-test-key", " serving/config ",
-    )).resolves.toBe("Search configuration updated successfully.");
-    expect(mockSearchProvisioningService.saveConfiguration).toHaveBeenCalledWith({
-      provider: "vertex_ai_search",
-      apiKey: "synthetic-test-key",
-      vertexServingConfig: "serving/config",
-    });
-  });
-
-  it("returns a value-free stable rejection when provisioning fails", async () => {
-    mockSearchProvisioningService.saveConfiguration.mockRejectedValue(new Error("sensitive provider detail"));
-    await expect(new ServerSettingsResolver().setSearchConfig("serper", "synthetic-test-key"))
-      .resolves.toBe("Error updating search configuration: SEARCH_CONFIGURATION_REJECTED");
+  it("changes the search service without credentials and propagates a refusal", async () => {
+    const resolver = new ServerSettingsResolver();
+    mockSearchProvisioningService.use.mockResolvedValueOnce("serpapi").mockRejectedValueOnce(new Error("SEARCH_API_KEY_REQUIRED"));
+    await expect(resolver.useSearchProvider("serpapi")).resolves.toBe("serpapi");
+    expect(mockSearchProvisioningService.use).toHaveBeenCalledWith("serpapi");
+    await expect(resolver.useSearchProvider("serper")).rejects.toThrow("SEARCH_API_KEY_REQUIRED");
   });
 });

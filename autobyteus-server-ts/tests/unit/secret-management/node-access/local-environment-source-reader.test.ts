@@ -30,16 +30,9 @@ describe('LocalEnvironmentSourceReader', () => {
   it.each([
     ['AUTOBYTEUS_TEST_GITHUB_TOKEN', 'test.github.token'],
     ['AUTOBYTEUS_TEST_TAVILY_API_KEY', 'test.tavily.api-key'],
-  ])('accepts %s only for test-vault setup, never an application import', async (alias, id) => {
+  ])('refuses test-only %s in an application import', async (alias) => {
     const sourcePath = path.join(directory, 'test-source');
     await privateFile(sourcePath, `${alias}=synthetic-test\nOPENAI_API_KEY=synthetic-openai\n`);
-
-    const testVault = await new LocalEnvironmentSourceReader(undefined, undefined, 'testVault').read(sourcePath);
-    try {
-      expect(testVault.credentials.map((credential) => credential.secretId)).toEqual([id, 'provider.openai.api-key']);
-    } finally {
-      testVault.release();
-    }
 
     await expect(new LocalEnvironmentSourceReader().read(sourcePath)).rejects.toMatchObject({
       code: 'IMPORT_MAPPING_INVALID',

@@ -1,0 +1,7 @@
+API-07i | ae4b9174af + E2E changes | macOS Node v22.23.1 Mon Dec 21 00:58:50 CET 2026 | env -i temporary HOME, PATH, TMPDIR DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web test:nuxt components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts --run --maxWorkers=1
+Full log (local): /private/tmp/kv779-HFAiPL/07i.log
+ ✓ components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts (13 tests) 90ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Duration  7.01s (transform 4.21s, setup 6.37s, collect 122ms, tests 90ms, environment 139ms, prepare 116ms)
+exit=0

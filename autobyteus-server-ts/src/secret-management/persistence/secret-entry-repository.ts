@@ -52,17 +52,6 @@ export class SecretEntryRepository extends BaseRepository.forModel(
     });
   }
 
-  async createEntry(record: EncryptedSecretEntryRecord): Promise<void> {
-    await this.create({ data: toWriteData(record) });
-  }
-
-  async updateEntry(record: EncryptedSecretEntryRecord): Promise<void> {
-    await this.update({
-      where: { secretId: String(record.secretId) },
-      data: toWriteData(record),
-    });
-  }
-
   async removeEntry(id: SecretId): Promise<void> {
     await this.deleteMany({ where: { secretId: String(id) } });
   }

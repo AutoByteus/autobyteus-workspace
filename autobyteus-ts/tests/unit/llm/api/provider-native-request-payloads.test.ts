@@ -1,3 +1,4 @@
+import { stubProviderClient } from '../../../helpers/stub-provider-client.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -341,7 +342,7 @@ describe('provider-native API request payloads', () => {
   it('captures Gemini generateContent payload with native calls, ordered function responses, preserved thinking metadata, and no synthetic aggregate user text', async () => {
     let captured: any;
     const llm = new GeminiLLM(undefined, commonConfig());
-    (llm as any).clientPromise = Promise.resolve({
+    (llm as any).providerClient = stubProviderClient({
       client: { models: {
         generateContent: async (params: any) => {
           captured = params;
@@ -401,7 +402,7 @@ describe('provider-native API request payloads', () => {
 
     let captured: any;
     const llm = new GeminiLLM(undefined, commonConfig());
-    (llm as any).clientPromise = Promise.resolve({
+    (llm as any).providerClient = stubProviderClient({
       client: { models: {
         generateContent: async (params: any) => {
           captured = params;
@@ -480,7 +481,7 @@ describe('provider-native API request payloads', () => {
   it('captures Anthropic messages payload with strict assistant tool_use followed by result-block-first user tool_result blocks and no synthetic aggregate user text', async () => {
     let captured: any;
     const llm = new AnthropicLLM(model(LLMProvider.ANTHROPIC, 'claude-opus-5'), commonConfig());
-    (llm as any).clientPromise = Promise.resolve( {
+    (llm as any).providerClient = stubProviderClient( {
       messages: {
         create: async (params: any) => {
           captured = params;
@@ -517,7 +518,7 @@ describe('provider-native API request payloads', () => {
   it('captures Mistral chat payload with native tool_calls, ordered role=tool results, and no synthetic aggregate user text', async () => {
     let captured: any;
     const llm = new MistralLLM(model(LLMProvider.MISTRAL, 'mistral-large-2512'), commonConfig());
-    (llm as any).clientPromise = Promise.resolve( {
+    (llm as any).providerClient = stubProviderClient( {
       chat: {
         complete: async (params: any) => {
           captured = params;
@@ -564,7 +565,7 @@ describe('provider-native API request payloads', () => {
       openAIConfig,
       'test-openai-key'
     );
-    (llm as any).clientPromise = Promise.resolve( {
+    (llm as any).providerClient = stubProviderClient( {
       responses: {
         create: async (params: any) => {
           captured = params;
@@ -628,7 +629,7 @@ describe('provider-native API request payloads', () => {
         'https://api.openai.com/v1',
         commonConfig(),
       );
-      (llm as any).clientPromise = Promise.resolve({
+      (llm as any).providerClient = stubProviderClient({
         responses: {
           create: async (params: any) => {
             captured = params;
@@ -694,7 +695,7 @@ describe('provider-native API request payloads', () => {
       openAIConfig,
       'test-openai-key'
     );
-    (llm as any).clientPromise = Promise.resolve( {
+    (llm as any).providerClient = stubProviderClient( {
       responses: {
         create: async (params: any) => {
           captured = params;
@@ -727,7 +728,7 @@ describe('provider-native API request payloads', () => {
       openAIConfig,
       'test-openai-key'
     );
-    (llm as any).clientPromise = Promise.resolve({
+    (llm as any).providerClient = stubProviderClient({
       responses: {
         create: async (params: any) => {
           captured = params;
@@ -756,7 +757,7 @@ describe('provider-native API request payloads', () => {
     const llm = new OpenAIResponsesLLM(
       model(LLMProvider.OPENAI, modelId), 'OPENAI_API_KEY', 'https://api.openai.com/v1', config,
     );
-    (llm as any).clientPromise = Promise.resolve({ responses: { create: async (params: any) => {
+    (llm as any).providerClient = stubProviderClient({ responses: { create: async (params: any) => {
       captures.push(params);
       const response = { output: [{ type: 'message', content: [{ type: 'output_text', text: 'ok' }] }],
         usage: { input_tokens: 2, output_tokens: 3, total_tokens: 5 } };
@@ -787,7 +788,7 @@ describe('provider-native API request payloads', () => {
       openAIConfig,
       'test-openai-key'
     );
-    (llm as any).clientPromise = Promise.resolve( {
+    (llm as any).providerClient = stubProviderClient( {
       responses: {
         create: async (params: any) => {
           captured = params;

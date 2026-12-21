@@ -1,0 +1,14 @@
+API-03g-r4 | 17e68a5119 + E2E changes | macOS Node v22.23.1 Mon Dec 21 01:26:53 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/tool-management/api779-mcp-probe.e2e.test.ts -t AC-019
+Full log (local): /private/tmp/kv779-HFAiPL/03g-r4.log
+ ✓ tests/e2e/tool-management/api779-mcp-probe.e2e.test.ts (4 tests | 3 skipped) 7922ms
+     ✓ AC-019: the next MCP client uses the one secret changed in Others and keeps the second  5313ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Duration  8.64s (transform 135ms, setup 125ms, import 119ms, tests 7.92s, environment 0ms)
+exit=0
+API-03g new reference true sibling unchanged true
+API-03g immediate client 2 primary new sibling unchanged true
+API-03g 2s client 3 primary new sibling unchanged true
+API-03g after rediscovery client 4 primary new sibling unchanged true
+API-03g after restart client 6 primary new sibling unchanged true
+API-03h CONFIGURE no markers; existing gateway client, new primary, unchanged second, one STDIO start on next use

@@ -1,4 +1,5 @@
 import { GoogleGenAI, type ThinkingConfig } from '@google/genai';
+import { ProviderClient } from './provider-client.js';
 import { BaseLLM, type LLMInvocationOptions } from '../base.js';
 import { LLMModel } from '../models.js';
 import { LLMConfig } from '../utils/llm-config.js';
@@ -14,7 +15,7 @@ import { Message, leadingSystemMessages } from '../utils/messages.js';
 import { createGeminiTokenUsageObservation } from './gemini-token-usage-normalizer.js';
 import type { LlmTokenUsageObservation } from '../utils/llm-token-usage-observation.js';
 import {
-  initializeGeminiClientWithRuntime,
+  createGeminiClient, resolveGeminiKey,
   type GeminiRuntimeInfo,
 } from '../../utils/gemini-helper.js';
 import { resolveModelForRuntime } from '../../utils/gemini-model-mapping.js';
@@ -114,10 +115,7 @@ const systemInstructionOf = (messages: Message[]): string | null => {
 };
 
 export class GeminiLLM extends BaseLLM {
-  private clientPromise: Promise<{ client: GoogleGenAI; runtimeInfo: GeminiRuntimeInfo }> | null = null;
-  private readonly apiKeyResolver: ProviderApiKeyResolver;
-  private readonly runtimeResolver: GeminiRuntimeResolver;
-  private readonly endpoint: LLMEndpoint | undefined;
+  protected override readonly providerClient: ProviderClient<{ client: GoogleGenAI; runtimeInfo: GeminiRuntimeInfo }>;
   private _renderer: BasePromptRenderer;
 
   constructor(
@@ -128,24 +126,18 @@ export class GeminiLLM extends BaseLLM {
     endpoint?: LLMEndpoint,
   ) {
     super(model, config);
-    this.endpoint = endpoint;
-    this.apiKeyResolver = resolveProviderApiKeyResolver(apiKeyResolver);
     if (!runtimeResolver) throw new Error('GEMINI_RUNTIME_RESOLVER_REQUIRED');
-    this.runtimeResolver = runtimeResolver;
-    this._renderer = new GeminiPromptRenderer();
-  }
-
-  private getClient(): Promise<{ client: GoogleGenAI; runtimeInfo: GeminiRuntimeInfo }> {
-    this.clientPromise ??= this.initializeClient();
-    return this.clientPromise;
-  }
-
-  private async initializeClient(singleAttempt = false): Promise<{ client: GoogleGenAI; runtimeInfo: GeminiRuntimeInfo }> {
-    const selection = await this.runtimeResolver();
-    return initializeGeminiClientWithRuntime(selection, this.apiKeyResolver, {
-      singleAttempt,
-      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined,
+    const resolver = resolveProviderApiKeyResolver(apiKeyResolver);
+    const baseUrl = endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', endpoint) : undefined;
+    this.providerClient = new ProviderClient(resolver, async (singleAttempt) => {
+      const selection = await runtimeResolver();
+      const key = await resolveGeminiKey(selection, resolver, { baseUrl });
+      return {
+        key, settings: [JSON.stringify(selection), singleAttempt],
+        create: () => createGeminiClient(selection, key, { singleAttempt, baseUrl }),
+      };
     });
+    this._renderer = new GeminiPromptRenderer();
   }
 
   private buildGenerationConfig(messages: Message[], options: LLMInvocationOptions, tools?: Array<Record<string, unknown>>): Record<string, unknown> {
@@ -266,8 +258,7 @@ export class GeminiLLM extends BaseLLM {
 
   protected async _sendMessagesToLLM(messages: Message[], kwargs: Record<string, unknown>, options: LLMInvocationOptions = {}): Promise<CompleteResponse> {
     const history = await this._renderer.render(messages);
-    const { client, runtimeInfo } = await (options.retryMode === 'single_attempt'
-      ? this.initializeClient(true) : this.getClient());
+    const { client, runtimeInfo } = await this.providerClient.get(options.retryMode === 'single_attempt');
     const runtimeAdjustedModel = resolveModelForRuntime(
       this.model.value,
       'llm',
@@ -313,8 +304,7 @@ export class GeminiLLM extends BaseLLM {
 
   protected async *_streamMessagesToLLM(messages: Message[], kwargs: Record<string, unknown>, options: LLMInvocationOptions = {}): AsyncGenerator<ChunkResponse, void, unknown> {
     const history = await this._renderer.render(messages);
-    const { client, runtimeInfo } = await (options.retryMode === 'single_attempt'
-      ? this.initializeClient(true) : this.getClient());
+    const { client, runtimeInfo } = await this.providerClient.get(options.retryMode === 'single_attempt');
     const runtimeAdjustedModel = resolveModelForRuntime(
       this.model.value,
       'llm',

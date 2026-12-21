@@ -547,8 +547,7 @@ asking to update AutoByteus, before any secret is asked for. It validates with t
 in the application's platform state and secrets in the data dir's vault, and never takes a secret as an argument or
 prints one: the secret reaches the engine only over the devkit's private channel to it. A running host sees the change
 on its next read. It opens the database and vault a host of that data dir would open in the same environment
-(`APP_ENV`, which names the data dir's database, and `AUTOBYTEUS_TEST_VAULT`, else the data dir's `.env`); a read-only
-test vault refuses `set-secret`. See the devkit README for every option.
+(`APP_ENV` names the database). The optional test sharing address changes only the provider key source, not where application secrets are saved. See the devkit README for every option.
 
 ## When the user leaves or stops your application
 

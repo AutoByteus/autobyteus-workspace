@@ -89,6 +89,7 @@ export class CollaborationAgentPresentationEventAdapter {
         details: Object.freeze({
           code: rawEvent.code,
           message: rawEvent.message,
+          ...(rawEvent.keyProblem ? { keyProblem: rawEvent.keyProblem } : {}),
           errorScope: "runtime",
           errorEffect: "terminal",
           turnId: null,

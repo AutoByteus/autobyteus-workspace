@@ -1,8 +1,8 @@
 <template>
   <div>
-    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-      <table class="min-w-[1080px] w-full divide-y divide-slate-200 text-sm">
-        <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+    <div class="overflow-x-auto">
+      <table class="min-w-[1080px] w-full text-sm [&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0">
+        <thead :class="tableHead">
           <tr>
             <th class="px-3 py-3">{{ $t('settings.components.settings.TokenUsageStatistics.runtime') }}</th>
             <th class="px-3 py-3">{{ $t('settings.components.settings.TokenUsageStatistics.llm_model') }}</th>
@@ -45,6 +45,7 @@
 import { useLocalization } from '~/composables/useLocalization';
 import type { TokenUsageRuntimeModelStatisticsRow } from '~/types/tokenUsageRunStatistics';
 import { createTokenUsageStatisticsFormatter } from './tokenUsageStatisticsUi';
+import { tableHead } from '~/components/settings/styles/settingsStyles';
 
 defineProps<{
   rows: TokenUsageRuntimeModelStatisticsRow[];

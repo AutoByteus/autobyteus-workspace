@@ -7,11 +7,16 @@ const settingsMessages = {
   'settings.voiceInput.controls.start': '开始语音输入',
   'settings.page.backAriaLabel': '返回工作区',
   'settings.page.backLabel': '返回工作区',
+  'settings.page.title': '设置', // settings-narrow-navigation (design)
+  'settings.page.breadcrumb': '导航路径', // settings-narrow-navigation (design)
+  'settings.page.allSections': '全部设置', // settings-narrow-navigation (design)
+  'settings.page.closeSections': '关闭设置列表', // settings-narrow-navigation (design)
+  'settings.page.backTo': '返回{{name}}', // vault-settings-779 (design)
   'settings.page.resizeNavigationLabel': '调整设置菜单宽度',
   'settings.page.empty.title': '设置',
   'settings.page.empty.description': '选择一个分类以配置设置。',
   'settings.page.sections.profile': '个人资料',
-  'settings.page.sections.apiKeys': 'API 密钥',
+  'settings.page.sections.vault': '密钥库',
   'settings.page.sections.agentRuntimes': '智能体运行时',
   'settings.page.sections.modelRouting': '模型路由',
   'settings.page.sections.tokenUsage': 'Token 统计',
@@ -26,7 +31,6 @@ const settingsMessages = {
   'settings.page.serverSettings.quick': '基础',
   'settings.page.serverSettings.embedding': '嵌入',
   'settings.page.serverSettings.advanced': '高级',
-  'settings.profile.eyebrow': '个人资料',
   'settings.profile.title': '你的头像',
   'settings.profile.description': '在此节点上显示在你的消息旁，桌面端和手机端均可见。',
   'settings.profile.upload': '上传头像',
@@ -36,7 +40,6 @@ const settingsMessages = {
   'settings.profile.saving': '正在保存头像…',
   'settings.profile.invalidType': '请选择 PNG、JPEG 或 WebP 图片。',
   'settings.profile.saveFailed': '头像保存失败，请重试。',
-  'settings.display.eyebrow': '显示',
   'settings.display.title': '应用字体大小',
   'settings.display.description': '增大工作区、文件浏览器、制品区、编辑器和终端等界面中的产品文字大小。',
   'settings.display.fontSize.fieldLabel': '字体大小',
@@ -51,7 +54,6 @@ const settingsMessages = {
   'settings.display.fontSize.options.large.summary': '将整体界面文字增大到 112.5%，并同步增大编辑器和终端文字。',
   'settings.display.fontSize.options.extraLarge.label': '特大',
   'settings.display.fontSize.options.extraLarge.summary': '将整体界面文字增大到 125%，并使用 V1 中最大的编辑器和终端字号。',
-  'settings.language.eyebrow': '语言',
   'settings.language.title': '应用语言',
   'settings.language.description': '选择 AutoByteus 中产品界面文本的显示语言。',
   'settings.language.fieldLabel': '显示语言',
