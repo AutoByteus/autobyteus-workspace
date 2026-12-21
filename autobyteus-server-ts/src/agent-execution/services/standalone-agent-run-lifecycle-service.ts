@@ -124,10 +124,23 @@ export class StandaloneAgentRunLifecycleService {
     });
   }
 
-  endIfQuiet(runId: string) {
+  /** Resolves when no transition of the run is under way: a replaced run is live again, or it has ended. */
+  whenSettled(runId: string): Promise<void> {
+    return this.transitions.run(requiredRunId(runId), async () => undefined);
+  }
+
+  /** Remove's quiet end. An application's bound run is live while it is quiet, so it continues at once on the active account. */
+  endIfQuiet(id: string): Promise<boolean> {
+    const runId = requiredRunId(id);
     return this.transitions.run(runId, async () => {
       const active = this.agentRunManager.getActiveRun(runId);
-      return !active || this.quietEnd(active);
+      if (!active) return true;
+      if (!await this.quietEnd(active)) return false;
+      if (active.executionProfileKind === "application") {
+        await this.resolveInsideTransition(runId, { memberExecutionContext: null }).catch(() =>
+          console.warn(`RUNTIME_ACCOUNT_MOVE_RESTORE_FAILED:${runId}`));
+      }
+      return true;
     });
   }
 
@@ -147,6 +160,12 @@ export class StandaloneAgentRunLifecycleService {
   activateRunAgent(runId: string, input: StandaloneRunAgentActivationInput): Promise<StandaloneAgentRunActivationResult> {
     const normalized = requiredRunId(runId);
     return this.transitions.run(normalized, () => this.resolveInsideTransition(normalized, input));
+  }
+
+  /** A non-root owner's Stop queues behind any move and stops its replacement in the same lane. */
+  terminateAsOwner(runId: string): Promise<StandaloneRunAgentTerminationResult> {
+    const id = requiredRunId(runId);
+    return this.transitions.run(id, () => this.terminateRunAgent(id));
   }
 
   /** Stops the run's live agent and records it terminated in the catalog; an agent that is not running is left as is. */

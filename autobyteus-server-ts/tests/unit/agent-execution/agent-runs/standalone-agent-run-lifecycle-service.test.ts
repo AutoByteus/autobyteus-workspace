@@ -164,11 +164,8 @@ const rootCommandPort = (current: ReturnType<typeof harness>): StandaloneRunComm
   },
 });
 
-const exactCommandCoordinator = (
-  current: ReturnType<typeof harness>,
-  standaloneRuns: StandaloneRunCommandPort = rootCommandPort(current),
-): AgentRunCommandCoordinator => {
-  const agentRunService = new AgentRunService("/unused", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+const runServiceFor = (current: ReturnType<typeof harness>) =>
+  new AgentRunService("/unused", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
     agentRunManager: current.agentRunManager as never,
     metadataService: current.metadataService as never,
     historyCatalogService: current.historyCatalogService as never,
@@ -176,8 +173,13 @@ const exactCommandCoordinator = (
     provisioningService: {} as never,
     lifecycleService: current.service,
   });
+
+const exactCommandCoordinator = (
+  current: ReturnType<typeof harness>,
+  standaloneRuns: StandaloneRunCommandPort = rootCommandPort(current),
+): AgentRunCommandCoordinator => {
   return new AgentRunCommandCoordinator({
-    agentRunService,
+    agentRunService: runServiceFor(current),
     registry: new AgentRunCommandRegistry(),
     overlayStore: new AgentRunCommandStatusOverlayStore(),
     projectionService: {
@@ -1183,6 +1185,119 @@ it("serializes two inputs across one inactive-account quiet end and activation",
   expect(runs).toEqual([next, next]);
   expect(quiet).toHaveBeenCalledExactlyOnceWith(old);
   expect(prepared.commitPublication).toHaveBeenCalledOnce();
+});
+
+describe("Remove and an application's owner share the account move lane", () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  const setup = (executionProfileKind = "application") => {
+    const first = { ...commandReadyRun(), executionProfileKind };
+    const next = { ...commandReadyRun(), executionProfileKind };
+    let live: typeof first | null = first;
+    const started = metadata({
+      ...APPLICATION_OWNED, startedAt: "2026-08-17T20:01:00.000Z", platformAgentRunId: CLAUDE_SESSION_ID,
+    });
+    const restore = candidate({ run: next });
+    const current = harness({ metadataStates: [{ kind: "present", metadata: started }], restoredCandidate: restore });
+    const recorded = vi.fn();
+    Object.assign(current.historyCatalogService, { recordRunTerminated: recorded });
+    const quiet = vi.fn(async (run: typeof first) => run !== live ? null : ({
+      commit: () => ({ finish: async () => { live = null; return { accepted: true }; } }),
+    }));
+    const stop = vi.fn(async () => { live = null; return true; });
+    Object.assign(current.agentRunManager, {
+      getActiveRun: () => live, tryPrepareAgentRunTerminationIfQuiescent: quiet, terminateAgentRun: stop,
+    });
+    restore.commitPublication.mockImplementation(() => { live = next; return next; });
+    const owner = runServiceFor(current);
+    const prepare = current.agentRunManager.platformPreparation;
+    const pauseRestore = async () => {
+      let entered!: () => void;
+      let release!: () => void;
+      const restoring = new Promise<void>(resolve => { entered = resolve; });
+      const resume = new Promise<void>(resolve => { release = resolve; });
+      prepare.mockImplementationOnce(async () => { entered(); await resume; return restore; });
+      const removed = owner.endIfQuiet(RUN_ID);
+      await restoring;
+      expect(live).toBeNull();
+      return { removed, release };
+    };
+    return { owner, first, next, quiet, stop, recorded, live: () => live, prepare, pauseRestore };
+  };
+
+  it("restores the same conversation immediately; an input during Remove gets the replacement", async () => {
+    const h = setup();
+    const { removed, release } = await h.pauseRestore();
+    const input = h.owner.resolveInputReadyAgentRun(RUN_ID);
+    release();
+    await expect(removed).resolves.toBe(true);
+    expect(h.live()).toBe(h.next);
+    await expect(input).resolves.toBe(h.next);
+    expect(h.prepare).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ platformAgentRunId: CLAUDE_SESSION_ID }));
+    expect(h.quiet).toHaveBeenCalledExactlyOnceWith(h.first);
+    expect(h.recorded).not.toHaveBeenCalled();
+  });
+
+  it("Stop during Remove waits for the replacement and leaves no live run", async () => {
+    const h = setup();
+    const { removed, release } = await h.pauseRestore();
+    const stopping = h.owner.terminateAgentRunAsOwner(RUN_ID);
+    await Promise.resolve();
+    expect(h.stop).not.toHaveBeenCalled();
+    release();
+    await expect(removed).resolves.toBe(true);
+    await expect(stopping).resolves.toMatchObject({ success: true });
+    expect(h.stop).toHaveBeenCalledOnce();
+    expect(h.recorded).toHaveBeenCalledExactlyOnceWith({ runId: RUN_ID });
+    expect(h.live()).toBeNull();
+  });
+
+  it("Remove after Stop never re-activates the stopped run", async () => {
+    const h = setup();
+    await h.owner.terminateAgentRunAsOwner(RUN_ID);
+    await expect(h.owner.endIfQuiet(RUN_ID)).resolves.toBe(true);
+    expect(h.live()).toBeNull();
+    expect(h.prepare).not.toHaveBeenCalled();
+  });
+
+  it("idle shutdown during Remove prepares the replacement, not the retired run", async () => {
+    const h = setup();
+    const { removed, release } = await h.pauseRestore();
+    const idle = h.owner.prepareIdleShutdownAsOwner(RUN_ID);
+    release();
+    await expect(removed).resolves.toBe(true);
+    const prepared = await idle;
+    expect(h.quiet.mock.calls).toEqual([[h.first], [h.next]]);
+    if (prepared.kind !== "prepared") throw new Error("Missing replacement");
+    await expect(prepared.finish()).resolves.toBe(true);
+    expect(h.live()).toBeNull();
+  });
+
+  it("a failed restore leaves the run ended, warns by id only and does not undo Remove", async () => {
+    const h = setup();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    h.prepare.mockRejectedValueOnce(new Error("not for logs"));
+    await expect(h.owner.endIfQuiet(RUN_ID)).resolves.toBe(true);
+    await h.owner.whenSettled(RUN_ID);
+    expect(h.live()).toBeNull();
+    expect(warn).toHaveBeenCalledExactlyOnceWith(`RUNTIME_ACCOUNT_MOVE_RESTORE_FAILED:${RUN_ID}`);
+    await expect(h.owner.resolveInputReadyAgentRun(RUN_ID)).resolves.toBe(h.next);
+  });
+
+  it("refuses a run that is no longer quiet without stopping or restoring it", async () => {
+    const h = setup();
+    h.quiet.mockResolvedValueOnce(null);
+    await expect(h.owner.endIfQuiet(RUN_ID)).resolves.toBe(false);
+    expect(h.live()).toBe(h.first);
+    expect(h.prepare).not.toHaveBeenCalled();
+  });
+
+  it("does not restore a helper during Remove", async () => {
+    const h = setup("general");
+    await expect(h.owner.endIfQuiet(RUN_ID)).resolves.toBe(true);
+    expect(h.live()).toBeNull();
+    expect(h.prepare).not.toHaveBeenCalled();
+  });
 });
 
 describe("a delegated agent's Save inside its activation lane", () => {

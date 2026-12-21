@@ -135,9 +135,11 @@ export class ApplicationExecutionScope {
     });
     const streamSource = new ApplicationAgentStreamRuntimeSource({
       agentRunManager: access.agentRunReads,
+      agentRuns: access.agentRuns,
       teamRunManager: access.teamRunReads,
     });
     this.streaming = Object.freeze<ApplicationExecutionStreaming>({
+      whenSettled: (descriptor) => streamSource.whenSettled(descriptor),
       attach: (descriptor, listener) => streamSource.attach(descriptor, listener),
     });
     this.history = Object.freeze<ApplicationAgentConversationHistory>({

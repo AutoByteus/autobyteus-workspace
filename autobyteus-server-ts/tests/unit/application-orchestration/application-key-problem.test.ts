@@ -78,7 +78,10 @@ const observe = async (team: boolean) => {
   };
   const agents = new AgentRunService("/tmp/application-key-problem", {
     ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
-    agentRunManager: { getActiveRun: () => agent } as never,
+    agentRunManager: {
+      getActiveRun: () => agent,
+      followRun: (_id: string, follow: (run: typeof agent) => void) => { follow(agent); return vi.fn(); },
+    } as never,
     metadataService: {} as never, historyCatalogService: {} as never, workspaceManager: {} as never,
     provisioningService: {} as never, lifecycleService: {} as never,
   });

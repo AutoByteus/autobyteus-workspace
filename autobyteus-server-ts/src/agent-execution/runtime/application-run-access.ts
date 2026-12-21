@@ -26,12 +26,12 @@ export type ApplicationRunAccess = Readonly<{
   /** The scope's agent run port; `terminateAgentRunAsOwner` because the scope is the owner of its app's runs. */
   agentRuns: Pick<AgentRunService,
     | "createAgentRun" | "resolveInputReadyAgentRun" | "observeAgentRunLifecycle" | "terminateAgentRunAsOwner" | "recordRunTitle"
-    | "restoreAgentRun" | "prepareIdleShutdownAsOwner">;
+    | "restoreAgentRun" | "prepareIdleShutdownAsOwner" | "whenSettled">;
   teamRuns: Pick<TeamRunService,
     | "createTeamRun" | "createTeamRunFromRootConfig" | "resolveActiveTeamRun" | "getActiveTeamRun" | "observeTeamRunLifecycle"
     | "terminateTeamRunAsOwner" | "recordRunTitle" | "restoreForInput" | "prepareIdleShutdownAsOwner">;
   /** The live runs, for stopping the applications' runs when the platform stops and for the app stream source. */
-  agentRunReads: Pick<AgentRunManager, "getActiveRun" | "listActiveRuns" | "terminateAgentRun">;
+  agentRunReads: Pick<AgentRunManager, "getActiveRun" | "followRun" | "listActiveRuns" | "terminateAgentRun">;
   teamRunReads: Pick<AgentTeamRunManager, "getActiveTeamRun" | "listActiveTeamRuns" | "terminateTeamRun">;
   /** The process's one artifact publisher: the Application authority's sessions publish through it. */
   publisher: PublishedArtifactPublicationService;

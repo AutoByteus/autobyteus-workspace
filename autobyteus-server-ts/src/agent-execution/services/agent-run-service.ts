@@ -1,4 +1,3 @@
-import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
 import type { RunIdleShutdownPreparation } from "../domain/run-idle-shutdown-preparation.js";
 import type { ContainedIn } from "../../agent-collaboration/domain/contained-in.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
@@ -24,9 +23,7 @@ import {
   RunOwnedByApplicationError,
   type ApplicationRunOf,
 } from "../../runtime-management/domain/application-owned-run.js";
-import { AgentRunEventType, isAgentRunEvent } from "../domain/agent-run-event.js";
-import type { AgentStatusPayload } from "../domain/agent-status-payload.js";
-import { AgentRunCanonicalFailureObserver } from "../events/agent-run-canonical-failure-observer.js";
+import { observeRunLifecycle } from "./agent-run-lifecycle-observer.js";
 import { AgentRunProvisioningService, type RemovedEmptyNeverStartedRun } from "./agent-run-provisioning-service.js";
 import type { AgentRunIdentityAllocator } from "./agent-run-identity-allocator.js";
 import {
@@ -190,23 +187,8 @@ export class AgentRunService {
       await this.historyCatalogService.recordRunTerminated({ runId });
       return { success: true, message: "Agent run terminated successfully.", route: "runtime", runtimeKind: null };
     }
-    const activeRun = this.agentRunManager.getActiveRun(runId);
-    if (!activeRun) return this.notFound(null);
-
-    const route: AgentRunTerminationRoute =
-      activeRun.runtimeKind === RuntimeKind.AUTOBYTEUS ? "native" : "runtime";
-    const terminated = await this.agentRunManager.terminateAgentRun(runId);
-    if (!terminated) {
-      return this.notFound(activeRun.runtimeKind);
-    }
-
-    await this.historyCatalogService.recordRunTerminated({ runId });
-    return {
-      success: true,
-      message: "Agent run terminated successfully.",
-      route,
-      runtimeKind: activeRun.runtimeKind,
-    };
+    const agent = await this.lifecycleService.terminateAsOwner(runId);
+    return agent.outcome === "terminated" ? this.terminated(agent.runtimeKind) : this.notFound(agent.runtimeKind);
   }
 
   /**
@@ -215,6 +197,7 @@ export class AgentRunService {
    */
   async prepareIdleShutdownAsOwner(runId: string): Promise<RunIdleShutdownPreparation> {
     const normalizedRunId = normalizeRequiredRunId(runId);
+    await this.lifecycleService.whenSettled(normalizedRunId);
     const activeRun = this.agentRunManager.getActiveRun(normalizedRunId);
     if (!activeRun) return { kind: "not_active" };
     const prepared = await this.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent(activeRun);
@@ -262,60 +245,14 @@ export class AgentRunService {
       return null;
     }
 
-    const emit = (phase: ObservedRunLifecycleEvent["phase"]): void =>
-      listener({ runtimeSubject: "AGENT_RUN", runId: run.runId, phase, occurredAt: new Date().toISOString() });
-    emit("ATTACHED");
-    // Working (autobyteus-732): the run's status is `running`; told on change, and at once when it already works.
-    let working = run.getStatusSnapshot().status === "running";
-    if (working) emit("WORKING");
-
-    let terminalPhase: ObservedRunLifecycleEvent["phase"] | null = null;
-    const failureObserver = new AgentRunCanonicalFailureObserver();
-    const unsubscribe = run.subscribeToEvents((event) => {
-      if (!isAgentRunEvent(event)) {
-        return;
-      }
-      if (terminalPhase) {
-        return;
-      }
-      if (event.eventType === AgentRunEventType.AGENT_STATUS) {
-        const nextWorking = (event.payload as AgentStatusPayload).status === "running";
-        if (nextWorking !== working) {
-          working = nextWorking;
-          emit(working ? "WORKING" : "WAITING");
-        }
-      }
-      const failure = failureObserver.observe(event);
-      if (!failure) return;
-      terminalPhase = "FAILED";
-      listener({
-        runtimeSubject: "AGENT_RUN",
-        runId: run.runId,
-        phase: "FAILED",
-        occurredAt: new Date().toISOString(),
-        errorMessage: applicationErrorText(failure.message, failure.keyProblem),
-      });
-    });
-
-    const inactivePollHandle = setInterval(() => {
-      if (terminalPhase || run.isActive()) {
-        return;
-      }
-      terminalPhase = "TERMINATED";
-      listener({
-        runtimeSubject: "AGENT_RUN",
-        runId: run.runId,
-        phase: "TERMINATED",
-        occurredAt: new Date().toISOString(),
-      });
-    }, 1_000);
-    inactivePollHandle.unref?.();
-
-    return () => {
-      clearInterval(inactivePollHandle);
-      unsubscribe();
-    };
+    return observeRunLifecycle({
+      followRun: (id, follow) => this.agentRunManager.followRun(id, follow),
+      whenSettled: (id) => this.whenSettled(id),
+    }, run, listener);
   }
+
+  /** Resolves when no activation or account move of the run is under way. */
+  whenSettled(runId: string): Promise<void> { return this.lifecycleService.whenSettled(runId); }
 
   async createAgentRun(
     input: CreateAgentRunInput,

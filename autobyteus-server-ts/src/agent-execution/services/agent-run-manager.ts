@@ -64,6 +64,8 @@ export class AgentRunManager {
     Promise<PreparedAgentRunTermination | null>
   >();
 
+  private readonly runFollowers = new Map<string, Set<(run: AgentRun) => void>>();
+
   static getInstance(): AgentRunManager {
     if (!AgentRunManager.instance) {
       throw new Error("The process AgentRunManager is not initialized.");
@@ -170,7 +172,29 @@ export class AgentRunManager {
 
   closeActivationAdmission(): void { this.activationAdmissionOpen = false; }
 
+  /**
+   * Follows one run by its id: `listener` gets its live `AgentRun` now, if any, and each later one when it is published,
+   * before anything is posted to it. Returns the unfollow.
+   */
+  followRun(runId: string, listener: (run: AgentRun) => void): () => void {
+    const id = normalizeRequiredRunId(runId);
+    const live = this.getActiveRun(id);
+    const followers = this.runFollowers.get(id) ?? new Set<(run: AgentRun) => void>();
+    const notify = (run: AgentRun): void => {
+      if (!followers.has(notify)) return; // another listener may have unsubscribed it
+      try { listener(run); } catch { logger.warn(`AgentRun follower of '${id}' failed.`); }
+    };
+    this.runFollowers.set(id, followers.add(notify));
+    if (live) notify(live);
+    return () => {
+      followers.delete(notify);
+      if (!followers.size && this.runFollowers.get(id) === followers) this.runFollowers.delete(id);
+    };
+  }
+
   private notifyPublished(profile: AgentRunExecutionProfile, run: AgentRun, activationKind: AgentRunActivationRequest["kind"]): void {
+    const followers = this.runFollowers.get(run.runId);
+    if (followers) for (const follow of [...followers]) follow(run);
     try {
       profile.lifecycleObserver.runPublished(run, activationKind);
     } catch (error) {

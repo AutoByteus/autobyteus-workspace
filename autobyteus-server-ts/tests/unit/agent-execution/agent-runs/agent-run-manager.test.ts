@@ -197,6 +197,46 @@ describe("AgentRunManager candidate lifecycle", () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("run-observed"));
   });
 
+  it("delivers the live run and each replacement synchronously, isolating failures and unsubscribe", async () => {
+    const runId = "run-followed";
+    const manager = createManager({
+      codexBackendFactory: { createBackend: async () => createBackend({ runId }), restoreBackend: vi.fn() },
+    });
+    const prepare = () => manager.beginActivation({ kind: "new", runId, config: createConfig() }).prepare();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const broken = vi.fn(() => { throw new Error("not for logs"); });
+    const seen = vi.fn();
+    const unrelated = vi.fn();
+    const offOther = manager.followRun("other", unrelated);
+    const offFirst = manager.followRun(runId, seen);
+    const first = await prepare();
+    expect(seen).not.toHaveBeenCalled();
+    const live = first.commitPublication();
+    expect(seen).toHaveBeenCalledExactlyOnceWith(live);
+    const offBroken = manager.followRun(runId, broken);
+    const offSecond = manager.followRun(runId, seen);
+    expect(seen).toHaveBeenNthCalledWith(2, live);
+    offFirst();
+    await manager.terminateAgentRun(runId);
+
+    const replacement = await prepare();
+    expect(seen).toHaveBeenCalledTimes(2);
+    const next = replacement.commitPublication();
+    expect(seen).toHaveBeenNthCalledWith(3, next);
+    expect(broken).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls.filter(([line]) => String(line).includes(runId))).toEqual([
+      [`AgentRun follower of '${runId}' failed.`], [`AgentRun follower of '${runId}' failed.`],
+    ]);
+    offSecond();
+    offBroken();
+    await manager.terminateAgentRun(runId);
+    (await prepare()).commitPublication();
+    expect(seen).toHaveBeenCalledTimes(3);
+    expect(broken).toHaveBeenCalledTimes(2);
+    expect(unrelated).not.toHaveBeenCalled();
+    offOther();
+  });
+
   it("claims the run id before the first backend await and rejects overlapping preparation", async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => { release = resolve; });

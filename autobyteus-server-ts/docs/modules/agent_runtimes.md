@@ -125,8 +125,13 @@ Each live vendor process remembers its account and sign-in revision.
 Finishing a sign-in or saving a new identity advances the revision. Codex
 shares an app-server by account, revision and canonical working folder.
 On the next input a stale, idle runtime ends quietly and the conversation
-restores on the selected account. Working agents finish first. A failed
-turn stores only the opaque identity id, never an email. A card resolves
+restores on the selected account. Working agents finish first. An
+application keeps its binding and event stream across that move. When an
+old account is removed, an application's idle run restores immediately on
+the selected account. If that restore fails, the run ends; removal still
+succeeds and the application can reopen its binding.
+
+A failed turn stores only the opaque identity id, never an email. A card resolves
 it from current node records; removing or replacing an identity removes
 the old name from display. A limits reset must belong to the same identity.
 
