@@ -14,7 +14,7 @@ import { emptyTokenUsagePricingSummary, mergeTokenUsagePricingSummaries, pricing
 import { TOKEN_USAGE_COST_FIELDS, TOKEN_USAGE_TOKEN_FIELDS, type TokenUsageCostTotals, type TokenUsagePricingSummary, type TokenUsageTokenTotals } from "../../../../src/token-usage/domain/token-usage-accounting-summary.js";
 import type { TokenUsageRunRecord } from "../../../../src/token-usage/domain/token-usage-run-record.js";
 
-type Billing = "api_key" | "subscription" | "local" | "unknown";
+type Billing = "per_token" | "subscription" | "local" | "unknown";
 
 /** Stored row: one per run per runtime model (the contract's `token_usage_run_runtime_models`). */
 type RuntimeModelRow = {
@@ -68,7 +68,7 @@ const summarize = (records: TokenUsageRunRecord[], rows: RuntimeModelRow[]) => {
     missing: r.pricing.missingPriceDimensions,
   }));
   const before = null;
-  const billed = lines.filter((l) => l.billing === "api_key" && l.total_cost !== null);
+  const billed = lines.filter((l) => l.billing === "per_token" && l.total_cost !== null);
   return {
     runtime_models: before ? [before, ...lines] : lines,
     gross_input_tokens: lines.reduce((s, l) => s + l.gross_input, 0),
@@ -113,8 +113,8 @@ const runFlow = async (runId: string, steps: Array<[TokenUsageUpdatedPayload, Bi
 describe("per-runtime-model contract prototype", () => {
   it("W1 live: a run that switched Claude SDK (API key) → Codex (subscription) → Antigravity (no price)", async () => {
     const { record, rows } = await runFlow("run-w1", [
-      [call("run-w1", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 120_000, 110_000, 2_000), "api_key"],
-      [call("run-w1", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 130_000, 125_000, 1_500), "api_key"],
+      [call("run-w1", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 120_000, 110_000, 2_000), "per_token"],
+      [call("run-w1", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 130_000, 125_000, 1_500), "per_token"],
       [call("run-w1", "codex_app_server", "OPENAI", "gpt-6.1-terra", 90_000, 80_000, 1_000), "subscription"],
       [call("run-w1", "antigravity_cli", "GEMINI", "gemini-4-neon-medium", 40_000, 0, 500), "unknown"],
     ]);
@@ -130,7 +130,7 @@ describe("per-runtime-model contract prototype", () => {
 
   it("W2 read back: the stored rows rebuild the same summary", async () => {
     const { record, rows } = await runFlow("run-w2", [
-      [call("run-w2", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 100_000, 90_000, 1_000), "api_key"],
+      [call("run-w2", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 100_000, 90_000, 1_000), "per_token"],
       [call("run-w2", "codex_app_server", "OPENAI", "gpt-6.1-terra", 50_000, 40_000, 800), "subscription"],
     ]);
     const stored = JSON.parse(JSON.stringify(rows, (_k, v) => typeof v === "bigint" ? `${v}n` : v), (_k, v) => typeof v === "string" && /^\d+n$/.test(v) ? BigInt(v.slice(0, -1)) : v);
@@ -138,9 +138,9 @@ describe("per-runtime-model contract prototype", () => {
   });
 
   it("W3 Team roll-up: members on different runtimes sum per runtime model", async () => {
-    const a = await runFlow("member-a", [[call("member-a", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 100_000, 90_000, 1_000), "api_key"]]);
+    const a = await runFlow("member-a", [[call("member-a", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 100_000, 90_000, 1_000), "per_token"]]);
     const b = await runFlow("member-b", [[call("member-b", "codex_app_server", "OPENAI", "gpt-6.1-terra", 60_000, 50_000, 700), "subscription"]]);
-    const c = await runFlow("member-c", [[call("member-c", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 30_000, 20_000, 300), "api_key"]]);
+    const c = await runFlow("member-c", [[call("member-c", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 30_000, 20_000, 300), "per_token"]]);
     const s = summarize([a.record, b.record, c.record], [...a.rows, ...b.rows, ...c.rows]);
     console.log("W3", JSON.stringify(s.runtime_models.map((r) => [r.key.split("\u0000")[0], r.gross_input])), s.included_run_count);
     expect(s.runtime_models).toHaveLength(2);
@@ -156,7 +156,7 @@ describe("per-runtime-model contract prototype", () => {
   });
 
   it("W5 a run active across the upgrade: before-row + new rows sum to the record", async () => {
-    const old = await runFlow("run-x", [[call("run-x", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 200_000, 190_000, 2_000), "api_key"]]);
+    const old = await runFlow("run-x", [[call("run-x", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 200_000, 190_000, 2_000), "per_token"]]);
     const after = await runFlow("run-x", [[call("run-x", "codex_app_server", "OPENAI", "gpt-6.1-terra", 50_000, 45_000, 500), "subscription"]], old.record);
     const s = summarize([after.record], [beforeRowOf(old.record), ...after.rows]);
     expect(s.gross_input_tokens).toBe(Number(after.record.tokenTotals.accounting_input_tokens));
@@ -166,8 +166,8 @@ describe("per-runtime-model contract prototype", () => {
 
   it("W6 one model, two labelled keys: two rows, each key's own cost", async () => {
     const steps: Array<[TokenUsageUpdatedPayload, Billing]> = [
-      [call("run-w6", "autobyteus", "ANTHROPIC", "claude-sonnet-5-5", 100_000, 0, 1_000), "api_key"],
-      [call("run-w6", "autobyteus", "ANTHROPIC", "claude-sonnet-5-5", 50_000, 0, 500), "api_key"],
+      [call("run-w6", "autobyteus", "ANTHROPIC", "claude-sonnet-5-5", 100_000, 0, 1_000), "per_token"],
+      [call("run-w6", "autobyteus", "ANTHROPIC", "claude-sonnet-5-5", 50_000, 0, 500), "per_token"],
     ];
     const keys = ["aaaaaaaaaaaa", "bbbbbbbbbbbb"];
     const prices = new TokenPriceConfigProvider();
@@ -176,7 +176,7 @@ describe("per-runtime-model contract prototype", () => {
     for (const [index, [payload]] of steps.entries()) {
       const folded = foldTokenUsageObservation({ current: record, payload, pricingPolicy: await prices.resolvePolicy(payload) });
       record = folded.record;
-      const key = keyOf(folded.authoritativePayload, "api_key") + "\u0000" + keys[index];
+      const key = keyOf(folded.authoritativePayload, "per_token") + "\u0000" + keys[index];
       rows.set(key, (rows.get(key) ?? 0) + (folded.authoritativePayload.estimated_api_total_cost ?? 0));
     }
     expect(rows.size).toBe(2);
@@ -197,10 +197,10 @@ describe("spend limit contract prototype", () => {
   const KEY = "aaaaaaaaaaaa";
   const limit: SpendLimit = { key_id: KEY, amount_usd: 200, period: "month", counts_from: "2026-12-01" };
   const days: DailyKeySpend[] = [
-    { day: "2026-11-30", key_id: KEY, billing: "api_key", cost: 500, tokens: 1 },
-    { day: "2026-12-02", key_id: KEY, billing: "api_key", cost: 100, tokens: 1 },
-    { day: "2026-12-03", key_id: KEY, billing: "api_key", cost: null, tokens: 12_000 },
-    { day: "2026-12-03", key_id: "bbbbbbbbbbbb", billing: "api_key", cost: 90, tokens: 1 },
+    { day: "2026-11-30", key_id: KEY, billing: "per_token", cost: 500, tokens: 1 },
+    { day: "2026-12-02", key_id: KEY, billing: "per_token", cost: 100, tokens: 1 },
+    { day: "2026-12-03", key_id: KEY, billing: "per_token", cost: null, tokens: 12_000 },
+    { day: "2026-12-03", key_id: "bbbbbbbbbbbb", billing: "per_token", cost: 90, tokens: 1 },
     { day: "2026-12-03", key_id: null, billing: "subscription", cost: 70, tokens: 1 },
   ];
 

@@ -33,9 +33,9 @@ Current code: `origin/personal` 37759a4616 of `/Users/normy/autobyteus_org/autob
 
 ### A. Token tab
 
-1. **One row per runtime and model**, in the order they were first used, the one in use now recognisable. Each row: runtime, model, how it was paid (API key with its label, subscription, local, unknown), calls, input, cache hit, output, and its cost or why it has none.
+1. **One row per runtime and model**, in the order they were first used, the one in use now recognisable. Each row: runtime, model, how it was paid (per token, with the key's label when known; subscription; local; unknown), calls, input, cache hit, output, and its cost or why it has none.
 2. **A row's details:** uncached input, cache hits, cache writes (5 minutes, 1 hour), output, thinking, each with tokens, unit price and cost.
-3. **The totals.** Tokens add up over all rows. Money has up to three separate figures that must never look like one sum: billed by API key; what subscription usage would cost at API prices, not billed; and usage whose billing is unknown. Plus "N tokens have no price". Most runs have one row and one figure: that case must stay simple.
+3. **The totals.** Tokens add up over all rows. Money has up to three separate figures that must never look like one sum: billed per token; what subscription usage would cost at API prices, not billed; and usage whose billing is unknown. Plus "N tokens have no price". Most runs have one row and one figure: that case must stay simple.
 4. **What the figures cover:** this agent only, this agent and 3 delegated runs, or 4 members and 2 delegated runs.
 5. **Older usage:** a first row for what was recorded before this version, which cannot be split.
 6. **"Latest prompt"** is the size at the last model call, and must say so. After a compaction the next call shows the new size; until then a live note says "Compacted - updates on the next model call". After a reload that note is gone, and the figure must still not read as the present size.
@@ -90,7 +90,7 @@ Per runtime or provider: paid by sign-in or API key, which key, its spend and li
 11. Runtimes: free, blocked by the owner's limit, blocked by the provider, not reporting, unreadable.
 12. Loading, no usage yet, and could not be loaded.
 
-Each at desktop width, in the narrow side panel (the Token tab is often about 480 px wide) and on a phone. Numbers follow the app's language: check English, Chinese and German formats, and long German words.
+Each at desktop width, in the narrow side panel (the Token tab is often about 480 px wide) and on a phone. Numbers follow the app's language, English or Simplified Chinese, never the computer's.
 
 ## Yours To Decide
 
@@ -107,3 +107,11 @@ If something here is illogical or cannot be shown well, say so: the requirements
 - Each case above is shown, with both languages.
 - A person who worries about cost can answer from the screen: what did this cost, who paid, what is not counted, how much is left, why did my agent stop, what can I do now.
 - Consistent with the accepted Key Vault, usage-limit card and Model Routing designs.
+
+## Answers To Your Questions (2026-12-21)
+
+1. **Languages:** English and Simplified Chinese only. AC-011 is corrected.
+2. **Phone:** as you propose. C in the real phone app; A, B, D, E as the web layout at 390 px. Nothing is added to the phone app.
+3. **Where a limit exists:** labelled keys of cloud model providers, Gemini and Qwen included, also from another node's vault. Not custom providers, web search or LM Studio.
+4. **Settings, Agent Runtimes:** include it. When the key's limit is reached, the row shows it the way it shows other key problems, instead of the green "key in use".
+5. **"Billed by API key" becomes "Billed per token".** Some usage costs per token without a key this node knows: Gemini through a Google Cloud project, a custom provider, a relay node. The key's label stands beside it when known.

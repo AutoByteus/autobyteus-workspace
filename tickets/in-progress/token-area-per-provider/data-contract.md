@@ -8,7 +8,7 @@
 ## Words (added to `GLOSSARY.md`)
 
 - **Runtime model:** one agent runtime and one model that served model calls, with how they were paid. The Token Meter shows one row for each.
-- **Billing:** `api_key` (billed per token), `subscription` (a sign-in such as Claude Max or ChatGPT Plus, not billed per token), `local` (a local model, no bill), `unknown` (the runtime cannot tell).
+- **Billing:** `per_token` (each token costs money: a key, or a pay-per-use account without one, such as Gemini through a Google Cloud project), `subscription` (a sign-in such as Claude Max or ChatGPT Plus, not billed per token), `local` (a local model, no bill), `unknown` (the runtime cannot tell).
 - **Spend:** the estimated cost, from AutoByteus's price lists, of the model calls this node made with one key. It is not the provider's invoice.
 - **Spend limit:** the most the owner wants this node to spend on one key, each month or in total. It is not a *usage limit*, which a provider or a plan sets.
 - **Key** (existing word, autobyteus-779): one labelled key of a provider in the Key Vault.
@@ -78,12 +78,12 @@ Created, changed and removed by the owner; removed together with its key. The ke
 
 | Runtime | `billing` | `key_id` |
 | --- | --- | --- |
-| Any runtime set to "API key", DeepSeek Harness | `api_key` | The run's key (`RunKeys`) |
-| AutoByteus's own runtime | `api_key`; `local` for Ollama and LM Studio | The run's key; empty for a custom provider |
-| Claude on its sign-in | `subscription` when its start message says `apiKeySource: none`, else `api_key` | Empty |
-| Codex on its sign-in | `subscription` for account type `chatgpt`, `api_key` for `apiKey` | Empty |
+| Any runtime set to "API key", DeepSeek Harness | `per_token` | The run's key (`RunKeys`) |
+| AutoByteus's own runtime | `per_token`; `local` for Ollama and LM Studio | The run's key; empty for a custom provider and for Gemini through a Google Cloud project (no key exists) |
+| Claude on its sign-in | `subscription` when its start message says `apiKeySource: none`, else `per_token` | Empty |
+| Codex on its sign-in | `subscription` for account type `chatgpt`, `per_token` for `apiKey` | Empty |
 | Antigravity, Grok on their sign-in | `unknown` | Empty |
-| A node that calls through a relay node | `api_key`, or `subscription` with a login token | Empty: the relay node's key |
+| A node that calls through a relay node | `per_token`, or `subscription` with a login token | Empty: the relay node's key |
 
 ### C-5 The run summary (GraphQL, the live event, the shared message types)
 
@@ -95,7 +95,7 @@ Removed: every single cost, currency, price-status and unit-price field; they be
 | `runtime_models[]` | The rows of C-1, added up over the summary's runs, in order of first use. Each: `runtime_model_key`, `runtime_kind`, `model_display_name` (empty: "before per-runtime recording"), `billing`, `key` (see below), calls, tokens, `cache_read_input_token_rate`, `cache_state`, costs, `currency`, `price_status`, `missing_price_reasons[]`, `unit_prices` |
 | `runtime_models[].key` | `null` when no known key paid; else `{ id, label }`, with `label: null` when the key was removed |
 | `latest_runtime_model_key` | The row of the latest call |
-| `billed_cost` | Total of the `api_key` rows that have a cost; empty when none |
+| `billed_cost` | Total of the `per_token` rows that have a cost; empty when none |
 | `unbilled_api_price_cost` | What the `subscription` rows would cost at list prices; empty when none |
 | `other_cost` | Total of rows whose billing is `unknown`, the "before" row included; empty when none |
 | `unpriced_tokens` | Tokens of rows with `price_status: no_price` |
@@ -127,7 +127,7 @@ Settings writes: set a limit (`key_id`, `amount_usd`, `period`), remove it (`key
 
 ### C-9 Why a run has no usable key (existing `KeyProblem`, one new reason)
 
-`problem: SPEND_LIMIT_REACHED` with `limit: { amount_usd, spent_usd, resets_at }`, beside the existing provider, label and vault. It travels the existing way: the failed turn, its card in every window, and a refused start. Applications get the provider's name only, as today.
+`problem: SPEND_LIMIT_REACHED` with `limit: { amount_usd, spent_usd, resets_at }`, beside the existing provider, label and vault. It travels the existing way: the failed turn, its card in every window, a refused start, and the runtime's row in Settings, Agent Runtimes, which names the key and today says why it can't be used. Applications get the provider's name only, as today.
 
 A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`, reset time when known), so Model Routing offers or makes the switch as for any other limit.
 
@@ -190,7 +190,7 @@ The founder's case: a run on the Anthropic key "Company", then Codex on ChatGPT,
   "billed_cost": 4.19, "unbilled_api_price_cost": 1.28, "other_cost": null, "unpriced_tokens": 2309800,
   "latest_runtime_model_key": "…codex…",
   "runtime_models": [
-    { "runtime_kind": "claude_agent_sdk", "model_display_name": "claude-sonnet-5-5", "billing": "api_key",
+    { "runtime_kind": "claude_agent_sdk", "model_display_name": "claude-sonnet-5-5", "billing": "per_token",
       "key": { "id": "3f9c0a1b2c4d", "label": "Company" }, "model_call_count": 42, "price_status": "priced", "estimated_api_total_cost": 4.19 },
     { "runtime_kind": "codex_app_server", "model_display_name": "gpt-6.1-terra", "billing": "subscription",
       "key": null, "model_call_count": 37, "price_status": "priced", "estimated_api_total_cost": 1.28 },
@@ -228,5 +228,7 @@ Prototype: `autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-
 Still open, for the build: M-1 on made-up copies of every shape of old record.
 
 ## 7. Own Review
+
+Corrected on 2026-12-21 after the Product Designer's questions: `api_key` became `per_token`, because Gemini through a Google Cloud project, a Claude Console sign-in and a relay node also cost per token without a key this node knows. Limits exist only for labelled keys of cloud model providers (not LM Studio, custom providers, web search).
 
 Each fact has one store (run total, key spend, key name, limit); each field has a writer and a reader; no field repeats another; nothing is kept for later. Fields considered and left out: a stored spend total, a stored "warned" mark, the key's label or provider in C-1 and C-7, limits per agent, run or employee.
