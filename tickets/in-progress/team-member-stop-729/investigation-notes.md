@@ -239,3 +239,13 @@ Search for existing owners (Principle 7): "stop one member" — `releaseRuntimeF
 | A-55 | `components/workspace/history/DelegatedStopButton.vue:31` | A third caller of `delegatedLaunchDraftStore.stop`, with a copy-level reference | Its call keeps stopping the whole copy |
 | A-56 | `team-member-runtime-switch.ts:46-56` | The member runtime switch has the same window between its commit and `replaceSelection` (existing behaviour) | Follow-up FU-729-08, not this ticket |
 
+
+## Rebase onto personal 37759a4616 (2026-12-21)
+
+At the founder's request the branch was rebased from f16a53a1cc onto `origin/personal` 37759a4616 (923 commits newer), with no conflicts. The uncommitted step 4 work was put back uncommitted and matches its backup.
+
+- Overlap with this ticket on the server: `configured-agent-execution-handle.ts`, `team-member-runtime-switch.ts` and `team-run-service.ts` only gained `keyProblem` on failure answers (autobyteus-779). `agent-team-run-manager.ts`, `root-team-run.ts` and `team-run-selection-mutator.ts` did not change. The design holds; line references to the three changed files have moved.
+- A member's stop answer can now carry `keyProblem`. Implementation decides whether `MEMBER_STOP_FAILED` passes it on, as `TeamMemberRuntimeSwitch` does.
+- Overlap on the web: `delegatedLaunchRows.ts`, `runMemberTree.ts`, `RunMemberRow.vue` and `RunSubjectCard.vue` lost the Model Router's task kind and decision link (only the reason stays); `useRunSettingsPresentation` takes an optional peer schema. DC-10 and DC-12 build on these versions. DC-08 (`drill-in` always) is present, so AC-023 can be rechecked.
+- TESTING.md, DESIGN.md, RELEASE.md and GLOSSARY.md changed: read them again before the build resumes.
+- Checks with step 4 in place: server typecheck has 0 production errors and 18 test-file errors above the baseline, in 4 files; 17 are tests still calling the Save functions step 4 renames, and the other is in one of those files. The handle, Team run manager and runtime switch unit tests pass (5 files, 67 tests). No web, integration or live tests were run.
