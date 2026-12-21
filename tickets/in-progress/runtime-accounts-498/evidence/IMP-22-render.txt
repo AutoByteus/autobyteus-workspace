@@ -1,0 +1,27 @@
+IMP-22 | IR-007 CR-010/011 | f4c69cec85 | 2026-12-21 | macOS arm64, Node 22.23.1 / pnpm 10.28.2
+Rendered Nuxt dev on loopback via Chrome headless, test-only page removed at end. Commands from root: bash /tmp/ra498/r7/show; bash /tmp/ra498/r7/show zh-CN.
+Mounted production AgentRuntimeRow, AgentRuntimeAccounts, TurnFailureSegment with the manager's scoped column rules and synthetic account state, mocked actions and node replies. No real sign-in, vendor or backend. Verified labels and selected Switch during recheck.
+1280 x 960 and 390 x 844 in English and Simplified Chinese. Screenshot filenames share IMP-22.
+A signed-out identity and active identity share one email. The two organizations must appear after middle dots. Claude is awaiting a first answer; Grok is checking versions with a prior answer, so Switch stays available.
+
+en /tmp/ra498/r7/view.90hE7
+Failure: same@example.invalid · North Guidance: Agents now use same@example.invalid · South. Continue to use it.
+Pending: Checking…
+wide [ 1280, 1280 ]
+narrow [ 390, 390 ]
+During recheck: Agents use other@example.invalid from their next message.
+
+Agents working now finish on first@example.invalid first.
+browser errors: []
+cleanup: page removed true server exit null SIGTERM
+
+zh /tmp/ra498/r7/view.nybQt
+Failure: same@example.invalid · North Guidance: 智能体现在使用 same@example.invalid · South。点击“继续”即可使用。
+Pending: 检查中…
+wide [ 1280, 1280 ]
+narrow [ 390, 390 ]
+During recheck: 智能体从下一条消息起使用 other@example.invalid。
+
+正在工作的智能体会先在 first@example.invalid 上完成。
+browser errors: []
+cleanup: page removed true server exit null SIGTERM
