@@ -10,14 +10,14 @@ index 951963a02a..c43fbebb8e 100644
 +import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
  import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
  import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub, type AgentRuntimeRow } from "../helpers/agent-runtimes-e2e-harness.js";
- 
+
 @@ -67,6 +69,7 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
    let sources: ReturnType<typeof installVendorSourceStub>;
    let client: ReturnType<typeof createGraphqlClient>;
    let agentDefinitionId = "";
 +  let restoreDatabase: (() => Promise<void>) | undefined;
    const evidence: Record<string, unknown> = {};
- 
+
    const gql = async (query: string, variables?: Record<string, unknown>) => {
 @@ -112,6 +115,13 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
      states.set("codex-models", MODEL);

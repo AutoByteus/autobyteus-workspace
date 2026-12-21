@@ -92,11 +92,10 @@ migrations/
   └─ 20261009120000_token_meter_context_readings/
     └─ migration.sql
 
-(node:61210) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:61357) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 
  Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  04:03:41
-   Duration  17.72s (transform 11.63s, setup 192ms, import 15.54s, tests 1.14s, environment 0ms)
-
+      Tests  12 passed (12)
+   Start at  04:03:59
+   Duration  33.91s (transform 12.60s, setup 202ms, import 16.59s, tests 16.26s, environment 0ms)

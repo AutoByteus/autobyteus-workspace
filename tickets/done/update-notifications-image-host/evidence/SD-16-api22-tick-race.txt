@@ -2,10 +2,10 @@ autobyteus-149 SR-003: API-22 of agent-runtime-update-notifications, intermitten
 
 == Without the tick wait (SR-002 change plus helper move):
 r149-fix2-agent-runtime-update-notifications.out: Tests 1 failed | 2 passed (3) 23050ms
-r149-fix2-ar-run2.out: Tests 3 passed (3) 
+r149-fix2-ar-run2.out: Tests 3 passed (3)
 r149-fix2-ar-run3.out: Tests 1 failed | 2 passed (3) 22935ms
-r149-diag-4.out: Tests 3 passed (3) 
-r149-diag-5.out: Tests 3 passed (3) 
+r149-diag-4.out: Tests 3 passed (3)
+r149-diag-5.out: Tests 3 passed (3)
 r149-diag-6.out: Tests 1 failed | 2 passed (3) 21366ms
 
 Failure (all three): 'outcomes recorded: not met within 20000 ms' (test :193). Dump of the failing run diag-6 (a temporary dump in until(), not kept):

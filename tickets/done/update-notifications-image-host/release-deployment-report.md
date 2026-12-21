@@ -1,5 +1,9 @@
 # Delivery / release / deployment · autobyteus-149
 
+**DR-002 · Verification passed, superseding the DR-001 block.** See the integrated reassessment below.
+
+## Historical DR-001 (reports as of 1262c5d03e)
+
 **DR-001 · Blocked at integration (Design Impact) · 2026-12-21.** Urgent standalone test repair. Small / Low, standing independent architecture and code review (ARCH-REV-002 and CRR-001 passed), direct API/E2E → Delivery; no additional test review required. [Revision record](delivery-revision-record.md) · [integration evidence and commands](evidence/DR-001-integration.log).
 
 ## Refresh and impact plan
@@ -38,3 +42,22 @@ This blocks the very fixture under repair, not a deferrable follow-up. The appro
 ## Finalization status
 
 RELEASE.md (a8485b2853), no deviation or guide change. No release per solution handoff; version, tag, publication, deployment, release notes, pipelines and data transition not required. No rollback: nothing delivered. Verification blocked before docs sync, handoff summary, archive and finalization. Ticket remains in tickets/in-progress/update-notifications-image-host, worktree /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host retained for repair, SDK outputs untracked. No target merge, push or update of /home/autobyteus/workspace/autobyteus-workspace. Re-fetch origin/personal before resuming; target --no-ff merge and cleanup deferred. No terminal receipt eligible or sent.
+
+## DR-002 · Integrated reassessment · 2026-12-21
+
+**Sufficient.** Verified from the [API-REV-002 cases and proof](api-e2e-execution-coverage-report.md) and original evidence. SR-005/006 approved the fixture lifecycle and clarified the settings negative control. ARCH-REV-003 9.95/10 and CRR-002 10/10 passed; Small / Low, standing reviews then direct API/E2E handoff, no additional test review. At entry and again after verification, git fetch origin personal returned 37759a4616, already an ancestor. No checkpoint, new integration, conflicts or additional behavioral rerun. DR-001's four-group plan stands. Since 4414cd4cd7 only the runtime suite changed outside records (+12, abaf056b48). Tested e058677435 to evidence commit 92436b813a is records only.
+
+| Criterion | Integrated evidence under evidence/ | Decision |
+| --- | --- | --- |
+| AC-001 | API-01-R2 and API-02: same three mock imports, one facts helper; four combinations return user, non-temporary, installs false, checks follow embedded flag and two rule calls. | Proven |
+| AC-002 | Diff and IMP-14-scope: +59 across four tests/helper paths. Subtracting the approved additions restores all 22 cases, 149 expectations. API-07: suite-owned migrated DB, READY with zero entries after each case, closing the runtime restores shared DB binding and real timers. No shared harness or production edit. | Proven |
+| AC-003 | DR-001-integration (unaffected notification and settings runs) plus API-05-R2: 12/12, 7/7, 3/3. Fetch counts 88+36+125 and observed Node TCP peers 25+3+3, all 127.0.0.1. No vault error. | Proven |
+| AC-004 | IMP-16-flip: with image mode, 12 notification and 3 runtime failures, no vault error. Settings passed 7/7 but attempted eight registry fetches, blocked externally. Per SR-006 the attempts, not variable timeouts, distinguish this control. Helper restored. | Proven |
+| AC-005 | IMP-13-unopened reproduced DR-001. IMP-15-vault: five consecutive 3/3, 626 loopback fetches. API-05-R2: all 14 version children exit 0 in 20–40 ms suite time. API-22 Codex waited then handled 0.163.0 automatically; Claude failure recorded. API-07 independently verified setup and teardown. | Proven |
+| AC-006 | IMP-17-18-21-types: zero production errors, server and web at test baselines 840 and 85. Strict unused probe exits 2 with 1,118 diagnostics outside the four files, zero inside. IMP-19 imports 2/2; IMP-22 gates passed. | Proven |
+
+API-06-R2 strict against 37759a4616 on e058677435: 76/220/254, zero new pairs or findings. DR-001 contract, generated GraphQL, build and web checks unaffected. Confidence 97.5% exceeds 95% target (requirements/boundary/realism 100, environment/recovery/durable 95, UI N/A). Real server and fixture database; scripted CLIs and vendor responses, fake time, network observers not a syscall audit. No physical desktop, real provider or performance claim. No broader run required, evidence gap, DEC risk or user check. [FU-001–005](follow-ups.md) for separate triage.
+
+[Docs sync](docs-sync-report.md): no impact. [Handoff](handoff-summary.md) updated. Archive preparation only strips excess blank EOF lines/trailing whitespace from SD evidence. Applied normalized SD-10/15 against original suites and SD-19 against 4414cd4cd7 in scratch; all nine patch result hashes matched the recorded index prefixes. Original evidence retained at 92436b813a.
+
+RELEASE.md at a8485b2853 applies without deviation. No release per solution handoff; no version, tag, publication, release notes, pipeline, deployment, migration or persisted-data work. Finalize by --no-ff on origin/personal only, no ticket branch push. If rollback is needed for a regression, revert the target merge with git revert -m 1 via the normal review path.

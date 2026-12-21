@@ -5,7 +5,7 @@ index 982b961fe8..ce8828247d 100644
 @@ -38,6 +38,11 @@ import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../helpers/os-latency-unde
  //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/personal-settings/package-personal-settings.e2e.test.ts --no-watch
  // PERSONAL_SETTINGS_E2E_EVIDENCE_DIR keeps a JSON receipt (GitHub requests, settings files, backups).
- 
+
 +// A node with user installs (not an AutoByteus image), whatever the host:
 +// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
 +vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
@@ -21,7 +21,7 @@ index c28f594835..951963a02a 100644
 @@ -27,6 +27,11 @@ import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notif
  import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
  import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub, type AgentRuntimeRow } from "../helpers/agent-runtimes-e2e-harness.js";
- 
+
 +// The desktop's embedded node has user installs (never an AutoByteus image), whatever the host:
 +// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
 +vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
@@ -49,7 +49,7 @@ index 4f371137b9..7f408057e9 100644
 @@ -41,6 +41,11 @@ import { headReadRepository, headReadResponse } from "../helpers/github-head-rea
  //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/update-notifications-live.e2e.test.ts --no-watch
  // UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR keeps a JSON receipt of the GitHub requests and feed frames.
- 
+
 +// A node with user installs (not an AutoByteus image), whatever the host:
 +// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
 +vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
