@@ -1,0 +1,20 @@
+IMP-68-manager-base | REQ-021 / CR-013 | autobyteus-agents
+Mon Dec 21 10:39:42 UTC 2026
+Darwin 25.5.0 arm64
+Python 3.9.6
+codex/autobyteus-729-manager-tools
+baa75f08525296a48fbb80c3cb47e117d4472974
+python3 - <<'PY'
+import json, pathlib
+TOOLS = ("get_agent_status", "get_agent_runtime_model", "update_agent_runtime_model", "list_available_agent_runtimes")
+names = json.loads(pathlib.Path("agents/project-task-manager/agent-config.json").read_text())["toolNames"]
+for name in TOOLS:
+    print(name, names.count(name))
+assert all(names.count(name) == 1 for name in TOOLS), "expected exactly one registration per tool"
+PY
+--- result ---
+get_agent_status 0
+get_agent_runtime_model 0
+update_agent_runtime_model 0
+list_available_agent_runtimes 0
+exit=1

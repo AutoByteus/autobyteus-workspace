@@ -1,0 +1,51 @@
+IMP-70-manager-instructions | REQ-021 / CR-013 | autobyteus-agents
+Mon Dec 21 10:42:12 UTC 2026
+Darwin 25.5.0 arm64
+Python 3.9.6
+codex/autobyteus-729-manager-tools
+ba35b5460a3cc7028d6bcd539748c19e73b7ba63
+python3 - <<'PY'
+import pathlib, subprocess
+TOOLS = ("get_agent_status", "get_agent_runtime_model", "update_agent_runtime_model", "list_available_agent_runtimes")
+path = 'agents/project-task-manager/skills/project-task-management/SKILL.md'
+skill = pathlib.Path(path).read_text()
+base = subprocess.check_output(['git', 'show', 'baa75f0:' + path]).decode()
+section = skill.split("### A copy's runtime and model")[1].split('## 3.')[0]
+for phrase in [*TOOLS, 'only when the user asks', 'whether to wait or stop', 'stop_if_running: true', 'runtime_model.members', 'Even if the save failed', 'interrupted', 'message each worker cut off to go on', "each member's name, runtime, model and effort", "wait for the user's yes", 'do not resume']:
+    assert phrase in section, phrase
+print("Step 2 tool names, consent, failure and interrupted-worker wording present")
+def scenarios(text):
+    rows = [line for line in text.splitlines() if line.startswith('|')]
+    assert all(r.count('|') == 3 for r in rows)
+    labels = [r.split('|')[1].strip() for r in rows]
+    assert len(labels) == len(set(labels))
+    return labels
+assert [x for x in scenarios(skill) if x != "Change a copy's runtime or model"] == scenarios(base)
+print("Original scenario labels and order preserved, one added, valid column counts")
+for start, action in [
+    ('- **Same worker for a follow-up:', 'delegate_task'),
+    ('| Follow-up to earlier work |', 'delegate_task'),
+    ('- **More work on a closed Task:', 'Reopen'),
+    ('| More work on a closed Task |', 'Reopen'),
+    ('| The user asks for a release |', None),
+    ("| Change a copy's runtime or model |", None)]:
+    [(num, line)] = [(n,s) for n,s in enumerate(skill.splitlines(),1) if s.startswith(start)]
+    assert 'stopped' in line and "each member's settings" in line and "user's yes" in line
+    if action:
+        assert line.index("user's yes") < line.index(action)
+    print("Stopped team permission at", num, start)
+assert "Resuming a stopped team still needs the user's yes" in skill
+assert "The same stopped-team check applies" in skill
+print("Dispatch approval exception and release cross-reference present")
+PY
+--- result ---
+Step 2 tool names, consent, failure and interrupted-worker wording present
+Original scenario labels and order preserved, one added, valid column counts
+Stopped team permission at 84 - **Same worker for a follow-up:
+Stopped team permission at 123 | Follow-up to earlier work |
+Stopped team permission at 98 - **More work on a closed Task:
+Stopped team permission at 134 | More work on a closed Task |
+Stopped team permission at 130 | The user asks for a release |
+Stopped team permission at 122 | Change a copy's runtime or model |
+Dispatch approval exception and release cross-reference present
+exit=0

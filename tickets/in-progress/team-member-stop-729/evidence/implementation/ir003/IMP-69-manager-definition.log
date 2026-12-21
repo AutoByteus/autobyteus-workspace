@@ -1,0 +1,66 @@
+IMP-69-manager-definition | REQ-021 / CR-013 | autobyteus-agents
+Mon Dec 21 10:42:11 UTC 2026
+Darwin 25.5.0 arm64
+Python 3.9.6
+codex/autobyteus-729-manager-tools
+ba35b5460a3cc7028d6bcd539748c19e73b7ba63
+base=baa75f08525296a48fbb80c3cb47e117d4472974
+test -z "$(git status --porcelain)"
+test "$(git rev-parse HEAD^)" = "$base"
+git diff --check "$base" HEAD
+git diff --numstat "$base"
+test "$(git rev-parse main)" = "$base"
+python3 - "$base" <<'PY'
+import json, pathlib, re, subprocess, sys
+TOOLS = ("get_agent_status", "get_agent_runtime_model", "update_agent_runtime_model", "list_available_agent_runtimes")
+A = pathlib.Path('agents/project-task-manager')
+F = A / 'agent-config.json'
+S = A / 'skills/project-task-management/SKILL.md'
+def git(*args):
+    return subprocess.check_output(['git', *args])
+base = sys.argv[1]
+assert set(git('diff', '--name-only', base).decode().splitlines()) == {str(F), str(S)}
+old = git('show', f'{base}:{F}')
+new = F.read_bytes()
+cfg = json.loads(new)
+names = cfg["toolNames"]
+for name in TOOLS:
+    print(name, names.count(name))
+    assert names.count(name) == 1
+    new = new.replace(f'    "{name}",\n'.encode(), b'')
+assert new == old
+assert len(set(names)) == len(names)
+print("Exact four-line insertion only; no other JSON bytes changed")
+def check_doc(file, name):
+    lines = file.read_text().splitlines()
+    assert lines[0] == '---'
+    fm = dict(x.split(': ', 1) for x in lines[1:lines.index('---', 1)])
+    assert fm['name'] == name and fm['description']
+    print("Frontmatter OK:", name)
+check_doc(A/'agent.md', 'Project Task Manager')
+for name in cfg["skillNames"]:
+    skill = (pathlib.Path('/Users/normy/autobyteus_org/autobyteus-skills') if name == 'reflection' else A/'skills') / name
+    check_doc(skill/'SKILL.md', name)
+assert S.parent.name in cfg['skillNames']
+assert all(not x.is_symlink() or x.exists() for x in A.rglob('*'))
+for f in (S, F):
+    count = sum(bool(x.strip()) for x in f.read_text().splitlines())
+    print(str(f), count, "nonempty lines")
+    assert count <= 500
+PY
+python3 agents/agent-package-creator/skills/agent-package-creation/scripts/check-links.py agents/project-task-manager
+--- result ---
+4	0	agents/project-task-manager/agent-config.json
+19	7	agents/project-task-manager/skills/project-task-management/SKILL.md
+get_agent_status 1
+get_agent_runtime_model 1
+update_agent_runtime_model 1
+list_available_agent_runtimes 1
+Exact four-line insertion only; no other JSON bytes changed
+Frontmatter OK: Project Task Manager
+Frontmatter OK: project-task-management
+Frontmatter OK: reflection
+agents/project-task-manager/skills/project-task-management/SKILL.md 103 nonempty lines
+agents/project-task-manager/agent-config.json 42 nonempty lines
+0 broken link(s), 0 unnamed link(s)
+exit=0

@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer; initial implementation after ARCH-REV-005 Pass and user's resume | N/A | Initial Baseline | SR-017, ARCH-REV-005 | Ready for independent source review |
 | IR-002 | Code Reviewer / CRR-001 / round 1 | CR-001…CR-012 | Local Fix | SR-017, ARCH-REV-005, CRR-001 | Ready for independent re-review |
+| IR-003 | Code Reviewer / CRR-003 / failure-origin round 3, H1 | CR-013 | Local Fix | SR-016, SR-018, ARCH-REV-005, CRR-003, API-REV-001, DR N/A | Manager definition ready for independent source review |
 
 ## Revision Entries
 
@@ -25,3 +26,12 @@
 - CR-002…009: desktop and phone share a comparison for own unsaved changes; per-subject pending stops; shared modal keyboard handling; remote Teams retain their plain badge; last-turn failures affect display only; Team notice names the Team. Reduced motion respected. Store owns confirmation and draft planning for views.
 - Evidence: [IR-002](evidence/implementation/ir002/IMP-results.md) and Checks Run. Remaining risk: full architecture has the base failure FU-729-15, already sent by Solution Designer. Connected UI, real providers, integration with the latest target, AC-034 and the executable work in IR-001 remain downstream.
 - Route: Large / High confirmed; Code Reviewer for CRR-001 fixes. No merge or release.
+
+### IR-003 — Project Task Manager tools and consent to resume
+
+- Trigger: /code_reviewer, [CRR-003](code-review-report.md) round 3 [record](code-review-revision-record.md), CR-013 (High), [API-REV-001](api-e2e-revision-record.md) [H1](api-e2e-execution-coverage-report.md). Local Fix. SR-016, SR-018 / ARCH-REV-005 / CRR-003 / API-REV-001 / DR N/A.
+- Prior: IR-002 software passed CRR-002 (c17a77a7ed); CR-001…012 still resolved. H1 failed on the missing four registrations at baa75f0, CRR-003 Fail. REQ-021 was approved but the definition was not implemented. Step 5d and DEC-020 specify the separate worktree and isolated test; intended behavior unchanged.
+- Current: [implementation-handoff.md](implementation-handoff.md) and `autobyteus-agents` branch `codex/autobyteus-729-manager-tools`, `/Users/normy/autobyteus_org/autobyteus-agents-worktrees/manager-tools-729`, main baa75f0 → ba35b54. No software source or test change.
+- Delta: REQ-021 / AC-034, UC-015…018. Under `agents/project-task-manager/`, `agent-config.json` gains only four tool entries. `skills/project-task-management/SKILL.md` covers user-requested changes, wait or stop, messages to interrupted workers even after failed saves, and each member's runtime/model/effort plus a yes before resuming a stopped team. Dispatch, follow-up, release, closed-Task and scenario instructions apply that rule.
+- Checks: IMP-68 reproduced four missing entries; IMP-69 exact config delta, package resolution and links passed; IMP-70 consent and scenario checks passed. These checks do not prove live model behavior.
+- Route: Large / High confirmed; Code Reviewer for CR-013. H1 rerun, isolated AC-034 chat and open API/E2E cases remain downstream. No merge before the founder's yes; no launch against the main checkout.
