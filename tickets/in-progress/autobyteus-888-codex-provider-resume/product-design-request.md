@@ -35,3 +35,7 @@ Wording correction by the founder, 2026-12-21 ("This is nice, much better now �
 Merged at afb8ba22 (design repository, `personal`).
 
 Second correction by the founder, 2026-12-21: on a key, the status line reads "OpenAI API key: Work" with "Billed to API" to its right on the same row; the second row "Usage is billed to this key." goes; "API key" also in "No OpenAI API key in use" and in the confirmation. Sent to the Product Team (`product_ui_ux_designer_eef18e91709d427096b706a9404c5701`). This wins over afb8ba22 until the corrected design is merged.
+
+DC-02 approved by the Solution Designer for the founder and merged at `5c963ffdfcc9a8a12e4cadff53c448a7946ec466`. This is the final design basis.
+
+Third correction by the founder, 2026-12-21 ("simpler"; then "now agents use your subscription, not your API keys … some kind of warning. Be straightforward"): the confirmation reads "Agents will use your OpenAI API key “Work”, not your subscription." / a warning "Every use will be billed to your API key." / "Conversations you already started don't change."; back: "Agents will use your subscription, not your OpenAI API key." / "Conversations you already started don't change." Sent to the Product Team; checked by the Solution Designer before the merge.
