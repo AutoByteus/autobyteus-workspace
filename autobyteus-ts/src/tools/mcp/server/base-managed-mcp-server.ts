@@ -66,12 +66,18 @@ export abstract class BaseManagedMcpServer {
       try {
         this.cleanupStack = [];
         const session = await this.createClientSession();
-        this.clientSession = session;
         this.registerCleanup(() => session.close());
+        // A save can close this instance while its first tool call is still connecting.
+        if (this.connectionState === ServerState.CLOSED) {
+          throw new Error(`MCP server '${this.serverId}' closed while connecting.`);
+        }
+        this.clientSession = session;
 
         this.state = ServerState.CONNECTED;
       } catch (error) {
-        this.state = ServerState.FAILED;
+        if (this.connectionState !== ServerState.CLOSED) {
+          this.state = ServerState.FAILED;
+        }
         await this.runCleanup();
         this.clientSession = null;
         throw error;

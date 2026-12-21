@@ -1,4 +1,5 @@
 import { McpConfigService as CoreMcpConfigService, McpToolRegistrar } from "autobyteus-ts";
+import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
 import {
   McpTransportType,
@@ -10,6 +11,7 @@ import {
   type StreamableHttpMcpServerConfig,
 } from "autobyteus-ts/tools/mcp/types.js";
 import type { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definition.js";
+import { MCP_GATEWAY_EXECUTION_SCOPE_ID } from "../../mcp-gateway/mcp-gateway-scope.js";
 import type { DraftEntry, DraftValue, McpServerDraft } from "../domain/mcp-server-draft.js";
 import { fieldValueOf } from "../domain/mcp-config-fields.js";
 import type {
@@ -266,7 +268,6 @@ export class McpConfigService {
         await this.secretFields.remove(stored.created);
         throw error;
       }
-      await this.secretFields.remove(stored.obsolete);
 
       this.coreConfigService.addConfig(saved);
       if (!saved.enabled && this.toolRegistrar.isServerRegistered(saved.server_id)) {
@@ -274,6 +275,9 @@ export class McpConfigService {
         unregistered = true;
         logger.info(`Unregistered tools for disabled server: ${saved.server_id}`);
       }
+      // Gateway callers share a long-lived instance. Native runs keep their own connections.
+      await McpServerInstanceManager.getInstance().closeServerInstance(MCP_GATEWAY_EXECUTION_SCOPE_ID, serverId);
+      await this.secretFields.remove(stored.obsolete);
       return saved;
     });
     let savedConfig: BaseMcpConfig;

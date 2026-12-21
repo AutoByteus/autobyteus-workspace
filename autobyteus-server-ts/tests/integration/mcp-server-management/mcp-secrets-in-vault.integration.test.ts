@@ -5,6 +5,7 @@
  * Purpose:
  * - a saved secret is a vault entry and `mcps.json` holds only its reference; the managed server receives the value
  *   at connect (stdio env, HTTP Authorization);
+ * - both saves refresh the gateway, not an existing native run; a committed save interrupts an active call;
  * - keep, replace and unlock; delete removes the entries; preview stores nothing;
  * - states: CONFIGURED / MISSING, and VAULT_UNAVAILABLE while the vault is locked or not open (the list still works);
  * - the move: backup (0600), references in the file and the cache at once, servers re-registered; when the file
@@ -26,6 +27,7 @@ import { McpConfigService as CoreMcpConfigService, McpToolRegistrar } from "auto
 import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
 import { secretId, type SecretId } from "autobyteus-ts/secrets/vault/secret-id.js";
 import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
+import { McpServerProxy } from "autobyteus-ts/tools/mcp/server/proxy.js";
 import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import { McpTransportType, StdioMcpServerConfig, type BaseMcpConfig } from "autobyteus-ts/tools/mcp/types.js";
 import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.js";
@@ -49,6 +51,9 @@ import { SecretManagementMcpSecretResolver } from "../../../src/secret-managemen
 import { createVaultOwners, type VaultOwners } from "../../../src/secret-management/vault-owners.js";
 import type { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
 import type { DraftValue, McpServerDraft, StdioMcpServerDraft, StreamableHttpMcpServerDraft } from "../../../src/mcp-server-management/domain/mcp-server-draft.js";
+import { MCP_GATEWAY_EXECUTION_SCOPE_ID } from "../../../src/mcp-gateway/mcp-gateway-scope.js";
+import { McpGatewayToolExecutor } from "../../../src/mcp-gateway/mcp-gateway-tool-executor.js";
+import { CachedMcpServerConfigProvider } from "../../../src/mcp-server-management/providers/cached-provider.js";
 import { McpConfigService } from "../../../src/mcp-server-management/services/mcp-config-service.js";
 import { McpServerSecretFields } from "../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
 
@@ -174,6 +179,79 @@ describe("MCP server secrets in the vault", () => {
 
     expect(await reportedEnv(view.config, "API_KEY")).toBe(ENV_SECRET);
   });
+
+  it.each(["Others", "MCP page"])(
+    "uses the new pair on the next gateway call after a save in %s, but keeps the active native instance",
+    async (surface) => {
+      const serverId = "paired";
+      const sibling = "test-dummy-env-secret-3";
+      const draft = (primary: string, secondary: DraftValue) => stdioDraft(serverId, [
+        ["SERVICE_PASSWORD", newSecret(primary)], ["OTHER_TOKEN", secondary],
+      ]);
+      await service.configureMcpServer(draft(ENV_SECRET, newSecret(sibling)));
+      await service.discoverAndRegisterToolsForServer(serverId);
+      const gateway = new McpGatewayToolExecutor();
+      const gatewayValue = async (name: string) => {
+        const result = await gateway.executeMcpGatewayToolCall({ toolName: "report_env_and_cwd", rawArguments: { name } });
+        return JSON.parse(String(result.content[0]?.text)).value;
+      };
+      const gatewayPair = async () => [await gatewayValue("SERVICE_PASSWORD"), await gatewayValue("OTHER_TOKEN")];
+      const nativeValue = async (agentId: string) => {
+        const proxy = new McpServerProxy(agentId, serverId);
+        const result = await proxy.callTool("report_env_and_cwd", { name: "SERVICE_PASSWORD" }) as { content: { text: string }[] };
+        return JSON.parse(result.content[0]!.text).value;
+      };
+      const manager = McpServerInstanceManager.getInstance();
+      try {
+        expect(await gatewayPair()).toEqual([ENV_SECRET, sibling]);
+        expect(await nativeValue("running")).toBe(ENV_SECRET);
+
+        if (surface === "Others") {
+          await service.replaceSecret(serverId, "env:SERVICE_PASSWORD", SecretValue.fromString(ENV_SECRET_2));
+        } else {
+          await service.configureMcpServer(draft(ENV_SECRET_2, keep));
+        }
+
+        expect(await gatewayPair()).toEqual([ENV_SECRET_2, sibling]);
+        expect(await nativeValue("running")).toBe(ENV_SECRET);
+        expect(await nativeValue("new")).toBe(ENV_SECRET_2);
+      } finally {
+        for (const scope of [MCP_GATEWAY_EXECUTION_SCOPE_ID, "running", "new"]) {
+          await manager.cleanupMcpServerInstancesForAgent(scope);
+        }
+      }
+    },
+    30_000,
+  );
+
+  it("interrupts a gateway call only on a committed save, even when only a plain field changes", async () => {
+    const draft = (mode: string) => stdioDraft("local", [["MODE", plain(mode)]]);
+    await service.configureMcpServer(draft("before"));
+    await service.discoverAndRegisterToolsForServer("local");
+    const manager = McpServerInstanceManager.getInstance();
+    const current = () => manager.getServerInstance(MCP_GATEWAY_EXECUTION_SCOPE_ID, "local");
+    const gateway = new McpGatewayToolExecutor();
+    try {
+      await gateway.executeMcpGatewayToolCall({ toolName: "echo", rawArguments: { text: "ready" } });
+      const instance = current();
+      vi.spyOn(CachedMcpServerConfigProvider.prototype, "update").mockRejectedValueOnce(new Error("write failed"));
+      await expect(service.configureMcpServer(draft("rejected"))).rejects.toThrow("write failed");
+      expect(current()).toBe(instance);
+
+      const call = vi.spyOn(instance, "callTool");
+      const inFlight = gateway.executeMcpGatewayToolCall({ toolName: "slow", rawArguments: { ms: 10_000 } })
+        .then(() => null, (error: unknown) => error);
+      await vi.waitFor(() => expect(call).toHaveBeenCalledOnce());
+      await service.configureMcpServer(draft("after"));
+
+      expect(await inFlight).toBeInstanceOf(Error);
+      expect(current()).not.toBe(instance);
+      const result = await gateway.executeMcpGatewayToolCall({ toolName: "report_env_and_cwd", rawArguments: { name: "MODE" } });
+      expect(JSON.parse(String(result.content[0]?.text)).value).toBe("after");
+    } finally {
+      await manager.cleanupMcpServerInstancesForAgent(MCP_GATEWAY_EXECUTION_SCOPE_ID);
+    }
+  }, 30_000);
 
   it("keeps, replaces and unlocks a stored secret, removing an entry once nothing references it", async () => {
     await service.configureMcpServer(stdioDraft("local", [["API_KEY", newSecret(ENV_SECRET)]]));

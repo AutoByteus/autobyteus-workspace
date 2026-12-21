@@ -66,6 +66,20 @@ export class McpServerInstanceManager extends Singleton {
     }
   }
 
+  /** Detach only this instance. A call arriving during close must get the new configuration. */
+  async closeServerInstance(agentId: string, serverId: string): Promise<void> {
+    const agentMap = this.activeServers.get(agentId);
+    const server = agentMap?.get(serverId);
+    if (!agentMap || !server) {
+      return;
+    }
+    agentMap.delete(serverId);
+    if (agentMap.size === 0) {
+      this.activeServers.delete(agentId);
+    }
+    await this.closeDetachedServer(agentId, server);
+  }
+
   /**
    * Closes every MCP server instance of `agentId`. The entries are detached first, so a request for the agent's
    * instances while they close gets new ones. A failed close is logged with the agent and server ids.
@@ -77,15 +91,15 @@ export class McpServerInstanceManager extends Singleton {
     }
     this.activeServers.delete(agentId);
 
-    const entries = Array.from(agentMap.entries());
-    const results = await Promise.allSettled(entries.map(([, server]) => server.close()));
-    results.forEach((result, index) => {
-      if (result.status === 'rejected') {
-        console.warn(
-          `Closing MCP server '${entries[index]![0]}' for agent '${agentId}' failed: ${String(result.reason)}`
-        );
-      }
-    });
+    await Promise.all(Array.from(agentMap.values(), (server) => this.closeDetachedServer(agentId, server)));
+  }
+
+  private async closeDetachedServer(agentId: string, server: BaseManagedMcpServer): Promise<void> {
+    try {
+      await server.close();
+    } catch (error) {
+      console.warn(`Closing MCP server '${server.serverId}' for agent '${agentId}' failed: ${String(error)}`);
+    }
   }
 
   private createServerInstance(serverConfig: BaseMcpConfig): BaseManagedMcpServer {
