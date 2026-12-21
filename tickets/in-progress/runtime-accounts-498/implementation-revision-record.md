@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, design-review-report.md round 3 | N/A → DI-001 discovered | Initial baseline / Design Impact | SR-004, SR-005; ARCH-REV-003; CRR/API-REV/DR N/A | Blocked for design recovery |
 | IR-002 | Architecture Reviewer, design-review-report.md round 4 and Solution Designer Remove addendum | DI-001 → DI-002, DI-003 discovered | Rework / Design Impact | SR-006; ARCH-REV-004; CRR/API-REV/DR N/A | Blocked for design recovery |
+| IR-003 | Architecture Reviewer, design-review-report.md round 5 | DI-002 and DI-003 | Rework / Implementation Completed | SR-007; ARCH-REV-005; CRR/API-REV/DR N/A | Ready for independent code review |
 
 ### IR-001 — First-use history retention
 
@@ -21,3 +22,10 @@
 - IMP-02 MP-004 real agy 1.6.1 placed the database and sidecars in Default (location only). IMP-04 production manager: Codex resume after Remove now succeeds with or without prior sessions, closing the IMP-01 reproduction at that boundary (AC-014). No real-account actions.
 - DI-002 (REQ-006/007, AC-007/008): IMP-03 reproduces wrong-account resets on Continue and reload; a label alone does not select the failed process's usage. DI-003 (AC-013): UXJ-009 depends on account presence while UC-010's file read is forbidden. Required decisions in implementation-handoff.md.
 - Evidence 3183d9647a, 42c8efac2e. IMP-05 catalog OK, ticket comparison zero new reciprocal pairs, integrated comparison unavailable. Four cycle advisories, three size fixes, test/fixture, UI and integration work remain for rework.
+
+### IR-003 — Account-specific readings, Settings and lifecycle completion
+
+- Prior IR-002 Design Impact DI-002/003. Trigger: Architecture Reviewer round 5 Pass (design-review-report.md, architecture-review-revision-record.md ARCH-REV-005, SR-007). Current: Implementation Completed for Code Review. Large / High confirmed. CRR / API-REV / DR N/A.
+- UC-001–010, AC-001–014. 5e44dde1c8 and 0a56b8d4cb complete server and web: identify the failed process in live/replay data, match only its reset, invalidate on Use and suppress ids in agent tool answers (DI-002, AC-007/008/011). API-key Settings reads stored labels without vendor checks; launches bypass selection (DI-003, AC-013). Includes generated contracts, GraphQL, Settings, localization and card tests.
+- 6d1a138a95, c8a9778d1c, c51c13ee88: preparation races and metadata, account-aware fixtures, lease/event projection, transition dependency and background tests. d24cbfee51: demo inventory of desktop-only mutations.
+- Evidence 69a9672f6f, f1a5dbb9b3: IMP-06–12. Web 111 tests; isolated server selection passed across runs including 16/16 remote delegation after four timeouts, mover selection 134/134. Both typecheck baseline gates, contracts, codegen, rendered controls, demo build, catalog and ticket comparison passed. First-use Codex resume survived removal again. Origin/personal not integrated (module gate exit 2); independent validation and ASM-001–003 outstanding. No real-account actions.
