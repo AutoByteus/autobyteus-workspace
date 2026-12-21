@@ -68,3 +68,9 @@ See api-e2e-execution-coverage-report.md and api-e2e-coverage-investigation.md
 | Mon Dec 21 18:39:52 CET 2026 | API-06 | Completed | Pass | Catalog, hygiene, licensing, integrated cycles, contracts 41, dist, both type baselines, codegen, conversation-order 85 |
 | Mon Dec 21 18:39:52 CET 2026 | API-01 | Completed | Pass | Reused IMP-17–24 in-scope groups as detailed in report; NAS and FU-006 excluded |
 | Mon Dec 21 18:39:52 CET 2026 | API-09d | Completed | Pass | Real browser card and Settings; production phone separate Next Round |
+| Mon Dec 21 18:59:59 CET 2026 | API-10g2 | Started |  | IR-009 reviewed, independent DEC-010 recheck, applications still on hold |
+| Mon Dec 21 18:59:59 CET 2026 | API-10g1 | Started |  | Install into disposable directory before fence; verify fence before CLI launch |
+| Mon Dec 21 19:01:29 CET 2026 | API-10g2 | Completed | Pass | 9a8ea4c67a; EPERM before real 2.0.25, expected account environment and all four absent, two completed turns and tool |
+| Mon Dec 21 19:02:40 CET 2026 | API-10g1 | Checkpoint |  | Both genuine login PTYs, two identities, agent/tool/history, Remove passed. Seven POSTs, not three. Classify additional requests and CLI metadata without logging payloads. |
+| Mon Dec 21 19:03:47 CET 2026 | API-10g1 | Checkpoint |  | Three agent requests; side requests in turns included current input and CLI context. Audit every model POST for actual input matching phase, no unknown prompt, no whoami; require only 3 requests with agent tools. |
+| Mon Dec 21 19:05:05 CET 2026 | API-10g1 | Completed | Pass | 9a8ea4c67a; 1.0.116, two actual PTY login commands and OIDC callbacks, added use, tool and answer, own follow-up and removal; seven POSTs within two turns only, no unexpected prompt |

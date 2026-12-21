@@ -1,0 +1,41 @@
+API-10g2 | DEC-010 after IR-009 | bash launchG 2 "$(command -v grok)" | API-10g2-probe.txt
+Full local run: /tmp/api498.d0P8fX/g2c
+Mon Dec 21 19:00:09 CET 2026 | Darwin arm64 v22.23.1 9a8ea4c67a + working tests
+env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH COREPACK_HOME=$cache DOTENV_CONFIG_PATH=/dev/null env PROBE_EXECUTABLE=/Users/normy/.local/bin/grok RUN_GROK_VERSIONS_E2E=1 NODE_ENV=test CI=true sandbox-exec -f /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/tickets/in-progress/runtime-accounts-498/evidence/architecture-review-007/no-network.sb bash -ec
+node -e "require(\"net\").connect(443,\"192.0.2.1\").on(\"connect\",()=>process.exit(3)).on(\"error\",e=>{console.log(\"outside DENIED\",e.code);if(e.code!==\"EPERM\")process.exit(4)})"
+node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-account-local-498.e2e.test.ts
+outside DENIED EPERM
+DEC010 version grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+DEC010 turn 0 [
+  'TOOL_EXECUTION_SUCCEEDED',
+  'TURN_COMPLETED',
+] undefined added GROK_AUTH_PATH correct; absent XAI_API_KEY GROK_API_KEY GROK_AUTH_PROVIDER_ACCESS_TOKEN GROK_XAI_API_BASE_URL
+DEC010 observations [
+  [ 'INSTRUCTION_498', 'fixture498', 'FIRST_498' ],
+  [ 'INSTRUCTION_498', 'fixture498', 'PeerFixture498', 'FIRST_498' ]
+DEC010 turn 1 [
+  'TURN_COMPLETED',      'AGENT_STATUS',
+  'TOKEN_USAGE_UPDATED', 'TURN_COMPLETED',
+] undefined added GROK_AUTH_PATH correct; absent XAI_API_KEY GROK_API_KEY GROK_AUTH_PROVIDER_ACCESS_TOKEN GROK_XAI_API_BASE_URL
+own GROK_AUTH_PATH absent
+DEC010 observations [
+  [ 'INSTRUCTION_498', 'fixture498', 'FIRST_498' ],
+  [ 'INSTRUCTION_498', 'fixture498', 'PeerFixture498', 'FIRST_498' ],
+    'INSTRUCTION_498',
+    'PeerFixture498',
+    'FIRST_498',
+    'Follow up'
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  21.58s (transform 6.89s, setup 161ms, import 9.29s, tests 11.71s, environment 0ms)
+
+Reproduction: in a private temporary directory save lines 2–15 of API-10g2-probe.txt as launchG and line 17 to end as 10g2. Save this clean wrapper as clean. Run from repository root with the absolute path to launchG and the installed Grok 2.0.25 binary argument as above.
+set -eu
+d=$(dirname "$0")
+h=$(cd "$(mktemp -d "$d"/home.XXXXXX)" && pwd -P)
+trap 'rm -rf "$h"' EXIT
+mkdir "$h/bin"
+for c in claude agy grok codex dsh; do ln -s /usr/bin/false "$h/bin/$c"; done
+echo "$(date) | Darwin arm64 $(node -v) $(git rev-parse --short HEAD) + working tests"
+echo 'env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH COREPACK_HOME=$cache DOTENV_CONFIG_PATH=/dev/null' "$@"
+env -i HOME="$h" TMPDIR="$h" PATH="$h/bin:$PATH" COREPACK_HOME="${COREPACK_HOME:-$HOME/.cache/node/corepack}" DOTENV_CONFIG_PATH=/dev/null "$@"
