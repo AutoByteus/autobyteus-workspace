@@ -1,0 +1,24 @@
+IMP-58 Mon Dec 21 08:19:54 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 867516839f
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/architecture/others/imp884-integrated-schema.test.ts
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-58
+
+During resolution: HEAD 867516839f + MERGE_HEAD 673baca1f7, resolved working sources committed in eda121ce6c.
+ ✓ tests/architecture/others/imp884-integrated-schema.test.ts (1 test) 68ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  12.16s (transform 7.95s, setup 151ms, import 11.35s, tests 68ms, environment 0ms)
+exit=0
+
+Temporary schema emitter (removed after generation):
+import 'reflect-metadata';
+import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { dirname } from 'node:path';
+import { createRequire } from 'node:module';
+import { buildGraphqlSchema } from '../../../src/api/graphql/schema.js';
+it('prints the merged source schema for code generation', async () => {
+  const local = createRequire(import.meta.url);
+  const { printSchema } = await import(local.resolve('graphql', { paths: [dirname(local.resolve('type-graphql'))] }));
+  writeFileSync('/tmp/imp884-grok/merged-schema.graphql', printSchema(await buildGraphqlSchema())+'\n');
+});

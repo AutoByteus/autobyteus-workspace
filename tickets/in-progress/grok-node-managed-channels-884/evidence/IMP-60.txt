@@ -1,0 +1,24 @@
+IMP-60 Mon Dec 21 08:21:02 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4ac3a41ebc
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtime-installs/ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts tests/unit/runtime-management/agent-runtimes/user-installs.test.ts tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts tests/unit/update-notifications/update-pass.test.ts tests/unit/compositions/update-notifications-composition.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts tests/unit/runtime-management/grok/grok-build-launch-profile.test.ts
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-60
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (31 tests) 24867ms
+ ✓ tests/unit/runtime-management/grok/grok-build-launch-profile.test.ts (7 tests) 6ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts (7 tests) 6854ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (38 tests) 2571ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/home-script-install.test.ts (7 tests) 1125ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts (13 tests) 714ms
+ ✓ tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts (1 test) 118ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts (13 tests) 103ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (32 tests) 72ms
+ ✓ tests/unit/compositions/update-notifications-composition.test.ts (4 tests) 62ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (13 tests) 28ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (10 tests) 21ms
+ ✓ tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts (6 tests) 15ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts (15 tests) 9ms
+ ✓ tests/unit/runtime-management/agent-runtimes/user-installs.test.ts (4 tests) 5ms
+ Test Files  15 passed (15)
+      Tests  201 passed (201)
+   Duration  47.71s (transform 3.38s, setup 581ms, import 8.77s, tests 36.57s, environment 1ms)
+exit=0

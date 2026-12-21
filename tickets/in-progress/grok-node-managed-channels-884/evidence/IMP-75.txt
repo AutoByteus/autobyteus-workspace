@@ -1,0 +1,11 @@
+IMP-75 Mon Dec 21 08:27:58 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 330e22b698
+pnpm -C autobyteus-web guard:web-boundary
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-75
+
+
+> autobyteus@1.5.20-beta.5 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+exit=0
