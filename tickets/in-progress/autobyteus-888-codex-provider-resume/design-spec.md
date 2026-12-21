@@ -5,7 +5,7 @@
 - Solution revision: `SR-002`. Requirements baseline: SR-001, approved by the Solution Designer within the direction, user informed (2026-12-21).
 - Behavior-defining supplement: the UI/UX spec named in the requirements.
 - User approval of the design: `Not required` (no migration that changes existing data; the founder is shown the contract).
-- Design status: `Ready`
+- Design status: `Needs Revision` (SR-002 withdrawn 2026-12-21: the founder wants the switch to apply to existing conversations, with a handover where needed)
 - Investigation notes: `investigation-notes.md` in this folder.
 - Authorities read, 2026-12-21: `references/design-principles.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, project `DESIGN.md`, `autobyteus-server-ts/docs/design/data_migration_guideline.md` (sections 1 to 4).
 - Conflicts: none.

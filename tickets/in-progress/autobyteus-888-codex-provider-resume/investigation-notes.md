@@ -43,3 +43,17 @@ Correction, 2026-12-21: E-9 holds for the failing Codex run only. The first repo
 | UI/UX spec, design repository `personal` at `5c963ffdfcc9a8a12e4cadff53c448a7946ec466`, `tickets/done/runtime-account-choice-888/` | The Account cell and its question | Approved; Product-owned |
 | `probes/codex-provider-change-refusal-probe.mjs` | P-1, Codex's exact answers | Used by AC-009 |
 | `founder-agent-runtimes-page.png` | The page of the incident | Evidence |
+
+## Can one conversation change its account? (2026-12-21, at the founder's request)
+
+| ID | Runtime | Finding | How |
+| --- | --- | --- | --- |
+| E-19 | Claude | Sign-in -> key -> sign-in continues the same session. The whole conversation, thinking signature included, went to the relay with the key; Anthropic refused the test key for its monthly limit, so its answer on a key is known only from the live run (E-10 to E-12) | P-4 |
+| E-20 | Antigravity 1.6.1 | Both directions continue the same conversation; the whole history is sent on the key, without thought signatures. Google's own answer on a key is unproven: the test key has no quota (429 for six models), so a local answer stood in | P-3 |
+| E-21 | Antigravity | The Gemini 4 Neon, Carbon and Hydrogen models exist on both accounts; Claude and Helium models only on the sign-in, Argon and Gemini 3.x only on a key | P-2, `agy models` |
+| E-22 | Grok 2.0.25 | **A signed-in Grok never uses the key as we pass it today** (`XAI_API_KEY`): nothing reaches the relay, the sign-in is used, and the page says "Billed to API". Documented: the stored session comes before `XAI_API_KEY` | P-3 with and without `prefer-key`; Grok user guide 02, "Auth Precedence" |
+| E-23 | Grok | `GROK_CONFIG` cannot change that (its allowlist drops auth and model tables); four ways tried | P-5; user guide 05 |
+| E-24 | Grok | With its own `GROK_HOME` a Grok on a signed-in Mac uses the key (models and responses 200). Its sessions are then in another folder, so a conversation needs a handover | P-4 |
+| E-25 | Codex | Refuses (P-1): handover | P-1 |
+
+Founder's decision, 2026-12-21: keep the switch; where a runtime cannot continue the session, hand over as a runtime switch does. SR-002 (an account kept per run) is withdrawn.
