@@ -781,8 +781,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   agent runtime follows (Grok Build: `stable`, `alpha`, `unified`, …).
   "Up to date" is always about this channel. A **newer channel** is another
   channel on which the vendor has a newer version. AutoByteus shows it and
-  switches to it only when the user presses **Switch to &lt;version&gt;**.
-  It is not AutoByteus's own beta channel (Settings → Updates).
+  offers **Switch to &lt;version&gt;** for both user and node installs of Grok.
+  **Update** stays on the installed channel. A node can also change channels by
+  using its previous version or starting a new image. An agent runtime's
+  channel is not AutoByteus's own beta channel (Settings → Updates).
 - **Node installs** (autobyteus-344): a node that runs the AutoByteus server
   image installs and updates its own agent runtimes (`agentRuntimeInstallMode`
   `NODE`); elsewhere the user installs them (**user installs**, `USER`). Say
@@ -793,7 +795,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   use, with the vendor's self-update switched off. The server and login shells
   run agent runtimes only through it.
 - **Image copy / store copy:** an agent runtime the image carries, or one the
-  node installed into its store (`<command>/<version>/`).
+  node installed into its store (`<command>/<version>/`). For each command
+  `seenImage` records the last image version seen at startup, so a restart
+  doesn't undo the user's choice of an older store copy.
 - **Previous version:** the one copy kept besides the one in use, for **Use
   previous version**.
 - **Skipped version:** a version the node does not install again until a newer
