@@ -1,0 +1,21 @@
+# IMP-05 | b5336d420f | 2026-12-21T01:29:02Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts typecheck:update-baseline
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-144-xRZbj7pO/IMP-05.log
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.8s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 54.1s
+[typecheck] fewer errors than the baseline: tests/architecture/others/agent-provider-composition-boundaries.test.ts (0, baseline 4)
+[typecheck] fewer errors than the baseline: tests/architecture/others/application-framework-boundaries.test.ts (0, baseline 1)
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 845 in 274 files)
+[typecheck] baseline written: 840 errors in 272 files (was 845 in 274)
+# exit 0
+# git show --oneline -U0 4bb7fc5d66 -- autobyteus-server-ts/typecheck-baseline.json
+4bb7fc5d66 test(server): shrink typecheck baseline for removed architecture helpers
+diff --git a/autobyteus-server-ts/typecheck-baseline.json b/autobyteus-server-ts/typecheck-baseline.json
+index e5be655e24..4aa4c62bbc 100644
+--- a/autobyteus-server-ts/typecheck-baseline.json
++++ b/autobyteus-server-ts/typecheck-baseline.json
+@@ -24,2 +23,0 @@
+-  "tests/architecture/others/agent-provider-composition-boundaries.test.ts": 4,
+-  "tests/architecture/others/application-framework-boundaries.test.ts": 1,
+# Byte check prior to commit: old file minus these two lines only. No change to any other entry.

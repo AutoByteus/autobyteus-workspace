@@ -1,0 +1,17 @@
+# IMP-10 | 4bb7fc5d66 | 2026-12-21T01:53:37Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.tests.json --noEmit --pretty false --noUnusedLocals --noUnusedParameters
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-144-xRZbj7pO/IMP-10.log
+# Optional inspection only: exact file-prefix filter for the 10 changed paths.
+tests/architecture/others/agent-provider-composition-boundaries.test.ts
+tests/architecture/others/app-data-migration-boundaries.test.ts
+tests/architecture/others/application-computers-dependency-rules.test.ts
+tests/architecture/others/application-database-opens.test.ts
+tests/architecture/others/application-framework-boundaries.test.ts
+tests/architecture/others/node-access-boundaries.test.ts
+tests/architecture/others/person-profile-boundaries.test.ts
+tests/architecture/others/runtime-labels-source-check.test.ts
+tests/architecture/others/tracked-imports.test.ts
+tests/helpers/whole-tree-scan-timeout.ts
+Filter result: 0 diagnostics in touched files, including 0 unused locals or parameters.
+Unfiltered command exit 2: project-wide existing diagnostics; not the project type gate.
