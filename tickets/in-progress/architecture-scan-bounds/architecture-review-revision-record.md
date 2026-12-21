@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1; Architecture Design Complete, reviewed under the standing user rule | SR-001, SR-002 | N/A | Fail (Design Impact) | 9.63; 8 | AR-001 (Medium), AR-002 (Low), AR-003 (Low) |
+| ARCH-REV-002 | Round 2; Design Impact revision SR-003 | SR-003 | Fail | Pass | 10; 10 | AR-001, AR-002, AR-003 resolved |
 
 ## Revision Entries
 
@@ -35,4 +36,33 @@ N/A (first round).
 - Material classification changes: none. Still Small/Low.
 - Score change and the resolved or new findings behind it: initial 9.63 (8 applicable categories); Removal And Legacy 8 (AR-001, AR-002); Use Cases 9.5 and Design Walk 9.5 (AR-003)
 - Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: one host; a real hang now fails after 60 s.
+
+### ARCH-REV-002 — The uncalled declarations and the stale comment are removed: re-review, Pass
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/architecture-scan-bounds/tickets/in-progress/architecture-scan-bounds/design-review-report.md`
+- Review round and trigger: 2. The Solution Designer handed off SR-003 (`06c0b5c700`) for ARCH-REV-001.
+- Triggering role, report path, and finding IDs: Solution Designer; `solution-handoff.md`; AR-001, AR-002, AR-003
+- Relevant solution revision IDs: SR-003
+- Prior authoritative decision: Fail (ARCH-REV-001, 9.63)
+- Current authoritative decision: Pass
+- What changed in the review result or what baseline was established:
+  - I built the final change: SD-00, the helper text, the AFB :1735 comment removed, AR-01, and the one double blank line in AFB tidied. That is 10 files, 44 + / 423 −.
+  - Build typecheck 0. Tests 840 in 272: exactly the 5 expected errors go, and none is new.
+  - `--noUnusedLocals --noUnusedParameters` is clean for the 10 files.
+  - AC-001 is exact (27 bounds, 9 imports, the three other bounds), and the only added lines are bounds, imports and the helper.
+  - AC-002: 85 / 86 at 1 s; only NAS-80 fails.
+
+#### Prior Finding Resolution
+
+| Finding | Severity | Resolution | Verified |
+| --- | --- | --- | --- |
+| AR-001 | Medium | REQ-005, In Scope and design step 3 list the 30 names, using AR-01. REQ-004 and AC-004 allow it, with the baseline 840 in 272 | Yes: the build above |
+| AR-002 | Low | Design step 2 and In Scope remove the AFB :1735 comment | Yes |
+| AR-003 | Low | Current-State Read (21 and 6, four forms); E4 (no root column; :2305/:2536 are not walks; cites AR-02); the reuse claim corrected; AC-002 checks only the change; the overlap check names `os-latency-under-load.ts` | Yes, by reading |
+
+- New or remaining finding IDs: none
+- Material classification changes: none. Still Small/Low.
+- Score change and the resolved or new findings behind it: 9.63 → 10 (AR-001, AR-002, AR-003 resolved)
+- Recommended recipient: `/implementation_engineer`, then an independent code review before merge. An informational note goes to `/solution_designer`.
 - Remaining risks or uncertainty: one host; a real hang now fails after 60 s.
