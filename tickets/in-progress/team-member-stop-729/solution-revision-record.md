@@ -236,3 +236,13 @@
 - Requirements SR-013: unchanged. UC-015…UC-017 and theirs stay `Ready for Approval` by the founder.
 - Classification: `Large` / `High`. Route: `/architecture_reviewer`, **held**: the founder talks to me first.
 - Checked by reading the code and walking every use case. Nothing was run.
+
+### SR-015: The founder shapes and approves the two agent tools (2026-12-21)
+
+- Trigger: his talk with me before the review.
+- His decisions: both an agent and a team in the same functions; `get_agent_runtime_model` and `update_agent_runtime_model`; a team's members inside `runtime_model`, as in `delegate_task`; no "stop if running" input: a change always stops what runs, and the agent need not look first (DEC-013 reversed, UC-017 withdrawn).
+- Requirements: UC-015, UC-016, REQ-017…REQ-021, AC-027…AC-036 approved; AC-035, AC-036 new (individual agent; wrong ID).
+- Not answered by him, decided by me and told to him: only runs the agent itself delegated (DEC-015).
+- Design: `mayStop` with three values became `stopFirst`, true or false; the quiet stops and `MEMBERS_RUNNING` are gone; DS-013 added (an individual agent: check, stop, save in its lane); `DelegatedTeamSettings` became `DelegatedRuntimeModel`.
+- From the uncommitted step 4, the `offline` after a quiet stop is no longer needed and is taken back when the build resumes.
+- Classification: `Large` / `High`, unchanged. Route: `/architecture_reviewer`, **still held** for his go.

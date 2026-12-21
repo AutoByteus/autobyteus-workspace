@@ -266,3 +266,11 @@ Read from the code; nothing was run.
 | A-64 | `task-delegation-tools-mcp-adapter-provider.ts`; `autobyteus-agent-tool-resolver.ts:109-135`; `list-available-agent-runtimes-{contract,tool}.ts`; `agent-tool-loader.ts` | The caller's identity and capability reach a tool the same way over MCP and on the AutoByteus runtime; opt-in tools have a registration and a "not available on this server" answer | The two tools follow both patterns |
 | A-65 | `running-agent-entry.ts:41-43`; `agent-status-payload.ts`; web `agentActivityPresentation.ts` | The node's words for a run are running / idle / error; background tasks are counted beside the status, and the web shows them as active | The tools' states |
 | A-66 | `/Users/normy/autobyteus_org/autobyteus-agents/agents/project-task-manager/agent-config.json` | The manager has `delegate_task` and `update_task`, not `list_available_agent_runtimes` | REQ-021 adds three tool names |
+
+## SR-015 additions (2026-12-21, read from the code; nothing run)
+
+| ID | Source | Observation | Consequence |
+| --- | --- | --- | --- |
+| A-67 | `standalone-agent-run-lifecycle-service.ts:126-172, 215-230`; `standalone-stopped-run-selection-updater.ts`; `standalone-run-agent-handle.ts`; `agent-run-manager.ts:274-291`; `agent-run-history-catalog-service.ts:225-245` | An agent run's activation and its stopped Save share one lane; `terminateRunAgent` (interrupt, stop, record) takes none; the updater refuses an active run before its other checks; the commit already accepts a launch source. The run's root survives a stop of its agent, as after an idle shutdown | An individual agent can be checked, stopped and saved in one lane turn |
+| A-68 | `task-delegation.ts:341-369` | `tree.runOfAgent` gives a member's Team, and the Team's Task entries say whose it is. Only the coordinator's ID gets a helpful refusal today | The tools name the team ID and member name for any member's ID |
+| A-69 | `running-agents-listing.ts`, `list-running-agents-contract.ts` | `list_running_agents` lists only what a person started, never delegated runs | It is not the list of what the tools may change (DEC-015); the manager has those IDs from its delegations and Tasks |
