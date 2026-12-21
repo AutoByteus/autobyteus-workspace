@@ -22,3 +22,40 @@ See api-e2e-execution-coverage-report.md and api-e2e-coverage-investigation.md
 | Mon Dec 21 11:49:37 CET 2026 | API-05 | Completed | Pass | real command chain |
 | Mon Dec 21 11:49:37 CET 2026 | API-06 | Started | | gates |
 | Mon Dec 21 13:46:40 CET 2026 | API-06 | Checkpoint | | Gate batch finished through codegen. Paused at Solution Designer request for origin/personal merge. No running check. Resume only on new package; reassess against merge plan. |
+| Mon Dec 21 18:03:39 CET 2026 | API-03 | Started |  | Redesign: product HTTP/WS + PTY, four providers |
+| Mon Dec 21 18:05:48 CET 2026 | API-03 | Checkpoint |  | Login seen as duplicate; fixture still used old folder name. Updated to agent-runtime-accounts |
+| Mon Dec 21 18:05:48 CET 2026 | API-05 | Started |  | WS turns with opaque identity |
+| Mon Dec 21 18:06:36 CET 2026 | API-03 | Completed | Pass | 4 providers via WebSocket; duplicate, Use, expired, removal |
+| Mon Dec 21 18:06:36 CET 2026 | API-05 | Completed | Pass | 5 turns including late limit, Continue, expiry and replay |
+| Mon Dec 21 18:06:36 CET 2026 | API-02 | Started |  | Default PTY and privacy scans |
+| Mon Dec 21 18:07:27 CET 2026 | API-02 | Checkpoint |  | 17/18 passed; installed, unread state now CHECKING on SB-01. Assert checkInProgress=false. |
+| Mon Dec 21 18:07:38 CET 2026 | API-02 | Completed | Pass | 15 AR and 3 SB |
+| Mon Dec 21 18:07:38 CET 2026 | API-04 | Started |  | AAR GraphQL + MCP |
+| Mon Dec 21 18:11:07 CET 2026 | API-04 | Checkpoint |  | AAR 7 passed; build, running agents and notification consumers |
+| Mon Dec 21 18:12:19 CET 2026 | API-04 | Completed | Pass | AAR 7, build and RA+notifications 7. Relay separately. |
+| Mon Dec 21 18:12:53 CET 2026 | API-11 | Started |  | Additional terminal/refusal/identity coverage |
+| Mon Dec 21 18:13:24 CET 2026 | API-11 | Checkpoint |  | 7/8; last no-email login on existing line needs signedIn expectation not helper default added |
+| Mon Dec 21 18:13:47 CET 2026 | API-11 | Completed | Pass | WS gate and discard, changed identities, unshared and corrupt refusals |
+| Mon Dec 21 18:13:52 CET 2026 | API-08 | Started |  | Real Settings, two disposable nodes with scripted vendors, Chrome |
+| Mon Dec 21 18:16:03 CET 2026 | API-08 | Checkpoint |  | ARP-12 reported list overflow on resize with active zh Grok terminal. Verify visible impact/geometry and 390. Other applicable cases passed. |
+| Mon Dec 21 18:16:03 CET 2026 | API-12 | Started |  | Linux production command, separate browser, drain and stop |
+| Mon Dec 21 18:16:48 CET 2026 | API-12 | Completed | Pass | Linux arm64 image 30/30 plus 3 stop paths; separate browser survived |
+| Mon Dec 21 18:17:46 CET 2026 | API-08 | Checkpoint |  | Only account hover backgrounds in 8 px gutter; page and xterm fit at 390 and 739. Check actual scroll parent + keep gutter guard. Extend with interrupted-Add restart. |
+| Mon Dec 21 18:20:31 CET 2026 | API-08 | Completed | Pass | ARP-498 open across restart and pending cleanup; all applicable passed, ARP-08 Darwin N/A |
+| Mon Dec 21 18:20:42 CET 2026 | API-10 | Started |  | DEC-004: codex CLI 0.179.0 through node, custom provider; Claude SDK next. |
+| Mon Dec 21 18:22:06 CET 2026 | API-10 | Checkpoint |  | Claude 2.1.353 passed SDK instructions, skill, tool, reply, switch, history. Codex offers namespace not flat tools. Adapt responder. |
+| Mon Dec 21 18:23:08 CET 2026 | API-10 | Checkpoint |  | Both Codex and Claude loopback agent turns passed, Grok decision pending, AGY Not Tested DEC-004 |
+| Mon Dec 21 18:23:08 CET 2026 | API-07 | Started |  | Fresh clone at c4924d7bce, macOS unsigned |
+| Mon Dec 21 18:28:22 CET 2026 | API-10 | Checkpoint |  | DEC-010 received; test fenced 2.x; wait for SR-013 before signed-in 1.x. |
+| Mon Dec 21 18:28:22 CET 2026 | API-09 | Started |  | Same address on two Codex workspaces, Switch and Continue from failed turn |
+| Mon Dec 21 18:29:27 CET 2026 | API-09 | Checkpoint |  | ARP-card passed focused, both resets and removal. Recheck full probe and privacy scan. |
+| Mon Dec 21 18:30:08 CET 2026 | API-10 | Checkpoint |  | 10g2: prove fence before real Grok 2.x launch; disposable fake environment |
+| Mon Dec 21 18:31:19 CET 2026 | API-07 | Completed | Pass | c4924d7bce clean --no-local clone; unsigned arm64 build, Prisma, helpers and packaged Electron PTY spawn |
+| Mon Dec 21 18:31:19 CET 2026 | API-10 | Checkpoint |  | 10g2 passed. Off-loopback EPERM, absent credential variables, real 2.0.25 two turns, tool result and history. 1.x waits for SR-013. |
+| Mon Dec 21 18:31:31 CET 2026 | API-04b | Started |  | First background tick before Settings then check foreground |
+| Mon Dec 21 18:32:01 CET 2026 | API-04r | Started |  | Configured relayed node: STATE_ONLY, no identity and no Add |
+| Mon Dec 21 18:32:26 CET 2026 | API-04b | Completed | Pass | First tick cold identity and foreground signedIn passed; all 3 |
+| Mon Dec 21 18:32:26 CET 2026 | API-04r | Completed | Pass | 4 relayed rows and Add refusals |
+| Mon Dec 21 18:32:26 CET 2026 | API-09 | Checkpoint |  | Full Settings and card sequence passed; 1107 GraphQL and 228 files, no leak |
+| Mon Dec 21 18:32:26 CET 2026 | API-06 | Started |  | Integrated gates with 4f85e08da4 merged |
+| Mon Dec 21 18:32:45 CET 2026 | API-06 | Checkpoint |  | Added missing catalog invocation comment for account-failure-cases and repeated gates |
