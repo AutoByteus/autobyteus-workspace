@@ -1,16 +1,18 @@
 # API/E2E Execution Coverage Report
-**Round 3 Pass · 95.0%.** AC-034 passed for the six required gpt-5.5 trials under DEC-021. The mini model resumed a stopped Team without consent in both diagnostic opportunities. DEC-022 remains open before any manager-branch merge.
+**Round 4 Pass · 95.0%.** CRR-008 test corrections complete; no product change. AC-034 passed for the six required gpt-5.5 trials under DEC-021. The mini model resumed a stopped Team without consent in both diagnostic opportunities. DEC-022 remains open before any manager-branch merge.
 
 ## Round
-- [Coverage investigation](api-e2e-coverage-investigation.md), [API-REV-003](api-e2e-revision-record.md), [test progress](api-e2e-test-progress.md).
-- CRR-007 / IR-005 / SR-020 / ARCH-REV-005. Reviewed API-REV-002 and retested H on the revised manager. No base merge. Retain prior results for unchanged paths only; historical failures below have dispositions in API-REV-003.
+- [Coverage investigation](api-e2e-coverage-investigation.md), [API-REV-004](api-e2e-revision-record.md), [test progress](api-e2e-test-progress.md).
+- CRR-008 / IR-005 / SR-020 / ARCH-REV-005. Reviewed API-REV-003 and the test review. No base merge. Retain all unaffected evidence. Rerun corrected Team and switch journeys, check script discovery and catalog. No manager repeat.
+- R3: CRR-007 / IR-005 / SR-020 / ARCH-REV-005. Reviewed API-REV-002 and retested H on the revised manager. No base merge. Retain prior results for unchanged paths only; historical failures below have dispositions in API-REV-003.
 - Plan changes: DEC-021 fixed the model and expanded the trial count before execution. See Broader Validation Decision for alternatives to personal logins and the unrun variants.
 - Evidence: /Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/tickets/in-progress/team-member-stop-729/evidence/api
 
 ## Routing Classification
-Large / High · Reviewed → Code Review. Proportional test-code review **Required**: nine updated files cumulatively, five with changes since d7f22c4af6.
+Large / High · Reviewed → Code Review. Proportional test-code review **Required**: 14 cumulative paths including the launch script; correction review only (nine paths since CRR-008, listed below).
 
 ## Tested Builds And Environments
+- R4: same worktree, Node, macOS and isolated Chrome profiles. TR1: Nuxt dev, real editor, mocked GraphQL and status feeds. TR2: Nuxt dev, paired phone bundle (TR2build), real worktree server dist and scripted LM Studio and Codex. Private HOME and TMPDIR under env -i; no user credentials or live inference. The log headers give starting commits; mapping to committed edits below.
 - R3: macOS 26.5.2 arm64, Node 22.23.1, pnpm 10.28.2. Studio source unchanged since 33757900d1; test commits through b36b758b47. G6r3: frozen clean clone cf293d42f0, unsigned personal 1.5.20-beta.5, Electron 42.11.16. E4build: paired production mobile web, emulated phone Chrome 159.0.8154.112. Isolated identities and disposable data, not the installed app.
 - R3 manager: archive ae70cd661c415b481dbd2633f85945b1e9ce94d1, native runtime via gated test vault; separate instance per trial. H-method-r3.md documents the worker fixture and status reads.
 
@@ -103,6 +105,13 @@ Round 2 · SR-018 / IR-004 / CRR-005 · software a99da8ce6a, test commit d7f22c4
 |B2|runtime switch / continuity|MS-01…05 built dist, local LM Studio endpoint + AGY fixture|b36b758b47|Pass|B2.log|All 5, including failed start, subsequent restart, repeated switch and Org isolation.|
 |C3e|032–033,035–038|idle individual, mid-write delivery and exact refusal matrix; inventory tool opt-in callers|test node|Pass|C3e.log|DCM-734–735: individual ALT launch after real concurrent WS, old history retained, outsider, self, own Team and shape refused; MCP inventories differ.|
 |G|project gates|TESTING.md cheap gates and fresh start|G5r3/G6r3 + ticket worktree|Pass|G6r3.log, G15–21 logs|Unsigned macOS package, baselines, order, demo and ticket graph passed. Signing and non-Mac targets Not Tested (release runners). Strict graph due at integration. FU-729-15 is red on base and outside scope per CRR-002.|
+|TR1|baseline and AC-017|test:e2e:existing-run-model-config, 40 s step deadline|06cf2e1d45 + cdc9b0912c edits|4 Pass, E/F and page gate Fail|TR1.log|Missing modelListReadable makes replacement Save unavailable. Window requests at port 9 unhandled.|
+|TR1b|REQ-009/011, AC-017|same full shared fixture after repairs|cdc9b0912c + cc554df6cd edits|Pass|TR1b.log|A–F all passed; errorEvents empty. F: reviewer High listed, except lead, one four-scope mutation, verificationReads 2.|
+|TR2build|paired mobile prerequisite|pnpm -C autobyteus-web build:mobile-web|9bbbd0988b|Pass|TR2build.log|No demo code.|
+|TR2|copy and member lock + paired switch|turn-failure-desktop-probe.mjs --settings=crew,draft,copy|9bbbd0988b + hint edits|2 Pass / 1 Fail|TR2.log|SW-copy and SW-draft passed. Crew matched its named hint, then waited for the obsolete source line. Router answered and choiceReason was stored. Three Vite optimization reload diagnostics explicitly allowed by probe lines 539–540.|
+|TR2b|AC-009, DC-12|same probe --settings=crew|cdc9b0912c|Pass|TR2b.log|Stop editorcrew; automatic model replaces Codex after restart without source line. Router reason in live notice; replayedBoth true. No browser errors.|
+|TR3|discovery and maintenance|node --check changed mjs; compare launch script to registrations, headers, catalog selector, git diff --check|0cd729246c|Pass|TR3.log|AFS-729 is fourth; DCM-733…736, MSP-729-1, RSM-05 descriptions. No behavioral change to these cases.|
+|TR3catalog|catalog|pnpm check:test-catalog|0cd729246c|Pass|TR3catalog.log|3669 files in 65 groups.|
 
 ## Acceptance-Criteria Proof
 AC prefixes omitted. Treat all listed checks as required. No current rows 003/004.
@@ -110,13 +119,13 @@ AC prefixes omitted. Treat all listed checks as required. No current rows 003/00
 |---|---|---|---|---|
 |001,002,005,006,007|Yes|A2,A3,A4|Proven|SGD-01…09 plus IMP-45 aggregate, focused Team and copy routing, standalone terminateRun. Reused for unchanged paths only.|
 |008|Yes|A,B,D1|Proven|All three held turns → only lead offline; two other turns continue through Save. Node refusal in A.|
-|009|Yes|D3,D5|Proven|DCP-005 memberBusy=Running; copy and parent live; member resumes with conversation, coordinator not relaunched.|
+|009|Yes|D3,D5,TR2b|Proven|TR2b named member lock. DCP-005 memberBusy=Running; copy and parent live; member resumes with conversation, coordinator not relaunched.|
 |010|Yes|E3|Proven|MSP-67/70 member Stop on phone, Team and parent unaffected.|
 |011,012,014|Yes|A,B,D1|Proven|Only lead stopped, locked before, peer and Team choice unchanged; next launch on retiring model. IR invalid-choice and labels.|
 |013|Yes|D4,E3|Proven|AFS-729: five Stopped rows, locked active Team, named stop opens fields; MSP-67-live-team-locked.png both grey, Idle lock; MSP-70 Team stop unlocks.|
 |015|Yes|C,C3a,C3h,A|Proven|Actual teammate starts changed member on ALT even during write; retired choice refused by name, recovered on re-offer. IMP-56 failure card.|
 |016|Yes|D4,D1|Proven|AFS-729 save without confirmation, all six persisted choices and reopened five rows. SSR-002 second change.|
-|017|Yes|D1|Proven|SSR-002: own model shown, cancel, edit preserved, confirm, every member changed, neighbor unchanged.|
+|017|Yes|D1,TR1b|Proven|TR1b shows the saved reviewer setting overwritten, the unsaved lead edit kept. SSR-002: own model shown, cancel, edit preserved, confirm, every member changed, neighbor unchanged.|
 |018–019|Yes|B,D5,E7,A4|Proven|D5 mixed state then all saved and restarted; afterRestart shows only follower differs. E7 mixed held/idle/offline Team stays stopped after Save. A4 restart lock.|
 |020|Yes|E3,E7|Proven|Phone switch, member and Team stop, unopposed Save returns; conflicting low choice named in sheet, cancel then confirm.|
 |021|Yes|A,G2|Proven|Settings docs lines 1094, 1135, 1289, 1293 describe both scopes and phone parity.|
@@ -162,6 +171,18 @@ Updated only, commit d7f22c4af6:
 
 Additional R2 coverage: DCM-729 extended refusal plus new DCM-731/732/733 in the above DCM file (spy narrowed in fb73d1a498). 5b20e8aa32: Desktop connection changes in autobyteus-web/tests/e2e/fixtures/settings-refresh-desktop.mjs and busy-team scenario in agent-settings-focused-cases.mjs plus delegated-launch-defaults-probe.mjs. No tests removed. R3: b36b758b47 adds MSP-729-1 in the phone module, c23e0501b8 adds DCM-736, 9ec0bf6969 and eb0a05fa99 hydrate catalog and extend DCP-005 to actual busy, extend AFS-003 and add AFS-729.  76a41f92f6 extends DCM-733 and adds 734/735 (same path).
 
+R4 correction paths (9bbbd0988b..0cd729246c; updates only). Existing-run fixture and switch-settings contain the executable assertion changes. The other changes are the focused invocation and descriptions.
+
+- autobyteus-server-ts/tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts
+- autobyteus-web/package.json
+- autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs
+- autobyteus-web/tests/e2e/phone/mobile-every-run-settings-cases.mjs
+- autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs
+- autobyteus-web/tests/e2e/run-settings/existing-run-model-config-probe.mjs
+- autobyteus-web/tests/e2e/runtime-switch/runtime-switch-members-probe.mjs
+- autobyteus-web/tests/e2e/settings/agent-settings-focused-cases.mjs
+- autobyteus-web/tests/e2e/settings/switch-settings-cases.mjs
+
 ## Earlier temporary methods and cleanup
 Private scratch /tmp/api729.xc5yHvcj. Fresh clone, scratch instances, manager package export, worker recording, profiles and raw probe outputs removed. Only reproducibility scripts and selected extracts retained. Vitest finished; own worker records and credentials never included. H2–H5 fully stopped (CLI list verified; private grant removed). D1 forcibly stopped by its own isolated-app lifecycle, both ports released and root removed. E3 no servers left, root removed. No use of the installed desktop or founder's data. The manager's main repository was not touched.
 
@@ -188,3 +209,11 @@ No fallback or replacements. Each transcript records a successful manager skill 
 Each live chat used its own isolated instance. Stop/list checked; the test vault access copy was removed. D2 required forced teardown by the isolated-app lifecycle (root removed, both ports released). E7 ended with zero servers left. After retaining the listed evidence, removed the private scratch clone, profiles, synthetic data and raw outputs. No use of the founder’s data or main manager checkout, no manager-branch push or merge.
 
 **Pass → Code Review.** No outstanding failure of a required execution case under DEC-021. Do not treat this as approval to merge the manager branch or as a claim about other models.
+
+## R4 correction and result
+
+**Pass → Code Review, 95.0%.** The broader evidence and scorecard still apply. The corrected fixtures add regression protection; no new model, OS or addressable evidence gap closed. TR3 reuses CRR-008's 20/20 DCM run at a4c9ef4a8b (only comments changed) and D4/E7 for the unchanged five-member cases.
+
+- **TR-001, baseline fixes under TESTING.md Rule 9:** 06cf2e1d45 removes the obsolete locked-runtime assumption from A/E, mocks UpdateStoppedAgentRunSelection and checks runtimeKind in A/D. D depended on A's save. TR1 exposed missing modelListReadable (Apollo error 13; existingRunModelOptionsClient.ts:20 rejects the answer). It also identified the unhandled voice-input, update-notifications and run-status endpoints hitting the fixture's intentionally unusable port 9. cc554df6cd supplies the required option flag, mocks those exact endpoints, and leaves the page-error gate intact. No failed requests on TR1b.
+- **TR-001 and TR-002, cdc9b0912c:** B checks the named next-message text. F checks no premature mutation, then confirms and verifies the reviewer, lead, root and coordinator. For the switch probe, each lock names its member except the individual copy. A second obsolete crew assertion expected the Model Router reason inside the Team copy's card. DC-12 removes source information there (delegatedLaunchRows.ts:144–150, RunSubjectCard.vue:62). Verify the stored choice and reason, the displayed model without attribution, and the same reason in the live and replayed conversation notices. No product failure.
+- **TR-003, 0cd729246c:** launcher and descriptions corrected. TR1b shares fixture state and revised startup handlers, so all six cases ran together. Only crew ran again for TR2b. Both browser fixtures, process groups and owned nodes closed; scratch removed after preserving excerpts. No change to DEC-021/022 or merge authority.

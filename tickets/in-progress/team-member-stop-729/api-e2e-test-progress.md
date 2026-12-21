@@ -175,3 +175,24 @@
 | 2026-12-21T12:34:35Z | B2 | Completed | exit=0 | RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts --no-watch --maxWorkers=1 |
 | 2026-12-21T12:37:15Z | R3cleanup | Started |  | Remove only API-729 private scratch after archiving selected evidence. |
 | 2026-12-21T12:37:53Z | R3cleanup | Completed | Pass | Scratch removed; no live grants, phone servers, or private instance left. |
+| 2026-12-21T12:48:43Z | TR-prep | Started |  | Reviewed CRR-008 and TESTING.md Rule 9; test-only correction and probe prerequisites. |
+| 2026-12-21T12:48:43Z | TR2build | Started |  | pnpm -C autobyteus-web build:mobile-web, load 5.90283203125 |
+| 2026-12-21T12:49:11Z | TR2build | Completed | exit=0 | pnpm -C autobyteus-web build:mobile-web |
+| 2026-12-21T12:49:40Z | TR2 | Started |  | cd autobyteus-web; node tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=crew,draft,copy at 12:49:20Z (see TR2.log) |
+| 2026-12-21T12:51:47Z | TR2 | Completed | 2 Pass / 1 Fail | SW-crew after restart: recorded model router choice, but DC-12 omits its source and reason on the member card. SW-copy and SW-draft passed. |
+| 2026-12-21T12:51:48Z | TR1 | Started |  | pnpm -C autobyteus-web test:e2e:existing-run-model-config --timeout-ms=40000 --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr1, load 4.51025390625 |
+| 2026-12-21T12:53:22Z | TR1 | Completed | exit=1 | pnpm -C autobyteus-web test:e2e:existing-run-model-config --timeout-ms=40000 --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr1 |
+| 2026-12-21T12:53:32Z | TR2b | Started |  | node tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=crew --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr2b, load 4.208984375 |
+| 2026-12-21T12:54:17Z | TR2b | Completed | exit=0 | node tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=crew --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr2b |
+| 2026-12-21T12:54:17Z | TR1 | Reviewed | 4 Pass / 2 Fail + browser errors | Missing modelListReadable makes replacements unavailable. Startup voice, update, status requests hit unsafe port 9. Recheck shared fixture. |
+| 2026-12-21T12:54:17Z | TR-prep | Completed | Pass | Production phone build and built server present. DEC-022 unchanged. |
+| 2026-12-21T12:54:23Z | TR1b | Started |  | pnpm -C autobyteus-web test:e2e:existing-run-model-config --timeout-ms=40000 --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr1b, load 6.18115234375 |
+| 2026-12-21T12:54:39Z | TR1b | Completed | exit=0 | pnpm -C autobyteus-web test:e2e:existing-run-model-config --timeout-ms=40000 --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr1b |
+| 2026-12-21T12:55:16Z | TR3 | Started |  | Syntax, script vs registrations, headers, whitespace |
+| 2026-12-21T12:55:16Z | TR3 | Completed | Pass | Focused script matches four registrations and catalog selector; headers and syntax checked. |
+| 2026-12-21T12:55:16Z | TR3catalog | Started |  | pnpm check:test-catalog, load 4.94482421875 |
+| 2026-12-21T12:55:17Z | TR3catalog | Completed | exit=0 | pnpm check:test-catalog |
+| 2026-12-21T12:56:02Z | TR1b | Reviewed | Pass | 6/6; F reviewer loses high, lead exempt, four exact patches and two verification reads. No browser errors. |
+| 2026-12-21T12:56:02Z | TR2b | Reviewed | Pass | SW-crew after DC-12 fix. Stored router choice, restarted desktop, phone and notice replay. No browser errors. |
+| 2026-12-21T12:56:02Z | TR-cleanup | Started |  | Archive excerpts, verify temporary page and processes gone, remove owned scratch. |
+| 2026-12-21T12:56:03Z | TR-cleanup | Completed | Pass | Both probe fixtures removed, both switch runs left zero servers and frontend exited. Scratch removed. |

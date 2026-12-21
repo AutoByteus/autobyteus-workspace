@@ -1,0 +1,20 @@
+TR3 Mon Dec 21 12:55:16 UTC 2026 0cd729246c macOS v22.23.1
+node --check autobyteus-web/tests/e2e/run-settings/existing-run-model-config-probe.mjs
+node --check autobyteus-web/tests/e2e/settings/switch-settings-cases.mjs
+node --check autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs
+node --check autobyteus-web/tests/e2e/settings/agent-settings-focused-cases.mjs
+node --check autobyteus-web/tests/e2e/phone/mobile-every-run-settings-cases.mjs
+node --check autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs
+node --check autobyteus-web/tests/e2e/runtime-switch/runtime-switch-members-probe.mjs
+node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases AFS-001,AFS-002,AFS-003,AFS-729 = all registrations = catalog selector
+agent-settings-focused-cases.mjs //   AFS-729 (autobyteus-729) Five stopped members in a live Team: stop the Team, preview and undo a model, keep a same-edit exception and reopen.
+delegated-launch-defaults-probe.mjs //   AFS-729 (autobyteus-729) Five stopped members in a live Team: stop the Team, preview and undo a model, keep a same-edit exception and reopen.
+mobile-every-run-settings-cases.mjs //   MSP-729-1 (autobyteus-729) Five-member Team: preview and undo, cancel a conflicting effort change, then confirm and check all saved choices.
+mobile-shell-probe.mjs //   MSP-729-1 (autobyteus-729) Five-member Team: preview and undo, cancel a conflicting effort change, then confirm and check all saved choices.
+delegated-copy-model-change.e2e.test.ts // DCM-733: three-member status, all-or-none validation and a reviewer switch with effort.
+delegated-copy-model-change.e2e.test.ts // DCM-734: idle individual Save interlocks a new message and refuses the wrong sender or shape.
+delegated-copy-model-change.e2e.test.ts // DCM-735: only the opted-in Team member sees delegated run tools over MCP.
+delegated-copy-model-change.e2e.test.ts // DCM-736: delivery refuses a retired member model and recovers when the model returns.
+runtime-switch-members-probe.mjs // RSM-05  Record the runtime choices in the stopped Team's root model menu; Team runtime selection is available in Settings.
+git diff --check 9bbbd0988b HEAD
+PASS

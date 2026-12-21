@@ -5,6 +5,7 @@
 |API-REV-001|code-review-report.md round 2|SR-017 → SR-018 / ARCH-REV-005 / IR-002 / CRR-002|N/A|Fail, 64.3%|
 |API-REV-002|code-review-report.md CRR-005|SR-018 / ARCH-REV-005 / IR-004 / CRR-005|Fail, 64.3%|Fail, 78.6%|
 |API-REV-003|code-review-report.md CRR-007|SR-019 → SR-020 / ARCH-REV-005 / IR-005 / CRR-007|Fail, 78.6%|Pass, 95.0%|
+|API-REV-004|api-e2e-test-review-report.md CRR-008|SR-020 / ARCH-REV-005 / IR-005 / CRR-008|Pass, 95.0%; test review Fail|Pass, 95.0%|
 
 ## Revision Entries
 ### API-REV-001 — Studio stop/save paths and missing manager registration
@@ -34,3 +35,14 @@
 |D2/3, E4–6|Fixture navigation and assertions: label hydration, translated status, menu, confirmed Save destination|Corrected tests and checked canonical launches, including undo and Cancel. Retained passing D2 copy cases.|D3–5, E7|
 
 **Limit, not resolved across models:** mini diagnostics H4m/H5m failed 2/2 on resume approval. DEC-022 is the founder's decision before any manager-branch merge. Default Antigravity untested; instructions alone are not enforcement (FU-729-17). R07 logged-in journey not run; see F-R07 for alternative evidence. No release or merge requested.
+
+### API-REV-004 — test corrections after CRR-008
+
+- Reviewed API-REV-003 and CRR-008. The earlier acceptance results stand. No product changes, base merge, manager rerun or changes to the broader evidence decision. Updated investigation, execution report Cases, Acceptance-Criteria Proof and durable paths, and progress. Commands and fixture details in evidence/api/TR*.log.
+- 9bbbd0988b..0cd729246c: nine corrected paths listed in the execution report, none removed. Reuse 20/20 DCM from CRR-008 (comments only). Prior 95.0%, current Pass 95.0%. No new unresolved finding. Large / High → Code Reviewer for correction review only. DEC-022, untested default manager runtime and F-R07 limits unchanged.
+
+|Prior finding|Classification|Resolution|Evidence|
+|---|---|---|---|
+|TR-001|Stale Team rules; baseline Agent fixture|06cf2e1d45 and cc554df6cd baseline fixes for selection input, required model option and unserved startup calls. cdc9b0912c verifies reviewer confirmation and four patches. All six pass without browser errors.|TR1 → TR1b|
+|TR-002|Stale copy hint and source attribution|cdc9b0912c distinguishes one Agent from Team members; DC-12 source hidden in card but reason saved and notices intact. Copy and draft passed first; crew passed targeted rerun.|TR2build, TR2 → TR2b|
+|TR-003|Low, discovery|0cd729246c corrects focused script and headers. Selector matches all registered AFS cases.|TR3 and TR3catalog|
