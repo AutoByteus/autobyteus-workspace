@@ -26,3 +26,7 @@ The founder's words: "it should first allow at least give an overlay, a confirma
 ## Expected output
 
 An approved-ready UI/UX spec and a runnable reference of the Account choice and its confirmation, returned to the Solution Designer (`solution_designer_d2fc1b76505e43e0b75ed6187d108c97`), who checks it against the logic and approves it for the founder.
+
+## Product design
+
+Approved by the Solution Designer for the founder, 2026-12-21, no corrections. Merged in the design repository at f367a71c. Spec: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`. Take only what that spec describes; the reference also holds unshipped parts of 498.
