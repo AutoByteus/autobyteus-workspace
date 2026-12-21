@@ -294,6 +294,7 @@ const operationResponse = async (operationName, variables) => {
     await initialAgentRead
     return { data: { getAgentRunResumeConfig: {
       runId: 'agent-run-browser-1',
+      displayName: 'Browser Probe Agent', application: null,
       isActive: false,
       metadataConfig: {
         agentDefinitionId: 'agent-definition-browser-1',
@@ -313,6 +314,8 @@ const operationResponse = async (operationName, variables) => {
     await initialTeamRead
     return { data: { getTeamRunResumeConfig: {
       teamRunId: 'team-run-browser-1',
+      displayName: 'Browser Probe Team', application: null,
+      liveSequenceId: null, baseChangeSequence: 0, lastMessageChangeSequence: 0,
       isActive: false,
       executionTree: clone(state.teamTree),
       modelConfigEditability: { editable: true, reason: null },
@@ -345,29 +348,29 @@ const operationResponse = async (operationName, variables) => {
   if (operationName === 'GetProviderModelCatalogSnapshots') return { data: { providerModelCatalogSnapshots: [catalogSnapshot] } }
   if (operationName === 'GetRuntimeAvailabilityKinds') return { data: { runtimeAvailabilityKinds: ['autobyteus'] } }
   if (operationName === 'GetRuntimeAvailability') return { data: { runtimeAvailability: { runtimeKind: variables.runtimeKind, enabled: true, reason: null } } }
-  if (operationName === 'UpdateStoppedAgentRunModelConfig') {
+  if (operationName === 'UpdateStoppedAgentRunSelection') {
     state.agentMutations.push(clone(variables))
     await delay(250)
     if (state.agentMutationMode === 'run-active') {
-      return { data: { updateStoppedAgentRunModelConfig: {
+      return { data: { updateStoppedAgentRunSelection: {
         success: false,
         outcome: 'RUN_ACTIVE',
         message: 'A supported external workflow resumed this run.',
         isActive: true,
         editability: { editable: false, reason: 'RUN_ACTIVE' },
-        canonicalSelection: { llmModelIdentifier: state.agentModel, llmConfig: clone(state.agentConfig) },
+        canonicalSelection: { runtimeKind: 'autobyteus', llmModelIdentifier: state.agentModel, llmConfig: clone(state.agentConfig) },
         fieldErrors: [],
       } } }
     }
     state.agentModel = variables.input.llmModelIdentifier
     state.agentConfig = clone(variables.input.llmConfig)
-    return { data: { updateStoppedAgentRunModelConfig: {
+    return { data: { updateStoppedAgentRunSelection: {
       success: true,
       outcome: 'UPDATED',
       message: 'Agent model settings saved.',
       isActive: false,
       editability: { editable: true, reason: null },
-      canonicalSelection: { llmModelIdentifier: state.agentModel, llmConfig: clone(state.agentConfig) },
+      canonicalSelection: { runtimeKind: 'autobyteus', llmModelIdentifier: state.agentModel, llmConfig: clone(state.agentConfig) },
       fieldErrors: [],
     } } }
   }
@@ -540,9 +543,13 @@ try {
     await page.locator(sel(`chat-thinking-option-reasoning_effort-${effort}`)).click()
     await closeMenus()
   }
-  const chooseLockedModel = async (address, identifier) => {
+  const openRuntimeMenu = async (address) => {
     await scopeCard(address).locator(sel('chat-model-trigger')).click()
-    await page.locator(sel('chat-model-locked-runtime')).waitFor({ state: 'visible', timeout: timeoutMs })
+    await page.locator(sel('chat-runtime-autobyteus')).waitFor({ state: 'visible', timeout: timeoutMs })
+    assert(await page.locator(sel('chat-model-locked-runtime')).count() === 0, 'Stopped run must allow runtime selection')
+  }
+  const chooseModel = async (address, identifier) => {
+    await openRuntimeMenu(address)
     await page.locator(`${sel('chat-model-menu')} ${sel('chat-model-search')}`).fill(identifier)
     await page.locator(sel(`chat-model-search-option-${identifier}`)).click()
     await closeMenus()
@@ -551,7 +558,7 @@ try {
   const statusTexts = () => page.locator('[role="status"]').allTextContents()
   const alertTexts = () => page.locator('[role="alert"]').allTextContents()
 
-  await runScenario('API-E2E-004-A', 'Agent Settings loads network-fresh, locks runtime identity, and saves a same-model selection', async () => {
+  await runScenario('API-E2E-004-A', 'Agent Settings loads network-fresh, offers runtime selection, and saves a same-model selection', async () => {
     await page.goto(`${baseUrl}${routePath}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs })
     await page.locator('[data-test="existing-run-model-config-probe"]').waitFor({ state: 'visible', timeout: timeoutMs })
     await page.waitForFunction(() => Boolean(window.__existingRunModelConfigProbe), null, { timeout: timeoutMs })
@@ -565,9 +572,7 @@ try {
     assert(await isLocked('/', 'approval') && (await rootCard().locator(sel('run-setting-approval')).innerText()).includes('Ask first'), 'Saved Agent opt-out must stay Ask first and fixed')
     assert(await isLocked('/', 'workspace'), 'Saved Agent workspace must be fixed')
     assert(await page.locator(sel('existing-run-settings')).getAttribute('data-state') === 'stopped', 'Agent must read as stopped and editable')
-    await rootCard().locator(sel('chat-model-trigger')).click()
-    await page.locator(sel('chat-model-locked-runtime')).waitFor({ state: 'visible', timeout: timeoutMs })
-    assert(await page.locator(`${sel('chat-model-menu')} [data-runtime]`).count() === 0, 'Existing Agent runtime must remain fixed (no runtime list)')
+    await openRuntimeMenu('/')
     await closeMenus()
     await chooseEffort('/', 'high')
     await waitFor('Agent Save enablement', async () => await saveButton().count() > 0 && await saveButton().isEnabled())
@@ -577,9 +582,10 @@ try {
     assert(state.agentMutations.length === 1, 'Exactly one Agent mutation must be sent', state.agentMutations)
     assert(JSON.stringify(state.agentMutations[0]) === JSON.stringify({ input: {
       agentRunId: 'agent-run-browser-1',
+      runtimeKind: 'autobyteus',
       llmModelIdentifier: 'gpt-5.6-luna',
       llmConfig: modelConfig('high'),
-    } }), 'Agent mutation must contain run ID and the required selection with no revision/runtime input', state.agentMutations[0])
+    } }), 'Agent mutation must contain run ID and the required selection with its runtime and no revision input', state.agentMutations[0])
     await page.screenshot({ path: path.join(outputDir, 'API-E2E-004-A-agent-saved.png'), fullPage: true })
     return { mutation: state.agentMutations[0], resumeReads: state.agentResumeReads }
   })
@@ -660,6 +666,7 @@ try {
     assert(runState === 'active', 'The run must read as running after RUN_ACTIVE', runState)
     assert(JSON.stringify(state.agentMutations.at(-1)) === JSON.stringify({ input: {
       agentRunId: 'agent-run-browser-1',
+      runtimeKind: 'autobyteus',
       llmModelIdentifier: 'gpt-5.6-luna',
       llmConfig: modelConfig('low'),
     } }), 'RUN_ACTIVE attempt must remain revision-free and contain the required selection', state.agentMutations.at(-1))
@@ -667,14 +674,14 @@ try {
     return { mutation: state.agentMutations.at(-1), resumeReadsBeforeSave, resumeReadsAfterSave: state.agentResumeReads, runState, alerts: await alertTexts() }
   })
 
-  await runScenario('API-E2E-004-E', 'Compatible Agent replacement uses the locked-runtime model menu, target defaults and the complete canonical pair', async () => {
+  await runScenario('API-E2E-004-E', 'Compatible Agent replacement uses the runtime menu, target defaults and the complete canonical pair', async () => {
     state.replacementsEnabled = true
     state.agentMutationMode = 'success'
     // Isolate this stopped-subject case from the explicit active lock asserted in D.
     await page.reload({ waitUntil: 'domcontentloaded' })
     await rootCard().locator(sel('chat-thinking-trigger')).waitFor({ state: 'visible', timeout: timeoutMs })
     const mutationsBefore = state.agentMutations.length
-    await chooseLockedModel('/', 'browser-larger-model')
+    await chooseModel('/', 'browser-larger-model')
     await waitFor('replacement dirty Save', async () => await saveButton().count() > 0 && await saveButton().isEnabled())
     const trigger = rootCard().locator(sel('chat-model-trigger'))
     assert(/browser.larger/i.test(await trigger.innerText()), 'Model menu must display the target', await trigger.innerText())
@@ -701,7 +708,7 @@ try {
     assert(await effortOf('/lead') === 'low', 'Lead begins linked to the saved root')
     await chooseEffort('/lead', 'high')
     assert(await effortOf('/reviewer') === 'high', 'Reviewer begins divergent from its earlier saved edit')
-    await chooseLockedModel('/', 'browser-larger-model')
+    await chooseModel('/', 'browser-larger-model')
     await waitFor('Team replacement Save', async () => await saveButton().count() > 0 && await saveButton().isEnabled())
     assert(await effortOf('/lead') === 'high', 'Directly edited lead must not inherit root replacement defaults')
     assert(await effortOf('/coordinator') === 'low', 'Linked coordinator follows replacement defaults')
