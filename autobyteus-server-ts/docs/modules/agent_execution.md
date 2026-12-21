@@ -240,9 +240,11 @@ the first process open receives only `sessionId`, later and restored opens recei
 only `resume`, and every provider-reported session ID must confirm the same UUID.
 The local AgentRun ID is never a Codex/Claude provider binding or placeholder.
 
-A restore whose saved session the runtime reports as not existing throws
+A restore whose saved session is missing or cannot use the required provider throws
 `SavedRuntimeSessionMissingError` from the backend that knows the answer
-(autobyteus-599): Codex `no rollout found for thread id <id>` on `thread/resume`;
+(autobyteus-599): Codex `no rollout found for thread id <id>` for the saved
+thread or a [provider refusal or mismatch](codex_integration.md#authentication-and-environment-boundary)
+on `thread/resume`;
 Antigravity's `conversation "<id>" not found`, in either shape the CLI answers it:
 agy 1.5.14 warns on stderr and opens another conversation (any other mismatch
 stays `AGY_CONVERSATION_ID_CONFLICT`); agy 1.5.22 refuses before `init` with a
@@ -1056,7 +1058,7 @@ which stops its background tasks. A delegated copy is not idle-shut-down while
 back; see [Delegated Child Lifecycle](./agent_team_execution.md#delegated-run-lifecycle). An unexpected exit fails the active turn with a turn-terminal `ERROR`
 carrying stderr diagnostics, and the next input reopens the session with
 `resume`. **Shell time limits.** AutoByteus gives every Claude Code child
-two-hour shell limits: `buildClaudeSdkSpawnEnvironment` sets
+two-hour shell limits: `withClaudeDefaults` in `claude-sdk-spawn-environment.ts` sets
 `BASH_DEFAULT_TIMEOUT_MS` and `BASH_MAX_TIMEOUT_MS` to `7200000`
 (`runtime-management/claude/claude-shell-time-limit-setting.ts`). Claude Code
 (2.1.325) takes its foreground default and maximum from those two variables, its
@@ -1370,7 +1372,7 @@ that conflicts with that UUID is fatal for the process. Re-verify the
 `cancelQueued` contract after Claude CLI or Agent SDK bumps with the gated live
 check in `claude-sdk-client.integration.test.ts` (`RUN_CLAUDE_E2E=1` with the
 test vault's Anthropic key, PATH and bundled CLIs; it runs on a throwaway `HOME`
-and `CLAUDE_CONFIG_DIR` in api-key mode and never touches `~/.claude`,
+and `CLAUDE_CONFIG_DIR` with the test-only loopback provider, never the operator’s login,
 autobyteus-685).
 
 Native AutoByteus runs expose the same user-facing interrupt contract through

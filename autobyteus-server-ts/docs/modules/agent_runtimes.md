@@ -101,7 +101,12 @@ On a node without a provider relay peer, Codex, Claude, Antigravity and Grok
 use their own sign-in for checks, model lists and runs. DeepSeek Harness
 uses the key in use for DeepSeek. Its row's nullable `key` gives the label or
 the key problem. Other rows and all rows on relayed nodes return `key: null`.
-A relayed node uses the peer routing policy. See [Credential Proxy](credential_proxy.md#provider-relays).
+A relayed node uses the peer routing policy.
+
+The Account column no longer writes an authentication choice. Old beta
+settings may remain on disk but have no effect. Update server and web
+together: the query now asks for `key { label problem { … } }` instead
+of `auth`. See [Credential Proxy](credential_proxy.md#provider-relays).
 
 ## Per-Runtime Strategies
 
@@ -114,7 +119,7 @@ install the newest version instead (see [Node Installs](#node-installs)).
 | Claude | `claude auth status --json`, JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | No: command-line hint |
 | Antigravity | `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | No: command-line hint |
 | Grok | `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
-| DeepSeek Harness | the vault's value-free status of `provider.deepseek.api-key` (the key the credential proxy adds to its model calls): configured → signed in ("API key set"), missing → signed out ("API key not set") | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
+| DeepSeek Harness | on a non-relayed node, the selected key's label or a reason (no key in use, vault unreachable, access key refused or sharing off) with **Open Key Vault**; on a relayed node, relay status | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
 
 For Grok user installs the check's `latestVersion` is the only version used
 for Update, automatic updates and notifications. When the check names

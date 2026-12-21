@@ -240,6 +240,7 @@ General lifecycle owners:
   run never has a pending switch (`canSwitchRuntime`), and the host serves no run-selection surface, so no switch is saved there.
 - A session renewal (autobyteus-599; GLOSSARY "Lost runtime session", "Session renewal") takes the same steps without a
   pending field. When the restore of the saved session fails with that runtime's own not-found answer
+  or a [Codex provider refusal or mismatch](codex_integration.md#authentication-and-environment-boundary)
   (`SavedRuntimeSessionMissingError` for exactly the saved session) and the failed restore's release is confirmed,
   `StandaloneAgentRunLifecycleService.restoreStarted` logs `RUNTIME_SESSION_LOST` and calls `activateInFreshSession` with
   `buildSessionRenewal`: same runtime and model on both sides, key `session_renewal:<runId>:<lost session ID>`, marker

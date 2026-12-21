@@ -831,9 +831,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Lost runtime session:** a run's saved external runtime session that its
   runtime itself reports as not existing when the run is restored (for example
   Claude Code's "No conversation found with session ID", Codex's "no rollout
-  found for thread id", Antigravity's "conversation … not found"). Only that
-  answer for exactly the saved session counts; an auth, network or any other
-  restore failure is not a lost session (`SavedRuntimeSessionMissingError` in code).
+  found for thread id", Antigravity's "conversation … not found"). Codex also treats
+  the saved thread as unavailable when its provider cannot be used on the
+  current route (see [Codex integration](autobyteus-server-ts/docs/modules/codex_integration.md#authentication-and-environment-boundary)).
+  Authentication and network errors never trigger renewal.
 - **Session renewal:** continuing a run whose runtime session was lost, in a
   fresh session of the same agent runtime and model, through the steps of an
   agent runtime switch: the earlier records are kept as a closed segment, the
