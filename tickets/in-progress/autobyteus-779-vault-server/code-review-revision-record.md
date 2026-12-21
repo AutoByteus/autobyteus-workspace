@@ -14,6 +14,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 (IR-005 merge intersection; `08450c177b`, `58b7928b5c`, evidence `bfd99794a4`) | Requirement Gap (CRR-005) | Pass, 10 | CR-006 satisfied in source (882), live rerun pending |
 | CRR-007 | `code-review-report.md` | API/E2E Failure-Origin Review, round 7 (API-REV-003, API-F03; `dd3105ac9e`, `c3927930b0`) | Pass (CRR-006) | Design Impact | CR-007 new; CR-006 resolved by API-08h-r3 per API/E2E |
 | CRR-008 | `code-review-report.md` | Implementation Review, round 8 (IR-006, `d6089a39b2..31c37f4ffa`, evidence `2fff2fe560`) | Design Impact (CRR-007) | Pass, 10 | CR-007 resolved in source |
+| CRR-009 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review, round 1 (API-REV-005; eight test commits `893692109b..988b5fd221`) | Pass (CRR-008) | Fail (test code) | TR-001 to TR-004 new |
 
 ## Revision Entries
 
@@ -232,3 +233,30 @@ None (no open findings after CRR-004).
 - Material score or classification changes: none
 - Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: E2E import (+1 type gate) owned by API/E2E; API-03f live rerun.
+
+### CRR-009 — Durable tests of API-REV-005
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: API/E2E Test-Code Review, round 1
+- Review scope: `N/A` (test-code review)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, API-REV-005
+- Relevant solution revision IDs: SR-036
+- Relevant architecture-review revision IDs: ARCH-REV-008
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-005
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10 (CRR-008, source); no earlier test review for part 2
+- Current authoritative result: Fail, test code only
+- What changed in the review result and why: the executed tests are sound. Several gated live suites were left on the old Claude setting or value, or use a private HOME without the vault access file, so they stop before their first check. `TESTING.md` still describes the removed folder vault.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-007 | Resolved in source, live rerun pending | Resolved | API-REV-005 | API-03f-r4 4/4 with the unchanged test |
+
+- New or remaining finding IDs: TR-001, TR-002, TR-003, TR-004 (Local Fix, API/E2E)
+- Material score or classification changes: none; the source result of CRR-008 stands
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the affected live suites were not run; accepted beta risks FU-006, FU-007, FU-008 unchanged.
