@@ -55,24 +55,27 @@ export function grokNodeInstalls({ docker, container, data, until, row, healthy,
   const files = () => exec("sh", "-ec", "cd /root/.grok && sha256sum ab344-marker config.toml version.json");
   const marker = async () => {
     await exec("sh", "-ec", `cd /root/.grok
-      echo '# synthetic test configuration' > config.toml
+      # Pre-existing 1.x home. Otherwise "grok models" itself migrates the
+      # marketplace setting on first use, independently of any install.
+      printf '[marketplace]\ndefault_skills_installs_purged = true\n# synthetic test configuration\n' > config.toml
       echo '{"version":"1.0.100","stable_version":"1.0.100","checked_at":"2026-01-01T00:00:00Z"}' > version.json`);
     return files();
   };
   const checked = async (channel: string) => {
     const current = await until(async () => {
       const r = await row();
-      return r.operation?.state !== "RUNNING" && r.updates.channel === channel && r.updates.latestVersion ? r : null;
+      return r.operation?.state !== "RUNNING" && r.updates.state !== "CHECKING"
+        && r.updates.channel === channel && r.updates.latestVersion ? r : null;
     }, "Grok " + channel);
     const output = await version();
-    expect(output).toContain(current.installedVersion);
+    console.info("GROK_NODE", output, JSON.stringify(current));
+    expect(output.match(/\d+\.\d+\.\d+/)?.[0]).toBe(current.installedVersion);
     if (channel === "unified") {
       expect(output).toMatch(/\[unified\]$/);
       expect(current.updates).toMatchObject({ state: "UP_TO_DATE", newerChannel: null });
     } else {
       expect(current.updates.newerChannel).toMatchObject({ channel: "unified", switchCommand: null });
     }
-    console.info("GROK_NODE", output, channel, current.updates.state, "previous", current.previousVersion);
     return current;
   };
   const action = async (field: string, channel: string, expected: string) => {
@@ -103,6 +106,7 @@ export function grokNodeInstalls({ docker, container, data, until, row, healthy,
     return current;
   };
   const agent = async (url: string, whileRunning: () => Promise<void>, stable = false) => {
+    const original = await files();
     const root = (await exec("mktemp", "-d")).trim();
     const id = (await data("mutation($input: CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
       { input: { name: "NodeToolCheck", instructions: "Node instruction", role: "assistant", category: "runtime-e2e",
@@ -128,6 +132,9 @@ export function grokNodeInstalls({ docker, container, data, until, row, healthy,
       expect(start).toBeDefined();
       expect(frames.some(f => f.type === "TOOL_EXECUTION_SUCCEEDED" && f.payload.invocation_id === start!.payload.invocation_id)).toBe(true);
       expect(contentTextOf(frames)).toContain("NODE ANSWER");
+      const afterTurn = await files();
+      expect(afterTurn).toBe(original);
+      console.info("GROK_AGENT", stable ? "stable" : "unified", "tool+answer", "sign-in and settings unchanged");
       await whileRunning();
     } finally {
       socket.close();
@@ -147,6 +154,7 @@ export function grokNodeInstalls({ docker, container, data, until, row, healthy,
     expect(returned.updates.state).toBe("UPDATE_AVAILABLE");
     const automatic = (enabled: boolean) => data("mutation { setAutomaticUpdates(kind: AGENT_RUNTIME, enabled: "
       + enabled + ") { automaticUpdates { agentRuntimes } } }");
+    expect(await files()).toBe(before);
     await agent(url, async () => {
       for (const field of ["updateAgentRuntime", "switchAgentRuntimeChannel"]) {
         await expect(data('mutation { ' + field + '(runtimeKind:"grok_build") }')).rejects.toThrow("AGENT_RUNTIME_AGENTS_RUNNING");

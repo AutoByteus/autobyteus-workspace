@@ -611,6 +611,13 @@ for (const { line, installer } of versions) {
         await turn(run, "Start a thread");
         for (const command of ["/compact", "/compact keep the file names", ...(unified ? ["interrupt"] : [])]) {
           const interrupt = command === "interrupt";
+          // Grok 1.x rejects very short summaries as degenerate, even for a tiny conversation.
+          if (!unified) model.options.defaultAnswer = [
+            "The user started a test thread and asked to continue work on the same files.",
+            "The assistant acknowledged the request and retained the original file names.",
+            "No changes have been made to the workspace. There are no pending tool calls.",
+            "The next step is to continue the thread using the original instructions.",
+          ].join(" ").repeat(4);
           model.options.holdSummary = interrupt;
           const frames = await turn(run, interrupt ? "/compact" : command, interrupt ? { interruptOn: "COMPACTION_STATUS" } : {});
           const events = frames.filter(f => f.type === "COMPACTION_STATUS");
@@ -628,7 +635,12 @@ for (const { line, installer } of versions) {
           const auto = (await turn(run, "Continue now")).filter(f => f.type === "COMPACTION_STATUS");
           expect(auto.map(f => [f.payload.status, f.payload.trigger])).toEqual([["compacting", "auto"], ["compacted", "auto"]]);
         }
-      } finally { model.options.holdSummary = false; model.options.nextInputTokens = 100; await stop(run); }
+      } finally {
+        model.options.defaultAnswer = "Local model";
+        model.options.holdSummary = false;
+        model.options.nextInputTokens = 100;
+        await stop(run);
+      }
     }, 125_000);
   });
 }

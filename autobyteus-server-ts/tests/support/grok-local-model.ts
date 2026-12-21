@@ -81,7 +81,7 @@ export async function startGrokLocalModel(relayKey: string) {
   const relayCalls: boolean[] = [];
   const requests: ModelRequest[] = [];
   const steps: ModelStep[] = [];
-  const options = { zero: false, holdSummary: false, nextInputTokens: 100 };
+  const options = { defaultAnswer: "Local model", zero: false, holdSummary: false, nextInputTokens: 100 };
   let sequence = 0;
   const server = createServer(async (req, res) => {
     if (req.method === "GET") {
@@ -98,7 +98,7 @@ export async function startGrokLocalModel(relayKey: string) {
       const agent = offeredTools(request).some(name => name === "use_tool" || name === "CallMcpTool");
       if (agent) { requests.push(request); relayCalls.push(req.headers.authorization === "Bearer " + relayKey); }
       const step = agent ? steps.shift() : undefined;
-      const answer = typeof step === "function" ? await step(request) : step ?? "Local model";
+      const answer = typeof step === "function" ? await step(request) : step ?? options.defaultAnswer;
       if (res.destroyed) return;
       if (typeof answer !== "string" && "badRequest" in answer) {
         res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({
