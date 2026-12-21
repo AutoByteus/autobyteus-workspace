@@ -61,6 +61,8 @@
 |  | I confirmed it on base: each name occurs only in its own file. The first-round names occur once, their declaration; the others occur only in their declaration and in the removed code. | `grep -w` per name, 2026-12-21 |
 |  | Their last callers went in `37d05c7f71` (2026-09-01). `sr013RequiredObjectProperty` holds 3 `expect` calls that no case runs. The other 8 touched files have none, and no file has a write-only property. | |
 |  | With the removal: typecheck production 0; tests 840 in 272, from 845 in 274. The 5 errors that go were inside the dead code; the remaining set is identical. APC and AFB pass 39/39. | |
+| E12 | The server typecheck gate (`pnpm -C autobyteus-server-ts typecheck`) fails when a test file's error count goes down, until `typecheck:update-baseline` shrinks `typecheck-baseline.json`; the update refuses growth. The baseline has APC 4 and AFB 1, all inside the removed code, so the removal needs the shrink. A shrink-only baseline is a build input that needs only the typecheck gate on a fresh clone (frozen install, both typechecks), not the packaging. My design ran `node ./scripts/typecheck.mjs` and missed this (IR-001 DI-001). | TESTING.md:42 and :354–356; `typecheck-baseline.json:24–25`; `evidence/IMP-04-typecheck.excerpt.log` |
+| E13 | vitest's timeout fails a synchronous case that returns after its limit. It cannot interrupt a case that never returns, because the test runs on the same thread (for example a `spawnSync` that hangs, autobyteus-137 SR-003). The bound turns a slow scan that finishes into a failure, but not a true hang. | IR-001; autobyteus-137 SR-003 |
 
 ## Assumptions
 
