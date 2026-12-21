@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, round 1 / IR-001 | N/A | Fail (Local Fix) | CR-001…CR-012 |
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review, round 2 / IR-002 | Fail (Local Fix) | Pass | CR-001…CR-012 |
+| CRR-003 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review, round 3 / API-REV-001, H1 | Pass | Fail (Local Fix) | CR-013 |
 
 ## Revision Entries
 
@@ -71,3 +72,28 @@ None
 - Material score or classification changes: category 1: 7 → 10; 5: 8 → 10; 8: 9.5 → 10; 10: 8 → 10; 11: 8 → 10
 - Recommended recipient: `/api_e2e_engineer`; informational note to `/implementation_engineer`
 - Remaining risks or uncertainty: no live provider, connected browser or two-node run yet; old e2e assertions must be rewritten; the target branch has advanced past the base.
+
+### CRR-003 — The manager's definition (REQ-021) was never built
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), H1 (AC-034)
+- Relevant solution revision IDs: SR-016, SR-018 (DEC-020)
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-001, IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-002, Pass
+- Current authoritative result: **Fail**, Local Fix, implementation-owned
+- What changed in the review result and why: REQ-021 is approved and in the design's Change Scope, but no build step produced it until SR-018 added step 5d. CRR-001 and CRR-002 should have recorded it as not built; that is a review gap. CRR-002's Pass holds for the software repository only.
+- Supported product scenario / material-premise basis changes: none; REQ-021 and AC-034 confirmed
+
+#### Prior Finding Resolution
+
+None. CR-001…CR-012 stay resolved and are not affected.
+
+- New or remaining finding IDs: CR-013 (High)
+- Material score or classification changes: category 1: 10 → 7 (CR-013); no new scorecard run
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: AC-034's live chat is Not Tested. The new branch is not merged before the founder's yes. The remaining API/E2E cases are open.
