@@ -34,7 +34,9 @@
 //   claude-auth                  hang (`auth status` never ends)
 //   agy-models                   the `agy models` lines when signed in (default `gemini-3.8-flash-low\tGemini test`)
 //   agy-models-mode / agy-usage  hang (never ends) | fail (exit 1)        (agy-usage default: the recorded answer)
-//   grok-version-mode            hang (`grok --version` never ends)
+//   grok-version-mode            hang (`grok --version` never ends) | fail | unmarked (no [unified] suffix)
+//   grok-auth-info               unsupported (older 1.x has no identity method); default: account email
+//   grok-account                 also error (`grok models` fails)
 //   grok-account-usage           optional Grok 2.x JSON answer (billing method unavailable); default: 1.x billing
 //   grok-acp-models              JSON array of ACP `availableModels` (default one model, grok-4.7)
 // Records: <runtime>-<command>.pid (pid of a running login/update), emitted-secrets.log (every secret-looking
@@ -82,6 +84,8 @@ const usageFixture = (file) => fs.readFileSync(path.join(path.dirname(fs.realpat
 
 const DEFAULT_VERSIONS = { codex: "0.150.0", claude: "2.1.200", agy: "1.4.3", grok: "1.0.62" };
 const version = () => state(`${name}-version`, DEFAULT_VERSIONS[name]);
+const grokVersionMode = name === "grok" ? state("grok-version-mode", "") : "";
+const grokUnified = name === "grok" && version().startsWith("2.") && grokVersionMode !== "unmarked";
 
 const email = () => secret(state(accountFile + "-email", name + (addedId ? "-added" : "-own") + "@example.invalid"));
 const codexAppServer = () => {
@@ -188,7 +192,7 @@ const codexAppServer = () => {
   }).on("close", () => process.exit(0));
 };
 
-/** Grok's ACP agent over stdio: `initialize` (its models in `_meta.modelState`) and usage extensions. */
+/** Grok's ACP agent over stdio: `initialize` (its models in `_meta.modelState`) and identity and usage extensions. */
 const grokAcpAgent = () => {
   const send = (value) => out(`${JSON.stringify(value)}\n`);
   readline.createInterface({ input: process.stdin }).on("line", (line) => {
@@ -202,6 +206,10 @@ const grokAcpAgent = () => {
       return send({ jsonrpc: "2.0", id: message.id, result: { protocolVersion: 1, agentCapabilities: { loadSession: true }, authMethods: [],
         _meta: { modelState: { currentModelId: availableModels[0]?.modelId ?? null, availableModels } } } });
     }
+    if (message.method === "_x.ai/auth/info" && state("grok-auth-info", "") !== "unsupported") {
+      const result = state(accountFile, "signedOut") === "signedIn" ? { email: email() } : {};
+      return send({ jsonrpc: "2.0", id: message.id, result });
+    }
     const usage = state("grok-account-usage", "");
     if (usage && message.method === "_x.ai/account/usage") {
       return send({ jsonrpc: "2.0", id: message.id, result: JSON.parse(usage) });
@@ -212,6 +220,8 @@ const grokAcpAgent = () => {
 };
 
 const main = async () => {
+  // 1.x would send this as a prompt. Refuse it instead; cli-calls.log records the offending arguments.
+  if (name === "grok" && joined === "whoami" && !grokUnified) return process.exit(64);
   if (name === "grok" && joined === "whoami" || name === "agy" && joined === "login --status") {
     if (state(accountFile, "signedOut") !== "signedIn") return out("Not signed in\n");
     return out((name === "grok" ? "Logged in as " : "Signed in as ") + email() + "\n");
@@ -239,12 +249,15 @@ const main = async () => {
     write(accountFile, "signedOut");
     return out(secret("FAKE-SECRET-logout"));
   }
-  if (name === "grok" && joined === "--version" && state("grok-version-mode", "") === "hang") return hang("version");
+  if (name === "grok" && joined === "--version" && grokVersionMode === "hang") return hang("version");
   if (joined === "--version") {
     if (name === "codex") return out(`codex-cli ${version()}\n`);
     if (name === "claude") return out(`${version()} (Claude Code)\n`);
     if (name === "agy") return out(`${version()}\n`);
-    if (name === "grok") return out(`grok ${version()} (1474f9cbdd91)\n`);
+    if (name === "grok") {
+      if (grokVersionMode === "fail") process.exitCode = 1;
+      return out(`grok ${version()} (1474f9cbdd91)${grokUnified ? " [unified]" : ""}\n`);
+    }
   }
   if (name === "codex") {
     if (args.includes("app-server")) return codexAppServer();
@@ -339,6 +352,7 @@ const main = async () => {
     }
     if (args[0] === "agent" && args.at(-1) === "stdio") return grokAcpAgent();
     if (joined === "models") {
+      if (state(accountFile, "signedOut") === "error") return process.exit(2);
       // grok 1.0.62 in an empty HOME prints this with exit 0.
       if (state(accountFile, "signedOut") === "signedOut") return out("You are not authenticated.\n\nDefault model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n");
       return out("Default model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n");

@@ -140,8 +140,14 @@ install the newest version instead (see [Node Installs](#node-installs)).
 | Codex | app-server `account/read`: account → signed in; `requiresOpenaiAuth === false` → not required (page shows "–"); otherwise signed out | The tag `github.com/openai/codex/releases/latest` redirects to (`rust-v` stripped; no REST API quota, GitHub's `web` gate) | `codex update` | `codex login` |
 | Claude | `claude auth status --json`, JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | `claude auth login` |
 | Antigravity | `agy login --status` for identity; `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | `agy login` |
-| Grok | `grok whoami` for identity; `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
+| Grok | Identity: `grok whoami` only on unified builds, otherwise ACP `_x.ai/auth/info`; `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
 | DeepSeek Harness | on a non-relayed node, the selected key's label or a reason (no key in use, vault unreachable, access key refused or sharing off) with **Open Key Vault**; on a relayed node, relay status | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
+
+Grok 1.x treats `whoami` as a prompt. Only a successful `--version` reading
+ending in `[unified]` permits the command. Otherwise a short ACP process
+asks for the account email without opening a session. An unreadable identity
+does not change the result of `grok models`. Both reads share a 15 s limit
+or the caller's earlier deadline.
 
 For Grok user installs the check's `latestVersion` is the only version used
 for Update, automatic updates and notifications. When the check names
