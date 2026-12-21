@@ -1,7 +1,8 @@
 import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
 import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
 import { Readable } from "node:stream";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { prepareRunProviderRelay } from "../../../src/agent-execution/backends/shared/run-provider-relay.js";
 import { RunPassRegistry } from "../../../src/credential-proxy/run-pass-registry.js";
 import { RegistryRunPassRevocation } from "../../../src/credential-proxy/run-pass-revocation.js";
 import { CredentialProxyForwarder } from "../../../src/credential-proxy/credential-proxy-forwarder.js";
@@ -12,6 +13,7 @@ import {
   ProviderRelayKeyMissingError,
   ProviderRelayUnavailableError,
 } from "../../../src/credential-proxy/provider-relays/provider-relay-access.js";
+import { processNodeRelayAccess } from "../../../src/credential-proxy/provider-relays/provider-relay-process-access.js";
 import { ProviderRelays } from "../../../src/credential-proxy/provider-relays/provider-relays.js";
 import type { RelayedNodeSettings } from "../../../src/credential-proxy/provider-relays/provider-relay-settings.js";
 import type { ProviderCallObservation } from "../../../src/credential-proxy/provider-relays/provider-call-observation.js";
@@ -86,7 +88,7 @@ describe("provider relay access", () => {
     relays: new Set(["anthropic", "openai", "deepseek"]),
     loginTokenRuntimes: new Set(["claude_agent_sdk" as const]),
   };
-  const accessWith = (status: "CONFIGURED" | "MISSING", relayed: RelayedNodeSettings | null = null, useKey = false) => {
+  const accessWith = (status: "CONFIGURED" | "MISSING", relayed: RelayedNodeSettings | null = null) => {
     const passes = new RunPassRegistry();
     const keyring = "provider.deepseek.api-key";
     const keyProblem = { problem: "NO_KEY_IN_USE", keyring, label: null, vault: null } as const;
@@ -98,24 +100,35 @@ describe("provider relay access", () => {
     const access = new DefaultProviderRelayAccess({
       relayed, relays: new ProviderRelays(), passes, observers: new ProviderCallObservers(),
       management: () => management, runKeys: { keyFor }, proxyBaseUrl: () => "http://127.0.0.1:5000",
-      authChoice: () => useKey ? "api-key" : "sign-in",
     });
     return { access, passes, management, keyFor };
   };
 
+  afterEach(() => vi.unstubAllEnvs());
+
   it.each([
-    ["codex_app_server", "openai"], ["claude_agent_sdk", "anthropic"],
-    ["antigravity_cli", "gemini"], ["grok_build", "xai"],
-  ] as const)("uses the run's pass for %s with API key and a distinct pass for discovery", async (runtime, relay) => {
-    const { access, passes } = accessWith("CONFIGURED", null, true);
-    expect(await access.authOf(runtime)).toMatchObject({ choice: "api-key", keyLabel: "Work", keyProblem: null });
-    expect(access.routeFor(runtime)).toEqual({ kind: "relay", relayId: relay, relayCredentialKind: "apiKey" });
-    const run = await access.prepareForRun(RUN, relay, runtime);
-    const discovery = access.prepareForNode(relay, runtime);
-    expect(discovery.pass).not.toBe(run.pass);
-    expect(passes.lookup(discovery.pass)?.kind).toBe("node");
-    expect(passes.lookup(run.pass)).toMatchObject({ kind: "run", runId: RUN.runId });
-    expect(run.keyId).toBe("test-id");
+    ["codex_app_server", "openai", "AUTOBYTEUS_CODEX_AUTH"],
+    ["claude_agent_sdk", "anthropic", "AUTOBYTEUS_CLAUDE_AUTH"],
+    ["antigravity_cli", "gemini", "AUTOBYTEUS_ANTIGRAVITY_AUTH"],
+    ["grok_build", "xai", "AUTOBYTEUS_GROK_AUTH"],
+  ] as const)("ignores a leftover API key setting for %s at launch and discovery", async (runtime, relay, setting) => {
+    vi.stubEnv(setting, "api-key");
+    const { access, management, keyFor } = accessWith("CONFIGURED");
+    expect(access.routeFor(runtime)).toEqual({ kind: "direct" });
+    expect(await prepareRunProviderRelay(access, runtime, RUN)).toBeNull();
+    expect(processNodeRelayAccess(relay, runtime)).toBeNull();
+    expect(await access.statusOf(runtime)).toBeNull();
+    expect(await access.keyOf(runtime)).toBeNull();
+    expect(management.describeKey).not.toHaveBeenCalled();
+    expect(keyFor).not.toHaveBeenCalled();
+  });
+
+  it("names a key or explains the problem only for local DeepSeek", async () => {
+    expect(await accessWith("CONFIGURED").access.keyOf("deepseek_harness")).toEqual({ label: "Work", problem: null });
+    expect(await accessWith("MISSING").access.keyOf("deepseek_harness")).toMatchObject({
+      label: null, problem: { problem: "NO_KEY_IN_USE" },
+    });
+    expect(await accessWith("CONFIGURED", RELAYED).access.keyOf("deepseek_harness")).toBeNull();
   });
 
   it("grants the relay on the run's pass and gives its base URL without the pass", async () => {
@@ -123,6 +136,7 @@ describe("provider relay access", () => {
     const granted = await access.prepareForRun(RUN, "deepseek", "deepseek_harness");
     expect(granted.baseUrl).toBe("http://127.0.0.1:5000/relay/deepseek");
     expect(granted.relayCredentialKind).toBe("apiKey");
+    expect(granted).not.toHaveProperty("keyId");
     expect(granted.baseUrl).not.toContain(granted.pass);
     expect(passes.lookup(granted.pass)?.providerRelays.get("deepseek")).toBe("apiKey");
     expect(keyFor).toHaveBeenCalledWith(RUN.runId, { kind: "providerRelay", relayId: "deepseek", relayCredentialKind: "apiKey" });
@@ -144,7 +158,8 @@ describe("provider relay access", () => {
       state: "signedOut", detail: expect.stringContaining("No DeepSeek key in use."),
     });
 
-    management.describeKey.mockRejectedValueOnce(new Error("vault offline"));
+    management.describeKey.mockRejectedValue(new Error("vault offline"));
+    expect(await access.keyOf("deepseek_harness")).toEqual({ label: null, problem: null });
     expect(await access.statusOf("deepseek_harness")).toEqual({
       state: "unknown", detail: expect.stringContaining("could not be read"),
     });
@@ -179,8 +194,8 @@ describe("provider relay access", () => {
     // No local vault check on a relayed node (AR-002): the relay node holds the keys.
     const claude = await access.prepareForRun(RUN, "anthropic", "claude_agent_sdk");
     const native = await access.prepareForRun({ runId: "run-2", agentDefinitionId: "a" }, "anthropic", "autobyteus");
-    expect(claude).toMatchObject({ relayCredentialKind: "loginToken", keyId: null });
-    expect(native).toMatchObject({ relayCredentialKind: "apiKey", keyId: null });
+    expect(claude).toMatchObject({ relayCredentialKind: "loginToken" });
+    expect(native).toMatchObject({ relayCredentialKind: "apiKey" });
     expect(keyFor).not.toHaveBeenCalled();
     expect(management.describeKey).not.toHaveBeenCalled();
     await expect(access.prepareForRun(RUN, "xai", "grok_build")).rejects.toBeInstanceOf(ProviderRelayUnavailableError);

@@ -310,6 +310,17 @@ describe("ServerSettingsService", () => {
     expect(mockConfig.setDurably).not.toHaveBeenCalled();
   });
 
+  it("defines no sign-in or key setting for runtimes that sign in themselves", () => {
+    mockConfig.getConfigData.mockReturnValue({});
+    // Predefined settings only appear if they have a value.
+    mockConfig.get.mockReturnValue("api-key");
+    const keys = new ServerSettingsService().getAvailableSettings().map(({ key }) => key);
+    expect(keys).toContain("CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE");
+    for (const runtime of ["CLAUDE", "CODEX", "ANTIGRAVITY", "GROK"]) {
+      expect(keys).not.toContain("AUTOBYTEUS_" + runtime + "_AUTH");
+    }
+  });
+
   // autobyteus-673 SR-004 (AC-002): the context-file size settings are gone; a stored value is an ordinary removable row.
   it.each(["AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB", "AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB"])(
     "lists a leftover %s value as an ordinary deletable custom setting (no size-limit setting is predefined)", (leftoverKey) => {

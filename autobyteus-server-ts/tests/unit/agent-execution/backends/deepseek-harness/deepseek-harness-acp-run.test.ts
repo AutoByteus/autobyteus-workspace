@@ -62,7 +62,7 @@ const relayAccessStub = (options: { keyMissing?: boolean } = {}) => {
       if (options.keyMissing) {
         throw new ProviderRelayKeyMissingError("The DeepSeek API key is not set in AutoByteus. Save it in Settings → Key Vault.");
       }
-      return { baseUrl: "http://127.0.0.1:7/relay/deepseek", pass: "rp_test-pass", keyId: "test-key-id", relayCredentialKind: "apiKey" as const };
+      return { baseUrl: "http://127.0.0.1:7/relay/deepseek", pass: "rp_test-pass", relayCredentialKind: "apiKey" as const };
     }),
     relayBaseUrl: vi.fn(() => "http://127.0.0.1:7/relay/deepseek"),
     observe: vi.fn((_runId: string, listener: ProviderCallListener) => {
@@ -150,7 +150,7 @@ describe("DeepSeek Harness on the shared ACP backend", () => {
     expect(launches).toHaveLength(1);
     expect(launches[0]).toMatchObject({
       runId: "run-1",
-      relayAccess: { baseUrl: "http://127.0.0.1:7/relay/deepseek", pass: "rp_test-pass", keyId: "test-key-id", relayCredentialKind: "apiKey" },
+      relayAccess: { baseUrl: "http://127.0.0.1:7/relay/deepseek", pass: "rp_test-pass", relayCredentialKind: "apiKey" },
     });
     expect(launches[0]!.instructions).toContain("Reviews code {name} literally.");
     const sessionNew = recorded().find((message) => message.method === "session/new");
@@ -211,6 +211,6 @@ describe("DeepSeek Harness on the shared ACP backend", () => {
       sessionId: DSH_SESSION_ID, mcpServers: [{ type: "http", name: "autobyteus_agent_tools", url: DESCRIPTOR.serverUrl, headers: [] }],
     });
     expect(launches[0]!.instructions).toContain("Reviews code {name} literally.");
-    expect(launches[0]!.relayAccess).toEqual({ baseUrl: "http://127.0.0.1:7/relay/deepseek", pass: "rp_test-pass", keyId: "test-key-id", relayCredentialKind: "apiKey" });
+    expect(launches[0]!.relayAccess).toEqual({ baseUrl: "http://127.0.0.1:7/relay/deepseek", pass: "rp_test-pass", relayCredentialKind: "apiKey" });
   });
 });

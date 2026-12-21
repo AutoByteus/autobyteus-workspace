@@ -97,15 +97,11 @@ Out of scope:
 
 ## Runtime authentication
 
-On a node without a provider relay peer, Settings → Agent Runtimes chooses
-`sign-in` (default) or `api-key` per runtime. The corresponding settings are
-`AUTOBYTEUS_CLAUDE_AUTH` (Anthropic), `AUTOBYTEUS_CODEX_AUTH` (OpenAI),
-`AUTOBYTEUS_GROK_AUTH` (xAI) and `AUTOBYTEUS_ANTIGRAVITY_AUTH` (Google AI
-Studio). A change applies to the next run. The row's `auth` shows the
-selection and key label or problem. In key mode the key decides readiness,
-not the CLI login checks below. There is no sign-in fallback for a missing key.
-DeepSeek Harness always uses its key. A relayed node uses the peer routing
-policy, not this selector. See [Credential Proxy](credential_proxy.md#provider-relays).
+On a node without a provider relay peer, Codex, Claude, Antigravity and Grok
+use their own sign-in for checks, model lists and runs. DeepSeek Harness
+uses the key in use for DeepSeek. Its row's nullable `key` gives the label or
+the key problem. Other rows and all rows on relayed nodes return `key: null`.
+A relayed node uses the peer routing policy. See [Credential Proxy](credential_proxy.md#provider-relays).
 
 ## Per-Runtime Strategies
 

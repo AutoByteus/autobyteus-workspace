@@ -93,7 +93,6 @@ export class CodexThread {
   private backgroundInspection: Promise<AgentBackgroundTaskObservation> | null = null;
   private backgroundViewClosed = false;
   private readonly segmentTurnRejections = new CodexSegmentTurnRejectionAccounts();
-  private readonly onKeyRefused: (thread: CodexThread) => void;
   readonly signInFailure = new CodexSignInFailure(this, (event) => this.emitLocalDerivedEvent(event));
 
   constructor(input: {
@@ -108,8 +107,6 @@ export class CodexThread {
     listeners?: Set<(message: CodexThreadEventMessage) => void>;
     unbindHandlers?: Array<() => void>;
     lastTerminalTurnId?: string | null;
-    /** Called once a turn's failure is published whose key the provider refused. */
-    onKeyRefused?: (thread: CodexThread) => void;
   }) {
     this.runContext = input.runContext;
     this.client = input.client;
@@ -122,7 +119,6 @@ export class CodexThread {
     this.listeners = input.listeners ?? new Set();
     this.unbindHandlers = input.unbindHandlers ?? [];
     this.lastTerminalTurnId = input.lastTerminalTurnId ?? null;
-    this.onKeyRefused = input.onKeyRefused ?? (() => undefined);
   }
 
   inspectBackgroundTasks(): Promise<AgentBackgroundTaskObservation> {
@@ -345,7 +341,6 @@ export class CodexThread {
     if (handling.emitNativeMessage) {
       this.emitThreadEventMessage(nativeMessage);
     }
-    if (handling.keyRefused) this.onKeyRefused(this);
   }
 
   /** Writes one count summary per rejection account with pending rejections. */
@@ -416,15 +411,8 @@ export class CodexThread {
     });
   }
 
-  markTurnFailed(turnId: string): boolean {
-    if (this.activeTurnId !== turnId) {
-      return false;
-    }
-    this.currentStatus = "ERROR";
-    this.lastTerminalTurnId = turnId;
-    this.runContext.runtimeContext.activeTurnId = null;
-    this.pendingMcpToolCalls.clear();
-    return true;
+  markTurnFailed(turnId: string): void {
+    if (this.activeTurnId === turnId) this.markRuntimeFailed();
   }
 
   private markRuntimeFailed(): void {

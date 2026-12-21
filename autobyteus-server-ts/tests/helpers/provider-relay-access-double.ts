@@ -12,7 +12,7 @@ export const providerRelayAccessDouble = <T extends Partial<ProviderRelayAccess>
     : { kind: "direct" as const })),
   routeForNativeProvider: vi.fn(() => ({ kind: "direct" as const })),
   statusOf: vi.fn(async () => null),
-  authOf: vi.fn(async () => null),
+  keyOf: vi.fn(async () => null),
   prepareForRun: vi.fn(),
   prepareForNode: vi.fn(),
   relayBaseUrl: vi.fn(),

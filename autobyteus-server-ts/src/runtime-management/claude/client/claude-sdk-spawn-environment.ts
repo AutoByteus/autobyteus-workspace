@@ -29,7 +29,7 @@ export const buildClaudeSignInSpawnEnvironment = (
 };
 
 /**
- * The Claude Code child environment through the Anthropic relay (an API key of the Key Vault, or a relayed node): none
+ * The Claude Code child environment through the Anthropic relay on a relayed node: none
  * of the node's own Claude credentials; the relay as `ANTHROPIC_BASE_URL` and the pass in the variable of the relay
  * credential kind, which decides Claude Code's request shape (P-3 `x-api-key`, P-4 Bearer with the OAuth beta).
  */

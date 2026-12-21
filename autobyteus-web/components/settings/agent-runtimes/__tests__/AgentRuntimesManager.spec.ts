@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 
 const io = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn() }))
 const authIo = vi.hoisted(() => ({ update: vi.fn(), read: vi.fn() }))
@@ -69,7 +69,7 @@ const textOf = (element: { text: () => string }) => element.text().replace(/\s*Â
 
 let wrapper: VueWrapper | null = null
 const mountPage = async () => {
-  wrapper = mount(AgentRuntimesManager, { attachTo: document.body })
+  wrapper = mount(AgentRuntimesManager, { attachTo: document.body, global: { stubs: { NuxtLink: RouterLinkStub } } })
   await flushPromises()
   return wrapper
 }
@@ -274,41 +274,50 @@ describe('AgentRuntimesManager', () => {
     expect(has('runtime-claude_agent_sdk-signin-button')).toBe(false)
   })
 
-  const codexAuth = { setting: 'AUTOBYTEUS_CODEX_AUTH', choice: 'sign-in', providerName: 'OpenAI', keyLabel: 'Work', keyProblem: null }
-  it('writes the runtime choice and uses the refreshed key label, not a local toggle', async () => {
-    set('codex_app_server', { auth: codexAuth })
-    authIo.update.mockImplementationOnce(async () => set('codex_app_server', { auth: { ...codexAuth, choice: 'api-key' } }))
+  it('shows only sign-in status for the four runtimes, without reading the vault', async () => {
     await mountPage()
-    await get('runtime-codex_app_server-auth-api-key').trigger('click')
-    await flushPromises()
-    expect(authIo.update).toHaveBeenCalledWith(codexAuth.setting, 'api-key')
-    expect(textOf(get('runtime-codex_app_server-signin'))).toContain('OpenAI key: Work')
-    expect(has('runtime-codex_app_server-signin-button')).toBe(false)
-    expect(has('runtime-codex_app_server-billed')).toBe(true)
-    set('codex_app_server', { auth: { ...codexAuth, choice: 'api-key', keyLabel: null } })
-    await poll()
-    expect(textOf(get('runtime-codex_app_server-signin'))).toContain('No OpenAI key in use')
-    expect(has('runtime-codex_app_server-open-vault')).toBe(true)
+    for (const [index, state] of ['Not signed in', 'Signed in', 'Sign-in unknown', 'â€“Not applicable'].entries()) {
+      const id = current[index]!.runtimeKind
+      expect(textOf(get(`runtime-${id}-signin`))).toBe(state)
+      expect(get(`runtime-${id}-account`).find('button, [aria-pressed], a').exists()).toBe(false)
+    }
+    expect(wrapper!.text()).not.toContain('billed')
+    expect(authIo.update).not.toHaveBeenCalled()
+    expect(authIo.read).not.toHaveBeenCalled()
+    const { print } = await import('graphql')
+    const query = print(io.query.mock.calls[0]![0].query)
+    expect(query).toContain('key {')
+    expect(query).not.toContain('auth {')
   })
 
-  it('names the key of DeepSeek Harness without offering a choice', async () => {
-    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING' }))
-    set('codex_app_server', { auth: codexAuth })
-    authIo.read.mockResolvedValueOnce({ keyrings: [{
-      id: 'provider.deepseek.api-key', inUse: 'a', keys: [{ id: 'a', label: 'Work' }],
-    }] })
+  it('names the DeepSeek key from the runtime, without a second request or a sign-in action', async () => {
+    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING', key: { label: 'Work', problem: null } }))
     await mountPage()
     expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('DeepSeek key: Work')
-    expect(has('runtime-deepseek_harness-auth-sign-in')).toBe(false)
     expect(has('runtime-deepseek_harness-signin-button')).toBe(false)
+    expect(authIo.read).not.toHaveBeenCalled()
   })
 
-  it('does not read local keys or offer a choice for relayed runtimes', async () => {
-    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING' }))
+  it.each([
+    ['NO_KEY_IN_USE', 'No DeepSeek key in use'],
+    ['VAULT_NOT_REACHABLE', "Can't reach Studio"],
+    ['ACCESS_KEY_REFUSED', 'Studio refused the access key'],
+    ['SHARING_OFF', 'Sharing is off on Studio'],
+  ])('shows the reason and the vault action for %s', async (problem, reason) => {
+    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING',
+      key: { label: null, problem: { problem, keyring: 'provider.deepseek.api-key', vaultName: 'Studio' } },
+    }))
+    await mountPage()
+    expect(textOf(get('runtime-deepseek_harness-signin'))).toContain(reason)
+    expect(get('runtime-deepseek_harness-open-vault').text()).toBe('Open Key Vault')
+    expect(wrapper!.getComponent(RouterLinkStub).props('to')).toBe('/settings?section=vault&provider=DEEPSEEK')
+  })
+
+  it('shows only account state for relayed DeepSeek', async () => {
+    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING', key: null }))
     await mountPage()
     expect(authIo.read).not.toHaveBeenCalled()
     expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('Signed in')
-    expect(has('runtime-codex_app_server-auth-api-key')).toBe(false)
   })
 
   it('signs in through the runtime, offers Cancel while waiting, and says when it did not finish', async () => {

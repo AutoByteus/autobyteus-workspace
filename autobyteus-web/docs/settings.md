@@ -784,10 +784,10 @@ below).
   installed**, its update state (Checking for updates…, Up to date, Update
   available (version X), Check failed), and its account (Signed in, Not signed
   in, Sign-in unknown, or "–" when Codex is set up with a model provider that
-  needs no OpenAI sign-in). On non-relayed nodes choose **Sign-in** or **API key** for
-  Claude, Codex, Grok or Antigravity. Changes apply to the next run. Check the
-  label or missing-key reason here; manage the key in **Key Vault**. DeepSeek
-  Harness always uses a key. On relayed nodes the relay configuration decides.
+  needs no OpenAI sign-in). On non-relayed nodes Claude, Codex, Grok
+  and Antigravity use their own sign-in. DeepSeek Harness shows the label of
+  its key or the problem and a link to **Key Vault**. On relayed nodes the
+  relay configuration decides and no local key is shown.
 - **Finding runtimes.** The page uses the same lookup AutoByteus uses to run
   agents (PATH and the existing per-runtime command settings), so it shows
   exactly what agent runs will use. A runtime that is not installed shows
