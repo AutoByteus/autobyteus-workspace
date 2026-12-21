@@ -19,7 +19,7 @@ export type AgentRuntimeAccountState = "checking" | "signedIn" | "signedOut" | "
  */
 export type AgentRuntimeSignInRoute = "browser" | "commandLine" | "apiKeySetting";
 
-/** A version this node will not install until a newer one appears: it failed its check, or the owner went back from it. */
+/** A version skipped by Update after a failed start or rollback. The user can retry it with Switch. */
 export type RuntimeSkippedVersion = Readonly<{ version: string; reason: "failedCheck" | "wentBack" }>;
 
 /**
@@ -62,7 +62,7 @@ export type AgentRuntimeStatus = Readonly<{
   newerChannel: RuntimeNewerChannel | null;
   /** Node installs: the kept copy "Use previous version" returns to; null on user installs. */
   previousVersion: string | null;
-  /** Node installs: the version not installed until a newer one appears; null on user installs. */
+  /** Node installs: the version skipped by Update; null on user installs. */
   skippedVersion: RuntimeSkippedVersion | null;
   accountState: AgentRuntimeAccountState;
   signInRoute: AgentRuntimeSignInRoute;

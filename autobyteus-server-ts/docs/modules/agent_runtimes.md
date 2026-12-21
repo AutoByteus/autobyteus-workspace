@@ -46,7 +46,7 @@ Out of scope:
   runtime on their own, allows one operation per runtime, enforces the
   agents-running rule, and stops its processes on `close()`. It also reports
   the node fact `signInBrowserAvailable()`, decided once at construction. For
-  the update notifications (desktop's own node only) it offers
+  update notifications on nodes that check their runtimes it offers
   `listUpdateStates()`, `checkInBackground(kind)`, `runUpdate(kind)` and one
   update-state listener; see [Update Notifications](update_notifications.md).
 - `sign-in-browser-availability.ts` — `isSignInBrowserAvailable(platform, env)`:
@@ -131,7 +131,7 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   `newerChannel` (`channel`, `version`, `switchCommand` for display, null on node installs).
   Checks replace these together. A failed check or missing
   runtime clears them; a pending check may retain them but the page hides
-  them. See [Switch and its sign-in requirement](../../../autobyteus-web/docs/settings.md#settings-agent-runtimes).
+  them. See [Switch for node and user installs](../../../autobyteus-web/docs/settings.md#settings-agent-runtimes).
 - `agentRuntimeSignInBrowserAvailable: Boolean!` — whether this node's
   runtimes' own logins can open a browser on this node's desktop. Read only;
   fixed for the server's lifetime.

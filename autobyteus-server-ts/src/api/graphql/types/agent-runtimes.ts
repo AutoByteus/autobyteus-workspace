@@ -58,7 +58,7 @@ export class AgentRuntimeAccount {
   @Field(() => AgentRuntimeAccountStateKind) state!: AgentRuntimeAccountStateKind;
 }
 
-/** A version the node will not install until a newer one appears: it did not start, or the owner went back from it. */
+/** A version skipped by Update after a failed start or rollback. The user can retry it with Switch. */
 @ObjectType()
 export class AgentRuntimeSkippedVersion {
   @Field(() => String) version!: string;
@@ -88,7 +88,7 @@ export class AgentRuntime {
   @Field(() => AgentRuntimeUpdates) updates!: AgentRuntimeUpdates;
   /** Node installs: the kept copy "Use previous version" returns to; null on user installs. */
   @Field(() => String, { nullable: true }) previousVersion!: string | null;
-  /** Node installs: the version not installed until a newer one appears; null on user installs. */
+  /** Node installs: the version skipped by Update; null on user installs. */
   @Field(() => AgentRuntimeSkippedVersion, { nullable: true }) skippedVersion!: AgentRuntimeSkippedVersion | null;
   @Field(() => AgentRuntimeAccount) account!: AgentRuntimeAccount;
   @Field(() => AgentRuntimeSignInRouteKind) signInRoute!: AgentRuntimeSignInRouteKind;
@@ -221,7 +221,7 @@ export class AgentRuntimesResolver {
     return true;
   }
 
-  /** Node installs: returns to the kept previous version and skips the one left until a newer one appears. */
+  /** Node installs: returns to the kept previous version and skips the one left on subsequent updates. */
   @Mutation(() => Boolean)
   async useAgentRuntimePreviousVersion(@Arg("runtimeKind", () => String) runtimeKind: string): Promise<boolean> {
     await withRuntimeErrors(() => getAgentRuntimeStatusService().startUsePrevious(requireAgentRuntimeKind(runtimeKind)));

@@ -800,9 +800,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   doesn't undo the user's choice of an older store copy.
 - **Previous version:** the one copy kept besides the one in use, for **Use
   previous version**.
-- **Skipped version:** a version the node does not install again until a newer
-  one appears: one that did not start on the node (`FAILED_CHECK`), or one the
-  owner went back from (`WENT_BACK`).
+- **Skipped version:** a version the node skips on Update because it did
+  not start (`FAILED_CHECK`) or the owner went back from it (`WENT_BACK`).
+  An explicit **Switch** can still select it.
 - **Private Node:** the Node.js the node installs (pinned version and SHA-256)
   to run Codex and DeepSeek Harness from its store.
 - **Temporary computer (node side):** the node of a computer started for a run,

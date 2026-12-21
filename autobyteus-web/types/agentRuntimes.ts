@@ -15,7 +15,7 @@ export type AgentRuntimeOperationState = 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'D
 /** USER: the user installs this node's agent runtimes (a desktop); NODE: the node installs and updates them (an image node). */
 export type AgentRuntimeInstallMode = 'USER' | 'NODE'
 
-/** A version the node will not install until a newer one appears: it did not start, or the owner went back from it. */
+/** A version skipped by Update after a failed start or rollback. The user can retry it with Switch. */
 export interface AgentRuntimeSkippedVersion {
   version: string
   reason: 'FAILED_CHECK' | 'WENT_BACK'
@@ -52,7 +52,7 @@ export interface AgentRuntime {
   }
   /** Node installs: the kept copy "Use previous version" returns to; null on user installs. */
   previousVersion: string | null
-  /** Node installs: the version not installed until a newer one appears; null on user installs. */
+  /** Node installs: the version skipped by Update; null on user installs. */
   skippedVersion: AgentRuntimeSkippedVersion | null
   account: { state: AgentRuntimeAccountState }
   signInRoute: AgentRuntimeSignInRoute
