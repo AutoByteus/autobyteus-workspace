@@ -11,6 +11,7 @@
 | IR-005 | Code Reviewer round 2 | CR-004 | Rework / Local Fix completed | SR-008; ARCH-REV-006; CRR-002; API-REV/DR N/A | Return for independent code review |
 | IR-006 | Solution Designer resume and Architecture Reviewer rounds 8/9 | AR-014–021 | Rework / Implementation Completed | SR-009–012; ARCH-REV-007–009; prior CRR-003; API-REV/DR N/A | Ready for independent source review |
 | IR-007 | Code Reviewer round 4 | CR-010–014 | Rework / Local Fix completed | SR-009–012; ARCH-REV-007–009; CRR-004; API-REV/DR N/A | Return for independent source review |
+| IR-008 | Code Reviewer round 5 | CR-015 | Rework / Local Fix completed | SR-009–012; ARCH-REV-007–009; CRR-005; API-REV/DR N/A | Return for independent source review |
 
 ### IR-001 — First-use history retention
 
@@ -57,3 +58,9 @@
 - Prior IR-006 ready for review, then Code Reviewer round 4 (`code-review-report.md` / `code-review-revision-record.md` CRR-004, Fail / Local Fix). No design revision. SR-009–012, ARCH-REV-007–009, API-REV/DR N/A. Large / High confirmed.
 - UC-001, 006, 008–010 / REQ-002, 007, L-7, L-17; AC-001–010 contracts. Delta cab3b68065..f4c69cec85. CR-010 both card names use nameOfIdentity and middle-dot organizations. CR-011 RuntimeAccountReadings separates no reading from not applicable; AgentRuntimeStatusService includes a requested account read when the page arrives during a background pass. CR-012 refreshed execution-scope selector and guard, readiness and acquisition arguments, mover assertion, peer report assertion and import-safe fixture. CR-013 local ACP accounts follow relay.hasOwnSignIn. CR-014 VaultName restored from base.
 - Evidence 61d8d05638, IMP-21/22. All 13 reported failing cases now pass. Focused server 162, extra server 157, web 132 passed. Requested 134-file run: 1,236 passed, one pre-existing NAS-83–89 failure (CRR-004 Follow-ups). Type, catalog, web guards and integrated cycles passed. Bilingual desktop and narrow browser checks confirm the two names, pending state and Switch during recheck. No real account actions; independent API/E2E and DEC-009 still pending. Current result: Local Fix complete; return to Code Reviewer.
+
+### IR-008 — Distinguish unread accounts from an in-progress check
+
+- Prior IR-007: Code Reviewer round 5 (`code-review-report.md` and `code-review-revision-record.md` CRR-005, Fail / Local Fix). CR-010–014 verified resolved. CR-015 High: CR-011's unread placeholder kept the page disabled and caused fast idle polling. Same SR-009–012, ARCH-REV-007–009, API-REV/DR N/A; Large / High confirmed.
+- UC-001 / L-7 / TR-013; 97edd76ac2..4b11218ef1. `AgentRuntimeStatusService.list` and GraphQL project `AgentRuntime.checkInProgress: Boolean!` from the existing check scope. Regenerated the client. `useAgentRuntimes` uses this row fact, not the account or update display state, for check progress. No new reads or timers.
+- Evidence 04a2dfdc40 IMP-23/24. Reproduced the stuck button and 30 polls/minute before the fix. 507 server and 105 web tests passed; type, codegen, catalog, guards and cycles passed. Nuxt preview confirmed the enabled button, keyboard recheck and refresh with synthetic restart replies. No real accounts, API/E2E or release. Current result: Local Fix complete; return to Code Reviewer.
