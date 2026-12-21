@@ -8,6 +8,7 @@ import process from 'node:process'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import { parseRunStatusServerMessage } from '@autobyteus/collaboration-stream-contracts'
 import { teamRunExecutionTreeDtoSchema } from '@autobyteus/team-stream-contracts'
 
 const require = createRequire(import.meta.url)
@@ -327,7 +328,7 @@ const operationResponse = async (operationName, variables) => {
       providerName: model.providerName, displayName: model.name, canonicalName: model.canonicalName,
       description: model.description, configSchema: model.configSchema, recommended: false } : null
   }
-  const options = (current) => ({ __typename: 'RunModelOptionsObject', currentModelIdentifier: current,
+  const options = (current) => ({ __typename: 'RunModelOptionsObject', currentModelIdentifier: current, modelListReadable: true,
     currentModel: choice(current),
     replacements: state.replacementsEnabled && current !== 'browser-larger-model'
       ? [choice('browser-larger-model')] : [],
@@ -490,7 +491,18 @@ try {
   page.on('console', (message) => evidence.browserEvents.push({ type: `console:${message.type()}`, text: message.text() }))
   page.on('pageerror', (error) => evidence.browserEvents.push({ type: 'pageerror', text: error.message }))
   page.on('requestfailed', (request) => evidence.browserEvents.push({ type: 'requestfailed', text: `${request.method()} ${request.url()} ${request.failure()?.errorText || ''}` }))
-  // The probe owns every boundary the page reaches: health, the definition change feed, and GraphQL.
+  // No live backend. Own the editor's GraphQL calls and the window's startup probes and feeds.
+  await page.route('**/rest/voice-input', route => route.fulfill({ json: { available: false } }))
+  await page.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined)
+  await page.routeWebSocket(/\/ws\/run-status(\?|$)/, ws => ws.onMessage(raw => {
+    const message = JSON.parse(String(raw))
+    if (message.type !== 'SUBSCRIBE') return
+    const runs = message.payload.runs.map(({ kind, runId }) => ({
+      kind, runId, answer: 'ok', node: null, status: 'offline', backgroundTasksRunning: 0,
+      lastTurnFailed: false, lastActivityAt: null, agents: [],
+    }))
+    ws.send(JSON.stringify(parseRunStatusServerMessage({ type: 'RUN_STATUS_SNAPSHOT', payload: { runs } })))
+  }))
   await page.route('**/rest/health', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }))
   await page.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'connected' })))
   await page.route('**/graphql', async (route) => {
