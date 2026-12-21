@@ -23,14 +23,22 @@ const fake = await vi.hoisted(async () => {
   return runtime;
 });
 const states = fakeRuntimeState(fake.stateDir);
-const CODEX = "codex_app_server";
+// Antigravity keeps several accounts on macOS only (ASM-003).
+const runtimes = [
+  { cli: "codex", kind: "codex_app_server", model: "gpt-5.6-luna", turns: "turns.jsonl" },
+  { cli: "claude", kind: "claude_agent_sdk", model: "claude-fake-sonnet", turns: "claude-turns.jsonl" },
+  { cli: "grok", kind: "grok_build", model: "grok-4.7", turns: "turns.jsonl" },
+  ...process.platform === "darwin" ? [{ cli: "agy", kind: "antigravity_cli", model: "gemini-3.8-flash-low", turns: "turns.jsonl" }] : [],
+];
 let node: RuntimeAccountsNode;
 
 beforeAll(async () => {
-  states.set("codex-account", "signedIn");
+  for (const { cli } of runtimes) {
+    states.set(cli + "-account", "signedIn");
+    states.set(cli + "-turn", "complete");
+  }
   states.set("codex-track-accounts", "yes");
-  states.set("codex-turn", "complete");
-  node = await startRuntimeAccountsNode(fake, [CODEX]);
+  node = await startRuntimeAccountsNode(fake, runtimes.map(({ kind }) => kind));
 }, 120_000);
 
 afterAll(async () => {
@@ -48,7 +56,7 @@ const gql = async (query: string, variables: Record<string, unknown>) => {
 };
 
 /** An Org with one Agent (`/direct`) and a Team (`/crew/lead`, `/crew/worker`), open in one window. */
-const openOrg = async () => {
+const openOrg = async (runtimeKind: string, llmModelIdentifier: string) => {
   const agent = await node.newDefinition("Org agent");
   const team = (await gql("mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}", { input: {
     name: "Crew", description: "Team", instructions: "Work.", coordinatorMemberName: "lead",
@@ -58,7 +66,7 @@ const openOrg = async () => {
       { memberName: "direct", ref: agent, refType: "AGENT", refScope: "SHARED" },
       { memberName: "crew", ref: team, refType: "AGENT_TEAM", refScope: "SHARED" }] } })).createAgentOrgDefinition.id;
   const made = (await gql("mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success message agentOrgRunId}}", { input: {
-    agentOrgDefinitionId: org, agentOverrides: [], rootConfiguration: { runtimeKind: CODEX, llmModelIdentifier: "gpt-5.6-luna",
+    agentOrgDefinitionId: org, agentOverrides: [], rootConfiguration: { runtimeKind, llmModelIdentifier,
       llmConfig: null, autoExecuteTools: true, workspaceRootPath: node.newFolder() } } })).createAgentOrgRun;
   expect(made.success, made.message).toBe(true);
   const orgRunId = made.agentOrgRunId as string;
@@ -84,27 +92,29 @@ const openOrg = async () => {
   };
 };
 
-type Turn = { account: string; threadId: string; text: string };
-const turnsWith = (words: string) => (states.read("turns.jsonl") ?? "").split("\n").filter(Boolean)
-  .map((line) => JSON.parse(line) as Turn).filter((turn) => turn.text.includes(words));
+type Turn = { account: string; threadId: string; text: unknown };
+const records = (file: string) => (states.read(file) ?? "").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Turn);
 
-it("an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back", async () => {
-  const action = node.actionsFor(CODEX);
-  const added = await node.login(CODEX);
-  const org = await openOrg();
-  const say = async (address: string, words: string, account: string, handover: boolean, status = "idle") => {
+it.each(runtimes)("$cli: an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back", async ({ cli, kind, model, turns }) => {
+  const action = node.actionsFor(kind);
+  const added = await node.login(kind);
+  const org = await openOrg(kind, model);
+  const reopenedBefore = records("resumes.jsonl").length;
+  const turnsWith = (words: string) => records(turns).filter((turn) => JSON.stringify(turn.text).includes(words));
+  const say = async (address: string, what: string, account: string, handover: boolean, status = "idle") => {
+    const words = cli + " " + what; // the runtimes share one record
     org.send(address, words);
     await until(() => turnsWith(words).length > 0, words, 20_000);
     await until(() => org.statusOf(address) === status, words + ": " + status, 15_000);
     const [turn, ...again] = turnsWith(words);
     expect(again, words + " arrives once").toEqual([]);
     expect(turn!.account, words).toBe(account);
-    expect(turn!.text.includes("runtime hand-over"), words + " is handed over").toBe(handover);
+    expect(JSON.stringify(turn!.text).includes("runtime hand-over"), words + " is handed over").toBe(handover);
     return turn!.threadId;
   };
   try {
     const first = { direct: await say("/direct", "direct one", "default", false), worker: await say("/crew/worker", "worker one", "default", false) };
-    states.set("codex-turn", "inProgress");
+    states.set(cli + "-turn", "inProgress");
     await say("/direct", "direct works", "default", false, "running");
     expect(org.liveAgents().sort()).toEqual([org.idOf("/direct"), org.idOf("/crew/worker")].sort());
 
@@ -112,26 +122,26 @@ it("an Org stays open while its Agent and its Team's Agent are stopped; each goe
     expect(await action("use", added)).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
     expect(org.liveAgents()).toEqual([]);
     await until(() => org.statusOf("/direct") === "offline" && org.statusOf("/crew/worker") === "offline", "both shown as stopped");
-    states.set("codex-turn", "complete");
+    states.set(cli + "-turn", "complete");
     const second = { direct: await say("/direct", "direct two", added, true), worker: await say("/crew/worker", "worker two", added, true) };
     expect(await say("/direct", "direct three", added, false)).toBe(second.direct);
     await say("/crew/lead", "lead one", added, false);
 
-    states.set("codex-turn", "inProgress");
+    states.set(cli + "-turn", "inProgress");
     await say("/crew/worker", "worker works", added, false, "running");
     expect(await action("use", "default")).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
     expect(org.liveAgents()).toEqual([]);
-    states.set("codex-turn", "complete");
+    states.set(cli + "-turn", "complete");
     const third = { direct: await say("/direct", "direct four", "default", true), worker: await say("/crew/worker", "worker three", "default", true) };
     expect(await say("/crew/worker", "worker four", "default", false)).toBe(third.worker);
     await say("/crew/lead", "lead two", "default", true);
 
     expect(new Set([first, second, third].flatMap(({ direct, worker }) => [direct, worker])).size).toBe(6);
-    expect(states.read("resumes.jsonl")).toBeNull();
+    expect(records("resumes.jsonl").slice(reopenedBefore)).toEqual([]);
     expect(org.refused()).toEqual([]);
     expect((await action("remove", added)).code).toBeNull();
   } finally {
-    states.set("codex-turn", "complete");
+    states.set(cli + "-turn", "complete");
     org.socket.terminate();
     await org.stop();
   }

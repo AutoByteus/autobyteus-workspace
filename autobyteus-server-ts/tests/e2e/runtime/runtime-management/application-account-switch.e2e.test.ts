@@ -17,7 +17,7 @@ import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 
 const fake = await vi.hoisted(async () => {
   const { prepareFakeRuntimes } = await import("../../helpers/agent-runtimes-e2e-harness.js");
-  const runtime = prepareFakeRuntimes({ label: "application-account-switch", grokInstalled: false });
+  const runtime = prepareFakeRuntimes({ label: "application-account-switch", grokInstalled: true });
   vi.stubEnv("DISPLAY", ":42");
   vi.stubEnv("HOME", runtime.root);
   vi.stubEnv("CODEX_HOME", runtime.root + "/codex");
@@ -55,18 +55,27 @@ export default {
   },
 };`;
 
-const kind = "codex_app_server";
+const CODEX = { cli: "codex", kind: "codex_app_server", model: "gpt-5.6-luna", turns: "turns.jsonl" };
+// Antigravity keeps several accounts on macOS only (ASM-003).
+const others = [
+  { cli: "claude", kind: "claude_agent_sdk", model: "claude-fake-sonnet", turns: "claude-turns.jsonl" },
+  { cli: "grok", kind: "grok_build", model: "grok-4.7", turns: "turns.jsonl" },
+  ...process.platform === "darwin" ? [{ cli: "agy", kind: "antigravity_cli", model: "gemini-3.8-flash-low", turns: "turns.jsonl" }] : [],
+];
+/** The runtime the application's agents use. */
+let runtime = CODEX;
 const state = fakeRuntimeState(fake.stateDir);
 let client: ReturnType<typeof createGraphqlClient>;
 let sources: ReturnType<typeof installVendorSourceStub>;
 let server: Awaited<ReturnType<typeof startStudioE2eRuntimeServer>>;
 let closeKeys: () => Promise<void>;
 let pagePath: string;
+let setupPath: string;
 
-async function rest(route: string, input?: object) {
+async function rest(route: string, input?: object, method = input ? "POST" : "GET") {
   const reply = await sources.realFetch(new URL("/rest" + route, server.mainUrl), {
-    method: input ? "POST" : "GET",
-    headers: { "content-type": "application/json" },
+    method,
+    headers: input && { "content-type": "application/json" },
     body: input ? JSON.stringify(input) : undefined,
   });
   const result = await reply.json() as Record<string, any>;
@@ -74,18 +83,20 @@ async function rest(route: string, input?: object) {
   return result;
 }
 const call = async (name: string, input: object) => (await rest(pagePath + "/backend/queries/" + name, { input })).result;
-const row = async () => (await client.rows())[kind]!;
+const row = async () => (await client.rows())[runtime.kind]!;
 
 beforeAll(async () => {
   const pkg = buildConfigurationProbePackage({
-    destination: path.join(fake.root, "package"), agent: true, runtimeKind: kind, model: "gpt-5.6-luna",
+    destination: path.join(fake.root, "package"), agent: true, runtimeKind: CODEX.kind, model: CODEX.model,
   });
   const dist = path.join(pkg.applicationRoot, "backend/dist");
   fs.renameSync(path.join(dist, "entry.mjs"), path.join(dist, "probe.mjs"));
   fs.writeFileSync(path.join(dist, "entry.mjs"), observer);
-  state.set("codex-account", "signedIn");
+  for (const { cli } of [CODEX, ...others]) {
+    state.set(cli + "-account", "signedIn");
+    state.set(cli + "-turn", "complete");
+  }
   state.set("codex-track-accounts", "yes");
-  state.set("codex-turn", "complete");
   fs.writeFileSync(path.join(fake.dataDir, ".env"),
     "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\nENABLE_UPDATE_CHECKS=false\nAUTOBYTEUS_APPLICATION_PACKAGE_ROOTS=" + pkg.packageRoot + "\n");
   appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
@@ -98,6 +109,7 @@ beforeAll(async () => {
   const apps = (await client.post("{listApplications{id localApplicationId}}")).data.listApplications;
   const id = apps.find((a: { localApplicationId: string }) => a.localApplicationId === CONFIGURATION_PROBE_APPLICATION_ID).id;
   const app = "/applications/" + encodeURIComponent(id);
+  setupPath = app + "/execution-resource-configurations/";
   expect((await rest(app + "/backend/ensure-ready", {})).state).toBe("ready");
   pagePath = (await rest(app + "/page")).pagePath;
 }, 120_000);
@@ -112,14 +124,14 @@ afterAll(async () => {
 async function action(verb: "add" | "use" | "remove", id?: string) {
   const result = await client.post(`mutation($kind:String!${id ? ", $id:String!" : ""}) {
     result:${verb}AgentRuntimeAccount(runtimeKind:$kind${id ? ", accountId:$id" : ""}){code}
-  }`, { kind, id });
+  }`, { kind: runtime.kind, id });
   expect(result.errors).toBeUndefined();
   expect(result.data.result.code).toBeNull();
 }
 
 async function login(accountId?: string) {
-  state.set("codex-login", "complete");
-  if (accountId) expect(await client.mutate("startAgentRuntimeSignIn", kind, accountId))
+  state.set(runtime.cli + "-login", "complete");
+  if (accountId) expect(await client.mutate("startAgentRuntimeSignIn", runtime.kind, accountId))
     .toMatchObject({ data: { startAgentRuntimeSignIn: { code: null } } });
   else await action("add");
   await until(async () => (await row()).operation?.state !== "RUNNING", "login finished");
@@ -128,10 +140,10 @@ async function login(accountId?: string) {
   return op!.outcomeAccountId!;
 }
 
-type Turn = { account: string; threadId: string; text: string };
+type Turn = { account: string; threadId: string; text: unknown };
 const lines = (file: string): Turn[] =>
   (state.read(file) ?? "").split("\n").filter(Boolean).map(line => JSON.parse(line));
-const turns = () => lines("turns.jsonl");
+const turns = () => lines(runtime.turns);
 const resumes = () => lines("resumes.jsonl");
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const closed = "CLOSED:BINDING_ENDED";
@@ -155,13 +167,18 @@ async function open(team: boolean) {
     const moved = last !== undefined && last.account !== account;
     expect(turn.account).toBe(account);
     if (last) expect(turn.threadId === last.threadId).toBe(!moved);
-    expect(turn.text.includes("runtime hand-over")).toBe(moved);
-    if (moved) expect(turn.text).toContain("/work_journal/");
+    const text = JSON.stringify(turn.text);
+    expect(text.includes("runtime hand-over")).toBe(moved);
+    if (moved) expect(text).toContain("/work_journal/");
     last = turn;
   };
   const watch = (label: string) => call("watch", { address, label });
   await watch("original");
-  const inspect = (label = "original") => call("inspect", { bindingId, label });
+  /** The binding's status and its turns; the words of a reply are not of interest here. */
+  const inspect = async (label = "original"): Promise<{ status: string; events: string[] }> => {
+    const view = await call("inspect", { bindingId, label });
+    return { ...view, events: view.events.filter((event: string) => event !== "TEXT_DELTA") };
+  };
   const sees = async (events: string[], status = "ATTACHED", label = "original") => {
     await until(async () => {
       const view = await inspect(label);
@@ -326,3 +343,36 @@ it("a Switch while an agent is being launched: its first message arrives once, o
   await action("use", "default");
   await action("remove", added);
 }, 60_000);
+
+it.each(others.flatMap((other) => [{ ...other, team: false }, { ...other, team: true }]))(
+  "$cli chosen in the application's setup: there, and back while it works (Team: $team)", async ({ team, ...other }) => {
+    runtime = other;
+    const saved = { runtimeKind: other.kind, llmModelIdentifier: other.model };
+    await rest(setupPath + (team ? "probeTeam" : "probeAgent"),
+      { launchOverride: team ? { kind: "AGENT_TEAM", defaults: saved, memberProfiles: [] } : { kind: "AGENT", ...saved } }, "PUT");
+    try {
+      await until(async () => (await row()).accounts[0]?.state === "SIGNED_IN", other.cli + " ready");
+      const added = await login();
+      const app = await open(team);
+      await app.send("default");
+      await app.sees(completed(1));
+      await action("use", added);
+      await app.send(added);
+      await app.send(added);
+      await app.sees(completed(3));
+      state.set(other.cli + "-turn", "inProgress");
+      try { await app.send(added); } finally { state.set(other.cli + "-turn", "complete"); }
+      await action("use", "default");
+      const interrupted = [...completed(3), "TURN_STARTED", "TURN_INTERRUPTED"];
+      await app.sees(interrupted);
+      await app.send("default");
+      await app.sees([...interrupted, ...pair]);
+      await action("remove", added);
+      await app.send("default");
+      await app.sees([...interrupted, ...completed(2)]);
+      await app.stop();
+    } finally {
+      await rest(setupPath + (team ? "probeTeam" : "probeAgent"), undefined, "DELETE");
+      runtime = CODEX;
+    }
+  }, 90_000);
