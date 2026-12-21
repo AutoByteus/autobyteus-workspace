@@ -1,233 +1,133 @@
-# Design Spec — autobyteus-888: changing a runtime's account works in every conversation
+# Design Spec — autobyteus-888: the runtimes always use their own sign-in
 
 ## Solution And Approval Basis
 
-- Solution revision `SR-005` (SR-004 corrected for ARCH-REV-001: AR-001 to AR-004). Requirements baseline SR-003, approved by the founder. Design status: `Ready`. User approval of the design: `Not required`.
-- Investigation: `investigation-notes.md` (E-1 to E-29). Authorities read 2026-12-21: `references/design-principles.md`, `ticket-scope.md`, `finding-the-cause.md`, project `DESIGN.md`. Conflicts: none.
-- Paths are in `autobyteus-server-ts/src/` unless they start with `autobyteus-web/`.
+- Solution revision `SR-006`; replaces SR-002, SR-004 and SR-005. Requirements SR-006, approved by the founder on 2026-12-21. Design status: `Ready`. User approval of the design: `Not required`.
+- Investigation: `investigation-notes.md` (E-1 to E-37, P-1 to P-6). Authorities read 2026-12-21: `references/design-principles.md`, `ticket-scope.md`, `finding-the-cause.md`, project `DESIGN.md` (7, 9, 10), `docs/design/data_migration_guideline.md` (Residue; Correcting a released migration). Conflicts: none.
+- Paths are in `autobyteus-server-ts/src/` unless they say otherwise.
 
 ## Current-State Read
 
-- The handover exists. When a runtime says that a saved session does not exist, its backend throws `SavedRuntimeSessionMissingError`; the run's owner then releases the failed start and goes on in a new session behind a marker line, with the notice from the work journal (autobyteus-599, on the steps of the runtime switch, 316). Standalone and application runs: `renewLostSession`. Team, Org and delegated members: `beginMemberSessionRenewal`.
-- Codex's refusal does not reach it: `isUnresumableCodexThread` compares the start of the text, and the real text has a prefix (E-8, P-1).
-- Grok never refuses, because it never uses the key while it is signed in (E-22).
-- The account is read from the setting whenever a session or process opens (E-6). An open one keeps the old account for as long as it lives, and nothing ends it. Claude can open its next process inside one live run on the other account.
+- One file, `credential-proxy/provider-relays/runtime-auth-setting.ts`, holds the choice. It is read in two places: `DefaultProviderRelayAccess.routeFor` (a run, the sign-in state) and `processNodeRelayAccess` (model lists and shared processes). Everything after them follows the route: `direct` or `relay`.
+- So with the choice gone and both answering "direct" on a node that is not relayed, every run, model list and state is on the sign-in. The relay code stays: relayed nodes and DeepSeek use it.
 
 ## Task Size And Architectural Risk
 
-- `Medium`: no new subsystem, about 20 server files and the page. `High`: both owners of a run's start change, and a mistake bills the user silently.
-- Escalation trigger: a way to a ready agent that is not in "Every Way To A Ready Agent"; or anything that needs to be stored.
+- Task size `Medium`: about 15 server files, 4 web files, texts, docs, and about 20 test files that only change how a test-owned Claude gets its key.
+- Architectural risk `Low`: the design removes a branch and keeps the default one, which every user already runs. No new owner, state, stored data or concurrency. The page's API loses one field and gets a smaller one, app and server together (`DESIGN.md` 9). The one step taken out of the migration only writes a setting nobody reads any more.
+- Escalation trigger: a caller for which "direct" is wrong on a node that is not relayed; anything that needs new stored data; a change to the handover.
 
 ## Intended Change
 
-1. **One account per started agent.** The run manager reads the choice once at each start and puts it into the run's configuration. The four backends use that value and no longer read the setting.
-2. **The next message changes it.** A running agent is handed out directly only while it is on the chosen account. Otherwise the request goes to the owner of the start, which retires the agent if it is idle and starts it again, as it does for a stopped one. A busy agent is handed out as it is.
-   - An application follows its agent across this replacement (AR-002).
-3. **The runtime decides between continuing and handing over.** Claude and Antigravity open the saved session. Codex refuses and Grok does not find it: both become `SavedRuntimeSessionMissingError`, and the existing handover runs.
-4. **Grok on a key** runs with its own `GROK_HOME`.
-5. **The page** asks first and re-reads the row.
+1. `routeFor` on a node that is not relayed: DeepSeek → relay with the key, the others → direct. `processNodeRelayAccess` on such a node: `null`.
+2. The choice disappears from settings, API and page. DeepSeek keeps the line that names its key.
+3. Codex's refusal is recognized by its real text.
 
 ## Change Scope
 
-- In scope: UC-001 to UC-007.
-- Left alone: the handover (steps, stored records, marker text, notice); `RunKeys` and the relay's request path; the saved-model check and the model lists, which read the current choice and are now right for a run, because the run starts on that choice (UC-008); Codex's shared app-server; memory and history formats.
-- The meaning of an application's idle shutdown, reopen and binding states; `RUN_TERMINATED` still means that the run ended.
-- Follow-ups: none. FU-001 is withdrawn: the picker now lists the models of the account the conversation will use.
+- In scope: UC-011 to UC-015, UC-018.
+- Left alone: the handover; the relays, their routes, passes and key binding (`RunKeys`); relayed nodes; `usesApiKey` in the sign-in reader (relayed nodes and DeepSeek); Model Routing; the Key Vault page.
+- Follow-ups: none.
 
 ## Data Contract And Persisted Data
 
-No data is added or changed, and nothing is migrated. The setting keeps its name and values. The handover writes its existing marker and archive segment. `<app data>/runtime-homes/grok-build-api-key/` is Grok's own folder (sessions, caches); AutoByteus creates it and never reads or writes inside. Grok gets a run's pass through its environment, so no key is in it.
+- **Page API:** `AgentRuntime.auth` (`AgentRuntimeAuth`: setting, choice, providerName, keyLabel, keyProblem) is removed. New: `AgentRuntime.key`, nullable:
 
-Existing conversations need nothing: whichever account they are on, their next start follows the choice.
+  | Field | Meaning |
+  | --- | --- |
+  | `label` (nullable) | The label of the Key Vault's key in use for this runtime |
+  | `problem` (nullable, `AgentRuntimeKeyProblem` as today) | Why there is none |
 
-**One exception, on Grok (AR-003):** a computer where Grok has no sign-in already works on the key today, with its sessions in `~/.grok`. After the update these conversations hand over once at their next message, although nobody changed the account. Nothing is lost; the release text says it.
+  `key` is set only for a runtime that calls with a key of this node: DeepSeek Harness on a node that is not relayed. Everything else: `null`. Examples: `{"label":"Work","problem":null}`, `{"label":null,"problem":{"problem":"NO_KEY_IN_USE",…}}`, `null`.
+
+  Why not only delete `auth`: the page used its presence on the other rows to know that the node is not relayed, and then read the whole key list to find DeepSeek's label. The server knows both.
+- **Saved settings:** `AUTOBYTEUS_{CLAUDE,CODEX,GROK,ANTIGRAVITY}_AUTH` may remain in a beta user's settings: inert residue, no reader. No new migration (DEC-008).
+- **Migration `20261220_label_saved_keys`** (released in the beta only; same-ID repair): the step `claude-auth` goes, so nobody gets a setting that has no reader. `old-settings` still removes `CLAUDE_AGENT_SDK_AUTH_MODE`. Who already ran it is not run again.
+- **Saved conversations:** unchanged. The prefix `autobyteus_key_` stays in `codex-relay-provider.ts` as a name in Codex's own records, which marks a conversation that was started on a key.
 
 ## Use Cases And Production Paths
 
-| UC ID | Path After The Change | Spines |
-| --- | --- | --- |
-| UC-001, 007 | Account cell -> `AgentRuntimeAccountChange` -> confirm -> `updateServerSetting` -> `readAgentRuntimeAccount` -> row | DS-003 |
-| UC-002 | Owner -> `AgentRunManager.beginActivation` (reads the choice) -> backend -> `prepareRunProviderRelay(…, auth)` | DS-001 |
-| UC-003 | The same with the saved session; refused or not found -> handover -> new session | DS-001, 002 |
-| UC-004, 006 | The live agent is not on the chosen account -> owner -> `retireIfAccountChanged` -> `retired` -> as UC-003 | DS-001 |
-| UC-006, application's agent | The same; the application's observer and stream move to the new agent | DS-001, 004 |
-| UC-005 | The same -> `busy` -> the message joins the running agent | DS-001 |
-| UC-008 | Owner -> saved-model check (current choice) -> refusal | – |
-| UC-009, 010 | `runtimeAuth` is `null` or unchanged: nothing is retired | DS-001 |
-
-## Data-Flow Spines
-
-- **DS-001, primary, UC-002 to 006.** `Message -> root's gate, or the application's scope -> agent handle / AgentRunService -> lifecycle (standalone, application) or member handle -> retireIfAccountChanged (only for a live agent on another account) -> beginActivation -> backend -> relay or sign-in -> provider`
-- **DS-002, return, UC-003.** `Codex: resume refused / Grok: FS_NOT_FOUND -> SavedRuntimeSessionMissingError -> renewLostSession | beginMemberSessionRenewal -> beginActivation(new) -> marker line -> message with the handover notice`
-- **DS-004, return, UC-006 of an application, attached to DS-001 at the manager.** `agent retired -> AgentRunReplacements (followers let go, waiting) -> new agent published -> followers attached -> message posted -> answer -> application's stream and binding`
-- **DS-003, primary, UC-001 and 007.** `Account cell -> question -> setting saved -> this runtime's account read again -> row`
-
-DS-001 in words: the owner is inside its lane (`withTransition`, or `ensureReady`'s single attempt), so two messages cannot retire or start the agent twice. A quiet stop is the one of the idle shutdown (autobyteus-461): it is refused while a turn, queued input, an interrupt or a background task is open, and it does not mark the run as terminated.
-
-## Every Way To A Ready Agent (AR-001)
-
-`StandaloneAgentRunLifecycleService.getReadyRun(runId)` is the one question "is there a live agent that may take work now": the live run if `manager.isOnChosenAccount(run)`, else `null`. It is synchronous and changes nothing. `null` leads to the start in the lane, where the agent is retired or, if busy, handed out as it is.
-
-| Caller | Today | After |
-| --- | --- | --- |
-| `StandaloneRunAgentHandle.ensureReady` (user, other runs, work packets, delegated runs) | `getActiveRun` returns first | `backend.getReadyRun`; else its one activation attempt, as for a stopped agent |
-| `resolveCommandReadyAgentRun` (Model Router's own run, helpers) | The same | `getReadyRun`; else `activateRunAgent` |
-| `AgentRunService.resolveAgentRun` (application input, an application's Continue) | The same | `getReadyRun`; else `restoreAgentRun` |
-| `AgentRunService.observeAgentRunLifecycle` | Through `resolveAgentRun` | `getAgentRun` first, `resolveAgentRun` only when none is live: watching a run never replaces its agent |
-| `acceptPeerRunMessage` (a peer's message to a running agent, never woken) | Checks "active", then posts | Checks "active", then `whenReady`, as the linked messages do. It still refuses a stopped agent |
-| `ConfiguredAgentExecutionHandle.ensureReady` (every member path) | `agentRun.isActive()` returns first | The same question to the manager; else its one readiness attempt |
-| `GlobalAgentRunMessageRouter`'s direct post (from an agent without a collaboration run, that is an application's, to a running agent) | Posts to the live agent | Unchanged: the router owns no start. The agent answers that one message on its account and changes at the next one from anywhere else (DEC-006) |
-| Reads (`getActiveRun`, `activeAgentRun`: status, streams, interrupt, files) | – | Unchanged: they give no work to the agent |
-
-`ensureAgentReady` without a message (restore, restart) may replace an idle agent too. That costs no provider call.
-
-## Following An Application's Agent (AR-002)
-
-An application's observer (`observeAgentRunLifecycle`) and its event stream (`ApplicationAgentStreamRuntimeSource.attach`) hold the agent object. Both now follow the run through `AgentRunReplacements`, owned by the manager. Order at a replacement, all inside the lifecycle's lane:
-
-1. The quiet stop is prepared: the agent is idle and takes no more input.
-2. `begin(run)`: the followers let go of the old agent and wait. They report nothing: the old agent's end is not the run's end.
-3. The old agent stops; the new one starts, with a handover where needed.
-4. Published -> `published(run)`: the followers are attached to the new agent, in the same call, before the message is posted. The binding stays `ATTACHED`, and the answer reaches the stream.
-5. If the stop or the start fails: `failed(runId)`. Now the run has ended for the application: the observer reports `TERMINATED` as today, and the application's reopen shows the reason (`RUN_NOT_RESTORED`).
-
-Rejected: ending the binding as idle and reopening it. The application would have to follow again, and a message in between would be refused. Rejected: applications change only when they next start: an open one could go on billing the key, which is this ticket's incident.
-
-Standalone and delegated runs already follow a new agent (`onAgentReady`), and Team bindings follow the Team root.
-
-## Ownership Map
-
-```text
-AgentRunManager (agent-execution/services/agent-run-manager.ts; modified)
-- Owns: the account of a started agent. beginActivation reads it and gives the backend config.withRuntimeAuth(auth)
-- New: isOnChosenAccount(run): run.config.runtimeAuth equals the choice now, or there is no choice
-- New: retireIfAccountChanged(run): "current" | "busy" | "retired"
-    current: isOnChosenAccount
-    otherwise tryPrepareAgentRunTerminationIfQuiescent(run); null -> "busy"; finished -> "retired"
-    a stop that is not accepted throws, as today's release failures do: the message can be sent again, nothing starts beside it
-- Does not own: whether a session can continue (the backend), the handover (the owners)
-
-currentRuntimeAuth(runtimeKind) (credential-proxy/provider-relays/runtime-auth-setting.ts; new function)
-- The choice now, or null: no choice for this runtime, or a relayed node
-
-AgentRunReplacements (agent-execution/runtime/agent-run-replacements.ts; new)
-- Owns: who follows a run across the replacement of its agent. follow(run, { attach(run): release, ended() }) -> stop
-- Used by: the manager (begin, published), the lifecycle (failed), the application's observer and stream
-- Does not own: when an agent is replaced; what an end means for an application
-
-StandaloneAgentRunLifecycleService (modified)
-- Owns getReadyRun and, in its lane (resolveInsideTransition), the replacement: retireIfAccountChanged; "retired" goes on to the
-  start it already has; a start that fails after "retired" is told to AgentRunReplacements
-
-ConfiguredAgentExecutionHandle (modified)
-- The same for a member, inside its readiness attempt
-
-ProviderRelayAccess (credential-proxy/provider-relays/provider-relay-access.ts; modified)
-- One rule route(runtimeKind, auth). routeFor (page, node) uses the setting; routeForRun and prepareForRun use the given account.
-  It stays the only owner of what an account means.
-
-grokBuildLaunchProfile (runtime-management/grok/grok-build-launch-profile.ts; modified)
-- On this node's own key: also GROK_HOME = the folder above, for runs and for the model list
-```
-
-## Interface Boundary Mapping
-
-| Interface | Notes |
+| UC ID | Path After The Change |
 | --- | --- |
-| `AgentRunConfig.runtimeAuth: RuntimeAuthChoice \| null`, `withRuntimeAuth(auth)` | Set only by the manager. A backend whose runtime has a choice on a node that is not relayed, but gets `null`, throws: a programming error never picks an account |
-| `prepareRunProviderRelay(access, kind, run, auth)` | `api-key` without an access: `PROVIDER_RELAY_UNAVAILABLE` |
-| `AgentRunManager.retireIfAccountChanged(run)` | Called only inside the owner's lane |
-| `StandaloneAgentRunLifecycleService.getReadyRun(runId): AgentRun \| null` | The only shortcut to a live standalone or application agent for work |
-| `AgentRunReplacements.follow(run, follower)` | By run ID across agents; `ended` at most once, never for a replacement |
-| GraphQL `readAgentRuntimeAccount(runtimeKind): Boolean` | Sets the row to "checking" and reads that account once; the latest read of a row wins |
+| UC-011 | Account cell <- `useAgentRuntimes` <- `agentRuntimes` query <- status service <- `AgentRuntimeSignInReader.read` -> the runtime's own sign-in check (`statusOf` is `null`: direct) |
+| UC-012 | Message -> owner -> `AgentRunManager` -> backend -> `prepareRunProviderRelay` -> `routeFor` = direct -> `null` -> the runtime's own sign-in -> provider |
+| UC-013 | As UC-012 with `thread/resume` and no provider -> Codex answers `modelProviderNotConfigured`, or names `autobyteus_key_…` -> `isUnresumableCodexThread` -> `SavedRuntimeSessionMissingError` -> the existing handover |
+| UC-014 | As UC-012 with the saved session; Claude, Antigravity (P-3, P-4) and Grok (same folder) open it |
+| UC-015 | Startup migration -> `old-settings` removes the old setting -> as UC-012 |
+| UC-016 | `routeFor("deepseek_harness")` = relay with the key; page: `keyOf` -> `AgentRuntime.key` -> row |
+| UC-017 | C1 is read first in both places, unchanged |
+| UC-018 | Relayed node, `apiKey`: `thread/resume` with provider `autobyteus_relay` -> Codex's refusal with its prefix -> recognized -> handover |
 
-## Existing Capability Reuse
+One spine governs: `Message -> run owner -> backend -> route -> provider`; its governing owner is `ProviderRelayAccess`, the only place that decides where a runtime's calls go. The page's spine is a read of the sign-in state.
 
-| Need | Found | Decision |
-| --- | --- | --- |
-| Handover | Session renewal, 599 | Reused unchanged |
-| End an idle agent without marking it stopped | `tryPrepareAgentRunTerminationIfQuiescent` (idle shutdown, in-place switch) | Reused |
-| Know that a session belongs to the other account | The runtimes' own answers (P-1, E-24, E-26) | Reused; storing the account (SR-002) is not needed |
-| React to the saved setting | – | Not needed: asking at the next message needs no watcher, and an idle agent makes no calls |
+## Design Health
 
-## Ownership Overlap Check
-
-| Item | Owners | Verdict |
-| --- | --- | --- |
-| "Which account does this agent use" | `runtimeAuthChoice` in `routeFor`, `prepareForRun`, `prepareRunProviderRelay` | One owner after the change: the manager, once per start. Two reads could differ within one start |
-| "Can the session continue" | Codex thread manager, Grok's session profile | Separate: each runtime's own answer |
-| "Is the agent idle" | The run's termination | One owner; the manager only asks |
-
-## Dependency Rules
-
-Backends do not read the setting. The owners do not compare accounts. The manager does not know which runtime can continue. No new process-wide binding.
-
-## Target File Mapping
-
-| Path | Change |
-| --- | --- |
-| `agent-execution/services/agent-run-manager.ts` | Read the choice at a start; `retireIfAccountChanged` |
-| `agent-execution/domain/agent-run-config.ts` | `runtimeAuth`, `withRuntimeAuth` |
-| `agent-execution/runtime/agent-run-replacements.ts` | Add |
-| `agent-execution/services/standalone-agent-run-lifecycle-service.ts` | `getReadyRun`; the replacement in `resolveInsideTransition`; `resolveCommandReadyAgentRun` |
-| `standalone-agent-run-root/domain/standalone-run-agent-handle.ts`, `standalone-agent-run-root/services/standalone-agent-run-root-manager.ts` | `ensureReady` asks `getReadyRun`; the backend type and its wiring |
-| `standalone-agent-run-root/services/standalone-root-message-delivery.ts` | `acceptPeerRunMessage` makes a running agent ready |
-| `agent-execution/services/agent-run-service.ts` | `resolveAgentRun`; `observeAgentRunLifecycle` follows the run |
-| `application-agent-streaming/services/application-agent-stream-runtime-source.ts` | The agent stream follows the run |
-| `docs/modules/application_orchestration.md` | An account change does not end a binding |
-| `agent-collaboration/execution/backends/configured-agent-execution-handle.ts` | The same in `ensureReady`, as part of the readiness attempt |
-| `credential-proxy/provider-relays/{runtime-auth-setting,provider-relay-access}.ts`, `agent-execution/backends/shared/run-provider-relay.ts` | `currentRuntimeAuth`; one rule with a given account; the setting's description: "Applies from each conversation's next message." |
-| `agent-execution/backends/claude/session/claude-session-query-options.ts`, `backends/codex/backend/codex-thread-bootstrapper.ts`, `backends/antigravity/backend/agy-agent-run-backend-factory.ts`, `backends/acp/session/acp-session-launcher.ts` | Pass `config.runtimeAuth` |
-| `agent-execution/backends/codex/thread/codex-unresumable-thread.ts` | `includes` instead of `startsWith`; the comment names the recorded answers |
-| `runtime-management/grok/grok-build-launch-profile.ts` | `GROK_HOME` on this node's own key: `relay && relayedNodeSettings() === null` (the grant itself does not say whose key it is) |
-| `runtime-management/agent-runtimes/agent-runtime-status-service.ts`, `api/graphql/types/agent-runtimes.ts` | `readAccount` |
-| `autobyteus-web/components/settings/agent-runtimes/{AgentRuntimeRow,AgentRuntimeAccountChange,AgentRuntimesManager}.vue`, `autobyteus-web/composables/settings/useAgentRuntimes.ts` and its GraphQL document, `autobyteus-web/localization/messages/{en,zh-CN}/agentRuntimesSettings.ts` | The page, from the reference (only what the 888 spec describes; the files also hold unshipped parts of 498) |
-| `docs/modules/{agent_runtimes,credential_proxy,codex_integration,agent_execution}.md` | The rule, Grok's folder, the refusal |
-
-`standalone-agent-run-lifecycle-service`, `configured-agent-execution-handle` and `agent-runtime-status-service` already have more than 500 lines and must not grow: make room in the touched lines or move a whole responsibility out.
+- Posture: `Cleanup` with one `Bug Fix`. The routing owner is healthy; the choice was an extra branch in it. No refactor beyond the removal.
+- Root cause of the incident: a setting that changed the account of conversations which could not follow it. It is removed instead of repaired.
+- The refusal's fix is local: `rpcMessage.startsWith` → `includes`.
 
 ## Removal Plan
 
-The two-part control with `chooseAuth`, `savingAuth`, `authFailed` and its texts; the setting read inside a run's route; the shortened refusal text in `codex-thread-manager.test.ts:472`. No compatibility path is kept.
+| Remove | Where |
+| --- | --- |
+| The file `runtime-auth-setting.ts`; its registration and import | `credential-proxy/provider-relays/`; `services/server-settings-service.ts:9,346` |
+| `RuntimeAuth`, `authOf`, the `authChoice` dependency and method | `provider-relay-access.ts`; replaced by `RuntimeKey` and `keyOf` (label or problem; `null` unless DeepSeek on a node that is not relayed) |
+| The choice in `processNodeRelayAccess`, and its error text "set to an API key" | `provider-relay-process-access.ts` |
+| `readAuth` | `agent-runtime-sign-in-reader.ts`, `agent-runtime-status-service.ts` → `readKey` |
+| `AgentRuntimeAuth`, field `auth` | `api/graphql/types/agent-runtimes.ts`; web query, `types/agentRuntimes.ts`, generated types |
+| The run's own key on Codex: `KEY_PROVIDER_PREFIX` in `codexConversationProvider`, `usesOwnKey`, `keyRefused`, `onKeyRefused` | `codex-relay-provider.ts` (the prefix stays in the check of the answer), `codex-thread-notification-handler.ts`, `codex-thread.ts:96-125,348`, `codex-thread-manager.ts:177` |
+| `keyId` in `ProviderRelayRunAccess` | `provider-relay-access.ts`; Codex was its only reader. Taking the run's key (`runKeyId`) stays: it binds DeepSeek's run to its key and refuses a start without one |
+| Migration step `claude-auth` | `label-saved-keys-migration.ts` |
+| Switch, billed line, `chooseAuth`, `savingAuth`, `authFailed`, `auth-changed`, `account-choice` styles; the read of the key list and `deepSeekKey` | web `AgentRuntimeRow.vue`, `AgentRuntimesManager.vue` |
+| Texts `account.sign-in`, `account.api-key`, `account.choice`, `account.billed`; the four `serverSettingDescriptions` | web, `en` and `zh-CN` |
+| The parts on the choice | `docs/modules/agent_runtimes.md` ("Runtime authentication"), `secret_management.md` ("Claude Agent SDK Authentication"), `credential_proxy.md` (264-268, 295, 305), web `docs/settings.md`, `TESTING.md:584` |
+| Tests of the choice | `key-vault-runtime-tool.e2e.test.ts` as a whole; the Grok case "routes a provider-key turn through the node's xAI relay"; the choice cases in the unit tests |
 
-## Change Sequence
+`keyInUse`, `noKey` and `openVault` stay for DeepSeek. The code comments that explain "an API key of the Key Vault" for the four runtimes are corrected where they stand.
 
-1. Failing tests: Codex's recorded answers (AC-009), Grok's ignored key (AC-005), an open, ordinary standalone conversation that stays on the old account (AC-003, AC-004); an application's binding and answer across a change (AC-013).
-2. Codex's refusal; Grok's folder.
-3. The account in the configuration; the backends; the relay's rule.
-4. `getReadyRun`, `retireIfAccountChanged` and `AgentRunReplacements`, with their callers.
-5. The page and `readAccount`. 6. Docs.
+No alias, no reading of the old settings, no hidden switch for tests.
 
-## Key Tradeoffs And Risks
+## The Live Claude Tests
 
-- **Grok's user settings** (`~/.grok/config.toml`, its MCP servers and hooks) do not apply on a key. AutoByteus gives its agents their tools and skills itself. Documented, not copied: copying would carry the sign-in's settings along.
-- **Grok may start its helper process (`agent-host`) per folder.** The implementation checks that none is left when the run ends.
-- **After a handover** the agent works from the journal and may reread files. This is the founder's accepted cost.
-- **Claude and Antigravity** depend on the provider accepting a history made on the other account. Seen live for Claude; for Antigravity only up to Google's door (E-20). If Google refuses, the user sees its error and can change back.
-- **An agent with a background task that never ends** stays on its account until the task ends or the user stops the agent.
+About 15 live suites gave a test-owned Claude its key through the setting. Without it they use Claude's own route (P-6): a small loopback server in `test-support/test-vault/` holds Anthropic's test key from the test vault, accepts only a random pass, and forwards `/v1/messages…` and `/v1/models` to Anthropic with `x-api-key`. The suite gives the server under test `HOME`, `CLAUDE_CONFIG_DIR`, `ANTHROPIC_BASE_URL=<its address>` and `ANTHROPIC_AUTH_TOKEN=<the pass>`; Claude then reports that it is signed in and calls that address with the pass as its bearer. No key goes into that home or into an environment.
+
+One helper gives these variables to in-process suites (`tests/helpers/live-claude-home.ts`) and to built servers. The suites change only that. A suite whose subject is the billing by key (`claude-prompt-cache-ttl-live`, CPC-E2E-001) keeps its case on this helper, because the cache setting applies on both routes.
+
+`TESTING.md` describes the helper in place of the setting.
+
+## Files
+
+| Path | Change |
+| --- | --- |
+| As in the Removal Plan | Modify, or remove |
+| `test-support/test-vault/live-claude-provider.ts` (name open) | Add |
+
+## Tests To Write First
+
+- `codex-unresumable-thread`: P-1's exact text with the prefix (fails today).
+- `routeFor` and `processNodeRelayAccess` with the four settings on `api-key` in the environment (AC-016; fails today).
+- The migration test for AC-020.
+- `AgentRuntimesManager.spec.ts`: no switch for any state; DeepSeek's three cases from `key` (AC-015, AC-022).
+
+## Rejected Alternatives
+
+- **Hide the switch and keep the setting:** the bug and the billing risk would stay for whoever has the setting.
+- **Keep it for Claude and Antigravity, which can change:** the founder decided on all; API keys belong to the own runtime.
+- **A migration that deletes the four settings:** it would rewrite user data for a line without effect.
+
+## Risks
+
+- A person who uses one of the four with only a key is signed out after the update. Decided; the release text says it.
+- Antigravity conversations on a model that only the key offered need another model.
 
 ## Design Walk
 
-| Walk | Result | What Changed |
-| --- | --- | --- |
-| Codex stopped, both directions | Pass | – |
-| Codex open, others open in the same process | Pass: the resume unsubscribes first (F-43 of 779), then refuses or names the other provider | – |
-| Change there and back, idle agent never messaged | Pass: `current` | – |
-| Change during a start | Fixed | One read per start instead of two |
-| Claude opens a new process inside a live agent after a change | Fixed | The account is in the configuration; before, one agent could mix accounts unseen |
-| Two messages at once on an idle agent | Pass: one lane, one attempt | – |
-| Open ordinary standalone conversation | Fixed (AR-001) | The handle's own shortcut asks `getReadyRun` |
-| Open application agent: change, message, answer | Fixed (AR-002) | The followers move to the new agent; the binding stays `ATTACHED` |
-| Open application agent: change to a key that is not usable, message | Fixed | `failed` -> `TERMINATED`; the reopen shows the reason |
-| The application stops its run while its agent is replaced | Pass: the binding's detach stops the follower; the stop waits for the lane | – |
-| Relayed node with Grok | Fixed | An explicit condition; its folder stays |
-| Pending tool approval, queued input, background task | Pass: `busy` | – |
-| Usage limit reached, user changes to the key, presses Continue | Pass: a failed turn leaves the agent idle; Continue is a message | – |
-| Handover, then back before anything else | Pass: Grok and Codex hand over again; the key of each handover is the lost session's ID | – |
-| No usable key after the quiet stop | Pass: refused with the reason; changing back continues the old session | – |
-| Team member, delegated agent | Pass: the member handle; the standalone handle | – |
+UC-011 to UC-018 were walked against the code. Found and corrected: the page's DeepSeek line depended on `auth` of the other rows (hence `key`); the released migration would still have written the setting (step removed); the live Claude tests depended on the setting (helper, P-6); the refusal's fix is still needed for UC-018.
 
 ## Guidance For Implementation
 
-- Probes to start from: P-1 (Codex), P-3 and P-4 (Claude, Antigravity, Grok) in `probes/`. For the providers use local stand-ins; Grok also with the test key.
-- No live data, settings or runs of this machine; the founder's app is not to be stopped or restarted.
+1. The failing tests, then `runtime-auth-setting.ts` out, and let the type checker name the rest.
+2. Page and texts.
+3. Test helper and suites, docs last.
+
+`git grep -E 'AUTOBYTEUS_(CODEX|CLAUDE|GROK|ANTIGRAVITY)_AUTH|CLAUDE_AGENT_SDK_AUTH_MODE'` outside `tickets/` ends with the migration's old setting, its test, and AC-016's test.

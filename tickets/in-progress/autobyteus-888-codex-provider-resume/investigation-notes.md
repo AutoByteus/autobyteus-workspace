@@ -64,3 +64,16 @@ Founder's decision, 2026-12-21: keep the switch; where a runtime cannot continue
 | E-27 | The handover of a lost session covers standalone and application runs (`renewLostSession`) and members (`beginMemberSessionRenewal`), with the steps of the runtime switch | code |
 | E-28 | A quiet stop exists (`tryPrepareAgentRunTerminationIfQuiescent`): refused while a turn, queued input, an interrupt or a background task is open; used by the idle shutdown and the in-place switch | `agent-run-termination.ts:65` |
 | E-29 | Codex resumes with `thread/unsubscribe` first, so a conversation still loaded in the shared app-server also gets the refusal (F-43 of autobyteus-779) | `codex-thread-manager.ts:267` |
+
+## Removing the choice (2026-12-21, after the founder's decision; code at `d889273f4e`, which includes `origin/personal` `0ba72e1eaa`)
+
+| ID | Finding | Source |
+| --- | --- | --- |
+| E-30 | The choice is read in two places only, `routeFor` and `processNodeRelayAccess`; both already answer "direct" for `sign-in`. Relayed nodes are decided before it | `provider-relay-access.ts:162`, `provider-relay-process-access.ts:31`; `git grep` |
+| E-31 | On a node that is not relayed only DeepSeek Harness still needs a key's relay. A run's key ID is read only by Codex's provider name | `routeFor`; `git grep keyId` |
+| E-32 | The page takes `auth` on any row as "not relayed" and then reads the key list for DeepSeek's label | `AgentRuntimesManager.vue:103-116` |
+| E-33 | `20261220_label_saved_keys` writes `AUTOBYTEUS_CLAUDE_AUTH=api-key` for Claude's old mode. It is released, in v1.5.20-beta.5 only. A same-ID repair reaches only installations that have not run it | migration; `released-migration-order.json`; `git tag --contains deafd36340`; migration guideline, "Correcting a released migration" |
+| E-34 | About 15 live suites give a test-owned Claude its key through `AUTOBYTEUS_CLAUDE_AUTH=api-key` | `git grep` in `tests/` |
+| E-35 | **P-6:** a test-owned Claude 2.1.353 with `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` reports `loggedIn: true` and sends `/v1/messages` to that address with the pass as its bearer, without the OAuth beta. The sign-in route leaves both variables in place (`buildClaudeSignInSpawnEnvironment`) | `probes/claude-on-a-test-address-probe.mjs`; code |
+| E-36 | A Codex conversation from a key is recognized on the sign-in (P-1; `assertCodexConversationProvider`). The refusal that is not recognized (E-8) can still happen without the choice: a sign-in conversation on a node that becomes relayed asks for provider `autobyteus_relay` | P-1; `codex-relay-provider.ts`; the relayed case read in code, not run |
+| E-37 | Model Routing: AutoByteus's own runtime, with every provider that has a key, is in the report the router chooses from. Routing and auto-approve are off by default; then a card proposes the switch. That a real limit leads to the own runtime was not tested | `available-agent-runtimes-service.ts:208,316`; `docs/model-routing-contract.md` |

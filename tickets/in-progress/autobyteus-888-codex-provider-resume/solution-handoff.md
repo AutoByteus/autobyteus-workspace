@@ -1,36 +1,33 @@
 # Solution Handoff — autobyteus-888
 
-- Result: `Architecture Design Complete`, SR-005 (after ARCH-REV-001). Task size `Medium`, architectural risk `High`. Route: `/architecture_reviewer`.
+- Result: `Architecture Design Complete`, SR-006. Task size `Medium`, architectural risk `Low`. Route: `/implementation_engineer`.
 - Task: autobyteus-888 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, from `/project_task_manager`.
 
 ## The request, in short
 
-On 2026-12-21 the founder switched the account of the runtimes on Settings → Agent Runtimes without meaning to. Codex conversations then repeated an error, and open ones kept billing his key after he had changed back. He wants the page to ask first, and the switch to work in every conversation: where a runtime cannot continue the session, hand over as a runtime switch does.
+v1.5.20-beta.5 let the user switch Codex, Claude, Antigravity and Grok between their sign-in and an API key. The founder clicked it without meaning to: the billing moved to his key, Codex conversations broke and open ones kept billing. After looking at a repair he decided to remove the choice completely: these runtimes always use their sign-in, and the page only shows whether they are signed in. API keys are for AutoByteus's own runtime.
 
 ## State
 
-- Requirements approved by the founder (SR-003). SR-001 and SR-002 (an account kept per run) are withdrawn; do not review against them.
-- The page is approved and final (DC-04).
-- Nothing is implemented and no server or web tests have been run. The probes ran on real command lines (P-1 to P-5).
-- Unproven: Anthropic's and Google's answers on a key (test keys out of quota).
+- Requirements approved by the founder (SR-006). SR-001 to SR-005 are withdrawn, with the architecture review of SR-004 (`design-review-report.md` is history).
+- Nothing is implemented and no server or web tests have been run. The probes ran on real command lines (P-1 to P-6).
+- Not proven: a real answer from Anthropic in the live Claude tests (the test key has no quota left this month).
 
 ## Workspace
 
-- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume`, branch `codex/autobyteus-888-codex-provider-resume`, base `origin/personal` `673baca1f7`, finalization target `personal`. No `node_modules` yet.
-- Page design: `/Users/normy/autobyteus_org/autobyteus-web-design`, `personal` `5dfc8b287839c5c48f0b2f11b0c5b931d01779b0`, spec in `tickets/done/runtime-account-choice-888/ui-ux-spec.md`.
+- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume`, branch `codex/autobyteus-888-codex-provider-resume`, `origin/personal` `0ba72e1eaa` merged in, finalization target `personal`. No `node_modules` yet.
 
 ## Constraints of the Task
 
 - No reading of secrets, no change to live data or settings, no retries or restarts of live runs, no paid calls. The founder's running app stays as it is.
 - No live repair or release without the founder's explicit approval.
-- The founder confirms runtime and model before a teammate is involved. Confirmed: Claude Opus with high reasoning (both reviewers). **Not confirmed yet: Codex `gpt-6.3-astra` (implementation, API/E2E, delivery).** Until the Solution Designer says it is confirmed, a Pass goes to the Solution Designer and not on to the implementation engineer.
+- The founder confirms runtime and model before a teammate is involved (see the message of this handoff).
 
-## Where a second look helps most
+## Where to look first
 
-- "Every Way To A Ready Agent" (AR-001): is a caller missing?
-- "Following An Application's Agent" (AR-002): order and failure.
-- DEC-006.
+- Design: Removal Plan, The Live Claude Tests, Tests To Write First.
+- DeepSeek's row and relayed nodes must stay as they are (AC-022, AC-023).
 
 ## Documents (this folder)
 
-`requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `product-design-request.md`, `follow-ups.md` (FU-001, not sent), `probes/codex-provider-change-refusal-probe.mjs`.
+`requirements-doc.md`, `design-spec.md`, `investigation-notes.md`, `solution-revision-record.md`, `follow-ups.md` (none open), `probes/`.
