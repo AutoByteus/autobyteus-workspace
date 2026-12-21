@@ -113,6 +113,43 @@ export function providerTurns(fixture: Fixture) {
     name: unified ? "Shell" : "run_terminal_command", args: { command, description: "local test", block_until_ms: 0 },
   });
   const completed = /Background task .*completed/;
+  it.each([false, true])("fails a command wake with the HTTP 400 reason and recovers; joined=%s", async joined => {
+    const run = await fixture.start();
+    const socket = new WebSocket("ws://" + fixture.host() + "/ws/agent/" + run);
+    const t = stream(socket, run);
+    const model = fixture.model();
+    let fail!: () => void;
+    const wake = new Promise<void>(resolve => { fail = resolve; });
+    try {
+      await waitConnected(t.frames);
+      model.steps.push(background("sleep 2; echo finished"), "STARTED", async () => {
+        await wake;
+        return { badRequest: "stand-in refuses" };
+      });
+      t.say("Start job");
+      await t.until("command wake", () => model.requests.length === 3 && t.ofType("TURN_STARTED").length === 2);
+      if (joined) {
+        await t.join(1, 1);
+        model.steps.push("JOINED ANSWER");
+      }
+      fail();
+      await t.until("failed turn", () => t.frames.filter(ended).length === 2);
+      t.note(1, completed);
+      const rows = t.turn(1);
+      expect(rows.filter(ended).map(row => row.type)).toEqual(["TURN_FAILED"]);
+      expect(JSON.stringify(rows.filter(f => f.type === "ERROR" || f.type === "TURN_FAILED"))).toContain("stand-in refuses");
+      if (joined) {
+        expect(JSON.stringify(model.requests[3])).toContain("FOLLOW-1");
+        expect(contentTextOf(rows.slice(0, rows.findIndex(ended)))).toContain("JOINED ANSWER");
+      }
+      model.steps.push("RESUMED");
+      t.say("Later message");
+      await t.finish(3);
+      expect(contentTextOf(t.turn(2))).toContain("RESUMED");
+      expectClosed(t.frames);
+    } finally { fail(); socket.close(); await fixture.stop(run); }
+  }, 60000);
+
   for (const gap of [false, true]) for (const stop of [false, true]) {
     it((stop ? "stops" : "answers") + " a message " + (gap ? "waiting at command hand-over" : "joining a command wake"), () =>
       scenario(async (t, m) => {

@@ -9,7 +9,8 @@ export type ModelRequest = {
   reasoning?: { effort?: string };
 };
 type Answer = string | { name: string; args: Record<string, unknown>; preface?: string };
-export type ModelStep = Answer | ((request: ModelRequest) => Answer | Promise<Answer>);
+type Reply = Answer | { badRequest: string };
+export type ModelStep = Reply | ((request: ModelRequest) => Reply | Promise<Reply>);
 export const offeredTools = (request: ModelRequest) => (request.tools ?? []).map(t => t.name ?? t.function?.name);
 
 const models = ["grok-4.7", "grok-4.5", "grok-plain"].map(id => ({
@@ -38,7 +39,7 @@ const chat = (res: ServerResponse, model: string, id: string, answer: Answer, ze
   res.end("data: [DONE]\n\n");
 };
 
-const responses = (res: ServerResponse, model: string, id: string, answer: Answer, zero: boolean) => {
+const responses = (res: ServerResponse, model: string, id: string, answer: Answer, zero: boolean, input = 100) => {
   let seq = 0;
   const event = (type: string, data: object) => {
     res.write("event: " + type + "\ndata: " + JSON.stringify({ type, sequence_number: seq++, ...data }) + "\n\n");
@@ -71,7 +72,7 @@ const responses = (res: ServerResponse, model: string, id: string, answer: Answe
     output.push(item);
   }
   event("response.completed", { response: { ...response, status: "completed", output,
-    usage: zero ? { input_tokens: 0, output_tokens: 0, total_tokens: 0 } : { input_tokens: 100, output_tokens: 20, total_tokens: 120,
+    usage: zero ? { input_tokens: 0, output_tokens: 0, total_tokens: 0 } : { input_tokens: input, output_tokens: 20, total_tokens: input + 20,
       input_tokens_details: { cached_tokens: 40 }, output_tokens_details: { reasoning_tokens: 5 } } } });
   res.end();
 };
@@ -80,7 +81,7 @@ export async function startGrokLocalModel(relayKey: string) {
   const relayCalls: boolean[] = [];
   const requests: ModelRequest[] = [];
   const steps: ModelStep[] = [];
-  const options = { zero: false, holdSummary: false };
+  const options = { zero: false, holdSummary: false, nextInputTokens: 100 };
   let sequence = 0;
   const server = createServer(async (req, res) => {
     if (req.method === "GET") {
@@ -99,9 +100,16 @@ export async function startGrokLocalModel(relayKey: string) {
       const step = agent ? steps.shift() : undefined;
       const answer = typeof step === "function" ? await step(request) : step ?? "Local model";
       if (res.destroyed) return;
+      if (typeof answer !== "string" && "badRequest" in answer) {
+        res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({
+          error: { type: "invalid_request_error", message: answer.badRequest },
+        }));
+        return;
+      }
       res.writeHead(200, { "content-type": "text/event-stream" });
       if (!agent && options.holdSummary) return;
-      stream(res, request.model, String(++sequence), answer, options.zero);
+      stream(res, request.model, String(++sequence), answer, options.zero, agent ? options.nextInputTokens : 100);
+      if (agent) options.nextInputTokens = 100;
     } catch (error) {
       res.destroy(error as Error);
     }

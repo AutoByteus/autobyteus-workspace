@@ -21,6 +21,7 @@
  *     GITHUB_PRIVATE_DOCKER_SERVER_PACKAGE=<folder> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/integrations/github-private-repository-docker-node.e2e.test.ts --no-watch
  */
+import { dockerNodeSystemLevel } from "../../support/docker-node-system-level.js";
 import { execFile, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
@@ -36,6 +37,7 @@ const execFileAsync = promisify(execFile);
 const GATE = process.env["RUN_GITHUB_PRIVATE_REPOSITORY_DOCKER_E2E"] === "1";
 const PACKAGE_DIR = process.env["GITHUB_PRIVATE_DOCKER_SERVER_PACKAGE"] ?? "";
 const IMAGE = process.env["GITHUB_PRIVATE_DOCKER_IMAGE"] ?? "autobyteus/autobyteus-server:beta";
+const level = dockerNodeSystemLevel();
 const READY = GATE && fs.existsSync(path.join(PACKAGE_DIR, "dist", "app.js"));
 const container = `api627-github-private-${randomBytes(4).toString("hex")}`;
 
@@ -65,6 +67,7 @@ const output = (command: string, args: string[]) => new Promise<Buffer>((resolve
 
 afterAll(async () => {
   if (READY) await execFileAsync("docker", ["rm", "-f", "-v", container]).catch(() => undefined);
+  level.dispose();
 }, 60_000);
 
 describe.skipIf(!READY)("A Docker node's own GitHub connection reads a private repository (live)", () => {
@@ -86,7 +89,7 @@ describe.skipIf(!READY)("A Docker node's own GitHub connection reads a private r
     await execFileAsync("docker", ["run", "-d", "--name", container, "--cap-add", "SYS_ADMIN", "--security-opt", "seccomp=unconfined",
       "-p", `127.0.0.1:${port}:8000`, "-e", `AUTOBYTEUS_SERVER_HOST=${url}`,
       "-v", "/home/autobyteus/data", "-v", "/root", "-v", "/app/autobyteus-server-ts/workspace", "-v", "/home/vncuser/.config/chromium",
-      "-v", `${path.resolve(PACKAGE_DIR)}:/opt/autobyteus/server-package:ro`, IMAGE]);
+      "-v", `${path.resolve(PACKAGE_DIR)}:/opt/autobyteus/server-package:ro`, ...level.mount(), IMAGE]);
     await until(async () => (await fetch(`${url}/rest/health`)).ok, "the node's health", 300_000);
     // The node runs this worktree's package (the mounted one), not the image's own.
     const mounted = (await execFileAsync("docker", ["exec", container, "sh", "-c", "sha256sum /opt/autobyteus/server-package/dist/integrations/github/github-repository-client.js"])).stdout.split(" ")[0];

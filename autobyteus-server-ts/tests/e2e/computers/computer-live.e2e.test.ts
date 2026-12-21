@@ -43,8 +43,8 @@
  * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them), AUTOBYTEUS_TEST_VAULT (the relayed
  * calls spend the vault's Anthropic, OpenAI and xAI keys), a built server (`pnpm -C autobyteus-server-ts build`) and
  * COMPUTER_LIVE_E2E_IMAGE: an image in that engine running this worktree's server package (TESTING.md, Computers), for
- * example a released `autobyteus/autobyteus-server` image with this worktree's built `dist` copied over its package's
- * (`docker create`, `docker cp`, `docker commit` with the engine's Docker).
+ * example the newly built image. For package-only tests on an older base, copy the package and the level file from
+ * tests/support/docker-node-system-level.ts into the test image together as described in TESTING.md.
  * The evaluator is the scripted AGY (`tests/fixtures/agy-failure-cli.mjs`); each tool result is the one it got, read
  * from its tool log (AGY_FAKE_TOOL_LOG).
  * Command (repository root; about 15 minutes):

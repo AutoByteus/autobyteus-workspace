@@ -17,7 +17,7 @@
  *
  * NI-01 (AC-007, UC-007, DS-002): automatic updates off: the check finds the newer versions and a pass goes by; nothing
  *   installs or updates (dsh, missing on the image, stays missing) and the image copies stay in use; five shims.
- * NI-02 (UC-004, C-10): three manual updates at the same time (two npm installs and a vendor script) all succeed, each
+ * NI-02 (UC-004, C-10): three manual updates at the same time (one npm install and two vendor scripts) all succeed, each
  *   keeps the image copy as its previous version, the shims run the new versions and nothing is left in `.staging`.
  * NI-03 (AC-006, UC-006, C-11): "Use previous version" makes the image copy active again and skips the left version
  *   (`WENT_BACK`); the next check does not reinstall it and Update refuses it; no previous version: refused.
@@ -39,8 +39,13 @@
  * removed with its volumes. Command (in autobyteus-server-ts):
  *   RUN_NODE_INSTALLS_CONTAINER_E2E=1 NODE_INSTALLS_CONTAINER_SERVER_PACKAGE=<folder> \
  *     pnpm exec vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch
+ * NI-07: stable Update, Switch, a real agent on a local model and rollback.
+ * NI-08 instead of NI-01…07: set NODE_INSTALLS_NATIVE_IMAGE to the branch image tag (no package or level
+ * mount); also set NODE_INSTALLS_PREVIOUS_IMAGE to the older npm image for the second run, with an old store.
  * NODE_INSTALLS_CONTAINER_EVIDENCE_DIR (optional) receives each case's summary.
  */
+import { grokNodeInstalls } from "../../helpers/grok-node-installs.js";
+import { dockerNodeSystemLevel } from "../../../support/docker-node-system-level.js";
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
@@ -62,7 +67,10 @@ const PACKAGE_DIR = process.env.NODE_INSTALLS_CONTAINER_SERVER_PACKAGE ?? "";
 const IMAGE = process.env.NODE_INSTALLS_CONTAINER_IMAGE ?? "autobyteus/autobyteus-server:beta";
 const HOST_NAME = process.env.NODE_INSTALLS_CONTAINER_HOST ?? "host.docker.internal";
 const EVIDENCE_DIR = process.env.NODE_INSTALLS_CONTAINER_EVIDENCE_DIR?.trim() || "";
-const READY = GATE && fs.existsSync(path.join(PACKAGE_DIR, "dist", "app.js"));
+const level = dockerNodeSystemLevel();
+const NATIVE = process.env.NODE_INSTALLS_NATIVE_IMAGE;
+const PRIOR = process.env.NODE_INSTALLS_PREVIOUS_IMAGE;
+const READY = GATE && (!!NATIVE || (!!PACKAGE_DIR && fs.existsSync(path.join(PACKAGE_DIR, "dist", "app.js"))));
 const STORE = "/home/autobyteus/data/agent-runtimes";
 const CODEX = "codex_app_server";
 const CLAUDE = "claude_agent_sdk";
@@ -74,7 +82,7 @@ const COMMAND: Readonly<Record<string, string>> = { [CODEX]: "codex", [CLAUDE]: 
 const ONE_PASS_MS = 75_000;
 const container = `ab344-node-installs-${randomBytes(4).toString("hex")}`;
 const ROW = `runtimeKind installed installedVersion previousVersion skippedVersion { version reason }
-  updates { state latestVersion } operation { kind state fromVersion toVersion error }`;
+  updates { state latestVersion channel newerChannel { channel version switchCommand } } operation { kind state fromVersion toVersion error }`;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const until = async <T>(check: () => T | null | undefined | false | Promise<T | null | undefined | false>, label: string, ms = 180_000): Promise<T> => {
@@ -227,16 +235,20 @@ describe.skipIf(!READY)("Node installs on a real image node, through GraphQL", (
   }, label, ms);
   const healthy = () => until(async () => (await fetch(`${url}/rest/health`)).ok, "the node's health", 300_000);
 
+  const grok = grokNodeInstalls({ container, docker, data, healthy, until, record, row: async () => (await rows())[GROK]! });
+  let home: string;
   beforeAll(async () => {
     if (!READY) return;
-    await registry.start();
+    if (!NATIVE) await registry.start();
+    const dataMount = NATIVE && PRIOR ? await grok.seed(PRIOR) : "/home/autobyteus/data";
     const port = await freePort();
     url = `http://127.0.0.1:${port}`;
     await docker("run", "-d", "--name", container, "--cap-add", "SYS_ADMIN", "--security-opt", "seccomp=unconfined",
       "-p", `127.0.0.1:${port}:8000`, "-e", `AUTOBYTEUS_SERVER_HOST=${url}`, "-e", "AUTO_UPDATE_AGENT_RUNTIMES=false",
-      "-e", `npm_config_registry=http://${HOST_NAME}:${registry.port}/`,
-      "-v", "/home/autobyteus/data", "-v", "/root", "-v", "/app/autobyteus-server-ts/workspace", "-v", "/home/vncuser/.config/chromium",
-      "-v", `${path.resolve(PACKAGE_DIR)}:/opt/autobyteus/server-package:ro`, IMAGE);
+      ...await grok.localModel(HOST_NAME),
+      ...(NATIVE ? [] : ["-e", `npm_config_registry=http://${HOST_NAME}:${registry.port}/`]),
+      "-v", dataMount, "-v", "/root", "-v", "/app/autobyteus-server-ts/workspace", "-v", "/home/vncuser/.config/chromium",
+      ...(NATIVE ? [NATIVE] : ["-v", `${path.resolve(PACKAGE_DIR)}:/opt/autobyteus/server-package:ro`, ...level.mount(), IMAGE]));
     await healthy();
     const setup = await docker("exec", container, "node", "/opt/autobyteus/server-package/dist/node-access-cli.js", "access-code",
       "--data-dir", "/home/autobyteus/data", "--address", new URL(url).host);
@@ -247,6 +259,7 @@ describe.skipIf(!READY)("Node installs on a real image node, through GraphQL", (
     detach = attachOwnerCredential(url, ((await exchange.json()) as { credential: string }).credential);
     // Files a vendor login would leave in each runtime's home folder (UC-008): no credential, only markers.
     await docker("exec", container, "sh", "-c", "for d in .codex .claude .gemini .grok; do mkdir -p /root/$d && echo ab344 > /root/$d/ab344-marker; done");
+    home = await grok.marker();
   }, 420_000);
 
   afterAll(async () => {
@@ -254,9 +267,16 @@ describe.skipIf(!READY)("Node installs on a real image node, through GraphQL", (
     if (READY) {
       await record("NI-container-log-tail", (await docker("logs", "--tail", "300", container).catch(() => "")).split("\n"));
       await execFileAsync("docker", ["rm", "-f", "-v", container]).catch(() => undefined);
+      level.dispose();
+      await grok.dispose();
     }
     await registry.stop();
   }, 120_000);
+
+  if (NATIVE) {
+    it("NI-08: actual unified image and previous npm store survive both rollback sequences", grok.nativeImage, 20 * 60_000);
+    return;
+  }
 
   it("NI-01 (AC-007): automatic updates off: newer versions are found, a pass goes by, nothing installs or updates", async () => {
     const mode = await data<{ agentRuntimeInstallMode: string; updateAutomationSettings: Json }>(
@@ -286,34 +306,65 @@ describe.skipIf(!READY)("Node installs on a real image node, through GraphQL", (
   }, 10 * 60_000);
 
   it("NI-02 (C-10): three updates at the same time all succeed, keep the image copies as previous and leave nothing in staging", async () => {
-    // What a node's first pass on an older image does: installs of several runtimes at once. Grok's download is held
-    // open, so Claude Code's npm install and Antigravity's script install finish while Grok's npm install still runs.
+    // What a node's first pass on an older image does: installs of several runtimes at once. Claude's download is held
+    // open, so Grok's and Antigravity's scripts can finish while the npm install still runs.
     const kinds = [GROK, CLAUDE, AGY];
-    const before = await rows();
-    registry.slow("@xai-official/grok", 120_000);
-    expect(await update(GROK), GROK).toBeNull();
-    await until(() => registry.slowStarted.length > 0, "Grok's download under way", 300_000);
-    const started = await Promise.all([CLAUDE, AGY].map(async (kind) => [kind, await update(kind)] as const));
+    await check();
+    const before = await until(async () => {
+      const current = await rows();
+      return kinds.every(kind => current[kind]!.updates.state === "UPDATE_AVAILABLE") ? current : null;
+    }, "three updates available");
+    registry.slow("@anthropic-ai/claude-code", 120_000);
+    expect(await update(CLAUDE), CLAUDE).toBeNull();
+    await until(() => registry.slowStarted.length > 0, "Claude's download under way", 300_000);
+    const started = await Promise.all([GROK, AGY].map(async (kind) => [kind, await update(kind)] as const));
     for (const [kind, refused] of started) expect(refused, kind).toBeNull();
     const firstDone = await until(async () => {
       const current = await rows();
-      return [CLAUDE, AGY].some((kind) => current[kind]!.operation && current[kind]!.operation.state !== "RUNNING") ? current : null;
+      return [GROK, AGY].some((kind) => current[kind]!.operation && current[kind]!.operation.state !== "RUNNING") ? current : null;
     }, "an update finished", 10 * 60_000);
-    const grokWhenOtherFinished = firstDone[GROK]!.operation?.state;
+    const claudeWhenOtherFinished = firstDone[CLAUDE]!.operation?.state;
     const done = await settled(kinds, "the three updates", 15 * 60_000);
     registry.slow("-none-", 0);
     const shims = Object.fromEntries(await Promise.all(kinds.map(async (kind) => [kind, await shimVersion(kind)] as const)));
     const left = await staging();
-    await record("NI-02", { kinds, grokWhenOtherFinished, slowTarballs: registry.slowStarted,
+    await record("NI-02", { kinds, claudeWhenOtherFinished, slowTarballs: registry.slowStarted,
       operations: kinds.map((kind) => done[kind]!.operation), rows: kinds.map((kind) => done[kind]), shims, left });
-    expect(grokWhenOtherFinished, "Grok's install still ran when another finished").toBe("RUNNING");
+    expect(claudeWhenOtherFinished, "Claude's install still ran when another finished").toBe("RUNNING");
     for (const kind of kinds) {
       expect(done[kind]!.operation, kind).toMatchObject({ kind: "UPDATE", state: "SUCCEEDED", error: null });
       expect(done[kind]!.installedVersion, kind).not.toBe(before[kind]!.installedVersion);
-      expect(done[kind]!.previousVersion, kind).toBe(image[kind]);
+      expect(done[kind]!.previousVersion, kind).toBe(before[kind]!.installedVersion);
       expect(shims[kind], kind).toContain(done[kind]!.installedVersion);
     }
     expect(left, "nothing left in .staging or the npm cache").toEqual([]);
+  }, 20 * 60_000);
+
+  it("NI-07: stable Update, Switch, agent tool, previous version, restart and Switch again", async () => {
+    await check();
+    let stable = await grok.checked("stable");
+    if (stable.updates.state === "UPDATE_AVAILABLE") {
+      expect(await update(GROK)).toBeNull();
+      expect((await settled([GROK], "stable update", 360000))[GROK]!.operation.state).toBe("SUCCEEDED");
+      stable = await grok.checked("stable");
+    }
+    expect(stable.updates.state).toBe("UP_TO_DATE");
+    expect(await grok.version()).toMatch(/\[alpha\]$/);
+    expect(await grok.files()).toBe(home);
+    const switched = await grok.switchTo(stable);
+    for (const version of [stable.installedVersion, switched.installedVersion]) {
+      expect((await docker("exec", container, "ls", "-A", STORE + "/grok/" + version)).trim()).toBe("grok");
+    }
+    expect(await staging()).toEqual([]);
+    expect(await grok.files()).toBe(home);
+    await grok.agent(url, async () => {
+      expect((await usePrevious(GROK))?.code).toBe("AGENT_RUNTIME_AGENTS_RUNNING");
+    });
+    const rollback = await grok.back(stable.installedVersion);
+    const again = await grok.switchTo(rollback);
+    expect(again.installedVersion).toBe(switched.installedVersion);
+    expect(await grok.files()).toBe(home);
+    await record("NI-07", { stable, switched, rollback, again });
   }, 20 * 60_000);
 
   it("NI-03 (AC-006): Use previous version runs the image copy again and skips the left version; no previous: refused", async () => {

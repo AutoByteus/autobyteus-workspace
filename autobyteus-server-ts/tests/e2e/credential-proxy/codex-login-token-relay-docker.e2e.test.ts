@@ -57,6 +57,7 @@
  * Add AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault for CRD-04. CODEX_RELAY_DOCKER_E2E_EVIDENCE_DIR (optional) keeps a
  * value-free JSON summary per case. The container is removed with its volumes, the relay node with its data.
  */
+import { dockerNodeSystemLevel } from "../../support/docker-node-system-level.js";
 import { execFile, spawn } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
@@ -92,6 +93,7 @@ const IMAGE = process.env.CODEX_RELAY_DOCKER_E2E_IMAGE?.trim() ?? "";
 const EVIDENCE_DIR = process.env.CODEX_RELAY_DOCKER_E2E_EVIDENCE_DIR?.trim() || "";
 const VAULT = capturedTestVaultSetting();
 const LOGIN_FILE = path.join(os.homedir(), ".codex", "auth.json");
+const level = dockerNodeSystemLevel();
 const READY = GATE && Boolean(IMAGE) && process.platform === "linux" && fs.existsSync(LOGIN_FILE) && fs.existsSync(builtServerEntry);
 const CONTAINER = `api19-codex-relay-${randomBytes(4).toString("hex")}`;
 const SUFFIX = randomUUID().slice(0, 8);
@@ -349,7 +351,7 @@ beforeAll(async () => {
   await docker("run", "-d", "--name", CONTAINER, "--cap-add", "SYS_ADMIN", "--security-opt", "seccomp=unconfined",
     "-p", `127.0.0.1:${port}:8000`, "-e", `AUTOBYTEUS_SERVER_HOST=${containerUrl}`, "--add-host", "host.docker.internal:host-gateway",
     "-e", "CODEX_APP_SERVER_ARGS=app-server -c model_auto_compact_token_limit=20000",
-    "-v", DATA, "-v", "/root", "-v", WORKSPACE, "-v", "/home/vncuser/.config/chromium", "-v", "/home/autobyteus/server-packages", IMAGE);
+    "-v", DATA, "-v", "/root", "-v", WORKSPACE, "-v", "/home/vncuser/.config/chromium", "-v", "/home/autobyteus/server-packages", ...level.mount(), IMAGE);
   await containerHealthy();
   const printed = await docker("exec", CONTAINER, "node", "/opt/autobyteus/server-package/dist/node-access-cli.js", "access-code",
     "--data-dir", DATA, "--address", new URL(containerUrl).host);
@@ -366,6 +368,7 @@ afterAll(async () => {
   if (!READY) return;
   detachContainer?.();
   await execFileAsync("docker", ["rm", "-f", "-v", CONTAINER]).catch(() => undefined);
+  level.dispose();
   if (forwarder) await new Promise<void>((resolve) => forwarder!.close(() => resolve()));
   if (relay) {
     await relay.stop().catch(() => undefined);

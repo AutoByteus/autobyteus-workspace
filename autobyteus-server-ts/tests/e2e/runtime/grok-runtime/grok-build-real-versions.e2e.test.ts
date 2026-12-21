@@ -605,20 +605,30 @@ for (const { line, installer } of versions) {
       } finally { model.options.zero = false; await stop(run); }
     }, 60_000);
 
-    if (unified) it("completes and interrupts /compact and continues after each", async () => {
+    it("labels /compact with or without instructions as manual and continues after each", async () => {
       const run = await runAgent(await definition(name(), "Compact history"));
       try {
         await turn(run, "Start a thread");
-        for (const interrupt of [false, true]) {
+        for (const command of ["/compact", "/compact keep the file names", ...(unified ? ["interrupt"] : [])]) {
+          const interrupt = command === "interrupt";
           model.options.holdSummary = interrupt;
-          const frames = await turn(run, "/compact", interrupt ? { interruptOn: "COMPACTION_STATUS" } : {});
-          expect(frames.filter(f => f.type === "COMPACTION_STATUS").map(f => f.payload.status))
-            .toEqual(["compacting", interrupt ? "failed" : "compacted"]);
+          const frames = await turn(run, interrupt ? "/compact" : command, interrupt ? { interruptOn: "COMPACTION_STATUS" } : {});
+          const events = frames.filter(f => f.type === "COMPACTION_STATUS");
+          expect(events.map(f => f.payload.status)).toEqual([
+            ...(unified ? ["compacting"] : []), interrupt ? "failed" : "compacted",
+          ]);
+          for (const event of events) expect(event.payload.trigger).toBe("manual");
           model.options.holdSummary = false;
           model.steps.push("RESUMED");
           expect(contentTextOf(await turn(run, "Continue"))).toContain("RESUMED");
         }
-      } finally { model.options.holdSummary = false; await stop(run); }
+        if (unified) {
+          model.options.nextInputTokens = 252000;
+          await turn(run, "Fill the context");
+          const auto = (await turn(run, "Continue now")).filter(f => f.type === "COMPACTION_STATUS");
+          expect(auto.map(f => [f.payload.status, f.payload.trigger])).toEqual([["compacting", "auto"], ["compacted", "auto"]]);
+        }
+      } finally { model.options.holdSummary = false; model.options.nextInputTokens = 100; await stop(run); }
     }, 125_000);
   });
 }

@@ -624,7 +624,14 @@ or because Gradle's cache already holds a dependency the runner must download.
   and mount that folder read-only over `/opt/autobyteus/server-package`. A change only in
   `dist` may instead mount `autobyteus-server-ts/dist` read-only over
   `/opt/autobyteus/server-package/dist`, after checking that the image's `dist` differs only in
-  the files you changed. If a signed-in CLI is needed,
+  the files you changed.
+  **Older base for a package test only:** when the worktree package requires a higher system
+  level than the base provides, the starter will refuse it. Only if the test is independent of
+  the changed system part, use `autobyteus-server-ts/tests/support/docker-node-system-level.ts`:
+  pass `...level.mount()` from `const level = dockerNodeSystemLevel()` to docker run before the
+  image and call `level.dispose()` after removing the container. This mounts the worktree's level
+  read-only over `/opt/autobyteus/system-level`. Never override it for image, system, or upgrade
+  validation. Build the actual image instead. If a signed-in CLI is needed,
   stream only its credential file from a node container into the test container without
   writing it to the host, e.g. `docker exec <node> tar -C <dir> -cf - <file> | docker exec -i
   <test> tar -C <dir> -xf -`. Remove the container with `docker rm -f -v` afterwards.
@@ -662,7 +669,12 @@ or because Gradle's cache already holds a dependency the runner must download.
   user's AutoByteus, one computer at a time where it can, each named and removed by its exact container name
   (`autobyteus-<computerId>`). A computer with AutoByteus needs `AUTOBYTEUS_COMPUTER_NODE_IMAGE` set to an image that
   runs this worktree's server package (the published image of the base release with the worktree's server package
-  copied over `/opt/autobyteus/server-package`, as above); a host without a release version and without that setting
+  copied over `/opt/autobyteus/server-package`, as above). For that package-only fixture on an
+  older base, write the matching level in the test build directory from the repository root:
+  `node --experimental-strip-types --input-type=module -e 'import {writeNodeSystemLevel} from "./autobyteus-server-ts/tests/support/docker-node-system-level.ts"; writeNodeSystemLevel(process.argv[1])' <dir>/system-level`.
+  Include `COPY system-level /opt/autobyteus/system-level` beside the package copy in the test Dockerfile.
+  For tests of the changed system part, use the unmodified newly built image instead. Replace neither
+  the level nor the package on a live node; a host without a release version and without that setting
   refuses. Its relayed calls spend the host's test-vault keys. A plain computer starts from the base image pinned in
   `autobyteus-server-ts/docker/system-level.json`; to check a base image change before it is published, the test
   builds the manager in-process with the locally built image instead of a host node. Afterwards
