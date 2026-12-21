@@ -254,3 +254,11 @@
 - Requirements: UC-018, REQ-022, AC-037, AC-038 new; UC-017 back; DEC-013 as recorded there, replacing the SR-015 answer.
 - Design: `mayStop` (`none`, `idle`, `all`) replaces SR-015's `stopFirst`, now also for an individual agent; `get_agent_status` with `DelegatedAgentStatus` (DS-014); the caller check moved into `DelegatedRunResolver.ownRun`. The quiet stop's `offline` in the uncommitted step 4 stays.
 - Classification: `Large` / `High`, unchanged. Route: `/architecture_reviewer`. The founder's go (2026-12-21): "if you finished your own work, then send for review". Handoff: `handoff-architecture-review-sr016.md`.
+
+### SR-017: ARCH-REV-004 findings (2026-12-21)
+
+- Trigger: ARCH-REV-004, Fail (9.8), Design Impact: AR-009 (Medium), AR-010 (Low); AR-008 resolved.
+- AR-009: the tools' status re-derived an existing read and a web-only rule. Now `runOwnActivity` beside `runOwnStatus` (which reads it, unchanged answer) gives the live activity; `delegatedRunStatusOf` beside `runningAgentStateOf` states busy > background > error > idle > stopped once on the server, for the run and its members. `DelegatedAgentStatus` decides only the answer's shape. Reuse and overlap rows added (A-71).
+- AR-010: DS-014 names the reader of a stopped run's names (`StudioRunModelConfigService`, by type); the dependency row has the edge.
+- Residual risks: a two-Team unit and the terminated/restored record case added to step 5a. Suggestion (an agent Save entry with `none` for Settings) declined, with the reason in Key Tradeoffs.
+- Requirements unchanged; no new approval. Classification `Large` / `High`. Route: `/architecture_reviewer`.

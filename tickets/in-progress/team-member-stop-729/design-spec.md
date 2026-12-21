@@ -2,13 +2,13 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-016` (the three agent tools as settled with the founder on 2026-12-21; the rest is SR-014's: his rule "stop it to change it", SR-010…SR-013).
+- Current solution revision ID: `SR-017` (ARCH-REV-004's AR-009 and AR-010: one live-status read and one status rule on the server). Before it `SR-016`: the three agent tools as settled with the founder on 2026-12-21; the rest is SR-014's: his rule "stop it to change it", SR-010…SR-013.
 - Approved requirements baseline: `requirements-doc.md` at SR-013 (UC-001…UC-014, REQ-001…REQ-016, AC-001…AC-026, DEC-001…DEC-010, DEC-017…DEC-019), approved as its Document Status records.
 - The agent tools, `agent-tools-proposal.md` (UC-015…UC-018, REQ-017…REQ-022, AC-027…AC-038, DEC-011…DEC-016). The founder approved their names, inputs and `stop_if_running` on 2026-12-21. Every part that exists only for them is marked **[tools]**.
 - Behavior-defining supplements: **the Product Team's approved UI/UX specification**, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`, with its `visual-references/` (VIS-001…026 desktop, VIS-101…107 and 109…114 phone), at design repository `personal` cdced301, approved by the founder 2026-12-21 (DC-01…DC-20). It is normative for every view-level detail below: placement, words (English and Simplified Chinese), the dialog, the sheet, the phone switch, states, focus. Its left side is not (SR-008).
 - User approval of the design: the founder talked it through on 2026-12-21 (SR-015, SR-016) and then said to send it for review: "if you finished your own work, then send for review". DEC-005 is shown to him before delivery.
-- Design status: `Complete`, sent for architecture review (handoff `handoff-architecture-review-sr016.md`). ARCH-REV-003 passed the design at SR-007; the parts changed since are listed in "Changed since the reviewed design" below and need a new review.
-- Canonical investigation notes: `investigation-notes.md` (A-01…A-70; SR-014 added A-57…A-66, SR-015 A-67…A-69, SR-016 A-70).
+- Design status: `Complete`, back to architecture review after ARCH-REV-004 (Fail, AR-009, AR-010), handoff `handoff-architecture-review-sr017.md`. ARCH-REV-003 passed the design at SR-007; the parts changed since are listed in "Changed since the reviewed design" below and need a new review.
+- Canonical investigation notes: `investigation-notes.md` (A-01…A-71; SR-014 added A-57…A-66, SR-015 A-67…A-69, SR-016 A-70, SR-017 A-71).
 - The SR-002 design (REQ-005, the probe case SGD-09) is built and unchanged. Its text is this file at commit 1066372212. Here it appears as passing-through UC-001 and UC-014.
 - Authorities read (2026-12-21): `references/design-principles.md` (whole); the project's `DESIGN.md` (whole); `references/design-examples.md`: Examples 10, 11, 12 and Cases 1–12; `GLOSSARY.md` "Delegation launches".
 - Project design-principle conflicts: None.
@@ -77,7 +77,7 @@ The node applies the patches it receives (A-24, A-37).
 | A-43 | `run-model-config.ts:38-56` | One editability rule: live = not editable | Teams get their own rule | — |
 | A-44, A-45 | `existingTeamModelConfigDraft.ts:29-54`; `delegatedLaunchDraftStore.ts`; `delegatedLaunchRows.ts:76-82` | Two web Team-change rules | One rule in the Team draft | — |
 | A-46 | `ExistingRunSettings.vue:225-266`; `MobileRunSettings.vue:16-29` | Both views' stop is the run's terminate | Stop by view | — (placement per Product UI: where it is today) |
-| A-47 | `delegated-work-guard.ts` | Second consumer of `runOwnStatus` | Accepted (DEC-004 (b)); test 094dce1aff | — |
+| A-47 | `delegated-work-guard.ts`; `task-run-control.ts:42-56` | Second consumer of `runOwnStatus`, the one live-status read of a run by its identity (agent: its snapshot; Team: its members folded with `foldLiveTeamStatus`, waking nothing) | Accepted (DEC-004 (b)); test 094dce1aff. **[tools]** `runOwnActivity` beside it gives the same read with the background counts; `runOwnStatus` reads it | — |
 | A-57 | `agent-team-run-manager.ts:193-196, 449-463, 481-494` | `restoreTeamRun` waits in the Team's root transition; `completeStoppingRoot` already terminates a root inside one | **[tools]** Stop a whole Team and write its stopped tree in one transition | — |
 | A-58 | `agent-run-termination.ts:65-84`; `flat-team-execution-manager.ts:231-247`; `root-team-run.ts:445-451`; `configured-agent-execution-handle.ts:226-243` | Quiet = no turn or interrupt, no pending command or queued input, no running background task; the root has an all-or-nothing quiet stop. The user stop and the Team stop end a turn and leave the run restorable | **[tools]** `idle` uses the quiet stops, `all` the same stops as the person's buttons | — |
 | A-59 | `cross-run-message-delivery.ts:161-204`; `root-team-run-materialization-gate.ts` | A message to another run restores that run outside the sender's gate, so nothing that the stopping Team has to drain waits on a root transition | **[tools]** No deadlock when the Team is stopped inside its transition | — |
@@ -118,7 +118,7 @@ The node applies the patches it receives (A-24, A-37).
   - The Save's `outcome` is read by `existingRunConfigStore.saveTeam` and `delegatedLaunchDraftStore.save`: `RUN_ACTIVE` now also means "this member runs".
   - Team editability is read by `existingRunConfigStore` and the copy rows.
   - The demo GraphQL fixtures follow the rename.
-  - `runOwnStatus`'s consumers are unchanged here (A-47).
+  - `runOwnStatus`'s consumers are unchanged here (A-47); **[tools]** it now reads `runOwnActivity`, with the same answer.
 - Deliberately left alone:
   - Orgs (DEC-006): the hierarchical draft keeps the Org rule.
   - Agent runs and delegated agent copies in Settings: stopped-only Save, with its GraphQL mutation unchanged.
@@ -135,7 +135,7 @@ The node applies the patches it receives (A-24, A-37).
 - **member stop**: stop of one member of a live Team from its "This agent" view. It is the node's member command `stop`. "Stop" and "Team member" are glossary words; no new glossary word.
 - **Team stop**: the existing Team terminate, from the Team view.
 - **live Team**: its run is up on the node, whatever its members do. The lock, the Team stop and `RUN_ACTIVE` follow this.
-- **running / idle** (the badge, and the tools' `status`): a member runs while it works, starts, or has background tasks; it is idle while it waits. A Team runs while one of its members does. These are the words `list_running_agents` and the screen already use.
+- **running / idle** (the badge, and the tools' `status`): a member runs while it works, starts, or has background tasks; it is idle while it waits. A Team runs while one of its members does. These are the words `list_running_agents` and the screen already use. **[tools]** On the server the tools' word comes from one rule, `delegatedRunStatusOf` (beside `runningAgentStateOf`), with the web's precedence (`teamActivityOf`): busy > background > error > idle > stopped. So a member with background work after a failed turn reads `running`, as its row reads busy on the screen.
 - **quiet** **[tools]**: the node's own test before it stops something it must not cut off (`tryPrepareTerminationIfQuiescent`, A-58). `idle` stops use this test, not the shown status, so a message arriving in that moment counts as work.
 - **live Save / stopped Save**: a Save of a Team whose run is live, or stopped. One contract (`updateTeamRunSelections`) serves both.
 - **runtime choice**, **member name**, **chooser**: the glossary's words. A change by a tool is recorded with launch source `delegator` and the agent's name as chooser.
@@ -218,7 +218,7 @@ The node applies the patches it receives (A-24, A-37).
 |  |  | outcomes `MEMBERS_RUNNING` (with `runningMemberAddresses`), `STOP_FAILED` **[tools]** | With `idle`: something that has to stop runs, nothing was stopped or saved. A stop was not accepted, nothing was saved. Never with `none`, so never on the web boundary | the same | `DelegatedRuntimeModel` |
 | `updateAgentRunSelection` input (server only) **[tools]** | service → run service → lifecycle | today's `StoppedRunSelectionInput` plus `mayStop`: `idle` \| `all`, `launchSource` | An individual agent's Save that may stop it first. The result is today's (`RUN_ACTIVE` = it runs and `idle` does not allow the stop), plus `STOP_FAILED` and `interrupted: boolean` | `DelegatedRuntimeModel` | the lifecycle's lane |
 | all three tools **[tools]** | agent → node | `target_agent_run_id` or `target_team_run_id`, exactly one | An individual agent or a team this agent delegated, on this node | the agent | the contracts' one parser |
-| `get_agent_status` answer **[tools]** | node → agent | the ID, `name`, `status` | `status`: `running` \| `idle` \| `error` \| `stopped`; a team's is its badge | `DelegatedAgentStatus` | the agent |
+| `get_agent_status` answer **[tools]** | node → agent | the ID, `name`, `status` | `status`: `running` \| `idle` \| `error` \| `stopped`, by `delegatedRunStatusOf` over the run's live activity (for a Team: its fold and its members' summed background tasks) | `DelegatedAgentStatus` | the agent |
 |  |  | `members[]`: `{name, target_agent_run_id, status}` | A team only | the same | the agent |
 | `get_agent_runtime_model` answer **[tools]** | node → agent | the ID, `name`, `runtime`, `model`, `settings?` | What the agent uses, or the team's own choice | `DelegatedRuntimeModel` | the agent |
 |  |  | `members[]`: `{name, target_agent_run_id, runtime, model, settings?}` | A team only | the same | the agent |
@@ -410,8 +410,9 @@ get_agent_status { "target_team_run_id": "software_engineering_team_1" }
   6. saved → step 5 of DS-010 again → the answer; otherwise the message, with who runs or was interrupted.
 - **DS-014 [tools]:** in order:
   1. `get_agent_status` → steps 2 and 4 of DS-010, through `DelegatedAgentStatus.read`;
-  2. a team: `TeamRunService.getActiveTeamRun(id)?.getLeafAgentStatusSnapshots()`; an individual agent: `AgentRunService.getAgentRun(id)?.getStatusSnapshot()`; both with their running background tasks. Not live, or a member `offline` → `stopped`. Names and members of a stopped team come from its saved tree;
-  3. the answer. Nothing starts: it uses the live run, never `resolveAgentRun`, which would restore one.
+  2. `runOwnActivity(runs, run)` (`task-run-control.ts`, the read `runOwnStatus` already does, A-47): the run's live status with its background count, and for a Team its fold (`foldLiveTeamStatus`) and each member's; `null` when not live. Each word is `delegatedRunStatusOf(activity)`; `null`, or a member `offline` → `stopped`;
+  3. the names: for a live run, from the activity's member addresses; for a stopped one, from its saved record, `StudioRunModelConfigService.getTeamRunResumeConfig` or `getAgentRunResumeConfig` (by type, as DS-010 step 5);
+  4. the answer. Nothing starts: it reads live runs only, never `resolveAgentRun`, which would restore one.
 
 ## Return Or Event Spine(s)
 
@@ -569,10 +570,18 @@ useRunStopAction (web composables/runSettings/useRunStopAction.ts; modified)
 - Decides: After: the stop and label for its subject, with `team_member` added
 
 [tools] DelegatedAgentStatus (agent-collaboration/execution/task/delegated-agent-status.ts; planned)
-- Decides: the status words an agent reads for a run and its members
+- Decides: the answer's shape (which runs, names, IDs, in which order)
 - Holds or writes: nothing
 - Used by: DS-014
-- Does not own: who is the delegator
+- Does not own: a run's status or the Team fold (runOwnActivity), the status word (delegatedRunStatusOf), who is the delegator (DelegatedRunResolver)
+
+[tools] runOwnActivity (agent-collaboration/execution/task/task-run-control.ts; added beside runOwnStatus)
+- Decides: a run's live activity by its identity: status and background count; for a Team the fold and each member's; null when not live. Wakes nothing
+- Used by: runOwnStatus (Task page, delegated-work guard; same answer as today), DelegatedAgentStatus
+
+[tools] delegatedRunStatusOf (agent-collaboration/running/running-agent-entry.ts; added beside runningAgentStateOf)
+- Decides: the word for an activity: busy > background > error > idle; null or offline → stopped. The web's teamActivityOf precedence, stated once on the server
+- Used by: DelegatedAgentStatus, for the run and for each member
 
 [tools] DelegatedRuntimeModel (agent-collaboration/execution/task/delegated-runtime-model.ts; planned)
 - Decides: which scopes a runtime choice changes; what the agent is told
@@ -625,6 +634,7 @@ useRunStopAction (web composables/runSettings/useRunStopAction.ts; modified)
 | **[tools]** Match and check a runtime choice | runtime_model, RuntimeChoice, offered | server `src/` | `runtime-choice/` | Reuse; add a target built from a Team tree; neutral problems | — |
 | **[tools]** Stop a Team, then write it | terminate, stopped save, transition | server `src/` | `root.terminate`, `tryPrepareShutdownIfQuiet`, `completeStoppingRoot`, the stopped Save | Reuse in the manager | — |
 | **[tools]** Stop an individual agent, then write it | terminate, stopped selection, transition lane | server `src/agent-execution` | `terminateRunAgent`, `StandaloneStoppedRunSelectionUpdater`, the lane; `switchAgentRuntime` (Model Routing: only from a failed launch, with a cause and a notice) | Extend the lifecycle's Save | — |
+| **[tools]** A run's live status, its background work, its word | runOwnStatus, getLeafAgentStatusSnapshots, foldLiveTeamStatus, backgroundTasksRunning, runningAgentStateOf, teamActivityOf | server `src/agent-collaboration`, `src/run-history`; web `utils/` | `runOwnStatus` (`task-run-control.ts:42-56`); `runningAgentStateOf`; the web's `teamActivityOf` | Extend: `runOwnActivity`, `delegatedRunStatusOf` | — |
 | **[tools]** An opt-in tool on every runtime | opt-in, register, adapter provider | `agent-tools/` | `list_available_agent_runtimes`; `delegate_task`'s caller context | Follow both | — |
 | Member stop client | terminateDelegatedRun, terminateTeamRun | web stores, services | `agentTeamRunStore.terminateTeamRun`, `delegatedLaunchSelectionClient.terminateDelegatedRun` | One `stopTeamRunMember`, used by both | — |
 
@@ -661,7 +671,8 @@ useRunStopAction (web composables/runSettings/useRunStopAction.ts; modified)
 | 2 | node → selection mapping | `team-member-runtime-switch.ts:55-56`; `TeamLaunchSave` | One owner | Same mapping | `memberSelectionOf` beside `ConfiguredAgentSelection` (`configured-agent-execution.ts:24`) |
 | 2 | Member stop client | `agentTeamRunStore`; `delegatedLaunchSelectionClient` | One owner | One mutation | One client function |
 | 2 | **[tools]** `runtime_model`'s parsing and schema | `delegate_task`'s parser and schema file; the new tool | One owner | Same shape and words | `runtime-model-input.ts`; both read it |
-| 2 | **[tools]** A member's state from its status | `runningAgentStateOf` (`running-agent-entry.ts`); the tools | One owner, extended | Same words; the tools add `stopped` and background tasks. `delegatedMemberStateOf` calls `runningAgentStateOf` | — |
+| 2 | **[tools]** A run's live status | `runOwnStatus` (`task-run-control.ts:42-56`); DS-014 | One owner, extended | Same identity, same reads, same fold; the tools also need the background counts and the members | `runOwnActivity` beside it; `runOwnStatus` reads it; `DelegatedAgentStatus` calls it |
+| 2 | **[tools]** The word for a status | `runningAgentStateOf` (`running-agent-entry.ts`); the web's `teamActivityOf` (`workspaceTeamAggregateStatus.ts:46-50`); DS-014 | One server owner, extended | Same words; the tools add `stopped` and background work, with the web's precedence | `delegatedRunStatusOf` beside `runningAgentStateOf`, calling it; the web keeps its own (one release, rule 9) |
 | 3 | — | — | — | Nothing new | — |
 
 ## Ownership Boundaries
@@ -690,7 +701,7 @@ useRunStopAction (web composables/runSettings/useRunStopAction.ts; modified)
 | `team-run-service.ts` | `root-team-run.ts` | DS-001 | Allowed |
 | `team-launch-save.ts` | `agent-team-run-manager.ts`, `team-run-service.ts` | — | Forbidden (back edge) |
 | **[tools]** `agent-collaboration/execution/task/delegated-runtime-model.ts` | `delegated-run-resolver.ts`; `runtime-choice/`; `run-history/services/studio-run-model-config-service.ts`, `agent-team-execution/services/team-run-service.ts` and `agent-execution/services/agent-run-service.ts` (types only: `Pick<…>`) | DS-010, DS-011 | Allowed (the folder already takes run-history services by type) |
-| **[tools]** `agent-collaboration/execution/task/delegated-agent-status.ts` | `delegated-run-resolver.ts`; `running/running-agent-entry.ts`; the Team and agent run services (types only) | DS-014 | Allowed |
+| **[tools]** `agent-collaboration/execution/task/delegated-agent-status.ts` | `delegated-run-resolver.ts`; `task-run-control.ts` (`runOwnActivity`); `running/running-agent-entry.ts` (`delegatedRunStatusOf`); `run-history/services/studio-run-model-config-service.ts` (types only: the saved names of a stopped run, `getTeamRunResumeConfig` / `getAgentRunResumeConfig`); the Team and agent run services (types only, passed to `runOwnActivity`) | DS-014 | Allowed |
 | **[tools]** `agent-tools/delegated-agents/` | `delegated-agent-status.ts`, `delegated-runtime-model.ts`; `agent-tools/task-delegation/{runtime-model-input, task-delegation-tool-contract}.ts` | DS-010, DS-011, DS-014 | Allowed |
 | **[tools]** `run-history/`, `agent-team-execution/`, `agent-execution/` | `delegated-runtime-model.ts`, `agent-tools/` | — | Forbidden (back edge) |
 | web `stores/delegatedLaunchDraftStore.ts` | `services/runConfigEditing/existingTeamModelConfigDraft.ts` | DS-005, DS-008 | Allowed (new) |
@@ -792,7 +803,9 @@ See the Target mapping (one table).
 | `…/src/agent-collaboration/execution/run-status-service.ts` | File | Keep | REQ-005 | — | — | — |
 | **[tools]** `…/src/agent-collaboration/execution/task/delegated-run-resolver.ts` | File | Add | `DelegatedRunResolver` | the decision taken out of `TaskDelegation` | Task rules | — |
 | **[tools]** `…/src/agent-collaboration/execution/task/task-delegation.ts` | File | Modify | delegation | reads the resolver; same order, same texts | a second ownership rule | its `wrongRunId`, `ownDelegationFor`, `notADelegatedRunOfThisRun` |
-| **[tools]** `…/src/agent-collaboration/execution/task/delegated-agent-status.ts` | File | Add | `DelegatedAgentStatus` | DS-014 | ownership, writes | — |
+| **[tools]** `…/src/agent-collaboration/execution/task/delegated-agent-status.ts` | File | Add | `DelegatedAgentStatus` | DS-014: the answer's shape | ownership, writes, status rules | — |
+| **[tools]** `…/src/agent-collaboration/execution/task/task-run-control.ts` | File | Modify | live status | `runOwnActivity`; `runOwnStatus` reads it, its answer unchanged | — | — |
+| **[tools]** `…/src/agent-collaboration/running/running-agent-entry.ts` | File | Modify | status words | `delegatedRunStatusOf`, calling `runningAgentStateOf` | — | — |
 | **[tools]** `…/src/agent-collaboration/execution/task/delegated-runtime-model.ts` | File | Add | `DelegatedRuntimeModel` | DS-010, DS-011 | stops, writes | — |
 | **[tools]** `…/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts` | File | Modify | lifecycle | `updateSelection` (DS-013), in the run's lane | the checks, the commit | — |
 | **[tools]** `…/src/agent-execution/services/standalone-stopped-run-selection-updater.ts` | File | Modify | the Save's checks and commit | the "is it active" refusal separate from the other checks; an optional launch source for the commit | the stop | — |
@@ -930,7 +943,8 @@ Steps 1 to 3 are built and committed (5d46c4005f, 65af8eb7f3). V-1 was red; the 
    **[tools]** 5a–5c come next (DEC-016: the founder needs them first; they need no screen):
    - **5a. The stops in a Save,** `idle` and `all`: for members, for the Team in the manager's transition, and for an individual agent in its lane; `stopped` in the result; the Team's end recorded. Units: nothing is stopped when the choice is invalid or unchanged; with `idle` an idle one is stopped and saved, a running one refuses, is named and works on, and an idle one beside it is not stopped; with `all` the running one is stopped, saved and reported as interrupted; the other members' turns go on; a failed stop saves nothing; a message that arrives during the change waits and starts the run on the new choice (Team, member, individual agent); a failed write after the stop still records the stop.
    - **5b. `DelegatedRunResolver` and `runtime-model-input.ts`:** pure moves; `delegate_task`'s tests stay green with their texts unchanged.
-   - **5c. `DelegatedAgentStatus`, `DelegatedRuntimeModel` and the three tools** on the AutoByteus runtime and over MCP. Units: AC-027…AC-033, AC-035…AC-038, with the same answers from both entries.
+   - Also in 5a: **two Teams related by delegation**, each changed with `stop_if_running` at the same time (ARCH-REV-004 residual risk): both finish, neither waits on the other's transition; and the catalog's "terminated" record of a whole-Team change followed by a restore by a waiting message ends as restored.
+   - **5c. `runOwnActivity`, `delegatedRunStatusOf`, `DelegatedAgentStatus`, `DelegatedRuntimeModel` and the three tools** on the AutoByteus runtime and over MCP. Units: AC-027…AC-033, AC-035…AC-038, with the same answers from both entries; `runOwnStatus`'s tests stay green; `delegatedRunStatusOf` for each precedence case, background after an error included.
 
 6. **The web Team draft:** every member follows; built from launches; `teamChangeConfirmation`. Units: AC-016, AC-017, AC-022 logic.
 7. **The stores:** `existingRunConfigStore`, `delegatedLaunchDraftStore`, `teamScopeEditable`, `useRunStopAction` `team_member`. Units:
@@ -966,6 +980,7 @@ Steps 1 to 3 are built and committed (5d46c4005f, 65af8eb7f3). V-1 was red; the 
 - **[tools] A whole-Team change is refused when any member runs,** also one whose setting would not change: the Team stops as one.
 - **[tools] Three tools with one job each,** not one read of everything: the status is asked for also without a change ("is the team still working?").
 - **[tools] No tool that only stops.** What the founder asked for is to change. Stopping without a change stays with the person (Settings) and with closing the Task. It can be added later without touching the three tools.
+- **[tools] The individual agent's Settings Save keeps its own entry** (`updateStoppedAgentRunSelection`), not `updateSelection` with `none` (ARCH-REV-004's suggestion). Folding it in would change the agent run's Settings path, which this ticket leaves alone; the tool's entry refuses `none`, so the two cannot be mixed up.
 - **What a Save stopped stays stopped when the Save then fails.** It resumes on its next message (UC-011). Undoing the stops would need a restart path the product lacks; the answer says what was stopped.
 
 ## Risks
@@ -998,7 +1013,7 @@ The walks of SR-003 to SR-007 that still apply are kept in short; the SR-014 wal
 | UC-001, 013, 014 (passing through) | Pass | UC-014's badge change is in the Settings header only; the run list already shows Idle |
 | Two Saves at once; Save with the switch; Save with root shutdown | Pass | Fences in address order; the root lock's work never waits on a fence (A-50) |
 | Application Team: live, stopped (AR-007) | Pass | — |
-| **[tools]** UC-018: an individual agent; a live and a stopped Team; a running background task | Fixed | The status alone said "idle" for background work, while the badge shows it as active: background tasks count |
+| **[tools]** UC-018: an individual agent; a live and a stopped Team; a running background task; background work after a failed turn | Fixed (SR-016, SR-017) | The status alone said "idle" for background work, while the badge shows it as active; and the Team's word would have been a second fold: one read (`runOwnActivity`) and one rule (`delegatedRunStatusOf`) |
 | **[tools]** UC-018 on a stopped agent | Fixed (SR-016) | `resolveAgentRun` would have started it: only the live run is read |
 | **[tools]** UC-015: an individual agent; a live and a stopped Team | Pass | — |
 | **[tools]** All: a user's run, the caller's own, another agent's, another node's, a deleted run, an ID of the wrong kind | Fixed | `resolve` gave the last delegation but not whose it is: `ownRun` compares `delegatorAgentRunId`; the texts name the reason |
