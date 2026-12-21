@@ -14,6 +14,7 @@
 | SR-008 | Design | ARCH-REV-005 | AR-009 | Approved, SR-007 reviewed | Approved, design Ready | UC-004; REQ-013; AC-016 | Architecture review: Pass (ARCH-REV-006) |
 | SR-009 | Evidence | `/delivery_engineer` before the merge | N/A | Approved, reviewed | Approved, unchanged | REQ-011; DEC-015 | Delivery continues |
 | SR-010 | Evidence decision | API-REV-004 | N/A | Approved | Approved, unchanged | AC-006, AC-008; DEC-011, DEC-016 | Validation continues on hosted ARM64 runners |
+| SR-011 | Evidence decision | The user | N/A | Approved | Approved, unchanged | AC-006, AC-008; DEC-016, DEC-017 | Validation continues on this Mac |
 
 ## Revision Entries
 
@@ -131,3 +132,11 @@
 - Correction, 2026-12-21: the decision missed that a hosted run needs the user's GitHub login. The tester's GitHub skill stops without AutoByteus's GitHub integration and forbids `gh`'s own login. The user's earlier permission (autobyteus-844) covers delivery only. The user is asked; nothing was pushed or started. My own use of the login was read-only: the repository's visibility, its branches and the last five runs.
 - Answer, 2026-12-21: the user allows his GitHub login for these tests (his words are in DEC-016). The conditions above stay. API/E2E continues.
 - Who does what, 2026-12-21: the tester's GitHub skill still requires AutoByteus's integration, so the tester does not use the login. API/E2E writes the throwaway commit and judges the results. The Solution Designer pushes that commit, collects the logs and deletes the runs and the branch, with the login the user allowed for these tests. The conditions stay.
+
+### SR-011 — The merged code is checked on this Mac, without waiting
+
+- Phase and classification: evidence decision by the user, 2026-12-21 (DEC-017). Requirements and design are unchanged.
+- It replaces DEC-016: no hosted runner, no push, no wait for a load of 20 or less. Nothing had been pushed or started.
+- Still valid: one heavy run at a time, capped workers, separate test homes, and the user's containers and app untouched. A timeout under load is looked into, not repeated until it passes.
+- The disk has about 43 GB free. The free space is checked before the image build and the desktop build.
+- Next action: API/E2E runs API-REV-004.
