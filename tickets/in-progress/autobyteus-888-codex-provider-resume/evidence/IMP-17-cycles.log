@@ -1,0 +1,16 @@
+IMP-17 · cycles · 2026-12-21 · macOS arm64 26.5.2 · Node 22.23.1 / pnpm 10.28.2 · env -i, disposable HOME, no live gates or credentials
+Commit: 31737445d0
+Steps:
+pnpm check:module-cycles --ticket
+Full local output: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/cycles.log
+
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 259193885703ac8d795ec63788a7eccdd1251ece
+base:      0ba72e1eaa7d1640f66e3fb0a31226689772417a
+candidate: 31737445d0eed486a5f1040075d7ab1c25a1e91e (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4891 source files in 17 scopes (base), 4890 in 17 (candidate); the working tree and the index are not read
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
