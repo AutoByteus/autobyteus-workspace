@@ -1,0 +1,145 @@
+D1 Mon Dec 21 11:17:47 UTC 2026 3ff45a766 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --desktop --skip-build --cases SSR-002,AFS-003 --output-dir /private/tmp/api729.xc5yHvcj/D1-out
+asar 82e6a762eec73d3e4b28d79840aba2ba1f1d9251f223510d0acea4dac8850001
+SSR-002 Pass 36059
+{
+ "neighborBefore": {
+  "team": {
+   "model": "dlc-alt-model",
+   "llmConfig": null
+  },
+  "members": {
+   "lead": {
+    "model": "dlc-alt-model",
+    "llmConfig": null
+   },
+   "engineer": {
+    "model": "grok-4.7",
+    "llmConfig": null
+   },
+   "unoffered": {
+    "model": "dlc-alt-model",
+    "llmConfig": null
+   }
+  }
+ },
+ "ownBefore": {
+  "team": {
+   "model": "dlc-alt-model",
+   "llmConfig": null
+  },
+  "members": {
+   "lead": {
+    "model": "dlc-alt-model",
+    "llmConfig": null
+   },
+   "engineer": {
+    "model": "grok-4.7",
+    "llmConfig": null
+   },
+   "unoffered": {
+    "model": "dlc-alt-model",
+    "llmConfig": null
+   }
+  }
+ },
+ "confirmation": "Change all members?\n\nEvery member will use Gemini test \u00b7 Antigravity CLI.\n\nWill lose their own setting\nE\nengineer\nGrok 4.7 \u00b7 Grok Build \u00b7 Thinking: High\nCancel\nSave",
+ "storedAfterTeamSave": {
+  "team": {
+   "model": "gemini-3.8-flash-low",
+   "llmConfig": null
+  },
+  "members": {
+   "lead": {
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "engineer": {
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   },
+   "unoffered": {
+    "model": "gemini-3.8-flash-low",
+    "llmConfig": null
+   }
+  }
+ },
+ "ownAfter": {
+  "team": {
+   "model": "dlc-alt-model",
+   "llmConfig": null
+  },
+  "members": {
+   "lead": {
+    "model": "dlc-alt-model",
+    "llmConfig": null
+   },
+   "engineer": {
+    "model": "dlc-alt-model",
+    "llmConfig": null
+   },
+   "unoffered": {
+    "model": "dlc-alt-model",
+    "llmConfig": null
+   }
+  }
+ },
+ "neighborAfter": {
+  "team": {
+   "model": "dlc-alt-model",
+   "llmConfig": null
+  },
+  "members": {
+   "lead": {
+    "model": "dlc-alt-model",
+    "llmConfig": null
+   },
+   "engineer": {
+    "model": "grok-4.7",
+    "llmConfig": null
+   },
+   "unoffered": {
+    "model": "dlc-alt-model",
+    "llmConfig": null
+   }
+  }
+ }
+}
+AFS-003 Pass 53874
+{
+ "busy": {
+  "team": "running",
+  "lead": "running",
+  "follower": "running",
+  "pinned": "running"
+ },
+ "afterMemberSave": {
+  "team": "running",
+  "lead": "offline",
+  "follower": "running",
+  "pinned": "running"
+ },
+ "models": {
+  "/lead": "dlc-retiring-model",
+  "/follower": "gemini-3.8-flash-low",
+  "/pinned": "gemini-3.8-flash-low"
+ },
+ "leadResumed": [
+  "dlc-retiring-model"
+ ],
+ "mixed": {
+  "team": "running",
+  "lead": "idle",
+  "follower": "running",
+  "pinned": "offline"
+ },
+ "followerResumed": [
+  "dlc-alt-model"
+ ],
+ "pinnedResumed": [
+  "dlc-alt-model"
+ ]
+}
+cleanup [{'desktop': {'instanceId': 'iso-51493-afa8', 'wasRunning': True, 'forced': True, 'dataRoot': '/private/tmp/api729.xc5yHvcj/tmp/autobyteus-isolated-root-XP4OW3', 'dataRootRemoved': True, 'controlPortReleased': True, 'serverPortReleased': True, 'logPath': None}}, {'pid': 99836, 'stop': 'SIGTERM'}, {'removed': '/private/tmp/api729.xc5yHvcj/tmp/delegated-launch-defaults-9QJJOi'}]
+Summary: 2 Pass, 0 Fail
+exit=0

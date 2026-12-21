@@ -1,0 +1,176 @@
+E3 Mon Dec 21 11:21:07 UTC 2026 3ff45a766 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-67,MSP-70 --output-dir=/private/tmp/api729.xc5yHvcj/E3-out
+{'cases': {'MSP-67': 'Pass', 'MSP-70': 'Pass'}, 'unknownBrowserErrors': 0}
+MSP-67 Pass
+['result', 'seconds', 'entries', 'stop', 'before', 'afterStop', 'saved', 'after', 'again', 'continued']
+{
+ "stop": {
+  "live": {
+   "open": true,
+   "subject": "reviewerIdle \u00b7 in docs review team",
+   "status": "Idle \u00b7 in docs review team",
+   "runtime": "Antigravity CLI",
+   "model": "Gemini test",
+   "rows": true,
+   "runtimeDisabled": true,
+   "save": true,
+   "saveDisabled": true,
+   "stop": true,
+   "remote": null,
+   "error": null
+  },
+  "stopped": {
+   "open": true,
+   "subject": "reviewerStopped \u00b7 in docs review team",
+   "status": "Stopped \u00b7 in docs review team",
+   "runtime": "Antigravity CLI",
+   "model": "Gemini test",
+   "rows": true,
+   "runtimeDisabled": false,
+   "save": true,
+   "saveDisabled": true,
+   "stop": false,
+   "remote": null,
+   "error": null
+  }
+ },
+ "afterStop": {
+  "ptm": {
+   "isActive": true,
+   "runtimeKind": "antigravity_cli",
+   "model": "gemini-3.8-flash-low"
+  },
+  "team": true
+ },
+ "saved": {
+  "chosen": {
+   "open": true,
+   "subject": "reviewerStopped \u00b7 in docs review team",
+   "status": "Stopped \u00b7 in docs review team",
+   "runtime": "Grok Build",
+   "model": "Grok 4.7",
+   "rows": true,
+   "runtimeDisabled": false,
+   "save": true,
+   "saveDisabled": false,
+   "stop": false,
+   "remote": null,
+   "error": null
+  },
+  "back": true
+ },
+ "continued": {
+  "isActive": true,
+  "reviewer": {
+   "agentRunId": "release_notes_writer_a1ef732c8a1d45699246d66c5cfb3799",
+   "runtimeKind": "grok_build",
+   "model": "grok-4.7"
+  }
+ }
+}
+MSP-70 Pass
+['result', 'seconds', 'taskAgent', 'taskTeam', 'agentEntries', 'agentStop', 'orgAfterAgentStop', 'agentSaved', 'afterAgent', 'memberEntries', 'memberStop', 'orgAfterTeamStop', 'memberSaved', 'before', 'after', 'teamStop', 'teamSaved']
+{
+ "memberStop": {
+  "live": {
+   "open": true,
+   "subject": "leadIdle \u00b7 in Delivery Team",
+   "status": "Idle \u00b7 in Delivery Team",
+   "runtime": "Antigravity CLI",
+   "model": "Gemini test",
+   "rows": true,
+   "runtimeDisabled": true,
+   "save": true,
+   "saveDisabled": true,
+   "stop": true,
+   "remote": null,
+   "error": null
+  },
+  "stopped": {
+   "open": true,
+   "subject": "leadStopped \u00b7 in Delivery Team",
+   "status": "Stopped \u00b7 in Delivery Team",
+   "runtime": "Antigravity CLI",
+   "model": "Gemini test",
+   "rows": true,
+   "runtimeDisabled": false,
+   "save": true,
+   "saveDisabled": true,
+   "stop": false,
+   "remote": null,
+   "error": null
+  }
+ },
+ "orgAfterTeamStop": true,
+ "memberSaved": {
+  "chosen": {
+   "open": true,
+   "subject": "leadStopped \u00b7 in Delivery Team",
+   "status": "Stopped \u00b7 in Delivery Team",
+   "runtime": "Grok Build",
+   "model": "Grok 4.7",
+   "rows": true,
+   "runtimeDisabled": false,
+   "save": true,
+   "saveDisabled": false,
+   "stop": false,
+   "remote": null,
+   "error": null
+  },
+  "back": true
+ },
+ "teamStop": {
+  "live": {
+   "open": true,
+   "subject": "Delivery TeamIdle",
+   "status": "Idle",
+   "runtime": "Antigravity CLI",
+   "model": "Gemini test",
+   "rows": true,
+   "runtimeDisabled": true,
+   "save": true,
+   "saveDisabled": true,
+   "stop": true,
+   "remote": null,
+   "error": null
+  },
+  "stopped": {
+   "open": true,
+   "subject": "Delivery TeamStopped",
+   "status": "Stopped",
+   "runtime": "Antigravity CLI",
+   "model": "Gemini test",
+   "rows": true,
+   "runtimeDisabled": false,
+   "save": true,
+   "saveDisabled": true,
+   "stop": false,
+   "remote": null,
+   "error": null
+  }
+ },
+ "teamSaved": {
+  "chosen": {
+   "open": true,
+   "subject": "Delivery TeamStopped",
+   "status": "Stopped",
+   "runtime": "Grok Build",
+   "model": "Grok 4.7",
+   "rows": true,
+   "runtimeDisabled": false,
+   "save": true,
+   "saveDisabled": false,
+   "stop": false,
+   "remote": null,
+   "error": null
+  },
+  "back": true
+ }
+}
+cleanup {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}
+[mobile-shell] MSP-67 …
+[mobile-shell] MSP-67 Pass
+[mobile-shell] MSP-70 …
+[mobile-shell] MSP-70 Pass
+mobile-shell probe: Pass
+exit=0

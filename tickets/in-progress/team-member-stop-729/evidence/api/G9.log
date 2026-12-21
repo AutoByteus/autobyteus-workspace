@@ -1,0 +1,9 @@
+G9 Mon Dec 21 11:22:47 UTC 2026 5b20e8aa32 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-server-ts typecheck
+Test files above their baseline count:
+tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts(934,62): error TS18046: 'handle' is of type 'unknown'.
+[typecheck] new test file with errors: tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (1)
+[typecheck] production errors: 0; test-file errors: 774 in 266 files (baseline 773 in 265 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

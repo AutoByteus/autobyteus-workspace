@@ -1,0 +1,10 @@
+G7 Mon Dec 21 11:01:43 UTC 2026 3ff45a7664 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts --maxWorkers=2
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 231ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  12:01:46
+   Duration  565ms (transform 54ms, setup 116ms, collect 15ms, tests 231ms, environment 0ms, prepare 53ms)
+
+exit=0
