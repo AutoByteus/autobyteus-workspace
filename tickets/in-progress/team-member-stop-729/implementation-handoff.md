@@ -4,15 +4,15 @@
 
 - Paths below are relative to `tickets/in-progress/team-member-stop-729/`. Branch `codex/autobyteus-729-team-member-stop`, worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729`, base `37759a4616`. The user explicitly requested continuation after the pause.
 - Basis: [approved requirements](requirements-doc.md) through SR-016, including [agent-tools-proposal.md](agent-tools-proposal.md); [investigation](investigation-notes.md) including the December 21 rebase; [solution history](solution-revision-record.md); [design](design-spec.md) SR-017 (3afe4e053a). Product authority: [round 4](ui-review-sd-round-4.md), design repo personal cdced301, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md` and its references. SR-008: no desktop sidebar redesign.
-- Independent architecture review applicable: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md), ARCH-REV-005 **Pass**. AR-011: no imports of execution/task from running. No rework trigger. Architecture-owned local report edits are not part of this implementation commit.
+- Independent architecture review applicable: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md), ARCH-REV-005 **Pass**. AR-011: no imports of execution/task from running. Rework trigger: [CRR-001](code-review-report.md), [review history](code-review-revision-record.md), Local Fix CR-001…012. Architecture-owned local report edits are not part of this implementation commit.
 
 ## Current Implementation Summary
 
-Initial baseline **IR-001**, [implementation-revision-record.md](implementation-revision-record.md). Solution SR-017 / architecture ARCH-REV-005. CRR, API-REV, DR and triggering findings: N/A.
+Rework **IR-002**, [implementation-revision-record.md](implementation-revision-record.md). Solution SR-017 / architecture ARCH-REV-005. CRR-001, findings CR-001…CR-012. API-REV, DR: N/A. IR-001 is the prior baseline.
 
 - A Settings stop names the selected member or the whole Team explicitly. The node accepts only stopped scopes for changes from Settings; **Save never stops work**. A live ordinary Team can save a stopped member. A Team-wide edit requires the Team stopped, applies to all members except direct exceptions in this edit, and warns about overrides it would remove.
 - Three opt-in tools let the exact delegator inspect status, read choices and change choices of local delegated runs. The node—not the tool client—decides whether it can stop the targets, rechecks activity, and orders the write with delivery. Defaults protect running work. No new authorization for peer or unrelated runs.
-- Source: earlier status work including 39767a9740, 384a3e7669 and guard cases; 5d46c4005f member stop, 65af8eb7f3 save plan; f798f77f23 node, tools and bindings; 8a5b422eea integration, journal and tighter baseline; 27ced4a686 desktop, phone, demo and docs; 1e40559254 stop routing hardening and removal of a type cycle. Use `git diff 37759a4616..1e40559254 -- ':!tickets'` for the whole implementation, not just the post-pause commits.
+- Source: earlier status work including 39767a9740, 384a3e7669 and guard cases; 5d46c4005f member stop, 65af8eb7f3 save plan; f798f77f23 node, tools and bindings; 8a5b422eea integration, journal and tighter baseline; 27ced4a686 desktop, phone, demo and docs; 1e40559254 stop routing hardening and removal of a type cycle. 33757900d1 implements IR-002 (review delta `git diff 1e40559254..33757900d1 -- ':!tickets'`). Use `git diff 37759a4616..33757900d1 -- ':!tickets'` for the whole implementation, not just the post-pause commits.
 
 ## Routing Classification
 
@@ -38,6 +38,20 @@ Initial baseline **IR-001**, [implementation-revision-record.md](implementation-
 | UC-016, UC-017 | Change only valid, different choices | update_agent_runtime_model → RuntimeChoiceCheck → shared save with idle or explicit all; standalone lifecycle lane / Team transition / member fences | No silent abort of busy work. Reports interruptions, including on failure; no partial settings write |
 | UC-018 | Read own delegated activity | get_agent_status → DelegatedAgentStatus → runOwnActivity and delegatedRunStatusOf | One status read; same native and MCP contract, no downward import from running into task |
 
+### IR-002 corrective trace (CRR-001)
+
+| Finding | Changed behavior and owner | Checks |
+| --- | --- | --- |
+| CR-001 | Whole Team: frozen shutdown waits for each member fence to settle, reports only working addresses whose fence was accepted, including when a later finish or write fails. A failed Team end record cannot erase an already completed write outcome. Individual lifecycle: the manager signals acceptance before preparation and catalog recording. Named members: the interrupt precedes release, so a failed second release preserves both interrupted names. | IMP-51/52/56/63/65 |
+| CR-002 | teamScopeHasOwnEdit compares saved and draft values; Reset is an edit, manual undo and merely following a Team change are not. Same predicate for started Team and copy. | IMP-53/55/57 |
+| CR-003 | useRunStopAction tracks a Set keyed by kind and IDs, not name; stopping A does not block B or permit a duplicate A. | IMP-53/55/57 |
+| CR-004 | TeamChangeConfirmDialog uses useModalDialog's document keys, initially Cancel, heading available while saving. The Settings owner restores Save or the Team stop. | IMP-53/55/58/62 |
+| CR-005,006 | No fold over missing remote member scopes; use plain active badge. displayedRunStatus only in badge presentation, not raw liveness, Team aggregate or editability. | IMP-53/55/58/59/62 |
+| CR-007,008 | Phone uses the Team's name at / in both views. Pulse and spin respect reduced motion. | IMP-55/58/59/62/64 |
+| CR-009 | existingRunConfigStore exposes confirmation; save action, phone and sequencing consume it. Editor consumes patches, not planner imports. | IMP-57/58/62/64 |
+| CR-010 | Added delegated_agents to required startup registrations in application-framework-boundaries. FU-729-15 is independent. | IMP-54 |
+| CR-011,012 | Removed the five server imports and unused web getter parameter; comments now cite REQ-006 and REQ-009. | IMP-60/63/64 |
+
 ## Key Files Or Areas
 
 Server: `agent-team-execution/{domain,services,local}`, `agent-execution/services`, `agent-collaboration/{execution/task,running,runtime-choice}`, `run-history`, `api/graphql`, `agent-tools/{delegated-agents,mcp,task-delegation}`, composition, work journal, module docs. Web: `graphql`, generated bindings, `services/runConfigEditing`, `stores`, `composables/runSettings`, `utils/runSettings`, workspace editor, Settings components, mobile, en/zh-CN, demo and `docs/settings.md`. Trace above identifies the owners.
@@ -60,7 +74,7 @@ Behavior Change and Feature; Duplicated Policy Or Coordination + Missing Invaria
 
 - Backward compatibility mechanisms: None. Legacy in-scope behavior retained: No. No alias for the old mutation, stopped-only plan or old copy-default rule. `git grep` outside tickets found no old Team mutation, manager method or plan names.
 - Dead code in touched paths removed: Yes. Additional dead code elsewhere: None identified. Shared structures tight: Yes. Design guidance reapplied: Yes. Implementation deviations: None.
-- File guardrails met: Yes, IMP-03. No changed source over 500 nonempty lines, no delta over 220. Highest delta 192 in delegatedLaunchDraftStore; save sequence, draft rule and dialog state have separate owners. RootTeamRun and agentTeamRunStore are at 499. Generated files excluded.
+- File guardrails met: Yes, IMP-03 and IMP-64. No changed source over 500 nonempty lines, no delta over 220. Highest delta 195 in delegatedLaunchDraftStore; save sequence, draft rule and dialog state have separate owners. RootTeamRun is at 498; agentTeamRunStore at 499. Generated files excluded.
 
 ## Persisted Data Transition Check
 
@@ -71,6 +85,14 @@ Behavior Change and Feature; Duplicated Policy Or Coordination + Missing Invaria
 macOS, Node 22.23.1 / pnpm 10.28.2, worktree-local installed dependencies. Implementation tests used isolated fixtures and scratch HOME, no provider credentials, no installed user app or data. No dependency or deployment changes. Untracked SDK build products, pre-rebase working logs and architecture-owned edits were left alone. No merge, push or release.
 
 ## Test Impact Plan
+
+**IR-002 / CRR-001 — amended before rework, 2026-12-21.** Same groups and scope. Searched `rg -n` across tests and specs for terminateAgentRun, terminateRunAgent, releaseRuntimeForUserStop, fenceAgentRunsForRootShutdown, fenceForRootShutdown, teamScopeAccess, directlyEdited, teamChangeConfirmation, useRunStopAction, memberActivity, switchedUnderEdit, useModalDialog and required tool registrations. Reuse CRR-001's 3353 server / 1747 web and IR-001 results for unchanged paths, not as evidence for fixes. No new package, live or API tests here.
+
+| Groups / change kind | Decision and reason | Cases |
+| --- | --- | --- |
+| teams, collaboration, agent-runs, agent-tools (1, 4) | Needs Update: Team launch, whole Team and standalone Save failure expectations; add accepted/refused fence, release/finish throw, partial stop and recording regressions. Still Valid: root termination, configured handle, frozen scope, manager, adapter contract suites | CR-001, UC-017, AC-030/035 |
+| others (always), server-lifecycle | Needs Update: application-framework-boundaries exact registration; rerun all architecture, distinguish FU-729-15 baseline; no behavior change from removal of unused symbols and comment corrections | CR-010…012 |
+| run-settings, collaboration, phone, web-shell, run-history (3, 4) | Add/extend store and draft tests for Reset, undo and inherited edits, two pending Stop subjects, modal focus from body, remote status, stopped+failed and phone notice; rerun desktop and mobile, presentation, copy and save tests and inspect changed states | CR-002…009, UC-002…010/012/014 |
 
 **2026-12-21 amendment before resuming the build**, superseding the SR-007 list below where different. Base 37759a4616. Steps 1–3 rebased; step 4 working files are the old draft, not proof. Rerun where personal and SR-017 meet: stop failure and quiet/offline, switch mapping, manager and live fences; Team/member settings and copy rows, card drill-in and menu. Reuse earlier composer-only results. No compatibility path or migration.
 
@@ -165,10 +187,35 @@ Coverage decisions:
 | `team-status-live-probe`, `projects-left-navigation-probe`, `workspace-folder-picker-probe`, `mobile-send-delivery-cases`, `send-delivery-probe` | teams, projects, workspaces, phone, composer | Still Valid | UC-013 | Run-list Team stop / agent-run stops, unchanged |
 | others: architecture tests (`agent-provider-composition-boundaries`, `web-generated-graphql-current`), `check:test-catalog`, guards | others | Rerun | — | Always |
 
-- Selected checks: IMP-01…50 below. Scope clarification for the search: `git grep -lE` over `*.test.*`, `*.spec.*`, `*.mjs` (excluding tickets) matched the owners and removed names recorded above. New test files use the feature's existing group folder; the catalog check remains green. Only mechanical changes to existing API/E2E operation references in this round, not the behavioral rewrite of the executable cases.
+- Selected checks: IR-001 IMP-01…50, IR-002 IMP-51 onward below. Scope clarification for the search: `git grep -lE` over `*.test.*`, `*.spec.*`, `*.mjs` (excluding tickets) matched the owners and removed names recorded above. New test files use the feature's existing group folder; the catalog check remains green. Only mechanical changes to existing API/E2E operation references in this round, not the behavioral rewrite of the executable cases.
 - Final deltas: `delegatedLaunchDraftStore.spec.ts` adds invalid ID routing. `team-launch-save.test.ts` covers the identical-save race. `delegated-agent-tools.test.ts` covers native and MCP against the same contracts; `agent-team-run-manager.integration.test.ts` includes the related-Team ordering test. Existing `root-team-run-termination.test.ts` carries the root cases. Existing status, application, delivery, journal, run-list and boundary guards retained. Non-selected groups in the December 16 list exclude all additions in the December 21 amendment.
 
 ## Checks Run
+
+### IR-002 — Local Fix / CRR-001
+
+[Evidence index with individual logs](evidence/implementation/ir002/IMP-results.md). Each log starts with the commit, date and command/steps. macOS, Node 22.23.1, scratch HOME and isolated fixtures as in IR-001. No base refresh in this round; 5f3b72db6e and e6a4f1463d differ from 1e40559254 only in ticket documents. A “+” includes the working source then in progress, committed at 33757900d1. No live or API/E2E execution.
+
+| Check ID | Command / steps | Commit tested | Env | Code and criteria | Result | Evidence / signal |
+| --- | --- | --- | --- | --- | --- | --- |
+| IMP-51 → 52 | vitest three save suites → expanded shutdown, journal-independent native/MCP and manager tests | e6a4f1463d+ | S | CR-001, UC-017 | Fail → Pass | 7 failed → 229 passed |
+| IMP-53 → 55 | test:nuxt six changed suites | e6a4f1463d+ | W | CR-002…009; edit state, stops, focus and status | Fail → Pass | 7 failed → 92 passed |
+| IMP-54 | vitest run tests/architecture (whole directory) | e6a4f1463d+ | S | CR-010; application-framework-boundaries | **Fail (baseline only)** | registration now green, all 26 application-framework cases pass. 85 passed overall; only node-access-boundaries:117, missing NAS-83…89, FU-729-15, already reproduced on base by CRR-001. Not a waiver or ticket fix |
+| IMP-56 | vitest 10 server selections | e6a4f1463d+ | S | CR-001; all three paths, catalog throw, native/MCP output | Pass | 233 passed; checks manager and actual handle fence callbacks as well as controlled test refusals |
+| IMP-57 → 58 | test:nuxt Settings + editor, then rerun editor subject and disposable mount | e6a4f1463d+ | W | CR-002…009, store-derived patches | Fail → Pass | 177 passed, 1 stale mock supplied empty patches; corrected fixture, all 6 subject tests and 1 render test pass |
+| IMP-59 | Playwright offline Chrome, mounted markup + Tailwind, reduced motion | e6a4f1463d+ | M | CR-004, 006…008 | Pass | six layouts, two spinner animation names `none`; screenshots below |
+| IMP-60 | pnpm -C autobyteus-web typecheck | e6a4f1463d+ | M | CR-002…009,011 | Pass | 0 production; test debt 85 in 35 files at baseline, before restricting the new header condition to Teams (IMP-62) |
+| IMP-61 → 63 | pnpm -C autobyteus-server-ts typecheck | e6a4f1463d+ → 33757900d1 | M | CR-001, 010…012 | Fail → Pass | first test mock omitted the result's message field in its inferred type. Corrected mock; 0 production, 773 in 265 test files, no baseline increase |
+| IMP-62 | test:nuxt editor subject, copies, runtime/Org, modal and phone | e6a4f1463d+ (33757900d1 web) | W | CR-004…009; keep Org header behavior | Pass | 44 in 5 files |
+| IMP-64 | git diff --check; source size/delta + specific static assertions | 33757900d1 | M | CR-008,009,011,012 | Pass | 94 changed hand-written source files; three direct draft imports, five unused imports, one unused parameter absent; two IDs correct; reduced motion classes on all three controls |
+| IMP-65 | vitest delegated-agents, standalone termination/fence/idle shutdown and application-framework boundaries | 33757900d1 | S | CR-001/010 after fixture correction | Pass | 67 in 5 files, including 23 adapter and 26 boundary tests |
+| IMP-66 | nice -n 15 pnpm check:module-cycles --ticket | 33757900d1 | M | graph / CR-009 | Pass | 0 new pairs, 12 review findings |
+| IMP-67 | web boundary, localization boundary, literal audit, icons and catalog | 33757900d1 | M | CR-007…011 | Pass | 5 exits 0; 3669 test files in 65 groups |
+
+- IMP-66 **ticket** mode: target origin/personal 0ba72e1eaa, merge base 37759a4616, HEAD 33757900d1. Same five groups (server file group and two folder depths, web two folder depths) and seven retained directions as IMP-50; the dispositions in “Base and dependency graph” below still apply. The mobile → runConfigEditing value edge count fell from 2 to 1 (existingAgentModelConfigDraft equality, not Team draft policy). No new reciprocal pairs. Delivery still needs the integrated strict check and fresh target.
+- Unchanged cases stand as described in the Test Impact Plan. Status contracts, generated client, localization texts, other runtimes and earlier unaffected surfaces were not re-exercised in full. Retained IR-001 build and probe limitations below, plus FU-729-15. All reported passing counts are selection-specific; do not sum overlapping runs.
+
+### IR-001 — baseline before CRR-001
 
 [Evidence directory](evidence/implementation/sr017/): each IMP-NN row uses the corresponding `IMP-NN-*.log` there. Exact commands and selected paths are in the log headers (IMP-41 records seven commands). Read the last summary or the signal in the last column; [short index](evidence/implementation/sr017/IMP-results.md) links the raw outputs and excerpts. ANSI escapes, trailing spaces and local path prefixes normalized. Not additive counts: reruns deliberately overlap. **Fail** rows are intermediate failures with their replacement checks, not outstanding failures.
 
@@ -215,7 +262,7 @@ Environment **M**: macOS, Node 22.23.1, scratch HOME and clean environment, 2026
 
 ### Base and dependency graph
 
-- No new base merged in this resumed round. Solution Designer rebased prior work from f16a53a1cc to 37759a4616. Earlier evidence under `evidence/implementation/`: `r3/v1-{red,green}.log`, `r3/member-stop-*.log`, `r3/step3-plan-rename.log`; `after-rebase/stop-probe-run.log` SGD-01…09 and `repro-after/` predate this latest base. Reuse unchanged composer logic only; no claim of current end-to-end coverage. Meeting points rerun: handle/keyProblem and switch IMP-17, manager/restore IMP-33/36, application and root/validation IMP-45, status IMP-48/49, desktop/menu/phone IMP-29/34/46. Full type gates IMP-44/47.
+- No new base merged in this resumed round. Solution Designer rebased prior work from f16a53a1cc to 37759a4616. Earlier evidence under `evidence/implementation/`: `r3/v1-{red,green}.log`, `r3/member-stop-*.log`, `r3/step3-plan-rename.log`; `after-rebase/stop-probe-run.log` SGD-01…09 and `repro-after/` predate this latest base. Reuse unchanged composer logic only; no claim of current end-to-end coverage. Meeting points rerun: handle/keyProblem and switch IMP-17, manager/restore IMP-33/36, application and root/validation IMP-45, status IMP-48/49, desktop/menu/phone IMP-29/34/46. Full type gates IMP-44/47 (IR-002 refresh: IMP-60/63).
 - **Ticket** graph checks IMP-42 and IMP-50: origin/personal 673baca1f7, merge base 37759a4616; HEADs 27ced4a686 then 1e40559254. No new reciprocal folder pairs. Final dispositions of the **12** non-blocking findings:
   1. Server file group (416 → 429) and depth 2 / 3 groups (+1 folder each: agent-tools/delegated-agents): retain the common parsing, ownership and existing startup registration / composition. Contracts use service types and late binding, not another runtime composition. Provider boundaries tested in IMP-45. AR-011 preserved; no running → execution/task import.
   2. Two existing web folder groups (95 / 109 members unchanged): retain shared presentation, draft services and typed confirmation references for mobile/desktop. IMP-42's **additional** file group runMemberTree → delegatedLaunchSelectionClient → delegatedLaunchRows → runMemberTree is **removed** by moving DelegatedSaveTarget to types/runSettings, confirmed in IMP-50.
@@ -223,6 +270,11 @@ Environment **M**: macOS, Node 22.23.1, scratch HOME and clean environment, 2026
 - The target has advanced since the rebase. Integration must run the strict graph gate against its current fetched target and repeat affected checks. No strict integrated result claimed.
 
 ## Frontend Rendered-Result Check
+
+- **IR-002 / IMP-58, 59, 62**: exercised the mounted desktop and phone components with the same isolated fixtures and compared the revised layouts to the Product Team spec (focus rule (e), TR-007…010, motion, DC-17). Verified focus on Cancel, blur to body → Tab back inside, Escape from body, return to Save and to Stop after restart. Checked the phone switches and sheet, and confirmed disabled actions and Escape while saving in the regular component tests. In offline Chrome with reduced motion, both spinners' computed animation names were `none`. Pulse class separately checked in IMP-64.
+- 2026-12-21, e6a4f1463d + IR-002 edits. Desktop 640×685: [stopped writer still shows Error, no Stop](evidence/implementation/ir002/IMP-59-failed.png), [confirmation](evidence/implementation/ir002/IMP-59-dialog.png), [saving](evidence/implementation/ir002/IMP-59-saving.png). Phone 412×915: [Error and Team notice in member view](evidence/implementation/ir002/IMP-59-phone.png), [same Team name in Team view](evidence/implementation/ir002/IMP-59-notice.png), [disabled sheet buttons while saving](evidence/implementation/ir002/IMP-59-sheet.png). Inspected spacing, wrapping, status color and disabled controls. The notice screenshots use a fixed canSave fixture and do not test save eligibility. Remote copy badge: mounted component test, not a second computer. Same connected and localization limitations as IR-001.
+
+### IR-001 baseline
 
 - Compared the approved Product package (DC-01…20, especially VIS-008/009/105/107) with the existing cards, member rows, model menu, status badges, stop buttons, Save bar and phone row/sheet. Left side unchanged. AC-023 uses the existing runtime-to-model menu.
 - TESTING.md Nuxt component surface: mounted real Settings components with stubbed stores, options and stop action. Exercised switch, Stop, Save and Cancel through the mounted views; checked focus/keyboard, preservation of edits and a restart in the repeatable component suites. A disposable local fixture serialized the mounted markup for isolated offline Chrome with app styles, English localization and icons. No connection to a user session. IMP-31 was a harness check: its root selection and placeholder labels were not useful visually. Corrected mount selector and real translations for IMP-32. No preview fixture left in production.
