@@ -1,4 +1,4 @@
-# Handoff: Architecture Design Complete (SR-007)
+# Handoff: Architecture Design Complete (SR-008)
 
 - Package: `grok-node-managed-channels-884`, Task autobyteus-884. Requested by the Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`, for the user.
 - Classification: `Architecture Design Complete`, task_size `Medium`, architectural_risk `High` (Docker image, system level, copies in existing data volumes).
@@ -39,4 +39,4 @@
 
 ## Next Action
 
-Architecture review of SR-007, which includes SR-006, then implementation of the removals and the usual route.
+Architecture review of SR-008 (SR-007 with the correction for AR-009; both include SR-006), then implementation of the removals and the usual route.

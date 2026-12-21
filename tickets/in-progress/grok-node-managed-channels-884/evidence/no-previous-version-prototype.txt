@@ -1,6 +1,8 @@
-# 884, SR-007: the node store without a previous version, tried in a scratch clone with the real AgentRuntimeNodeInstalls and fake programs (2026-12-21). Three of three cases passed. Not for merging: it only shows the rule; startUsePrevious, seenImage, the reason and the fields still have to be removed.
+# 884, SR-007 and SR-008: the node store without a previous version, and the Node cleanup of AR-009, tried in a scratch clone with the real AgentRuntimeNodeInstalls and fake programs (2026-12-21). Five of five cases passed.
+# In the existing suite the three tests of the private Node (new pin, failed download, no Node needed) pass. 16 others fail, only on `previous`, `seenImage` or on going back, which the ticket removes.
+# Not for merging: startUsePrevious, seenImage, the reason and the fields still have to be removed.
 diff --git a/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts b/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts
-index 42d1f57771..cb20e041d0 100644
+index 42d1f57771..76bee140b7 100644
 --- a/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts
 +++ b/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts
 @@ -216,6 +216,7 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
@@ -64,7 +66,38 @@ index 42d1f57771..cb20e041d0 100644
    }
  
    /**
-@@ -380,11 +365,10 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
+@@ -323,10 +308,10 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
+     const usesNode = NODE_INSTALL_COMMANDS.some((command) => {
+       const state = this.stateOf(command);
+       return installEntryOfCommand(command).runner === "node"
+-        && [state.active, state.previous].some((ref) => ref?.source === "store");
++        && state.active?.source === "store";
+     });
+     if (!usesNode) {
+-      removeOtherNodes(this.layout, new Set());
++      if (!this.hasUnusedNodeRunCopy()) removeOtherNodes(this.layout, new Set());
+       return;
+     }
+     await this.ensureNode();
+@@ -334,7 +319,16 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
+       if (runner !== "node") continue;
+       await this.enqueue(command, async () => this.writeShimOf(command, this.usableActive(command)));
+     }
+-    removeOtherNodes(this.layout, new Set([this.pin.version]));
++    if (!this.hasUnusedNodeRunCopy()) removeOtherNodes(this.layout, new Set([this.pin.version]));
++  }
++
++  /** A copy replaced at this start may still run; its Node goes with it at the next start. */
++  private hasUnusedNodeRunCopy(): boolean {
++    return AGENT_RUNTIME_INSTALL_CATALOG.some(({ command, runner }) => {
++      const { active } = this.stateOf(command);
++      const used = active?.source === "store" ? active.version : null;
++      return runner === "node" && listFolders(this.layout.commandDir(command)).some((version) => version !== used);
++    });
+   }
+ 
+   private ensureNode(): Promise<void> {
+@@ -380,11 +374,10 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
    }
  
    /** Removes the command's store folders other than its active and previous copies. */
@@ -110,4 +143,26 @@ it("an image that cannot be read at one start stays in use", async () => {
   fs.writeFileSync(path.join(h.imageBin, "claude"), "#!/bin/sh\nexit 1\n", { mode: 0o755 }); await start(h);
   expect(active(h)).toEqual({ active: { source: "image", version: "2.0.0" } });
   versionProgram(path.join(h.imageBin, "claude"), "claude", "2.0.0"); expect(await h.run("claude")).toBe("2.0.0"); h.cleanup();
+});
+const nodes = (h: any) => fs.readdirSync(path.join(h.store, "node")).sort();
+const updC = (h: any, n: any, c: any, f: string, t: string) => n.startUpdate(h.strategyOf(c), c, f, t).finished;
+const move = async (from: any, images: any) => {
+  const h = await harness({ images }); fs.rmSync(h.store, { recursive: true, force: true }); fs.cpSync(from.store, h.store, { recursive: true });
+  // The copied launcher names the old store path; open rewrites it.
+  return h;
+};
+it("AR-009: a newer image replaces dsh: the old copy and its Node stay for this start, both go at the next", async () => {
+  const h = await harness({ images: { dsh: "0.2.0" }, newest: { dsh: "0.2.1" } }); const n = await start(h);
+  expect(await updC(h, n, "dsh", "0.2.0", "0.2.1")).toMatchObject({ result: "installed" });
+  versionProgram(path.join(h.imageBin, "dsh"), "dsh", "0.2.2"); await start(h);
+  expect(await h.run("dsh")).toBe("0.2.2");
+  expect(fs.readdirSync(path.join(h.store, "dsh"))).toEqual(["0.2.1"]); expect(nodes(h)).toEqual(["24.24.0"]);
+  await start(h); expect(fs.readdirSync(path.join(h.store, "dsh"))).toEqual([]); expect(nodes(h)).toEqual([]); h.cleanup();
+});
+it("AR-009 with a new Node pin: the old Node stays while the replaced copy does, also when codex moves to the new one", async () => {
+  const a = await harness({ images: { dsh: "0.2.0", codex: "1.0.0" }, newest: { dsh: "0.2.1", codex: "1.0.1" }, pin: "24.22.3" }); const n = await start(a);
+  await updC(a, n, "dsh", "0.2.0", "0.2.1"); await updC(a, n, "codex", "1.0.0", "1.0.1");
+  const h = await move(a, { dsh: "0.2.2", codex: "1.0.0" }); await start(h);
+  expect(nodes(h)).toEqual(["24.22.3", "24.24.0"]); expect(await h.run("codex")).toBe("1.0.1"); expect(await h.run("dsh")).toBe("0.2.2");
+  await start(h); expect(nodes(h)).toEqual(["24.24.0"]); expect(await h.run("codex")).toBe("1.0.1"); a.cleanup(); h.cleanup();
 });

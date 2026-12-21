@@ -10,7 +10,8 @@
 | SR-004 | Requirements | The user asks for a beta | N/A | Approved, design reviewed | Approved, design unchanged | UC-010; REQ-011; AC-014, AC-015; DEC-010 | Implementation continues |
 | SR-005 | Evidence decision | API-REV-002 | N/A | Approved | Approved, unchanged | AC-008; DEC-011 | Validation continues when the load allows |
 | SR-006 | Mixed | The user, first through `/code_reviewer` | N/A | Approved, implemented (CRR-003 Pass) | Approved, design Ready | UC-003, UC-004, UC-009; REQ-006, REQ-011; AC-005, AC-006, AC-015; DEC-002, DEC-012 | Architecture review: Pass (ARCH-REV-004), then held for SR-007 |
-| SR-007 | Mixed | The user | AR-008 | Approved, SR-006 reviewed | Approved, design Ready | UC-003, UC-004, UC-009; REQ-003, REQ-006, REQ-012, REQ-013; AC-005, AC-012, AC-016; DEC-008, DEC-009, DEC-013, DEC-014 | Ready for review |
+| SR-007 | Mixed | The user | AR-008 | Approved, SR-006 reviewed | Approved, design Ready | UC-003, UC-004, UC-009; REQ-003, REQ-006, REQ-012, REQ-013; AC-005, AC-012, AC-016; DEC-008, DEC-009, DEC-013, DEC-014 | Architecture review: Fail (ARCH-REV-005, AR-009) |
+| SR-008 | Design | ARCH-REV-005 | AR-009 | Approved, SR-007 reviewed | Approved, design Ready | UC-004; REQ-013; AC-016 | Ready for review |
 
 ## Revision Entries
 
@@ -95,3 +96,12 @@
 - Unchanged: the shared Switch rule and 1.x support on nodes, stopping an install, the row's re-check after an adoption, UC-006, UC-007 and the beta.
 - Task size and risk: Medium and High. More files change now, but almost all of it is removal along existing lines.
 - Next action: architecture review of SR-007.
+
+### SR-008 — An old copy keeps its Node
+
+- Phase and classification: `Design Impact` from the architecture review, round 5.
+- Finding AR-009: at a server start the replaced copy stayed, but its private Node was deleted. Now both go together at the next start. The rule reads the store's folders and stores nothing. It also covers a new pinned Node, which the reviewer's example did not.
+- Intended behavior changed: no. AC-016 names the Node, too.
+- Also done: the texts for the documentation and the release note are in the design's guidance, as the reviewer suggested. FU-003 records a related gap that existed before.
+- Approval, size and risk: unchanged.
+- Next action: architecture review of SR-008.

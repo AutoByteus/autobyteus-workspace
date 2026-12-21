@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-007`
+- Current solution revision ID: `SR-008`
 - Approved requirements: [requirements-doc.md](requirements-doc.md) at SR-007. DEC-001 to DEC-003, DEC-007, DEC-010, DEC-012 and DEC-013 by the user, the rest by the Solution Designer within the direction.
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -208,7 +208,12 @@ On exit 0 the installer moves the real file behind the channel's program to `<st
 - at the start of `installVersion`: updates and switches are refused while agents of that runtime run, so nothing runs from an older folder then;
 - in `reconcileCommand` at server start. There it also spares the store copy that `open` had started with, in case the image's copy has just replaced it; that one goes at the start after.
 
-So at most one unused copy per runtime lies on the disk, as today. No state, row or API names it. `applyNodePin` looks at the copy in use only.
+So at most one unused copy per runtime lies on the disk, as today. No state, row or API names it.
+
+**DS-002, the private Node (REQ-013).** A replaced copy of Codex or DeepSeek Harness runs on the private Node, and `dsh` starts it again for each shell command. So the Node goes only together with that copy:
+- `applyNodePin` installs the pinned Node when a store copy of a `node` runtime is in use. It looks at `active` only.
+- It removes Nodes that are not needed only when no unused copy of a `node` runtime is left in the store. If one was spared at this start, all Nodes stay until the next start. This also holds when a new server brings another pinned Node: the old copy keeps the old one.
+- The store's folders say this. Nothing new is stored.
 
 **UC-003, the removal.** Everything in this list goes, without a replacement: `startUsePrevious` in the installer interface, both installers and the status service; the operation `usePrevious`; `previousVersion`; `RuntimeCopies` (the port keeps one method for the skipped version); the error `AGENT_RUNTIME_NO_PREVIOUS_VERSION`; the GraphQL mutation, operation kind and fields; the rule C-11 for a version the owner left, in `listUpdateStates`; the row's button, states, messages and texts in both languages, also in the page's description; the glossary's "Previous version".
 A new app asks a node for fewer fields, so it works with older nodes. An older app asks a new node for removed fields, and its Agent Runtimes page for that node fails until the app is updated. App and nodes are updated together, as for #882; the release note says so.
@@ -368,6 +373,7 @@ No new folder. `grok-release-channels.ts` sits beside the other Grok runtime fil
 | UC-003, then restart, then the next check | Pass | 1.x stays in use. The node stays on stable and offers unified |
 | UC-004, image and store have the same version | Pass | Existing rule |
 | UC-002, an agent starts while the update downloads | Fixed | Its folder stays until the next start or update (row 21) |
+| UC-004, a new image replaces a DeepSeek Harness copy while an agent already runs from it (AR-009) | Fixed | The copy and its Node stay for this start and go at the next; also with a new pinned Node (row 21) |
 | UC-003, a released state with `previous` and `wentBack` | Pass | Ignored and dropped; the version is offered again |
 | UC-004, the image's Grok can't be read at one start | Fixed | The reference stays and the launcher keeps running it (row 21) |
 | UC-009, 1.x with an old `version.json` (AR-005) | Fixed | `[alpha]` counts as stable, so check, update and Switch work |
@@ -382,6 +388,7 @@ No new folder. `grok-release-channels.ts` sits beside the other Grok runtime fil
 ## Guidance For Implementation
 
 - **Unit tests:** the cases of `evidence/no-previous-version-prototype.txt`; a released `state.json` with `previous` and `wentBack`; the installer's environment, its result (only `grok` in the folder) and its failures (exit 1, cancelled, program missing); newest version, channel and offer for `[unified]`, `[stable]`, `[alpha]`, no tag and an unreadable version; the Switch (new version, version that failed before, running agents); updates never leave the channel; a script that leaves a background child holding the output, stopped and timed out; an own prompt that fails alone, and with a message waiting; the trigger for typed, joined, stopped and automatic compactions.
+- **Texts for users and docs:** in `docs/modules/agent_runtimes.md`, the sentence that the shim still runs 1.x store copies in their npm layout goes. The release note's "What you need to do" says: recreate each existing Docker container once with the new image to get the newest Grok; the Grok sign-in stays and the old Grok is gone; update the app and the nodes together, because an older app can't show the Agent Runtimes page of a new node. Under the changes: "Use previous version" is removed.
 - **Real Grok, no account:** add an own prompt that fails (HTTP 400) and the trigger of `/compact` to `grok-build-real-versions.e2e.test.ts` for 1.x and 2.x. `tests/support/grok-local-model.ts` needs a step that answers with an error.
 - **Container test, on `:beta` with a level file:** this branch's package needs level 4 and `:beta` provides 3, so the image's starter refuses it. Mount a one-line file with `4` read-only over `/opt/autobyteus/system-level`. This stands for a node of the new image whose user has Grok 1.x: `:beta` brings Grok 1.0.106 from npm. Put a `version.json` with an older `stable_version` into the node's `/root/.grok` first, so that 1.x prints `[alpha]`. NI-02 updates Grok to the newest 1.x (stable). Then: the offer, the Switch to 2.x, one file in the version folder, unchanged files in `/root/.grok`, a restart: the unified version must still run. Run a Grok agent through the launcher with the stand-in model. `probes/managed-copies.sh` shows the setup.
 - **On an image built from this branch, once:** AC-001, "Up to date on the unified channel" without Switch, and AC-006: recreate a container of the previous image with its volumes. The row must settle on the image's version and channel without another click (APIF-001). No fixture with the old npm layout stays in the repository.

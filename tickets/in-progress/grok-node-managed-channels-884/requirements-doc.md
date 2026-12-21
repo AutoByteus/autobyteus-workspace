@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-007`
+- Current solution revision ID: `SR-008`
 - Package identifier: `grok-node-managed-channels-884`
 - Request / ticket: autobyteus-884 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -111,7 +111,7 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 | AC-011 | REQ-009 | UC-002 | Settings -> Update checks on a node, English and Chinese | The list names xAI for Grok | - | Component test |
 | AC-012 | REQ-004, REQ-005, REQ-006 | UC-009 | A node on 1.x; the user presses Switch, in the node's own or a remote window | The node runs the unified version, the row names the channel, the sign-in file is unchanged | While a Grok agent runs it is refused. A version that does not start is undone, and Switch can be pressed again. | Container test, unit and API tests |
 | AC-013 | REQ-010 | UC-002, UC-009 | The installer's downloads hang | At the time limit, or when stopped, the install ends within seconds, no download runs on, and the row says that it timed out | - | Unit test with a script that leaves a background child |
-| AC-016 | REQ-013 | UC-002, UC-004 | An update or a new image replaces a copy | The replaced copy's folder is still there after the change. It is gone after the next start, or at the next update of that runtime | - | Unit test |
+| AC-016 | REQ-013 | UC-002, UC-004 | An update or a new image replaces a copy | The replaced copy's folder, and the private Node it runs on, are still there after the change. It is gone after the next start, or at the next update of that runtime | - | Unit test |
 | AC-014 | REQ-011 | UC-010 | The change is merged and the release guide's checks pass | A new beta is published from a state that contains this ticket, with all artifacts `RELEASE.md` names, for both Docker architectures. The notes have the user action | A failed check or job is handled as the guide says; the result names what is missing | Release report |
 | AC-015 | REQ-011 | UC-010, UC-001, UC-004 | The published beta image, in a throwaway container with test-owned volumes | Grok is 2.x; the row says "Up to date on the unified channel" without a Switch. A container of the image before it, recreated with the beta image, runs 2.x too | - | Check of the published image, never on `autobyteus-server-0`, `-1` or `-2` |
 
