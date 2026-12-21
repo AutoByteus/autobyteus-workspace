@@ -1,6 +1,47 @@
 # Code Review Report: Key Vault (autobyteus-779, part 2)
 
-## Latest Round: Implementation Review of the Merge Intersection (CRR-006, round 6)
+## Latest Round: API/E2E Failure-Origin Review (CRR-007, round 7)
+
+Earlier rounds follow below.
+
+### Review Round Meta
+
+- Review Entry Point: `API/E2E Failure-Origin Review`; Current Code Review Revision ID: `CRR-007`; Current Review Round: 7; Review Scope: `N/A`; Prior Round: 6 (CRR-006, Pass); Latest Authoritative Round: 7
+- Trigger: API-REV-003 Fail (86%), API-F03 (AC-019, UC-019, REQ-019; C12, C13); test `dd3105ac9e`, evidence `c3927930b0`; product source unchanged since `58b7928b5c`
+- Reviewed: `api-e2e-execution-coverage-report.md` (Cases, API-F03, AC proof); `API-03f.log`, `API-03g.log`, `API-07f.log`; `requirements-doc.md` AC-019; `data-contract.md` C12
+- Failing case: API-03f (`mcp-secrets-in-vault.e2e.test.ts:206-233`, assertion `:232`): after `PUT /rest/vault/others` (200) for `env:SERVICE_PASSWORD` of a STDIO server, a new gateway client still reads the old value; the sibling stays. API-03g: the same after 2 s and after tool rediscovery; the new value only after a node restart.
+- Command: `env -i HOME="$(mktemp -d)" PATH="$PATH:/usr/sbin:/sbin" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts`
+- How established: `Read` (paths below); the failure `Reproduced` by API/E2E (03f, 03g). Not rerun here; code and evidence agree exactly.
+
+### Cause
+
+- The save is correct as far as it goes: `McpConfigService.replaceSecret` (`mcp-config-service.ts:238-245`) goes through the one `saveDraft` (`:248-283`): the new value to the vault, the reference in the file, `coreConfigService.addConfig(saved)`. Its comment says "The server uses it at its next connection." Nothing closes a running server instance; the same holds for an ordinary save from the MCP page (`configureMcpServer`), on the base commit too.
+- The gateway never makes a next connection. Every gateway call runs under one fixed scope, `MCP_GATEWAY_EXECUTION_SCOPE_ID = "mcp-gateway/default"` (`mcp-gateway-tool-executor.ts:7,35`). `McpServerInstanceManager.getServerInstance` returns the cached instance for (scope, server) (`autobyteus-ts/src/tools/mcp/server-instance-manager.ts:34-38`) and only `cleanupMcpServerInstancesForAgent` removes it, which only a run's end calls (`agent-run-resource-manager.ts:175`, `mcp-server-cleanup-step.ts:16`). So the gateway's STDIO process, started with the old environment, lives until the node stops. Rediscovery uses a separate short instance (`managedDiscoverySession`), so it does not help.
+- Agent runs behave differently: each run has its own scope, so a run that starts after the save takes the new value, while a running run keeps its process (and the old value) until it ends.
+- This instance lifetime is not this ticket's code (the ticket changed only exports in `mcp-gateway-tool-executor.ts`, through autobyteus-141, and nothing in `server-instance-manager.ts`).
+
+### Why this is not a Local Fix
+
+- AC-019 asks that "the owner uses the new value from its next use". The approved design does not say what that means for a server that is already running: `data-contract.md` C12 ends "Not validated yet: … when a running MCP server or application takes the new value", and the implementation followed the save path's existing rule ("at its next connection").
+- A fix has to choose a lifetime rule with consequences beyond this ticket: close the gateway's instance of that server on save (the next gateway call starts it with the new value), or also running agent runs' instances (a run's tool process restarts mid-run, possibly mid-call), or only new runs, and whether an ordinary MCP page save follows the same rule. The same open question exists for a running application worker after an application secret save (C12 lists it; not exercised by this failure).
+- Implementation cannot pick this without a design decision.
+
+### Finding
+
+- **CR-007 — Design Impact:** when a saved MCP (and application) secret reaches an owner that is already running. Decision needed from the Solution Designer: (1) what "next use" in AC-019 means for the gateway's long-lived instance, for running agent runs, and for a running application; (2) the owner of the restart (for example `McpConfigService` asking `McpServerInstanceManager` to close every cached instance of that server, or only the gateway scope) and whether the MCP page's save follows the same rule. Then implementation, with API-03f as the failing reproduction. API/E2E's next-use oracle stays.
+
+### Earlier Review Gap
+
+- Partly. Round 1 saw the save path and the contract's "Not validated yet" line but did not compare the save comment "next connection" with AC-019 "next use", nor ask which connections never end. A reviewer could have raised it as an open question for the design.
+
+### Latest Result (round 7)
+
+- Decision: `Design Impact`, CR-007; recipient `/solution_designer`. No score change (failure-origin round).
+
+---
+
+
+## Round 6: Implementation Review of the Merge Intersection (CRR-006)
 
 Earlier rounds follow below.
 
@@ -467,7 +508,7 @@ Round 1 (`3419d9633f`):
 
 ## Latest Authoritative Result
 
-Round 6 (CRR-006): `Pass`, 10/10, merge intersection; CR-006 satisfied in source by autobyteus-882, live rerun pending; recipient `/api_e2e_engineer` (section at the top). Round 5 (CRR-005, failure-origin): `Requirement Gap` (prerequisite, Grok 2.0 MCP readiness), CR-006, recipient `/solution_designer` (section at the top). Round 4 (CRR-004): `Pass`, 10/10, no open findings, recipient `/api_e2e_engineer` (section at the top). Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
+Round 7 (CRR-007, failure-origin): `Design Impact`, CR-007 (when a saved MCP or application secret reaches a running owner), recipient `/solution_designer` (section at the top). Round 6 (CRR-006): `Pass`, 10/10, merge intersection; CR-006 satisfied in source by autobyteus-882, live rerun pending; recipient `/api_e2e_engineer` (section at the top). Round 5 (CRR-005, failure-origin): `Requirement Gap` (prerequisite, Grok 2.0 MCP readiness), CR-006, recipient `/solution_designer` (section at the top). Round 4 (CRR-004): `Pass`, 10/10, no open findings, recipient `/api_e2e_engineer` (section at the top). Round 3 (CRR-003, failure-origin): `Design Impact`, CR-005, recipient `/solution_designer` (section at the top). Round 2 result, kept for reference:
 
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`

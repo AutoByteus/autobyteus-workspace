@@ -12,6 +12,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4 (IR-003 + IR-004, `a9d72ae6f6..c664113f97`, evidence `2c7eed4922`) | Design Impact (CRR-003) | Pass, 10 | CR-004, CR-005 resolved |
 | CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review, round 5 (API-REV-002, API-F02; evidence `492b7a0797`) | Pass (CRR-004) | Requirement Gap (prerequisite) | CR-006 new |
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 (IR-005 merge intersection; `08450c177b`, `58b7928b5c`, evidence `bfd99794a4`) | Requirement Gap (CRR-005) | Pass, 10 | CR-006 satisfied in source (882), live rerun pending |
+| CRR-007 | `code-review-report.md` | API/E2E Failure-Origin Review, round 7 (API-REV-003, API-F03; `dd3105ac9e`, `c3927930b0`) | Pass (CRR-006) | Design Impact | CR-007 new; CR-006 resolved by API-08h-r3 per API/E2E |
 
 ## Revision Entries
 
@@ -176,3 +177,30 @@ None (no open findings after CRR-004).
 - Material score or classification changes: none
 - Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: incoming `grok-build-real-versions.e2e.test.ts` (+1 type gate) has an inert disposable-vault guard and removed mutation; API/E2E owns it. Live Grok 2.x through the relay not yet proven.
+
+### CRR-007 — API-F03 failure origin: a saved MCP secret and running owners
+
+- Canonical review report updated: `code-review-report.md` (section at the top)
+- Review entry point and round: API/E2E Failure-Origin Review, round 7
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, API-F03 (API-03f, API-03g)
+- Relevant solution revision IDs: SR-035
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10 (CRR-006)
+- Current authoritative result: Design Impact, CR-007
+- What changed in the review result and why: the save writes vault, file and config cache but closes no running instance; the gateway's single scope (`mcp-gateway/default`) keeps its instance until the node stops, so "next use" never sees the new value. C12 left this timing unvalidated; the lifetime rule is a design decision.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-006 | Satisfied in source, live pending | Resolved | API-REV-003 | API-08h-r3 (Grok 2.0.25 real), API-08k, as reported by API/E2E |
+
+- New or remaining finding IDs: CR-007 (Design Impact)
+- Material score or classification changes: none (failure-origin round); partial round 1 review gap recorded
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: the same question for a running application worker after an application secret save is open and untested.
