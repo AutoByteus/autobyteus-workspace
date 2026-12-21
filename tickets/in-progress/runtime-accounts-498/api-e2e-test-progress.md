@@ -59,3 +59,12 @@ See api-e2e-execution-coverage-report.md and api-e2e-coverage-investigation.md
 | Mon Dec 21 18:32:26 CET 2026 | API-09 | Checkpoint |  | Full Settings and card sequence passed; 1107 GraphQL and 228 files, no leak |
 | Mon Dec 21 18:32:26 CET 2026 | API-06 | Started |  | Integrated gates with 4f85e08da4 merged |
 | Mon Dec 21 18:32:45 CET 2026 | API-06 | Checkpoint |  | Added missing catalog invocation comment for account-failure-cases and repeated gates |
+| Mon Dec 21 18:34:06 CET 2026 | API-05a | Started |  | Application REST commands with one binding across Switch |
+| Mon Dec 21 18:34:54 CET 2026 | API-05a | Checkpoint |  | After Default and Switch inputs succeeded, third input rejected as unavailable. Compare no switch, one switch and delayed inputs. |
+| Mon Dec 21 18:36:46 CET 2026 | API-05a | Checkpoint |  | 010 failed twice, 000 passed; 011 setup invalid during dist rebuild. Collect binding status and subscriber event types on built server. |
+| Mon Dec 21 18:38:00 CET 2026 | API-05a | Completed | Fail | 011 first message after Switch: 200 and same thread on added account, but ATTACHED → TERMINATED, CLOSED:BINDING_ENDED instead of turn events; next say 500. 000 three turns, attached. |
+| Mon Dec 21 18:38:00 CET 2026 | API-09 | Checkpoint |  | MSP-83 Next Round following API-05a |
+| Mon Dec 21 18:38:00 CET 2026 | API-10 | Checkpoint |  | Grok 1.0.116 installed only, not run; await SR-013 review and failure rework. AGY Not Tested DEC-004. |
+| Mon Dec 21 18:39:52 CET 2026 | API-06 | Completed | Pass | Catalog, hygiene, licensing, integrated cycles, contracts 41, dist, both type baselines, codegen, conversation-order 85 |
+| Mon Dec 21 18:39:52 CET 2026 | API-01 | Completed | Pass | Reused IMP-17–24 in-scope groups as detailed in report; NAS and FU-006 excluded |
+| Mon Dec 21 18:39:52 CET 2026 | API-09d | Completed | Pass | Real browser card and Settings; production phone separate Next Round |

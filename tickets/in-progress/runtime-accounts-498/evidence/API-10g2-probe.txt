@@ -1,3 +1,4 @@
+# API-10g2 | 2026-12-21 | Darwin arm64 Node 22.23.1 | 02377bac49 | bash launchG 2 "$(command -v grok)"
 set -eu
 d=$(dirname "$0")
 a=autobyteus-server-ts/tests/e2e/runtime/runtime-management

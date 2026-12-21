@@ -1,11 +1,12 @@
 # API/E2E execution coverage report — runtime-accounts-498
 ## Round
-API-REV-001, first validation from CRR-003; no base merge. See api-e2e-coverage-investigation.md, api-e2e-test-progress.md and api-e2e-revision-record.md. Evidence: /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/tickets/in-progress/runtime-accounts-498/evidence.
+**API-REV-001 · Fail · API-05a (UC-004 / AC-005).** First result, no prior round. CRR-003 checkpoint paused before merge; resumed on CRR-006 / IR-008 after base 4f85e08da4 integrated. Redesign invalidated premerge cases: replaced label/auth/hint paths, rechecked touched groups per coverage investigation; old checkpoint for provenance only. SR-013 entered worktree during validation, not yet validated. No delivery revision. See api-e2e-coverage-investigation.md, api-e2e-test-progress.md and api-e2e-revision-record.md. Evidence: /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/tickets/in-progress/runtime-accounts-498/evidence.
 ## Routing classification
 Large / High, reviewed; Code Review (proportional on success).
 ## Tested builds and environments
 M: worktree 5d37a6b1eb + stated test edits, macOS arm64, Node 22.23.1. Clean test roots and scripted CLIs.
-## Cases
+M2: product 4b11218ef1, tests 624778c60f through 1347c40743 (exact heads in excerpts), macOS arm64, Node 22.23.1 / pnpm 10.28.2, env -i and temporary homes. Real two-node Nuxt/Chrome, en and zh-CN, 390–1440 px; package and Linux variants below. No use of the running desktop, real identities or secrets.
+## Historical checkpoint (not current proof)
 | ID | UC / AC | Boundary | Command or steps | Env | Result | Evidence | Look for | Notes |
 |---|---|---|---|---|---|---|---|---|
 | API-01 | 1–10 / 1–14 partial | Reused, units/components | IMP-06–08,10–16 | IR-005 | Pass | See implementation-handoff.md Checks Run | IMP-11 both resumeAfterRemove; IMP-13 183; IMP-16 37 | No later product changes; reuse unaffected selections only, CR fixes supersede earlier results. Not counting IMP-08 timeout rerun as clean proof. |
@@ -19,7 +20,7 @@ M: worktree 5d37a6b1eb + stated test edits, macOS arm64, Node 22.23.1. Clean tes
 ## Pause — not a validation result
 Solution Designer requested a pause for integration of origin/personal (201d765e88). This is pre-merge evidence only. No test processes outstanding. Reassess coverage on return against the merged package and shared/reusing-test-results.md. Remove the obsolete API-key choice half of AC-013 from the active plan after #888; keep relay. DEC-004 confirmed: AGY real tool/reply Not Tested; other local-only checks pending. No final score or validation result issued.
 
-## Resumed after redesign
+## Cases — resumed after redesign
 CRR-006 / IR-008, HEAD 77da47bb13 (code 4b11218ef1, integrated 4f85e08da4). M2 = same machine, disposable homes and stand-ins; above checkpoint is historical, not redesign proof.
 
 | ID | UC / AC | Boundary | Command or steps | Env | Result | Evidence | Look for | Notes |
@@ -38,3 +39,69 @@ CRR-006 / IR-008, HEAD 77da47bb13 (code 4b11218ef1, integrated 4f85e08da4). M2 =
 | API-04b,r | 1,9,10 / 1,13,15 | HTTP | API-20…22, temporary relay probe in excerpt | M2 | Pass | API-04-background-relay.txt | first background tick, CHECKING with checkInProgress false, then signed-in email; four STATE_ONLY and Add denied | Isolated relay peer config, no actual upstream. |
 | API-09d | 6 / 7,8,11 | Two nodes, Chrome, PTY, WS, actual history | pnpm command in excerpt | M2 | Pass | API-09-browser.txt and API-09-ARP-card-{accounts,active,switched,continued,removed}.png | Personal vs Studio, same email. Studio reset disappears after switch, Continue on same thread with Personal reset; delete Studio, single reset. 39 markers, 1107 responses, 228 files, no stray matches. | Full probe repeats API-08, N/A as there. |
 | API-10g2 | 3,4,9 / 1,4,5,12 | DEC-010 replaces 10g pending line above | script and test in API-10g2-probe.txt, bash launchG 2 with installed grok executable | M2, sandbox-exec no-network.sb | Pass | API-10g2.txt | EPERM first; real 2.0.25, expected GROK_AUTH_PATH and credential names absent before injecting route; instructions, skill, tool returned peer, reply, own process without override, follow-up saw first question | First setup stopped by Vitest guard; moved disable-updater setting inside isolated test. Login/status stand-ins. Does not prove xAI accepts another account or real 2.x uses its sign-in. ASM-001. |
+| API-05a | UC-004 / AC-005, REQ-006 | Studio + application worker + SDK stream + CLI | From repo root after pnpm -C autobyteus-server-ts test:integration:prepare, bash tickets/in-progress/runtime-accounts-498/evidence/API-05a-app.sh 011; repeat with 000 | M2; 74aac57671 and 2dce1180f8 (same Codex, same application; Grok-only delta) | **Fail** | API-05a-app.sh, API-05a-failure.txt | 011 after input 1: account added, same thread but TERMINATED and CLOSED:BINDING_ENDED; input 2 HTTP 500 target unavailable. 000: ATTACHED and three TURN_COMPLETED | Also failed 010 twice. Earlier 011 worker startup during dist rebuild discarded; diagnostic script runs outside test TS project (previous transient file had two type errors; removed). No actual account. |
+| API-09m | 6 / 7,8 | production phone bundle MSP-83 | build:mobile-web then test:e2e:mobile-shell --cases=MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6 | — | Next Round | — | shared card in phone shell | After API-05a fix; no result implied by 390 px desktop. |
+| API-10g1 | 1–4,7 / 1,3–5,9,12,15 | Real Grok 1.0.116 | DEC-010, SR-013 | — | Next Round | — | real invented login and local tool/turn behind fence | Installed, not run; wait for reviewed SR-013. Recheck 2.x and affected status probes then. |
+| API-10a | 3,4,9 / 1,4,5,12,14 | Real agy | DEC-004; IMP-02 | — | Not Tested | IMP-02-agy-history.txt | no model request | No supported endpoint. Real-account check in ASM-001 only with user under DEC-009. |
+| API-05b | 4–8 / 5,6,9,14 | Application, Team and first-history follow-through | Retest 05a first, exercise live subscription across repeated switch and removal; extend Claude/agy scripted store to messages after removal | — | Next Round | — | lifecycle and continued delivery | Revisit design/ownership after failure-origin review. |
+| API-06 | all | Integrated gates | commands in excerpt from repo root | M2; 1347c40743 + working tree | Pass | API-06-integrated.txt | 0 new pairs, 41 contract and 85 order tests, 0 production errors; test baselines 773/85, codegen check | Fixed omitted catalog declaration after first failure. Conversation gate rebuilt server; discarded overlapping API-05a startup. Not a substitute for SR-013 recheck. |
+
+## Acceptance-Criteria Proof
+
+Status for CRR-006 only, automated portion unless explicitly separated. No inference of readiness for SR-013. All treated as critical.
+
+| AC | Critical | Cases | Result | Limits |
+|---|---|---|---|---|
+| 001 | Yes | 01–04,04b,08,10c,k | Proven | Existing own account without a file; agy and live exclusions below. |
+| 002 | Yes | 01,03,08,09d,11 | Proven | Unreadable and expired API plus rendered units; same-address workspaces on real page. |
+| 003 | Yes | 02,03,08,11 | Proven | PTY entry, duplicate, cancellation, failure cleanup. |
+| 004 | Yes | 03,05,09d,10c,k,10g2,11 | Proven | Refusal and new process, subject to below exclusions. |
+| 005 | Yes | 01,05,05a,10c,k,10g2 | **Not Proven** | Application loses the stream on the first input after Switch; cannot continue. Standalone success is not enough. |
+| 006 | Yes | 01,05,05a | Not Proven | Busy standalone passes; application follow-through after quiet end unreliable. |
+| 007 | Yes | 01,05,09d | Proven | Correct generating identity and reset, old and removed cases. MSP-83 pending. |
+| 008 | Yes | 05,09d | Proven | Continue on same thread at second limit, correct reset; MSP-83 pending. |
+| 009 | Yes | 03,05,08,11 | Not Proven | Explicit removal and busy protection passed; check application binding after idle account removal too. |
+| 010 | Yes | 01,05,11 | Proven | 401 and history with opaque identity; unit rendering of guidance. |
+| 011 | Yes | 02–05,08,09d,11 | Proven | Synthetic canaries, data + API + recorded files, rejected folder share. |
+| 012 | Yes | 01,03,10c,k,10g2 | Not Proven | Direct setting/instruction and skill proof for Claude/Codex. Grok keeps HOME, real 2.x received skill + agent instruction; 1.x pending. |
+| 013 | Yes | 01,04r | Proven | STATE_ONLY drives old row, no Add. No new upstream relay mechanism. |
+| 014 | Yes | 01,03,05,10c,k,11 | Not Proven | First-write stand-ins read back after removal and Codex process proof. Need Claude and agy full follow-through, not only file reads. |
+| 015 | Yes | 01–03,08,11 | Not Proven | Re-sign all four synthetic added accounts. Complete never-signed-in matrix after SR-013. |
+| 016 | Yes | 01–03,08,11,12 | Proven | Reattach and input, exit, close, timeout and Linux process group. |
+| 001,004,005,012 agy model path | Yes | 10a | Accepted Unverified Risk (DEC-004) | No local model route; signed-in instruction/tool/reply remains ASM-001. |
+| 001,003–005,009,012,014,015 real sign-ins and persistence | Yes | 03,10 | Only The User Can Check | DEC-009, ASM-001/002 **open** until founder ready after automation. Loopback and stand-ins cannot establish vendor authorization or OpenAI acceptance; DEC-010 cannot show xAI permits two accounts or that 2.x uses the selected login for a turn. ASM-003 Linux agy keyring open; PTY proof not keyring evidence. |
+
+## Validation confidence scorecard
+
+Post-repository column evaluates repository-only proof (including the failing application check); final adds realistic surfaces. Standalone browser and CLI probing began while repository validation was ongoing; this is a retrospective split, not an earlier gate decision.
+
+| Category | Repository | Final | Support | Uncertainty / how to improve |
+|---|---:|---:|---|---|
+| Requirements and AC | 50% | 50% | 01–05a | AC-005 fails; rerun app plus stores. |
+| Changed-boundary directness | 90% | 96% | 02–05a,08–12 | Strong direct failure and process proof; add Grok 1. |
+| Integration realism | 75% | 90% | 04,05a,08,10 | Real application and agents, simulated vendors. Add fenced 1.x. |
+| Environment, identity and fixtures | 85% | 91% | 03,07,08,10,12 | Real processes on disposable homes, two OSes, missing second Grok line. |
+| Failure, lifecycle and recovery | 50% | 50% | 05a,09d,11,12 | Binding lost despite successful acceptance; recheck stream for every input, remove and switch back. |
+| User surface | 78% | 90% | 01,08,09d | Two real windows and two languages; production phone not rerun. |
+| Durable regressions | 83% | 87% | 02–05,08,09d,11 | Test the real application binding lifecycle durably; current unit stub did not catch failure. |
+
+Simple mean: **73.0% → 79.1%**. Critical proof incomplete; three final categories below 90%; gate 95% not met.
+
+## Broader validation decision
+Required: browser (Settings, interrupted login, history, failure cards), real CLI with loopback model, Linux PTY lifecycle, application worker and packaged Electron spawn. The browser disproved suspected list overflow; application probe exposed lost lifecycle events not caught by the run-service stub. No interaction with the user's desktop session. Native shell launch not claimed; UI uses existing browser surfaces. Next round targets the failed lifecycle first.
+
+## Persisted data and compatibility
+Directly Usable — No Migration: no accounts file → existing Default, new isolated home and linked history, retained first write after deletion, cold restart and pending cleanup (03,08,11); pre-identity history proof via IMP-18 and conversation-order only where exercised. No migration needed or observed. No legacy auth mode, dual write, request-time upgrade, old labels or compatibility-only cases retained. No compatibility referral. Open AC-014 proof above.
+
+## Durable coverage changed
+Yes. Relative to autobyteus-server-ts/tests:
+- Updated e2e/helpers/agent-runtimes-e2e-harness.ts, fixtures/agent-runtimes-fake-cli.mjs and e2e/runtime/runtime-management/{agent-runtimes-graphql,agent-runtimes-sign-in-before-check,available-agent-runtimes-graphql}.e2e.test.ts (02–04,11).
+- Added during this ticket and redesigned: e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts (03,05,11). Updated e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts (04b).
+- autobyteus-web/tests/e2e/runtime-management/: updated agent-runtimes-settings-probe.mjs and added account-failure-cases.mjs (08,09d).
+- Redesign test delta 77da47bb13..1347c40743. No removals by this role in redesign; no test review requested on failure.
+
+## Dependencies and cleanup
+Vendor identity/update programs and responses scripted, no external account or secret access; CLI exceptions described by case. NAT fixture adapted from native-application-tool-search, real commands/worker and SDK subscription, scripted Codex process. All test-owned servers, PTYs, headless browsers, Linux test execution, clone, generated temporary suites and homes stopped/removed. Kept evidence excerpts and rerun scripts; no deletion of shared builds or other roles' files.
+
+## Preliminary classification and latest authoritative result
+**Fail — API-05a, UC-004 / AC-005. Preliminary Design Impact, Solution Designer if confirmed.** Source review CR-012 established use of the new method, not subscription continuity. Design-spec lines 603–605 explicitly move application runs inside input readiness using manager quiescent termination. While the first post-Switch input is accepted and reaches the right process, the application receives BINDING_ENDED instead of that turn's events. Unlike an application-requested model switch, the application did not request shutdown, and reopening later cannot deliver the missing live stream. Inspect standalone-agent-run-lifecycle-service.ts:116–139, application-run-observer-service.ts:305–328 and application-agent-target-authorization-service.ts:203–206. Confirm whether design or local implementation owns the termination notification. No product edits. Focused failure-origin review by Code Reviewer; not a pass or delivery request. No open decision request: DEC-004, DEC-009 and DEC-010 govern outstanding checks above.
