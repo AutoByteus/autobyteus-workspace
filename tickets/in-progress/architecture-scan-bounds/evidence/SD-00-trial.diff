@@ -1,0 +1,363 @@
+diff --git a/autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts b/autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts
+index 2de32c917d..8b40018110 100644
+--- a/autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/agent-provider-composition-boundaries.test.ts
+@@ -3,10 +3,7 @@ import { dirname, join, relative, resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import ts from "typescript";
+ import { describe, expect, it } from "vitest";
+-
+-// These read and scan every server source file synchronously (about 2 s alone); the full suite's parallel workers
+-// slow that past vitest's default 5 s, so the bound is the work's, not a timing assertion.
+-const WHOLE_SOURCE_SCAN_TIMEOUT_MS = 30_000;
++import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+ 
+ const THIS_FILE = fileURLToPath(import.meta.url);
+ const ROOT = resolve(dirname(THIS_FILE), "../../../..");
+@@ -490,7 +487,7 @@ describe("agent provider composition boundaries", () => {
+         /new (?:AutoByteusAgentRunBackendFactory|CodexAgentRunBackendFactory|ClaudeAgentRunBackendFactory|CodexThreadBootstrapper|ClaudeSessionManager|ClaudeSessionBootstrapper)|get(?:Codex|Claude).*Factory/,
+       );
+     }
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("keeps activation provider-local and deactivation at the AgentRun resource owner", () => {
+     const nonOwningLocalFiles = [
+@@ -515,7 +512,7 @@ describe("agent provider composition boundaries", () => {
+     expect(scope).toContain("private readonly access: ApplicationRunAccess");
+     expect(scope).toContain("runAccess.attachApplicationProfile(profile)");
+     expect(scope).not.toMatch(/BuiltKernel|buildScope|sessionManager!|bind[A-Z]/);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("keeps configured Agent and flat-Team construction inside their owned factories", () => {
+     expect(typescriptFiles(SRC)
+@@ -528,7 +525,7 @@ describe("agent provider composition boundaries", () => {
+       .map(relativeRoot)).toEqual([
+       "autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-factory.ts",
+     ]);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+   it("keeps AgentTeamRunManager creation explicit and process access lookup-only", () => {
+     const production = typescriptFiles(SRC)
+       .filter((path) => !path.endsWith("agent-team-run-manager.ts"))
+@@ -547,7 +544,7 @@ describe("agent provider composition boundaries", () => {
+     const managerSource = read(join(SRC, "agent-team-execution/services/agent-team-run-manager.ts"));
+     expect(managerSource).toContain("static getInstance(): AgentTeamRunManager");
+     expect(managerSource).not.toMatch(/instance \?\?= new AgentTeamRunManager|getFlatTeamRunBackendFactory/);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+   it("binds exactly one production flat-Team factory, in the one process run root (autobyteus-80)", () => {
+     const expectedRoots = [
+       "autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts",
+@@ -565,7 +562,7 @@ describe("agent provider composition boundaries", () => {
+     }
+     const factory = read(join(SRC, "agent-team-execution/local/flat-team-execution-factory.ts"));
+     expect(factory).not.toMatch(/RootTeamRun|AgentOrgRun|ExecutionTreeStore|HistoryIndexStore|registerRoot/);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+   it("closes complete Agent manager and AgentRun construction to production roots", () => {
+     const productionManagerRoots = typescriptFiles(SRC)
+       .filter((path) => governedConstructorOccurrences(path).some((occurrence) => occurrence.symbol === "AgentRunManager"))
+@@ -580,7 +577,7 @@ describe("agent provider composition boundaries", () => {
+       .map(relativeRoot)).toEqual([
+       "autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts",
+     ]);
+-  }, WHOLE_SOURCE_SCAN_TIMEOUT_MS);
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+   it("selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)", () => {
+     const hosts = [
+       "autobyteus-server-ts/src/compositions/build-studio-server.ts",
+@@ -630,7 +627,7 @@ describe("agent provider composition boundaries", () => {
+     ]) {
+       expect(read(join(ROOT, relativePath)), relativePath).not.toContain("getModelCatalogService");
+     }
+-  }, WHOLE_SOURCE_SCAN_TIMEOUT_MS);
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("keeps context translation provider-neutral and all path authority explicit", () => {
+     const forbiddenProviderOwners = [
+@@ -675,7 +672,7 @@ describe("agent provider composition boundaries", () => {
+     expect(localResolverRoots).toEqual([
+       "autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts",
+     ].sort());
+-  }, WHOLE_SOURCE_SCAN_TIMEOUT_MS);
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("creates one frozen context path value per host and gives it to the one run root (autobyteus-80)", () => {
+     const hostPaths = [
+@@ -700,7 +697,7 @@ describe("agent provider composition boundaries", () => {
+     }
+     expect(supervisorInput).toContain("contextFilePathEnvironment: ContextFilePathEnvironment");
+     expect(supervisor).toContain("input.contextFilePathEnvironment");
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("rejects retired root-bound execution construction symbols", () => {
+     const retired = ["MixedAgentMemberHandle", "FlatTeamRunBackendFactory", "MemberTaskRootResolver"];
+@@ -708,5 +705,5 @@ describe("agent provider composition boundaries", () => {
+       const source = read(path);
+       for (const symbol of retired) expect(source, `${relativeRoot(path)}:${symbol}`).not.toContain(symbol);
+     }
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ });
+diff --git a/autobyteus-server-ts/tests/architecture/others/app-data-migration-boundaries.test.ts b/autobyteus-server-ts/tests/architecture/others/app-data-migration-boundaries.test.ts
+index ac4fc241a4..593713ef3a 100644
+--- a/autobyteus-server-ts/tests/architecture/others/app-data-migration-boundaries.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/app-data-migration-boundaries.test.ts
+@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import ts from "typescript";
+ import { afterEach, describe, expect, it } from "vitest";
++import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+ 
+ /**
+  * The sealed app-data migration area (autobyteus-280, REQ-003..005, DS-004).
+@@ -116,11 +117,11 @@ describe("sealed app-data migration area", () => {
+ 
+   it("allows no import between production code and migration code, nor between migration folders", () => {
+     expect(asKeys(checkAppDataMigrationBoundaries(SRC).violations)).toEqual([]);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("reaches every frozen file from a migration folder", () => {
+     expect(checkAppDataMigrationBoundaries(SRC).unusedFrozenFiles).toEqual([]);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("fails on each kind of crossing and reports an unused frozen file", () => {
+     const root = mkdtempSync(join(tmpdir(), "app-data-migration-boundaries-"));
+diff --git a/autobyteus-server-ts/tests/architecture/others/application-computers-dependency-rules.test.ts b/autobyteus-server-ts/tests/architecture/others/application-computers-dependency-rules.test.ts
+index 14345a50f6..2b8ab70bc6 100644
+--- a/autobyteus-server-ts/tests/architecture/others/application-computers-dependency-rules.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/application-computers-dependency-rules.test.ts
+@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import ts from "typescript";
+ import { describe, expect, it } from "vitest";
++import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+ 
+ /**
+  * The forbidden edges of autobyteus-752's planned dependency graph (design spec "Dependency Rules", SR-006). Imports
+@@ -47,18 +48,18 @@ describe("autobyteus-752 dependency rules (SR-006)", () => {
+       (key) => key.startsWith("application-orchestration/"),
+       (target) => target.startsWith("application-computers/"),
+     )).toEqual([]);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("the computer manager's module imports no application module and no agent execution", () => {
+     expect(violations(
+       (key) => key.startsWith("computers/"),
+       (target) => /^application-[^/]+\//.test(target) || target.startsWith("agent-execution/"),
+     )).toEqual([]);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("the page computer routes reach computers only through ApplicationComputerService", () => {
+     const pageRoutes = new Set(["api/rest/application-page-computers.ts", "api/websocket/application-page-computer-desktop.ts"]);
+     expect([...pageRoutes].every((key) => existsSync(join(SRC, key)))).toBe(true);
+     expect(violations((key) => pageRoutes.has(key), (target) => target.startsWith("computers/"))).toEqual([]);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ });
+diff --git a/autobyteus-server-ts/tests/architecture/others/application-database-opens.test.ts b/autobyteus-server-ts/tests/architecture/others/application-database-opens.test.ts
+index 17e9d8d3e2..43324fe0ad 100644
+--- a/autobyteus-server-ts/tests/architecture/others/application-database-opens.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/application-database-opens.test.ts
+@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
+ import { dirname, join, relative, resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { describe, expect, it } from "vitest";
++import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+ 
+ /**
+  * autobyteus-39 CR-006 (ARCH-REV-004 N-B4): application storage opens its SQLite files only through
+@@ -54,5 +55,5 @@ describe("application database opens", () => {
+   it("every other bare open in the server is an explicitly excluded one", () => {
+     const elsewhere = bareOpensUnder(SRC).filter((path) => path !== OWNER);
+     expect(elsewhere).toEqual(Object.keys(EXCLUDED_BARE_OPENS).sort());
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ });
+diff --git a/autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts b/autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts
+index fc11a2a7ec..6651626cb1 100644
+--- a/autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts
+@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
+ import { parse as parseVueSfc } from "@vue/compiler-sfc";
+ import ts from "typescript";
+ import { afterEach, describe, expect, it } from "vitest";
++import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+ 
+ type AfbPolicyId = "AFB-001" | "AFB-002" | "AFB-003" | "AFB-004" | "AFB-005";
+ 
+@@ -1730,7 +1731,7 @@ describe("application framework architecture boundaries", () => {
+     // autobyteus-80: the application platform constructs none of the run machinery.
+     expect([...result.constructionCounts.entries()]).toEqual([]);
+     checker.assertNamedAssemblySelections();
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   // Scans the whole source tree: well under a second alone, but slower under full-suite load (baseline timing fix).
+   it("keeps required tool registration behind the single lifecycle readiness owner", () => {
+@@ -1855,7 +1856,7 @@ describe("application framework architecture boundaries", () => {
+     expect(identifierLocations.filter(({ filePath, name }) =>
+       forbiddenCoreOwnerFiles.includes(filePath) && name === "registerTools",
+     )).toEqual([]);
+-  }, 30_000);
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("extracts every governed import form without reading comments or arbitrary strings", () => {
+     const root = createFixtureRepository();
+@@ -2757,7 +2758,7 @@ describe("application framework architecture boundaries", () => {
+       // The node's default follow sources (autobyteus-688 F-API-3): a member's published AgentRun by its run ID, composed only by createAgentStreamHandler beside the stream handler's default run service.
+       "autobyteus-server-ts/src/services/agent-streaming/agent-run-follower.ts:getAgentRunService",
+     ].sort());
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("guards SR-003 completion-only correlation and the two lifecycle control callsites", () => {
+     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+@@ -2813,7 +2814,7 @@ describe("application framework architecture boundaries", () => {
+     );
+     expect(normalStop).not.toContain("hostBridgeClient.close(");
+     expect(normalStop.indexOf("runtime.stop()")).toBeLessThan(normalStop.indexOf("respondSuccess"));
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("guards the revised root-neutral Agent and flat-Team execution boundary", () => {
+     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+@@ -2849,7 +2850,7 @@ describe("application framework architecture boundaries", () => {
+     const teamRunConfig = readFileSync(join(serverSourceRoot, "agent-team-execution/domain/team-run-config.ts"), "utf8");
+     expect(teamRunConfig).toContain("children: readonly TeamRunAgentNode[];");
+     expect(factory).not.toMatch(/RootTeamRun|AgentOrgRun|ExecutionTreeStore|RunManager\.getInstance|registerRoot/);
+-  }, 15_000);
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("autobyteus-80: only application-platform/execution and the Model Router call the owner's Stop; the run services route every other Stop", () => {
+     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+@@ -2873,7 +2874,7 @@ describe("application framework architecture boundaries", () => {
+     for (const owner of owners) {
+       expect(readFileSync(join(REPOSITORY_ROOT, owner), "utf8"), owner).toMatch(/return this\.terminate(?:AgentRun|TeamRun)AsOwner\(/);
+     }
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments", () => {
+     const root = mkdtempSync(join(tmpdir(), "afb-module-imports-"));
+diff --git a/autobyteus-server-ts/tests/architecture/others/node-access-boundaries.test.ts b/autobyteus-server-ts/tests/architecture/others/node-access-boundaries.test.ts
+index 648ce38e27..005b1bb828 100644
+--- a/autobyteus-server-ts/tests/architecture/others/node-access-boundaries.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/node-access-boundaries.test.ts
+@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { describe, expect, it } from "vitest";
+ import { PHONE_WEBSOCKET_ROUTES, routeAccessFor } from "../../../src/api/security/node-route-permissions.js";
++import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+ 
+ /**
+  * The node access gate is the only place that authorizes (node access model §2, design M-3/M-4):
+@@ -85,7 +86,7 @@ describe("node access boundaries", () => {
+       if (/from\s*"[^"]*\/node-route-permissions\.js"/.test(text)) offenders.push(`${name} imports the route permissions`);
+     }
+     expect(offenders).toEqual([]);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("names every scenario of the contract's table (NAS-01…) in at least one test", () => {
+     const rowIds = [...read(CONTRACT).matchAll(/^\| (NAS-\d{2}) \|/gm)].map((match) => match[1]!);
+@@ -114,5 +115,5 @@ describe("node access boundaries", () => {
+     }
+     const unnamed = contractIds.filter((id) => !testNames.some((name) => new RegExp(`\\b${id}\\b`).test(name)));
+     expect(unnamed).toEqual([]);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ });
+diff --git a/autobyteus-server-ts/tests/architecture/others/person-profile-boundaries.test.ts b/autobyteus-server-ts/tests/architecture/others/person-profile-boundaries.test.ts
+index 4dc285cf38..6aaacd41f8 100644
+--- a/autobyteus-server-ts/tests/architecture/others/person-profile-boundaries.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/person-profile-boundaries.test.ts
+@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
+ import { dirname, join, relative, resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { describe, expect, it } from "vitest";
++import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+ 
+ const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../../../src");
+ 
+@@ -24,7 +25,7 @@ const importersOfPersonProfile = (): string[] => listFiles(SRC)
+ describe("person profile boundaries", () => {
+   it("is imported only by its GraphQL resolver", () => {
+     expect(importersOfPersonProfile()).toEqual(["api/graphql/types/person-profile.ts"]);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("imports nothing of agent execution, memory, journals, transcripts or run history", () => {
+     const imports = listFiles(join(SRC, "person-profile")).filter((path) => path.endsWith(".ts"))
+diff --git a/autobyteus-server-ts/tests/architecture/others/runtime-labels-source-check.test.ts b/autobyteus-server-ts/tests/architecture/others/runtime-labels-source-check.test.ts
+index 51e4e74fa9..9ae477d0d7 100644
+--- a/autobyteus-server-ts/tests/architecture/others/runtime-labels-source-check.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/runtime-labels-source-check.test.ts
+@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
+ import { dirname, join, relative, resolve, sep } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { describe, expect, it } from "vitest";
++import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+ 
+ /**
+  * autobyteus-343, REQ-005 / AC-005: the agent runtime is stored as the `RuntimeKind` value. The older short labels
+@@ -29,5 +30,5 @@ describe("old runtime labels", () => {
+         .map((text, index) => ({ file: relative(resolve(HERE, "../../../.."), file), line: index + 1, text }))
+         .filter(({ text }) => OLD_LABEL.test(text)));
+     expect(hits).toEqual([]);
+-  });
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ });
+diff --git a/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts b/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+index 2213dbe32f..ec0623484d 100644
+--- a/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
++++ b/autobyteus-server-ts/tests/architecture/others/tracked-imports.test.ts
+@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
+ import { dirname, join, resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { afterEach, describe, expect, it } from "vitest";
++import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
+ 
+ /**
+  * Tracked code imports only tracked files (autobyteus-282, REQ-003). An ignore rule can hide a source file from
+@@ -15,10 +16,6 @@ import { afterEach, describe, expect, it } from "vitest";
+ const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
+ const SCRIPT = join(REPOSITORY_ROOT, "scripts", "check_repository_artifact_hygiene.py");
+ const runCheck = (cwd: string) => spawnSync("python3", [SCRIPT, "--only", "tracked-imports"], { cwd, encoding: "utf8" });
+-// The repository case scans every tracked source file of the checkout synchronously (about 3–11 s alone, growing
+-// with the repository and the machine's load), past vitest's default 5 s; the bound is the work's, not a timing
+-// assertion.
+-const REPOSITORY_SCAN_TIMEOUT_MS = 60_000;
+ 
+ describe("tracked imports", () => {
+   const roots: string[] = [];
+@@ -30,7 +27,7 @@ describe("tracked imports", () => {
+     const result = runCheck(REPOSITORY_ROOT);
+     expect(result.stdout + result.stderr).toContain("Tracked-import check passed.");
+     expect(result.status).toBe(0);
+-  }, REPOSITORY_SCAN_TIMEOUT_MS);
++  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+ 
+   it("fails on tracked code importing an untracked or ignored file, and passes once it is tracked", () => {
+     const root = mkdtempSync(join(tmpdir(), "tracked-imports-"));
+diff --git a/autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts b/autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts
+new file mode 100644
+index 0000000000..0052d6f354
+--- /dev/null
++++ b/autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts
+@@ -0,0 +1,8 @@
++/**
++ * The per-case bound of an architecture test that reads a whole source tree synchronously (a package's `src` or `tests`,
++ * the web app, the repository): its work grows with the repository and slows with the machine's load, past vitest's
++ * default 5 s. The bound is the work's, not a timing assertion. Measured 2026-12-21 (autobyteus-144): the slowest such
++ * case 4.3 s alone and 4.8 s in the full unit run; a loaded round has run one about 10 times slower (autobyteus-142:
++ * 1.7 s alone, 18 s in the round).
++ */
++export const WHOLE_TREE_SCAN_TIMEOUT_MS = 60_000;
