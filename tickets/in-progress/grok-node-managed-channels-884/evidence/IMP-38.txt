@@ -1,0 +1,102 @@
+IMP-38 Mon Dec 21 05:57:24 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 6614eb7324
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-38
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts (7 tests | 1 failed) 6729ms
+     × uses the image immediately if the active folder lacks its program and prunes that folder at start 543ms
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (31 tests | 21 failed) 22715ms
+     × records the image copies with their versions on the first start, and writes the exact state shape 506ms
+     × keeps a newer store copy over an older image copy 995ms
+     × switches to a newer image copy and re-checks the row (DS-008) 861ms
+     × keeps running the store copy when the image copy vanishes 664ms
+     × falls back to the image when the active store folder is missing, and prunes leftovers 715ms
+     × forgets a released state's previous copy and wentBack skip so the update is available again 245ms
+     × keeps the active image reference and launcher when its version is temporarily unreadable 288ms
+     × adopts a newer working image even if a download of the same version failed its check 1007ms
+     × reads an unreadable state file as empty state and rebuilds it from the image 379ms
+     × installs beside the image copy with the private Node and switches the shim 742ms
+     × spares the replaced folder until the next update or server start 1514ms
+     × a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check) 468ms
+     × a version that does not run through the shim is switched back, removed and skipped (post-switch check) 660ms
+     × a failed download sets no skip, so the version is tried again 233ms
+     × never installs a skipped version; a newer version than the skipped one installs and ends the skip 925ms
+     × an update without the private Node fails with the reason and installs nothing 249ms
+     × an install that throws leaves no staging folder behind and skips nothing 278ms
+     × agy installs with its vendor script, without a Node, into the version folder it reports 935ms
+     × retires dsh and its private Node one start after image adoption 1208ms
+     × retires codex and its private Node one start after image adoption 1217ms
+     × lets Codex move to a new pin without removing the Node of a replaced dsh 1784ms
+ ❯ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts (13 tests | 1 failed) 731ms
+     × writes exactly { runtimes: { <command>: { active?, skipped? } } } 28ms
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > records the image copies with their versions on the first start, and writes the exact state shape
+AssertionError: expected { Object (runtimes) } to deeply equal { Object (runtimes) }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:78:21
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > keeps a newer store copy over an older image copy
+AssertionError: expected { claude: { active: { …(2) }, …(2) } } to deeply equal { claude: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:98:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > switches to a newer image copy and re-checks the row (DS-008)
+AssertionError: expected { codex: { active: { …(2) }, …(2) } } to deeply equal { codex: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:114:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > keeps running the store copy when the image copy vanishes
+AssertionError: expected { claude: { active: { …(2) }, …(1) } } to deeply equal { claude: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:129:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the image when the active store folder is missing, and prunes leftovers
+AssertionError: expected { claude: { active: { …(2) }, …(1) } } to deeply equal { claude: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:142:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > forgets a released state's previous copy and wentBack skip so the update is available again
+AssertionError: expected { claude: { active: { …(2) }, …(2) } } to deeply equal { claude: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:155:37
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > keeps the active image reference and launcher when its version is temporarily unreadable
+AssertionError: expected {} to deeply equal { claude: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:168:37
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > adopts a newer working image even if a download of the same version failed its check
+TypeError: next.skippedVersionOf is not a function
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:181:17
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > reads an unreadable state file as empty state and rebuilds it from the image
+AssertionError: expected { runtimes: { grok: { …(2) } } } to deeply equal { runtimes: { grok: { …(1) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:194:21
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > installs beside the image copy with the private Node and switches the shim
+AssertionError: expected { codex: { active: { …(2) }, …(2) } } to deeply equal { codex: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:212:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > spares the replaced folder until the next update or server start
+AssertionError: expected { dsh: { active: { …(2) }, …(2) } } to deeply equal { dsh: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:227:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check)
+AssertionError: expected { claude: { active: { …(2) }, …(2) } } to deeply equal { claude: { active: { …(2) }, …(1) } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:242:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not run through the shim is switched back, removed and skipped (post-switch check)
+AssertionError: expected { grok: { active: { …(2) }, …(2) } } to deeply equal { grok: { active: { …(2) }, …(1) } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:258:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a failed download sets no skip, so the version is tried again
+AssertionError: expected { claude: { active: { …(2) }, …(1) } } to deeply equal { claude: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:272:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > never installs a skipped version; a newer version than the skipped one installs and ends the skip
+AssertionError: expected { claude: { active: { …(2) }, …(2) } } to deeply equal { claude: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:285:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an update without the private Node fails with the reason and installs nothing
+AssertionError: expected { codex: { active: { …(2) }, …(1) } } to deeply equal { codex: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:296:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an install that throws leaves no staging folder behind and skips nothing
+AssertionError: expected { codex: { active: { …(2) }, …(1) } } to deeply equal { codex: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:332:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > agy installs with its vendor script, without a Node, into the version folder it reports
+AssertionError: expected { agy: { active: { …(2) }, …(2) } } to deeply equal { agy: { active: { …(2) } } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:354:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > retires dsh and its private Node one start after image adoption
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > retires codex and its private Node one start after image adoption
+AssertionError: expected [ '1.0.1' ] to deeply equal []
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:399:49
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > lets Codex move to a new pin without removing the Node of a replaced dsh
+AssertionError: expected [ '24.24.0' ] to deeply equal [ '24.22.3', '24.24.0' ]
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:414:47
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts > Grok node copies and channels > uses the image immediately if the active folder lacks its program and prunes that folder at start
+AssertionError: expected { …(2) } to deeply equal { active: { source: 'image', …(1) } }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts:75:21
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > state.json (C-2) > writes exactly { runtimes: { <command>: { active?, skipped? } } }
+AssertionError: expected { version: '0.3.0-rc.1' } to deeply equal { version: '0.3.0-rc.1', …(1) }
+ ❯ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts:35:42
+ Test Files  3 failed (3)
+      Tests  23 failed | 28 passed (51)
+   Duration  31.69s (transform 311ms, setup 268ms, import 308ms, tests 30.17s, environment 0ms)
+exit=1

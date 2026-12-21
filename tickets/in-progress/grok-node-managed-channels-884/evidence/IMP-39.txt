@@ -1,0 +1,22 @@
+IMP-39 Mon Dec 21 05:59:53 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 03442bd20e
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtime-installs/ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts tests/unit/runtime-management/agent-runtimes/user-installs.test.ts tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts tests/unit/update-notifications/update-pass.test.ts tests/unit/compositions/update-notifications-composition.test.ts
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-39
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (31 tests) 23173ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts (7 tests) 6154ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts (13 tests) 594ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (10 tests) 23ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/home-script-install.test.ts (7 tests) 1140ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts (13 tests) 103ms
+ ✓ tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts (1 test) 116ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (32 tests) 77ms
+ ✓ tests/unit/compositions/update-notifications-composition.test.ts (4 tests) 63ms
+ ✓ tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts (6 tests) 14ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (13 tests) 30ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts (15 tests) 10ms
+ ✓ tests/unit/runtime-management/agent-runtimes/user-installs.test.ts (4 tests) 5ms
+ Test Files  13 passed (13)
+      Tests  156 passed (156)
+   Duration  42.86s (transform 3.98s, setup 612ms, import 8.80s, tests 31.50s, environment 1ms)
+exit=0

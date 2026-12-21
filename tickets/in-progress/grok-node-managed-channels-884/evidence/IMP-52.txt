@@ -1,0 +1,10 @@
+IMP-52 Mon Dec 21 06:04:54 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4a30371c3e
+python3 scripts/check_repository_artifact_hygiene.py
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-52
+
+Repository artifact hygiene check passed.
+Tracked files scanned: 127198
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
