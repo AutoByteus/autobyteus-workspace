@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-008`
+- Current solution revision ID: `SR-009`
 - Package identifier: `grok-node-managed-channels-884`
 - Request / ticket: autobyteus-884 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -155,6 +155,7 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 | DEC-012 | Does the code keep Grok copies usable that an older AutoByteus installed from npm? | No. The user: "the source code just doesn't try to be compatible with how the incorrect grug were installed in the Docker", and "it's their responsibility to update the docker image". The old program is dropped at the first start of the new image; going back to it is not possible. Sign-in and conversations stay. Grok 1.x support and the shared Switch rule on nodes are not removed: "It's not about removing the 1.x support from Docker nodes" | User | Decided |
 | DEC-013 | Keep "Use previous version"? | No, remove it completely, for every agent runtime. The user: "Why would I go back to the previous version?", "Remove this functionality completely in this ticket as well", "It's completely redundant". It replaces REQ-006 of autobyteus-344. Consequence: if a new version starts but works badly, the user waits for the next version. The automatic protection stays: a version that does not start is never used | User | Decided |
 | DEC-014 | When is the old copy deleted? | At the next start or at the next update of that runtime, not at once. An agent can have started from it while the update was downloading. Until then it is only a folder on the disk; nothing offers it | Solution Designer | Decided |
+| DEC-015 | Is there still a hold on releases from `personal`, must autobyteus-888 land first, and may the beta's checks use the user's signed-in CLIs? | No hold applies: the one for #882 ended with v1.5.20-beta.4 on 2026-12-20. autobyteus-888 is not a condition: no decision names it, and its fault is already in the published v1.5.20-beta.5. The beta includes the routine checks of RELEASE.md with the signed-in Claude, Codex and Grok (DESIGN.md rule 14; the user was told and did not exclude them): plan quota only, no change to his programs, settings or data. Tests that sign in, switch, install or update stay in throwaway homes | Solution Designer, applying DEC-010 and the release rules | Decided |
 
 ## Traceability
 

@@ -12,6 +12,7 @@
 | SR-006 | Mixed | The user, first through `/code_reviewer` | N/A | Approved, implemented (CRR-003 Pass) | Approved, design Ready | UC-003, UC-004, UC-009; REQ-006, REQ-011; AC-005, AC-006, AC-015; DEC-002, DEC-012 | Architecture review: Pass (ARCH-REV-004), then held for SR-007 |
 | SR-007 | Mixed | The user | AR-008 | Approved, SR-006 reviewed | Approved, design Ready | UC-003, UC-004, UC-009; REQ-003, REQ-006, REQ-012, REQ-013; AC-005, AC-012, AC-016; DEC-008, DEC-009, DEC-013, DEC-014 | Architecture review: Fail (ARCH-REV-005, AR-009) |
 | SR-008 | Design | ARCH-REV-005 | AR-009 | Approved, SR-007 reviewed | Approved, design Ready | UC-004; REQ-013; AC-016 | Architecture review: Pass (ARCH-REV-006) |
+| SR-009 | Evidence | `/delivery_engineer` before the merge | N/A | Approved, reviewed | Approved, unchanged | REQ-011; DEC-015 | Delivery continues |
 
 ## Revision Entries
 
@@ -105,3 +106,13 @@
 - Also done: the texts for the documentation and the release note are in the design's guidance, as the reviewer suggested. FU-004 records a related gap that existed before.
 - Approval, size and risk: unchanged.
 - Next action: architecture review of SR-008.
+
+### SR-009 — No release hold, and the signed-in checks belong to the beta
+
+- Phase and classification: evidence only. Requirements and design are unchanged.
+- Trigger: Delivery's question about a release hold, autobyteus-888 and the signed-in CLIs.
+- The hold: it was #882's, "until #882 is merged and confirmed". The Project Task Manager lifted it on 2026-12-20 after v1.5.20-beta.4 (its board: "882 DONE beta.4. RELEASE HOLD LIFTED"; also commit `69d6cfdad0`). v1.5.20-beta.5 followed. No later hold was found on the board, in its journal, in the Task or in the tickets on `personal`.
+- autobyteus-888: Codex conversations started on the sign-in do not resume after Codex is set to an API key. It came with autobyteus-779, which v1.5.20-beta.5 already contains (checked with `git merge-base --is-ancestor`). This beta does not add the fault or change it.
+- The signed-in checks: DESIGN.md rule 14 and RELEASE.md, "Release smoke check". The user asked for the beta (DEC-010).
+- Approval: DEC-015 by the Solution Designer; it applies the user's decision and the project's rules.
+- Next action: Delivery continues.
