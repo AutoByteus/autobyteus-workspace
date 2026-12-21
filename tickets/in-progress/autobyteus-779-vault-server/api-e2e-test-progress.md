@@ -131,3 +131,13 @@ See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md.
 | Mon Dec 21 01:04:59 CET 2026 | API-05 | Checkpoint | | 05j type / hygiene after 03f, synthetic diagnostic removed. |
 | Mon Dec 21 01:07:04 CET 2026 | API-05 | Completed | Pass | 05j 0 production, server 845 in 274 baseline; catalog and hygiene green. |
 | Mon Dec 21 01:07:44 CET 2026 | API-REV-003 | Completed | Fail | 77% repository, 86% final; API-F03 next MCP use. DEC-044 separate pending decision. Focused review required. |
+| Mon Dec 21 01:25:19 CET 2026 | API-REV-004 | Started | | CRR-008 SR-036 AC-019, current dist before first 03f rerun. No live gate. |
+| Mon Dec 21 01:25:50 CET 2026 | API-03 | Started | | Rebuilt dist including closeServerInstance; 03f-r4 unchanged regression first. |
+| Mon Dec 21 01:26:14 CET 2026 | API-03 | Checkpoint | Pass | 03f-r4 4/4. Unchanged red test uses new primary immediately and retains other field. |
+| Mon Dec 21 01:26:52 CET 2026 | API-03 | Checkpoint | | 03g-r4 / 03h single case -t AC-019, only test-owned servers. |
+| Mon Dec 21 01:28:34 CET 2026 | API-03 | Completed | Pass | 03g-r4 / 03h 1 selected, 3 filtered. Immediate through restart all new, sibling intact. Configure via connected client starts exactly one new STDIO server on next use. |
+| Mon Dec 21 01:28:34 CET 2026 | API-04 | Started | | 04s affected session cleanup, scripted linked_skills no model. |
+| Mon Dec 21 01:29:58 CET 2026 | API-04 | Completed | Pass | 04s 5/5, separate runs and gateway, delegated 60s idle teardown; fixture directory gone. |
+| Mon Dec 21 01:30:04 CET 2026 | API-05 | Started | | 05k server type gate, test catalog and artifact hygiene after 988b5fd221. |
+| Mon Dec 21 01:31:16 CET 2026 | API-05 | Completed | Pass | 05k production 0, test 845/274 at baseline; 3665 catalog and hygiene pass. |
+| Mon Dec 21 01:31:46 CET 2026 | API-REV-004 | Completed | Blocked | API-F03 resolved. 84% repository, 93% final. Await DEC-044 for 08i; no handoff. |

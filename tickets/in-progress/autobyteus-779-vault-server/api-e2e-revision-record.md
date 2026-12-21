@@ -5,6 +5,7 @@
 | API-REV-001 | code_reviewer, code-review-report.md round 2 | SR-029–031, ARCH-REV-003, IR-001/002, CRR-001/002 | N/A | Fail 55% |
 | API-REV-002 | code_reviewer CRR-004 after API-F01 | SR-032–035, ARCH-REV-004–007, IR-003/004, CRR-003/004 | API-REV-001 Fail 55% | Fail 76% |
 | API-REV-003 | code_reviewer CRR-006 after API-F02 | SR-035 ARCH-REV-007, IR-005, CRR-005/006 | API-REV-002 Fail 76% | Fail 86% |
+| API-REV-004 | code_reviewer CRR-008 after API-F03 | SR-036 ARCH-REV-008, IR-006, CRR-007/008 | API-REV-003 Fail 86% | Blocked 93%, awaiting DEC-044 |
 
 ### API-REV-001 — First Key Vault validation
 - First execution of part 2; no prior failure to resolve. API-01 reuses selected checks; API-02–04 add and adapt
@@ -44,3 +45,15 @@
   No passing-test review yet. Recheck 03f first. Post-repository confidence 77%, broader 86%.
 - Updated investigation, execution report, progress and case evidence in evidence/api-e2e. See
   API-03f.log, API-03g.log for failure and differential; API-07f.log is storage evidence only.
+
+### API-REV-004 — MCP save lifecycle
+- CRR-007 Design Impact → SR-036, ARCH-REV-008, IR-006 31c37f4ffa, CRR-008 17e68a5119.
+  Fresh dist; unchanged API-03f first, now 4/4. 03g-r4 all four samples return the replacement;
+  03h connected-client MCP configuration works on next use. API-F03 resolved, AC-019 Proven.
+  Reused IMP-35/36 for scoped close, failed save, interrupt and late connect. API-F01/F02 stay resolved.
+- 988b5fd221 test-only scope import; API-04s 5/5, API-05k server back to baseline, catalog and
+  hygiene pass. Evidence in evidence/api-e2e/API-{03f-build,03f-r4,03g-r4,04s,05k}.log. No live calls.
+- Repository 84%, final 93%. Blocked after independent work; DEC-044 already requested, no handoff.
+  08i Not Tested (429), AC-015 Antigravity and AC-016 Not Proven. Resume with approved real evidence
+  or documented acceptance, then rescore. No retry of DEC-043 or DEC-045. See execution report for
+  Cases, Acceptance-Criteria Proof, prior-round evidence and the full durable change manifest.

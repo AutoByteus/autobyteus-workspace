@@ -245,3 +245,25 @@ preflight and real server/core 05,08. No claim for a full server suite, all CLI 
 sign-ins. The new red AC-019 (03f,g) requires disposition before more MCP checks. Not a regression
 of the older E2Es, which never issued an Others update and immediately called a tool through a new
 gateway client. C12 explicitly left activation timing open. Keep the failing next-use oracle.
+
+## Round 4 — CRR-008, SR-036
+CRR-007 classified API-F03 as Design Impact (CR-007). SR-036 (73b7a9d293, d6089a39b2),
+ARCH-REV-008 with AR-015, IR-006 31c37f4ffa / 2fff2fe560, CRR-008 17e68a5119.
+Read changed C12 and DS-008 against AC-019, reviews, handoff and IMP-34..38. No change to
+approved ACs, release hold, DEC-043..045 or test policy. No live calls.
+- Still Valid: API-03f unchanged, first executable recheck after fresh dist. Same gateway client
+  steps, REST update and post-restart scan, same command. Compare 03g separate clients and timings.
+- Needs Update: IMP-37 +1. git grep of gateway scope in E2E: only mcp-run-session-cleanup:30
+  imports from tool executor, though scope now belongs to mcp-gateway-scope.ts. Keep cleanup
+  and all assertions including two runs plus gateway, scripted CLI only. No compatibility export.
+- API-04s: run this affected E2E, including cold wake and idle teardown. Reuse 31c37f4ffa IMP-35
+  and IMP-36 for the two save paths, failed save and interrupt, active native versus later scope,
+  and close racing first connection; IMP-37 web and IMP-38 gates. API-05k: recheck server gate.
+- No change outside MCP save lifecycle. Prior results stand for unaffected paths; the stored
+  values and UI in 07f were not the point of failure. No unrelated paid or UI reruns planned.
+API-03g-r4 / 03h: extend the earlier temporary differential after its samples with stronger
+assertions. Check immediately, delayed, rediscovery, restart. Then exercise the MCP page's
+configureMcpServer mutation on the same pair while a gateway client stays connected. Check
+the reply for markers, next call with a retained sibling, and that only one process starts for
+the next pair. The real in-process interrupt and startup race already have direct evidence;
+no timing guess in the gateway probe. No changes to the durable API-03f file.

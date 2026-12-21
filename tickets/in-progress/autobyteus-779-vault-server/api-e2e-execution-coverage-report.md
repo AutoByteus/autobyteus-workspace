@@ -1,6 +1,7 @@
 # API/E2E Execution Coverage Report — autobyteus-779 part 2
 ## Round
-**Round 3 Fail — API-F03, AC-019. 86% (API-REV-003, CRR-006).** Prior API-REV-002 Fail, 76%, API-F02 (Grok launch). CRR-004; task_size=Large, architectural_risk=High.
+**Round 4 Blocked — 93% (API-REV-004, CRR-008).** API-F03 resolved. Waiting on DEC-044 for
+AC-015 Antigravity and AC-016. Prior API-REV-003 Fail 86% (CRR-006). task_size=Large, architectural_risk=High.
 First validation CRR-002/API-REV-001 failed at API-F01, now resolved. Base merged in IR-005. See api-e2e-coverage-investigation.md,
 api-e2e-test-progress.md and api-e2e-revision-record.md. Commands in the first line of each evidence/api-e2e/API-*.log;
 reused IMP evidence is one directory up. A pass of a targeted subset never counts a gated skip.
@@ -39,7 +40,7 @@ reused IMP evidence is one directory up. A pass of a targeted subset never count
 | API-02d | API-02d.log | Pass | Four Linux processes, two containers. UNENCRYPTED zero bytes, WRONG_NODE at same address. Follower Three, pin Two. TLS wire 16611/24270 bytes, no synthetic markers. |
 | API-02e | API-02e.log | Pass | C8 cold test client: sharing off, revoked, stopped; each names host and reason. Built test instance reports address and NOT_REACHABLE. |
 | API-03e | API-03e.log | Pass | 17 released-format rows. Failed write, recovery, label Default, restart, original values and facts. |
-| API-03f,g | API-03f.log, API-03g.log | **Fail – API-F03** | 3 old cases pass. New next-use test fails. Diagnostic distinguishes saved config from active MCP process. |
+| API-03f,g | API-03f.log, API-03g.log | Fail round 3, resolved by 03f-r4 | 3 old cases pass. New next-use test fails. Diagnostic distinguishes saved config from active MCP process. |
 | API-04p | API-04p.log | Pass (simulation) | Real C1 Antigravity route, host and paired loopback relay. No upstream on 403 RELAY_KEY_NOT_SET then key at fake provider only from relay. No AGY CLI turn. |
 | API-04q | API-04q.log | Pass 7 selected, 63 filtered | Two built nodes, scripted CLI. RC-01..07 canary setup, refusal, pairing, standalone, Team, Org. Not RC-20 full unrelated traffic. |
 | API-04r | API-04r.log | Pass | SR-034 diagnostic on same run is the key problem until a good lookup. Another run unaffected. |
@@ -54,6 +55,11 @@ reused IMP evidence is one directory up. A pass of a targeted subset never count
 | API-05 broad suite | TESTING.md:208 and investigation addendum | Not run, bounded | No full unrelated E2E or unselected remote audit claimed. No all-client bootstrap replacement. |
 | API-08 dependent gates | Live-only CLI, computer, mobile, delegated and private-repository tests | Not Tested | No additional Claude/GitHub/AGY, personal sign-ins or private repo. 08i DEC-044 waiting. |
 | API-08 other providers | DEC-042 missing keys | Not Tested | No live Mistral, Qwen, MiniMax, LM Studio, Serper or Vertex Search; no implicit substitutions. |
+| API-03f-r4 | API-03f-build.log, API-03f-r4.log | Pass | First rerun, unchanged test blob. Fresh dist, 4/4. The next gateway use sees the new primary and unchanged sibling before restart. |
+| API-03g-r4 / 03h | API-03g-r4.log | Pass | One selected diagnostic, three filtered. New value in all four samples. MCP configure on connected client: no markers in response, one new process on next use. |
+| API-04s | API-04s.log | Pass | 5/5 session cleanup incl. gateway and delegated idle, scripted CLI. Not an 08i substitute. |
+| API-05k | API-05k.log | Pass | Server 0 production; test counts back at baseline. Catalog and artifact checks pass. |
+| IR-006 reuse | ../IMP-35-mcp-ts.log, ../IMP-36-mcp-server.log | Pass, bounded | Late connect, scopes, failed save and in-flight call. Four gated integrations skipped. |
 
 ## Routing Classification / Tested Builds And Environments
 task_size=Large, architectural_risk=High, reviewed. Root of codex/autobyteus-779-vault-provider-discussion;
@@ -68,7 +74,11 @@ Round 2: SR-032–035, ARCH-REV-004–007, IR-003/004 c664113f97, 2c7eed4922, CR
 Reuse IMP-27 dist. Test commits 4aed9e40e5, cf2bda28d2, 08865b1917. 08 live gates use one copied
 0600 access file in temporary HOME and the DEC-042 loopback address, no login, no real data roots.
 
-## API-F03 — AC-019, UC-019, REQ-019 / C12 and C13 — next MCP use still gets the old secret
+Round 4: SR-036 (73b7a9d293, d6089a39b2), ARCH-REV-008, IR-006 31c37f4ffa / 2fff2fe560,
+CRR-008 17e68a5119. Same host, one worker, separate temporary HOME without a live selector,
+synthetic STDIO values only. See Round 4 below for rerun and scope of reuse.
+
+## Historical classification — API-F03 (resolved via SR-036, IR-006 and 03f-r4) — AC-019, UC-019, REQ-019 / C12 and C13 — next MCP use still gets the old secret
 
 **Preliminary Local Fix, Implementation Engineer, subject to focused failure-origin review.**
 This is a user-visible failure, not a general request to change MCP. After setting the new
@@ -186,7 +196,7 @@ Criticality for sign-off of the changed vault; unchanged regressions and deliver
 | 015 Antigravity, 016 | Yes | 08i Google 429. 04p relay negative and synthetic positive. No completed real AGY direct or relayed turn. DEC-044 still pending | Not Proven |
 | 017,018 | No | 07f seeded login, no field. IMP-31 relay, MCP and synthetic GitHub integrations, 03c applications, 03f original cases and 04o (live exception below) | Proven |
 | 018 live GitHub | No | 08o Not Tested: rejected token. Real API/git and removal/stop deferred FU-007 | Accepted Unverified Risk — DEC-045 |
-| 019 | Yes | 03c application, 07f all four owners UI/storage incl. refusals. **03f,g API-F03: MCP gateway uses the previous value** | Not Proven |
+| 019 | Yes | 03c application, 07f four owners UI/storage incl. refusals. 03f-r4 + 03g-r4/03h: Others and MCP saves take effect on next gateway use. IMP-35/36: native existing vs new, sibling and interrupt | Proven |
 | 020,021 | Yes | 07a,b all menu destinations, two languages, scroll offsets and emulated keyboard shrink; 07g–j interaction and Nuxt. IMP-03,04,07,08,31 complementary cases | Proven |
 | 022 | No | Delivery-owned beta only, no merge or publication in validation | Not Proven |
 
@@ -195,27 +205,28 @@ Criticality for sign-off of the changed vault; unchanged regressions and deliver
 ## Validation Confidence Scorecard
 | Category | Repository | Final | Support and gap; next proof |
 |---|---:|---:|---|
-| Requirements and AC | 50% | 50% | A critical next-use action is red. AGY direct and peer positive still unverified. Recheck 03f first. |
+| Requirements and AC | 80% | 85% | AC-019 now proven. Critical Antigravity direct and peer positive paths await 08i decision. |
 | Changed boundaries | 88% | 96% | Actual gateway, API, WS, storage, renderer and packaged identities; one external CLI path incomplete. |
-| Integration realism | 85% | 87% | Real nodes and live Grok/Codex through relay; AGY simulation lacks a complete paid request. |
+| Integration realism | 85% | 87% | Real nodes and live Grok/Codex through relay; Antigravity simulation lacks a complete paid request. |
 | Environment, identity and fixtures | 81% | 95% | Mac build, Linux containers, fixed test identity and signed-out tool runs; no physical second host. |
-| Failure and recovery | 83% | 86% | Upgrade retry, cold loss, refused writes and recovery tested. MCP client recovery requires restart. |
+| Failure and recovery | 94% | 96% | Upgrade retry, cold loss and recovery, failed save, startup race, interrupted call and next use. Not every transport during external outage. |
 | User surface | 63% | 95% | Actual packaged renderer, localized Chrome navigation and writes. Keyboard by resize only, not hardware. |
-| Durable coverage | 91% | 94% | Real-version checks, regression for next use, fixed Settings locator. Several layout and traffic checks remain temporary. |
+| Durable coverage | 94% | 95% | Unchanged red-to-green regression, both save surfaces in integration, lifecycle and cleanup tests. Some traffic and layout probes are temporary. |
 
-Equal weights. Repository 541/7 = **77%** rounded. Broader 603/7 = **86%** rounded. Prior round 70% → 76%.
-Exclude only accepted gaps DEC-043 and DEC-045, not DEC-044. Critical failure, below 95% and categories
-below 90%: no pass. Even a decision on DEC-044 alone cannot clear API-F03.
+Equal weights. Repository 585/7 = **84%** rounded. Broader 649/7 = **93%** rounded, up from 86%.
+Exclude only accepted gaps DEC-043 and DEC-045, not DEC-044. Two categories below 90%, overall below
+95% and critical completion unproven. A successful provider-backed tool turn could distinguish actual
+tool handling from the scripted response and prove the real relay path after authentication.
 
 ## Broader Validation Decision / Desktop Application Validation
-**Required.** Actual Electron lifecycle, mobile layout, network and paid runs cannot be inferred
+**Blocked** for remaining 08i evidence. Broader execution was required: actual Electron lifecycle, mobile layout, network and paid runs cannot be inferred
 from mocked CLI traffic. 02d, 06, 07 and 08 results above. No publishing or final release check.
 Blocked subset only: AC-015 Antigravity and AC-016 completion, existing decision request DEC-044.
 No further Google call. Claude and GitHub gaps accepted with FU-006 and FU-007; no retries.
 
 ## Persisted-Data Transition Checks / Compatibility
 03e adds a pre-label row fixture to 03d import, 02b pinned choice and 04h replay. See Round 3.
-No legacy dual-read path. 03f confirms a restart can mask a stale MCP process; it is not acceptance.
+No legacy dual-read path. 03f-r4 proves a restart is no longer needed; 03g-r4 also verifies the value after restart.
 C8 replaces the folder. Root AGENTS/TESTING and isolated-app docs still need delivery sync.
 ## Dependencies Mocked Or Emulated / Temporary Methods And Cleanup
 Scripted Qwen and Anthropic HTTP and DeepSeek endpoint, CLI fixtures in 04e: deterministic choice, refusal and routing,
@@ -228,10 +239,12 @@ identified by open files under its unique test root. Rounds 1–2: no Docker or 
 provisioning node, real CLI homes or old vault.
 Pre-existing untracked SDK and Brief Studio dist folders left alone.
 ## Durable Coverage Changed In The Codebase
+Round 4: M autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts
+(988b5fd221, scope import only). No re-export or baseline edit. Proportional test review waits for a pass.
 Round 3: M autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
 (cc3b9c8399); M autobyteus-web/components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts
 (957a5431e0); M autobyteus-server-ts/tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts
-(dd3105ac9e, red until disposition). Test-code review deferred; focused failure-origin review now.
+(dd3105ac9e, red in round 3; green unchanged in round 4).
 
 Round 1 exact path manifest below: A added, M updated, D removed; diff `git diff 8d119a1758..893692109b`.
 02 covers node-access and helper key-vault; 03 provider/Qwen, migration and application; 04 runtime/settings and
@@ -451,5 +464,37 @@ path. No production edit, new compatibility flag, secret value or lasting app se
   first, then affected callers and any additional contract checks prompted by disposition. DEC-044
   remains with Solution Designer and does not change the failure route.
 
-**Result: Fail.** Request focused failure-origin review for API-F03 only. No successful test-code
+**Round 3 result (superseded): Fail.** Request focused failure-origin review for API-F03 only. No successful test-code
 review, delivery or release handoff. Evidence folder: evidence/api-e2e/ (case IDs above).
+
+## Round 4 — CRR-008, SR-036: API-F03 resolved
+- CRR-007 classified CR-007 as Design Impact. C12 now specifies that a committed save closes that
+  server in the shared gateway scope. A call in progress can fail. A running native agent keeps its
+  own instance. A failed save must not close either. AC-019 still requires next use, not node restart.
+- First recheck: API-03f-build.log records the build, bootstrap, both dist call sites and identical
+  test blobs (red dd3105ac9e vs 17e68a5119). Compare API-03f.log with API-03f-r4.log: 3/4 → 4/4.
+  Real built HTTPS server and STDIO child; no change to assertions, order or fixture.
+- API-03g-r4.log: same two-field reference comparison and separate gateway clients as API-03g.log.
+  Previously only a restart worked. Now immediate, 2 s later, rediscovery and restart each return
+  the new primary plus unchanged sibling. In 03h the same connected client reads before and after
+  configureMcpServer. The mutation sets a new primary, omits the second value and sets a plain fixture
+  start-log path. No secret markers in the reply, no start at save and one start for both next reads.
+  Temporary diagnostic (local /private/tmp/kv779-HFAiPL/03g-r4.ts, removed from discovery) because
+  the permanent next-use regression and IR-006 integration cases already protect both save paths.
+- API-04s.log: actual studio, WebSocket and child PID lifecycle, linked_skills scripted CLI. Terminate,
+  delete, immediate wake with fresh process, unaffected second run and gateway, delegated 60 s idle grace.
+  Test teardown closed sockets, server and managed scope; cleanup root gone. Commands in log headers.
+- Reuse IMP-35 (105 unit, 32 integration) and IMP-36 (209 unit, 43 integration, four gated skips):
+  sibling server, held vs new native scopes, failed write vs committed interrupt and recovery, discarded
+  late connection. These check behaviors a post-save read alone cannot establish. IMP-37 web and
+  IMP-38 licensing/cycles remain applicable. API-05k.log supersedes IMP-37 server excess after 988b5fd221:
+  0 production; test compiler still emits 845 diagnostics in 274 files, equal to baseline. No baseline edit.
+  Catalog 3665, hygiene pass. No client or packaging delta; reuse 06 and 07, notably 07f for UI/storage.
+- No live or provisioned credentials used this round. No independent planned checks left. API-08i
+  remains Not Tested: Google 429 prevented completion. 04p shows relay selection and negative handling
+  but cannot establish successful real Antigravity tool execution on macOS/Linux or via a peer.
+  DEC-043 and DEC-045 remain accepted gaps, not successful turns. No further attempts on those allocations.
+
+**Result: Blocked, waiting for DEC-044 already requested.** Resume on the Solution Designer's decision:
+run 08i in the approved environment or record an explicit risk acceptance and its scope, then reassess.
+No handoff now. On pass, request proportional review of all durable test changes. No delivery or release.
