@@ -9,6 +9,7 @@ import { nodeExecutable, npmCli } from "./private-node.js";
 export type PackageInstallRequest = Readonly<{
   entry: AgentRuntimeInstallEntry;
   version: string;
+  channel: string | null;
   stagingDir: string;
   nodeDir: string | null;
 }>;
@@ -30,24 +31,36 @@ export type PackageInstall = Readonly<{
 export type StartPackageInstall = (request: PackageInstallRequest) => PackageInstall;
 
 export type PackageProcessFactory = (
-  argv: readonly string[], options: Readonly<{ timeoutMs: number; env: NodeJS.ProcessEnv }>,
+  argv: readonly string[], options: Readonly<{ timeoutMs: number; processGroup: true; env: NodeJS.ProcessEnv }>,
 ) => Pick<RuntimeProcessOperation, "latestLine" | "cancel" | "finished">;
 
 /** A failure always has a text: the installer's own output, or what happened. */
 const describe = (result: RuntimeProcessResult, label: string): Readonly<{ ok: boolean; output: string }> => {
+  if (result.timedOut) return { ok: false, output: `${label} timed out.` };
   const ok = result.exitCode === 0 && !result.cancelled;
+  return { ok, output: ok || result.output ? result.output : `${label} exited with code ${String(result.exitCode)}.` };
+};
+
+/** Give the installer a disposable home and its own bin first, not the server's credentials. */
+const homeEnvironment = (home: string, binDir: string, settings: Record<string, string>): NodeJS.ProcessEnv => {
+  const temp = path.join(home, ".tmp");
+  fs.mkdirSync(temp, { recursive: true });
   return {
-    ok,
-    output: ok || result.output ? result.output
-      : result.timedOut ? `${label} timed out.` : `${label} exited with code ${String(result.exitCode)}.`,
+    ...settings, HOME: home, TMPDIR: temp,
+    PATH: [path.join(home, binDir), process.env.PATH ?? ""].join(path.delimiter),
   };
 };
 
-/**
- * The exact install command per source kind: `npm install --prefix <staging> <package>@<version>` with the private
- * Node's npm (its own cache beside the staging folder, the Node first on `PATH` for install scripts, `GROK_HOME` in staging), or the
- * vendor's script with `--dir <staging>` (it installs its newest version).
- */
+const keepProgram = (home: string, program: string, destination: string): void => {
+  const file = fs.realpathSync(path.join(home, program));
+  const root = path.join(fs.realpathSync(path.dirname(home)), path.basename(home));
+  if (!file.startsWith(root + path.sep) || !fs.statSync(file).isFile()) {
+    throw new Error("Installer did not leave a program inside its temporary home.");
+  }
+  fs.renameSync(file, destination);
+  fs.rmSync(home, { recursive: true, force: true });
+};
+
 export const createPackageInstaller = (
   createProcess: PackageProcessFactory = (argv, options) => new RuntimeProcessOperation(argv, options),
   fetchScript: (url: string) => Promise<string> = fetchRuntimeSource,
@@ -61,37 +74,42 @@ export const createPackageInstaller = (
       const npmCache = npmCacheOf(request.stagingDir);
       const env = {
         ...process.env,
-        ...entry.installEnvironment,
         PATH: [path.join(request.nodeDir, "bin"), process.env.PATH ?? ""].join(path.delimiter),
         npm_config_cache: npmCache,
         npm_config_update_notifier: "false",
-        GROK_HOME: path.join(request.stagingDir, ".grok-home"),
       };
       try {
         current = createProcess([
           nodeExecutable(request.nodeDir), npmCli(request.nodeDir), "install", "--prefix", request.stagingDir,
           "--no-fund", "--no-audit", "--loglevel=error", `${entry.source.packageName}@${request.version}`,
-        ], { timeoutMs: OPERATION_TIMEOUT_MS, env });
+        ], { timeoutMs: OPERATION_TIMEOUT_MS, processGroup: true, env });
         if (cancelled) current.cancel();
         return describe(await current.finished, `npm install ${entry.source.packageName}@${request.version}`);
       } finally {
-        fs.rmSync(path.join(request.stagingDir, ".grok-home"), { recursive: true, force: true });
         fs.rmSync(npmCache, { recursive: true, force: true });
       }
     }
+    const source = entry.source;
+    const channel = source.kind === "homeScript" && request.channel ? source.channels[request.channel] : null;
+    const url = source.kind === "script" ? source.url : channel?.installer;
+    if (!url) throw new Error(`No installer for ${entry.command} on channel ${request.channel}.`);
     let script: string;
     try {
-      script = await fetchScript(entry.source.url);
+      script = await fetchScript(url);
     } catch (error) {
-      return { ok: false, output: `Could not download ${entry.source.url}: ${error instanceof Error ? error.message : String(error)}` };
+      return { ok: false, output: `Could not download ${url}: ${error instanceof Error ? error.message : String(error)}` };
     }
     if (cancelled) return { ok: false, output: "Cancelled." };
+    const home = path.join(request.stagingDir, ".home");
+    const env = source.kind === "homeScript" ? homeEnvironment(home, source.binDir, source.environment(home)) : process.env;
+    const args = channel ? [request.version] : ["--dir", request.stagingDir];
     const scriptFile = `${request.stagingDir}.install.sh`;
     fs.writeFileSync(scriptFile, script, { mode: 0o700 });
     try {
-      current = createProcess(["bash", scriptFile, "--dir", request.stagingDir], { timeoutMs: OPERATION_TIMEOUT_MS, env: process.env });
-      if (cancelled) current.cancel();
-      return describe(await current.finished, `${entry.command} install script`);
+      current = createProcess(["bash", scriptFile, ...args], { timeoutMs: OPERATION_TIMEOUT_MS, processGroup: true, env });
+      const result = describe(await current.finished, `${entry.command} install script`);
+      if (result.ok && channel) keepProgram(home, channel.program, path.join(request.stagingDir, entry.entry));
+      return result;
     } finally {
       fs.rmSync(scriptFile, { force: true });
     }

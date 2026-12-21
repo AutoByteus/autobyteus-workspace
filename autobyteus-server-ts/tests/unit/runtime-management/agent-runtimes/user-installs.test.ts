@@ -15,6 +15,14 @@ const harness = () => {
 };
 
 describe("UserInstalls", () => {
+  it("never tries to run a node-only Switch without a command", () => {
+    const h = harness();
+    expect(() => h.installs.startSwitchChannel(h.claude, "command", "1.0.0", {
+      channel: "other", version: "2.0.0", switchArgv: null,
+    })).toThrow("This switch has no command.");
+    expect(h.processes).toHaveLength(0);
+  });
+
   it("reads the newest version from the vendor's source and runs the vendor's update command", async () => {
     const h = harness();
     expect(await h.installs.readNewestVersion(h.claude, "/opt/bin/claude")).toEqual(newest("2.1.304"));
@@ -43,14 +51,13 @@ describe("UserInstalls", () => {
     expect(await failed.finished).toEqual({ result: "failed", error: "claude update exited with code 1." });
   });
 
-  it("a cancel ends the vendor process; it never installs, keeps or skips a version", async () => {
+  it("a cancel ends the vendor process; it never installs or skips a version", async () => {
     const h = harness();
     const operation = h.installs.startUpdate(h.claude, "/opt/bin/claude", "2.1.302");
     operation.cancel();
     expect(h.processes[0]!.cancelled).toBe(true);
     expect((await operation.finished).result).toBe("failed");
     expect(h.installs.startInstall()).toBeNull();
-    expect(h.installs.copiesOf()).toBeNull();
-    expect(() => h.installs.startUsePrevious()).toThrow("User installs keep no previous version.");
+    expect(h.installs.skippedVersionOf()).toBeNull();
   });
 });

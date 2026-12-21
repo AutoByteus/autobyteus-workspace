@@ -1,0 +1,118 @@
+# 884, SR-003: the seenImage rule, tried in a scratch clone of the branch with the real AgentRuntimeNodeInstalls and fake programs (2026-12-21). Not for merging; the change and the three cases are below.
+# Result: the three cases pass. In the existing suite 13 tests compare state.json exactly and see the new field; with that field left out of the comparison all pass.
+diff --git a/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts b/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts
+index 30e71da197..6084620518 100644
+--- a/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts
++++ b/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts
+@@ -212,7 +212,7 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
+       removeFolder(folder);
+       fs.renameSync(staging, folder);
+       const copy: CopyRef = { source: "store", version: copyVersion };
+-      const keepSkip = before.skipped && compareRuntimeVersions(copyVersion, before.skipped.version) <= 0 ? before.skipped : null;
++      const keepSkip = before.skipped && compareRuntimeVersions(copyVersion, before.skipped.version) < 0 ? before.skipped : null;
+       this.switchTo(entry.command, commandState({ active: copy, previous: before.active, skipped: keepSkip }));
+       const read = await strategy.readVersion(this.layout.shim(entry.command)).catch(() => null);
+       if (read !== copyVersion) {
+@@ -283,13 +283,13 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
+     if (previous && active && previous.version === active.version) previous = undefined;
+     const skipped = before.skipped;
+     if (active?.source === "store" && image && compareRuntimeVersions(image.version, active.version) > 0
+-      && skipped?.version !== image.version) {
++      && image.version !== before.seenImage && skipped?.version !== image.version) {
+       previous = active;
+       active = image;
+     }
+     const after = commandState({ active, previous, skipped });
+     const switched = !sameCopy(before.active, after.active) && before.active !== undefined;
+-    this.switchTo(command, after);
++    this.switchTo(command, after, image?.version);
+     this.prune(command);
+     if (switched) this.announce(command);
+   }
+@@ -337,7 +337,8 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
+   }
+
+   /** Writes the command's state and its shim together; the shim always runs the state's active copy. */
+-  private switchTo(command: NodeInstallCommand, next: CommandState): void {
++  private switchTo(command: NodeInstallCommand, copies: CommandState, seenImage = this.stateOf(command).seenImage): void {
++    const next = commandState({ ...copies, seenImage });
+     this.state = { ...this.state, [command]: next };
+     writeNodeInstallsState(this.layout.stateFile, this.state);
+     this.writeShimOf(command, next.active);
+diff --git a/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/node-installs-state.ts b/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/node-installs-state.ts
+index c5f2daeda5..9885bf31b8 100644
+--- a/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/node-installs-state.ts
++++ b/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/node-installs-state.ts
+@@ -7,7 +7,7 @@ import { NODE_INSTALL_COMMANDS, type NodeInstallCommand } from "./agent-runtime-
+ /** A copy of one command: the image's (on the start `PATH`) or the store's (`<command>/<version>/`). */
+ export type CopyRef = Readonly<{ source: "image" | "store"; version: string }>;
+
+-export type CommandState = Readonly<{ active?: CopyRef; previous?: CopyRef; skipped?: RuntimeSkippedVersion }>;
++export type CommandState = Readonly<{ active?: CopyRef; previous?: CopyRef; skipped?: RuntimeSkippedVersion; seenImage?: string }>;
+
+ /** `state.json` (C-2); a command without copies has no entry. */
+ export type NodeInstallsState = Readonly<Partial<Record<NodeInstallCommand, CommandState>>>;
+@@ -29,10 +29,11 @@ const readSkipped = (value: unknown): RuntimeSkippedVersion | undefined =>
+     : undefined;
+
+ /** Only the fields a command has; absent ones are left out (the writer is exact). */
+-export const commandState = (input: Readonly<{ active?: CopyRef | null; previous?: CopyRef | null; skipped?: RuntimeSkippedVersion | null }>): CommandState => ({
++export const commandState = (input: Readonly<{ active?: CopyRef | null; previous?: CopyRef | null; skipped?: RuntimeSkippedVersion | null; seenImage?: string | null }>): CommandState => ({
+   ...(input.active ? { active: { source: input.active.source, version: input.active.version } } : {}),
+   ...(input.previous ? { previous: { source: input.previous.source, version: input.previous.version } } : {}),
+   ...(input.skipped ? { skipped: { version: input.skipped.version, reason: input.skipped.reason } } : {}),
++  ...(input.seenImage ? { seenImage: input.seenImage } : {}),
+ });
+
+ /**
+@@ -51,7 +52,7 @@ export const readNodeInstallsState = (file: string): NodeInstallsState => {
+   for (const command of NODE_INSTALL_COMMANDS) {
+     const entry = runtimes[command];
+     if (!isObject(entry)) continue;
+-    const read = commandState({ active: readCopy(entry.active), previous: readCopy(entry.previous), skipped: readSkipped(entry.skipped) });
++    const read = commandState({ active: readCopy(entry.active), previous: readCopy(entry.previous), skipped: readSkipped(entry.skipped), seenImage: isVersion(entry.seenImage) ? entry.seenImage : null });
+     if (Object.keys(read).length) state[command] = read;
+   }
+   return state;
+
+# ---- cases ----
+import path from "node:path";
+import fs from "node:fs";
+import { expect, it } from "vitest";
+import { harness, versionProgram } from "./node-installs-fixtures.js";
+// Claude stands in for Grok: a native program with the same store path.
+const start = async (h: any) => { const n = h.reopen(); n.open(); await n.reconcile(); return n; };
+const image = (h: any, v: string) => versionProgram(path.join(h.imageBin, "claude"), "claude", v);
+const upd = (h: any, n: any, from: string, v: string) => n.startUpdate(h.strategyOf("claude"), "claude", from, v).finished;
+const back = (h: any, n: any) => n.startUsePrevious(h.strategyOf("claude")).finished;
+const recreated = async () => {
+  const h = await harness({ images: { claude: "1.0.106" }, newest: { claude: "1.0.117" } });
+  let n = await start(h); await upd(h, n, "1.0.106", "1.0.117");
+  const file = path.join(h.store, "state.json"); const s = JSON.parse(fs.readFileSync(file, "utf8"));
+  delete s.runtimes.claude.seenImage; fs.writeFileSync(file, JSON.stringify(s)); // an old server's file
+  image(h, "2.0.25"); n = await start(h);
+  expect(await h.run("claude")).toBe("2.0.25"); // UC-004
+  await back(h, n); n = await start(h); expect(await h.run("claude")).toBe("1.0.117");
+  return { h, n };
+};
+it("A: Switch to 2.0.26, back, restart stays on 1.x; a new image is still taken", async () => {
+  const { h, n } = await recreated();
+  expect(await upd(h, n, "1.0.117", "2.0.26")).toMatchObject({ result: "installed" });
+  await back(h, n); let m = await start(h); expect(await h.run("claude")).toBe("1.0.117");
+  image(h, "2.0.26"); m = await start(h); expect(await h.run("claude")).toBe("1.0.117"); // gone back from it
+  image(h, "2.0.27"); await start(h); expect(await h.run("claude")).toBe("2.0.27");
+  h.cleanup();
+});
+it("B: stable update, back, restart stays on 1.x", async () => {
+  const { h, n } = await recreated();
+  await upd(h, n, "1.0.117", "1.0.118"); expect(h.state().runtimes).toMatchObject({ claude: { skipped: { version: "2.0.25" }, seenImage: "2.0.25" } });
+  await back(h, n); await start(h); expect(await h.run("claude")).toBe("1.0.117");
+  h.cleanup();
+});
+it("C: an image that can't be read at one start is still new at the next", async () => {
+  const h = await harness({ images: { claude: "1.0.106" }, newest: { claude: "1.0.117" } });
+  const n = await start(h); await upd(h, n, "1.0.106", "1.0.117");
+  fs.writeFileSync(path.join(h.imageBin, "claude"), "#!/bin/sh\nexit 1\n", { mode: 0o755 }); await start(h);
+  expect(h.state().runtimes).toMatchObject({ claude: { seenImage: "1.0.106" } });
+  image(h, "2.0.25"); await start(h); expect(await h.run("claude")).toBe("2.0.25"); h.cleanup();
+});

@@ -110,7 +110,7 @@ const updateNotificationsMessages = {
   'settings.notifications.setting.network.title': '访问地址',
   'settings.notifications.setting.network.packages': '智能体包和技能来源：github.com',
   'settings.notifications.setting.network.runtimes': '智能体运行时：GitHub（Codex）、downloads.claude.ai、Antigravity 更新服务、xAI（Grok）',
-  'settings.notifications.setting.network.runtimesNode': '智能体运行时：npm 仓库、nodejs.org、Antigravity 安装程序',
+  'settings.notifications.setting.network.runtimesNode': '智能体运行时：npm 仓库、nodejs.org、Antigravity 安装程序、xAI（Grok）',
   'settings.notifications.setting.network.updates': '自动更新：从 GitHub 下载，以及运行各运行时自带的更新命令',
   'settings.notifications.setting.backoff': 'GitHub 要求此节点等到 {{time}}。',
   'settings.notifications.setting.checksOff': '更新检查已关闭。检查间隔和自动更新不起作用。',

@@ -1,0 +1,16 @@
+IMP-30 Mon Dec 21 05:10:39 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 d5ea0fe881
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts tests/unit/update-notifications/update-pass.test.ts tests/unit/compositions/update-notifications-composition.test.ts
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-30
+
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (15 tests) 38ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (32 tests) 81ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts (15 tests) 10ms
+ ✓ tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts (6 tests) 16ms
+ ✓ tests/unit/compositions/update-notifications-composition.test.ts (4 tests) 63ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (10 tests) 19ms
+ ✓ tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts (2 tests) 127ms
+ Test Files  7 passed (7)
+      Tests  84 passed (84)
+   Duration  12.02s (transform 4.22s, setup 376ms, import 10.16s, tests 354ms, environment 0ms)
+exit=0

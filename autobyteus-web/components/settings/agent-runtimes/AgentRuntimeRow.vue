@@ -37,7 +37,7 @@
               : t('settings.agentRuntimes.status.upToDate') }}
           </p>
           <p v-else-if="newestIsSkipped(runtime)" class="agent-runtime-line gap-1.5 text-gray-600" :data-testid="`runtime-${id}-status`">
-            <span class="h-1.5 w-1.5 rounded-full bg-gray-400" aria-hidden="true"></span>{{ t(runtime.skippedVersion?.reason === 'WENT_BACK' ? 'settings.agentRuntimes.status.skippedWentBack' : 'settings.agentRuntimes.status.skippedFailedCheck', { version: runtime.skippedVersion?.version ?? '' }) }}
+            <span class="h-1.5 w-1.5 rounded-full bg-gray-400" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.skippedFailedCheck', { version: runtime.skippedVersion?.version ?? '' }) }}
           </p>
           <p v-else-if="runtime.updates.state === 'UPDATE_AVAILABLE'" class="agent-runtime-line gap-1.5 text-amber-700" :data-testid="`runtime-${id}-status`">
             <span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.updateAvailable', { version: runtime.updates.latestVersion ?? '' }) }}
@@ -58,10 +58,10 @@
               ? t('settings.agentRuntimes.switch.blocked.one')
               : t('settings.agentRuntimes.switch.blocked.other', { count: runtime.runningAgentCount }) }}
           </p>
-          <p v-if="updatesHere && blocked && (offersUpdate(runtime) || offersUsePrevious(runtime))" :id="`runtime-${id}-blocked`" :class="[newerChannel ? 'mt-1' : '-mt-1', 'text-gray-500']" :data-testid="`runtime-${id}-blocked`">
+          <p v-if="updatesHere && blocked && offersUpdate(runtime)" :id="`runtime-${id}-blocked`" :class="[newerChannel ? 'mt-1' : '-mt-1', 'text-gray-500']" :data-testid="`runtime-${id}-blocked`">
             {{ runtime.runningAgentCount === 1
-              ? t(offersUpdate(runtime) ? 'settings.agentRuntimes.update.blocked.one' : 'settings.agentRuntimes.usePrevious.blocked.one')
-              : t(offersUpdate(runtime) ? 'settings.agentRuntimes.update.blocked.other' : 'settings.agentRuntimes.usePrevious.blocked.other', { count: runtime.runningAgentCount }) }}
+              ? t('settings.agentRuntimes.update.blocked.one')
+              : t('settings.agentRuntimes.update.blocked.other', { count: runtime.runningAgentCount }) }}
           </p>
         </div>
       </div>
@@ -103,7 +103,7 @@
         </div>
       </div>
 
-      <!-- actions: Sign in where its browser can open; Update and Use previous version where this window may change versions -->
+      <!-- actions: Sign in where its browser can open; Update and Switch where this window may change versions -->
       <div class="agent-runtime-actions" :data-testid="`runtime-${id}-actions`">
         <button
           v-if="keyUse?.auth !== 'api-key' && canSignInHere(nodeAccess) && (signingIn || offersSignIn(runtime))"
@@ -118,13 +118,13 @@
         </button>
         <template v-if="updatesHere">
           <button
-            v-if="updating || goingBack"
+            v-if="updating"
             type="button"
             :class="[primaryButton, 'cursor-wait opacity-70']"
             disabled
             :data-testid="`runtime-${id}-updating`"
           >
-            <span class="mr-2 h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>{{ goingBack ? t('settings.agentRuntimes.usePrevious.going') : t('settings.agentRuntimes.update.updating') }}
+            <span class="mr-2 h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>{{ t('settings.agentRuntimes.update.updating') }}
           </button>
           <button
             v-else-if="offersUpdate(runtime)"
@@ -154,16 +154,6 @@
             :data-testid="`runtime-${id}-switch`"
             @click="onSwitch"
           >{{ switchLabel }}</button>
-          <button
-            v-if="offersUsePrevious(runtime)"
-            type="button"
-            :class="[secondaryButton, blocked ? 'cursor-not-allowed opacity-50 hover:bg-white' : '']"
-            :aria-disabled="blocked ? 'true' : undefined"
-            :aria-describedby="blocked ? `runtime-${id}-blocked` : undefined"
-            :aria-label="`${t('settings.agentRuntimes.usePrevious.action', { version: runtime.previousVersion ?? '' })} ${name}`"
-            :data-testid="`runtime-${id}-use-previous`"
-            @click="onUsePrevious"
-          >{{ t('settings.agentRuntimes.usePrevious.action', { version: runtime.previousVersion ?? '' }) }}</button>
         </template>
       </div>
 
@@ -177,7 +167,7 @@
         <p v-else class="text-sm text-red-700" role="alert" :data-testid="`runtime-${id}-signin-failed`">{{ t('settings.agentRuntimes.signIn.failed') }}</p>
       </div>
 
-      <!-- progress and outcome of an update, switch, install or return to the previous version -->
+      <!-- progress and outcome of an update, switch or install -->
       <div v-if="versionOperation" class="agent-runtime-outcome" :data-testid="`runtime-${id}-outcome`">
         <template v-if="versionOperation.state === 'RUNNING'">
           <div class="h-1.5 max-w-md overflow-hidden rounded-full bg-gray-100" role="progressbar" :aria-label="`${name}: ${runningText}`">
@@ -206,22 +196,21 @@ import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type { AgentRuntime, AgentRuntimeInstallMode, AgentRuntimeOperation } from '~/types/agentRuntimes'
 import {
-  canSignInHere, canUpdateHere, isBlockedByAgents, isChangingVersion, isGoingBack, isInstalling, isSigningIn, isSwitching, isUpdating,
-  newerChannelOf, newestIsSkipped, offersSignIn, offersSwitch, offersUpdate, offersUsePrevious, updateFailed, type AgentRuntimeNodeAccess,
+  canSignInHere, canUpdateHere, isBlockedByAgents, isChangingVersion, isInstalling, isSigningIn, isSwitching, isUpdating,
+  newerChannelOf, newestIsSkipped, offersSignIn, offersSwitch, offersUpdate, updateFailed, type AgentRuntimeNodeAccess,
 } from './agentRuntimesPresentation'
 import { primaryButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
 
 const props = defineProps<{ runtime: AgentRuntime; deepSeekKey?: string | null; nodeAccess: AgentRuntimeNodeAccess; installMode: AgentRuntimeInstallMode | null }>()
 const emit = defineEmits<{
   (event: 'auth-changed'): void
-  (event: 'update'): void; (event: 'switch-channel'): void; (event: 'use-previous'): void; (event: 'sign-in'): void; (event: 'cancel-sign-in'): void
+  (event: 'update'): void; (event: 'switch-channel'): void; (event: 'sign-in'): void; (event: 'cancel-sign-in'): void
 }>()
 
 /** The texts of a finished operation that changed the installed version. */
 const OUTCOME_TEXTS = {
   UPDATE: { running: 'settings.agentRuntimes.update.updating', succeeded: 'settings.agentRuntimes.update.succeeded', failed: 'settings.agentRuntimes.update.failed' },
   SWITCH_CHANNEL: { running: 'settings.agentRuntimes.switch.running', succeeded: 'settings.agentRuntimes.switch.succeeded', failed: 'settings.agentRuntimes.switch.failed' },
-  USE_PREVIOUS: { running: 'settings.agentRuntimes.usePrevious.going', succeeded: 'settings.agentRuntimes.usePrevious.succeeded', failed: 'settings.agentRuntimes.usePrevious.failed' },
   INSTALL: { running: 'settings.agentRuntimes.install.installing', succeeded: 'settings.agentRuntimes.install.succeeded', failed: 'settings.agentRuntimes.install.failed' },
 } as const
 const { t } = useLocalization()
@@ -268,11 +257,10 @@ const chooseAuth = async (choice: 'sign-in' | 'api-key') => {
   } finally { savingAuth.value = false }
 }
 const updating = computed(() => isUpdating(props.runtime))
-const goingBack = computed(() => isGoingBack(props.runtime))
 const installing = computed(() => isInstalling(props.runtime))
 const changing = computed(() => isChangingVersion(props.runtime))
 const updatesHere = computed(() => canUpdateHere(props.nodeAccess, props.installMode))
-/** The row's update, switch, install or return, running or finished; a sign-in has its own block. */
+/** The row's update, switch or install, running or finished; a sign-in has its own block. */
 const versionOperation = computed(() => {
   const operation = props.runtime.operation
   return operation && operation.kind !== 'SIGN_IN'
@@ -300,7 +288,6 @@ const rowState = computed(() => {
 // A blocked version action stays focusable and announces its reason, but does nothing.
 const onUpdate = () => { if (!blocked.value) emit('update') }
 const onSwitch = () => { if (!blocked.value && !signingIn.value) emit('switch-channel') }
-const onUsePrevious = () => { if (!blocked.value) emit('use-previous') }
 </script>
 
 <style scoped>

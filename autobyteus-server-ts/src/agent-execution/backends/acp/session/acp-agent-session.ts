@@ -179,7 +179,9 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   }
 
   private send(sessionId: string, turnId: string, prompts: AcpTurnPrompts, prompt: ContentBlock[]): void {
-    const { request, notice } = prompts.messageSent();
+    const first = prompt[0];
+    const compactCommand = first?.type === "text" && this.options.profile.isCompactCommand?.(first.text) === true;
+    const { request, notice } = prompts.messageSent({ compactCommand });
     if (notice) this.emitNotice(notice);
     const answered = (build: () => AgentRunEvent[], failed: boolean): void => {
       if (this.prompts !== prompts) return;
@@ -297,7 +299,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
       if (effect.kind === "prompt_running") {
         this.onPromptRunning({ promptId: effect.promptId, notice: effect.notice }, effect.startedByAgent);
       } else if (effect.kind === "prompt_completed") {
-        this.onPromptCompleted(effect.promptId, effect.stopReason);
+        this.onPromptCompleted(effect.promptId, effect.stopReason, effect.failure);
       } else if (!this.isInTurn()) {
         continue;
       } else if (effect.kind === "prompt_notice") {
@@ -305,7 +307,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
       } else if (effect.kind === "activity") {
         active = true;
       } else if (effect.kind === "compaction") {
-        this.options.emit(this.converter.compaction(sessionId, effect));
+        this.options.emit(this.converter.compaction(sessionId, effect, this.prompts?.compactCommand ?? null));
       } else {
         if (effect.payload.reports_model_call === true) this.hasCallUsage = true;
         this.options.emit(this.converter.usage(this.withCallThroughput(effect.payload)));
@@ -390,10 +392,12 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     if (this.currentState === "cancelling" && this.id) this.options.connection.cancel(this.id).catch(() => undefined);
   }
 
-  private onPromptCompleted(promptId: string, stopReason: string): void {
+  private onPromptCompleted(promptId: string, stopReason: string, failure: string | null): void {
     const turnId = this.activeTurnId;
     if (!this.isInTurn() || !this.prompts || !turnId) return;
-    this.prompts.promptEnded(promptId);
+    if (this.prompts.promptEnded(promptId) && failure) {
+      this.turnFailure ??= () => this.converter.failTurn("ACP_PROMPT_FAILED", failure);
+    }
     this.settle(turnId, () => this.endTurnFor(stopReason));
   }
 

@@ -1,0 +1,10 @@
+IMP-45 Mon Dec 21 06:04:15 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4a30371c3e
+env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts --maxWorkers=1
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-45
+
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 222ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Duration  570ms (transform 54ms, setup 118ms, collect 15ms, tests 222ms, environment 0ms, prepare 57ms)
+exit=0

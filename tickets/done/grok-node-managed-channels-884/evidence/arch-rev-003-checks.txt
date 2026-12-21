@@ -1,0 +1,11 @@
+# ARCH-REV-003: checks run by the architecture reviewer (2026-12-21)
+The designer's seenImage prototype (evidence/seen-image-prototype.txt) applied to a scratch clone of 0bb071b5b8, real AgentRuntimeNodeInstalls, fake programs.
+
+1. The designer's cases A, B and C pass. In the folder's suite 13 tests fail, 43 pass, as the design says (exact comparison of state.json).
+
+2. The image's copy is in use, and its version can't be read at one start (AR-007):
+                              SR-003 prototype                               today
+   recreated with 2.0.25      2.0.25 (active image, previous 1.0.117)        the same
+   one start, unreadable      1.0.117 (seenImage 2.0.25)                     1.0.117
+   next start, readable       1.0.117  <- stays                              2.0.25
+   How likely: `grok --version` of 2.0.25 in a container of :beta takes 0.03 s, 0.07 s with 0.3 CPU, 0.22 s with 0.1 CPU. The limit of the read is 10 s.

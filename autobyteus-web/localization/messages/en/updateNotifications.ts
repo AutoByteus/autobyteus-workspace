@@ -110,7 +110,7 @@ const updateNotificationsMessages = {
   'settings.notifications.setting.network.title': 'Contacts',
   'settings.notifications.setting.network.packages': 'Packages and skill sources: github.com',
   'settings.notifications.setting.network.runtimes': 'Agent runtimes: GitHub (Codex), downloads.claude.ai, Antigravity\'s updater, xAI (Grok)',
-  'settings.notifications.setting.network.runtimesNode': 'Agent runtimes: the npm registry, nodejs.org, Antigravity\'s installer',
+  'settings.notifications.setting.network.runtimesNode': 'Agent runtimes: the npm registry, nodejs.org, Antigravity\'s installer, xAI (Grok)',
   'settings.notifications.setting.network.updates': 'Automatic updates: GitHub downloads and each runtime\'s own update command',
   'settings.notifications.setting.backoff': 'GitHub asked this node to wait until {{time}}.',
   'settings.notifications.setting.checksOff': 'Update checks are off. Intervals and automatic updates do nothing.',

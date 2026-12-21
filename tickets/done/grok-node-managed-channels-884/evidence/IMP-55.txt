@@ -1,0 +1,28 @@
+IMP-55 Mon Dec 21 06:07:43 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4a30371c3e
+bash -c $'git diff --check 8eadfab1ee HEAD && echo \'diff --check clean\' || exit 1\nrx=\'useAgentRuntimePreviousVersion|UseAgentRuntimePreviousVersion|AGENT_RUNTIME_NO_PREVIOUS_VERSION|AgentRuntimeSkipReason|startUsePrevious|use-previous|[uU]sePrevious|USE_PREVIOUS|Use previous version|skippedWentBack|wentBack|WENT_BACK|seenImage|previousVersion|earlierEntry|programOf|RuntimeCopies|@xai-official/grok/bin|grok-native|copiesOf\\(\'\necho \'Remaining tracked references (outside ticket history):\'\ngit grep -nE "$rx" HEAD -- \':!tickets\' \':!*lock*\' |cut -c1-195 |head -35\necho \'nonblank lengths, changed hand-written implementation source\'\ngit diff --name-only 8eadfab1ee HEAD |grep -E \'^(autobyteus-server-ts/src/|autobyteus-web/(components|composables|types|localization|graphql)/)\' | grep -v __tests__ |while read file;do awk \'NF{n++}END{print n, FILENAME}\' "$file"; done'
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-55
+
+diff --check clean
+Remaining tracked references (outside ticket history):
+HEAD:autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:148:  it("forgets a released state's previous copy and wentBack skip so the upda
+HEAD:autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:152:    const skipped = { version: previous.version, reason: "wentBack" };
+nonblank lengths, changed hand-written implementation source
+204 autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts
+105 autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-install-catalog.ts
+358 autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts
+61 autobyteus-server-ts/src/runtime-management/agent-runtime-installs/node-installs-state.ts
+37 autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-installer.ts
+454 autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts
+90 autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-types.ts
+53 autobyteus-server-ts/src/runtime-management/agent-runtimes/user-installs.ts
+258 autobyteus-web/components/settings/agent-runtimes/AgentRuntimeRow.vue
+146 autobyteus-web/components/settings/agent-runtimes/AgentRuntimesManager.vue
+44 autobyteus-web/components/settings/agent-runtimes/agentRuntimesPresentation.ts
+179 autobyteus-web/composables/settings/useAgentRuntimes.ts
+31 autobyteus-web/graphql/mutations/agentRuntimesMutations.ts
+29 autobyteus-web/graphql/queries/agentRuntimesQueries.ts
+80 autobyteus-web/localization/messages/en/agentRuntimesSettings.ts
+80 autobyteus-web/localization/messages/zh-CN/agentRuntimesSettings.ts
+54 autobyteus-web/types/agentRuntimes.ts
+exit=0

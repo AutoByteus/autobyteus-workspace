@@ -1,0 +1,11 @@
+IMP-40 Mon Dec 21 06:01:08 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 5d7a771792
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts components/notifications/__tests__/NotificationCenter.automation.spec.ts
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-40
+
+ ✓ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (27 tests) 189ms
+ ✓ components/notifications/__tests__/NotificationCenter.automation.spec.ts (11 tests) 133ms
+ Test Files  2 passed (2)
+      Tests  38 passed (38)
+   Duration  10.32s (transform 4.62s, setup 8.66s, collect 458ms, tests 322ms, environment 362ms, prepare 216ms)
+exit=0
