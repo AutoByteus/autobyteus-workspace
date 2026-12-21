@@ -1,20 +1,20 @@
-# Design Review Report — autobyteus-729 (SR-005)
+# Design Review Report — autobyteus-729 (SR-006, SR-007)
 
 ## Review Round Meta
 
 - Upstream Requirements Doc: `tickets/in-progress/team-member-stop-729/requirements-doc.md` (Approved; SR-005: REQ-011 extended for several Teams, AC-026 new, REQ-015 delivered by autobyteus-863)
-- Upstream Investigation Notes: `tickets/in-progress/team-member-stop-729/investigation-notes.md` (A-01…A-56; A-39 corrected)
-- Upstream Solution Revision Record: `tickets/in-progress/team-member-stop-729/solution-revision-record.md` (SR-005)
-- Reviewed Design Spec: `tickets/in-progress/team-member-stop-729/design-spec.md` (SR-005, commit def5a256e4)
-- Supplemental Task Artifacts Reviewed: the Product Team's `ui-ux-spec.md` (design repo `personal` e068727a: "Several Teams in one Save (desktop only)", `confirm.titleOfTeam` in EN and zh-CN); `follow-ups.md` (FU-729-08 new); `handoff-architecture-review-sr005.md`; the Solution Designer's def5a256e4 message (DC-08 reused from autobyteus-863)
-- Relevant Solution Revision IDs: SR-004, SR-005
+- Upstream Investigation Notes: `tickets/in-progress/team-member-stop-729/investigation-notes.md` (A-01…A-56; A-39 corrected; A-54 corrected in SR-006)
+- Upstream Solution Revision Record: `tickets/in-progress/team-member-stop-729/solution-revision-record.md` (SR-006, SR-007)
+- Reviewed Design Spec: `tickets/in-progress/team-member-stop-729/design-spec.md` (SR-007, commit 37b3e9b90d)
+- Supplemental Task Artifacts Reviewed: the Product Team's `ui-ux-spec.md` (design repo `personal` e068727a: "Several Teams in one Save (desktop only)", `confirm.titleOfTeam` in EN and zh-CN); `follow-ups.md` (FU-729-08 new); `handoff-architecture-review-sr005.md`; `handoff-architecture-review-sr006.md`; `handoff-architecture-review-sr007.md`; `ui-review-sd-round-2.md` (UIR-01…05 → DC-10…DC-13); the Product package at design repo `personal` a2ce51a1; the Solution Designer's def5a256e4 message (DC-08 reused from autobyteus-863)
+- Relevant Solution Revision IDs: SR-005, SR-006, SR-007
 - Architecture Review Revision Record: `tickets/in-progress/team-member-stop-729/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: Solution Designer, SR-005 revised after ARCH-REV-001 (e852383e95), then the DC-08 reuse change (def5a256e4)
-- Prior Review Round Reviewed: 1 (`ARCH-REV-001`, Fail, 9.3)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: worktree `codex/autobyteus-729-team-member-stop` at def5a256e4 (base `origin/personal` f16a53a1cc). `origin/personal` is now 074271268c. In the design's area, `git diff --stat HEAD origin/personal` shows only this ticket's own SR-002 files (`run-status-service.ts`, `task-run-control.ts`) and the voice-input stores, which the design does not touch. Plus autobyteus-863's `RunSettingsCard.vue` / `ChatModelMenu.vue` / `docs/settings.md`, which the design now reuses.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: Solution Designer, SR-006 (610acdcfaf): AR-007 corrected after ARCH-REV-002. The review was paused at the founder's request for a Product UI review, then resumed with SR-007 (37b3e9b90d: the final Product UI, view rows only)
+- Prior Review Round Reviewed: 2 (`ARCH-REV-002`, Fail, 9.8)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: worktree `codex/autobyteus-729-team-member-stop` at 37b3e9b90d (SR-006 and SR-007 change only ticket documents) (base `origin/personal` f16a53a1cc). `origin/personal` is now 074271268c. In the design's area, `git diff --stat HEAD origin/personal` shows only this ticket's own SR-002 files (`run-status-service.ts`, `task-run-control.ts`) and the voice-input stores, which the design does not touch. Plus autobyteus-863's `RunSettingsCard.vue` / `ChatModelMenu.vue` / `docs/settings.md`, which the design now reuses.
 
 ## Routing Classification Review
 
@@ -39,7 +39,7 @@
   - **A-39 (corrected) / the fence sequence.** `AgentActivationFence.run` (`configured-agent-execution-support.ts:9-31`) waits once for a pending activation, then holds the fence. `ensureReady` waits on a held fence and then activates on the then-current `execution` (`configured-agent-execution-handle.ts:265-273`). The stops and `replaceSelection` do not take the fence. A second activation that starts after the one wait is caught by `tryPrepareTerminationIfQuiescent` (null) or by the in-fence `isStopped()` re-check, which gives `MEMBERS_WORKING`. Confirmed.
   - **A-50: no lock → fence path, verified.** `commitMessageAppend`'s `prepare` is synchronous. The recipient input reservation (`root-communication-engine.ts:357`) runs before the append (`:379`), outside the root lock. `readConsistent` is a synchronous reader. `commitTaskActivation` has no caller. A member's activation takes the root lock (`commitPlatformBindingChange`) only while the Save does not hold it, because the fences are taken before the lock. With the fences in address order, two Saves cannot deadlock. Confirmed.
   - A-51/A-52 (`TeamMemberControl`; `checkStoppedSelections` with no caller): confirmed. `TeamRun.directAgentControl` (`team-run.ts:33`), `FlatTeamRunBackend` (`flat-team-run-backend.ts:33`), `FlatTeamExecutionManager.directAgentControl` (`:148`) and `RootTeamRun`'s `memberControl` (`root-team-run.ts:197`) exist as the design types them.
-  - **A-54: false in what it is used for.** "The service already has `applicationRuns.ownerOfRun`" is true (`team-run-history-service.ts:136-138`). But `ownerOfRun` (`application-run-owners.ts:23-36`) returns the owner whenever a lookup exists, live or not. The Save's refusal and today's resume-config override use `hasLiveRunOwnership` (`application-run-ownership-service.ts:74`, true only for a nonterminal binding; `studio-run-model-config-service.ts:56-67, 141-155`). See AR-007.
+  - **A-54 (corrected in SR-006): confirmed.** `ownerOfRun` (`application-run-owners.ts:23-36`) is not live-only, and the design no longer uses it for the lock. The live-application lock stays in `StudioRunModelConfigService.getTeamRunResumeConfig` (`:56-67`, `hasLiveRunOwnership`), the only reader of the history service's Team resume config (`build-studio-server.ts:330`). The Save's refusal uses the same live-only check (`:141-155`). `teamRunModelConfigEditability({ available, archived })` replaces `runModelConfigEditability({ isActive, … })` at `team-run-history-service.ts:124-128`.
   - autobyteus-863 (04ad2a2354, merge 13a824c19e on `origin/personal`): `RunSettingsCard.vue` `:drill-in="nested || !!catalog"` → `drill-in`, with `RunSettingsCard.modelMenu.spec.ts`. That is DC-08 exactly. Confirmed.
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Review Status | Required Action |
@@ -50,7 +50,7 @@
 | UC-004 | New | Pass | Pass | Pass (fenced live Save, DS-003) | Confirmed | — |
 | UC-005 | Changed | Pass | Pass | Pass (DS-007 with `directlyEdited`) | Confirmed | — |
 | UC-006 | Changed | Pass | Pass | Pass (DS-006) | Confirmed | — |
-| UC-007 | Changed | Pass | Pass | Pass (DS-005 step 7 for several Teams). Stopped application Team: the resume config would lock it (AR-007) | Needs Correction | AR-007 |
+| UC-007 | Changed | Pass | Pass | Pass (DS-005 step 7 for several Teams; a stopped application Team stays editable, a live one stays `RUN_ACTIVE`) | Confirmed | — |
 | UC-008 | New | Pass | Pass | Pass (fences; `directlyEdited`; several Teams) | Confirmed | — |
 | UC-009 | New | Pass | Pass | Pass (AC-026) | Confirmed | — |
 | UC-010 | Passing through / New | Pass | Pass | Pass | Confirmed | — |
@@ -65,7 +65,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | Product `ui-ux-spec.md` + `visual-references/` (e068727a) | Pass | Pass | Pass | Pass (the several-Teams section and `confirm.titleOfTeam` match REQ-011, AC-026 and DS-005 step 7) | Pass | — |
 | `follow-ups.md` (FU-729-08: the switch's window) | Pass | Pass | Pass | Pass | Pass | — |
-| autobyteus-863 delivery (DC-08) | Pass | Pass | Pass | Pass in the design. The requirements' REQ-015 row names the spec `RunSettings.modelMenu.spec`; the file is `RunSettingsCard.modelMenu.spec.ts` (Residual Risks) | Pass | — |
+| autobyteus-863 delivery (DC-08) | Pass | Pass | Pass | Pass (REQ-015 now names `RunSettingsCard.modelMenu.spec.ts`) | Pass | — |
 
 ## Task Design Health Assessment Verdict
 
@@ -76,13 +76,26 @@
 | Refactor decision is explicit | Pass | unchanged | — |
 | Refactor decision is supported by the design sections | Pass | unchanged | — |
 
+## SR-007 View Delta (DC-10…DC-13)
+
+`git diff 610acdcfaf 37b3e9b90d` changes view rows, citations and records only. No server, contract, store-contract, Save-sequence or fence change.
+
+| DC | Rows | Owner of the value shown | Verdict |
+| --- | --- | --- | --- |
+| DC-10 one setting text | `useRunSettingsPresentation.settingSummary`; `RunMembersSection`/`RunMemberRow`; `MobileRunSettings`; lead and lists | `settingSummary` (one owner, already planned) | Pass. It also makes a thinking-only or option-only Team change visible in the preview (REQ-014) |
+| DC-11 Idle badge | `RunSubjectHeader` | The members' statuses that `ExistingRunConfigEditor` already passes to the view (the same source as the dots and the confirmation's `isWorking`) | Pass. `RunSubjectHeader`'s `status` prop (`'active' \| 'stopped' \| 'error'`, `:38-42`) gains the working/idle split for a member. That is a view detail, not a new owner |
+| DC-12 one source presentation | `RunSubjectCard`; `RunMemberRow`; `delegatedLaunchRows` | The Team draft's following rule (one owner for both kinds of Team, REQ-009) | Pass. It removes a copy-only label, so the views get simpler |
+| DC-13 Save bar while Save is off | `ExistingRunSettings` (`runSettings.save.unsaved`) | `teamScopeEditable.lock` = `member_started` (DS-007) | Pass |
+
+Writing gap: Change Sequence step 8 (`design-spec.md:720`) lists DC-01…DC-09 for the view checks and unit tests, but not DC-10…DC-13 or VIS-021…023. See AR-008 (Low).
+
 ## Data Contract Verdict
 
 | Record / Message | Each Field Has A Meaning, A Writer And A Reader? | Identities, Relationships And Lifecycle Are Explicit? | Each In-Scope Flow Walked, With An Example Per Case? | Checked Against Existing Data And Real Dependencies? | Layers Above Follow It? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | `stopTeamRunMember` / `StopTeamRunMemberResult` | Pass | Pass | Pass | Pass | Pass | Pass |
 | `updateTeamRunSelections` input / result (`MEMBERS_WORKING`, `MEMBER_STOP_FAILED`) | Pass | Pass | Pass | Pass | Pass | Pass |
-| `editability` (Team rule) / resume config `modelConfigEditability` | **Fail**: "application-owned (`RUN_ACTIVE`)" is now read from `ownerOfRun`, which is true for a stopped application Team too. The Save accepts that Team (`hasLiveRunOwnership` false); the resume config would call it not editable | Pass | Fail (the stopped application Team case) | Fail (A-54) | Pass | **Fail: AR-007** |
+| `editability` (Team rule) / resume config `modelConfigEditability` | Pass: `teamRunModelConfigEditability({ available, archived })` in the history service; the live-application lock by the existing wrapper (`hasLiveRunOwnership`), which agrees with the Save's refusal | Pass | Pass (ordinary live, stopped application, live application: a unit each, Change Sequence step 4) | Pass (A-54 corrected) | Pass | Pass |
 
 ## Persisted-Data Transition Verdict
 
@@ -116,7 +129,7 @@
 | Need / Concern | Checked? | Decision Sound? | New Piece Justified? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Serialize the live Save per member | Pass | Pass (the activation fence; the precedent 5dd930d8be) | N/A | Pass | — |
-| A live application Team is not editable | Pass | **Fail** | No | **Fail: AR-007** | The owner already exists and is the right one: `StudioRunModelConfigService.getTeamRunResumeConfig` (`:56-67`) sets `isActive: true, modelConfigEditability: {editable:false, reason:"RUN_ACTIVE"}` when `hasLiveRunOwnership`. It is the only reader of the history service's Team resume config (`build-studio-server.ts:330`; GraphQL `team-run-history.ts:95`; `teamRunModelOptions`). The design adds a second, wider input instead |
+| A live application Team is not editable | Pass | Pass (the existing `StudioRunModelConfigService.getTeamRunResumeConfig` wrapper, unchanged) | N/A | Pass | — |
 | Model menu drill-in (DC-08) | Pass | Pass (reused from autobyteus-863) | N/A | Pass | — |
 
 ## Ownership Overlap Verdict
@@ -126,7 +139,7 @@
 | Team change → members | `existingTeamModelConfigDraft` | One owner | Pass | — |
 | Stop + commit + swap | the switch; `TeamLaunchSave` | Separate owners | Pass | The switch keeps its window (FU-729-08) |
 | Save-off | `existingRunConfigStore.canSave`; `delegatedLaunchDraftStore.changesAllowed` | One owner per store | Pass | — |
-| "Application-owned" for a Team's editability | `studio-run-model-config-service.ts:56-67` (`hasLiveRunOwnership`, live only); planned `team-run-history-service.ts` (`ownerOfRun`, any liveness) | Not noticed | **Fail** | Two owners with two meanings; the wider one locks a stopped application Team. AR-007 |
+| "Application-owned" for a Team's editability | `studio-run-model-config-service.ts:56-67` (`hasLiveRunOwnership`, live only) | One owner | Pass | — |
 | node → selection | `memberSelectionOf` | One owner | Pass | — |
 | Member stop client | `agentTeamRunStore.stopTeamRunMember` | One owner | Pass | — |
 
@@ -139,7 +152,7 @@ SR-005's new edges:
 - `backends/team-run-backend.ts → agent-collaboration/execution/domain/configured-agent-execution.ts` (`Pick<RetainedAgentExecutionControl, …>`): one-way at depths 2–3. `flat-team-execution-manager.ts` already imports from the same module.
 - Web `components/workspace/config/ExistingRunConfigEditor.vue → stores/*`: existing direction.
 
-No new reciprocal pair. AR-007's correction removes an edge rather than adding one.
+No new reciprocal pair. SR-006 adds no edge; the history service keeps its existing imports.
 
 | Common Dependency Break | Adds Or Extends It? | Evidence | Ownership Cause And Move | Verdict |
 | --- | --- | --- | --- | --- |
@@ -166,7 +179,7 @@ No new reciprocal pair. AR-007's correction removes an edge rather than adding o
 | Subsystem | Allocation Clear? | Decision Sound? | Supports Spine Owners? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | server `agent-team-execution` | Pass | Pass | Pass | Pass | — |
-| server `run-history` | Pass | Fail for the application input (AR-007) | Pass | Scored in AR-007 | — |
+| server `run-history` | Pass | Pass | Pass | Pass | — |
 | web `services/runConfigEditing`, `utils/runSettings`, `stores`, views | Pass | Pass | Pass | Pass | — |
 
 ## Reusable Owned Structures Verdict
@@ -190,7 +203,7 @@ Derived consumers listed: `Pass`. Vocabulary: `Pass`.
 | --- | --- | --- | --- | --- | --- |
 | `services/team-launch-save.ts`, `team-launch-save-plan.ts` | Pass | Pass | Pass | Pass | — |
 | `backends/team-run-backend.ts`, `flat-team-execution-manager.ts`, `flat-team-run-backend.ts`, `team-run.ts` | Pass | Pass | Pass | Pass | — |
-| `run-history/services/team-run-history-service.ts` | Pass | Fail for the `applicationOwned` input (AR-007) | — | Scored in AR-007 | — |
+| `run-history/services/team-run-history-service.ts` | Pass | Pass (Team editability only; no application input) | Pass | Pass | — |
 | `components/workspace/config/ExistingRunConfigEditor.vue` | Pass | Pass | N/A | Pass | Path corrected |
 | `RunSettingsCard.vue` | N/A | N/A | N/A | Pass (Keep; delivered by autobyteus-863) | — |
 
@@ -230,7 +243,7 @@ Derived consumers listed: `Pass`. Vocabulary: `Pass`.
 
 ## Design Walk Verdict
 
-`Pass` for the walks that ARCH-REV-001 failed. My second walks, with the code:
+`Pass`. My walks, with the code (SR-005's walks re-confirmed; SR-006 changes only the application row):
 
 - **UC-004 with a teammate's message during the Save** (AC-011, AC-025): plan (no fence) → b's fence (waits for any pending activation once, then holds) → b is stopped → `tryPrepare`/stop → `isStopped()` re-check → root lock: commit → `replaceSelection(b)` → release.
   - A teammate's message meanwhile: its input reservation runs outside the lock. `ensureReady` waits on b's fence, then activates on the new `execution`. That is AC-011.
@@ -243,10 +256,9 @@ Derived consumers listed: `Pass`. Vocabulary: `Pass`.
   - Copy 1 is confirmed "(1 of 2)" and saved. Copy 2 is confirmed "(2 of 2)".
   - A Cancel there keeps copy 1 saved and stops the rest. `MEMBERS_WORKING` reopens only copy 2.
   - One `teamChange` state at a time.
-- **UC-007 on a stopped application Team** (application Teams are out of scope, so today's behavior is preserved):
-  - Today: the history service gives editable (`isActive` false). The studio wrapper leaves it, because the binding is terminal and `hasLiveRunOwnership` is false. The Save is accepted.
-  - After the design: `applicationOwned` from `ownerOfRun` is true (the lookup remains), so the editability is not editable (`RUN_ACTIVE`). The web locks the Team's settings, yet the node would save them.
-  - A behavior change outside the scope, and the contract's own words ("application-owned (`RUN_ACTIVE`)" = active) disagree with its input. → AR-007.
+- **UC-007 on an application Team** (application Teams are out of scope, so today's behavior is preserved):
+  - Stopped: the history service gives `teamRunModelConfigEditability({ available: true, archived: false })` = editable. The studio wrapper leaves it, because the binding is terminal and `hasLiveRunOwnership` is false. The Save is accepted. This is the same as today.
+  - Live: the history service gives editable. The wrapper overrides it to `isActive: true`, `RUN_ACTIVE`, and the Save refuses with `RUN_ACTIVE` (`:141-155`). The lock and the refusal use the same check, as today.
 - UC-002/003/005/006/009/010/011/012/013/014: carried through their spines.
 
 ## Material Premise Validation
@@ -264,7 +276,7 @@ Derived consumers listed: `Pass`. Vocabulary: `Pass`.
 - Forward path: GraphQL `team-run-history.ts:95` → `StudioRunModelConfigService.getTeamRunResumeConfig` → `TeamRunHistoryService.getTeamRunResumeConfig` → `runModelConfigEditability(...)` → the web's `teamEditable`.
 - Lifecycle preconditions and consequence: binding terminal, lookup kept. Today: editable, and the Save is accepted. After the design: not editable, while the Save would still be accepted.
 - Reachability: `Reachable`.
-- Review consequence: AR-007 (Medium).
+- Review consequence: AR-007 in ARCH-REV-002. Handled in SR-006: the stopped application Team stays editable (unit in Change Sequence step 4).
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -272,69 +284,65 @@ None.
 
 ## Review Decision
 
-`Fail`.
+`Pass`.
 
 ## Findings
 
-### AR-001…AR-006 — Resolved
+### AR-001…AR-007 — Resolved
 
-See the Prior Finding Resolution in `architecture-review-revision-record.md` (ARCH-REV-002).
+AR-001…AR-006 were resolved in ARCH-REV-002. AR-007 is resolved in SR-006 and verified in the code: the history service has no application input; the existing live-only wrapper keeps the lock; the unit covers ordinary live, stopped application and live application Teams. See the Prior Finding Resolution in `architecture-review-revision-record.md` (ARCH-REV-003).
 
-### AR-007 — The Team editability's application input locks a stopped application Team (Medium; category 2) — still open, rescoped
+### AR-008 — Change Sequence step 8 omits DC-10…DC-13 (Low; category 9)
 
-- Type: Design Impact. Scope: Within Approved Scope. Changes approved behavior: Yes, unintentionally. It changes a preserved, out-of-scope behavior.
-- Protects: UC-007 and the preserved stopped-Team Save; the scope guardrail on application Teams (requirements :91); the design's own "application refusal stays" (:650, :664).
-- Problem: ARCH-REV-001 asked where the rule's "application-owned" input comes from. SR-005 answers it with `applicationOwned: Boolean(await this.applicationRuns.ownerOfRun(teamRunId))` in `team-run-history-service.ts` (design :587, :770; A-54). `ownerOfRun` (`application-run-owners.ts:23-36`) returns an owner whenever a lookup exists, whatever the binding's status. So a stopped application Team becomes "not editable (`RUN_ACTIVE`)". Today it is editable, and the Save still accepts it, since that refusal uses the live-only `hasLiveRunOwnership` (`studio-run-model-config-service.ts:141-155`). The contract then says one thing and the Save does another, and two owners decide "application-owned" with two meanings (MP-002).
-- Evidence: `application-run-owners.ts:23-36`; `application-run-ownership-service.ts:60-74`; `studio-run-model-config-service.ts:23, 56-67, 141-155`; `team-run-history-service.ts:124-128`; `build-studio-server.ts:330` (the history service's Team resume config has one reader, the studio wrapper).
-- Required update: do not add an application input to the history service.
-  - Ownership cause: the live-application lock already has an owner, `StudioRunModelConfigService.getTeamRunResumeConfig`. It overrides the resume config with `isActive: true` and `RUN_ACTIVE` exactly when `hasLiveRunOwnership` is true, on the only path the web reads.
-  - So `teamRunModelConfigEditability` takes `available` and `archived` (live or stopped, both editable). The wrapper keeps the live application lock.
-  - Correct A-54, the contract row (:188: "application-owned" means a live application binding, decided by the wrapper), the file row (:587) and the Design Walk row (:770).
-  - Add one unit to Change Sequence step 4 or 6: a stopped application Team's resume config is editable, and a live one is `RUN_ACTIVE`.
-- Why proportionate: it removes an input and reuses the existing owner, with no new state.
-- Recipient: Solution Designer.
+- Type: Design Impact (writing).
+- Problem:
+  - Step 8 (`design-spec.md:720`) lists the views to check against their references and the web unit tests. It names DC-01…DC-09, but not DC-10…DC-13 or VIS-021…VIS-023. The view rows (:619-631) do map them, so nothing is undecided.
+  - Also, the header (`:16`) still says the investigation notes run to "A-01…A-47"; they run to A-56.
+- Fix in passing during implementation:
+  - check DC-10…DC-13 against VIS-021…023, VIS-006, VIS-014/015 and VIS-105/106;
+  - add units: a thinking-only Team change shows in the preview; a member's header reads Idle while it waits and Running while it works; the Save bar reads "Unsaved changes" under `member_started`.
+- Recipient: Implementation Engineer (fix in passing); the Solution Designer may also correct the text.
+
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | Use Cases And Behavior Basis | 10 | — |
-| 2 | Data Contract And Persisted Data | 8 | AR-007 (Medium) |
+| 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
-| 5 | Ownership Overlap And Reuse | 10 | — (AR-007's overlap is scored once, in category 2) |
+| 5 | Ownership Overlap And Reuse | 10 | — |
 | 6 | Dependency Graph | 10 | — |
 | 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | 10 | — |
-| 9 | Owner-To-File Mapping | 10 | — |
+| 9 | Owner-To-File Mapping | 9.5 | AR-008 (Low) |
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: 9.8 / 10. Pass bar not met (category 2).
+Overall: 9.95 / 10. Pass bar met (every category ≥ 9.5).
 
 ## Classification
 
-`Design Impact`.
+N/A (Pass).
 
 ## Recommended Recipient
 
-Solution Designer (`/solution_designer`).
+Implementation Engineer (`/implementation_engineer`).
 
 ## Residual Risks
 
 - FU-729-08: the member runtime switch keeps its window between commit and `replaceSelection`. It is recorded and outside this ticket.
 - The node's "not quiet" is wider than the web's "working". The confirmation can reopen naming a member that looked idle; the flow converges.
 - V-1 (the `offline` event after a user stop) stays open until the first red test, with its escalation trigger.
-- A delivery to a changed member waits while the Save holds its fence. A named member's user stop can take seconds on a real runtime, and the sender's delivery waits for that time. This is intended (it is not refused). The probes should watch it.
-- Writing: the requirements' REQ-015 row names the 863 spec `RunSettings.modelMenu.spec`; the file is `RunSettingsCard.modelMenu.spec.ts` (the design's row is right).
-- Integration: autobyteus-863 also edits `autobyteus-web/docs/settings.md`, which this ticket edits too (:1234, :1369). Expect a text merge there when the branch is integrated onto personal.
+- A delivery to a named working member waits while that member's user stop runs inside the Save. This is intended and now in Guidance For Implementation; the probes watch it.
+- Integration onto personal: take autobyteus-863's DC-08 as it is, expect a text merge in web `docs/settings.md`, then recheck AC-023 (Guidance For Implementation).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (MP-001 handled; MP-002 reachable and drives AR-007)
-- Score: overall 9.8/10; category 2 = 8 (AR-007). Every other category is 10.
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass` (MP-001 and MP-002 reachable and handled)
+- Score: overall 9.95/10; category 9 = 9.5 (AR-008, Low); every other category is 10.
 - Notes:
-  - AR-001…AR-006 are resolved and verified in the code, including the fence sequence and A-50's deadlock freedom.
-  - One correction remains: drop the `ownerOfRun` input and keep the existing live-only wrapper as the owner of the application lock.
+  - AR-001…AR-007 resolved and verified in the code. The SR-007 view delta (DC-10…DC-13) is sound. Passes with AR-008 (Low).
   - Classification `Large` / `High` preserved.
