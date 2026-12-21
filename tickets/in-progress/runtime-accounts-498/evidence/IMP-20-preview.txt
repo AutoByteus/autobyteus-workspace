@@ -1,0 +1,30 @@
+IR-006 | runtime-accounts-498 | 2026-12-21 | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | IMP-20-preview.txt
+Local logs: /tmp/ra498/s11/ (not committed). Synthetic accounts only. No live provider actions.
+
+Rendered component inspection, not E2E. Temporary Nuxt dev route on loopback; removed afterward. Chrome headless via playwright-core; real AgentRuntimeRow, AgentRuntimeAccounts, AgentRuntimeSignIn + xterm and TurnFailureSegment. Synthetic rows, mocked action results, GraphQL and websocket replies, no running node. Ran node /tmp/ra498/s11/preview.cjs <dir> <locale> from autobyteus-web; got the row columns from the manager's scoped CSS after the initial isolated harness omitted them. Results below. Background bootstrap health/voice requests are not the surface under test.
+
+en /tmp/ra498/s11/view.3Bgm3
+Switch: Agents use other@example.invalid from their next message.
+
+Agents working now finish on test@example.invalid first.
+wide [ 1280, 1280 ]
+Remove focus: account-remove-yes
+Refused: Agents are still working on it. Remove it when they finish.
+terminal [ 1280, 1280 ]
+narrow [ 390, 390 ]
+Input frames: 1 after close: 0
+browser errors: []
+cleanup: page removed true server exit null SIGTERM
+
+zh /tmp/ra498/s11/view.82Om8
+Switch: 智能体从下一条消息起使用 other@example.invalid。
+
+正在工作的智能体会先在 test@example.invalid 上完成。
+wide [ 1280, 1280 ]
+Remove focus: account-remove-yes
+Refused: 仍有智能体在使用它工作。请在它们完成后再移除。
+terminal [ 1280, 1280 ]
+narrow [ 390, 390 ]
+Input frames: 1 after close: 0
+browser errors: []
+cleanup: page removed true server exit null SIGTERM
