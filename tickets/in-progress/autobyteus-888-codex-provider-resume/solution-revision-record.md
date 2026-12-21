@@ -27,7 +27,7 @@
 
 - Trigger: the founder asked why there is a switch if a conversation cannot change. He considered removing it, then decided: keep it, test all four, hand over where the session cannot continue.
 - Intended behavior changed: `Yes`. IDs were reused for the rewritten content; SR-001's text is in commit `e19f259539`.
-- Page: only the last sentence of both questions changes (DC-04).
+- Page: only the last sentence of both questions changes (DC-04, merged at `6f7df8fb`).
 - FU-001 is withdrawn.
 
 ## SR-004 — Design on the existing handover

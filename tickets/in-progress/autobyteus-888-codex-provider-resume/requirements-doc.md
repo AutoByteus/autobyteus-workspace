@@ -7,7 +7,7 @@
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
 - Owner: Solution Designer. Date: 2026-12-21
 - Approved by: the founder, 2026-12-21, in the conversation: "for the ones which doesn't support it, you need to do a handover … do runtime switch"; "for the ones which don't support you will just, we will just use, yeah, just like the runtime switch would do"; "you need to do proper design for handover, right? if they want to use the API key for that". He approved the page the same day.
-- Behavior-defining supplement: the UI/UX specification below, with its last sentence corrected (REQ-001).
+- Behavior-defining supplement: the UI/UX specification below.
 
 ## Problem And Desired Outcome
 
@@ -91,7 +91,7 @@ Local stand-ins for the providers prove the routes without cost. With the test k
 
 ## Product Design
 
-- Specification: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`, `personal` `150d759c1ed7f609947eb73ac738a7a1c94a0bbc`; the correction of the last sentence is with the designer (DC-04). REQ-001 decides its text.
+- Specification: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`, `personal` `6f7df8fb97fb7509e41f1f3efcb1ad521f72f44d` (DC-04: the last sentence). When a conversation changes over, and what a working agent does, are decided here (REQ-002, REQ-003).
 
 ## Release
 

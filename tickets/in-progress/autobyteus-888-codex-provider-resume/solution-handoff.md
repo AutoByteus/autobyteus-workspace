@@ -10,14 +10,14 @@ On 2026-12-21 the founder switched the account of the runtimes on Settings → A
 ## State
 
 - Requirements approved by the founder (SR-003). SR-001 and SR-002 (an account kept per run) are withdrawn; do not review against them.
-- The page is approved; its last sentence is being corrected by the designer (DC-04). REQ-001 has the text.
+- The page is approved and final (DC-04).
 - Nothing is implemented and no server or web tests have been run. The probes ran on real command lines (P-1 to P-5).
 - Unproven: Anthropic's and Google's answers on a key (test keys out of quota).
 
 ## Workspace
 
 - Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume`, branch `codex/autobyteus-888-codex-provider-resume`, base `origin/personal` `673baca1f7`, finalization target `personal`. No `node_modules` yet.
-- Page design: `/Users/normy/autobyteus_org/autobyteus-web-design`, `personal` `150d759c1ed7f609947eb73ac738a7a1c94a0bbc`, spec in `tickets/done/runtime-account-choice-888/ui-ux-spec.md`.
+- Page design: `/Users/normy/autobyteus_org/autobyteus-web-design`, `personal` `6f7df8fb97fb7509e41f1f3efcb1ad521f72f44d`, spec in `tickets/done/runtime-account-choice-888/ui-ux-spec.md`.
 
 ## Constraints of the Task
 
