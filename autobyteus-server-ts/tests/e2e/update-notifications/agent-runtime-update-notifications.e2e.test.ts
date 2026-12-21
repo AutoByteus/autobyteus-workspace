@@ -27,6 +27,11 @@ import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notif
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub, type AgentRuntimeRow } from "../helpers/agent-runtimes-e2e-harness.js";
 
+// The desktop's embedded node has user installs (never an AutoByteus image), whatever the host:
+// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
+vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
+  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+
 const fake = await vi.hoisted(async () => {
   process.env.AUTOBYTEUS_DESKTOP_EMBEDDED_NODE = "1";
   const { prepareFakeRuntimes } = await import("../helpers/agent-runtimes-e2e-harness.js");
@@ -80,6 +85,11 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
     }
   };
   const nextTick = async (jumpMs?: number) => {
+    // A runtime check reads versions under a 10 s command limit on this same fake clock; a tick taken while one runs
+    // would fire that limit and the runtime would read as not installed (autobyteus-149). On a real node a check
+    // finishes well within a tick, so the tick waits for it.
+    await until(async () => Object.values(await client.rows()).every((row) => row.updates.state !== "CHECKING"),
+      "no runtime check in flight");
     if (jumpMs) vi.setSystemTime(Date.now() + jumpMs);
     await vi.advanceTimersByTimeAsync(TICK_INTERVAL_MS);
   };
