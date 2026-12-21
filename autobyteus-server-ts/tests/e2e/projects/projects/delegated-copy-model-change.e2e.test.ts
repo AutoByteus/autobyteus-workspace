@@ -1,4 +1,6 @@
 import "reflect-metadata";
+import { StandaloneStoppedRunSelectionUpdater } from "../../../../src/agent-execution/services/standalone-stopped-run-selection-updater.js";
+import { StandaloneAgentRunLifecycleService } from "../../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
 import { AgentTeamRunManager } from "../../../../src/agent-team-execution/services/agent-team-run-manager.js";
 import { TeamRunHistoryCatalogService } from "../../../../src/run-history/services/team-run-history-catalog-service.js";
 import { TeamRunExecutionTreeStore } from "../../../../src/run-history/store/team-run-execution-tree-store.js";
@@ -1029,8 +1031,94 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     expect(Object.fromEntries(mixed.members.map((m: Rec) => [m.name, m.status]))).toEqual({ lead: "idle", reviewer: "running", tester: "stopped" });
     await expect(updateMembers(alternate)).resolves.toMatchObject({ updated: false, running: ["reviewer"] });
     expect(readRaw(grokRecord).slice(before).some(m => m.method === "session/cancel")).toBe(false);
+
+    // AC-038: the earlier idle status is not permission. AC-029: the reviewer keeps its real in-flight turn.
+    await expect(ask("send_message_to", { target_agent_run_id: lead.agentRunId, content: "HOLD_TURN lead" }))
+      .resolves.toMatchObject({ accepted: true });
+    const leadChoice = { name: "lead", runtime: AGY, model: ALT };
+    await until(async () => (await status()).members.some((m: Rec) => m.name === "lead" && m.status === "running"), "lead busy");
+    await expect(updateMembers(leadChoice)).resolves.toMatchObject({ updated: false, running: ["lead"] });
+    await expect(ask("update_agent_runtime_model", { ...target, runtime_model: { members: [leadChoice] }, stop_if_running: true }))
+      .resolves.toMatchObject({ updated: true, interrupted: ["lead"] });
+    expect((await status()).members).toContainEqual(expect.objectContaining({ name: "reviewer", status: "running" }));
+    const peerMethods = readRaw(grokRecord).slice(before).map(m => m.method);
+    expect(peerMethods).not.toContain("session/cancel");
+    expect(peerMethods.filter(method => method === "session/prompt")).toHaveLength(1);
     await stop(root.rootKind, root.rootId, { teamRunId });
     await terminate("team", root.rootId);
   }, 300_000);
 
+  it("DCM-734: idle individual change interlocks a user message; the wrong sender and shape cannot update it", async () => {
+    const root = await startRoot("team");
+    const ask = (name: string, input: object) => root.managerCalls(callTool(name, input));
+    const copy = await ask("delegate_task", { recipient_address: `/${segment(names.writer!)}`, description: "Marker FIRST-WRITER." });
+    expect(copy.delegated).toBe(true);
+    const id = copy.target_agent_run_id as string;
+    const target = { target_agent_run_id: id };
+    await started(id, "writer started");
+    const status = () => ask("get_agent_status", target);
+    await until(async () => (await status()).status === "idle", "writer idle");
+    const choice = { runtime: AGY, model: ALT };
+    const change = { ...target, runtime_model: choice };
+    const wrongShape = await ask("update_agent_runtime_model", { ...target, runtime_model: { members: [{ name: "writer", ...choice }] } });
+    expect(JSON.stringify(wrongShape)).toContain("members apply only to a team");
+    const outsider = await startRoot("agent");
+    for (const [tool, input] of [["get_agent_status", target], ["get_agent_runtime_model", target], ["update_agent_runtime_model", change]] as const) {
+      const refused = await outsider.managerCalls(callTool(tool, input));
+      expect(JSON.stringify(refused)).toMatch(/not one of your task agents|last delegated/);
+      expect(refused).not.toHaveProperty("model");
+      expect(refused).not.toHaveProperty("status");
+    }
+    await terminate("agent", outsider.rootId);
+    expect(JSON.stringify(await ask("get_agent_status", { target_agent_run_id: root.managerRunId }))).toContain("cannot target yourself");
+    expect(JSON.stringify(await ask("get_agent_runtime_model", { target_team_run_id: root.rootId }))).toContain("cannot target your own team");
+    await expect(ask("get_agent_runtime_model", target)).resolves.toMatchObject({ model: MODEL });
+    await expect(status()).resolves.toMatchObject({ status: "idle" });
+
+    const from = (await agyLaunches()).length;
+    const view = await connect("agent", id, frames => frames.some(frame => frame.type === "CONNECTED"));
+    const updater = StandaloneStoppedRunSelectionUpdater.prototype;
+    const write = updater.update;
+    let entered = false, release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const pause = vi.spyOn(updater, "update").mockImplementation(async function (this: StandaloneStoppedRunSelectionUpdater, run, input, source) {
+      if (run === id) { entered = true; await pending; }
+      return write.call(this, run, input, source);
+    });
+    const activation = vi.spyOn(StandaloneAgentRunLifecycleService.prototype, "activateRunAgent");
+    const save = ask("update_agent_runtime_model", change);
+    try {
+      await until(() => entered, "idle stopped; changing model");
+      sendE2eSendMessageCommand(view.socket, { agent_run_id: id, content: "Marker SECOND-WRITER." });
+      await until(() => activation.mock.calls.some(([run]) => run === id), "input requesting activation");
+      expect(await launchesOf(id, from)).toEqual([]);
+      release();
+      await expect(save).resolves.toMatchObject({ updated: true, model: ALT });
+      const history = async () => JSON.stringify(await root.conversationOf(id, "/"));
+      await until(async () => (await launchesOf(id, from)).length > 0 && (await history()).includes("SECOND-WRITER"), "resumed", 60_000);
+      expect(await launchesOf(id, from)).toEqual([ALT]);
+      expect(await history()).toContain("FIRST-WRITER");
+    } finally { release(); activation.mockRestore(); pause.mockRestore(); await save; }
+    await terminate("team", root.rootId);
+  }, 240_000);
+
+  it("DCM-735: only the opted-in Team member sees the delegated run tools over MCP", async () => {
+    const root = await startRoot("team");
+    const required = ["get_agent_status", "get_agent_runtime_model", "update_agent_runtime_model"];
+    const members = flattenE2eConfiguredAgentExecutions(await root.storedOwnTree());
+    for (const address of ["/manager", "/worker"]) {
+      const id = members.find(member => member.memberAddress === address)!.agentRunId;
+      sendE2eSendMessageCommand(root.view.socket, { agent_run_id: id, content: "LIST_TOOLS" });
+      let listing = "";
+      await until(async () => {
+        const entries = await root.conversationOf(id, address);
+        listing = objectsIn(entries).find(entry => entry.role === "assistant" && typeof entry.content === "string" && entry.content.startsWith("TOOLS:"))?.content ?? "";
+        return Boolean(listing);
+      }, address + " inventory", 60_000);
+      const names = (JSON.parse(listing.slice("TOOLS:".length)) as { name: string }[]).map(tool => tool.name);
+      expect(names).toContain("send_message_to");
+      for (const tool of required) expect(names.includes(tool), address + ": " + tool).toBe(address === "/manager");
+    }
+    await terminate("team", root.rootId);
+  }, 180_000);
 });
