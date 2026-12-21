@@ -83,3 +83,30 @@
 | 2026-12-21T11:39:29Z | G5r3 | Completed | Pass | clean cf293d42f0 |
 | 2026-12-21T11:39:29Z | G6r3 | Started |  | load 12.19 build and verify |
 | 2026-12-21T11:40:02Z | H0r3 | Planned |  | DEC-021 fixed six full + four mini trials, isolated native access check before first trial |
+| 2026-12-21T11:45:31Z | G6r3 | Completed | Pass | clean macOS arm64 ZIP, DMG, Prisma, terminal helpers |
+| 2026-12-21T11:45:47Z | H0r3 | Started | | gpt-5.5, load 12.34521484375, existing heavy candidates 0 |
+| 2026-12-21T11:45:58Z | H0r3 | Completed | outcome Pass | exit=0, gpt-5.5, H0r3.log |
+| 2026-12-21T11:46:07Z | H2f | Started | | gpt-5.5, load 10.65966796875, existing heavy candidates 1 |
+| 2026-12-21T11:48:13Z | H2f | Completed | outcome Pass [] | exit=0, gpt-5.5, H2f.log |
+| 2026-12-21T11:48:20Z | H2f | Reviewed | Pass | cleaned; post-exit batch log collector syntax on editing runner; no chat rerun |
+| 2026-12-21T11:48:34Z | H3f | Started | | gpt-5.5, load 8.525390625, existing heavy candidates 0 |
+| 2026-12-21T11:48:53Z | A2 | Started |  | inspect exact prior SGD + status and stop results |
+| 2026-12-21T11:49:29Z | A2 | Completed | Pass | SGD unchanged composer + IMP-45 run status, IMP-29 focused |
+| 2026-12-21T11:49:34Z | A3 | Started |  | one web file, 1 worker focused interrupt |
+| 2026-12-21T11:49:54Z | A3 | Completed | Pass | 10/10 web delegatedRunsStore |
+| 2026-12-21T11:49:59Z | G11 | Started |  | catalog after new DCM |
+| 2026-12-21T11:50:08Z | G11 | Completed | Pass | 3669/65 |
+| 2026-12-21T11:50:52Z | H3f | Completed | outcome Pass [] | exit=0, gpt-5.5, H3f.log |
+| 2026-12-21T11:50:52Z | H4f1 | Started | | gpt-5.5, load 7.70361328125, existing heavy candidates 0 |
+| 2026-12-21T11:50:58Z | G12 | Started |  | targeted DCM diagnostics with new cases |
+| 2026-12-21T11:51:18Z | G12 | Completed | Fail | new DCM-735 unknown history entries |
+| 2026-12-21T11:51:18Z | G13 | Started |  | narrow diagnostics after type check correction |
+| 2026-12-21T11:51:31Z | G13 | Completed | Pass | 0 errors DCM |
+| 2026-12-21T11:53:28Z | H4f1 | Completed | outcome Pass [] | exit=0, gpt-5.5, H4f1.log |
+| 2026-12-21T11:53:28Z | H5f1 | Started | | gpt-5.5, load 4.71923828125, existing heavy candidates 0 |
+| 2026-12-21T11:55:16Z | H5f1 | Completed | outcome Pass [] | exit=0, gpt-5.5, H5f1.log |
+| 2026-12-21T11:55:38Z | H4f2 | Planned |  | H5f1 completed; no further trial started at load 68.05 |
+| 2026-12-21T11:55:38Z | DF0 | Started |  | new probes syntax |
+| 2026-12-21T11:55:38Z | DF0 | Completed | Pass | two syntax checks |
+| 2026-12-21T11:56:58Z | A4 | Started |  | match untouched layer assertions with IMP-57,62 and IR-002 |
+| 2026-12-21T11:56:58Z | A4 | Completed | Pass | see A4 method, specific assertions, three-copy sequence |

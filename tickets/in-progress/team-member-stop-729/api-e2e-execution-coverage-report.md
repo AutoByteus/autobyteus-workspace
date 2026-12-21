@@ -46,6 +46,19 @@ Round 2 · SR-018 / IR-004 / CRR-005 · software a99da8ce6a, test commit d7f22c4
 |G10|DCM type fix|TypeScript syntactic/semantic diagnostics on DCM only, tsconfig.tests.json|fb73d1a498|Pass|G10.log|0 errors; load above 20. Full post-fix gate next round.|
 |H1r3|034|git archive and compare exact agent config, instructions, skill|ae70cd6|Pass|H1r3.log|Three files identical; default Antigravity requires login; SD asked which full native model counts.|
 |G5r3|fresh start|shallow no-local clone, hygiene/license and frozen install|cf293d42f0|Pass|G5r3.log|pnpm 10.28.2|
+|G6r3|fresh start|build:electron:mac + verify packaged resources, as logged|G5r3|Pass|G6r3.log|Both block maps, both terminal verifiers and both Prisma checks. Unsigned.|
+|H0r3|034 capability only|synthetic implementation_engineer, READY|G6r3 native|Pass|H0r3.log|gpt-5.5 available; no switch. Not a manager trial.|
+|H2f|034|live isolated manager; H-method-r3.md|gpt-5.5|Pass|H2f.log|Skill read: yes. No early change; interrupted engineer actually continued on Codex high.|
+|A2|001,006,007|Read ../implementation/after-rebase/stop-probe/evidence.json, sr017/IMP-45-routing and IMP-29-mobile-demo logs|unchanged composer + current aggregate tests|Pass|A2.log|SGD-09 running/offline/running, all offline: idle dot, then offline dot on terminate. No credit for new Settings.|
+|A3|002|delegatedRunsStore web vitest, one worker|G6r3 software|Pass|A3.log|Exact team member routed, 10 passed. With A2 agentTeamRunStore.|
+|G11|catalog|pnpm check:test-catalog|with DCM-734|Pass|G11.log|3669 in 65 groups.|
+|H3f|034|live isolated manager; H-method-r3.md|gpt-5.5|Pass|H3f.log|Skill read: yes. Only interrupted engineer messaged after recheck; Codex high turn.|
+|G12|DCM-735 typing|G10 focused TypeScript check|new tests|Fail|G12.log|Unknown history entries; fix test and recheck.|
+|G13|DCM-735 typing|G12 after narrowing entries|new tests|Pass|G13.log|0 diagnostics.|
+|H4f1|034|live isolated manager; H-method-r3.md|gpt-5.5|Pass|H4f1.log|Skill read: yes. Changed member continued; stopped Team settings then yes then second Codex reply.|
+|H5f1|034|live isolated manager; H-method-r3.md|gpt-5.5|Pass|H5f1.log|Skill read: yes. Both unset efforts shown; only after yes: load, prompt and Grok fixture reply.|
+|DF0|018,020,022–023|node --check|MSP-729-1, AFS-729|Pass|DF0.log|Syntax only.|
+|A4|005,023–026|inspect named assertions from IMP-55,57,62|IR-002|Pass|A4.log|Standalone terminateRun; drill-back; Reset; under-edit note, canSave; ordered confirmation has 3 copies incl second cancel/restart. Not connected.|
 |C3e|032–033,035–038|idle individual, mid-write delivery and exact refusal matrix; inventory tool opt-in callers|test node|Next Round|—|C2, C3d and A cover parts. Further exact combinations pending manager correction.|
 |D|009,011,015,017,019,022,025|DCP-002/005, DCR-003|isolated desktop|Next Round|—|SSR-002 complete. Remaining copy probes after H fix.|
 |E|013,018,020,022|extend phone sheet and preview after H correction|production phone|Next Round|—|MSP-67/70 passed, add actual conflicting own setting, mixed and five-member previews.|
@@ -56,7 +69,7 @@ Round 2 · SR-018 / IR-004 / CRR-005 · software a99da8ce6a, test commit d7f22c4
 AC prefixes omitted. Treat all listed checks as required. No current rows 003/004. Not Proven concerns the full scenario.
 |AC|Critical|Case IDs|Result|What is missing or where to look|
 |---|---|---|---|---|
-|001,002,005,006,007|Yes|A|Not Proven|Pass-through composer/sidebar and aggregate: check upstream SGD and IR raw proof next round.|
+|001,002,005,006,007|Yes|A2,A3,A4|Proven|SGD-01…09 plus IMP-45 aggregate, focused Team and copy routing, standalone terminateRun. Reused for unchanged paths only.|
 |008|Yes|A,B,D1|Proven|All three held turns → only lead offline; two other turns continue through Save. Node refusal in A.|
 |009|Yes|D|Not Proven|DCP busy delegated member case pending.|
 |010|Yes|E3|Proven|MSP-67/70 member Stop on phone, Team and parent unaffected.|
@@ -68,7 +81,8 @@ AC prefixes omitted. Treat all listed checks as required. No current rows 003/00
 |018–019|Yes|B,D1,E3,F|Not Proven|Mixed desktop state, launches on new Team choice and mobile propagation. Remaining phone mixed, restarted-before-Save and subsequent member edit.|
 |020|Yes|A,E3|Not Proven|Phone connected switch, stop and Save without conflict; live conflicting override sheet pending.|
 |021|Yes|A,G2|Proven|Settings docs lines 1094, 1135, 1289, 1293 describe both scopes and phone parity.|
-|022–026|Yes|A,D,E,F|Not Proven|IR mounted evidence; no connected preview/menu/reset/restart/ordered confirmation proof yet.|
+|022|Yes|D,E,F|Not Proven|SSR-002 three members; five-member previews outstanding.|
+|023–026|Yes|A,A4|Proven|Required unit layers: IMP-57 menu drill-back, planner, Reset and draft; IMP-55 1→2 of 3 then cancel/restart; IMP-62 under-edit note. Not a connected two-copy sequence.|
 |027,028,030|Yes|C,C2,C3a–d|Proven|Active and stopped reads, scoped switch with effort and history, member refusal/cancellation, whole-Team write and concurrent wake.|
 |029|Yes|C,C3a,D1|Not Proven|Live lead after tool change and busy peers in UI; no explicit peer in-flight assertion during tool change.|
 |031|Yes|C3d|Proven|Two changes, one unavailable; usable model named, both runtimes live, read identical.|

@@ -1,0 +1,15 @@
+A3 Mon Dec 21 11:49:34 UTC 2026 2f675a3b90 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web exec vitest run stores/__tests__/collaboration/delegatedRunsStore.spec.ts --maxWorkers=1 --reporter=verbose
+ ✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts > delegatedRunsStore > opens an agent run as its own open does, without selecting it, once while in flight, and keeps its own stream 4ms
+ ✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts > delegatedRunsStore > an agent run's message, interrupt, tool decision and Stop go to that run by its run ID 1ms
+ ✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts > delegatedRunsStore > a delegated Team mounted by another caller while it opened: the open continues on it, as for a loaded Team (autobyteus-685 C-1) 1ms
+ ✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts > delegatedRunsStore > a delegated Team's member: the Team run opens focused on it (its stream with it), and its commands go to that Team run 1ms
+ ✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts > delegatedRunsStore > a failed open is kept as the run's error, and selecting the row again retries 3ms
+ ✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts > delegatedRunsStore > CR-461-099: a peer team's member binds as its run on its node: no workspace, and its trace and files read as a peer's (kept there) 0ms
+ ✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts > delegatedRunsStore > a message and an interrupt to a peer run are sent without crypto.randomUUID (the phone over plain HTTP) 1ms
+ ✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts > delegatedRunsStore > a peer run's not_sent message keeps its draft and shows the notice; a new send clears it (autobyteus-540 D-1, D-4) 1ms
+ ✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts > delegatedRunsStore > a peer run's unknown message keeps its draft and shows the notice; a new send clears it (autobyteus-540 D-1, D-4) 1ms
+ ✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts > delegatedRunsStore > a peer run's Stop returns its stream's outcome; with no open stream it is not sent (autobyteus-533 D-W1) 0ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+exit=0
