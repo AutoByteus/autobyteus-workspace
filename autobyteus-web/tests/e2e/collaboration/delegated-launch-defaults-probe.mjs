@@ -1659,6 +1659,9 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
   assert(await active(r.teamRunId) && await active(r.copyTeamRunId), 'Member stop also stopped a Team')
   // autobyteus-366: the Team copy's group view (its card and its members' rows), reached from its lead.
   const teamKey = `team:${r.copyTeamRunId}`
+  // Read the Grok catalog before comparing labels. The raw id lacks the default
+  // effort until the catalog arrives, even though the persisted choice is identical.
+  await focusedCard(page, r.members.engineer)
   const teamCard = await focusedCard(page, r.members.lead, { group: true })
   // autobyteus-461 TC-12 and SR-084 step 2f: a member row of the copy is keyed by its own address (the copy's own view) or by
   // its tree row key (`team_member:<copy>:<agent>`); either names the same row.
@@ -1685,6 +1688,7 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
         .map((m) => [m.address.slice(1), modelOf(pick(m, 'launchConfiguration'))])) }
   }
   r.ownBefore = await ownModels()
+  await waitFor('Grok catalog summary', async () => (await summaryOf(keyOf('engineer'))).includes('Grok 4.7'), 30000)
   r.before = { team: await summaryOf(teamKey), lead: await summaryOf(keyOf('lead')), engineer: await summaryOf(keyOf('engineer')), member: await summaryOf(keyOf(member)) }
   // The member's own card: its model; then back to the Team copy's group view.
   await chooseCopyModel(page, await focusedCard(page, r.members[member]), MODEL)
@@ -1695,10 +1699,8 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
   r.memberSource = await rowOf(keyOf(member)).getAttribute('data-source')
   assert(r.after.member.includes(MODEL_LABEL) && !r.after.member.includes(ALT_LABEL) && [null, 'settings'].includes(r.memberSource) && !/default|inherited|configured|recorded/i.test(r.after.member), 'the member row should show its new model without an origin', r)
   r.engineerAfter = await engineerRecord()
-  // Catalog hydration may replace the same model's raw ID with its friendly label; configuration must stay exact.
-  const catalogLabel = text => text.replace('grok-4.7', 'Grok 4.7')
   assert(r.after.team === r.before.team && r.after.lead === r.before.lead
-    && catalogLabel(r.after.engineer) === catalogLabel(r.before.engineer)
+    && r.after.engineer === r.before.engineer
     && JSON.stringify(r.engineerAfter) === JSON.stringify(r.engineerBefore), 'the other rows should keep their exact settings', r)
   // The whole Team copy card: the edited member with its unchanged teammates (the Save bar would cover a viewport shot).
   await shot(page, 'DCP-005-settings-team-copy-member-saved-1280', 1280)
