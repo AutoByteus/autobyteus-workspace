@@ -156,8 +156,8 @@ None.
 
 ## UI, Interaction, And Experience Requirements
 
-- Applicable: Yes. Meter layout as in `mockups/per-provider-meter.png` (illustrative). Spend limits sit with the provider's API key in Settings; their state also shows in Runtimes.
-- Product decisions that need the user: the approval named in Document Status.
+- Applicable: Yes. Requested from the Product Team on 2026-12-21 (`product-design-request.md`). `mockups/per-provider-meter.png` only shows the content.
+- Approval path: the Solution Designer reviews until it is logical and consistent; then the founder checks it himself.
 
 ## Quality And Non-Functional Requirements
 
