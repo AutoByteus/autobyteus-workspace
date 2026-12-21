@@ -35,8 +35,8 @@ Out of scope:
 - How runtimes are found and how they execute agents. The four existing
   resolvers are reused unchanged, so the page shows what agent runs use. A
   runtime installed while the server runs may need a restart to be found.
-- Credentials. Nothing here reads, copies, stores or logs a credential,
-  sign-in URL, code or account detail.
+- Credentials. The vendor owns them. The server neither reads nor copies
+  them. See the separate identity and terminal boundaries below.
 
 ## TS Source
 
@@ -103,10 +103,32 @@ uses the key in use for DeepSeek. Its row's nullable `key` gives the label or
 the key problem. Other rows and all rows on relayed nodes return `key: null`.
 A relayed node uses the peer routing policy.
 
-The Account column no longer writes an authentication choice. Old beta
+The Accounts column no longer writes an authentication choice. Old beta
 settings may remain on disk but have no effect. Update server and web
 together: the query now asks for `key { label problem { … } }` instead
 of `auth`. See [Credential Proxy](credential_proxy.md#provider-relays).
+
+## Runtime accounts
+
+On a non-relayed node each supported runtime has its own list, beginning
+with the user's normal sign-in. `runtime-management/runtime-accounts/`
+owns `agent-runtime-accounts/accounts.json` under server data (0600).
+It stores the selection and reported identities, not sign-in state or
+credentials. Added accounts have their own private vendor home or config
+folder. Only specified settings and conversation stores link to the user's
+normal folder. A conflicting history entry blocks setup, launch or removal;
+the node never merges histories or follows links to delete their targets.
+If it cannot read the selection and an added folder exists, it refuses
+launch and the next message rather than guessing.
+
+Each live vendor process remembers its account and sign-in revision.
+Finishing a sign-in or saving a new identity advances the revision. Codex
+shares an app-server by account, revision and canonical working folder.
+On the next input a stale, idle runtime ends quietly and the conversation
+restores on the selected account. Working agents finish first. A failed
+turn stores only the opaque identity id, never an email. A card resolves
+it from current node records; removing or replacing an identity removes
+the old name from display. A limits reset must belong to the same identity.
 
 ## Per-Runtime Strategies
 
@@ -116,9 +138,9 @@ install the newest version instead (see [Node Installs](#node-installs)).
 | Runtime | Sign-in read | Newest version from | Update | Sign in from the page |
 | --- | --- | --- | --- | --- |
 | Codex | app-server `account/read`: account → signed in; `requiresOpenaiAuth === false` → not required (page shows "–"); otherwise signed out | The tag `github.com/openai/codex/releases/latest` redirects to (`rust-v` stripped; no REST API quota, GitHub's `web` gate) | `codex update` | `codex login` |
-| Claude | `claude auth status --json`, JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | No: command-line hint |
-| Antigravity | `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | No: command-line hint |
-| Grok | `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
+| Claude | `claude auth status --json`, JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | `claude auth login` |
+| Antigravity | `agy login --status` for identity; `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | `agy login` |
+| Grok | `grok whoami` for identity; `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
 | DeepSeek Harness | on a non-relayed node, the selected key's label or a reason (no key in use, vault unreachable, access key refused or sharing off) with **Open Key Vault**; on a relayed node, relay status | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
 
 For Grok user installs the check's `latestVersion` is the only version used
@@ -170,14 +192,24 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   A node uses the installation path below. A re-check keeps the result,
   including the reason for a refusal. No notification or automatic pass
   starts a switch.
-- `startAgentRuntimeSignIn(runtimeKind)` / `cancelAgentRuntimeSignIn(runtimeKind)`
-  — Codex and Grok only. A runtime that no check has read yet has only its
-  installed version read first, so a caller that never checks (an application's
-  setup page) can start a sign-in right after the server starts; the refusals
-  below then apply. When the login process exits, the account is read
-  again: signed in ends the operation, anything else (or the time-out) gives
-  `DID_NOT_FINISH`. The sign-in operation carries no command, step or error,
-  and no output of a login process is kept, returned or logged.
+- `accountsMode` and `accounts` describe the available lines. `SEVERAL`
+  supports adding, switching and removing. `OWN_ONLY` offers just the
+  user's normal line (including Antigravity outside macOS). `STATE_ONLY`
+  offers no local action. `UNREADABLE` returns an empty list. The separate
+  `agentRuntimeAccountIdentities` lookup starts no vendor process.
+- `startAgentRuntimeSignIn(runtimeKind, accountId)` and
+  `addAgentRuntimeAccount(runtimeKind)` run one vendor login in a PTY,
+  never a shell. The node-gated `/ws/agent-runtimes/:kind/sign-in`
+  terminal shares the last 64 KiB of output in memory between windows.
+  No transcript or input history is stored or logged. Disconnect detaches;
+  `endAgentRuntimeSignIn(runtimeKind)` cancels or closes the terminal.
+  The node verifies the program group has ended before checking the
+  sign-in, discarding an unconfirmed Add or reporting the outcome.
+  An interrupted Add has a pending marker for cleanup on restart.
+- `useAgentRuntimeAccount` checks the chosen sign-in before switching.
+  `removeAgentRuntimeAccount` refuses the user's own or active account,
+  private history and working agents. Only after these checks can it
+  sign out and delete the account folder.
 - `agentRuntimeInstallMode: AgentRuntimeInstallMode!` — `USER` (the user
   installs and updates them) or `NODE` (node installs). Read only; fixed for
   the server's lifetime.

@@ -763,6 +763,16 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 ## Agent Runtimes
 
+- **Account (agent runtime):** one vendor sign-in on one node. The user's
+  own sign-in comes first; added accounts use separate folders. One is in
+  use per runtime. Switching it does not switch the model or the runtime.
+- **Identity (agent runtime):** the email and any distinguishing fields
+  reported by the vendor. A different identity on the same line gets a
+  new opaque identity id. It is not a credential.
+- **Process account:** the account, sign-in revision and, if known,
+  identity id a live vendor program started with. It may differ from
+  the account now selected while the program finishes work.
+
 - **Agent runtime:** what runs an agent (`RuntimeKind`; Settings → Agent
   Runtimes, `list_available_agent_runtimes`). It is not the LLM runtime
   (`LLMRuntime`, `ModelInfo.runtime`: how AutoByteus calls a model, e.g. API or
