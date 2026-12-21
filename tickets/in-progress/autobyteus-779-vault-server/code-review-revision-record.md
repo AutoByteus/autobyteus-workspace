@@ -17,6 +17,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-009 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review, round 1 (API-REV-005; eight test commits `893692109b..988b5fd221`) | Pass (CRR-008) | Fail (test code) | TR-001 to TR-004 new |
 | CRR-010 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review, round 2 (API-REV-006; fix `4f47aebf99`, evidence `3f639f071c`) | Fail (CRR-009) | Pass | TR-001 to TR-004 resolved |
 | CRR-011 | `code-review-report.md` | Implementation Review, round 9 (IR-007, DR-001 merge; `08ec816f3a`, `5a3af08238`, `b711fb347e`, handoff `81c9b3ef8f`) | Pass (CRR-008 source, CRR-010 tests) | Pass, 10 | none |
+| CRR-012 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review, round 3 (API-REV-007 after the DR-001 merge; `4d8b4d0b97`) | Pass (CRR-010) | Not Applicable; the Pass of CRR-010 holds | none |
 
 ## Revision Entries
 
@@ -319,3 +320,30 @@ None (no open findings after CRR-004).
 - Material score or classification changes: none
 - Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: API/E2E decides on reusing the synthetic relay evidence; `personal` moved to `61c1561f6d` with a ticket document only.
+
+### CRR-012 — API-REV-007: no test change after the merge
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: API/E2E Test-Code Review, round 3
+- Review scope: `N/A` (test-code review)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` Round 7, API-REV-007, API-01r7
+- Relevant solution revision IDs: SR-036
+- Relevant architecture-review revision IDs: ARCH-REV-008
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-007
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Pass (CRR-010, tests); Pass, 10 (CRR-011, source)
+- Current authoritative result: Not Applicable for this round; CRR-010 and CRR-011 stand
+- What changed in the review result and why: nothing; none of the 91 reviewed test paths changed since CRR-010, and the reuse reasons match the merge.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| None open | N/A | N/A | API-REV-007 | `git diff` over the 91 paths: empty |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: beta-only gaps DEC-043, DEC-044, DEC-045 (FU-006, FU-008, FU-007).
