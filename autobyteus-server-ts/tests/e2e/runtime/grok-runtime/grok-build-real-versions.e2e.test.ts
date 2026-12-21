@@ -34,19 +34,6 @@ import { offeredTools, startGrokLocalModel } from "../../../support/grok-local-m
 
 import { capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
-import { addKey } from "../../helpers/key-vault.js";
-
-const target = vi.hoisted(() => ({ origin: "" }));
-const relayKey = "synthetic-relay-" + randomUUID();
-vi.mock("../../../../src/credential-proxy/provider-relays/provider-relays.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../../src/credential-proxy/provider-relays/provider-relays.js")>();
-  class LocalRelays extends actual.ProviderRelays {
-    constructor(relays?: ConstructorParameters<typeof actual.ProviderRelays>[0]) {
-      super(relays ?? actual.createProviderRelayTable(origin => origin === "https://api.x.ai" ? target.origin : origin));
-    }
-  }
-  return { ...actual, ProviderRelays: LocalRelays };
-});
 
 // RUN_GROK_VERSIONS_E2E=1, under env -i with a temporary HOME. No account or real provider.
 // The smoke check consumes the version rows, suite names and first case title. A download failure is a failure.
@@ -238,8 +225,7 @@ if (enabled) {
     if (capturedTestVaultSetting()) throw new Error("Use a disposable vault only.");
     root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "grok-versions-")));
     vi.stubEnv("HOME", root);
-    model = await startGrokLocalModel(relayKey);
-    target.origin = new URL(model.url).origin;
+    model = await startGrokLocalModel("invented-local-model-only");
     vi.stubEnv("XAI_API_KEY", "invented-local-model-only");
     vi.stubEnv("GROK_XAI_API_BASE_URL", model.url);
     vi.stubEnv("GROK_DISABLE_AUTOUPDATER", "1");
@@ -248,8 +234,6 @@ if (enabled) {
     appConfigProvider.config.setCustomAppDataDir(root);
     closeFixture = await openFixtureKeyrings(); // refuses a testTarget; disposable DB for both CLI lines
     server = await startStudioE2eRuntimeServer();
-    const ring = await addKey(server.mainUrl.origin, "provider.grok.api-key", relayKey);
-    expect(ring.inUse).toBe(ring.keys[0]!.id);
   }, 120_000);
 
   afterAll(async () => {
@@ -576,25 +560,6 @@ for (const { line, installer } of versions) {
         await noAgent();
       } finally { hook.mockRestore(); spawn.mockRestore(); offline.mockRestore(); }
     }, 40_000);
-    it("routes a provider-key turn through the node's xAI relay", async () => {
-      const relay = server.credentialProxyHost.providerRelayAccess;
-      const choose = (value: "api-key" | "sign-in") => graphql(
-        'mutation($value:String!){updateServerSetting(key:"AUTOBYTEUS_GROK_AUTH", value:$value)}', { value });
-      expect(relay.routeFor("grok_build").kind).toBe("direct");
-      try {
-        await choose("api-key");
-        expect(relay.routeFor("grok_build")).toEqual({ kind: "relay", relayId: "xai", relayCredentialKind: "apiKey" });
-        model.relayCalls.length = 0;
-        const run = await runAgent(await definition(name(), "Use relay"));
-        try {
-          model.steps.push("RELAY-ANSWER");
-          const frames = await turn(run, "Relay test");
-          expect(contentTextOf(frames)).toContain("RELAY-ANSWER");
-          expect(model.relayCalls).toEqual([true]);
-        } finally { await stop(run); }
-      } finally { await choose("sign-in"); }
-      expect(relay.routeFor("grok_build").kind).toBe("direct");
-    }, 70_000);
     it("loads workspace skills without enabling native orchestration and ignores zero usage", async () => {
       const workspaceRootPath = await fs.mkdtemp(path.join(root, "skills-"));
       const skill = path.join(workspaceRootPath, ".grok", "skills", "fixture-skill");

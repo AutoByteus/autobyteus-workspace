@@ -7,7 +7,7 @@
 // gpt-5.4-mini or MOBILE_SHELL_LIVE_OPENAI_MODEL). Without the gate both cases are skipped (a skip is not a pass).
 //
 // A node of their own (`nu`, this worktree's built server) reads the test vault; its Claude is test-owned: the node's HOME
-// and CLAUDE_CONFIG_DIR are folders of the probe, and AUTOBYTEUS_CLAUDE_AUTH=api-key hands a relay pass to the CLI,
+// and CLAUDE_CONFIG_DIR are folders of the probe, and the loopback provider hands a test pass to the CLI,
 // so nothing of the user's ~/.claude is read or written (TESTING.md "Claude Code"). Phones of the node's pairing (the
 // production bundle, 390×844) whose `Date` reads the real time plus an offset (timers still run).
 //   MSP-106 AC-001, AC-002, AC-003, AC-006 (D-2 rule (a), external)  A Team whose coordinator `/lead` runs on Claude.
@@ -38,12 +38,15 @@ export const runConversationOrderLiveCases = async (probe) => {
   const wants = (id) => !selected || selected.has(id);
   const claudeConfig = path.join(root, 'nu', 'home', 'claude-config');
   await fs.mkdir(claudeConfig, { recursive: true });
+  const { startVaultClaude } = await import('../../../../test-support/test-vault/vault-claude.mjs');
+  const claude = await startVaultClaude(process.env.AUTOBYTEUS_TEST_VAULT, path.dirname(claudeConfig), claudeConfig);
   const node = await serverAt('nu', await freePort(), { AUTOBYTEUS_TEST_VAULT: process.env.AUTOBYTEUS_TEST_VAULT,
-    AUTOBYTEUS_CLAUDE_AUTH: 'api-key', CLAUDE_CONFIG_DIR: claudeConfig });
+    ...claude.env }).catch(async error => { await claude.stop(); throw error; });
   const phoneOrigin = `http://${PHONE_HOST}:${node.port}`;
-  const browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage', `--host-resolver-rules=MAP ${PHONE_HOST} 127.0.0.1`] });
+  let browser;
   const contexts = [];
   try {
+    browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage', `--host-resolver-rules=MAP ${PHONE_HOST} 127.0.0.1`] });
     const gql = (query, variables) => node.gql(query, variables);
     const workspace = path.join(root, 'nu', 'workspace');
     await fs.mkdir(workspace, { recursive: true });
@@ -295,7 +298,7 @@ export const runConversationOrderLiveCases = async (probe) => {
     });
   } finally {
     for (const context of contexts) await context.close().catch(() => undefined);
-    await browser.close().catch(() => undefined);
-    await node.stop();
+    await browser?.close().catch(() => undefined);
+    try { await node.stop(); } finally { await claude.stop(); }
   }
 };

@@ -1,3 +1,4 @@
+import { testClaudeEnv } from "../helpers/test-owned-claude.js";
 import { prepareLiveHome } from "../helpers/live-test-home.js";
 /**
  * A run whose runtime reaches its usage limit continues on another runtime (autobyteus-646, AC-001..AC-004), on the
@@ -212,6 +213,7 @@ class TestNode {
     // W8: like a node that turned the removed usage-limit switch off before autobyteus-675; nothing reads the line.
     await fs.writeFile(path.join(root, ".env"), `AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\nAPP_ENV=test\nLMSTUDIO_HOSTS=${env.LMSTUDIO_HOSTS ?? ""}\n`
       + `${STORED_OLD_SWITCH}=false\n`);
+    if (LIVE_ROUTER) Object.assign(env, await testClaudeEnv(path.join(root, "home")));
     return new TestNode(root, env);
   }
   get workspace(): string { return path.join(this.root, "workspace"); }
@@ -371,9 +373,9 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   beforeAll(async () => {
     await fs.access(path.join(SERVER_DIR, "dist", "app.js"));
     await model.listen();
-    // UL-16/23/31 only: the node reads the test vault (read-only) and Claude Agent SDK uses its API key; HOME is the node's.
+    // UL-16/23/31 only: the node reads the test vault (read-only) and Claude uses the loopback provider; HOME is the node's.
     node = await TestNode.create({ LMSTUDIO_HOSTS: model.origin,
-      ...(LIVE_ROUTER ? { AUTOBYTEUS_TEST_VAULT: VAULT!, AUTOBYTEUS_CLAUDE_AUTH: "api-key" } : {}) });
+      ...(LIVE_ROUTER ? { AUTOBYTEUS_TEST_VAULT: VAULT! } : {}) });
     await agyUsage("Retiring test model");
     await node.setCodex("ok");
     // First start discards only the retired logs. Keep a sentinel beside them.

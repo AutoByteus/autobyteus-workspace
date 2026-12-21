@@ -133,7 +133,7 @@ const startFakeLmStudio = async () => {
   return { origin: `http://127.0.0.1:${server.address().port}`, setModels: (keys) => { models = [...keys] }, close: () => { server.closeAllConnections(); return new Promise((r) => server.close(r)) } }
 }
 
-let ownedRoot, dataRoot, backend, frontend, browser, backendUrl, frontUrl, fake, removeVaultAccess
+let ownedRoot, dataRoot, backend, frontend, browser, backendUrl, frontUrl, fake, claudeProvider
 let startBackend = null
 /** Stops the owned backend and starts it again on the same port, data root and environment (a server restart). */
 const restartBackend = async () => {
@@ -763,11 +763,11 @@ try {
       AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', LMSTUDIO_HOSTS: fake.origin, ANTIGRAVITY_CLI_COMMAND: fakeAgy, AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_EXTRA_MODELS: 'rsw-alt-model',
       CLAUDE_CODE_EXECUTABLE_PATH: cli.link, CLAUDE_CONFIG_DIR: path.join(ownedRoot, 'claude-config'),
       ...(cli.mode === 'scripted' ? { FAKE_RUNTIME_STATE_DIR: cli.stateDir }
-        : { AUTOBYTEUS_CLAUDE_AUTH: 'api-key', ...(process.env.AUTOBYTEUS_TEST_VAULT ? { AUTOBYTEUS_TEST_VAULT: process.env.AUTOBYTEUS_TEST_VAULT } : {}) }) }
+        : {}) }
     if (cli.mode === 'real') {
-      assert(env.AUTOBYTEUS_TEST_VAULT, '--cli real needs AUTOBYTEUS_TEST_VAULT (TESTING.md#test-vault)')
-      const { installTestVaultAccess } = await import('../../../../test-support/test-vault/install-test-vault-access.mjs')
-      removeVaultAccess = installTestVaultAccess(env.HOME, env.AUTOBYTEUS_TEST_VAULT)
+      const { startVaultClaude } = await import('../../../../test-support/test-vault/vault-claude.mjs')
+      claudeProvider = await startVaultClaude(process.env.AUTOBYTEUS_TEST_VAULT, env.HOME, env.CLAUDE_CONFIG_DIR)
+      Object.assign(env, claudeProvider.env)
     }
     startBackend = () => spawnOwned('backend', process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot], serverDir, withNodeCredential(env))
     backend = startBackend()
@@ -818,7 +818,7 @@ try {
   evidence.fatal = String(error?.stack ?? error)
   console.error(`[model-list-journeys-probe] ${error.message}`)
 } finally {
-  removeVaultAccess?.() // even with --keep
+  await claudeProvider?.stop() // even with --keep
   await browser?.close().catch(() => {})
   for (const child of owned.reverse()) evidence.cleanup.push({ pid: child.pid, stop: await stopOwned(child) })
   await fake?.close().catch(() => {})

@@ -1,3 +1,4 @@
+import { testClaudeEnv } from "./test-owned-claude.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -21,7 +22,7 @@ import type { DelegatedCopy, LaunchConfig, LiveFrame, LiveStatus } from "./deleg
  *   the login's auth.json (copy on `codex_app_server`, CODEX_E2E_MODEL, default gpt-6.1-terra at medium);
  * - `autobyteus`: RUN_DEEPSEEK_E2E=1 (copy on the AutoByteus runtime over DeepSeek from the test vault, DEEPSEEK_E2E_MODEL,
  *   default the catalog's first deepseek-v4-flash, else deepseek model).
- * Every case needs the Claude CLI and the test vault (the delegator is Claude in `api-key` mode with a throwaway
+ * Every case needs the Claude CLI and the test vault (the delegator is Claude via loopback with a throwaway
  * CLAUDE_CONFIG_DIR). LM Studio is not a runtime here: a run would load a local model into the user's LM Studio.
  */
 
@@ -100,13 +101,15 @@ export const writeReceipt = async (name: string, receipt: Rec): Promise<void> =>
   await fs.writeFile(path.join(dir, `${name}.json`), `${JSON.stringify(receipt, null, 2)}\n`);
 };
 
-/** One server for a file: the vault, the Claude CLI in api-key mode with its own config folder, the 60 s grace period. */
+/** One server for a file: the vault, the Claude CLI via loopback with its own config folder, the 60 s grace period. */
 export const startMixedDelegationServer = async (label: string) => {
   useStandaloneClaudeCli(cliCandidates[0]!);
   vi.stubEnv(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, String(GRACE_MS));
   const appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), `${label}-`));
-  vi.stubEnv("AUTOBYTEUS_CLAUDE_AUTH", "api-key");
-  vi.stubEnv("CLAUDE_CONFIG_DIR", await fs.mkdtemp(path.join(appDataDir, "claude-config-")));
+  // Other runtimes use their own login in HOME; isolate Claude via CLAUDE_CONFIG_DIR.
+  for (const [name, value] of Object.entries(await testClaudeEnv(path.join(appDataDir, "claude-home")))) {
+    if (name !== "HOME") vi.stubEnv(name, value);
+  }
   await fs.writeFile(path.join(appDataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
   appConfigProvider.config.setCustomAppDataDir(appDataDir);
   await initializeLiveServerVault();

@@ -220,18 +220,17 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
 
       if (scenario.operation === 'claude-api-key') {
         const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-api-key-real-e2e-'));
-        vi.stubEnv('AUTOBYTEUS_CLAUDE_AUTH', 'api-key');
         let relay: Awaited<ReturnType<typeof execution.createApiKeyClaudeClient>> | undefined;
         let session: ClaudeSdkStreamingSession | null = null;
         try {
-          const opened = await safeExternalOperation(scenarioId, () => execution.createApiKeyClaudeClient());
+          const opened = await safeExternalOperation(scenarioId, () => execution.createApiKeyClaudeClient(tempDirectory));
           relay = opened;
+          for (const [name, value] of Object.entries(opened.env)) vi.stubEnv(name, value);
           session = await safeExternalOperation(scenarioId, () => opened.client.beginStreamingSession({ resolveOptions: () => ({
             systemPrompt: '',
             sessionBinding: { kind: 'create', sessionId: randomUUID() },
             model: scenario.model!,
             workingDirectory: tempDirectory,
-            providerRelay: opened.providerRelay,
             mcpServers: {},
             allowedTools: [],
           }) }).open());

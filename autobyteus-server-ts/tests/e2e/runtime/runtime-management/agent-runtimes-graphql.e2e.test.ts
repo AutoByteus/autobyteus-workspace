@@ -109,16 +109,21 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     process.stderr.write = ((chunk: unknown, ...rest: unknown[]) => { captured.push(String(chunk)); return (stderrWrite as any)(chunk, ...rest); }) as typeof process.stderr.write;
     restoreStreams = () => { process.stdout.write = stdoutWrite; process.stderr.write = stderrWrite; };
 
-    fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+    // Beta residue must not switch either status discovery or launch to a local key.
+    const residue = ["CODEX", "CLAUDE", "ANTIGRAVITY", "GROK"].map(name => `AUTOBYTEUS_${name}_AUTH=api-key`);
+    fs.writeFileSync(path.join(fake.dataDir, ".env"), ["AUTOBYTEUS_SERVER_HOST=http://localhost:8000", "APP_ENV=test", ...residue, ""].join("\n"));
     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
     if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
     initializeRuntimeLoggerBootstrap({ logsDir: path.join(fake.dataDir, "logs"), loggingConfig: LOGGING });
-    // Even a version-only row reads the node's auth choice. Open this fixture's empty vault as startup would.
+    // DeepSeek still needs the vault.
     closeKeys = await openFixtureKeyrings();
     sources = installVendorSourceStub();
     sources.answers.claude = { status: 503, body: "Service Unavailable" };
     const started = await startStudioE2eRuntimeServer("127.0.0.1", { loggingConfig: LOGGING });
     fastify = started.fastify;
+    for (const runtime of [CODEX, CLAUDE, AGY, GROK] as const) {
+      expect(started.credentialProxyHost.providerRelayAccess.routeFor(runtime)).toEqual({ kind: "direct" });
+    }
     client = createGraphqlClient(started.mainUrl, sources.realFetch);
   }, 120_000);
 
