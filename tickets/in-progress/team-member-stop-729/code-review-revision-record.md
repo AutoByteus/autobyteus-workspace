@@ -8,6 +8,7 @@
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review, round 2 / IR-002 | Fail (Local Fix) | Pass | CR-001…CR-012 |
 | CRR-003 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review, round 3 / API-REV-001, H1 | Pass | Fail (Local Fix) | CR-013 |
 | CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, round 4 / IR-003 | Fail (Local Fix) | Fail (Local Fix) | CR-013, CR-014, CR-015 |
+| CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review, round 5 / IR-004 | Fail (Local Fix) | Pass | CR-014, CR-015 |
 
 ## Revision Entries
 
@@ -127,3 +128,33 @@ CR-001…CR-012 stay resolved.
 - Material score or classification changes: category 1 stays 7 (CR-013 → CR-014); category 8: 10 → 9.5 (CR-015)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: how a live model follows the text is unproven until AC-034 runs.
+
+### CRR-005 — The resume rule fits every kind of copy
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Targeted Delta Review` of `ba35b54..d1c91f2` in `autobyteus-agents`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md), CR-014, CR-015
+- Relevant solution revision IDs: SR-016, SR-018 (DEC-020)
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-004, Fail, 9.7/10
+- Current authoritative result: **Pass**, 10/10
+- What changed in the review result and why: both text findings are resolved; no new finding. With REQ-021 built, every requirement of the ticket has its implementation.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-014 | Open (High) | Resolved | IR-004, IMP-71/72 | Step 2 now has a case for `stopped` and one for a refused status read. SC-08 and SC-09 walked through the text: ordinary messages go out; a new Task or a continued closed one is asked about and can go on after the yes |
+| CR-015 | Open (Low) | Resolved | IR-004, IMP-72 | The transfer rule and its table row name step 2 before the delegation |
+
+CR-001…CR-013 stay resolved.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1: 7 → 10; category 8: 9.5 → 10
+- Recommended recipient: `/api_e2e_engineer`; informational note to `/implementation_engineer`
+- Remaining risks or uncertainty: how a live model follows the text (AC-034) is unproven; the manager's branch is not merged before the founder's yes.
