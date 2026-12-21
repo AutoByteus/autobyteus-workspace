@@ -11,6 +11,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative.
 | CRR-003 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-002 | Fail | Pass | CR-001, CR-002 resolved |
 | CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-003 | Pass | Pass | CR-003, CR-004 (`Low`, new) |
 | CRR-005 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-Code Review, API-REV-003 | N/A | Pass | CR-005 (`Low`, new) |
+| CRR-006 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-004 | Pass | Pass | CR-003, CR-004, CR-005 resolved |
 
 ## Revision Entries
 
@@ -150,3 +151,32 @@ None
 - Material score or classification changes: none
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: both architectures, the published beta, RK-001 and the merge with `personal`
+
+### CRR-006 — `The merge with personal`
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md)
+- Review entry point and round: `Implementation Review`, round 5
+- Review scope: `Targeted Delta Review`; the ticket's own change is line for line the same after the merge, outside the resolutions
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, [implementation-handoff.md](implementation-handoff.md), after Delivery's DR-001
+- Relevant solution revision IDs: SR-007 to SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-003, from before the merge
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: `Pass` (CRR-004)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the branch now contains `personal` at `673baca1f7`. The five resolutions keep the sign-in or API key choice and keep "Use previous version" removed.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Open (`Low`) | Resolved | IR-004 | `4ac3a41ebc`, import line |
+| CR-004 | Open (`Low`) | Resolved | IR-004 | `4ac3a41ebc`, `computers.md:200` |
+| CR-005 | Open (`Low`) | Resolved | IR-004 | `4ac3a41ebc`, `TEST-CATALOG.md:147` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 10 from 9.2 to 10; size and risk unchanged
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the executable checks on the merged tree, both architectures, the published beta and RK-001

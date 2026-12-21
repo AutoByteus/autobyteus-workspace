@@ -3,34 +3,34 @@
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) at SR-007
+- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) at SR-009
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
 - Design Spec Reviewed As Context: [design-spec.md](design-spec.md), design SR-008
 - Supplemental Task Artifacts Reviewed As Context: `evidence/`, `probes/`, [handoff.md](handoff.md)
-- Relevant Solution Revision IDs: SR-001 to SR-008; new here SR-005 to SR-008
+- Relevant Solution Revision IDs: SR-001 to SR-009; new here SR-009 (evidence only)
 - Design Review Report Reviewed As Context: [design-review-report.md](design-review-report.md)
 - Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md)
 - Relevant Architecture Review Revision IDs: ARCH-REV-004 to ARCH-REV-006 (Pass; AR-008 and AR-009 resolved)
-- Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md) at `6df9a25a38`
+- Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md) at `d9c4b84017`
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
-- Relevant Implementation Revision IDs: IR-003 (after IR-001, IR-002)
+- Relevant Implementation Revision IDs: IR-004 (after IR-001 to IR-003)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-004`
-- Current Review Round: 4
-- Review Scope: `Full Re-Audit`
-- Review Scope Evidence (round >1): the change alters the stored `state.json`, the installer interface, GraphQL and the start of every image node, in files beyond the earlier findings. All checks and scores were redone. The turn code, the image build and the installer scripts did not change since round 1 (checked with `git`), so their evidence is carried
-- Trigger: IR-003, the revised scope of SR-005 to SR-008
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: 5
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): the merge brings many files, but the ticket's own change is the same as in round 4. For each of the 22 files both sides changed, I compared the lines the ticket changes against its old base with the lines it changes against `personal`. 20 are identical; the other two are the resolver test and the generated client, both reviewed below. Every other file equals one side exactly. So I reviewed the resolutions, the places the two sides meet, and the three cleanups; the round 4 evidence is carried for the rest
+- Trigger: IR-004, the merge of `origin/personal` after Delivery's DR-001, and the fixes for CR-003 to CR-005
 - Coverage Investigation Reviewed: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report Reviewed: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
 - API/E2E Revision Record Reviewed: [api-e2e-revision-record.md](api-e2e-revision-record.md)
-- Relevant API/E2E Revision IDs: API-REV-001; API-REV-002 (a checkpoint, not a pass)
-- Failing Case IDs: none open here; API/E2E still has to rerun APIF-001 (API-05c, API-05i)
+- Relevant API/E2E Revision IDs: API-REV-003 (Pass, before the merge)
+- Failing Case IDs: none for this ticket; the NAS-83 to NAS-89 name check fails (FU-006)
 - Exact Failing Commands / Execution Mode: N/A
 - Failure Evidence Paths: N/A
-- Reviewed code: `8eadfab1ee..4a30371c3e`. HEAD `6df9a25a38` adds records only
-- Prior Review Round Reviewed: 3 (`CRR-003`, Pass)
-- Latest Authoritative Round: 4
+- Reviewed code: merge `eda121ce6c` (parents `867516839f` and `673baca1f7`) and `4ac3a41ebc`. HEAD `d9c4b84017` adds records only
+- Prior Review Round Reviewed: 4 (`CRR-004`, Pass)
+- Latest Authoritative Round: 5
 
 ## Routing Classification Review
 
@@ -39,6 +39,18 @@
 - Selected route: `Implementation Review`
 - Independent source review required by the classification: `Yes`
 - Classification evidence or correction required: none. The change touches the image's system part, the stored `state.json` and shared turn ending.
+
+## Round 5: The Merge With `personal`
+
+- **Five conflicts, all resolved correctly.** The row keeps the incoming `auth-changed` event and loses `use-previous`. Both languages keep the new account texts and lose "you went back from it". The resolver test waits for the rows, which are now read asynchronously, and still checks the skipped version and its refusal.
+- **Generated client.** It comes from the merged schema and operations (IMP-58, IMP-59), and the project's own check confirms it is current (IMP-62).
+- **Where the two sides meet.** `readAuth` only reads the choice and touches no row, so it can't disturb the check numbering or `recheckChangedCopy`. Choosing an account refreshes the page and starts no install. Switch is off while a choice is being saved.
+- **Grok on an API key.** The incoming launch change picks the relay per run and doesn't depend on the Grok version. The real-CLI test now makes that choice through the setting for both Grok lines; API/E2E must rerun it.
+- **Leftovers.** The removed action has no name, text or caller in the merged tree. The old field names appear only in the test for released state files.
+- **Image.** `personal` changed only `docker/README.md` under `docker/`, so system level 4 and its hash still fit.
+- **CR-003 to CR-005** are fixed in `4ac3a41ebc`, which changes nothing else.
+
+The one failing check is not from this ticket: 779's contract lists NAS-83 to NAS-89, and no test names them, on `personal` as well (IMP-62, IMP-63). It is FU-006 and was already sent on.
 
 ## Round 4: What Changed, And What I Traced
 
@@ -56,7 +68,7 @@ IMP-38 shows 23 tests failing before the change, and IMP-39 shows 156 of 156 pas
 
 ## Review Scope
 
-The full source, test and documentation delta of IR-003, and API/E2E's two container test files (`9a8fb125bc`) as context; those get their own review after they have run. I used `git`, file reads and searches only. No Grok, container, account or key was used.
+Round 5: the merge and `4ac3a41ebc`, as described above. Round 4: the full source, test and documentation delta of IR-003, and API/E2E's two container test files (`9a8fb125bc`) as context; those passed their own review in CRR-005. I used `git`, file reads and searches only. No Grok, container, account or key was used.
 
 ## Use Cases And Behavior Basis
 
@@ -122,7 +134,7 @@ C-1 to C-8 of earlier rounds are closed. C-1 and C-7 were repaired in IR-002, C-
 | No unjustified duplication | 4 | Pass | One image rule for all five runtimes | |
 | Empty indirection | 4 | Pass | None added | |
 | Authoritative Boundary Rule | 4 | Pass | The status service uses only the installer interface | |
-| Dependency graph | 5 | Pass | IMP-54 at `4a30371c3e`: 0 new reciprocal pairs. One new edge, `agent-runtime-install-catalog.ts:2` → `grok/grok-release-channels.ts`, reported at depths 2 and 3 inside the existing groups (243 and 276 members, unchanged). It is the planned edge | |
+| Dependency graph | 5 | Pass | IMP-68, strict, on the merged tree against `personal`: 0 new reciprocal pairs. One new edge, `agent-runtime-install-catalog.ts:2` → `grok/grok-release-channels.ts`, inside the existing groups (243 and 277 members, unchanged). It is the planned edge | |
 | Visible dependencies | 5 | Pass | `fetchText` is passed in; no new lookup | |
 | Interface clarity | 6 | Pass | The installer interface loses `startUsePrevious` and `copiesOf` and gains `skippedVersionOf`, which answers one question | |
 | Separation of concerns | 7 | Pass | | |
@@ -135,8 +147,9 @@ C-1 to C-8 of earlier rounds are closed. C-1 and C-7 were repaired in IR-002, C-
 | No stale tests in changed scope | 11 | Pass | The cases for going back are removed; no npm fixture is left | |
 | Tests changed outside the picked groups | 11 | Pass | None. The plan was extended for the demo list and the generated client | |
 | New tests' folder and name | 11 | Pass | No new test file | |
-| Catalog entries and check | 11 | Pass | IMP-50: 3,666 files, no regrouping | |
-| API/E2E readiness | 11 | Pass | The compiled demo build is still open (IMP-56) and goes to API/E2E; its source checks pass (IMP-45) | |
+| Catalog entries and check | 11 | Pass | IMP-78: 3,667 files, no regrouping | |
+| Merge rerun plan covers the four places the sides meet | 11 | Pass | IMP-60 to IMP-65: 391 passed, 1 unrelated failure (FU-006). Types stay at the baseline (IMP-70, IMP-72) | |
+| API/E2E readiness | 11 | Pass | The compiled demo now builds (IMP-67). The affected executable checks are named in the handoff | |
 
 The planned rules hold: no command or channel name in `agent-runtime-node-installs.ts` or `runtime-package-install.ts`, no Grok name in the ACP layer, and `grok-release-channels.ts` imports only `runtime-version.ts`.
 
@@ -144,12 +157,12 @@ The planned rules hold: no command or channel name in `agent-runtime-node-instal
 
 | Source File | Before | After | `>500` Check | `>220` Delta Check | SoC / Ownership | Placement | Preliminary Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `agent-runtime-status-service.ts` | 477 | 454 | Pass | Pass | Pass | Pass | None | |
-| `agent-runtime-node-installs.ts` | 411 | 358 | Pass | Pass (144 lines, 100 of them removed) | Pass | Pass | None | |
-| `AgentRuntimeRow.vue` | - | 258 | Pass | Pass | Pass | Pass | None | |
+| `agent-runtime-status-service.ts` | 477 | 459 | Pass | Pass | Pass | Pass | None | |
+| `agent-runtime-node-installs.ts` | 411 | 358 | Pass | Pass (100 of its changed lines are removals) | Pass | Pass | None | |
+| `AgentRuntimeRow.vue` | 324 on `personal` | 311 | Pass | Pass | Pass | Pass | None | |
 | Other changed source files | - | up to 204 | Pass | Pass | Pass | Pass | None | |
 
-Sizes after the change are IMP-55's nonblank lines.
+Nonblank lines. The first three were counted again on the merged tree; the rest are from IMP-55.
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -157,20 +170,17 @@ Sizes after the change are IMP-55's nonblank lines.
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | `earlierEntry` and `programOf` are gone. Nothing names npm's Grok |
 | No legacy old-behavior retention | Pass | Old fields are only ignored, as every unknown field is |
-| Dead code removed in the touched files | Pass, with CR-003 | One unused import name is left |
+| Dead code removed in the touched files | Pass | CR-003 is fixed |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
-| Item | Kind | Evidence | Action |
-| --- | --- | --- | --- |
-| `NODE_INSTALL_COMMANDS` in the import of `agent-runtime-node-installs.ts` | Dead import | line 12, no other use in the file | Remove (CR-003) |
-| "while previous versions are kept" in `docs/modules/computers.md` | Obsolete text | line 200 | Say "before old folders are removed", as `docker/README.md` does (CR-004) |
+None left. CR-003 to CR-005 were removed in `4ac3a41ebc`.
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`
 - Why: the removal, the start rule, the stored fields and when old folders go
-- Files or areas likely affected: updated, except `docs/modules/computers.md` (CR-004)
+- Files or areas likely affected: all updated
 
 ## Additional Material Premise Validation (When Required)
 
@@ -178,7 +188,7 @@ None new or reclassified. The upstream decisions stand.
 
 ## Review Scorecard (Mandatory)
 
-All categories were scored again for the full re-audit.
+Category 10 rises because its findings are fixed and checked in the code. The merged tree gave no reason to change another score.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
@@ -191,21 +201,24 @@ All categories were scored again for the full re-audit.
 | 7 | `Separation Of Concerns And File Placement` | 10 | |
 | 8 | `Naming Quality And Local Readability` | 10 | |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | |
-| 10 | `Cleanup Completeness` | 9.2 | CR-003, CR-004 |
+| 10 | `Cleanup Completeness` | 10 | |
 | 11 | `Tests And API/E2E Readiness` | 10 | |
 
 ## Findings
 
-| ID | Severity | Category | Protects | What is wrong | Fix |
-| --- | --- | --- | --- | --- | --- |
-| CR-003 | `Low` | 10 | No dead code | `agent-runtime-node-installs.ts:12` imports `NODE_INSTALL_COMMANDS`, which the file no longer uses | Remove the name |
-| CR-004 | `Low` | 10 | REQ-012 | `autobyteus-server-ts/docs/modules/computers.md:200` still says that previous versions are kept | Use the wording of `docker/README.md` |
+None open.
 
-Neither blocks. Both can be fixed with the next change to this branch, before the merge. CR-001 and CR-002 stay resolved.
+| ID | Severity | Status | Evidence |
+| --- | --- | --- | --- |
+| CR-003 | `Low` | Resolved | The import in `agent-runtime-node-installs.ts` no longer names `NODE_INSTALL_COMMANDS` |
+| CR-004 | `Low` | Resolved | `docs/modules/computers.md:200` says "before old folders are removed" |
+| CR-005 | `Low` | Resolved | `TEST-CATALOG.md:147` no longer lists "going back" |
+
+CR-001 and CR-002 stay resolved.
 
 ## Follow-ups
 
-- Follow-ups this review added: none (FU-003 came from round 3)
+- Follow-ups this review added: none. FU-006 (the NAS-83 to NAS-89 names) came from Implementation and was already sent; I agree it lies outside this ticket
 
 ## Classification
 
@@ -217,11 +230,10 @@ N/A — the review passes.
 
 ## Residual Risks
 
-- Nothing of IR-003 has run on a real image. API/E2E still has AC-005, AC-006, AC-008 and AC-016, the separate NI-09, and its deferred checks. DEC-011 requires the real-image evidence.
-- `autobyteus-ios/scripts/prepare-demo-web.sh --build` was not run because the computer was too busy (IMP-56). It is still required.
-- RK-001: a signed-in Grok turn in Docker is unproven.
-- `origin/personal` was 100 commits past the common base at IMP-54, with changes to the same status service. The merge needs its own rerun plan and a regenerated web client.
-- The user approved one beta after the merge (DEC-010). This review authorizes no merge, release or deployment. Earlier the user asked to hold releases from `personal` until two other fixes were ready, so Delivery should confirm that hold has ended.
+- API-REV-003 ran before the merge. API/E2E still has to rerun what the merge touches: the runtime GraphQL, both real Grok lines, the rebuilt package, and the fresh and recreated node.
+- The live Computers, private GitHub and Codex relay suites were checked by reading only.
+- RK-001: a signed-in Grok turn in Docker is unproven. So are both architectures and the published beta.
+- DEC-015 records that no release hold applies any more. This review authorizes no merge, release or deployment.
 
 ## Latest Authoritative Result
 
@@ -229,6 +241,6 @@ N/A — the review passes.
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.9 `/10`; category 10 is 9.2 (CR-003, CR-004)
+- Score: overall 10 `/10`; no open finding
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: replaces `CRR-003`, whose scope the user changed.
+- Notes: replaces `CRR-004` after the merge with `personal`.
