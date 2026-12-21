@@ -744,7 +744,7 @@ node has its own switch on the Nodes page).
   for about 2 s; 30 / 30 / 60 minutes by default) and "Automatic updates" (the
   three switches). Runtime parts show only where the panel shows runtimes. On a
   node that installs its own agent runtimes the card names what that node
-  contacts for them (the npm registry, nodejs.org, Antigravity's installer),
+  contacts for them (the npm registry, nodejs.org, Antigravity's installer and xAI for Grok),
   labels the interval "Agent runtimes (this node)", and the runtime switch
   explains that the node installs the newest version beside the one in use,
   checks that it starts and skips one that does not (on by default there).

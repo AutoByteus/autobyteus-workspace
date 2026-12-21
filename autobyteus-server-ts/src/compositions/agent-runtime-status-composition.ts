@@ -53,7 +53,7 @@ export const composeAgentRuntimeStatus = (input: Readonly<{
     installer,
   });
   installer.setCopiesChangedListener((runtimeKind) => {
-    void service.checkInBackground(runtimeKind).catch((error) => console.warn("AGENT_RUNTIME_RECHECK_FAILED", error));
+    void service.recheckChangedCopy(runtimeKind).catch((error) => console.warn("AGENT_RUNTIME_RECHECK_FAILED", error));
   });
   const binding = configureAgentRuntimeStatusService(service);
   const availableBinding = configureAvailableAgentRuntimesService(new AvailableAgentRuntimesService({

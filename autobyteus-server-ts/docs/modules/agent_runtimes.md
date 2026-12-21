@@ -84,7 +84,12 @@ Out of scope:
 - `src/compositions/agent-runtime-status-composition.ts` — builds the service
   and its `countRunningAgents(runtimeKind)` port, with the node installs when
   the server prepared them and `UserInstalls` otherwise, and re-checks a
-  runtime whose copy the node installs switched at start.
+  runtime whose copy the node installs switched at start. This signal calls
+  `recheckChangedCopy`, not the scheduled check. If a check is in flight,
+  the service immediately replaces it, reading both versions and the channel
+  from the new copy. Only the replacement can finish the row and notify
+  listeners. A page check also reads the account again; a background check
+  still reads versions only.
   `build-studio-server.ts` prepares the node installs first
   (`prepareAgentRuntimeNodeInstalls`) and closes the service on server close.
 - `src/runtime-management/agent-runtime-installs/` — the node installs (see

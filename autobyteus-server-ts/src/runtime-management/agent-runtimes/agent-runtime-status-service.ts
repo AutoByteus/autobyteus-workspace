@@ -44,6 +44,8 @@ export type AgentRuntimeStatusServiceDependencies = Readonly<{
   signInBrowserAvailable?: boolean;
 }>;
 
+type CheckScope = "versions" | "withAccount";
+
 type Row = {
   readonly strategy: AgentRuntimeStrategy;
   installed: boolean;
@@ -56,7 +58,7 @@ type Row = {
   operation: AgentRuntimeOperation | null;
   /** The running operation's work: a sign-in process or an installer operation. */
   work: Pick<RuntimeInstallOperation, "latestLine" | "cancel"> & Readonly<{ finished: Promise<unknown> }> | null;
-  checking: boolean;
+  checking: CheckScope | null;
   /** Each check takes the next number; a result is written only while its check is the latest. */
   generation: number;
   checkedAt: Date | null;
@@ -110,7 +112,7 @@ export class AgentRuntimeStatusService {
       accountState: "notApplicable",
       operation: null,
       work: null,
-      checking: false,
+      checking: null,
       generation: 0,
       checkedAt: null,
     } satisfies Row]));
@@ -220,7 +222,7 @@ export class AgentRuntimeStatusService {
   }
 
   /**
-   * A background check (the update notifications' pass, a copy switched at start): reads the
+   * A background check (the update notifications' pass): reads the
    * installed and newest versions only, never the sign-in (which for Codex starts its app-server),
    * and keeps finished operation and sign-in results. Skipped while the runtime is checking or has
    * a running operation. A runtime found missing is installed when the installer allows it (DS-009).
@@ -228,21 +230,15 @@ export class AgentRuntimeStatusService {
   async checkInBackground(runtimeKind: AgentRuntimeKind): Promise<void> {
     const row = this.requireRow(runtimeKind);
     if (row.checking || row.operation?.state === "running") return;
-    const generation = ++row.generation;
-    const current = () => row.generation === generation && !this.closed;
-    row.checking = true;
-    row.updateState = "checking";
-    const { executable, version } = await this.readInstalled(row);
-    if (!current()) return;
-    row.installedVersion = version;
-    row.installed = version !== null;
-    if (version === null || !executable) {
-      this.markNotInstalled(row);
-    } else {
-      await this.checkNewest(row, executable, version, current);
-      if (!current()) return;
-    }
-    this.finishCheck(row);
+    return this.check(row, "versions");
+  }
+
+  /** A change of active copy invalidates the current check, including any pending account read. */
+  async recheckChangedCopy(runtimeKind: AgentRuntimeKind): Promise<void> {
+    const row = this.requireRow(runtimeKind);
+    if (!row.checking && row.operation?.state === "running") return;
+    this.clearNewest(row);
+    return this.check(row, row.checking ?? "versions");
   }
 
   /** Each runtime's update facts, in page order. Reads only. */
@@ -320,12 +316,12 @@ export class AgentRuntimeStatusService {
     await Promise.all(running.map((work) => work.finished));
   }
 
-  private async check(row: Row): Promise<void> {
+  private async check(row: Row, scope: CheckScope = "withAccount"): Promise<void> {
     const generation = ++row.generation;
     const current = () => row.generation === generation && !this.closed;
-    row.checking = true;
+    row.checking = scope;
     row.updateState = "checking";
-    if (!row.installed) row.accountState = "checking";
+    if (scope === "withAccount" && !row.installed) row.accountState = "checking";
     const { executable, version } = await this.readInstalled(row);
     if (!current()) return;
     row.installedVersion = version;
@@ -336,6 +332,11 @@ export class AgentRuntimeStatusService {
       return;
     }
     const latest = this.checkNewest(row, executable, version, current);
+    if (scope === "versions") {
+      await latest;
+      if (current()) this.finishCheck(row);
+      return;
+    }
     const account = this.readSignIn(row).then((reading) => {
       if (current()) row.accountState = accountStateOf(reading);
     });
@@ -354,10 +355,14 @@ export class AgentRuntimeStatusService {
     } catch {
       if (!current()) return;
       row.updateState = "checkFailed";
-      row.latestVersion = null;
-      row.channel = null;
-      row.newerChannel = null;
+      this.clearNewest(row);
     }
+  }
+
+  private clearNewest(row: Row): void {
+    row.latestVersion = null;
+    row.channel = null;
+    row.newerChannel = null;
   }
 
   /** The runtime's executable and installed version; the version is null when it cannot be read. */
@@ -372,7 +377,7 @@ export class AgentRuntimeStatusService {
   }
 
   private finishCheck(row: Row): void {
-    row.checking = false;
+    row.checking = null;
     row.checkedAt = new Date();
     this.announce();
   }
@@ -383,9 +388,7 @@ export class AgentRuntimeStatusService {
    */
   private markNotInstalled(row: Row): void {
     row.updateState = "notChecked";
-    row.latestVersion = null;
-    row.channel = null;
-    row.newerChannel = null;
+    this.clearNewest(row);
     row.accountState = "notApplicable";
     if (row.operation?.state === "running") return;
     const operation = this.dependencies.installer.startInstall(row.strategy);
