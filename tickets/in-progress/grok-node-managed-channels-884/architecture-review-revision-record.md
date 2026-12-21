@@ -103,3 +103,4 @@ None
 - Score change and the findings behind it: 9.95 stays. Category 11 is back at 10, category 10 is 9.5 (AR-008)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: RK-001; the merge with 100 new base commits
+- Note: not handed to implementation. The Solution Designer announced SR-007, which includes and replaces SR-006 (the user removes "Use previous version"). The next round reviews SR-007.

@@ -2,6 +2,8 @@
 
 Ticket: autobyteus-884, the latest Grok on AutoByteus's Docker image and nodes. Round 4 (SR-006): **Pass**, 9.95, with one `Low` finding (AR-008).
 
+> **Not handed to implementation.** When this round was finished, the user decided to remove "Use previous version" for all agent runtimes. SR-007 will include and replace SR-006. This result covers SR-006 only; do not build from it.
+
 ## Review Round Meta
 
 - Upstream Requirements Doc: [requirements-doc.md](requirements-doc.md)
