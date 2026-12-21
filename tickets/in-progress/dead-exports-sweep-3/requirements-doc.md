@@ -4,16 +4,19 @@
 
 - Status: **Approved** (SR-001, 2026-12-21) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-150's saved text. No decision needs the user.
 - Task **autobyteus-150** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `673baca1f7`.
-- Evidence: investigation-notes.md E1–E11.
+- SR-003 (2026-12-21, ARCH-REV-001 AR-001): three dead members of touched files are added, with the one test case and the doc line that name the dead method (E12). The Task text's "no test change" assumed nothing more needed removal. DESIGN.md rule 11 requires deleting a method only a test reads, together with its test. The Project Task Manager is informed.
+- Evidence: investigation-notes.md E1–E13.
 
 ## Problem And Desired Outcome
 
 - **The problem:** 32 dead-export flags in three folders (E2). Verified, they are:
   - 30 exports used only in their own file (E4);
-  - 2 functions never called since they were added, plus a re-export nothing imports (E5).
+  - 2 functions never called since they were added, plus a re-export nothing imports (E5);
+  - in touched files, a method only a test reads and two error fields nothing reads (E12).
 - **Desired:**
   - the 30 lose `export`;
   - the 2 functions and the re-export are deleted;
+  - `SkillService.getSkills` (with its one test case and doc mention) and both parse errors' `filePath` fields are deleted;
   - nothing the node does changes.
 
 ## Use Cases
@@ -33,10 +36,12 @@
 
 - Drop `export` from the 30 declarations of E4 (design-spec step 1 lists them).
 - Delete `getLocalTeamIdFromSourcePaths`, `validateFlatTeamDefinition` and the validator's re-export of `FlatTeamDefinitionLookup` (E5).
+- Delete `SkillService.getSkills`, its test case "returns resolved skills by configured names and skips unknown entries", and the mention of `getSkills` in the doc sentence at `S/docs/modules/skills.md:225` (E12).
+- Delete `public readonly filePath?: string` from the constructors of `AgentMdParseError` and `TeamMdParseError`, and the second argument `filePath` at each parser's three throw sites (E12).
 
 ### Out Of Scope
 
-- Any behaviour, value or test.
+- Any behaviour or value. Any test other than the one `getSkills` case.
 - `assertValidFlatTeamDefinition` and the validator file (E5).
 - `autobyteus-web`'s own `SKILL_NAME_CONFLICT_CODE` and `ParsedTeamLocalDefinitionId` (E3).
 - `…ForTests` hooks (autobyteus-135).
@@ -64,7 +69,7 @@
 
 | ID | Use cases | Requirement | Basis |
 | --- | --- | --- | --- |
-| REQ-001 | UC-001 | Every item of In Scope is done as stated. Nothing else in the touched files changes. | E4, E5 |
+| REQ-001 | UC-001 | Every item of In Scope is done as stated. Nothing else in the touched files changes. | E4, E5, E12 |
 | REQ-002 | UC-002 | No behaviour change: emitted JavaScript as in the Preserved Behavior Boundary, and the tests of AC-003 pass. | E8, E10 |
 | REQ-003 | All | All of: | E2, E6, E7, E9 |
 |  |  | Cycle check: totals 76/220/254, 0 new pairs, no review finding. | |
@@ -81,17 +86,19 @@
 |  |  | The declaration is still found once, in its file. | |
 |  |  | `git grep -nw -e getLocalTeamIdFromSourcePaths -e validateFlatTeamDefinition -- S` is empty. | |
 |  |  | `git grep -n "export type { FlatTeamDefinitionLookup }" -- S/src/agent-team-definition/services/flat-team-definition-validator.ts` is empty. | |
+|  |  | `git grep -nw getSkills -- S` is empty. | |
+|  |  | `git grep -n "readonly filePath" -- S/src/agent-definition/utils/agent-md-parser.ts S/src/agent-team-definition/utils/team-md-parser.ts` is empty, and no `new AgentMdParseError(` or `new TeamMdParseError(` call passes a second argument. | |
 |  |  | Flag tool on the 3 folders: no flag. | |
 |  |  | `check.mjs --ticket`: totals 76/220/254, 0 new pairs; review: no finding. | |
 | AC-002 | REQ-002 · UC-002 | Emitted JavaScript (`ts.transpileModule`, `module: ESNext`, `target: ES2022`, comments removed), unified diff per modified file against the base: | Emitted-JS comparison |
-|  |  | identical for type-only changes (12 files); | |
-|  |  | otherwise only the dropped `export` keywords of the 7 values, and the two deleted functions (E8). | |
+|  |  | identical for type-only changes (9 files); | |
+|  |  | otherwise only the dropped `export` keywords of the 7 values, the two deleted functions, the deleted `getSkills` method, and in the two parsers the removed `filePath` field, its assignment and the second constructor argument (E8, E13). | |
 | AC-003 | REQ-002, REQ-003 · UC-002 | Tests and typecheck: | Typecheck, suites |
 |  |  | `pnpm -C autobyteus-server-ts typecheck` passes: production 0, tests 840 in 272 (the baseline), with `typecheck-baseline.json` unchanged. | |
 |  |  | `tsc -p tsconfig.build.json --noUnusedLocals --noUnusedParameters` shows nothing in the touched files. | |
-|  |  | Built first (server, devkit, offline reinstall, Brief Studio importable package). Then the 76 suites of `evidence/SD-02-test-files.txt` pass with `--maxWorkers=2`, apart from the 6 that skip and the known root-only E-002/E-004 (FU-010 of application-configuration-follow-ups). | |
+|  |  | Built first (server, devkit, offline reinstall, Brief Studio importable package). Rebuild the server after the change. Then the 76 suites of `evidence/SD-02-test-files.txt` pass with `--maxWorkers=2`, apart from the 6 that skip and the known root-only E-002/E-004 (FU-010 of application-configuration-follow-ups). | |
 |  |  | NAS-80 (autobyteus-827 B) and the seven app-data-migration order tests (827 C) are recorded as predating if seen. | |
-|  |  | No test file changes. | |
+|  |  | The only test change is the deleted `getSkills` case in `tests/unit/skills/services/skill-service.test.ts`. | |
 
 ## Data Continuity And Acceptable Loss
 
@@ -107,7 +114,8 @@
 | --- | --- | --- |
 | DEC-001 | The user's standing Task 98 rule: the Solution Designer chooses each round. This is part 3 of the sweep, as the Task text sets it (E1). | User · Applies |
 | DEC-002 | Delete the two never-called functions and the dead re-export (E5): they have had no caller since they were added, and the live paths (`getCanonicalTeamDefinitionIdFromSourcePaths`, `assertValidFlatTeamDefinition`) stay. | Solution Designer · Decided |
-| DEC-003 | Whole-file check of every touched file, as in every round: nothing more to remove (E6). | Solution Designer · Decided |
+| DEC-003 | Whole-file check of every touched file, as in every round. Since SR-003 it covers all members, not only private ones. The three dead members it finds are removed here (E12). | Solution Designer · Decided |
+| DEC-006 | Delete `getSkills`'s one test case with the method (DESIGN.md rule 11). This narrows the Task text's "no test change", which assumed nothing more needed removal. It is within the user's standing Task 98 direction; the Project Task Manager is informed. | Solution Designer · Decided |
 | DEC-004 | No fresh-start proof: no build input changes (E11). | Solution Designer · Decided |
 | DEC-005 | Standing user rules: architecture review, then code review; finalization without asking; no release or tag. Tell the Project Task Manager the merge commit, and send it the follow-ups file. | User · Applies |
 

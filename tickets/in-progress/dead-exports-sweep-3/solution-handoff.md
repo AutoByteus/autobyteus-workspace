@@ -1,11 +1,12 @@
 # Solution Handoff · autobyteus-150 (Round 34) · dead-exports-sweep-3
 
-- **Result:** Architecture Design Complete. SR-002. task_size Small, architectural_risk Low.
+- **Result:** Architecture Design Complete, revised SR-003 (ARCH-REV-001 AR-001, Design Impact). task_size Small, architectural_risk Low.
 - **Original request:** Task autobyteus-150 (Round 34, part of autobyteus-98), from /project_task_manager: "re-measure the 32 flags on this base (673baca1f7) before the cut". Direction, constraints and done-when: investigation-notes.md, "Initial Request And Clarifications".
 - **Goal:** dead-exports sweep part 3: 32 flags in `src/agent-definition`, `src/agent-team-definition` and `src/skills`.
   - 30 `export` keywords dropped (23 types, 7 values).
   - Deleted: `getLocalTeamIdFromSourcePaths` and `validateFlatTeamDefinition`, never called since they were added, and the validator's re-export of `FlatTeamDefinitionLookup`, which nothing imports from there.
-  - No behaviour or test change; cycle pairs stay 76/220/254.
+  - SR-003: also deleted are `SkillService.getSkills` (only a test reads it), with its one test case and its doc mention, and the never-read `filePath` fields of `AgentMdParseError` and `TeamMdParseError`.
+  - No behaviour change; one test case goes with its method; cycle pairs stay 76/220/254.
 - **Approval basis:** requirements Approved by the Solution Designer within the Task's direction (SR-001). No rule file, contract or product change; no user decision is open.
 - **Workspace:**
   - Worktree `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3`, branch `codex/dead-exports-sweep-3`.
@@ -17,17 +18,19 @@
   - SD-01: the re-measure on `673baca1f7`. It covers the same 32 flags, the repo-wide check, the deletions' history, the whole-file check, the typecheck gate, the cycle check, emitted JS per file, the builds and the 76 suites.
   - SD-02-test-files.txt: the 76 suites of AC-003.
   - SD-03: the unused-local diagnostics server-wide (none in touched files).
+  - SD-04: the exact change after SR-003 (23 files, +33/−92). SD-05: its re-measure.
+  - AR-01, AR-02: the architecture review's member scan and probe.
 - **Artifacts:** in `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/tickets/in-progress/dead-exports-sweep-3/`: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md`, `evidence/`.
 - **Constraints:**
   - Standing user rules: architecture review, then code review; finalization without asking; no release, publish, version or tag.
-  - No test change. No node touched; nothing against the user's node or real data.
+  - No test change beyond the one `getSkills` case (DEC-006). No node touched; nothing against the user's node or real data.
   - Bounded testing: one heavy job at a time, `--maxWorkers=2`, no wait loops. No pausing without the founder's permission.
   - Never commit `dist/`. Do not disturb `codex/user-file-stale-etag` or its worktree. Do not touch `app-data-migrations/frozen/`. No rule-file change.
 - **Known failures to record as predating:**
   - `remove-built-in-project-task-manager-startup` E-002/E-004 fail when run as root. This is FU-010 of `tickets/done/application-configuration-follow-ups`, and it is in the 76 suites.
   - NAS-80 (autobyteus-827 B) and the seven app-data-migration order tests (827 C), if seen.
 - **Open risks:** none.
-- **Next expected action:** /architecture_reviewer reviews; on a pass it hands off to /implementation_engineer.
+- **Next expected action:** /architecture_reviewer reviews SR-003; on a pass it hands off to /implementation_engineer.
 
 ## Route Record
 
