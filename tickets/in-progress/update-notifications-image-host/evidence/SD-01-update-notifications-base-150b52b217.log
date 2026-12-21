@@ -1,0 +1,568 @@
+
+ RUN  v4.1.12 /tmp/exp-r34/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/exp-r34/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:54929) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Server setting 'AUTO_UPDATE_AGENT_PACKAGES' updated
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Server setting 'AUTO_UPDATE_SKILL_SOURCES' updated
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Platform detection: Windows=false
+App root directory: /tmp/exp-r34/autobyteus-server-ts
+App data directory: /tmp/exp-r34/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/update-notifications-e2e-n5kkkG/server-data
+Updated config file path to /tmp/update-notifications-e2e-n5kkkG/server-data/.env
+Loading environment from: /tmp/update-notifications-e2e-n5kkkG/server-data/.env
+◇ injected env (3) from ../../update-notifications-e2e-n5kkkG/server-data/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/exp-r34/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/exp-r34/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/update-notifications-e2e-n5kkkG/server-data
+DB DIRECTORY: /tmp/update-notifications-e2e-n5kkkG/server-data/db
+LOGS DIRECTORY: /tmp/update-notifications-e2e-n5kkkG/server-data/logs
+DOWNLOAD DIRECTORY: /tmp/update-notifications-e2e-n5kkkG/server-data/download
+MEMORY DIRECTORY: /tmp/update-notifications-e2e-n5kkkG/server-data/memory
+============================================================
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+AgentRunManager initialized.
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Registering agent customization processors...
+Agent customization processor registration complete.
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Registered required tool unit: Core Tools
+
+stderr | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Overwriting existing tool definition for name: 'list_projects'
+Overwriting existing tool definition for name: 'list_project_tasks'
+Overwriting existing tool definition for name: 'search_project_tasks'
+Overwriting existing tool definition for name: 'create_project'
+Overwriting existing tool definition for name: 'update_project'
+Overwriting existing tool definition for name: 'create_task'
+Overwriting existing tool definition for name: 'update_task'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Successfully registered tool definition: 'search_memory'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Memory Tools
+Registered required tool unit: Computer Tools
+Registered required tool unit: Browser Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Agent Discovery Tools
+Registered required tool unit: Agent Runtime Tools
+Registered required tool unit: Published Artifact Tools
+Registered required tool unit: Media Tools
+
+stderr | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Overwriting existing tool definition for name: 'search_memory'
+Overwriting existing tool definition for name: 'create_computer'
+Overwriting existing tool definition for name: 'run_in_computer'
+Overwriting existing tool definition for name: 'destroy_computer'
+Overwriting existing tool definition for name: 'list_computers'
+Overwriting existing tool definition for name: 'delegate_task'
+Overwriting existing tool definition for name: 'publish_artifacts'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-08 (AC-010, AC-006, REQ-008): switching packages on while an update waits applies it at the next tick through the pipeline, recorded as updated automatically
+Server setting 'AUTO_UPDATE_AGENT_PACKAGES' updated
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-11 (AC-002 server side, REQ-001): intervals outside 15 min..24 h are refused; a shorter interval applies to the next pass of its kind only
+Server setting 'AUTO_UPDATE_AGENT_PACKAGES' updated
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-11 (AC-002 server side, REQ-001): intervals outside 15 min..24 h are refused; a shorter interval applies to the next pass of its kind only
+Server setting 'AUTO_UPDATE_SKILL_SOURCES' updated
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-11 (AC-002 server side, REQ-001): intervals outside 15 min..24 h are refused; a shorter interval applies to the next pass of its kind only
+Server setting 'UPDATE_CHECK_INTERVAL_AGENT_PACKAGES_MINUTES' updated
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Platform detection: Windows=false
+App root directory: /tmp/exp-r34/autobyteus-server-ts
+App data directory: /tmp/exp-r34/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/update-notifications-e2e-n5kkkG/server-data
+Updated config file path to /tmp/update-notifications-e2e-n5kkkG/server-data/.env
+Loading environment from: /tmp/update-notifications-e2e-n5kkkG/server-data/.env
+◇ injected env (2) from ../../update-notifications-e2e-n5kkkG/server-data/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/exp-r34/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/exp-r34/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/update-notifications-e2e-n5kkkG/server-data
+DB DIRECTORY: /tmp/update-notifications-e2e-n5kkkG/server-data/db
+LOGS DIRECTORY: /tmp/update-notifications-e2e-n5kkkG/server-data/logs
+DOWNLOAD DIRECTORY: /tmp/update-notifications-e2e-n5kkkG/server-data/download
+MEMORY DIRECTORY: /tmp/update-notifications-e2e-n5kkkG/server-data/memory
+============================================================
+Initialized server settings service with 41 predefined settings
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Creating temp workspace at: /tmp/update-notifications-e2e-n5kkkG/server-data/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/update-notifications-e2e-n5kkkG/server-data/temp_workspace.
+Initialized TempWorkspace at /tmp/update-notifications-e2e-n5kkkG/server-data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Registered required tool unit: Browser Tools
+
+stderr | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts (12 tests | 12 failed) 58323ms
+     × API-02, API-12 (AC-001, AC-005, AC-022 node side, REQ-002): a due source is checked with one quota-free head read; nothing is updated; open windows are told 38ms
+     × API-03 (RUS-001, 209 REQ-010): read state survives a restart, and a restart inside the interval makes no automatic request 7ms
+     × API-04 (209 AC-008, AC-012): a newer revision replaces the same notification as unread; an offline pass keeps it and the row's Update 10ms
+     × API-05 (209 AC-005, AC-009, AC-011): a manual Update marks the notification handled with no outcome; Clear removes only handled ones; both survive a restart 8ms
+     × API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify 19964ms
+     × API-08 (AC-010, AC-006, REQ-008): switching packages on while an update waits applies it at the next tick through the pipeline, recorded as updated automatically 18353ms
+     × API-09 (AC-007, AC-008b, DEC-019): with skill sources on, local edits and added files are replaced by GitHub's revision, without a confirmation 11ms
+     × API-10 (AC-009, REQ-009): a failing automatic update leaves the package unchanged, is notified once per revision and retried at most once per interval 18431ms
+     × API-11 (AC-002 server side, REQ-001): intervals outside 15 min..24 h are refused; a shorter interval applies to the next pass of its kind only 1117ms
+     × API-07 (AC-004 server side, REQ-004, QR-003): GitHub's throttling of the head read stops the pass and every later request until its time, also after a restart; the card's wait time is reported 7ms
+     × API-17 (209 CR-001, QR-005): an unreadable skill-source registry at start leaves the server and the package notification working 1ms
+     × API-18 (209 AC-011): removing a source removes its notification 7ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-02, API-12 (AC-001, AC-005, AC-022 node side, REQ-002): a due source is checked with one quota-free head read; nothing is updated; open windows are told
+AssertionError: expected { intervals: { …(3) }, …(3) } to match object { intervals: { …(3) }, …(3) }
+
+- Expected
++ Received
+
+@@ -1,12 +1,12 @@
+  {
+    "automaticUpdates": {
+      "agentPackages": false,
+-     "agentRuntimes": false,
++     "agentRuntimes": true,
+      "skillSources": false,
+    },
+-   "checksAgentRuntimes": false,
++   "checksAgentRuntimes": true,
+    "githubWaitUntil": null,
+    "intervals": {
+      "agentPackages": 30,
+      "agentRuntimes": 60,
+      "skillSources": 30,
+
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:261:30
+    259|   it("API-02, API-12 (AC-001, AC-005, AC-022 node side, REQ-002): a du…
+    260|     // Defaults: 30/30/60 minutes, every automatic switch off; not the…
+    261|     expect(await settings()).toMatchObject({ intervals: { agentPackage…
+       |                              ^
+    262|       automaticUpdates: { agentPackages: false, skillSources: false, a…
+    263|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-03 (RUS-001, 209 REQ-010): read state survives a restart, and a restart inside the interval makes no automatic request
+AssertionError: expected [] to deeply equal [ true, true ]
+
+- Expected
++ Received
+
+- [
+-   true,
+-   true,
+- ]
++ []
+
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:314:41
+    312|     phase = "mark-read";
+    313|     const read = (await gql(docs.MARK_UPDATE_NOTIFICATIONS_READ!)).mar…
+    314|     expect(read.map((row) => row.read)).toEqual([true, true]);
+       |                                         ^
+    315|     await restart();
+    316|     phase = "restart-first-tick";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-04 (209 AC-008, AC-012): a newer revision replaces the same notification as unread; an offline pass keeps it and the row's Update
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "POST https://github.com/un-e2e/agents.git/git-upload-pack",
+- ]
++ []
+
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:332:43
+    330|     let mark = requests.length;
+    331|     await gql(docs.CHECK_AGENT_PACKAGE_UPDATES!, { packageIds: null });
+    332|     expect(describeRequests(since(mark))).toEqual([headReadUrl(PACKAGE…
+       |                                           ^
+    333|     await until(async () => (await record("AGENT_PACKAGE"))?.latestRev…
+    334|     let rows = await notifications();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-05 (209 AC-005, AC-009, AC-011): a manual Update marks the notification handled with no outcome; Clear removes only handled ones; both survive a restart
+AssertionError: expected 'Update notification not found.' to be 'Only an updated notification can be c…' // Object.is equality
+
+Expected: "Only an updated notification can be cleared."
+Received: "Update notification not found."
+
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:355:42
+    353|   it("API-05 (209 AC-005, AC-009, AC-011): a manual Update marks the n…
+    354|     const refused = await graphqlRaw(docs.CLEAR_UPDATE_NOTIFICATION!, …
+    355|     expect(refused.errors?.[0]?.message).toBe("Only an updated notific…
+       |                                          ^
+    356|
+    357|     phase = "user-update-package";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify
+Error: manual check notifies: not met within 15000 ms
+ ❯ until tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:105:51
+    103|     const started = Date.now();
+    104|     while (!(await check())) {
+    105|       if (Date.now() - started > timeoutMs) throw new Error(`${label}:…
+       |                                                   ^
+    106|       await new Promise((resolve) => setTimeout(resolve, 25));
+    107|     }
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:401:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-08 (AC-010, AC-006, REQ-008): switching packages on while an update waits applies it at the next tick through the pipeline, recorded as updated automatically
+Error: updated automatically: not met within 15000 ms
+ ❯ until tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:105:51
+    103|     const started = Date.now();
+    104|     while (!(await check())) {
+    105|       if (Date.now() - started > timeoutMs) throw new Error(`${label}:…
+       |                                                   ^
+    106|       await new Promise((resolve) => setTimeout(resolve, 25));
+    107|     }
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:428:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-09 (AC-007, AC-008b, DEC-019): with skill sources on, local edits and added files are replaced by GitHub's revision, without a confirmation
+TypeError: Cannot read properties of undefined (reading 'path')
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:444:37
+    442|
+    443|   it("API-09 (AC-007, AC-008b, DEC-019): with skill sources on, local …
+    444|     const root = (await skillRow()).path as string;
+       |                                     ^
+    445|     await fs.appendFile(path.join(root, "SKILL.md"), "\nLOCAL EDIT\n");
+    446|     await fs.writeFile(path.join(root, "LOCAL-ADDED.txt"), "added loca…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-10 (AC-009, REQ-009): a failing automatic update leaves the package unchanged, is notified once per revision and retried at most once per interval
+Error: automatic update failed: not met within 15000 ms
+ ❯ until tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:105:51
+    103|     const started = Date.now();
+    104|     while (!(await check())) {
+    105|       if (Date.now() - started > timeoutMs) throw new Error(`${label}:…
+       |                                                   ^
+    106|       await new Promise((resolve) => setTimeout(resolve, 25));
+    107|     }
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:464:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-11 (AC-002 server side, REQ-001): intervals outside 15 min..24 h are refused; a shorter interval applies to the next pass of its kind only
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "POST https://github.com/un-e2e/agents.git/git-upload-pack",
+- ]
++ []
+
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:506:43
+    504|     await nextTick(19 * MINUTE);
+    505|     await settle();
+    506|     expect(describeRequests(since(mark))).toEqual([headReadUrl(PACKAGE…
+       |                                           ^
+    507|     await gql(docs.SET_UPDATE_CHECK_INTERVAL!, { kind: "AGENT_PACKAGE"…
+    508|   }, 60_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-07 (AC-004 server side, REQ-004, QR-003): GitHub's throttling of the head read stops the pass and every later request until its time, also after a restart; the card's wait time is reported
+TypeError: Cannot read properties of undefined (reading 'updateInfo')
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:517:50
+    515|     let mark = requests.length;
+    516|     await nextTick(DUE_AFTER_DEFAULT);
+    517|     await until(async () => (await packageRow()).updateInfo.status ===…
+       |                                                  ^
+    518|     await settle();
+    519|     // The first answer was GitHub's throttle: the pass stopped there …
+ ❯ until tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:104:14
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:517:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-17 (209 CR-001, QR-005): an unreadable skill-source registry at start leaves the server and the package notification working
+Error: ENOENT: no such file or directory, open '/tmp/update-notifications-e2e-n5kkkG/server-data/skill-sources/github/registry.json'
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:556:18
+    554|   it("API-17 (209 CR-001, QR-005): an unreadable skill-source registry…
+    555|     const registry = path.join(dataDir, "skill-sources", "github", "re…
+    556|     const good = await fs.readFile(registry, "utf8");
+       |                  ^
+    557|     await fs.writeFile(registry, "{not json");
+    558|     await restart();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  tests/e2e/update-notifications/update-notifications-live.e2e.test.ts > Update notifications and automatic updates at the real server boundary (controlled GitHub, real scheduler and pass) > API-18 (209 AC-011): removing a source removes its notification
+Error: [{"message":"Agent package id cannot be empty.","locations":[{"line":33,"column":5}],"path":["removeAgentPackage"]}]
+ ❯ gql tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:91:50
+     89|   const gql = async (query: string, variables?: Record<string, unknown…
+     90|     const body = await graphqlRaw(query, variables);
+     91|     if (!body.data || body.errors?.length) throw new Error(JSON.string…
+       |                                                  ^
+     92|     return body.data;
+     93|   };
+ ❯ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:568:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed (12)
+   Start at  03:31:11
+   Duration  72.83s (transform 10.31s, setup 184ms, import 13.30s, tests 58.32s, environment 0ms)
+

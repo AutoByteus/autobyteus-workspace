@@ -1,0 +1,428 @@
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:59384) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/package-personal-settings-e2e-94wOhe/server-data
+Updated config file path to /tmp/package-personal-settings-e2e-94wOhe/server-data/.env
+Loading environment from: /tmp/package-personal-settings-e2e-94wOhe/server-data/.env
+◇ injected env (2) from ../../../../../../../tmp/package-personal-settings-e2e-94wOhe/server-data/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/package-personal-settings-e2e-94wOhe/server-data
+DB DIRECTORY: /tmp/package-personal-settings-e2e-94wOhe/server-data/db
+LOGS DIRECTORY: /tmp/package-personal-settings-e2e-94wOhe/server-data/logs
+DOWNLOAD DIRECTORY: /tmp/package-personal-settings-e2e-94wOhe/server-data/download
+MEMORY DIRECTORY: /tmp/package-personal-settings-e2e-94wOhe/server-data/memory
+============================================================
+Initialized server settings service with 41 predefined settings
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Creating temp workspace at: /tmp/package-personal-settings-e2e-94wOhe/server-data/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/package-personal-settings-e2e-94wOhe/server-data/temp_workspace.
+Initialized TempWorkspace at /tmp/package-personal-settings-e2e-94wOhe/server-data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Registered required tool unit: Browser Tools
+
+stderr | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-02 (AC-002 by click, REQ-003, REQ-005): personal edits made in the app go to personal-settings.json, never the package files, and survive an update
+Added new custom server setting: AUTOBYTEUS_AGENT_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-02 (AC-002 by click, REQ-003, REQ-005): personal edits made in the app go to personal-settings.json, never the package files, and survive an update
+Agent Definition with ID writer updated successfully.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-02 (AC-002 by click, REQ-003, REQ-005): personal edits made in the app go to personal-settings.json, never the package files, and survive an update
+Agent Team Definition with ID crew updated successfully.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-03 (AC-003): edits made inside the package files are captured into personal settings and the changed files are backed up
+PACKAGE_EDIT_BACKUP:/tmp/package-personal-settings-e2e-94wOhe/server-data/agent-packages/backups/pps-e2e__agents/20261221T035843Z: 3 changed file(s) backed up.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-04 (AC-002/AC-003 automatic): the automatic update pass captures and backs up the same way
+Server setting 'AUTO_UPDATE_AGENT_PACKAGES' updated
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-06 (DEC-008): repeated updates with edits keep the latest 5 backups
+PACKAGE_EDIT_BACKUP:/tmp/package-personal-settings-e2e-94wOhe/server-data/agent-packages/backups/pps-e2e__agents/20261221T043703Z: 1 changed file(s) backed up.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-06 (DEC-008): repeated updates with edits keep the latest 5 backups
+PACKAGE_EDIT_BACKUP:/tmp/package-personal-settings-e2e-94wOhe/server-data/agent-packages/backups/pps-e2e__agents/20261221T043803Z: 1 changed file(s) backed up.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-06 (DEC-008): repeated updates with edits keep the latest 5 backups
+PACKAGE_EDIT_BACKUP:/tmp/package-personal-settings-e2e-94wOhe/server-data/agent-packages/backups/pps-e2e__agents/20261221T043903Z: 1 changed file(s) backed up.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-06 (DEC-008): repeated updates with edits keep the latest 5 backups
+PACKAGE_EDIT_BACKUP:/tmp/package-personal-settings-e2e-94wOhe/server-data/agent-packages/backups/pps-e2e__agents/20261221T044003Z: 1 changed file(s) backed up.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-05 (AC-004): when the installed revision cannot be downloaded the update stops and nothing changes, by click and automatically
+Server setting 'AUTO_UPDATE_AGENT_PACKAGES' updated
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/package-personal-settings-e2e-94wOhe/server-data
+Updated config file path to /tmp/package-personal-settings-e2e-94wOhe/server-data/.env
+Loading environment from: /tmp/package-personal-settings-e2e-94wOhe/server-data/.env
+◇ injected env (1) from ../../../../../../../tmp/package-personal-settings-e2e-94wOhe/server-data/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/package-personal-settings-e2e-94wOhe/server-data
+DB DIRECTORY: /tmp/package-personal-settings-e2e-94wOhe/server-data/db
+LOGS DIRECTORY: /tmp/package-personal-settings-e2e-94wOhe/server-data/logs
+DOWNLOAD DIRECTORY: /tmp/package-personal-settings-e2e-94wOhe/server-data/download
+MEMORY DIRECTORY: /tmp/package-personal-settings-e2e-94wOhe/server-data/memory
+============================================================
+
+stderr | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+PERSONAL_SETTINGS_FILE_UNREADABLE:/tmp/package-personal-settings-e2e-94wOhe/server-data/agent-packages/personal-settings.json: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+AgentRunManager initialized.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Registering agent customization processors...
+Agent customization processor registration complete.
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'search_memory'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Memory Tools
+Registered required tool unit: Computer Tools
+Registered required tool unit: Browser Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Agent Discovery Tools
+Registered required tool unit: Agent Runtime Tools
+Registered required tool unit: Published Artifact Tools
+Registered required tool unit: Media Tools
+
+stderr | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Overwriting existing tool definition for name: 'list_projects'
+Overwriting existing tool definition for name: 'list_project_tasks'
+Overwriting existing tool definition for name: 'search_project_tasks'
+Overwriting existing tool definition for name: 'create_project'
+Overwriting existing tool definition for name: 'update_project'
+Overwriting existing tool definition for name: 'create_task'
+Overwriting existing tool definition for name: 'update_task'
+Overwriting existing tool definition for name: 'search_memory'
+Overwriting existing tool definition for name: 'create_computer'
+Overwriting existing tool definition for name: 'run_in_computer'
+Overwriting existing tool definition for name: 'destroy_computer'
+Overwriting existing tool definition for name: 'list_computers'
+Overwriting existing tool definition for name: 'delegate_task'
+Overwriting existing tool definition for name: 'publish_artifacts'
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save
+Agent Definition with ID writer updated successfully.
+
+ ❯ tests/e2e/personal-settings/package-personal-settings.e2e.test.ts (7 tests | 3 failed) 45748ms
+     ✓ API-02 (AC-002 by click, REQ-003, REQ-005): personal edits made in the app go to personal-settings.json, never the package files, and survive an update 209ms
+     ✓ API-03 (AC-003): edits made inside the package files are captured into personal settings and the changed files are backed up 119ms
+     × API-04 (AC-002/AC-003 automatic): the automatic update pass captures and backs up the same way 21329ms
+     × API-06 (DEC-008): repeated updates with edits keep the latest 5 backups 256ms
+     × API-05 (AC-004): when the installed revision cannot be downloaded the update stops and nothing changes, by click and automatically 22781ms
+     ✓ API-07 (AC-005): reset removes one personal field and the package's value shows again 12ms
+     ✓ API-08 (AC-007): an unreadable personal-settings.json gives the package's values, is kept, and is copied aside before the next save 279ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-04 (AC-002/AC-003 automatic): the automatic update pass captures and backs up the same way
+Error: updated automatically: not met within 20000 ms
+ ❯ until tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:116:51
+    114|     const started = Date.now();
+    115|     while (!(await check())) {
+    116|       if (Date.now() - started > timeoutMs) throw new Error(`${label}:…
+       |                                                   ^
+    117|       await new Promise((resolve) => setTimeout(resolve, 25));
+    118|     }
+ ❯ tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:311:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-06 (DEC-008): repeated updates with edits keep the latest 5 backups
+AssertionError: expected [ '20261221T035843Z', …(4) ] to not include '20261221T035843Z'
+ ❯ tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:331:23
+    329|     const after = await backups();
+    330|     expect(after).toHaveLength(5);
+    331|     expect(after).not.toContain(before[0]); // the oldest was removed
+       |                       ^
+    332|     expect(after).toContain(before[1]);
+    333|     expect((await readSettings())["agent:reviewer"].toolsAdded).toEqua…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/e2e/personal-settings/package-personal-settings.e2e.test.ts > Personal settings of package definitions at the real server boundary (fake GitHub, real update pipeline) > API-05 (AC-004): when the installed revision cannot be downloaded the update stops and nothing changes, by click and automatically
+Error: automatic update failed: not met within 20000 ms
+ ❯ until tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:116:51
+    114|     const started = Date.now();
+    115|     while (!(await check())) {
+    116|       if (Date.now() - started > timeoutMs) throw new Error(`${label}:…
+       |                                                   ^
+    117|       await new Promise((resolve) => setTimeout(resolve, 25));
+    118|     }
+ ❯ tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:357:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  03:56:24
+   Duration  63.77s (transform 12.34s, setup 221ms, import 17.01s, tests 45.75s, environment 0ms)
+
+stderr | write (/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-ts/src/utils/logger.ts:75:24)
+AGENT_RUNTIME_NODE_INSTALLS_RECONCILE_FAILED:dsh Error: ENOENT: no such file or directory, open '/tmp/package-personal-settings-e2e-94wOhe/server-data/agent-runtimes/.state.json.627720e1-bd39-48e3-9074-3e81ec8cb2e2.tmp'
+    at Object.openSync (node:fs:560:18)
+    at writeAtomicTextSync (/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts/src/persistence/file/atomic-text-sync.ts:13:13)
+    at writeAtomicJsonSync (/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts/src/persistence/file/atomic-json-sync.ts:5:3)
+    at writeNodeInstallsState (/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/node-installs-state.ts:67:3)
+    at AgentRuntimeNodeInstalls.switchTo (/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:342:5)
+    at AgentRuntimeNodeInstalls.reconcileCommand (/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:292:10)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/package-personal-settings-e2e-94wOhe/server-data/agent-runtimes/.state.json.627720e1-bd39-48e3-9074-3e81ec8cb2e2.tmp'
+}
+
+JSON report written to /tmp/r149-ps-image2.json

@@ -1,0 +1,5 @@
+Pin flipped to an image node in the shared helper ({ mode: "node", temporary: false }), each suite alone, 2026-12-21:
+package-personal-settings: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯ Tests 3 failed | 4 passed (7)
+update-notifications-live: ⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯ Tests 12 failed (12)
+agent-runtime-update-notifications: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯ Tests 3 failed (3)
+Same counts as base (SD-01, SD-04/05, SD-07).
