@@ -17,7 +17,7 @@ import {
   type DelegatedTargetKey,
 } from '~/services/runConfigEditing/delegatedLaunchSelectionClient'
 import type { RunMemberDelegatedFacts } from '~/utils/runSettings/runMemberTree'
-import type { DelegatedSaveTarget } from '~/utils/runSettings/delegatedLaunchRows'
+import type { DelegatedSaveTarget } from '~/types/runSettings/RunSettings'
 import { cloneExistingAgentRunSelection, existingAgentRunSelectionsEqual, selectionAllowed } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
 import { mergeReloadedOptions } from '~/services/runConfigEditing/existingRunModelOptionsState'
 import type {
@@ -313,7 +313,7 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
           ? localizationRuntime.translate('runSettings.team.stopFailed', { name: teamSubject, reason: message.replace(/[.。]$/, '') }) : message }
       }
       try {
-        if ('teamRunId' in reference && reference.memberRunId) {
+        if ('memberRunId' in reference) {
           await useAgentTeamRunStore().stopTeamRunMember(reference.teamRunId, reference.memberRunId)
           if (sameRoot(this.root, root)) void this.loadOptions()
           return true

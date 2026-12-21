@@ -2,7 +2,7 @@ import { teamScopeEditable } from './teamScopeEditable'
 import type { AgentActivity } from '~/utils/agentActivityPresentation'
 import type { CollaborationLaunchConfigurationSourceDto, RunTreeLaunchDto, RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts'
 import type { RunTreeRef } from '~/stores/runTreeStore'
-import { MEMBER_RUN_SETTING_FIELDS, type RunSettingFlags, type RunSettingsValues } from '~/types/runSettings/RunSettings'
+import { MEMBER_RUN_SETTING_FIELDS, type DelegatedSaveTarget, type RunSettingFlags, type RunSettingsValues } from '~/types/runSettings/RunSettings'
 import { isTeamRow } from '~/utils/runTree/runTreeDisplayRows'
 import {
   memberNode,
@@ -229,16 +229,6 @@ export const treeDelegatedLaunchNodes = (rows: readonly RunTreeRowDto[], top: Ru
 }
 
 // --- Where each row's Save goes (autobyteus-461 SR-064, rule 2) ---
-
-/**
- * The run a delegated row's change is saved to, by that run's own Save: an agent row's own run; a Team row
- * the Team run at `/` (expanded to members by the Team draft); a Team member row the Team run at
- * the member's address in the Team run's own space.
- */
-export type DelegatedSaveTarget =
-  | Readonly<{ kind: 'agent'; agentRunId: string }>
-  | Readonly<{ kind: 'team'; teamRunId: string }>
-  | Readonly<{ kind: 'team_member'; teamRunId: string; memberAddress: string }>
 
 /** Each local delegated row's save target, from the tree (peer rows keep no editable launch). */
 export const treeDelegatedSaveTargets = (rows: readonly RunTreeRowDto[], top: RunTreeRef): ReadonlyMap<TargetKey, DelegatedSaveTarget> => {

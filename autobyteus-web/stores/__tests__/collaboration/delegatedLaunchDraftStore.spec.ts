@@ -1,5 +1,6 @@
 import { effectScope, shallowRef } from 'vue'
 import { useExistingSettingsSave } from '~/composables/runSettings/useExistingSettingsSave'
+import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore'
 import { useExistingRunConfigStore } from '~/stores/existingRunConfigStore'
 import { useRunStatusStore } from '~/stores/runStatusStore'
 import type { RunMemberDelegatedFacts, RunMemberNode } from '~/utils/runSettings/runMemberTree'
@@ -186,6 +187,16 @@ describe('delegatedLaunchDraftStore', () => {
     expect(store.feedback).toEqual({ kind: 'error', message: 'team:t was not saved: The run is running. Saved: agent:copy.' })
     expect(store.fieldErrors).toEqual([{ path: 'selectionPatches[0]', message: 'x' }])
     expect(reconcile).toHaveBeenCalledOnce()
+  })
+
+  it('never sends a member stop to whole-Team termination, even with an invalid member ID', async () => {
+    const store = useDelegatedLaunchDraftStore()
+    const memberStop = vi.spyOn(useAgentTeamRunStore(), 'stopTeamRunMember').mockResolvedValueOnce()
+      .mockRejectedValueOnce(new Error('Member required'))
+    await expect(store.stop(root, { teamRunId: 't', memberRunId: 'writer' })).resolves.toBe(true)
+    expect(memberStop).toHaveBeenCalledWith('t', 'writer')
+    await expect(store.stop(root, { teamRunId: 't', memberRunId: '' })).resolves.toBe(false)
+    expect(client.terminateDelegatedRun).not.toHaveBeenCalled()
   })
 
   it('tracks a Stop in flight per run, stops the run as itself and reports a refusal (SR-066)', async () => {

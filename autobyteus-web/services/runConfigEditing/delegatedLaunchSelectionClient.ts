@@ -8,7 +8,7 @@ import type { ExistingTeamModelConfigPatch } from './existingTeamModelConfigDraf
 import { teamRunExecutionTreeDtoSchema } from '@autobyteus/team-stream-contracts'
 import { findConfiguredAgentByAddress } from '~/services/teamExecution/teamExecutionTreeSelectors'
 import { parseAgentTeamAddress } from '~/types/agent/AgentTeamAddress'
-import type { DelegatedSaveTarget } from '~/utils/runSettings/delegatedLaunchRows'
+import type { DelegatedSaveTarget } from '~/types/runSettings/RunSettings'
 import type {
   ExistingRunModelConfigFieldError,
   ExistingRunModelOptionsAnswer,
@@ -26,13 +26,16 @@ import type {
 export type DelegatedRootKind = 'AGENT' | 'AGENT_TEAM' | 'AGENT_ORG'
 export type DelegatedRoot = Readonly<{ rootKind: DelegatedRootKind; rootRunId: string }>
 
-/** One delegated run: an agent (`agentRunId`) or a Team (`teamRunId`). */
-export type DelegatedReference = Readonly<{ agentRunId: string }> | Readonly<{ teamRunId: string; memberRunId?: string }>
+/** A delegated Stop names either a run or one member of a Team run. */
+export type DelegatedReference =
+  | Readonly<{ agentRunId: string }>
+  | Readonly<{ teamRunId: string }>
+  | Readonly<{ teamRunId: string; memberRunId: string }>
 /** A row's choice: an agent's own, or a Team's (its followers follow it). */
 export type DelegatedTargetKey = `agent:${string}` | `team:${string}`
 
 export const delegatedTargetKey = (reference: DelegatedReference): DelegatedTargetKey =>
-  'agentRunId' in reference ? `agent:${reference.agentRunId}` : reference.memberRunId ? `agent:${reference.memberRunId}` : `team:${reference.teamRunId}`
+  'agentRunId' in reference ? `agent:${reference.agentRunId}` : 'memberRunId' in reference ? `agent:${reference.memberRunId}` : `team:${reference.teamRunId}`
 
 export type DelegatedSaveResult = Readonly<{
   success: boolean
