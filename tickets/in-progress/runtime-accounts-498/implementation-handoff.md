@@ -2,13 +2,17 @@
 
 ## Current Implementation Summary and Upstream Package
 
-**IR-004 · Rework complete · Return to independent source review.** Sign-in accounts are selected per node and runtime. A new process uses the selected account. A running process is not switched mid-turn. A failed-turn card looks up a reset for the failed process, not merely the same runtime and model.
+**IR-005 · Rework complete · Return to independent source review.** Sign-in accounts are selected per node and runtime. A new process uses the selected account. A running process is not switched mid-turn. A failed-turn card looks up a reset for the failed process, not merely the same runtime and model.
 
-- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498`, branch `codex/runtime-accounts-498`, base 37759a4616. Cumulative through 5919333af6; review delta df0a084a1e..5919333af6 (48 files). Key commits: manager 4e001802ed, wiring a2dd01a419, identity and tool boundary 5e44dde1c8, frontend 0a56b8d4cb, preparation, lifecycle, fixture and dependency checks 6d1a138a95 / c8a9778d1c / c51c13ee88, demo inventory d24cbfee51.
-- Authority in this ticket: requirements-doc.md, investigation-notes.md (especially E-20–25), design-spec.md and solution-revision-record.md SR-008 on approved SR-007 requirements, including SR-006 shared history and Remove order. Independent architecture Pass in design-review-report.md and architecture-review-revision-record.md ARCH-REV-006 round 6; approval per founder's standing rule. Approved UI: `autobyteus-web-design` @ 4b73aa7c, `tickets/done/runtime-accounts-498/ui-ux-spec.md` VIS-001–026 and associated prototype.
-- Trigger: Code Reviewer `code-review-report.md` and `code-review-revision-record.md` CRR-001 round 1, CR-001–009 after IR-003. Architecture Reviewer returned the approved SR-008 decisions for CR-003/004. Current rework: `implementation-revision-record.md` IR-004. API-REV / DR N/A.
+- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498`, branch `codex/runtime-accounts-498`, base 37759a4616. Cumulative through a54de9833e; review delta 79e2a672d3..a54de9833e (one production line and its test). Key commits: manager 4e001802ed, wiring a2dd01a419, identity and tool boundary 5e44dde1c8, frontend 0a56b8d4cb, preparation, lifecycle, fixture and dependency checks 6d1a138a95 / c8a9778d1c / c51c13ee88, demo inventory d24cbfee51.
+- Authority in this ticket: requirements-doc.md, investigation-notes.md (especially E-20–26), design-spec.md and solution-revision-record.md SR-008 on approved SR-007 requirements, including SR-006 shared history and Remove order. Independent architecture Pass in design-review-report.md and architecture-review-revision-record.md ARCH-REV-006 round 6; approval per founder's standing rule. Approved UI: `autobyteus-web-design` @ 4b73aa7c, `tickets/done/runtime-accounts-498/ui-ux-spec.md` VIS-001–026 and associated prototype.
+- Trigger: Code Reviewer `code-review-report.md` and `code-review-revision-record.md` CRR-002 round 2 on IR-004. Only CR-004 remained (Chinese spacing); CR-001–003 and CR-005–009 were verified resolved. Current rework: `implementation-revision-record.md` IR-005. SR-008 / ARCH-REV-006 unchanged; API-REV / DR N/A.
 
-## CRR-001 resolution for review
+## CRR-002 local fix for review
+
+CR-004, UC-003/005, REQ-006, UXJ-005, VIS-021. In `autobyteus-web/components/settings/agent-runtimes/AgentRuntimeAccounts.vue` the third sentence now uses the existing resolved locale: no separator for Chinese, one space for English. No changes to the strings, count, switch action or server. `__tests__/AgentRuntimesManager.spec.ts` checks the complete zh-CN and English notes, including the English zero/null count cases. The new zh-CN case failed before the edit on the extra space and passed after it (IMP-16). Large / High and the Code Review route remain confirmed for the cumulative package.
+
+## CRR-001 resolution (IR-004)
 
 Production 912ba682dd; added owner tests 8b9bede8b3; focused read isolation and wording 60b7081827; switch-back separation d75f6ba97c; unused import cleanup 5919333af6. Evidence IMP-13–15 committed 74477a7459.
 
@@ -36,7 +40,7 @@ Within requirements Scope Guardrail and design Change Scope. Server paths refer 
 | --- | --- | --- | --- |
 | 001 | Accounts, active selection, state, usage/reset per row | runtime-management/agent-runtimes: AgentRuntimeStatusService → RuntimeAccountReadings → runtime strategies. GraphQL → useAgentRuntimes → AgentRuntimesManager / AgentRuntimeRow / AgentRuntimeAccounts | IMP-06–08, 13; no live usage. |
 | 002 | Add, label validation, account-scoped browser action or terminal command, check and cancel | GraphQL mutations → service and RuntimeAccountActions → RuntimeAccounts.add, account-folders, sign-in reader and process operation. Credential-variable exclusions applied before launch. | IMP-06–08, 11; sign-in simulated. |
-| 003 | Use rechecks sign-in and prepares stores before selection. New launches take the selected environment. | AgentRuntimeStatusService.useAccount → confirmed → RuntimeAccounts.use/launchFor. Claude, Codex, Grok and Antigravity launch paths, Codex client slots keyed per environment. build-studio-server installs RuntimeAccounts before discovery, updates and restart. | IMP-06–08, 11, 13–14. |
+| 003 | Use rechecks sign-in and prepares stores before selection. New launches take the selected environment. | AgentRuntimeStatusService.useAccount → confirmed → RuntimeAccounts.use/launchFor. Claude, Codex, Grok and Antigravity launch paths, Codex client slots keyed per environment. build-studio-server installs RuntimeAccounts before discovery, updates and restart. | IMP-06–08, 11, 13–14, 16. |
 | 004 | Move idle standalone, application and team agents on input, not on inspection | resolveInputReadyAgentRun → standalone transition lane; ConfiguredAgentExecutionHandle.startForInput → shared member readiness. RuntimeAccountRunMover ends via the owner, then normal activation/restore, including existing lost-session renewal. | IMP-08/13 concurrent standalone and member input, restore and release tests; IMP-11 local Codex resume. Cross-subscriber behavior unproven. |
 | 005 | Working agents keep their process | Composition injects busy-runs.backgroundWorkOf. Running/unknown snapshots keep; none/streamed defer to owner quiescence. Check selection again after inspection. No new AgentRun background accessor. | IMP-08/13 include timeouts, failures, event stream, active changes and live set recheck. |
 | 006 | Continue uses input path. Label preserved; reset only when eligible | backend processAccountId → labelRuntimeFailures → live failure, turn_failure trace, replay, shared presentation contracts/dist, web turnFailureHandler → TurnFailureSegment. AvailableAgentRuntimesService returns the reading environment's accountId. nodeRuntimeReading.resetOf is the only account matcher. | DI-002: IMP-03 failure addressed by IMP-06 two-account and replay tests, IMP-07, IMP-08, IMP-10, IMP-13. |
@@ -102,6 +106,10 @@ IR-003 final: Add mover tests in agent-runs and account folder/operation tests i
 
 CRR-001 CR-001–009: same inventory as IR-003. Additional search: isModelBlocked, processAccountId, account_label, endAgentIfQuiet, endIdleRunsOn, useAccount, UseAgentRuntimeAccount, RuntimeAccountRunMover, accountForRead. Needs Update: runtime-management, agent-runs, compositions, available-agent-runtimes, Settings fixtures for new reading/count. Add failure stamping at backend exit, unavailable metadata and repair, shared-history default symlinks, active/inactive/removed late reads, working/idle/unavailable counts and rendered note. Add root quiet-end, standalone input and member projection checks. Still Valid: API-key bypass, handoff and routing, replay, generated types check, demo inventory, release guards. No credential or real-account actions.
 
+### CRR-002 / IR-005 Test Impact Plan update
+
+Settings: search for AgentRuntimeAccounts, switchedWorking and account-switch-note. Needs Update: AgentRuntimesManager.spec.ts checks the English third sentence by substring. Assert the exact joined English note and add the full zh-CN case (REQ-006, UXJ-005, VIS-021). Still Valid: existing zero/null counts, localization catalog and all other IR-004 checks. Recheck the rendered note with the isolated browser fixture. No schema, backend, catalog, or vendor actions.
+
 ## Checks Run
 
 | Check | Command / commit / environment | Scope | Result and evidence |
@@ -121,10 +129,15 @@ CRR-001 CR-001–009: same inventory as IR-003. Additional search: isModelBlocke
 | IMP-13 | Disposable server unit selections 60b7081827 and d75f6ba97c, exact Vitest wrapper/arguments in IMP-13-failure-and-movement.txt | CR-001–006, 009, routing isolation and affected suite rerun | 23 files/361 and 4 files/38 passed. Red switch-back reproduction 60b7081827 + pending case, then 13 affected files/183 passed at d75f6ba97c. Overlapping rerun, not additive. |
 | IMP-14 | Settings Vitest and web typecheck 912ba682dd, `bash /tmp/ra498/v8/show` 8b9bede8b3, web guards, codegen:check and demo build 60b7081827, macOS arm64 2026-12-21 | CR-004 note, generated schema and inventory | IMP-14-switch-note.txt, IMP-14-preview-inputs.txt, IMP-14-working.png and IMP-14-working-narrow.png. 42 tests passed, typecheck PASS (unchanged baseline), 283 demo operations covered. |
 | IMP-15 | d75f6ba97c server typecheck and catalog; 5919333af6 tsc, import checks, focused Vitest, diff and both module comparisons | CR-006–009, cumulative boundaries | IMP-15-structure.txt: typecheck PASS (0 production, 840/272 test baseline), catalog 3667 OK; final production compile and 57 tests passed. Optional noUnused exit 2 only outside changed files. Integrated module check exit 2: origin/personal f32c94c351 not integrated. Ticket exit 0: 0 new pairs, same four dispositions. |
+| IMP-16 | 79e2a672d3 + regression test, then a54de9833e. Nuxt Vitest, zh-CN Nuxt dev preview, localization guards, catalog, cycles (macOS arm64, 2026-12-21) | CRR-002 CR-004 exact note joining | Evidence 7ee2c79acb, IMP-16-note-locales.txt and IMP-16-zh-{wide,narrow}.png. Before: `它。 正在`. After: `它。正在`. 37/37 passed, no browser errors, guards and catalog OK. Ticket comparison 0 new pairs, same four dispositions. Integrated check still exit 2 pending base integration. |
+
+IR-005 was a local copy fix. No broad suite, typecheck, codegen or server rerun; no schema, dependency, locale catalog, or API change. Earlier checks below the UI boundary reused.
 
 IR-003 evidence committed 69a9672f6f (06–11) and f1a5dbb9b3 (12) in evidence/. Excerpts include commands, commits and full log locations. Earlier failed probes and IMP-05 describe prior checkpoints, not current results. No merge performed: Delivery to rerun integrated cycles after base integration and recheck changed intersections, not every passing suite.
 
 ## Frontend Rendered-Result Check
+
+IR-005: used the IMP-14 synthetic fixture with browser locale zh-CN. Clicked Use on Work, inspected the actual note text and layout at 1280 and 390 px (IMP-16). The last sentence names 默认 and starts immediately after the punctuation; the narrow note wraps inside the panel. No overflow or browser errors. Temporary page removed. English exact spacing covered by the mounted test.
 
 IR-004: re-rendered with a positive working count. The note names Work for new agents and Default for working agents. At 1280 it fits on one line; at 390 it wraps within the panel. It clears on the next account action, as SR-008 specifies. Focus, errors and remote controls rechecked. IMP-14 supersedes the earlier note observations. Other states reuse the unchanged IMP-07 checks.
 

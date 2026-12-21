@@ -8,6 +8,7 @@
 | IR-002 | Architecture Reviewer, design-review-report.md round 4 and Solution Designer Remove addendum | DI-001 → DI-002, DI-003 discovered | Rework / Design Impact | SR-006; ARCH-REV-004; CRR/API-REV/DR N/A | Blocked for design recovery |
 | IR-003 | Architecture Reviewer, design-review-report.md round 5 | DI-002 and DI-003 | Rework / Implementation Completed | SR-007; ARCH-REV-005; CRR/API-REV/DR N/A | Ready for independent code review |
 | IR-004 | Code Reviewer round 1, Architecture Reviewer round 6 | CR-001–009 | Rework / Implementation Completed | SR-008; ARCH-REV-006; CRR-001; API-REV/DR N/A | Return for independent code review |
+| IR-005 | Code Reviewer round 2 | CR-004 | Rework / Local Fix completed | SR-008; ARCH-REV-006; CRR-002; API-REV/DR N/A | Return for independent code review |
 
 ### IR-001 — First-use history retention
 
@@ -36,3 +37,9 @@
 - Prior IR-003 ready for review, then Code Reviewer round 1 failed, `code-review-report.md` and `code-review-revision-record.md` CRR-001 CR-001–009. Trigger: Architecture Reviewer round 6 Pass `design-review-report.md` / `architecture-review-revision-record.md` ARCH-REV-006, SR-008 for CR-003/004. Current: Implementation Completed for Code Review. Large / High unchanged. API-REV / DR N/A.
 - UC-001–008 and preserved UC-009/010. Delta df0a084a1e..5919333af6. 912ba682dd: stamp generation id before delivery, tolerate missing labels, isolate corrupt metadata, classify the stamped account, count working agents for Use and Remove, expose and render the note, follow Default links, repair comments and refusal. 8b9bede8b3: owner-level tests including two input paths, roots, live member and process exits. 60b7081827 and d75f6ba97c: isolate focused readings by runtime, account and scope, close the switch-back race and preserve exact fallback messages. 5919333af6: remove unused imports identified in touched modules.
 - Evidence 74477a7459: IMP-13 server 361 plus 38 passed, after switch-back reproduction 183 affected tests passed. IMP-14 42 web tests, generated schema, guards, demo and rendered note at both widths. IMP-15 final import changes 57 tests passed, typecheck and production gates passed. No new reciprocal pairs. Global noUnused findings outside scope recorded in FU-005; no integrated comparison until base integration. Independent review, API/E2E and real-account assumptions still outstanding. No real-account actions.
+
+### IR-005 — Chinese switch note punctuation
+
+- Prior IR-004 returned for review; Code Reviewer round 2 CRR-002 Fail, Local Fix CR-004 (`code-review-report.md` / `code-review-revision-record.md`). Other eight verified resolved. Current: Implementation Completed for re-review. SR-008 / ARCH-REV-006, Large / High confirmed; API-REV / DR N/A.
+- UC-003/005, REQ-006, UXJ-005, VIS-021: a54de9833e changes only the join in AgentRuntimeAccounts.vue and the exact English and zh-CN assertions in AgentRuntimesManager.spec.ts. The resolved Chinese locale joins the third sentence without an ASCII space.
+- IMP-16, evidence 7ee2c79acb: new Chinese full-note test red before, 37 passing after. Browser zh-CN at 1280 and 390 px, localization guards, catalog and ticket module check passed. Base integration, independent validation and ASM-001–003 remain separate. No real-account actions.
