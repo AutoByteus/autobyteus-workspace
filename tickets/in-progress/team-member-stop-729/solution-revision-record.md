@@ -278,3 +278,10 @@
 - Decision: DEC-021 (b), `gpt-5.5` from the test vault, with the pass rule fixed before the trials.
 - If a full model still resumes a stopped Team without the user's yes, more wording is not the answer (CRR-007): that is a `Design Impact` for the Solution Designer.
 - Requirements and design unchanged. Route: Evidence Decision to `/api_e2e_engineer`.
+
+### SR-020: AC-034 passes on the full model; the small model's result goes to the founder (2026-12-21)
+
+- Trigger: API/E2E's result under DEC-021 (4e7ec1ac15, 1ab0cf5209): 6 of 6 `gpt-5.5` chats pass; `gpt-5.4-mini` resumed a stopped Team without a yes in H4m and H5m. I read the logs of the four stopped-Team chats on `gpt-5.5` and of both on mini.
+- Classification: no `Design Impact`; DEC-021 set that for a full model only. The remaining limit is DEC-022, `Needs user`, asked with the merge of the manager's branch.
+- Not established: why mini skipped the check. The tool text "never wakes a stopped one" (FU-729-16) contradicts the manager's instruction, but `gpt-5.5` read the same text and asked.
+- Requirements and design unchanged. FU-729-17 added. Route: Evidence Decision to `/api_e2e_engineer`: continue.
