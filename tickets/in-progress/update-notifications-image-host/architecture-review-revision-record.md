@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1; Architecture Design Complete, reviewed under the standing user rule | SR-001, SR-002 | N/A | Fail (Design Impact) | 9.8; 8 | AR-001 (Medium) |
 | ARCH-REV-002 | Round 2; Design Impact revision SR-003 (AR-001; the API-22 tick race) | SR-003 | Fail | Pass | 10; 10 | AR-001 resolved |
+| ARCH-REV-003 | Round 3; Design Impact revision SR-005 (delivery's DR-001, the vault on the integrated tree) | SR-004, SR-005 | Pass | Pass | 9.95; 9.5 | AR-002, AR-003 (Low, new); DR-001 resolved |
 
 ## Revision Entries
 
@@ -64,3 +65,37 @@ N/A (first round).
 - Score change and the resolved or new findings behind it: 9.8 → 10 (AR-001 resolved)
 - Recommended recipient: `/implementation_engineer`, then an independent code review before merge. An informational note goes to `/solution_designer`.
 - Remaining risks or uncertainty: the recorder sees only `fetch` (FU-001).
+
+### ARCH-REV-003 — The runtime suite opens its own empty vault on the integrated tree: re-review, Pass
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host/tickets/in-progress/update-notifications-image-host/design-review-report.md`
+- Review round and trigger: 3. The Solution Designer handed off SR-005 (`68d0b73352`, integrated with origin/personal `37759a4616`) for delivery's DR-001.
+- Triggering role, report path, and finding IDs: Delivery Engineer, via the Solution Designer; `release-deployment-report.md`; DR-001
+- Relevant solution revision IDs: SR-004, SR-005
+- Prior authoritative decision: Pass (ARCH-REV-002, 10)
+- Current authoritative decision: Pass
+- What changed in the review result or what baseline was established:
+  - **Cause verified in the code.** `authOf` → `management()` = `requireService()` throws synchronously before `.catch`. Real startup opens the vault or stops (`server-runtime.ts:172–179`).
+  - **Control without SD-19:** 2 of 3 fail with `SECRET_VAULT_UNAVAILABLE`.
+  - **SD-19** follows the nine suites' vault pattern exactly. The reason for not changing the shared starter (126 suites) holds, and FU-005 records it.
+  - **With SD-19:**
+    - the runtime suite passes 5 of 5;
+    - `update-notifications-live` 12/12 and `package-personal-settings` 7/7;
+    - only 127.0.0.1 is reached;
+    - the flip gives 12 failed and 3 failed with no vault error;
+    - gate PASS at 840 in 272.
+  - **AR-002 (Low).** The counts are + 12 and + 59, not + 11 and + 58.
+  - **AR-003 (Low).** The flipped `package-personal-settings` count depends on the network (7 passed, then 2 failed / 5 passed). Its proof is the outside hosts it reaches (npm, nodejs.org, the Antigravity updater).
+
+#### Prior Finding Resolution
+
+| Finding | Severity | Resolution | Verified |
+| --- | --- | --- | --- |
+| DR-001 (delivery's) | — | SR-005: the suite opens its own empty vault (REQ-006) | Yes: control, then 5 of 5 runs |
+| AR-001 | Medium | Resolved in round 2; unchanged | Yes |
+
+- New or remaining finding IDs: AR-002, AR-003 (Low)
+- Material classification changes: none. Still Small/Low.
+- Score change and the resolved or new findings behind it: 10 → 9.95 (AR-002, AR-003 Low in Design Walk)
+- Recommended recipient: `/implementation_engineer`, then an independent code review before merge. An informational note goes to `/solution_designer`.
+- Remaining risks or uncertainty: FU-004 (production `authOf`); FU-005 (one vault helper for ten suites).

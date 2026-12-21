@@ -5,15 +5,15 @@
 - Upstream Requirements Doc: `tickets/in-progress/update-notifications-image-host/requirements-doc.md` (SR-001, Approved)
 - Upstream Investigation Notes: `tickets/in-progress/update-notifications-image-host/investigation-notes.md` (E1–E15)
 - Upstream Solution Revision Record: `tickets/in-progress/update-notifications-image-host/solution-revision-record.md`
-- Reviewed Design Spec: `tickets/in-progress/update-notifications-image-host/design-spec.md` (SR-003, records commit `e464da1f75`; SR-002 reviewed in round 1)
+- Reviewed Design Spec: `tickets/in-progress/update-notifications-image-host/design-spec.md` (SR-005, records commit `68d0b73352` on the tree integrated with origin/personal `37759a4616`; SR-002 in round 1, SR-003 in round 2)
 - Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001); `evidence/SD-15-fix.diff` (authoritative; supersedes SD-10), `SD-16-api22-tick-race.txt`, `SD-10-fix.diff`, `SD-11-network-hosts.txt`, `SD-12-pin-flipped.txt`, `SD-13-typecheck.log`, `SD-14-*`
-- Relevant Solution Revision IDs: SR-001, SR-002, SR-003
+- Relevant Solution Revision IDs: SR-001, SR-002, SR-003, SR-004, SR-005
 - Architecture Review Revision Record: `tickets/in-progress/update-notifications-image-host/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: the Design Impact revision SR-003, for ARCH-REV-001 AR-001, plus the API-22 tick race the pinned suite uncovered (REQ-005). Small/Low.
-- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail 9.8)
-- Latest Authoritative Round: 2
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: the Design Impact revision SR-005, for delivery's DR-001. On the integrated tree, autobyteus-779 makes every runtime row read its key from the node's vault, and the runtime suite's in-process server never opens one. Small/Low.
+- Prior Review Round Reviewed: 2 (ARCH-REV-002, Pass 10)
+- Latest Authoritative Round: 3
 - Current-State Evidence Basis:
   - base `origin/personal` `61c1561f6d`;
   - my own runs in throwaway worktrees (removed afterwards) on this image host (`/opt/autobyteus/system-level` present), one suite at a time: SD-10 in round 1, SD-15 in round 2;
@@ -21,7 +21,7 @@
 
 ## Routing Classification Review
 
-- Task size: `Small`. 4 test files, + 47 (SD-15).
+- Task size: `Small`. 4 test files, + 59 against `origin/personal` (SD-15, SR-004 and SD-19).
 - Architectural risk: `Low`. Test setup only.
 - Independent Architecture Review required by the classification: `No` by size and risk, `Yes` by the standing rule. This is not a routing inconsistency.
 - Classification evidence or correction required: none.
@@ -48,6 +48,22 @@
 | `agent-runtime-update-notifications` | 3 / 3 passed | 127.0.0.1 only |
 
 With the helper's facts flipped to `{ mode: "node", temporary: false }`: 12 failed; 3 failed / 4 passed; 3 failed. These are the base counts, and the helper was restored afterwards.
+
+**Round 3 (SR-005, the suite's own vault), on `68d0b73352` (integrated with `37759a4616`):**
+
+- **The cause, in the code.** `ProviderRelayAccess.authOf` (`provider-relay-access.ts:201–205`) calls `this.deps.management().describeKey(...).catch(() => null)`. `management()` is `requireService()` (`secret-vault-runtime.ts:41–46`), which throws synchronously on an unopened vault, before the `.catch` applies. A real server opens the vault at startup or stops (`server-runtime.ts:172–179`). So the in-process server's missing vault is a test-setup gap, and FU-004 records the production robustness point.
+- **Control, without SD-19:** the runtime suite fails 2 of 3, with 2 `SECRET_VAULT_UNAVAILABLE` errors. This reproduces DR-001.
+- **The fix** (SD-19, 12 lines in one suite) follows the nine e2e suites' pattern exactly. Compared with `available-agent-runtimes-graphql.e2e.test.ts:199–215` and `github-private-repository-graphql.e2e.test.ts:104–164`: `isInitialized` / `initialize`, `useMigratedTestDatabase(location)`, `resetSecretVaultRuntimeForTests()`, `initialize({ kind: "application", location })`, then teardown reset and restore. The vault opens before the fake timers start.
+- **Not in the shared starter: Pass, the deviation is recorded and its reason holds.** `startStudioE2eRuntimeServer` serves 126 suites, and opening the vault there changes every suite's database binding. FU-005 records one helper or a starter option for the ten copies.
+
+| Run (round 3) | Result | Hosts reached |
+| --- | --- | --- |
+| Runtime suite with SD-19, 5 runs in a row, load average 2.6–4.1 | 3 / 3 passed each time | 127.0.0.1 only |
+| `update-notifications-live` | 12 / 12 passed | 127.0.0.1 only |
+| `package-personal-settings` | 7 / 7 passed | 127.0.0.1 only |
+| Flip to an image node: `update-notifications-live` / runtime suite | 12 failed / 3 failed, with no vault error | — |
+| Flip: `package-personal-settings`, twice | 7 passed, then 2 failed / 5 passed. With the recorder: `registry.npmjs.org` (7), `nodejs.org` (2), the Antigravity updater (2), plus 127.0.0.1 | Outside hosts reached (AR-003) |
+| `pnpm typecheck` (the gate) | PASS, 840 in 272; `--noUnusedLocals` clean in the 4 files | — |
 
 **Round 2 (SD-15, helper in `tests/helpers/`, plus the tick wait):**
 
@@ -189,11 +205,24 @@ None.
 
 ## Review Decision
 
-`Pass` (round 2).
+`Pass` (round 3), with two Low recording findings.
 
 ## Findings
 
-None open. Round 2: AR-001 is resolved by SR-003 and verified. The round-1 text follows for the record.
+Round 3: delivery's DR-001 is resolved by SR-005 and verified. AR-001 stays resolved (round 2). Two new Low findings:
+
+### AR-002 · Low · recording · Design Walk
+
+- **Problem.** The design says the vault lifecycle is "+11" and the change is "4 files, +58". Its own code block and SD-19 are 12 lines (2 imports, 1 variable, 7 in `beforeAll`, 2 in `afterAll`), so the change is 4 files, + 59 against `origin/personal`. Guidance for Implementation checks against + 58.
+- **Required action.** Correct the counts to + 12 and + 59.
+
+### AR-003 · Low · recording · Design Walk (AC-004)
+
+- **Problem.** AC-004 expects exact base counts with the flip, including "3 failed / 4 passed" for `package-personal-settings`. That suite's failures with the image facts are time-outs while the update pass waits on the real npm registry, so they depend on the network: my two flipped runs gave 7 passed, then 2 failed / 5 passed. The other two suites' flip counts are deterministic: 12 failed and 3 failed.
+- **What holds.** The image facts do take effect for that suite: the flipped run reached `registry.npmjs.org`, `nodejs.org` and the Antigravity updater, and the pinned run reached only 127.0.0.1.
+- **Required action.** For `package-personal-settings`, AC-004 checks the hosts reached with the flip (outside hosts appear) rather than a failure count.
+
+The round-1 text follows for the record.
 
 ### AR-001 · Medium · Design Impact · Ownership Overlap And Reuse
 
@@ -220,9 +249,9 @@ None open. Round 2: AR-001 is resolved by SR-003 and verified. The round-1 text 
 | 8 | Shared Structures | 10 | — |
 | 9 | Owner-To-File Mapping | 10 | — |
 | 10 | Removal And Legacy | 10 | — |
-| 11 | Design Walk | 10 | — |
+| 11 | Design Walk | 9.5 | AR-002, AR-003 (Low, recording) |
 
-Overall: **10 / 10** (10 applicable categories). Round 1 was 9.8, lowest 8.
+Overall: **9.95 / 10** (10 applicable categories); lowest 9.5. Round 1 was 9.8 (lowest 8); round 2 was 10.
 
 ## Classification
 
@@ -240,10 +269,13 @@ N/A (Pass). Round 1 was `Design Impact`.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 2)
+- Review Decision: `Pass` (round 3)
 - Material-Premise Gate: `Pass`
-- Score: 10 / 10 (10 applicable categories)
+- Score: 9.95 / 10 (10 applicable categories); lowest 9.5 (AR-002, AR-003, Low)
 - Notes:
+  - Round 3: SR-005 resolves DR-001. On the integrated tree, the control fails with `SECRET_VAULT_UNAVAILABLE`; with SD-19 the runtime suite passes 5 of 5, and the others pass, all reaching only 127.0.0.1. The gate passes.
+  - AR-002: the counts are + 12 and + 59, not + 11 and + 58.
+  - AR-003: the flipped `package-personal-settings` count depends on the network; its proof is the outside hosts reached.
   - Round 2: AR-001 is resolved: the helper is in `tests/helpers/`, E16 and FU-002 cover the unit pin.
   - The tick wait is sound against the code.
   - On SD-15: the runtime suite passes 5 of 5 at load 6.4–10.6; the other suites pass 12/12 and 7/7; only 127.0.0.1 is reached; the flip gives the base counts; the gate passes at the baseline.
