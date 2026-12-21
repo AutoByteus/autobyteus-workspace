@@ -3,7 +3,8 @@ import { prepareLiveHome } from "../helpers/live-test-home.js";
  * AC-021: live, opt-in. A new node with only the test vault, no signed-in HOME.
  * Inspect availableAgentRuntimes before any prompts. D-25 requires a live block on
  * Codex, Claude, Antigravity or an ACP runtime, a usable Grok model and Claude Sonnet 5.5 as the router.
- * env -i PATH="$PATH" HOME=<private-temp> TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ * env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" \
  *   RUN_BLOCKED_ROUTER_LIVE=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/blocked-router-live.e2e.test.ts --no-watch
  */
 import { randomUUID } from "node:crypto";

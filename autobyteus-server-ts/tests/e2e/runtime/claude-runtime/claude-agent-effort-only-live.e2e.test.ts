@@ -36,7 +36,8 @@ import {
  * server reads it read-only, the CLI runs in api-key mode with its own private config folder, so no Claude login or file of
  * the operator is used). Each turn is one short `haiku` reply (a few cents at most for the whole file).
  * Command (from the repository root):
- *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" \
  *     RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/claude-runtime/claude-agent-effort-only-live.e2e.test.ts --no-watch
  * Needs `pnpm -C autobyteus-server-ts build` of the same worktree (the built server is what runs).
  */

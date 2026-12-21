@@ -36,7 +36,8 @@
  * Gate and environment: RUN_COMPACTION_CACHE_E2E=1, with the Anthropic and Vertex Express keys in the test vault
  * (AUTOBYTEUS_TEST_VAULT, see TESTING.md#test-vault); run with a clean `env -i` so no live-app variable leaks in.
  * A case whose key is missing is reported as a skip. From `autobyteus-server-ts`:
- *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_COMPACTION_CACHE_E2E=1 ./node_modules/.bin/vitest run tests/e2e/runtime/compaction/autobyteus-compaction-cache-reuse-live.e2e.test.ts --no-watch
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" RUN_COMPACTION_CACHE_E2E=1 ./node_modules/.bin/vitest run tests/e2e/runtime/compaction/autobyteus-compaction-cache-reuse-live.e2e.test.ts --no-watch
  * Optional: COMPACTION_CACHE_E2E_ANTHROPIC_MODEL (default claude-opus-5-5; any cached-mode Anthropic catalog model),
  * COMPACTION_CACHE_E2E_GEMINI_MODEL (default gemini-3.8-flash), COMPACTION_CACHE_E2E_STEP_TIMEOUT_MS (default 600000).
  * COMPACTION_CACHE_E2E_EVIDENCE_DIR keeps case results, call summaries and full request bodies. The compaction settings

@@ -44,7 +44,9 @@
  * TESTING.md#test-vault; the built server reads it); RR-07/RR-08 the signed-in `claude` and `codex` CLIs,
  * and the real HOME, USER and LOGNAME (TESTING.md); Codex gets a throwaway CODEX_HOME with only the login linked
  * (model gpt-6.1-terra, override RESTART_REMINDER_CODEX_MODEL; Claude haiku, override RESTART_REMINDER_CLAUDE_MODEL).
- * macOS/Linux. About 5 minutes (live cases a few more). Run (in autobyteus-server-ts):
+ * For RR-09 alone use the prepared ISO_HOME from TESTING.md#test-vault, pass AUTOBYTEUS_TEST_VAULT
+ * and RUN_RESTART_REMINDER_LIVE_E2E=1 as well, and select -t RR-09. Never pass a folder as the address.
+ * macOS/Linux. About 5 minutes (live cases a few more). Non-live run (in autobyteus-server-ts):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" RUN_RESTART_REMINDER_E2E=1 \
  *     pnpm exec vitest run tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts --no-watch
  * Optional: RESTART_REMINDER_E2E_EVIDENCE_DIR keeps per-case JSON; RESTART_REMINDER_SERVER_DIR runs the cases against
@@ -60,6 +62,7 @@ import path from "node:path";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
+import { prepareLiveHome } from "../helpers/live-test-home.js";
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 
 import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
@@ -177,6 +180,7 @@ class TestNode {
   async start(serverDir = SERVER_DIR): Promise<Session> {
     const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
     Object.assign(env, { HOME: path.join(this.root, "home"), ...this.env, ...builtServerLaunchEnvironment() });
+    if (env.AUTOBYTEUS_TEST_VAULT) prepareLiveHome(env.HOME);
     const child = spawn(NODE, [path.join(serverDir, "dist", "app.js"), "--data-dir", this.root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: serverDir, env, stdio: ["ignore", "pipe", "pipe"] });
     children.push(child);
@@ -838,7 +842,7 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     const groupsOf = () => execFileSync("ps", ["-ww", "-A", "-o", "pgid=,command="], { encoding: "utf8" }).split("\n")
       .filter((line) => line.includes(tag) && !line.includes("ps -ww")).map((line) => Number(line.trim().split(/\s+/)[0]));
     cleanups.push(async () => { for (const pgid of new Set(groupsOf())) { try { process.kill(-pgid, "SIGKILL"); } catch { /* gone */ } } });
-    const node = await newNode({ AUTOBYTEUS_TEST_VAULT: path.resolve(capturedTestVaultSetting()!.replace(/^~(?=\/)/, os.userInfo().homedir)) });
+    const node = await newNode({ AUTOBYTEUS_TEST_VAULT: capturedTestVaultSetting()! });
     let session = await node.start();
     const modelName = process.env.RESTART_REMINDER_NATIVE_MODEL?.trim() || "gpt-5.4-mini";
     const models = (await session.gql(`mutation{ensureProviderModelCatalog(providerId:"OPENAI",runtimeKind:"autobyteus"){llmModels{modelIdentifier value}}}`))

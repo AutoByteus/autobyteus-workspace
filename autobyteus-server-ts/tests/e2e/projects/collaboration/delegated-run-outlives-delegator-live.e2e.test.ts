@@ -5,6 +5,7 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { startCollaborationHarness, type CollaborationHarness, type Frame, type Rec } from "../../helpers/collaboration-root-harness.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { prepareLiveHome } from "../../helpers/live-test-home.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
 
 import { historyEntriesOfFrames, type HistoryFrame } from "../../../helpers/history-entries.js";
@@ -18,19 +19,21 @@ import { historyEntriesOfFrames, type HistoryFrame } from "../../../helpers/hist
 //   then the child's turn finishes with the codeword its task asks for; the delegator stays stopped; the child's own stream
 //   shows no interruption.
 // Gate: RUN_DEEPSEEK_E2E=1 and RUN_AGY_FAILURE_E2E=1 with ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs; the key comes
-// from the test vault (AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780, TESTING.md#test-vault); a missing key is a skip.
+// from the test vault (AUTOBYTEUS_TEST_VAULT, TESTING.md#test-vault); a missing key is a skip.
 // Model override: DEEPSEEK_E2E_MODEL (default: the first deepseek-v4-flash, else deepseek model of the catalog).
-//   env -i PATH HOME=<temp> TMPDIR USER AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_DEEPSEEK_E2E=1 RUN_AGY_FAILURE_E2E=1 \
+// Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+//   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" USER="$USER" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" RUN_DEEPSEEK_E2E=1 RUN_AGY_FAILURE_E2E=1 \
 //     ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/projects/collaboration/delegated-run-outlives-delegator-live.e2e.test.ts --no-watch
-const { home, priorHome } = await vi.hoisted(async () => {
+const { home, priorHome, sourceHome } = await vi.hoisted(async () => {
   if (process.env["RUN_DEEPSEEK_E2E"] !== "1") return { home: "", priorHome: process.env["HOME"] };
   const nodeFs = await import("node:fs");
   const nodeOs = await import("node:os");
   const nodePath = await import("node:path");
   const priorHome = process.env["HOME"];
   const home = nodeFs.realpathSync(nodeFs.mkdtempSync(nodePath.join(nodeOs.tmpdir(), "outlive-live-home-")));
+  const sourceHome = nodeOs.homedir();
   process.env["HOME"] = home;
-  return { home, priorHome };
+  return { home, priorHome, sourceHome };
 });
 const cli = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
 const enabled = process.env.RUN_DEEPSEEK_E2E === "1" && process.env.RUN_AGY_FAILURE_E2E === "1"
@@ -50,7 +53,8 @@ suite("A delegated run outlives its delegator's Stop on a real runtime (AC-001; 
   beforeAll(async () => {
     h = await startCollaborationHarness("outlive-live");
     // As at server startup: the test vault is the only key source (read-only).
-    await initializeLiveServerVault();
+    const removeAccess = prepareLiveHome(home, sourceHome);
+    try { await initializeLiveServerVault(); } finally { removeAccess?.(); }
     const catalog = (await h.graphql(`mutation($p:String!,$r:String){ensureProviderModelCatalog(providerId:$p,runtimeKind:$r){llmModels{modelIdentifier}}}`,
       { p: "DEEPSEEK", r: "autobyteus" })).ensureProviderModelCatalog.llmModels.map((entry: Rec) => entry.modelIdentifier as string);
     model = (process.env["DEEPSEEK_E2E_MODEL"] && catalog.includes(process.env["DEEPSEEK_E2E_MODEL"]) ? process.env["DEEPSEEK_E2E_MODEL"] : null)

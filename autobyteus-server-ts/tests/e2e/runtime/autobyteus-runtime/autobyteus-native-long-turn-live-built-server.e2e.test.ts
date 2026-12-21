@@ -35,7 +35,8 @@ import { prepareLiveHome } from "../../helpers/live-test-home.js";
  * Gate: RUN_NATIVE_LONG_TURN_LIVE_E2E=1 for the live cases, with `provider.anthropic.api-key` in the test vault
  * (AUTOBYTEUS_TEST_VAULT, TESTING.md#test-vault; a missing key is reported as a skip, never a pass). Prerequisite:
  * `pnpm -C autobyteus-server-ts build`. From `autobyteus-server-ts`, in a clean environment:
- *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" \
  *     RUN_NATIVE_LONG_TURN_LIVE_E2E=1 ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts --no-watch
  * Optional: LT90_E2E_ANTHROPIC_MODEL (default claude-haiku-5-5), LT90_E2E_EVIDENCE_DIR (case receipts, request summaries).
  * Cost: small (Haiku 5.5; about 15 calls of under 25K input tokens each).

@@ -22,7 +22,8 @@
  * Gate: RUN_CLAUDE_5_5_E2E=1, with the Anthropic key in the test vault (AUTOBYTEUS_TEST_VAULT, see
  * TESTING.md#test-vault; read-only, never logged; a missing key is reported as a skip). Run it with a clean
  * environment so no live-app variable leaks in. From `autobyteus-server-ts`:
- *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_CLAUDE_5_5_E2E=1 ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts --no-watch
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" RUN_CLAUDE_5_5_E2E=1 ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts --no-watch
  * Uses real credits: about 22 calls, i.e. about 20 short Sonnet/Haiku calls plus the two C55-E2E-006 Haiku calls, one of
  * which is ~240K gross input tokens (about $0.24 for that call alone).
  * Optional: CLAUDE_5_5_E2E_EVIDENCE_DIR (per-call summaries and case results), CLAUDE_5_5_E2E_STEP_TIMEOUT_MS

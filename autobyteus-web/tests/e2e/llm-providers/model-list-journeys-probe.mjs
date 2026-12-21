@@ -31,7 +31,7 @@
 //        [--browser-executable <chromium>] [--keep] [--hold]
 //   A browser page error fails the run (exit 1, `result: Fail`, a recorded failure); `--inject-page-error` self-checks that rule.
 //   needs: a current `pnpm -C autobyteus-server-ts build`, Chromium; `--cli real` also needs `claude` on PATH and the test vault
-//   (`AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780`, provider.anthropic.api-key).
+//   (TESTING.md#test-vault: HTTPS address, access file and provider.anthropic.api-key).
 import { execFileSync, spawn } from 'node:child_process'
 import { createWriteStream, existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
@@ -133,7 +133,7 @@ const startFakeLmStudio = async () => {
   return { origin: `http://127.0.0.1:${server.address().port}`, setModels: (keys) => { models = [...keys] }, close: () => { server.closeAllConnections(); return new Promise((r) => server.close(r)) } }
 }
 
-let ownedRoot, dataRoot, backend, frontend, browser, backendUrl, frontUrl, fake
+let ownedRoot, dataRoot, backend, frontend, browser, backendUrl, frontUrl, fake, removeVaultAccess
 let startBackend = null
 /** Stops the owned backend and starts it again on the same port, data root and environment (a server restart). */
 const restartBackend = async () => {
@@ -764,6 +764,11 @@ try {
       CLAUDE_CODE_EXECUTABLE_PATH: cli.link, CLAUDE_CONFIG_DIR: path.join(ownedRoot, 'claude-config'),
       ...(cli.mode === 'scripted' ? { FAKE_RUNTIME_STATE_DIR: cli.stateDir }
         : { AUTOBYTEUS_CLAUDE_AUTH: 'api-key', ...(process.env.AUTOBYTEUS_TEST_VAULT ? { AUTOBYTEUS_TEST_VAULT: process.env.AUTOBYTEUS_TEST_VAULT } : {}) }) }
+    if (cli.mode === 'real') {
+      assert(env.AUTOBYTEUS_TEST_VAULT, '--cli real needs AUTOBYTEUS_TEST_VAULT (TESTING.md#test-vault)')
+      const { installTestVaultAccess } = await import('../../../../test-support/test-vault/install-test-vault-access.mjs')
+      removeVaultAccess = installTestVaultAccess(env.HOME, env.AUTOBYTEUS_TEST_VAULT)
+    }
     startBackend = () => spawnOwned('backend', process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot], serverDir, withNodeCredential(env))
     backend = startBackend()
     await waitFor('backend health', async () => { assert(backend.exitCode === null, 'backend exited'); return (await fetch(`${backendUrl}/rest/health`, { signal: AbortSignal.timeout(2000) })).ok }, 120000, 1000)
@@ -813,6 +818,7 @@ try {
   evidence.fatal = String(error?.stack ?? error)
   console.error(`[model-list-journeys-probe] ${error.message}`)
 } finally {
+  removeVaultAccess?.() // even with --keep
   await browser?.close().catch(() => {})
   for (const child of owned.reverse()) evidence.cleanup.push({ pid: child.pid, stop: await stopOwned(child) })
   await fake?.close().catch(() => {})

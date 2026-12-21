@@ -6,7 +6,7 @@
  * Real studio server in process (HTTP GraphQL + agent WebSocket). `globalThis.fetch` records the body of every
  * Anthropic `POST /v1/messages`; every other request (GraphQL to this server) goes to the real fetch.
  *   - Default (no credits, runs with every suite): Anthropic is answered with a canned streamed reply, and the
- *     server reads a synthetic key from a synthetic test vault (test-support `createSyntheticTestVault`).
+ *     server reads a synthetic key from the suite's own Key Vault.
  *   - Live (`RUN_ANTHROPIC_STORED_CONFIG_LIVE=1` with `AUTOBYTEUS_TEST_VAULT`): requests go to the real
  *     Anthropic API with the test vault's key, so Anthropic itself must accept the request sent after the
  *     restore. A missing key is reported as a skip, never a pass.
@@ -19,9 +19,10 @@
  * request per member after restore (live mode: 12 short calls in total).
  *
  * Run with a clean environment (TESTING.md), from the repository root:
- *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" corepack pnpm -C autobyteus-server-ts exec vitest run \
+ * Use an empty ISO_HOME by default. Only for live cases prepare it per TESTING.md#test-vault.
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" corepack pnpm -C autobyteus-server-ts exec vitest run \
  *     tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts --no-watch
- * Live: add `AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_ANTHROPIC_STORED_CONFIG_LIVE=1` after `env -i`.
+ * Live: add `AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" RUN_ANTHROPIC_STORED_CONFIG_LIVE=1` after `env -i`.
  */
 import { testLaunchCredential } from "../../../setup/test-launch-credential.js";
 import "reflect-metadata";

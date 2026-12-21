@@ -94,18 +94,20 @@ const hoisted = await vi.hoisted(async () => {
   const nodeOs = await import("node:os");
   const nodePath = await import("node:path");
   const home = nodeFs.realpathSync(nodeFs.mkdtempSync(nodePath.join(nodeOs.tmpdir(), "computer-desktop-live-home-")));
+  const sourceHome = nodeOs.homedir();
   const toolLog = nodePath.join(home, "agy-tool-calls.jsonl");
   Object.assign(process.env, {
     HOME: home, AGY_FAKE_CASE: "linked_skills", AGY_FAKE_TOOL_LOG: toolLog,
     AUTOBYTEUS_CLAUDE_AUTH: "api-key", CLAUDE_CONFIG_DIR: nodePath.join(home, "claude-config"),
     ...(process.env.COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE ? { AUTOBYTEUS_COMPUTER_NODE_IMAGE: process.env.COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE } : {}),
   });
-  return { home, toolLog };
+  return { home, toolLog, sourceHome };
 });
 
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { prepareLiveHome } from "../helpers/live-test-home.js";
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
 
@@ -225,7 +227,10 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     const advertised = `http://127.0.0.1:${(forwarder.address() as net.AddressInfo).port}`;
     fs.writeFileSync(path.join(dataDir, ".env"), `AUTOBYTEUS_SERVER_HOST=${advertised}\nAPP_ENV=test\n`);
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    if (VAULT) await initializeLiveServerVault();
+    if (VAULT) {
+      const removeAccess = prepareLiveHome(hoisted.home, hoisted.sourceHome);
+      try { await initializeLiveServerVault(); } finally { removeAccess?.(); }
+    }
     // A real start applies the app-data capability readiness before composing the studio (server-runtime.ts); this
     // in-process host does not run that step, so the node identity is made ready here, as the other in-process suites do.
     configureNodeIdentityCapability(true);

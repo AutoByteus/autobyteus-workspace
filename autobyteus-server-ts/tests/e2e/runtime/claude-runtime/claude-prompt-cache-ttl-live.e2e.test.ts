@@ -381,14 +381,14 @@ describeLive("Claude runtime prompt cache lifetime (live, autobyteus-273)", () =
     }
   }, 2 * TURN_TIMEOUT_MS);
 
-  it("CPC-E2E-004: subscription (cli mode), toggle on: the agent conversation writes 1h (AC-003)", async () => {
-    await saveSetting(AUTH_MODE_KEY, "cli");
+  it("CPC-E2E-004: subscription (sign-in), toggle on: the agent conversation writes 1h (AC-003)", async () => {
+    await saveSetting(AUTH_MODE_KEY, "sign-in");
     await saveSetting(CLAUDE_ONE_HOUR_PROMPT_CACHE_SETTING_KEY, "true");
     const run = await startRun(await newWorkspace("cpc-004"));
     try {
       const calls = await turn(run, "Reply with exactly the word FERN.");
       const observed = observeSpawnedCliOneHourVariable();
-      await record("CPC-E2E-004", { model: MODEL, authMode: "cli", setting: "true", calls, spawnedCli: observed });
+      await record("CPC-E2E-004", { model: MODEL, authMode: "sign-in", setting: "true", calls, spawnedCli: observed });
       expectSpawnedVariable(observed, "1", "subscription");
       expectWritesOnlyIn(calls, "1h", "subscription");
     } finally {
@@ -397,13 +397,13 @@ describeLive("Claude runtime prompt cache lifetime (live, autobyteus-273)", () =
   }, 2 * TURN_TIMEOUT_MS);
 
   it("CPC-E2E-005: subscription, toggle saved false: AutoByteus adds nothing and the conversation keeps Claude Code's 1h (AC-006, AC-003)", async () => {
-    await saveSetting(AUTH_MODE_KEY, "cli");
+    await saveSetting(AUTH_MODE_KEY, "sign-in");
     await saveSetting(CLAUDE_ONE_HOUR_PROMPT_CACHE_SETTING_KEY, "false");
     const run = await startRun(await newWorkspace("cpc-005"));
     try {
       const calls = await turn(run, "Reply with exactly the word GRANITE.");
       const observed = observeSpawnedCliOneHourVariable();
-      await record("CPC-E2E-005", { model: MODEL, authMode: "cli", setting: "false", calls, spawnedCli: observed });
+      await record("CPC-E2E-005", { model: MODEL, authMode: "sign-in", setting: "false", calls, spawnedCli: observed });
       expectSpawnedVariable(observed, null, "subscription, toggle off");
       expectWritesOnlyIn(calls, "1h", "subscription, toggle off");
     } finally {
@@ -412,13 +412,13 @@ describeLive("Claude runtime prompt cache lifetime (live, autobyteus-273)", () =
   }, 2 * TURN_TIMEOUT_MS);
 
   it("CPC-E2E-006: subscription, toggle on, workspace promptCacheTtl 5m: the user's setting wins over the variable (AC-002)", async () => {
-    await saveSetting(AUTH_MODE_KEY, "cli");
+    await saveSetting(AUTH_MODE_KEY, "sign-in");
     await saveSetting(CLAUDE_ONE_HOUR_PROMPT_CACHE_SETTING_KEY, "true");
     const run = await startRun(await newWorkspace("cpc-006", { promptCacheTtl: "5m" }));
     try {
       const calls = await turn(run, "Reply with exactly the word HAZEL.");
       const observed = observeSpawnedCliOneHourVariable();
-      await record("CPC-E2E-006", { model: MODEL, authMode: "cli", setting: "true", projectSettings: { promptCacheTtl: "5m" }, calls, spawnedCli: observed });
+      await record("CPC-E2E-006", { model: MODEL, authMode: "sign-in", setting: "true", projectSettings: { promptCacheTtl: "5m" }, calls, spawnedCli: observed });
       expectSpawnedVariable(observed, "1", "subscription, promptCacheTtl 5m");
       expectWritesOnlyIn(calls, "5m", "subscription, promptCacheTtl 5m");
     } finally {

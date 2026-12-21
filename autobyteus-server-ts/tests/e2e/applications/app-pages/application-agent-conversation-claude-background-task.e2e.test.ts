@@ -15,7 +15,8 @@ import { prepareLiveHome } from "../../helpers/live-test-home.js";
  * Paid inference (a few short haiku turns) with the test vault's Anthropic key: the server gets a throwaway HOME and
  * CLAUDE_CONFIG_DIR and AUTOBYTEUS_CLAUDE_AUTH=api-key (TESTING.md "Claude Code"), so nothing of the user's
  * ~/.claude is read or written. Gated:
- *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts
  * after `pnpm -C autobyteus-server-ts build`, with the `claude` CLI on PATH. Model: CLAUDE_E2E_MODEL (default: the
  * node's first model whose identifier holds "haiku").

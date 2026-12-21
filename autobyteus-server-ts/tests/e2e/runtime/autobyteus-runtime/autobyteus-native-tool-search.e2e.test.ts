@@ -3,7 +3,7 @@
  * tools not auto-executed, the way the desktop app drives a run: GraphQL definitions and runs, the agent WebSocket
  * (send, tool approval), definition saves (324 live tool updates), stop and restore, and the run's history projection.
  *
- * No provider credits. A synthetic test vault holds a synthetic Anthropic key, and `globalThis.fetch` answers Anthropic
+ * No provider credits. The suite's own Key Vault holds a synthetic Anthropic key, and `globalThis.fetch` answers Anthropic
  * `POST /v1/messages` from a script: each request takes the next scripted reply (a `search_tools` call, a `call_tool`
  * call, or a text). Every request body is recorded exactly as the server built it. Other requests go to the real fetch.
  *

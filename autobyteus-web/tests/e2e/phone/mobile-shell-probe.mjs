@@ -402,6 +402,10 @@ const serverAt = async (name, port, extraEnv = {}) => {
   const home = path.join(root, name, 'home');
   await fs.mkdir(dataDir, { recursive: true });
   await fs.mkdir(home, { recursive: true });
+  if (extraEnv.AUTOBYTEUS_TEST_VAULT) {
+    const { installTestVaultAccess } = await import('../../../../test-support/test-vault/install-test-vault-access.mjs');
+    installTestVaultAccess(home, extraEnv.AUTOBYTEUS_TEST_VAULT);
+  }
   const baseUrl = `http://127.0.0.1:${port}`;
   if (!existsSync(path.join(dataDir, '.env'))) await fs.writeFile(path.join(dataDir, '.env'), `AUTOBYTEUS_SERVER_HOST=${baseUrl}\nAPP_ENV=test\nLOG_LEVEL=WARN\n`);
   const node = { name, port, baseUrl, dataDir, child: null, nodeId: '' };

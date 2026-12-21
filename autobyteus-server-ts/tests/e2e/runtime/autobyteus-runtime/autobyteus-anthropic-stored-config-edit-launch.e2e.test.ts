@@ -3,7 +3,7 @@
  * can still be edited and launched: the server's model-settings check leaves undeclared keys out of the saved or
  * launched config instead of refusing it (ticket claude-anthropic-effort-control, SR-004/SR-005: AC-012, AC-013).
  *
- * Real studio server in process (HTTP GraphQL + agent WebSocket); no provider credits. A synthetic test vault holds a
+ * Real studio server in process (HTTP GraphQL + agent WebSocket); no provider credits. The suite's own Key Vault holds a
  * synthetic Anthropic key, and `globalThis.fetch` answers Anthropic `POST /v1/messages` itself: a canned "OK" reply,
  * except for the scripted `delegate_task` calls of AC-013 (b) and AC-778. Every other request goes to the real fetch.
  *

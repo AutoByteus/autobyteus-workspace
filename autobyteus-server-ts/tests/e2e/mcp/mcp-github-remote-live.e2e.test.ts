@@ -12,9 +12,8 @@
  * The server is started without the test-vault setting, so it uses its own application vault and its normal startup
  * (`installRuntimeMcpSecretResolver` in `server-runtime.ts`); no test-only wiring.
  * Gate: RUN_GITHUB_MCP_E2E=1, with AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 holding `test.github.token`
- * (alias AUTOBYTEUS_TEST_GITHUB_TOKEN, imported with `pnpm test-vault setup --source <file>`). Without the secret the
- * test is skipped with its reason (AUTOBYTEUS_LIVE_STRICT=1 fails instead). The token expires 2026-11-25; after that
- * GitHub refuses it and the test fails with GitHub's status (renew the token).
+ * (see TESTING.md#test-vault). Without the secret the test skips with its reason
+ * (AUTOBYTEUS_LIVE_STRICT=1 fails instead). An expired token is refused by GitHub.
  * Prerequisites: network access to api.githubcopilot.com; a current build (`pnpm -C autobyteus-ts build`, then
  * `pnpm -C autobyteus-server-ts build`). The test owns its server process, port, runtime root and database.
  * Command: AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_GITHUB_MCP_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/mcp/mcp-github-remote-live.e2e.test.ts --no-watch
