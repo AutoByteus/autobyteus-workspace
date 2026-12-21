@@ -33,7 +33,7 @@ describe("liveAgentRootOf (Model Routing: switch an agent in place)", () => {
     expect(await live.switchAgentRuntime("run-1", request)).toEqual({ kind: "switched" });
     expect(root.switchAgentRuntime).toHaveBeenCalledExactlyOnceWith("run-1", request);
     expect(changed).toHaveBeenCalledExactlyOnceWith(root.rootIdentity);
-    expect(Object.keys(live)).toEqual(["switchAgentRuntime"]);
+    expect(Object.keys(live)).toEqual(["switchAgentRuntime", "endAgentIfQuiet"]);
     expect(root.postAgentUserMessage).not.toHaveBeenCalled();
   });
 

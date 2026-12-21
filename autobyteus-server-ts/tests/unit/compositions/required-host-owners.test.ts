@@ -41,7 +41,7 @@ describe("required host owners", () => {
       integrationRunAccess: null, providerRelayAccess: null, runPasses: null,
       modelSelectionValidator: { validate: () => undefined, listOptions: () => undefined }, taskRecords: present, delegationIndex: present, viewStreams: present,
       episodicCatalog: present, definitionChanges: present, teamChangeNotices: present,
-      platformInputNotices: present, runtimeSwitching: present,
+      platformInputNotices: present, accountMover: present, runtimeSwitching: present,
       // autobyteus-80 AR-013: the host's one late application host (run ownership and the run list's visibility).
       applicationHost: { applicationRunOf: async () => null, runVisibility: present },
       remoteChannel: NO_PEER_CHANNEL, peerDiscovery: OFF_DISCOVERY,
@@ -54,7 +54,7 @@ describe("required host owners", () => {
     // autobyteus-587: the host's file transfer and its received files.
     expect(() => requireProcessRunSupervisorInput({ ...complete, receivedFiles: undefined } as never)).toThrow("receivedFiles");
     // autobyteus-80 SR-006: the platform's input notices, runtime switching and the late application host are required.
-    for (const missing of ["platformInputNotices", "runtimeSwitching", "applicationHost", "turnFailureClaims"]) {
+    for (const missing of ["platformInputNotices", "accountMover", "runtimeSwitching", "applicationHost", "turnFailureClaims"]) {
       expect(() => requireProcessRunSupervisorInput({ ...complete, [missing]: undefined } as never)).toThrow("Complete ProcessRunSupervisor input");
     }
   });

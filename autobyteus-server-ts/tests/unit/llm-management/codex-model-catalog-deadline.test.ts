@@ -11,7 +11,7 @@ describe("CodexModelCatalog with a step deadline", () => {
     const started = Date.now();
     await expect(catalog.listModels("/home/user", { deadline: createReadDeadline(150) })).rejects.toBeInstanceOf(DeadlineExceededError);
     expect(Date.now() - started).toBeLessThan(2_000);
-    expect(beginAcquire).toHaveBeenCalledExactlyOnceWith("/home/user");
+    expect(beginAcquire).toHaveBeenCalledExactlyOnceWith("/home/user", expect.objectContaining({ runtimeKind: "codex_app_server", accountId: "default" }));
     expect(release).toHaveBeenCalledOnce();
   });
 

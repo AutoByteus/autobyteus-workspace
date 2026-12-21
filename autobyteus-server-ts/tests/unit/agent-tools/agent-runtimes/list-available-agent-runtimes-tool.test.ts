@@ -146,8 +146,10 @@ describe("list_available_agent_runtimes with node (autobyteus-771 DEC-017)", () 
   };
 
   it("answers the peer's own report, asked through the host's discovery with the runtime", async () => {
-    const { channel, listAvailableAgentRuntimes } = discovery(REPORT);
-    await expect(listAvailableAgentRuntimesFor({ node: " docker ", runtime: " grok_build " }, channel)).resolves.toBe(REPORT);
+    const { channel, listAvailableAgentRuntimes } = discovery({
+      ...REPORT, agentRuntimes: REPORT.agentRuntimes.map(row => ({ ...row, accountId: "private" })),
+    });
+    await expect(listAvailableAgentRuntimesFor({ node: " docker ", runtime: " grok_build " }, channel)).resolves.toEqual(REPORT);
     expect(listAvailableAgentRuntimes).toHaveBeenCalledWith("docker", "grok_build");
   });
 
