@@ -57,3 +57,10 @@ Correction, 2026-12-21: E-9 holds for the failing Codex run only. The first repo
 | E-25 | Codex | Refuses (P-1): handover | P-1 |
 
 Founder's decision, 2026-12-21: keep the switch; where a runtime cannot continue the session, hand over as a runtime switch does. SR-002 (an account kept per run) is withdrawn.
+
+| ID | Finding (architecture, 2026-12-21) | Source |
+| --- | --- | --- |
+| E-26 | Grok 2.0.25 opens a session of another `GROK_HOME` with `Path not found.`, `data.code` `FS_NOT_FOUND`: exactly what `isMissingSession` (`grok-build-session-profile.ts:100`) turns into a lost session. The first folder still opens it | Probe with two temporary folders, a made-up key and a local server |
+| E-27 | The handover of a lost session covers standalone and application runs (`renewLostSession`) and members (`beginMemberSessionRenewal`), with the steps of the runtime switch | code |
+| E-28 | A quiet stop exists (`tryPrepareAgentRunTerminationIfQuiescent`): refused while a turn, queued input, an interrupt or a background task is open; used by the idle shutdown and the in-place switch | `agent-run-termination.ts:65` |
+| E-29 | Codex resumes with `thread/unsubscribe` first, so a conversation still loaded in the shared app-server also gets the refusal (F-43 of autobyteus-779) | `codex-thread-manager.ts:267` |

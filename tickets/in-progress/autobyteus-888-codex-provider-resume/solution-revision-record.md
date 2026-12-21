@@ -3,7 +3,9 @@
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Task autobyteus-888; the founder's review of the page | N/A | N/A | Approved | UC-001 to UC-010, REQ-001 to REQ-008 | Baseline |
-| SR-002 | Design | SR-001 | N/A | N/A | Ready | All | Medium, High risk: architecture review |
+| SR-002 | Design | SR-001 | N/A | N/A | Withdrawn | All | Its review was stopped |
+| SR-003 | Requirements | The founder's questions and decision of 2026-12-21 | N/A | Approved | Approved | UC-001 to UC-010 rewritten, REQ-001 to REQ-008 | The change applies to started conversations; handover |
+| SR-004 | Design | SR-003; probes P-2 to P-5, E-19 to E-29 | N/A | Withdrawn | Ready | All | Medium, High risk: architecture review |
 
 ## SR-001 — Requirements baseline
 
@@ -20,3 +22,16 @@
 - Intended behavior changed: `No`.
 - Go-ahead: the founder, 2026-12-21, "Now you can work on it", in answer to the question about Claude Opus with high reasoning on his sign-in.
 - Next: independent architecture review (`/architecture_reviewer`).
+
+## SR-003 — The change applies to started conversations
+
+- Trigger: the founder asked why there is a switch if a conversation cannot change. He considered removing it, then decided: keep it, test all four, hand over where the session cannot continue.
+- Intended behavior changed: `Yes`. IDs were reused for the rewritten content; SR-001's text is in commit `e19f259539`.
+- Page: only the last sentence of both questions changes (DC-04).
+- FU-001 is withdrawn.
+
+## SR-004 — Design on the existing handover
+
+- No stored account, no migration (SR-002's D1 and D2 are gone). New: one account per started agent, a quiet restart at the next message, Grok's own folder on a key.
+- Found on the way: Grok ignores the key while it is signed in (E-22); Claude could mix accounts inside one live agent.
+- Next: `/architecture_reviewer`.

@@ -1,18 +1,18 @@
 # Solution Handoff — autobyteus-888
 
-- Result: `Architecture Design Complete`, SR-002. Task size `Medium`, architectural risk `High`. Route: `/architecture_reviewer`.
+- Result: `Architecture Design Complete`, SR-004. Task size `Medium`, architectural risk `High`. Route: `/architecture_reviewer`.
 - Task: autobyteus-888 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, from `/project_task_manager`.
 
 ## The request, in short
 
-On 2026-12-21 the founder switched the account of the runtimes on Settings → Agent Runtimes without meaning to. Existing conversations changed account with it: Codex refused to continue (#729), and Claude went on, billed to his API key, without a word. He wants the page to ask first, and existing conversations to keep the account they started with. History must not be lost, and billing must never change silently.
+On 2026-12-21 the founder switched the account of the runtimes on Settings → Agent Runtimes without meaning to. Codex conversations then repeated an error, and open ones kept billing his key after he had changed back. He wants the page to ask first, and the switch to work in every conversation: where a runtime cannot continue the session, hand over as a runtime switch does.
 
 ## State
 
-- Requirements approved (SR-001): Solution Designer within the direction, founder informed. The founder approved the page himself.
-- Design ready; its data contract (two small files) was shown to the founder. No decision is open.
-- Nothing is implemented. No server or web tests have been run.
-- Reproduced: Codex's refusal (P-1, Codex 0.179.0, no key, no paid call). Not reproduced in isolation: Claude's silent change (seen live, read in the code); the implementation starts with a failing test for it.
+- Requirements approved by the founder (SR-003). SR-001 and SR-002 (an account kept per run) are withdrawn; do not review against them.
+- The page is approved; its last sentence is being corrected by the designer (DC-04). REQ-001 has the text.
+- Nothing is implemented and no server or web tests have been run. The probes ran on real command lines (P-1 to P-5).
+- Unproven: Anthropic's and Google's answers on a key (test keys out of quota).
 
 ## Workspace
 
@@ -27,9 +27,9 @@ On 2026-12-21 the founder switched the account of the runtimes on Settings → A
 
 ## Where a second look helps most
 
-- The rule table and its early write for runs from before this version (`Data Contract`).
-- Whether any start, or any reader of the current choice on a run's path, is missing (DS-001, `Ownership Overlap Check`).
-- The migration, and the choice it notes (DEC-003, E-18).
+- Whether any way to a ready agent bypasses the two owners (`StandaloneAgentRunLifecycleService`, `ConfiguredAgentExecutionHandle`).
+- `retireIfAccountChanged` inside the owners' lanes: races with a message, a stop, a start.
+- Grok's own folder.
 
 ## Documents (this folder)
 
