@@ -1,0 +1,8 @@
+IMP-51 Mon Dec 21 06:04:52 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4a30371c3e
+python3 scripts/check_licensing.py
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-51
+
+Licensing is consistent.
+Tracked files scanned: 10050
+exit=0

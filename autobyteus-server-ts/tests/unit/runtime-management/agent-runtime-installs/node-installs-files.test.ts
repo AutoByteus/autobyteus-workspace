@@ -20,21 +20,24 @@ beforeEach(() => { folder = fs.mkdtempSync(path.join(os.tmpdir(), "node-installs
 afterEach(() => { fs.rmSync(folder, { recursive: true, force: true }); });
 
 describe("state.json (C-2)", () => {
-  it("writes exactly { runtimes: { <command>: { active?, previous?, skipped? } } }", () => {
+  it("writes exactly { runtimes: { <command>: { active?, skipped? } } }", () => {
     const file = path.join(folder, "state.json");
     writeNodeInstallsState(file, {
-      codex: { active: { source: "store", version: "0.178.0" }, previous: { source: "image", version: "0.177.4" } },
+      codex: { active: { source: "store", version: "0.178.0" } },
       claude: {},
-      dsh: { active: { source: "image", version: "0.2.2" }, skipped: { version: "0.3.0-rc.1", reason: "wentBack" } },
+      dsh: { active: { source: "image", version: "0.2.2" }, skipped: { version: "0.3.0-rc.1" } },
     });
     const written = JSON.parse(fs.readFileSync(file, "utf8"));
     expect(Object.keys(written)).toEqual(["runtimes"]);
     expect(Object.keys(written.runtimes)).toEqual(["codex", "dsh"]);
-    expect(Object.keys(written.runtimes.codex)).toEqual(["active", "previous"]);
+    expect(Object.keys(written.runtimes.codex)).toEqual(["active"]);
     expect(Object.keys(written.runtimes.codex.active)).toEqual(["source", "version"]);
-    expect(Object.keys(written.runtimes.dsh.skipped)).toEqual(["version", "reason"]);
+    expect(written.runtimes.dsh.skipped).toEqual({ version: "0.3.0-rc.1", reason: "failedCheck" });
     expect(fs.statSync(file).mode & 0o777).toBe(0o600);
-    expect(readNodeInstallsState(file)).toEqual(written.runtimes);
+    expect(readNodeInstallsState(file)).toEqual({
+      codex: written.runtimes.codex,
+      dsh: { active: written.runtimes.dsh.active, skipped: { version: "0.3.0-rc.1" } },
+    });
   });
 
   it("reads tolerantly: invalid fields read as absent, unknown fields and commands are dropped, a bad file is empty", () => {
@@ -59,12 +62,12 @@ describe("state.json (C-2)", () => {
 
 describe("shims (C-4)", () => {
   it("quotes paths, exports the switch, and passes the arguments on", async () => {
-    const text = shimText(installEntryOfCommand("grok"), { argv: ["/data/it's here/grok-native"], source: "store", version: "1.0.112" });
+    const text = shimText(installEntryOfCommand("grok"), { argv: ["/data/it's here/grok"], source: "store", version: "1.0.112" });
     expect(text).toBe([
       "#!/bin/sh",
       "# AutoByteus node installs: grok 1.0.112 (store). Rewritten by the node; do not edit.",
       "export GROK_DISABLE_AUTOUPDATER='1'",
-      `exec '/data/it'\\''s here/grok-native' "$@"`,
+      `exec '/data/it'\\''s here/grok' "$@"`,
       "",
     ].join("\n"));
     const program = path.join(folder, "it's here", "prog");
@@ -110,7 +113,7 @@ const satisfies = (version: string, range: string): boolean => range.split("||")
 describe("the catalog and the private Node pin (C-5, C-6)", () => {
   it("the pin satisfies the Node engine range of every npm entry", () => {
     const npmEntries = AGENT_RUNTIME_INSTALL_CATALOG.filter((entry) => entry.source.kind === "npm");
-    expect(npmEntries.map((entry) => entry.command)).toEqual(["codex", "claude", "grok", "dsh"]);
+    expect(npmEntries.map((entry) => entry.command)).toEqual(["codex", "claude", "dsh"]);
     for (const entry of npmEntries) {
       expect(entry.nodeEngine, entry.command).not.toBeNull();
       expect(satisfies(PRIVATE_NODE_PIN.version, entry.nodeEngine!), `${entry.command} ${entry.nodeEngine}`).toBe(true);
@@ -118,6 +121,14 @@ describe("the catalog and the private Node pin (C-5, C-6)", () => {
     expect(satisfies("24.20.0", "^24.22.3 || >=26.13.1")).toBe(false);
     expect(satisfies("26.13.1", "^24.22.3 || >=26.13.1")).toBe(true);
     expect(Object.keys(PRIVATE_NODE_PIN.sha256).sort()).toEqual(["linux-arm64", "linux-x64"]);
+  });
+
+  it("keeps the image on the first Grok installer's URL", () => {
+    const { source } = installEntryOfCommand("grok");
+    if (source.kind !== "homeScript") throw new Error("Missing Grok installer");
+    const dockerfile = fs.readFileSync(new URL("../../../../docker/Dockerfile.monorepo", import.meta.url), "utf8");
+    expect(source.firstChannel).toBe("unified");
+    expect(dockerfile).toContain("curl -fsSL " + source.channels[source.firstChannel]!.installer);
   });
 
   it("the image's Node for dsh has the same pin, and dsh's wrapper runs the catalog's entry", () => {
@@ -161,7 +172,7 @@ describe("the catalog and the private Node pin (C-5, C-6)", () => {
 
 describe("package installs (RuntimePackageInstall)", () => {
   it("runs npm with the private Node into staging, its own cache beside staging and the Node first on PATH", async () => {
-    const staging = path.join(folder, "grok-1");
+    const staging = path.join(folder, "claude-1");
     const calls: { argv: readonly string[]; env: NodeJS.ProcessEnv }[] = [];
     const start = createPackageInstaller((argv, options) => {
       calls.push({ argv, env: options.env });
@@ -169,14 +180,14 @@ describe("package installs (RuntimePackageInstall)", () => {
       fs.writeFileSync(path.join(options.env.npm_config_cache!, "index"), "cached");
       return { latestLine: () => "added 2 packages", cancel: () => undefined, finished: Promise.resolve({ exitCode: 0, output: "", cancelled: false, timedOut: false }) };
     });
-    const install = start({ entry: installEntryOfCommand("grok"), version: "1.0.112", stagingDir: staging, nodeDir: "/n/24.24.0" });
+    const install = start({ entry: installEntryOfCommand("claude"), version: "1.0.112", channel: null, stagingDir: staging, nodeDir: "/n/24.24.0" });
     expect(await install.finished).toEqual({ ok: true, output: "" });
     expect(calls[0]!.argv).toEqual([
       "/n/24.24.0/bin/node", "/n/24.24.0/lib/node_modules/npm/bin/npm-cli.js", "install", "--prefix", staging,
-      "--no-fund", "--no-audit", "--loglevel=error", "@xai-official/grok@1.0.112",
+      "--no-fund", "--no-audit", "--loglevel=error", "@anthropic-ai/claude-code@1.0.112",
     ]);
     expect(calls[0]!.env).toMatchObject({
-      npm_config_cache: `${staging}.npm-cache`, GROK_HOME: `${staging}/.grok-home`, npm_config_ignore_scripts: "false",
+      npm_config_cache: `${staging}.npm-cache`,
     });
     expect(npmCacheOf(staging)).toBe(`${staging}.npm-cache`);
     expect(calls[0]!.env.PATH!.startsWith("/n/24.24.0/bin")).toBe(true);
@@ -186,13 +197,13 @@ describe("package installs (RuntimePackageInstall)", () => {
 
   it("removes its own npm cache when npm fails, and only its own (CR-002)", async () => {
     const staging = path.join(folder, "codex-1");
-    const other = npmCacheOf(path.join(folder, "grok-2"));
+    const other = npmCacheOf(path.join(folder, "claude-2"));
     fs.mkdirSync(other, { recursive: true });
     const start = createPackageInstaller((_argv, options) => {
       fs.mkdirSync(options.env.npm_config_cache!, { recursive: true });
       return { latestLine: () => null, cancel: () => undefined, finished: Promise.resolve({ exitCode: 1, output: "npm error", cancelled: false, timedOut: false }) };
     });
-    const result = await start({ entry: installEntryOfCommand("codex"), version: "0.178.0", stagingDir: staging, nodeDir: "/n/24.24.0" }).finished;
+    const result = await start({ entry: installEntryOfCommand("codex"), version: "0.178.0", channel: null, stagingDir: staging, nodeDir: "/n/24.24.0" }).finished;
     expect(result).toEqual({ ok: false, output: "npm error" });
     expect(fs.existsSync(npmCacheOf(staging))).toBe(false);
     expect(fs.existsSync(other)).toBe(true);
@@ -206,7 +217,7 @@ describe("package installs (RuntimePackageInstall)", () => {
       expect(fs.readFileSync(argv[1]!, "utf8")).toBe("#!/bin/bash\necho hi\n");
       return { latestLine: () => null, cancel: () => undefined, finished: Promise.resolve({ exitCode: 1, output: "Fatal: Unsupported", cancelled: false, timedOut: false }) };
     }, async () => "#!/bin/bash\necho hi\n");
-    const result = await start({ entry: installEntryOfCommand("agy"), version: "1.5.31", stagingDir: staging, nodeDir: null }).finished;
+    const result = await start({ entry: installEntryOfCommand("agy"), version: "1.5.31", channel: null, stagingDir: staging, nodeDir: null }).finished;
     expect(result).toEqual({ ok: false, output: "Fatal: Unsupported" });
     expect(calls[0]!.slice(0, 1).concat(calls[0]!.slice(2))).toEqual(["bash", "--dir", staging]);
     expect(fs.existsSync(calls[0]![1]!)).toBe(false);

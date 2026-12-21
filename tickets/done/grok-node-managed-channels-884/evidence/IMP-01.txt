@@ -1,0 +1,13 @@
+IMP-01 Mon Dec 21 04:01:09 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 127a5beb90
+pnpm install --frozen-lockfile --offline --ignore-scripts --store-dir /Users/normy/Library/pnpm/store/v10
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-01
+
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +1695
+ WARN  Failed to create bin at /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-application-devkit/dist/cli.js'
+Done in 7.9s using pnpm v10.28.2
+exit=0

@@ -33,7 +33,7 @@ afterEach(() => {
 
 /** A provider relay access double: only the relay's address is read by discovery. */
 const RELAY_ACCESS_DOUBLE = {
-  isRelayed: () => false, routeFor: vi.fn(), routeForNativeProvider: vi.fn(), statusOf: vi.fn(), authOf: vi.fn(),
+  isRelayed: () => false, routeFor: vi.fn(), routeForNativeProvider: vi.fn(), statusOf: vi.fn(), keyOf: vi.fn(),
   prepareForRun: vi.fn(), prepareForNode: vi.fn(), observe: vi.fn(),
 };
 const RELAY_ACCESS = { baseUrl: "http://127.0.0.1:41000/relay/deepseek", pass: "rp_run-pass", relayCredentialKind: "apiKey" as const };

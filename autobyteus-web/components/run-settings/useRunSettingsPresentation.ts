@@ -3,7 +3,7 @@ import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
 import { useLocalization } from '~/composables/useLocalization'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { buildChatThinkingMenu } from '~/components/chat/chatThinkingMenu'
-import { buildModelOptions, type ModelOptionLabels } from '~/utils/runSettings/modelOptions'
+import { setModelOptionLabels, buildModelOptions, type ModelOptionLabels } from '~/utils/runSettings/modelOptions'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { isAutoApproveLockedForRuntime } from '~/utils/agentRunRuntimeDraftPolicy'
 import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
@@ -49,6 +49,14 @@ export function useRunSettingsPresentation(peerSchema?: () => UiModelConfigSchem
 
   const modelOptions = (values: RunSettingsValues) => buildModelOptions(schemaOf(values), values.llmConfig, modelOptionLabels())
 
+  const settingSummary = (selection: Pick<RunSettingsValues, 'runtimeKind' | 'llmModelIdentifier' | 'llmConfig'>) => {
+    const values = { ...selection, workspace: null, autoExecuteTools: false }
+    const thinking = thinkingMenu(values)
+    return [modelLabel(values), agentRuntimeName(values.runtimeKind),
+      thinking.mode !== 'hidden' && thinking.active && t('runSettings.team.thinking', { level: thinking.summary }),
+      ...setModelOptionLabels(modelOptions(values))].filter(Boolean).join(' · ')
+  }
+
   const approvalLabel = (values: Pick<RunSettingsValues, 'runtimeKind' | 'autoExecuteTools'>) =>
     values.autoExecuteTools || isAutoApproveLockedForRuntime(values.runtimeKind) ? t('chat.approval.autoApprove') : t('chat.approval.askFirst')
 
@@ -62,6 +70,7 @@ export function useRunSettingsPresentation(peerSchema?: () => UiModelConfigSchem
     modelOptionLabels,
     modelOptions,
     approvalLabel,
+    settingSummary,
     runtimeLabel: (runtimeKind: string) => agentRuntimeName(runtimeKind),
   }
 }

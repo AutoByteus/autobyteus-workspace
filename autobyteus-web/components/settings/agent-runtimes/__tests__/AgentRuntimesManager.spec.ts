@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 
 const io = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn() }))
 const authIo = vi.hoisted(() => ({ update: vi.fn(), read: vi.fn() }))
@@ -37,9 +37,8 @@ const runtime = (runtimeKind: string, overrides: Partial<AgentRuntime> = {}): Ag
   installed: true,
   installedVersion: '1.0.0',
   updates: updates('UP_TO_DATE', '1.0.0'),
-  previousVersion: null,
   skippedVersion: null,
-  supportsAccounts: true, accounts: accounts('SIGNED_IN'),
+  supportsAccounts: false, accounts: accounts('SIGNED_IN'),
   signInRoute: runtimeKind === 'codex_app_server' || runtimeKind === 'grok_build' ? 'BROWSER' : 'COMMAND_LINE',
   installInstructionsUrl: `https://install.example/${runtimeKind}`,
   runningAgentCount: 0,
@@ -73,7 +72,7 @@ const textOf = (element: { text: () => string }) => element.text().replace(/\s*�
 
 let wrapper: VueWrapper | null = null
 const mountPage = async () => {
-  wrapper = mount(AgentRuntimesManager, { attachTo: document.body })
+  wrapper = mount(AgentRuntimesManager, { attachTo: document.body, global: { stubs: { NuxtLink: RouterLinkStub } } })
   await flushPromises()
   return wrapper
 }
@@ -278,107 +277,50 @@ describe('AgentRuntimesManager', () => {
     expect(has('runtime-claude_agent_sdk-signin-button')).toBe(false)
   })
 
-  const codexAuth = { setting: 'AUTOBYTEUS_CODEX_AUTH', choice: 'sign-in', providerName: 'OpenAI', keyLabel: 'Work', keyProblem: null }
-  const twoAccounts = (): AgentRuntime['accounts'] => [
-    ...accounts('SIGNED_IN'),
-    { ...accounts('SIGNED_IN')[0]!, id: 'work-id', label: 'Work', active: false, usage: {
-      state: 'read', limits: [{ name: 'Weekly', remainingPercent: 70, resetsAt: null }],
-    } },
-  ]
-
-  it('shows the API-key notice only with added accounts, without exposing the list', async () => {
-    set('codex_app_server', { auth: { ...codexAuth, choice: 'api-key' }, supportsAccounts: false, accounts: twoAccounts() })
+  it('shows only sign-in status for the four runtimes, without reading the vault', async () => {
     await mountPage()
-    expect(has('runtime-codex_app_server-accounts-unused')).toBe(true)
-    expect(has('runtime-codex_app_server-accounts')).toBe(false)
-    expect(has('runtime-codex_app_server-add-account')).toBe(false)
-    set('codex_app_server', { accounts: accounts('NOT_APPLICABLE') })
-    await poll()
-    expect(has('runtime-codex_app_server-accounts-unused')).toBe(false)
-  })
-
-  const useWork = async (workingOnPreviousAccount: number | null) => {
-    set('codex_app_server', { auth: codexAuth, accounts: twoAccounts() })
-    await mountPage()
-    expect(get('runtime-codex_app_server-accounts').text()).toContain('Weekly')
-    io.mutate.mockImplementationOnce(async () => {
-      set('codex_app_server', { accounts: twoAccounts().map(a => ({ ...a, active: a.id === 'work-id' })) })
-      return { data: { useAgentRuntimeAccount: { code: null, workingOnPreviousAccount } } }
-    })
-    await get('account-use').trigger('click')
-    await flushPromises()
-    expect(mutations().at(-1)).toEqual({ name: 'UseAgentRuntimeAccount', variables: { runtimeKind: 'codex_app_server', accountId: 'work-id' } })
-    expect(get('runtime-codex_app_server-signin').text()).toContain('Work')
-    expect(has('account-remove')).toBe(false)
-    return get('account-switch-note').text()
-  }
-
-  it.each([2, 0, null])('explains the switch after Use with previous working count %s', async workingOnPreviousAccount => {
-    const note = 'New agents use “Work” now. Open conversations use it from their next message.'
-    expect(await useWork(workingOnPreviousAccount)).toBe(
-      workingOnPreviousAccount ? note + ' Agents that are working finish on “Default”.' : note,
-    )
-  })
-
-  it('joins the zh-CN switch note without a space before the working-agent sentence', async () => {
-    const prior = localizationRuntime.preferenceMode.value
-    try {
-      await localizationRuntime.setPreference('zh-CN')
-      expect(await useWork(2)).toBe('新智能体现在使用“Work”。已打开的对话从下一条消息起使用它。正在工作的智能体会在“默认”上完成。')
-    } finally {
-      await localizationRuntime.setPreference(prior)
+    for (const [index, state] of ['Not signed in', 'Signed in', 'Sign-in unknown', '–Not applicable'].entries()) {
+      const id = current[index]!.runtimeKind
+      expect(textOf(get(`runtime-${id}-signin`))).toBe(state)
+      expect(get(`runtime-${id}-account`).find('button, [aria-pressed], a').exists()).toBe(false)
     }
+    expect(wrapper!.text()).not.toContain('billed')
+    expect(authIo.update).not.toHaveBeenCalled()
+    expect(authIo.read).not.toHaveBeenCalled()
+    const { print } = await import('graphql')
+    const query = print(io.query.mock.calls[0]![0].query)
+    expect(query).toContain('key {')
+    expect(query).not.toContain('auth {')
   })
 
-  it('refuses private history without leaving confirmation and returns focus on Cancel', async () => {
-    set('codex_app_server', { auth: codexAuth, accounts: twoAccounts() })
-    await mountPage()
-    await get('account-remove').trigger('click')
-    await flushPromises()
-    expect(document.activeElement).toBe(get('account-remove-yes').element)
-    io.mutate.mockResolvedValueOnce({ data: { removeAgentRuntimeAccount: { code: 'ACCOUNT_HISTORY_NOT_SHARED' } } })
-    await get('account-remove-yes').trigger('click')
-    await flushPromises()
-    expect(get('account-refusal').text()).toContain('nothing was changed')
-    await get('account-remove-cancel').trigger('click')
-    await flushPromises()
-    expect(document.activeElement).toBe(get('account-remove').element)
-  })
-
-  it('writes the runtime choice and uses the refreshed key label, not a local toggle', async () => {
-    set('codex_app_server', { auth: codexAuth })
-    authIo.update.mockImplementationOnce(async () => set('codex_app_server', { auth: { ...codexAuth, choice: 'api-key' } }))
-    await mountPage()
-    await get('runtime-codex_app_server-auth-api-key').trigger('click')
-    await flushPromises()
-    expect(authIo.update).toHaveBeenCalledWith(codexAuth.setting, 'api-key')
-    expect(textOf(get('runtime-codex_app_server-signin'))).toContain('OpenAI key: Work')
-    expect(has('runtime-codex_app_server-signin-button')).toBe(false)
-    expect(has('runtime-codex_app_server-billed')).toBe(true)
-    set('codex_app_server', { auth: { ...codexAuth, choice: 'api-key', keyLabel: null } })
-    await poll()
-    expect(textOf(get('runtime-codex_app_server-signin'))).toContain('No OpenAI key in use')
-    expect(has('runtime-codex_app_server-open-vault')).toBe(true)
-  })
-
-  it('names the key of DeepSeek Harness without offering a choice', async () => {
-    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING' }))
-    set('codex_app_server', { auth: codexAuth })
-    authIo.read.mockResolvedValueOnce({ keyrings: [{
-      id: 'provider.deepseek.api-key', inUse: 'a', keys: [{ id: 'a', label: 'Work' }],
-    }] })
+  it('names the DeepSeek key from the runtime, without a second request or a sign-in action', async () => {
+    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING', key: { label: 'Work', problem: null } }))
     await mountPage()
     expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('DeepSeek key: Work')
-    expect(has('runtime-deepseek_harness-auth-sign-in')).toBe(false)
     expect(has('runtime-deepseek_harness-signin-button')).toBe(false)
+    expect(authIo.read).not.toHaveBeenCalled()
   })
 
-  it('does not read local keys or offer a choice for relayed runtimes', async () => {
-    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING' }))
+  it.each([
+    ['NO_KEY_IN_USE', 'No DeepSeek key in use'],
+    ['VAULT_NOT_REACHABLE', "Can't reach Studio"],
+    ['ACCESS_KEY_REFUSED', 'Studio refused the access key'],
+    ['SHARING_OFF', 'Sharing is off on Studio'],
+  ])('shows the reason and the vault action for %s', async (problem, reason) => {
+    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING',
+      key: { label: null, problem: { problem, keyring: 'provider.deepseek.api-key', vaultName: 'Studio' } },
+    }))
+    await mountPage()
+    expect(textOf(get('runtime-deepseek_harness-signin'))).toContain(reason)
+    expect(get('runtime-deepseek_harness-open-vault').text()).toBe('Open Key Vault')
+    expect(wrapper!.getComponent(RouterLinkStub).props('to')).toBe('/settings?section=vault&provider=DEEPSEEK')
+  })
+
+  it('shows only account state for relayed DeepSeek', async () => {
+    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING', key: null }))
     await mountPage()
     expect(authIo.read).not.toHaveBeenCalled()
     expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('Signed in')
-    expect(has('runtime-codex_app_server-auth-api-key')).toBe(false)
   })
 
   it('signs in through the runtime, offers Cancel while waiting, and says when it did not finish', async () => {
@@ -554,10 +496,32 @@ describe('AgentRuntimesManager', () => {
       Object.assign(node, { isEmbeddedWindow: false, entryId: 'docker-1' })
     })
 
+    it.each([true, false])('uses the node Switch without a terminal command; own window: %s', async (own) => {
+      Object.assign(node, { isEmbeddedWindow: own, entryId: own ? 'embedded-local' : 'docker-1' })
+      const newerChannel = { channel: 'unified', version: '2.0.25', switchCommand: null }
+      current = [runtime('grok_build', { installedVersion: '1.0.116', updates: { ...stable, newerChannel } })]
+      await mountPage()
+      expect(textOf(get('runtime-grok_build-status'))).toBe('Up to date on the stable channel')
+      expect(get('runtime-grok_build-newer-channel').find('code').exists()).toBe(false)
+      expect(get('runtime-grok_build-switch').text()).toBe('Switch to 2.0.25')
+      io.mutate.mockClear()
+      set('grok_build', {
+        installedVersion: '2.0.25',
+        updates: { ...updates('UP_TO_DATE', '2.0.25'), channel: 'unified' },
+      })
+      await get('runtime-grok_build-switch').trigger('click')
+      await flushPromises()
+      expect(mutations()).toEqual([{ name: 'SwitchAgentRuntimeChannel', variables: { runtimeKind: 'grok_build' } }])
+      expect(textOf(get('runtime-grok_build-status'))).toBe('Up to date on the unified channel')
+      expect(has('runtime-grok_build-switch')).toBe(false)
+      expect(has('runtime-grok_build-newer-channel')).toBe(false)
+      expect(get('runtime-grok_build').findAll('button')).toHaveLength(0)
+    })
+
     it('updates from a remote window and says the node installs a missing runtime itself', async () => {
       await mountPage()
       expect(textOf(get('agent-runtimes-description'))).toBe(
-        'The agent runtimes AutoByteus uses on this node. The node installs and updates them itself; use Update to update one now, or go back to its previous version.',
+        'This node installs and updates its own agent runtimes. Select Update to update one now.',
       )
       expect(textOf(get('agent-runtimes-remote-note'))).toBe(
         'Sign-in opens the browser on that node; finish it in the Computers tab. That node installs and updates its own agent runtimes; you can update them from here.',
@@ -606,63 +570,15 @@ describe('AgentRuntimesManager', () => {
       expect(get('agent-runtimes-announce').text()).toBe('Grok Build install failed.')
     })
 
-    it('goes back to the previous version, then shows the skipped newest version without Update', async () => {
-      set('claude_agent_sdk', { installedVersion: '2.1.304', updates: updates('UP_TO_DATE', '2.1.304'), previousVersion: '2.1.302' })
-      await mountPage()
-      const usePrevious = get('runtime-claude_agent_sdk-use-previous')
-      expect(usePrevious.text()).toBe('Use previous version (2.1.302)')
-      expect(usePrevious.attributes('aria-label')).toBe('Use previous version (2.1.302) Claude Agent SDK')
-      expect(has('runtime-codex_app_server-use-previous')).toBe(false)
-      io.mutate.mockClear()
-      await usePrevious.trigger('click')
-      await flushPromises()
-      expect(mutations()).toEqual([{ name: 'UseAgentRuntimePreviousVersion', variables: { runtimeKind: 'claude_agent_sdk' } }])
-
-      set('claude_agent_sdk', { operation: { accountId: null, kind: 'USE_PREVIOUS', state: 'RUNNING', command: 'use claude 2.1.302', step: null, fromVersion: '2.1.304', toVersion: null, error: null } })
-      await poll()
-      expect(get('runtime-claude_agent_sdk-updating').text()).toBe('Going back…')
-      expect(has('runtime-claude_agent_sdk-use-previous')).toBe(false)
-
+    it('names a version skipped after a failed check and offers no Update for it', async () => {
       set('claude_agent_sdk', {
-        installedVersion: '2.1.302', previousVersion: null,
-        updates: updates('UP_TO_DATE', '2.1.304'),
-        skippedVersion: { version: '2.1.304', reason: 'WENT_BACK' },
-        operation: { accountId: null, kind: 'USE_PREVIOUS', state: 'SUCCEEDED', command: 'use claude 2.1.302', step: null, fromVersion: '2.1.304', toVersion: '2.1.302', error: null },
-      })
-      await poll(BUSY_POLL_MS)
-      expect(textOf(get('runtime-claude_agent_sdk-updated'))).toBe('Went back from 2.1.304 to 2.1.302.')
-      expect(get('agent-runtimes-announce').text()).toBe('Claude Agent SDK is back on 2.1.302.')
-      expect(has('runtime-claude_agent_sdk-update')).toBe(false)
-    })
-
-    it('names a version skipped after a failed check, offers no Update for it, and announces a failed return', async () => {
-      set('claude_agent_sdk', {
-        installedVersion: '2.1.302', previousVersion: '2.1.300',
+        installedVersion: '2.1.302',
         updates: updates('UPDATE_AVAILABLE', '2.1.304'),
-        skippedVersion: { version: '2.1.304', reason: 'FAILED_CHECK' },
+        skippedVersion: { version: '2.1.304' },
       })
       await mountPage()
       expect(textOf(get('runtime-claude_agent_sdk-status'))).toBe('Version 2.1.304 skipped: it did not start on this node.')
       expect(has('runtime-claude_agent_sdk-update')).toBe(false)
-      set('claude_agent_sdk', { operation: { accountId: null, kind: 'USE_PREVIOUS', state: 'RUNNING', command: 'use claude 2.1.300', step: null, fromVersion: '2.1.302', toVersion: null, error: null } })
-      await poll()
-      set('claude_agent_sdk', { operation: { accountId: null, kind: 'USE_PREVIOUS', state: 'FAILED', command: 'use claude 2.1.300', step: null, fromVersion: '2.1.302', toVersion: null, error: 'claude 2.1.300 did not start on this node; 2.1.302 stays in use.' } })
-      await poll(BUSY_POLL_MS)
-      expect(get('runtime-claude_agent_sdk-update-failed').findAll('p').map(textOf)).toEqual([
-        "Couldn't go back. Version 2.1.302 is in use.", 'claude 2.1.300 did not start on this node; 2.1.302 stays in use.',
-      ])
-      expect(get('agent-runtimes-announce').text()).toBe('Claude Agent SDK could not go back to its previous version.')
-    })
-
-    it('keeps Use previous version inert while that runtime has running agents', async () => {
-      set('claude_agent_sdk', { installedVersion: '2.1.304', updates: updates('UP_TO_DATE', '2.1.304'), previousVersion: '2.1.302', runningAgentCount: 1 })
-      await mountPage()
-      io.mutate.mockClear()
-      const usePrevious = get('runtime-claude_agent_sdk-use-previous')
-      expect(usePrevious.attributes('aria-disabled')).toBe('true')
-      expect(textOf(get('runtime-claude_agent_sdk-blocked'))).toBe('Unavailable while 1 agent is running.')
-      await usePrevious.trigger('click')
-      expect(io.mutate).not.toHaveBeenCalled()
     })
   })
 

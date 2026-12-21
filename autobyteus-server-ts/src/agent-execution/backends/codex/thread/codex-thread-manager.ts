@@ -183,8 +183,6 @@ export class CodexThreadManager {
     assertCurrent();
     const thread = new CodexThread({
       runContext, client, startup: createCodexThreadStartupGate(),
-      // The session belongs to the refused key: the next message starts the runtime again, with the key in use then.
-      onKeyRefused: (refusedThread) => this.endRuntime(refusedThread),
     });
     owner.thread = thread;
     this.threads.set(runContext.runId, thread);
@@ -301,7 +299,7 @@ export class CodexThreadManager {
     return resolveThreadId(response);
   }
 
-  /** Ends the runtime of a run that did not ask for it (its app-server closed, its key was refused); the run is restored at its next input. */
+  /** When the app-server closes unexpectedly, end the runtime so the next input restores it. */
   private endRuntime(thread: CodexThread): void {
     const owner = this.preparations.get(thread.runId);
     if (owner?.thread !== thread) return;

@@ -16,4 +16,11 @@ export type TeamMemberExecutionCommand =
     }>
   | Readonly<{
       kind: "interrupt";
+    }>
+  /**
+   * autobyteus-729 (REQ-002): the user's stop of this one member: its turn ends and its runtime is released with input left
+   * open, so its next message starts it again (DEC-005 (a)); the Team and the other members are not touched.
+   */
+  | Readonly<{
+      kind: "stop";
     }>;

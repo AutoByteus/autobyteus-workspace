@@ -1,3 +1,4 @@
+import { DelegatedRunResolver } from "../../src/agent-collaboration/execution/task/delegated-run-resolver.js";
 import { NO_RUN_PARTS } from "./run-agents-reader.js";
 import { DelegationIndex } from "../../src/agent-collaboration/delegation/delegation-index.js";
 import { TaskDelegation } from "../../src/agent-collaboration/execution/task/task-delegation.js";
@@ -45,7 +46,7 @@ export const testTaskSide = (tasks: InMemoryTaskExecutionResources, channel?: ()
     starter: { startAgent: notInThisTest, startTeam: notInThisTest } as never,
     deliverWorkPacket: notInThisTest, discard: async () => undefined, recordCollaborating: async () => undefined,
     reachingAddress: async () => null,
-    ownDelegations: { of: async () => null }, delegatorCatalog: { placementAt: async () => null }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }),
+    delegatedRuns: new DelegatedRunResolver(tree, { of: async () => null }), delegatorCatalog: { placementAt: async () => null }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }),
     deliverToRun: notInThisTest,
     ...peerRuns,
     nodes,

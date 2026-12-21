@@ -47,10 +47,6 @@ const serverSettingDescriptionMessages = {
   // autobyteus-661: the two visibility switches of Manage Nodes → This node.
   "settings.server.description.PRIVATE_NETWORK_VISIBLE": "Visible on my private network: other AutoByteus nodes there may find this node's name and ask to pair. Defaults to off.",
   "settings.server.description.LOCAL_NETWORK_VISIBLE": "Visible on my local network: this node announces its name and address on its local network. Needs local-network connections allowed. Defaults to off.",
-  "settings.server.description.AUTOBYTEUS_CLAUDE_AUTH": "What Claude Agent SDK uses on this node: sign-in (its own sign-in, the default) or api-key (the key in use in the Key Vault). Applies to the next run.",
-  "settings.server.description.AUTOBYTEUS_CODEX_AUTH": "What Codex uses on this node: sign-in (its own sign-in, the default) or api-key (the key in use in the Key Vault). Applies to the next run.",
-  "settings.server.description.AUTOBYTEUS_GROK_AUTH": "What Grok Build uses on this node: sign-in (its own sign-in, the default) or api-key (the key in use in the Key Vault). Applies to the next run.",
-  "settings.server.description.AUTOBYTEUS_ANTIGRAVITY_AUTH": "What Antigravity uses on this node: sign-in (its own sign-in, the default) or api-key (the key in use in the Key Vault). Applies to the next run.",
   "settings.server.description.AUTOBYTEUS_VAULT_TEST_KEYS": "true shows the keys of AutoByteus's own live tests (GitHub, Tavily) in the Key Vault. They are also shown when one of them has a key.",
 } satisfies TranslationCatalog;
 

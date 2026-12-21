@@ -1,0 +1,57 @@
+D2 Mon Dec 21 12:07:57 UTC 2026 cf293d42f + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --desktop --skip-build --cases DCP-005,DCP-002,DCR-003,DC-17 --output-dir /private/tmp/api729.xc5yHvcj/D2-out
+asar 09ac4967ab2390af80b58c86cb8f070856146963c0989f8f2aa99976a4d550c6
+DCP-005 Fail 39076 the other rows should keep their exact settings
+{
+ "ownBefore": {
+  "team": "dlc-alt-model",
+  "members": {
+   "lead": "dlc-alt-model",
+   "engineer": "grok-4.7",
+   "unoffered": "dlc-alt-model"
+  }
+ },
+ "before": {
+  "team": "Alt test modelAntigravity CLI \u00b7 Auto-approve",
+  "lead": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "engineer": "Customized \u00b7 grok-4.7 \u00b7 Grok Build \u00b7 Auto-approve",
+  "member": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ },
+ "after": {
+  "team": "Alt test modelAntigravity CLI \u00b7 Auto-approve",
+  "lead": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "engineer": "Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: High \u00b7 Auto-approve",
+  "member": "Customized \u00b7 Gemini test \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ }
+}
+engineer execution equal True
+engineer choice {'runtime_kind': 'grok_build', 'llm_model_identifier': 'grok-4.7', 'llm_config': None}
+DCP-002 Pass 52915
+{
+ "runningLocked": true,
+ "plusModel": "Gemini test Antigravity CLI",
+ "resumedModels": [
+  "gemini-3.8-flash-low"
+ ]
+}
+DCR-003 Pass 34559
+{
+ "leadRowAfter": "Gemini test \u00b7 Antigravity CLI \u00b7 Auto-approve",
+ "engineerRowAfter": "Gemini test \u00b7 Antigravity CLI \u00b7 Auto-approve",
+ "cpStoredAfter": {
+  "team": "gemini-3.8-flash-low",
+  "lead": "gemini-3.8-flash-low",
+  "engineer": "gemini-3.8-flash-low"
+ },
+ "leadResumed": [
+  [
+   "gemini-3.8-flash-low",
+   "09974f00-ba74-4282-b255-2b3f49b70f2b"
+  ]
+ ]
+}
+DC-17 Fail 55450 locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="workspace-header-edit-config"]')
+{}
+cleanup [{'desktop': {'instanceId': 'iso-60078-d791', 'wasRunning': True, 'forced': True, 'dataRoot': '/private/tmp/api729.xc5yHvcj/tmp/autobyteus-isolated-root-1zAuvM', 'dataRootRemoved': True, 'controlPortReleased': True, 'serverPortReleased': True, 'logPath': None}}, {'pid': 57532, 'stop': 'SIGTERM'}, {'pid': 36569, 'stop': 'SIGTERM'}, {'removed': '/private/tmp/api729.xc5yHvcj/tmp/delegated-launch-defaults-HcSj4a'}]

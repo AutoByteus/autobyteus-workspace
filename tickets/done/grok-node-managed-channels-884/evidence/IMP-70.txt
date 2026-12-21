@@ -1,0 +1,10 @@
+IMP-70 Mon Dec 21 08:28:51 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 330e22b698
+node autobyteus-server-ts/scripts/typecheck.mjs
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-70
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.8s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 36.9s
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+exit=0

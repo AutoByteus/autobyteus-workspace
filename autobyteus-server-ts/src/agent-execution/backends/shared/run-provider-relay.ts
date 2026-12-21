@@ -2,7 +2,7 @@ import {
   ProviderRelayKeyMissingError,
   ProviderRelayUnavailableError,
   type ProviderRelayAccess,
-  type ProviderRelayRunAccess,
+  type ProviderRelayAccessGrant,
   type ProviderRelayRunIdentity,
   type RelayedRuntimeKind,
 } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
@@ -19,7 +19,7 @@ export const prepareRunProviderRelay = async (
   access: ProviderRelayAccess | null,
   runtimeKind: RelayedRuntimeKind,
   run: ProviderRelayRunIdentity,
-): Promise<ProviderRelayRunAccess | null> => {
+): Promise<ProviderRelayAccessGrant | null> => {
   if (!access) {
     if (!relayedNodeSettings()) return null;
     throw new AgentCreationError(

@@ -16,16 +16,15 @@ export const AgentRuntimes = gql`
         channel
         newerChannel { channel version switchCommand }
       }
-      previousVersion
-      skippedVersion { version reason }
+      skippedVersion { version }
       supportsAccounts
       accounts {
         id label active state signInCommand
         usage { state limits { name remainingPercent resetsAt } }
       }
-      auth {
-        setting choice providerName keyLabel
-        keyProblem { problem keyring label vaultName vaultAddress }
+      key {
+        label
+        problem { problem keyring label vaultName vaultAddress }
       }
       signInRoute
       installInstructionsUrl

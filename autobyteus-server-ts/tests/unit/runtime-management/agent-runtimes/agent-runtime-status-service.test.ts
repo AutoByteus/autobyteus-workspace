@@ -126,12 +126,12 @@ describe("AgentRuntimeStatusService checks", () => {
 });
 
 describe("AgentRuntimeStatusService sign-in browser", () => {
-  const dependencies = { ...accountStatusFixture(), strategies: [], signInReader: { readAuth: async () => null, read: vi.fn() }, countRunningAgents: () => 0, installer: new UserInstalls() };
+  const dependencies = { ...accountStatusFixture(), strategies: [], signInReader: { readKey: async () => null, read: vi.fn() }, countRunningAgents: () => 0, installer: new UserInstalls() };
 
   it("reports the node fact it was given, without starting work", () => {
     const { strategies } = build();
-    expect(new AgentRuntimeStatusService({ ...dependencies, strategies, signInBrowserAvailable: true }).signInBrowserAvailable()).toBe(true);
-    expect(new AgentRuntimeStatusService({ ...dependencies, strategies, signInBrowserAvailable: false }).signInBrowserAvailable()).toBe(false);
+    expect(new AgentRuntimeStatusService({ ...accountStatusFixture(), ...dependencies, strategies, signInBrowserAvailable: true }).signInBrowserAvailable()).toBe(true);
+    expect(new AgentRuntimeStatusService({ ...accountStatusFixture(), ...dependencies, strategies, signInBrowserAvailable: false }).signInBrowserAvailable()).toBe(false);
     for (const entry of strategies) expect(entry.readVersion).not.toHaveBeenCalled();
   });
 
@@ -318,7 +318,7 @@ describe("AgentRuntimeStatusService update", () => {
     const createProcess = vi.fn();
     const failing = new AgentRuntimeStatusService({ ...accountStatusFixture(),
       strategies: [strategy(CLAUDE)],
-      signInReader: { readAuth: async () => null, read: async () => ({ state: "signedIn" }) },
+      signInReader: { readKey: async () => null, read: async () => ({ state: "signedIn" }) },
       countRunningAgents: () => { throw new Error("count unavailable"); },
       installer: new UserInstalls(createProcess),
       createProcess,

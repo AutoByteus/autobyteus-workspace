@@ -447,8 +447,10 @@ describe("dead member (stale run) termination", () => {
     const f = build("agent_org", RuntimeKind.ANTIGRAVITY_CLI);
     await activate(f);
     f.crash();
-    await expect(f.handle.fenceForRootShutdown()).resolves.toEqual({ accepted: true });
+    const fenced = vi.fn();
+    await expect(f.handle.fenceForRootShutdown(fenced)).resolves.toEqual({ accepted: true });
     expect(f.fakeRun.fenceInputAndInterruptForRootShutdown).not.toHaveBeenCalled();
+    expect(fenced).not.toHaveBeenCalled();
     await expect(f.handle.getOrCreateAgentRun()).rejects.toThrow("closed for input");
     expect(f.prepareNewAgentRun).toHaveBeenCalledTimes(1);
     expect(f.prepareRestoreAgentRunFromPlatformState).not.toHaveBeenCalled();
@@ -457,8 +459,10 @@ describe("dead member (stale run) termination", () => {
   it("fences a published run through the run as before", async () => {
     const f = build("agent_org");
     await activate(f);
-    await expect(f.handle.fenceForRootShutdown()).resolves.toEqual({ accepted: true });
+    const fenced = vi.fn();
+    await expect(f.handle.fenceForRootShutdown(fenced)).resolves.toEqual({ accepted: true });
     expect(f.fakeRun.fenceInputAndInterruptForRootShutdown).toHaveBeenCalledOnce();
+    expect(fenced).toHaveBeenCalledWith(f.handle.identity.memberAddress);
   });
 
   it("surfaces a stale-discovery cleanup failure once, then completes on retry", async () => {
@@ -553,6 +557,35 @@ describe("ConfiguredAgentExecutionHandle user Stop and selection (DS-001, DS-002
     const restored = JSON.stringify(fixture.prepareRestoreAgentRun.mock.calls.at(-1) ?? fixture.prepareRestoreAgentRunFromPlatformState.mock.calls.at(-1));
     expect(restored).toContain("bigger");
     expect(restored).not.toContain("\"model\"");
+  });
+
+  it("publishes the member's offline status once its runtime is released (autobyteus-729 V-1); a stopped member publishes nothing", async () => {
+    const fixture = build("agent_team", RuntimeKind.AUTOBYTEUS);
+    await fixture.handle.getOrCreateAgentRun();
+    fixture.publishAgentEvent.mockClear();
+    await expect(fixture.handle.releaseRuntimeForUserStop()).resolves.toMatchObject({ accepted: true });
+    const statuses = fixture.publishAgentEvent.mock.calls.filter(([, event]) => event.kind === "status_overlay");
+    expect(statuses).toHaveLength(1);
+    expect(statuses[0]![1]).toMatchObject({ kind: "status_overlay", snapshot: { details: { status: "offline" } } });
+    fixture.publishAgentEvent.mockClear();
+    await expect(fixture.handle.releaseRuntimeForUserStop()).resolves.toMatchObject({ accepted: true });
+    expect(fixture.publishAgentEvent).not.toHaveBeenCalled();
+  });
+
+  it("publishes the member's offline status once its quiet stop finishes (autobyteus-729 DS-002: a live Save); a cancelled one publishes nothing", async () => {
+    const fixture = build("agent_team", RuntimeKind.AUTOBYTEUS);
+    await fixture.handle.getOrCreateAgentRun();
+    const quiet = () => ({ cancel: vi.fn(), commit: () => ({ finish: fixture.localFinish }) });
+    fixture.tryPrepareAgentRunTerminationIfQuiescent.mockResolvedValueOnce(quiet() as never);
+    fixture.publishAgentEvent.mockClear();
+    (await fixture.handle.tryPrepareTerminationIfQuiescent())!.cancel();
+    expect(fixture.publishAgentEvent).not.toHaveBeenCalled();
+    fixture.tryPrepareAgentRunTerminationIfQuiescent.mockResolvedValueOnce(quiet() as never);
+    await expect((await fixture.handle.tryPrepareTerminationIfQuiescent())!.commit().finish()).resolves.toMatchObject({ accepted: true });
+    const statuses = fixture.publishAgentEvent.mock.calls.filter(([, event]) => event.kind === "status_overlay");
+    expect(statuses).toHaveLength(1);
+    expect(statuses[0]![1]).toMatchObject({ kind: "status_overlay", snapshot: { details: { status: "offline" } } });
+    expect(fixture.handle.isStopped()).toBe(true);
   });
 
   it("holds an activation behind the fence and runs it afterwards on the new model", async () => {

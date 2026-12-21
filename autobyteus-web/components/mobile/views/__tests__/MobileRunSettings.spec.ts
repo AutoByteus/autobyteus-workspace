@@ -8,6 +8,9 @@ import { defineComponent, h, reactive, ref } from 'vue';
 import { createPinia, setActivePinia } from 'pinia';
 
 const mocks = vi.hoisted(() => ({ remoteNode: null as string | null, store: null as any, stop: { subject: null as any, onStopped: null as any, shell: null as any, stop: null as any, pending: null as any, error: null as any } }));
+vi.mock('~/composables/chat/useChatModelCatalog', () => ({ useChatModelCatalog: () => ({
+  ensureCatalog: vi.fn(), schemaFor: () => null, modelLabel: (_: string, id: string) => id,
+}) }))
 vi.mock('~/stores/existingRunConfigStore', () => ({ useExistingRunConfigStore: () => mocks.store }));
 vi.mock('~/composables/runSettings/useRunStopAction', () => ({
   useRunStopAction: (subject: any, options: any) => {
@@ -210,9 +213,10 @@ describe('the phone Settings for the open run (autobyteus-458)', () => {
     expect(rows(wrapper).attributes('data-disabled')).toBe('false');
   });
 
-  it('a Team member: its own scope in its Team run; the stop stops the Team run; the line says "in <Team>"', async () => {
+  it('a Team member: its own scope in its Team run; the stop follows the switch; the line says "in <Team>"', async () => {
     const memberSelection = { runtimeKind: 'autobyteus', llmModelIdentifier: 'qwen-3', llmConfig: null };
     const draft = reactive({ kind: 'team', teamRunId: 'team-1', isActive: false, editability: { editable: true, reason: null },
+      executionTree: { root_team: { members: [{ address: '/content_creator', agent_run_id: 'member-1' }] } },
       planner: { scopesByAddress: { '/': { originalSelection: memberSelection, draftSelection: { ...memberSelection } },
         '/content_creator': { originalSelection: memberSelection, draftSelection: { ...memberSelection } } } } });
     mocks.store = makeStore(draft);
@@ -226,11 +230,41 @@ describe('the phone Settings for the open run (autobyteus-458)', () => {
     rows(wrapper).vm.$emit('update:llmModelIdentifier', 'qwen-3-max');
     await flushPromises();
     expect(mocks.store.updateTeamScopeModelConfig).toHaveBeenCalledWith('/content_creator', { ...memberSelection, llmModelIdentifier: 'qwen-3-max' });
-    expect(mocks.stop.subject.value).toEqual({ kind: 'team', teamRunId: 'team-1' });
+    expect(mocks.stop.subject.value).toMatchObject({ kind: 'team_member', teamRunId: 'team-1', memberRunId: 'member-1' });
+    await wrapper.findAll('[aria-pressed]')[1]!.trigger('click')
+    expect(mocks.stop.subject.value).toEqual({ kind: 'team', teamRunId: 'team-1', name: 'Marketing Team' })
+    expect(wrapper.text()).toContain('Changes here apply to every member')
+    const { useRunStatusStore } = await import('~/stores/runStatusStore')
+    const status = useRunStatusStore()
+    status.statuses['member-1'] = 'offline'
+    draft.isActive = true
+    await flushPromises()
+    expect(wrapper.get('[data-testid="mobile-run-settings-status"]').text()).toBe('Idle')
+    expect(wrapper.find('[data-testid="mobile-run-settings-stop"]').exists()).toBe(true)
+    expect(rows(wrapper).props('disabled')).toBe(true)
+    await wrapper.findAll('[aria-pressed]')[0]!.trigger('click')
+    expect(rows(wrapper).props('disabled')).toBe(false)
+    expect(wrapper.find('[data-testid="mobile-run-settings-stop"]').exists()).toBe(false)
+    status.statuses['member-1'] = 'idle'
+    await flushPromises()
+    expect(rows(wrapper).props('disabled')).toBe(true)
+    expect(wrapper.get('[data-testid="mobile-run-settings-status"]').text()).toBe('Idle · in Marketing Team')
+    draft.isActive = false
+    status.statuses['member-1'] = 'offline'
     mocks.store.switchedUnderEdit = { '/content_creator': agentSelection };
     await flushPromises();
     const name = wrapper.get('[data-testid="mobile-run-settings-subject"] .font-semibold').text();
     expect(wrapper.get('[role="alert"]').text()).toContain(name + ' now uses gpt-5.5 (Codex App Server).');
+    status.turnFailed['member-1'] = true
+    mocks.store.switchedUnderEdit = { '/': agentSelection }
+    await flushPromises()
+    expect(wrapper.get('[data-testid="mobile-run-settings-status"]').text()).toBe('Error · in Marketing Team')
+    expect(wrapper.find('[data-testid="mobile-run-settings-stop"]').exists()).toBe(false)
+    expect(rows(wrapper).props('disabled')).toBe(false)
+    expect(wrapper.get('[role="alert"]').text()).toContain('Marketing Team now uses gpt-5.5')
+    await wrapper.findAll('[aria-pressed]')[1]!.trigger('click')
+    expect(wrapper.get('[role="alert"]').text()).toContain('Marketing Team now uses gpt-5.5')
+
   });
 
   it('an Org member: its scope in its Org run', async () => {
@@ -252,10 +286,11 @@ describe('the phone Settings for the open run (autobyteus-458)', () => {
   });
 
   // autobyteus-522: every run, decided by the run that holds the opened agent (`browse`).
-  it('a task team\'s member: its address in the task team\'s own run; the stop stops that task team', async () => {
+  it('a task team\'s member: its address in the task team\'s own run; the stop names only its member', async () => {
     const memberSelection = { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'gemini-3.8-flash-low', llmConfig: null };
     mocks.store = makeStore(reactive({ kind: 'team', teamRunId: 'task-team-1', isActive: false, editability: { editable: true, reason: null },
-      planner: { scopesByAddress: { '/reviewer': { originalSelection: memberSelection, draftSelection: { ...memberSelection } } } } }));
+      executionTree: { root_team: { members: [{ address: '/reviewer', agent_run_id: 'reviewer-1' }] } },
+      planner: { scopesByAddress: { '/': { originalSelection: memberSelection, draftSelection: memberSelection }, '/reviewer': { originalSelection: memberSelection, draftSelection: { ...memberSelection } } } } }));
     const target = { kind: 'agent_run_task_team_member', access: 'live', context: contextOf('reviewer-1', 'offline'),
       browse: { kind: 'teamMember', teamRunId: 'task-team-1', memberAddress: '/reviewer', agentRunId: 'reviewer-1' }, workspaceRootPath: null };
     const wrapper = await mountSettings(target, 'docs review team');
@@ -263,7 +298,7 @@ describe('the phone Settings for the open run (autobyteus-458)', () => {
     rows(wrapper).vm.$emit('update:runtimeKind', 'grok_build');
     await flushPromises();
     expect(mocks.store.updateTeamScopeModelConfig).toHaveBeenCalledWith('/reviewer', { ...memberSelection, runtimeKind: 'grok_build' });
-    expect(mocks.stop.subject.value).toEqual({ kind: 'team', teamRunId: 'task-team-1' });
+    expect(mocks.stop.subject.value).toMatchObject({ kind: 'team_member', teamRunId: 'task-team-1', memberRunId: 'reviewer-1' });
   });
 
   it('REQ-005 a task agent opened under a standalone Team\'s member: its own run, never the member that delegated it', async () => {

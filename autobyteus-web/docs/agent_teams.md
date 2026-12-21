@@ -472,9 +472,15 @@ settings whose `resourceKind` is `AGENT_TEAM`.
 
 ## Compatible Model Selection On Stopped Runs
 
-Saved-run settings permit a stopped standalone Team root or exact direct
-Agent to edit its model/settings pair while runtime, workspace, approval policy,
-addresses, and execution/provider identities remain locked. Model options are
+In Settings, **This agent** stops just the selected member. Change its runtime,
+model or settings once it stops, even if other members are working. Stopping
+every member leaves the Team live and Idle. To change the Team default,
+choose **Team settings** and stop the Team itself. Save never stops a run.
+A message can start a stopped member again, including a message from a teammate.
+If that happens during editing, stop the member again to save the retained draft.
+Workspace, approval policy, addresses and run IDs stay fixed.
+
+Model options are
 advisory: Save revalidates every affected scope against its original saved model
 and validates current catalog membership and target schema. External runtime
 models are not capacity-gated; an AutoByteus model with verified positive
@@ -486,9 +492,14 @@ redundant Claude `default` is omitted from new offers, while an exact saved
 `default` remains a current-only descriptor for same-model settings and is not
 rewritten during an unrelated Team edit.
 
-Root pair changes propagate only to Agents linked by draft-start
-runtime/model/settings equality. Divergent or directly edited Agents remain
-independent. All intended patches validate before one strict Team V2 write.
+A Team edit previews the new choice on all members, including those with
+different saved choices. Members edited directly in the same draft keep their
+edits. Save asks for confirmation only before replacing a member's own saved
+choice. Reset can return an override to the current Team choice, not to an
+earlier definition. Delegated Team copies follow the same rules; see
+[Settings](./settings.md) for confirmation order and recovery.
+
+All intended patches validate before one strict Team V2 write.
 An indeterminate write/read-back locks Save until the existing Refresh verifies
 canonical state; it must not be presented as a confirmed failure or replayed.
 This does not unlock active AgentOrg member settings, add mounted-Team save/root

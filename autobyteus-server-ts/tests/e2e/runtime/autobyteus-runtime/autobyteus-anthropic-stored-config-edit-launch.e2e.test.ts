@@ -246,11 +246,11 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
     await gql("mutation($id: String!) { terminateAgentTeamRun(teamRunId: $id) { success } }", { id: teamRunId });
     expect(await addStaleKeyToStoredConfig(teamRunId)).toBeGreaterThanOrEqual(3);
 
-    const saved = await gql<{ updateStoppedTeamRunSelections: Json }>(
-      `mutation($input: UpdateStoppedTeamRunSelectionsInput!) { updateStoppedTeamRunSelections(input: $input) { ${UPDATE_FIELDS} } }`,
+    const saved = await gql<{ updateTeamRunSelections: Json }>(
+      `mutation($input: UpdateTeamRunSelectionsInput!) { updateTeamRunSelections(input: $input) { ${UPDATE_FIELDS} } }`,
       { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/lead", runtimeKind: "autobyteus", llmModelIdentifier: OPUS,
         llmConfig: { reasoning_effort: "low", [STALE_KEY]: "omitted" } }] } });
-    expect(saved.updateStoppedTeamRunSelections).toMatchObject({ success: true, outcome: "UPDATED", fieldErrors: [] });
+    expect(saved.updateTeamRunSelections).toMatchObject({ success: true, outcome: "UPDATED", fieldErrors: [] });
     const tree = (await gql<{ getTeamRunResumeConfig: { executionTree: Json } }>(
       "query($teamRunId: String!) { getTeamRunResumeConfig(teamRunId: $teamRunId) { executionTree } }", { teamRunId })).getTeamRunResumeConfig.executionTree;
     expect(flattenE2eConfiguredAgentExecutions(tree).map((member) => member.memberAddress).sort()).toEqual(["/helper", "/lead"]);

@@ -59,6 +59,14 @@ describe("LiveAgentOrgContainer.unitRootOf", () => {
     expect(roots.team).toHaveBeenLastCalledWith("team_1", true);
   });
 
+  it("autobyteus-729: an Org's own agent refuses a member stop (Orgs: FU-729-05) and its live run is not touched", async () => {
+    const run = { isActive: () => true, interrupt: vi.fn() };
+    const { container } = containerOver({ concierge_1: agentUnit }, { agent: { agentRunId: "concierge_1", activeAgentRun: () => run, postAgentUserMessage: vi.fn() } });
+    expect((await container.executeAgentCommandWithExecutionKind("concierge_1", { kind: "stop" })).result)
+      .toEqual({ accepted: false, code: "MEMBER_STOP_UNSUPPORTED", message: "An Org's agent stops with its Org." });
+    expect(run.interrupt).not.toHaveBeenCalled();
+  });
+
   it("an `@` mention from a focused agent asks the unit's root, restored; an agent not in the Org is refused", async () => {
     const { container, roots, teamRoot } = containerOver({ member_1: teamUnit });
     (teamRoot as { resolveCollaboratorMentions: ReturnType<typeof vi.fn> }).resolveCollaboratorMentions.mockResolvedValue({ admitted: true, collaborators: [] });

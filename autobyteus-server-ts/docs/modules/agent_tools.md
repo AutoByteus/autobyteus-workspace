@@ -670,3 +670,24 @@ the session execution context as fallback workspace, memory, and application
 runtime context. Application-facing events and published-artifact projections
 must use the canonical `publish_artifacts` identity and must not expose the MCP
 run-session ID or provider-qualified server/tool name.
+
+## Delegated run tools
+
+These are independent opt-ins on the agent definition, not implicit companions of `delegate_task`.
+Use exactly one of `target_agent_run_id` (individual) and `target_team_run_id`. Only the local agent
+that last delegated that run can use it. A team member is named under its team, not by its run ID.
+
+- `get_agent_status` returns running, idle, error or stopped, with each member for a team.
+  Background work counts as running. `get_agent_runtime_model` reads the saved choices. Neither starts a run.
+- `update_agent_runtime_model` validates `runtime_model` as for delegation. Give runtime and model
+  (optional settings), named members, or both. A team choice reaches all members; a named choice wins.
+  An unchanged choice stops nothing. Stopped or idle subjects can change directly. A busy one blocks the
+  whole change and is named in `running`. Only `stop_if_running: true` permits cutting off work.
+  A whole-team choice stops the team, named choices alone stop only the affected members.
+  Check `updated` and `interrupted` even on failure. A failed Save does not restart anyone. A message
+  resumes the same run with its saved choice and history.
+
+The node does not ask the user before delivering a message to a stopped Team.
+If a delegator should ask first, have it read status and the saved choices,
+show them to the user and wait for confirmation before sending. This is an
+instruction for the delegator, not an enforced restriction on message delivery.

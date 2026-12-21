@@ -46,6 +46,12 @@ export const choiceTargetOfSnapshot = (address: string, source: TaskExecutionSou
     memberOf(member, source.coordinatorAddress, member.launchConfiguration)),
 });
 
+export const choiceTargetOfTeamTree = (tree: import("../../agent-team-execution/domain/team-run-execution-tree.js").TeamRunExecutionTreeSnapshot,
+  name: string): ChoiceTarget => ({
+  key: tree.rootTeam, kind: "agent_team", name,
+  members: tree.rootTeam.members.map(member => memberOf(member, tree.rootTeam.coordinatorAddress, member.launchConfiguration)),
+});
+
 export type MatchedRequest = Readonly<{ key: object; request: ChosenLaunchRequest; field: string; named: boolean }>;
 
 /** Include the team default itself, even when every member overrides it. */

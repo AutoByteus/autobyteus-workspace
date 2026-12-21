@@ -1,0 +1,109 @@
+TR2 Mon Dec 21 12:49:20 UTC 2026 9bbbd0988b + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+cwd: autobyteus-web; real built server, Nuxt dev and paired Chrome with scripted LM Studio and Codex
+node tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=crew,draft,copy --output-dir=/private/tmp/729rev4-a4c9ef4a8b/tr2
+SW-copy: Pass
+SW-draft: Pass
+SW-crew: Fail (Timed out waiting for router choice reaches held card)
+turn-failure desktop probe: Fail
+exit=1
+{
+  "startedAt": "2026-12-21T12:49:20.840Z",
+  "result": "Fail",
+  "cases": {
+    "SW-copy": {
+      "result": "Pass",
+      "id": "editorcopy_f907f6dfb41949f08787f3e3805e41a5",
+      "form": {
+        "initial": "Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort medium Cancel Switch and continue",
+        "chosen": "Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort high Cancel Switch and continue",
+        "effort": "high"
+      },
+      "stored": {
+        "model": "gpt-e2e",
+        "settings": {
+          "reasoning_effort": "high"
+        },
+        "source": {
+          "origin": "settings",
+          "fallbacks": []
+        }
+      },
+      "desktop": "E editorcopy Running Delegated copy Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve Stop this copy to change its model; its next message resumes it on the new model.",
+      "phone": "Settings editorcopy Idle · in managercopy Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Save"
+    },
+    "SW-draft": {
+      "result": "Pass",
+      "id": "editordraft_957d7058c1a547ebb06c59f9ae2023bd",
+      "form": {
+        "initial": "Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Medium Cancel Switch and continue",
+        "chosen": "Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking High Cancel Switch and continue",
+        "effort": "high"
+      },
+      "stored": {
+        "model": "gpt-e2e",
+        "settings": {
+          "reasoning_effort": "high"
+        },
+        "source": {
+          "origin": "settings",
+          "fallbacks": []
+        }
+      },
+      "dirty": "Settings This agent Team settings editordraft Idle · in reviewdraft editordraft now uses GPT E2E (default reasoning: medium) (Codex App Server). Refresh Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort low editordraft started again (a message arrived). Stop it to save your changes. Save",
+      "desktop": "E editordraft Idle In reviewdraft Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve Stop editordraft to change its settings.",
+      "phone": "Settings This agent Team settings editordraft Idle · in reviewdraft Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Stop editordraft to change its settings. Save"
+    },
+    "SW-crew": {
+      "result": "Fail",
+      "error": "Timed out waiting for router choice reaches held card",
+      "details": null
+    }
+  },
+  "browserErrors": [
+    "console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+    "console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:51369/_nuxt/pages/workspace.vue",
+    "console: [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:51369/_nuxt/pages/workspace.vue"
+  ],
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "finishedAt": "2026-12-21T12:51:42.393Z",
+  "routerAnswer": {
+    "requestId": "rq_c3950342",
+    "openedAt": "2026-12-21T12:50:09.831Z",
+    "endedAt": "2026-12-21T12:50:09.960Z",
+    "routerRunId": "model_router_8f509103c4834f2d9c8185948bde65da",
+    "routerLaunch": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "editor-820:lmstudio@127.0.0.1:51371"
+    },
+    "agents": [
+      {
+        "agent": "editorcrew",
+        "agentDefinitionId": "editorcrew"
+      }
+    ],
+    "kind": "usage_limit",
+    "subject": {
+      "kind": "usage_limit",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      }
+    },
+    "outcome": "answered",
+    "outcomeReason": null,
+    "choices": [
+      {
+        "agent": "editorcrew",
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "editor-820:lmstudio@127.0.0.1:51371",
+        "llmConfig": {},
+        "reason": "The editor has capacity."
+      }
+    ]
+  },
+  "storedReason": "\"choiceReason\": \"The editor has capacity.\""
+}

@@ -44,7 +44,7 @@ const accounts = (state: AgentRuntime['accounts'][number]['state']): AgentRuntim
 const runtime = (overrides: Partial<AgentRuntime> = {}): AgentRuntime => ({
   runtimeKind: 'claude_agent_sdk', installed: true, installedVersion: '2.1.302',
   updates: { state: 'UPDATE_AVAILABLE', latestVersion: '2.1.304', channel: null, newerChannel: null },
-  previousVersion: null, skippedVersion: null,
+  skippedVersion: null,
   supportsAccounts: true, accounts: accounts('SIGNED_IN'), signInRoute: 'COMMAND_LINE',
   installInstructionsUrl: 'https://install.example', runningAgentCount: 0, operation: null, checkedAt: hourAgo(), ...overrides,
 })

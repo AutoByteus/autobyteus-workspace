@@ -1,0 +1,117 @@
+E7 Mon Dec 21 12:27:41 UTC 2026 cf293d42f + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-729-1 --output-dir=/private/tmp/api729.xc5yHvcj/E7-out
+{'cases': {'MSP-729-1': 'Pass'}, 'unknownBrowserErrors': 0}
+MSP-729-1 Pass
+['result', 'seconds', 'live', 'mixed', 'saved', 'preview', 'reverted', 'original', 'confirmation', 'stored', 'after']
+{
+ "live": {
+  "open": true,
+  "subject": "Editorial FiveRunning",
+  "status": "Running",
+  "runtime": "Antigravity CLI",
+  "model": "Gemini test",
+  "rows": true,
+  "runtimeDisabled": true,
+  "save": true,
+  "saveDisabled": true,
+  "stop": true,
+  "remote": null,
+  "error": null
+ },
+ "mixed": [
+  "RunningleadGemini test \u00b7 Antigravity CLI",
+  "IdleeditorGemini test \u00b7 Antigravity CLI",
+  "StoppedaideGemini test \u00b7 Antigravity CLI",
+  "StoppedapproverCustomized \u00b7 grok-4.7 \u00b7 Grok Build",
+  "StoppedplannerGemini test \u00b7 Antigravity CLI"
+ ],
+ "saved": [
+  "StoppedleadGemini test \u00b7 Antigravity CLI",
+  "StoppededitorGemini test \u00b7 Antigravity CLI",
+  "StoppedaideGemini test \u00b7 Antigravity CLI",
+  "StoppedapproverCustomized \u00b7 grok-4.7 \u00b7 Grok Build",
+  "StoppedplannerGemini test \u00b7 Antigravity CLI"
+ ],
+ "preview": [
+  "StoppedleadGrok 4.7 \u00b7 Grok Build \u00b7 Thinking: High",
+  "StoppededitorGrok 4.7 \u00b7 Grok Build \u00b7 Thinking: High",
+  "StoppedaideGrok 4.7 \u00b7 Grok Build \u00b7 Thinking: High",
+  "StoppedapproverGrok 4.7 \u00b7 Grok Build \u00b7 Thinking: High",
+  "StoppedplannerGrok 4.7 \u00b7 Grok Build \u00b7 Thinking: High"
+ ],
+ "reverted": [
+  "StoppedleadGemini test \u00b7 Antigravity CLI",
+  "StoppededitorGemini test \u00b7 Antigravity CLI",
+  "StoppedaideGemini test \u00b7 Antigravity CLI",
+  "StoppedapproverCustomized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: Low",
+  "StoppedplannerGemini test \u00b7 Antigravity CLI"
+ ],
+ "original": [
+  [
+   "antigravity_cli",
+   "gemini-3.8-flash-low",
+   null
+  ],
+  [
+   "antigravity_cli",
+   "gemini-3.8-flash-low",
+   null
+  ],
+  [
+   "antigravity_cli",
+   "gemini-3.8-flash-low",
+   null
+  ],
+  [
+   "antigravity_cli",
+   "gemini-3.8-flash-low",
+   null
+  ],
+  [
+   "grok_build",
+   "grok-4.7",
+   {
+    "reasoning_effort": "low"
+   }
+  ],
+  [
+   "antigravity_cli",
+   "gemini-3.8-flash-low",
+   null
+  ]
+ ],
+ "confirmation": "Change all members?\n\nEvery member will use Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: High.\n\nWILL LOSE THEIR OWN SETTING\napprover\nGrok 4.7 \u00b7 Grok Build \u00b7 Thinking: Low\nCancel\nSave",
+ "stored": [
+  [
+   "grok_build",
+   "grok-4.7",
+   null
+  ],
+  [
+   "grok_build",
+   "grok-4.7",
+   null
+  ],
+  [
+   "grok_build",
+   "grok-4.7",
+   null
+  ],
+  [
+   "grok_build",
+   "grok-4.7",
+   null
+  ],
+  [
+   "grok_build",
+   "grok-4.7",
+   null
+  ],
+  [
+   "grok_build",
+   "grok-4.7",
+   null
+  ]
+ ]
+}
+cleanup {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}

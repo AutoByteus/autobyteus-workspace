@@ -1,0 +1,17 @@
+H0r3 Mon Dec 21 11:45:47 UTC 2026 cf293d42f + project-task-manager ae70cd6 macOS v22.23.1 private HOME/TMPDIR env -i
+isolated-app start --from-worktree; RUN_REAL_E2E=1 RUN_LIVE_PROVIDER_TESTS=1 AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780; native gpt-5.5; cap
+2026-12-21T11:45:47.401Z case H0r3 live manager gpt-5.5
+2026-12-21T11:45:54.261Z ready iso-56279-5a12 http://127.0.0.1:56280 /private/tmp/api729.xc5yHvcj/fresh729/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus
+2026-12-21T11:45:55.218Z definition Project Task Manager [ 'project-task-management', 'reflection' ] [
+  'get_agent_status',
+  'get_agent_runtime_model',
+  'update_agent_runtime_model',
+  'list_available_agent_runtimes'
+]
+2026-12-21T11:45:55.394Z capability probe implementation_engineer_55034326a33f4788b3b33ab72675eac7 task project_task_da256eb3-004c-4cdc-9b3c-90d08640ca22
+2026-12-21T11:45:55.756Z user Reply with just the word READY.
+2026-12-21T11:45:58.225Z tools [] reply READY
+2026-12-21T11:45:58.225Z outcome Pass
+2026-12-21T11:45:58.225Z manager skill opened false instruction present in history false
+2026-12-21T11:45:58.651Z cleaned
+exit=0

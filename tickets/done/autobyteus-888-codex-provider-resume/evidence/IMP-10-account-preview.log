@@ -1,0 +1,37 @@
+IMP-10 · account-preview · 2026-12-21 · macOS arm64 26.5.2 · Node 22.23.1 / pnpm 10.28.2 · env -i, disposable HOME, no live gates or credentials
+Commit: 17d60a693b + IR-001 working changes → ce4b368274; see handoff for reruns and deltas
+Steps:
+Chrome 159.0.8154.112 via Playwright. Isolated Nuxt 3.21.11 dev fixture at 127.0.0.1:49187.
+From $TMPDIR/ab888-impl/preview with own stores/Apollo responses, real components, composable, catalogs, styles and bundled icons: node ./node_modules/nuxt/bin/nuxt.mjs dev --no-fork --host 127.0.0.1 --port 49187; node see.mjs.
+Before final run: pnpm .bin shim path invalid in scratch fixture, invoked real bin. Fixed missing skippedVersion and icon plugin in fixture (network blocked). Final rerun includes version switch after savingAuth removal.
+Layout = [document width, [state height, x] for each Account reading].
+Full local output: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/dev.log, /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/dev2.log, /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/see.log, /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/see2.log, /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/see3.log, /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/dev4.log, /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/see4.log
+
+Error: Cannot find module '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/bin/nuxt.mjs'
+  "Cannot read properties of undefined (reading 'version')",
+  "Cannot read properties of undefined (reading 'version')"
+51 !== 0
+Previous: vault via Enter http://127.0.0.1:49187/settings?section=vault&provider=DEEPSEEK
+Final:
+en 1440 normal ["Not signed in","Signed in","Sign-in unknown","–\nNot applicable","DeepSeek key: Work"] [1440,[36,680],[36,680],[36,680],[36,680],[36,680]]
+en 1440 NO_KEY_IN_USE ["Not signed in","Signed in","Sign-in unknown","–\nNot applicable","No DeepSeek key in use\n\nOpen Key Vault"] [1440,[36,680],[36,680],[36,680],[36,680],[72,680]]
+en 1440 VAULT_NOT_REACHABLE ["Not signed in","Signed in","Sign-in unknown","–\nNot applicable","Can't reach Office\n\nOpen Key Vault"] [1440,[36,680],[36,680],[36,680],[36,680],[72,680]]
+en 390 normal ["Not signed in","Signed in","Sign-in unknown","–\nNot applicable","DeepSeek key: Work"] [390,[20,96],[20,96],[20,96],[20,96],[20,96]]
+en 390 NO_KEY_IN_USE ["Not signed in","Signed in","Sign-in unknown","–\nNot applicable","No DeepSeek key in use\n\nOpen Key Vault"] [390,[20,96],[20,96],[20,96],[20,96],[72,96]]
+en 390 VAULT_NOT_REACHABLE ["Not signed in","Signed in","Sign-in unknown","–\nNot applicable","Can't reach Office\n\nOpen Key Vault"] [390,[20,96],[20,96],[20,96],[20,96],[72,96]]
+zh-CN 1440 normal ["未登录","已登录","登录状态未知","–\n不适用","DeepSeek 密钥：Work"] [1440,[36,680],[36,680],[36,680],[36,680],[36,680]]
+zh-CN 1440 NO_KEY_IN_USE ["未登录","已登录","登录状态未知","–\n不适用","没有使用中的 DeepSeek 密钥\n\n打开密钥库"] [1440,[36,680],[36,680],[36,680],[36,680],[72,680]]
+zh-CN 1440 VAULT_NOT_REACHABLE ["未登录","已登录","登录状态未知","–\n不适用","无法连接 Office\n\n打开密钥库"] [1440,[36,680],[36,680],[36,680],[36,680],[72,680]]
+zh-CN 390 normal ["未登录","已登录","登录状态未知","–\n不适用","DeepSeek 密钥：Work"] [390,[20,96],[20,96],[20,96],[20,96],[20,96]]
+zh-CN 390 NO_KEY_IN_USE ["未登录","已登录","登录状态未知","–\n不适用","没有使用中的 DeepSeek 密钥\n\n打开密钥库"] [390,[20,96],[20,96],[20,96],[20,96],[72,96]]
+zh-CN 390 VAULT_NOT_REACHABLE ["未登录","已登录","登录状态未知","–\n不适用","无法连接 Office\n\n打开密钥库"] [390,[20,96],[20,96],[20,96],[20,96],[72,96]]
+en 1440 checking ["Not signed in","Checking…","Not signed in","–\nNot applicable","No DeepSeek key in use\n\nOpen Key Vault"] [1440,[36,680],[36,680],[36,680],[36,680],[72,680]]
+en 1440 SHARING_OFF ["Not signed in","Signed in","Sign-in unknown","–\nNot applicable","Sharing is off on Office\n\nOpen Key Vault"] [1440,[36,680],[36,680],[36,680],[36,680],[72,680]]
+en 1440 ACCESS_KEY_REFUSED ["Not signed in","Signed in","Sign-in unknown","–\nNot applicable","Office refused the access key\n\nOpen Key Vault"] [1440,[36,680],[36,680],[36,680],[36,680],[72,680]]
+en 1440 relayed ["Not signed in","Signed in","Sign-in unknown","–\nNot applicable","Signed in"] [1440,[36,680],[36,680],[36,680],[36,680],[36,680]]
+en 1440 switch ["Not signed in","Signed in","Sign-in unknown","Signed in","No DeepSeek key in use\n\nOpen Key Vault"] [1440,[36,680],[36,680],[36,680],[36,680],[72,680]]
+version switch enabled
+cancel Sign-in didn't finish. Try again.
+en 390 SHARING_OFF ["Not signed in","Signed in","Sign-in unknown","–\nNot applicable","Sharing is off on Office\n\nOpen Key Vault"] [390,[20,96],[20,96],[20,96],[20,96],[72,96]]
+vault via Enter http://127.0.0.1:49187/settings?section=vault&provider=DEEPSEEK
+browser errors 0

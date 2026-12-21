@@ -1,0 +1,46 @@
+IMP-09 Mon Dec 21 04:09:08 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 076a81f8d7
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts -t autobyteus-884\|Grok\ prompt\ failure\ details
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-09
+
+ ❯ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts (22 tests | 8 failed | 11 skipped) 532ms
+     × fails an own turn with Grok's reason after any joined reply; joined=false 55ms
+     × fails an own turn with Grok's reason after any joined reply; joined=true 54ms
+     × labels /compact through completed as manual 49ms
+     × labels /compact keep the file names through completed as manual 44ms
+     × labels /compact through failed as manual 46ms
+     × labels /compact through cancelled as manual 45ms
+     × labels /compact through abandoned as manual 44ms
+     × distinguishes an agent's compaction from two joined messages, even without start frames 51ms
+ ❯ tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts (18 tests | 3 failed | 15 skipped) 8ms
+     × uses the most specific available reason for {"error":{"code":-1,"message":"bad","data":"more"}} 5ms
+     × uses the most specific available reason for {"error":{},"agent_result":"agent reason"} 1ms
+     × uses the most specific available reason for {"error":null,"agent_result":" "} 1ms
+ FAIL  tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok prompt failure and compaction trigger (autobyteus-884) > fails an own turn with Grok's reason after any joined reply; joined=false
+ FAIL  tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok prompt failure and compaction trigger (autobyteus-884) > fails an own turn with Grok's reason after any joined reply; joined=true
+AssertionError: expected 'TURN_COMPLETED' to be 'ERROR' // Object.is equality
+ ❯ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts:72:38
+ ❯ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts:225:5
+ FAIL  tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok prompt failure and compaction trigger (autobyteus-884) > labels /compact through completed as manual
+ FAIL  tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok prompt failure and compaction trigger (autobyteus-884) > labels /compact keep the file names through completed as manual
+ FAIL  tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok prompt failure and compaction trigger (autobyteus-884) > labels /compact through failed as manual
+ FAIL  tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok prompt failure and compaction trigger (autobyteus-884) > labels /compact through cancelled as manual
+ FAIL  tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok prompt failure and compaction trigger (autobyteus-884) > labels /compact through abandoned as manual
+AssertionError: expected [ 'auto', 'auto' ] to deeply equal [ 'manual', 'manual' ]
+ ❯ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts:246:66
+ FAIL  tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts > Grok prompt failure and compaction trigger (autobyteus-884) > distinguishes an agent's compaction from two joined messages, even without start frames
+AssertionError: expected [ 'auto', 'auto', 'manual', 'manual' ] to deeply equal [ 'auto', 'auto', 'manual', 'auto' ]
+ ❯ tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts:259:66
+ FAIL  tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts > Grok prompt failure details > uses the most specific available reason for {"error":{"code":-1,"message":"bad","data":"more"}}
+AssertionError: expected { kind: 'prompt_completed', …(2) } to match object { failure: 'bad: more' }
+ ❯ tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts:62:9
+ FAIL  tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts > Grok prompt failure details > uses the most specific available reason for {"error":{},"agent_result":"agent reason"}
+AssertionError: expected { kind: 'prompt_completed', …(2) } to match object { failure: 'agent reason' }
+ ❯ tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts:62:9
+ FAIL  tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts > Grok prompt failure details > uses the most specific available reason for {"error":null,"agent_result":" "}
+AssertionError: expected { kind: 'prompt_completed', …(2) } to match object { failure: 'Grok gave no reason.' }
+ ❯ tests/unit/agent-execution/backends/grok/grok-build-prompt-signals.test.ts:62:9
+ Test Files  2 failed (2)
+      Tests  11 failed | 3 passed | 26 skipped (40)
+   Duration  3.63s (transform 1.51s, setup 156ms, import 2.31s, tests 540ms, environment 0ms)
+exit=1

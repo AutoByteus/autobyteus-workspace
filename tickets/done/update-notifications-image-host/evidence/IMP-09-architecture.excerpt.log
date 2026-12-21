@@ -1,0 +1,77 @@
+# IMP-09 | d479bdce43 | 2026-12-21T05:09:12Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/architecture --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# Excerpt, full log: /tmp/imp-149-Sb83KHoW/IMP-09.log
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 928ms
+   → expected [ 'NAS-80' ] to deeply equal []
+ × tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 3021ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
++   "NAS-80",
+ FAIL  tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+AssertionError: expected 'Tracked-import check failed.\n\nTrack…' to contain 'Tracked-import check passed.'
++  - autobyteus-server-ts/tests/helpers/user-install-node-facts.ts -> ../../helpers/user-install-node-facts.js
+ Test Files  2 failed | 15 passed (17)
+      Tests  2 failed | 84 passed (86)
+   Start at  05:09:13
+   Duration  68.61s (transform 7.73s, setup 1.08s, import 12.24s, tests 52.14s, environment 1ms)
+
+# exit 1
+
+# SR-004 replaces two lines of example code in JSDoc with a reference to the real call.
+# AC-001: grep now shows just the real imports, not a quoted example. The helper is tracked (stat below).
+# Probe: run check_repository_artifact_hygiene.py import_specifiers + collect_untracked_imports for this file on the three texts.
+# IMP-09-scope | 285178c96a | 2026-12-21T05:18:57Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# git diff --stat 61c1561f6d HEAD; git diff --exit-code d479bdce43 HEAD (three suites); SR-004 text; repository import checker on helper; ts.transpileModule
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+ .../package-personal-settings.e2e.test.ts          |  5 ++++
+ .../agent-runtime-update-notifications.e2e.test.ts | 10 ++++++++
+ .../update-notifications-live.e2e.test.ts          |  5 ++++
+ .../tests/helpers/user-install-node-facts.ts       | 27 ++++++++++++++++++++++
+ 4 files changed, 47 insertions(+)
+The three suites are identical to the ones tested in IMP-03 through IMP-05.
+autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:42:// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
+autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:44:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:31:// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
+autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:33:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:45:// `tests/helpers/user-install-node-facts.ts` (autobyteus-149).
+autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:47:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+diff --git a/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts b/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
+index 6c122e3928..247c508feb 100644
+--- a/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
++++ b/autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
+@@ -15,2 +15,2 @@ import type * as NodePolicy from "../../src/runtime-management/agent-runtime-ins
+- *   vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
+- *     (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
++ * See `tests/e2e/update-notifications/update-notifications-live.e2e.test.ts` for the vi.mock call.
++ * Import this helper inside the mock factory and pass it the original policy module.
+SR-003 ['../../src/config/desktop-embedded-node.js', '../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js', '../../helpers/user-install-node-facts.js'] ['autobyteus-server-ts/tests/helpers/user-install-node-facts.ts -> ../../helpers/user-install-node-facts.js']
+SD-15 ['../../src/config/desktop-embedded-node.js', '../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js', '../../helpers/user-install-node-facts.js'] ['autobyteus-server-ts/tests/helpers/user-install-node-facts.ts -> ../../helpers/user-install-node-facts.js']
+Prose example ['../../src/config/desktop-embedded-node.js', '../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js'] []
+Replacing just the JSDoc example with a pointer to a real caller clears the false import; executable text unchanged.
+Helper matches SR-004. TS 5.9.3, ESNext, ES2022, removeComments: emitted JavaScript byte-identical to d479bdce43 (527 bytes).
+# git grep -n withUserInstallNodeFacts -- autobyteus-server-ts/tests
+autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:44:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:33:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:47:  (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+autobyteus-server-ts/tests/helpers/user-install-node-facts.ts:18:export const withUserInstallNodeFacts = (policy: typeof NodePolicy): typeof NodePolicy => {
+# git ls-files --error-unmatch (helper)
+autobyteus-server-ts/tests/helpers/user-install-node-facts.ts
+
+# IMP-09b | 285178c96a | 2026-12-21T05:18:27Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/architecture --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# Excerpt, full log: /tmp/imp-149-Sb83KHoW/IMP-09b.log
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2907ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 89ms
+ × tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 1517ms
+   → expected [ 'NAS-80' ] to deeply equal []
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
++   "NAS-80",
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 85 passed (86)
+   Start at  05:18:28
+   Duration  78.16s (transform 9.26s, setup 1.01s, import 14.87s, tests 58.95s, environment 1ms)
+
+# exit 1

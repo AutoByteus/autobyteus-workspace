@@ -1,0 +1,35 @@
+IMP-32-render Mon Dec 21 09:02:48 UTC 2026 f798f77f23 + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/run-settings/__tests__/Render729.spec.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.20-beta.5 test:nuxt <worktree>/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 components/run-settings/__tests__/Render729.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/run-settings/__tests__/Render729.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/run-settings/__tests__/Render729.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/run-settings/__tests__/Render729.spec.ts (1 test) 68ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  10:02:50
+   Duration  7.65s (transform 4.28s, setup 6.87s, collect 275ms, tests 68ms, environment 161ms, prepare 113ms)
+
+exit=0

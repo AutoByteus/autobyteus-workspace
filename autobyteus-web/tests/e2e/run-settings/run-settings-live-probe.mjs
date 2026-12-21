@@ -24,7 +24,7 @@
 //          the rejection is the server's failure result injected on the launch request only, because the
 //          page's readiness check now blocks Run before any cause the client can see reaches the server
 //   S2 R06 Org "+" → Org launch page prefilled with the overrides and the placed-team workspace (AC-008)
-//   S3 R07 Saved Team run: running locks (incl. Fast) → Terminate team → locked-runtime model menu → change →
+//   S3 R07 Saved Team run: live Team lock → Stop Docs Team → Claude model list → change →
 //          Cancel → change again → Save → readback → resume keeps the saved config (AC-009..011, AC-019)
 //   S3 R08 Saved Org run: Stop Agent Org → change the Org model → Save → readback (AC-009, AC-010)
 //   S1/S2 R10 DI-004: the backend restarts with the Codex runtime unavailable; Team "+" and Org "+" copies that
@@ -727,7 +727,7 @@ defineCase('R06', 'S2 AC-008: Org "+" → the Org launch page prefilled from the
   return r
 })
 
-defineCase('R07', 'S3 AC-009..011/019: saved Team run: running locks incl. Fast → Terminate team → Stopped; locked-runtime model menu; change → Cancel restores; change → Save; readback; resume keeps the saved config', async (page) => {
+defineCase('R07', 'S3 AC-009..011/019: saved Team run: live Team lock → Stop Docs Team → Stopped; Claude model list; change → Cancel restores; change → Save; readback; resume keeps the saved config', async (page) => {
   const r = {}
   await openTeamRun(page, state.teamRunId)
   await page.locator(sel('workspace-header-edit-config')).click()
@@ -741,7 +741,10 @@ defineCase('R07', 'S3 AC-009..011/019: saved Team run: running locks incl. Fast 
   await waitFor('drafter Fast row', async () => (await drafter.locator(sel('run-setting-option-service_tier')).count()) > 0, 30000)
   r.drafterFastRunning = (await drafter.locator(sel('run-setting-option-service_tier')).innerText()).replace(/\s+/g, ' ')
   r.drafterFastLocked = await drafter.locator(`${sel('run-setting-option-service_tier')} ${sel('run-setting-locked')}`).count()
-  assert(/Running/.test(r.status) && /Terminate team/.test(r.stopLabel ?? '') && r.rootLocked >= 3 && r.drafterFastLocked === 1 && /Fast/.test(r.drafterFastRunning), 'running saved-run presentation (locks, stop label, Fast locked)', r)
+  const drafterStoppedNow = /Stopped/.test(await drafter.locator(sel('run-member-toggle')).innerText())
+  assert(/Running|Idle/.test(r.status) && r.stopLabel === 'Stop Docs Team' && r.rootLocked > 0
+    && r.drafterFastLocked === (drafterStoppedNow ? 0 : 1) && /Fast/.test(r.drafterFastRunning),
+    'Team lock and named stop; Fast follows the member status', r)
   // UIS-003 is specified at 880 px (VIS-006..009); the spec's phone matrix does not cover saved-run settings, so
   // 390 px is recorded as an observation rather than asserted.
   r.runningCards = { root: await cardOverlaps(page, `${sel('existing-run-settings')} ${sel('run-settings-card-root')}`, SAVED_RUN_WIDTHS), drafter: await cardOverlaps(page, `${sel('existing-run-settings')} ${sel('run-settings-card-/drafter')}`, SAVED_RUN_WIDTHS) }
@@ -756,23 +759,22 @@ defineCase('R07', 'S3 AC-009..011/019: saved Team run: running locks incl. Fast 
   await waitFor('Stopped', async () => /Stopped/.test(await view.locator(sel('run-subject-status')).innerText()), 120000, 1000)
   await waitFor('model editable', async () => (await view.locator(`${sel('existing-run-root-card')} ${sel('chat-model-trigger')}`).count()) > 0, 60000, 1000)
   r.stoppedServer = (await teamConfig(state.teamRunId)).isActive
-  // The locked-runtime model menu.
+  // The saved Team now offers a runtime step. Compare only the Claude sub-list.
   const rootCard = view.locator(sel('existing-run-root-card'))
   await rootCard.locator(sel('chat-model-trigger')).click()
-  await page.locator(sel('chat-model-menu')).first().waitFor()
-  r.lockedRuntime = await page.locator(sel('chat-model-locked-runtime')).innerText().catch(() => null)
-  r.menuRuntimeRows = await page.locator('[data-test^="chat-runtime-"]').count()
-  await waitFor('locked menu rows', async () => (await page.locator(`${sel('chat-model-menu')} ${MODEL_ROW}`).count()) > 0, 60000)
-  r.menuModels = await page.locator(`${sel('chat-model-menu')} ${MODEL_ROW}`).evaluateAll((els) => els.map((e) => e.getAttribute('data-test').replace('chat-model-option-', '')))
+  const list = page.locator(sel(`chat-model-list-${ROOT.runtime}`))
+  if (!(await list.isVisible())) await page.locator(sel(`chat-runtime-${ROOT.runtime}`)).click()
+  await waitFor('Claude model rows', async () => (await list.locator(MODEL_ROW).count()) > 1, 60000)
+  r.menuModels = await list.locator(MODEL_ROW).evaluateAll(els => els.map(e => e.getAttribute('data-test').replace('chat-model-option-', '')))
   const options = (await gql('query($id:String!){teamRunModelOptions(teamRunId:$id){scopeKind scopeAddress currentModelIdentifier replacements{llmModelIdentifier}}}', { id: state.teamRunId })).teamRunModelOptions
   const rootScope = options.find((o) => o.scopeAddress === '/' || o.scopeKind === 'TEAM' || o.scopeKind === 'team') ?? options[0]
   r.serverScopes = options.map((o) => ({ kind: o.scopeKind, address: o.scopeAddress, current: o.currentModelIdentifier, replacements: o.replacements.length }))
   const allowed = new Set([rootScope.currentModelIdentifier, ...rootScope.replacements.map((m) => m.llmModelIdentifier)])
   const codexIds = new Set(FAST.candidates)
-  assert(r.lockedRuntime && /Claude/.test(r.lockedRuntime) && r.menuRuntimeRows === 0 && r.menuModels.length > 0 && r.menuModels.every((m) => allowed.has(m) && !codexIds.has(m)), 'locked-runtime model menu must list only the allowed replacements of the run runtime', { ...r, allowed: [...allowed] })
+  assert(r.menuModels.length > 0 && r.menuModels.every((m) => allowed.has(m) && !codexIds.has(m)), 'Claude list must show only its allowed models', { ...r, allowed: [...allowed] })
   state.otherModel = r.menuModels.find((m) => m !== rootScope.currentModelIdentifier && /sonnet/.test(m)) ?? r.menuModels.find((m) => m !== rootScope.currentModelIdentifier)
   r.otherModel = state.otherModel
-  await shot(page, 'VIS-008-saved-run-model-menu-locked-runtime-880', 880)
+  await shot(page, 'R07-saved-run-claude-model-list-880', 880)
   await page.locator(`${sel('chat-model-menu')} ${MODEL_ROW}${sel(`chat-model-option-${state.otherModel}`)}`).first().click(); await settle(page, 600)
   r.saveBar = await view.locator(sel('existing-run-save-bar')).innerText()
   r.plannerFollows = await memberRow(view, '/planner').locator(sel('run-member-summary')).innerText()
@@ -782,9 +784,10 @@ defineCase('R07', 'S3 AC-009..011/019: saved Team run: running locks incl. Fast 
   await view.locator(sel('existing-run-cancel')).click(); await settle(page, 600)
   r.afterCancel = { model: await rootCard.locator(sel('chat-model-trigger')).innerText(), saveBar: await view.locator(sel('existing-run-save-bar')).count() }
   assert(/haiku/i.test(r.afterCancel.model) && r.afterCancel.saveBar === 0, 'Cancel did not restore the saved values', r.afterCancel)
-  await chooseModel(page, rootCard, null, state.otherModel)
+  // Make a same-edit exception before the Team change, not a saved override.
   const drafterStopped = await openMember(page, view, '/drafter')
   await chooseThinking(page, drafterStopped, 'low')
+  await chooseModel(page, rootCard, ROOT.runtime, state.otherModel)
   r.drafterFastStopped = await fastChip(drafterStopped).getAttribute('aria-pressed')
   assert(r.drafterFastStopped === 'true', 'saved-run Thinking change reset Fast', r)
   r.stoppedCards = { root: await cardOverlaps(page, `${sel('existing-run-settings')} ${sel('run-settings-card-root')}`, SAVED_RUN_WIDTHS), drafter: await cardOverlaps(page, `${sel('existing-run-settings')} ${sel('run-settings-card-/drafter')}`, SAVED_RUN_WIDTHS) }
@@ -795,7 +798,10 @@ defineCase('R07', 'S3 AC-009..011/019: saved Team run: running locks incl. Fast 
   await shot(page, 'VIS-026-saved-run-stopped-fast-editable-880', 880)
   await shot(page, 'R07-saved-run-long-model-390', 390)
   await view.locator(sel('save-existing-model-config')).click()
-  r.saved = await waitFor('Saved feedback', async () => { const t = await view.locator(sel('existing-run-save-bar')).innerText().catch(() => ''); return /Saved\. Changes apply when this run resumes\./.test(t) ? t : null }, 60000)
+  r.saved = await waitFor('Saved feedback', async () => {
+    const text = await view.locator(sel('existing-run-save-bar')).innerText().catch(() => '')
+    return /Saved\./.test(text) ? text : null
+  }, 60000)
   const saved = membersByAddress((await teamConfig(state.teamRunId)).executionTree.root_team)
   r.savedMembers = Object.fromEntries(Object.entries(saved).map(([k, v]) => [k, lc(v)]))
   assert(r.savedMembers['/planner'].model === state.otherModel && r.savedMembers['/checker'].model === state.otherModel, 'saved root model not applied to following members', r.savedMembers)

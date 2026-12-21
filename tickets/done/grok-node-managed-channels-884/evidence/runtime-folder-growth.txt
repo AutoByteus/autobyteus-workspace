@@ -1,0 +1,10 @@
+install 2.0.25: 0
+install 2.0.21: 0
+2.0.21 turns ended: 2
+372M	/tmp/home/.grok/runtime/72fb606370229915435f9db1818c347da3c6b4c56861680dce62b488bcd807c3
+2.0.25 turns ended: 2
+372M	/tmp/home/.grok/runtime/72fb606370229915435f9db1818c347da3c6b4c56861680dce62b488bcd807c3
+375M	/tmp/home/.grok/runtime/aa217650a6d4f10b097bec5c3c4fb4818537b093d972833365a4f70987521fa6
+2.0.25 turns ended: 2
+372M	/tmp/home/.grok/runtime/72fb606370229915435f9db1818c347da3c6b4c56861680dce62b488bcd807c3
+375M	/tmp/home/.grok/runtime/aa217650a6d4f10b097bec5c3c4fb4818537b093d972833365a4f70987521fa6

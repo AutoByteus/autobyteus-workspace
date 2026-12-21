@@ -1,0 +1,11 @@
+IMP-11b Mon Dec 21 04:13:35 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 35cf23cf52
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts components/settings/__tests__/updates/UpdateChecksCard.spec.ts
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-11b
+
+ ✓ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (29 tests) 168ms
+ ✓ components/settings/__tests__/updates/UpdateChecksCard.spec.ts (10 tests) 111ms
+ Test Files  2 passed (2)
+      Tests  39 passed (39)
+   Duration  9.83s (transform 4.15s, setup 8.47s, collect 324ms, tests 278ms, environment 295ms, prepare 190ms)
+exit=0

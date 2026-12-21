@@ -1,0 +1,87 @@
+D3 Mon Dec 21 12:11:59 UTC 2026 cf293d42f + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --desktop --skip-build --cases DCP-005,DC-17,AFS-729 --output-dir /private/tmp/api729.xc5yHvcj/D3-out
+asar 09ac4967ab2390af80b58c86cb8f070856146963c0989f8f2aa99976a4d550c6
+DCP-005 Pass 46445
+{
+ "ownBefore": {
+  "team": "dlc-alt-model",
+  "members": {
+   "lead": "dlc-alt-model",
+   "engineer": "grok-4.7",
+   "unoffered": "dlc-alt-model"
+  }
+ },
+ "before": {
+  "team": "Alt test modelAntigravity CLI \u00b7 Auto-approve",
+  "lead": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "engineer": "Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: High \u00b7 Auto-approve",
+  "member": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ },
+ "after": {
+  "team": "Alt test modelAntigravity CLI \u00b7 Auto-approve",
+  "lead": "Alt test model \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "engineer": "Customized \u00b7 Grok 4.7 \u00b7 Grok Build \u00b7 Thinking: High \u00b7 Auto-approve",
+  "member": "Customized \u00b7 Gemini test \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ },
+ "ownAfter": {
+  "team": "dlc-alt-model",
+  "members": {
+   "lead": "dlc-alt-model",
+   "engineer": "grok-4.7",
+   "unoffered": "gemini-3.8-flash-low"
+  }
+ },
+ "memberResume": [
+  [
+   "gemini-3.8-flash-low",
+   "c3fdbbf6-7ec0-4b70-b22f-5b19f572fe53"
+  ]
+ ],
+ "leadResume": []
+}
+engineer execution equal True
+engineer choice {'runtime_kind': 'grok_build', 'llm_model_identifier': 'grok-4.7', 'llm_config': None}
+DC-17 Fail 32812 peer badge or stop
+{
+ "id": "studio_team_d0d39c4387464a8db3698e2f4e5db826",
+ "lead": "publisher_b2b1235882894dfbaccba04a449e6c33",
+ "peerActive": true,
+ "badge": "Running",
+ "stops": 0
+}
+AFS-729 Fail 45801 locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('Changes here apply to every member (5 members).', { exact: true })
+    - locator resolved to <p class="mt-2 flex items-center gap-1.5 text-xs text-gray-500">…</p>
+  - attempting clic
+{
+ "locked": {
+  "open": true,
+  "name": "Editorial Five 00fc",
+  "status": "active",
+  "group": null,
+  "switchLabel": "Team settings",
+  "switchPressed": "true",
+  "card": false,
+  "rootCard": true,
+  "hint": false,
+  "list": 0,
+  "memberRows": 5,
+  "model": "ModelGemini testAntigravity CLI",
+  "modelLocked": true,
+  "stopHint": null,
+  "copyStop": false,
+  "runStop": true,
+  "saveText": null,
+  "state": "active"
+ },
+ "offline": [
+  "LStoppedleadCoordinatorGemini test \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "EStoppededitorGemini test \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "RStoppedreporterGemini test \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "CStoppedcheckerGemini test \u00b7 Antigravity CLI \u00b7 Auto-approve",
+  "PStoppedplannerGemini test \u00b7 Antigravity CLI \u00b7 Auto-approve"
+ ],
+ "drillBack": true
+}
+cleanup [{'desktop': {'instanceId': 'iso-60735-26c1', 'wasRunning': True, 'forced': False, 'dataRoot': '/private/tmp/api729.xc5yHvcj/tmp/autobyteus-isolated-root-ZphThf', 'dataRootRemoved': True, 'controlPortReleased': True, 'serverPortReleased': True, 'logPath': None}}, {'pid': 73151, 'stop': 'SIGTERM'}, {'pid': 69263, 'stop': 'SIGTERM'}, {'removed': '/private/tmp/api729.xc5yHvcj/tmp/delegated-launch-defaults-ylNDRp'}]

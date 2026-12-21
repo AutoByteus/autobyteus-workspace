@@ -78,14 +78,14 @@ export function registerSavedRefreshCases(h) {
     const request = req => {
       if (!req.url().endsWith('/graphql') || req.method() !== 'POST') return
       const body = req.postDataJSON()
-      if (!/UpdateStoppedAgentRunSelection|UpdateStoppedTeamRunSelections|AgentRunCollaboration|GetAgentRunResumeConfig|GetTeamRunResumeConfig|TerminateAgentRun|TerminateAgentTeamRun/.test(body.query ?? '')) return
+      if (!/UpdateStoppedAgentRunSelection|UpdateTeamRunSelections|AgentRunCollaboration|GetAgentRunResumeConfig|GetTeamRunResumeConfig|TerminateAgentRun|TerminateAgentTeamRun/.test(body.query ?? '')) return
       const entry = { query: body.query, variables: body.variables, at: new Date().toISOString() }; records.push(entry)
       pending.push(req.response().then(async r => { entry.status = r?.status(); entry.response = r ? await r.json().catch(() => null) : null }).catch(e => { entry.error = e.message }))
     }
     p.on('request', request)
     return { records, stop: async () => { p.off('request', request); await Promise.all(pending); return records } }
   }
-  const mutationCount = records => records.filter(r => /mutation UpdateStopped(AgentRunSelection|TeamRunSelections)/.test(r.query)).length
+  const mutationCount = records => records.filter(r => /mutation Update(StoppedAgentRunSelection|TeamRunSelections)/.test(r.query)).length
 
   defineCase('SSR-001', 'AC-001/004/005/006 stopped parent -> gear -> Agent copy + a second Agent copy Save, repeat, cancel and reopen', async p => {
     const r = {}, trace = wire(p)
@@ -127,7 +127,7 @@ export function registerSavedRefreshCases(h) {
     } catch (error) { error.details = r; throw error } finally { r.wire = await trace.stop() }
   })
 
-  defineCase('SSR-002', 'AC-002/004/005/006 stopped parent Team followers, own member choice/default and neighboring instance', async p => {
+  defineCase('SSR-002', '729 AC-017: cancel, confirm, propagate to all members and isolate the neighboring copy', async p => {
     const r = {}, trace = wire(p)
     try {
       r.runId = await start(p, 'SSR-002')
@@ -145,25 +145,45 @@ export function registerSavedRefreshCases(h) {
       // or by its tree row key (`team_member:<copy>:<agent>`); either names the same row.
       const copyRow = n => p.locator(`[data-test="existing-run-settings"] [data-test="run-member-/${n}"], `
         + `[data-test="existing-run-settings"] [data-test="run-member-team_member:${r.copyId}:${r.members[n]}"]`).first()
-      // An explicit member choice made before changing the Team must not be overwritten by inheritance (the member's own card).
-      r.memberSave = await saveSameView(p, await focusedCard(p, r.members.unoffered), MODEL, MODEL_LABEL)
-      // The Team copy's group view: its card and its members' rows.
-      const teamCard = await focusedCard(p, r.members.unoffered, { group: true })
-      const engineerBefore = await summary(copyRow('engineer'))
-      // autobyteus-461 F-39 (SR-075): a team-level Save changes the team's own default only; each member keeps its own launch.
-      const leadBefore = await summary(copyRow('lead'))
-      r.teamSave = await saveSameView(p, teamCard, MODEL, MODEL_LABEL)
-      r.leadAfterTeamSave = await summary(copyRow('lead'))
-      r.storedAfterTeamSave = await ownTeam(r.copyId)
-      assert(r.leadAfterTeamSave === leadBefore, 'a team-level Save changed a member\'s own launch (F-39)', { before: leadBefore, after: r.leadAfterTeamSave, storedBefore: r.ownBefore, storedAfter: r.storedAfterTeamSave })
-      assert(await summary(copyRow('engineer')) === engineerBefore, 'Own-default member changed')
+      // The engineer has a different saved model (Grok). A fresh Team choice
+      // previews every member, but cannot overwrite that choice without consent.
+      const teamCard = await focusedCard(p, r.members.lead, { group: true })
+      const names = ['lead', 'engineer', 'unoffered']
+      assert(/grok/i.test(r.ownBefore.members.engineer?.model ?? ''), 'Missing override fixture', r.ownBefore)
+      await chooseCopyModel(p, teamCard, MODEL)
+      for (const name of names) assert((await summary(copyRow(name))).includes(MODEL_LABEL), 'Missing preview: ' + name)
+      const dialog = p.getByRole('dialog', { name: 'Change all members?', exact: true })
+      const cancel = dialog.getByRole('button', { name: 'Cancel' })
+      const confirm = dialog.getByRole('button', { name: 'Save' })
+      const focused = button => button.evaluate(el => el === document.activeElement)
+      const writes = mutationCount(trace.records)
+      await saveSettings(p)
+      await dialog.waitFor()
+      r.confirmation = await dialog.innerText()
+      assert(/Will lose their own setting/i.test(r.confirmation) && /engineer/i.test(r.confirmation) && /grok/i.test(r.confirmation), 'Missing override details', r.confirmation)
+      await waitFor('Cancel receives initial focus', () => focused(cancel))
+      await p.keyboard.press('Shift+Tab')
+      assert(await focused(confirm), 'Shift+Tab escaped the confirmation')
+      await p.keyboard.press('Tab')
+      assert(await focused(cancel), 'Tab escaped the confirmation')
+      await shot(p, 'SSR-002-confirmation')
+      await p.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'hidden' })
+      await waitFor('Escape restores Save focus', () => focused(p.locator(sel('save-existing-model-config'))))
+      assert(mutationCount(trace.records) === writes && JSON.stringify(await ownTeam(r.copyId)) === JSON.stringify(r.ownBefore), 'Cancel wrote Team settings')
+      await p.keyboard.press('Enter')
+      await confirm.click()
+      await saved(p)
+      const checkAll = async (model, label) => {
+        const own = await ownTeam(r.copyId)
+        assert(own.team?.model === model && names.every(name => own.members[name]?.model === model), 'Team/member mismatch', own)
+        for (const name of names) assert((await summary(copyRow(name))).includes(label), 'Stale member: ' + name)
+        return own
+      }
+      r.storedAfterTeamSave = await checkAll(MODEL, MODEL_LABEL)
+      // No exceptions left: the next Save completes without a confirmation.
       r.teamSecond = await saveSameView(p, teamCard, ALT, ALT_LABEL)
-      assert(await summary(copyRow('lead')) === leadBefore, 'a second team-level Save changed a member\'s own launch (F-39)')
-      r.ownMember = await assertVisible(p, await focusedCard(p, r.members.unoffered), MODEL_LABEL)
-      r.ownAfter = await ownTeam(r.copyId)
-      assert(r.ownAfter.team?.model === ALT, 'Team canonical differs', r.ownAfter)
-      assert(r.ownAfter.members.unoffered?.model === MODEL, 'Own member canonical differs', r.ownAfter)
-      assert(['lead', 'engineer'].every((n) => JSON.stringify(r.ownAfter.members[n]) === JSON.stringify(r.ownBefore.members[n])), 'members kept their own launches', { before: r.ownBefore, after: r.ownAfter })
+      r.ownAfter = await checkAll(ALT, ALT_LABEL)
       r.neighborAfter = await ownTeam(r.neighborId)
       assert(JSON.stringify(r.neighborAfter) === JSON.stringify(r.neighborBefore), 'Neighbor Team changed', { before: r.neighborBefore, after: r.neighborAfter })
       await shot(p, 'SSR-002-team-followers-own-choice')

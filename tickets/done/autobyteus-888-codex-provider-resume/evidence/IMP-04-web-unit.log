@@ -1,0 +1,12 @@
+IMP-04 · web-unit · 2026-12-21 · macOS arm64 26.5.2 · Node 22.23.1 / pnpm 10.28.2 · env -i, disposable HOME, no live gates or credentials
+Commit: 17d60a693b + IR-001 working changes → ce4b368274; see handoff for reruns and deltas
+Steps:
+NUXT_TEST=true pnpm -C autobyteus-web exec vitest run --no-watch --maxWorkers=1 AgentRuntimesManager.spec.ts agentRuntimesSettingsCatalog.spec.ts mobileBuildChecks.spec.ts serverSettingDescriptions
+Full local output: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/web1.log
+
+✓ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (33 tests) 262ms
+ ✓ localization/messages/__tests__/agentRuntimesSettingsCatalog.spec.ts (2 tests) 2ms
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 193ms
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Duration  10.51s (transform 4.60s, setup 8.69s, collect 299ms, tests 458ms, environment 380ms, prepare 258ms)

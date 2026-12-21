@@ -353,7 +353,8 @@ describe("RunStatusService (SR-082, SR-083)", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
       h.listeners.get("team")!("lead", frame("offline", 0, false));
       expect(changes(sent).at(-1)).toMatchObject({ payload: { agentRunId: "lead", status: "offline", lastTurnFailed: false } });
-      expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team", ...ok("offline", 0, null, false) } });
+      // The Team is live, so its own status is idle, never offline (autobyteus-729 DEC-004); the flag change is told.
+      expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team", ...ok("idle", 0, null, false) } });
     });
   });
 
@@ -450,5 +451,75 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     const later = h.client();
     await later.connection.subscribe([{ kind: "agent_team", runId: "team" }]);
     expect(later.sent[0]).toMatchObject({ payload: { runs: [{ runId: "team", lastActivityAt: "2026-12-01T10:16:00.500Z" }] } });
+  });
+});
+
+/**
+ * autobyteus-729 DEC-004 (REQ-005, AC-007): while a Team or Org run is live on this node, its own status is never offline:
+ * with no agent ranking higher it is idle. A stopped run is offline as before; an agent run and a peer Team are unchanged.
+ */
+describe("RunStatusService: a live Team's or Org's own status (autobyteus-729)", () => {
+  it.each(["agent_team", "agent_org"] as const)("a live %s whose agents are all offline answers idle, also before its first message", async (kind) => {
+    const h = harness({ agents: { run: ["a", "b", "c"] }, live: { run: {} } });
+    const { sent, connection } = h.client();
+    await connection.subscribe([{ kind, runId: "run" }]);
+    expect(sent[0]).toMatchObject({ payload: { runs: [{ kind, runId: "run", ...ok("idle"),
+      agents: ["a", "b", "c"].map((agentRunId) => ({ agentRunId, status: "offline", backgroundTasksRunning: 0 })) }] } });
+    connection.close();
+  });
+
+  it.each(["agent_team", "agent_org"] as const)("%s: the only working agent's Stop (AGY: it goes offline) tells idle; its end tells offline; a restore tells idle", async (kind) => {
+    const h = harness({ agents: { run: ["a", "b", "c"] }, live: { run: { a: "running" } } });
+    const { sent, connection } = h.client();
+    await connection.subscribe([{ kind, runId: "run" }]);
+    expect(sent[0]).toMatchObject({ payload: { runs: [{ runId: "run", ...ok("running") }] } });
+    h.listeners.get("run")!("a", frame("offline"));
+    expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind, runId: "run", ...ok("idle") } });
+    // Stopped: every agent was already offline, so no agent changes; the run's own state still says it stopped.
+    const [statusesBefore, statesBefore] = [changes(sent).length, states(sent).length];
+    h.register("run", false);
+    expect(changes(sent)).toHaveLength(statusesBefore);
+    expect(states(sent)).toHaveLength(statesBefore + 1);
+    expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind, runId: "run", ...ok("offline") } });
+    // Restored by a message: live again before any agent starts.
+    h.live.set("run", {});
+    h.register("run", true);
+    await flush();
+    expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind, runId: "run", ...ok("idle") } });
+    connection.close();
+  });
+
+  it("a stopped Team reads offline; it reads idle once its root registers", async () => {
+    const h = harness({ agents: { team: ["lead", "mate"] } });
+    const { sent, connection } = h.client();
+    await connection.subscribe([{ kind: "agent_team", runId: "team" }]);
+    expect(sent[0]).toMatchObject({ payload: { runs: [{ runId: "team", ...ok("offline") }] } });
+    h.live.set("team", {});
+    h.register("team", true);
+    await flush();
+    expect(states(sent)).toEqual([{ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team", ...ok("idle") } }]);
+    connection.close();
+  });
+
+  it("an agent run's own status is its agent's: a live agent run whose agent is offline reads offline (unchanged)", async () => {
+    const h = harness({ live: { solo: {} } });
+    const { sent, connection } = h.client();
+    await connection.subscribe([{ kind: "agent", runId: "solo" }]);
+    expect(sent[0]).toMatchObject({ payload: { runs: [{ runId: "solo", ...ok("offline") }] } });
+    h.listeners.get("solo")!("solo", frame("running"));
+    h.listeners.get("solo")!("solo", frame("offline"));
+    expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent", runId: "solo", ...ok("offline") } });
+    connection.close();
+  });
+
+  it("a peer Team has no liveness signal here: all offline reads offline (unchanged, FU-729-01)", async () => {
+    const h = harness({ peer: ["peer-team"], summary: (runId) => ({ nodeId: "beta", runId, reachable: true, title: null, statuses: [], launches: [] }) });
+    const { sent, connection } = h.client();
+    await connection.subscribe([{ kind: "agent_team", runId: "peer-team" }]);
+    await flush();
+    h.peer.observer()!.onFrame("peer-team-lead", frame("running"));
+    h.peer.observer()!.onFrame("peer-team-lead", frame("offline"));
+    expect(states(sent).at(-1)).toMatchObject({ payload: { runId: "peer-team", ...ok("offline") } });
+    connection.close();
   });
 });

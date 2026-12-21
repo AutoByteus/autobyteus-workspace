@@ -6,7 +6,6 @@ import {
   PROVIDER_RELAY_PEER_SETTING,
   PROVIDER_RELAYS_SETTING,
 } from "../credential-proxy/provider-relays/provider-relay-settings.js";
-import { normalizeRuntimeAuthForPersistence, RUNTIME_AUTH_SETTING_DESCRIPTIONS } from "../credential-proxy/provider-relays/runtime-auth-setting.js";
 import { VAULT_TEST_KEYS_SETTING } from "../secret-management/catalog/vault-test-keys-setting.js";
 import { ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY, isSensitiveSettingName } from "./server-setting-secret-names.js";
 import { COMPUTER_NODE_IMAGE_SETTING } from "../computers/computer-settings.js";
@@ -343,9 +342,6 @@ export class ServerSettingsService {
     this.registerPredefinedSetting(COMPUTER_NODE_IMAGE_SETTING,
       "The server image a computer with AutoByteus starts from; default: this node's own release (autobyteus/autobyteus-server:<version>).");
 
-    for (const [key, description] of RUNTIME_AUTH_SETTING_DESCRIPTIONS) {
-      this.registerPredefinedSetting(key, description, true, { normalizeForPersistence: normalizeRuntimeAuthForPersistence });
-    }
     this.registerPredefinedSetting(VAULT_TEST_KEYS_SETTING,
       "true shows the keys of AutoByteus's own live tests (GitHub, Tavily) in the Key Vault. They are also shown when one of them has a key.",
       true, { allowedValues: ["true", "false"], trimBeforePersist: true });

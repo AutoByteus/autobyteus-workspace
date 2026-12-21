@@ -1,0 +1,75 @@
+IMP-76-manager-flows | REQ-021 / CR-016…018 | autobyteus-agents
+Mon Dec 21 11:33:34 UTC 2026
+Darwin 25.5.0 arm64
+v22.23.1
+Python 3.9.6
+codex/autobyteus-729-manager-tools
+ae70cd661c415b481dbd2633f85945b1e9ce94d1
+A=agents/project-task-manager
+test -z "$(git status --porcelain)"
+test "$(git rev-parse main)" = "$(git rev-parse baa75f0)"
+test "$(git rev-parse HEAD^)" = "$(git rev-parse d1c91f2)"
+git diff --check baa75f0 HEAD
+git diff --numstat d1c91f2 HEAD
+test "$(git diff --name-only d1c91f2 HEAD)" = "$(printf '%s\n' "$A/agent.md" "$A/skills/project-task-management/SKILL.md")"
+git diff --exit-code d1c91f2 HEAD -- "$A/agent-config.json"
+python3 - <<'PY'
+from pathlib import Path
+import json, subprocess, yaml
+A = Path('agents/project-task-manager')
+S = A / 'skills/project-task-management/SKILL.md'
+def old(f):
+    return subprocess.check_output(['git','show', 'd1c91f2:'+str(f)]).decode()
+def read(f):
+    head, body = f.read_text().split('---\n', 2)[1:]
+    return yaml.safe_load(head), body
+config = json.loads((A/'agent-config.json').read_text())
+agent, shell = read(A/'agent.md')
+meta, body = read(S)
+assert agent['name'] == 'Project Task Manager' and meta['name'] == S.parent.name in config['skillNames']
+def line(src, token):
+    matches = [l for l in src.splitlines() if token in l]
+    assert len(matches) == 1, (token, len(matches))
+    return matches[0]
+def ordered(s, *terms):
+    start=0
+    for term in terms:
+        assert term in s[start:], term
+        start=s.index(term, start) + len(term)
+ordered(shell,'read_file','project-task-management','SKILL.md','update_agent_runtime_model','Do not pass the request to the worker or delegate again')
+ordered(body,'only when the user asks','whether to wait or stop','stop_if_running: true','update_agent_runtime_model')
+print('H2/H4: visible settings path, user-only change and wait/stop rule before update')
+progress = line(body,'After every update')
+ordered(progress,'saved or not','interrupted','recheck','resume rule',"user's yes",'each worker in `interrupted`','send_message_to','target_agent_run_id','go on','not finished','report')
+assert 'Even if the save failed' not in body
+print('H3: every result -> interrupted names -> team check -> send to each worker -> report')
+for label in ['**Message a worker for the user:**','| The user asks to message or continue a team |']:
+    ordered(line(body,label),'get_agent_status','step 2','send_message_to')
+ordered(line(body,'**Message a worker for the user:**'),'Wait for the result','starts a stopped team you delegated','do not delegate again')
+ordered(line(body,'returns `stopped`'),'send nothing yet','get_agent_runtime_model',"each member's name, runtime, model and effort","wait for the user's yes",'permission to run a tool')
+print('H4/H5: both action points lead with status; stopped branch reads choices, previews and requires fresh consent')
+for token in ['refuses to read the copy','- **Move a Task to another worker:', '| Move a Task to another worker |', '- **Same worker for a follow-up:', '- **More work on a closed Task:']:
+    assert line(body,token)==line(old(S),token)
+print('SC-08/09: unchanged refusal rule; worker transfer, follow-up and reopening preserved')
+rows = lambda s: [l for l in s.splitlines() if l.startswith('|')]
+assert [l for l in rows(body) if not l.startswith('| The user asks to message or continue a team |')]==rows(old(S))
+assert all(l.count('|')==3 for l in rows(body))
+print("All prior scenario rows intact; one added")
+for f in (S,A/'agent.md'):
+    n = sum(bool(l.strip()) for l in f.read_text().splitlines())
+    print(str(f), n, 'nonempty lines')
+    assert n<=500
+PY
+python3 agents/agent-package-creator/skills/agent-package-creation/scripts/check-links.py agents/project-task-manager
+--- result ---
+8	4	agents/project-task-manager/agent.md
+7	4	agents/project-task-manager/skills/project-task-management/SKILL.md
+H2/H4: visible settings path, user-only change and wait/stop rule before update
+H3: every result -> interrupted names -> team check -> send to each worker -> report
+H4/H5: both action points lead with status; stopped branch reads choices, previews and requires fresh consent
+SC-08/09: unchanged refusal rule; worker transfer, follow-up and reopening preserved
+All prior scenario rows intact; one added
+agents/project-task-manager/skills/project-task-management/SKILL.md 107 nonempty lines
+agents/project-task-manager/agent.md 12 nonempty lines
+0 broken link(s), 0 unnamed link(s)
+exit=0

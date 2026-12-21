@@ -580,7 +580,11 @@ export function registerDelegatedCopyOwnFileCases(h) {
     await page.locator(sel('run-member-stop')).click()
     await waitFor('CP stopped (model unlocked)', async () => (await row().locator(`${sel('run-setting-model')} ${sel('run-setting-locked')}`).count()) === 0, 60000, 1000)
     await chooseAnyModel(page, row(), MODEL)
-    await saveSettings(page); await saved(page)
+    await saveSettings(page)
+    const dialog = page.getByRole('dialog', { name: 'Change all members?', exact: true })
+    assert(/engineer/i.test(await dialog.innerText()), 'Missing engineer in Team confirmation')
+    await dialog.getByRole('button', { name: 'Save' }).click()
+    await saved(page)
     r.cpRowAfter = await cardSummary(row())
     // A row on a user choice carries no source attribute; read the lead's own row by its key.
     r.leadRowAfter = await summaryOf(copyMemberRow(page, r.cp, '/lead', r.cpLead))
@@ -590,9 +594,9 @@ export function registerDelegatedCopyOwnFileCases(h) {
     r.cpStoredAfter = { team: modelOf(pick(objectsIn(cpOwnAfter).find((x) => x.address === '/' && x.defaultLaunchConfiguration), 'defaultLaunchConfiguration')),
       lead: modelOf(pick(objectsIn(cpOwnAfter).find((x) => x.address === '/lead' && x.launchConfiguration), 'launchConfiguration')),
       engineer: modelOf(pick(objectsIn(cpOwnAfter).find((x) => x.address === '/engineer' && x.launchConfiguration), 'launchConfiguration')) }
-    // autobyteus-461 F-39 (SR-075): a team-level choice changes the team's default; each member keeps its own saved launch.
-    assert(r.cpRowAfter.includes(MODEL_LABEL) && !r.leadRowAfter.includes(MODEL_LABEL) && /grok/i.test(r.engineerRowAfter),
-      'Settings: the Team choice changes the team default; the lead and the engineer keep their own launches', { team: r.cpRowAfter, lead: r.leadRowAfter, engineer: r.engineerRowAfter, stored: r.cpStoredAfter })
+    assert([r.cpRowAfter, r.leadRowAfter, r.engineerRowAfter].every(text => text.includes(MODEL_LABEL))
+      && Object.values(r.cpStoredAfter).every(model => model === MODEL),
+      'Confirmed Team choice must reach the lead and engineer', r.cpStoredAfter)
     await shot(page, 'DCR-003-copy-team-model-saved-1280', 1280)
     await backToConversation(page)
     await selectOrgManager(page)
@@ -601,7 +605,7 @@ export function registerDelegatedCopyOwnFileCases(h) {
     assert(r.resumeCall.includes('"accepted":true'), 'message to the CP lead not accepted', r.resumeCall)
     await waitLaunches('CP lead resumed', r.cpLead, from + 1)
     r.leadResumed = (await launches(r.cpLead)).slice(from)
-    assert(r.leadResumed.every(([model, conversation]) => model === ALT && conversation === r.leadSession), 'the lead keeps its own launch after the Team-level choice (F-39) and resumes its own conversation', { resumed: r.leadResumed, own: r.leadSession })
+    assert(r.leadResumed.every(([model, conversation]) => model === MODEL && conversation === r.leadSession), 'the lead resumes its conversation on the confirmed Team choice', { resumed: r.leadResumed, own: r.leadSession })
     return r
   })
 }

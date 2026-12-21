@@ -1,7 +1,7 @@
 /**
  * What the phone does to runs in the demo (autobyteus-279), answered as the node answers it: New run (`createWorkspace`
  * for the demo folder, `prepareAgentRun` for a new agent run), terminate (a run and the runs it delegated), and the
- * Settings Save of a stopped run (kept in memory). A live run's Settings are locked, as on the node (UI spec UXJ-005).
+ * Settings Save of a stopped run (kept in memory). A stopped member of a live Team is editable.
  */
 import type {
   AgentOrgRunSelectionPatchInput,
@@ -46,7 +46,10 @@ type ScopedSave = { outcome: 'UPDATED' | 'UNCHANGED' | 'RUN_ACTIVE' | 'VALIDATIO
 
 /** Validate every patch first, then change all of them or none (the node's one write). */
 const saveScopes = (world: DemoWorld, run: DemoRun, patches: readonly ScopedSelection[]): ScopedSave => {
-  if (isLive(world, run)) return { outcome: 'RUN_ACTIVE', fieldErrors: [] };
+  if (isLive(world, run) && (run.kind !== 'team' || patches.some(p => p.scopeAddress === '/' ||
+    run.agents.some(agent => addressOf(agent) === p.scopeAddress && agent.status !== 'offline')))) {
+    return { outcome: 'RUN_ACTIVE', fieldErrors: [] };
+  }
   const fieldErrors = patches.flatMap((patch) => (scopeLaunch(run, patch.scopeAddress)
     ? selectionErrors(patch, `selectionPatches[${patch.scopeAddress}].`)
     : [{ __typename: 'RunModelConfigFieldErrorObject' as const, path: `selectionPatches[${patch.scopeAddress}]`, message: 'This run has no such scope.' }]));
@@ -120,6 +123,13 @@ export const runControlHandlers = {
     world.runtime.terminate(run);
     return { __typename: 'Mutation', terminateAgentRun: { __typename: 'TerminateAgentRunResult', success: true, message: 'Agent run terminated successfully.' } };
   },
+  StopTeamRunMember: ({ teamRunId, memberRunId }, world) => {
+    const run = runOf(world, teamRunId, 'team');
+    const member = run && isLive(world, run) && run.agents.find(agent => agent.agentRunId === memberRunId);
+    if (member) world.runtime.stopMember(member);
+    return { __typename: 'Mutation', stopTeamRunMember: { __typename: 'StopTeamRunMemberResult',
+      success: !!member, message: member ? 'Stopped.' : 'No such active team member.', code: member ? null : 'RUN_NOT_FOUND' } };
+  },
   TerminateAgentTeamRun: ({ teamRunId }, world) => {
     const run = runOf(world, teamRunId, 'team');
     const live = Boolean(run && isLive(world, run));
@@ -137,12 +147,12 @@ export const runControlHandlers = {
   UpdateStoppedAgentRunSelection: ({ input }, world) => ({
     __typename: 'Mutation', updateStoppedAgentRunSelection: agentSave(world, runOf(world, input.agentRunId, 'agent'), input),
   }),
-  UpdateStoppedTeamRunSelections: ({ input }, world) => {
+  UpdateTeamRunSelections: ({ input }, world) => {
     const run = runOf(world, input.teamRunId, 'team');
     if (!run) throw new Error(`Team run '${input.teamRunId}' was not found.`);
     const save = saveScopes(world, run, scoped(input.selectionPatches));
-    return { __typename: 'Mutation', updateStoppedTeamRunSelections: {
-      __typename: 'UpdateStoppedTeamRunSelectionsResult', success: save.outcome === 'UPDATED' || save.outcome === 'UNCHANGED', outcome: save.outcome,
+    return { __typename: 'Mutation', updateTeamRunSelections: {
+      __typename: 'UpdateTeamRunSelectionsResult', success: save.outcome === 'UPDATED' || save.outcome === 'UNCHANGED', outcome: save.outcome,
       message: SAVE_MESSAGES.team[save.outcome], isActive: isLive(world, run), canonicalExecutionTree: teamExecutionTree(run),
       editability: editability(world, run), fieldErrors: save.fieldErrors,
     } };

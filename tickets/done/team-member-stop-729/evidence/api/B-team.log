@@ -1,0 +1,8 @@
+B Mon Dec 21 10:26:31 UTC 2026 4e2f800853 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts -t updates exact stopped Team --no-watch --maxWorkers=1
+ ✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts (5 tests | 4 skipped) 5857ms
+     ✓ updates exact stopped Team scopes and preserves the current V2 package across restart  5856ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Duration  6.61s (transform 174ms, setup 128ms, import 130ms, tests 5.86s, environment 0ms)
+exit=0

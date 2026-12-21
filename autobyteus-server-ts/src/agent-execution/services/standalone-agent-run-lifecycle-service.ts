@@ -1,5 +1,6 @@
 import { StandaloneRunTransitions } from "./standalone-run-transitions.js";
 import { type AccountMove } from "./runtime-account-run-mover.js";
+import { changeRunSelection } from "./change-run-selection.js";
 import { readRunProjectContext } from "../domain/run-project-context.js";
 import { storedModelStartRefusal, type StoredModelStartChecks } from "../../llm-management/services/run-model-selection-refusal.js";
 import { RootRunPackageReadinessIndex } from "../../run-history/services/root-run-package-readiness-index.js";
@@ -29,14 +30,11 @@ import type { RuntimeSwitchTicket, RuntimeSwitching } from "../domain/runtime-sw
 import type { StandaloneRunAgentTerminationResult } from "./standalone-run-ports.js";
 import {
   StandaloneStoppedRunSelectionUpdater,
-  type StoppedRunSelectionInput,
+  type StoppedRunSelectionInput, type AgentSelectionChange,
 } from "./standalone-stopped-run-selection-updater.js";
 import { StandaloneInPlaceRuntimeSwitch, type InPlaceRuntimeSwitchInput, type InPlaceRuntimeSwitchResult } from "./standalone-in-place-runtime-switch.js";
 
-export type StandaloneAgentRunActivationResult = Readonly<{
-  run: AgentRun;
-  metadata: AgentRunMetadata;
-}>;
+export type StandaloneAgentRunActivationResult = Readonly<{ run: AgentRun; metadata: AgentRunMetadata }>;
 
 /**
  * The agent member context an activation attaches: required for a collaboration-eligible run
@@ -152,21 +150,22 @@ export class StandaloneAgentRunLifecycleService {
   }
 
   /** Stops the run's live agent and records it terminated in the catalog; an agent that is not running is left as is. */
-  async terminateRunAgent(runId: string): Promise<StandaloneRunAgentTerminationResult> {
+  async terminateRunAgent(runId: string, onFenced?: () => void): Promise<StandaloneRunAgentTerminationResult> {
     const normalized = requiredRunId(runId);
     const active = this.agentRunManager.getActiveRun(normalized);
     if (!active) return Object.freeze({ outcome: "not_active", runtimeKind: null });
-    if (!await this.agentRunManager.terminateAgentRun(normalized)) {
+    if (!await this.agentRunManager.terminateAgentRun(normalized, onFenced)) {
       return Object.freeze({ outcome: "rejected", runtimeKind: active.runtimeKind });
     }
     await this.historyCatalogService.recordRunTerminated({ runId: normalized });
     return Object.freeze({ outcome: "terminated", runtimeKind: active.runtimeKind });
   }
 
-  /** A stopped run's Save checked without writing: the refusal, or `null` (SR-039). */
-  checkStoppedSelection(input: StoppedRunSelectionInput): Promise<RunModelConfigUpdateResult<AgentRunMetadata | null> | null> {
-    const runId = requiredRunId(input.agentRunId);
-    return this.transitions.run(runId, () => this.selectionUpdater.check(runId, input));
+  /** One lane turn: an arriving message cannot restore between the stop and the Save. */
+  updateSelection(input: AgentSelectionChange) {
+    const id = requiredRunId(input.agentRunId);
+    return this.transitions.run(id, () => changeRunSelection(id, input, this.selectionUpdater, this.agentRunManager,
+      this.historyCatalogService, onFenced => this.terminateRunAgent(id, onFenced)));
   }
 
   /** Saves a stopped run's model settings, serialized with its activation in the transition lane. */

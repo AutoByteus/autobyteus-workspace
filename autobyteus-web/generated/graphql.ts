@@ -472,13 +472,12 @@ export type AgentRunHistoryRoot = {
 export type AgentRuntime = {
   __typename?: 'AgentRuntime';
   accounts: Array<AgentRuntimeAccountEntry>;
-  auth?: Maybe<AgentRuntimeAuth>;
   checkedAt?: Maybe<Scalars['DateTime']['output']>;
   installInstructionsUrl: Scalars['String']['output'];
   installed: Scalars['Boolean']['output'];
   installedVersion?: Maybe<Scalars['String']['output']>;
+  key?: Maybe<AgentRuntimeKey>;
   operation?: Maybe<AgentRuntimeOperationInfo>;
-  previousVersion?: Maybe<Scalars['String']['output']>;
   runningAgentCount: Scalars['Int']['output'];
   runtimeKind: Scalars['String']['output'];
   signInRoute: AgentRuntimeSignInRoute;
@@ -525,19 +524,16 @@ export type AgentRuntimeAccountUsage = {
   state: Scalars['String']['output'];
 };
 
-export type AgentRuntimeAuth = {
-  __typename?: 'AgentRuntimeAuth';
-  choice: Scalars['String']['output'];
-  keyLabel?: Maybe<Scalars['String']['output']>;
-  keyProblem?: Maybe<AgentRuntimeKeyProblem>;
-  providerName: Scalars['String']['output'];
-  setting: Scalars['String']['output'];
-};
-
 export enum AgentRuntimeInstallMode {
   Node = 'NODE',
   User = 'USER'
 }
+
+export type AgentRuntimeKey = {
+  __typename?: 'AgentRuntimeKey';
+  label?: Maybe<Scalars['String']['output']>;
+  problem?: Maybe<AgentRuntimeKeyProblem>;
+};
 
 export type AgentRuntimeKeyProblem = {
   __typename?: 'AgentRuntimeKeyProblem';
@@ -551,7 +547,7 @@ export type AgentRuntimeKeyProblem = {
 export type AgentRuntimeNewerChannel = {
   __typename?: 'AgentRuntimeNewerChannel';
   channel: Scalars['String']['output'];
-  switchCommand: Scalars['String']['output'];
+  switchCommand?: Maybe<Scalars['String']['output']>;
   version: Scalars['String']['output'];
 };
 
@@ -571,8 +567,7 @@ export enum AgentRuntimeOperationKind {
   Install = 'INSTALL',
   SignIn = 'SIGN_IN',
   SwitchChannel = 'SWITCH_CHANNEL',
-  Update = 'UPDATE',
-  UsePrevious = 'USE_PREVIOUS'
+  Update = 'UPDATE'
 }
 
 export enum AgentRuntimeOperationState {
@@ -588,14 +583,8 @@ export enum AgentRuntimeSignInRoute {
   CommandLine = 'COMMAND_LINE'
 }
 
-export enum AgentRuntimeSkipReason {
-  FailedCheck = 'FAILED_CHECK',
-  WentBack = 'WENT_BACK'
-}
-
 export type AgentRuntimeSkippedVersion = {
   __typename?: 'AgentRuntimeSkippedVersion';
-  reason: AgentRuntimeSkipReason;
   version: Scalars['String']['output'];
 };
 
@@ -2101,6 +2090,7 @@ export type Mutation = {
   startMemoryIndexing: Scalars['Boolean']['output'];
   startMemorySync: MemorySyncRunResultGql;
   startPendingRemoteStart: PendingRemoteStartActionResult;
+  stopTeamRunMember: StopTeamRunMemberResult;
   stopUsingVpnNetwork: PrivateNetworkVpnGql;
   switchAgentRuntimeChannel: Scalars['Boolean']['output'];
   terminateAgentOrgRun: AgentOrgRunMutationResult;
@@ -2127,10 +2117,9 @@ export type Mutation = {
   updateSkill: Skill;
   updateStoppedAgentOrgRunConfig: AgentOrgRunConfigUpdateResult;
   updateStoppedAgentRunSelection: UpdateStoppedAgentRunSelectionResult;
-  updateStoppedTeamRunSelections: UpdateStoppedTeamRunSelectionsResult;
+  updateTeamRunSelections: UpdateTeamRunSelectionsResult;
   uploadSkillFile: Scalars['Boolean']['output'];
   useAgentRuntimeAccount: AgentRuntimeAccountResult;
-  useAgentRuntimePreviousVersion: Scalars['Boolean']['output'];
   useEmbeddingModel: Scalars['Boolean']['output'];
   useGeminiMode: GeminiConfigurationCommandResult;
   useSearchProvider: Scalars['String']['output'];
@@ -2722,6 +2711,12 @@ export type MutationStartPendingRemoteStartArgs = {
 };
 
 
+export type MutationStopTeamRunMemberArgs = {
+  memberRunId: Scalars['String']['input'];
+  teamRunId: Scalars['String']['input'];
+};
+
+
 export type MutationSwitchAgentRuntimeChannelArgs = {
   runtimeKind: Scalars['String']['input'];
 };
@@ -2848,8 +2843,8 @@ export type MutationUpdateStoppedAgentRunSelectionArgs = {
 };
 
 
-export type MutationUpdateStoppedTeamRunSelectionsArgs = {
-  input: UpdateStoppedTeamRunSelectionsInput;
+export type MutationUpdateTeamRunSelectionsArgs = {
+  input: UpdateTeamRunSelectionsInput;
 };
 
 
@@ -2862,11 +2857,6 @@ export type MutationUploadSkillFileArgs = {
 
 export type MutationUseAgentRuntimeAccountArgs = {
   accountId: Scalars['String']['input'];
-  runtimeKind: Scalars['String']['input'];
-};
-
-
-export type MutationUseAgentRuntimePreviousVersionArgs = {
   runtimeKind: Scalars['String']['input'];
 };
 
@@ -4141,6 +4131,13 @@ export type StdioMcpServerConfigInput = {
   env?: InputMaybe<Array<McpConfigEntryInput>>;
 };
 
+export type StopTeamRunMemberResult = {
+  __typename?: 'StopTeamRunMemberResult';
+  code?: Maybe<Scalars['String']['output']>;
+  message: Scalars['String']['output'];
+  success: Scalars['Boolean']['output'];
+};
+
 export type StreamableHttpMcpServerConfig = {
   __typename?: 'StreamableHttpMcpServerConfig';
   enabled: Scalars['Boolean']['output'];
@@ -4815,13 +4812,13 @@ export type UpdateStoppedAgentRunSelectionResult = {
   success: Scalars['Boolean']['output'];
 };
 
-export type UpdateStoppedTeamRunSelectionsInput = {
+export type UpdateTeamRunSelectionsInput = {
   selectionPatches: Array<TeamRunSelectionPatchInput>;
   teamRunId: Scalars['String']['input'];
 };
 
-export type UpdateStoppedTeamRunSelectionsResult = {
-  __typename?: 'UpdateStoppedTeamRunSelectionsResult';
+export type UpdateTeamRunSelectionsResult = {
+  __typename?: 'UpdateTeamRunSelectionsResult';
   canonicalExecutionTree?: Maybe<Scalars['JSON']['output']>;
   editability: RunModelConfigEditabilityObject;
   fieldErrors: Array<RunModelConfigFieldErrorObject>;
@@ -5218,13 +5215,6 @@ export type SwitchAgentRuntimeChannelMutationVariables = Exact<{
 
 export type SwitchAgentRuntimeChannelMutation = { __typename?: 'Mutation', switchAgentRuntimeChannel: boolean };
 
-export type UseAgentRuntimePreviousVersionMutationVariables = Exact<{
-  runtimeKind: Scalars['String']['input'];
-}>;
-
-
-export type UseAgentRuntimePreviousVersionMutation = { __typename?: 'Mutation', useAgentRuntimePreviousVersion: boolean };
-
 export type AddAgentRuntimeAccountMutationVariables = Exact<{
   runtimeKind: Scalars['String']['input'];
   label: Scalars['String']['input'];
@@ -5319,12 +5309,20 @@ export type TerminateAgentTeamRunMutationVariables = Exact<{
 
 export type TerminateAgentTeamRunMutation = { __typename?: 'Mutation', terminateAgentTeamRun: { __typename: 'TerminateAgentTeamRunResult', success: boolean, message: string } };
 
-export type UpdateStoppedTeamRunSelectionsMutationVariables = Exact<{
-  input: UpdateStoppedTeamRunSelectionsInput;
+export type UpdateTeamRunSelectionsMutationVariables = Exact<{
+  input: UpdateTeamRunSelectionsInput;
 }>;
 
 
-export type UpdateStoppedTeamRunSelectionsMutation = { __typename?: 'Mutation', updateStoppedTeamRunSelections: { __typename?: 'UpdateStoppedTeamRunSelectionsResult', success: boolean, outcome: string, message: string, isActive: boolean, canonicalExecutionTree?: any | null, editability: { __typename?: 'RunModelConfigEditabilityObject', editable: boolean, reason?: string | null }, fieldErrors: Array<{ __typename?: 'RunModelConfigFieldErrorObject', path: string, message: string }> } };
+export type UpdateTeamRunSelectionsMutation = { __typename?: 'Mutation', updateTeamRunSelections: { __typename?: 'UpdateTeamRunSelectionsResult', success: boolean, outcome: string, message: string, isActive: boolean, canonicalExecutionTree?: any | null, editability: { __typename?: 'RunModelConfigEditabilityObject', editable: boolean, reason?: string | null }, fieldErrors: Array<{ __typename?: 'RunModelConfigFieldErrorObject', path: string, message: string }> } };
+
+export type StopTeamRunMemberMutationVariables = Exact<{
+  teamRunId: Scalars['String']['input'];
+  memberRunId: Scalars['String']['input'];
+}>;
+
+
+export type StopTeamRunMemberMutation = { __typename?: 'Mutation', stopTeamRunMember: { __typename?: 'StopTeamRunMemberResult', success: boolean, message: string, code?: string | null } };
 
 export type RunAppDataMigrationMutationVariables = Exact<{
   migrationId: Scalars['String']['input'];
@@ -5991,7 +5989,7 @@ export type GetAgentOrgReferencedTeamQuery = { __typename?: 'Query', agentTeamDe
 export type AgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, previousVersion?: string | null, supportsAccounts: boolean, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand: string } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string, reason: AgentRuntimeSkipReason } | null, accounts: Array<{ __typename?: 'AgentRuntimeAccountEntry', id: string, label?: string | null, active: boolean, state: AgentRuntimeAccountState, signInCommand?: string | null, usage: { __typename?: 'AgentRuntimeAccountUsage', state: string, limits: Array<{ __typename?: 'AgentRuntimeAccountLimit', name: string, remainingPercent?: number | null, resetsAt?: string | null }> } }>, auth?: { __typename?: 'AgentRuntimeAuth', setting: string, choice: string, providerName: string, keyLabel?: string | null, keyProblem?: { __typename?: 'AgentRuntimeKeyProblem', problem: string, keyring: string, label?: string | null, vaultName?: string | null, vaultAddress?: string | null } | null } | null, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, accountId?: string | null, state: AgentRuntimeOperationState, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
+export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, supportsAccounts: boolean, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand?: string | null } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string } | null, accounts: Array<{ __typename?: 'AgentRuntimeAccountEntry', id: string, label?: string | null, active: boolean, state: AgentRuntimeAccountState, signInCommand?: string | null, usage: { __typename?: 'AgentRuntimeAccountUsage', state: string, limits: Array<{ __typename?: 'AgentRuntimeAccountLimit', name: string, remainingPercent?: number | null, resetsAt?: string | null }> } }>, key?: { __typename?: 'AgentRuntimeKey', label?: string | null, problem?: { __typename?: 'AgentRuntimeKeyProblem', problem: string, keyring: string, label?: string | null, vaultName?: string | null, vaultAddress?: string | null } | null } | null, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, accountId?: string | null, state: AgentRuntimeOperationState, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
 
 export type GetAgentTeamDefinitionsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -8801,33 +8799,6 @@ export function useSwitchAgentRuntimeChannelMutation(options: VueApolloComposabl
   return VueApolloComposable.useMutation<SwitchAgentRuntimeChannelMutation, SwitchAgentRuntimeChannelMutationVariables>(SwitchAgentRuntimeChannelDocument, options);
 }
 export type SwitchAgentRuntimeChannelMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SwitchAgentRuntimeChannelMutation, SwitchAgentRuntimeChannelMutationVariables>;
-export const UseAgentRuntimePreviousVersionDocument = gql`
-    mutation UseAgentRuntimePreviousVersion($runtimeKind: String!) {
-  useAgentRuntimePreviousVersion(runtimeKind: $runtimeKind)
-}
-    `;
-
-/**
- * __useUseAgentRuntimePreviousVersionMutation__
- *
- * To run a mutation, you first call `useUseAgentRuntimePreviousVersionMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useUseAgentRuntimePreviousVersionMutation` returns an object that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
- *
- * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
- *
- * @example
- * const { mutate, loading, error, onDone } = useUseAgentRuntimePreviousVersionMutation({
- *   variables: {
- *     runtimeKind: // value for 'runtimeKind'
- *   },
- * });
- */
-export function useUseAgentRuntimePreviousVersionMutation(options: VueApolloComposable.UseMutationOptions<UseAgentRuntimePreviousVersionMutation, UseAgentRuntimePreviousVersionMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<UseAgentRuntimePreviousVersionMutation, UseAgentRuntimePreviousVersionMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<UseAgentRuntimePreviousVersionMutation, UseAgentRuntimePreviousVersionMutationVariables>(UseAgentRuntimePreviousVersionDocument, options);
-}
-export type UseAgentRuntimePreviousVersionMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<UseAgentRuntimePreviousVersionMutation, UseAgentRuntimePreviousVersionMutationVariables>;
 export const AddAgentRuntimeAccountDocument = gql`
     mutation AddAgentRuntimeAccount($runtimeKind: String!, $label: String!) {
   addAgentRuntimeAccount(runtimeKind: $runtimeKind, label: $label) {
@@ -9201,9 +9172,9 @@ export function useTerminateAgentTeamRunMutation(options: VueApolloComposable.Us
   return VueApolloComposable.useMutation<TerminateAgentTeamRunMutation, TerminateAgentTeamRunMutationVariables>(TerminateAgentTeamRunDocument, options);
 }
 export type TerminateAgentTeamRunMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<TerminateAgentTeamRunMutation, TerminateAgentTeamRunMutationVariables>;
-export const UpdateStoppedTeamRunSelectionsDocument = gql`
-    mutation UpdateStoppedTeamRunSelections($input: UpdateStoppedTeamRunSelectionsInput!) {
-  updateStoppedTeamRunSelections(input: $input) {
+export const UpdateTeamRunSelectionsDocument = gql`
+    mutation UpdateTeamRunSelections($input: UpdateTeamRunSelectionsInput!) {
+  updateTeamRunSelections(input: $input) {
     success
     outcome
     message
@@ -9222,26 +9193,58 @@ export const UpdateStoppedTeamRunSelectionsDocument = gql`
     `;
 
 /**
- * __useUpdateStoppedTeamRunSelectionsMutation__
+ * __useUpdateTeamRunSelectionsMutation__
  *
- * To run a mutation, you first call `useUpdateStoppedTeamRunSelectionsMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useUpdateStoppedTeamRunSelectionsMutation` returns an object that includes:
+ * To run a mutation, you first call `useUpdateTeamRunSelectionsMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateTeamRunSelectionsMutation` returns an object that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
  *
  * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
  *
  * @example
- * const { mutate, loading, error, onDone } = useUpdateStoppedTeamRunSelectionsMutation({
+ * const { mutate, loading, error, onDone } = useUpdateTeamRunSelectionsMutation({
  *   variables: {
  *     input: // value for 'input'
  *   },
  * });
  */
-export function useUpdateStoppedTeamRunSelectionsMutation(options: VueApolloComposable.UseMutationOptions<UpdateStoppedTeamRunSelectionsMutation, UpdateStoppedTeamRunSelectionsMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<UpdateStoppedTeamRunSelectionsMutation, UpdateStoppedTeamRunSelectionsMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<UpdateStoppedTeamRunSelectionsMutation, UpdateStoppedTeamRunSelectionsMutationVariables>(UpdateStoppedTeamRunSelectionsDocument, options);
+export function useUpdateTeamRunSelectionsMutation(options: VueApolloComposable.UseMutationOptions<UpdateTeamRunSelectionsMutation, UpdateTeamRunSelectionsMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<UpdateTeamRunSelectionsMutation, UpdateTeamRunSelectionsMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<UpdateTeamRunSelectionsMutation, UpdateTeamRunSelectionsMutationVariables>(UpdateTeamRunSelectionsDocument, options);
 }
-export type UpdateStoppedTeamRunSelectionsMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<UpdateStoppedTeamRunSelectionsMutation, UpdateStoppedTeamRunSelectionsMutationVariables>;
+export type UpdateTeamRunSelectionsMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<UpdateTeamRunSelectionsMutation, UpdateTeamRunSelectionsMutationVariables>;
+export const StopTeamRunMemberDocument = gql`
+    mutation StopTeamRunMember($teamRunId: String!, $memberRunId: String!) {
+  stopTeamRunMember(teamRunId: $teamRunId, memberRunId: $memberRunId) {
+    success
+    message
+    code
+  }
+}
+    `;
+
+/**
+ * __useStopTeamRunMemberMutation__
+ *
+ * To run a mutation, you first call `useStopTeamRunMemberMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useStopTeamRunMemberMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useStopTeamRunMemberMutation({
+ *   variables: {
+ *     teamRunId: // value for 'teamRunId'
+ *     memberRunId: // value for 'memberRunId'
+ *   },
+ * });
+ */
+export function useStopTeamRunMemberMutation(options: VueApolloComposable.UseMutationOptions<StopTeamRunMemberMutation, StopTeamRunMemberMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<StopTeamRunMemberMutation, StopTeamRunMemberMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<StopTeamRunMemberMutation, StopTeamRunMemberMutationVariables>(StopTeamRunMemberDocument, options);
+}
+export type StopTeamRunMemberMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<StopTeamRunMemberMutation, StopTeamRunMemberMutationVariables>;
 export const RunAppDataMigrationDocument = gql`
     mutation RunAppDataMigration($migrationId: String!) {
   runAppDataMigration(migrationId: $migrationId) {
@@ -12280,10 +12283,8 @@ export const AgentRuntimesDocument = gql`
         switchCommand
       }
     }
-    previousVersion
     skippedVersion {
       version
-      reason
     }
     supportsAccounts
     accounts {
@@ -12301,12 +12302,9 @@ export const AgentRuntimesDocument = gql`
         }
       }
     }
-    auth {
-      setting
-      choice
-      providerName
-      keyLabel
-      keyProblem {
+    key {
+      label
+      problem {
         problem
         keyring
         label

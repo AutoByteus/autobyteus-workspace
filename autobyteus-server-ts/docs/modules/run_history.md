@@ -69,7 +69,7 @@ Team operations:
 
 - `getTeamRunResumeConfig`
 - `teamRunModelOptions(teamRunId)`
-- `updateStoppedTeamRunSelections(input)`
+- `updateTeamRunSelections(input)`
 - `archiveStoredTeamRun`
 - `deleteStoredTeamRun`
 
@@ -189,8 +189,8 @@ or unknown context window, or a saved model that is no longer offered): then it 
 and made real by the next message like a switch, with the marker "Model changed from … to …";
 another agent runtime is an **agent runtime
 switch** (below); the previous agent runtime again, while a switch is pending, is its undo. The Team family
-(`updateStoppedTeamRunSelections`), the Org family (`updateStoppedAgentOrgRunConfig`) and a delegated run's row in its
-delegator's Settings (that run's own stopped save, through the same mutations) edit the same selection with the same rule
+(`updateTeamRunSelections`), the Org family (`updateStoppedAgentOrgRunConfig`) and a delegated run's row in its
+delegator's Settings (that run's own Save, through the same mutations) edit the same selection with the same rule
 (`applyRuntimeSelection`, `run-history/domain/runtime-selection-rule.ts`); see
 [Agent Team Execution](./agent_team_execution.md#agent-runtime-switch-of-a-member) and
 [User Model Choice And Stop Of A Delegated Run](./agent_communication.md#user-model-choice-and-stop-of-a-delegated-run).
@@ -240,6 +240,7 @@ General lifecycle owners:
   run never has a pending switch (`canSwitchRuntime`), and the host serves no run-selection surface, so no switch is saved there.
 - A session renewal (autobyteus-599; GLOSSARY "Lost runtime session", "Session renewal") takes the same steps without a
   pending field. When the restore of the saved session fails with that runtime's own not-found answer
+  or a [Codex provider refusal or mismatch](codex_integration.md#authentication-and-environment-boundary)
   (`SavedRuntimeSessionMissingError` for exactly the saved session) and the failed restore's release is confirmed,
   `StandaloneAgentRunLifecycleService.restoreStarted` logs `RUNTIME_SESSION_LOST` and calls `activateInFreshSession` with
   `buildSessionRenewal`: same runtime and model on both sides, key `session_renewal:<runId>:<lost session ID>`, marker
@@ -261,8 +262,8 @@ General lifecycle owners:
   instruction (autobyteus-583).
 - The chat of a switched run is read by `AgentMemoryService.getChatRawTraceSnapshot` (both projection methods): the run's
   `runtime_switch` segments in index order, then the active file; compaction segments stay unread.
-- `AgentTeamRunManager.updateStoppedSelections(...)` shares the root
-  transition lane with Team restore. Each patch names the root Team `/` or one exact direct Agent address, can
+- `AgentTeamRunManager.updateSelections(...)` shares the root
+  transition lane with Team restore. A stopped member can change while its Team runs. Settings never stops a run on Save. Each patch names the root Team `/` or one exact direct Agent address, can
   change only that scope's `runtimeKind`/`llmModelIdentifier`/`llmConfig`, and commits the
   resulting current V2 execution tree. Task nodes and fixed launch identity are
   not mutation targets.

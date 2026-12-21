@@ -7,7 +7,7 @@ const control = (input: { agentStopped?: boolean; teamStopped?: boolean; agentSt
   const agentRuns = { stopForTaskClosure: vi.fn(async () => (input.agentStopped ?? true) ? "stopped" as const : "not_stopped" as const),
     getAgentRun: vi.fn(() => input.agentStatus === undefined || input.agentStatus === null ? null : { getStatusSnapshot: () => ({ status: input.agentStatus }) }) };
   const teamRuns = { stopForTaskClosure: vi.fn(async () => (input.teamStopped ?? true) ? "stopped" as const : "not_stopped" as const),
-    getActiveTeamRun: vi.fn(() => input.teamStatuses ? { getLeafAgentStatusSnapshots: () => input.teamStatuses!.map((status) => ({ details: { status } })) } : null) };
+    getActiveTeamRun: vi.fn(() => input.teamStatuses ? { getLeafAgentStatusSnapshots: () => input.teamStatuses!.map((status, i) => ({ execution: { agentRunId: String(i), memberAddress: "/" + i }, details: { status, backgroundTasksRunning: 0 } })) } : null) };
   return { agentRuns, teamRuns, control: new TaskRunControl({ agentRuns: agentRuns as never, teamRuns: teamRuns as never, tasks: { isOpen: () => false } }) };
 };
 
@@ -30,6 +30,13 @@ describe("TaskRunControl", () => {
     expect(control().control.ownStatus({ agentRunId: "image" })).toBeNull();
     expect(control({ teamStatuses: ["idle", "running"] }).control.ownStatus({ teamRunId: "eng" })).toBe("running");
     expect(control().control.ownStatus({ teamRunId: "eng" })).toBeNull();
+  });
+
+  it("autobyteus-729 DEC-004: an active team whose members are all offline is idle, never offline; a stopped one is null", () => {
+    expect(control({ teamStatuses: ["offline", "offline", "offline"] }).control.ownStatus({ teamRunId: "eng" })).toBe("idle");
+    expect(control({ teamStatuses: [] }).control.ownStatus({ teamRunId: "eng" })).toBe("idle");
+    expect(control({ teamStatuses: ["offline", "error"] }).control.ownStatus({ teamRunId: "eng" })).toBe("error");
+    expect(control({ teamStatuses: null }).control.ownStatus({ teamRunId: "eng" })).toBeNull();
   });
 });
 

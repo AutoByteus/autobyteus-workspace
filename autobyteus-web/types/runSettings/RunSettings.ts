@@ -14,6 +14,16 @@ export const MEMBER_RUN_SETTING_FIELDS: readonly RunSettingField[] = ['model', '
 /** A team placed in an Org also chooses its own workspace. */
 export const PLACED_TEAM_RUN_SETTING_FIELDS: readonly RunSettingField[] = ALL_RUN_SETTING_FIELDS
 
+/**
+ * The run a delegated row's change is saved to, by that run's own Save: an agent row's own run; a Team row
+ * the Team run at `/` (expanded to members by the Team draft); a Team member row the Team run at
+ * the member's address in the Team run's own space.
+ */
+export type DelegatedSaveTarget =
+  | Readonly<{ kind: 'agent'; agentRunId: string }>
+  | Readonly<{ kind: 'team'; teamRunId: string }>
+  | Readonly<{ kind: 'team_member'; teamRunId: string; memberAddress: string }>
+
 export interface RunSettingsValues {
   workspace: RunWorkspaceChoice | null
   runtimeKind: string

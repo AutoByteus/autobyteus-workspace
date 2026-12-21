@@ -1,0 +1,18 @@
+G1 Mon Dec 21 10:29:19 UTC 2026 4e2f800853 + working tree macOS v22.23.1
+pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3669 test files in 65 groups, 717 folder lines; OK
+exit=0
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 127603
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10125
+exit=0

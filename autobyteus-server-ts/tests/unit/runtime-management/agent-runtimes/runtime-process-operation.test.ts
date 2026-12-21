@@ -1,6 +1,6 @@
 import path from "node:path";
 import { tmpdir } from "node:os";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { RuntimeProcessOperation, stripAnsi } from "../../../../src/runtime-management/agent-runtimes/runtime-process-operation.js";
 
 /** A real child process (`node -e`) stands in for a vendor updater or login. */
@@ -43,6 +43,19 @@ describe("RuntimeProcessOperation", () => {
     const operation = new RuntimeProcessOperation(node("setInterval(() => {}, 1000);"), { timeoutMs: 200 });
     await expect(operation.finished).resolves.toMatchObject({ timedOut: true, cancelled: false });
   });
+
+  it.skipIf(process.platform === "win32").each(["cancel", "timeout"])(
+    "stops the installer group including a background download holding stdout on %s", async (action) => {
+      // The script exits; its child keeps stdout open. Bound the fake download even if the group signal regresses.
+      const operation = new RuntimeProcessOperation(["bash", "-c", "sleep 15 & echo $!"], {
+        processGroup: true, timeoutMs: action === "timeout" ? 1500 : 10_000,
+      });
+      await vi.waitFor(() => expect(operation.latestLine()).toMatch(/^\d+$/), { timeout: 3000 });
+      const pid = Number(operation.latestLine());
+      if (action === "cancel") operation.cancel();
+      await expect(operation.finished).resolves.toMatchObject({ timedOut: action === "timeout", cancelled: action === "cancel" });
+      await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow(), { timeout: 2000 });
+    }, 8000);
 
   it("reports a missing command as a failed exit", async () => {
     const operation = new RuntimeProcessOperation([path.join(tmpdir(), "no-such-runtime-cli"), "update"]);

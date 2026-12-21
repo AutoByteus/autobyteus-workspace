@@ -1,0 +1,25 @@
+autobyteus-149 SR-003: API-22 of agent-runtime-update-notifications, intermittent with the pin (helper at tests/helpers), this image host, each run alone, 2026-12-21.
+
+== Without the tick wait (SR-002 change plus helper move):
+r149-fix2-agent-runtime-update-notifications.out: Tests 1 failed | 2 passed (3) 23050ms
+r149-fix2-ar-run2.out: Tests 3 passed (3)
+r149-fix2-ar-run3.out: Tests 1 failed | 2 passed (3) 22935ms
+r149-diag-4.out: Tests 3 passed (3)
+r149-diag-5.out: Tests 3 passed (3)
+r149-diag-6.out: Tests 1 failed | 2 passed (3) 21366ms
+
+Failure (all three): 'outcomes recorded: not met within 20000 ms' (test :193). Dump of the failing run diag-6 (a temporary dump in until(), not kept):
+DIAG now=2026-12-21T05:33:11.373Z [{"kind":"AGENT_RUNTIME","sourceId":"codex_app_server","name":"codex_app_server","repositoryUrl":null,"defaultBranch":null,"installedRevision":"0.150.0","latestRevision":"0.163.0","foundAt":"2026-12-21T04:29:47.313Z","read":false,"state":"WAITING","handledRevision":null,"handledAt":null,"outcome":"AUTO_WAITING","outcomeReason":"Update unavailable while 1 agent(s) are running.","outcomeAt":"2026-12-21T05:32:51.333Z"},{"kind":"AGENT_RUNTIME","sourceId":"antigravity_cli","name":"antigravity_cli","repositoryUrl":null,"defaultBranch":null,"installedRevision":"1.4.3","latestRevision":"1.5.0","foundAt":"2026-12-21T05:31:49.113Z","read":false,"state":"HANDLED","handledRevision":"1.5.0","handledAt":"2026-12-21T05:31:50.633Z","outcome":null,"outcomeReason":null,"outcomeAt":null}] ROWS {"codex_app_server":{"runtimeKind":"codex_app_server","installed":true,"installedVersion":"0.150.0","updates":{"state":"UPDATE_AVAILABLE","latestVersion":"0.163.0","channel":null,"newerChannel":null},"account":{"state":"NOT_APPLICABLE"},"signInRoute":"BROWSER","installInstructionsUrl":"https://learn.chatgpt.com/docs/codex/cli","runningAgentCount":1,"operation":null,"checkedAt":"2026-12-21T05:31:49.053Z"},"claude_agent_sdk":{"runtimeKind":"claude_agent_sdk","installed":false,"installedVersion":null,"updates":{"state":"NOT_CHECKED","latestVersion":null,"channel":null,"newerChannel":null},"account":{"state":"NOT_APPLICABLE"},"signInRoute":"COMMAND_LINE","installInstructionsUrl":"https://code.claude.com/docs/en/setup","runningAgentCount":0,"operation":{"kind":"UPDATE","state":"FAILED","command":"claude update","step":null,"fromVersion":"2.1.200","toVersion":null,"error":"Current version: 2.1.200\nChecking for updates to latest version...\nClaude is up to date!"},"checkedAt":"2026-12-21T05:32:01.273Z"},"antigravity_cli":{"runtimeKind":"antigravity_cli","installed":true,"installedVersion":"1.5.0","updates":{"state":"UP_TO_DATE","latestVersion":"1.5.0","channel":null,"newerChannel":null},"account":{"state":"SIGNED_OUT"},"signInRoute":"COMMAND_LINE","installInstructionsUrl":"https://antigravity.google/docs/getting-started?tab=cli","runningAgentCount":0,"operation":{"kind":"UPDATE","state":"SUCCEEDED","command":"agy update","step":null,"fromVersion":"1.4.3","toVersion":"1.5.0","error":null},"checkedAt":"2026-12-21T05:31:50.733Z"},"grok_build":{"runtimeKind":"grok_build","installed":false,"installedVersion":null,"updates":{"state":"NOT_CHECKED","latestVersion":null,"channel":null,"newerChannel":null},"account":{"state":"NOT_APPLICABLE"},"signInRoute":"BROWSER","installInstructionsUrl":"https://docs.x.ai/build/overview","runningAgentCount":0,"operation":null,"checkedAt":"2026-12-21T05:31:49.113Z"},"deepseek_harness":{"runtimeKind":"deepseek_harness","installed":true,"installedVersion":"0.3.0-rc.4","updates":{"state":"UP_TO_DATE","latestVersion":"0.3.0-rc.4","channel":null,"newerChannel":null},"account":{"state":"NOT_APPLICABLE"},"signInRoute":"API_KEY_S
+
+Reading: Claude has no notification and its row reads installed:false, checkedAt 10 s (fake) after its failed manual update. The status service re-checks a runtime after every update operation (agent-runtime-status-service.ts runChange: void this.check(row)), reading the version under SHORT_COMMAND_TIMEOUT_MS = 10_000 on a faked setTimeout (runtime-command-runner.ts:4, :44). API-21 ends when Claude's operation is FAILED; API-22's first nextTick() advances the fake clock 60 s, firing that limit if the version read is still running; the row reads not installed and its notification is removed, so AUTO_FAILED never comes.
+
+== With the tick wait (nextTick waits until no runtime row is CHECKING), load average in brackets:
+tickfix-1: Tests 3 passed (3)
+tickfix-2: Tests 3 passed (3)
+tickfix-3: Tests 3 passed (3)
+tickfix-4: Tests 3 passed (3)
+tickfix-5: Tests 3 passed (3)
+tickfix-6: Tests 3 passed (3)
+(load averages during runs 1-6: 3.2, 3.3, 3.3, 4.0, 6.3, 7.8 — other host activity)
+
+== Flip (helper facts mode node) with the tick wait: Tests 3 failed (3) (base count).

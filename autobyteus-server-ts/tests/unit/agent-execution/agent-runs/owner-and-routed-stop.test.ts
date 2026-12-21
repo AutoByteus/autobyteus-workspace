@@ -112,4 +112,21 @@ describe("owner's and routed Stop (autobyteus-80 UC-011)", () => {
     expect(runs.agentTeamRunManager.terminateTeamRun).toHaveBeenLastCalledWith("user-team");
     expect(host.hostTerminate).toHaveBeenCalledOnce();
   });
+
+  it("autobyteus-729: a member's stop goes to its live Team's root as `stop`; an app's Team is refused, a Team not live is RUN_NOT_ACTIVE, nothing is restored", async () => {
+    const host = appHost();
+    const runs = teamRunsWith(host.applicationRunOf);
+    const executeAgentCommand = vi.fn(async () => ({ accepted: true }));
+    const getActiveTeamRun = vi.fn((teamRunId: string) => teamRunId === "user-team" ? { executeAgentCommand } : null);
+    Object.assign(runs.agentTeamRunManager, { getActiveTeamRun });
+
+    await expect(runs.service.stopTeamRunMember("app-run", "m")).rejects.toBeInstanceOf(RunOwnedByApplicationError);
+    await expect(runs.service.stopTeamRunMember("app-member", "m")).rejects.toBeInstanceOf(RunOwnedByApplicationError);
+    await expect(runs.service.stopTeamRunMember("stopped-team", "m")).resolves.toEqual({ accepted: false, code: "RUN_NOT_ACTIVE", message: "its team is not running" });
+    await expect(runs.service.stopTeamRunMember("user-team", " b ")).resolves.toEqual({ accepted: true });
+
+    expect(executeAgentCommand).toHaveBeenCalledExactlyOnceWith("b", { kind: "stop" });
+    expect(host.hostTerminate).not.toHaveBeenCalled();
+    expect(runs.agentTeamRunManager.terminateTeamRun).not.toHaveBeenCalled();
+  });
 });

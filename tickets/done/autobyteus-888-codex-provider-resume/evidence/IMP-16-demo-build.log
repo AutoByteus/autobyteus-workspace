@@ -1,0 +1,12 @@
+IMP-16 · demo-build · 2026-12-21 · macOS arm64 26.5.2 · Node 22.23.1 / pnpm 10.28.2 · env -i, disposable HOME, no live gates or credentials
+Commit: 23fc8f2c64
+Steps:
+npm_config_workspace_concurrency=1 NUXT_TELEMETRY_DISABLED=1 RAYON_NUM_THREADS=2 UV_THREADPOOL_SIZE=2 nice -n 15 bash autobyteus-ios/scripts/prepare-demo-web.sh --build
+Full local output: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/demo.log
+
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 278 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume/autobyteus-ios/DemoWeb ( 13M).

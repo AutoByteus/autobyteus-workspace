@@ -1,0 +1,87 @@
+#!/bin/bash
+set -eu
+d=$(dirname "$0")/$1; shift
+mkdir -p "$d"/{h,t,data,vite,r}
+exec env -i PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME="$d/h" TMPDIR="$d/t" COREPACK_HOME=/root/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 NO_COLOR=1 unshare -Urnm --propagation private bash -ec '
+ip link set lo up
+mount --bind "$1/data" autobyteus-server-ts/tests/.tmp
+mount --bind "$1/vite" autobyteus-server-ts/node_modules/.vite
+test -e /opt/autobyteus/system-level
+ip -br link
+shift
+exec "$@"
+' iso "$d" "$@"
+// Evidence only (autobyteus-149): records the host of every fetch this process makes, before a test stubs fetch.
+import fs from "node:fs";
+const out = process.env.R149_NET_LOG;
+const real = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+  try {
+    const target = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    fs.appendFileSync(out, new URL(target).host + "\n");
+  } catch {}
+  return real(input, init);
+};
+import {subscribe} from "node:diagnostics_channel";
+import {basename} from "node:path";
+const log = (msg) => fs.appendFileSync(out+".extra",msg+"\n");
+subscribe("net.client.socket",({socket})=>{
+  socket.once("connect",()=>{if(socket.remoteAddress)log("peer "+socket.remoteAddress)});
+});
+subscribe("child_process",({process:p})=>{
+  p.once("spawn",()=>{
+    if(!p.spawnargs.includes("--version")||!p.spawnfile.includes("agent-runtime-update-notifications-e2e"))return;
+    const cmd=basename(p.spawnfile), t=Date.now();
+    log("start "+cmd+" "+t);
+    p.once("close",(code,signal)=>log("end "+cmd+" "+Date.now()+" elapsed="+(Date.now()-t)+" exit="+code+" signal="+signal));
+  });
+});
+#!/bin/bash
+set -eu
+T=tickets/in-progress/update-notifications-image-host
+D=$(dirname "$0")
+id=API-0$1
+x=$D/$1
+file=tests/e2e/$2.e2e.test.ts
+e=$T/evidence/$id.log
+prog(){ echo "| $(date -u +%T) | $id | $1 | $2 |" >>$T/api-e2e-test-progress.md; }
+prog Started "$file"
+mkdir -p "$x"
+args=(env "NODE_OPTIONS=--import $D/net.mjs" R149_NET_LOG=$x/net UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR=$x/r PERSONAL_SETTINGS_E2E_EVIDENCE_DIR=$x/r corepack pnpm -C autobyteus-server-ts exec vitest run "$file" --no-watch --maxWorkers=1 --reporter=verbose)
+{ date -u; uptime; echo "iso $1 ${args[*]}"; } >"$e"
+code=0
+"$D/iso" "$1" "${args[@]}" >"$x/raw" 2>&1 || code=$?
+{
+ grep -E 'LOOPBACK|✓ |× |Test Files |Tests  |Duration ' "$x/raw" |cut -c1-490 || :
+ echo "Vitest exit $code"
+ echo "SD-11 passed-through fetches by host"
+ cut -d: -f1 "$x/net"|sort|uniq -c
+ echo "Observed Node TCP peers"
+ grep '^peer ' "$x/net.extra"|sort|uniq -c
+ grep -E '^(start|end) ' "$x/net.extra" || :
+ date -u
+} >>"$e"
+tail -10 "$e"
+if [ "$code" = 0 ] && grep -q "$3 passed ($3)" "$x/raw" && test -s "$x/net" && ! grep -Evq '^127\.0\.0\.1(:[0-9]+)?$' "$x/net"; then
+ n=$(wc -l <"$x/net")
+ prog Completed "$3 passed; $n fetches only to 127.0.0.1"
+ echo "| $id | UC-00$(($1-2)) · AC-003 | $file | Pass. $id.log: $3/$3, all $n fetches to 127.0.0.1. |" >>$T/api-e2e-execution-coverage-report.md
+else
+ prog Checkpoint "inspect $id.log and Vitest exit $code"; exit 1
+fi
+# Receipt extraction, using only fixture outcome fields
+from pathlib import Path
+import sys,json
+d=Path(sys.argv[1])
+raw=json.loads(next((d/'r').glob('*.json')).read_text())
+if d.name=='3':
+ a,b=raw['api10']['failed'],raw['api10']['retried']
+ print('Socket feed frames:',len(raw['frames']))
+ print('API-10 initial, retry, read after retry, retry timestamp changed:',a['outcome'],b['outcome'],b['read'],a['outcomeAt']!=b['outcomeAt'])
+elif d.name=='4':
+ print('API-03 backed-up files:',len(raw['api03']['backupFiles']))
+ print('API-05 refusal present:',bool(raw['api05']['refused']),'notification outcome:',raw['api05']['notification']['outcome'])
+else:
+ for k,r in raw['api22'].items():
+  print('API-22',k,r['sourceId'],r['state'],r['outcome'])
+ print('API-22 Codex handled revision:',raw['api22']['updated']['handledRevision'])

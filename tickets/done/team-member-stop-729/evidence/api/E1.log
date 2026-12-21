@@ -1,0 +1,12 @@
+E1 Mon Dec 21 11:19:57 UTC 2026 3ff45a766 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-67,MSP-70 --output-dir=/private/tmp/api729.xc5yHvcj/E1-out
+
+> autobyteus@1.5.20-beta.5 test:e2e:mobile-shell /private/tmp/api729.xc5yHvcj/fresh729/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-67,MSP-70 --output-dir=/private/tmp/api729.xc5yHvcj/E1-out
+
+mobile-shell probe: Fail
+Error: Build the phone bundle first: pnpm -C autobyteus-web build:mobile-web
+    at assert (file:///private/tmp/api729.xc5yHvcj/fresh729/autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs:375:87)
+    at file:///private/tmp/api729.xc5yHvcj/fresh729/autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs:2864:3
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

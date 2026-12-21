@@ -1,0 +1,12 @@
+G16 Mon Dec 21 12:19:40 UTC 2026 9ec0bf6969 inspect unchanged scope
+git diff --name-only 27ced4a686..HEAD -- *-contracts (empty => no tracked changes)
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit=0
+exit=0
+exit=0
+exit=0
+exit=0
+exit=0

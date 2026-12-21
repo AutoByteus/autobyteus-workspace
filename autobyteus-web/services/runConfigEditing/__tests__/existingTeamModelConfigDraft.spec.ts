@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AgentLaunchConfigurationDto, TeamRunExecutionTreeDto } from '@autobyteus/team-stream-contracts'
 import {
-  createExistingTeamModelConfigDraft,
+  createExistingTeamModelConfigDraft, resetMemberToTeam, teamChangeConfirmation,
   planExistingTeamModelConfigPatches,
   updateExistingTeamScopeModelConfig,
 } from '../existingTeamModelConfigDraft'
@@ -37,13 +37,14 @@ const tree = (): TeamRunExecutionTreeDto => ({
 })
 
 describe('existing Team model-config draft planner', () => {
-  it('propagates only through draft-start equal links and stops at divergent branches', () => {
+  it('propagates to every member and confirms only saved customizations', () => {
     const updated = updateExistingTeamScopeModelConfig(
       createExistingTeamModelConfigDraft(tree()), '/', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt', llmConfig: { effort: 'high' } },
     )
     expect(updated.scopesByAddress['/linked']?.draftSelection.llmConfig).toEqual({ effort: 'high' })
-    expect(updated.scopesByAddress['/divergent']?.draftSelection.llmConfig).toEqual({ effort: 'low' })
-    expect(planExistingTeamModelConfigPatches(updated).map((patch) => patch.scopeAddress)).toEqual(['/', '/linked'])
+    expect(updated.scopesByAddress['/divergent']?.draftSelection.llmConfig).toEqual({ effort: 'high' })
+    expect(teamChangeConfirmation(updated)).toMatchObject({ overridden: [{ address: '/divergent' }], kept: [] })
+    expect(planExistingTeamModelConfigPatches(updated).map((patch) => patch.scopeAddress)).toEqual(['/', '/divergent', '/linked'])
   })
 
   it('makes a direct edit an order-independent branch boundary', () => {
@@ -57,6 +58,7 @@ describe('existing Team model-config draft planner', () => {
     }))
     expect(planExistingTeamModelConfigPatches(draft)).toEqual([
       { scopeKind: 'CONFIGURED_TEAM', scopeAddress: '/', runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt', llmConfig: { effort: 'low' } },
+      { scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/divergent', runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt', llmConfig: { effort: 'low' } },
       { scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/linked', runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt', llmConfig: { effort: 'max' } },
     ])
   })
@@ -72,12 +74,12 @@ describe('existing Team model-config draft planner', () => {
 it('propagates the complete pair on a model-only edit and keeps defaults non-direct', () => {
   let draft = updateExistingTeamScopeModelConfig(createExistingTeamModelConfigDraft(tree()), '/', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'larger', llmConfig: null })
   expect(draft.scopesByAddress['/linked']?.draftSelection).toEqual({ runtimeKind: 'codex_app_server', llmModelIdentifier: 'larger', llmConfig: null })
-  expect(draft.scopesByAddress['/divergent']?.draftSelection.llmModelIdentifier).toBe('other')
+  expect(draft.scopesByAddress['/divergent']?.draftSelection.llmModelIdentifier).toBe('larger')
   draft = updateExistingTeamScopeModelConfig(draft, '/linked', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'larger', llmConfig: { effort: 'medium' } }, false)
   expect(draft.scopesByAddress['/linked']?.directlyEdited).toBe(false)
   draft = updateExistingTeamScopeModelConfig(draft, '/', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'largest', llmConfig: null })
   expect(draft.scopesByAddress['/linked']?.draftSelection.llmModelIdentifier).toBe('largest')
-  expect(planExistingTeamModelConfigPatches(draft)).toHaveLength(2)
+  expect(planExistingTeamModelConfigPatches(draft)).toHaveLength(3)
 })
 
 describe('another agent runtime for a Team member (autobyteus-348)', () => {
@@ -99,14 +101,27 @@ describe('another agent runtime for a Team member (autobyteus-348)', () => {
     expect(planExistingTeamModelConfigPatches(undone)).toEqual([])
   })
 
-  it('carries a Team default\'s agent runtime to the members linked to it and not to a divergent one', () => {
+  it('carries a Team default\'s agent runtime to every member, including a divergent one', () => {
     const draft = updateExistingTeamScopeModelConfig(
       createExistingTeamModelConfigDraft(tree()), '/', { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'claude-sonnet', llmConfig: null },
     )
     expect(draft.scopesByAddress['/linked']?.draftSelection.runtimeKind).toBe('claude_agent_sdk')
-    expect(draft.scopesByAddress['/divergent']?.draftSelection.runtimeKind).toBe('codex_app_server')
+    expect(draft.scopesByAddress['/divergent']?.draftSelection.runtimeKind).toBe('claude_agent_sdk')
     expect(planExistingTeamModelConfigPatches(draft).map((patch) => [patch.scopeAddress, patch.runtimeKind])).toEqual([
-      ['/', 'claude_agent_sdk'], ['/linked', 'claude_agent_sdk'],
+      ['/', 'claude_agent_sdk'], ['/divergent', 'claude_agent_sdk'], ['/linked', 'claude_agent_sdk'],
     ])
   })
+})
+
+it('Reset follows the current team again; undoing the team change restores original values', () => {
+  const initial = createExistingTeamModelConfigDraft(tree())
+  const team = initial.scopesByAddress['/']!.originalSelection
+  const next = { ...team, llmModelIdentifier: 'new' }
+  const changed = updateExistingTeamScopeModelConfig(initial, '/', next)
+  expect(planExistingTeamModelConfigPatches(updateExistingTeamScopeModelConfig(changed, '/', team))).toEqual([])
+  const own = updateExistingTeamScopeModelConfig(changed, '/divergent', team)
+  expect(teamChangeConfirmation(own)).toBeNull()
+  const reset = resetMemberToTeam(own, '/divergent', { field: 'model' }, { schemaFor: () => null })
+  expect(reset.scopesByAddress['/divergent']).toMatchObject({ directlyEdited: false, draftSelection: next })
+  expect(teamChangeConfirmation(reset)?.overridden).toHaveLength(1)
 })

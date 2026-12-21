@@ -1,0 +1,84 @@
+# IMP-04a1 | d479bdce43 | 2026-12-21T05:00:50Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# env -i fresh HOME=/tmp/imp-149-Sb83KHoW/IMP-04a1/home TMPDIR=/tmp/imp-149-Sb83KHoW/IMP-04a1/tmp; NODE_OPTIONS=--import /tmp/imp-149-Sb83KHoW/net-hosts.mjs R149_NET_LOG=/tmp/imp-149-Sb83KHoW/IMP-04a1/hosts; private loopback, image marker present
+ 05:00:50 up 4 days,  5:08,  0 user,  load average: 3.33, 4.10, 4.87
+# Full log and raw host file: /tmp/imp-149-Sb83KHoW/IMP-04a1.log, /tmp/imp-149-Sb83KHoW/IMP-04a1/hosts
+# Case outcomes:
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1839ms
+✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2600ms
+✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6652ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  28.69s (transform 11.62s, setup 273ms, import 15.37s, tests 12.30s, environment 0ms)
+# Counter by hostname (SD-11 host:port records, ports combined):
+   126  127.0.0.1
+# exit 0
+
+# IMP-04a2 | d479bdce43 | 2026-12-21T05:01:19Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# env -i fresh HOME=/tmp/imp-149-Sb83KHoW/IMP-04a2/home TMPDIR=/tmp/imp-149-Sb83KHoW/IMP-04a2/tmp; NODE_OPTIONS=--import /tmp/imp-149-Sb83KHoW/net-hosts.mjs R149_NET_LOG=/tmp/imp-149-Sb83KHoW/IMP-04a2/hosts; private loopback, image marker present
+ 05:01:19 up 4 days,  5:08,  0 user,  load average: 2.98, 3.94, 4.79
+# Full log and raw host file: /tmp/imp-149-Sb83KHoW/IMP-04a2.log, /tmp/imp-149-Sb83KHoW/IMP-04a2/hosts
+# Case outcomes:
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1902ms
+✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2579ms
+✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6449ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  29.16s (transform 12.16s, setup 229ms, import 16.14s, tests 12.08s, environment 0ms)
+# Counter by hostname (SD-11 host:port records, ports combined):
+   122  127.0.0.1
+# exit 0
+
+# IMP-04a3 | d479bdce43 | 2026-12-21T05:01:49Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# env -i fresh HOME=/tmp/imp-149-Sb83KHoW/IMP-04a3/home TMPDIR=/tmp/imp-149-Sb83KHoW/IMP-04a3/tmp; NODE_OPTIONS=--import /tmp/imp-149-Sb83KHoW/net-hosts.mjs R149_NET_LOG=/tmp/imp-149-Sb83KHoW/IMP-04a3/hosts; private loopback, image marker present
+ 05:01:49 up 4 days,  5:09,  0 user,  load average: 2.87, 3.82, 4.72
+# Full log and raw host file: /tmp/imp-149-Sb83KHoW/IMP-04a3.log, /tmp/imp-149-Sb83KHoW/IMP-04a3/hosts
+# Case outcomes:
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1814ms
+✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2527ms
+✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6461ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  28.93s (transform 11.92s, setup 206ms, import 15.93s, tests 12.01s, environment 0ms)
+# Counter by hostname (SD-11 host:port records, ports combined):
+   128  127.0.0.1
+# exit 0
+
+# IMP-04a4 | d479bdce43 | 2026-12-21T05:02:19Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# env -i fresh HOME=/tmp/imp-149-Sb83KHoW/IMP-04a4/home TMPDIR=/tmp/imp-149-Sb83KHoW/IMP-04a4/tmp; NODE_OPTIONS=--import /tmp/imp-149-Sb83KHoW/net-hosts.mjs R149_NET_LOG=/tmp/imp-149-Sb83KHoW/IMP-04a4/hosts; private loopback, image marker present
+ 05:02:19 up 4 days,  5:09,  0 user,  load average: 3.07, 3.78, 4.68
+# Full log and raw host file: /tmp/imp-149-Sb83KHoW/IMP-04a4.log, /tmp/imp-149-Sb83KHoW/IMP-04a4/hosts
+# Case outcomes:
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1832ms
+✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2482ms
+✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6505ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  30.74s (transform 13.42s, setup 236ms, import 17.68s, tests 12.02s, environment 0ms)
+# Counter by hostname (SD-11 host:port records, ports combined):
+   126  127.0.0.1
+# exit 0
+
+# IMP-04a5 | d479bdce43 | 2026-12-21T05:02:51Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# env -i fresh HOME=/tmp/imp-149-Sb83KHoW/IMP-04a5/home TMPDIR=/tmp/imp-149-Sb83KHoW/IMP-04a5/tmp; NODE_OPTIONS=--import /tmp/imp-149-Sb83KHoW/net-hosts.mjs R149_NET_LOG=/tmp/imp-149-Sb83KHoW/IMP-04a5/hosts; private loopback, image marker present
+ 05:02:51 up 4 days,  5:10,  0 user,  load average: 3.82, 3.88, 4.68
+# Full log and raw host file: /tmp/imp-149-Sb83KHoW/IMP-04a5.log, /tmp/imp-149-Sb83KHoW/IMP-04a5/hosts
+# Case outcomes:
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1800ms
+✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2519ms
+✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6491ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  29.09s (transform 11.51s, setup 266ms, import 15.99s, tests 11.99s, environment 0ms)
+# Counter by hostname (SD-11 host:port records, ports combined):
+   126  127.0.0.1
+# exit 0

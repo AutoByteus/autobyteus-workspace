@@ -1,0 +1,12 @@
+IMP-44 Mon Dec 21 06:02:55 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 aa38fcb49d
+pnpm -C autobyteus-server-ts typecheck
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-44
+
+autobyteus-ts build: [verify:runtime-deps] OK
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 352ms
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 15.8s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 42.0s
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+exit=0

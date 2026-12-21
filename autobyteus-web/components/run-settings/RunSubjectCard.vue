@@ -22,13 +22,15 @@
       :locked-models="lockedModels"
       :model-unavailable="modelUnavailable"
       :test-suffix="testSuffix"
+      :resettable="!!node.teamScope && node.kind === 'agent' && !flags.model"
+      @reset="emit('reset', $event)"
       @change="emit('change', $event)"
     />
     <p v-if="sourceLine" class="px-0 py-1 text-xs text-gray-500" data-test="run-subject-source">{{ sourceLine }}</p>
     <!-- A running copy's model is locked until it is stopped. -->
-    <p v-if="node.delegated?.running" class="flex items-center gap-1.5 py-1 text-xs text-gray-500" role="status" data-test="run-member-stop-hint">
+    <p v-if="node.teamScope ? node.teamScope.lock?.endsWith('_running') : node.delegated?.running"  class="flex items-center gap-1.5 py-1 text-xs text-gray-500" role="status" data-test="run-member-stop-hint">
       <Icon icon="heroicons:lock-closed" class="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-      <span>{{ $t('runSettings.delegated.stopToChange') }}</span>
+      <span>{{ node.teamScope ? $t('runSettings.team.locked', { name: node.name }) : $t('runSettings.delegated.stopToChange') }}</span>
     </p>
   </div>
 </template>
@@ -37,7 +39,7 @@
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
-import type { RunMemberSettingChange, RunSettingFlags } from '~/types/runSettings/RunSettings'
+import type { RunMemberSettingChange, RunMemberSettingReset, RunSettingFlags } from '~/types/runSettings/RunSettings'
 import { type RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import RunSettingsCard from './RunSettingsCard.vue'
 import { useRunMemberFacts } from './useRunMemberFacts'
@@ -53,9 +55,9 @@ const props = withDefaults(defineProps<{
   testSuffix?: string
 }>(), { lockedModels: null, modelUnavailable: false, testId: 'existing-run-subject-card', testSuffix: 'subject' })
 
-const emit = defineEmits<{ (event: 'change', change: RunMemberSettingChange): void }>()
+const emit = defineEmits<{ (event: 'change', change: RunMemberSettingChange): void; (event: 'reset', reset: RunMemberSettingReset): void }>()
 
 const { noteTexts, sourceLabel } = useRunMemberFacts(() => props.node)
 const flags = computed(() => props.node.locked ?? props.locked)
-const sourceLine = sourceLabel
+const sourceLine = computed(() => props.node.teamScope ? null : sourceLabel.value)
 </script>

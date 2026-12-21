@@ -111,7 +111,7 @@ describe("TeamRunHistoryService current execution tree", () => {
       displayName: null,
       isActive: true,
       executionTree: tree,
-      modelConfigEditability: { editable: false, reason: "RUN_ACTIVE" },
+      modelConfigEditability: { editable: true, reason: null },
       // The running Team's live sequence and change sequence, as its stream snapshot names them (autobyteus-358).
       liveSequenceId: "live-team-1",
       baseChangeSequence: 12,

@@ -1,0 +1,7 @@
+B2 Mon Dec 21 12:34:17 UTC 2026 b36b758b47 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/team-member-stop-729/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts --no-watch --maxWorkers=1
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts (5 tests) 16058ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  17.00s (transform 220ms, setup 139ms, import 256ms, tests 16.06s, environment 0ms)
+exit=0

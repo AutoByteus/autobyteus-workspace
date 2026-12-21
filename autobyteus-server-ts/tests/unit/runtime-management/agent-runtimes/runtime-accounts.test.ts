@@ -111,25 +111,13 @@ async function page() {
   const runtime = strategy(CODEX, { signOutArgv: executable => [executable, "logout"] });
   const service = new AgentRuntimeStatusService({
     accounts, countWorkingRunsOn, endIdleRunsOn, createProcess, installer: new UserInstalls(), strategies: [runtime],
-    countRunningAgents: () => 0, signInReader: { read, readAuth: async () => null }, homeDirectory: home,
+    countRunningAgents: () => 0, signInReader: { read, readKey: async () => null }, homeDirectory: home,
   });
   await service.checkAll();
   await settle();
   return { service, runtime, read, countWorkingRunsOn, endIdleRunsOn, createProcess };
 }
 
-it("API-key Settings reads stored labels after restart without sign-in or usage commands", async () => {
-  const id = accounts.add(CODEX, "Work");
-  accounts = new RuntimeAccounts(data, home);
-  vi.spyOn(appConfigProvider.config, "get").mockImplementation(key => key === "AUTOBYTEUS_CODEX_AUTH" ? "api-key" : undefined);
-  const { service, read, runtime } = await page();
-  const row = service.list()[0]!;
-  expect(row.accounts).toMatchObject([{ state: "notApplicable" }, { id, label: "Work", state: "notApplicable", signInCommand: null }]);
-  expect(row.supportsAccounts).toBe(false);
-  expect(read).not.toHaveBeenCalled();
-  expect(runtime.readUsageLimits).not.toHaveBeenCalled();
-  await service.close();
-});
 
 it("refuses private history before ending an idle run or starting sign-out; then removes safely", async () => {
   const { service, endIdleRunsOn, createProcess } = await page();

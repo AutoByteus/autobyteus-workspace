@@ -1,0 +1,80 @@
+IMP-58-render Mon Dec 21 10:04:22 UTC 2026 e6a4f1463d + working tree; Node v22.23.1; clean env, scratch HOME
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts components/run-settings/__tests__/Render729.spec.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.20-beta.5 test:nuxt <worktree>/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts components/run-settings/__tests__/Render729.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts > ExistingRunConfigEditor: the focused agent > a Team shows its focused member, and follows the focus
+[Vue warn]: injection "Symbol(route location)" not found.
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" >
+  at <VTUROOT>
+[runTree] Could not read the tree of agent_team:team-1. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read (<worktree>/autobyteus-web/stores/runTreeStore.ts:110:49)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts > ExistingRunConfigEditor: the focused agent > an Org shows its selection: a member of a placed team too; with nothing selected, the group view
+[runTree] Could not read the tree of agent_org:org-run. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read (<worktree>/autobyteus-web/stores/runTreeStore.ts:110:49)
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts > ExistingRunConfigEditor: the focused agent > a focused agent with no row falls back to the group view
+[runTree] Could not read the tree of agent_team:team-1. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read (<worktree>/autobyteus-web/stores/runTreeStore.ts:110:49)
+
+ ✓ components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts (6 tests) 70ms
+stderr | components/run-settings/__tests__/Render729.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/run-settings/__tests__/Render729.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/run-settings/__tests__/Render729.spec.ts (1 test) 89ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  11:04:28
+   Duration  11.23s (transform 5.04s, setup 9.67s, collect 634ms, tests 159ms, environment 261ms, prepare 204ms)
+
+exit=0

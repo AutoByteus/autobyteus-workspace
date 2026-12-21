@@ -17,5 +17,5 @@ export const isUnresumableCodexThread = (error: unknown, threadId: string): bool
   error instanceof CodexConversationProviderMismatchError
   || (error instanceof CodexAppServerRpcError && (
     error.rpcMessage === `no rollout found for thread id ${threadId}`
-    || error.rpcMessage?.startsWith(PROVIDER_CHANGE_REFUSED) === true
+    || error.rpcMessage?.includes(PROVIDER_CHANGE_REFUSED) === true
     || error.dataType === PROVIDER_NOT_CONFIGURED));

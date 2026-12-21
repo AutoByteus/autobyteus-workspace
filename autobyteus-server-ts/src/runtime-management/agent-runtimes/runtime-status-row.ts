@@ -11,7 +11,7 @@ export type AgentRuntimeStatusServiceDependencies = Readonly<{
   countWorkingRunsOn(kind: string, id: string): Promise<number>;
   endIdleRunsOn(kind: string, id: string): Promise<boolean>;
   strategies: readonly AgentRuntimeStrategy[];
-  signInReader: Pick<AgentRuntimeSignInReader, "read" | "readAuth">;
+  signInReader: Pick<AgentRuntimeSignInReader, "read" | "readKey">;
   /** Running agents of that runtime on this node: standalone, team, Org and Application agents. */
   countRunningAgents: (runtimeKind: AgentRuntimeKind) => number;
   /** The folder sign-in reads use as cwd (Codex reads its global config there); the home folder by default. */
@@ -37,7 +37,7 @@ export type RuntimeStatusRow = {
   operation: AgentRuntimeOperation | null;
   /** The running operation's work: a sign-in process or an installer operation. */
   work: Pick<RuntimeInstallOperation, "latestLine" | "cancel"> & Readonly<{ finished: Promise<unknown> }> | null;
-  checking: boolean;
+  checking: "versions" | "withAccount" | null;
   /** Each check takes the next number; a result is written only while its check is the latest. */
   generation: number;
   checkedAt: Date | null;

@@ -21,13 +21,6 @@ export const SwitchAgentRuntimeChannel = gql`
   }
 `
 
-/** Node installs: returns to the kept previous version; refused while its agents run. */
-export const UseAgentRuntimePreviousVersion = gql`
-  mutation UseAgentRuntimePreviousVersion($runtimeKind: String!) {
-    useAgentRuntimePreviousVersion(runtimeKind: $runtimeKind)
-  }
-`
-
 export const AddAgentRuntimeAccount = gql`
   mutation AddAgentRuntimeAccount($runtimeKind: String!, $label: String!) {
     addAgentRuntimeAccount(runtimeKind: $runtimeKind, label: $label) { code accountId }

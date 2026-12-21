@@ -1,5 +1,5 @@
 import type { AgentPresentationMessage } from "@autobyteus/agent-presentation-contracts";
-import { foldTeamAggregateStatus, type RunAgentStatus, type RunStatusAnswer, type RunStatusRunRef, type RunStatusServerMessage } from "@autobyteus/collaboration-stream-contracts";
+import { foldLiveTeamStatus, foldTeamAggregateStatus, type RunAgentStatus, type RunStatusAnswer, type RunStatusRunRef, type RunStatusServerMessage } from "@autobyteus/collaboration-stream-contracts";
 import { backgroundTasksRunningOf } from "../../agent-execution/domain/agent-status-payload.js";
 import type { RemoteRunSummaryEvent } from "./remote/remote-run-observation.js";
 import type { RootExecutionIdentity } from "./domain/root-execution-identity.js";
@@ -95,6 +95,8 @@ export class RunStatusEntry {
   /** A peer run's handle; `null` for a local or org run. */
   private peer: PeerRun | null = null;
   private answer: RunStatusAnswer = "ok";
+  /** Whether a local run's root is registered (the run is live on this node); a peer run's is unknown here (`false`). */
+  private runLive = false;
   private unreachableNode: string | null = null;
   /** The state its listeners were last told (or answered in a snapshot). */
   private told: RunState | null = null;
@@ -151,14 +153,16 @@ export class RunStatusEntry {
 
   /**
    * The run's own state (G-A4): an agent run's own agent's status; a Team's or an Org's from its own agents by the one
-   * team status rule (base's), on the server, never derived by a client. No status unless the node answered for it.
+   * team status rule (base's), on the server, never derived by a client; while a Team or Org is live on this node it is
+   * never offline (autobyteus-729 DEC-004). No status unless the node answered for it.
    * Its background task count: its own agent's, or the sum over a Team's or an Org's own agents (autobyteus-448).
    */
   get state(): RunState {
     const lastActivityAt = this.lastActivity === null ? null : new Date(this.lastActivity).toISOString();
     if (this.answer !== "ok") return Object.freeze({ answer: this.answer, node: this.unreachableNode, status: null, backgroundTasksRunning: 0, lastTurnFailed: false, lastActivityAt });
     const answers = this.ref.kind === "agent" ? [this.answers.get(this.ref.runId) ?? OFFLINE] : [...this.answers.values()];
-    const status = this.ref.kind === "agent" ? answers[0]!.status : foldTeamAggregateStatus(answers.map((agent) => agent.status), "live");
+    const statuses = answers.map((agent) => agent.status);
+    const status = this.ref.kind === "agent" ? statuses[0]! : this.runLive ? foldLiveTeamStatus(statuses) : foldTeamAggregateStatus(statuses, "live");
     const backgroundTasksRunning = answers.reduce((sum, agent) => sum + agent.backgroundTasksRunning, 0);
     // Liveness stays in `status`; an agent that is not live with its failure open is told apart (SR-008).
     const lastTurnFailed = answers.some((agent) => agent.status === "offline" && agent.lastTurnFailed);
@@ -245,8 +249,9 @@ export class RunStatusEntry {
       if (!this.answers.has(agent.agentRunId)) this.answers.set(agent.agentRunId, offlineAnswerOf(agent.memoryDir));
     }
     if (this.closed) return;
+    this.runLive = Boolean(this.sources.registrations.resolve(root));
     // A run this node has no file of and no root for is not one of its runs (G-A2); its registration answers it later.
-    if (this.answers.size === 0 && !this.sources.registrations.resolve(root)) this.answer = "not_found";
+    if (this.answers.size === 0 && !this.runLive) this.answer = "not_found";
     const access = this.sources.agents(kind);
     let observation: RunAgentObservation | null = null;
     let generation = 0;
@@ -263,11 +268,14 @@ export class RunStatusEntry {
       for (const live of access.runAgentStatuses(this.ref.runId)) this.set(live.agentRunId, answerOf(live.status, live.backgroundTasksRunning, live.lastTurnFailed));
     };
     this.releases.push(this.sources.registrations.onRegistrationChanged(root, (registered) => {
-      if (registered && this.answer === "not_found") { this.answer = "ok"; this.tellState(); }
+      this.runLive = registered;
+      if (registered && this.answer === "not_found") this.answer = "ok";
       if (registered) void observe().catch((error: unknown) => console.warn(`Run '${this.ref.runId}': its statuses could not be followed: ${String(error)}`));
       else { stop(); this.allOffline(); }
+      // Live or stopped changes a Team's own state even when no agent changed (729: an all-offline Team that stops).
+      this.tellState();
     }), stop);
-    if (this.sources.registrations.resolve(root)) await observe();
+    if (this.runLive) await observe();
     if (kind !== "agent" || this.closed) return;
     const unfollow = await this.sources.followApplicationAgentRun(this.ref.runId, (status) =>
       this.set(this.ref.runId, status ? answerOf(status.status, status.background_tasks_running, status.last_turn_failed)

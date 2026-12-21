@@ -52,6 +52,8 @@ export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
 
   projectToolCall: projectGrokToolCall,
 
+  isCompactCommand: (text: string) => /^\/compact(?:\s|$)/.test(text),
+
   interpretSessionUpdate: interpretGrokSessionUpdate,
 
   interpretExtNotification: (

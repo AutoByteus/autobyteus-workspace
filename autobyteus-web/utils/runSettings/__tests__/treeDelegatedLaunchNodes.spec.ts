@@ -45,10 +45,10 @@ describe('treeDelegatedLaunchNodes (SR-084)', () => {
     expect(rows.find((node) => node.key === 'team:squad')!.children.map((member) => member.name)).toEqual(['lead', 'dev'])
   })
 
-  it('each row shows the launch and origin its run has now: an edit\'s "settings" origin; a member without its own source shows its team\'s', () => {
+  it('a copy member shows customization rather than its launch source', () => {
     const rows = delegatedRowsByKey(treeDelegatedLaunchNodes(tree, top, deps, control()))
-    expect(rows.get('team_member:squad:dev')).toMatchObject({ values: { llmModelIdentifier: 'haiku' }, sourceKey: 'settings' })
-    expect(rows.get('team_member:squad:lead')).toMatchObject({ values: { llmModelIdentifier: 'sonnet' }, sourceKey: 'configured' })
+    expect(rows.get('team_member:squad:dev')).toMatchObject({ values: { llmModelIdentifier: 'haiku' }, customized: { model: true } })
+    expect(rows.get('team_member:squad:lead')).toMatchObject({ values: { llmModelIdentifier: 'sonnet' }, customized: { model: false } })
     // The Model Router's choice: its reason; its skipped default stays a note.
     expect(rows.get('agent:writer')).toMatchObject({ sourceKey: 'model_router', routing: { reason: 'Writes prose.' } })
     expect(rows.get('agent:writer')!.launchNotes).toEqual([expect.objectContaining({ kind: 'fallback', layer: 'agent_default' })])
@@ -60,7 +60,8 @@ describe('treeDelegatedLaunchNodes (SR-084)', () => {
     expect(editable.get('agent:writer')).toMatchObject({ values: { llmModelIdentifier: 'opus-2' }, locked: { model: false } })
     expect(editable.get('agent:writer')!.sourceKey).toBeUndefined()
     expect(editable.get('team:squad')!.locked?.model).toBe(true)
-    expect(editable.get('team_member:squad:dev')!.locked?.model).toBe(true)
+    expect(editable.get('team_member:squad:dev')!.locked?.model).toBe(false)
+    expect(editable.get('team_member:squad:dev')!.delegated?.stop).toEqual({ teamRunId: 'squad', memberRunId: 'dev' })
   })
 
   it('a peer\'s run is read-only, with its node\'s name and the launch its node answered; it has no stop and no save target', () => {

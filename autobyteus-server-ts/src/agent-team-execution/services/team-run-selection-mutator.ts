@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { SETTINGS_LAUNCH_SOURCE } from "../../agent-collaboration/domain/launch-configuration-source.js";
+import type { LaunchConfigurationSource } from "../../agent-collaboration/domain/launch-configuration-source.js";
 import type {
   ConfiguredAgentExecutionNode,
   RootConfiguredTeamExecutionNode,
@@ -74,22 +74,25 @@ const replaceLaunchConfig = (
 const patchMembers = (
   members: readonly ConfiguredAgentExecutionNode[],
   targetByAddress: ReadonlyMap<string, TeamRunSelectionTarget>,
+  launchSource: LaunchConfigurationSource,
   newSwitchId: () => string,
 ): readonly ConfiguredAgentExecutionNode[] => members.map((member) => {
   const target = targetByAddress.get(member.address);
   if (!target) return member;
   const { patch, continuation } = target;
   if (!continuation) throw new Error(`Configured Team scope '${patch.scopeAddress}' has no decided continuation.`);
-  return applySelectionToConfiguredMember(member, { ...patch, continuation }, newSwitchId());
+  return applySelectionToConfiguredMember(member, { ...patch, continuation }, newSwitchId(), launchSource);
 });
 
 /**
- * Applies the saves of a stopped Team's scopes. A configured Agent goes through the shared switch rule (switch, undo or
+ * Applies the saves of a Team's scopes, to the stored tree of a stopped Team or the live tree of a running one
+ * (autobyteus-729, through its root's commit). A configured Agent goes through the shared switch rule (switch, undo or
  * model-only edit; `newSwitchId` names a new switch); the Team's default scope changes the default launch only.
  */
 export const applyTeamRunSelectionPatches = (
   tree: TeamRunExecutionTreeSnapshot,
   targets: readonly TeamRunSelectionTarget[],
+  launchSource: LaunchConfigurationSource,
   newSwitchId: () => string = randomUUID,
 ): TeamRunExecutionTreeSnapshot => {
   const targetByAddress = new Map(targets.map((target) => [target.patch.scopeAddress, target]));
@@ -97,17 +100,18 @@ export const applyTeamRunSelectionPatches = (
   const { defaultLaunchSource, ...root } = tree.rootTeam;
   const defaultLaunch = rootPatch ? replaceLaunchConfig(root.defaultLaunchConfiguration, rootPatch) : root.defaultLaunchConfiguration;
   const defaultChanged = !isDeepStrictEqual(defaultLaunch, root.defaultLaunchConfiguration);
-  // The Team's choice is its default only (CR-461-089): a member with no source of its own showed the Team's, so it keeps
-  // that one as its own when the Team's changes; its launch and where it came from are unchanged.
+  // Where an unpatched member's launch came from (CR-461-089): a member with no source of its own showed the Team's, so it
+  // keeps that one as its own when the Team's changes. Who follows a Team change is the web's Team draft, which patches
+  // every following member (autobyteus-729 REQ-009); a member this Save does not patch keeps its launch.
   const members = defaultChanged && defaultLaunchSource
     ? root.members.map((member) => member.launchSource ? member : { ...member, launchSource: defaultLaunchSource })
     : root.members;
   const rootTeam: RootConfiguredTeamExecutionNode = {
     ...root,
     // An edit of the Team's own launch becomes its own, recorded as one (design V-11).
-    ...(defaultChanged ? { defaultLaunchSource: SETTINGS_LAUNCH_SOURCE } : (defaultLaunchSource ? { defaultLaunchSource } : {})),
+    ...(defaultChanged ? { defaultLaunchSource: launchSource } : (defaultLaunchSource ? { defaultLaunchSource } : {})),
     defaultLaunchConfiguration: defaultLaunch,
-    members: patchMembers(members, targetByAddress, newSwitchId),
+    members: patchMembers(members, targetByAddress, launchSource, newSwitchId),
   };
   return { ...tree, rootTeam };
 };

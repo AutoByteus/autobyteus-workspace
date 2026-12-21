@@ -2,10 +2,10 @@
   <div class="flex min-h-0 flex-1 flex-col" data-test="existing-run-settings" :data-state="stateKey">
     <div class="flex-1 overflow-y-auto px-4 py-5">
       <div class="mx-auto max-w-2xl">
-        <RunSubjectHeader :kind="headerKind" :name="headerName" :status="subjectFailed ? 'error' : headerActive ? 'active' : 'stopped'">
+        <RunSubjectHeader :activity="activity" :stopping="headerStop?.pending" :kind="headerKind" :name="headerName" :status="subjectFailed && headerKind !== 'team' ? 'error' : headerActive ? 'active' : 'stopped'">
           <!-- REQ-014: a running run has a small red stop icon right after its status; on a copy it stops that copy. -->
           <button
-            v-if="headerStop"
+            v-if="headerStop" ref="stopButton"
             type="button"
             class="-ml-1 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 disabled:cursor-default disabled:opacity-60"
             :disabled="headerStop.pending"
@@ -71,6 +71,7 @@
           v-if="cardNode"
           :key="cardNode.key"
           :node="cardNode"
+          @reset="emit('reset-member', cardNode!.key, $event)"
           :locked="subject.origin === 'member' ? memberLocked : DELEGATED_LOCKED"
           :locked-models="(subject.origin === 'member' ? lockedModelsFor : delegatedLockedModelsFor)?.(cardNode.key) ?? null"
           :model-unavailable="subject.origin === 'member' ? modelUnavailableFor?.(cardNode.key) ?? false : false"
@@ -80,13 +81,21 @@
           <RunSettingsCard
             :values="root"
             :locked="rootLocked"
-            :runtime-locked="kind !== 'agent'"
+            :runtime-locked="kind === 'org' || !canEdit"
             :locked-models="rootLockedModels"
             :model-unavailable="rootModelUnavailable"
             test-suffix="root"
             @change="emit('change-root', $event)"
           />
+          <p v-if="rootLock === 'team_running'" class="flex items-center gap-1.5 py-1 text-xs text-gray-500" role="status">
+            <Icon icon="heroicons:lock-closed" class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {{ t('runSettings.team.locked', { name }) }}
+          </p>
         </div>
+        <p v-if="headerKind === 'team' && !cardNode?.remoteNode" class="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
+          <Icon icon="heroicons:user-group" class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {{ t('runSettings.team.appliesToAll', { count: groupRows.length }) }}
+        </p>
         <!-- A hub's copies are in the left tree; each shows its own settings when it is selected there (DEC-004). -->
         <p v-if="copiesHint" class="mt-2 text-xs text-gray-500" data-test="existing-run-copies-hint">{{ $t('runSettings.subject.selectDelegatedRunHint') }}</p>
         <!-- A stopped run's Agent, member or delegated copy can switch its agent runtime; the switch is made by its next message. -->
@@ -109,6 +118,8 @@
           :locked-models-for="groupNode ? delegatedLockedModelsFor : lockedModelsFor"
           :model-unavailable-for="groupNode ? null : modelUnavailableFor"
           read-only
+          @reset="(key, reset) => emit('reset-member', key, reset)"
+          @stop="emit('stop-delegated', $event)"
           @change="(key, change) => groupNode ? emit('change-delegated', key, change) : emit('change-member', key, change)"
         />
       </div>
@@ -133,22 +144,28 @@
           type="button"
           class="rounded-md bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
           :disabled="saving || !canSave"
-          data-test="save-existing-model-config"
+          ref="saveButton" data-test="save-existing-model-config"
           @click="emit('save')"
         >
           {{ saving ? $t('runSettings.save.saving') : $t('runSettings.save.save') }}
         </button>
       </template>
     </div>
+    <TeamChangeConfirmDialog v-if="teamChange" :key="teamChange.teamRunId" :change="teamChange"
+      @confirm="emit('confirm-team')" @cancel="emit('cancel-team')" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import TeamChangeConfirmDialog from './TeamChangeConfirmDialog.vue'
+import { settingsTeamActivity } from '~/utils/runSettings/teamSettingsActivity'
+import type { TeamChange } from '~/services/runConfigEditing/teamChange'
+import type { TeamLock } from '~/utils/runSettings/teamScopeEditable'
+import { computed, nextTick, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
-import type { RunMemberSettingChange, RunSettingFlags, RunSettingsValues } from '~/types/runSettings/RunSettings'
+import type { RunMemberSettingReset, RunMemberSettingChange, RunSettingFlags, RunSettingsValues } from '~/types/runSettings/RunSettings'
 import type { RunMemberDelegatedFacts, RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import type { SettingsSubject } from '~/utils/runSettings/settingsSubject'
 import RemoteNodeChip from '~/components/workspace/remote/RemoteNodeChip.vue'
@@ -159,20 +176,24 @@ import RunSubjectHeader from './RunSubjectHeader.vue'
 
 /**
  * UIS-003: a saved run's settings. Workspace and tool approval are fixed (a lock); the agent runtime,
- * model, thinking and other model settings change only while the run is stopped (a Team or Org root's own
- * runtime stays fixed); a placed team's workspace changes when stopped. The container maps `existingRunConfigStore` into these props.
+ * a stopped member can change its settings while the Team runs. Team-wide changes need the Team stopped.
+ * The Org runtime stays fixed; a placed team's workspace changes when stopped. The container maps `existingRunConfigStore` into these props.
  *
  * autobyteus-366: it shows one subject, the focused agent, as one card; a member's or a Team copy's member's group
  * is one switch away. With no subject it shows the run's group view: its root card and its members.
  */
 const props = withDefaults(defineProps<{
+  teamChange?: TeamChange | null
+  rootLock?: TeamLock | null
+  restarted?: string
+  teamWide?: boolean
   kind: 'agent' | 'team' | 'org'
   name: string
   isActive: boolean
   /** Model and thinking can change now (stopped, editable, nothing in flight). */
   canEdit: boolean
   state: 'editable' | 'read_only' | 'refresh_required'
-  stop: Readonly<{ label: string; pending: boolean; error: string | null }>
+  stop: Readonly<{ label: string; pending: boolean; error: string | null; forbidden?: boolean }>
   root: RunSettingsValues
   rootLockedModels?: readonly ChatModelOption[] | null
   rootModelUnavailable?: boolean
@@ -211,6 +232,9 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   (event: 'stop'): void
+  (event: 'confirm-team'): void
+  (event: 'cancel-team'): void
+  (event: 'reset-member', key: string, reset: RunMemberSettingReset): void
   (event: 'refresh'): void
   (event: 'change-root', change: RunMemberSettingChange): void
   (event: 'change-member', key: string, change: RunMemberSettingChange): void
@@ -253,23 +277,43 @@ const headerKind = computed(() => {
   return !props.showGroup && subjectNode.value ? 'agent' as const : props.kind
 })
 const headerName = computed(() => cardNode.value?.name ?? props.name)
-const headerActive = computed(() => {
-  if (props.subject.origin === 'delegated') return props.subjectActive
-  return props.isActive
+const headerActive = computed(() => props.subject.origin === 'delegated' || cardNode.value?.teamScope
+  ? props.subjectActive : props.isActive)
+const activity = computed(() => headerKind.value === 'team' && !groupNode.value?.remoteNode
+  ? settingsTeamActivity(groupRows.value.map(row => row.teamScope?.activity ?? { status: 'offline' }), headerActive.value)
+  : cardNode.value?.teamScope?.activity)
+const saveButton = ref<HTMLButtonElement>(), stopButton = ref<HTMLButtonElement>()
+watch(() => props.teamChange, async (change, previous) => {
+  if (!previous || change) return
+  await nextTick()
+  if (props.restarted) stopButton.value?.focus()
+  else if (!previous.saving) saveButton.value?.focus()
 })
-/** What the header's stop icon stops: the run, or for a copy that copy (a Team copy's member: its Team copy). A remote copy has none. */
 const headerStop = computed(() => {
   if (props.subject.origin !== 'delegated') {
-    return props.isActive ? { label: props.stop.label, pending: props.stop.pending, testId: 'existing-run-stop', run: () => emit('stop') } : null
+    if (props.stop.forbidden) return null
+    return headerActive.value || props.stop.pending ? { label: props.stop.label, pending: props.stop.pending, testId: 'existing-run-stop', run: () => emit('stop') } : null
   }
-  const owner = props.subject.subject.delegated?.stop ? props.subject.subject : props.subject.group
+  const owner = props.showGroup ? props.subject.group : props.subject.subject
   const facts = owner?.delegated
   if (!owner || !facts?.stop || !(facts.running || facts.stopping)) return null
   const reference = facts.stop
   return { label: t(facts.stopping ? 'runSettings.delegated.stopping' : 'runSettings.delegated.stop', { name: owner.name }), pending: facts.stopping,
     testId: 'run-member-stop', run: () => emit('stop-delegated', reference) }
 })
+const edits = computed(() => ({ names: props.unsavedNames, team: props.teamWide, teamContext: props.kind === 'team' || !!groupNode.value }))
+const lastEdit = ref(edits.value)
+watch(edits, edit => { if (props.dirty && (edit.names.length || edit.team)) lastEdit.value = edit }, { immediate: true })
 const saveText = computed(() => {
+  if (props.restarted && !props.canSave) return t('runSettings.team.unsavedOnly')
+  const saved = props.saved && !props.dirty && !props.saving
+  const edit = saved ? lastEdit.value : edits.value
+  if (edit.team) return t(saved ? 'runSettings.team.savedTeam' : 'runSettings.team.unsavedTeam')
+  if (edit.teamContext && edit.names.length) {
+    return edit.names.length > 1
+      ? t(saved ? 'runSettings.team.savedMembers' : 'runSettings.team.unsavedMembers', { names: edit.names.join(', ') })
+      : t(saved ? 'runSettings.team.savedMember' : 'runSettings.team.unsavedMember', { name: edit.names[0]! })
+  }
   if (props.saved && !props.dirty && !props.saving) return t('runSettings.save.saved')
   return props.unsavedNames.length ? t('runSettings.save.unsavedNamed', { names: props.unsavedNames.join(', ') }) : t('runSettings.save.unsavedResumes')
 })
@@ -278,6 +322,7 @@ const note = computed(() => {
   if (props.state === 'refresh_required') return { tone: 'warning', text: props.saveError ?? t('runSettings.existing.refreshNote'), refresh: true }
   if (props.switchLines?.length) return { tone: 'warning', text: props.switchLines.join('\n'), refresh: true }
   if (props.stop.error) return { tone: 'error', text: props.stop.error, refresh: false }
+  if (props.restarted) return { tone: 'warning', text: t('runSettings.team.startedAgain', { name: props.restarted }), refresh: false }
   if (props.saveError) return { tone: 'error', text: props.saveError, refresh: false }
   if (props.delegatedNotice) return { ...props.delegatedNotice, refresh: false }
   if (props.state === 'read_only' && !props.isActive) return { tone: 'info', text: t('runSettings.existing.readOnlyNote'), refresh: false }

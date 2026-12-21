@@ -1,0 +1,12 @@
+H1r3 Mon Dec 21 11:38:22 UTC 2026 macOS arm64, git archive ae70cd6, cmp manager definition and skill
+ae70cd661c415b481dbd2633f85945b1e9ce94d1
+agent.md identical
+agent-config.json identical
+skills/project-task-management/SKILL.md identical
+    "get_agent_status",
+    "get_agent_runtime_model",
+    "update_agent_runtime_model",
+    "list_available_agent_runtimes",
+    "project-task-management",
+    "llmModelIdentifier": "gemini-4-argon-medium",
+    "runtimeKind": "antigravity_cli",

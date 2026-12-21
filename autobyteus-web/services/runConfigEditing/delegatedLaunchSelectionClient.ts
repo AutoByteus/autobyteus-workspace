@@ -3,12 +3,12 @@ import { TerminateAgentRun } from '~/graphql/mutations/agentMutations'
 import { TerminateAgentTeamRun } from '~/graphql/mutations/agentTeamRunMutations'
 import { AgentRunModelOptions, TeamRunModelOptions } from '~/graphql/queries/runModelOptionsQueries'
 import { optionsStateOfAnswer } from './existingRunModelOptionsState'
-import { updateStoppedAgentSelection, updateStoppedTeamSelections } from './existingRunModelConfigMutationClient'
+import { updateStoppedAgentSelection, updateTeamSelections } from './existingRunModelConfigMutationClient'
 import type { ExistingTeamModelConfigPatch } from './existingTeamModelConfigDraft'
 import { teamRunExecutionTreeDtoSchema } from '@autobyteus/team-stream-contracts'
 import { findConfiguredAgentByAddress } from '~/services/teamExecution/teamExecutionTreeSelectors'
 import { parseAgentTeamAddress } from '~/types/agent/AgentTeamAddress'
-import type { DelegatedSaveTarget } from '~/utils/runSettings/delegatedLaunchRows'
+import type { DelegatedSaveTarget } from '~/types/runSettings/RunSettings'
 import type {
   ExistingRunModelConfigFieldError,
   ExistingRunModelOptionsAnswer,
@@ -18,7 +18,7 @@ import type {
 
 /**
  * A delegator's Settings on the runs it delegated to (autobyteus-461 rule 2, SR-064, SR-065, SR-066). Each delegated run
- * is reached as itself: its model options by its own query, its change by its own stopped-run save, its Stop by its own
+ * is reached as itself: its model options by its own query, its change by its own Save, its Stop by its own
  * terminate (a run on a peer node too: the server sends it to its node). Nothing goes through the delegator.
  */
 
@@ -26,13 +26,16 @@ import type {
 export type DelegatedRootKind = 'AGENT' | 'AGENT_TEAM' | 'AGENT_ORG'
 export type DelegatedRoot = Readonly<{ rootKind: DelegatedRootKind; rootRunId: string }>
 
-/** One delegated run: an agent (`agentRunId`) or a Team (`teamRunId`). */
-export type DelegatedReference = Readonly<{ agentRunId: string }> | Readonly<{ teamRunId: string }>
+/** A delegated Stop names either a run or one member of a Team run. */
+export type DelegatedReference =
+  | Readonly<{ agentRunId: string }>
+  | Readonly<{ teamRunId: string }>
+  | Readonly<{ teamRunId: string; memberRunId: string }>
 /** A row's choice: an agent's own, or a Team's (its followers follow it). */
 export type DelegatedTargetKey = `agent:${string}` | `team:${string}`
 
 export const delegatedTargetKey = (reference: DelegatedReference): DelegatedTargetKey =>
-  'agentRunId' in reference ? `agent:${reference.agentRunId}` : `team:${reference.teamRunId}`
+  'agentRunId' in reference ? `agent:${reference.agentRunId}` : 'memberRunId' in reference ? `agent:${reference.memberRunId}` : `team:${reference.teamRunId}`
 
 export type DelegatedSaveResult = Readonly<{
   success: boolean
@@ -106,7 +109,7 @@ type Change = Readonly<{ key: DelegatedTargetKey; selection: ExistingAgentRunSel
 type RunSave = Readonly<{ kind: 'agent'; agentRunId: string; selection: ExistingAgentRunSelection; keys: readonly DelegatedTargetKey[] }>
   | Readonly<{ kind: 'team'; teamRunId: string; patches: ExistingTeamModelConfigPatch[]; keys: DelegatedTargetKey[] }>
 
-/** The changes as one save per run, in row order; a Team's choice is its default only (CR-461-089). */
+/** The changes as one save per run, in row order; the draft has expanded a Team choice to the members it changes. */
 const savesOf = (changes: readonly Change[], targets: ReadonlyMap<DelegatedTargetKey, DelegatedSaveTarget>): RunSave[] => {
   const saves: RunSave[] = []
   const teamSave = (teamRunId: string) => {
@@ -128,10 +131,6 @@ const savesOf = (changes: readonly Change[], targets: ReadonlyMap<DelegatedTarge
   return saves
 }
 
-/**
- * The delegated rows' changes, each saved by its own run's stopped-run save, in row order (SR-064). A run that refuses
- * stops the Save there: the result names it, and the runs already saved (each keeps its save; its file is its truth).
- */
 /** A launch in the team DTO's casing, as a selection. */
 const teamSelection = (launch: Readonly<{ runtime_kind: string; llm_model_identifier: string; llm_config?: Record<string, unknown> | null }> | null | undefined): ExistingAgentRunSelection | null =>
   launch ? { runtimeKind: launch.runtime_kind, llmModelIdentifier: launch.llm_model_identifier, llmConfig: launch.llm_config ?? null } : null
@@ -154,7 +153,7 @@ const savedOfTeam = (teamRunId: string, answer: unknown, targets: ReadonlyMap<De
 }
 
 /**
- * The delegated rows' changes, each saved by its own run's stopped-run save, in row order (SR-064). A run that refuses
+ * The delegated rows' changes, each saved by its own run's Save, in row order (SR-064). A run that refuses
  * stops the Save there: the result names it, and the runs already saved (each keeps its save; its file is its truth).
  * Each saved run's answer says what it now has (`saved`, CR-461-077).
  */
@@ -175,7 +174,7 @@ export const saveDelegatedRuns = async (input: Readonly<{
         if (answer.success && answer.canonicalSelection) for (const key of save.keys) now[key] = answer.canonicalSelection
         result = answer
       } else {
-        const answer = await updateStoppedTeamSelections({ teamRunId: save.teamRunId, selectionPatches: save.patches })
+        const answer = await updateTeamSelections({ teamRunId: save.teamRunId, selectionPatches: save.patches })
         if (answer.success) Object.assign(now, savedOfTeam(save.teamRunId, answer.canonicalExecutionTree, input.targets))
         result = answer
       }

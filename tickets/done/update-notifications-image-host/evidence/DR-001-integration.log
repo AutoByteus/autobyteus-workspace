@@ -1,0 +1,187 @@
+# DR-001 · autobyteus-149 · 2026-12-21 · Linux image, Node v22.23.5
+# Integrated 4414cd4cd7 (097195b021 + origin/personal 37759a4616). Separate private mounts, one job at a time.
+# Scratch runner and jobs (paths ephemeral, preload as in API-harness.log; fresh scratch per ID).
+#!/bin/bash
+set -eu
+d=$(dirname "$0"); x=$d/$1; shift
+mkdir -p "$x"/{h,t,data,vite,r}
+exec env -i HOME="$x/h" TMPDIR="$x/t" PATH=/tmp/pnpmbin:/root/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME="$d/core" COREPACK_ENABLE_NETWORK=0 NO_COLOR=1 npm_config_offline=true unshare -Urnm --propagation private bash -ec '
+ip link set lo up
+mount --bind "$1/data" autobyteus-server-ts/tests/.tmp
+mount --bind "$1/vite" autobyteus-server-ts/node_modules/.vite
+test -e /opt/autobyteus/system-level
+ip -br link
+shift; exec "$@"' bash "$x" "$@"
+# progress (+ ID command means ./run ID command; explicit exit handling below)
++ contracts pnpm check:contract-dist
+PASS contracts
++ codegen pnpm -C autobyteus-web codegen:check
+PASS codegen
++ update-notifications-live env NODE_OPTIONS=--import /tmp/tmp.UWcuDh4m7y/net.mjs R149_NET_LOG=/tmp/tmp.UWcuDh4m7y/update-notifications-live/net UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR=/tmp/tmp.UWcuDh4m7y/update-notifications-live/r PERSONAL_SETTINGS_E2E_EVIDENCE_DIR=/tmp/tmp.UWcuDh4m7y/update-notifications-live/r pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/update-notifications-live.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+PASS update-notifications-live
+      Tests  12 passed (12)
+25
+88 /tmp/tmp.UWcuDh4m7y/update-notifications-live/net
++ package-personal-settings env NODE_OPTIONS=--import /tmp/tmp.UWcuDh4m7y/net.mjs R149_NET_LOG=/tmp/tmp.UWcuDh4m7y/package-personal-settings/net UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR=/tmp/tmp.UWcuDh4m7y/package-personal-settings/r PERSONAL_SETTINGS_E2E_EVIDENCE_DIR=/tmp/tmp.UWcuDh4m7y/package-personal-settings/r pnpm -C autobyteus-server-ts exec vitest run tests/e2e/personal-settings/package-personal-settings.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+PASS package-personal-settings
+      Tests  7 passed (7)
+3
+36 /tmp/tmp.UWcuDh4m7y/package-personal-settings/net
++ agent-runtime-update-notifications env NODE_OPTIONS=--import /tmp/tmp.UWcuDh4m7y/net.mjs R149_NET_LOG=/tmp/tmp.UWcuDh4m7y/agent-runtime-update-notifications/net UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR=/tmp/tmp.UWcuDh4m7y/agent-runtime-update-notifications/r PERSONAL_SETTINGS_E2E_EVIDENCE_DIR=/tmp/tmp.UWcuDh4m7y/agent-runtime-update-notifications/r pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+failed agent-runtime-update-notifications
++ resolver pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts tests/unit/api/graphql/updates/update-notifications-schema.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+PASS resolver
++ server pnpm -C autobyteus-server-ts typecheck
+PASS server
++ web pnpm -C autobyteus-web typecheck
+PASS web
++ unused bash -c 'rc=0; pnpm -C autobyteus-server-ts exec tsc -p tsconfig.tests.json --noEmit --noUnusedLocals --noUnusedParameters --pretty false || rc=$?; echo compiler_exit=$rc; test "$rc" = 2 || test "$rc" = 0'
+PASS unused
++ webguard pnpm -C autobyteus-web guard:web-boundary
+PASS webguard
++ locguard pnpm -C autobyteus-web guard:localization-boundary
+PASS locguard
++ audit pnpm -C autobyteus-web audit:localization-literals
+PASS audit
++ gates bash /tmp/tmp.UWcuDh4m7y/g
+PASS gates
+# gates:
+set -ex
+pnpm check:module-cycles
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+pnpm check:test-catalog
+scripts/check_secrets.sh origin/personal..HEAD
+# selected output
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+autobyteus-web/generated/graphql.ts is current.
+=== update-notifications-live ===
+      Tests  12 passed (12)
+   Duration  39.86s (transform 17.92s, setup 462ms, import 20.04s, tests 18.12s, environment 0ms)
+# Fetch targets passed through vendor stubs (attempted, ports omitted):
+     88 127.0.0.1
+# Observed TCP peers and --version results:
+     25 peer 127.0.0.1
+=== package-personal-settings ===
+      Tests  7 passed (7)
+   Duration  23.98s (transform 14.87s, setup 741ms, import 20.45s, tests 1.28s, environment 0ms)
+# Fetch targets passed through vendor stubs (attempted, ports omitted):
+     36 127.0.0.1
+# Observed TCP peers and --version results:
+      3 peer 127.0.0.1
+=== agent-runtime-update-notifications ===
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1824ms
+× API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 111ms
+× API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 13ms
+Error: [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":2,"column":3}],"path":["agentRuntimes"]}]
+ ❯ Object.rows tests/e2e/helpers/agent-runtimes-e2e-harness.ts:206:38
+ ❯ runtimeRow tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:79:73
+ ❯ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:105:30
+ ❯ until tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:82:14
+ ❯ startCodexAgent tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:105:5
+ ❯ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:172:19
+Error: [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":2,"column":3}],"path":["agentRuntimes"]}]
+ ❯ Object.rows tests/e2e/helpers/agent-runtimes-e2e-harness.ts:206:38
+ ❯ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:91:43
+ ❯ until tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:82:14
+ ❯ nextTick tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:91:5
+ ❯ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:197:5
+      Tests  2 failed | 1 passed (3)
+   Duration  24.27s (transform 14.22s, setup 926ms, import 18.50s, tests 3.07s, environment 0ms)
+# Fetch targets passed through vendor stubs (attempted, ports omitted):
+     10 127.0.0.1
+# Observed TCP peers and --version results:
+      1 end agy 1797831406341 elapsed=40 exit=0 signal=null
+      1 end claude 1797831406301 elapsed=40 exit=0 signal=null
+      1 end codex 1797831406261 elapsed=20 exit=0 signal=null
+      2 peer 127.0.0.1
+      1 start agy 1797831406301
+      1 start claude 1797831406261
+      1 start codex 1797831406241
+=== baseimage ===
+# Base control: bash basecheck baseimage; private bind mounts, no changes to checkout. The four paths are the entire diff outside tickets.
+# mkdir base; git archive 37759a4616 autobyteus-server-ts/tests/helpers $(git diff --name-only 37759a4616 4414cd4cd7 -- autobyteus-server-ts/tests/e2e) |tar xf - -C base
+#!/bin/bash
+set -eo pipefail
+d=$(dirname "$0"); x=$d/$1
+"$d/run" "$1" env BASE="$d/base" NODE_OPTIONS="--import $d/net.mjs" R149_NET_LOG=$x/net UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR=$x/r PERSONAL_SETTINGS_E2E_EVIDENCE_DIR=$x/r bash -ec '
+s=autobyteus-server-ts/tests
+mount --bind "$BASE/$s/helpers" "$s/helpers"
+for src in "$BASE"/$s/e2e/*/*.e2e.test.ts; do
+  f=${src#"$BASE/"}
+  mount --bind "$src" "$f"
+  echo "$f $(git hash-object "$f")"
+  test "$(git hash-object "$f")" = "$(git rev-parse "37759a4616:$f")"
+done
+test ! -e "$s/helpers/user-install-node-facts.ts"
+exec pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose' > "$x.log" 2>&1
+autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts 982b961fe8a337878458a75a682534cc364a2b39
+autobyteus-server-ts/tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts c28f59483524fcd9b403e0aa43d5672382ea7665
+autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts 4f371137b9a2da509b5d4b2e751d5dc317820376
+× API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 77ms
+× API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 355ms
+× API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 21244ms
+AssertionError: expected { intervals: { …(3) }, …(3) } to match object { checksAgentRuntimes: true, …(2) }
+ ❯ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:138:8
+Error: [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":2,"column":3}],"path":["agentRuntimes"]}]
+ ❯ Object.rows tests/e2e/helpers/agent-runtimes-e2e-harness.ts:206:38
+ ❯ runtimeRow tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:74:73
+ ❯ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:95:30
+ ❯ until tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:77:14
+ ❯ startCodexAgent tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:95:5
+ ❯ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:162:19
+Error: outcomes recorded: not met within 20000 ms
+ ❯ until tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:78:51
+ ❯ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:188:5
+      Tests  3 failed (3)
+   Duration  50.31s (transform 18.38s, setup 255ms, import 24.93s, tests 23.55s, environment 0ms)
+# Fetch targets passed through vendor stubs (attempted, ports omitted):
+    339 127.0.0.1
+      4 registry.npmjs.org
+# Observed TCP peers and --version results:
+      1 end agy 1797831967003 elapsed=40 exit=0 signal=null
+      1 end claude 1797831966963 elapsed=40 exit=0 signal=null
+      1 end codex 1797831966923 elapsed=40 exit=0 signal=null
+      2 peer 127.0.0.1
+      1 start agy 1797831966963
+      1 start claude 1797831966923
+      1 start codex 1797831966883
+# resolver/schema
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+server.log:[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.3s
+server.log:[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 66.5s
+server.log:[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+server.log:[typecheck] PASS
+web.log:[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 84.4s
+web.log:[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 5.5s
+web.log:[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+web.log:[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 53.0s
+web.log:[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+web.log:[typecheck] PASS
+# Optional no-unused diagnostics, total and touched path matches
+compiler_exit=2
+1118
+0
+[audit:localization-literals] Passed with zero unresolved findings.
+# webguard
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+# locguard
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
++ python3 scripts/check_licensing.py
+Licensing is consistent.
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
++ pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3665 test files in 65 groups, 717 folder lines; OK
+secret gate: PASS (no secrets found)

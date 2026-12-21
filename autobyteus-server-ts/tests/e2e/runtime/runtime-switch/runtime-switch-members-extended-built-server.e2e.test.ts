@@ -442,9 +442,9 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
       expect(stopped, JSON.stringify(stopped)).toMatchObject({ success: true });
     }
     for (const copy of [one, two, three]) {
-      const update = (await gql("mutation($input: UpdateStoppedTeamRunSelectionsInput!) { updateStoppedTeamRunSelections(input: $input) { success outcome message } }", { input: { teamRunId: copy.teamRunId,
+      const update = (await gql("mutation($input: UpdateTeamRunSelectionsInput!) { updateTeamRunSelections(input: $input) { success outcome message } }", { input: { teamRunId: copy.teamRunId,
         selectionPatches: [{ scopeKind: "CONFIGURED_TEAM", scopeAddress: "/", runtimeKind: NATIVE, llmModelIdentifier: nativeModel, llmConfig: null },
-          ...["/lead", "/worker"].map((scopeAddress) => ({ scopeKind: "CONFIGURED_AGENT", scopeAddress, runtimeKind: NATIVE, llmModelIdentifier: nativeModel, llmConfig: null }))] } })).updateStoppedTeamRunSelections as Json;
+          ...["/lead", "/worker"].map((scopeAddress) => ({ scopeKind: "CONFIGURED_AGENT", scopeAddress, runtimeKind: NATIVE, llmModelIdentifier: nativeModel, llmConfig: null }))] } })).updateTeamRunSelections as Json;
       expect(update, JSON.stringify(update)).toMatchObject({ success: true, outcome: "UPDATED" });
     }
 
@@ -498,9 +498,9 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
     const worker1 = await makeTeam();
     for (const team of [lead1, worker1]) {
       expect((await gql("mutation($id: String!) { terminateAgentTeamRun(teamRunId: $id) { success } }", { id: team.teamRunId })).terminateAgentTeamRun.success).toBe(true);
-      const saved = (await gql(`mutation($input: UpdateStoppedTeamRunSelectionsInput!) { updateStoppedTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`, { input: { teamRunId: team.teamRunId,
+      const saved = (await gql(`mutation($input: UpdateTeamRunSelectionsInput!) { updateTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`, { input: { teamRunId: team.teamRunId,
         selectionPatches: [{ scopeKind: "CONFIGURED_TEAM", scopeAddress: "/", runtimeKind: NATIVE, llmModelIdentifier: nativeModel, llmConfig: null },
-          ...["/lead", "/worker"].map((scopeAddress) => ({ scopeKind: "CONFIGURED_AGENT", scopeAddress, runtimeKind: NATIVE, llmModelIdentifier: nativeModel, llmConfig: null }))] } })).updateStoppedTeamRunSelections as Json;
+          ...["/lead", "/worker"].map((scopeAddress) => ({ scopeKind: "CONFIGURED_AGENT", scopeAddress, runtimeKind: NATIVE, llmModelIdentifier: nativeModel, llmConfig: null }))] } })).updateTeamRunSelections as Json;
       expect(saved, JSON.stringify(saved)).toMatchObject({ success: true, outcome: "UPDATED" });
       const tree = await treeOf(team.file);
       expect(tree.rootTeam.defaultLaunchConfiguration, "the Team default carries the new runtime").toMatchObject({ runtimeKind: NATIVE });
@@ -554,8 +554,8 @@ describe.runIf(ENABLED)("agent runtime switch of Org members and delegated copie
     const dir = () => findDir(memory("agent_teams", teamRunId), worker)!;
     const before = ids(active(dir()));
     expect((await gql("mutation($id: String!) { terminateAgentTeamRun(teamRunId: $id) { success } }", { id: teamRunId })).terminateAgentTeamRun.success).toBe(true);
-    const save = async (runtimeKind: string, llmModelIdentifier: string) => (await gql(`mutation($input: UpdateStoppedTeamRunSelectionsInput!) { updateStoppedTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`,
-      { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/worker", runtimeKind, llmModelIdentifier, llmConfig: null }] } })).updateStoppedTeamRunSelections as Json;
+    const save = async (runtimeKind: string, llmModelIdentifier: string) => (await gql(`mutation($input: UpdateTeamRunSelectionsInput!) { updateTeamRunSelections(input: $input) { success outcome message fieldErrors { path message } } }`,
+      { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/worker", runtimeKind, llmModelIdentifier, llmConfig: null }] } })).updateTeamRunSelections as Json;
     expect(await save(NATIVE, nativeModel), "first save").toMatchObject({ success: true, outcome: "UPDATED" });
     const first = await workerNode();
     expect(first.pendingRuntimeSwitch.from, "pending records the original binding and session").toMatchObject({ runtimeKind: AGY, platformAgentRunId: original.platformAgentRunId });

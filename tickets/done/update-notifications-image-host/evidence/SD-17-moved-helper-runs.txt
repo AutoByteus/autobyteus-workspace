@@ -1,0 +1,5 @@
+SD-15 change (helper at tests/helpers, suite comments rewrapped; before the tick wait), each suite alone with the host recorder, 2026-12-21:
+update-notifications-live: Tests 12 passed (12) | hosts: 87 127.0.0.1
+package-personal-settings: Tests 7 passed (7) | hosts: 36 127.0.0.1
+agent-runtime-update-notifications: Tests 1 failed | 2 passed (3) | hosts: 721 127.0.0.1
+(the agent-runtime failure is the API-22 race, SD-16; with the tick wait it passed 6 of 6)

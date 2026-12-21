@@ -52,7 +52,7 @@ export type AcpSessionEffect =
   /** The prompt notice can travel with the running signal or follow it separately. */
   | Readonly<{ kind: "prompt_running"; promptId: string; startedByAgent: boolean; notice: AcpPromptNotice | null }>
   | Readonly<{ kind: "prompt_notice"; promptId: string; notice: AcpPromptNotice }>
-  | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string }>;
+  | Readonly<{ kind: "prompt_completed"; promptId: string; stopReason: string; failure: string | null }>;
 
 /**
  * One COMPACTION_STATUS to build. `operationId` identifies the compaction across its events;
@@ -102,6 +102,7 @@ export interface AcpAgentSessionProfile {
   /** Time to read the tool list after configuration; null when the agent reads it during open. */
   readonly toolListReadTimeoutMs: number | null;
   projectToolCall(snapshot: AcpToolCallSnapshot): AcpToolCallProjection;
+  isCompactCommand?(text: string): boolean;
   interpretSessionUpdate?(notification: SessionNotification): AcpSessionEffect[];
   interpretExtNotification(
     method: string,

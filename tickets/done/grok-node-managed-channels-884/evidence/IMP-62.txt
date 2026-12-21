@@ -1,0 +1,26 @@
+IMP-62 Mon Dec 21 08:22:20 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4ac3a41ebc
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/architecture/others/node-access-boundaries.test.ts tests/architecture/others/web-generated-graphql-current.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-62
+
+ ❯ tests/architecture/others/node-access-boundaries.test.ts (4 tests | 1 failed) 863ms
+     × names every scenario of the contract's table (NAS-01…) in at least one test 591ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts (6 tests) 4ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3107ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  3103ms
+ ✓ tests/unit/setup/test-environment-isolation.test.ts (6 tests) 4ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 2ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
++   "NAS-83",
++   "NAS-84",
++   "NAS-85",
++   "NAS-86",
++   "NAS-87",
++   "NAS-88",
++   "NAS-89",
+ ❯ tests/architecture/others/node-access-boundaries.test.ts:117:21
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 18 passed (19)
+   Duration  12.12s (transform 5.12s, setup 267ms, import 6.98s, tests 3.98s, environment 0ms)
+exit=1

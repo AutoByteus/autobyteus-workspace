@@ -1,0 +1,301 @@
+autobyteus-884 / API-REV-001, 2026-12-21 UTC Darwin arm64. Worktree grok-node-managed-channels-884, product 4de5735244, reviewed 6c809d3604. Node 22.23.1 pnpm 10.28.2.
+Temporary workspace (removed) /private/tmp/g884.GC0XvM . clean = env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin COREPACK_HOME=$D/cache (bin: node, pnpm, npm and corepack). No inherited API keys.
+Commands from worktree except: vit = cd autobyteus-server-ts; clean env; ni = vit RUN_NODE_INSTALLS_CONTAINER_E2E=1 NODE_INSTALLS_CONTAINER_EVIDENCE_DIR=$D/evidence. Tests create temporary homes. Skipped tests not counted.
+02 from git clone --no-local . $D/fresh at 6c809d3604, docker buildx build --platform linux/arm64 --progress plain --load -t g884-gc0xvm:local --build-arg CLI_INSTALL_CACHE_BUSTER=g884gc0xvm -f autobyteus-server-ts/docker/Dockerfile.monorepo . exit 0
+#27 [builder 15/31] RUN pnpm install --frozen-lockfile
+#27 [builder 15/31] RUN pnpm install --frozen-lockfile
+#27 [builder 15/31] RUN pnpm install --frozen-lockfile
+#27 [builder 15/31] RUN pnpm install --frozen-lockfile
+#28 98.01 Installed grok: grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+#45 32.45 Wrote server-package.json: 1.5.20-beta.4 linux-arm64, Node modules 127, system level 4, 74 migrations
+#60 exporting manifest sha256:9c8a13091e9e8702e37113e4f685a553e3ff9ac50c6338ab0d25df7a828aea34 done
+#60 DONE 112.2s
+
+02b Mon Dec 21 04:37:43 UTC 2026 1c458d10e1 clean python3 scripts/tests/server_docker_cli_smoke.py --platform linux/arm64 --image g884-gc0xvm:local
+Testing sha256:9c8a13091e9e8702e37113e4f685a553e3ff9ac50c6338ab0d25df7a828aea34 (linux/arm64)
+NATIVE grok /usr/local/bin/grok
+VERSION grok grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+NATIVE grok /usr/local/bin/grok
+VERSION grok grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+NATIVE grok /usr/local/bin/grok
+VERSION grok grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+NATIVE grok /usr/local/bin/grok
+VERSION grok grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+PASS: clean/reused-home default and login shells; offline versions; preserved fixtures
+exit=0
+
+02c Mon Dec 21 04:37:54 UTC 2026 1c458d10e1 clean docker run --pull=never --rm --name g884-gc0xvm-version --network none --entrypoint /usr/bin/env g884-gc0xvm:local -i HOME=/root PATH=/usr/local/bin:/usr/bin:/bin sh -ec cat /opt/autobyteus/system-level; grok --version 2>&1; test ! -e "$(npm root -g)"/@xai-official/grok
+4
+grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+exit=0
+
+02d Mon Dec 21 04:37:54 UTC 2026 1c458d10e1 docker buildx build --progress plain --platform linux/arm64 -f /private/tmp/g884.GC0XvM/fresh/autobyteus-server-ts/docker/Dockerfile.monorepo --target server-package --output type=local,dest=/private/tmp/g884.GC0XvM/pkg /private/tmp/g884.GC0XvM/fresh
+ERROR: failed to build: failed to solve: Canceled: context canceled
+exit=130
+
+03a Mon Dec 21 04:40:24 UTC 2026 1c458d10e1 clean pnpm -C autobyteus-server-ts prepare:source
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 263ms
+exit=0
+
+03b Mon Dec 21 04:40:31 UTC 2026 1c458d10e1 vit RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch -t fails a command wake|labels /compact
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+✓ fails a command wake with the HTTP 400 reason and recovers; joined=false  3529ms
+✓ fails a command wake with the HTTP 400 reason and recovers; joined=true  3429ms
+× labels /compact with or without instructions as manual and continues after each 7013ms
+✓ fails a command wake with the HTTP 400 reason and recovers; joined=false  5114ms
+✓ fails a command wake with the HTTP 400 reason and recovers; joined=true  3912ms
+✓ labels /compact with or without instructions as manual and continues after each  2636ms
+FAIL  tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts > Grok 1.x > labels /compact with or without instructions as manual and continues after each
+ACP_PROMPT_FAILED: degenerate summary (11 chars for ~2658 input tokens)
+Test Files  1 failed (1)
+Tests  1 failed | 5 passed | 49 skipped (55)
+Duration  77.38s (transform 8.03s, setup 181ms, import 10.74s, tests 65.94s, environment 0ms)
+exit=1
+
+03c Mon Dec 21 04:44:02 UTC 2026 89f667a243 vit RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch -t labels /compact
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+× labels /compact with or without instructions as manual and continues after each 7639ms
+✓ labels /compact with or without instructions as manual and continues after each  4199ms
+FAIL  tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts > Grok 1.x > labels /compact with or without instructions as manual and continues after each
+ACP_PROMPT_FAILED: degenerate summary (11 chars for ~2658 input tokens)
+Test Files  1 failed (1)
+Tests  1 failed | 1 passed | 53 skipped (55)
+Duration  66.81s (transform 10.81s, setup 201ms, import 14.37s, tests 51.73s, environment 0ms)
+exit=1
+
+03d Mon Dec 21 04:47:37 UTC 2026 89f667a243 vit RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch -t Grok 1.x .*labels /compact
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+× labels /compact with or without instructions as manual and continues after each 7494ms
+FAIL  tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts > Grok 1.x > labels /compact with or without instructions as manual and continues after each
+ACP_PROMPT_FAILED: degenerate summary (11 chars for ~2658 input tokens)
+Test Files  1 failed (1)
+Tests  1 failed | 54 skipped (55)
+Duration  33.11s (transform 8.06s, setup 133ms, import 11.06s, tests 21.45s, environment 0ms)
+exit=1
+
+03e Mon Dec 21 04:49:02 UTC 2026 89f667a243 vit RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch -t Grok 1.x .*labels /compact
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+✓ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts (55 tests | 54 skipped) 17576ms
+✓ labels /compact with or without instructions as manual and continues after each  2079ms
+Test Files  1 passed (1)
+Tests  1 passed | 54 skipped (55)
+Duration  31.77s (transform 10.54s, setup 142ms, import 13.57s, tests 17.58s, environment 0ms)
+exit=0
+
+04a Mon Dec 21 04:52:33 UTC 2026 7688ec0424 ni NODE_INSTALLS_CONTAINER_SERVER_PACKAGE=/private/tmp/g884.GC0XvM/pkg node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch -t NI-02|NI-07 --bail 1
+GROK_NODE grok 1.0.116 (d45bc0d81417) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.116","previousVersion":"1.0.106","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","previousVersion":"1.0.116","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":{"kind":"SWITCH_CHANNEL","state":"SUCCEEDED","fromVersion":"1.0.116","toVersion":"2.0.25","error":null}}
+GROK_AGENT unified tool+answer sign-in and settings unchanged
+GROK_NODE grok 1.0.116 (d45bc0d81417) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.116","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"USE_PREVIOUS","state":"SUCCEEDED","fromVersion":"2.0.25","toVersion":"1.0.116","error":null}}
+GROK_NODE grok 1.0.116 (d45bc0d81417) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.116","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","previousVersion":"1.0.116","skippedVersion":{"version":"1.0.116","reason":"WENT_BACK"},"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":{"kind":"SWITCH_CHANNEL","state":"SUCCEEDED","fromVersion":"1.0.116","toVersion":"2.0.25","error":null}}
+✓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts (7 tests | 5 skipped) 232584ms
+✓ NI-02 (C-10): three updates at the same time all succeed, keep the image copies as previous and leave nothing in staging  167943ms
+✓ NI-07: stable Update, Switch, agent tool, previous version, restart and Switch again  42307ms
+Test Files  1 passed (1)
+Tests  2 passed | 5 skipped (7)
+Duration  233.61s (transform 277ms, setup 164ms, import 277ms, tests 232.58s, environment 0ms)
+exit=0
+
+05a Mon Dec 21 04:41:54 UTC 2026 89f667a243 ni NODE_INSTALLS_NATIVE_IMAGE=g884-gc0xvm:local node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] unified UP_TO_DATE previous null
+✓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts (1 test) 12300ms
+✓ NI-08: actual unified image and previous npm store survive both rollback sequences  1279ms
+Test Files  1 passed (1)
+Tests  1 passed (1)
+Duration  13.17s (transform 216ms, setup 129ms, import 222ms, tests 12.30s, environment 0ms)
+exit=0
+
+05b Mon Dec 21 04:42:08 UTC 2026 89f667a243 ni NODE_INSTALLS_NATIVE_IMAGE=g884-gc0xvm:local NODE_INSTALLS_PREVIOUS_IMAGE=autobyteus/autobyteus-server:beta node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch
+× NI-08: actual unified image and previous npm store survive both rollback sequences 292ms
+FAIL  tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts > Node installs on a real image node, through GraphQL > NI-08: actual unified image and previous npm store survive both rollback sequences
+AssertionError: expected { state: 'CHECKING', …(3) } to match object { state: 'UP_TO_DATE', …(1) }
+-   "state": "UP_TO_DATE",
++   "state": "CHECKING",
+Test Files  1 failed (1)
+Tests  1 failed (1)
+Duration  14.53s (transform 217ms, setup 134ms, import 206ms, tests 13.70s, environment 0ms)
+exit=1
+
+05c Mon Dec 21 04:43:34 UTC 2026 89f667a243 ni NODE_INSTALLS_NATIVE_IMAGE=g884-gc0xvm:local NODE_INSTALLS_PREVIOUS_IMAGE=autobyteus/autobyteus-server:beta node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch
+× NI-08: actual unified image and previous npm store survive both rollback sequences 2134ms
+FAIL  tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts > Node installs on a real image node, through GraphQL > NI-08: actual unified image and previous npm store survive both rollback sequences
+AssertionError: expected 'grok 2.0.25 (d45bc0d81417, public 1.0…' to contain '1.0.106'
+Expected: "1.0.106"
+Received: "grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]"
+Test Files  1 failed (1)
+Tests  1 failed (1)
+Duration  27.42s (transform 294ms, setup 153ms, import 332ms, tests 26.30s, environment 0ms)
+exit=1
+
+05d Mon Dec 21 04:45:16 UTC 2026 89f667a243 ni NODE_INSTALLS_NATIVE_IMAGE=g884-gc0xvm:local NODE_INSTALLS_PREVIOUS_IMAGE=autobyteus/autobyteus-server:beta node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","previousVersion":"1.0.106","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":null}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"USE_PREVIOUS","state":"SUCCEEDED","fromVersion":"2.0.25","toVersion":"1.0.106","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","previousVersion":"1.0.106","skippedVersion":{"version":"1.0.106","reason":"WENT_BACK"},"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":{"kind":"SWITCH_CHANNEL","state":"SUCCEEDED","fromVersion":"1.0.106","toVersion":"2.0.25","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"USE_PREVIOUS","state":"SUCCEEDED","fromVersion":"2.0.25","toVersion":"1.0.106","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+GROK_NODE grok 1.0.116 (d45bc0d81417) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.116","previousVersion":"1.0.106","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"UPDATE","state":"SUCCEEDED","fromVersion":"1.0.106","toVersion":"1.0.116","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"1.0.116","skippedVersion":{"version":"1.0.116","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"USE_PREVIOUS","state":"SUCCEEDED","fromVersion":"1.0.116","toVersion":"1.0.106","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"1.0.116","skippedVersion":{"version":"1.0.116","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+× NI-08: actual unified image and previous npm store survive both rollback sequences 122742ms
+FAIL  tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts > Node installs on a real image node, through GraphQL > NI-08: actual unified image and previous npm store survive both rollback sequences
+AssertionError: expected 'b71f5ccce5c3fdbb21dc5ee637db5532f5986…' to be 'b71f5ccce5c3fdbb21dc5ee637db5532f5986…' // Object.is equality
+- bf8599deb05ea6524d512530dfececcb93fd4a9eb4391c212c0398bb0a909006  config.toml
++ f83001a2d861d702f8d9c140694776ab3a8d16f4bd197ac6770b847ea211e293  config.toml
+Test Files  1 failed (1)
+Tests  1 failed (1)
+Duration  135.99s (transform 214ms, setup 127ms, import 219ms, tests 135.16s, environment 0ms)
+exit=1
+
+05e Mon Dec 21 04:48:14 UTC 2026 89f667a243 ni NODE_INSTALLS_NATIVE_IMAGE=g884-gc0xvm:local NODE_INSTALLS_PREVIOUS_IMAGE=autobyteus/autobyteus-server:beta node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","previousVersion":"1.0.106","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":null}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"USE_PREVIOUS","state":"SUCCEEDED","fromVersion":"2.0.25","toVersion":"1.0.106","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","previousVersion":"1.0.106","skippedVersion":{"version":"1.0.106","reason":"WENT_BACK"},"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":{"kind":"SWITCH_CHANNEL","state":"SUCCEEDED","fromVersion":"1.0.106","toVersion":"2.0.25","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"USE_PREVIOUS","state":"SUCCEEDED","fromVersion":"2.0.25","toVersion":"1.0.106","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+× NI-08: actual unified image and previous npm store survive both rollback sequences 21921ms
+FAIL  tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts > Node installs on a real image node, through GraphQL > NI-08: actual unified image and previous npm store survive both rollback sequences
+AssertionError: expected 'b71f5ccce5c3fdbb21dc5ee637db5532f5986…' to be 'b71f5ccce5c3fdbb21dc5ee637db5532f5986…' // Object.is equality
+- bf8599deb05ea6524d512530dfececcb93fd4a9eb4391c212c0398bb0a909006  config.toml
++ f83001a2d861d702f8d9c140694776ab3a8d16f4bd197ac6770b847ea211e293  config.toml
+Test Files  1 failed (1)
+Tests  1 failed (1)
+Duration  33.12s (transform 196ms, setup 117ms, import 190ms, tests 32.38s, environment 0ms)
+exit=1
+
+05g Mon Dec 21 04:49:40 UTC 2026 89f667a243 clean docker run --pull=never --rm --name g884-gc0xvm-config-g --network none --entrypoint /usr/bin/env g884-gc0xvm:local -i HOME=/root PATH=/usr/local/bin:/usr/bin:/bin GROK_DISABLE_AUTOUPDATER=1 XAI_API_KEY=invented-node-key GROK_XAI_API_BASE_URL=http://127.0.0.1:1/v1 sh -ec
+mkdir -p /root/.grok
+cd /root/.grok
+echo "# synthetic test configuration" > config.toml
+sha256sum config.toml
+grok --version 2>&1
+sha256sum config.toml
+timeout 7 grok models >/dev/null 2>&1 || :
+sha256sum config.toml
+cut -d= -f1 config.toml | head -10
+
+bf8599deb05ea6524d512530dfececcb93fd4a9eb4391c212c0398bb0a909006  config.toml
+grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+bf8599deb05ea6524d512530dfececcb93fd4a9eb4391c212c0398bb0a909006  config.toml
+bf8599deb05ea6524d512530dfececcb93fd4a9eb4391c212c0398bb0a909006  config.toml
+# synthetic test configuration
+exit=0
+
+05h Mon Dec 21 04:49:43 UTC 2026 89f667a243 clean docker run --pull=never --rm --name g884-gc0xvm-config-h --network none --entrypoint /usr/bin/env autobyteus/autobyteus-server:beta -i HOME=/root PATH=/usr/local/bin:/usr/bin:/bin GROK_DISABLE_AUTOUPDATER=1 XAI_API_KEY=invented-node-key GROK_XAI_API_BASE_URL=http://127.0.0.1:1/v1 sh -ec
+mkdir -p /root/.grok
+cd /root/.grok
+echo "# synthetic test configuration" > config.toml
+sha256sum config.toml
+grok --version 2>&1
+sha256sum config.toml
+timeout 7 grok models >/dev/null 2>&1 || :
+sha256sum config.toml
+cut -d= -f1 config.toml | head -10
+
+bf8599deb05ea6524d512530dfececcb93fd4a9eb4391c212c0398bb0a909006  config.toml
+grok 1.0.106 (f5c6f2a85b5a)
+bf8599deb05ea6524d512530dfececcb93fd4a9eb4391c212c0398bb0a909006  config.toml
+f83001a2d861d702f8d9c140694776ab3a8d16f4bd197ac6770b847ea211e293  config.toml
+[marketplace]
+default_skills_installs_purged
+# synthetic test configuration
+exit=0
+
+05i Mon Dec 21 04:49:58 UTC 2026 7688ec0424 ni NODE_INSTALLS_NATIVE_IMAGE=g884-gc0xvm:local NODE_INSTALLS_PREVIOUS_IMAGE=autobyteus/autobyteus-server:beta node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","previousVersion":"1.0.106","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":null}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"USE_PREVIOUS","state":"SUCCEEDED","fromVersion":"2.0.25","toVersion":"1.0.106","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","previousVersion":"1.0.106","skippedVersion":{"version":"1.0.106","reason":"WENT_BACK"},"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":{"kind":"SWITCH_CHANNEL","state":"SUCCEEDED","fromVersion":"1.0.106","toVersion":"2.0.25","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"USE_PREVIOUS","state":"SUCCEEDED","fromVersion":"2.0.25","toVersion":"1.0.106","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"2.0.25","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+GROK_AGENT stable tool+answer sign-in and settings unchanged
+GROK_NODE grok 1.0.116 (d45bc0d81417) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.116","previousVersion":"1.0.106","skippedVersion":{"version":"2.0.25","reason":"WENT_BACK"},"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"UPDATE","state":"SUCCEEDED","fromVersion":"1.0.106","toVersion":"1.0.116","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"1.0.116","skippedVersion":{"version":"1.0.116","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"USE_PREVIOUS","state":"SUCCEEDED","fromVersion":"1.0.116","toVersion":"1.0.106","error":null}}
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":"1.0.116","skippedVersion":{"version":"1.0.116","reason":"WENT_BACK"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+✓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts (1 test) 153473ms
+✓ NI-08: actual unified image and previous npm store survive both rollback sequences  139264ms
+Test Files  1 passed (1)
+Tests  1 passed (1)
+Duration  154.18s (transform 181ms, setup 119ms, import 165ms, tests 153.47s, environment 0ms)
+exit=0
+
+05p Mon Dec 21 04:49:39 UTC 2026 89f667a243 vit node_modules/.bin/vitest run tests/unit/runtime-management/agent-runtimes/api-status-at-adoption.test.ts --no-watch
+GROK_NODE after switch during read {"installedVersion":"1.0.106","latestVersion":"2.0.25","channel":"unified","updateState":"updateAvailable"}
+GROK_NODE after explicit recheck {"installedVersion":"2.0.25","latestVersion":"2.0.25","channel":"unified","updateState":"upToDate"}
+FAIL  tests/unit/runtime-management/agent-runtimes/api-status-at-adoption.test.ts > returns the new version if the node adopts the image while a check reads the old copy
+AssertionError: expected { installedVersion: '1.0.106', …(3) } to deeply equal { installedVersion: '2.0.25', …(3) }
+-   "installedVersion": "2.0.25",
++   "installedVersion": "1.0.106",
+-   "updateState": "upToDate",
++   "updateState": "updateAvailable",
+Test Files  1 failed (1)
+Tests  1 failed (1)
+Duration  642ms (transform 138ms, setup 137ms, import 52ms, tests 11ms, environment 0ms)
+exit=1
+
+06a Mon Dec 21 04:56:31 UTC 2026 7688ec0424 clean pnpm -C autobyteus-server-ts typecheck
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 180ms
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.4s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 38.5s
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+exit=0
+
+06b Mon Dec 21 04:57:30 UTC 2026 7688ec0424 vit node_modules/.bin/vitest run --no-watch tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts
+✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts (7 tests) 110881ms
+✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts (11 tests) 85471ms
+✓ tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts (3 tests) 2970ms
+✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts (3 tests) 869ms
+✓ tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts (4 tests) 370ms
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-04 Update that exits 0 without a newer version is a failure with the vendor's text, version unchanged (AC-003)
+AssertionError: expected { state: 'CHECKING', …(3) } to deeply equal { state: 'UPDATE_AVAILABLE', …(3) }
+-   "state": "UPDATE_AVAILABLE",
++   "state": "CHECKING",
+Test Files  1 failed | 5 passed (6)
+Tests  1 failed | 42 passed (43)
+Duration  245.88s (transform 8.48s, setup 309ms, import 21.95s, tests 222.58s, environment 0ms)
+exit=1
+
+06b3 Mon Dec 21 05:02:43 UTC 2026 39c5859a9d vit node_modules/.bin/vitest run --no-watch tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts
+✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts (15 tests) 21901ms
+Test Files  1 passed (1)
+Tests  15 passed (15)
+Duration  32.19s (transform 7.20s, setup 116ms, import 9.72s, tests 21.90s, environment 0ms)
+exit=0
+
+06e Mon Dec 21 05:01:37 UTC 2026 7688ec0424 clean pnpm check:test-catalog
+check:test-catalog: 3666 test files in 65 groups, 718 folder lines; OK
+exit=0
+
+06f Mon Dec 21 05:01:39 UTC 2026 7688ec0424 clean pnpm check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 60e7d2903eb7a515352a841e63513e62a864a331
+base:      150b52b21745708b5e42f8e78aff4304d7d7a32c
+candidate: 7688ec04245c39823b97b3a31720f5519e0fb111 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+exit=0
+
+06g Mon Dec 21 05:01:44 UTC 2026 7688ec0424 clean node --test scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs
+# tests 116
+# pass 116
+# fail 0
+exit=0
+
+06h Mon Dec 21 05:01:56 UTC 2026 7688ec0424 clean pnpm -C autobyteus-ts exec vitest run tests/unit/others --no-watch --maxWorkers=1
+Test Files  2 passed (2)
+Tests  4 passed (4)
+Duration  315ms (transform 63ms, setup 71ms, import 48ms, tests 6ms, environment 0ms)
+exit=0
+
+06i Mon Dec 21 05:01:57 UTC 2026 7688ec0424 clean pnpm -C autobyteus-web test:nuxt scripts/__tests__/others tests/integration/others --run --maxWorkers=1
+✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 373ms
+Test Files  6 passed (6)
+Tests  18 passed (18)
+Duration  16.14s (transform 4.52s, setup 13.21s, collect 65ms, tests 802ms, environment 791ms, prepare 504ms)
+exit=0

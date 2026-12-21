@@ -66,6 +66,7 @@
 //           tool-list-update-cases.mjs. Alone: pnpm -C autobyteus-web test:e2e:tool-list-updates
 //   AFS-001..AFS-003 (agent-settings-focused AC-001..AC-005): Settings of the focused agent on a hub, an Org and a Team; see
 //           agent-settings-focused-cases.mjs. Alone: pnpm -C autobyteus-web test:e2e:agent-settings-focused
+//   AFS-729 (autobyteus-729) Five stopped members in a live Team: stop the Team, preview and undo a model, keep a same-edit exception and reopen.
 //   RXM-001..RXM-003 (run-expand-motion AC-001..AC-003): a live run's delegated rows in the Runs view: expand and collapse
 //           frames, the DONE-row leave while expanded, the stored rows after fold, view switch and unfold; opt-in, see
 //           run-expand-motion-live-cases.mjs. Alone: pnpm -C autobyteus-web test:e2e:run-expand-motion-live
@@ -1442,7 +1443,7 @@ defineCase('DCP-002', 'delegated-copy-model-change AC-002/003, IR-002 (Team root
   await waitFor('the Team copy\'s Settings header has its stop icon', async () => page.locator(sel('run-member-stop')).isVisible().catch(() => false), 60000)
   r.runningLocked = await modelLocked(teamRow())
   r.runningHint = await teamRow().locator(sel('run-member-stop-hint')).first().innerText().catch(() => null)
-  assert(r.runningLocked && /Stop this copy to change its model/.test(r.runningHint ?? ''), 'running Team copy should be locked with the hint', r)
+  assert(r.runningLocked && /Stop .+ to change its settings/.test(r.runningHint ?? ''), 'running Team copy should be locked with the hint', r)
   // Stop from the copy's own sidebar row (the Team row, not one of its members).
   const sidebarStop = teamSidebarRow.locator(sel('workspace-delegated-stop'))
   await waitFor('sidebar Team copy row has the stop icon', async () => {
@@ -1457,10 +1458,13 @@ defineCase('DCP-002', 'delegated-copy-model-change AC-002/003, IR-002 (Team root
   // The Team model: its followers take it (REQ-002).
   await chooseCopyModel(page, teamRow(), MODEL)
   await saveSettings(page)
+  const dialog = page.getByRole('dialog', { name: 'Change all members?', exact: true })
+  assert(/engineer/i.test(await dialog.innerText()), 'Missing engineer override')
+  await dialog.getByRole('button', { name: 'Save' }).click()
   await waitFor('saved', async () => /^\s*Saved\./.test(await saveBarText(page)), 60000, 1000)
   r.savedTeamSummary = (await cardSummary(teamRow()))
   assert(r.savedTeamSummary.includes(MODEL_LABEL), 'Team copy row should show the chosen model', r)
-  // autobyteus-461 F-39: a team-level choice is saved as for a team the user started: the copy team's own default.
+  // The Team default and the lead's next launch must agree.
   const ownTree = await teamTree(r.copyTeamRunId)
   const ownDefault = objectsIn(ownTree).find((record) => record.defaultLaunchConfiguration || record.default_launch_configuration)
   const defaultLaunch = ownDefault?.defaultLaunchConfiguration ?? ownDefault?.default_launch_configuration
@@ -1483,9 +1487,7 @@ defineCase('DCP-002', 'delegated-copy-model-change AC-002/003, IR-002 (Team root
   assert(r.resume.includes('"accepted":true'), 'message to the stopped copy not accepted', r.resume)
   await waitFor('copy lead resumed', async () => (await agyLaunchesOf(r.copyMembers.lead)).length > resumeFrom, 60000)
   r.resumedModels = (await agyLaunchesOf(r.copyMembers.lead)).slice(resumeFrom)
-  // autobyteus-461 F-39 (SR-075, CR-461-089): a team-level choice changes the team's default only; the lead keeps its own
-  // launch (the Team value it started with, ALT) and resumes on it.
-  assert(r.resumedModels.every((model) => model === ALT), 'copy lead should resume on its own launch (F-39)', r.resumedModels)
+  assert(r.resumedModels.length && r.resumedModels.every(model => model === MODEL), 'lead resumed on the old model', r.resumedModels)
   r.rootStop = await keyboardStopRoot(page, 'DCP-002', 'AGENT_TEAM', r.teamRunId, parentStop,
     page.locator(sel(`workspace-team-row-${r.teamRunId}`)), 'Enter')
   return r
@@ -1646,20 +1648,34 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
   r.memberFirst = await agyLaunchDetailsOf(r.members[member])
   assert(JSON.stringify(r.memberFirst.map(([model]) => model)) === JSON.stringify([ALT]), 'member did not run on the Team value first', r.memberFirst)
 
-  // Settings: stop the copy from its row, open the copy, then only the member, change its model and Save.
+  // 729 AC-009: stop this member only, not the copy or its delegator.
+  const held = await callFromComposer(page, 'begin long review', 'send_message_to', { recipient_address: memberAddress, content: 'HOLD_TURN review' })
+  assert(held.includes('"accepted":true'), 'long review not accepted')
   await openTeamRun(page, r.teamRunId, ids.home)
   await openSettings(page)
+  const memberCard = await focusedCard(page, r.members[member])
+  const stop = page.locator(sel('run-member-stop'))
+  assert(await stop.getAttribute('aria-label') === 'Stop ' + member && await modelLocked(memberCard), 'Wrong member stop or lock')
+  r.memberBusy = await waitFor('member actually working', async () => {
+    const status = await page.locator(sel('run-subject-status')).innerText()
+    return status.trim() === 'Running' && status
+  }, 30000)
+  await stop.click()
+  await waitFor('member alone unlocked', async () => !(await stop.isVisible()) && !(await modelLocked(memberCard)), 60000)
+  const active = async id => (await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){isActive}}', { id })).getTeamRunResumeConfig.isActive
+  assert(await active(r.teamRunId) && await active(r.copyTeamRunId), 'Member stop also stopped a Team')
   // autobyteus-366: the Team copy's group view (its card and its members' rows), reached from its lead.
   const teamKey = `team:${r.copyTeamRunId}`
+  // Read the Grok catalog before comparing labels. The raw id lacks the default
+  // effort until the catalog arrives, even though the persisted choice is identical.
+  await focusedCard(page, r.members.engineer)
   const teamCard = await focusedCard(page, r.members.lead, { group: true })
   // autobyteus-461 TC-12 and SR-084 step 2f: a member row of the copy is keyed by its own address (the copy's own view) or by
   // its tree row key (`team_member:<copy>:<agent>`); either names the same row.
   const memberRowOf = (key) => page.locator(`${sel('existing-run-settings')} [data-test="run-member-${key.own}"], ${sel('existing-run-settings')} [data-test="run-member-${key.tree}"]`).first()
   const rowOf = (key) => key === teamKey ? teamCard : memberRowOf(key)
   const keyOf = (name) => ({ own: `/${name}`, tree: `team_member:${r.copyTeamRunId}:${r.members[name]}` })
-  await waitFor('the Team copy\'s Settings header has its stop icon', async () => page.locator(sel('run-member-stop')).isVisible().catch(() => false), 60000)
-  await page.locator(sel('run-member-stop')).click()
-  await waitFor('Team copy stopped (model unlocked)', async () => !(await modelLocked(teamCard)), 60000, 1000)
+  assert(await modelLocked(teamCard), 'Live copy Team model must stay locked')
   const summaryOf = async (key) => key === teamKey ? cardSummary(teamCard) : (await rowOf(key).locator(sel('run-member-summary')).first().innerText()).replace(/\s+/g, ' ')
   const engineerRecord = async () => {
     // Rule 2: the copy team is read from its own run.
@@ -1679,6 +1695,7 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
         .map((m) => [m.address.slice(1), modelOf(pick(m, 'launchConfiguration'))])) }
   }
   r.ownBefore = await ownModels()
+  await waitFor('Grok catalog summary', async () => (await summaryOf(keyOf('engineer'))).includes('Grok 4.7'), 30000)
   r.before = { team: await summaryOf(teamKey), lead: await summaryOf(keyOf('lead')), engineer: await summaryOf(keyOf('engineer')), member: await summaryOf(keyOf(member)) }
   // The member's own card: its model; then back to the Team copy's group view.
   await chooseCopyModel(page, await focusedCard(page, r.members[member]), MODEL)
@@ -1689,10 +1706,8 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
   r.memberSource = await rowOf(keyOf(member)).getAttribute('data-source')
   assert(r.after.member.includes(MODEL_LABEL) && !r.after.member.includes(ALT_LABEL) && [null, 'settings'].includes(r.memberSource) && !/default|inherited|configured|recorded/i.test(r.after.member), 'the member row should show its new model without an origin', r)
   r.engineerAfter = await engineerRecord()
-  // Catalog hydration may replace the same model's raw ID with its friendly label; configuration must stay exact.
-  const catalogLabel = text => text.replace('grok-4.7', 'Grok 4.7')
   assert(r.after.team === r.before.team && r.after.lead === r.before.lead
-    && catalogLabel(r.after.engineer) === catalogLabel(r.before.engineer)
+    && r.after.engineer === r.before.engineer
     && JSON.stringify(r.engineerAfter) === JSON.stringify(r.engineerBefore), 'the other rows should keep their exact settings', r)
   // The whole Team copy card: the edited member with its unchanged teammates (the Save bar would cover a viewport shot).
   await shot(page, 'DCP-005-settings-team-copy-member-saved-1280', 1280)
@@ -1712,7 +1727,7 @@ defineCase('DCP-005', 'delegated-copy-model-change REQ-001 (any member), AC-010 
   r.memberResume = (await agyLaunchDetailsOf(r.members[member])).slice(memberFrom)
   r.leadResume = (await agyLaunchesOf(r.members.lead)).slice(leadFrom)
   assert(r.memberResume.length === 1 && r.memberResume[0][0] === MODEL && r.memberResume[0][1], 'the member should resume its conversation on the chosen model', r.memberResume)
-  assert(r.leadResume.every((model) => model === ALT), 'the coordinator should keep its own model', r.leadResume)
+  assert(r.leadResume.length === 0, 'member stop restarted the coordinator', r.leadResume)
   return r
 })
 
@@ -1745,6 +1760,7 @@ registerLargeRunsLoadLessCases({ defineCase, assert, waitFor, delay, sel, settle
 registerAgentSettingsFocusedCases({ defineCase, assert, waitFor, delay, sel, settle, shot, gql, newChatFor, chooseModel, typeAndSend, callFromComposer,
   conversationText, openSettings, backToConversation, openSidebarAgent, openTeamRun, expandWorkspaces, saveSettings, saveBarText,
   agentTree, teamTree, teamRunIds, objectsIn, pick, agyLaunchesOf, offerAgyModels, AGY, GROK, GROK_MODEL, MODEL, ALT, RETIRING, MODEL_LABEL, ALT_LABEL, RETIRING_LABEL,
+  watchStatus: () => new WebSocket(ownerSocketUrl(backendUrl.replace(/^http/, 'ws') + '/ws/run-status')),
   env: () => ({ frontUrl }) })
 registerStoredModelNotOfferedCases({ defineCase, assert, waitFor, delay, sel, settle, shot, gql, typeAndSend, conversationText, openSettings,
   backToConversation, openAgentRun, openTeamRun, agyLaunchesOf, offerAgyModels, setAgyModelsMode, agyModelsReads, AGY, MODEL, ALT, RETIRING, ids, names,

@@ -1,0 +1,7 @@
+IMP-02 Mon Dec 21 04:01:48 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 127a5beb90
+pnpm -C autobyteus-server-ts prepare:source
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-02
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 186ms
+exit=0

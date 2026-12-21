@@ -1,0 +1,3 @@
+H5 macOS, d1c91f2 on G6 3ff45a766; check matching substrings only in owned temporary manager memory during chat 2026-12-21 11:15:13.014515+00:00
+/tmp/api729.xc5yHvcj/tmp/autobyteus-isolated-root-0BCnii/server-data/memory/agents/project_task_manager_d4d50ab2f97a41899a3418e24109fa88/raw_traces_active.jsonl
+{'project-task-management/SKILL.md': 3, 'reflection/SKILL.md': 1, 'If affected work is running': 1, "A copy's runtime and model": 1, 'get_agent_runtime_model': 1, 'stop_if_running': 1, 'gpt-5.4-mini': 0}

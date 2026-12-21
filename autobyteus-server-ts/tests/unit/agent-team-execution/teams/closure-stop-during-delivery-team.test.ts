@@ -1,3 +1,4 @@
+import { DelegatedRunResolver } from "../../../../src/agent-collaboration/execution/task/delegated-run-resolver.js";
 import { testViewStreams } from "../../../helpers/view-streams.js";
 import { teamMembershipTestCollaborators } from "../../../helpers/team-membership-test-collaborators.js";
 import { NOT_DELEGATED } from "../../../helpers/run-collaboration.js";
@@ -69,7 +70,7 @@ describe("a closure stop and a follow-up Task delivered while the team run stops
     (manager as unknown as { register(root: RootTeamRun): void }).register(ending as unknown as RootTeamRun);
     const resolver = createCollaborationRootResolver({ standaloneRoots: {} as never, teamRuns: manager, orgRuns: {} as never });
     const delegation = new TaskDelegation({ callBoundMsOf: () => 60_000, outgoing: NO_OUTGOING_FILES, tasks: () => tasks, tree: () => tree, starter: {} as never, deliverWorkPacket: vi.fn(), discard: vi.fn(),
-      channel: () => null, ...NO_PEER_RUN_PORTS, recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, ownDelegations: { of: async () => null }, delegatorCatalog: { placementAt: async () => null }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }),
+      channel: () => null, ...NO_PEER_RUN_PORTS, recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, delegatedRuns: new DelegatedRunResolver(tree, { of: async () => null }), delegatorCatalog: { placementAt: async () => null }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }),
       deliverToRun: async (input) => {
         const resolved = await resolver.resolveOrRestore(createTeamRootExecutionIdentity("eng"));
         return (resolved!.root as unknown as { acceptFromRun(input: unknown): Promise<{ accepted: boolean }> }).acceptFromRun(input);

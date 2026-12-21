@@ -1,0 +1,11 @@
+IMP-18 Mon Dec 21 04:18:18 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4de5735244
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtime-installs/home-script-install.test.ts tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-18
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/home-script-install.test.ts (7 tests) 1126ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts (13 tests) 606ms
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Duration  2.90s (transform 284ms, setup 208ms, import 325ms, tests 1.73s, environment 0ms)
+exit=0

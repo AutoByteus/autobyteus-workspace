@@ -250,7 +250,6 @@
     "UpdateSkill": "skills",
     "UploadSkillFile": "skills",
     "UseAgentRuntimeAccount": "settings",
-    "UseAgentRuntimePreviousVersion": "settings",
     "UseEmbeddingModel": "settings",
     "UseGeminiMode": "settings",
     "UseSearchProvider": "settings",

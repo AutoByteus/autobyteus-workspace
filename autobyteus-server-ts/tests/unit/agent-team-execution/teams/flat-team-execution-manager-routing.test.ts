@@ -86,20 +86,26 @@ const createMixedManager = () => {
   });
   const runs = new Map<string, ReturnType<typeof createFakeAgentRun>>();
   const statuses = new Map<string, string>();
+  let preparations = 0;
   const prepareNewAgentRun = vi.fn(async ({ config, runId }) => {
     const run = createFakeAgentRun(runId, (id) => statuses.get(id) ?? "idle");
     runs.set(runId, run);
+    preparations += 1;
     return {
       runId,
       runtimeKind: config.runtimeKind,
-      platformAgentRunId: `platform-${runId}`,
+      // Each activation binds its own platform session (a member started again after its stop binds a new one).
+      platformAgentRunId: `platform-${runId}-${preparations}`,
       commitPublication: () => run,
       abort: async () => ({ kind: "aborted" as const }),
     };
   });
+  const publishAgentEvent = vi.fn();
   const manager = new FlatTeamExecutionManager(context, { executionFactory: OFFERED_MODEL_EXECUTION_FACTORY,
     agentRunManager: testActivationManager({ newPreparation: prepareNewAgentRun,
-      tryPrepareAgentRunTerminationIfQuiescent: (run: ReturnType<typeof createFakeAgentRun>) => run.tryPrepareTerminationIfQuiescent() }) as never,
+      tryPrepareAgentRunTerminationIfQuiescent: (run: ReturnType<typeof createFakeAgentRun>) => run.tryPrepareTerminationIfQuiescent(),
+      // autobyteus-729: a member's user stop releases its exact run.
+      releaseExactRun: vi.fn(async () => ({ accepted: true as const })) }) as never,
     memoryLocator: {
       getMemoryDir: (_placement: unknown, agentRunId: string) => `/tmp/team-manager-member-interrupt/${agentRunId}`,
     } as never,
@@ -111,12 +117,12 @@ const createMixedManager = () => {
         memberAddress: identity.memberAddress,
         agentRunId: identity.agentRunId,
       })),
-      publishAgentEvent: vi.fn(),
+      publishAgentEvent,
       commitPlatformBindingChange: vi.fn(async () => undefined),
     },
     workspaceManager: { ensureWorkspaceByRootPath: vi.fn() },
   });
-  return { manager, runs, statuses, reviewerNode, context, config };
+  return { manager, runs, statuses, reviewerNode, context, config, publishAgentEvent };
 };
 
 describe("FlatTeamExecutionManager exact direct AgentRun routing", () => {
@@ -143,6 +149,30 @@ describe("FlatTeamExecutionManager exact direct AgentRun routing", () => {
     expect(runs.get(codeReviewerRunId)?.approveToolInvocation).toHaveBeenCalledWith("inv-1", true, "approved");
     expect(runs.get(codeReviewerRunId)?.interrupt).toHaveBeenCalledOnce();
     expect(runs.has(solutionDesignerRunId)).toBe(false);
+  });
+
+  it("autobyteus-729 AC-008, AC-015: stop ends only that member (offline); stopping it again is accepted; a teammate's message starts it again", async () => {
+    const { manager, runs, publishAgentEvent: publish } = createMixedManager();
+    await manager.executeDirectAgentCommand(solutionDesignerRunId, { kind: "post_message", message: new AgentInputUserMessage("design") });
+    await manager.executeDirectAgentCommand(codeReviewerRunId, { kind: "post_message", message: new AgentInputUserMessage("review") });
+    const reviewer = runs.get(codeReviewerRunId)!;
+    publish.mockClear();
+
+    await expect(manager.executeDirectAgentCommand(codeReviewerRunId, { kind: "stop" })).resolves.toMatchObject({ accepted: true });
+    expect(reviewer.interrupt).toHaveBeenCalledOnce();
+    expect(manager.liveExecutionIds()).toEqual(new Set([solutionDesignerRunId]));
+    expect(runs.get(solutionDesignerRunId)!.interrupt).not.toHaveBeenCalled();
+    expect(publish.mock.calls.filter(([, event]) => event.kind === "status_overlay").map(([identity, event]) => [identity.agentRunId, event.snapshot.details.status]))
+      .toEqual([[codeReviewerRunId, "offline"]]);
+
+    // Already stopped: accepted as it is, nothing interrupted again.
+    await expect(manager.executeDirectAgentCommand(codeReviewerRunId, { kind: "stop" })).resolves.toEqual({ accepted: true });
+    expect(reviewer.interrupt).toHaveBeenCalledOnce();
+
+    // DEC-005 (a): its next message starts it again; the designer kept its run.
+    await manager.executeDirectAgentCommand(codeReviewerRunId, { kind: "post_message", message: new AgentInputUserMessage("from the designer") });
+    expect(manager.liveExecutionIds()).toEqual(new Set([solutionDesignerRunId, codeReviewerRunId]));
+    expect(runs.get(codeReviewerRunId)).not.toBe(reviewer);
   });
 
   /** The run's tree after the reviewer is removed from the definition, planned with the manager's live executions. */

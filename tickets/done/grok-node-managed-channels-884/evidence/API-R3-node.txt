@@ -1,0 +1,33 @@
+05a NI-08
+base {"runtimeKind": "grok_build", "installed": true, "installedVersion": "2.0.25", "skippedVersion": null, "updates": {"state": "UP_TO_DATE", "latestVersion": "2.0.25", "channel": "unified", "newerChannel": null}, "operation": null}
+04a NI-01
+state {"runtimes": {"codex": {"active": {"source": "image", "version": "0.174.0"}}, "claude": {"active": {"source": "image", "version": "2.1.337"}}, "agy": {"active": {"source": "image", "version": "1.5.26"}}, "grok": {"active": {"source": "image", "version": "1.0.106"}}}}
+shims ["agy", "claude", "codex", "dsh", "grok"]
+04a NI-02
+state {"codex": {"active": {"source": "image", "version": "0.174.0"}}, "claude": {"active": {"source": "store", "version": "2.1.353"}}, "agy": {"active": {"source": "store", "version": "1.6.1"}}, "grok": {"active": {"source": "store", "version": "1.0.116"}}}
+left []
+shims {"grok_build": "grok 1.0.116 (d45bc0d81417) [alpha]", "claude_agent_sdk": "2.1.353 (Claude Code)", "antigravity_cli": "1.6.1"}
+claudeWhenOtherFinished "RUNNING"
+Claude downloads held: 2
+operations [{"kind": "UPDATE", "state": "SUCCEEDED", "fromVersion": "1.0.106", "toVersion": "1.0.116", "error": null}, {"kind": "UPDATE", "state": "SUCCEEDED", "fromVersion": "2.1.337", "toVersion": "2.1.353", "error": null}, {"kind": "UPDATE", "state": "SUCCEEDED", "fromVersion": "1.5.26", "toVersion": "1.6.1", "error": null}]
+04a NI-04
+row {"runtimeKind": "codex_app_server", "installed": true, "installedVersion": "0.174.0", "skippedVersion": {"version": "0.179.0"}, "updates": {"state": "CHECKING", "latestVersion": "0.179.0", "channel": null, "newerChannel": null}, "operation": {"kind": "UPDATE", "state": "FAILED", "fromVersion": "0.174.0", "toVersion": null, "error": "codex 0.179.0 did not start on this node; 0.174.0 stays in use."}}
+refused {"code": "AGENT_RUNTIME_VERSION_SKIPPED", "message": "Version 0.179.0 was skipped on this node: it did not start."}
+left []
+04a NI-05
+installed {"runtimeKind": "deepseek_harness", "installed": true, "installedVersion": "0.3.0-rc.4", "skippedVersion": null, "updates": {"state": "UP_TO_DATE", "latestVersion": "0.3.0-rc.4", "channel": null, "newerChannel": null}, "operation": {"kind": "INSTALL", "state": "SUCCEEDED", "fromVersion": null, "toVersion": "0.3.0-rc.4", "error": null}}
+availability {"enabled": true, "reason": null}
+store ["/home/autobyteus/data/agent-runtimes/dsh:", "0.3.0-rc.4", "/home/autobyteus/data/agent-runtimes/node:", "24.24.0"]
+operations [{"kind": "INSTALL", "state": "RUNNING", "fromVersion": null, "toVersion": null, "error": null}, {"kind": "INSTALL", "state": "RUNNING", "fromVersion": null, "toVersion": null, "error": null}, {"kind": "INSTALL", "state": "SUCCEEDED", "fromVersion": null, "toVersion": "0.3.0-rc.4", "error": null}]
+04a NI-06
+stateBefore {"codex": {"active": {"source": "image", "version": "0.174.0"}, "skipped": {"version": "0.179.0", "reason": "failedCheck"}}, "claude": {"active": {"source": "store", "version": "2.1.353"}}, "agy": {"active": {"source": "store", "version": "1.6.1"}}, "grok": {"active": {"source": "store", "version": "2.0.25"}}, "dsh": {"active": {"source": "store", "version": "0.3.0-rc.4"}}}
+stateAfter {"codex": {"active": {"source": "image", "version": "0.174.0"}, "skipped": {"version": "0.179.0", "reason": "failedCheck"}}, "claude": {"active": {"source": "store", "version": "2.1.353"}}, "agy": {"active": {"source": "store", "version": "1.6.1"}}, "grok": {"active": {"source": "store", "version": "2.0.25"}}, "dsh": {"active": {"source": "store", "version": "0.3.0-rc.4"}}}
+markers ["ab344", "ab344", "ab344", "ab344"]
+04a NI-07
+stable {"runtimeKind": "grok_build", "installed": true, "installedVersion": "1.0.116", "skippedVersion": null, "updates": {"state": "UP_TO_DATE", "latestVersion": "1.0.116", "channel": "stable", "newerChannel": {"channel": "unified", "version": "2.0.25", "switchCommand": null}}, "operation": null}
+switched {"runtimeKind": "grok_build", "installed": true, "installedVersion": "2.0.25", "skippedVersion": null, "updates": {"state": "UP_TO_DATE", "latestVersion": "2.0.25", "channel": "unified", "newerChannel": null}, "operation": {"kind": "SWITCH_CHANNEL", "state": "SUCCEEDED", "fromVersion": "1.0.116", "toVersion": "2.0.25", "error": null}}
+restarted {"runtimeKind": "grok_build", "installed": true, "installedVersion": "2.0.25", "skippedVersion": null, "updates": {"state": "UP_TO_DATE", "latestVersion": "2.0.25", "channel": "unified", "newerChannel": null}, "operation": null}
+state {"codex": {"active": {"source": "image", "version": "0.174.0"}}, "claude": {"active": {"source": "store", "version": "2.1.353"}}, "agy": {"active": {"source": "store", "version": "1.6.1"}}, "grok": {"active": {"source": "store", "version": "2.0.25"}}}
+04b NI-09
+before {"runtimeKind": "grok_build", "installed": true, "installedVersion": "1.0.106", "skippedVersion": null, "updates": {"state": "UPDATE_AVAILABLE", "latestVersion": "1.0.116", "channel": "stable", "newerChannel": {"channel": "unified", "version": "2.0.25", "switchCommand": null}}, "operation": null}
+updated {"runtimeKind": "grok_build", "installed": true, "installedVersion": "1.0.116", "skippedVersion": null, "updates": {"state": "UP_TO_DATE", "latestVersion": "1.0.116", "channel": "stable", "newerChannel": {"channel": "unified", "version": "2.0.25", "switchCommand": null}}, "operation": {"kind": "UPDATE", "state": "SUCCEEDED", "fromVersion": "1.0.106", "toVersion": "1.0.116", "error": null}}

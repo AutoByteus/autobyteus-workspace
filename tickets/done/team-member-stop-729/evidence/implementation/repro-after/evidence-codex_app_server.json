@@ -1,0 +1,158 @@
+{
+  "startedAt": "2026-12-04T09:33:02.932Z",
+  "runtime": "codex_app_server",
+  "commit": null,
+  "cases": {
+    "R1 composer Stop on a, all three working": {
+      "result": "Observed",
+      "answer": {
+        "state": "accepted",
+        "code": null
+      },
+      "before": {
+        "label": "before: a, b, c working",
+        "at": "2026-12-04T09:33:09.728Z",
+        "live": {
+          "team": "running",
+          "members": {
+            "a": "running",
+            "b": "running",
+            "c": "running"
+          }
+        },
+        "stored": {
+          "isActive": true,
+          "terminated": false,
+          "members": {
+            "/a": "running",
+            "/b": "running",
+            "/c": "running"
+          }
+        }
+      },
+      "after": {
+        "label": "after the composer Stop on a",
+        "at": "2026-12-04T09:33:12.340Z",
+        "live": {
+          "team": "running",
+          "members": {
+            "a": "idle",
+            "b": "running",
+            "c": "running"
+          }
+        },
+        "stored": {
+          "isActive": true,
+          "terminated": false,
+          "members": {
+            "/a": "idle",
+            "/b": "running",
+            "/c": "running"
+          }
+        }
+      }
+    },
+    "R2 composer Stop on a, only a working (b, c never started: the screenshot)": {
+      "result": "Observed",
+      "answer": {
+        "state": "accepted",
+        "code": null
+      },
+      "before": {
+        "label": "before: only a working",
+        "at": "2026-12-04T09:33:15.050Z",
+        "live": {
+          "team": "running",
+          "members": {
+            "a": "running",
+            "b": "offline",
+            "c": "offline"
+          }
+        },
+        "stored": {
+          "isActive": true,
+          "terminated": false,
+          "members": {
+            "/a": "running",
+            "/b": "offline",
+            "/c": "offline"
+          }
+        }
+      },
+      "after": {
+        "label": "after the composer Stop on a",
+        "at": "2026-12-04T09:33:17.658Z",
+        "live": {
+          "team": "idle",
+          "members": {
+            "a": "idle",
+            "b": "offline",
+            "c": "offline"
+          }
+        },
+        "stored": {
+          "isActive": true,
+          "terminated": false,
+          "members": {
+            "/a": "idle",
+            "/b": "offline",
+            "/c": "offline"
+          }
+        }
+      }
+    },
+    "R3 Settings stop with member a open (= Terminate team), all three working": {
+      "result": "Observed",
+      "answer": {
+        "success": true,
+        "message": "Agent team run terminated successfully."
+      },
+      "before": {
+        "label": "before: a, b, c working",
+        "at": "2026-12-04T09:33:20.592Z",
+        "live": {
+          "team": "running",
+          "members": {
+            "a": "running",
+            "b": "running",
+            "c": "running"
+          }
+        },
+        "stored": {
+          "isActive": true,
+          "terminated": false,
+          "members": {
+            "/a": "running",
+            "/b": "running",
+            "/c": "running"
+          }
+        }
+      },
+      "after": {
+        "label": "after the Settings stop / Terminate team",
+        "at": "2026-12-04T09:33:23.131Z",
+        "live": {
+          "team": "offline",
+          "members": {
+            "a": "offline",
+            "b": "offline",
+            "c": "offline"
+          }
+        },
+        "stored": {
+          "isActive": false,
+          "terminated": true,
+          "members": {
+            "/a": "offline",
+            "/b": "offline",
+            "/c": "offline"
+          }
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "backend": 0,
+    "dataRootRemoved": true
+  }
+}

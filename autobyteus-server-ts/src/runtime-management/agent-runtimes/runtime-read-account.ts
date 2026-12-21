@@ -1,14 +1,9 @@
-import { hasRuntimeAuthChoice, runtimeAuthChoice } from "../../credential-proxy/provider-relays/runtime-auth-setting.js";
 import { relayedNodeSettings } from "../../credential-proxy/provider-relays/provider-relay-settings.js";
 import { getRuntimeAccounts } from "../runtime-accounts/runtime-accounts.js";
 
 /** Discovery uses the local account only for a runtime using its own sign-in. */
-export function storesAccountsHere(kind: string) {
-  return hasRuntimeAuthChoice(kind) && !relayedNodeSettings();
-}
-
 export function usesLocalAccounts(kind: string) {
-  return hasRuntimeAuthChoice(kind) && !relayedNodeSettings() && runtimeAuthChoice(kind) === "sign-in";
+  return ["codex_app_server", "claude_agent_sdk", "grok_build", "antigravity_cli"].includes(kind) && !relayedNodeSettings();
 }
 
 export function accountForRead(kind: string, requestedId?: string | null) {

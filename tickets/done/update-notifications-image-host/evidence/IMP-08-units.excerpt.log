@@ -1,0 +1,16 @@
+# IMP-08 | d479bdce43 | 2026-12-21T05:08:52Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts tests/unit/update-notifications/update-automation-settings-service.test.ts tests/unit/compositions/update-notifications-composition.test.ts tests/unit/update-notifications/update-check-scheduler.test.ts tests/unit/api/graphql/updates/update-notifications-schema.test.ts tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-149-Sb83KHoW/home TMPDIR=/tmp/imp-149-Sb83KHoW/temp private loopback only, Corepack offline
+# Excerpt, full log: /tmp/imp-149-Sb83KHoW/IMP-08.log
+  6 passed: tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts
+  5 passed: tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+  4 passed: tests/unit/compositions/update-notifications-composition.test.ts
+ 13 passed: tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts
+ 13 passed: tests/unit/update-notifications/update-automation-settings-service.test.ts
+  4 passed: tests/unit/update-notifications/update-check-scheduler.test.ts
+ Test Files  6 passed (6)
+      Tests  45 passed (45)
+   Start at  05:08:52
+   Duration  19.71s (transform 8.93s, setup 607ms, import 17.20s, tests 385ms, environment 0ms)
+
+# exit 0

@@ -104,6 +104,16 @@ describe("browser, media, discovery (AC-001)", () => {
     expect(lines("generate_video", { prompt: "belt" }, "{}")).toEqual(["Generate video: \"belt\" → ok"]);
   });
 
+  it("names delegated agent reads and each requested member change", () => {
+    const target = { target_team_run_id: "team-123" };
+    const result = JSON.stringify({ name: "Review" });
+    expect(lines("get_agent_status", target, result)[0]).toBe("Get status of Review → ok");
+    expect(lines("get_agent_runtime_model", target, result)[0]).toBe("Get runtime and model of Review → ok");
+    expect(lines("update_agent_runtime_model", { ...target,
+      runtime_model: { members: [{ name: "writer", runtime: "codex_app_server", model: "model" }] } }, "{}")[0])
+      .toBe("Change writer to codex_app_server / model → ok");
+  });
+
   it("discovery, memory search, artifacts, routing answer", () => {
     expect(lines("list_available_agents", {}, "[]")[0]).toBe("List available agents → ok");
     expect(lines("list_available_agent_runtimes", {}, "[]")[0]).toBe("List available agent runtimes → ok");

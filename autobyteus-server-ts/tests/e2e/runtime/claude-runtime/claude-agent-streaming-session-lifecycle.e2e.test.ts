@@ -24,16 +24,15 @@ import {
   type ClaudeLiveAgentHarness,
   type StreamMessage,
 } from "../../helpers/claude-live-agent-harness.js";
-import { closeLiveServerVault, initializeLiveServerVault } from "../../../../../test-support/test-vault/live-server-vault.js";
+import { startLiveClaudeHome, type LiveClaudeHome } from "../../../helpers/live-claude-home.js";
+import { capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 
 // Live proof of the one-process-per-run Claude lifecycle (REQ-001/004/005/006/007/008/011)
-// through the real AgentRun, Claude backend/session, SDK and CLI. Gated: RUN_CLAUDE_E2E=1 (the host's Claude login).
-// On a test-owned Claude home instead: also AUTOBYTEUS_CLAUDE_AUTH=api-key AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780
-// with HOME and CLAUDE_CONFIG_DIR set to your own folders; the CLI then gets the test vault's Anthropic key.
+// through the real AgentRun, Claude backend/session, SDK and CLI. Gated: RUN_CLAUDE_E2E=1 and AUTOBYTEUS_TEST_VAULT (test-owned Claude).
 const cliCandidates = resolveClaudeCliExecutableCandidates();
 const describeLiveClaudeRuntime =
-  process.env.RUN_CLAUDE_E2E === "1" && cliCandidates.length > 0 ? describe : describe.skip;
+  process.env.RUN_CLAUDE_E2E === "1" && capturedTestVaultSetting() && cliCandidates.length > 0 ? describe : describe.skip;
 const CASE_TIMEOUT_MS = LIVE_CLAUDE_TURN_TIMEOUT_MS * 3;
 const cliCases = cliCandidates.map((candidate) => [candidate.label, candidate] as const);
 
@@ -144,10 +143,10 @@ const solidColorPng = (rgb: [number, number, number]): Buffer => {
 
 describeLiveClaudeRuntime("Claude streaming session lifecycle (live E2E)", () => {
   const cleanups: Array<() => Promise<void>> = [];
-  const apiKeyMode = process.env.AUTOBYTEUS_CLAUDE_AUTH === "api-key";
 
-  beforeAll(async () => { if (apiKeyMode) await initializeLiveServerVault(); }, 120_000);
-  afterAll(async () => { if (apiKeyMode) await closeLiveServerVault(); });
+  let home: LiveClaudeHome | undefined;
+  beforeAll(async () => { home = await startLiveClaudeHome("claude-lifecycle"); }, 120_000);
+  afterAll(async () => { await home?.stop(); });
 
   afterEach(async () => {
     for (const cleanup of cleanups.splice(0).reverse()) {

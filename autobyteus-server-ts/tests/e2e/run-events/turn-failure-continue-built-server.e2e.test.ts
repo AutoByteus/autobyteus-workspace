@@ -1,4 +1,4 @@
-import { prepareLiveHome } from "../helpers/live-test-home.js";
+import { testClaudeEnv } from "../helpers/test-owned-claude.js";
 /**
  * A failed turn and the user's Continue (autobyteus-83), on the BUILT server (`dist/app.js` as its own process on a test-owned data
  * root), driven through GraphQL and the agent, Team and Org WebSockets as the desktop and phone apps do. Nothing real is called:
@@ -26,7 +26,7 @@ import { prepareLiveHome } from "../helpers/live-test-home.js";
  *   TFC-10  ARCH-REV-009's residual: a turn stopped before it wrote any record (and so none of its failure): is the status the same
  *           on the run's live ending frame and on the not-live lists?
  *   TFC-11  QR-001: a key-looking string in a provider's error is stored and shown redacted.
- *   TFC-13  a Settings switch (`updateStoppedTeamRunSelections`) of a stopped Team's failed member, then a typed message: the hand-over
+ *   TFC-13  a Settings switch (`updateTeamRunSelections`) of a stopped Team's failed member, then a typed message: the hand-over
  *           reaches the new runtime before the text and rides the stored row as its `preface` (AC-016 b).
  *   TFC-16  Model Routing on: a live Org's direct agent unit reaches its usage limit and the node switches it (autobyteus-646 DEC-003, turned on for Org
  *           agent units by SR-015: the unit's standing comes from its Org); the unit continues on AutoByteus, the Org's tree holds the new launch.
@@ -35,7 +35,7 @@ import { prepareLiveHome } from "../helpers/live-test-home.js";
  *           nothing is working.
  *
  *   TFC-14  live, gated separately: a real Claude Agent SDK run (test vault) whose first turn fails because the node is not signed in; the node
- *           is restarted signed in (the vault's Anthropic key, read by the node), and Continue makes the real Claude answer the kept input.
+ *           is restarted signed in (the vault's Anthropic key, read by the loopback provider), and Continue makes the real Claude answer the kept input.
  *
  *   TFC-15  a measurement, gated separately: a stopped Team of many members whose latest turns failed, each with a long raw trace; the web's
  *           history list read (with and without the failure flag) and the run-status snapshot are timed before and after the traces grow.
@@ -62,7 +62,7 @@ import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 
 const ENABLED = process.env.RUN_TURN_FAILURE_CONTINUE_E2E === "1" && process.platform !== "win32";
-/** TFC-14: a real Claude Agent SDK run; its key comes only from the test vault (`provider.anthropic.api-key`), read by the node itself. */
+/** TFC-14: a real Claude Agent SDK run; its key comes only from the test vault (`provider.anthropic.api-key`), read by the test-owned loopback provider. */
 const LIVE_VAULT = capturedTestVaultSetting();
 const LIVE_CLAUDE = ENABLED && process.env.RUN_TURN_FAILURE_CONTINUE_LIVE_CLAUDE === "1" && Boolean(LIVE_VAULT);
 /** TFC-15: a measurement (many members, long traces); gated separately. */
@@ -181,7 +181,6 @@ class TestNode {
     const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
     Object.assign(env, { HOME: path.join(this.root, "home"), CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_STATE: this.codexState, CODEX_FAKE_LOG: this.codexLog,
       CODEX_FAKE_MODEL: CODEX_MODEL, CODEX_FAKE_RESET_AT: RESET_AT, ...this.env, ...builtServerLaunchEnvironment() });
-    if (env.AUTOBYTEUS_TEST_VAULT) prepareLiveHome(path.join(this.root, "home"));
     const child = spawn(process.execPath, [path.join(SERVER_DIR, "dist", "app.js"), "--data-dir", this.root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: SERVER_DIR, env, stdio: ["ignore", "pipe", "pipe"] });
     children.push(child);
@@ -533,8 +532,8 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     // loads with that read, and a save before it is answered MODEL_UNAVAILABLE ("Refresh the model list and choose again"). Read it as the form does.
     await until(async () => JSON.stringify((await session.gql(`{availableAgentRuntimes}`)).availableAgentRuntimes).includes(autobyteusModel), "the node lists the scripted AutoByteus model", 60_000);
     // The Settings save of a stopped Team's member (the phone's and the desktop's ⋮ → Settings → Save): runtime and model of `/lead`.
-    const saved = (await session.gql(`mutation($input:UpdateStoppedTeamRunSelectionsInput!){updateStoppedTeamRunSelections(input:$input){success outcome message isActive fieldErrors{path message}}}`,
-      { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/lead", runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: null }] } })).updateStoppedTeamRunSelections;
+    const saved = (await session.gql(`mutation($input:UpdateTeamRunSelectionsInput!){updateTeamRunSelections(input:$input){success outcome message isActive fieldErrors{path message}}}`,
+      { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/lead", runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: null }] } })).updateTeamRunSelections;
     expect(saved, JSON.stringify(saved)).toMatchObject({ success: true });
     const switched = ((await node.teamTree(teamRunId)).rootTeam.members as Json[]).find((member) => member.agentRunId === lead)!;
     expect(switched.launchConfiguration, "the Team tree holds the member's new launch").toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel });
@@ -1129,8 +1128,8 @@ describe.skipIf(!LIVE_CLAUDE)("A real Claude run fails its first turn and Contin
     expect((frames.page.frames as Frame[]).filter((frame) => frame.type === "TURN_FAILED"), "one stored card").toHaveLength(1);
     first.close();
     await node.stop(session);
-    // Signed in: the node reads the test vault itself (read-only) and Claude uses its API key.
-    node.useEnv({ AUTOBYTEUS_TEST_VAULT: LIVE_VAULT!, AUTOBYTEUS_CLAUDE_AUTH: "api-key" });
+    // Signed in: the test-owned provider now answers Claude.
+    node.useEnv(await testClaudeEnv(path.join(node.root, "home")));
     session = await node.start();
     const watcher = await connect(session, surface.rootPath); sockets.push(watcher);
     const answer = await ask(surface, watcher, runId, failed.turn_id, null, 150_000);

@@ -1,0 +1,6 @@
+E2 Mon Dec 21 11:20:35 UTC 2026 3ff45a766 + test edits macOS v22.23.1 private HOME/TMPDIR env -i
+pnpm -C autobyteus-web build:mobile-web
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /private/tmp/api729.xc5yHvcj/fresh729/autobyteus-web/dist-mobile/public
+exit=0

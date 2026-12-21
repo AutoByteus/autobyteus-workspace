@@ -3,7 +3,7 @@ import type { AgentRuntimeStrategy, RuntimeClientHold } from "./agent-runtime-st
 import type { AgentRuntimeSignInReader } from "./agent-runtime-sign-in-reader.js";
 import type { AgentRuntimeAccountEntry, AgentRuntimeAccountState } from "./agent-runtime-types.js";
 import { createReadDeadline } from "../read-deadline.js";
-import { storesAccountsHere, usesLocalAccounts } from "./runtime-read-account.js";
+import { usesLocalAccounts } from "./runtime-read-account.js";
 
 type Reading = Pick<AgentRuntimeAccountEntry, "state" | "usage">;
 const noUsage = { state: "not_reported", limits: [] } as const;
@@ -27,9 +27,8 @@ export class RuntimeAccountReadings {
   list(): AgentRuntimeAccountEntry[] {
     const kind = this.strategy.runtimeKind;
     const local = this.local;
-    const stored = storesAccountsHere(kind);
     let entries;
-    try { entries = stored ? this.accounts.list(kind) : [{ id: "default", label: null, active: true }]; }
+    try { entries = local ? this.accounts.list(kind) : [{ id: "default", label: null, active: true }]; }
     catch {
       // No invented Default: an unreadable selection leaves only this row's account data unknown.
       this.reset("unknown");
@@ -37,8 +36,7 @@ export class RuntimeAccountReadings {
     }
     return entries.map(item => ({
       ...item, signInCommand: local ? this.accounts.signInCommandOf(kind, item.id) : null,
-      ...(stored && !local ? { state: "notApplicable" as const, usage: noUsage }
-        : this.readings.get(item.id) ?? { state: this.fallback, usage: noUsage }),
+      ...(this.readings.get(item.id) ?? { state: this.fallback, usage: noUsage }),
     }));
   }
 
@@ -55,7 +53,6 @@ export class RuntimeAccountReadings {
   }
 
   async check(id: string, current: () => boolean) {
-    if (!this.local && storesAccountsHere(this.strategy.runtimeKind)) return "notApplicable";
     const pending: Reading = { ...this.readings.get(id) ?? { state: "checking", usage: noUsage } };
     this.readings.set(id, pending);
     const kind = this.strategy.runtimeKind;

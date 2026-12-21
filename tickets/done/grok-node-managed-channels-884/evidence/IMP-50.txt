@@ -1,0 +1,11 @@
+IMP-50 Mon Dec 21 06:04:50 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4a30371c3e
+pnpm check:test-catalog
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-50
+
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3666 test files in 65 groups, 718 folder lines; OK
+exit=0
