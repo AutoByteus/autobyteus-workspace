@@ -449,9 +449,11 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     expect(await recheck("alpha update", 1)).toEqual({
       state: "UPDATE_AVAILABLE", latestVersion: "1.0.63", channel: "alpha", newerChannel: hint,
     });
+    // The version can settle while the previous account read is still in flight.
+    const beforeUpdate = (await row(GROK)).checkedAt;
     expect(await client.mutate("updateAgentRuntime", GROK)).toEqual({ data: { updateAgentRuntime: true } });
     const updated = await waitRow(GROK, "alpha installed", (r) => r.operation?.state === "SUCCEEDED"
-      && r.installedVersion === "1.0.63" && r.updates.state === "UP_TO_DATE");
+      && r.checkedAt !== beforeUpdate && r.installedVersion === "1.0.63" && r.updates.state === "UP_TO_DATE");
     expect(updated.updates).toEqual({ ...current, channel: "alpha", latestVersion: "1.0.63" });
     const updates = (states.read("cli-calls.log") ?? "").split("\n").filter((line) => line.includes(" grok update")
       && !line.endsWith(" grok update --check --json"));
@@ -464,7 +466,7 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     const before = (await row(GROK)).checkedAt;
     expect(await switchNow()).toEqual({ data: { switchAgentRuntimeChannel: true } });
     const refused = await waitRow(GROK, "refused and rechecked", (r) => r.operation?.state === "FAILED"
-      && r.checkedAt !== before && !!r.updates.newerChannel);
+      && r.checkedAt !== before && r.updates.state !== "CHECKING" && !!r.updates.newerChannel);
     expect(refused.operation).toMatchObject({
       kind: "SWITCH_CHANNEL", command, fromVersion: "1.0.63", error: expect.stringContaining("unknown channel"),
     });
