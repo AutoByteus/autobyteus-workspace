@@ -17,7 +17,7 @@ On 2026-12-21 the founder switched the account of the runtimes on Settings → A
 ## Workspace
 
 - Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-888-codex-provider-resume`, branch `codex/autobyteus-888-codex-provider-resume`, base `origin/personal` `673baca1f7`, finalization target `personal`. No `node_modules` yet.
-- Page design: `/Users/normy/autobyteus_org/autobyteus-web-design`, `personal` `6f7df8fb97fb7509e41f1f3efcb1ad521f72f44d`, spec in `tickets/done/runtime-account-choice-888/ui-ux-spec.md`.
+- Page design: `/Users/normy/autobyteus_org/autobyteus-web-design`, `personal` `5dfc8b287839c5c48f0b2f11b0c5b931d01779b0`, spec in `tickets/done/runtime-account-choice-888/ui-ux-spec.md`.
 
 ## Constraints of the Task
 

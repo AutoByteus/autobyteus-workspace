@@ -91,7 +91,7 @@ Local stand-ins for the providers prove the routes without cost. With the test k
 
 ## Product Design
 
-- Specification: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`, `personal` `6f7df8fb97fb7509e41f1f3efcb1ad521f72f44d` (DC-04: the last sentence). When a conversation changes over, and what a working agent does, are decided here (REQ-002, REQ-003).
+- Specification: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`, `personal` `5dfc8b287839c5c48f0b2f11b0c5b931d01779b0` (DC-04: the last sentence). When a conversation changes over, and what a working agent does, are decided here (REQ-002, REQ-003).
 
 ## Release
 
