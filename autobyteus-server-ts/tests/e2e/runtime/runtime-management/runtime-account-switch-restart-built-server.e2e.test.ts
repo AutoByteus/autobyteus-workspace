@@ -1,13 +1,16 @@
 /**
  * autobyteus-498 (AC-005, AC-014; TESTING.md rule 10): the server is restarted between a Switch and the next message, there
  * and back, for each runtime: what was chosen and which account began the conversation are read from disk. The BUILT server
- * (`dist/app.js`) on its own data folder, stand-in vendor programs and synthetic sign-ins, update checks off.
+ * (`dist/app.js`) on its own data folder, stand-in vendor programs and synthetic sign-ins. It sends nothing outside the
+ * machine: a check reads the vendors' newest versions from the Settings probe's stand-in, loaded into the server; Prisma's
+ * own version check is off; the list of extensions is at a closed local port.
  * Prerequisite: pnpm -C autobyteus-server-ts build. From autobyteus-server-ts under TESTING.md's clean environment:
  * pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts --no-watch
  */
 import "reflect-metadata";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { removeOwnedTestRuntime, startBuiltTestServer, testRuntimeRoot } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { createGraphqlClient, fakeRuntimeState, prepareFakeRuntimes } from "../../helpers/agent-runtimes-e2e-harness.js";
@@ -24,6 +27,9 @@ const runtimes = [
   { cli: "grok", kind: "grok_build", model: "grok-4.7", turns: "turns.jsonl" },
   ...process.platform === "darwin" ? [{ cli: "agy", kind: "antigravity_cli", model: "gemini-3.8-flash-low", turns: "turns.jsonl" }] : [],
 ];
+const vendorSources = pathToFileURL(path.resolve(import.meta.dirname, "../../../../../autobyteus-web/tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs"));
+const vendorAnswers = path.join(fake.root, "vendor-sources.json");
+const newestVersion = "99.0.0";
 type Turn = { account: string; threadId: string; text: unknown };
 let server: Awaited<ReturnType<typeof startBuiltTestServer>> | undefined;
 let node: ReturnType<typeof runtimeAccountsClient>;
@@ -35,11 +41,13 @@ const start = async () => {
     CODEX_APP_SERVER_COMMAND: process.env.CODEX_APP_SERVER_COMMAND, CLAUDE_CODE_EXECUTABLE_PATH: process.env.CLAUDE_CODE_EXECUTABLE_PATH,
     ANTIGRAVITY_CLI_COMMAND: process.env.ANTIGRAVITY_CLI_COMMAND, GROK_BUILD_COMMAND: process.env.GROK_BUILD_COMMAND,
     DEEPSEEK_HARNESS_COMMAND: fake.root + "/missing/dsh",
+    NODE_OPTIONS: "--import " + vendorSources.href, FAKE_VENDOR_SOURCES_FILE: vendorAnswers,
+    CHECKPOINT_DISABLE: "1", AUTOBYTEUS_EXTENSIONS_CATALOG_URL: "http://127.0.0.1:1/catalog.json",
   } });
   const credential = server.ownerCredential;
   const url = new URL(server.serverUrl);
   node = runtimeAccountsClient(fake, url, createGraphqlClient(url, (input, init) =>
-    fetch(input, { ...init, headers: { ...init?.headers as Record<string, string>, authorization: "Bearer " + credential } })));
+    fetch(input, { ...init, headers: { ...init?.headers as Record<string, string>, authorization: "Bearer " + credential } })), runtimes.map(({ kind }) => kind));
 };
 const restart = async () => { await server!.stop(); server = undefined; await start(); };
 
@@ -50,6 +58,11 @@ beforeAll(async () => {
   }
   states.set("codex-track-accounts", "yes");
   states.set("interactive", "yes");
+  states.set("grok-latest", newestVersion); // Grok's own program answers it
+  fs.writeFileSync(vendorAnswers, JSON.stringify({
+    codex: { status: 200, body: "rust-v" + newestVersion }, claude: { status: 200, body: newestVersion },
+    grok: { status: 200, body: newestVersion }, antigravity: { status: 200, body: JSON.stringify({ version: newestVersion }) },
+  }));
   fs.mkdirSync(runtimeRoot, { recursive: true });
   fs.writeFileSync(path.join(runtimeRoot, ".env"), "ENABLE_UPDATE_CHECKS=false\n");
   await start();
@@ -92,6 +105,7 @@ it("each runtime's agent goes on after a restart: handed over once when the acco
   const everyRuntimeUses = async (account: "own" | "added") => {
     await node.recheck(); // as opening the page does
     for (const { kind, added } of agents) {
+      expect((await node.row(kind)).updates.latestVersion, kind + " read from the stand-in").toBe(newestVersion);
       expect(await node.actionsFor(kind)("use", account === "own" ? "default" : added)).toMatchObject({ code: null, workingAgentsStopped: 0, agentsNotStopped: 0 });
     }
   };
