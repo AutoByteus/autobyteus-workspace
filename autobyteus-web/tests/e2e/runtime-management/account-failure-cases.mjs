@@ -1,3 +1,4 @@
+// test-catalog-run: (none)
 // #498: one run, two real Settings switches, synthetic accounts with the same
 // email but different Codex workspaces. Reopen from history after every switch.
 import fs from 'node:fs/promises';
