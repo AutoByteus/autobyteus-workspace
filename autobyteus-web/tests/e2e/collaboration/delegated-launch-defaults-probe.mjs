@@ -66,6 +66,7 @@
 //           tool-list-update-cases.mjs. Alone: pnpm -C autobyteus-web test:e2e:tool-list-updates
 //   AFS-001..AFS-003 (agent-settings-focused AC-001..AC-005): Settings of the focused agent on a hub, an Org and a Team; see
 //           agent-settings-focused-cases.mjs. Alone: pnpm -C autobyteus-web test:e2e:agent-settings-focused
+//   AFS-729 (autobyteus-729) Five stopped members in a live Team: stop the Team, preview and undo a model, keep a same-edit exception and reopen.
 //   RXM-001..RXM-003 (run-expand-motion AC-001..AC-003): a live run's delegated rows in the Runs view: expand and collapse
 //           frames, the DONE-row leave while expanded, the stored rows after fold, view switch and unfold; opt-in, see
 //           run-expand-motion-live-cases.mjs. Alone: pnpm -C autobyteus-web test:e2e:run-expand-motion-live

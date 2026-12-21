@@ -16,6 +16,7 @@
 //             from a fresh page, has its "+", and its edit is stored; the agent's next message runs on the saved model.
 //   AFS-003 (AC-004, AC-005) A stopped Team: edit one member and Save, the others unchanged; "Team settings": change the Team's
 //           model and Save: after confirmation both members resume on it.
+//   AFS-729 (autobyteus-729) Five stopped members in a live Team: stop the Team, preview and undo a model, keep a same-edit exception and reopen.
 // Run alone: pnpm -C autobyteus-web test:e2e:agent-settings-focused --output-dir <fresh dir>
 // test-catalog-run: --cases AFS-001,AFS-002,AFS-003,AFS-729
 import { randomUUID } from 'node:crypto'

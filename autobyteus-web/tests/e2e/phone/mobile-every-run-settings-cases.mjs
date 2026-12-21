@@ -1,6 +1,6 @@
 // Settings for every run the phone opens (autobyteus-522): decided by the run that holds the opened agent, not by its kind.
 // Cases of `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` on its paired phone page, after
-// 458's cases (`--cases=MSP-67,MSP-68,MSP-69,MSP-70,MSP-71,MSP-72` runs only these). Every run changed here is the cases'
+// 458's cases (`--cases=MSP-67,MSP-68,MSP-69,MSP-70,MSP-71,MSP-72,MSP-729-1` runs only these). Every run changed here is the cases'
 // own, on alpha, on the scripted Antigravity runtime and the scripted Grok Build runtime (`grok-4.7`); MSP-72 only reads the
 // stack's run on beta.
 //
@@ -16,6 +16,7 @@
 //                  The task team is the Delivery Team: inside the Org, `/docs_review_team` is the Org's own squad and not an
 //                  address the planner can delegate to ("not the address of an available agent or agent team"; U-002).
 //   MSP-71 AC-005  An Org Team member (a Team inside the Org), stopped: Save changes that member in the Org run only.
+//   MSP-729-1 (autobyteus-729) Five-member Team: preview and undo, cancel a conflicting effort change, then confirm and check all saved choices.
 //   MSP-72 AC-006  The PTM's task agent on beta: ⋮ has Settings; the run's name and status line and "This run is on
 //                  beta-node. Its runtime and model can be changed only on that node."; no rows, no Save; back returns to
 //                  the conversation.

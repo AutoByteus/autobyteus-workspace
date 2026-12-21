@@ -32,6 +32,10 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
 // launch is logged with its argv, so the model a copy resumes on is proven at the runtime (`--model`).
 // DCM-009 (autobyteus-348) a stopped agent copy switches its agent runtime (AGY -> Grok) in the Team, Org and Agent roots: the next
 //   message archives exactly the AGY agent's records as one segment and starts the new file with one marker.
+// DCM-733: three-member status, all-or-none validation and a reviewer switch with effort.
+// DCM-734: idle individual Save interlocks a new message and refuses the wrong sender or shape.
+// DCM-735: only the opted-in Team member sees delegated run tools over MCP.
+// DCM-736: delivery refuses a retired member model and recovers when the model returns.
 // DCM-731/732 (autobyteus-729): real activation during a delayed tree write, member and whole-Team.
 // DCM-729/730 (autobyteus-729): manager opts in to delegated tools; Grok holds a real prompt open for
 //   refusal and cancellation; AGY records the resumed model (one member, individual copy, whole Team).
