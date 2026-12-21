@@ -6,3 +6,5 @@ Approved SR-006, Medium / Low, direct. IR-001, API-REV-001 Pass 97.3%, DR-001. A
 - A saved Codex thread that cannot use its provider renews once, with a work-journal handover in the same run. A key-started Claude session continues without a marker. Ordinary network and authentication errors are not renewals.
 - Ship server and web together. No new migration or manual cleanup. Old beta choices are ignored; incomplete saved-key migration removes the old Claude mode without copying it. See [future user actions](release-notes.md).
 - Finalize to personal only. No release, live repair, restart or user-data change. Evidence includes a signed-in Terra case and synthetic Claude replies, not a paid Anthropic call or a live peer account. [Follow-ups](follow-ups.md): FU-001 withdrawn; FU-002 belongs to the future multiple-account design; FU-003 is the known 827 B architecture test failure.
+
+Merged into personal as 5d9ba16204 and pushed. This is a source change, not an update to the running app.

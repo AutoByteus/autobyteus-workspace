@@ -36,3 +36,10 @@ API-04: 85 conversation-order checks. API-04b fresh unsigned macOS ARM64 build w
 ## Data and recovery
 
 DEC-007–011: direct sign-in, ignored beta residue, normal renewal, specific refusal handling and accurate DeepSeek reasons. Same-ID correction to `20261220_label_saved_keys`; successful ledgers do not replay, earlier data uses normal startup and retry. No new migration, discard, manual repair or runtime action required. No founder app, configuration or data accessed in delivery. If a regression appears, stop rollout and fix server and web together; do not restore key routing or edit saved sessions as a rollback.
+
+## Repository finalization
+
+- Re-fetched origin/personal 2591938857 after verification and immediately before merging; no advancement, no further integration or verification necessary. Archived at `tickets/done/autobyteus-888-codex-provider-resume`. Staged diff check and path hygiene passed (127691 paths, maximum 200).
+- Ticket commit 3690cd5bff. Secret gate passed on all 30 ticket-side commits. No separate ticket push per RELEASE.md. Created finalize/autobyteus-888-codex-provider-resume from origin/personal. Verified --no-ff merge 5d9ba162040eefffc4b989f6d3d0ae8bd53a0aac: first parent 2591938857, second 3690cd5bff, identical tree to ticket. Secret gate passed on 31 commits. Fetched unchanged target, pushed HEAD:personal and verified the remote SHA.
+- User checkout `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo` on personal advanced by fast-forward only from 2591938857 to 5d9ba16204. Unrelated tracked and untracked work preserved. Deleted merged local codex branch. Only generated dependencies and test/build outputs ignored in the ticket checkout.
+- Verification, archive, merge and push completed. No deployment, runtime upgrade or release. No unresolved blocker. The exact commit of this record, final checkout SHA and removal of the clean task checkout and finalize branch are reported in the DR-001 terminal message after those actions, not self-certified here.
