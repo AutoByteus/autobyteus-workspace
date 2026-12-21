@@ -608,7 +608,7 @@ try {
     await chooseEffort('/reviewer', 'high')
     await waitFor('Team Save enablement', async () => await saveButton().count() > 0 && await saveButton().isEnabled())
     await saveButton().click()
-    await waitFor('Team save completion', async () => (await statusTexts()).some((text) => text.includes('Saved. Changes apply when this run resumes.')))
+    await waitFor('Team save completion', async () => (await statusTexts()).some((text) => text.includes('Saved. reviewer uses the new settings from its next message.')))
     assert(await saveButton().count() === 0, 'Team Save must return to a clean baseline')
     assert(state.teamMutations.length === 1, 'Exactly one Team mutation must be sent', state.teamMutations)
     assert(JSON.stringify(state.teamMutations[0]) === JSON.stringify({ input: {
@@ -697,7 +697,7 @@ try {
     return { mutation, canonicalModel: state.agentModel, canonicalConfig: state.agentConfig }
   })
 
-  await runScenario('API-E2E-004-F', 'Flat Team replacement preserves divergent and directly edited Agents and verifies one all-scope save with Refresh', async () => {
+  await runScenario('API-E2E-004-F', 'Team replacement confirms the saved reviewer override, keeps the unsaved lead edit and verifies one Save with Refresh', async () => {
     state.teamMutationMode = 'indeterminate'
     await page.locator('[data-test="show-team"]').click()
     await waitFor('Team members render', async () => await page.locator('[data-test^="run-member-/"]').count() === 3)
@@ -712,8 +712,14 @@ try {
     await waitFor('Team replacement Save', async () => await saveButton().count() > 0 && await saveButton().isEnabled())
     assert(await effortOf('/lead') === 'high', 'Directly edited lead must not inherit root replacement defaults')
     assert(await effortOf('/coordinator') === 'low', 'Linked coordinator follows replacement defaults')
-    assert(await effortOf('/reviewer') === 'high', 'Divergent reviewer remains unchanged')
+    assert(await effortOf('/reviewer') === 'low', 'Reviewer previews the replacement defaults')
     await saveButton().click()
+    const dialog = page.getByRole('dialog', { name: 'Change all members?', exact: true })
+    await dialog.waitFor({ state: 'visible', timeout: timeoutMs })
+    const confirmation = await dialog.innerText()
+    assert(/Will lose their own setting[\s\S]*reviewer/i.test(confirmation), 'Confirm loss of the saved reviewer setting', confirmation)
+    assert(state.teamMutations.length === beforeMutations, 'No Team write before confirmation')
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     const refresh = page.locator(sel('existing-run-refresh'))
     await refresh.waitFor({ state: 'visible', timeout: timeoutMs })
     assert((!(await saveButton().count()) || await saveButton().isDisabled()) && await isLocked('/', 'model'), 'Unverified outcome must lock duplicate Save and the model control')
@@ -724,28 +730,28 @@ try {
     assert(state.teamMutations.length === beforeMutations + 1, 'Refresh must not repeat the mutation')
     assert(state.teamResumeReads === beforeReads + 2, 'One failed and one successful canonical verification', { before: beforeReads, after: state.teamResumeReads })
     const patches = state.teamMutations.at(-1).input.selectionPatches
-    assert(JSON.stringify(patches.map(p => p.scopeAddress).sort()) === JSON.stringify(['/', '/coordinator', '/lead'].sort()), 'One save includes root, linked coordinator and independently edited lead; saved divergent reviewer is excluded', patches)
+    assert(JSON.stringify(patches.map(p => p.scopeAddress).sort()) === JSON.stringify(['/', '/coordinator', '/lead', '/reviewer'].sort()), 'One save includes root, coordinator, directly edited lead and confirmed reviewer', patches)
     const expectedTree = clone(priorTree)
-    for (const address of ['/', '/coordinator']) {
+    for (const address of ['/', '/coordinator', '/reviewer']) {
       const patch = patches.find(patch => patch.scopeAddress === address)
-      assert(patch.llmModelIdentifier === 'browser-larger-model' && patch.llmConfig === null, 'Linked selections commit the exact replacement/null pair', patch)
+      assert(patch.runtimeKind === 'autobyteus' && patch.llmModelIdentifier === 'browser-larger-model' && patch.llmConfig === null, 'Team selections commit the exact replacement/null pair', patch)
       const node = findConfigured(expectedTree, address)
       const launchConfig = address === '/' ? node.default_launch_configuration : node.launch_configuration
       Object.assign(launchConfig, { llm_model_identifier: 'browser-larger-model', llm_config: null })
     }
     const leadPatch = patches.find(patch => patch.scopeAddress === '/lead')
-    assert(JSON.stringify(leadPatch) === JSON.stringify({ scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/lead', runtimeKind: leadPatch.runtimeKind,
+    assert(JSON.stringify(leadPatch) === JSON.stringify({ scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/lead', runtimeKind: 'autobyteus',
       llmModelIdentifier: 'gpt-5.6-luna', llmConfig: modelConfig('high') }), 'Directly edited lead retains its own model/settings pair', leadPatch)
     findConfigured(expectedTree, '/lead').launch_configuration.llm_config = modelConfig('high')
-    assert(JSON.stringify(state.teamTree) === JSON.stringify(teamRunExecutionTreeDtoSchema.parse(expectedTree)), 'Canonical flat tree preserves divergent member, identities, task records and all fixed configuration', state.teamTree)
+    assert(JSON.stringify(state.teamTree) === JSON.stringify(teamRunExecutionTreeDtoSchema.parse(expectedTree)), 'Canonical flat tree applies the confirmed replacement and preserves identities, task records and all fixed configuration', state.teamTree)
     for (const address of ['/lead', '/reviewer']) await openMember(address)
     assert(await effortOf('/lead') === 'high', 'Verification restores directly edited member value')
-    assert(await effortOf('/reviewer') === 'high', 'Verification preserves divergent member value')
+    assert(await effortOf('/reviewer') === 'low', 'Verification restores the confirmed Team choice on reviewer')
     assert(!(await alertTexts()).some(text => text.includes('Verify the saved outcome')), 'Verified feedback must clear obsolete error')
     await page.setViewportSize({ width: 390, height: 844 })
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Verified expanded flat members must fit the narrow viewport')
     await page.screenshot({ path: path.join(outputDir, 'API-E2E-004-F-team-verified-narrow.png'), fullPage: true })
-    return { mutation: state.teamMutations.at(-1), verificationReads: state.teamResumeReads - beforeReads }
+    return { confirmation, mutation: state.teamMutations.at(-1), verificationReads: state.teamResumeReads - beforeReads }
   })
 
   const pageErrors = evidence.browserEvents.filter((event) => event.type === 'pageerror' || event.type === 'console:error')

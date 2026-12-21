@@ -132,7 +132,7 @@ export async function runSwitchSettings({
         }
         return (await gql('query($id:String!){getAgentRunResumeConfig(runId:$id){metadataConfig{runtimeKind llmModelIdentifier llmConfig}}}', { id })).getAgentRunResumeConfig.metadataConfig;
       };
-      return { delegated, key, children, route: route ?? '/chat?id=' + id, agentId, launchOf, kind };
+      return { delegated, name, key, children, route: route ?? '/chat?id=' + id, agentId, launchOf, kind };
     };
     const desktop = id => page.locator(test(id));
     const panel = desktop('existing-run-settings');
@@ -194,7 +194,12 @@ export async function runSwitchSettings({
       assert(!shown.includes(provider.key) && !/View decision|Team default/.test(shown), 'no previous choice or decision', shown);
       if (running) {
         assert(await deskModel.locator(test('run-setting-locked')).count() === 1, 'running model locked', shown);
-        if (target.delegated) assert(/Stop this copy/.test(shown), 'copy lock line', shown);
+        if (target.delegated) {
+          const hint = target.kind === 'copy'
+            ? 'Stop this copy to change its model; its next message resumes it on the new model.'
+            : 'Stop ' + target.name + ' to change its settings.';
+          assert(shown.includes(hint), 'expected lock hint: ' + hint, shown);
+        }
       }
       await shot('switch-' + target.kind + '-' + stage);
       return shown;
@@ -275,11 +280,14 @@ export async function runSwitchSettings({
         await gql('mutation{setModelRoutingAutoApprove(enabled:true)}');
         await setCodex('limit');
         await send('Please revise it.');
-        await waitFor('router choice reaches held card', async () => (await panel.innerText()).includes(provider.reason), 90_000);
+        // DC-12: the member card shows the model, not the source. Check the reason in the record and notice.
+        await waitFor('router model reaches held card', async () => (await deskModel.innerText()).includes(provider.key), 90_000);
         const automatic = await target.launchOf();
         result.automatic = tidy(await panel.innerText());
-        assert(automatic.source?.origin === 'model_router' && automatic.llmConfig === null && automatic.llmModelIdentifier === provider.model
-          && /Model Router/i.test(result.automatic) && !/View decision|runtime switch/i.test(result.automatic), 'router source without special switch marker', { automatic, shown: result.automatic });
+        assert(automatic.source?.origin === 'model_router' && automatic.source.choiceReason === provider.reason
+          && automatic.runtimeKind === 'autobyteus' && automatic.llmConfig === null && automatic.llmModelIdentifier === provider.model
+          && !/Model Router|View decision|runtime switch/i.test(result.automatic) && !result.automatic.includes(provider.reason),
+          'stored router choice without a source line or switch marker on the member card', { automatic, shown: result.automatic });
         await shot('switch-crew-router');
         // 771 V33/V35: compare the conversation notice itself, not the held settings panel.
         const inspectNotice = async (surface, stage) => {
