@@ -1,0 +1,35 @@
+A Mon Dec 21 10:23:06 UTC 2026 c17a77a7ed macOS IR log checks and Settings docs
+IMP-56-stops Mon Dec 21 10:02:19 UTC 2026 e6a4f1463d + working tree; Node v22.23.1; clean env, scratch HOME
+ ✓ tests/unit/agent-collaboration/collaboration/frozen-root-termination-scope.test.ts (3 tests) 5ms
+
+ Test Files  10 passed (10)
+      Tests  233 passed (233)
+   Start at  11:02:20
+   Duration  19.46s (transform 5.04s, setup 515ms, import 15.54s, tests 1.92s, environment 1ms)
+
+exit=0
+IMP-62-ui Mon Dec 21 10:08:31 UTC 2026 e6a4f1463d + working tree; Node v22.23.1; clean env, scratch HOME
+ ✓ components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts (3 tests) 22ms
+
+ Test Files  5 passed (5)
+      Tests  44 passed (44)
+   Start at  11:08:35
+   Duration  18.60s (transform 5.46s, setup 14.90s, collect 1.23s, tests 339ms, environment 834ms, prepare 537ms)
+
+exit=0
+IMP-65-tools Mon Dec 21 10:10:31 UTC 2026 33757900d1 + working tree; Node v22.23.1; clean env, scratch HOME
+ ✓ tests/unit/standalone-agent-run-root/agent-runs/delegated-run-idle-shutdown.test.ts (4 tests) 4ms
+
+ Test Files  5 passed (5)
+      Tests  67 passed (67)
+   Start at  11:10:32
+   Duration  14.31s (transform 4.40s, setup 323ms, import 6.74s, tests 6.05s, environment 0ms)
+
+exit=0
+This document describes the Settings pages and the server, runtime and node settings behind them (the person's profile, provider credentials, server settings, nodes, notifications, agent runtimes, model routing, agent packages), and how a saved run's configuration is shown and changed (Existing Run Configuration). How Agent, Agent Team and Agent Org executions run in the frontend is in [Agent Execution Architecture](./agent_execution_architecture.md).
+shows the new model and runtime, naming the member where applicable. Save waits
+- **Header:** the name and badge identify the subject of Stop. For a Team,
+  **This agent** stops only that member (`stopTeamRunMember`); **Team settings**
+  stops the whole Team. Both actions say "Stop <name>", show "Stopping…" while
+  members stopped, a live Team has its own stop. Settings never stops a run
+    settings** switch: the run's card and Members, as below. The header's stop icon
