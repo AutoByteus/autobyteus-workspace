@@ -150,6 +150,8 @@ export class AvailableAgentRuntimesService {
   private readonly homeDirectory: string;
   /** The read in progress, shared by every caller until it and its client releases settle (single-flight, SR-006). */
   private inProgress: Promise<NodeRuntimesReading> | null = null;
+  // Focused reads never join or populate the node report. Only identical process accounts can share.
+  private readonly runtimeReads = new Map<string, Promise<ExternalAgentRuntimeEntry | null>>();
 
   constructor(private readonly dependencies: AvailableAgentRuntimesServiceDependencies) {
     this.caps = dependencies.stepCaps ?? AVAILABLE_AGENT_RUNTIMES_STEP_CAPS;
@@ -188,12 +190,27 @@ export class AvailableAgentRuntimesService {
   async readRuntime(kind: string, options?: { accountId: string | null }): Promise<ExternalAgentRuntimeEntry | null> {
     const strategy = this.dependencies.strategies.find((candidate) => candidate.runtimeKind === kind);
     if (!strategy) return null;
+    const target = this.readTarget(strategy.runtimeKind, options?.accountId);
+    if (!target) return null;
+    const key = `${kind}:${target.accountId ?? "unscoped"}`;
+    const pending = this.runtimeReads.get(key);
+    if (pending) return pending;
     const releases: Promise<void>[] = [];
+    const answer = this.readExternalRuntime(strategy, releases, new Set(), false, target);
+    this.runtimeReads.set(key, answer);
+    void answer.catch(() => undefined)
+      .then(() => Promise.allSettled(releases))
+      .finally(() => this.runtimeReads.delete(key));
+    return answer;
+  }
+
+  private readTarget(kind: AgentRuntimeKind, requestedId?: string | null) {
+    const local = usesLocalAccounts(kind);
+    if (requestedId != null && !local) return null;
     try {
-      return await this.readExternalRuntime(strategy, releases, new Set<AgentRuntimeKind>(), false, options?.accountId);
-    } finally {
-      void Promise.allSettled(releases);
-    }
+      const account = accountForRead(kind, requestedId);
+      return { account, accountId: local ? account.accountId : null };
+    } catch { return null; } // Removed account or unreadable metadata: omit only this runtime.
   }
 
   /** The whole report with every model's settings, for a model picker (autobyteus-844); read fresh, not shared. */
@@ -245,7 +262,7 @@ export class AvailableAgentRuntimesService {
     releases: Promise<void>[],
     signedOut: Set<AgentRuntimeKind>,
     withSettings: boolean,
-    requestedId?: string | null,
+    selected?: { account: RuntimeAccountEnvironment; accountId: string | null },
   ): Promise<ExternalAgentRuntimeEntry | null> {
     let executable: string;
     try {
@@ -256,16 +273,13 @@ export class AvailableAgentRuntimesService {
     // Installed: the Agent Runtimes page's rule; a failed or timed-out check counts as not installed (REQ-007).
     const install = await runStep(this.caps.installMs, (deadline) => strategy.readVersion(executable, { deadline }));
     if (!install.ok || install.value === null) return null;
-    const signedInLocally = usesLocalAccounts(strategy.runtimeKind);
-    // A focused failure read never joins or populates the node-wide inProgress report.
-    if (requestedId != null && !signedInLocally) return null;
-    let account: RuntimeAccountEnvironment;
-    try { account = accountForRead(strategy.runtimeKind, requestedId); }
-    catch { return null; } // Removed account or unreadable metadata: omit only this runtime.
+    const target = selected ?? this.readTarget(strategy.runtimeKind);
+    if (!target) return null;
+    const { account, accountId } = target;
     const hold = strategy.holdClient?.(this.homeDirectory, account);
     try {
       const entry = await this.readInstalledRuntime(strategy, executable, signedOut, withSettings, account);
-      return entry && signedInLocally ? { ...entry, accountId: account.accountId } : entry;
+      return entry && accountId ? { ...entry, accountId } : entry;
     } finally {
       if (hold) releases.push(hold.release().catch(() => undefined));
     }

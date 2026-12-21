@@ -187,11 +187,11 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
   private async quietEnd() {
     const live = this.options.agentHandle.getActiveRun();
     if (live) {
-      if (!this.options.agentRunManager) throw new Error("This run cannot be stopped quietly.");
+      if (!this.options.agentRunManager) throw new Error("this run's agent cannot be stopped quietly");
       const prepared = await this.options.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent(live);
       if (!prepared) return false;
       const stopped = await prepared.commit().finish();
-      if (!stopped.accepted) throw new Error(stopped.message ?? stopped.code ?? "Its agent did not stop.");
+      if (!stopped.accepted) throw new Error(stopped.message ?? stopped.code ?? "its agent did not stop");
     }
     return true;
   }

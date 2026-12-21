@@ -250,9 +250,9 @@ export class AgentRuntimeStatusService extends RuntimeAccountActions {
   useAccount(kind: AgentRuntimeKind, id: string) {
     const row = this.requireIdleInstalledRow(kind);
     return this.change(row, async () => {
-      if (!await row.readings.confirmed(id)) throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
       const { accounts, countWorkingRunsOn } = this.dependencies;
       const previous = accounts.activeEnvironment(kind).accountId;
+      if (!await row.readings.confirmed(id)) throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
       accounts.use(kind, id);
       try {
         return { workingOnPreviousAccount: previous === id ? 0 : await countWorkingRunsOn(kind, previous) };

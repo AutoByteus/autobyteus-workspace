@@ -149,7 +149,7 @@ const service = (options: ServiceOptions = {}) => {
   });
 };
 
-const external = (entries: unknown[], runtime: string) =>
+const external = (entries: readonly unknown[], runtime: string) =>
   entries.find((entry) => (entry as { runtime: string }).runtime === runtime) as ExternalAgentRuntimeEntry | undefined;
 const autobyteus = (entries: unknown[]) =>
   entries.find((entry) => (entry as { runtime: string }).runtime === "autobyteus") as AutoByteusEntry;
@@ -544,7 +544,11 @@ it("keeps inactive limits separate from the active report, and skips removed acc
     opts.account?.accountId === "default" ? LIMITS[kind]() : { state: "not_reported" as const });
   const s = service({ strategies: [strategy(kind, { readUsageLimits: read })] });
   try {
-    const [report, old, current] = await Promise.all([s.read(), s.readRuntime(kind, { accountId: "default" }), s.readRuntime(kind)]);
+    const [report, old, current, repeated] = await Promise.all([
+      s.read(), s.readRuntime(kind, { accountId: "default" }), s.readRuntime(kind), s.readRuntime(kind, { accountId: "default" }),
+    ]);
+    expect(repeated).toBe(old);
+    expect(read).toHaveBeenCalledTimes(3); // node, active focused, inactive focused
     expect(old?.accountId).toBe("default");
     expect(Array.isArray(old?.models) && old.models.some(m => m.blocked)).toBe(true);
     for (const entry of [external(report.agentRuntimes, kind), current]) {

@@ -340,7 +340,8 @@ it("keeps the failed process's reset selector when the failure is classified", a
   const member = new AgentRunPresentationAdapter(() => execution).adapt(stampForDelivery(failure));
   if (member.kind !== "publish") throw new Error("Member failure not published");
   const team = toTeamAgentEvent(member.event, execution);
-  expect(projectAgentPresentationMessage(team).payload).toMatchObject(identity);
+  expect(team).toMatchObject({ eventType: "TURN_FAILED", details: { accountId: identity.account_id, accountLabel: "Work" } });
+  expect(projectAgentPresentationMessage(member.event).payload).toMatchObject(identity);
   const second = await process([event(AgentRunEventType.ERROR_CLASSIFIED, { turn_id: "turn-1", error_kind: "usage_limit" })]);
   expect(failuresOf(second)[0]).toMatchObject({ ...identity, error_kind: "usage_limit" });
 });

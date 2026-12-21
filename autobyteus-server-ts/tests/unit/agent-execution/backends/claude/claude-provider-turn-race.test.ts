@@ -204,7 +204,7 @@ it("keeps the failed Claude process account on exit after the live process has g
     h.sdkClient.current.init();
     h.sdkClient.current.fail(new Error("fake process stopped"));
     await until(() => expect(h.observed.find(e => e.eventType === AgentRunEventType.ERROR)?.payload)
-      .toMatchObject({ code: "CLAUDE_PROCESS_EXITED", account_id: accountId, account_label: "Work" }));
+      .toMatchObject({ code: "CLAUDE_RUNTIME_TURN_FAILED", account_id: accountId, account_label: "Work" }));
     expect(h.run.processAccountId).toBeNull();
   } finally { launch.mockRestore(); label.mockRestore(); }
 }, TEST_TIMEOUT_MS);
