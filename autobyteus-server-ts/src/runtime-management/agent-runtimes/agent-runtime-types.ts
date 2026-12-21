@@ -40,7 +40,8 @@ export type AgentRuntimeOperation =
 export type RuntimeNewerChannel = Readonly<{
   channel: string;
   version: string;
-  switchArgv: readonly string[];
+  /** Null when the node installs its own copy, without a user command. */
+  switchArgv: readonly string[] | null;
 }>;
 
 /** The newest version the installer can install and its channel when the vendor names it. */

@@ -3,11 +3,11 @@ import type {
   AgentRuntimeInstaller, RuntimeCopies, RuntimeInstallOperation, RuntimeInstallOutcome,
 } from "../agent-runtimes/agent-runtime-installer.js";
 import type { AgentRuntimeStrategy } from "../agent-runtimes/agent-runtime-strategy.js";
-import type { AgentRuntimeKind, NewestVersionReading } from "../agent-runtimes/agent-runtime-types.js";
+import type { AgentRuntimeKind, NewestVersionReading, RuntimeNewerChannel } from "../agent-runtimes/agent-runtime-types.js";
 import { runRuntimeCommand, SHORT_COMMAND_TIMEOUT_MS } from "../agent-runtimes/runtime-command-runner.js";
 import { fetchRuntimeSource } from "../agent-runtimes/runtime-source-fetch.js";
 import { compareRuntimeVersions, extractRuntimeVersion } from "../agent-runtimes/runtime-version.js";
-import { antigravityManifestUrl } from "../agent-runtimes/strategies/antigravity-agent-runtime-strategy.js";
+import { readNewest } from "./runtime-newest-version.js";
 import {
   AGENT_RUNTIME_INSTALL_CATALOG, installEntryOfCommand, installEntryOfKind, NODE_INSTALL_COMMANDS,
   type AgentRuntimeInstallEntry, type NodeInstallCommand,
@@ -59,6 +59,14 @@ const defaultReadVersionOf = async (argv: readonly string[]): Promise<string | n
   return result.exitCode === 0 ? extractRuntimeVersion(`${result.stdout}\n${result.stderr}`) : null;
 };
 
+/** Older store copies may have the executable at a different path inside the copy. */
+const programOf = (entry: AgentRuntimeInstallEntry, copyDir: string): string => {
+  const current = `${copyDir}/${entry.entry}`;
+  if (!entry.earlierEntry || fs.existsSync(current)) return current;
+  const earlier = `${copyDir}/${entry.earlierEntry}`;
+  return fs.existsSync(earlier) ? earlier : current;
+};
+
 /**
  * Node installs (an image node): the one owner of `<data>/agent-runtimes/`. Per command it keeps the active copy
  * (image or store), one previous copy and a skipped version; a shim in `bin/` always runs the active copy. Updates
@@ -73,14 +81,14 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
   private nodeInstall: Promise<void> | null = null;
   private copiesChanged: ((runtimeKind: AgentRuntimeKind) => void) | null = null;
   private readonly pin: PrivateNodePin;
-  private readonly fetchText: (url: string) => Promise<string>;
+  private readonly sources: Parameters<typeof readNewest>[1];
   private readonly startPackageInstall: StartPackageInstall;
   private readonly readVersionOf: (argv: readonly string[]) => Promise<string | null>;
 
   constructor(private readonly dependencies: AgentRuntimeNodeInstallsDependencies) {
     this.layout = nodeInstallsLayout(dependencies.storeDir);
     this.pin = dependencies.nodePin ?? PRIVATE_NODE_PIN;
-    this.fetchText = dependencies.fetchText ?? fetchRuntimeSource;
+    this.sources = { fetchText: dependencies.fetchText ?? fetchRuntimeSource, agyManifestUrl: dependencies.agyManifestUrl };
     this.startPackageInstall = dependencies.startPackageInstall ?? createPackageInstaller();
     this.readVersionOf = dependencies.readVersionOf ?? defaultReadVersionOf;
   }
@@ -117,27 +125,33 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
     await this.applyNodePin().catch((error: unknown) => console.warn("AGENT_RUNTIME_PRIVATE_NODE_FAILED", error));
   }
 
-  async readNewestVersion(strategy: AgentRuntimeStrategy): Promise<NewestVersionReading> {
-    const version = await this.readNewest(installEntryOfKind(strategy.runtimeKind));
-    return { version, channel: null, newerChannel: null };
+  readNewestVersion(strategy: AgentRuntimeStrategy): Promise<NewestVersionReading> {
+    const entry = installEntryOfKind(strategy.runtimeKind);
+    return readNewest(entry, this.sources, this.layout.shim(entry.command), true);
   }
 
-  startSwitchChannel(): never {
-    throw new Error("Node installs do not offer a newer channel.");
+  startSwitchChannel(
+    strategy: AgentRuntimeStrategy, _executable: string, _fromVersion: string, offer: RuntimeNewerChannel,
+  ): RuntimeInstallOperation {
+    const entry = installEntryOfKind(strategy.runtimeKind);
+    if (this.stateOf(entry.command).previous?.version === offer.version) return this.startUsePrevious(strategy);
+    return this.operation(entry.command, `install ${entry.command} ${offer.version}`, (control) =>
+      this.installVersion(entry, strategy, offer.version, offer.channel, control));
   }
 
   startUpdate(strategy: AgentRuntimeStrategy, _executable: string, _fromVersion: string, toVersion: string): RuntimeInstallOperation {
     const entry = installEntryOfKind(strategy.runtimeKind);
     return this.operation(entry.command, `install ${entry.command} ${toVersion}`, async (control) => {
       const active = this.stateOf(entry.command).active;
-      let target = toVersion;
-      if (active && compareRuntimeVersions(target, active.version) <= 0) {
-        target = await this.readNewest(entry);
-        if (compareRuntimeVersions(target, active.version) <= 0) {
-          return { result: "failed", error: `${entry.command} ${active.version} is already the newest version.` };
-        }
+      // A newer image may have changed the active channel since the row's check.
+      const target = entry.source.kind === "homeScript" || (active && compareRuntimeVersions(toVersion, active.version) <= 0)
+        ? await readNewest(entry, this.sources, this.layout.shim(entry.command))
+        : { version: toVersion, channel: null };
+      if (active && compareRuntimeVersions(target.version, active.version) <= 0) {
+        return { result: "failed", error: `${entry.command} ${active.version} is already the newest version.` };
       }
-      return this.installVersion(entry, strategy, target, control);
+      return this.skipReason(entry.command, target.version)
+        ?? this.installVersion(entry, strategy, target.version, target.channel, control);
     });
   }
 
@@ -145,13 +159,14 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
     if (this.dependencies.isTemporaryComputer() || !this.dependencies.isAutomatic()) return null;
     const entry = installEntryOfKind(strategy.runtimeKind);
     return this.operation(entry.command, `install ${entry.command}`, async (control) => {
-      let newest: string;
+      let newest: NewestVersionReading;
       try {
-        newest = await this.readNewest(entry);
+        newest = await readNewest(entry, this.sources, null);
       } catch (error) {
         return { result: "failed", error: `Could not read the newest ${entry.command} version: ${error instanceof Error ? error.message : String(error)}` };
       }
-      return this.installVersion(entry, strategy, newest, control);
+      return this.skipReason(entry.command, newest.version)
+        ?? this.installVersion(entry, strategy, newest.version, newest.channel, control);
     });
   }
 
@@ -188,17 +203,20 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
     this.copiesChanged = listener;
   }
 
-  /** The whole install of one version (C-10 steps 1–7), in the command's queue; rollback and skip happen before it settles. */
+  private skipReason(command: NodeInstallCommand, version: string): RuntimeInstallOutcome | null {
+    const { skipped } = this.stateOf(command);
+    if (skipped?.version !== version) return null;
+    const why = skipped.reason === "wentBack" ? "you went back from it" : "it did not start";
+    return { result: "failed", error: `Version ${version} was skipped on this node: ${why}.` };
+  }
+
+  /** One verified install; only an explicit channel switch may retry a skipped version. */
   private async installVersion(
-    entry: AgentRuntimeInstallEntry, strategy: AgentRuntimeStrategy, version: string, control: Control,
+    entry: AgentRuntimeInstallEntry, strategy: AgentRuntimeStrategy, version: string, channel: string | null, control: Control,
   ): Promise<RuntimeInstallOutcome> {
     const before = this.stateOf(entry.command);
-    if (before.skipped?.version === version) {
-      const why = before.skipped.reason === "wentBack" ? "you went back from it" : "it did not start";
-      return { result: "failed", error: `Version ${version} was skipped on this node: ${why}.` };
-    }
     const kept = before.active ? `${before.active.version} stays in use` : "nothing was installed";
-    const installed = await this.installIntoStaging(entry, version, control);
+    const installed = await this.installIntoStaging(entry, version, channel, control);
     if (!installed.ok) return { result: "failed", error: installed.error };
     const staging = installed.stagingDir;
     try {
@@ -212,7 +230,7 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
       removeFolder(folder);
       fs.renameSync(staging, folder);
       const copy: CopyRef = { source: "store", version: copyVersion };
-      const keepSkip = before.skipped && compareRuntimeVersions(copyVersion, before.skipped.version) <= 0 ? before.skipped : null;
+      const keepSkip = before.skipped && compareRuntimeVersions(copyVersion, before.skipped.version) < 0 ? before.skipped : null;
       this.switchTo(entry.command, commandState({ active: copy, previous: before.active, skipped: keepSkip }));
       const read = await strategy.readVersion(this.layout.shim(entry.command)).catch(() => null);
       if (read !== copyVersion) {
@@ -230,10 +248,10 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
 
   /**
    * Steps 1–3: the private Node for npm, the package into a new staging folder, and the pre-switch check (the staging
-   * copy runs and reports the version; a vendor script installs its own newest, which must not be older).
+   * copy runs and reports the version; a --dir script installs its own newest, which must not be older).
    */
   private async installIntoStaging(
-    entry: AgentRuntimeInstallEntry, version: string, control: Control,
+    entry: AgentRuntimeInstallEntry, version: string, channel: string | null, control: Control,
   ): Promise<Readonly<{ ok: true; stagingDir: string; version: string | null }> | Readonly<{ ok: false; error: string }>> {
     let nodeDir: string | null = null;
     if (entry.source.kind === "npm") {
@@ -248,16 +266,16 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
     const stagingDir = makeStagingFolder(this.layout, entry.command);
     let handedOn = false;
     try {
-      const install = this.startPackageInstall({ entry, version, stagingDir, nodeDir });
+      const install = this.startPackageInstall({ entry, version, channel, stagingDir, nodeDir });
       control.child = install;
       if (control.cancelled) install.cancel();
       const result = await install.finished;
       control.child = null;
       if (!result.ok || control.cancelled) return { ok: false, error: control.cancelled ? "Cancelled." : result.output };
       const read = await this.readVersionOf(this.runArgv(entry, stagingDir, nodeDir ?? nodeDirForShims(this.layout, this.pin)));
-      const accepted = read !== null && (entry.source.kind === "npm"
-        ? read === version
-        : compareRuntimeVersions(read, version) >= 0);
+      const accepted = read !== null && (entry.source.kind === "script"
+        ? compareRuntimeVersions(read, version) >= 0
+        : read === version);
       handedOn = true;
       return { ok: true, stagingDir, version: accepted ? read : null };
     } finally {
@@ -283,13 +301,15 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
     if (previous && active && previous.version === active.version) previous = undefined;
     const skipped = before.skipped;
     if (active?.source === "store" && image && compareRuntimeVersions(image.version, active.version) > 0
-      && skipped?.version !== image.version) {
+      && image.version !== before.seenImage && skipped?.version !== image.version) {
       previous = active;
       active = image;
     }
     const after = commandState({ active, previous, skipped });
     const switched = !sameCopy(before.active, after.active) && before.active !== undefined;
-    this.switchTo(command, after);
+    // If the active image failed to read, its fallback is temporary: retry that image next start.
+    const seenImage = image?.version ?? (before.active?.source === "image" ? null : before.seenImage);
+    this.switchTo(command, after, seenImage);
     this.prune(command);
     if (switched) this.announce(command);
   }
@@ -325,19 +345,9 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
     return this.nodeInstall;
   }
 
-  private async readNewest(entry: AgentRuntimeInstallEntry): Promise<string> {
-    const url = entry.source.kind === "npm"
-      ? `https://registry.npmjs.org/${entry.source.packageName}/latest`
-      : this.dependencies.agyManifestUrl !== undefined ? this.dependencies.agyManifestUrl : antigravityManifestUrl(process.platform, process.arch);
-    if (!url) throw new Error(`No ${entry.command} version source for this platform.`);
-    const document = JSON.parse(await this.fetchText(url)) as { version?: unknown };
-    const version = typeof document.version === "string" ? extractRuntimeVersion(document.version) : null;
-    if (!version) throw new Error(`The ${entry.command} version source names no version.`);
-    return version;
-  }
-
   /** Writes the command's state and its shim together; the shim always runs the state's active copy. */
-  private switchTo(command: NodeInstallCommand, next: CommandState): void {
+  private switchTo(command: NodeInstallCommand, copies: CommandState, seenImage: string | null | undefined = this.stateOf(command).seenImage): void {
+    const next = commandState({ ...copies, seenImage });
     this.state = { ...this.state, [command]: next };
     writeNodeInstallsState(this.layout.stateFile, this.state);
     this.writeShimOf(command, next.active);
@@ -365,7 +375,7 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
   }
 
   private runArgv(entry: AgentRuntimeInstallEntry, copyDir: string, nodeDir: string): string[] {
-    const program = `${copyDir}/${entry.entry}`;
+    const program = programOf(entry, copyDir);
     return entry.runner === "node" ? [nodeExecutable(nodeDir), program] : [program];
   }
 
@@ -380,7 +390,7 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
 
   private copyExists(command: NodeInstallCommand, ref: CopyRef): boolean {
     if (ref.source === "image") return this.imageCopies.has(command);
-    return fs.existsSync(`${this.layout.versionDir(command, ref.version)}/${installEntryOfCommand(command).entry}`);
+    return fs.existsSync(programOf(installEntryOfCommand(command), this.layout.versionDir(command, ref.version)));
   }
 
   private usableActive(command: NodeInstallCommand): CopyRef | undefined {

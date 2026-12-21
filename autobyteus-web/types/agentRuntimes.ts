@@ -36,7 +36,7 @@ export interface AgentRuntimeOperation {
 export interface AgentRuntimeNewerChannel {
   channel: string
   version: string
-  switchCommand: string
+  switchCommand: string | null
 }
 
 export interface AgentRuntime {

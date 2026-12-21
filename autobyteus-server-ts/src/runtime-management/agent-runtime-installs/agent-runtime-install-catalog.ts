@@ -1,3 +1,5 @@
+import path from "node:path";
+import { GROK_RELEASE_CHANNELS, grokChannelOf, readNewerGrokChannel } from "../grok/grok-release-channels.js";
 import { RuntimeKind } from "../runtime-kind-enum.js";
 import type { AgentRuntimeKind } from "../agent-runtimes/agent-runtime-types.js";
 import { DEEPSEEK_HARNESS_NPM_PACKAGE } from "../deepseek-harness/deepseek-harness-identity.js";
@@ -6,26 +8,38 @@ import { DEEPSEEK_HARNESS_NPM_PACKAGE } from "../deepseek-harness/deepseek-harne
 export const NODE_INSTALL_COMMANDS = ["codex", "claude", "agy", "grok", "dsh"] as const;
 export type NodeInstallCommand = (typeof NODE_INSTALL_COMMANDS)[number];
 
-/** Where a copy comes from: an npm package (newest = the registry's `latest`), or a vendor install script (newest = its manifest). */
+type HomeScriptChannel = Readonly<{ latest: string; installer: string; program: string }>;
+type HomeScriptSource = Readonly<{
+  kind: "homeScript";
+  channels: Readonly<Record<string, HomeScriptChannel>>;
+  firstChannel: string;
+  channelOf(text: string): string;
+  readNewerChannel(channel: string, ownLatest: string, fetchText: (url: string) => Promise<string>):
+    Promise<{ channel: string; version: string } | null>;
+  binDir: string;
+  environment(home: string): Record<string, string>;
+}>;
+
 export type RuntimeInstallSource =
   | Readonly<{ kind: "npm"; packageName: string }>
-  | Readonly<{ kind: "script"; url: string }>;
+  | Readonly<{ kind: "script"; url: string }>
+  | HomeScriptSource;
 
 /**
  * The install facts of one command (C-5). `entry` is relative to the version folder; a `node` runner runs it with the
  * private Node, a `native` one runs it directly. `nodeEngine`: the package's Node engine range (npm `engines.node`),
- * which the private Node's pin must satisfy. `installEnvironment`: extra settings its install needs.
+ * which the private Node's pin must satisfy.
  */
 export type AgentRuntimeInstallEntry = Readonly<{
   command: NodeInstallCommand;
   runtimeKind: AgentRuntimeKind;
   source: RuntimeInstallSource;
   entry: string;
+  earlierEntry?: string;
   runner: "node" | "native";
   /** The vendor's switch that turns its own self-update off, exported by the shim. */
   selfUpdateSwitch: Readonly<{ name: string; value: string }> | null;
   nodeEngine: string | null;
-  installEnvironment: Readonly<Record<string, string>>;
 }>;
 
 export const AGENT_RUNTIME_INSTALL_CATALOG: readonly AgentRuntimeInstallEntry[] = [
@@ -37,7 +51,6 @@ export const AGENT_RUNTIME_INSTALL_CATALOG: readonly AgentRuntimeInstallEntry[] 
     runner: "node",
     selfUpdateSwitch: null,
     nodeEngine: ">=16",
-    installEnvironment: {},
   },
   {
     command: "claude",
@@ -47,7 +60,6 @@ export const AGENT_RUNTIME_INSTALL_CATALOG: readonly AgentRuntimeInstallEntry[] 
     runner: "native",
     selfUpdateSwitch: { name: "DISABLE_AUTOUPDATER", value: "1" },
     nodeEngine: ">=18.0.0",
-    installEnvironment: {},
   },
   {
     command: "agy",
@@ -57,18 +69,29 @@ export const AGENT_RUNTIME_INSTALL_CATALOG: readonly AgentRuntimeInstallEntry[] 
     runner: "native",
     selfUpdateSwitch: { name: "AGY_CLI_DISABLE_AUTO_UPDATE", value: "true" },
     nodeEngine: null,
-    installEnvironment: {},
   },
   {
     command: "grok",
     runtimeKind: RuntimeKind.GROK_BUILD,
-    source: { kind: "npm", packageName: "@xai-official/grok" },
-    // Its install script fetches the native program into the package (RT-02).
-    entry: "node_modules/@xai-official/grok/bin/grok-native",
+    source: {
+      kind: "homeScript",
+      channels: GROK_RELEASE_CHANNELS,
+      firstChannel: "unified",
+      channelOf: grokChannelOf,
+      readNewerChannel: readNewerGrokChannel,
+      binDir: ".grok/bin",
+      environment: (home) => ({
+        GROK_HOME: path.join(home, ".grok"),
+        GROK_BIN_DIR: path.join(home, ".grok/bin"),
+        GROK_CHANNEL: "stable",
+        GROK_DEPLOYMENT_KEY: "",
+      }),
+    },
+    entry: "grok",
+    earlierEntry: "node_modules/@xai-official/grok/bin/grok-native",
     runner: "native",
     selfUpdateSwitch: { name: "GROK_DISABLE_AUTOUPDATER", value: "1" },
-    nodeEngine: ">=20",
-    installEnvironment: { npm_config_ignore_scripts: "false", npm_config_include: "optional" },
+    nodeEngine: null,
   },
   {
     command: "dsh",
@@ -78,7 +101,6 @@ export const AGENT_RUNTIME_INSTALL_CATALOG: readonly AgentRuntimeInstallEntry[] 
     runner: "node",
     selfUpdateSwitch: null,
     nodeEngine: "^24.22.3 || >=26.13.1",
-    installEnvironment: {},
   },
 ];
 

@@ -16,7 +16,7 @@ const fakeNpm = () => {
   const factory: PackageProcessFactory = (argv, options) => {
     const staging = argv[argv.indexOf("--prefix") + 1]!;
     const spec = argv[argv.length - 1]!;
-    const command = (["codex", "claude", "grok", "dsh"] as const).find((name) => {
+    const command = (["codex", "claude", "dsh"] as const).find((name) => {
       const source = installEntryOfCommand(name).source;
       return source.kind === "npm" && spec.startsWith(`${source.packageName}@`);
     })!;
@@ -46,9 +46,9 @@ const open = async (input: Parameters<typeof harness>[0] = {}) => {
 };
 
 describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
-  it("reads Grok from npm without user-install channel information", async () => {
-    const { installs, strategyOf } = await open({ newest: { grok: "1.0.116" } });
-    await expect(installs.readNewestVersion(strategyOf("grok"))).resolves.toEqual({
+  it("returns no channel for an npm source", async () => {
+    const { installs, strategyOf } = await open({ newest: { claude: "1.0.116" } });
+    await expect(installs.readNewestVersion(strategyOf("claude"))).resolves.toEqual({
       version: "1.0.116", channel: null, newerChannel: null,
     });
   });
@@ -70,8 +70,8 @@ describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
     await installs.reconcile();
     expect(state()).toEqual({
       runtimes: {
-        claude: { active: { source: "image", version: "2.1.340" } },
-        agy: { active: { source: "image", version: "1.5.30" } },
+        claude: { seenImage: "2.1.340", active: { source: "image", version: "2.1.340" } },
+        agy: { seenImage: "1.5.30", active: { source: "image", version: "1.5.30" } },
       },
     });
     expect(announced).toEqual([]);
@@ -119,7 +119,7 @@ describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
     const next = reopen();
     next.open();
     await next.reconcile();
-    expect(state().runtimes).toEqual({ claude: { active: { source: "store", version: "2.1.346" } } });
+    expect(state().runtimes).toEqual({ claude: { seenImage: "2.1.340", active: { source: "store", version: "2.1.346" } } });
   });
 
   it("falls back to the previous copy when the active store folder is missing, and prunes leftovers", async () => {
@@ -132,7 +132,7 @@ describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
     const next = reopen();
     next.open();
     await next.reconcile();
-    expect(state().runtimes).toEqual({ claude: { active: { source: "image", version: "2.1.340" } } });
+    expect(state().runtimes).toEqual({ claude: { seenImage: "2.1.340", active: { source: "image", version: "2.1.340" } } });
     expect(await run("claude")).toBe("2.1.340");
     expect(fs.readdirSync(path.join(store, "claude"))).toEqual([]);
     expect(fs.existsSync(path.join(store, ".staging", "claude-abc"))).toBe(false);
@@ -144,7 +144,7 @@ describe("AgentRuntimeNodeInstalls: start (DS-001, DS-002)", () => {
     const next = h!.reopen();
     next.open();
     await next.reconcile();
-    expect(state()).toEqual({ runtimes: { grok: { active: { source: "image", version: "1.0.112" } } } });
+    expect(state()).toEqual({ runtimes: { grok: { seenImage: "1.0.112", active: { source: "image", version: "1.0.112" } } } });
     await installs.reconcile();
   });
 });
@@ -163,7 +163,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     expect(fs.readFileSync(shim("codex"), "utf8")).toContain(`exec '${store}/node/24.24.0/bin/node' '${store}/codex/0.178.0/node_modules/@openai/codex/bin/codex.js' "$@"`);
     expect(await run("codex")).toBe("0.178.0");
     expect(state().runtimes).toEqual({
-      codex: { active: { source: "store", version: "0.178.0" }, previous: { source: "image", version: "0.177.4" } },
+      codex: { seenImage: "0.177.4", active: { source: "store", version: "0.178.0" }, previous: { source: "image", version: "0.177.4" } },
     });
     expect(installs.copiesOf("codex_app_server" as never)).toEqual({ previousVersion: "0.177.4", skipped: null });
     expect(fs.readdirSync(path.join(store, ".staging"))).toEqual([]);
@@ -176,7 +176,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     await installs.startUpdate(strategyOf("dsh"), "dsh", "0.3.0-rc.1", "0.3.0-rc.2").finished;
     await installs.startUpdate(strategyOf("dsh"), "dsh", "0.3.0-rc.2", "0.3.0").finished;
     expect(state().runtimes).toEqual({
-      dsh: { active: { source: "store", version: "0.3.0" }, previous: { source: "store", version: "0.3.0-rc.2" } },
+      dsh: { seenImage: "0.2.2", active: { source: "store", version: "0.3.0" }, previous: { source: "store", version: "0.3.0-rc.2" } },
     });
     expect(fs.readdirSync(path.join(store, "dsh")).sort()).toEqual(["0.3.0", "0.3.0-rc.2"]);
   });
@@ -189,7 +189,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     const outcome = await installs.startUpdate(strategyOf("claude"), "claude", "2.1.340", "2.1.350").finished;
     expect(outcome).toEqual({ result: "failed", error: "claude 2.1.350 did not start on this node; 2.1.340 stays in use." });
     expect(state().runtimes).toEqual({
-      claude: { active: { source: "image", version: "2.1.340" }, skipped: { version: "2.1.350", reason: "failedCheck" } },
+      claude: { seenImage: "2.1.340", active: { source: "image", version: "2.1.340" }, skipped: { version: "2.1.350", reason: "failedCheck" } },
     });
     expect(await run("claude")).toBe("2.1.340");
     expect(fs.existsSync(path.join(store, "claude"))).toBe(false);
@@ -197,7 +197,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
   });
 
   it("a version that does not run through the shim is switched back, removed and skipped (post-switch check)", async () => {
-    const { installs, state, strategyOf, run, store } = await open({ images: { grok: "1.0.106" } });
+    const { installs, state, strategyOf, run, store } = await open({ images: { grok: "1.0.106" }, newest: { grok: "1.0.112" } });
     await installs.reconcile();
     let reads = 0;
     const strategy = strategyOf("grok", async () => { reads += 1; return null; });
@@ -205,7 +205,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     expect(reads).toBe(1);
     expect(outcome).toEqual({ result: "failed", error: "grok 1.0.112 did not start on this node; 1.0.106 is in use again." });
     expect(state().runtimes).toEqual({
-      grok: { active: { source: "image", version: "1.0.106" }, skipped: { version: "1.0.112", reason: "failedCheck" } },
+      grok: { seenImage: "1.0.106", active: { source: "image", version: "1.0.106" }, skipped: { version: "1.0.112", reason: "failedCheck" } },
     });
     expect(await run("grok")).toBe("1.0.106");
     expect(fs.readdirSync(path.join(store, "grok"))).toEqual([]);
@@ -218,7 +218,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     await installs.reconcile();
     expect(await installs.startUpdate(strategyOf("claude"), "claude", "2.1.340", "2.1.346").finished)
       .toEqual({ result: "failed", error: "npm ERR! network ETIMEDOUT" });
-    expect(state().runtimes).toEqual({ claude: { active: { source: "image", version: "2.1.340" } } });
+    expect(state().runtimes).toEqual({ claude: { seenImage: "2.1.340", active: { source: "image", version: "2.1.340" } } });
   });
 
   it("never installs a skipped version; a newer version than the skipped one installs and ends the skip", async () => {
@@ -232,7 +232,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     expect(await installs.startUpdate(strategyOf("claude"), "claude", "2.1.340", "2.1.351").finished)
       .toEqual({ result: "installed", version: "2.1.351" });
     expect(state().runtimes).toEqual({
-      claude: { active: { source: "store", version: "2.1.351" }, previous: { source: "image", version: "2.1.340" } },
+      claude: { seenImage: "2.1.340", active: { source: "store", version: "2.1.351" }, previous: { source: "image", version: "2.1.340" } },
     });
   });
 
@@ -242,31 +242,31 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     const outcome = await installs.startUpdate(strategyOf("codex"), "codex", "0.177.4", "0.178.0").finished;
     expect(outcome).toEqual({ result: "failed", error: "Could not install the private Node: network down" });
     expect(packageInstalls).toEqual([]);
-    expect(state().runtimes).toEqual({ codex: { active: { source: "image", version: "0.177.4" } } });
+    expect(state().runtimes).toEqual({ codex: { seenImage: "0.177.4", active: { source: "image", version: "0.177.4" } } });
   });
 
   it("two installs of different commands at once each use their own npm cache; neither removes the other's (CR-002)", async () => {
     const npm = fakeNpm();
     const { installs, strategyOf, run, store } = await open({
-      images: { codex: "0.177.4", grok: "1.0.106" }, packageInstaller: createPackageInstaller(npm.factory),
+      images: { codex: "0.177.4", claude: "1.0.106" }, packageInstaller: createPackageInstaller(npm.factory),
     });
     await installs.reconcile();
     const codex = installs.startUpdate(strategyOf("codex"), "codex", "0.177.4", "0.178.0");
-    const grok = installs.startUpdate(strategyOf("grok"), "grok", "1.0.106", "1.0.112");
-    await vi.waitFor(() => expect([...npm.running.keys()].sort()).toEqual(["codex", "grok"]));
+    const claude = installs.startUpdate(strategyOf("claude"), "claude", "1.0.106", "1.0.112");
+    await vi.waitFor(() => expect([...npm.running.keys()].sort()).toEqual(["claude", "codex"]));
     const codexCache = npm.running.get("codex")!.cache;
-    const grokCache = npm.running.get("grok")!.cache;
-    expect(codexCache).not.toBe(grokCache);
+    const claudeCache = npm.running.get("claude")!.cache;
+    expect(codexCache).not.toBe(claudeCache);
 
     npm.running.get("codex")!.release();
     expect(await codex.finished).toEqual({ result: "installed", version: "0.178.0" });
     expect(fs.existsSync(codexCache)).toBe(false);
-    expect(fs.readFileSync(path.join(grokCache, "index"), "utf8")).toBe("grok");
+    expect(fs.readFileSync(path.join(claudeCache, "index"), "utf8")).toBe("claude");
 
-    npm.running.get("grok")!.release();
-    expect(await grok.finished).toEqual({ result: "installed", version: "1.0.112" });
+    npm.running.get("claude")!.release();
+    expect(await claude.finished).toEqual({ result: "installed", version: "1.0.112" });
     expect(await run("codex")).toBe("0.178.0");
-    expect(await run("grok")).toBe("1.0.112");
+    expect(await run("claude")).toBe("1.0.112");
     expect(fs.readdirSync(path.join(store, ".staging"))).toEqual([]);
   });
 
@@ -278,7 +278,7 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     expect(await installs.startUpdate(strategyOf("codex"), "codex", "0.177.4", "0.178.0").finished)
       .toEqual({ result: "failed", error: "disk unplugged" });
     expect(fs.readdirSync(path.join(store, ".staging"))).toEqual([]);
-    expect(state().runtimes).toEqual({ codex: { active: { source: "image", version: "0.177.4" } } });
+    expect(state().runtimes).toEqual({ codex: { seenImage: "0.177.4", active: { source: "image", version: "0.177.4" } } });
   });
 
   it("a failed install leaves no staging folder behind", async () => {
@@ -315,7 +315,7 @@ describe("AgentRuntimeNodeInstalls: use previous (DS-004)", () => {
     expect(await run("dsh")).toBe("0.2.2");
     expect(state().runtimes).toEqual({
       dsh: {
-        active: { source: "image", version: "0.2.2" }, previous: { source: "store", version: "0.3.0-rc.1" },
+        seenImage: "0.2.2", active: { source: "image", version: "0.2.2" }, previous: { source: "store", version: "0.3.0-rc.1" },
         skipped: { version: "0.3.0-rc.1", reason: "wentBack" },
       },
     });

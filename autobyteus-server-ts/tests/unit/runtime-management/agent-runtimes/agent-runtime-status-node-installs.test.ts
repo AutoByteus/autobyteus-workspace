@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { AgentRuntimeError } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
-import { AGY, build, CLAUDE, CODEX, settle } from "./agent-runtime-status-fixtures.js";
+import { AGY, build, CLAUDE, CODEX, GROK, settle } from "./agent-runtime-status-fixtures.js";
 import { FakeNodeInstaller } from "./fake-node-installer.js";
 
 const node = (input: Parameters<typeof build>[0] = {}) => {
@@ -15,6 +15,22 @@ const codeOf = (action: () => void): string | null => {
 };
 
 describe("AgentRuntimeStatusService on node installs: updates (DS-003, C-11)", () => {
+  it("refuses a Switch while Grok agents run, then passes the offer without a vendor command", async () => {
+    const h = node();
+    const newerChannel = { channel: "unified", version: "2.0.25", switchArgv: null };
+    h.installer.readings.set(GROK, { version: "1.0.0", channel: "stable", newerChannel });
+    await h.service.checkAll();
+    await settle();
+    expect(h.row(GROK)).toMatchObject({ channel: "stable", newerChannel, updateState: "upToDate" });
+    h.agents[GROK] = 1;
+    expect(codeOf(() => h.service.startSwitchChannel(GROK))).toBe("AGENT_RUNTIME_AGENTS_RUNNING");
+    expect(h.installer.started).toHaveLength(0);
+    h.agents[GROK] = 0;
+    h.service.startSwitchChannel(GROK);
+    expect(h.installer.started[0]).toMatchObject({ what: "switchChannel", args: ["/bin/grok_build", "1.0.0", newerChannel] });
+    await h.service.close();
+  });
+
   it("reads the newest version from the installer and updates to it; the row shows the installer's progress and outcome", async () => {
     const h = node();
     h.installer.newest.set(CODEX, "1.2.0");

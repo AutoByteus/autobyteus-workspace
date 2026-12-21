@@ -30,6 +30,7 @@ export class UserInstalls implements AgentRuntimeInstaller {
   startSwitchChannel(
     strategy: AgentRuntimeStrategy, executable: string, fromVersion: string, newerChannel: RuntimeNewerChannel,
   ): RuntimeInstallOperation {
+    if (!newerChannel.switchArgv) throw new Error("This switch has no command.");
     return this.runVendorCommand(strategy, executable, fromVersion, newerChannel.switchArgv);
   }
 

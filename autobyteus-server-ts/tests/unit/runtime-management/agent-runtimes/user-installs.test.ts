@@ -15,6 +15,14 @@ const harness = () => {
 };
 
 describe("UserInstalls", () => {
+  it("never tries to run a node-only Switch without a command", () => {
+    const h = harness();
+    expect(() => h.installs.startSwitchChannel(h.claude, "command", "1.0.0", {
+      channel: "other", version: "2.0.0", switchArgv: null,
+    })).toThrow("This switch has no command.");
+    expect(h.processes).toHaveLength(0);
+  });
+
   it("reads the newest version from the vendor's source and runs the vendor's update command", async () => {
     const h = harness();
     expect(await h.installs.readNewestVersion(h.claude, "/opt/bin/claude")).toEqual(newest("2.1.304"));

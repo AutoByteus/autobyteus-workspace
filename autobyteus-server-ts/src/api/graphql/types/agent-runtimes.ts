@@ -42,7 +42,7 @@ registerEnumType(AgentRuntimeSkipReason, { name: "AgentRuntimeSkipReason" });
 export class AgentRuntimeNewerChannel {
   @Field(() => String) channel!: string;
   @Field(() => String) version!: string;
-  @Field(() => String) switchCommand!: string;
+  @Field(() => String, { nullable: true }) switchCommand!: string | null;
 }
 
 @ObjectType()
@@ -148,7 +148,7 @@ const toAgentRuntime = (status: AgentRuntimeStatus): AgentRuntime => ({
     newerChannel: status.newerChannel && {
       channel: status.newerChannel.channel,
       version: status.newerChannel.version,
-      switchCommand: status.newerChannel.switchArgv.join(" "),
+      switchCommand: status.newerChannel.switchArgv?.join(" ") ?? null,
     },
   },
   previousVersion: status.previousVersion,
