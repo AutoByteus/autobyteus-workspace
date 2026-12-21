@@ -43,3 +43,307 @@ scripts/check-access.sh after user approval:
 No GitHub access in this run (AUTOBYTEUS_GITHUB_API_URL is not set).
 Next: connect GitHub in AutoByteus and give this agent the GitHub integration, then start a new run. Do not use a token or gh's own login instead.
 Local 03a gate: defer 03a load=36.65, heavy=0
+
+API-REV-004 continued | integrated 497ec9be6a, 98bb3cd78f through 06l; reruns 06b2/06j2 on the exact edits committed as 45af15e904; 06type/cat/graph and desktop at 45af15e904 | 2026-12-21 Darwin ARM64
+vit = cd autobyteus-server-ts; clean env. -t value is one argument. Probes use isolated volumes. Functional steps in execution report.
+
+02 Mon Dec 21 08:52:48 UTC 2026 clean docker buildx build --platform linux/arm64 --progress plain --load -t g884r4-3iulay:local --build-arg CLI_INSTALL_CACHE_BUSTER=g884rhphft0 -f autobyteus-server-ts/docker/Dockerfile.monorepo .
+#15 CACHED
+#29 [builder 15/31] RUN pnpm install --frozen-lockfile
+#45 20.43 Wrote server-package.json: 1.5.20-beta.5 linux-arm64, Node modules 127, system level 4, 75 migrations
+#57 exporting manifest sha256:6188acb89186ce0b4844dc3d5d667b5251f14a7ad6702447bff8adeabde978ba done
+exit=0
+
+02e Mon Dec 21 08:59:51 UTC 2026 clean bash -ec docker create --name g884r4-3iulay-export g884r4-3iulay:local; trap "docker rm -v g884r4-3iulay-export" EXIT; docker cp g884r4-3iulay-export:/opt/autobyteus/server-package /private/tmp/r4g884.3iuLaY/pkg
+exit=0
+
+02p Mon Dec 21 08:56:25 UTC 2026 clean docker pull --platform linux/arm64 autobyteus/autobyteus-server@sha256:abc6c7091a3b9425cdb4e02051f091ef2f413696648f49a9c945eb704488b059
+Digest: sha256:abc6c7091a3b9425cdb4e02051f091ef2f413696648f49a9c945eb704488b059
+exit=0
+
+03a Mon Dec 21 08:52:41 UTC 2026 clean pnpm -C autobyteus-server-ts prepare:source
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 172ms
+exit=0
+
+03f Mon Dec 21 09:00:47 UTC 2026 vit RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_AGENT 1.x instructions once; list_available_agents returned fixture; answer received
+GROK_TIMEOUT 1.x 15514
+GROK_EXIT 1.x start 13
+GROK_EXIT 1.x wait 122
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_AGENT 2.x instructions once; list_available_agents returned fixture; answer received
+GROK_TIMEOUT 2.x 16276
+GROK_EXIT 2.x start 14
+GROK_EXIT 2.x wait 80
+✓ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts (55 tests) 350302ms
+Test Files  1 passed (1)
+Tests  55 passed (55)
+Duration  366.60s (transform 11.77s, setup 255ms, import 15.28s, tests 350.30s, environment 0ms)
+exit=0
+
+04a Mon Dec 21 09:07:40 UTC 2026 vit RUN_NODE_INSTALLS_CONTAINER_E2E=1 NODE_INSTALLS_CONTAINER_IMAGE=autobyteus/autobyteus-server:1.5.16-beta.1 NODE_INSTALLS_CONTAINER_SERVER_PACKAGE=/private/tmp/r4g884.3iuLaY/pkg NODE_INSTALLS_CONTAINER_EVIDENCE_DIR=/private/tmp/r4g884.3iuLaY/evidence-04a NODE_INSTALLS_AUTOMATIC_GROK=0 node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch --bail 1
+GROK_NODE grok 1.0.116 (d45bc0d81417) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.116","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":{"kind":"SWITCH_CHANNEL","state":"SUCCEEDED","fromVersion":"1.0.116","toVersion":"2.0.25","error":null}}
+GROK_AGENT unified tool+answer sign-in and settings unchanged
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":null}
+✓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts (6 tests) 578381ms
+✓ NI-01 (AC-007): automatic updates off: newer versions are found, a pass goes by, nothing installs or updates  76371ms
+✓ NI-02 (C-10): three updates at the same time all succeed, record only the active copies and leave nothing in staging  169036ms
+✓ NI-07: stable Update, Switch, agent tool and unified restart  41960ms
+✓ NI-04 (AC-005): Codex's newest version does not start: the node keeps the version it had and skips the broken one  15385ms
+✓ NI-05 (T-1): automatic updates on: the next check installs dsh with the private Node; skipped versions stay out  146081ms
+✓ NI-06 (UC-009, UC-008): a restart keeps the store, the active and skipped versions and the runtimes' home folders  104216ms
+Test Files  1 passed (1)
+Tests  6 passed (6)
+Duration  579.60s (transform 316ms, setup 189ms, import 297ms, tests 578.38s, environment 0ms)
+exit=0
+
+04b Mon Dec 21 09:17:20 UTC 2026 vit RUN_NODE_INSTALLS_CONTAINER_E2E=1 NODE_INSTALLS_CONTAINER_IMAGE=autobyteus/autobyteus-server:1.5.16-beta.1 NODE_INSTALLS_CONTAINER_SERVER_PACKAGE=/private/tmp/r4g884.3iuLaY/pkg NODE_INSTALLS_CONTAINER_EVIDENCE_DIR=/private/tmp/r4g884.3iuLaY/evidence-04b NODE_INSTALLS_AUTOMATIC_GROK=1 node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch --bail 1
+GROK_NODE grok 1.0.106 (f5c6f2a85b5a) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","skippedVersion":null,"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":null}
+GROK_AGENT stable tool+answer sign-in and settings unchanged
+GROK_NODE grok 1.0.116 (d45bc0d81417) [alpha] {"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.116","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.116","channel":"stable","newerChannel":{"channel":"unified","version":"2.0.25","switchCommand":null}},"operation":{"kind":"UPDATE","state":"SUCCEEDED","fromVersion":"1.0.106","toVersion":"1.0.116","error":null}}
+✓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts (1 test) 134223ms
+✓ NI-09: running Grok blocks Update and Switch; automatic update waits and stays on stable  115536ms
+Test Files  1 passed (1)
+Tests  1 passed (1)
+Duration  135.15s (transform 238ms, setup 148ms, import 228ms, tests 134.22s, environment 0ms)
+exit=0
+
+04c2 Mon Dec 21 09:07:03 UTC 2026 clean node /private/tmp/r4g884.3iuLaY/probe.mjs 04c2 g884r4-3iulay:local autobyteus/autobyteus-server@sha256:abc6c7091a3b9425cdb4e02051f091ef2f413696648f49a9c945eb704488b059 autobyteus/autobyteus-server:1.5.16-beta.1
+INPUT {"runtimes":{"claude":{"active":{"source":"image","version":"2.1.337"},"previous":{"source":"store","version":"2.1.353"},"skipped":{"version":"2.1.353","reason":"wentBack"}},"codex":{"active":{"source":"store","version":"0.173.0"}}}}
+HEALTH autobyteus/autobyteus-server:1.5.16-beta.1 package level overlay
+API [{"runtimeKind":"claude_agent_sdk","installedVersion":"2.1.337","skippedVersion":null,"auth":{"setting":"AUTOBYTEUS_CLAUDE_AUTH","choice":"sign-in"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"2.1.353","channel":null,"newerChannel":null}},{"runtimeKind":"codex_app_server","installedVersion":"0.174.0","skippedVersion":null,"auth":{"setting":"AUTOBYTEUS_CODEX_AUTH","choice":"sign-in"},"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"0.179.0","channel":null,"newerChannel":null}}]
+STORE {"claude":{"active":{"source":"image","version":"2.1.337"}},"codex":{"active":{"source":"image","version":"0.174.0"}}}
+'Cannot query field "previousVersion" on type "AgentRuntime".',
+'Cannot query field "reason" on type "AgentRuntimeSkippedVersion". Did you mean "version"?'
+'Cannot query field "useAgentRuntimePreviousVersion" on type "Mutation".'
+PASS skip discarded and update offered, retired command usable via private Node
+PASS retired command and private Node pruned at restart
+CLEANED 5 test volumes
+exit=0
+
+05a Mon Dec 21 09:00:29 UTC 2026 vit RUN_NODE_INSTALLS_CONTAINER_E2E=1 NODE_INSTALLS_NATIVE_IMAGE=g884r4-3iulay:local NODE_INSTALLS_CONTAINER_EVIDENCE_DIR=/private/tmp/r4g884.3iuLaY/evidence-05a node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch
+GROK_NODE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] {"runtimeKind":"grok_build","installed":true,"installedVersion":"2.0.25","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null},"operation":null}
+✓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts (1 test) 16201ms
+✓ NI-08: fresh native image reports unified 2.x without Switch  903ms
+Test Files  1 passed (1)
+Tests  1 passed (1)
+Duration  17.49s (transform 423ms, setup 232ms, import 376ms, tests 16.20s, environment 0ms)
+exit=0
+
+05c-i2 Mon Dec 21 08:58:56 UTC 2026 clean node /private/tmp/r4g884.3iuLaY/probe.mjs 05c-i2 g884r4-3iulay:local autobyteus/autobyteus-server@sha256:abc6c7091a3b9425cdb4e02051f091ef2f413696648f49a9c945eb704488b059 autobyteus/autobyteus-server:1.5.16-beta.1
+HEALTH autobyteus/autobyteus-server@sha256:abc6c7091a3b9425cdb4e02051f091ef2f413696648f49a9c945eb704488b059 no overrides
+OLD grok 1.0.116 (d45bc0d81417) {"active":{"source":"store","version":"1.0.116"}}
+HEALTH g884r4-3iulay:local no overrides
+FIRST CHECK {"runtimeKind":"grok_build","installedVersion":"2.0.25","skippedVersion":null,"auth":{"setting":"AUTOBYTEUS_GROK_AUTH","choice":"sign-in"},"updates":{"state":"CHECKING","latestVersion":null,"channel":null,"newerChannel":null}}
+FIRST CHECK {"runtimeKind":"grok_build","installedVersion":"2.0.25","skippedVersion":null,"auth":{"setting":"AUTOBYTEUS_GROK_AUTH","choice":"sign-in"},"updates":{"state":"UP_TO_DATE","latestVersion":"2.0.25","channel":"unified","newerChannel":null}}
+LAUNCHER grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] IMAGE grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+NEW STATE {"active":{"source":"image","version":"2.0.25"}}
+PASS one check, same paired client, unified, no switch, no stale notification, legacy store gone, synthetic sign-in hash unchanged
+CLEANED 5 test volumes
+exit=0
+
+06b Mon Dec 21 09:21:06 UTC 2026 vit node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts --no-watch
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-01 lists the five runtimes and checks each on its own: one source failing, one slow, one not installed (AC-001, AC-002, AC-005, AC-006, AC-009, QR-002)
+TypeError: Cannot read properties of null (reading 'agentRuntimes')
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-02 Check again re-reads every row; the source that failed recovers (AC-002, SCN-A1)
+Error: [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":2,"column":3}],"path":["agentRuntimes"]}]
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-03 Update runs the vendor's updater with progress, then 'Updated from X to Y.' that the automatic re-check keeps (AC-003, AR-006)
+AssertionError: expected { data: null, errors: [ { …(4) } ] } to deeply equal { data: { updateAgentRuntime: true } }
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-04 Update that exits 0 without a newer version is a failure with the vendor's text, version unchanged (AC-003)
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-05 Update failure shows the vendor's message without terminal codes; Try again runs it again; busy is refused (AC-003)
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-07 Sign in starts the runtime's own login, passes nothing of it to the client, and ends Signed in (AC-007, AC-011)
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-08 Cancel stops the login process and returns the row to Sign in (AC-007 cancel, QR-003)
+Error: [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":2,"column":3}],"path":["agentRuntimes"]}] (last: undefined)
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-09 a runtime installed later appears on the next check; a login that never finishes times out, even ignoring SIGTERM (AC-005, AC-007 time-out, QR-003)
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-10 Codex with no OpenAI sign-in required shows no account state (DEC-008); a signed-in Grok reads Signed in
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-11 no sign-in URL, code or account detail appears in any API response, log or data file (AC-011, REQ-008)
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-13 the web's AgentRuntimes document reads the rows and the node's sign-in browser fact, which polls and sign-ins never change (remote-node-runtime-sign-in REQ-002, QR-002)
+AssertionError: [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":2,"column":7}],"path":["agentRuntimes"]}]: expected [ { …(3) } ] to be undefined
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-14 shows a prerelease as it is and orders it by SemVer precedence: update available, updated to the release, newer than the latest (autobyteus-393 AC-001, AC-002, AC-005)
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-882 separates Grok's own check and Update from the optional unified version (autobyteus-882 AC-001…005)
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-12 closing the server stops a running vendor process (QR-003, SCN-A4)
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-01 starts the login on a runtime no check has read, reading only its installed version
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-02 a login that ends without signing in says so, and the next one starts and signs in
+TypeError: The "pid" argument must be of type number. Received null
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-03 still refuses a runtime that is not installed, and starts no login
+Test Files  2 failed (2)
+Tests  17 failed | 1 passed (18)
+Duration  18.71s (transform 11.60s, setup 178ms, import 16.63s, tests 1.20s, environment 0ms)
+exit=1
+
+06b2 Mon Dec 21 09:27:05 UTC 2026 vit node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts --no-watch
+✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts (15 tests) 22242ms
+✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts (3 tests) 930ms
+Test Files  2 passed (2)
+Tests  18 passed (18)
+Duration  36.44s (transform 7.94s, setup 159ms, import 12.54s, tests 23.17s, environment 0ms)
+exit=0
+
+06c Mon Dec 21 09:20:35 UTC 2026 clean pnpm -C autobyteus-server-ts test:integration:prepare
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 229ms
+Integration test prerequisites are present.
+exit=0
+
+06cat Mon Dec 21 09:29:01 UTC 2026 clean pnpm check:test-catalog
+check:test-catalog: 3667 test files in 65 groups, 717 folder lines; OK
+exit=0
+
+06graph Mon Dec 21 09:29:02 UTC 2026 clean pnpm check:module-cycles
+scope:     integrated (strict)
+target:    origin/personal = 673baca1f7c87234736eb92a6b5a54cea9fb76fa
+base:      673baca1f7c87234736eb92a6b5a54cea9fb76fa
+candidate: 45af15e904a28d56aa49d1f25b12880ec1eff18c (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+folders at depth 2 of autobyteus-server-ts/src: unchanged, 243 members; prior groups [243]; members that were in no cyclic group: none
+new edge inside the group: runtime-management/agent-runtime-installs -> runtime-management/grok  T/V/D 0/1/0  autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-install-catalog.ts:2 -> autobyteus-server-ts/src/runtime-management/grok/grok-release-channels.ts (V)
+folders at depth 3 of autobyteus-server-ts/src: unchanged, 277 members; prior groups [277]; members that were in no cyclic group: none
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+exit=0
+
+06j Mon Dec 21 09:21:52 UTC 2026 vit node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts --no-watch
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Error: [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":2,"column":3}],"path":["agentRuntimes"]}]
+FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Test Files  1 failed (1)
+Tests  2 failed | 2 passed (4)
+Duration  15.60s (transform 7.31s, setup 121ms, import 9.51s, tests 5.56s, environment 0ms)
+exit=1
+
+06j2 Mon Dec 21 09:27:42 UTC 2026 vit node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts --no-watch
+✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts (4 tests) 11208ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  21.14s (transform 7.19s, setup 115ms, import 9.39s, tests 11.21s, environment 0ms)
+exit=0
+
+06k Mon Dec 21 09:19:43 UTC 2026 vit RUN_RUNNING_RUNS_DOCKER_E2E=1 RUNNING_RUNS_DOCKER_SERVER_PACKAGE=/private/tmp/r4g884.3iuLaY/pkg node_modules/.bin/vitest run tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts --no-watch
+✓ tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts (1 test) 50261ms
+Test Files  1 passed (1)
+Tests  1 passed (1)
+Duration  51.13s (transform 216ms, setup 138ms, import 212ms, tests 50.26s, environment 0ms)
+exit=0
+
+06l Mon Dec 21 09:24:30 UTC 2026 clean pnpm test:conversation-order --maxWorkers=2
+✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 9164ms
+✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 363ms
+✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 136917ms
+Test Files  3 passed (3)
+Tests  85 passed (85)
+Duration  147.44s (transform 7.97s, setup 16.17s, collect 9.75s, tests 146.44s, environment 583ms, prepare 377ms)
+exit=0
+
+06r Mon Dec 21 09:22:08 UTC 2026 vit node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch
+✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts (7 tests) 110321ms
+✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts (3 tests) 12215ms
+Test Files  2 passed (2)
+Tests  10 passed (10)
+Duration  136.61s (transform 7.83s, setup 154ms, import 13.39s, tests 122.54s, environment 0ms)
+exit=0
+
+06type Mon Dec 21 09:28:13 UTC 2026 clean node autobyteus-server-ts/scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.4s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 36.8s
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+exit=0
+
+06v Mon Dec 21 09:24:25 UTC 2026 vit node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts -t all four API key choices --no-watch
+✓ tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts (2 tests | 1 skipped) 3037ms
+Test Files  1 passed (1)
+Tests  1 passed | 1 skipped (2)
+Duration  3.78s (transform 178ms, setup 130ms, import 118ms, tests 3.04s, environment 0ms)
+exit=0
+
+07a Mon Dec 21 09:31:12 UTC 2026 clean bash /private/tmp/r4g884.3iuLaY/desktop install
+45af15e904a28d56aa49d1f25b12880ec1eff18c
+Repository artifact hygiene check passed.
+Tracked files scanned: 127607
+Licensing is consistent.
+Tracked files scanned: 10108
+Done in 1m 0.2s using pnpm v10.28.2
+exit=0
+
+07b Mon Dec 21 09:32:18 UTC 2026 clean bash /private/tmp/r4g884.3iuLaY/desktop build
+45af15e904a28d56aa49d1f25b12880ec1eff18c
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 266ms
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 31.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Done in 1.3s using pnpm v10.28.1
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 364ms
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 207ms
+✔ Generated Prisma Client (v5.22.0) to ./resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 421ms
+• skipped macOS code signing  reason=identity explicitly is set to null
+• building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.5.dmg
+• building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.5.zip
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+[terminal-runtime] ok target helper: /private/tmp/r4g884.3iuLaY/fresh/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/r4g884.3iuLaY/fresh/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok target helper: /private/tmp/r4g884.3iuLaY/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/r4g884.3iuLaY/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe
+exit=0
+
+07clone Mon Dec 21 09:29:22 UTC 2026 clean git clone --no-local --depth=1 --single-branch . /private/tmp/r4g884.3iuLaY/fresh
+exit=0
+
+Free space: before 02, 07clone and 07b respectively (df -h /private/tmp)
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1   1.8Ti   1.7Ti    43Gi    98%     39M  455M    8%   /System/Volumes/Data
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1   1.8Ti   1.8Ti    40Gi    98%     39M  418M    9%   /System/Volumes/Data
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1   1.8Ti   1.8Ti    28Gi    99%     39M  292M   12%   /System/Volumes/Data
+07a,07b exact desktop commands
+set -eu
+cd /private/tmp/r4g884.3iuLaY/fresh
+git rev-parse HEAD
+if [ "$1" = install ]; then
+ test -z "$(git status --porcelain)"
+ python3 scripts/check_repository_artifact_hygiene.py
+ python3 scripts/check_licensing.py
+ pnpm install --frozen-lockfile
+ exit
+fi
+(cd autobyteus-web; NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64)
+ENGINES_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path '*/@prisma/engines' | head -n1)"
+test -n "$ENGINES_DIR"
+echo "Prisma engines dir: $ENGINES_DIR"
+test -f "$ENGINES_DIR/schema-engine-darwin-arm64"
+CLIENT_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path '*/node_modules/.prisma/client' | head -n1)"
+test -n "$CLIENT_DIR"
+echo "Prisma client dir: $CLIENT_DIR"
+test -f "$CLIENT_DIR/libquery_engine-darwin-arm64.dylib.node"
+node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root autobyteus-web/resources/server \
+  --platform darwin \
+  --arch arm64
+APP_SERVER_ROOT="$(find autobyteus-web/electron-dist -path '*/AutoByteus.app/Contents/Resources/server' -type d -print -quit)"
+test -n "$APP_SERVER_ROOT"
+node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root "$APP_SERVER_ROOT" \
+  --platform darwin \
+  --arch arm64
+if [ "$(node -p 'process.platform')" = "darwin" ] && [ "$(node -p 'process.arch')" = "arm64" ]; then
+  APP_BUNDLE="${APP_SERVER_ROOT%/Contents/Resources/server}"
+  ELECTRON_RUN_AS_NODE=1 "$APP_BUNDLE/Contents/MacOS/AutoByteus" \
+    autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+    --server-root "$APP_SERVER_ROOT" \
+    --platform darwin \
+    --arch arm64 \
+    --spawn-probe
+else
+  echo "Skipping ARM64 Electron Node terminal spawn probe on host $(node -p 'process.platform + \"/\" + process.arch')"
+fi
+Local test image cleanup
+Untagged: autobyteus/autobyteus-server@sha256:abc6c7091a3b9425cdb4e02051f091ef2f413696648f49a9c945eb704488b059
+Deleted: sha256:abc6c7091a3b9425cdb4e02051f091ef2f413696648f49a9c945eb704488b059
+Untagged: g884r4-3iulay:local
+Deleted: sha256:4763a8e0a3093b001c88d640b4af37eb5e5f9eff0cf76f9db5c5205712189511

@@ -4,11 +4,13 @@
 |API-REV-001|Code Reviewer, code-review-report.md CRR-001|SR-003 / SR-004, ARCH-REV-003, IR-001|N/A|Fail, 85.0%|
 |API-REV-002|Code Reviewer CRR-003, then Solution Designer hold|IR-002 / SR-005 DEC-011|Fail 85.0%|Paused, no new verdict|
 |API-REV-003|Code Reviewer CRR-004|IR-003 / SR-007–008 DEC-012/013, ARCH-REV-006|Paused, APIF-001 open|Pass 96.1%, test review required|
-|API-REV-004|Code Reviewer CRR-006 after DR-001 integration|IR-004, SR-009/010 DEC-016|Pass before merge|Blocked at environment preflight|
+|API-REV-004|Code Reviewer CRR-006 after DR-001 integration|IR-004, SR-009–011 DEC-017|Pass before merge; held at preflight|Pass 96.4%, test review required|
 
-## API-REV-004 — integration checkpoint
+## API-REV-004 — integrated Pass
 
-Reviewed 497ec9be6a plus documents b153be6119. See API-REV-004 Cases and evidence/API-R4.txt. Reused IMP-60–65/67–80; 07env 19/19. No durable delta. No new product finding. First settled row and full integrated checks await safe execution per DEC-016; no GitHub integration in this run. No score or replacement of prior evidence with untested claims.
+Medium / High. DR-001 → IR-004 (eda121ce6c + 4ac3a41ebc) → CRR-006. Candidate 497ec9be6a, record updates through 98bb3cd78f. Preflight f7035cbcbd and c13f3dd7ab superseded by DEC-017; ran on this Mac, no GitHub job. [Cases and AC proof](api-e2e-execution-coverage-report.md), [plan](api-e2e-coverage-investigation.md), [receipts](evidence/API-R4.txt), [NI evidence](evidence/API-R4-node.txt).
+
+The previous candidate's APIF-001 fix now holds through async auth on real 1.5.20-beta.5 → integrated arm64 (05c-i2) plus IMP-60. Rebuilt outputs; 03f and 04–07 intersections completed, including the released store, no-key handling, busy refusals, restart and unsigned desktop. 06b/06j fixture failures resolved by 45af15e904: three in-process suites now open and close disposable keyrings; identical requests and assertions pass 18/18 and 4/4. No source changes. FU-006 baseline guard already sent. Request proportional test review of that commit, carry RK-001 and Delivery gates.
 
 ## API-REV-003 — active-only store and first settled status
 

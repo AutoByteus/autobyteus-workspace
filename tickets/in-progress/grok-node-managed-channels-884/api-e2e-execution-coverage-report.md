@@ -1,30 +1,96 @@
 # API/E2E execution · autobyteus-884
 
-**API-REV-004 Blocked — no integrated sign-off.** Medium / High, IR-004 CRR-006, SR-010 DEC-016. The previous confidence applies only to the pre-merge candidate. Integrated confidence not scored: the required broader checks have not run. No merge or release authorization.
+**API-REV-004 Pass · 96.4%** — Medium / High, IR-004 CRR-006, SR-011 DEC-017, design SR-008. The first settled status on the recreated ARM64 node was correct. All API/E2E pre-merge behavior passed on the integrated candidate. Not an all-green architecture suite: upstream guard FU-006 remains. **Proportional review requested** for the three test files in 45af15e904. No target merge, release or deployment here.
 
-## API-REV-004 Cases — integrated candidate 497ec9be6a (blocked at preflight)
+## API-REV-004 Cases
 
-Merge eda121ce6c + 4ac3a41ebc, after 5952c3f077. API-R4.txt (filtered by case ID) records commands from root, vit from autobyteus-server-ts. Env -i, scratch HOME and TMPDIR; local synthetic keys and stand-in model only. One heavy run at a time; gate load before launch. Build branch image and extract its server package. Test-only loopback containers and volumes, previous 1.5.20-beta.5 for recreation, 1.5.16-beta.1 for controlled older runtime updates. No account or real secret. No merge or release.
+Commands and selected outputs in [API-R4.txt](evidence/API-R4.txt) by ID; [API-R4-node.txt](evidence/API-R4-node.txt) for NI rows. Root worktree unless vit (autobyteus-server-ts), unprivileged env -i with disposable HOME and TMPDIR; local synthetic credentials and model only. Original 01b/01c hosted setup was blocked (no integration); no hosted actions. The user then chose local execution, including at high load. This table supersedes the deferred rows at f7035cbcbd and c13f3dd7ab.
 
 |Case|Boundary|Result|Evidence|
 |---|---|---|---|
-|05s,06d,07d|Reused, IMP-60–65/67–80, same product tree|See IR-004, FU-006 baseline failure not passed|implementation-handoff.md integration results and evidence/IMP-63.txt|
-|02b|Reused, CLI installer/layer and offline home checks unchanged|Pass|API-R3.txt 02b|
-|03a,02/e/p,06c (03b),05c-i2|Build and single real ARM64 recreation|Not Tested (load >20)|Progress log; DEC-011, integrated proof required|
-|03f,04a/b/c2,05a,06b/j/r/v/k/l,07a/b|Auth and setup changes, real pair, store, packaging|Not Tested (await prerequisites)|Progress log|
-|07env|Electron server environment|Pass|API-R4.txt 07env: 19 passed|
-|01a|Prior tag manifest, not runtime proof|Pass|API-R4.txt: ARM64 digest abc6c709…|
-|01b|Hosted execution|Blocked|API-R4.txt access check: no AutoByteus GitHub integration in this run|
-|01c|After permission, 3e18cafc08|Blocked|API-R4.txt 01c: integration absent, local 36.65 > 20|
+|01a,01b/c|Previous manifest and hosted access|01a Pass; 01b/c superseded by DEC-017|API-R4.txt 01a arm64 digest abc6c709…; no hosted run|
+|07env|Electron server environment|Pass|API-R4.txt 07env 19/19|
+|02b|Reused, layer and offline home checks unchanged|Pass|API-R3.txt 02b|
+|05s,06d,07d|Reused: status, shared guard and compiled demo|05s and 07d Pass; 06d Fail (FU-006)|IMP-60/61; IMP-62/63 NAS-83–89; IMP-67 278 operations|
+|03a|Integrated SDK and Prisma|Pass|API-R4.txt 03a|
+|02|Integrated branch ARM64 image|Pass|API-R4.txt 02|
+|02p|Preceding image, published ARM64 digest|Pass|API-R4.txt 02p|
+|05c-i2|One recreation from 1.5.20-beta.5|Pass|API-R4.txt 05c-i2|
+|02e|Extract integrated package|Pass|API-R4.txt 02e|
+|05a|Fresh real image|Pass|API-R4.txt 05a|
+|03f|Full Grok pair and relay|Pass|API-R4.txt 03f|
+|04c2|Released skip and retirement|Pass|API-R4.txt 04c2|
+|04a|NI package integration|Pass|API-R4.txt 04a|
+|04b|NI-09 automatic stable update|Pass|API-R4.txt 04b|
+|06k|Docker restart|Pass|API-R4.txt 06k|
+|06c|Integrated Darwin server for auth, Brief Studio for running refusal|Pass|API-R4.txt 06c|
+|06b|Status and sign-in|Fixture failure → 06b2|API-R4.txt 06b|
+|06j|Running agents|Fixture failure → 06j2|API-R4.txt 06j|
+|06r|Available runtimes and notifications|Pass|API-R4.txt 06r|
+|06v|Auth choices without credentials|Pass|API-R4.txt 06v|
+|06l|Conversation order|Pass|API-R4.txt 06l|
+|06b2|Status and sign-in|Pass|API-R4.txt 06b2|
+|06j2|Running agents|Pass|API-R4.txt 06j2|
+|06type|Server types and test-file baseline|Pass|API-R4.txt 06type|
+|06cat|Integrated coverage catalog|Pass|API-R4.txt 06cat|
+|06graph|Integrated strict graph|Pass|API-R4.txt 06graph|
+|07clone|Clean desktop input|Pass|API-R4.txt 07clone|
+|07a|Frozen install|Pass|API-R4.txt 07a|
+|07b|Fresh unsigned desktop|Pass|API-R4.txt 07b|
 
-### Integrated proof status
-AC-006/008 remain open at first settlement: IMP-60 proves ordering and IMP-74 the combined localized row, not launcher, retained volumes and async auth together. AC-002–005/007/009/010/012/016 intersect changed code or test setup and need the above cases. Reuse unchanged layer, timeout and contact checks for AC-001/011/013; dual-arch build_only and AC-014/015 stay with Delivery. NAS-80 corrected, NAS-83–89 baseline FU-006 already forwarded. No new product failure. The Mac load was 45.7–79.18, over 20. DEC-016 permits hosted ARM64 but the AutoByteus integration was absent. One read-only repository metadata request via gh preceded reading its skill; stopped GitHub work on the failed access check and notified the user. No remote changes, test containers, background jobs or accounts used for tests. Scratch environment and one-off probes retained for resume only. No old npm fixture committed.
+## Integrated execution and fixture repair
 
-Resume with an AutoByteus GitHub-enabled run per DEC-016 or local Mac when permitted. Do not reuse stale outputs. SR-010 supersedes the earlier release-hold question; no hold per DEC-015, release remains Delivery-only.
+- API-REV-003 tested 5952c3f077, not the merge. IR-004 integration plan steps 1–6 and IMP-66 list both sides, the five resolutions and what changed. Tested 497ec9be6a's product tree at 98bb3cd78f (ticket records only since review), with the fixture-only repair below. No new implementation or contract changes. CR-003–005 already resolved in IR-004. All commands from the worktree root on Darwin ARM64 unless stated. See **evidence/API-R4.txt** by case ID, **evidence/API-R4-node.txt** by NI number, and the progress log for dispatch load and times. The user chose this Mac under SR-011 DEC-017. Low priority, one heavy run at a time; no hosted workflow. Initial deferrals and access checks are not failed product tests.
+- 03a rebuilt shared packages and generated Prisma before server execution. 02 used Docker Desktop's default docker driver, linux/arm64; frozen dependencies and a new integrated server package, not the old server bits. CLI layer cached as allowed; 02b in API-R3 remains applicable. 02e extracted /opt/autobyteus/server-package from that exact image. 06c is also the requested 03b host build: test:integration:prepare rebuilds the host server, watcher, SDKs and Brief Studio for 06j and 06v. 06k also used the rebuilt Linux package.
+- **05c-i2:** pulled the 1.5.20-beta.5 arm64 manifest (01a, 02p). Five disposable volumes: root home, data, Chromium, workspace and server packages. Seeded a copy of that image's real 1.0.116 in its previous store format, plus inert auth.json. Confirmed the preceding node had selected its store and the launcher used it. Recreated once on the same volumes with 02; neither node had level/CLI/package overrides. Reused the paired client, issued the normal check once and only read rows after that. FIRST CHECK shows CHECKING → UP_TO_DATE, sign-in choice, unified, no newer channel. Checked launcher and image including stderr, store, removed old folder, no Grok update notification and unchanged marker hash. No private login. Temporary probe only per DEC-012. This and the ordering controls, not retries, close APIF-001 on the merged code.
+- **04a/b/c2:** controlled package cases on older linux/arm64 1.5.16-beta.1 (FU-005), distinct from the preceding image. Only these and the analogous 06k package test used a level mount; 05a/05c-i2 did not. For 04c2 seeded previous and wentBack for the newest Claude plus a version-reporting fixture for Codex 0.173.0 and private Node. Compared the first settled statuses and disk, checked the actual retired command still ran via that Node, rejected the old fields/mutation, then checked cleanup after restart. See INPUT, STORE, API and PASS. NI-09 ran separately, not on the node already updated by NI-02.
+- **Baseline fixture fix 45af15e904:** in autobyteus-server-ts/tests/e2e/runtime/runtime-management/ changed only agent-runtimes-graphql.e2e.test.ts, agent-runtimes-sign-in-before-check.e2e.test.ts and agent-runtimes-running-agents.e2e.test.ts. Before: 06b failed 17/18, 06j failed 2/4. The async agentRuntimes resolver also on 673baca1f7 calls readAuth even for version-only selections. Unlike startup, these in-process fixtures did not open a vault. requireOwners threw SECRET_VAULT_UNAVAILABLE before a row could be returned. Initial order returned null; follow-on update checks lacked installed state, and SB-02 had no login PID. No evidence of a load timeout. After opening empty migrated fixture keyrings before serving and closing them at teardown, identical commands and assertions 06b2 18/18 and 06j2 4/4 passed. Real auth-bearing responses in 04c2/05c-i2 and the independently initialized 06r control support that diagnosis. Rule 9 local test fix; no product fallback, no weakened expectations. These files are not used in 03f, 04/05, 06r/v/k/l or shipped code. No other durable changes since CRR-005.
+- 06r 10/10 includes the incoming available-runtime and notification paths. 06v passed the deterministic no-key choice on all four runtimes. The single skipped paid turn was expressly excluded and is not counted. 06k passed graceful stop and crash restart. 06l 85/85 covers changed presentation/stream inputs including 24 compaction cases. 06type: no production errors, 840 test diagnostics in 272 files match baseline. 06cat: 3,667 files, 65 groups. 06graph integrated strict, origin/personal and base 673baca1f7, HEAD 45af15e904: no new reciprocal pair. Both advisory depths report the same installer → Grok import; accept as in IMP-68 (release-channel facts, no reverse dependency).
+- Reused IMP-60/61 status, auth and installation suites; IMP-64/74 integrated localized manager and browser preview; IMP-65/67 mobile source and built demo (278 operations); IMP-62/68–80 gates where inputs unaffected. 06d: NAS-80 fixed. The upstream NAS-83–89 guard failure remains a failure, documented IMP-62/63 and already sent as FU-006. No blanket architecture pass. No broader rerun of unrelated live suites (Computers, private GitHub, Codex relay).
+
+- 07clone/07a/07b: fresh clone of 45af15e904 without local object sharing, hygiene and licensing passed, frozen install only, unsigned ARM64 personal DMG and ZIP. Production errors 0, test diagnostics 85 in 35 files at baseline, signing explicitly null. Verified Darwin Prisma engines and client, terminal runtime in both locations, and packaged Electron-as-Node spawn probe. No user app launched. Free disk 43 GiB before image and 28 GiB before packaging.
+- Cleanup: temporary node volumes removed (CLEANED), branch image and test pull removed by exact local tag / digest, existing older NI image left alone. No Docker prune, shared builder changes or operations on the user's containers. Extracted package, scratch outputs, fresh build, temporary homes and one-off probes removed; progress log 08. No remote branch or workflow created. Earlier access checkpoint in API-R4.txt; no signed-in test or paid call.
+
+## Acceptance-Criteria Proof — API-REV-004
+
+|AC|Verdict and what to inspect|
+|---|---|
+|001|Pass locally. 02 integrated ARM64 package level 4, 05a fresh image, 05c-i2 combined output ends [unified]. API-R3 02b (offline clean/reused shells), IMP-05/06/27 layer controls unchanged. Both architectures still a Delivery gate.|
+|002|Pass. NI-02/07: stale cache printed [alpha], launcher updated on stable to 1.0.116, API still offered unified, no staging residue; Claude download held while another finished.|
+|003|Pass. NI-09 refused Update and Switch while busy, waited through an automatic pass, then automatically updated 1.0.106 → 1.0.116 stable when idle. 06r notifications, IMP-60.|
+|004|Pass. IMP-60 start and download failure controls, NI-04/05/06 broken Codex skipped and persisted through restart, good copy retained.|
+|005|Pass. 04c2 released input, active-only API/store, prior skip eligible; NI-04/06 failedCheck still blocks. IMP-64/74 own/remote localized rows and keyboard, 06b2, IMP-62 schema.|
+|006,008|Pass. 05c-i2 first settlement after actual preceding release with auth, launcher = image 2.0.25, no Switch, no stale notification; 05a NI-08 fresh. IMP-60 adversarial read ordering, IMP-64/74 both window modes, 06b2 desktop policy.|
+|007|Pass. NI-07 unified and NI-09 stable tool+answer with unchanged test files, 03f full agent pair and synthetic relay. RK-001 still unproven.|
+|009,010|Pass. 03f unfiltered 55/55 real 1.0.116 and 2.0.25, stand-in model, new keyrings and auth setting round trip. Includes failed self-started prompt HTTP 400 alone/joined, subsequent recovery and typed compact with/without instructions. 06l cross-package order.|
+|011|Pass. IMP-74 integrated xAI contact in EN/zh-CN, IMP-75–77 guards.|
+|012|Pass. NI-07 Switch to unified persists through restart, NI-09 refuses busy, IMP-60 retry and IMP-64/74 UI; 06j2 busy agent and Application controls.|
+|013|Pass. Unchanged process boundaries IMP-18/39; IMP-60 integrated installer/strategy controls.|
+|016|Pass. 04c2 replaced copy and private Node usable until next start and gone afterwards, NI-07 verifies real runtime folder lifetime. IMP-60 next install and pin changes.|
+|014,015|Not Tested — Delivery only. Local builds do not prove either published architecture.|
+
+## Confidence and broader execution
+
+Unweighted means over seven categories, API/E2E scope. The repository-only column excludes the external binaries, packaging and container checks; it cannot establish a first settled version on a recreated installation. Broader validation was mandatory and executed, not substituted with unit results.
+
+|Category|Repository %|With broader %|Evidence and remaining limit|
+|---|---:|---:|---|
+|Requirements and AC proof|81|98|Required local behavior observed. Dual-arch and published bits remain with Delivery.|
+|Changed boundaries|86|99|Real launcher, first settled row plus async auth, store, notification and upgrade with paired access. Repeat on the released image.|
+|Integration realism|79|96|Real CLI pair, tools, HTTP, WS, keyrings and auth switching. Model responses local, no paid service.|
+|Environment and identity|78|95|Native ARM64, real prior published image, synthetic store, sign-in marker and disposable keys. RK-001.|
+|Failure, lifecycle, recovery|90|97|Stopped and failed prompts, rejected commands, race interleaving, private Node retention, crash and restart. No live vendor outage injected.|
+|User surface / desktop|92|94|IMP-64/74 local and remote controls, language/width and keyboard; 07env 19/19 and actual package probes. Not a signed, connected app.|
+|Durable coverage|94|96|Three fixtures repaired, original assertions intact. The old-copy scenario intentionally temporary per DEC-012.|
+|Mean|85.7|96.4|No open in-scope failure. No real sign-in or paid turn inferred.|
+
+## Remaining gates and handoff
+Medium / High: request proportional test-code review of 45af15e904 after CRR-006. Earlier tests, helpers and TESTING.md passed CRR-005. No production edits. Delivery still owns verification and the nonpublishing Server Docker Release build_only for both architectures **before** the merge to personal, then the guide's release checks (DEC-015: hold lifted, #888 not a prerequisite; plan quota only). One authorized beta only. No stable release, deployment or user-node changes. Use the implementation handoff's release instructions: announce removal of “Use previous version” for all runtimes and include “## What you need to do” in release-notes.md (recreate once preserving volumes/sign-in; update app and nodes together). AC-014 all artifacts both Docker architectures, AC-015 fresh and previous-image recreation on the **published** beta, test volumes only. Carry RK-001 and return the Task Manager answers in handoff.md. No merge or release authorization from this validation.
 
 ---
 
 # Prior results, not the integrated verdict
+
 **API-REV-003 Pass · 96.1%** — Medium / High. APIF-001 closed on the recreated ARM64 node and by deterministic status checks. All pre-merge behavior in API/E2E scope passed. One unrelated architecture guard still failed on this branch (NAS-80, already corrected upstream); verify it on integration. Proportional test-code review required. No merge or release authorization.
 
 ## API-REV-003 Cases

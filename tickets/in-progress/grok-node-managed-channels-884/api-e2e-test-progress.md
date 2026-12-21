@@ -149,3 +149,68 @@
 |08:44:07|API-01b|Blocked|DEC-016 hosted runners: AutoByteus GitHub integration absent; no remote branch or workflow created. Local load above limit.|
 |08:46:49|API-01c|Deferred|DEC-016 clarified permission; integration still unavailable. No action on GitHub. Local candidate 3e18cafc08 has only ticket records since 497ec9be6a.|
 |08:47:32|API-03a|Deferred|Candidate 3e18cafc08 local preflight: load 36.65, no heavy run launched.|
+|08:52:41|API-01d|Completed|DEC-017, Mac now, one heavy run, low priority. No remote activity; removed unused worktree and branch.|
+|08:52:41|API-03a|Started|load=44.75 heavy=0; Integrated SDK and Prisma|
+|08:52:48|API-03a|Completed|exit=0|
+|08:52:48|API-02|Started|load=38.81 heavy=0; Integrated branch ARM64 image|
+|08:55:07|API-02|Checkpoint|Frozen install and integrated server build completed; image builder producing mobile renderer. 43 GiB free before build.|
+|08:56:18|API-02|Completed|exit=0|
+|08:56:25|API-02p|Started|load=55.88 heavy=0; Preceding image, published ARM64 digest|
+|08:58:19|API-02p|Checkpoint|Docker pull by ARM64 manifest digest in progress (15 layers downloaded).|
+|08:58:56|API-02p|Completed|exit=0|
+|08:58:56|API-05c-i2|Started|load=41.51 heavy=0; State and lifecycle|
+|08:59:23|API-05c-i2|Completed|exit=0|
+|08:59:51|API-02e|Started|load=36.15 heavy=0; Extract integrated package|
+|09:00:28|API-02e|Completed|exit=0|
+|09:00:29|API-05a|Started|load=39.04 heavy=0; Fresh real image|
+|09:00:47|API-05a|Completed|exit=0|
+|09:00:47|API-03f|Started|load=32.84 heavy=0; Full Grok pair and relay|
+|09:01:38|API-03f|Checkpoint|1.0.116 marker/tool/reply seen, full file running|
+|09:04:15|API-03f|Checkpoint|2.0.25 marker/tool/reply seen; both version rows present. Await remaining tests.|
+|09:06:54|API-03f|Completed|exit=0|
+|09:07:03|API-04c2|Started|load=8.85 heavy=0; State and lifecycle|
+|09:07:40|API-04c2|Completed|exit=0|
+|09:07:40|API-04a|Started|load=12.73 heavy=0; NI package integration|
+|09:11:45|API-04a|Checkpoint|NI-01 receipt present; controlled simultaneous installs running|
+|09:14:58|API-04a|Checkpoint|NI-02,07,04 receipts; tool and answer seen on unified. Next auto install/restart.|
+|09:17:20|API-04a|Completed|exit=0|
+|09:17:20|API-04b|Started|load=15.60 heavy=0; NI package integration|
+|09:19:36|API-04b|Completed|exit=0|
+|09:19:43|API-06k|Started|load=13.12 heavy=0; Docker restart|
+|09:20:35|API-06k|Completed|exit=0|
+|09:20:35|API-06c|Started|load=15.66 heavy=0; Integrated Darwin server for auth, Brief Studio for running refusal|
+|09:21:06|API-06c|Completed|exit=0|
+|09:21:06|API-06b|Started|load=51.04 heavy=0; Status and sign-in|
+|09:21:25|API-06b|Completed|exit=1|
+|09:21:52|API-06j|Started|load=76.44 heavy=0; Running agents|
+|09:22:08|API-06j|Completed|exit=1|
+|09:22:08|API-06r|Started|load=77.18 heavy=0; Available runtimes and notifications|
+|09:23:06|API-06r|Checkpoint|Available runtimes reach AAR-03 simulated timeouts. Investigated 06b/06j separately.|
+|09:24:25|API-06r|Completed|exit=0|
+|09:24:25|API-06v|Started|load=22.84 heavy=0; Auth choices without credentials|
+|09:24:30|API-06v|Completed|exit=0|
+|09:24:30|API-06l|Started|load=22.61 heavy=0; Conversation order|
+|09:26:49|API-06l|Checkpoint|Compaction tests reached; waiting on remaining order checks.|
+|09:27:01|API-06l|Completed|exit=0|
+|09:27:05|API-06b2|Started|load=11.46 heavy=0; Status and sign-in|
+|09:27:42|API-06b2|Completed|exit=0|
+|09:27:42|API-06j2|Started|load=8.57 heavy=0; Running agents|
+|09:28:04|API-06j2|Completed|exit=0|
+|09:28:13|API-06type|Started|load=9.65 heavy=0; Server types and test-file baseline|
+|09:29:01|API-06type|Completed|exit=0|
+|09:29:01|API-06cat|Started|load=7.13 heavy=0; Integrated coverage catalog|
+|09:29:02|API-06cat|Completed|exit=0|
+|09:29:02|API-06graph|Started|load=7.13 heavy=0; Integrated strict graph|
+|09:29:08|API-06graph|Completed|exit=0|
+|09:29:22|API-07clone|Started|load=6.83 heavy=0; Clean desktop input|
+|09:31:00|API-07clone|Checkpoint|Fresh shallow clone of 45af15e904 via local Git transport; new pack in progress.|
+|09:31:12|API-07clone|Completed|exit=0|
+|09:31:12|API-07a|Started|load=8.53 heavy=0; Frozen install|
+|09:32:18|API-07a|Completed|exit=0|
+|09:32:18|API-07b|Started|load=16.13 heavy=0; Fresh unsigned desktop|
+|09:32:57|API-07b|Checkpoint|07a hygiene, licensing and frozen install passed. 28 GiB available before unsigned build. Nuxt types generated.|
+|09:34:48|API-07b|Checkpoint|Fresh desktop type gate passed, production errors 0 and unchanged baseline.|
+|09:38:37|API-07b|Checkpoint|Signing explicitly disabled; DMG and ZIP targets started.|
+|09:39:17|API-07b|Completed|exit=0|
+|09:40:18|API-08|Started|Test images removed. Deleting scratch data, fresh build, disposable homes, untracked SDK and Brief Studio outputs.|
+|09:41:45|API-08|Completed|Disposable files removed, all tests exited. No remote action or release.|
