@@ -1,0 +1,50 @@
+# IMP-01 | d072f808b5 | 2026-12-21T03:21:59Z | Linux aarch64, git and Python, documentation only
+# AC-001: compare full file to base with exact SR-003 substitution, read timings in merged suite. No executable suite run.
+Exact replacement, no change to any other byte. Lines 206–210:
+- `tests/integration/projects/project-task-index-status-load.integration.test.ts`: the gated load check of one
+  Settings status poll at 20 Projects × 1,000 Tasks (`RUN_PROJECT_INDEX_STATUS_LOAD=1`). Outside a container the
+  first poll after a restart must take under 1 s. In a container (`runsInContainer()`) three restarts each read the
+  Projects list and then poll once, and the median poll may take up to the greater of 1.25 times the median list read
+  and that median plus 50 ms. On every host each later refresh must take under 300 ms.
+
+Merged test ca78080e8d = base = HEAD = disk, blob 66a66cce7e738d5e787b9c8aaa2759e25f8a219c
+autobyteus-server-ts/tests/integration/projects/project-task-index-status-load.integration.test.ts lines 32–36,42–46,111–125,139–145:
+ 32 const enabled = env["RUN_PROJECT_INDEX_STATUS_LOAD"] === "1";
+ 33 const PROJECTS = Number(env["TEST_STATUS_LOAD_PROJECTS"] ?? 20);
+ 34 const TASKS = Number(env["TEST_STATUS_LOAD_TASKS"] ?? 1000);
+ 35 const FIRST_LOAD_BUDGET_MS = 1000;
+ 36 const REFRESH_BUDGET_MS = 300;
+ 42 const CONTAINER_RESTARTS = 3;
+ 43 const CONTAINER_FIRST_LOAD_ALLOWANCE = 1.25;
+ 44 const CONTAINER_NOISE_FLOOR_MS = 50;
+ 45 const reset = () => { resetProjectServiceForTests(); releaseComposedProjectTaskService(); resetProjectStoreForTests(); resetProjectTaskContextStoreForTests(); };
+ 46 const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!;
+111     await fake.index.shutdown();
+112     startSearch();
+113     const projectsList = [await projectsListRead()];
+114     const loadBefore = os.loadavg();
+115     const first = await poll();
+116     const runs: number[] = [];
+117     for (let i = 0; i < 10; i++) runs.push((await poll()).ms);
+118     const container = runsInContainer();
+119     const firstLoads = [first.ms];
+120     while (container && firstLoads.length < CONTAINER_RESTARTS) {
+121       await fake.index.shutdown();
+122       startSearch();
+123       projectsList.push(await projectsListRead());
+124       firstLoads.push((await poll()).ms);
+125     }
+139     expect(states).toEqual({ ready: PROJECTS - 3, needsUpdate: 3 });
+140     if (container) {
+141       const listMs = median(projectsList);
+142       expect(median(firstLoads)).toBeLessThanOrEqual(Math.max(listMs * CONTAINER_FIRST_LOAD_ALLOWANCE, listMs + CONTAINER_NOISE_FLOOR_MS));
+143     }
+144     else expect(first.ms).toBeLessThan(FIRST_LOAD_BUDGET_MS);
+145     expect(Math.max(...runs)).toBeLessThan(REFRESH_BUDGET_MS);
+# Observed: 20 x 1000 by default; gate set to 1. Non-container first poll < 1000 ms.
+# Container: 3 restarts, each list then first poll; median(first) <= max(1.25 * median(list), median(list) + 50 ms).
+# Both: max of 10 refreshes < 300 ms. The state assertion at :139 is separate, not a timing check.
+# AC-002: git diff --stat 150b52b217 HEAD -- . ':!tickets/in-progress/embeddings-doc-load-budget'
+ autobyteus-server-ts/docs/modules/embeddings.md | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+# git diff --check: clean.
