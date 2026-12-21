@@ -6,7 +6,8 @@ import { NODE_ACCESS_REFUSALS, type NodeAccessRefusal } from "../../node-access/
 import type { CredentialRequest, NodeCredentialResolver } from "../../node-access/services/node-credential-resolver.js";
 import { privateNetworkCallerOf, type PrivateNetworkCaller } from "../../private-network/private-network-listener.js";
 import { isApplicationPageRoute } from "./application-page-origin.js";
-import { routeAccessFor } from "./node-route-permissions.js";
+import { nodeTlsTransport } from "../../node-https/node-https-port.js";
+import { isSharedVaultRead, routeAccessFor } from "./node-route-permissions.js";
 import type { ClosableSocket, OpenSocketRegistry } from "./open-socket-registry.js";
 
 /** The browser WebSocket credential's query key (the phone; browsers cannot set headers on a WebSocket). */
@@ -57,14 +58,22 @@ export class NodeAccessGate {
     // autobyteus-661 REQ-003: a connection the network program handed over carries its caller; it is a private-network
     // connection (admitted as such, never as this computer), and a peer's request on it must come from its machine.
     const caller = privateNetworkCallerOf(socket);
-    if (!(await this.admission.admits({ clientAddress: socket?.remoteAddress, localAddress: socket?.localAddress, privateNetwork: caller !== null }))) {
+    const upgrade = isWebSocketUpgrade(request);
+    const route = request.routeOptions.url ?? pathOf(request.url);
+    const shared = !upgrade && isSharedVaultRead(request.method, route);
+    // NA-3: only the two registered reads over *our own* TLS skip network admission.
+    // Forwarded HTTPS must pass the same admission check as every other request.
+    const direct = shared && request.routeOptions.url && nodeTlsTransport(socket);
+    if (!direct && !(await this.admission.admits({ clientAddress: socket?.remoteAddress, localAddress: socket?.localAddress, privateNetwork: caller !== null }))) {
       return { ok: false, refusal: NODE_ACCESS_REFUSALS.networkRefused };
     }
 
-    const upgrade = isWebSocketUpgrade(request);
+    if (shared && !direct && request.headers["x-forwarded-proto"] !== "https") {
+      return { ok: false, refusal: NODE_ACCESS_REFUSALS.routeNotPermitted };
+    }
     const access = routeAccessFor({
       method: request.method,
-      route: request.routeOptions.url ?? pathOf(request.url),
+      route,
       isWebSocketUpgrade: upgrade,
     });
     if (access.kind !== "clients") {

@@ -76,7 +76,7 @@ vi.mock("autobyteus-ts/secrets/provider-api-key-resolver.js", async (importOrigi
 vi.mock("repository_prisma", async (importOriginal) => ({
   ...await importOriginal<typeof import("repository_prisma")>(), initializePrisma: vi.fn(async () => undefined), shutdownPrisma: vi.fn(async () => undefined),
 }));
-vi.mock("../../../src/config/app-config-provider.js", () => ({ appConfigProvider: { initialize: vi.fn(() => mocks.appConfig) } }));
+vi.mock("../../../src/config/app-config-provider.js", () => ({ appConfigProvider: { config: mocks.appConfig, initialize: vi.fn(() => mocks.appConfig) } }));
 vi.mock("../../../src/config/logging-config.js", () => ({
   getLoggingConfigFromEnv: vi.fn(() => ({ level: "silent", httpAccessLogMode: "off", includeNoisyHttpAccessRoutes: false })),
 }));

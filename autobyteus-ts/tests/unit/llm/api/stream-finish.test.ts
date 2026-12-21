@@ -1,3 +1,4 @@
+import { stubProviderClient } from '../../../helpers/stub-provider-client.js';
 import { describe, expect, it, vi } from 'vitest';
 import { AnthropicLLM } from '../../../../src/llm/api/anthropic-llm.js';
 import { GeminiLLM } from '../../../../src/llm/api/gemini-llm.js';
@@ -39,7 +40,7 @@ const terminalOf = (chunks: ChunkResponse[]): ChunkResponse => {
 
 const anthropic = (events: unknown[]) => {
   const llm = new AnthropicLLM(model(LLMProvider.ANTHROPIC, 'claude-opus-5-5'), new LLMConfig(), key);
-  (llm as any).clientPromise = Promise.resolve({ messages: { create: vi.fn(async () => fromEvents(events)) } });
+  (llm as any).providerClient = stubProviderClient({ messages: { create: vi.fn(async () => fromEvents(events)) } });
   return llm;
 };
 
@@ -137,7 +138,7 @@ describe('Anthropic stream end (D-03, DS-006)', () => {
 describe('OpenAI Responses stream end', () => {
   const responses = (events: unknown[]) => {
     const llm = new OpenAILLM(model(LLMProvider.OPENAI, 'gpt-5.5'), new LLMConfig(), key);
-    (llm as any).clientPromise = Promise.resolve({ responses: { create: vi.fn(async () => fromEvents(events)) } });
+    (llm as any).providerClient = stubProviderClient({ responses: { create: vi.fn(async () => fromEvents(events)) } });
     return llm;
   };
   const usage = { input_tokens: 5, output_tokens: 400 };
@@ -179,7 +180,7 @@ describe('OpenAI Responses stream end', () => {
 describe('OpenAI-compatible stream end', () => {
   const compatible = (chunks: unknown[], build = () => new OpenAICompatibleLLM(model(LLMProvider.OPENAI), 'http://localhost:1', new LLMConfig(), key, LLMProvider.OPENAI)) => {
     const llm = build();
-    (llm as any).clientPromise = Promise.resolve({ chat: { completions: { create: vi.fn(async () => fromEvents(chunks)) } } });
+    (llm as any).providerClient = stubProviderClient({ chat: { completions: { create: vi.fn(async () => fromEvents(chunks)) } } });
     return llm;
   };
   const toolDelta = (args: string, extra: Record<string, unknown> = {}) => ({
@@ -231,7 +232,7 @@ describe('OpenAI-compatible stream end', () => {
 describe('Gemini stream end', () => {
   const gemini = (chunks: unknown[]) => {
     const llm = new GeminiLLM(model(LLMProvider.GEMINI, 'gemini-3.1-pro-preview'), new LLMConfig(), key, geminiRuntimeResolver());
-    (llm as any).clientPromise = Promise.resolve({
+    (llm as any).providerClient = stubProviderClient({
       client: { models: { generateContentStream: vi.fn(async () => fromEvents(chunks)) } },
       runtimeInfo: { runtime: 'api_key' },
     });
@@ -275,7 +276,7 @@ describe('Gemini stream end', () => {
 describe('Mistral stream end', () => {
   const mistral = (chunks: unknown[]) => {
     const llm = new MistralLLM(model(LLMProvider.MISTRAL), new LLMConfig(), key);
-    (llm as any).clientPromise = Promise.resolve({ chat: { stream: vi.fn(async () => fromEvents(chunks.map((data) => ({ data })))) } });
+    (llm as any).providerClient = stubProviderClient({ chat: { stream: vi.fn(async () => fromEvents(chunks.map((data) => ({ data })))) } });
     return llm;
   };
 

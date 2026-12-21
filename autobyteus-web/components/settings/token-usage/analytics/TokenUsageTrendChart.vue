@@ -1,7 +1,7 @@
 <template>
-  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" data-testid="usage-trend-section">
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" data-testid="usage-trend-section">
     <div>
-      <h3 class="text-base font-bold tracking-tight text-slate-950">{{ t('settings.components.settings.TokenUsageAnalytics.usageOverTime') }}</h3>
+      <h3 class="text-base font-semibold text-gray-900">{{ t('settings.components.settings.TokenUsageAnalytics.usageOverTime') }}</h3>
       <p class="mt-1 text-xs text-slate-500">{{ t('settings.components.settings.TokenUsageAnalytics.dailyPointsExact') }}</p>
     </div>
 

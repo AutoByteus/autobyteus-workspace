@@ -1,3 +1,4 @@
+import { stubProviderClient } from '../../../helpers/stub-provider-client.js';
 import http from 'node:http';
 import { GoogleGenAI } from '@google/genai';
 import { describe, expect, it } from 'vitest';
@@ -63,11 +64,8 @@ const injectInstalledSdkClient = (llm: GeminiLLM, baseUrl: string): void => {
     httpOptions: { baseUrl, apiVersion: '' },
   });
   (llm as unknown as {
-    clientPromise: Promise<{
-      client: GoogleGenAI;
-      runtimeInfo: { runtime: 'api_key'; project: null; location: null };
-    }>;
-  }).clientPromise = Promise.resolve({
+    providerClient: unknown;
+  }).providerClient = stubProviderClient({
     client,
     runtimeInfo: { runtime: 'api_key', project: null, location: null },
   });

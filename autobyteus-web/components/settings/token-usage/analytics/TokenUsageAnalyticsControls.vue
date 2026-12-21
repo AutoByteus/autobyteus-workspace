@@ -86,13 +86,13 @@
     <div v-if="store.selection.rangePreset === 'CUSTOM'" class="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3">
       <label class="grid gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">
         {{ t('settings.components.settings.TokenUsageAnalytics.startDate') }}
-        <input v-model="store.selection.startDate" type="date" :max="store.selection.endDate" class="rounded-lg border-slate-300 text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500">
+        <input v-model="store.selection.startDate" type="date" :max="store.selection.endDate" class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500">
       </label>
       <label class="grid gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">
         {{ t('settings.components.settings.TokenUsageAnalytics.endDate') }}
-        <input v-model="store.selection.endDate" type="date" :min="store.selection.startDate" class="rounded-lg border-slate-300 text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500">
+        <input v-model="store.selection.endDate" type="date" :min="store.selection.startDate" class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500">
       </label>
-      <button type="button" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" :disabled="Boolean(validationError)" @click="apply">
+      <button type="button" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" :disabled="Boolean(validationError)" @click="apply">
         {{ t('settings.components.settings.TokenUsageAnalytics.apply') }}
       </button>
       <p v-if="validationError" class="w-full text-sm text-rose-700" role="alert">{{ validationError }}</p>
@@ -117,26 +117,26 @@
       <div class="mt-4 grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
         <label class="grid gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">
           {{ t('settings.components.settings.TokenUsageAnalytics.runtime') }}
-          <select v-model="filterDraft.runtimeKind" class="rounded-lg border-slate-300 bg-white text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500">
+          <select v-model="filterDraft.runtimeKind" class="rounded-lg border border-slate-300 px-2 py-1.5 bg-white text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500">
             <option :value="null">{{ t('settings.components.settings.TokenUsageAnalytics.allRuntimes') }}</option>
             <option v-for="runtime in store.filterOptions.runtimeKinds" :key="runtime" :value="runtime">{{ formatRuntime(runtime) }}</option>
           </select>
         </label>
         <label class="grid gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">
           {{ t('settings.components.settings.TokenUsageAnalytics.provider') }}
-          <select v-model="filterDraft.providerKey" class="rounded-lg border-slate-300 bg-white text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500">
+          <select v-model="filterDraft.providerKey" class="rounded-lg border border-slate-300 px-2 py-1.5 bg-white text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500">
             <option :value="null">{{ t('settings.components.settings.TokenUsageAnalytics.allProviders') }}</option>
             <option v-for="provider in store.filterOptions.providers" :key="provider.key" :value="provider.key">{{ provider.displayName }}</option>
           </select>
         </label>
         <label class="grid gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">
           {{ t('settings.components.settings.TokenUsageAnalytics.model') }}
-          <select v-model="filterDraft.modelKey" class="rounded-lg border-slate-300 bg-white text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500">
+          <select v-model="filterDraft.modelKey" class="rounded-lg border border-slate-300 px-2 py-1.5 bg-white text-sm font-medium normal-case tracking-normal text-slate-800 focus:border-blue-500 focus:ring-blue-500">
             <option :value="null">{{ t('settings.components.settings.TokenUsageAnalytics.allModels') }}</option>
             <option v-for="model in store.filterOptions.models" :key="model.key" :value="model.key">{{ model.displayName }}</option>
           </select>
         </label>
-        <button type="button" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" @click="applyFilters">
+        <button type="button" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" @click="applyFilters">
           {{ t('settings.components.settings.TokenUsageAnalytics.applyFilters') }}
         </button>
       </div>

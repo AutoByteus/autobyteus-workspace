@@ -1,3 +1,4 @@
+import { stubProviderClient } from '../../../helpers/stub-provider-client.js';
 import { describe, expect, it, vi } from 'vitest';
 import { AnthropicLLM } from '../../../../src/llm/api/anthropic-llm.js';
 import { DeepSeekLLM } from '../../../../src/llm/api/deepseek-llm.js';
@@ -49,7 +50,7 @@ const withChatCompletionsClient = (llm: OpenAICompatibleLLM) => {
   const create = vi.fn(async (params: Record<string, unknown>) => params.stream
     ? emptyStream()
     : { choices: [{ finish_reason: 'stop', message: { content: 'ok' } }] });
-  (llm as any).clientPromise = Promise.resolve({ chat: { completions: { create } } });
+  (llm as any).providerClient = stubProviderClient({ chat: { completions: { create } } });
   return create;
 };
 
@@ -57,7 +58,7 @@ const withResponsesClient = (llm: OpenAILLM) => {
   const create = vi.fn(async (params: Record<string, unknown>) => params.stream
     ? emptyStream()
     : { status: 'completed', output: [] });
-  (llm as any).clientPromise = Promise.resolve({ responses: { create } });
+  (llm as any).providerClient = stubProviderClient({ responses: { create } });
   return create;
 };
 
@@ -69,14 +70,14 @@ const withAnthropicClient = (llm: AnthropicLLM) => {
   const create = vi.fn(async (params: Record<string, unknown>) => params.stream
     ? anthropicStopStream()
     : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }], usage: { input_tokens: 1, output_tokens: 1 } });
-  (llm as any).clientPromise = Promise.resolve({ messages: { create } });
+  (llm as any).providerClient = stubProviderClient({ messages: { create } });
   return create;
 };
 
 const withGeminiClient = (llm: GeminiLLM) => {
   const generateContentStream = vi.fn(async () => emptyStream());
   const generateContent = vi.fn(async () => ({ text: 'ok', candidates: [{ finishReason: 'STOP' }] }));
-  (llm as any).clientPromise = Promise.resolve({
+  (llm as any).providerClient = stubProviderClient({
     client: { models: { generateContent, generateContentStream } },
     runtimeInfo: { runtime: 'api_key' },
   });
@@ -244,14 +245,14 @@ describe('Mistral output limit (AC-013)', () => {
     const known = new MistralLLM(syntheticModel(LLMProvider.MISTRAL, 32_000), new LLMConfig(), key);
     const stream = vi.fn(async () => emptyStream());
     const complete = vi.fn(async () => ({ choices: [{ finishReason: 'stop', message: { content: 'ok' } }] }));
-    (known as any).clientPromise = Promise.resolve({ chat: { stream, complete } });
+    (known as any).providerClient = stubProviderClient({ chat: { stream, complete } });
     await drain(known);
     await known.sendMessages(messages);
     expect(lastParams(stream).maxTokens).toBe(32_000);
     expect(lastParams(complete).maxTokens).toBe(32_000);
 
     const catalog = new MistralLLM(catalogModel(LLMProvider.MISTRAL, 'mistral-large-2512'), new LLMConfig(), key);
-    (catalog as any).clientPromise = Promise.resolve({ chat: { stream, complete } });
+    (catalog as any).providerClient = stubProviderClient({ chat: { stream, complete } });
     await drain(catalog);
     expect(lastParams(stream).maxTokens).toBeUndefined();
   });
@@ -323,7 +324,7 @@ describe('per-request maxOutputTokens override (REQ-009, AC-011)', () => {
     const install = (llm: BaseLLM) => {
       const stream = vi.fn(async () => emptyStream());
       const sync = vi.fn(async () => ({ choices: [{ finishReason: 'stop', message: { content: 'ok' } }] }));
-      (llm as any).clientPromise = Promise.resolve({ chat: { stream, complete: sync } });
+      (llm as any).providerClient = stubProviderClient({ chat: { stream, complete: sync } });
       return { stream, sync };
     };
     expect(await limits(() => new MistralLLM(syntheticModel(LLMProvider.MISTRAL, null), new LLMConfig({ maxTokens: 1024 }), key), install,

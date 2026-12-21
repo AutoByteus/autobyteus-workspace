@@ -369,7 +369,7 @@ Codex CLI, Claude Code, Antigravity CLI, Grok CLI and DeepSeek Harness are
 preinstalled, not pre-authenticated. Installation does not add or change
 AutoByteus runtime selectors; runtime availability still depends on the existing
 integration and provider configuration. ZCode is not included. DeepSeek Harness
-uses the DeepSeek API key saved in Settings -> API Keys, so it has no sign-in of
+uses the DeepSeek API key saved in Settings → Key Vault, so it has no sign-in of
 its own. The intended auth flow for the others is:
 
 1. start the container,

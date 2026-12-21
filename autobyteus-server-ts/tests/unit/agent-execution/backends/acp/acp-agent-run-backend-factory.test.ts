@@ -12,7 +12,11 @@ import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-
 import { AgentCreationError, SavedRuntimeSessionMissingError } from "../../../../../src/agent-execution/errors.js";
 import { RuntimeNotSignedInStartError } from "../../../../../src/agent-execution/domain/runtime-not-signed-in-error.js";
 import { describeActivationFailure } from "../../../../../src/agent-collaboration/execution/backends/configured-agent-execution-support.js";
-import type { AcpAgentLaunchProfile } from "../../../../../src/runtime-management/acp/acp-agent-launch-profile.js";
+import { providerRelayAccessDouble } from "../../../../helpers/provider-relay-access-double.js";
+import type { ProviderRelayAccess } from "../../../../../src/credential-proxy/provider-relays/provider-relay-access.js";
+import { AgentToolsMcpToolListReads } from "../../../../../src/agent-tools/mcp/agent-tools-mcp-tool-list-reads.js";
+import { grokBuildLaunchProfile } from "../../../../../src/runtime-management/grok/grok-build-launch-profile.js";
+import type { AcpRunLaunchRequest } from "../../../../../src/runtime-management/acp/acp-agent-launch-profile.js";
 import { AcpAgentRunBackendFactory } from "../../../../../src/agent-execution/backends/acp/backend/acp-agent-run-backend-factory.js";
 import type { AcpAgentRunBackend } from "../../../../../src/agent-execution/backends/acp/backend/acp-agent-run-backend.js";
 import { AcpAgentRunContext } from "../../../../../src/agent-execution/backends/acp/backend/acp-agent-run-context.js";
@@ -46,14 +50,10 @@ afterEach(async () => { for (const backend of backends.splice(0)) await backend.
 const tempDir = makeTestTempDir;
 afterAll(removeTestTempDirs);
 
-const launchProfileFor = (fixture: string, recordFile: string, exitAtEnd = false): AcpAgentLaunchProfile =>
-  fakeAcpLaunchProfile("Fake Agent", () => ({
-    FAKE_ACP_FIXTURE: fixture, FAKE_ACP_RECORD: recordFile, FAKE_ACP_EXIT_AT_END: exitAtEnd ? "1" : "0",
-  }));
-
 const createFactory = (fixture: string, options: {
   skillScope?: "CONFIGURED" | "ALL_INSTALLED"; skillMaterializer?: unknown;
   integrationRunAccess?: IntegrationRunAccess;
+  relay?: { access: ProviderRelayAccess; onLaunch(request: AcpRunLaunchRequest): void };
   exitAtEnd?: boolean;
   /** The memory folder, and the retired `semanticMemoryEnabled` key a definition file may still hold (ignored). */
   semanticMemory?: { memoryDir: string; storedKey?: boolean };
@@ -63,7 +63,9 @@ const createFactory = (fixture: string, options: {
   // Every run has an Agent Tools MCP session, so every session configures the server.
   const mcpSessions = { nextToolListRead: vi.fn(async () => {}), activateForRun: vi.fn(() => ({ kind: "active", descriptor: DESCRIPTOR })) };
   const factory = new AcpAgentRunBackendFactory({
-    launchProfile: launchProfileFor(fixture, recordFile, options.exitAtEnd),
+    launchProfile: fakeAcpLaunchProfile("Fake Agent", () => ({
+      FAKE_ACP_FIXTURE: fixture, FAKE_ACP_RECORD: recordFile, FAKE_ACP_EXIT_AT_END: options.exitAtEnd ? "1" : "0",
+    }), options.relay && { relay: grokBuildLaunchProfile.relay, onRunLaunch: options.relay.onLaunch }),
     sessionProfile: grokBuildSessionProfile,
     definitions: { getAgentDefinitionById: async () => Object.assign(new AgentDefinition({
       id: "def-1", name: "Reviewer", role: "Code reviewer", description: "Reviews code", toolNames: [],
@@ -73,7 +75,7 @@ const createFactory = (fixture: string, options: {
     mcpSessions: mcpSessions as unknown as AgentToolMcpRunSessionAuthority,
     skillMaterializer: (options.skillMaterializer ?? getGrokWorkspaceSkillMaterializer()) as ReturnType<typeof getGrokWorkspaceSkillMaterializer>,
     integrationRunAccess: options.integrationRunAccess ?? null,
-    providerRelayAccess: null,
+    providerRelayAccess: options.relay?.access ?? null,
     semanticMemory: new AgentSemanticMemory({ memoryDir: options.semanticMemory?.memoryDir ?? tempDir("acp-semantic-unused-") }),
   });
   const recorded = () => fs.existsSync(recordFile)
@@ -166,6 +168,35 @@ describe("AcpAgentRunBackendFactory", () => {
       await expect(factory.beginPreparation({ kind: "new", config: config(), runId: "run-strength" }).prepare()).rejects.toThrow("stop after materialization");
       expect(materialize).toHaveBeenCalledWith(expect.objectContaining({ runId: "run-strength", workspaceCollisionPolicy }));
     });
+
+  it("passes the selected xAI relay to Grok and waits for this run's AutoByteus tool list", async () => {
+    const grant = { baseUrl: "http://127.0.0.1:7/relay/xai", pass: "rp_synthetic", keyId: "test-key", relayCredentialKind: "apiKey" as const };
+    const access = providerRelayAccessDouble({
+      routeFor: vi.fn(() => ({ kind: "relay" as const, relayId: "xai", relayCredentialKind: "apiKey" as const })),
+      prepareForRun: vi.fn(async () => grant),
+    });
+    const onLaunch = vi.fn<(request: AcpRunLaunchRequest) => void>();
+    const { factory, recorded, mcpSessions } = createFactory(fixturePath("handshake"), { relay: { access, onLaunch } });
+    const reads = new AgentToolsMcpToolListReads();
+    mcpSessions.nextToolListRead.mockImplementation(() => reads.next("run-1"));
+    const prepared = factory.beginPreparation({ kind: "new", config: config(), runId: "run-1" }).prepare();
+    try {
+      await waitFor(() => recorded().some((message) => message.method === "session/new"));
+      expect(mcpSessions.nextToolListRead).toHaveBeenCalledWith("run-1");
+      expect(access.prepareForRun).toHaveBeenCalledWith({ runId: "run-1", agentDefinitionId: "def-1" }, "xai", "grok_build");
+      const request = onLaunch.mock.calls[0]![0];
+      expect(request.relayAccess).toEqual(grant);
+      const launch = await grokBuildLaunchProfile.runLaunch(request);
+      expect(launch.args).toEqual(["agent", "--no-leader", "stdio"]);
+      expect(launch.env).toMatchObject({ XAI_API_KEY: grant.pass, GROK_XAI_API_BASE_URL: grant.baseUrl + "/v1" });
+      expect(access.observe).not.toHaveBeenCalled();
+    } finally {
+      reads.recordRead("run-1");
+      const backend = await prepared;
+      await backend.terminate();
+    }
+    expect(access.observe).toHaveBeenCalledWith("run-1", expect.any(Function));
+  });
 
   it("starts observing the run before the session opens and counts an early tool list read", async () => {
     const { factory, recorded, mcpSessions } = createFactory(fixturePath("handshake"));

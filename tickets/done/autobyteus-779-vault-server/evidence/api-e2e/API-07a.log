@@ -1,0 +1,73 @@
+API-07a | 4aed9e40e5 + browser probe changes | macOS Node v22.23.1 Sun Dec 20 23:37:54 CET 2026 | env -i temporary HOME PATH TMPDIR DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web test:e2e:provider-api-key-save --skip-server-build --browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --output-dir=/private/tmp/kv779-HFAiPL/07a
+Full log and probe results: /private/tmp/kv779-HFAiPL/07a
+{
+  "startedAt": "2026-12-20T22:37:55.423Z",
+  "result": "Pass",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "API-CASE-001": {
+      "result": "Pass",
+      "rejectedWrite": true
+    },
+    "API-CASE-002": {
+      "result": "Pass",
+      "initialAnthropic": false,
+      "firstAndRepeatSave": true,
+      "refreshConfigured": true,
+      "unrelatedOpenAIUnchanged": true,
+      "valueFreeResponse": true,
+      "noReadOnlyError": true,
+      "confirmedRemoveWithoutFallback": true
+    }
+  },
+  "writes": [
+    {
+      "method": "POST",
+      "status": 409,
+      "valueFree": true
+    },
+    {
+      "method": "POST",
+      "status": 201,
+      "valueFree": true
+    },
+    {
+      "method": "PATCH",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "POST",
+      "status": 201,
+      "valueFree": true
+    },
+    {
+      "method": "PUT",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "DELETE",
+      "status": 200,
+      "valueFree": true
+    }
+  ],
+  "browserErrors": [
+    "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "cleanup": {
+    "frontend": "terminated:91638",
+    "backend": "terminated:91622",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "tempRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-provider-key-e2e-lMAqh4",
+    "backendPort": 62275,
+    "frontendPort": 62276,
+    "liveCredentialTouched": false
+  },
+  "finishedAt": "2026-12-20T22:38:17.516Z"
+}

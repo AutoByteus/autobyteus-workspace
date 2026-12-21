@@ -1,3 +1,4 @@
+import { appText, keyProblems, wrappedRefusal } from "../../helpers/key-problem-fixtures.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -104,6 +105,14 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
     });
     return { service, order, controller, toolCallLifecycle, eventDispatch, orchestrationHost, launcher };
   };
+
+  it.each(keyProblems)("keeps $problem out of a failed Stop's lastFailure", async (keyProblem) => {
+    const { service, controller } = buildHarness({
+      bindings: ["binding-a"], endRunBinding: async () => { throw wrappedRefusal(keyProblem); },
+    });
+    await expect(service.stop(APP)).resolves.toMatchObject({ lastFailure: appText });
+    expect(controller.getStatus(APP).lastFailure).toBe(appText);
+  });
 
   it("stops in order: mark, hold events, drain tools, then refuse them as stopped, STOPPING, end runs one at a time, remove the app's computers (autobyteus-752 DS-006), stop the worker", async () => {
     const { service, order, toolCallLifecycle, controller } = buildHarness();

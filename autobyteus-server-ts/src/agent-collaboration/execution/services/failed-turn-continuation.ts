@@ -1,3 +1,4 @@
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
 import { buildContinueNotice } from "../../../agent-execution/turn-failures/continue-notice.js";
@@ -52,7 +53,7 @@ export type ContinueOutcome =
   | Readonly<{ outcome: "not_continuable" }>
   | Readonly<{ outcome: "already_switched" }>
   | Readonly<{ outcome: "switch_refused"; reason: string }>
-  | Readonly<{ outcome: "not_accepted"; reason?: string }>
+  | Readonly<{ outcome: "not_accepted"; reason?: string; keyProblem?: KeyProblem }>
   | Readonly<{ outcome: "switched_not_continued" }>;
 
 /**
@@ -102,7 +103,9 @@ export class FailedTurnContinuation {
     const { notice, postOptions } = buildContinueNotice();
     if (!input.switchTo) {
       const posted = await input.target.postNotice(notice);
-      return posted.accepted ? { outcome: "accepted" } : { outcome: "not_accepted", reason: posted.reason };
+      return posted.accepted ? { outcome: "accepted" } : {
+        outcome: "not_accepted", reason: posted.reason, ...(posted.keyProblem ? { keyProblem: posted.keyProblem } : {}),
+      };
     }
     const { target } = input;
     const failure = turnFailureOf(target.memoryDir, input.turnId);

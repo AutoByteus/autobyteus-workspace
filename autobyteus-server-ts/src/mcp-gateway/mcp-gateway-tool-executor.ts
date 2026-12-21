@@ -3,8 +3,7 @@ import {
   McpGatewayToolCatalog,
   getMcpGatewayToolCatalog,
 } from "./mcp-gateway-tool-catalog.js";
-
-export const MCP_GATEWAY_EXECUTION_SCOPE_ID = "mcp-gateway/default";
+import { MCP_GATEWAY_EXECUTION_SCOPE_ID } from "./mcp-gateway-scope.js";
 
 type ExecuteMcpGatewayToolCallInput = {
   toolName: string;

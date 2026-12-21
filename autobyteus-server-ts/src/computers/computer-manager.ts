@@ -83,8 +83,8 @@ export class ComputerManager {
     /** The image of each kind (`computer-images.ts`), or `null` when unknown. */
     images: Readonly<{ plain: () => string | null; node: () => string | null }>;
     appDataDir: string;
-    /** Folders a computer may never receive beyond the user's credential folders: the test vault when one is set. */
-    testVault: string | null;
+    /** Folders a computer may never receive beyond the user's credential folders: the test credentials directory. */
+    testCredentialsDir: string | null;
     /** Whether the calling run can still act, asked at the record write (SR-005); `computers/` imports no execution. */
     isRunActive: (runId: string) => boolean;
     /** Whether an application's binding owns a run (A-13): its agents never use kept computers, nor does the user close its computers. */
@@ -109,7 +109,7 @@ export class ComputerManager {
     this.temporary = new TemporaryComputers({
       steps: this.steps, docker: deps.docker, engine: deps.engine, pulls: this.pulls, readiness: deps.readiness,
       pairing: deps.pairing, peers: deps.peers, sharedFolders: deps.sharedFolders, hostNodeId: deps.hostNodeId,
-      relayOffer: deps.relayOffer, images: deps.images, appDataDir: deps.appDataDir, testVault: deps.testVault,
+      relayOffer: deps.relayOffer, images: deps.images, appDataDir: deps.appDataDir, testCredentialsDir: deps.testCredentialsDir,
       isRunActive: deps.isRunActive, freePort: deps.freePort ?? freeLoopbackPort, now: () => this.now(),
       engineIdle: (records) => this.engineIdle(records),
     });

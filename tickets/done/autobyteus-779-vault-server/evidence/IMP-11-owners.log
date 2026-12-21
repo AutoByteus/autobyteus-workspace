@@ -1,0 +1,35 @@
+IMP-11-owners | pnpm -C autobyteus-ts exec vitest run tests/unit/tools/file/workspace-path-utils.test.ts --no-watch --maxWorkers=1; pnpm -C autobyteus-ts exec tsc --module NodeNext --target ESNext --rootDir src --outDir dist --skipLibCheck --strict --declaration --declarationMap --sourceMap src/tools/file/workspace-path-utils.ts && pnpm -C autobyteus-server-ts exec vitest run tests/unit/secret-management/node-access/{secret-vault-lifecycle,test-shared-vault}.test.ts tests/unit/test-setup/test-environment-isolation.test.ts tests/unit/node-access/node-https-port.test.ts --no-watch --maxWorkers=1; repeat without node-https-port after C2/C8 owner tests; pnpm -C autobyteus-server-ts exec vitest run tests/unit/node-access/node-https-port.test.ts tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts --no-watch --maxWorkers=1
+toolpath on 942a2393e1; focusfinal before owner tests, focusowner on 28a8486a23; compfix on 4059af41a8 | macOS Node 22.23.1 | 2026-12-20 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{toolpath,focusfinal,focusowner,compfix}.txt
+
+toolpath
+ ✓ tests/unit/tools/file/workspace-path-utils.test.ts (9 tests) 11ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Duration  221ms (transform 69ms, setup 76ms, import 15ms, tests 11ms, environment 0ms)
+
+focusfinal
+ ✓ tests/unit/secret-management/node-access/test-shared-vault.test.ts (4 tests) 76ms
+ ✓ tests/unit/node-access/node-https-port.test.ts (4 tests) 5216ms
+     ✓ times out even if TCP accepts but the handshake stalls  5011ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts (13 tests) 639ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 3ms
+ Test Files  4 passed (4)
+      Tests  23 passed (23)
+   Duration  9.74s (transform 1.60s, setup 257ms, import 2.73s, tests 5.93s, environment 0ms)
+
+focusowner
+ ✓ tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts (16 tests) 780ms
+ ✓ tests/unit/secret-management/node-access/test-shared-vault.test.ts (4 tests) 60ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 2ms
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+   Duration  4.47s (transform 1.60s, setup 236ms, import 2.62s, tests 843ms, environment 0ms)
+
+compfix
+ ✓ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts (7 tests) 600ms
+ ✓ tests/unit/node-access/node-https-port.test.ts (4 tests) 5210ms
+     ✓ times out even if TCP accepts but the handshake stalls  5002ms
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Duration  7.44s (transform 611ms, setup 188ms, import 764ms, tests 5.81s, environment 0ms)

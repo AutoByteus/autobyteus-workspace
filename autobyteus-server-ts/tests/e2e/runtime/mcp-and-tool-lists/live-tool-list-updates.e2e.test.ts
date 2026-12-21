@@ -21,7 +21,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
 // Gate (spends the provider's credits):
 //   RUN_LIVE_TOOL_LIST_E2E=1 LIVE_TOOL_LIST_RUNTIME=<runtime kind> LIVE_TOOL_LIST_MODEL=<model id>
 // Runtime CLIs need their usual sign-in (see TESTING.md). The native runtime (`autobyteus`) takes its provider key
-// from the test vault: add AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault. AutoByteus data is a temp folder only.
+// from the test vault: add AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780. AutoByteus data is a temp folder only.
 // Optional LIVE_TOOL_LIST_EVIDENCE_DIR: writes live-tool-list-<runtime>.json.
 const runtimeKind = process.env.LIVE_TOOL_LIST_RUNTIME ?? "";
 const model = process.env.LIVE_TOOL_LIST_MODEL ?? "";

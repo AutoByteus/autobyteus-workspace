@@ -1,3 +1,4 @@
+import { appText, keyProblems, wrappedRefusal } from "../../helpers/key-problem-fixtures.js";
 import { describe, expect, it, vi } from "vitest";
 import { ApplicationAgentToolCallLifecycle } from "../../../src/application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 import { ApplicationReentryService } from "../../../src/application-orchestration/services/application-reentry-service.js";
@@ -140,7 +141,10 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
       .rejects.toMatchObject({ code: "APPLICATION_TOOL_UNAVAILABLE" });
   });
 
-  it("quarantines with the recovery failure, stops the worker and keeps tools closed when returning a participant fails", async () => {
+  it.each([
+    { error: new Error("binding recovery failed"), detail: "binding recovery failed" },
+    ...keyProblems.map((keyProblem) => ({ error: wrappedRefusal(keyProblem), detail: appText })),
+  ])("quarantines with $detail, stops the worker and keeps tools closed when returning a participant fails", async ({ error, detail }) => {
     const lifecycle = new ApplicationAgentToolCallLifecycle();
     lifecycle.open("app-a");
     const stop = vi.fn(async () => undefined);
@@ -155,7 +159,7 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
         activateApplication,
         quarantineApplication,
       } as never,
-      recoveryService: { resumeApplication: vi.fn(async () => { throw new Error("binding recovery failed"); }) },
+      recoveryService: { resumeApplication: vi.fn(async () => { throw error; }) },
       eventDispatchService: { suspendApplication: vi.fn(), resumePendingEventsForApplication: vi.fn(async () => undefined) },
       engineLauncher: { stop },
       applicationAgentToolCallLifecycle: lifecycle,
@@ -165,7 +169,7 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
     const token = await service.prepareParticipants(["app-a"]);
     const results = await service.recoverParticipants(token, ["app-a"], new Map());
 
-    expect(results.get("app-a")).toMatchObject({ state: "QUARANTINED", detail: "binding recovery failed" });
+    expect(results.get("app-a")).toMatchObject({ state: "QUARANTINED", detail });
     expect(activateApplication).not.toHaveBeenCalled();
     expect(stop).toHaveBeenCalledTimes(2); // preparation, then the failure path
     await expect(lifecycle.runAdmitted("app-a", async () => undefined))

@@ -194,6 +194,8 @@ export const createAgentProviderFactoryBuilder = (
         process.skillService,
         process.codex.clientManager,
         integrationRunAccess,
+        undefined,
+        input.providerRelayAccess,
       );
       const claudeSessionManager = new ClaudeSessionManager(
         input.agentToolMcpRunSessions,
@@ -225,7 +227,7 @@ export const createAgentProviderFactoryBuilder = (
         antigravity: new AgyAgentRunBackendFactory(
           input.agentDefinitionService, process.skillService,
           new ClaudeWorkspaceResolver(process.workspaceManager), input.agentToolMcpRunSessions,
-          integrationRunAccess,
+          integrationRunAccess, undefined, input.providerRelayAccess,
         ),
         grok: createGrokBuildAgentRunBackendFactory({
           definitions: input.agentDefinitionService, skills: process.skillService,

@@ -1,3 +1,4 @@
+import { appText, keyProblems, wrappedRefusal } from "../../helpers/key-problem-fixtures.js";
 import type { ApplicationAgentBindingRecord } from "../../../src/application-orchestration/domain/models.js";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -238,12 +239,16 @@ describe("ApplicationOrchestrationRecoveryService", () => {
     expect(ingressService.appendBindingLifecycleEvent).not.toHaveBeenCalled();
   });
 
-  it("marks bindings orphaned and keeps their lookups when reattachment is unavailable (SR-008)", async () => {
+  it.each([null, ...keyProblems])("keeps the lookup and only application text on failed reattachment (SR-008, C11): %j", async (problem) => {
+    const errorMessage = problem ? appText : null;
     const binding = buildBinding();
     await bindingStore.persistBinding(binding);
 
     const runObserverService = {
-      attachBinding: vi.fn(async () => false),
+      attachBinding: vi.fn(async () => {
+        if (problem) throw wrappedRefusal(problem);
+        return false;
+      }),
       detachBinding: vi.fn(async () => undefined),
     };
     const ingressService = {
@@ -275,7 +280,7 @@ describe("ApplicationOrchestrationRecoveryService", () => {
     const persisted = await bindingStore.getBinding(applicationId, binding.bindingId);
     expect(persisted).not.toBeNull();
     expect(persisted).toMatchObject({
-      status: "ORPHANED",
+      status: "ORPHANED", lastErrorMessage: errorMessage,
       bindingId: binding.bindingId,
       applicationId,
     });
@@ -290,7 +295,7 @@ describe("ApplicationOrchestrationRecoveryService", () => {
         family: "RUN_ORPHANED",
         payload: {
           reason: "recovery_unavailable",
-          errorMessage: null,
+          errorMessage,
         },
       }),
     );

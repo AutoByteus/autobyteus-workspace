@@ -1,8 +1,8 @@
 <template>
-  <section class="w-full max-w-5xl" data-testid="agent-packages-manager">
+  <section class="w-full" data-testid="agent-packages-manager">
     <div class="mb-4">
-      <h2 class="text-xl font-semibold text-gray-900">{{ $t('settings.components.settings.AgentPackagesManager.agent_packages') }}</h2>
-      <p class="mt-1 text-sm text-gray-600">
+      <h2 :class="pageTitle">{{ $t('settings.components.settings.AgentPackagesManager.agent_packages') }}</h2>
+      <p :class="pageText">
         Link a local package path or paste a GitHub repository URL.
         GitHub packages are installed into app-managed storage, while local paths remain in place.
       </p>
@@ -19,15 +19,15 @@
       {{ successMessage }}
     </div>
 
-    <div class="mb-4 rounded border border-gray-200 bg-white">
+    <div class="mb-6 border-t border-gray-200">
       <ul class="divide-y divide-gray-100">
         <li
           v-for="pkg in sortedPackages"
           :key="pkg.packageId"
-          class="flex items-start justify-between px-4 py-3"
+          class="flex items-start justify-between gap-x-4 gap-y-3 py-4 max-md:flex-col"
           :data-testid="`agent-package-row-${pkg.sourceKind.toLowerCase()}`"
         >
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0 max-w-full flex-1">
             <div class="truncate text-sm font-semibold text-gray-900" :title="pkg.displayName">
               {{ pkg.displayName }}
             </div>
@@ -54,7 +54,7 @@
               {{ autoRefreshLabel(pkg.autoRefresh.state) }}<template v-if="pkg.autoRefresh.message"> — {{ pkg.autoRefresh.message }}</template>
             </div>
           </div>
-          <div class="ml-4 flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <div class="flex shrink-0 flex-wrap items-center gap-2 md:justify-end">
             <span
               class="rounded px-2 py-1 text-xs font-medium"
               :class="pkg.isDefault ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700'"
@@ -64,7 +64,7 @@
             <button
               v-if="pkg.updateInfo.canReload"
               type="button"
-              class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              :class="secondaryButton"
               :data-testid="`agent-package-reload-button-${packageActionKey(pkg.packageId)}`"
               :disabled="isRowActionDisabled(pkg.packageId)"
               @click="handleReload(pkg.packageId)"
@@ -74,7 +74,7 @@
             <button
               v-if="pkg.sourceKind === 'GITHUB_REPOSITORY' && pkg.updateInfo.canCheck"
               type="button"
-              class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              :class="secondaryButton"
               :data-testid="`agent-package-check-button-${packageActionKey(pkg.packageId)}`"
               :disabled="isRowActionDisabled(pkg.packageId) || checkingUpdates"
               @click="handleCheckUpdates(pkg.packageId)"
@@ -84,7 +84,7 @@
             <button
               v-if="pkg.updateInfo.canUpdate"
               type="button"
-              class="rounded bg-gray-900 px-2 py-1 text-xs font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+              :class="primaryButton"
               :data-testid="`agent-package-update-button-${packageActionKey(pkg.packageId)}`"
               :disabled="isRowActionDisabled(pkg.packageId)"
               @click="handleUpdate(pkg.packageId)"
@@ -94,7 +94,7 @@
             <button
               v-if="pkg.isRemovable"
               type="button"
-              class="rounded border border-red-300 px-2 py-1 text-xs text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+              :class="removeButton"
               :disabled="isRowActionDisabled(pkg.packageId)"
               @click="handleRemove(pkg.packageId)"
             >
@@ -102,18 +102,18 @@
             </button>
           </div>
         </li>
-        <li v-if="sortedPackages.length === 0" class="px-4 py-6 text-sm text-gray-500">{{ $t('settings.components.settings.AgentPackagesManager.no_agent_packages_configured') }}</li>
+        <li v-if="sortedPackages.length === 0" class="py-6 text-sm text-gray-500">{{ $t('settings.components.settings.AgentPackagesManager.no_agent_packages_configured') }}</li>
       </ul>
     </div>
 
-    <div class="rounded border border-gray-200 bg-gray-50 p-4">
+    <div class="border-t border-gray-200 pt-5">
       <label class="mb-2 block text-sm font-medium text-gray-700" for="agent-package-source">{{ $t('settings.components.settings.AgentPackagesManager.package_path_or_github_url') }}</label>
       <div class="flex gap-2">
         <input
           id="agent-package-source"
           v-model.trim="newSource"
           type="text"
-          class="flex-1 rounded border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none"
+          class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 max-lg:text-base"
           :placeholder="$t('settings.components.settings.AgentPackagesManager.absolute_path_to_agent_package_or')"
           data-testid="agent-package-source-input"
           :disabled="loading"
@@ -121,7 +121,7 @@
         />
         <button
           type="button"
-          class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+          :class="primaryButton"
           data-testid="agent-package-import-button"
           :disabled="loading || newSource.length === 0"
           @click="handleImport"
@@ -147,6 +147,7 @@ import type {
 import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
 import { useSkillNamesStore } from '~/stores/skillNamesStore'
 import GitHubConnectionLine from '~/components/github/GitHubConnectionLine.vue'
+import { pageText, pageTitle, primaryButton, removeButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
 
 const store = useAgentPackagesStore()
 const { $t } = useNuxtApp()

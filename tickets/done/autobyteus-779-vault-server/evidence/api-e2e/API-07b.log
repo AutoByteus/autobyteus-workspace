@@ -1,0 +1,5 @@
+API-07b | ae4b9174af | macOS Node v22.23.1 Mon Dec 21 00:47:33 CET 2026 | clean HOME PATH TMPDIR DOTENV_CONFIG_PATH=/dev/null node /private/tmp/kv779-HFAiPL/matrix.mjs --skip-server-build --browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --output-dir=/private/tmp/kv779-HFAiPL/07b
+Pass: /private/tmp/kv779-HFAiPL/07b/result.json
+exit=0
+See API-07b.json: 116 bounding/scroll samples. All 76 phone main panels start at (0,48) touching bar; 40 wide samples start at (256,0); all white, 80 without inner scroll and 36 with one, no horizontal overflow. Back restored 263/263 and 35/35 in both locales. Reduced viewport 280 CSS px: active fields visible 4/4. REST 201 x1 and 200 x11, response/DOM marker assertions and MCP row count passed; one-time access grant hidden on return, revoke confirm. Zero page errors. No physical keyboard.
+cleanup {'frontend': 'terminated:16401', 'backend': 'terminated:16376', 'tempRoot': 'removed'}

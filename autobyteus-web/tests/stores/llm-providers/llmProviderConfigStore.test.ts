@@ -9,7 +9,7 @@ import {
   DELETE_CUSTOM_PROVIDER,
   ENSURE_PROVIDER_MODEL_CATALOG,
   RELOAD_PROVIDER_MODEL_CATALOG,
-  SAVE_PROVIDER_API_KEY,
+  REPLACE_CUSTOM_PROVIDER_KEY,
 } from '~/graphql/mutations/llm_provider_mutations'
 import {
   PROVIDER_SETTINGS_RUNTIME_KIND,
@@ -378,14 +378,14 @@ describe('llmProviderConfig provider-scoped catalog state', () => {
   })
 
   it('applies an exact credential save without any model query or mutation', async () => {
-    const mutate = vi.fn().mockResolvedValue({ data: { saveProviderApiKey: setting('OPENAI', true) } })
+    const mutate = vi.fn().mockResolvedValue({ data: { replaceCustomProviderKey: setting('OPENAI', true) } })
     const query = vi.fn()
     vi.mocked(getApolloClient).mockReturnValue({ mutate, query } as never)
     const store = useLLMProviderConfigStore()
 
-    await expect(store.setLLMProviderApiKey('OPENAI', 'synthetic-key'))
+    await expect(store.replaceCustomProviderKey('OPENAI', 'synthetic-key'))
       .resolves.toEqual(setting('OPENAI', true))
-    expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ mutation: SAVE_PROVIDER_API_KEY }))
+    expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ mutation: REPLACE_CUSTOM_PROVIDER_KEY }))
     expect(mutate).toHaveBeenCalledTimes(1)
     expect(query).not.toHaveBeenCalled()
   })
@@ -400,17 +400,17 @@ describe('llmProviderConfig provider-scoped catalog state', () => {
     const secondSave = setting('ANTHROPIC', true)
     const query = vi.fn().mockResolvedValue({ data: { providerCredentialSettings: queriedSettings } })
     const mutate = vi.fn()
-      .mockResolvedValueOnce({ data: { saveProviderApiKey: firstSave } })
-      .mockResolvedValueOnce({ data: { saveProviderApiKey: secondSave } })
+      .mockResolvedValueOnce({ data: { replaceCustomProviderKey: firstSave } })
+      .mockResolvedValueOnce({ data: { replaceCustomProviderKey: secondSave } })
     vi.mocked(getApolloClient).mockReturnValue({ query, mutate } as never)
     const store = useLLMProviderConfigStore()
 
     await store.fetchProviderCredentialSettings()
     const beforeSave = store.providerCredentialSettings
     expect(toRaw(beforeSave)).not.toBe(queriedSettings)
-    await expect(store.setLLMProviderApiKey('ANTHROPIC', 'synthetic-key')).resolves.toEqual(firstSave)
+    await expect(store.replaceCustomProviderKey('ANTHROPIC', 'synthetic-key')).resolves.toEqual(firstSave)
     const afterFirstSave = store.providerCredentialSettings
-    await expect(store.setLLMProviderApiKey('ANTHROPIC', 'synthetic-replacement')).resolves.toEqual(secondSave)
+    await expect(store.replaceCustomProviderKey('ANTHROPIC', 'synthetic-replacement')).resolves.toEqual(secondSave)
 
     expect(store.providerCredentialSettings.map(row => [row.provider.id, row.apiKeyConfigured])).toEqual([
       ['ANTHROPIC', true], ['MISTRAL', true], ['OPENAI', true],
@@ -434,20 +434,18 @@ describe('llmProviderConfig provider-scoped catalog state', () => {
     const store = useLLMProviderConfigStore()
 
     await store.fetchProviderCredentialSettings()
-    await expect(store.setLLMProviderApiKey('ANTHROPIC', 'synthetic-key')).rejects.toThrow('save rejected')
+    await expect(store.replaceCustomProviderKey('ANTHROPIC', 'synthetic-key')).rejects.toThrow('save rejected')
     expect(store.providerCredentialSettings).toEqual([setting('ANTHROPIC', false)])
   })
 
-  it('publishes credential results from Qwen, Gemini, and custom-provider callers after a read-only load', async () => {
+  it('publishes credential results from Gemini project and custom-provider callers after a read-only load', async () => {
     const queriedSettings = Object.freeze([
       setting('OPENAI', true),
-      setting('QWEN', false),
       setting('GEMINI', false),
     ])
-    const qwenSetup = { effectiveBaseUrl: 'https://example.invalid', endpointSource: 'CONFIGURED' }
     const geminiSetup = {
-      activeMode: 'AI_STUDIO', aiStudioConfigured: true,
-      vertexExpressConfigured: false, vertexProject: null,
+      activeMode: 'VERTEX_PROJECT', aiStudioConfigured: false,
+      vertexExpressConfigured: false, vertexProject: { project: 'project', location: 'global' },
     }
     const customSetting = {
       provider: { ...provider('CUSTOM'), name: 'Custom', isCustom: true },
@@ -455,10 +453,7 @@ describe('llmProviderConfig provider-scoped catalog state', () => {
     }
     const query = vi.fn().mockResolvedValue({ data: { providerCredentialSettings: queriedSettings } })
     const mutate = vi.fn()
-      .mockResolvedValueOnce({ data: { saveQwenConfiguration: {
-        setup: qwenSetup, credentialSetting: setting('QWEN', true),
-      } } })
-      .mockResolvedValueOnce({ data: { saveGeminiAiStudio: {
+      .mockResolvedValueOnce({ data: { saveGeminiVertexProject: {
         setup: geminiSetup, credentialSetting: setting('GEMINI', true),
       } } })
       .mockResolvedValueOnce({ data: { createCustomProvider: customSetting } })
@@ -467,21 +462,19 @@ describe('llmProviderConfig provider-scoped catalog state', () => {
     vi.spyOn(store, 'refreshCatalog').mockResolvedValue(undefined as never)
 
     await store.fetchProviderCredentialSettings()
-    await expect(store.saveQwenConfiguration({ baseUrl: 'https://example.invalid', apiKey: 'synthetic-qwen' }))
-      .resolves.toMatchObject({ endpointSource: 'CONFIGURED' })
-    await expect(store.saveGeminiConfigurationOption({ option: 'AI_STUDIO', apiKey: 'synthetic-gemini' }, true))
-      .resolves.toMatchObject({ aiStudioConfigured: true })
+    await expect(store.saveGeminiVertexProject('project', 'global', true))
+      .resolves.toMatchObject({ activeMode: 'VERTEX_PROJECT' })
     await expect(store.createCustomProvider({ name: 'Custom', baseUrl: 'https://example.invalid', apiKey: 'synthetic-custom' }))
       .resolves.toMatchObject({ apiKeyConfigured: true })
 
     expect(store.providerCredentialSettings.map(row => [row.provider.id, row.apiKeyConfigured])).toEqual([
-      ['CUSTOM', true], ['GEMINI', true], ['OPENAI', true], ['QWEN', true],
+      ['CUSTOM', true], ['GEMINI', true], ['OPENAI', true],
     ])
     expect(queriedSettings.map(row => [row.provider.id, row.apiKeyConfigured])).toEqual([
-      ['OPENAI', true], ['QWEN', false], ['GEMINI', false],
+      ['OPENAI', true], ['GEMINI', false],
     ])
     expect(JSON.stringify(store.providerCredentialSettings)).not.toContain('synthetic-')
-    expect(mutate).toHaveBeenCalledTimes(3)
+    expect(mutate).toHaveBeenCalledTimes(2)
   })
 })
 

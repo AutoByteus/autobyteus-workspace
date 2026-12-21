@@ -7,15 +7,15 @@ import { secretId, type SecretId } from "autobyteus-ts/secrets/vault/secret-id.j
 import type { SecretConsumerIdentity } from "../domain/secret-id.js";
 import { serializeSecretConsumerIdentity } from "../domain/secret-id.js";
 
-const SEARCH_BINDINGS: Readonly<Record<string, string>> = Object.freeze({
+/** The keyring of each web search service. */
+export const SEARCH_KEYRINGS = Object.freeze({
   serper: "search.serper.api-key",
   serpapi: "search.serpapi.api-key",
   vertex_ai_search: "search.vertex-ai.api-key",
 });
 
 /**
- * Secret IDs that exist only in the test vault, for gated live checks. They are known IDs (test-vault setup and
- * status), but no consumer is ever authorized to resolve one.
+ * Keyrings only for gated live checks. No application consumer may resolve them.
  */
 export const TEST_ONLY_SECRET_IDS = Object.freeze({
   githubToken: secretId("test.github.token"),
@@ -23,7 +23,7 @@ export const TEST_ONLY_SECRET_IDS = Object.freeze({
 });
 
 /**
- * The vault entry of each integration's credential. Not a fixed ID for batch import or test-vault status: only the
+ * The vault entry of each integration's credential. Not a fixed ID for batch import or capability checks: only the
  * GitHub card stores it (`isKnownSecretId` does not accept it).
  */
 const INTEGRATION_BINDINGS: Readonly<Record<string, string>> = Object.freeze({
@@ -56,10 +56,22 @@ const APPLICATION_CONFIGURATION_SECRET_ID_PATTERN = /^app-config\.[0-9a-f-]{36}$
 
 const FIXED_SECRET_IDS: readonly string[] = Object.freeze([
   ...FIXED_PROVIDER_SECRET_IDS,
-  ...Object.values(SEARCH_BINDINGS),
+  ...Object.values(SEARCH_KEYRINGS),
   ...Object.values(PROVIDER_RELAY_BINDINGS.loginToken),
   ...Object.values(TEST_ONLY_SECRET_IDS),
 ]);
+
+/**
+ * The purposes with labelled keys (data contract, "Words"): a keyring's ID is the entry name its purpose has always
+ * had. Every other entry is a single secret of this node and is never shared.
+ */
+export const KEYRING_IDS: readonly string[] = Object.freeze([
+  ...FIXED_PROVIDER_SECRET_IDS,
+  ...Object.values(SEARCH_KEYRINGS),
+  ...Object.values(TEST_ONLY_SECRET_IDS),
+]);
+
+export const isKeyringId = (id: string): boolean => KEYRING_IDS.includes(id);
 
 const notAuthorized = (): Error => new Error("SECRET_CONSUMER_NOT_AUTHORIZED");
 
@@ -83,11 +95,6 @@ export class ProviderCredentialCatalog {
       if (!mapped) throw notAuthorized();
       return secretId(mapped);
     }
-    if (consumer.kind === "agentRuntime") {
-      if (consumer.credentialSlot !== "apiKey") throw notAuthorized();
-      if (consumer.runtimeKind === "claude_agent_sdk") return secretId("provider.anthropic.api-key");
-      throw notAuthorized();
-    }
     if (consumer.kind === "providerRelay") {
       // Read only by the credential proxy, which attaches it to a relayed call; no runtime ever receives it.
       const mapped = PROVIDER_RELAY_BINDINGS[consumer.relayCredentialKind]?.[consumer.relayId];
@@ -95,7 +102,7 @@ export class ProviderCredentialCatalog {
       return secretId(mapped);
     }
     if (consumer.kind === "search") {
-      const mapped = SEARCH_BINDINGS[consumer.providerId.toLowerCase()];
+      const mapped = (SEARCH_KEYRINGS as Readonly<Record<string, string>>)[consumer.providerId.toLowerCase()];
       if (!mapped) throw notAuthorized();
       return secretId(mapped);
     }

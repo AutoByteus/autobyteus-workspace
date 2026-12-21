@@ -3,7 +3,6 @@ import test from 'node:test'
 import {
   buildIsolatedLaunchEnvironment,
   hasTestVaultSelector,
-  TEST_VAULT_EDIT_SETTING_ENV,
   TEST_VAULT_SETTING_ENV,
 } from '../launchEnvironment.mjs'
 
@@ -17,7 +16,7 @@ test('isolated launch environment: the Electron main gets only the baseline, the
     CHROME_DEVEL_SANDBOX: '/opt/google/chrome/chrome-sandbox',
     CODEX_HOME: '/caller/codex-home',
     CLAUDE_CONFIG_DIR: '/caller/claude-config',
-    AUTOBYTEUS_TEST_VAULT: '/caller/test-vault',
+    AUTOBYTEUS_TEST_VAULT: 'https://studio.invalid:29695',
     NODE_OPTIONS: '--require caller-hook',
     ELECTRON_RUN_AS_NODE: 'caller-value',
     DATABASE_URL: 'file:/home/tester/.autobyteus/server-data/db/production.db',
@@ -51,7 +50,7 @@ test('isolated launch environment: the Electron main gets only the baseline, the
     CHROME_DEVEL_SANDBOX: '/opt/google/chrome/chrome-sandbox',
     CODEX_HOME: '/caller/codex-home',
     CLAUDE_CONFIG_DIR: '/caller/claude-config',
-    AUTOBYTEUS_TEST_VAULT: '/caller/test-vault',
+    AUTOBYTEUS_TEST_VAULT: 'https://studio.invalid:29695',
     AUTOBYTEUS_E2E_FIXTURE_ID: 'fixture-1',
     AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE: 'e2e',
     AUTOBYTEUS_ELECTRON_SERVER_PORT: '31001',
@@ -73,26 +72,7 @@ test('the test update feed reaches the app only through an explicit launch opt-i
   assert.equal(withFeed.AUTOBYTEUS_ELECTRON_TEST_UPDATE_FEED_URL, 'http://127.0.0.1:8123')
 })
 
-test('the test-vault edit setting reaches the app only through an explicit launch opt-in (autobyteus-779)', () => {
-  const sourceEnv = { PATH: '/bin', AUTOBYTEUS_TEST_VAULT: '/caller/test-vault', AUTOBYTEUS_EDIT_TEST_VAULT: 'true' }
-  const launch = { port: 31001, dataRoot: '/tmp/root' }
-  const readOnly = buildIsolatedLaunchEnvironment({
-    sourceEnv,
-    launch,
-    extraEnv: { AUTOBYTEUS_EDIT_TEST_VAULT: 'true' },
-  })
-  assert.equal(Object.hasOwn(readOnly, 'AUTOBYTEUS_EDIT_TEST_VAULT'), false)
-  assert.equal(readOnly.AUTOBYTEUS_TEST_VAULT, '/caller/test-vault')
-
-  const editable = buildIsolatedLaunchEnvironment({ sourceEnv: { PATH: '/bin' }, launch: { ...launch, editTestVault: true } })
-  assert.equal(editable.AUTOBYTEUS_EDIT_TEST_VAULT, 'true')
-})
-
-test('the shared list names the edit setting outside the AUTOBYTEUS_TEST_ knob prefix (autobyteus-779)', () => {
+test('a selector is an address; a blank one is not forwarded', () => {
   assert.equal(TEST_VAULT_SETTING_ENV, 'AUTOBYTEUS_TEST_VAULT')
-  // The server test setup keeps AUTOBYTEUS_TEST_* as test knobs; this name must never reach a test server.
-  assert.equal(TEST_VAULT_EDIT_SETTING_ENV, 'AUTOBYTEUS_EDIT_TEST_VAULT')
-  assert.equal(hasTestVaultSelector({ AUTOBYTEUS_TEST_VAULT: ' /v ' }), true)
-  assert.equal(hasTestVaultSelector({ AUTOBYTEUS_TEST_VAULT: '  ' }), false)
-  assert.equal(hasTestVaultSelector({}), false)
+  assert.equal(hasTestVaultSelector({ AUTOBYTEUS_TEST_VAULT: '   ' }), false)
 })

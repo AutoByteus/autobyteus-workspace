@@ -30,7 +30,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
  * claude-haiku-5-5 (AUTOBYTEUS_E2E_MODEL overrides). The data root is outside the temp folder (Codex `workspace-write`
  * always allows /tmp): ORG_CONTAINER_LIVE_E2E_ROOT, default `$HOME/.autobyteus-e2e`.
  * Prerequisites: `pnpm -C autobyteus-server-ts build` for the current worktree.
- * Gate: RUN_CODEX_E2E=1 RUN_AUTOBYTEUS_ORG_CONTAINER_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault
+ * Gate: RUN_CODEX_E2E=1 RUN_AUTOBYTEUS_ORG_CONTAINER_E2E=1 AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780
  * Command: env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" <gates> \
  *   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/orgs/org-container-live.e2e.test.ts --no-watch
  * Waits for outcomes of a package-file edit end when the outcome holds, limited by OS_FILE_EVENT_WAIT_MS (TESTING.md, "File

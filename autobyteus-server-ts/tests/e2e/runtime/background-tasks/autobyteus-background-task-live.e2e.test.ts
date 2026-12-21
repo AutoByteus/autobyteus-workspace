@@ -15,7 +15,8 @@
  *
  * Gate: RUN_NATIVE_BACKGROUND_TASK_LIVE_E2E=1 with the provider keys in the test vault (AUTOBYTEUS_TEST_VAULT, see
  * TESTING.md#test-vault). Uses real credits (a few short turns per case). Run with a clean environment:
- *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" \
  *     RUN_NATIVE_BACKGROUND_TASK_LIVE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/background-tasks/autobyteus-background-task-live.e2e.test.ts --no-watch
  * Optional BACKGROUND_TASK_E2E_EVIDENCE_DIR keeps per-case JSON (tool calls, notice, replies, frame timeline).
  */

@@ -1,0 +1,23 @@
+CRR-005 probe | worktree HEAD 492b7a0797 | macOS, Node 22, 2026-12-20 | grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+Command (from a scratch folder; isolated HOME, synthetic XAI_API_KEY, xAI address pointed at a closed local port, no prompt sent, no provider call):
+  env -i PATH="$HOME/.grok/bin:<node bin>:/usr/bin:/bin" node CRR-005-grok-mcp-probe.mjs
+The probe starts its own minimal HTTP MCP server (initialize, tools/list with one tool), then runs `grok agent --no-leader stdio`
+with the launch environment of grok-build-launch-profile.ts, sends initialize and session/new with one http MCP server, and logs
+every incoming method for 25 s (params only for MCP methods, sessionId removed). Run 1: reachable server. Run 2: closed port.
+
+reachable in response 1
+reachable in _x.ai/models/update
+reachable in response 2
+reachable in _x.ai/mcp_initialized {}
+reachable in session/update
+mcp server saw: ["initialize","notifications/initialized","tools/list"]
+unreachable in response 1
+unreachable in _x.ai/models/update
+unreachable in response 2
+unreachable in _x.ai/mcp_initialized {}
+unreachable in session/update
+
+Reading: Grok 2.0.25 completes the MCP handshake and lists tools, then sends `_x.ai/mcp_initialized` with empty params and
+no `_x.ai/mcp/server_status`, for a working server and for an unreachable one alike. The recorded Grok 1.0.41 traffic
+(tests/fixtures/grok-acp/mcp.jsonl, mcp2.jsonl) has `_x.ai/mcp/server_status` with `ready` or `unavailable` after
+`_x.ai/mcp_initialized {mcpToolCount, elapsedMs}`.

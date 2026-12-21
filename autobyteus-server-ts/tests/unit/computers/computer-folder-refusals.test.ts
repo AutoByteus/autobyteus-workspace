@@ -42,7 +42,7 @@ const reasonOf = async (given: unknown, at: ProtectedPlaces = places) => {
 const useTemporaryFolders = () => {
   root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "folder-refusals-")));
   home = make("home", "ann");
-  places = { appDataDir: make("home", "ann", ".autobyteus", "server-data"), testVault: make("vault"), home };
+  places = { appDataDir: make("home", "ann", ".autobyteus", "server-data"), testCredentialsDir: make("vault"), home };
 };
 const removeTemporaryFolders = () => { fs.rmSync(root, { recursive: true, force: true }); };
 
@@ -102,7 +102,7 @@ describe("checkShareable", () => {
 
 describe("platform policy on simulated folders", () => {
   const testHome = "/home/runner/drive/fx/home";
-  const linux = { home: testHome, platform: "linux", appDataDir: "/home/runner/drive/data", testVault: "/private-vault" } as const;
+  const linux = { home: testHome, platform: "linux", appDataDir: "/home/runner/drive/data", testCredentialsDir: "/private-vault" } as const;
   // The bind alias has /proc's identity; the USB disk has the same inode on a different device.
   beforeEach(() => { inodes = new Map([["/proc", 1n], ["/mnt/alias", 1n], ["/media/usb", 1n]]); });
   afterEach(() => { inodes = undefined; });

@@ -13,7 +13,8 @@ import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
 import { ApplicationDatabaseLocation } from "../../../src/config/application-database-location.js";
 import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/secret-vault-bootstrap.js";
 import { SecretVaultRepository } from "../../../src/secret-management/persistence/secret-vault-repository.js";
-import { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
+import { createVaultOwners, type VaultOwners } from "../../../src/secret-management/vault-owners.js";
+import type { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
 import { IntegrationConnectionService } from "../../../src/credential-proxy/integration-connection-service.js";
 import { IntegrationConnectionStore } from "../../../src/credential-proxy/integration-connection-store.js";
 import { DeliveryDefinitions } from "../../../src/credential-proxy/delivery-definitions.js";
@@ -42,6 +43,7 @@ const CONSUMER = { kind: "integration", integrationId: "github" } as const;
 describe("IntegrationConnectionService over a real vault", () => {
   let directory: string;
   let databasePath: string;
+  let owners: VaultOwners;
   let management: SecretManagementService;
   let integrationsDir: string;
   let githubLogin = "octo";
@@ -79,11 +81,12 @@ describe("IntegrationConnectionService over a real vault", () => {
     await initializePrisma({ datasourceUrl: location.databaseUrl });
     const repository = new SecretVaultRepository();
     const bootstrap = await new SecretVaultBootstrap(location, repository).initializeOrVerify();
-    management = new SecretManagementService(repository, bootstrap.rootKey, bootstrap.metadata, bootstrap.health);
+    owners = createVaultOwners(repository, bootstrap);
+    management = owners.service;
   });
 
   afterEach(async () => {
-    management?.close();
+    owners?.entries.close();
     await shutdownPrisma();
     await fs.rm(directory, { recursive: true, force: true });
   });

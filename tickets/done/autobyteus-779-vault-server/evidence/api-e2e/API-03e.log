@@ -1,0 +1,15 @@
+API-03e | Mon Dec 21 00:49:46 CET 2026 | macOS ae4b9174af | isolated HOME env -i node /private/tmp/kv779-HFAiPL/03e.mjs
+(node:31652) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prepare ledger undefined index false
+decrypted original rows 17
+server answered with failed migration
+recover ledger [Object: null prototype] { status: 'FAILED', attempts: 1 } index false
+decrypted original rows 17
+Default in use, no values returned, Qwen + Vertex retained; rows 17
+upgraded ledger [Object: null prototype] { status: 'SUCCEEDED', attempts: 2 } index true
+decrypted original rows 17
+Default in use, no values returned, Qwen + Vertex retained; rows 17
+upgraded ledger [Object: null prototype] { status: 'SUCCEEDED', attempts: 2 } index true
+decrypted original rows 17
+exit=0

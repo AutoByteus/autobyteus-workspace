@@ -32,7 +32,8 @@ import { ApplicationAgentToolWorkerInvoker } from "../../../src/application-agen
 import { ApplicationDatabaseLocation } from "../../../src/config/application-database-location.js";
 import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/secret-vault-bootstrap.js";
 import { SecretVaultRepository } from "../../../src/secret-management/persistence/secret-vault-repository.js";
-import { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
+import { createVaultOwners, type VaultOwners } from "../../../src/secret-management/vault-owners.js";
+import type { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
 import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import { ApplicationConfigurationSecrets } from "../../../src/application-platform/configuration/application-configuration-secrets.js";
 import { ApplicationConfigurationService } from "../../../src/application-platform/configuration/application-configuration-service.js";
@@ -130,6 +131,7 @@ const waitFor = async (predicate: () => boolean, label: string): Promise<void> =
 describe("application configuration through a real worker", () => {
   let vaultDir = "";
   let tempRoot = "";
+  let owners: VaultOwners;
   let vault: SecretManagementService;
   let service: ApplicationConfigurationService;
   let runtime: ReturnType<typeof createApplicationEngineTestRuntime> | null;
@@ -148,7 +150,8 @@ describe("application configuration through a real worker", () => {
     await initializePrisma({ datasourceUrl: location.databaseUrl });
     const repository = new SecretVaultRepository();
     const boot = await new SecretVaultBootstrap(location, repository).initializeOrVerify();
-    vault = new SecretManagementService(repository, boot.rootKey, boot.metadata, boot.health);
+    owners = createVaultOwners(repository, boot);
+    vault = owners.service;
     fakeServiceAuthorization = [];
     fakeService = http.createServer((request, response) => {
       fakeServiceAuthorization.push(String(request.headers.authorization));
@@ -161,7 +164,7 @@ describe("application configuration through a real worker", () => {
 
   afterAll(async () => {
     await new Promise<void>((resolve) => fakeService.close(() => resolve()));
-    vault.close();
+    owners.entries.close();
     await shutdownPrisma();
     await fs.rm(vaultDir, { recursive: true, force: true });
   });

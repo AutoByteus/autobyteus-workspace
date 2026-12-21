@@ -1,0 +1,12 @@
+API-04f | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:24:33 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts -t 'AC-002: Use'
+Full log (local): /private/tmp/kv779-HFAiPL/04f.log
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts (5 tests | 1 failed | 4 skipped) 61395ms
+     × AC-002: Use changes new and restored runs; a held key changes on Continue only after a 401 61025ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts > AutoByteus Anthropic run resumes with a stored config key no schema declares (AC-011) > AC-002: Use changes new and restored runs; a held key changes on Continue only after a 401
+Error: Timed out waiting for after 401; frames: AGENT_STATUS, AGENT_INPUT_STATE, AGENT_COMMAND_ACK, AGENT_INPUT_STATE, AGENT_STATUS, TURN_STARTED, USER_MESSAGE, AGENT_INPUT_STATE, ERROR, TURN_FAILED, ASSISTANT_COMPLETE, TURN_COMPLETED, AGENT_STATUS, AGENT_INPUT_STATE
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts:481:7
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Duration  72.43s (transform 8.06s, setup 129ms, import 10.45s, tests 61.39s, environment 0ms)
+exit=1

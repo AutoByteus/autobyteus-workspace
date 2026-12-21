@@ -1,0 +1,11 @@
+API-04m | c4731c8965 + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:28:01 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/04m.log
+ ✓ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests) 7029ms
+     ✓ agent: refused on first and later inputs, Continue and reopen  922ms
+     ✓ agent: missing on first and later inputs, Continue and reopen  886ms
+     ✓ team member: refused on first and later inputs, Continue and reopen  851ms
+     ✓ team member: missing on first and later inputs, Continue and reopen  852ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  18.99s (transform 8.43s, setup 128ms, import 11.31s, tests 7.03s, environment 0ms)
+exit=0

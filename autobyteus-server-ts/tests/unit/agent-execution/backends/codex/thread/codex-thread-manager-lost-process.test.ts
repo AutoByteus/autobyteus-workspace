@@ -23,6 +23,7 @@ const createRunContext = (runId: string) => new AgentRunContext({
   runtimeContext: new CodexAgentRunContext({
     workspaceSkills: createTestRunWorkspaceSkills(),
     codexThreadConfig: {
+      provider: null,
       model: null, workingDirectory: "/tmp/lost-process", reasoningEffort: null, serviceTier: null,
       approvalPolicy: CodexApprovalPolicy.ON_REQUEST, sandbox: "workspace-write", baseInstructions: null,
       developerInstructions: null, appServerConfig: null, dynamicTools: [],

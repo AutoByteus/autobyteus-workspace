@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
 import { commandBound, deadlineCause, type CommandBound, type ReadDeadline } from "./read-deadline.js";
 import { armProbeTimeBound } from "./probe-time-bound.js";
+import { processNodeRelayAccess } from "../credential-proxy/provider-relays/provider-relay-process-access.js";
+import { agyRelayLaunch } from "./antigravity-relay-launch.js";
 import { compareRuntimeVersions, extractRuntimeVersion } from "./agent-runtimes/runtime-version.js";
 
 const COMMAND = process.env.ANTIGRAVITY_CLI_COMMAND?.trim() || "agy";
@@ -64,13 +66,15 @@ export const isAgySignInRefusal = (text: string): boolean => AGY_SIGN_IN_PATTERN
  * Child I/O is bounded and nonblocking; provider output never becomes a user-facing error.
  * A failed command's bounded output only selects a fixed diagnostic code.
  */
-const runCommand = (args: readonly string[], bound: CommandBound, outputLimit: number): Promise<CommandOutput> =>
+const runCommand = (
+  args: readonly string[], bound: CommandBound, outputLimit: number, env?: NodeJS.ProcessEnv,
+): Promise<CommandOutput> =>
   new Promise((resolve, reject) => {
     const timedOut = () => new AgyDiscoveryError("AGY_MODEL_DISCOVERY_TIMEOUT", deadlineCause(bound));
     // The step's deadline has passed: nothing starts.
     if (bound.timeoutMs <= 0) { reject(timedOut()); return; }
     let child: ReturnType<typeof spawn>;
-    try { child = spawn(COMMAND, [...args], { shell: false, stdio: ["ignore", "pipe", "pipe"] }); }
+    try { child = spawn(COMMAND, [...args], { env, shell: false, stdio: ["ignore", "pipe", "pipe"] }); }
     catch { reject(new AgyDiscoveryError("AGY_MODEL_DISCOVERY_FAILED")); return; }
     let stdout = Buffer.alloc(0);
     let stderr = Buffer.alloc(0);
@@ -110,7 +114,8 @@ const runCommand = (args: readonly string[], bound: CommandBound, outputLimit: n
 
 /**
  * `agy --help` (required options), then `agy models`. `deadline`: the end time of the whole read step; both commands
- * share it (each gets its usual bound cut to the time left). Without it, the usual bounds.
+ * share it (each gets its usual bound cut to the time left). Without it, the usual bounds. The list is the one of the
+ * account the runs use: `agy`'s own sign-in, or an API key through the relay (which needs no sign-in).
  */
 export const listAntigravityModels = async (
   options: Readonly<{ deadline?: ReadDeadline }> = {},
@@ -118,7 +123,10 @@ export const listAntigravityModels = async (
   const help = await runCommand(["--help"], commandBound(options.deadline, SHORT_PROBE_TIMEOUT_MS), SHORT_OUTPUT_LIMIT);
   if (REQUIRED_FLAGS.some((flag) => !(help.stdout + help.stderr).includes(flag)))
     throw new AgyDiscoveryError("AGY_CLI_UNSUPPORTED");
-  const result = await runCommand(["models"], commandBound(options.deadline, MODELS_TIMEOUT_MS), MODELS_OUTPUT_LIMIT);
+  const relay = processNodeRelayAccess("gemini", "antigravity_cli");
+  const launch = relay ? agyRelayLaunch(process.env, relay) : null;
+  const result = await runCommand([...(launch?.args ?? []), "models"],
+    commandBound(options.deadline, MODELS_TIMEOUT_MS), MODELS_OUTPUT_LIMIT, launch?.env);
   const models = result.stdout.split(/\r?\n/).map((line) => {
     const [id, name] = line.split("\t", 2);
     return id && /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(id) && name ? { id, name } : null;

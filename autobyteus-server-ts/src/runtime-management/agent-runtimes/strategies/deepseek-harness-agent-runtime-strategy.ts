@@ -4,13 +4,7 @@ import {
   DEEPSEEK_HARNESS_NPM_PACKAGE,
   deepSeekHarnessCommand,
 } from "../../deepseek-harness/deepseek-harness-identity.js";
-import { providerRelayKeyMissingText } from "../../../credential-proxy/provider-relays/provider-relays.js";
-import type { SecretConsumerIdentity } from "../../../secret-management/domain/secret-id.js";
-
-/** The vault entry the DeepSeek relay attaches to dsh's calls on this node. */
-const DEEPSEEK_RELAY_KEY: SecretConsumerIdentity = Object.freeze({ kind: "providerRelay", relayId: "deepseek", relayCredentialKind: "apiKey" });
-import { getSecretVaultRuntime } from "../../../secret-management/secret-vault-runtime.js";
-import type { SecretManagementService } from "../../../secret-management/services/secret-management-service.js";
+import { DEEPSEEK_HARNESS_RELAY_UNAVAILABLE_MESSAGE } from "../../deepseek-harness/deepseek-harness-capability.js";
 import type { AgentRuntimeStrategy } from "../agent-runtime-strategy.js";
 import type { SignInReading } from "../agent-runtime-sign-in-reader.js";
 import { runRuntimeCommand } from "../runtime-command-runner.js";
@@ -20,13 +14,10 @@ import { extractRuntimeVersion, readRuntimeVersion } from "../runtime-version.js
 const NETWORK_COMMAND_TIMEOUT_MS = 15_000;
 
 /**
- * DeepSeek Harness: installed and updated with npm; "signed in" means the AutoByteus vault holds the DeepSeek key that
- * the credential proxy adds to dsh's model calls (DEC-018), set in Settings → API Keys. dsh reports no usage limits.
+ * DeepSeek Harness: installed and updated with npm. It always calls DeepSeek through the credential proxy with a key
+ * of the Key Vault, so the provider relays say whether it is signed in; dsh reports no usage limits.
  */
-export const createDeepSeekHarnessAgentRuntimeStrategy = (dependencies: Readonly<{
-  management?: () => Pick<SecretManagementService, "getStatusForConsumer">;
-}> = {}): AgentRuntimeStrategy => {
-  const management = dependencies.management ?? (() => getSecretVaultRuntime().requireService());
+export const createDeepSeekHarnessAgentRuntimeStrategy = (): AgentRuntimeStrategy => {
   return {
     runtimeKind: RuntimeKind.DEEPSEEK_HARNESS,
     signInRoute: "apiKeySetting",
@@ -40,16 +31,8 @@ export const createDeepSeekHarnessAgentRuntimeStrategy = (dependencies: Readonly
       if (!version) throw new Error(`npm view ${DEEPSEEK_HARNESS_NPM_PACKAGE} gave no version.`);
       return { version, channel: null, newerChannel: null };
     },
-    /** The vault's value-free status of the DeepSeek key. */
-    async readSignIn(): Promise<SignInReading> {
-      try {
-        return await management().getStatusForConsumer(DEEPSEEK_RELAY_KEY) === "CONFIGURED"
-          ? { state: "signedIn" }
-          : { state: "signedOut", detail: providerRelayKeyMissingText({ providerName: "DeepSeek" }) };
-      } catch (error) {
-        return { state: "unknown", detail: error instanceof Error ? error.message : String(error) };
-      }
-    },
+    /** Asked only where this process runs no credential proxy, without which dsh cannot run. */
+    readSignIn: async (): Promise<SignInReading> => ({ state: "signedOut", detail: DEEPSEEK_HARNESS_RELAY_UNAVAILABLE_MESSAGE }),
     readUsageLimits: async () => Object.freeze({ state: "not_reported" as const }),
     updateArgv: () => ["npm", "install", "-g", `${DEEPSEEK_HARNESS_NPM_PACKAGE}@latest`],
   };

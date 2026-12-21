@@ -1,3 +1,4 @@
+import { applicationFailureText } from "./application-run-errors.js";
 import type { ApplicationEngineLauncher } from "../../application-engine/services/application-engine-launcher.js";
 import type { ApplicationAgentToolCallLifecycle } from "../../application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 import type {
@@ -131,7 +132,7 @@ export class ApplicationReentryService {
             applicationId,
             this.dependencies.availabilityService.quarantineApplication(
               applicationId,
-              error instanceof Error ? error.message : String(error),
+              applicationFailureText(error),
             ),
           );
         }
@@ -162,13 +163,11 @@ export class ApplicationReentryService {
         await this.dependencies.runControl.returnToolLaneToService(applicationId);
         results.set(applicationId, record);
       } catch (error) {
-        let detail = error instanceof Error ? error.message : String(error);
+        let detail = applicationFailureText(error);
         try {
           await this.dependencies.engineLauncher.stop(applicationId);
         } catch (stopError) {
-          detail += `; worker stop failed: ${stopError instanceof Error
-            ? stopError.message
-            : String(stopError)}`;
+          detail += `; worker stop failed: ${applicationFailureText(stopError)}`;
         }
         this.dependencies.applicationAgentToolCallLifecycle.close(applicationId);
         results.set(
@@ -188,7 +187,7 @@ export class ApplicationReentryService {
     error: unknown,
   ): Promise<void> {
     this.assertToken(token);
-    const failureDetail = error instanceof Error ? error.message : String(error);
+    const failureDetail = applicationFailureText(error);
     for (const participant of token.participants) {
       let detail = failureDetail;
       this.dependencies.eventDispatchService.suspendApplication(participant.applicationId);
@@ -196,16 +195,12 @@ export class ApplicationReentryService {
         await this.dependencies.applicationAgentToolCallLifecycle
           .quiesceAndDrain(participant.applicationId);
       } catch (drainError) {
-        detail += `; application tool drain failed: ${drainError instanceof Error
-          ? drainError.message
-          : String(drainError)}`;
+        detail += `; application tool drain failed: ${applicationFailureText(drainError)}`;
       }
       try {
         await this.dependencies.engineLauncher.stop(participant.applicationId);
       } catch (stopError) {
-        detail += `; worker stop failed: ${stopError instanceof Error
-          ? stopError.message
-          : String(stopError)}`;
+        detail += `; worker stop failed: ${applicationFailureText(stopError)}`;
       }
       this.dependencies.availabilityService.quarantineApplication(
         participant.applicationId,

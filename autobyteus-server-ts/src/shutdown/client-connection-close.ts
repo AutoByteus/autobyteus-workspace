@@ -30,9 +30,9 @@ const defaultTimers: GraceTimers = {
  * open connection already get Fastify's 503 while closing); then closes every remaining connection.
  * Upgraded sockets are left to the WebSocket plugin, which closes its clients in its own `preClose`.
  *
- * Install it as the app's **last** `preClose` hook (Fastify runs them in registration order), so its
- * final close directly precedes `server.close()`. A long-lived HTTP stream would spend the whole grace:
- * its owner must close it before the server closes, as `AgentToolsMcpHost` does.
+ * Install after the HTTP/WebSocket owners, before the optional HTTPS port wrapper. The latter closes
+ * only sockets still waiting for handover. A long-lived HTTP stream would spend the whole grace:
+ * its owner must close it before this hook, as `AgentToolsMcpHost` does.
  */
 export const installClientConnectionClose = (
   app: FastifyInstance,

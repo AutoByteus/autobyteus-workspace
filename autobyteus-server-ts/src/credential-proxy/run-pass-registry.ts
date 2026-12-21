@@ -24,7 +24,7 @@ export type RunPassHolder = Readonly<{
  */
 type NodePassHolder = Readonly<{ kind: "node"; providerRelays: GrantedProviderRelays }>;
 
-type PassHolder = RunPassHolder | NodePassHolder;
+export type PassHolder = RunPassHolder | NodePassHolder;
 
 const newPass = (): string => `rp_${randomBytes(32).toString("base64url")}`;
 

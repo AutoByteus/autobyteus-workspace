@@ -42,7 +42,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
  * - Grok (ACP backend, next-turn class like AutoByteus) runs with a temporary GROK_HOME holding only a symlink to the
  *   user's auth.json and a config without auto-update; ~/.grok is never written. Model: GROK_E2E_MODEL (default grok-4.7).
  * Command: RUN_SKILL_NOTICE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/skills/skill-update-notice-live.e2e.test.ts --no-watch
- * (add AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault when SKILL_NOTICE_E2E_RUNTIMES includes autobyteus)
+ * (add AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 when SKILL_NOTICE_E2E_RUNTIMES includes autobyteus)
  */
 type RuntimeKind = "codex_app_server" | "claude_agent_sdk" | "autobyteus" | "grok_build";
 /** Runtimes that append input to an active turn (the busy notice arrives inside the busy turn). */

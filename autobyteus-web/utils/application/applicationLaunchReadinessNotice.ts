@@ -115,7 +115,7 @@ export const buildLaunchReadinessNotice = (input: {
           before: t(`${KEY}.fixKeyBefore`, { provider }),
           link: t(`${KEY}.linkApiKeys`),
           after: t(`${KEY}.fixKeyAfter`, { provider }),
-          to: '/settings?section=api-keys',
+          to: '/settings?section=vault',
         })
         break
       case 'RUNTIME':

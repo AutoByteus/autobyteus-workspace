@@ -1,0 +1,10 @@
+API-04n | c4731c8965 + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:28:30 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm test:conversation-order
+Full log: /private/tmp/kv779-HFAiPL/04n.log
+[guard:web-boundary] Passed.
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 458ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 9368ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 173890ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  185.60s (transform 8.76s, setup 23.40s, collect 13.06s, tests 183.72s, environment 717ms, prepare 504ms)
+exit=0

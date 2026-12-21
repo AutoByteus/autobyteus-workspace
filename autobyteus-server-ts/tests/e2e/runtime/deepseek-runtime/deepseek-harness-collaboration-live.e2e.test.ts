@@ -27,7 +27,8 @@ import { historyEntriesOfFrames, type HistoryFrame } from "../../../helpers/hist
  * switch's other runtime is the scripted Antigravity CLI (`tests/fixtures/agy-failure-cli.mjs`, set by the suite).
  *
  * Command:
- *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" \
  *     RUN_DEEPSEEK_HARNESS_E2E=1 DEEPSEEK_HARNESS_COMMAND=<dsh> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/deepseek-runtime/deepseek-harness-collaboration-live.e2e.test.ts --no-watch
  *

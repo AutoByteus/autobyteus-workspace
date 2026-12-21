@@ -1,0 +1,19 @@
+API-07d | ae4b9174af | macOS Node v22.23.1 Mon Dec 21 00:53:19 CET 2026 | clean HOME PATH TMPDIR DOTENV_CONFIG_PATH=/dev/null node /private/tmp/kv779-HFAiPL/matrix.mjs --skip-server-build --browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --output-dir=/private/tmp/kv779-HFAiPL/07d
+(node:51423) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+provider GET /v1/models accepted true
+open Configuration Probe
+write api saved
+write backup saved
+open weather-service
+write mcp saved
+open Claude
+locator.click: Timeout 10500ms exceeded.
+Call log:
+  - waiting for getByTestId('vault-owners').getByRole('button').filter({ hasText: 'Claude' })
+
+    at owner (/private/tmp/kv779-HFAiPL/matrix.mjs:248:121)
+    at /private/tmp/kv779-HFAiPL/matrix.mjs:256:9
+Fail: /private/tmp/kv779-HFAiPL/07d/result.json
+exit=1
+cleanup {'frontend': 'terminated:51442', 'backend': 'terminated:51489', 'tempRoot': 'removed'}

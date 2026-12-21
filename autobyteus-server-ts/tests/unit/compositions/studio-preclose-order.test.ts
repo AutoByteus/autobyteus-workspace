@@ -1,7 +1,7 @@
 /**
- * autobyteus-339 AR-003: the client-connection close is the studio server's last `preClose` hook,
- * after the native command drain and the WebSocket plugin's client close, so its final
- * `closeAllConnections()` directly precedes `server.close()`. Builds the real studio server and labels
+ * The client-connection close follows the native command drain and WebSocket close (autobyteus-339).
+ * The HTTPS port wrapper closes the remaining sockets awaiting handover last (autobyteus-779).
+ * Builds the real studio server and labels
  * every `preClose` hook by the file that registered it; then closes the server and checks the run order.
  */
 import fs from "node:fs";
@@ -15,6 +15,7 @@ const hooks = vi.hoisted(() => ({
 }));
 
 const labelFromStack = (stack: string): string => {
+  if (stack.includes("node-https-port")) return "node-https-port";
   if (stack.includes("client-connection-close")) return "client-connection-close";
   if (stack.includes("native-command-shutdown")) return "native-command-drain";
   if (stack.includes("@fastify/websocket") || stack.includes("@fastify+websocket")) return "websocket-plugin";
@@ -51,7 +52,7 @@ let dataDir: string | null = null;
 afterAll(() => { if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); });
 
 describe("studio server preClose order", () => {
-  it("runs the client-connection close last, after the native drain and the WebSocket plugin", async () => {
+  it("drains commands and WebSockets before clients, then closes pending HTTPS handovers", async () => {
     dataDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "studio-preclose-order-")));
     fs.writeFileSync(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
@@ -64,11 +65,11 @@ describe("studio server preClose order", () => {
     const otherContexts = hooks.registered.filter((entry) => entry.owner !== studio.fastify
       && Object.prototype.isPrototypeOf.call(studio.fastify, entry.owner));
 
-    expect(studioHooks).toEqual(["native-command-drain", "websocket-plugin", "client-connection-close"]);
+    expect(studioHooks).toEqual(["native-command-drain", "websocket-plugin", "client-connection-close", "node-https-port"]);
     expect(otherContexts).toEqual([]);
 
     await studio.fastify.close();
     expect(hooks.ran.filter((entry) => entry.owner === studio.fastify).map((entry) => entry.label))
-      .toEqual(["native-command-drain", "websocket-plugin", "client-connection-close"]);
+      .toEqual(["native-command-drain", "websocket-plugin", "client-connection-close", "node-https-port"]);
   }, 60_000);
 });

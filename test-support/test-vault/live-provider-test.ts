@@ -60,12 +60,11 @@ const providerTestVaultKeys = (provider: string): string[] => PROVIDER_KEY_SLOTS
   }
 });
 
-/** Which test-vault key to replace, and the two ways to do it (TESTING.md#test-vault). Value-free. */
+/** Which test-vault key to replace, and where to do it (TESTING.md#test-vault). Value-free. */
 const testVaultReplaceHint = (provider: string): string => {
   const keys = providerTestVaultKeys(provider);
   const target = keys.length > 0 ? `test-vault key ${keys.join(' or ')}` : 'its test-vault key';
-  return `replace ${target} (Settings of an isolated instance started with --edit-test-vault, `
-    + 'or pnpm test-vault setup --source <file> --replace)';
+  return `replace ${target} in Settings → Key Vault on the sharing node`;
 };
 
 /** The reason a live test could not exercise its provider, or `null` for a real failure. */

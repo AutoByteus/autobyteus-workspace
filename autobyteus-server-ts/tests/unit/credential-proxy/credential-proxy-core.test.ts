@@ -132,7 +132,7 @@ describe("run passes and run access", () => {
     grantsForAgent.mockResolvedValueOnce([]);
     expect(await access.environmentForRun({ runId: "run-a", agentDefinitionId: "agent-a" }, {})).toEqual({});
     expect(holderOf(pass!)?.grants.size).toBe(0);
-    new RegistryRunPassRevocation(passes).revokeForRun("run-a");
+    new RegistryRunPassRevocation(passes, { release: vi.fn() }).revokeForRun("run-a");
     expect(passes.lookup(pass!)).toBeNull();
   });
 

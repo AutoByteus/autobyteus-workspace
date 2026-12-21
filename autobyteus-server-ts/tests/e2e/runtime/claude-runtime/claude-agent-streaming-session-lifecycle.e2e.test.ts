@@ -29,7 +29,7 @@ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpe
 
 // Live proof of the one-process-per-run Claude lifecycle (REQ-001/004/005/006/007/008/011)
 // through the real AgentRun, Claude backend/session, SDK and CLI. Gated: RUN_CLAUDE_E2E=1 (the host's Claude login).
-// On a test-owned Claude home instead: also CLAUDE_AGENT_SDK_AUTH_MODE=api-key AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault
+// On a test-owned Claude home instead: also AUTOBYTEUS_CLAUDE_AUTH=api-key AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780
 // with HOME and CLAUDE_CONFIG_DIR set to your own folders; the CLI then gets the test vault's Anthropic key.
 const cliCandidates = resolveClaudeCliExecutableCandidates();
 const describeLiveClaudeRuntime =
@@ -144,7 +144,7 @@ const solidColorPng = (rgb: [number, number, number]): Buffer => {
 
 describeLiveClaudeRuntime("Claude streaming session lifecycle (live E2E)", () => {
   const cleanups: Array<() => Promise<void>> = [];
-  const apiKeyMode = process.env.CLAUDE_AGENT_SDK_AUTH_MODE === "api-key";
+  const apiKeyMode = process.env.AUTOBYTEUS_CLAUDE_AUTH === "api-key";
 
   beforeAll(async () => { if (apiKeyMode) await initializeLiveServerVault(); }, 120_000);
   afterAll(async () => { if (apiKeyMode) await closeLiveServerVault(); });

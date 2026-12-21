@@ -1,16 +1,13 @@
 <template>
   <div>
     <h4 class="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">{{ title }}</h4>
-    <div class="grid grid-cols-1 gap-2 xl:grid-cols-2">
-      <div
+    <ul class="grid grid-cols-1 gap-x-6 gap-y-2 xl:grid-cols-2">
+      <li
         v-for="model in models"
         :key="`${prefix}-${model.modelIdentifier}`"
-        class="rounded-lg border border-gray-100 bg-white px-3 py-2.5 text-sm transition-all duration-200 hover:shadow-sm"
-        :class="accentClass"
-      >
-        <span class="break-all font-medium text-gray-900">{{ getDisplayedModelLabel(model) }}</span>
-      </div>
-    </div>
+        class="break-all text-sm text-gray-700"
+      >{{ getDisplayedModelLabel(model) }}</li>
+    </ul>
   </div>
 </template>
 
@@ -28,7 +25,6 @@ defineProps<{
   title: string
   prefix: string
   models: ModelInfo[]
-  accentClass: string
 }>()
 
 const getDisplayedModelLabel = (model: ModelInfo): string =>

@@ -8,10 +8,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildClaudeRelayedSpawnEnvironment } from "../../../src/runtime-management/claude/client/claude-sdk-spawn-environment.js";
+import { buildClaudeRelaySpawnEnvironment } from "../../../src/runtime-management/claude/client/claude-sdk-spawn-environment.js";
 import { resolveCodexAppServerLaunch } from "../../../src/runtime-management/codex/client/codex-app-server-launch-config.js";
 import { AgentRuntimeSignInReader } from "../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
-import { createClaudeAgentRuntimeStrategy } from "../../../src/runtime-management/agent-runtimes/strategies/claude-agent-runtime-strategy.js";
 import { parseRelayedNodeSettings } from "../../../src/credential-proxy/provider-relays/provider-relay-settings.js";
 import type { AgentRuntimeStrategy } from "../../../src/runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import { providerRelayAccessDouble } from "../../helpers/provider-relay-access-double.js";
@@ -51,16 +50,15 @@ describe("C1 relayed-node settings", () => {
 });
 
 describe("Claude's relayed spawn environment (P-3, P-4)", () => {
-  const own = { ANTHROPIC_API_KEY: "sk-own", CLAUDE_CODE_OAUTH_TOKEN: "own-token", CLAUDE_AGENT_SDK_AUTH_MODE: "api-key", ANTHROPIC_AUTH_TOKEN: "x", PATH: "/bin" };
+  const own = { ANTHROPIC_API_KEY: "sk-own", CLAUDE_CODE_OAUTH_TOKEN: "own-token", ANTHROPIC_AUTH_TOKEN: "x", PATH: "/bin" };
   it("API key: the relay as base URL and the pass in ANTHROPIC_API_KEY; no own credential", () => {
-    const env = buildClaudeRelayedSpawnEnvironment(own, RELAY);
+    const env = buildClaudeRelaySpawnEnvironment(own, RELAY);
     expect(env).toMatchObject({ ANTHROPIC_BASE_URL: RELAY.baseUrl, ANTHROPIC_API_KEY: "rp_node_pass", PATH: "/bin" });
     expect(env.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
     expect(env.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
-    expect(env.CLAUDE_AGENT_SDK_AUTH_MODE).toBeUndefined();
   });
   it("login token: the pass in CLAUDE_CODE_OAUTH_TOKEN, so Claude Code sends Bearer with its OAuth beta", () => {
-    const env = buildClaudeRelayedSpawnEnvironment(own, { ...RELAY, relayCredentialKind: "loginToken" });
+    const env = buildClaudeRelaySpawnEnvironment(own, { ...RELAY, relayCredentialKind: "loginToken" });
     expect(env).toMatchObject({ ANTHROPIC_BASE_URL: RELAY.baseUrl, CLAUDE_CODE_OAUTH_TOKEN: "rp_node_pass" });
     expect(env.ANTHROPIC_API_KEY).toBeUndefined();
     expect(Object.values(env)).not.toContain("sk-own");
@@ -75,14 +73,10 @@ describe("Codex's relayed app-server launch (P-5, P-13, autobyteus-19)", () => {
     expect(launch.env.OPENAI_API_KEY).toBe("sk-own");
   });
 
-  it("API key: a custom provider on the relay with the node pass as its bearer, and no own key", () => {
+  it("API key: no process-wide provider, pass or own key; the conversation supplies its grant", () => {
     vi.stubEnv("OPENAI_API_KEY", "sk-own");
     const launch = resolveCodexAppServerLaunch({ ...RELAY, baseUrl: "http://127.0.0.1:5000/relay/openai" });
-    expect(launch.args).toEqual([
-      "app-server", "-c", "agents.enabled=false",
-      "-c", 'model_providers.autobyteus_relay={name="AutoByteus relay",base_url="http://127.0.0.1:5000/relay/openai/v1",experimental_bearer_token="rp_node_pass",wire_api="responses"}',
-      "-c", "model_provider=autobyteus_relay",
-    ]);
+    expect(launch.args).toEqual(["app-server", "-c", "agents.enabled=false"]);
     expect(launch.env.OPENAI_API_KEY).toBeUndefined();
     expect(launch.env.CODEX_HOME).toBeUndefined();
   });
@@ -156,31 +150,29 @@ describe("runtime sign-in on a relayed node (DS-005)", () => {
     expect(strategies[3]!.readSignIn).toHaveBeenCalled();
   });
 
-  it("relayed: C1 decides; Antigravity cannot run there (DEC-101); the runtimes' own logins are never asked", async () => {
+  it("relayed: C1 decides; Antigravity uses the Gemini relay; the runtimes' own logins are never asked", async () => {
     vi.mocked(strategies[3]!.readSignIn).mockClear();
     const access = providerRelayAccessDouble({
       isRelayed: () => true,
-      statusOf: (kind: string) => (kind === "grok_build"
+      statusOf: async (kind: string) => (kind === "grok_build"
         ? { state: "signedOut" as const, detail: "The relay node offers no xAI credential." } : { state: "signedIn" as const }),
     });
     const reader = new AgentRuntimeSignInReader(strategies, () => access);
     expect(await reader.read("claude_agent_sdk" as never, { cwd: "/" })).toEqual({ state: "signedIn" });
     expect(await reader.read("grok_build" as never, { cwd: "/" })).toEqual({ state: "signedOut", detail: "The relay node offers no xAI credential." });
-    expect(await reader.read("antigravity_cli" as never, { cwd: "/" })).toMatchObject({ state: "signedOut" });
+    expect(await reader.read("antigravity_cli" as never, { cwd: "/" })).toMatchObject({ state: "signedIn" });
     expect(strategies[3]!.readSignIn).not.toHaveBeenCalled();
   });
 });
 
-describe("Claude in API-key mode reads its sign-in from the vault (FU-001)", () => {
-  it("signed in with the vault key, signed out with the reason without it; never `claude auth status`", async () => {
-    const configured = createClaudeAgentRuntimeStrategy({
-      env: { CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" }, management: () => ({ getStatusForConsumer: async () => "CONFIGURED" as const }),
-    });
-    expect(await configured.readSignIn("/nonexistent/claude", "/")).toEqual({ state: "signedIn" });
-    const missing = createClaudeAgentRuntimeStrategy({
-      env: { CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" }, management: () => ({ getStatusForConsumer: async () => "MISSING" as const }),
-    });
-    expect(await missing.readSignIn("/nonexistent/claude", "/")).toMatchObject({ state: "signedOut", detail: expect.stringContaining("Anthropic API key") });
+describe("Claude in API-key mode reads its sign-in from the relay", () => {
+  it.each(["signedIn", "signedOut"] as const)("reports %s without running claude auth status", async (state) => {
+    const status = state === "signedIn" ? { state } : { state, detail: "No Anthropic key in use." };
+    const readSignIn = vi.fn();
+    const strategy = { runtimeKind: "claude_agent_sdk", readSignIn } as unknown as AgentRuntimeStrategy;
+    const reader = new AgentRuntimeSignInReader([strategy], () => providerRelayAccessDouble({ statusOf: async () => status }));
+    expect(await reader.read(strategy.runtimeKind, { cwd: "/" })).toEqual(status);
+    expect(readSignIn).not.toHaveBeenCalled();
   });
 });
 

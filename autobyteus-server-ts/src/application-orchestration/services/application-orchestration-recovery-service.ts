@@ -1,3 +1,4 @@
+import { applicationFailureText } from "./application-run-errors.js";
 import type { ApplicationAgentBindingRecord } from "../domain/models.js";
 import type { ApplicationCatalogSnapshot } from "../../application-bundles/domain/application-catalog-snapshot.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
@@ -103,7 +104,7 @@ export class ApplicationOrchestrationRecoveryService {
       try {
         attached = await this.runObserverService.attachBinding(binding, { emitAttachedEvent: false });
       } catch (error) {
-        errorMessage = error instanceof Error ? error.message : String(error);
+        errorMessage = applicationFailureText(error);
       }
       if (attached) {
         continue;
@@ -150,7 +151,7 @@ export class ApplicationOrchestrationRecoveryService {
       return {
         applicationId,
         status: "QUARANTINED",
-        detail: error instanceof Error ? error.message : String(error),
+        detail: applicationFailureText(error),
       };
     }
   }

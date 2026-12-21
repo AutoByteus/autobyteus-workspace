@@ -11,7 +11,8 @@ export const providerRelayAccessDouble = <T extends Partial<ProviderRelayAccess>
     ? { kind: "relay" as const, relayId: "deepseek", relayCredentialKind: "apiKey" as const }
     : { kind: "direct" as const })),
   routeForNativeProvider: vi.fn(() => ({ kind: "direct" as const })),
-  statusOf: vi.fn(() => ({ state: "signedOut" as const, detail: "This node is not relayed." })),
+  statusOf: vi.fn(async () => null),
+  authOf: vi.fn(async () => null),
   prepareForRun: vi.fn(),
   prepareForNode: vi.fn(),
   relayBaseUrl: vi.fn(),

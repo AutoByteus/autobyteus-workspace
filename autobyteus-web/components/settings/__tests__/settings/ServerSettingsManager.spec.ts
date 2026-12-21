@@ -86,8 +86,6 @@ const mountComponent = async (
   } else {
     store.fetchServerSettings = vi.fn().mockResolvedValue(normalizedSettings)
   }
-  store.fetchSearchConfig = vi.fn().mockResolvedValue(undefined)
-  store.setSearchConfig = vi.fn().mockResolvedValue(true)
   store.updateServerSetting = vi.fn().mockResolvedValue(true)
   store.deleteServerSetting = vi.fn().mockResolvedValue(true)
 
@@ -133,7 +131,6 @@ describe('ServerSettingsManager', () => {
     expect(wrapper.find('[data-testid="server-settings-basics-panel-stub"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="server-monitor-stub"]').exists()).toBe(false)
     expect(store.fetchServerSettings).toHaveBeenCalledTimes(1)
-    expect(store.fetchSearchConfig).not.toHaveBeenCalled()
   })
 
   it('shows initial read loading and offers a retry that restores the Basics panel', async () => {
@@ -211,7 +208,6 @@ describe('ServerSettingsManager', () => {
     ], { sectionMode: 'advanced' })
 
     expect(store.fetchServerSettings).toHaveBeenCalledTimes(1)
-    expect(store.fetchSearchConfig).not.toHaveBeenCalled()
     expect(wrapper.text()).not.toContain('Embedded server settings are unavailable for remote node windows.')
     expect(wrapper.findAll('button').some((button) => button.text().trim() === 'Server status and logs')).toBe(false)
   })

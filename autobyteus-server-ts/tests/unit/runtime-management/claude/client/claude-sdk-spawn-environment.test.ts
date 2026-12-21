@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildClaudeSdkSpawnEnvironment } from "../../../../../src/runtime-management/claude/client/claude-sdk-spawn-environment.js";
+import { buildClaudeRelaySpawnEnvironment, buildClaudeSignInSpawnEnvironment } from "../../../../../src/runtime-management/claude/client/claude-sdk-spawn-environment.js";
 
 const SHELL_TIME_LIMITS = { BASH_DEFAULT_TIMEOUT_MS: "7200000", BASH_MAX_TIMEOUT_MS: "7200000" };
 
@@ -8,64 +8,19 @@ const API_KEY_VARIABLES = {
   CLAUDE_CODE_API_KEY: "synthetic-code-key",
 };
 
-describe("buildClaudeSdkSpawnEnvironment one-hour prompt cache default", () => {
-  it.each([
-    ["cli", {}],
-    ["auto", {}],
-    ["auto", { CLAUDE_CODE_OAUTH_TOKEN: "synthetic-oauth" }],
-    ["api-key", {}],
-  ] as const)("sets ENABLE_PROMPT_CACHING_1H=1 in %s mode", (mode, extra) => {
-    const spawnEnv = buildClaudeSdkSpawnEnvironment({ CLAUDE_AGENT_SDK_AUTH_MODE: mode, ...extra }, "synthetic-vault-key");
-    expect(spawnEnv.ENABLE_PROMPT_CACHING_1H).toBe("1");
-    expect(spawnEnv).not.toHaveProperty("CLAUDE_CODE_PROMPT_CACHE_TTL");
-  });
+describe.each(["sign-in", "api-key"] as const)("Claude child environment: %s", (choice) => {
+  const spawn = (env: NodeJS.ProcessEnv) => choice === "sign-in"
+    ? buildClaudeSignInSpawnEnvironment(env)
+    : buildClaudeRelaySpawnEnvironment(env, { baseUrl: "http://127.0.0.1/relay/anthropic", pass: "rp_run", relayCredentialKind: "apiKey" });
 
-  it.each(["cli", "auto", "api-key"] as const)("adds nothing in %s mode when the setting is false", (mode) => {
-    const spawnEnv = buildClaudeSdkSpawnEnvironment({
-      CLAUDE_AGENT_SDK_AUTH_MODE: mode,
-      CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE: "false",
-    });
-    expect(spawnEnv).not.toHaveProperty("ENABLE_PROMPT_CACHING_1H");
-  });
-
-  it("keeps a user-set ENABLE_PROMPT_CACHING_1H", () => {
-    const spawnEnv = buildClaudeSdkSpawnEnvironment({
-      CLAUDE_AGENT_SDK_AUTH_MODE: "api-key",
-      ENABLE_PROMPT_CACHING_1H: "0",
-    });
-    expect(spawnEnv.ENABLE_PROMPT_CACHING_1H).toBe("0");
-  });
-
-  it("keeps the auth-mode policy unchanged", () => {
-    expect(buildClaudeSdkSpawnEnvironment({ CLAUDE_AGENT_SDK_AUTH_MODE: "cli", ...API_KEY_VARIABLES })).toEqual({
-      CLAUDE_AGENT_SDK_AUTH_MODE: "cli",
-      ENABLE_PROMPT_CACHING_1H: "1",
-      ...SHELL_TIME_LIMITS,
-    });
-    expect(buildClaudeSdkSpawnEnvironment({ CLAUDE_AGENT_SDK_AUTH_MODE: "auto", ...API_KEY_VARIABLES })).toEqual({
-      CLAUDE_AGENT_SDK_AUTH_MODE: "auto",
-      ...API_KEY_VARIABLES,
-      ENABLE_PROMPT_CACHING_1H: "1",
-      ...SHELL_TIME_LIMITS,
-    });
-    expect(buildClaudeSdkSpawnEnvironment(
-      { CLAUDE_AGENT_SDK_AUTH_MODE: "api-key", ...API_KEY_VARIABLES },
-      "synthetic-vault-key",
-    )).toEqual({
-      CLAUDE_AGENT_SDK_AUTH_MODE: "api-key",
-      ANTHROPIC_API_KEY: "synthetic-vault-key",
-      CLAUDE_CODE_API_KEY: "synthetic-code-key",
-      ENABLE_PROMPT_CACHING_1H: "1",
-      ...SHELL_TIME_LIMITS,
-    });
-  });
-});
-
-describe("buildClaudeSdkSpawnEnvironment shell time limits (autobyteus-483)", () => {
-  it.each(["cli", "auto", "api-key"] as const)("sets both to 2 hours in %s mode when neither is set (AC-004)", (mode) => {
-    const spawnEnv = buildClaudeSdkSpawnEnvironment({ CLAUDE_AGENT_SDK_AUTH_MODE: mode }, "synthetic-vault-key");
-    expect(spawnEnv).toMatchObject(SHELL_TIME_LIMITS);
-    expect(spawnEnv.ENABLE_PROMPT_CACHING_1H).toBe("1");
+  it("defaults the prompt cache and shell time limits, and keeps explicit settings", () => {
+    const child = spawn(API_KEY_VARIABLES);
+    expect(child).toMatchObject({ ENABLE_PROMPT_CACHING_1H: "1", ...SHELL_TIME_LIMITS });
+    expect(child).not.toHaveProperty("CLAUDE_CODE_PROMPT_CACHE_TTL");
+    expect(child.CLAUDE_CODE_API_KEY).toBeUndefined();
+    expect(child.ANTHROPIC_API_KEY).toBe(choice === "sign-in" ? undefined : "rp_run");
+    expect(spawn({ CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE: "false" })).not.toHaveProperty("ENABLE_PROMPT_CACHING_1H");
+    expect(spawn({ ENABLE_PROMPT_CACHING_1H: "0" }).ENABLE_PROMPT_CACHING_1H).toBe("0");
   });
 
   it.each([
@@ -73,6 +28,6 @@ describe("buildClaudeSdkSpawnEnvironment shell time limits (autobyteus-483)", ()
     [{ BASH_DEFAULT_TIMEOUT_MS: "60000" }, { BASH_DEFAULT_TIMEOUT_MS: "60000", BASH_MAX_TIMEOUT_MS: "7200000" }],
     [{ BASH_DEFAULT_TIMEOUT_MS: "", BASH_MAX_TIMEOUT_MS: "900000" }, { BASH_DEFAULT_TIMEOUT_MS: "", BASH_MAX_TIMEOUT_MS: "900000" }],
   ])("keeps a value the environment already sets %o and fills in only the other (AC-003)", (set, expected) => {
-    expect(buildClaudeSdkSpawnEnvironment({ CLAUDE_AGENT_SDK_AUTH_MODE: "cli", ...set })).toMatchObject(expected);
+    expect(spawn(set)).toMatchObject(expected);
   });
 });

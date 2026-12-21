@@ -1,0 +1,74 @@
+IMP-03 | pnpm -C autobyteus-web test:nuxt [Settings, stores, runtimes, projection, demo guard] --run --maxWorkers=2; web guards and typecheck
+2026-12-20 | macOS, Node v22.23.1, isolated HOME | step 1 (deafd36340; working tree during implementation)
+Full temporary output: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T//ab779/web*.txt
+
+webtest1
+ ✓ tests/stores/llm-providers/llmProviderConfigStore.test.ts (23 tests) 28ms
+ ❯ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (27 tests | 2 failed) 194ms
+ ✓ components/conversation/segments/__tests__/TurnFailureSegment.spec.ts (28 tests) 152ms
+ ❯ pages/__tests__/settings/settings.spec.ts (27 tests | 4 failed) 151ms
+ ✓ services/agentStreaming/handlers/__tests__/turnFailureHandler.spec.ts (14 tests) 12ms
+ ✓ components/settings/__tests__/settings/ServerSettingsManager.spec.ts (10 tests) 68ms
+ ✓ tests/stores/settings/serverSettingsStore.test.ts (10 tests) 169ms
+ ✓ components/settings/providerApiKey/__tests__/useProviderApiKeySectionRuntime.spec.ts (7 tests) 25ms
+ ✓ utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts (13 tests) 5ms
+ ✓ components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts (7 tests) 30ms
+ ✓ components/settings/providerApiKey/__tests__/ProviderModelSection.spec.ts (5 tests) 27ms
+ ❯ components/settings/providerApiKey/__tests__/providerSettingsApolloContract.spec.ts (3 tests | 1 failed) 19ms
+ ❯ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests | 1 failed) 265ms
+ ✓ components/settings/__tests__/settings/ServerSettingsBasicsPanel.spec.ts (2 tests) 27ms
+ FAIL  pages/__tests__/settings/settings.spec.ts
+ FAIL  scripts/__tests__/build-release/mobileBuildChecks.spec.ts
+ FAIL  components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts
+ FAIL  components/settings/providerApiKey/__tests__/providerSettingsApolloContract.spec.ts
+ Test Files  4 failed | 10 passed (14)
+      Tests  8 failed | 176 passed (184)
+   Duration  19.79s (transform 5.92s, setup 29.32s, collect 3.63s, tests 1.17s, environment 1.91s, prepare 1.14s)
+webtest2
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 209ms
+ ✓ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (29 tests) 232ms
+ ✓ pages/__tests__/settings/settings.spec.ts (28 tests) 175ms
+ ✓ components/settings/providerApiKey/__tests__/providerSettingsApolloContract.spec.ts (3 tests) 18ms
+ ✓ components/conversation/segments/__tests__/TurnFailureSegment.spec.ts (29 tests) 143ms
+ ✓ services/agentStreaming/handlers/__tests__/turnFailureHandler.spec.ts (15 tests) 12ms
+ Test Files  6 passed (6)
+      Tests  112 passed (112)
+   Duration  12.99s (transform 5.78s, setup 19.21s, collect 3.02s, tests 789ms, environment 847ms, prepare 544ms)
+webvault3
+ ✓ components/settings/__tests__/settings/AboutSettingsManager.spec.ts (32 tests) 126ms
+ ✓ components/settings/model-routing/__tests__/llm-providers/ModelRoutingManager.spec.ts (14 tests) 197ms
+ ✓ components/settings/model-routing/__tests__/runtime-management/AgentRuntimesNowSection.spec.ts (8 tests) 107ms
+ ❯ components/settings/__tests__/settings/KeyVault.spec.ts (8 tests | 1 failed) 148ms
+ ✓ components/settings/profile/__tests__/ProfileSettings.spec.ts (4 tests) 51ms
+ ✓ components/settings/__tests__/compaction/ServerSettingsCompactionFailure.spec.ts (2 tests) 36ms
+ ✓ components/settings/__tests__/settings/DisplaySettingsManager.spec.ts (3 tests) 17ms
+ ✓ components/settings/__tests__/settings/AboutSettingsManager.autoCheck.spec.ts (6 tests) 49ms
+ ❯ components/settings/__tests__/settings/LanguageSettingsManager.spec.ts (2 tests | 1 failed) 14ms
+ ✓ components/settings/model-routing/__tests__/llm-providers/modelRoutingPresentation.spec.ts (4 tests) 22ms
+ FAIL  components/settings/__tests__/settings/KeyVault.spec.ts
+ FAIL  components/settings/__tests__/settings/LanguageSettingsManager.spec.ts
+ Test Files  2 failed | 8 passed (10)
+      Tests  2 failed | 81 passed (83)
+   Duration  16.32s (transform 5.00s, setup 25.47s, collect 2.21s, tests 766ms, environment 1.67s, prepare 954ms)
+webvault4
+ ✓ components/settings/__tests__/settings/LanguageSettingsManager.spec.ts (2 tests) 12ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts (8 tests) 145ms
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Duration  7.91s (transform 4.42s, setup 13.91s, collect 324ms, tests 157ms, environment 452ms, prepare 263ms)
+webguards
+guard:web-boundary = 0
+guard:localization-boundary = 0
+audit:localization-literals = 0
+icons:check = 0
+[typecheck] production errors: 2; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+webstep1
+ ✓ components/settings/providerApiKey/__tests__/providerSettingsApolloContract.spec.ts (3 tests) 16ms
+ ✓ components/settings/__tests__/settings/KeyVault.spec.ts (10 tests) 156ms
+ ✓ components/settings/providerApiKey/__tests__/ProviderModelSection.spec.ts (5 tests) 21ms
+ ✓ components/settings/providerApiKey/__tests__/useProviderApiKeySectionRuntime.spec.ts (7 tests) 18ms
+ Test Files  4 passed (4)
+      Tests  25 passed (25)
+   Duration  8.01s (transform 3.91s, setup 13.76s, collect 324ms, tests 211ms, environment 505ms, prepare 359ms)
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

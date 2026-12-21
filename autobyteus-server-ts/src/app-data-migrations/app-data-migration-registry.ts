@@ -3,6 +3,9 @@ import { TeamContextFileExecutionLocatorsV1AppDataMigration } from "./migrations
 import { createDelegatedRunOwnAttachmentLinksMigrations } from "./migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.js";
 import path from "node:path";
 import { appConfigProvider } from "../config/app-config-provider.js";
+import { KEYRING_IDS } from "../secret-management/catalog/provider-credential-catalog.js";
+import type { KeyringIndexWriter } from "./domain/keyring-index-writer.js";
+import { LabelSavedKeysMigration } from "./migrations/label-saved-keys/label-saved-keys-migration.js";
 import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime.js";
 import { getBuiltInLlmProviderCatalog } from "../llm-management/llm-providers/builtins/built-in-llm-provider-catalog.js";
 import { resetAgentRunHistoryCatalogState } from "../run-history/services/agent-run-history-catalog-state.js";
@@ -76,6 +79,20 @@ export const liveDefinitionNames: DefinitionNameLookup = {
 export const liveRunHistoryCatalogs: RunHistoryCatalogInvalidation = {
   agentRunHistoryChanged: (memoryDir) => resetAgentRunHistoryCatalogState(memoryDir),
   collaborationRunHistoryChanged: (memoryDir, family) => resetCollaborationRunHistoryCatalogState(memoryDir, family),
+};
+
+/** The live vault's keyrings; ready only once startup opened the vault. */
+const liveKeyringIndexWriter = (): KeyringIndexWriter => {
+  const { ownKeyrings } = getSecretVaultRuntime().requireOwners();
+  return {
+    hasIndex: async () => {
+      if (!await ownKeyrings.hasIndex()) return false;
+      // A retry after the first write must verify the record before removing the old settings.
+      await ownKeyrings.list();
+      return true;
+    },
+    writeFirstIndex: (facts) => ownKeyrings.labelSavedKeys(KEYRING_IDS, facts),
+  };
 };
 
 /**
@@ -225,6 +242,13 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // prerequisite (classified in its class). Appended after every released migration.
     new RemoveDockerDesktopComputersMigration({ appDataDir, dockerCommand: "docker" }),
     new RemoveOldModelRoutingLogsMigration(appDataDir),
+    // autobyteus-779 (C7): the saved provider and search keys get labels. No earlier migration reads or writes a
+    // provider key or one of its three settings. Appended after every released migration.
+    new LabelSavedKeysMigration(liveKeyringIndexWriter, {
+      read: (setting) => config.get(setting),
+      save: (setting, value) => void config.setDurably(setting, value),
+      remove: (setting) => config.deleteDurably(setting),
+    }),
   ];
 };
 

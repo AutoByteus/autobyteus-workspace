@@ -1,3 +1,4 @@
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 
 export class AgentExecutionError extends Error {
@@ -8,7 +9,7 @@ export class AgentExecutionError extends Error {
 }
 
 export class AgentCreationError extends AgentExecutionError {
-  constructor(message = "Agent creation error") {
+  constructor(message = "Agent creation error", readonly keyProblem?: KeyProblem) {
     super(message);
     this.name = "AgentCreationError";
   }

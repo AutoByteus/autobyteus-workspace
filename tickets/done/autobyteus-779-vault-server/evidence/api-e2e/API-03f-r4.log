@@ -1,0 +1,10 @@
+API-03f-r4 | 17e68a5119 + E2E changes | macOS Node v22.23.1 Mon Dec 21 01:25:51 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts
+Full log (local): /private/tmp/kv779-HFAiPL/03f-r4.log
+ ✓ tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts (4 tests) 8089ms
+     ✓ loads the plain file, offers its secrets for the move, and moves them with a backup  707ms
+     ✓ AC-019: the next MCP client uses the one secret changed in Others and keeps the second  484ms
+     ✓ resolves the stored secrets from the vault after a restart, and no value leaks  3729ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  8.78s (transform 131ms, setup 117ms, import 120ms, tests 8.09s, environment 0ms)
+exit=0

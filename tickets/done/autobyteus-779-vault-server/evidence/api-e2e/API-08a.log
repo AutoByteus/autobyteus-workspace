@@ -1,0 +1,9 @@
+API-08a | 4aed9e40e5 + child owner attachment | macOS Node v22.23.1 Sun Dec 20 23:36:55 CET 2026 | env -i temporary HOME with DEC-042 file mode 0600, PATH, TMPDIR AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 node test-support/live-e2e/run-live-e2e.mjs --scenarios=openai.llm
+Full log (local): /private/tmp/kv779-HFAiPL/08a.log
+ Test Files  1 passed | 1 skipped (2)
+      Tests  2 passed (2)
+   Duration  9.15s (transform 3.25s, setup 149ms, import 5.15s, tests 3.32s, environment 0ms)
+exit=0
+openai.llm configured provider.openai.api-key
+ ✓ tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts (2 tests) 3321ms
+     ✓ executes openai.llm through its reviewed product boundary  3241ms

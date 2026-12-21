@@ -1,3 +1,4 @@
+import { vaultRequest } from '../../helpers/key-vault.js';
 /**
  * Upgrade start with leftover data from the removed remote AutoByteus provider.
  *
@@ -282,10 +283,9 @@ describe('upgrade start with removed remote AutoByteus provider leftovers', () =
       mutation { reloadProviderModelCatalog(providerId: "AUTOBYTEUS", runtimeKind: "autobyteus") { ownerProvider { id } } }
     `);
     expect(reload.errors?.[0]?.message).toContain('UNKNOWN_MODEL_PROVIDER');
-    const saveKey = await rawGraphql(upgraded.serverUrl, `
-      mutation { saveProviderApiKey(providerId: "AUTOBYTEUS", apiKey: "another-synthetic-key") { provider { id } } }
-    `);
-    expect(saveKey.errors?.[0]?.message).toContain("Unsupported built-in provider 'AUTOBYTEUS'");
+    const refused = await vaultRequest(upgraded.serverUrl, '/keyrings/provider.autobyteus.api-key/keys', 'POST',
+      { label: 'Removed', value: 'another-synthetic-key' }, 404);
+    expect(refused).toMatchObject({ code: 'VAULT_KEY_NOT_FOUND' });
 
     // The user deletes the leftover host value like any custom setting.
     const deleted = await executeGraphql<{ deleteServerSetting: string }>(upgraded.serverUrl, `

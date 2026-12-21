@@ -1,15 +1,15 @@
 <template>
-  <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="detailed-usage-section">
+  <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white" data-testid="detailed-usage-section">
     <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
       <div>
-        <h3 class="text-base font-bold tracking-tight text-slate-950">{{ t('settings.components.settings.TokenUsageAnalytics.detailedUsage') }}</h3>
+        <h3 class="text-base font-semibold text-gray-900">{{ t('settings.components.settings.TokenUsageAnalytics.detailedUsage') }}</h3>
         <p class="mt-1 text-xs text-slate-500">{{ t('settings.components.settings.TokenUsageAnalytics.detailedUsageHelp') }}</p>
       </div>
       <label class="flex items-center gap-2 text-xs font-bold text-slate-600">
         {{ t('settings.components.settings.TokenUsageAnalytics.groupBy') }}
         <select
           :value="grouping"
-          class="rounded-lg border-slate-300 bg-white text-sm font-medium text-slate-800 focus:border-blue-500 focus:ring-blue-500"
+          class="rounded-lg border border-slate-300 px-2 py-1.5 bg-white text-sm font-medium text-slate-800 focus:border-blue-500 focus:ring-blue-500"
           @change="onGroupingChange"
         >
           <option value="RUNTIME_MODEL">{{ t('settings.components.settings.TokenUsageAnalytics.runtimeModel') }}</option>

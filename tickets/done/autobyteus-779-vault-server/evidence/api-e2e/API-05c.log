@@ -1,0 +1,11 @@
+API-05c | c4731c8965 + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:33:15 CET 2026 | env -i temporary HOME, PATH, TMPDIR (cd autobyteus-server-ts && nice -n 10 node ./scripts/typecheck.mjs) && DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web codegen:check
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.5s
+[typecheck] server tests (tsconfig.tests.json): 850 errors, exit 2, 34.9s
+
+Test files above their baseline count:
+tests/e2e/secret-management/node-access/shared-node-outage.e2e.test.ts(63,13): error TS2339: Property 'createAgentRun' does not exist on type 'unknown'.
+tests/e2e/secret-management/node-access/shared-node-outage.e2e.test.ts(102,25): error TS18046: 'data' is of type 'unknown'.
+[typecheck] new test file with errors: tests/e2e/secret-management/node-access/shared-node-outage.e2e.test.ts (2)
+[typecheck] production errors: 0; test-file errors: 850 in 276 files (baseline 848 in 275 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+exit=1

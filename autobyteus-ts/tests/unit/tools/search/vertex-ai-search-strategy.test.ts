@@ -81,7 +81,7 @@ describe('VertexAISearchStrategy', () => {
 
   it('rejects an invalid serving config path', () => {
     expect(() => new VertexAISearchStrategy('synthetic-test-key', 'projects/p/locations/global/engines/e')).toThrow(
-      'VERTEX_AI_SEARCH_SERVING_CONFIG must include a full serving config path'
+      "The Vertex AI Search serving config in Key Vault must be a full path like 'projects/"
     );
   });
 });

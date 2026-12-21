@@ -1,3 +1,4 @@
+import { composeKeyVaultPage } from "./key-vault-composition.js";
 import type { AgentRunPlatformNoticeSource } from "../agent-execution/domain/agent-run-platform-notices.js";
 import type { AppConfig } from "../config/app-config.js";
 import type { ApplicationRunAccess } from "../agent-execution/runtime/application-run-access.js";
@@ -23,9 +24,10 @@ import { studioConversationSwitchSources } from "./conversation-switch-sources-c
 
 /**
  * The Studio's application side: its application platform runtime (with the Studio's computers, autobyteus-752) and
- * the node's application packages over it.
+ * the node's application packages over it, and Settings → Key Vault, which lists the applications' secrets too.
  */
 export const createStudioApplicationServices = (input: {
+  vaultSharing: Parameters<typeof composeKeyVaultPage>[0]["vaultSharing"];
   appConfig: AppConfig;
   packages: ReturnType<typeof createStudioPackageServices>;
   definitions: HostDefinitionServices;
@@ -72,5 +74,9 @@ export const createStudioApplicationServices = (input: {
     dataDir: input.appConfig.getAppDataDir(), registry: input.packages.packageRegistryService, provider: input.packages.bundleProvider,
     catalogTransition: applicationRuntime.hostManagement.catalogTransition, definitionChanges: input.definitions.agentDefinitionChanges,
   });
-  return { applicationRuntime, packageCommandService, applicationListingService };
+  const keyVaultPage = composeKeyVaultPage({
+    vaultSharing: input.vaultSharing,
+    applications: input.packages.bundleService, applicationConfiguration: applicationRuntime.rest.configuration,
+  });
+  return { applicationRuntime, packageCommandService, applicationListingService, keyVaultPage };
 };

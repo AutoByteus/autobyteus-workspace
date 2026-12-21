@@ -27,7 +27,7 @@ import {
 // TESTING.md; started at a 1-minute load of 40 or less: autobyteus-701 DEC-005's bound for these suites, not TESTING.md's
 // general 20):
 //   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
-//     AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" RUN_CLAUDE_E2E=1 [RUN_CODEX_E2E=1 CODEX_HOME=<throwaway>] [RUN_DEEPSEEK_E2E=1] \
+//     AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_CLAUDE_E2E=1 [RUN_CODEX_E2E=1 CODEX_HOME=<throwaway>] [RUN_DEEPSEEK_E2E=1] \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/collaboration/mixed-task-delegation-approval-and-team.e2e.test.ts --no-watch
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const exactCall = (tool: string, args: Record<string, unknown>) =>

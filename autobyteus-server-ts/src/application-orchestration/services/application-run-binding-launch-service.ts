@@ -1,3 +1,4 @@
+import { throwApplicationRunError } from "./application-run-errors.js";
 import { randomUUID } from "node:crypto";
 import {
   parseApplicationAgentMemberAddress,
@@ -82,7 +83,7 @@ export class ApplicationRunBindingLaunchService {
       bindingId: randomUUID(),
       launchRequestId: required(input.launchRequestId, "launchRequestId"),
     };
-    return this.startAgent(seed, input.executionResourceRef, resource, input.launch);
+    return this.startAgent(seed, input.executionResourceRef, resource, input.launch).catch(throwApplicationRunError);
   }
 
   async startAgentTeamRunBinding(
@@ -97,7 +98,7 @@ export class ApplicationRunBindingLaunchService {
       bindingId: randomUUID(),
       launchRequestId: required(input.launchRequestId, "launchRequestId"),
     };
-    return this.startTeam(seed, input.executionResourceRef, resource, input.launch);
+    return this.startTeam(seed, input.executionResourceRef, resource, input.launch).catch(throwApplicationRunError);
   }
 
   private async startAgent(

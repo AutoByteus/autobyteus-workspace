@@ -1,0 +1,12 @@
+API-03g | 957a5431e0 + E2E changes | macOS Node v22.23.1 Mon Dec 21 01:04:28 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/tool-management/api779-mcp-probe.e2e.test.ts -t AC-019
+Full local log: /private/tmp/kv779-HFAiPL/03g.log
+Temporary diagnostic only. Unique gateway client names. Test exit reports observation, not AC success.
+API-03g new reference true sibling unchanged true
+API-03g immediate client 2 primary old sibling unchanged true
+API-03g 2s client 3 primary old sibling unchanged true
+API-03g after rediscovery client 4 primary old sibling unchanged true
+API-03g after restart client 7 primary new sibling unchanged true
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Duration  8.96s (transform 152ms, setup 132ms, import 139ms, tests 8.23s, environment 0ms)
+exit=0

@@ -66,7 +66,8 @@ describe('compaction invocation-local SDK retry bound', () => {
     const llm = new GeminiLLM(model(LLMProvider.GEMINI), new LLMConfig({ extraParams: { httpOptions: { retryOptions: { attempts: 7 } } } }), key, geminiRuntimeResolver());
     await expect(llm.sendMessages(messages, {}, { retryMode: 'single_attempt' })).rejects.toThrow();
     expect(fetch).toHaveBeenCalledOnce();
-    // The normal cached client was not constructed or overwritten by the isolated invocation.
-    expect((llm as any).clientPromise).toBeNull();
+    // The normal client is another one, with the SDK's own retries.
+    const client = (llm as any).providerClient;
+    expect(await client.get()).not.toBe(await client.get(true));
   });
 });

@@ -33,7 +33,8 @@ import {
 import { ApplicationDatabaseLocation } from "../../../src/config/application-database-location.js";
 import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/secret-vault-bootstrap.js";
 import { SecretVaultRepository } from "../../../src/secret-management/persistence/secret-vault-repository.js";
-import { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
+import { createVaultOwners, type VaultOwners } from "../../../src/secret-management/vault-owners.js";
+import type { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
 import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import {
   ApplicationConfigurationChangeError,
@@ -66,6 +67,7 @@ const SECRET_2 = "tvly-dummy-rotated-0b8e44";
 describe("ApplicationConfigurationService (real vault and platform.sqlite)", () => {
   let dir = "";
   let repository: SecretVaultRepository;
+  let owners: VaultOwners;
   let vault: SecretManagementService;
   let catalog: Map<string, readonly ApplicationConfigurationFieldDeclaration[]>;
   let lifecycle: ApplicationStorageLifecycleService;
@@ -101,7 +103,8 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
     await initializePrisma({ datasourceUrl: location.databaseUrl });
     repository = new SecretVaultRepository();
     const boot = await new SecretVaultBootstrap(location, repository).initializeOrVerify();
-    vault = new SecretManagementService(repository, boot.rootKey, boot.metadata, boot.health);
+    owners = createVaultOwners(repository, boot);
+    vault = owners.service;
     storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => dir },
       applicationBundleService: { getApplicationById: async (id: string) => (catalog.has(id) ? { id } : null) } as never,
@@ -110,7 +113,7 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
   });
 
   afterAll(async () => {
-    vault.close();
+    owners.entries.close();
     await shutdownPrisma();
     await fs.rm(dir, { recursive: true, force: true });
   });
@@ -184,7 +187,7 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
     expect(await service.resolveSecretForBackend(APP, "tavilyApiKey")).toBe(SECRET_2);
     expect(entryCount()).toBe(1);
 
-    const lockedVault = new SecretManagementService(repository, null, null, { state: "LOCKED", instructionCode: "SECRET_VAULT_LOCKED" } as never);
+    const lockedVault = createVaultOwners(repository, { rootKey: null, metadata: null, health: { state: "LOCKED", instructionCode: "SECRET_VAULT_LOCKED" } }).service;
     await expect(buildService(() => lockedVault).saveChanges(APP, [{ key: "tavilyApiKey", action: "SET_SECRET", secret: SECRET }]))
       .rejects.toMatchObject({ code: "VAULT_UNAVAILABLE" });
     expect(await service.resolveSecretForBackend(APP, "tavilyApiKey")).toBe(SECRET_2);
@@ -234,7 +237,7 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
     expect((await service.getView(OTHER_APP)).readiness.issues.map((issue) => issue.code)).toEqual(["SECRET_NOT_SET"]);
     await service.saveChanges(OTHER_APP, [{ key: "crmKey", action: "SET_SECRET", secret: SECRET }]);
     expect((await service.getView(OTHER_APP)).readiness.status).toBe("READY");
-    const lockedVault = new SecretManagementService(repository, null, null, { state: "LOCKED", instructionCode: "SECRET_VAULT_LOCKED" } as never);
+    const lockedVault = createVaultOwners(repository, { rootKey: null, metadata: null, health: { state: "LOCKED", instructionCode: "SECRET_VAULT_LOCKED" } }).service;
     const locked = await buildService(() => lockedVault).getView(OTHER_APP);
     expect(locked.fields[0]?.state).toEqual({ kind: "SECRET", secretState: "UNAVAILABLE" });
     expect(locked.readiness.issues.map((issue) => issue.code)).toEqual(["SECRET_UNAVAILABLE"]);
@@ -260,7 +263,7 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
 
   it("W8 removal while the vault is closed: the removal completes and the entry stays unreferenced; no value is logged", async () => {
     await service.saveChanges(APP, [{ key: "tavilyApiKey", action: "SET_SECRET", secret: SECRET }]);
-    const lockedVault = new SecretManagementService(repository, null, null, { state: "LOCKED", instructionCode: "SECRET_VAULT_LOCKED" } as never);
+    const lockedVault = createVaultOwners(repository, { rootKey: null, metadata: null, health: { state: "LOCKED", instructionCode: "SECRET_VAULT_LOCKED" } }).service;
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
       catalog.delete(APP);

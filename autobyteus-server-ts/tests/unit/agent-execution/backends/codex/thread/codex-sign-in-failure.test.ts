@@ -74,6 +74,7 @@ const createHarness = (answers: {
       }),
       runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(),
         codexThreadConfig: {
+          provider: null,
           model: "gpt-5.4-mini", workingDirectory: "/tmp/codex-sign-in", reasoningEffort: "medium", serviceTier: null,
           approvalPolicy: CodexApprovalPolicy.NEVER, sandbox: "workspace-write", baseInstructions: null,
           developerInstructions: null, dynamicTools: [],

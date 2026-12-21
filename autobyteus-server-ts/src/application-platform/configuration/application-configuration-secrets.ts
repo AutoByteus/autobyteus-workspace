@@ -12,12 +12,11 @@ const logger = {
   warn: (...args: unknown[]) => console.warn(...args),
 };
 
-/** The vault cannot take a save: `READ_ONLY` (a test vault), or not usable now (locked, unavailable, corrupt). */
+/** Application secrets always belong to this node, even when provider keys come from a sharing node. */
 export class ApplicationConfigurationVaultError extends Error {
-  constructor(readonly code: "VAULT_READ_ONLY" | "VAULT_UNAVAILABLE") {
-    super(code === "VAULT_READ_ONLY"
-      ? "The secret vault is read-only; the secret was not saved."
-      : "The secret vault is not available; the secret was not saved.");
+  readonly code = "VAULT_UNAVAILABLE";
+  constructor() {
+    super("The key vault is not available; the secret was not saved.");
     this.name = "ApplicationConfigurationVaultError";
   }
 }
@@ -41,7 +40,7 @@ export class ApplicationConfigurationSecrets {
       });
     } catch (error) {
       if (error instanceof SecretVaultError) {
-        throw new ApplicationConfigurationVaultError(error.code === "READ_ONLY" ? "VAULT_READ_ONLY" : "VAULT_UNAVAILABLE");
+        throw new ApplicationConfigurationVaultError();
       }
       throw error;
     }
@@ -70,7 +69,7 @@ export class ApplicationConfigurationSecrets {
       if (error.code === "NOT_FOUND" || error.code === "ACCESS_DENIED") {
         throw new ApplicationConfigurationError("NOT_SET", "The secret is not set.");
       }
-      throw new ApplicationConfigurationError("VAULT_UNAVAILABLE", "The secret vault is not available.");
+      throw new ApplicationConfigurationError("VAULT_UNAVAILABLE", "The key vault is not available.");
     }
   }
 

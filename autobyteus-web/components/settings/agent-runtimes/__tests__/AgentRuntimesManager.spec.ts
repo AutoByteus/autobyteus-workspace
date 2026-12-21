@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 
 const io = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn() }))
+const authIo = vi.hoisted(() => ({ update: vi.fn(), read: vi.fn() }))
+vi.mock('~/stores/serverSettings', () => ({ useServerSettingsStore: () => ({ updateServerSetting: authIo.update }) }))
+vi.mock('~/services/keyVaultApi', () => ({ keyVaultApi: () => ({ read: authIo.read }) }))
 const node = vi.hoisted(() => ({ isEmbeddedWindow: true, entryId: 'embedded-local', bindingRevision: 0 }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => io }))
 vi.mock('~/stores/windowNodeContextStore', () => ({
@@ -272,17 +275,41 @@ describe('AgentRuntimesManager', () => {
     expect(has('runtime-claude_agent_sdk-signin-button')).toBe(false)
   })
 
-  it('shows a vault-key runtime\'s key state with a pointer to the API key settings, and no Sign in (DeepSeek Harness)', async () => {
-    current = [...baseline(), runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING', account: { state: 'SIGNED_OUT' } })]
+  const codexAuth = { setting: 'AUTOBYTEUS_CODEX_AUTH', choice: 'sign-in', providerName: 'OpenAI', keyLabel: 'Work', keyProblem: null }
+  it('writes the runtime choice and uses the refreshed key label, not a local toggle', async () => {
+    set('codex_app_server', { auth: codexAuth })
+    authIo.update.mockImplementationOnce(async () => set('codex_app_server', { auth: { ...codexAuth, choice: 'api-key' } }))
     await mountPage()
-    expect(wrapper!.findAll('li').map((item) => item.get('h4').text()).at(-1)).toBe('DeepSeek Harness')
-    expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('API key not set')
-    expect(textOf(get('runtime-deepseek_harness-signin-hint'))).toBe('Save its API key in Settings → API Keys.')
-    expect(has('runtime-deepseek_harness-signin-button')).toBe(false)
-    set('deepseek_harness', { account: { state: 'SIGNED_IN' } })
+    await get('runtime-codex_app_server-auth-api-key').trigger('click')
+    await flushPromises()
+    expect(authIo.update).toHaveBeenCalledWith(codexAuth.setting, 'api-key')
+    expect(textOf(get('runtime-codex_app_server-signin'))).toContain('OpenAI key: Work')
+    expect(has('runtime-codex_app_server-signin-button')).toBe(false)
+    expect(has('runtime-codex_app_server-billed')).toBe(true)
+    set('codex_app_server', { auth: { ...codexAuth, choice: 'api-key', keyLabel: null } })
     await poll()
-    expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('API key set')
-    expect(has('runtime-deepseek_harness-signin-hint')).toBe(false)
+    expect(textOf(get('runtime-codex_app_server-signin'))).toContain('No OpenAI key in use')
+    expect(has('runtime-codex_app_server-open-vault')).toBe(true)
+  })
+
+  it('names the key of DeepSeek Harness without offering a choice', async () => {
+    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING' }))
+    set('codex_app_server', { auth: codexAuth })
+    authIo.read.mockResolvedValueOnce({ keyrings: [{
+      id: 'provider.deepseek.api-key', inUse: 'a', keys: [{ id: 'a', label: 'Work' }],
+    }] })
+    await mountPage()
+    expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('DeepSeek key: Work')
+    expect(has('runtime-deepseek_harness-auth-sign-in')).toBe(false)
+    expect(has('runtime-deepseek_harness-signin-button')).toBe(false)
+  })
+
+  it('does not read local keys or offer a choice for relayed runtimes', async () => {
+    current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING' }))
+    await mountPage()
+    expect(authIo.read).not.toHaveBeenCalled()
+    expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('Signed in')
+    expect(has('runtime-codex_app_server-auth-api-key')).toBe(false)
   })
 
   it('signs in through the runtime, offers Cancel while waiting, and says when it did not finish', async () => {
@@ -434,7 +461,7 @@ describe('AgentRuntimesManager', () => {
     set('claude_agent_sdk', { account: { state: 'SIGNED_OUT' }, runningAgentCount: 1 })
     await mountPage()
     expect(textOf(get('agent-runtimes-node'))).toBe('Docker Node · Remote node')
-    expect(textOf(get('agent-runtimes-remote-note'))).toBe("Status only. Update these runtimes on that node's computer.")
+    expect(textOf(get('agent-runtimes-remote-note'))).toBe("Update these runtimes on that node's computer.")
     expect(wrapper!.findAll('[data-testid$="-actions"] button')).toHaveLength(0)
     expect(has('runtime-claude_agent_sdk-signin-hint')).toBe(false)
     expect(has('runtime-claude_agent_sdk-blocked')).toBe(false)

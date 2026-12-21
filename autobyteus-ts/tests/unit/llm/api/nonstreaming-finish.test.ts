@@ -1,3 +1,4 @@
+import { stubProviderClient } from '../../../helpers/stub-provider-client.js';
 import {describe, expect, it, vi} from 'vitest';
 import {OpenAICompatibleLLM} from '../../../../src/llm/api/openai-compatible-llm.js';
 import {OpenAIResponsesLLM} from '../../../../src/llm/api/openai-responses-llm.js';
@@ -18,11 +19,11 @@ const messages=[new Message(MessageRole.SYSTEM,{content:'system'}),new Message(M
 const fixture=(family:string,reason:string|undefined)=>{
  let llm:any;const send=vi.fn();
  switch(family){
- case 'chat': llm=new OpenAICompatibleLLM(model(LLMProvider.OPENAI),'http://localhost:1',config(),key,LLMProvider.OPENAI);send.mockResolvedValue({choices:[{finish_reason:reason,message:{content:'ok'}}]});llm.clientPromise=Promise.resolve({chat:{completions:{create:send}}});break;
- case 'responses':llm=new OpenAIResponsesLLM(model(LLMProvider.OPENAI),'http://localhost:1',config(),key,LLMProvider.OPENAI);send.mockResolvedValue({status:reason,output:[{type:'message',content:[{type:'output_text',text:'ok'}]}]});llm.clientPromise=Promise.resolve({responses:{create:send}});break;
- case 'anthropic':llm=new AnthropicLLM(new LLMModel({name:'claude-opus-5',value:'claude-opus-5',provider:LLMProvider.ANTHROPIC}),config(),key);send.mockResolvedValue({stop_reason:reason,content:[{type:'text',text:'ok'}]});llm.clientPromise=Promise.resolve({messages:{create:send}});break;
- case 'gemini':llm=new GeminiLLM(model(LLMProvider.GEMINI),config(),key,geminiRuntimeResolver());send.mockResolvedValue({text:'ok',candidates:[{finishReason:reason}]});llm.clientPromise=Promise.resolve({client:{models:{generateContent:send}},runtimeInfo:{runtime:'api_key'}});break;
- case 'mistral':llm=new MistralLLM(model(LLMProvider.MISTRAL),config(),key);send.mockResolvedValue({choices:[{finishReason:reason,message:{content:'ok'}}]});llm.clientPromise=Promise.resolve({chat:{complete:send}});break;
+ case 'chat': llm=new OpenAICompatibleLLM(model(LLMProvider.OPENAI),'http://localhost:1',config(),key,LLMProvider.OPENAI);send.mockResolvedValue({choices:[{finish_reason:reason,message:{content:'ok'}}]});llm.providerClient = stubProviderClient({chat:{completions:{create:send}}});break;
+ case 'responses':llm=new OpenAIResponsesLLM(model(LLMProvider.OPENAI),'http://localhost:1',config(),key,LLMProvider.OPENAI);send.mockResolvedValue({status:reason,output:[{type:'message',content:[{type:'output_text',text:'ok'}]}]});llm.providerClient = stubProviderClient({responses:{create:send}});break;
+ case 'anthropic':llm=new AnthropicLLM(new LLMModel({name:'claude-opus-5',value:'claude-opus-5',provider:LLMProvider.ANTHROPIC}),config(),key);send.mockResolvedValue({stop_reason:reason,content:[{type:'text',text:'ok'}]});llm.providerClient = stubProviderClient({messages:{create:send}});break;
+ case 'gemini':llm=new GeminiLLM(model(LLMProvider.GEMINI),config(),key,geminiRuntimeResolver());send.mockResolvedValue({text:'ok',candidates:[{finishReason:reason}]});llm.providerClient = stubProviderClient({client:{models:{generateContent:send}},runtimeInfo:{runtime:'api_key'}});break;
+ case 'mistral':llm=new MistralLLM(model(LLMProvider.MISTRAL),config(),key);send.mockResolvedValue({choices:[{finishReason:reason,message:{content:'ok'}}]});llm.providerClient = stubProviderClient({chat:{complete:send}});break;
  case 'ollama':llm=new OllamaLLM(model(LLMProvider.OLLAMA),config(),key);send.mockResolvedValue({done:true,done_reason:reason,message:{content:'ok'}});llm.client={chat:send,abort:vi.fn()};break;
  }
  return {llm,send};

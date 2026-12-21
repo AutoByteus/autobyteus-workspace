@@ -110,7 +110,7 @@ export const harness = (root: string, overrides: Partial<ManagerDeps> & {
   const role = scriptedRole(calls);
   let folders: SharedFolders | null = null;
   const engine = new ComputerEngine({ role, docker, hostFolders: () => folders!.hostFolders(), hostNodeId: async () => HOST });
-  folders = new SharedFolders({ store: new SharedFoldersStore(dataDir), engine, places: { appDataDir: dataDir, testVault: null, home } });
+  folders = new SharedFolders({ store: new SharedFoldersStore(dataDir), engine, places: { appDataDir: dataDir, testCredentialsDir: null, home } });
   const readiness = { waitForBrowser: vi.fn(async (_id: string, _deadline?: number, _signal?: AbortSignal) => undefined) };
   const pairing = {
     connect: vi.fn(async (_id: string, baseUrl: string, _deadline: number, _signal?: AbortSignal) => ({ baseUrl, graphql: vi.fn() })),
@@ -146,7 +146,7 @@ export const harness = (root: string, overrides: Partial<ManagerDeps> & {
     relayOffer: async () => ({ AUTOBYTEUS_PROVIDER_RELAYS: "anthropic,openai", AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES: "" }),
     images: { plain: () => PLAIN_IMAGE, node: () => NODE_IMAGE },
     appDataDir: dataDir,
-    testVault: null,
+    testCredentialsDir: null,
     isRunActive: () => true,
     isApplicationRun: (runId: string) => runId === APP_RUN.runId,
     runLabelsOf: async (runId: string) => ({ agentName: `agent of ${runId}`, conversation: null, application: null }),

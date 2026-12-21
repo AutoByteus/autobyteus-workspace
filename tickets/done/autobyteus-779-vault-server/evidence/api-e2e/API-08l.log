@@ -1,0 +1,11 @@
+API-08l | git archive cc3b9c8399 tracked context | Docker Linux arm64 Mon Dec 21 00:26:48 CET 2026 | docker buildx build --progress=plain -f autobyteus-server-ts/docker/Dockerfile.monorepo --target server-package --output type=local,dest=/private/tmp/kv779-HFAiPL/pkg .
+Full log (local): /private/tmp/kv779-HFAiPL/08l.log
+#35 3.820 ✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 217ms
+#36 [builder 28/31] RUN pnpm -C autobyteus-server-ts build
+#36 7.568 ✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 185ms
+#37 [builder 29/31] RUN pnpm -C autobyteus-web build:mobile-web
+#39 16.82 ✔ Generated Prisma Client (v5.22.0) to ./node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 275ms
+#41 exporting to client directory
+#41 copying files 469.42MB 9.2s done
+#41 DONE 9.4s
+exit=0

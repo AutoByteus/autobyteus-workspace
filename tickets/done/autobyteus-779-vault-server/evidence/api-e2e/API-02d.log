@@ -1,0 +1,9 @@
+API-02d | cc3b9c8399 | macOS Docker Desktop, isolated Linux arm64 network | Mon Dec 21 00:35:05 CET 2026 | python3 /private/tmp/kv779-HFAiPL/lan.py with API-08l package and disposable synthetic keys
+Linux, isolated private IPv4 bridge, sharing off; no other computers reason CONTAINER_CANNOT_TELL
+UNENCRYPTED zero bytes; KEY_INCOMPLETE; same address replacement WRONG_NODE
+Two grants; mutation refused; follower uses Three; independent choice Two retained; private TLS marker resolved
+Both SHARING_OFF; TLS byte capture summaries [{'bytes': 16611, 'tls': True, 'marker': False}, {'bytes': 24270, 'tls': True, 'marker': False}]
+exit=0
+docker before2/after2 identical (       5 rows)
+docker-vol before2/after2 identical (      20 rows)
+docker-net before2/after2 identical (      13 rows)

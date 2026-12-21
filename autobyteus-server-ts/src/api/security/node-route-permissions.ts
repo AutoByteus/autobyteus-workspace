@@ -53,6 +53,7 @@ const clients = (...permitted: ClientKind[]): RouteAccess => Object.freeze({ kin
 const OWNER = clients("owner");
 const OWNER_AND_PHONE = clients("owner", "phone");
 const PEER = clients("peer");
+const VAULT_CLIENT = clients("vault_client");
 const MEMORY_SYNC_SOURCE = clients("memory_sync_source");
 
 const EXEMPT_EXCHANGES = new Set([
@@ -71,7 +72,7 @@ const EXEMPT_EXCHANGES = new Set([
  * Owner actions (NA-7): settings, phone pairing and devices, node update, owner credentials, the MCP gateway token, the
  * extensions' actions and pages (autobyteus-516), the private network's own routes, such as its relay's credential
  * (autobyteus-661), Install from a file (autobyteus-46: it installs code on the node), the node's computers, its Shared
- * folders list and the Computer Engine's restart (autobyteus-739, 808: no phone screen shows computers; their stream
+ * folders list, its Key Vault (autobyteus-779) and the Computer Engine's restart (autobyteus-739, 808: no phone screen shows computers; their stream
  * `/ws/computer-desktop` is not a phone WebSocket route either), and an application page's computers (autobyteus-752;
  * its desktop stream is not a phone WebSocket route).
  */
@@ -98,6 +99,8 @@ const isOwnerAction = (path: string): boolean =>
   || path === "/rest/shared-folders"
   || path.startsWith("/rest/shared-folders/")
   || path.startsWith("/rest/computer-engine/")
+  || path === "/rest/vault"
+  || path.startsWith("/rest/vault/")
   || path === "/rest/application-pages/:applicationId/:pageToken/computers";
 
 /**
@@ -116,6 +119,10 @@ const isOwnerApplicationAction = (method: string, path: string): boolean =>
 
 const isPath = (path: string, prefix: string): boolean => path === prefix || path.startsWith(`${prefix}/`);
 
+export const isSharedVaultRead = (method: string, route: string): boolean =>
+  (method === "GET" && route === "/rest/vault/shared/keyrings")
+  || (method === "POST" && route === "/rest/vault/shared/read");
+
 export const routeAccessFor = (request: RouteRequest): RouteAccess => {
   const method = request.method.toUpperCase();
   const path = request.route;
@@ -126,6 +133,7 @@ export const routeAccessFor = (request: RouteRequest): RouteAccess => {
   if (path === "/rest/remote-access/status" && method === "GET") return EXEMPT;
   if (EXEMPT_EXCHANGES.has(path) && method === "POST") return EXEMPT;
   if (isPath(path, "/mcp/gateway")) return TOOL_ENDPOINT;
+  if (!request.isWebSocketUpgrade && isSharedVaultRead(method, path)) return VAULT_CLIENT;
   if (isPath(path, "/rest/remote")) return PEER;
   if (isPath(path, "/rest/memory-sync")) return MEMORY_SYNC_SOURCE;
   // Node files (autobyteus-436, NAS-39/40): read-only, one file by absolute path, for owners and phones only.

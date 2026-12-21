@@ -1,3 +1,5 @@
+import { isRefusedApiKey } from './errors/refused-api-key.js';
+
 const DEFAULT_DISCOVERY_TIMEOUT_MS = 15_000;
 const DISCOVERY_ERROR_MESSAGE_LIMIT = 240;
 
@@ -17,6 +19,14 @@ export type OpenAICompatibleEndpointDiscoveryInput = {
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
 };
+
+/** Why an endpoint gave no model list: it refused the key, or it gave no usable answer. */
+export class OpenAICompatibleEndpointProbeError extends Error {
+  constructor(readonly reason: 'KEY_REFUSED' | 'NO_ANSWER', message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'OpenAICompatibleEndpointProbeError';
+  }
+}
 
 const normalizeRequiredString = (value: string, field: string): string => {
   const normalized = value.trim();
@@ -222,16 +232,20 @@ export class OpenAICompatibleEndpointDiscovery {
       });
 
       if (!response.ok) {
-        throw new Error(`Model discovery failed with status ${response.status}.`);
+        const refused = response.status === 403 || isRefusedApiKey(response.status, await response.text());
+        throw new OpenAICompatibleEndpointProbeError(
+          refused ? 'KEY_REFUSED' : 'NO_ANSWER',
+          `Model discovery failed with status ${response.status}.`,
+        );
       }
 
       const payload = await response.json();
       return mapDiscoveredModels(payload);
     } catch (error) {
-      if ((error as Error)?.name === 'AbortError') {
-        throw new Error(`Model discovery timed out after ${normalized.timeoutMs}ms.`);
-      }
-      throw error;
+      if (error instanceof OpenAICompatibleEndpointProbeError) throw error;
+      throw new OpenAICompatibleEndpointProbeError('NO_ANSWER', (error as Error)?.name === 'AbortError'
+        ? `Model discovery timed out after ${normalized.timeoutMs}ms.`
+        : `${normalized.baseUrl} gave no model list.`, { cause: error });
     } finally {
       clearTimeout(timeoutHandle);
     }

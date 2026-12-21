@@ -1,0 +1,6 @@
+API-02e | Mon Dec 21 00:55:30 CET 2026 | macOS ae4b9174af | isolated HOME env -i node --experimental-strip-types /private/tmp/kv779-HFAiPL/02e.mjs
+SHARING_OFF SHARING_OFF names address true
+ACCESS_KEY_REFUSED ACCESS_KEY_REFUSED names address true
+VAULT_NOT_REACHABLE VAULT_NOT_REACHABLE names address true
+test instance connected NOT_REACHABLE named address true
+exit=0

@@ -1,3 +1,4 @@
+import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 
 export type AgentRunBackendInputCapabilities = Readonly<{
@@ -91,5 +92,5 @@ export type AgentRunInputReservation = Readonly<{
 }>;
 
 export type AgentRunInputReservationResult =
-  | Readonly<{ reserved: false; code: AgentRunInputRejectionCode; message: string }>
+  | Readonly<{ reserved: false; code: AgentRunInputRejectionCode; message: string; keyProblem?: KeyProblem }>
   | Readonly<{ reserved: true; reservation: AgentRunInputReservation }>;

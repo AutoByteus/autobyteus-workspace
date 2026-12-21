@@ -1,0 +1,111 @@
+IMP-28-gates | TypeScript diagnostics on changed files (tsconfig.tests.json); project type gates, build, catalog, licensing, tracked imports and cycles (commands below)
+5427587427 then c664113f97 (IR-004, isolated worktree on 5318b8f813; last suffix = c664113f97) | macOS Node 22.23.1 | 2026-12-20 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{ir4-type,ir4-type2,ir4-server-gate,ir4-web-gate,ir4-dist,ir4-server-full,ir4-web-full,ir4-gates,ir4-cycles,ir4-delta,ir4-gates-last,ir4-cycles-last,ir4-delta-last}.txt
+
+ir4-type
+src/application-orchestration/services/application-run-binding-continuation-service.ts(124,5): error TS2322: Type 'Promise<ApplicationAgentContinueResult | { outcome: string; reason: string; }>' is not assignable to type 'Promise<ApplicationAgentContinueResult>'.
+tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts: 3
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts: 5
+src/application-orchestration/services/application-run-errors.ts(12,19): error TS2769: No overload matches this call.
+
+ir4-type2
+tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts: 3
+tests/unit/application-orchestration/application-run-binding-launch-service.test.ts: 5
+
+ir4-server-gate
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.4s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 34.3s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+ir4-web-gate
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 45.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+ir4-dist
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+ir4-server-full
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.5s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 33.8s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+ir4-web-full
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 47.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+ir4-gates
+check:test-catalog: 3658 test files in 65 groups, 717 folder lines; OK
+pnpm check:test-catalog = 0
+Licensing is consistent.
+python3 scripts/check_licensing.py = 0
+Repository artifact hygiene check passed.
+python3 scripts/check_repository_artifact_hygiene.py = 0
+
+ir4-cycles
+target:    origin/personal = 4452aedf72b287adb90d2fb36a465a7dfbedc974
+base:      b2d014b1be6a4b3efd1079093b5bc9690e486171
+candidate: 5427587427f10da789ce8fd3ca1b9085481e1d55 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (7)
+  files of autobyteus-server-ts/src: enlarged or merged, 417 members; prior groups [409]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-process.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-relay-provider.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-config.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-unresumable-thread.ts, autobyteus-server-ts/src/agent-execution/backends/shared/run-provider-relay.ts, ...
+result: no new reciprocal folder pair (exit 0)
+review: 7 finding(s) above need a recorded disposition; they do not change the exit status
+
+ir4-delta
+target:    306d6d04e7 = 306d6d04e73a5cc26c919db37bd6b64ab637a6c6
+base:      306d6d04e73a5cc26c919db37bd6b64ab637a6c6
+candidate: 5427587427f10da789ce8fd3ca1b9085481e1d55 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 417 members; prior groups [416]; members that were in no cyclic group: autobyteus-server-ts/src/application-orchestration/services/application-run-errors.ts
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+
+ir4-gates-last
+check:test-catalog: 3658 test files in 65 groups, 717 folder lines; OK
+pnpm check:test-catalog = 0
+Licensing is consistent.
+python3 scripts/check_licensing.py = 0
+Repository artifact hygiene check passed.
+python3 scripts/check_repository_artifact_hygiene.py = 0
+
+ir4-cycles-last
+target:    origin/personal = 4452aedf72b287adb90d2fb36a465a7dfbedc974
+base:      b2d014b1be6a4b3efd1079093b5bc9690e486171
+candidate: c664113f97c9ece77bd5e40d5a98cfedf7a268c7 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (7)
+  files of autobyteus-server-ts/src: enlarged or merged, 416 members; prior groups [409]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-process.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-relay-provider.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-config.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-unresumable-thread.ts, autobyteus-server-ts/src/agent-execution/backends/shared/run-provider-relay.ts, ...
+result: no new reciprocal folder pair (exit 0)
+review: 7 finding(s) above need a recorded disposition; they do not change the exit status
+
+ir4-delta-last
+target:    306d6d04e7 = 306d6d04e73a5cc26c919db37bd6b64ab637a6c6
+base:      306d6d04e73a5cc26c919db37bd6b64ab637a6c6
+candidate: c664113f97c9ece77bd5e40d5a98cfedf7a268c7 (HEAD)
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+Initial scoped diagnostics (local script at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/ir4type.sh, staged development) found the continuation literal needed contextual typing and the application error constructor needed non-null text. Fixed both. Second diagnostic: no source errors, 3 recovery and 5 launch test errors. Unchanged test baselines; the project gate, not a scoped compiler program, judges those files.
+At 5427587427:
+cd autobyteus-server-ts && nice -n 10 node ./scripts/typecheck.mjs
+cd autobyteus-web && DOTENV_CONFIG_PATH=/dev/null nice -n 10 node ./scripts/typecheck.mjs
+npm_config_workspace_concurrency=1 nice -n 10 pnpm check:contract-dist
+At c664113f97 (host placement changed, contract sources and dist unchanged):
+nice -n 10 pnpm -C autobyteus-server-ts typecheck
+DOTENV_CONFIG_PATH=/dev/null nice -n 10 pnpm -C autobyteus-web typecheck
+At both, separately:
+pnpm check:test-catalog
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+nice -n 10 pnpm check:module-cycles --ticket
+nice -n 10 pnpm check:module-cycles --base 306d6d04e7
+git diff --check 5318b8f813 c664113f97: clean.
+The additional type edge to the application execution scope in the initial delta is gone. The host already imports that type module; application-run-errors now depends only on the TS key problem module. Ticket dispositions in implementation-handoff.md.

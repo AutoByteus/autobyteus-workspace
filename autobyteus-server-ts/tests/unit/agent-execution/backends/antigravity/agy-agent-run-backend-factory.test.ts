@@ -414,7 +414,9 @@ describe("AGY backend capability admission and preserved bindings", () => {
     const other = new AgentRunConfig({ ...config, agentDefinitionId: "other-agent", memoryDir: path.join(base, "memory-other") } as never);
     const unallowed = await prepareAndReleaseOnFailure(withAccess.beginPreparation({ kind: "new", config: other, runId: "run-other" }));
     await unallowed.terminate();
-    expect(start.mock.calls[2]![0]).not.toHaveProperty("env");
+    const otherEnvironment = start.mock.calls[2]![0].env;
+    expect(otherEnvironment.PATH).toBe(process.env.PATH);
+    for (const key of Object.keys(variables)) expect(otherEnvironment[key]).toBeUndefined();
   });
 
   describe("compaction detection version gate (REQ-A04)", () => {

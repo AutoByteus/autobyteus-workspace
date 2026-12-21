@@ -1,0 +1,14 @@
+IMP-05 | repository gates, architecture checks; see command lines with exit codes below
+2026-12-20 | macOS Node v22.23.1 | f5015d4289 | full local logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T//ab779/{catalog2,step1guard}.txt
+
+check:test-catalog: 3659 test files in 65 groups, 717 folder lines; OK
+  NEW autobyteus-server-ts/src depth 2: secret-management <-> secret-management/test-vault
+  NEW autobyteus-server-ts/src depth 3: secret-management <-> secret-management/test-vault
+  NEW autobyteus-web depth 3: components/settings <-> components/settings/token-usage
+pnpm check:module-cycles --ticket = 1
+python3 scripts/check_licensing.py = 0
+python3 scripts/check_repository_artifact_hygiene.py = 0
+pnpm check:contract-dist = 0
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/{tracked-imports,web-generated-graphql-current}.test.ts --no-watch --maxWorkers=1 = 0

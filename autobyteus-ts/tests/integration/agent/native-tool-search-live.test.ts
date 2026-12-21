@@ -14,7 +14,8 @@
  * Optional: LIVE_TOOL_SEARCH_RECORD=<file> appends one JSON line per model: the outcome, the tools
  * called, and each request's prompt tokens and cache reads (AC-006 evidence on DeepSeek).
  * Command:
- *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_LIVE_PROVIDER_TESTS=1 \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" RUN_LIVE_PROVIDER_TESTS=1 \
  *     pnpm -C autobyteus-ts exec vitest run tests/integration/agent/native-tool-search-live.test.ts
  */
 import fs from 'node:fs';

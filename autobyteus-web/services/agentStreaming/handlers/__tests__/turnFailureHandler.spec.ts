@@ -4,6 +4,7 @@ import type { AIMessage } from '~/types/conversation';
 import type { TurnFailureSegment } from '~/types/segments';
 import { foldHistory, historyFrame, type HistoryFrame } from '~/test-support/historyFrames';
 import { foldAgentFrames } from '../../agentStreamMessageProjector';
+import { toAgentProjectionMessage } from '../../teamStreamDtoAdapters';
 import { parseServerMessage } from '../../protocol/messageParser';
 
 vi.mock('~/services/runHydration/runFileChangeHydrationService', () => ({
@@ -40,6 +41,36 @@ describe('the failed-turn card (autobyteus-83 DS-006)', () => {
       pending: null, refusal: null, continued: false,
     });
     expect(errorRows(codexLimit())).toEqual([]);
+  });
+
+  it('accepts a strict key problem on an owner diagnostic and preserves it from the team frame', () => {
+    const key_problem = {
+      keyring: 'provider.anthropic.api-key', label: 'Work', problem: 'KEY_REJECTED_BY_PROVIDER',
+      vault: { name: 'Studio', address: 'https://studio.example' },
+    } as const;
+    const payload = {
+      key_problem, code: 'LLM_ERROR', message: 'Anthropic refused the key “Work”. Key Vault: Studio (https://studio.example).',
+      error_scope: 'turn', error_effect: 'diagnostic', turn_id: 't1', occurred_at: '2026-11-23T16:55:09.697Z',
+    } as const;
+    const frame = { type: 'ERROR', payload } as const;
+    expect(parseServerMessage(JSON.stringify(frame))).toEqual(frame);
+    expect(toAgentProjectionMessage({
+      type: 'ERROR', payload: { ...payload, change_sequence: 1, agent_run_id: RUN },
+    }, RUN)).toEqual(frame);
+    expect(() => parseServerMessage(JSON.stringify({ type: 'ERROR', payload: { ...payload, key_problem: {} } }))).toThrow();
+  });
+
+  it('keeps the same key problem on a live and a reopened card, replacing it on a later classification', () => {
+    const keyProblem = {
+      keyring: 'provider.openai.api-key', label: 'Work', problem: 'KEY_REJECTED_BY_PROVIDER', vault: null,
+    };
+    const failed = historyFrame.turnFailed({ turnId: 't1', code: 'LLM_PROVIDER_ERROR', errorKind: null });
+    const frames = [historyFrame.turnStarted('t1'), { ...failed, payload: { ...failed.payload, key_problem: keyProblem } }];
+    const live = foldHistory(RUN, []);
+    for (const frame of frames) foldAgentFrames(live, [parseServerMessage(JSON.stringify(frame))]);
+    expect(cards(frames)[0]?.keyProblem).toEqual(keyProblem);
+    expect(live.state.conversation.messages).toEqual(foldHistory(RUN, frames).state.conversation.messages);
+    expect(cards([...frames, failed])[0]?.keyProblem).toBeUndefined();
   });
 
   it('a live view and a reloaded view hold the same card: the same frames, folded one by one or all at once', () => {

@@ -60,9 +60,9 @@ DISABLE_HTTP_REQUEST_LOGS=true
 
 Notes:
 - `AUTOBYTEUS_SERVER_HOST` is required (used for URL generation).
-- Provider and search credentials must be saved through the applicable product Settings surface (**API Key Management** for model/media providers and **Web Search** configuration for search providers). Plaintext `.env` entries and ambient aliases are not runtime credential providers. For a one-time transition from an owner-private assignment file, use the sole importer command `pnpm secrets:import -- --source /absolute/path --database-url file:/absolute/path/to/application.db --dry-run` from the workspace root, review the value-free target and plan, and rerun without `--dry-run`. `--database-url` is required and is the importer's only target authority; it is never inferred from `.env`, `.env.test`, the source file, the working directory, or parent `DATABASE_URL`. See the Secret Management doc for URL validation, confirmation, preview, and overwrite rules.
+- Save provider and search keys in **Settings → Key Vault**. Use **Sharing** to grant a trusted node read access to all keyrings, not to other secrets. Plaintext `.env` entries and ambient aliases are not runtime credential providers. For a one-time transition from an owner-private assignment file, use the sole importer command `pnpm secrets:import -- --source /absolute/path --database-url file:/absolute/path/to/application.db --dry-run` from the workspace root, review the value-free target and plan, and rerun without `--dry-run`. `--database-url` is required and is the importer's only target authority; it is never inferred from `.env`, `.env.test`, the source file, the working directory, or parent `DATABASE_URL`. See the Secret Management doc for URL validation, confirmation, preview, and overwrite rules.
 - Encrypted secret tables live in the same SQLite application database, the data folder's own; the 32-byte root key is the database sibling `<database-path>.secret.key`. Treat the database and key as one backup/restore/reset pair. There is no second Store database or backend configuration hook. See `docs/modules/secret_management.md`.
-- Claude Agent SDK authentication keeps the existing `CLAUDE_AGENT_SDK_AUTH_MODE=auto|cli|api-key` selector and defaults to `cli`. Only explicit `api-key` resolves the Anthropic vault credential and replaces `ANTHROPIC_API_KEY` immediately before launch; `auto`/`cli`, external Codex, and inherited child environments retain their established continuity behavior and are not process-isolation evidence.
+- In **Settings → Agent Runtimes**, choose sign-in (default) or API key for Claude, Codex, Grok and Antigravity on a non-relayed node. In key mode the credential proxy supplies the selected key, not an inherited environment value. See [runtime authentication](docs/modules/agent_runtimes.md#runtime-authentication).
 - Optional `AUTOBYTEUS_MCP_GATEWAY_TOKEN` protects the general `/mcp/gateway` Streamable HTTP MCP endpoint. When unset, that endpoint is restricted to local loopback requests only.
 - Every request (HTTP and WebSocket upgrades) must be addressed to one of the node's names (DNS rebinding defence): an IP address, `localhost`/`*.localhost`, a dotless, `.local`, `.lan`, `.home.arpa`, `.internal` or `*.ts.net` name, the host of `AUTOBYTEUS_SERVER_HOST` or of an `AUTOBYTEUS_ALLOWED_ORIGINS` entry, a paired phone's host, or a name in the optional `AUTOBYTEUS_ALLOWED_HOSTS` (comma-separated, read at start; `.example.com` also covers every name under it). Others get 403 `REMOTE_ACCESS_HOST_REFUSED`, and the log names the host and the setting. A node reached through a public DNS name (a reverse proxy with a domain, a peer or desktop entry by DNS name, a Docker service name) needs that name in `AUTOBYTEUS_ALLOWED_HOSTS`. See `docs/features/remote_access.md` (Allowed Hosts).
 - Browser requests are then accepted only from allowed origins: no `Origin`, the node's own origin, `file://` (the desktop app), or one listed in the optional `AUTOBYTEUS_ALLOWED_ORIGINS` (comma-separated exact origins, read at start). A page served from another localhost port is refused unless its exact origin is listed: a developer's own tool needs one line, for example `AUTOBYTEUS_ALLOWED_ORIGINS=http://localhost:5173`. Others get 403 `REMOTE_ACCESS_ORIGIN_REFUSED`. `/mcp/gateway` and the internal agent-tools and credential-proxy listeners accept no `Origin` or a listed one. See `docs/features/remote_access.md` (Allowed Origins).
@@ -160,7 +160,7 @@ transition of the supported version-1
 `<app-data-dir>/llm/custom-llm-providers.json` file: a complete valid set is
 migrated atomically into encrypted vault entries plus secret-free v2 metadata.
 An invalid or colliding v1 set is deleted and requires reconfiguration through
-**Settings -> API Key Management -> New Provider**. If the v1 file cannot be
+**Settings → Key Vault -> New Provider**. If the v1 file cannot be
 deleted safely, the server and built-in Settings still start, but custom
 provider creation remains unavailable until the filesystem issue is fixed and
 the server restarts. There is no manual v1 command, backup/quarantine copy,
@@ -608,15 +608,16 @@ This uses the existing test-owned Vitest setup and test runtime. Do not use a
 development database for tests.
 
 Useful real-provider checks against the same project test runtime, with keys
-from the [test vault](../TESTING.md#test-vault) (no import into the test
-database):
+from the [test sharing node](../TESTING.md#test-vault) using the caller’s owner-only
+`~/.autobyteus-test/vault-access-key`. Substitute the node’s HTTPS address below.
+Do not import credentials into the test database.
 
 ```bash
 # Report configured, missing, or unavailable capabilities without invoking them
-AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm test:e2e:real:preflight
+AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 pnpm test:e2e:real:preflight
 
 # Execute every currently configured capability
-AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm test:e2e:real
+AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 pnpm test:e2e:real
 ```
 
 Unavailable or unconfigured external capabilities are skipped and reported

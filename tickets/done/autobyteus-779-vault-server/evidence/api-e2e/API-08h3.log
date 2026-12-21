@@ -1,0 +1,7 @@
+API-08h3 | 48a44c837c + E2E changes | macOS Node v22.23.1 Sun Dec 20 23:46:03 CET 2026 | env -i temporary HOME with DEC-042 file mode 0600 PATH TMPDIR AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_VAULT_TOOL_E2E=grok_build pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts -t 'AC-015: a live'
+Full log (local): /private/tmp/kv779-HFAiPL/08h3.log
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Duration  27.69s (transform 161ms, setup 115ms, import 109ms, tests 27.01s, environment 0ms)
+exit=1
+AC-015 launch refused grok_build grok-4.7 [ 'AgentCreationError', 'ready' ]

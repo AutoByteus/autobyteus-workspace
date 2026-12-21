@@ -80,6 +80,7 @@ async function harness() {
       config: new AgentRunConfig({ runtimeKind: RUNTIME, agentDefinitionId: "test-rejection-logging",
         llmModelIdentifier: "", autoExecuteTools: false, workspaceId: cwd }),
       runtimeContext: new CodexAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(), codexThreadConfig: {
+        provider: null,
         model: null, workingDirectory: cwd, reasoningEffort: null, serviceTier: null,
         approvalPolicy: CodexApprovalPolicy.NEVER, sandbox: "workspace-write", baseInstructions: null, developerInstructions: null, dynamicTools: [],
       } }),

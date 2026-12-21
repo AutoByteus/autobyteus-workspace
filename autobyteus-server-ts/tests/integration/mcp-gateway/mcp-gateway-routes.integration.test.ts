@@ -24,7 +24,8 @@ const gatewayAccess = (token = GATEWAY_TOKEN) => new McpGatewayAccessGate(
 const withToken = { requestInit: { headers: { authorization: `Bearer ${GATEWAY_TOKEN}` } } };
 import { McpGatewayMethodDispatcher } from "../../../src/mcp-gateway/mcp-gateway-method-dispatcher.js";
 import { McpGatewayToolCatalog } from "../../../src/mcp-gateway/mcp-gateway-tool-catalog.js";
-import { McpGatewayToolExecutor, MCP_GATEWAY_EXECUTION_SCOPE_ID } from "../../../src/mcp-gateway/mcp-gateway-tool-executor.js";
+import { MCP_GATEWAY_EXECUTION_SCOPE_ID } from "../../../src/mcp-gateway/mcp-gateway-scope.js";
+import { McpGatewayToolExecutor } from "../../../src/mcp-gateway/mcp-gateway-tool-executor.js";
 
 type CallRecord = {
   agentId: string | null;

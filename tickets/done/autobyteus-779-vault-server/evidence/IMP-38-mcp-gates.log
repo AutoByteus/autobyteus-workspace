@@ -1,0 +1,29 @@
+IMP-38-mcp-gates | pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; nice -n 10 pnpm check:module-cycles
+31c37f4ffa (working tree producing this commit or the committed tree) | macOS Node 22.23.1 | 2026-12-21 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{ir6-gates,ir6-cycles}.txt
+
+ir6-gates
+check:test-catalog: 3665 test files in 65 groups, 717 folder lines; OK
+pnpm check:test-catalog = 0
+Licensing is consistent.
+python3 scripts/check_licensing.py = 0
+Repository artifact hygiene check passed.
+python3 scripts/check_repository_artifact_hygiene.py = 0
+
+ir6-cycles
+scope:     integrated (strict)
+target:    origin/personal = 02ef7b30b02af9b8e049ba710ae36900d4193db0
+base:      02ef7b30b02af9b8e049ba710ae36900d4193db0
+candidate: 31c37f4ffa1de5f787d37922cfa9eed31c6ece9a (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (7)
+  files of autobyteus-server-ts/src: enlarged or merged, 416 members; prior groups [409]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-process.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-relay-provider.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-config.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-unresumable-thread.ts, autobyteus-server-ts/src/agent-execution/backends/shared/run-provider-relay.ts, ...
+  files of autobyteus-ts/src: unchanged, 2 members; prior groups [4]; members that were in no cyclic group: none
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 78 members; prior groups [77]; members that were in no cyclic group: key-vault
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 243 members; prior groups [243]; members that were in no cyclic group: key-vault
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 277 members; prior groups [276]; members that were in no cyclic group: api/rest/vault, key-vault
+  folders at depth 2 of autobyteus-web: unchanged, 95 members; prior groups [95]; members that were in no cyclic group: none
+  folders at depth 3 of autobyteus-web: unchanged, 109 members; prior groups [109]; members that were in no cyclic group: none
+result: no new reciprocal folder pair (exit 0)
+review: 7 finding(s) above need a recorded disposition; they do not change the exit status
+
+All exit 0. Integrated strict mode against the base after IR-005. See implementation handoff for warning dispositions.

@@ -1,18 +1,11 @@
-import {
-  LLMProvider,
-  SecretValue,
-  type GeminiRuntimeSelection,
-} from 'autobyteus-ts';
+import { LLMProvider, type GeminiRuntimeSelection } from 'autobyteus-ts';
 import { appConfigProvider } from '../../config/app-config-provider.js';
 import type { SecretConsumerIdentity } from '../../secret-management/domain/secret-id.js';
 import { getSecretVaultRuntime } from '../../secret-management/secret-vault-runtime.js';
 
 export type GeminiConfigurationOption = 'AI_STUDIO' | 'VERTEX_EXPRESS' | 'VERTEX_PROJECT';
 export type GeminiConfigurationState = 'MISSING' | 'CONFIGURED' | 'UNAVAILABLE';
-export type GeminiOptionSaveCommand =
-  | { option: 'AI_STUDIO'; apiKey: string }
-  | { option: 'VERTEX_EXPRESS'; apiKey: string }
-  | { option: 'VERTEX_PROJECT'; project: string; location: string };
+export type GeminiVertexProject = { project: string; location: string };
 
 export type GeminiSetupStatus = {
   activeMode: GeminiConfigurationOption | null;
@@ -70,32 +63,17 @@ export class GeminiConfigurationService {
     return (await this.getSetupStatus()).selection;
   }
 
-  async saveOptionConfiguration(
-    input: GeminiOptionSaveCommand,
-    activateAfterSave: boolean,
-  ): Promise<GeminiSetupStatus> {
-    if (input.option === 'AI_STUDIO') {
-      await this.management().saveForConsumer({
-        consumer: this.consumer('geminiAiStudioApiKey'),
-        value: SecretValue.fromString(normalizeRequired(input.apiKey, 'api_key')),
-      });
-    } else if (input.option === 'VERTEX_EXPRESS') {
-      await this.management().saveForConsumer({
-        consumer: this.consumer('geminiVertexExpressApiKey'),
-        value: SecretValue.fromString(normalizeRequired(input.apiKey, 'api_key')),
-      });
-    } else {
-      appConfigProvider.config.set('VERTEX_AI_PROJECT', normalizeRequired(input.project, 'project'));
-      appConfigProvider.config.set('VERTEX_AI_LOCATION', normalizeRequired(input.location, 'location'));
-    }
-    if (activateAfterSave) {
-      try {
-        return await this.activateOption(input.option);
-      } catch {
-        return this.getSetupStatus();
-      }
-    }
-    return this.getSetupStatus();
+  async saveVertexProject(input: GeminiVertexProject, activateAfterSave: boolean): Promise<GeminiSetupStatus> {
+    const project = normalizeRequired(input.project, 'project');
+    const location = normalizeRequired(input.location, 'location');
+    appConfigProvider.config.set('VERTEX_AI_PROJECT', project);
+    appConfigProvider.config.set('VERTEX_AI_LOCATION', location);
+    return activateAfterSave ? this.activateOption('VERTEX_PROJECT') : this.getSetupStatus();
+  }
+
+  /** A node without a chosen mode takes this one; a choice stays. */
+  async activateWhenNoneChosen(option: GeminiConfigurationOption): Promise<void> {
+    if (readConfiguredMode() === null) await this.activateOption(option);
   }
 
   async activateOption(option: GeminiConfigurationOption): Promise<GeminiSetupStatus> {

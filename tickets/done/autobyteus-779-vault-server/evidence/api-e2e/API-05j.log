@@ -1,0 +1,12 @@
+API-05j | dd3105ac9e + E2E changes | macOS Node v22.23.1 Mon Dec 21 01:05:00 CET 2026 | env -i temporary HOME, PATH, TMPDIR nice -n 10 pnpm -C autobyteus-server-ts typecheck && pnpm check:test-catalog && python3 scripts/check_repository_artifact_hygiene.py
+Full log: /private/tmp/kv779-HFAiPL/05j.log
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.5s
+[typecheck] server tests (tsconfig.tests.json): 845 errors, exit 2, 34.8s
+[typecheck] production errors: 0; test-file errors: 845 in 274 files (baseline 845 in 274 files)
+[typecheck] PASS
+check:test-catalog: 3665 test files in 65 groups, 717 folder lines; OK
+Repository artifact hygiene check passed.
+Tracked files scanned: 127119
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0

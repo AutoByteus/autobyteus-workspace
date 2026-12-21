@@ -5,6 +5,7 @@ import { LLMExtension } from './extensions/base-extension.js';
 import { Message, MessageRole } from './utils/messages.js';
 import { LLMUserMessage } from './user-message.js';
 import { CompleteResponse, ChunkResponse } from './utils/response-types.js';
+import { isRefusedApiKeyError } from './errors/refused-api-key.js';
 import { resolveRequestMaxOutputTokens } from './utils/max-output-tokens.js';
 
 export type LLMInvocationOptions = {
@@ -31,6 +32,8 @@ export abstract class BaseLLM {
   public config: LLMConfig;
   protected extensionRegistry: ExtensionRegistry;
   public systemMessage: string;
+  /** The client of a provider that is called with a key; a local provider has none. */
+  protected readonly providerClient: { noteRefusedKey(): Promise<void> } | null = null;
 
   constructor(model: LLMModel, llmConfig: LLMConfig) {
     // Validation handled by types usually, but we can recurse logic.
@@ -111,9 +114,19 @@ export abstract class BaseLLM {
     options: LLMInvocationOptions = {}
   ): Promise<CompleteResponse> {
     await this.executeBeforeHooks(messages, kwargs);
-    const response = await this._sendMessagesToLLM(messages, kwargs, options);
+    let response: CompleteResponse;
+    try {
+      response = await this._sendMessagesToLLM(messages, kwargs, options);
+    } catch (error) {
+      await this.noteRefusedKey(error);
+      throw error;
+    }
     await this.executeAfterHooks(messages, response, kwargs);
     return response;
+  }
+
+  private async noteRefusedKey(error: unknown): Promise<void> {
+    if (this.providerClient && isRefusedApiKeyError(error)) await this.providerClient.noteRefusedKey();
   }
 
   async *streamMessages(
@@ -127,14 +140,19 @@ export abstract class BaseLLM {
     let accumulatedReasoning = "";
     let finalChunk: ChunkResponse | null = null;
 
-    for await (const chunk of this._streamMessagesToLLM(messages, kwargs, options)) {
-      if (chunk.content) accumulatedContent += chunk.content;
-      if (chunk.reasoning) accumulatedReasoning += chunk.reasoning;
-      
-      // Adapters yield exactly one terminal chunk, last, carrying usage and finish.
-      if (chunk.is_complete) finalChunk = chunk;
+    try {
+      for await (const chunk of this._streamMessagesToLLM(messages, kwargs, options)) {
+        if (chunk.content) accumulatedContent += chunk.content;
+        if (chunk.reasoning) accumulatedReasoning += chunk.reasoning;
 
-      yield chunk;
+        // Adapters yield exactly one terminal chunk, last, carrying usage and finish.
+        if (chunk.is_complete) finalChunk = chunk;
+
+        yield chunk;
+      }
+    } catch (error) {
+      await this.noteRefusedKey(error);
+      throw error;
     }
 
     const completeResponse = new CompleteResponse({

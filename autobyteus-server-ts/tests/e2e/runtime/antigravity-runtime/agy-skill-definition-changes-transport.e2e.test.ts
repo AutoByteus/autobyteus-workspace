@@ -43,7 +43,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
  *
  * Run:
  *   RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/autobyteus-server-ts/tests/fixtures/agy-shell-env-probe-cli.mjs \
- *   [RUN_GITHUB_PROXY_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault] \
+ *   [RUN_GITHUB_PROXY_E2E=1 AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780] \
  *   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/antigravity-runtime/agy-skill-definition-changes-transport.e2e.test.ts --no-watch
  * Unset AUTOBYTEUS_AGENT_PACKAGE_ROOTS, AUTOBYTEUS_SKILLS_PATHS and AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS (`env -u …`).
  * API-05c needs network access to api.github.com and github.com. Optional AGY_SKILL_DEFINITION_E2E_EVIDENCE_DIR writes

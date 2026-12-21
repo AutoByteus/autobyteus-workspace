@@ -1,4 +1,5 @@
 import { DEFAULT_QWEN_BASE_URL } from "autobyteus-ts/llm/qwen-provider-config.js";
+import { keyProblemOfError, keyProblemText } from "autobyteus-ts/secrets/key-problem.js";
 import type { SecretConsumerIdentity } from "../../secret-management/domain/secret-id.js";
 import type { DeliveryRoute } from "../delivery-definitions.js";
 import type { RelayCredentialKind } from "./provider-relay-settings.js";
@@ -25,6 +26,9 @@ export type RelayCredentialRoute = Readonly<{
   attach(credential: RelayCredential): Readonly<Record<string, string>>;
 }>;
 
+/** The API-key route: its credential is always a labelled key of the vault. */
+type VaultKeyRoute = RelayCredentialRoute & Readonly<{ source: Extract<RelayCredentialSource, { kind: "vault" }> }>;
+
 /**
  * One provider relay (app-owned, never read from an imported source, C3): its route per relay credential kind (no
  * login-token route: login tokens are not offered for it), and how a relay reads the calls it forwards (only relays
@@ -34,7 +38,7 @@ export type ProviderRelay = Readonly<{
   id: string;
   /** The provider's name in refusals and the key-missing message. */
   providerName: string;
-  routes: Readonly<{ apiKey: RelayCredentialRoute; loginToken: RelayCredentialRoute | null }>;
+  routes: Readonly<{ apiKey: VaultKeyRoute; loginToken: RelayCredentialRoute | null }>;
   observation: Readonly<{ streamReader: ProviderRelayStreamReaderKind | null; compactionHeader: string | null }>;
 }>;
 
@@ -60,14 +64,14 @@ const bearer = (credential: RelayCredential) => ({ authorization: `Bearer ${cred
 const apiKeyHeader = (credential: RelayCredential) => ({ "x-api-key": credential.secret });
 const googApiKey = (credential: RelayCredential) => ({ "x-goog-api-key": credential.secret });
 
-const vault = (relayId: string, relayCredentialKind: RelayCredentialKind): RelayCredentialSource =>
-  Object.freeze({ kind: "vault", consumer: Object.freeze({ kind: "providerRelay", relayId, relayCredentialKind }) });
+const vault = (relayId: string, relayCredentialKind: RelayCredentialKind): VaultKeyRoute["source"] =>
+  Object.freeze({ kind: "vault" as const, consumer: Object.freeze({ kind: "providerRelay", relayId, relayCredentialKind }) });
 
 const apiKeyRoute = (
   relayId: string,
   upstream: DeliveryRoute,
   attach: RelayCredentialRoute["attach"],
-): RelayCredentialRoute => Object.freeze({ route: upstream, source: vault(relayId, "apiKey"), attach });
+): VaultKeyRoute => Object.freeze({ route: upstream, source: vault(relayId, "apiKey"), attach });
 
 const OPENAI_COMPATIBLE_CHAT = [rule("POST", /^\/v1\/chat\/completions$/), rule("GET", /^\/v1\/models(\/[^/]+)?$/)];
 
@@ -83,7 +87,7 @@ export const createProviderRelayTable = (origin: ProviderOriginMap = sameOrigin)
   const relay = (
     id: string,
     providerName: string,
-    apiKey: RelayCredentialRoute,
+    apiKey: VaultKeyRoute,
     loginToken: RelayCredentialRoute | null = null,
     observation: ProviderRelay["observation"] = { streamReader: null, compactionHeader: null },
   ): ProviderRelay => Object.freeze({ id, providerName, routes: Object.freeze({ apiKey, loginToken }), observation: Object.freeze(observation) });
@@ -172,6 +176,8 @@ export class ProviderRelays {
 /** The relay's base URL for a runtime (no pass: the pass travels in the runtime's own credential header). */
 export const providerRelayBaseUrl = (proxyBaseUrl: string, relayId: string): string => `${proxyBaseUrl}/relay/${relayId}`;
 
-/** The user-facing text when the vault holds no key for a relay. */
-export const providerRelayKeyMissingText = (relay: Pick<ProviderRelay, "providerName">): string =>
-  `The ${relay.providerName} API key is not set in AutoByteus. Save it in Settings → API Keys.`;
+/** Why a relay has no key on this node: the key problem's own words (C11), else that the vault gave no answer. */
+export const providerRelayKeyErrorText = (relay: Pick<ProviderRelay, "providerName">, error: unknown): string => {
+  const problem = keyProblemOfError(error);
+  return problem ? keyProblemText(problem) : `The ${relay.providerName} key could not be read from this node's Key Vault.`;
+};

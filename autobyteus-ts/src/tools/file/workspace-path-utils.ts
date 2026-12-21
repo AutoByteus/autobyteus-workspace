@@ -8,7 +8,9 @@ let deniedRealPaths: string[] = [];
 export const configureFileToolDeniedPaths = (paths: Iterable<string>): void => {
   deniedRealPaths = [...new Set(Array.from(paths, (value) => {
     const resolved = pathModule.resolve(value);
-    try { return fs.realpathSync(resolved); } catch { return resolved; }
+    // The certificate directory and the test access file may not exist until after startup.
+    // Normalize their existing parent the same way a later request will, including a symlinked data root.
+    return resolvePhysicalCandidate(resolved);
   }))];
 };
 
@@ -22,8 +24,10 @@ const resolvePhysicalCandidate = (candidate: string): string => {
     if (parent === existingAncestor) break;
     existingAncestor = parent;
   }
-  const realAncestor = fs.realpathSync(existingAncestor);
-  return pathModule.resolve(realAncestor, pathModule.relative(existingAncestor, candidate));
+  const realAncestor = fs.realpathSync.native(existingAncestor);
+  const physical = pathModule.resolve(realAncestor, pathModule.relative(existingAncestor, candidate));
+  // The missing suffix has no on-disk spelling yet. Fold it too, on both sides of the comparison.
+  return process.platform === 'darwin' || process.platform === 'win32' ? physical.toLowerCase() : physical;
 };
 
 const RELATIVE_PATH_ERROR =

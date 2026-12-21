@@ -1,4 +1,4 @@
-import { agentPresentationPayloadSchemas, agentInputStateSchema, compactionRecoveryEventSchema, compactionRecoveryBlockSchema } from "@autobyteus/agent-presentation-contracts";
+import { agentPresentationPayloadSchemas, keyProblemSchema, agentInputStateSchema, compactionRecoveryEventSchema, compactionRecoveryBlockSchema } from "@autobyteus/agent-presentation-contracts";
 /**
  * Message parser - Converts raw JSON strings to typed messages.
  * 
@@ -91,8 +91,9 @@ export const validateCanonicalBoundary = (type: string, payload: unknown): void 
       throw new Error('Invalid canonical SEGMENT_END payload');
     }
   } else if (type === 'ERROR') {
-    if (!exactKeys(payload, ['code', 'message', 'details', 'provider_status', 'provider_code', 'provider_request_id', 'error_scope', 'error_effect', 'turn_id', 'occurred_at']) ||
+    if (!exactKeys(payload, ['code', 'message', 'key_problem', 'details', 'provider_status', 'provider_code', 'provider_request_id', 'error_scope', 'error_effect', 'turn_id', 'occurred_at']) ||
       !nonEmpty(payload.code) || !nonEmpty(payload.message) ||
+      (hasOwn(payload, 'key_problem') && !keyProblemSchema.safeParse(payload.key_problem).success) ||
       !validOptionalNullableString(payload, 'details') ||
       !validOptionalProviderStatus(payload) ||
       !validOptionalNullableString(payload, 'provider_code') ||

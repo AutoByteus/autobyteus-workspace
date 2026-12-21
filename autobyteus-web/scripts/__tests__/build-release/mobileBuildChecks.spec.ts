@@ -71,6 +71,7 @@ describe('the demo coverage of the web source, without a build (autobyteus-584)'
       'components/Page.vue': '<script>gql`subscription RunEvents { e }`</script>',
       'scripts/tool.mjs': 'const q = `query ScriptQuery { ok }`',
       'node_modules/pkg/index.js': '`query FromDependency { ok }`',
+      'resources/server/mobile-web/_nuxt/old.js': 'query RetiredOperation { ok }',
       'dist-mobile-demo/public/_nuxt/a.js': '`query FromBuild { ok }`',
       '.nuxt/x.mjs': '`query FromNuxt { ok }`',
       'generated/graphql.ts': '`query FromGenerated { ok }`',

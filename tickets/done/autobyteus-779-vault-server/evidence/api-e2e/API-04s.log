@@ -1,0 +1,12 @@
+API-04s | 17e68a5119 + E2E changes | macOS Node v22.23.1 Mon Dec 21 01:28:34 CET 2026 | env -i temporary HOME, PATH, TMPDIR DOTENV_CONFIG_PATH=/dev/null RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-provider-discussion/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts --no-watch --maxWorkers=1
+Full log (local): /private/tmp/kv779-HFAiPL/04s.log
+ ✓ tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts (5 tests) 65337ms
+     ✓ ends the run's stdio server process when the run is terminated  845ms
+     ✓ leaves no stdio server process once a terminated run is deleted  542ms
+     ✓ gives a run woken right after termination a new, working stdio server process  978ms
+     ✓ leaves another run's stdio server process and the gateway working when one run ends  1325ms
+     ✓ ends a delegated copy's stdio server process when the copy is shut down after the idle grace period  60921ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  76.32s (transform 7.76s, setup 127ms, import 10.38s, tests 65.34s, environment 0ms)
+exit=0

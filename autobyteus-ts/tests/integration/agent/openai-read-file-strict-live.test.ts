@@ -9,7 +9,8 @@
  * Gate: RUN_LIVE_PROVIDER_TESTS=1 plus AUTOBYTEUS_TEST_VAULT. Model: OPENAI_STRICT_LIVE_MODEL (default gpt-5.4-mini).
  * Optional: OPENAI_STRICT_LIVE_RECORD=<file> appends each turn's tool calls and answer as JSON lines.
  * Command:
- *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_LIVE_PROVIDER_TESTS=1 \
+ * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
+ *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" RUN_LIVE_PROVIDER_TESTS=1 \
  *     pnpm -C autobyteus-ts exec vitest run tests/integration/agent/openai-read-file-strict-live.test.ts
  */
 import { afterEach, beforeEach, expect } from 'vitest';

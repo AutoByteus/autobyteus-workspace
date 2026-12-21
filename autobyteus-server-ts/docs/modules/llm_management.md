@@ -2,10 +2,9 @@
 
 ## Scope
 
-Provider lifecycle, model-catalog reads, provider-targeted reload, centralized
-provider credential writes/status, and custom OpenAI-compatible provider
-metadata persistence/sync for the TypeScript server. This module also owns the
-native Qwen Base URL/API-key setup command and its value-free status projection.
+Provider catalogs, discovery, value-free credential status and custom
+OpenAI-compatible providers. Built-in key management belongs to
+[Key Vault](secret_management.md#labelled-keys-and-runs).
 
 ## TS Source
 
@@ -21,8 +20,7 @@ native Qwen Base URL/API-key setup command and its value-free status projection.
 - **`LlmProviderService`**
   (`src/llm-management/llm-providers/services/llm-provider-service.ts`)
   - provider-centered public read model
-  - fixed-provider API-key writes
-  - native Qwen endpoint/key probe, durable pair save, and setup status
+  - checked replacement of a custom provider’s local key
   - custom-provider probe + create + delete
   - authoritative normalized provider-name uniqueness checks
 - **`SecretManagementService`**
@@ -98,58 +96,20 @@ and provider ensure/reload are available only for the AutoByteus runtime.
 
 ### Other Queries
 
-Specialized setup reads remain separate:
-
-- `getGeminiSetupConfig()`
-- `qwenSetupStatus()`
-
-`qwenSetupStatus()` is the Qwen-specific setup authority. It returns only
-`effectiveBaseUrl` and server-owned `endpointSource = DEFAULT | CONFIGURED`.
-Credential status comes from `providerCredentialSettings`. Endpoint source is
-based on whether `QWEN_BASE_URL` was explicitly saved, not on comparing its
-value with the built-in default URL.
+`getGeminiSetupConfig` reports mode-specific setup. Qwen endpoint details
+are part of the selected key, not an independent server setting.
 
 ### Mutations
 
-- `ensureProviderModelCatalog(providerId, runtimeKind?)` -> one current
-  `ProviderModelCatalogSnapshot`
-- `reloadProviderModelCatalog(providerId, runtimeKind?)` -> one forced current
-  `ProviderModelCatalogSnapshot`
-- `saveProviderApiKey(providerId, apiKey)` -> `ProviderCredentialSetting`
-- `saveQwenConfiguration({ baseUrl, apiKey })` ->
-  `{ setup, credentialSetting }`
-- `probeCustomProvider(input)` -> discovered `{ id, name }` models only
-- `createCustomProvider(input)` -> `ProviderCredentialSetting`
-- `deleteCustomProvider(providerId)` -> `{ providerId, deleted }`
-- `saveGeminiAiStudio(apiKey, activateAfterSave)`
-- `saveGeminiVertexExpress(apiKey, activateAfterSave)`
-- `saveGeminiVertexProject(project, location, activateAfterSave)`
-- `useGeminiMode(mode)`
-
-Gemini mutations return the exact setup plus updated credential setting.
-Ordinary failures use the typed GraphQL error path rather than a parallel
-outcome, instruction-code, or generic status-message protocol.
-
-The old aggregate `providerSettings`, four `available*ProvidersWithModels`
-queries, global capability reloads, and provider-specific LLM-only reload are
-removed from the current schema. There are no compatibility aliases or fan-out
-wrappers. Static providers do not support forced reload; the public product
-control is present only for a `DISCOVERED` provider.
-
-Qwen must use `saveQwenConfiguration`; the generic API-key mutation rejects the
-`QWEN` provider. The Qwen command normalizes and probes the submitted
-OpenAI-compatible endpoint before changing persisted state. It then retains the
-previous Qwen secret only in command scope, saves the new secret, and calls
-strict `AppConfig.setDurably("QWEN_BASE_URL", ...)`. Success is returned only
-after that file commit. If the URL commit fails, the command restores or removes
-the key and returns the sanitized
-`QWEN_CONFIGURATION_SAVE_FAILED_PREVIOUS_RESTORED` error. If that bounded
-compensation also fails, it returns `QWEN_CONFIGURATION_REPAIR_REQUIRED` and
-does not claim rollback. GraphQL exposes only the approved code/message; raw
-secrets, provider payloads, filesystem details, and internal exceptions remain
-private. Success returns the committed setup and credential setting directly;
-it does not await or require a model-catalog refresh because Qwen rows are
-static.
+- `ensureProviderModelCatalog` and `reloadProviderModelCatalog` act on one source.
+- `probeCustomProvider`, `createCustomProvider`, `replaceCustomProviderKey`
+  and `deleteCustomProvider` manage custom providers. Replacement checks the
+  proposed credential against the provider before saving it.
+- `saveGeminiVertexProject` and `useGeminiMode` manage non-key configuration.
+  AI Studio and Vertex Express keys are separate keyrings.
+- Built-in key writes, selection and removal use the owner REST API under
+  `/rest/vault/keyrings`. Qwen checks the endpoint/key pair before committing.
+  No write requires a catalog reload.
 
 ### Model Detail
 
@@ -388,15 +348,8 @@ be read"); provider texts are not kept.
 
 ### Claude Agent SDK Authentication
 
-`CLAUDE_AGENT_SDK_AUTH_MODE` preserves the existing `auto|cli|api-key`
-selector, with blank/invalid input defaulting to `cli`. `auto` and `cli` do not
-resolve the Anthropic vault slot and retain established caller-environment and
-Claude account/configuration behavior. Only explicit `api-key` resolves the
-`agentRuntime/claude_agent_sdk/apiKey` consumer immediately before launch and
-replaces `ANTHROPIC_API_KEY` in the otherwise unchanged launch environment.
-This is credential substitution at the existing use point, not child-process
-isolation; baseline tools, MCP/session behavior, and external Codex behavior
-remain unchanged.
+Choose sign-in or the selected Anthropic key on Agent Runtimes. Key mode
+uses a scoped proxy pass. See [runtime authentication](agent_runtimes.md#runtime-authentication).
 
 ### Claude Agent SDK Prompt Cache Lifetime
 
@@ -443,15 +396,7 @@ asks Claude Code for the one-hour cache by default.
 
 - Built-in provider IDs are stable enum-backed values such as `OPENAI`,
   `ANTHROPIC`, `GEMINI`, `LMSTUDIO`, and `OLLAMA`.
-- Secret writes remain write-only through `saveProviderApiKey(...)`; ordinary
-  built-in provider Settings exposes no standalone credential-removal action.
-- Readback exposes only provider-owned `apiKeyConfigured`; raw secret values are
-  never returned.
-- Qwen is the built-in exception to the ordinary key-only save path. Its
-  effective OpenAI-compatible endpoint is resolved from explicit
-  `QWEN_BASE_URL` or the core default, while its API key remains in the encrypted
-  provider vault. The endpoint and replacement key are always submitted
-  together through the dedicated Qwen command.
+- Key Vault reports labels and selection, never stored values. The Qwen URL follows the selected key.
 - Gemini keeps three exact construction modes while projecting into the same
   provider-centered list: AI Studio supplies `{apiKey}`, Vertex Express
   supplies `{vertexai: true, apiKey}`, and Vertex Project supplies
@@ -568,13 +513,7 @@ must be unique. Credentials are stored in
 the encrypted vault inside the current application database under the custom
 provider's stable definition ID. See [Secret Management](./secret_management.md).
 
-Native Qwen does not use the custom-provider JSON file. Its API key is stored in
-the built-in Qwen vault slot, while `QWEN_BASE_URL` is stored in the server's
-owned environment-assignment file through `AppConfig`. The strict write path
-writes and syncs a same-directory temporary file, renames it over the target,
-and updates `AppConfig`/`process.env` only after the rename succeeds. It reuses
-the latest-base shared assignment-line parser while leaving database URL
-normalization under `ApplicationDatabaseLocation`/`toPrismaSqliteUrl`.
+Native Qwen stores its endpoint with its key, outside the custom-provider JSON file.
 
 ### Readable-Identity Reset From Legacy V1/V2
 

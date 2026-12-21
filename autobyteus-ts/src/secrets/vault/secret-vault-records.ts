@@ -20,8 +20,8 @@ export type EncryptedSecretEntryRecord = {
   authenticationTag: Buffer;
 };
 
-export type SecretVaultBatchResult = {
-  configuredCount: number;
-  skippedCount: number;
-  replacedCount: number;
-};
+/** One change of the vault's entries: what is saved (created or replaced) and what is removed. */
+export type SecretVaultChange = Readonly<{
+  save: ReadonlyArray<EncryptedSecretEntryRecord>;
+  remove: ReadonlyArray<SecretId>;
+}>;

@@ -1,3 +1,4 @@
+import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
 import type { RunIdleShutdownPreparation } from "../domain/run-idle-shutdown-preparation.js";
 import type { ContainedIn } from "../../agent-collaboration/domain/contained-in.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
@@ -292,7 +293,7 @@ export class AgentRunService {
         runId: run.runId,
         phase: "FAILED",
         occurredAt: new Date().toISOString(),
-        errorMessage: failure.message,
+        errorMessage: applicationErrorText(failure.message, failure.keyProblem),
       });
     });
 

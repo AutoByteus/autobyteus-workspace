@@ -1,0 +1,36 @@
+IMP-43-integrated-gates | nice -n 10 pnpm check:module-cycles; DOTENV_CONFIG_PATH=/dev/null nice -n 10 pnpm -C autobyteus-web codegen:check; npm_config_workspace_concurrency=1 nice -n 10 pnpm check:contract-dist; pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py
+091fc694a7 (server code 5a3af08238; requested merge 08ec816f3a plus documentation-only merge b711fb347e) | macOS Node 22.23.1 | 2026-12-21 | isolated HOME, synthetic values
+Local full logs: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab779/{ir7-cycles7,ir7-codegen7,ir7-dist7,ir7-crgates}.txt
+
+ir7-cycles7
+scope:     integrated (strict)
+target:    origin/personal = 6aebb86d938d273b27a240127352465d3a02903f
+base:      6aebb86d938d273b27a240127352465d3a02903f
+candidate: 091fc694a71d5ad23adfedb2bf638431f8474f0c (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (7)
+  files of autobyteus-server-ts/src: enlarged or merged, 416 members; prior groups [409]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-stream-process.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-relay-provider.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread-config.ts, autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-unresumable-thread.ts, autobyteus-server-ts/src/agent-execution/backends/shared/run-provider-relay.ts, ...
+  files of autobyteus-ts/src: unchanged, 2 members; prior groups [4]; members that were in no cyclic group: none
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 78 members; prior groups [77]; members that were in no cyclic group: key-vault
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 243 members; prior groups [243]; members that were in no cyclic group: key-vault
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 277 members; prior groups [276]; members that were in no cyclic group: api/rest/vault, key-vault
+  folders at depth 2 of autobyteus-web: unchanged, 95 members; prior groups [95]; members that were in no cyclic group: none
+  folders at depth 3 of autobyteus-web: unchanged, 109 members; prior groups [109]; members that were in no cyclic group: none
+result: no new reciprocal folder pair (exit 0)
+review: 7 finding(s) above need a recorded disposition; they do not change the exit status
+
+ir7-codegen7
+autobyteus-web/generated/graphql.ts is current.
+
+ir7-dist7
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+ir7-crgates
+check:test-catalog: 3665 test files in 65 groups, 717 folder lines; OK
+pnpm check:test-catalog = 0
+Licensing is consistent.
+python3 scripts/check_licensing.py = 0
+Repository artifact hygiene check passed.
+python3 scripts/check_repository_artifact_hygiene.py = 0
+
+All exit 0. Seven existing groups: dispositions in the handoff. No new reciprocal pair.

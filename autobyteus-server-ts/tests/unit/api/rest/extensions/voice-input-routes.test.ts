@@ -128,7 +128,7 @@ describe("the dictation routes (N-1, N-2)", () => {
     expect([response.statusCode, response.json().code]).toEqual([404, "EXTENSION_NOT_INSTALLED"]);
   });
 
-  it("NAS-79/80 an owner and a phone read availability and transcribe a WAV through Voice Input", async () => {
+  it("NAS-79/NAS-80 an owner and a phone read availability and transcribe a WAV through Voice Input", async () => {
     await installed("voice-input");
     expect(await available(owner)).toEqual([200, { available: true }]);
     expect(await available(phone)).toEqual([200, { available: true }]);

@@ -1,0 +1,34 @@
+API-04g | 8d119a1758 + E2E changes | macOS Node v22.23.1 Sun Dec 20 22:26:13 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts -t 'AC-002: Use'
+Full log (local): /private/tmp/kv779-HFAiPL/04g.log
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts (5 tests | 1 failed | 4 skipped) 1535ms
+     × AC-002: Use changes new and restored runs; a held key changes on Continue only after a 401 1121ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Failure output (machine name redacted):
+ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts > AutoByteus Anthropic run resumes with a stored config key no schema declares (AC-011) > AC-002: Use changes new and restored runs; a held key changes on Continue only after a 401
+AssertionError: expected 'Error in Anthropic streaming: Error: …' to match /Anthropic.*Test.*Key Vault.*continue/i
+
+- Expected:
+/Anthropic.*Test.*Key Vault.*continue/i
+
++ Received:
+"Error in Anthropic streaming: Error: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}"
+
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts:497:39
+    495|         expect(JSON.stringify([held.frames, history]).includes(value))…
+    496|       }
+    497|       expect(failure.payload.message).toMatch(/Anthropic.*Test.*Key Va…
+       |                                       ^
+    498|       expect(replay[0]?.payload.message).toEqual(failure.payload.messa…
+    499|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  22:26:13
+   Duration  13.55s (transform 8.35s, setup 142ms, import 11.37s, tests 1.54s, environment 0ms)
+
+exit=1

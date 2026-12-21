@@ -78,5 +78,6 @@
   "20261206_peer_private_network_provider",
   "20261207_sandboxes_to_computers",
   "20261211_remove_docker_desktop_computers",
-  "20261216_remove_old_model_routing_logs"
+  "20261216_remove_old_model_routing_logs",
+  "20261220_label_saved_keys"
 ]
