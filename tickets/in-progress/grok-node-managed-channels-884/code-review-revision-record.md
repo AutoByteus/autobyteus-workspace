@@ -9,6 +9,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative.
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-001 | N/A | Pass | CR-001 (`Low`) |
 | CRR-002 | [code-review-report.md](code-review-report.md) | API/E2E Failure-Origin Review, API-REV-001 | Pass | Fail, `Local Fix` (implementation) | CR-002 (`High`, new); CR-001 open |
 | CRR-003 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-002 | Fail | Pass | CR-001, CR-002 resolved |
+| CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-003 | Pass | Pass | CR-003, CR-004 (`Low`, new) |
 
 ## Revision Entries
 
@@ -92,3 +93,31 @@ None
 - Material score or classification changes: category 1 from 7 to 10, category 10 from 9.5 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the repair on a real image, RK-001 and the later merge with `personal`
+
+### CRR-004 — `One copy in use, and no way back to an older version`
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md)
+- Review entry point and round: `Implementation Review`, round 4
+- Review scope: `Full Re-Audit`: stored state, installer interface, GraphQL and node start changed
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, [implementation-handoff.md](implementation-handoff.md); none
+- Relevant solution revision IDs: SR-005 to SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-004 to ARCH-REV-006
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002 (checkpoint)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-003, for the earlier scope)
+- Current authoritative result: `Pass`, 9.9; category 10 is 9.2
+- What changed in the review result and why: the user removed "Use previous version" and support for npm copies (DEC-012, DEC-013). The removal is complete in the running code; a replaced copy and its private Node stay until the next start or install. Two leftovers remain.
+- Supported product scenario / material-premise basis changes: UC-003 is `Confirmed removed`; REQ-013's running agent is a new explicit edge scenario
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Resolved | Resolved | IR-002 | `autobyteus-web/docs/settings.md:747` still names xAI |
+| CR-002 | Resolved | Resolved | IR-002, IR-003 | `recheckChangedCopy` and the generation number are unchanged; `reconcileCommand` still announces a changed copy; IMP-39 |
+
+- New or remaining finding IDs: CR-003 (`Low`), CR-004 (`Low`)
+- Material score or classification changes: category 10 from 10 to 9.2; size and risk unchanged
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: real image, the compiled demo build, RK-001 and the later merge with `personal`
