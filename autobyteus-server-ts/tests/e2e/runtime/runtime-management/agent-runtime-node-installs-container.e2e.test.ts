@@ -274,7 +274,7 @@ describe.skipIf(!READY)("Node installs on a real image node, through GraphQL", (
   }, 120_000);
 
   if (NATIVE) {
-    it("NI-08: actual unified image and previous npm store survive both rollback sequences", grok.nativeImage, 20 * 60_000);
+    it("NI-08: actual unified image and previous npm store survive both rollback sequences", () => grok.nativeImage(url), 20 * 60_000);
     return;
   }
 

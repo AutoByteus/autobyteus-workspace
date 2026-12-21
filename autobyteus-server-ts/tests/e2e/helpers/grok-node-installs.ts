@@ -1,3 +1,4 @@
+import { setTimeout as pause } from "node:timers/promises";
 import WebSocket from "ws";
 import { expect } from "vitest";
 import { startGrokLocalModel } from "../../support/grok-local-model.js";
@@ -101,7 +102,7 @@ export function grokNodeInstalls({ docker, container, data, until, row, healthy,
     expect(current.previousVersion).toBe(from.installedVersion);
     return current;
   };
-  const agent = async (url: string, whileRunning: () => Promise<void>) => {
+  const agent = async (url: string, whileRunning: () => Promise<void>, stable = false) => {
     const root = (await exec("mktemp", "-d")).trim();
     const id = (await data("mutation($input: CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
       { input: { name: "NodeToolCheck", instructions: "Node instruction", role: "assistant", category: "runtime-e2e",
@@ -115,7 +116,9 @@ export function grokNodeInstalls({ docker, container, data, until, row, healthy,
     socket.on("message", raw => frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))));
     try {
       await waitConnected(frames);
-      model.steps.push({ name: "CallMcpTool", args: { server: "autobyteus_agent_tools", toolName: "list_available_agents", arguments: {} } }, "NODE ANSWER");
+      model.steps.push(stable
+        ? { name: "use_tool", args: { tool_name: "autobyteus_agent_tools__list_available_agents", tool_input: {} } }
+        : { name: "CallMcpTool", args: { server: "autobyteus_agent_tools", toolName: "list_available_agents", arguments: {} } }, "NODE ANSWER");
       sendE2eSendMessageCommand(socket, { agent_run_id: run.runId, content: "Check agents" });
       await until(() => frames.some(f => ["TURN_COMPLETED", "TURN_FAILED", "ERROR"].includes(f.type)), "Grok reply", 90000);
       expect(frames.map(f => f.type)).toContain("TURN_COMPLETED");
@@ -131,7 +134,7 @@ export function grokNodeInstalls({ docker, container, data, until, row, healthy,
       await data("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: run.runId });
     }
   };
-  const nativeImage = async () => {
+  const nativeImage = async (url: string) => {
     await data("mutation { checkAgentRuntimes }");
     const base = await checked("unified");
     expect(base.installedVersion).toMatch(/^2\./);
@@ -142,7 +145,20 @@ export function grokNodeInstalls({ docker, container, data, until, row, healthy,
     const switched = await switchTo(old);
     const returned = await back(npmVersion);
     expect(returned.updates.state).toBe("UPDATE_AVAILABLE");
-    const updated = await action("updateAgentRuntime", "stable", returned.updates.latestVersion);
+    const automatic = (enabled: boolean) => data("mutation { setAutomaticUpdates(kind: AGENT_RUNTIME, enabled: "
+      + enabled + ") { automaticUpdates { agentRuntimes } } }");
+    await agent(url, async () => {
+      for (const field of ["updateAgentRuntime", "switchAgentRuntimeChannel"]) {
+        await expect(data('mutation { ' + field + '(runtimeKind:"grok_build") }')).rejects.toThrow("AGENT_RUNTIME_AGENTS_RUNNING");
+      }
+      await automatic(true);
+      await pause(75000); // longer than one pass
+      expect((await row()).installedVersion).toBe(npmVersion);
+    }, true);
+    await until(async () => (await row()).installedVersion === returned.updates.latestVersion, "automatic stable update", 420000);
+    await automatic(false);
+    const updated = await checked("stable");
+    expect(updated.operation).toMatchObject({ kind: "UPDATE", state: "SUCCEEDED" });
     expect(updated.previousVersion).toBe(npmVersion);
     const final = await back(npmVersion);
     expect(final.skippedVersion.version).toBe(updated.installedVersion);
