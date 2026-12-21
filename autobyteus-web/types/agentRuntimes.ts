@@ -69,6 +69,8 @@ export interface AgentRuntime {
   installInstructionsUrl: string
   runningAgentCount: number
   operation: AgentRuntimeOperation | null
+  /** Account CHECKING means no reading yet, not necessarily a running check. */
+  checkInProgress: boolean
   /** ISO time this runtime's last check finished; null before the first one. */
   checkedAt: string | null
 }

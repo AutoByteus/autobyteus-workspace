@@ -107,12 +107,13 @@ describe("AgentRuntimeStatusService checks", () => {
     const { service, row, read } = build({ readings: { [CODEX]: () => signIn.promise } });
     await service.checkInBackground(CODEX);
     expect(read).not.toHaveBeenCalled();
-    expect(row(CODEX)).toMatchObject({ installed: true, accounts: [{ state: "checking" }] });
+    expect(row(CODEX)).toMatchObject({ installed: true, checkInProgress: false, accounts: [{ state: "checking" }] });
     await service.checkAll();
-    expect(row(CODEX).accounts[0]!.state).toBe("checking");
+    await settle();
+    expect(row(CODEX)).toMatchObject({ checkInProgress: true, accounts: [{ state: "checking" }] });
     signIn.resolve({ state: "signedIn" });
     await settle();
-    expect(row(CODEX).accounts[0]!.state).toBe("signedIn");
+    expect(row(CODEX)).toMatchObject({ checkInProgress: false, accounts: [{ state: "signedIn" }] });
     await service.close();
   });
 
@@ -121,6 +122,7 @@ describe("AgentRuntimeStatusService checks", () => {
     const { service, row, read } = build({ strategies: { [CODEX]: { readLatestVersion: () => latest.promise } } });
     const pass = service.checkInBackground(CODEX);
     await settle();
+    expect(row(CODEX).checkInProgress).toBe(true);
     expect(read).not.toHaveBeenCalled();
     await service.checkAll();
     latest.resolve(newest("1.0.0"));
@@ -140,7 +142,8 @@ describe("AgentRuntimeStatusService checks", () => {
     await service.checkAll();
     await settle();
     await service.checkAll();
-    expect(row(CLAUDE).accounts[0]!.state).toBe("signedIn");
+    await settle();
+    expect(row(CLAUDE)).toMatchObject({ checkInProgress: true, accounts: [{ state: "signedIn" }] });
     second.resolve({ state: "signedOut", detail: "" });
     await settle();
     expect(row(CLAUDE).accounts[0]!.state).toBe("signedOut");

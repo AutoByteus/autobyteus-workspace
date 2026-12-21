@@ -43,6 +43,7 @@ const runtime = (runtimeKind: string, overrides: Partial<AgentRuntime> = {}): Ag
   installInstructionsUrl: `https://install.example/${runtimeKind}`,
   runningAgentCount: 0,
   operation: null,
+  checkInProgress: false,
   checkedAt: new Date().toISOString(),
   ...overrides,
 })
@@ -132,12 +133,12 @@ describe('AgentRuntimesManager', () => {
     expect(get('runtime-grok_build-switch').text()).toBe('Switch to 2.0.25')
     expect(has('runtime-grok_build-update')).toBe(false)
 
-    set('grok_build', { updates: { ...stable, state: 'CHECKING' } })
+    set('grok_build', { checkInProgress: true, updates: { ...stable, state: 'CHECKING' } })
     await poll()
     expect(status()).toBe('Checking for updates…')
     expect(has(note)).toBe(false)
     expect(has('runtime-grok_build-switch')).toBe(false)
-    set('grok_build', { updates: { ...stable, newerChannel: null } })
+    set('grok_build', { checkInProgress: false, updates: { ...stable, newerChannel: null } })
     await poll(BUSY_POLL_MS)
     expect(status()).toBe('Up to date on the stable channel')
     expect(has(note)).toBe(false)
@@ -376,7 +377,7 @@ describe('AgentRuntimesManager', () => {
     const own = { ...accounts('SIGNED_IN')[0]!, email: 'first@example.test' }
     const other = { ...own, id: 'other', email: 'next@example.test', own: false, active: false }
     set('codex_app_server', { accountsMode: 'SEVERAL', accounts: accounts('CHECKING') })
-    set('claude_agent_sdk', { accountsMode: 'SEVERAL', accounts: [own, other], updates: updates('CHECKING', null) })
+    set('claude_agent_sdk', { accountsMode: 'SEVERAL', accounts: [own, other], checkInProgress: true, updates: updates('CHECKING', null) })
     await mountPage()
     expect(get('runtime-codex_app_server-accounts').text()).toBe('Checking…')
     const cell = get('runtime-claude_agent_sdk-accounts')
@@ -532,10 +533,35 @@ describe('AgentRuntimesManager', () => {
     })
   })
 
+  it('allows Check again when a restarted node has only checked versions since the page opened', async () => {
+    await mountPage()
+    io.mutate.mockClear()
+    set('codex_app_server', { accountsMode: 'SEVERAL', accounts: accounts('CHECKING') })
+    await poll()
+    const cell = get('runtime-codex_app_server-accounts')
+    const button = get('agent-runtimes-check-again')
+    expect(cell.text()).toBe('Checking…')
+    expect(button.text()).toBe('Check again')
+    expect(button.attributes('disabled')).toBeUndefined()
+    expect(mutations()).toEqual([])
+
+    // Same visible account state, but now the node really is waiting on the sign-in.
+    set('codex_app_server', { checkInProgress: true })
+    await button.trigger('click')
+    await flushPromises()
+    expect(mutations()).toEqual([{ name: 'CheckAgentRuntimes', variables: undefined }])
+    expect(cell.text()).toBe('Checking…')
+    expect(button.attributes('disabled')).toBeDefined()
+    set('codex_app_server', { checkInProgress: false, accounts: accounts('SIGNED_OUT') })
+    await poll(BUSY_POLL_MS)
+    expect(cell.text()).toContain('Sign in')
+    expect(button.attributes('disabled')).toBeUndefined()
+  })
+
   it('checks again on request, polls fast while rows check, and announces when all are done', async () => {
     await mountPage()
     io.mutate.mockClear()
-    set('claude_agent_sdk', { updates: updates('CHECKING', null) })
+    set('claude_agent_sdk', { checkInProgress: true, updates: updates('CHECKING', null) })
     await get('agent-runtimes-check-again').trigger('click')
     await flushPromises()
     expect(mutations()).toEqual([{ name: 'CheckAgentRuntimes', variables: undefined }])
@@ -546,7 +572,7 @@ describe('AgentRuntimesManager', () => {
     expect(has('agent-runtimes-checked')).toBe(false)
 
     const queries = io.query.mock.calls.length
-    set('claude_agent_sdk', { updates: updates('UPDATE_AVAILABLE', '2.1.304') })
+    set('claude_agent_sdk', { checkInProgress: false, updates: updates('UPDATE_AVAILABLE', '2.1.304') })
     await poll(BUSY_POLL_MS)
     expect(io.query.mock.calls.length).toBe(queries + 1)
     expect(get('agent-runtimes-check-again').text()).toBe('Check again')

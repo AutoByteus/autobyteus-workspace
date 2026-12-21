@@ -76,6 +76,8 @@ export type AgentRuntimeStatus = Readonly<{
   installInstructionsUrl: string;
   runningAgentCount: number;
   operation: AgentRuntimeOperation | null;
+  /** A version or sign-in check is running, independently of the last readings shown. */
+  checkInProgress: boolean;
   /** When this runtime's last check finished; null before the first one. */
   checkedAt: Date | null;
 }>;

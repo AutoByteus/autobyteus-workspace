@@ -473,6 +473,7 @@ export type AgentRuntime = {
   __typename?: 'AgentRuntime';
   accounts: Array<AgentRuntimeAccountEntry>;
   accountsMode: Scalars['String']['output'];
+  checkInProgress: Scalars['Boolean']['output'];
   checkedAt?: Maybe<Scalars['DateTime']['output']>;
   installInstructionsUrl: Scalars['String']['output'];
   installed: Scalars['Boolean']['output'];
@@ -5973,7 +5974,7 @@ export type GetAgentOrgReferencedTeamQuery = { __typename?: 'Query', agentTeamDe
 export type AgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, accountsMode: string, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand?: string | null } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string } | null, accounts: Array<{ __typename?: 'AgentRuntimeAccountEntry', id: string, own: boolean, active: boolean, state: AgentRuntimeAccountState, email?: string | null, organization?: string | null }>, key?: { __typename?: 'AgentRuntimeKey', label?: string | null, problem?: { __typename?: 'AgentRuntimeKeyProblem', problem: string, keyring: string, label?: string | null, vaultName?: string | null, vaultAddress?: string | null } | null } | null, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, accountId?: string | null, state: AgentRuntimeOperationState, outcome?: string | null, outcomeAccountId?: string | null, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
+export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, accountsMode: string, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkInProgress: boolean, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand?: string | null } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string } | null, accounts: Array<{ __typename?: 'AgentRuntimeAccountEntry', id: string, own: boolean, active: boolean, state: AgentRuntimeAccountState, email?: string | null, organization?: string | null }>, key?: { __typename?: 'AgentRuntimeKey', label?: string | null, problem?: { __typename?: 'AgentRuntimeKeyProblem', problem: string, keyring: string, label?: string | null, vaultName?: string | null, vaultAddress?: string | null } | null } | null, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, accountId?: string | null, state: AgentRuntimeOperationState, outcome?: string | null, outcomeAccountId?: string | null, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
 
 export type AgentRuntimeAccountIdentitiesQueryVariables = Exact<{
   runtimeKind: Scalars['String']['input'];
@@ -12273,6 +12274,7 @@ export const AgentRuntimesDocument = gql`
       toVersion
       error
     }
+    checkInProgress
     checkedAt
   }
   agentRuntimeSignInBrowserAvailable

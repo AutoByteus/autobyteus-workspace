@@ -44,7 +44,7 @@ const accounts = (state: AgentRuntime['accounts'][number]['state']): AgentRuntim
 const runtime = (overrides: Partial<AgentRuntime> = {}): AgentRuntime => ({
   runtimeKind: 'claude_agent_sdk', installed: true, installedVersion: '2.1.302',
   updates: { state: 'UPDATE_AVAILABLE', latestVersion: '2.1.304', channel: null, newerChannel: null },
-  skippedVersion: null,
+  skippedVersion: null, checkInProgress: false,
   accountsMode: 'STATE_ONLY', accounts: accounts('SIGNED_IN'), signInRoute: 'COMMAND_LINE',
   installInstructionsUrl: 'https://install.example', runningAgentCount: 0, operation: null, checkedAt: hourAgo(), ...overrides,
 })
@@ -263,18 +263,22 @@ describe('agent runtimes in the Notification Center (REQ-020..022)', () => {
     expect($('[data-testid="notification-row-update"]')!.textContent).toContain('Try again')
   })
 
-  it('reads runtimes without starting a check, and stops reading when the panel closes', async () => {
+  it('polls unread accounts at the idle rate without starting a check, and stops when the panel closes', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     notifications = [runtimeRecord()]
+    runtimes = [runtime({ accounts: accounts('CHECKING') })]
     await mountHost()
     await openPanel()
     expect(mutate.mock.calls.some(([options]) => operationName(options.mutation) === 'CheckAgentRuntimes')).toBe(false)
     const query = vi.mocked(getApolloClient)().query as ReturnType<typeof vi.fn>
     const reads = () => query.mock.calls.filter(([options]) => operationName(options.query) === 'AgentRuntimes').length
     expect(reads()).toBe(1)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(reads()).toBe(7) // The first read and six 10 s polls.
+    expect(mutate.mock.calls.some(([options]) => operationName(options.mutation) === 'CheckAgentRuntimes')).toBe(false)
     useNotificationCenterStore().close()
     await flushPromises()
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     await vi.advanceTimersByTimeAsync(60_000)
-    expect(reads()).toBe(1)
+    expect(reads()).toBe(7)
   })
 })

@@ -165,7 +165,10 @@ installed version. A failed sign-in read gives `UNKNOWN`.
 - `agentRuntimes: [AgentRuntime!]!` — the five rows. `signInRoute` is
   `BROWSER`, `COMMAND_LINE` or `API_KEY_SETTING` (a provider key in the vault,
   DeepSeek Harness). It only reads, and never
-  starts work.
+  starts work. `checkInProgress: Boolean!` says whether the node is checking
+  that row. The page uses it for **Check again** and fast polling. An account's
+  `CHECKING` means no reading yet, even if a version-only check has finished;
+  a known account keeps its previous reading while a check runs.
   Each row's `updates` has the update state, `latestVersion` and two nullable
   fields: `channel` (which channel the latest version belongs to) and
   `newerChannel` (`channel`, `version`, `switchCommand` for display, null on node installs).

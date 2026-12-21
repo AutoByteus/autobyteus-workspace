@@ -27,6 +27,7 @@ export const AgentRuntimes = gql`
       installInstructionsUrl
       runningAgentCount
       operation { kind accountId state outcome outcomeAccountId command step fromVersion toVersion error }
+      checkInProgress
       checkedAt
     }
     agentRuntimeSignInBrowserAvailable

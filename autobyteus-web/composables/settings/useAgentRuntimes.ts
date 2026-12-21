@@ -28,8 +28,7 @@ export type AgentRuntimeAnnouncement =
 
 type GraphqlErrorLike = { message?: string }
 
-export const isRowChecking = (runtime: AgentRuntime) =>
-  runtime.updates.state === 'CHECKING' || runtime.accounts.some(a => a.state === 'CHECKING')
+export const isRowChecking = (runtime: AgentRuntime) => runtime.checkInProgress
 
 const isBusy = (runtimes: AgentRuntime[]) =>
   runtimes.some((runtime) => isRowChecking(runtime) || runtime.operation?.state === 'RUNNING')

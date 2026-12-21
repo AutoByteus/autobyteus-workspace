@@ -147,6 +147,7 @@ export class AgentRuntime {
   @Field(() => String) installInstructionsUrl!: string;
   @Field(() => Int) runningAgentCount!: number;
   @Field(() => AgentRuntimeOperationInfo, { nullable: true }) operation!: AgentRuntimeOperationInfo | null;
+  @Field(() => Boolean) checkInProgress!: boolean;
   @Field(() => Date, { nullable: true }) checkedAt!: Date | null;
 }
 
@@ -221,6 +222,7 @@ const toAgentRuntime = (status: AgentRuntimeStatus, key: RuntimeKey | null): Age
   installInstructionsUrl: status.installInstructionsUrl,
   runningAgentCount: status.runningAgentCount,
   operation: status.operation ? toOperation(status.operation) : null,
+  checkInProgress: status.checkInProgress,
   checkedAt: status.checkedAt,
 });
 

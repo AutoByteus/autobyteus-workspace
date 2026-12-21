@@ -73,7 +73,7 @@ describe("AgentRuntimesResolver", () => {
     const [codex, grok, deepseek] = await resolver.agentRuntimes();
     expect(deepseek?.key).toEqual({ label: "Work", problem: null });
     expect(codex).toMatchObject({
-      runtimeKind: "codex_app_server", installed: true, installedVersion: "1.0.0",
+      runtimeKind: "codex_app_server", installed: true, installedVersion: "1.0.0", checkInProgress: false,
       updates: { state: "UPDATE_AVAILABLE", latestVersion: "2.0.0", channel: null, newerChannel: null },
       key: null,
       accounts: [{ state: "SIGNED_OUT" }], signInRoute: "BROWSER", runningAgentCount: 0, operation: null,
