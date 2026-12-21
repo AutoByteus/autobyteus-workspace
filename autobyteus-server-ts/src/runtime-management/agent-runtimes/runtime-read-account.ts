@@ -8,7 +8,7 @@ export function usesLocalAccounts(kind: string) {
 
 export function accountForRead(kind: string, requestedId?: string | null) {
   const accounts = getRuntimeAccounts();
-  if (!usesLocalAccounts(kind)) return accounts.environmentOf(kind, "default");
+  if (!usesLocalAccounts(kind)) return accounts.unscopedEnvironment(kind);
   const active = accounts.activeEnvironment(kind);
   return requestedId == null || requestedId === active.accountId ? active : accounts.environmentOf(kind, requestedId);
 }

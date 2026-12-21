@@ -205,13 +205,20 @@ export class RuntimeAccounts {
     } };
   }
 
-  environmentOf(kind: string, id: string) {
-    if (id !== "default") find(this.file.entry(kind), id);
-    return this.environment(kind, id);
+  /** Relay and key-only reads never consult the node's account file. */
+  unscopedEnvironment(kind: string) {
+    return this.environment(kind, "default");
+  }
+
+  /** A reading can start a shared app-server before an agent joins it. Capture the same identity. */
+  environmentOf(kind: string, id?: string) {
+    const entry = this.file.entry(kind);
+    const line = find(entry, id ?? entry.activeAccountId);
+    return this.environment(kind, line.id, line.identityId);
   }
 
   activeEnvironment(kind: string) {
-    return this.environment(kind, this.file.entry(kind).activeAccountId);
+    return this.environmentOf(kind);
   }
 
   launchFor(kind: string, requestedId?: string) {

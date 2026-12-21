@@ -1,3 +1,4 @@
+import type { SignInReading } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -114,6 +115,9 @@ it("records only known fields, rotates after commit, ignores stale reports, and 
   expect(accounts.isCurrent(CODEX, first)).toBe(false);
   const known = accounts.launchFor(CODEX);
   expect(known.identityId).toBe(id);
+  expect(accounts.activeEnvironment(CODEX).identityId).toBe(id);
+  expect(accounts.environmentOf(CODEX, "default").identityId).toBe(id);
+  expect(accounts.unscopedEnvironment(CODEX).identityId).toBeUndefined();
   expect(fs.readFileSync(metadata(), "utf8")).not.toContain("not Codex");
   expect(accounts.recordIdentity(known).identityId).toBe(id);
   expect(accounts.recordIdentity(first, { ...identity, email: identity.email.toUpperCase() }).identityId).toBe(id);
@@ -174,15 +178,22 @@ async function page() {
   const countWorkingRunsOn = vi.fn(async () => 0);
   const endIdleRunsOn = vi.fn(async () => true);
   const createProcess = vi.fn(() => ({ finished: Promise.resolve({ exitCode: 0 }) }) as never);
-  const read = vi.fn(async () => ({ state: "signedIn" } as const));
+  let finish!: (reason?: "closed" | "timeout" | "exited", gone?: boolean) => void;
+  const createTerminal = vi.fn(() => ({
+    finished: new Promise<{ reason: "closed" | "timeout" | "exited"; gone: boolean }>(resolve => {
+      finish = (reason = "exited", gone = true) => resolve({ reason, gone });
+    }),
+    end: () => finish("closed"), write: async () => {}, resize: () => {}, attach: () => () => {},
+  }));
+  const read = vi.fn(async (): Promise<SignInReading> => ({ state: "signedIn" }));
   const runtime = strategy(CODEX, { signOutArgv: executable => [executable, "logout"] });
   const service = new AgentRuntimeStatusService({
-    accounts, countWorkingRunsOn, endIdleRunsOn, createProcess, installer: new UserInstalls(), strategies: [runtime],
+    accounts, countWorkingRunsOn, endIdleRunsOn, createProcess, createTerminal, signInBrowserAvailable: true, installer: new UserInstalls(), strategies: [runtime],
     countRunningAgents: () => 0, signInReader: { read, readKey: async () => null }, homeDirectory: home,
   });
   await service.checkAll();
   await settle();
-  return { service, runtime, read, countWorkingRunsOn, endIdleRunsOn, createProcess };
+  return { service, runtime, read, countWorkingRunsOn, endIdleRunsOn, createProcess, finish: (...args: Parameters<typeof finish>) => finish(...args) };
 }
 
 
@@ -257,4 +268,82 @@ it("counts the previous account after Use and keeps a committed switch if the co
   await expect(service.useAccount(CODEX, "default")).resolves.toEqual({ workingOnPreviousAccount: null });
   expect(accounts.activeEnvironment(CODEX).accountId === "default").toBe(true);
   await service.close();
+});
+
+it("lists an Add only after the terminal ends, keeps the selection and discards a duplicate", async () => {
+  const { service, read, finish, createProcess } = await page();
+  read.mockResolvedValue({ state: "signedIn", identity: { email: "work@example.test" } });
+  await service.addAccount(CODEX);
+  expect(service.list()[0]?.accounts).toHaveLength(1);
+  expect(read).toHaveBeenCalledOnce();
+  finish();
+  await settle();
+  const added = service.list()[0]!.accounts[1]!;
+  expect(added).toMatchObject({ active: false, state: "signedIn", email: "work@example.test" });
+  expect(service.list()[0]!.operation).toMatchObject({ outcome: "added", outcomeAccountId: added.id });
+  expect(service.terminal(CODEX)).toBeNull();
+  await service.addAccount(CODEX);
+  await service.useAccount(CODEX, added.id);
+  await expect(service.removeAccount(CODEX, added.id)).rejects.toBeDefined();
+  finish();
+  await settle();
+  expect(service.list()[0]!.operation).toMatchObject({ outcome: "alreadyListed", outcomeAccountId: added.id });
+  expect(accounts.list(CODEX)).toHaveLength(2);
+  expect(accounts.leftoverAdds()).toHaveLength(0);
+  expect(createProcess).toHaveBeenCalledOnce();
+  await service.close();
+});
+
+it("rechecks a closed sign-in on a line and invalidates the process even if the answer is unknown", async () => {
+  const { service, read } = await page();
+  const process = accounts.launchFor(CODEX);
+  await service.startSignIn(CODEX, "default");
+  read.mockResolvedValue({ state: "unknown", detail: "stand-in" });
+  await service.endSignIn(CODEX);
+  expect(service.list()[0]?.operation).toBeNull();
+  expect(service.list()[0]?.accounts[0]?.state).toBe("unknown");
+  expect(accounts.isCurrent(CODEX, process)).toBe(false);
+  await service.close();
+});
+
+it("keeps terminal output after a failed sign-in, but closes it on an unconfirmed Add", async () => {
+  const { service, read, finish, createProcess } = await page();
+  await service.startSignIn(CODEX, "default");
+  read.mockResolvedValueOnce({ state: "signedOut", detail: "stand-in" });
+  finish();
+  await settle();
+  expect(service.list()[0]?.operation?.state).toBe("didNotFinish");
+  expect(service.terminal(CODEX)).toBeTruthy();
+  await service.endSignIn(CODEX);
+  await service.addAccount(CODEX);
+  read.mockResolvedValueOnce({ state: "unknown", detail: "stand-in" });
+  finish();
+  await settle();
+  expect(service.list()[0]?.operation).toMatchObject({ outcome: "notConfirmed" });
+  expect(service.terminal(CODEX)).toBeNull();
+  expect(createProcess).toHaveBeenCalledOnce();
+  expect(accounts.leftoverAdds()).toHaveLength(0);
+  await service.close();
+});
+
+it("refuses an unreadable Switch and defers cleanup when termination is unproved", async () => {
+  const id = add(CODEX);
+  const { service, read, finish, createProcess } = await page();
+  read.mockResolvedValueOnce({ state: "unknown", detail: "stand-in" });
+  await expect(service.useAccount(CODEX, id)).rejects.toMatchObject({ code: "ACCOUNT_SIGN_IN_UNREADABLE" });
+  expect(accounts.activeEnvironment(CODEX).accountId).toBe("default");
+  read.mockClear();
+  await service.addAccount(CODEX);
+  finish("timeout", false);
+  await settle();
+  expect(read).not.toHaveBeenCalled();
+  expect(createProcess).not.toHaveBeenCalled();
+  expect(accounts.leftoverAdds()).toHaveLength(1);
+  expect(service.list()[0]?.operation?.state).toBe("didNotFinish");
+  await service.close();
+  const restart = await page();
+  await restart.service.discardLeftovers();
+  expect(restart.createProcess).toHaveBeenCalledOnce();
+  expect(accounts.leftoverAdds()).toHaveLength(0);
+  await restart.service.close();
 });

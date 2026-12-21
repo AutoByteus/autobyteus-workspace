@@ -96,14 +96,25 @@ describe("CodexAppServerClientManager", () => {
     expect(clients[1]!.close).not.toHaveBeenCalled();
   });
 
-  it("AC-001: a start during a close waits for that close, then starts a new generation", async () => {
+  it("starts a separate app-server after sign-in while a working run still holds its own", async () => {
+    const { manager } = setup();
+    const first = manager.beginAcquire("/ws", defaultAccount);
+    const previous = await first.acquire();
+    const next = manager.beginAcquire("/ws", { ...defaultAccount, signInRevision: 1, identityId: "new" });
+    expect(await next.acquire()).not.toBe(previous);
+    expect(next.account?.identityId).toBe("new");
+    await first.release();
+    await next.release();
+  });
+
+  it.each([0, 1])("AC-001: a start at revision %i waits for the current close, then starts a new generation", async revision => {
     vi.useFakeTimers();
     const { clients, createClient, manager } = setup((client) => {
       client.close.mockImplementation(() => new Promise<void>((resolve) => setTimeout(() => { client.state.gone = true; resolve(); }, 1_000)));
     });
     const a = manager.beginAcquire("/ws", defaultAccount); await a.acquire();
     const releasing = a.release();
-    const b = manager.beginAcquire("/ws", defaultAccount);
+    const b = manager.beginAcquire("/ws", { ...defaultAccount, signInRevision: revision });
     let started: CodexAppServerClient | null = null;
     void b.acquire().then((client) => { started = client; });
     await vi.advanceTimersByTimeAsync(999);

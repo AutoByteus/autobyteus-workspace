@@ -53,7 +53,7 @@ export class RuntimeAccountReadings {
     const request = Symbol();
     this.latest.set(id, request);
     const kind = this.strategy.runtimeKind;
-    const account = this.accounts.environmentOf(kind, id);
+    const account = this.local ? this.accounts.environmentOf(kind, id) : this.accounts.unscopedEnvironment(kind);
     const reading = await this.read(account);
     const stale = { state: "unknown" as const, duplicate: undefined, changed: false };
     if (!current() || this.latest.get(id) !== request) return stale;
