@@ -267,3 +267,14 @@ configureMcpServer mutation on the same pair while a gateway client stays connec
 the reply for markers, next call with a retained sibling, and that only one process starts for
 the next pair. The real in-process interrupt and startup race already have direct evidence;
 no timing guess in the gateway probe. No changes to the durable API-03f file.
+
+## Round 5 — DEC-044, evidence-only resumption
+At bccc8056cf the founder accepted the real Antigravity Mac/Linux tool and relayed-run gap
+for beta only (FU-008). No further real call. The only changes since e2a7012f28 are requirements,
+solution history and follow-up records; no changed behavior, build inputs or open product failure.
+Still Valid: 08j covers a new node without a key, IMP-30/31 exercise synthetic launch and proxy
+behavior and 04p covers both sides of the required relay check. Compare the retained 04p generator
+with the peer fixture and executed log. Preserve its exact oracles so a reader can distinguish the
+no-key assertion from the later success. The only production changes since 04p were MCP lifecycle;
+reuse instead of replaying identical checks. Keep 08i Not Tested; only the real paths are excluded.
+Reconcile durable paths against all eight test commits before passing to test-code review.

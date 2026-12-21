@@ -6,6 +6,7 @@
 | API-REV-002 | code_reviewer CRR-004 after API-F01 | SR-032–035, ARCH-REV-004–007, IR-003/004, CRR-003/004 | API-REV-001 Fail 55% | Fail 76% |
 | API-REV-003 | code_reviewer CRR-006 after API-F02 | SR-035 ARCH-REV-007, IR-005, CRR-005/006 | API-REV-002 Fail 76% | Fail 86% |
 | API-REV-004 | code_reviewer CRR-008 after API-F03 | SR-036 ARCH-REV-008, IR-006, CRR-007/008 | API-REV-003 Fail 86% | Blocked 93%, awaiting DEC-044 |
+| API-REV-005 | solution_designer DEC-044 bccc8056cf | SR-036 ARCH-REV-008, IR-006, CRR-008 unchanged | API-REV-004 Blocked 93% | Pass 96% for beta scope |
 
 ### API-REV-001 — First Key Vault validation
 - First execution of part 2; no prior failure to resolve. API-01 reuses selected checks; API-02–04 add and adapt
@@ -57,3 +58,12 @@
   08i Not Tested (429), AC-015 Antigravity and AC-016 Not Proven. Resume with approved real evidence
   or documented acceptance, then rescore. No retry of DEC-043 or DEC-045. See execution report for
   Cases, Acceptance-Criteria Proof, prior-round evidence and the full durable change manifest.
+
+### API-REV-005 — Evidence decision received
+- Founder accepted DEC-044 for beta on 2026-12-21. Keep API-08i Not Tested, AC-015 live
+  Antigravity Mac/Linux and AC-016 real relayed run Accepted Unverified Risk. FU-008 before stable.
+  No further real call; DEC-043/FU-006 and DEC-045/FU-007 unchanged.
+- Reused API-04p, 08j and IMP-30/31. Verified actual no-key and relay assertions against the retained
+  probe and result. Added API-04p-assertions.log. No product/test delta, no unresolved failure.
+- 85% repository, 96% final over the approved scope; broader validation Required, complete for beta.
+  Large / High, request proportional review of the 80 distinct durable paths in the execution report.

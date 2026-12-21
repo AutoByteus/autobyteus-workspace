@@ -1,0 +1,30 @@
+API-04p | ae4b9174af + E2E changes | macOS Node v22.23.1 Mon Dec 21 00:50:27 CET 2026 | env -i temporary HOME, PATH, TMPDIR pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/integration/credential-proxy/api779-probe.integration.test.ts
+Source excerpt retained 2026-12-21 at bccc8056cf for DEC-044; not a new execution.
+See API-04p.log for the result. Generator used for the only test body in this probe:
+from pathlib import Path
+src=Path('autobyteus-server-ts/tests/integration/credential-proxy/provider-relay-peer.integration.test.ts')
+out=src.with_name('api779-probe.integration.test.ts')
+s=src.read_text().replace('  let provider: http.Server;', '  let geminiSet = false;\n  let provider: http.Server;').replace('consumer.relayId === "gemini")','consumer.relayId === "gemini" && geminiSet)')
+assert 'geminiSet)' in s
+with out.open('x') as f:f.write(s[:s.index('  it("NAS-44')] + '''
+  it("AC-016 Antigravity relay node key unavailable then supplied", async () => {
+    await startRelayedNode(relayed());
+    expect(host.providerRelayAccess.routeFor("antigravity_cli")).toEqual({kind:"relay",relayId:"gemini",relayCredentialKind:"apiKey"});
+    const access = await host.providerRelayAccess.prepareForRun(run, "gemini", "antigravity_cli");
+    expect(access.keyId).toBeNull();
+    const call=()=>fetch(`${access.baseUrl}/v1beta/models/gemini-x:streamGenerateContent?alt=sse`, {
+      method:"POST",body:"{}",headers:{"x-goog-api-key":access.pass,"content-type":"application/json"}});
+    const rejected=await call();
+    expect(rejected.status).toBe(403);
+    expect(await rejected.json()).toMatchObject({error:{code:"RELAY_KEY_NOT_SET",message:"The relay node has no Google AI Studio API key."}});
+    expect(seen).toHaveLength(0);
+    geminiSet=true;
+    const ok=await call();
+    expect(ok.status).toBe(200);
+    await ok.text();
+    expect(seen).toHaveLength(1);
+    expect(seen[0].headers["x-goog-api-key"]).toBe(GEMINI_KEY);
+    expectNoSecretAnywhere(access.pass);
+  });
+});
+''')

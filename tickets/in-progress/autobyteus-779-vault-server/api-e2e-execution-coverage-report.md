@@ -1,7 +1,8 @@
 # API/E2E Execution Coverage Report — autobyteus-779 part 2
 ## Round
-**Round 4 Blocked — 93% (API-REV-004, CRR-008).** API-F03 resolved. Waiting on DEC-044 for
-AC-015 Antigravity and AC-016. Prior API-REV-003 Fail 86% (CRR-006). task_size=Large, architectural_risk=High.
+**Round 5 Pass for beta scope — 96% (API-REV-005, CRR-008).** DEC-044 accepted for beta only.
+Prior API-REV-004 Blocked 93%. No open product failures. task_size=Large, architectural_risk=High.
+Request proportional test-code review. Not a stable-release clearance or delivery authorization.
 First validation CRR-002/API-REV-001 failed at API-F01, now resolved. Base merged in IR-005. See api-e2e-coverage-investigation.md,
 api-e2e-test-progress.md and api-e2e-revision-record.md. Commands in the first line of each evidence/api-e2e/API-*.log;
 reused IMP evidence is one directory up. A pass of a targeted subset never counts a gated skip.
@@ -26,7 +27,7 @@ reused IMP evidence is one directory up. A pass of a targeted subset never count
 | API-08c–f | API-08c,d,e,f logs | Not Tested | Claude tool Mac/Linux. 08c auth only; 08f Anthropic 400 quota. DEC-043 beta only, FU-006. |
 | API-08g,g2 | Logs by ID | Pass (1 Mac) | Missing CODEX_HOME directory broke discovery; create it empty. gpt-6.1-terra medium, TOOL_EXECUTION_SUCCEEDED, TURN_COMPLETED and actual workspace nonce. |
 | API-08h,h2,h3,h4 | Logs by ID | Fail round 2, resolved by 08h-r3 | Grok catalog OK, creation refused. 08h4 ACP trace below. |
-| API-08i | API-08i.log | Not Tested | AGY direct completion and positive relay, 429. DEC-044 pending; no further attempts. |
+| API-08i | API-08i.log | Not Tested | Antigravity tool turn Mac/Linux and real relayed run, Google 429. DEC-044 beta exception; FU-008, no retry. |
 | API-08j | API-08j.log | Pass (1) | New node, four NO_KEY_IN_USE reasons. Not a tool call or proof of account refresh. |
 | API-08h-r3 | API-08h-r3.log, same command as 08h3 after 882 merge | Pass on Mac | 2.0.25 unified, grok-4.7 real API key; TOOL_EXECUTION_SUCCEEDED and tool receipt verified. Supersedes 08h–h4. |
 | API-08k | API-08k.log (one ordered file, empty HOME and TMPDIR) | Pass, 50 | GROK_VERSION_ROW 1.0.116, 2.0.25; both GROK_AGENT lines, both routes a provider-key turn cases. |
@@ -41,7 +42,7 @@ reused IMP evidence is one directory up. A pass of a targeted subset never count
 | API-02e | API-02e.log | Pass | C8 cold test client: sharing off, revoked, stopped; each names host and reason. Built test instance reports address and NOT_REACHABLE. |
 | API-03e | API-03e.log | Pass | 17 released-format rows. Failed write, recovery, label Default, restart, original values and facts. |
 | API-03f,g | API-03f.log, API-03g.log | Fail round 3, resolved by 03f-r4 | 3 old cases pass. New next-use test fails. Diagnostic distinguishes saved config from active MCP process. |
-| API-04p | API-04p.log | Pass (simulation) | Real C1 Antigravity route, host and paired loopback relay. No upstream on 403 RELAY_KEY_NOT_SET then key at fake provider only from relay. No AGY CLI turn. |
+| API-04p | API-04p.log, API-04p-assertions.log | Pass (simulation) | Real C1 Antigravity route, host and paired loopback relay. No upstream on 403 RELAY_KEY_NOT_SET then key at fake provider only from relay. No AGY CLI turn. |
 | API-04q | API-04q.log | Pass 7 selected, 63 filtered | Two built nodes, scripted CLI. RC-01..07 canary setup, refusal, pairing, standalone, Team, Org. Not RC-20 full unrelated traffic. |
 | API-04r | API-04r.log | Pass | SR-034 diagnostic on same run is the key problem until a good lookup. Another run unaffected. |
 | API-05i,j | API-05i.log, API-05j.log | Pass | After 957a5431e0 web 0 production, 85 tests/35 files at baseline. Server 0 production, 845/274 baseline, catalog and hygiene green. |
@@ -53,12 +54,13 @@ reused IMP evidence is one directory up. A pass of a targeted subset never count
 | API-07h,i | API-07h.log, API-07i.log | Pass after test fix | 163/164 before stale frame selector correction, 13/13 focused after. No product edits. |
 | API-07j | API-07j.log | Pass | Model Routing MRP-01..07 two nodes. 29 markers, 329 replies, 205 files, 0 hits. |
 | API-05 broad suite | TESTING.md:208 and investigation addendum | Not run, bounded | No full unrelated E2E or unselected remote audit claimed. No all-client bootstrap replacement. |
-| API-08 dependent gates | Live-only CLI, computer, mobile, delegated and private-repository tests | Not Tested | No additional Claude/GitHub/AGY, personal sign-ins or private repo. 08i DEC-044 waiting. |
+| API-08 dependent gates | Live-only CLI, computer, mobile, delegated and private-repository tests | Not Tested | No additional Claude/GitHub/AGY, personal sign-ins or private repo. 08i excluded by DEC-044 for beta. |
 | API-08 other providers | DEC-042 missing keys | Not Tested | No live Mistral, Qwen, MiniMax, LM Studio, Serper or Vertex Search; no implicit substitutions. |
 | API-03f-r4 | API-03f-build.log, API-03f-r4.log | Pass | First rerun, unchanged test blob. Fresh dist, 4/4. The next gateway use sees the new primary and unchanged sibling before restart. |
 | API-03g-r4 / 03h | API-03g-r4.log | Pass | One selected diagnostic, three filtered. New value in all four samples. MCP configure on connected client: no markers in response, one new process on next use. |
 | API-04s | API-04s.log | Pass | 5/5 session cleanup incl. gateway and delegated idle, scripted CLI. Not an 08i substitute. |
 | API-05k | API-05k.log | Pass | Server 0 production; test counts back at baseline. Catalog and artifact checks pass. |
+| API-01r5 | Reuse ../IMP-30-launch.log, ../IMP-31-proxy-web.log, API-04p.log and API-08j.log | Pass, synthetic only | Provider relays 21, relayed launch shapes 14, proxy host 17, peer relay 13, provider integration 5. See 04p for the exact Antigravity no-key case and 08j for all four no-key choices. |
 | IR-006 reuse | ../IMP-35-mcp-ts.log, ../IMP-36-mcp-server.log | Pass, bounded | Late connect, scopes, failed save and in-flight call. Four gated integrations skipped. |
 
 ## Routing Classification / Tested Builds And Environments
@@ -193,36 +195,38 @@ Criticality for sign-off of the changed vault; unchanged regressions and deliver
 | 015 Grok | Yes | 08h-r3 Mac 2.0.25, 08m3 Linux 1.0.106 actual turns, 08j/m2 reasons. 08k instructions + MCP + answer both lines, synthetic relay | Proven |
 | 015 Codex | Yes | 08g2 tool receipt Mac, 08j no-key reason, Linux 08n/n2 | Proven |
 | 015 Claude | Yes | 08c–f Not Tested quota; Mac and Linux real turn deferred FU-006 | Accepted Unverified Risk — DEC-043 beta only |
-| 015 Antigravity, 016 | Yes | 08i Google 429. 04p relay negative and synthetic positive. No completed real AGY direct or relayed turn. DEC-044 still pending | Not Proven |
+| 015 no key, 016 synthetic proxy and relay | Yes | 08j all four no-key reasons without sign-in fallback; IMP-30/31, 04p 403 RELAY_KEY_NOT_SET with zero upstream calls, then one with relay key only | Proven |
+| 015 Antigravity live tool | Yes | 08i Not Tested — Google 429. Mac and Linux tool completion deferred to FU-008 | Accepted Unverified Risk — DEC-044 beta only |
+| 016 live relayed Antigravity | Yes | 08i Not Tested — same quota, no real relayed run. 04p is not a CLI turn. FU-008 | Accepted Unverified Risk — DEC-044 beta only |
 | 017,018 | No | 07f seeded login, no field. IMP-31 relay, MCP and synthetic GitHub integrations, 03c applications, 03f original cases and 04o (live exception below) | Proven |
 | 018 live GitHub | No | 08o Not Tested: rejected token. Real API/git and removal/stop deferred FU-007 | Accepted Unverified Risk — DEC-045 |
 | 019 | Yes | 03c application, 07f four owners UI/storage incl. refusals. 03f-r4 + 03g-r4/03h: Others and MCP saves take effect on next gateway use. IMP-35/36: native existing vs new, sibling and interrupt | Proven |
 | 020,021 | Yes | 07a,b all menu destinations, two languages, scroll offsets and emulated keyboard shrink; 07g–j interaction and Nuxt. IMP-03,04,07,08,31 complementary cases | Proven |
 | 022 | No | Delivery-owned beta only, no merge or publication in validation | Not Proven |
 
-010, 012 and 014 removed upstream. DEC-044 is not an acceptance.
+010, 012 and 014 removed upstream. Delivery owns 022. DEC-043/044/045 do not turn untested journeys into passes.
 
 ## Validation Confidence Scorecard
 | Category | Repository | Final | Support and gap; next proof |
 |---|---:|---:|---|
-| Requirements and AC | 80% | 85% | AC-019 now proven. Critical Antigravity direct and peer positive paths await 08i decision. |
-| Changed boundaries | 88% | 96% | Actual gateway, API, WS, storage, renderer and packaged identities; one external CLI path incomplete. |
-| Integration realism | 85% | 87% | Real nodes and live Grok/Codex through relay; Antigravity simulation lacks a complete paid request. |
+| Requirements and AC | 86% | 97% | AC-019 verified unchanged; all in-scope critical behaviors directly exercised, including no-key paths. Real UI and network proof needed beyond repository. Delivery still owns release. |
+| Changed boundaries | 88% | 96% | Actual gateway, API, WS, storage, renderer and packaged identities. Targeted external runtimes, not every optional integration. |
+| Integration realism | 87% | 95% | Mac and Linux Grok/Codex tool receipts and paired hosts complement deterministic refusal tests. Loopback and container networks, not physical LAN hosts. |
 | Environment, identity and fixtures | 81% | 95% | Mac build, Linux containers, fixed test identity and signed-out tool runs; no physical second host. |
 | Failure and recovery | 94% | 96% | Upgrade retry, cold loss and recovery, failed save, startup race, interrupted call and next use. Not every transport during external outage. |
 | User surface | 63% | 95% | Actual packaged renderer, localized Chrome navigation and writes. Keyboard by resize only, not hardware. |
 | Durable coverage | 94% | 95% | Unchanged red-to-green regression, both save surfaces in integration, lifecycle and cleanup tests. Some traffic and layout probes are temporary. |
 
-Equal weights. Repository 585/7 = **84%** rounded. Broader 649/7 = **93%** rounded, up from 86%.
-Exclude only accepted gaps DEC-043 and DEC-045, not DEC-044. Two categories below 90%, overall below
-95% and critical completion unproven. A successful provider-backed tool turn could distinguish actual
-tool handling from the scripted response and prove the real relay path after authentication.
+Equal weights. Repository 593/7 = **85%** rounded. Broader 669/7 = **96%** rounded.
+Only accepted unverified risks DEC-043, DEC-044 and DEC-045 excluded. Change from 93% reflects the
+approved scope, not additional successful live runs. Minimum final category 95%. No critical
+acceptance gap outside those exceptions; release execution is separately gated.
 
 ## Broader Validation Decision / Desktop Application Validation
-**Blocked** for remaining 08i evidence. Broader execution was required: actual Electron lifecycle, mobile layout, network and paid runs cannot be inferred
-from mocked CLI traffic. 02d, 06, 07 and 08 results above. No publishing or final release check.
-Blocked subset only: AC-015 Antigravity and AC-016 completion, existing decision request DEC-044.
-No further Google call. Claude and GitHub gaps accepted with FU-006 and FU-007; no retries.
+**Required, completed for beta scope.** Repository tests alone cannot establish packaged Electron
+lifecycle, mobile layout, network and actual provider tool use. See 02d, 06, 07 and 08 for isolated
+network, desktop, browser and live evidence. No external allocation retried. The three accepted
+gaps remain visible in Cases and Acceptance-Criteria Proof. No publishing or final release check.
 
 ## Persisted-Data Transition Checks / Compatibility
 03e adds a pre-label row fixture to 03d import, 02b pinned choice and 04h replay. See Round 3.
@@ -240,7 +244,7 @@ provisioning node, real CLI homes or old vault.
 Pre-existing untracked SDK and Brief Studio dist folders left alone.
 ## Durable Coverage Changed In The Codebase
 Round 4: M autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts
-(988b5fd221, scope import only). No re-export or baseline edit. Proportional test review waits for a pass.
+(988b5fd221, scope import only). No re-export or baseline edit. Proportional test review requested in round 5.
 Round 3: M autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
 (cc3b9c8399); M autobyteus-web/components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts
 (957a5431e0); M autobyteus-server-ts/tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts
@@ -249,7 +253,7 @@ Round 3: M autobyteus-server-ts/tests/e2e/runtime/grok-runtime/grok-build-real-v
 Round 1 exact path manifest below: A added, M updated, D removed; diff `git diff 8d119a1758..893692109b`.
 02 covers node-access and helper key-vault; 03 provider/Qwen, migration and application; 04 runtime/settings and
 test-keyrings. Live-only fixtures, harness and invocation comments are preparation for 08, not executed coverage;
-web probes pending 07. C8 removes editable folder mode, so test-vault-editing was deleted and test-vault-selection
+web probes recorded under 07. C8 removes editable folder mode, so test-vault-editing was deleted and test-vault-selection
 replaced by fixed HTTPS read-only and sharing lifecycle assertions; C13 REST replaces deleted provider writes.
 ```text
 M	autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts
@@ -322,7 +326,7 @@ M	autobyteus-web/tests/e2e/phone/mobile-conversation-order-live-cases.mjs
 M	test-support/live-e2e/live-e2e-harness.ts
 ```
 Round 2 additions and edits (c4731c8965..08865b1917). No product file changes. The model routing
-probe was adapted but not run. The browser case that ran was provider-api-key-save. 05g predates the
+probe was adapted but not run until 07j. The browser case that ran in round 2 was provider-api-key-save. 05g predates the
 final reduction of diagnostic tags; 08j covers deterministic startup afterwards.
 ```text
 A	autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts
@@ -495,6 +499,26 @@ review, delivery or release handoff. Evidence folder: evidence/api-e2e/ (case ID
   but cannot establish successful real Antigravity tool execution on macOS/Linux or via a peer.
   DEC-043 and DEC-045 remain accepted gaps, not successful turns. No further attempts on those allocations.
 
-**Result: Blocked, waiting for DEC-044 already requested.** Resume on the Solution Designer's decision:
+**Round 4 result (superseded): Blocked, waiting for DEC-044 already requested.** Resume on the Solution Designer's decision:
 run 08i in the approved environment or record an explicit risk acceptance and its scope, then reassess.
 No handoff now. On pass, request proportional review of all durable test changes. No delivery or release.
+
+## Round 5 — DEC-044 decision, no new live execution
+- Founder decision 2026-12-21, recorded by Solution Designer at bccc8056cf. No change to behavior
+  or test inputs. Compared the retained API-04p probe generator to the unchanged peer fixture and
+  the result excerpt to its full log. API-04p-assertions.log preserves the generator, not another run.
+  The relayed node throws on local vault lookup. The real credential host chooses gemini/apiKey for
+  antigravity_cli, with no local key ID. The relay's missing key gives HTTP 403 RELAY_KEY_NOT_SET,
+  "The relay node has no Google AI Studio API key.", before the synthetic upstream sees any request.
+  Then only the relay gets a synthetic key; exactly one request reaches the stub, 200, with its marker.
+  Activity and captured console exclude secrets and the pass. API-08j separately proves no-key reasons
+  on a fresh node. IMP-30/31 complement these checks, not evidence of a finished Antigravity turn.
+- Delivery exceptions: 08c–f Claude tool Mac/Linux (DEC-043, FU-006 after quota reset); 08i
+  Antigravity Mac/Linux tool and real relayed run (DEC-044, FU-008 on founder's node with quota);
+  08o GitHub real connect/git/API and removal/stop (DEC-045, FU-007 needs a new token).
+  All Not Tested. FU-006 and FU-008 required before stable release. Do not retry on these allocations.
+- Reconciled the manifest above against 893692109b, 4aed9e40e5, cf2bda28d2, 08865b1917,
+  cc3b9c8399, 957a5431e0, dd3105ac9e and 988b5fd221: 80 distinct paths (7 added, 72 modified,
+  1 deleted). No test or product changes since round 4. No open API-F01/F02/F03.
+- **Pass for beta scope, 96%.** Request proportional review of cumulative durable tests. Evidence:
+  evidence/api-e2e/ and referenced IMP logs one level up. This is not a release approval.

@@ -141,3 +141,5 @@ See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md.
 | Mon Dec 21 01:30:04 CET 2026 | API-05 | Started | | 05k server type gate, test catalog and artifact hygiene after 988b5fd221. |
 | Mon Dec 21 01:31:16 CET 2026 | API-05 | Completed | Pass | 05k production 0, test 845/274 at baseline; 3665 catalog and hygiene pass. |
 | Mon Dec 21 01:31:46 CET 2026 | API-REV-004 | Completed | Blocked | API-F03 resolved. 84% repository, 93% final. Await DEC-044 for 08i; no handoff. |
+| Mon Dec 21 04:05:55 CET 2026 | API-REV-005 | Started | | DEC-044 accepted for beta. Verify prior 04p and 08j plus IMP-30/31; no live calls or product changes. |
+| Mon Dec 21 04:06:43 CET 2026 | API-REV-005 | Completed | Pass | 85% repository, 96% final for beta. DEC-044 accepted, 08i Not Tested. 04p assertions and 08j no-key checked; review required. |
