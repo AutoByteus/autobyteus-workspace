@@ -32,7 +32,7 @@ Server paths are relative to `autobyteus-server-ts/src`.
 
 ### For the reviewer to look at
 
-1. **A bug the end-to-end test found.** A Team member's message during the interrupt of the stop met the still-live run and was refused. `AgentActivationFence.runHoldingInputs` now makes such an input wait; `startForInput` asks for it first. Red and green are in IMP-27. The trial change did not have this case for a member.
+1. **A bug of my first version, found by the end-to-end test.** A Team member's message during the interrupt of the stop met the still-live run and was refused. `AgentActivationFence.runHoldingInputs` now makes such an input wait; `startForInput` asks for it first. Red and green are in IMP-27. The trial change passes this case too, in another way; please check this fence change closely.
 2. **A repeated start that can't release its first run** refuses the message with the reason, and the member shows its own status again, not "initializing".
 3. **Small differences from the design's wording.** Antigravity's account is asked before `agy models`, so before any program (the design names `launch`). `configured-agent-execution-support.ts` and `root-team-run.ts` are not back to `personal`'s text, because the 500-line limit moved code there.
 4. **An Org container refuses the stop command** (`MEMBER_STOP_UNSUPPORTED`): its units' own roots do the stop.
