@@ -4,8 +4,8 @@ A proportional review of the durable tests changed after the successful API/E2E 
 
 ## Review Meta
 
-- Review Round: 1
-- Trigger: `/api_e2e_engineer`, API-REV-005 Pass (beta scope)
+- Review Round: 2 (only TR-001 to TR-004)
+- Trigger: `/api_e2e_engineer`, API-REV-006 Pass (beta scope), fix `4f47aebf99`, evidence `3f639f071c`
 - Requirements Doc Reviewed As Context: `requirements-doc.md`
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-036)
@@ -15,15 +15,15 @@ A proportional review of the durable tests changed after the successful API/E2E 
 - Implementation Revision Record Reviewed As Context: IR-006
 - Original Code Review Report: `code-review-report.md` (CRR-008, Pass 10)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-009`
+- Current Code Review Revision ID: `CRR-010`
 - Coverage Investigation: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report: `api-e2e-execution-coverage-report.md`
-- API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md` (API-REV-005)
+- API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md` (API-REV-006)
 - Delivery Revision Record Reviewed As Context (delivery re-entry only): N/A
 - API/E2E Result: Pass, beta scope
 - Final Validation Confidence: 96%, as reported
-- Prior unresolved test-review findings rechecked: none exist
-- Project testing guideline(s) applied: `TESTING.md`, `TEST-CATALOG.md`. Discrepancy: `TESTING.md` § Test vault still describes the removed folder vault (TR-004)
+- Prior unresolved test-review findings rechecked: TR-001, TR-002, TR-003, TR-004, all resolved
+- Project testing guideline(s) applied: `TESTING.md`, `TEST-CATALOG.md`. `TESTING.md` § Test vault now describes the sharing node; no discrepancy left there
 - Supported Product Scenario Basis Confirmed: `Yes`
 
 ## Changed Durable Test Scope
@@ -47,6 +47,8 @@ Eight commits, `893692109b` to `988b5fd221`: 80 paths, 7 added, 72 updated, 1 re
 | Web probes and `AgentPackagesManager.spec.ts` | Updated | AC-001, 020 | Key Vault writes; import box located by its label | see TR-003 |
 | About 50 live suites | Updated | C8, C9 | new address, `AUTOBYTEUS_CLAUDE_AUTH`, access file | see TR-001 to TR-004 |
 
+Round 2 changed 31 test and support paths and `TESTING.md`; 91 paths over both rounds. New: `test-support/test-vault/install-test-vault-access.{mjs,d.mts}`, one checked installer for the suites and the browser probes.
+
 - No durable test file changed: `No`
 
 ## Proportional Test-Code Checks
@@ -56,14 +58,31 @@ Eight commits, `893692109b` to `988b5fd221`: 80 paths, 7 added, 72 updated, 1 re
 | Scenario grouping and names make intent clear | Pass | new files sit in their catalog groups; catalog check OK (API-05k) |
 | Assertions prove approved requirements instead of incidental implementation details | Pass | key order, exact owner and application text, provider call counts, tool receipt on disk |
 | Fixtures, setup, helpers, and data builders reuse meaningful repetition | Pass | four small helpers replace copied setup |
-| Test isolation and determinism are appropriate for the exercised boundary | Fail | private-HOME live suites cannot read the access file (TR-003). The deterministic suites are isolated |
+| Test isolation and determinism are appropriate for the exercised boundary | Pass | private-HOME suites install a checked copy of the access file (0600, never over an existing file) before the reader starts (TR-003) |
 | Large files remain coherent and navigable rather than mixing unrelated scenarios | Pass | |
-| No stale, duplicated, disabled-without-reason, or compatibility-only tests remain | Fail | TR-001, TR-002, TR-003, TR-004 |
-| Added, updated, and removed coverage agrees with the coverage investigation and execution evidence | Fail | the implementation's test plan marks the live Claude tests using the old setting as Needs Update; some were missed (TR-002). `agent-packages` is outside the group pick, but its reason is recorded (investigation, 07h); the `composer` change is one comment |
+| No stale, duplicated, disabled-without-reason, or compatibility-only tests remain | Pass | the old setting name is left only in the migration and its test |
+| Added, updated, and removed coverage agrees with the coverage investigation and execution evidence | Pass | the live Claude tests that were missed are updated (TR-002). `agent-packages` is outside the group pick, but its reason is recorded (investigation, 07h); the `composer` change is one comment |
 | Test callers and fixtures exercise an independently established supported scenario rather than proving one by themselves | Pass | |
 | Each test enters through its scenario's real trigger and follows the real actor's or event's steps, without a setup real use does not produce | Pass | GraphQL, `/rest/vault`, WebSocket, browser controls |
 
 ## Findings
+
+**Round 2: no open finding.** Each correction was read in the diff and compared with the setup evidence API-09.
+
+| Finding ID | Status | Verification |
+| --- | --- | --- |
+| TR-001 | Resolved | the three saves, the title and the records use `sign-in`; API-09a saved it three times through a real server |
+| TR-002 | Resolved | `live-claude-home` starts its own credential proxy and gives the relay to the session manager and the backend factory; the SDK suite requests a grant for each session and releases it on failure and close. API-09b: model list and session get separate passes, a loopback address and no provider key. Only gated cases read the new home value, so ungated cases are unaffected |
+| TR-003 | Resolved | the two suites that change HOME early keep the caller's path; RR-09 passes the address unchanged; both phone cases go through `serverAt`; the model-list probe removes its copy even with `--keep`. API-09c: refused without the file, read over HTTPS with it, copy removed |
+| TR-004 | Resolved | `TESTING.md` § Test vault rewritten with a working private-HOME recipe (API-09f); the headers point to it |
+
+API-09d, e and g: 0 production type errors, test counts at the baseline, 3665 catalogued tests, hygiene clean.
+
+Two small notes, no action needed now: `turn-failure-continue-built-server` and `usage-limit-switch-built-server` print only their run without credentials; for their optional live case the general rule in `TESTING.md` applies. The full live scenarios of these suites remain Not Tested, as recorded.
+
+**For delivery's documentation sync:** the old setting, folder or edit flag is still in `autobyteus-server-ts/README.md` (65, 616, 619), `autobyteus-server-ts/docs/modules/{secret_management,llm_management}.md`, `autobyteus-web/docs/electron_packaging.md` (1386, 1434), `docs/isolated-app-instances.md` and `skills/autobyteus-isolated-app/SKILL.md` (45). The design plans these updates.
+
+### Round 1 findings (history)
 
 The proven results of API-REV-005 stand: none of the suites below is counted as run in its report ("API-08 dependent gates": Not Tested). The problem is that this ticket changed the setting and the test vault under them, and they now stop during setup or at a settings save, before their first check. The next person who opens one of these gates would get a failure that says nothing about the product.
 
@@ -86,8 +105,8 @@ No product defect was found, and no assertion was weakened to pass.
 
 ## Latest Authoritative Result
 
-- Result: `Fail`
-- Changed durable test paths reviewed: 80, plus the unchanged live suites that depend on the same setting and access file
-- Unresolved finding IDs: TR-001, TR-002, TR-003, TR-004
-- Recommended Recipient: `api_e2e_engineer`
-- Notes: only these four points need a new review. The accepted beta risks (FU-006, FU-007, FU-008) and the release hold are unchanged.
+- Result: `Pass`
+- Changed durable test paths reviewed: 91 over both rounds
+- Unresolved finding IDs: None
+- Recommended Recipient: `delivery_engineer`
+- Notes: the accepted beta risks (FU-006, FU-007, FU-008) are unchanged. This pass is not a release approval; no command was run in round 2.

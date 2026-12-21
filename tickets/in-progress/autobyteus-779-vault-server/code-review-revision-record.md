@@ -15,6 +15,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-007 | `code-review-report.md` | API/E2E Failure-Origin Review, round 7 (API-REV-003, API-F03; `dd3105ac9e`, `c3927930b0`) | Pass (CRR-006) | Design Impact | CR-007 new; CR-006 resolved by API-08h-r3 per API/E2E |
 | CRR-008 | `code-review-report.md` | Implementation Review, round 8 (IR-006, `d6089a39b2..31c37f4ffa`, evidence `2fff2fe560`) | Design Impact (CRR-007) | Pass, 10 | CR-007 resolved in source |
 | CRR-009 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review, round 1 (API-REV-005; eight test commits `893692109b..988b5fd221`) | Pass (CRR-008) | Fail (test code) | TR-001 to TR-004 new |
+| CRR-010 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review, round 2 (API-REV-006; fix `4f47aebf99`, evidence `3f639f071c`) | Fail (CRR-009) | Pass | TR-001 to TR-004 resolved |
 
 ## Revision Entries
 
@@ -260,3 +261,33 @@ None (no open findings after CRR-004).
 - Material score or classification changes: none; the source result of CRR-008 stands
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the affected live suites were not run; accepted beta risks FU-006, FU-007, FU-008 unchanged.
+
+### CRR-010 — Corrections of TR-001 to TR-004
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: API/E2E Test-Code Review, round 2
+- Review scope: `N/A` (test-code review, only the four findings)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` Round 6, API-REV-006, API-09
+- Relevant solution revision IDs: SR-036
+- Relevant architecture-review revision IDs: ARCH-REV-008
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-006
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, test code (CRR-009)
+- Current authoritative result: Pass
+- What changed in the review result and why: the affected live suites use the current setting, get a relay and install the vault access file before reading it; `TESTING.md` describes the sharing node.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open | Resolved | API-REV-006 | diff; API-09a |
+| TR-002 | Open | Resolved | API-REV-006 | diff; API-09b |
+| TR-003 | Open | Resolved | API-REV-006 | diff; API-09c |
+| TR-004 | Open | Resolved | API-REV-006 | diff; API-09f |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none; the source result of CRR-008 stands
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: full live scenarios not run; accepted beta risks FU-006, FU-007, FU-008; older documents left for delivery's documentation sync.
