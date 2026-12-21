@@ -14,6 +14,7 @@
   - DS-005 and `TeamLaunchSave` for a Team-level change of a live Team: `stopWorkingMemberAddresses`, `workingMemberAddresses`, `MEMBERS_WORKING`, stops inside the Save. A Team-level patch on a live Team is refused (`RUN_ACTIVE`, nothing saved). Saving a single stopped member of a live Team stays (REQ-006).
   - `teamRunModelConfigEditability` and `teamScopeEditable`: the Team scope is editable only when the Team is stopped; a member of a live Team when that member is stopped.
   - `teamChangeConfirmation`: only `overridden` and `kept`; no `working`, no `refusedNames`.
+  - DC-11's Team badge (SR-011, DEC-018): the badge shows the Team's own status (blue "Running" while a member works, green "Idle" while it is up and nobody works), not "Running" whenever it is live. The lock and the Team stop keep following the Team run's liveness.
   - Unaffected: the member stop (steps 1-2), the plan's targets (step 3), the following rule, the preview, Reset, the several-Teams sequence apart from its refusal.
   - Node and web logic (the contract, spines, owners, files): complete and walked.
   - View rows: mapped to the approved Product UI (UI integration, below).

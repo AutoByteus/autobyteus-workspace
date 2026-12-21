@@ -201,3 +201,11 @@
 - Change: one rule, "stop it to change it", for a member and for a Team. The Save never stops anyone. The confirmation stays only for members that would lose their own setting. The note "Changes here apply to every member" and the preview stay.
 - Effect: less to build. The live Team-level Save and the refusal for working members go away; saving one stopped member of a running Team stays.
 - Approval: the founder's own words, 2026-12-21. Design: `Needs Revision`; it is revised together with the agent tools once those are approved, then goes to architecture review once.
+
+### SR-011: Round 4 reviewed, the Team's badge says Idle when nobody works (2026-12-21)
+
+- Trigger: my review of Product round 4 (84940b8b), this time also on its own logic: `ui-review-sd-round-4.md`.
+- Result: "stop it to change it" holds on every reviewed screen. UIR-06 (the Team's badge), UIR-07 (a phone label) and UIR-08 (a missing sentence) go back to the designer. DC-15 and DC-16 accepted.
+- Requirements: DEC-018; REQ-005 and REQ-006 say it. Follow-ups FU-729-09…13 added.
+- Approval: Solution Designer within the founder's direction; he sees it in the preview.
+- Design: one more line in the `Needs Revision` list. Classification stays `Large` / `High`. No review handoff yet; it waits for the founder's answer on the tools.
