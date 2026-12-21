@@ -931,7 +931,8 @@ suite("A delegated copy's model changed by the user: stop, choose, resume (real 
     try {
       await until(() => hold.events.includes("writing"), "live worker write");
       const delivery = send();
-      await until(() => reserve.mock.contexts.some(handle => handle.identity.agentRunId === worker.agentRunId), "worker reservation");
+      await until(() => reserve.mock.contexts.some(handle =>
+        handle instanceof ConfiguredAgentExecutionHandle && handle.identity.agentRunId === worker.agentRunId), "worker reservation");
       expect(await launchesOf(worker.agentRunId, from)).toEqual([]);
       hold.release();
       await expect(save).resolves.toMatchObject({ success: true, outcome: "UPDATED" });
