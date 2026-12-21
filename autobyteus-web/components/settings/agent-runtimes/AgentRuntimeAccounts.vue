@@ -1,284 +1,257 @@
 <template>
-  <!-- A runtime's accounts, under its row. Shown once the runtime has a second account, or while
-       one is being added; with one account the row stays as it was. Each account: its label (click to rename an added one), its
-       sign-in, its usage, and one place that says In use or makes it so (Use, Sign in, Check again). -->
-  <section ref="root" class="runtime-accounts" :aria-label="t('settings.agentRuntimes.accounts.listLabel', { name })" :data-testid="`runtime-${kind}-accounts`">
-    <ul class="ra-rows">
-      <li v-for="account in accounts" :key="account.id" class="ra-row" :data-testid="`runtime-${kind}-account-${labelOf(account)}`" :data-active="account.active ? 'true' : 'false'">
+  <!-- all accounts of a runtime, in its Accounts cell, each by the email its program
+       reports. One line each, in a grid whose columns are as wide as
+       their content: dot | email | Switch or Sign in | trash. So all actions start shortly after the longest email.
+       The email of the account in use has the table's green (amber once its sign-in ended); every other one is grey. -->
+  <section class="ra-accounts text-sm" :aria-label="t('settings.agentRuntimes.accounts.listLabel', { name })" :data-testid="`runtime-${kind}-accounts`">
+    <p v-if="waiting" class="ra-line flex items-center gap-2 text-gray-500" role="status">
+      <span class="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.checking') }}
+    </p>
+    <!-- Never signed in, or its only account is signed out: one thing to do. A window that can't sign in says so instead. -->
+    <p v-else-if="signedOut" class="ra-line flex items-center" data-testid="account-none">
+      <span v-if="signingIn" class="text-gray-500" role="status">{{ t('settings.agentRuntimes.signIn.signingIn') }}</span>
+      <button v-else-if="signInHere" type="button" :class="signInButton" :disabled="busy || versionRunning" :aria-label="`${name}: ${t('settings.agentRuntimes.signIn.notSignedIn')}. ${t('settings.agentRuntimes.signIn.action')}`" data-testid="account-sign-in" @click="start(accounts[0]?.id ?? null)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
+      <span v-else class="flex items-center gap-1.5 text-amber-700"><span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
+    </p>
+
+    <p v-else-if="!accounts.length" class="ra-line flex items-center text-gray-500">{{ t('settings.agentRuntimes.accounts.notChecked') }}</p>
+    <ul v-else ref="list" class="ra-list -mx-2">
+      <li v-for="account in accounts" :key="account.id" :data-testid="`account-${account.id}`" :data-active="account.active ? 'true' : 'false'"
+        :class="removing === account.id ? 'col-span-full px-2' : 'ra-line ra-account rounded-md px-2'">
         <!-- Remove asks first -->
-        <div v-if="removing === account.id" class="ra-full py-1" data-testid="account-remove-confirm" @keydown.esc.prevent="cancelRemoving(account)">
-          <p class="text-sm text-gray-900">{{ t('settings.agentRuntimes.accounts.removeQuestion', { label: labelOf(account) }) }}</p>
-          <p class="mt-0.5 text-sm text-gray-600">{{ t('settings.agentRuntimes.accounts.removeNote', { name }) }}</p>
-          <p v-if="refusalFor === account.id && refusal" class="mt-1 text-sm text-red-700" role="alert" data-testid="account-refusal">{{ refusal }}</p>
+        <div v-if="removing === account.id" class="py-1.5 pl-3" data-testid="account-remove-confirm" @keydown.esc.prevent="cancelRemoving(account)">
+          <p class="break-words text-gray-900">{{ t('settings.agentRuntimes.accounts.removeQuestion', { who: nameOf(account, 'this') }) }}</p>
+          <p class="mt-0.5 text-gray-600">{{ t('settings.agentRuntimes.accounts.removeNote', { name }) }}</p>
+          <p v-if="!wouldLose" class="text-gray-600">{{ t('settings.agentRuntimes.accounts.removeKeeps') }}</p>
+          <p v-if="removeRefusal" class="mt-1 text-red-700" role="alert" data-testid="account-refusal">{{ removeRefusal }}</p>
           <div class="mt-2 flex gap-2">
-            <button type="button" :class="dangerButton" :disabled="busy" data-testid="account-remove-yes" :data-account="account.id" @click="remove(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
-            <button type="button" :class="secondaryButton" :disabled="busy" data-testid="account-remove-cancel" @click="cancelRemoving(account)">{{ t('settings.agentRuntimes.signIn.cancel') }}</button>
+            <button type="button" :class="dangerButton" :disabled="busy || versionRunning" data-testid="account-remove-yes" @click="remove(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
+            <button type="button" :class="secondaryButton" :disabled="busy" @click="cancelRemoving(account)">{{ t('settings.agentRuntimes.signIn.cancel') }}</button>
           </div>
         </div>
 
         <template v-else>
-          <div class="ra-name min-w-0">
-            <VaultName v-if="account.id !== 'default'" :name="labelOf(account)" :problem="(label) => labelProblem(label, account.id)" :rename="(label) => rename(account, label)" />
-            <p v-else class="break-words text-sm font-medium leading-6 text-gray-900 max-lg:text-base">{{ labelOf(account) }}</p>
+          <span class="h-1.5 w-1.5 rounded-full" :class="LOOKS[lookOf(account)].dot" aria-hidden="true"></span>
+          <!-- Colour shows the account in use; a screen reader hears it -->
+          <p class="ra-who flex min-w-0 leading-5" :class="LOOKS[lookOf(account)].text">
+            <span v-if="account.active" class="sr-only">{{ t('settings.agentRuntimes.accounts.inUse') }}: </span>
+            <span class="min-w-0 truncate" :class="{ 'font-medium': account.active && (account.email || account.state !== 'UNKNOWN') }" :title="account.email ?? undefined" data-testid="account-email">{{
+              account.email ?? t(account.state === 'UNKNOWN' ? 'settings.agentRuntimes.accounts.notChecked' : 'settings.agentRuntimes.accounts.emailUnknown') }}</span>
+            <!-- Only where two accounts have the same email -->
+            <span v-if="tellsApart(account)" class="relative flex-shrink-0" data-testid="account-organization"><span class="absolute left-1" aria-hidden="true">·</span>{{ tellsApart(account) }}</span>
+            <!-- Only on narrow widths, where an email of this cell would be cut beside it -->
+            <span v-if="stateOf(account)" class="ra-state-under flex-shrink-0 whitespace-nowrap" :class="stateOf(account)!.look" :role="stateOf(account)!.role">{{ stateOf(account)!.text }}</span>
+          </p>
+          <div class="col-start-3 flex items-center whitespace-nowrap pl-4 empty:hidden">
+            <span v-if="stateOf(account)" class="ra-state" :class="stateOf(account)!.look" :role="stateOf(account)!.role" data-testid="account-state">{{ stateOf(account)!.text }}</span>
+            <button v-else-if="account.state === 'SIGNED_OUT'" type="button" :class="linkButton" :disabled="busy || signingIn || versionRunning" :aria-label="`${nameOf(account, 'this')}: ${t('settings.agentRuntimes.signIn.notSignedIn')}. ${t('settings.agentRuntimes.signIn.action')}`" data-testid="account-sign-in" @click="start(account.id)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
+            <button v-else-if="account.state === 'SIGNED_IN' && !account.active" type="button" :class="linkButton" :disabled="busy" :aria-label="t('settings.agentRuntimes.accounts.switchAria', { who: nameOf(account, 'this'), name })" data-testid="account-switch" @click="switchTo(account)">{{ t('settings.agentRuntimes.accounts.switch') }}</button>
           </div>
-
-          <div class="ra-facts min-w-0 text-sm">
-            <p v-if="account.state === 'CHECKING' || checking === account.id" class="flex items-center gap-2 leading-6 text-gray-500"><span class="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.checking') }}</p>
-            <p v-else-if="account.state === 'SIGNED_IN'" class="flex items-center gap-1.5 leading-6 text-gray-700"><span class="h-1.5 w-1.5 rounded-full bg-green-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.signedIn') }}</p>
-            <p v-else-if="account.state === 'SIGNED_OUT'" class="flex items-center gap-1.5 leading-6 text-amber-700"><span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</p>
-            <p v-else class="leading-6 text-gray-500">{{ t('settings.agentRuntimes.signIn.unknown') }}</p>
-          </div>
-
-          <div class="ra-usage min-w-0 text-sm" :data-testid="`account-usage`">
-            <template v-if="account.state === 'SIGNED_IN'">
-              <p v-if="account.usage.state === 'unknown'" class="leading-6 text-gray-500">{{ t('settings.agentRuntimes.accounts.usageUnknown') }}</p>
-              <p v-for="limit in account.usage.limits" v-else :key="limit.name" class="leading-6">
-                <span class="text-gray-900">{{ limit.name }}</span>{{ ' ' }}
-                <span :class="remainingClass(limit.remainingPercent)">{{ limit.remainingPercent === null
-                  ? t('settings.modelRouting.runtimesNow.limits.remainingNotReported')
-                  : t('settings.modelRouting.runtimesNow.limits.remaining', { percent: limit.remainingPercent }) }}</span>
-                <span v-if="limit.resetsAt" class="text-gray-500"> · {{ t('settings.modelRouting.runtimesNow.limits.resets', { time: localTime(limit.resetsAt, locale) }) }}</span>
-              </p>
-            </template>
-            <p v-else-if="account.state === 'UNKNOWN'" class="leading-6 text-gray-500">{{ t('settings.agentRuntimes.accounts.usageUnknown') }}</p>
-          </div>
-
-          <!-- One place says whether this account is in use, or makes it so -->
-          <div class="ra-action">
-            <span v-if="account.active" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700" data-testid="account-in-use"><span class="h-1.5 w-1.5 rounded-full bg-green-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.accounts.inUse') }}</span>
-            <button v-else-if="account.state === 'SIGNED_IN'" type="button" class="w-full" :class="secondaryButton" :disabled="busy" :aria-label="t('settings.agentRuntimes.accounts.useAria', { label: labelOf(account), name })" data-testid="account-use" @click="use(account)">{{ t('settings.agentRuntimes.accounts.use') }}</button>
-          </div>
-
-          <div class="ra-remove">
-            <button v-if="account.id !== 'default' && !account.active" type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="busy" :aria-label="`${t('settings.agentRuntimes.accounts.remove')}: ${labelOf(account)}`" data-testid="account-remove" :data-account="account.id" @click="startRemoving(account)">{{ t('settings.agentRuntimes.accounts.remove') }}</button>
-          </div>
-
-          <!-- The sign-in step of an account that is not signed in, the same for both ways: one sentence, then what to press.
-               Codex, Grok: Sign in opens the vendor's own sign-in in the browser. Claude, Antigravity: the command, Copy, Check again. -->
-          <div v-if="(account.state === 'SIGNED_OUT' || checking === account.id) && signInHere" class="ra-step text-sm" data-testid="account-step">
-            <template v-if="account.signInCommand">
-              <p class="text-gray-600">{{ ownNode ? t('settings.agentRuntimes.accounts.runCommand') : t('settings.agentRuntimes.accounts.runCommandOnNode') }}</p>
-              <div class="mt-1.5 flex flex-wrap items-start gap-2">
-                <code class="min-w-0 flex-1 basis-64 select-all [overflow-wrap:anywhere] rounded-lg border border-gray-200 bg-white px-3 py-2 font-mono text-xs leading-5 text-gray-800" data-testid="account-command">{{ account.signInCommand }}</code>
-                <div class="flex gap-2">
-                  <button type="button" :class="secondaryButton" :aria-label="t('settings.agentRuntimes.accounts.copyAria', { label: labelOf(account) })" data-testid="account-copy" @click="copy(account)"><span role="status">{{ copied === account.id ? t('settings.agentRuntimes.accounts.copied') : t('settings.agentRuntimes.accounts.copy') }}</span></button>
-                  <button type="button" :class="[secondaryButton, checking === account.id ? 'cursor-wait' : '']" :disabled="checking === account.id" :aria-label="`${t('settings.agentRuntimes.checkAgain')}: ${labelOf(account)}`" data-testid="account-check" @click="check(account)">
-                    <span v-if="checking === account.id" class="mr-2 h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ checking === account.id ? t('settings.agentRuntimes.checking') : t('settings.agentRuntimes.checkAgain') }}
-                  </button>
-                </div>
-              </div>
-              <p v-if="stillOut === account.id" class="mt-1.5 text-gray-600" role="status" data-testid="account-still-out">{{ t('settings.agentRuntimes.accounts.stillNotSignedIn') }}</p>
-            </template>
-            <div v-else class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <p v-if="step(account).signingIn" class="text-gray-600" role="status" data-testid="account-waiting">{{ ownNode ? t('settings.agentRuntimes.accounts.waiting', { label: labelOf(account) }) : t('settings.agentRuntimes.accounts.waitingOnNode', { label: labelOf(account) }) }}</p>
-              <p v-else-if="step(account).didNotFinish" class="text-red-700" role="alert" data-testid="account-sign-in-failed">{{ t('settings.agentRuntimes.signIn.failed') }}</p>
-              <p v-else class="text-gray-600">{{ ownNode ? t('settings.agentRuntimes.accounts.signInBrowser', { label: labelOf(account) }) : t('settings.agentRuntimes.accounts.signInBrowserOnNode', { label: labelOf(account) }) }}</p>
-              <button v-if="step(account).signingIn" type="button" class="rounded-md px-2 py-1 font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="account-sign-in-cancel" @click="cancelSignIn(account)">{{ t('settings.agentRuntimes.signIn.cancel') }}</button>
-              <button v-else type="button" :disabled="busy" :class="secondaryButton" :aria-label="`${t('settings.agentRuntimes.signIn.action')}: ${labelOf(account)}`" data-testid="account-sign-in" @click="signIn(account)">{{ t('settings.agentRuntimes.signIn.action') }}</button>
-            </div>
-          </div>
-
-          <p v-if="refusalFor === account.id && refusal" class="ra-step text-sm text-red-700" role="alert" data-testid="account-refusal">{{ refusal }}</p>
+          <!-- Not on the account in use, nor on the user's own sign-in of the vendor's program -->
+          <button v-if="!account.active && !account.own" type="button" :class="trashButton" :disabled="busy || versionRunning || (signingIn && signIn?.accountId === account.id)" :aria-label="t('settings.agentRuntimes.accounts.removeAria', { who: nameOf(account, 'this') })" :title="t('settings.agentRuntimes.accounts.removeAria', { who: nameOf(account, 'this') })" data-testid="account-remove" :data-account="account.id" @click="startRemoving(account)"><Icon icon="heroicons:trash" class="h-4 w-4" aria-hidden="true" /></button>
         </template>
-      </li>
-
-      <!-- A new account: its label, Add -->
-      <li v-if="adding" class="ra-row" data-testid="account-new">
-        <div class="ra-full">
-          <form class="flex flex-wrap items-start gap-2" @submit.prevent="add">
-            <div class="w-60 max-sm:min-w-0 max-sm:flex-1"><input
-              ref="labelInput" v-model="newLabel" type="text" maxlength="60" :aria-label="t('settings.agentRuntimes.accounts.labelAria', { name })" :aria-invalid="Boolean(addError)"
-              :placeholder="t('settings.agentRuntimes.accounts.labelPlaceholder')" :class="field" data-testid="account-label-input"
-              @input="addError = ''" @keydown.esc.prevent="closeAdding"
-            ></div>
-            <button type="submit" :class="secondaryButton" :disabled="busy" data-testid="account-add-confirm">{{ t('settings.agentRuntimes.accounts.add') }}</button>
-            <button type="button" :class="[linkButton, 'self-center text-gray-700 hover:text-gray-900']" data-testid="account-add-cancel" @click="closeAdding">{{ t('settings.agentRuntimes.signIn.cancel') }}</button>
-          </form>
-          <p v-if="addError" class="mt-1 text-sm text-red-600" role="alert" data-testid="account-add-error">{{ addError }}</p>
-        </div>
       </li>
     </ul>
 
-    <!-- When the switch takes effect: said once, right after the user's own Use -->
-    <p v-if="switchNote" class="mb-1 mt-1 flex items-start gap-1.5 text-sm text-gray-700" role="status" data-testid="account-switch-note">
-      <Icon icon="heroicons:information-circle-20-solid" class="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" /><span>{{ switchNote }}</span>
-    </p>
-    <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 pb-1">
-      <button v-if="!adding && addHere" :disabled="busy" type="button" :class="addButton" data-testid="account-add" @click="emit('update:adding', true)"><Icon icon="heroicons:plus-20-solid" class="h-4 w-4" aria-hidden="true" />{{ t('settings.agentRuntimes.accounts.addAccount') }}</button>
-      <p v-if="kind === 'claude_agent_sdk' && accounts.length > 1" class="text-xs text-gray-500" data-testid="account-mcp-note">{{ t('settings.agentRuntimes.accounts.mcpNote') }}</p>
+    <!-- What the user's last action did -->
+    <div v-if="note" class="break-words py-1 pl-3 text-xs leading-5 text-gray-600" role="status" data-testid="account-note">
+      <p v-for="line in noteLines" :key="line">{{ line }}</p>
     </div>
 
+    <!-- Its plus stands under the dots, its text under the emails -->
+    <button v-if="canAdd" type="button" :class="addButton" :disabled="busy || versionRunning" :aria-label="`${t('settings.agentRuntimes.accounts.addAccount')}: ${name}`" data-testid="account-add" @click="start(null)">
+      <Icon icon="heroicons:plus-20-solid" class="absolute left-1 h-3.5 w-3.5" aria-hidden="true" />{{ t('settings.agentRuntimes.accounts.addAccount') }}
+    </button>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
-import VaultName from '~/components/settings/vault/VaultName.vue'
 import { dangerButton, linkButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
-import { field } from '~/components/settings/vault/vaultStyles'
-import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation'
-import type { AgentRuntimeOperation, RuntimeAccount } from '~/types/agentRuntimes'
+import { canSignInHere, type AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
 import type { RuntimeAccountActions } from '~/composables/settings/useAgentRuntimes'
-import type { AgentRuntimeNodeAccess } from './agentRuntimesPresentation'
+import type { AgentRuntime, AgentRuntimeOperation, RuntimeAccount } from '~/types/agentRuntimes'
 
-const props = defineProps<{ kind: string; accounts: RuntimeAccount[]; adding: boolean; nodeAccess: AgentRuntimeNodeAccess; actions: RuntimeAccountActions; operation: AgentRuntimeOperation | null; refreshing: boolean }>()
-const emit = defineEmits<{ (event: 'update:adding', value: boolean): void; (event: 'announce', text: string): void }>()
-const { t, resolvedLocale } = useLocalization()
-const locale = computed(() => String(resolvedLocale.value || 'en'))
+type Identity = Pick<RuntimeAccount, 'email' | 'organization'>
+type Note = { kind: 'failed' | 'notAdded' | 'unconfirmed' | 'lineUnconfirmed' }
+  | { kind: 'signedInAs' | 'twice' | 'already' | 'alreadySignedOut' | 'notShared' | 'ended'; who: Identity }
+  | { kind: 'unread'; who: Identity; active: Identity }
+  | { kind: 'switched'; who: Identity; from: Identity; working: boolean }
+
+const props = defineProps<{
+  kind: string; accounts: RuntimeAccount[]; nodeAccess: AgentRuntimeNodeAccess; mode: AgentRuntime['accountsMode']
+  actions: RuntimeAccountActions; operation: AgentRuntimeOperation | null; versionRunning: boolean; checking: boolean
+}>()
+const emit = defineEmits<{ (event: 'announce', text: string): void; (event: 'starting'): void }>()
+const { t } = useLocalization()
 const name = computed(() => agentRuntimeName(props.kind))
-const ownNode = computed(() => props.nodeAccess === 'own')
-/** Sign-in runs where its browser can open, or its command can be run: not from a status-only window (as today). */
-const signInHere = computed(() => props.nodeAccess !== 'remoteStatusOnly')
-const addHere = signInHere
-const addButton = `inline-flex items-center gap-1 rounded-md -ml-1.5 px-1.5 py-1 max-lg:min-h-11 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`
+const signInHere = computed(() => canSignInHere(props.nodeAccess))
+const waiting = computed(() => props.accounts.some(a => a.state === 'CHECKING') && !props.accounts.some(a => a.email))
+const signIn = computed(() => props.operation?.kind === 'SIGN_IN' ? props.operation : null)
+const signingIn = computed(() => signIn.value?.state === 'RUNNING')
+const signedOut = computed(() => props.accounts.length === 1 && props.accounts[0]!.state === 'SIGNED_OUT')
+const canAdd = computed(() => props.mode === 'SEVERAL' && !waiting.value && !signedOut.value && signInHere.value
+  && !signingIn.value && props.accounts.some(a => a.email || a.state === 'SIGNED_IN' || a.state === 'SIGNED_OUT'))
+const note = ref<Note | null>(null)
+const busy = ref(false)
 
-const labelOf = (account: RuntimeAccount) => account.label ?? t('settings.agentRuntimes.accounts.defaultLabel')
-const step = (account: RuntimeAccount) => {
-  const op = props.operation?.kind === 'SIGN_IN' && props.operation.accountId === account.id ? props.operation : null
-  return { signingIn: op?.state === 'RUNNING', didNotFinish: op?.state === 'DID_NOT_FINISH' }
+/** Green: in use. Amber: in use, but signed out. Dark: in use, but it couldn't be checked. Grey: every other one. */
+const LOOKS = {
+  used: { dot: 'bg-green-600', text: 'text-green-700' },
+  ended: { dot: 'bg-amber-500', text: 'text-amber-700' },
+  unread: { dot: 'bg-gray-400', text: 'text-gray-700' },
+  other: { dot: 'bg-gray-400', text: 'text-gray-500' },
+} as const
+const lookOf = (account: RuntimeAccount): keyof typeof LOOKS => !account.active || (account.state === 'UNKNOWN' && !account.email) ? 'other'
+  : account.state === 'SIGNED_IN' ? 'used' : account.state === 'SIGNED_OUT' ? 'ended' : 'unread'
+/** What a line says where it has no action. */
+const stateOf = (account: RuntimeAccount): { text: string; look: string; role?: 'status' } | null => {
+  if (signingIn.value && signIn.value?.accountId === account.id) return { text: t('settings.agentRuntimes.signIn.signingIn'), look: 'text-gray-500', role: 'status' }
+  if (account.state === 'SIGNED_OUT' && !signInHere.value) return { text: t('settings.agentRuntimes.signIn.notSignedIn'), look: account.active ? 'text-amber-700' : 'text-gray-500' }
+  return account.state === 'UNKNOWN' && account.email ? { text: t('settings.agentRuntimes.accounts.notChecked'), look: 'text-gray-500' } : null
 }
-const remainingClass = (percent: number | null) =>
-  percent === null ? 'text-gray-500' : percent <= 0 ? 'font-medium text-red-700' : percent < 20 ? 'text-amber-700' : 'text-gray-700'
+/** Would an email be cut beside such a text? Then, on narrow widths, the text goes under its email. */
+const list = ref<HTMLElement | null>(null)
+const fit = () => {
+  const lines = list.value
+  if (!lines) return
+  lines.removeAttribute('data-tight')
+  const cut = [...lines.querySelectorAll('[data-testid="account-email"]')].some((email) => {
+    const text = document.createRange()
+    if (typeof text.getBoundingClientRect !== 'function') return false
+    text.selectNodeContents(email)
+    return text.getBoundingClientRect().right > email.getBoundingClientRect().right + 0.05
+  })
+  lines.toggleAttribute('data-tight', cut && lines.querySelector('.ra-state') !== null)
+}
+const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
+watch(list, (now) => { sized?.disconnect(); if (now) { sized?.observe(now); fit() } }, { flush: 'post' })
+watch(() => props.accounts.map((one) => [one.email, one.organization, one.active, stateOf(one)?.text]), fit, { flush: 'post', deep: true })
+onBeforeUnmount(() => sized?.disconnect())
 
-const submitting = ref(false)
-const busy = computed(() => submitting.value || props.operation?.state === 'RUNNING')
-const removing = ref<string | null>(null)
-const refusal = ref('')
-const refusalFor = ref<string | null>(null)
-const switchNote = ref('')
-const checking = ref<string | null>(null)
-const stillOut = ref<string | null>(null)
-const copied = ref<string | null>(null)
-const clear = () => { switchNote.value = ''; refusal.value = ''; refusalFor.value = null; stillOut.value = null }
+/** Never signed in: the only thing in the cell, so a button. A finger gets more room than it shows. */
+const signInButton = 'relative inline-flex h-7 flex-shrink-0 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-2.5 text-sm font-medium text-gray-700 transition-colors after:absolute after:-inset-2 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
+/** Dark enough to read as a control beside the grey email; red only when pointed at, so Switch stays the line's main action. */
+const trashButton = 'col-start-4 ml-1 inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-700 transition-colors max-lg:h-11 max-lg:w-11 enabled:hover:bg-red-50 enabled:hover:text-red-700 focus:outline-none focus-visible:bg-red-50 focus-visible:text-red-700 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
+const addButton = 'ra-line relative -ml-2 inline-flex items-center rounded-md pl-5 pr-2 text-sm font-medium text-gray-600 transition-colors enabled:hover:bg-gray-100 enabled:hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'
 
-const labelProblem = (label: string, exceptId?: string) => {
-  const clean = label.trim().toLowerCase()
-  if (!clean) return t('settings.agentRuntimes.accounts.labelEmpty')
-  return clean === 'default' || props.accounts.some(a => a.id !== exceptId && a.label?.toLowerCase() === clean)
-    ? t('settings.agentRuntimes.accounts.labelTaken') : ''
-}
-const problem = (code: string, label: string) => {
-  switch (code) {
-    case 'ACCOUNT_NOT_SIGNED_IN': return t('settings.agentRuntimes.accounts.signInFirst')
-    case 'ACCOUNT_HAS_WORKING_AGENTS': return t('settings.agentRuntimes.accounts.removeWorking', { label })
-    case 'ACCOUNT_IS_ACTIVE': return t('settings.agentRuntimes.accounts.removeActive')
-    case 'ACCOUNT_IS_DEFAULT': return t('settings.agentRuntimes.accounts.removeDefault')
-    case 'ACCOUNT_HISTORY_NOT_SHARED': return t('settings.agentRuntimes.accounts.history', { label })
-    case 'ACCOUNT_LABEL_REFUSED': return t('settings.agentRuntimes.accounts.labelTaken')
-    default: return t('settings.agentRuntimes.accounts.failed')
-  }
-}
-const perform = async (account: RuntimeAccount, change: () => Promise<string | null>) => {
-  clear()
-  submitting.value = true
-  const code = await change()
-  submitting.value = false
-  if (code) { refusalFor.value = account.id; refusal.value = problem(code, labelOf(account)) }
-  return !code
-}
-const rename = async (account: RuntimeAccount, label: string) =>
-  perform(account, () => props.actions.rename(props.kind, account.id, label))
+/** Two accounts with the same email are told apart by their organization; where the program reports none, the email stands alone. */
+const tellsApart = (who: Identity) => who.email !== null && props.accounts.filter((one) => one.email?.toLowerCase() === who.email?.toLowerCase()).length > 1 ? who.organization : null
+const nameOf = (who: Identity, unknown: 'this' | 'previous') => who.email === null
+  ? t(`settings.agentRuntimes.accounts.${unknown}Account`)
+  : tellsApart(who) ? `${who.email} (${tellsApart(who)})` : who.email
 
-const use = async (account: RuntimeAccount) => {
-  const previous = props.accounts.find(a => a.active)
-  const to = labelOf(account)
-  if (!await perform(account, async () => {
-    const { code, workingOnPreviousAccount } = await props.actions.use(props.kind, account.id)
-    if (!code) {
-      switchNote.value = t('settings.agentRuntimes.accounts.switched', { label: to })
-      if (previous && workingOnPreviousAccount && workingOnPreviousAccount > 0) {
-        switchNote.value += (locale.value.startsWith('zh') ? '' : ' ') + t('settings.agentRuntimes.accounts.switchedWorking', { label: labelOf(previous) })
-      }
-    }
-    return code
-  })) return
-  emit('announce', t('settings.agentRuntimes.accounts.announceUse', { name: name.value, label: to }))
-}
-
-const root = ref<HTMLElement | null>(null)
-/** Focus moves into the confirmation, and back to the account's Remove when it is cancelled. */
-const focusIn = async (selector: string) => { await nextTick(); root.value?.querySelector<HTMLElement>(selector)?.focus() }
-const startRemoving = (account: RuntimeAccount) => { clear(); removing.value = account.id; void focusIn(`[data-testid="account-remove-yes"][data-account="${account.id}"]`) }
-const cancelRemoving = (account: RuntimeAccount) => { clear(); removing.value = null; void focusIn(`[data-testid="account-remove"][data-account="${account.id}"]`) }
-const remove = async (account: RuntimeAccount) => {
-  if (!await perform(account, () => props.actions.remove(props.kind, account.id))) return
-  removing.value = null
-  emit('announce', t('settings.agentRuntimes.accounts.removed', { label: labelOf(account) }))
-}
-
-const signIn = (account: RuntimeAccount) => perform(account, () => props.actions.signIn(props.kind, account.id))
-const cancelSignIn = (account: RuntimeAccount) => perform(account, () => props.actions.cancel(props.kind, account.id))
-const copy = async (account: RuntimeAccount) => {
-  const value = account.signInCommand ?? ''
-  try { await navigator.clipboard.writeText(value) } catch { const area = Object.assign(document.createElement('textarea'), { value }); document.body.append(area); area.select(); document.execCommand('copy'); area.remove() }
-  copied.value = account.id; setTimeout(() => { if (copied.value === account.id) copied.value = null }, 2000)
-}
-const check = async (account: RuntimeAccount) => {
-  clear(); checking.value = account.id
-  await props.actions.check()
-  await nextTick()
-  finishCheck()
-}
-const finishCheck = () => {
-  const account = props.accounts.find(a => a.id === checking.value)
-  if (!account || props.refreshing || account.state === 'CHECKING') return
-  checking.value = null
-  if (account.state === 'SIGNED_IN') emit('announce', t('settings.agentRuntimes.accounts.announceSignedIn', { label: labelOf(account) }))
-  else stillOut.value = account.id
-}
-watch(() => props.accounts, (next, previous) => {
-  if (checking.value) finishCheck()
-  else for (const account of next) {
-    const old = previous.find(a => a.id === account.id)
-    if (account.state === 'SIGNED_IN' && old && old.state !== 'SIGNED_IN')
-      emit('announce', t('settings.agentRuntimes.accounts.announceSignedIn', { label: labelOf(account) }))
-  }
+const noteLines = computed(() => {
+  const now = note.value
+  if (!now) return []
+  const text = `settings.agentRuntimes.accounts.note.${now.kind}` as const
+  if (!('who' in now)) return [t(text)]
+  // Which account it is, also where the list alone wouldn't show it.
+  const who = nameOf(now.who, 'this')
+  if (now.kind === 'unread') return [t(text, { who, active: nameOf(now.active, 'previous') })]
+  if (now.kind !== 'switched') return [t(text, { who })]
+  const from = nameOf(now.from, 'previous')
+  return [
+    t(text, { who }),
+    now.working ? t('settings.agentRuntimes.accounts.note.working', { who: from }) : '',
+    props.kind === 'claude_agent_sdk' ? t('settings.agentRuntimes.accounts.note.mcp', { who: from }) : '',
+  ].filter(Boolean)
 })
 
-// Adding
-const newLabel = ref('')
-const addError = ref('')
-const labelInput = ref<HTMLInputElement | null>(null)
-watch(() => props.adding, async (adding) => { if (adding) { clear(); newLabel.value = ''; addError.value = ''; await nextTick(); labelInput.value?.focus() } }, { immediate: true })
-const closeAdding = () => emit('update:adding', false)
-const add = async () => {
-  addError.value = labelProblem(newLabel.value)
-  if (addError.value) return
-  submitting.value = true
-  const code = await props.actions.add(props.kind, newLabel.value.trim())
-  submitting.value = false
-  if (code) { addError.value = problem(code, newLabel.value.trim()); return }
-  emit('update:adding', false)
-  emit('announce', t('settings.agentRuntimes.accounts.announceAdded', { label: newLabel.value.trim() }))
+const switchTo = async (account: RuntimeAccount) => {
+  const from = props.accounts.find(a => a.active)
+  if (!from) return
+  busy.value = true
+  note.value = null
+  const { code, workingOnPreviousAccount } = await props.actions.use(props.kind, account.id)
+  busy.value = false
+  const who = props.accounts.find(a => a.id === account.id) ?? account
+  note.value = !code ? { kind: 'switched', who, from, working: (workingOnPreviousAccount ?? 0) > 0 }
+    : code === 'ACCOUNT_SIGN_IN_UNREADABLE' ? { kind: 'unread', who, active: from }
+    : code === 'ACCOUNT_HISTORY_NOT_SHARED' ? { kind: 'notShared', who }
+    : code === 'ACCOUNT_NOT_SIGNED_IN' ? { kind: 'ended', who } : { kind: 'failed' }
+  emit('announce', '')
+}
+const start = async (accountId: string | null) => {
+  removing.value = null
+  note.value = null
+  busy.value = true
+  emit('starting')
+  const who = props.accounts.find(a => a.id === accountId)
+  const code = accountId ? await props.actions.signIn(props.kind, accountId) : await props.actions.add(props.kind)
+  busy.value = false
+  if (code) note.value = code !== 'ACCOUNT_HISTORY_NOT_SHARED' ? { kind: 'failed' }
+    : who ? { kind: 'notShared', who } : { kind: 'notAdded' }
+}
+watch(() => props.checking || props.versionRunning, running => { if (running) note.value = null })
+watch(() => [signIn.value?.state, signIn.value?.outcome, signIn.value?.outcomeAccountId].join(':'), () => {
+  const op = signIn.value
+  if (!op) return
+  note.value = null
+  if (op.outcome === 'notConfirmed') note.value = { kind: op.accountId ? 'lineUnconfirmed' : 'unconfirmed' }
+  const who = props.accounts.find(a => a.id === op.outcomeAccountId)
+  if (!who) return
+  switch (op.outcome) {
+    case 'alreadyListed': note.value = { kind: 'already', who }; break
+    case 'alreadyListedSignedOut': note.value = { kind: 'alreadySignedOut', who }; break
+    case 'listedTwice': note.value = { kind: 'twice', who }; break
+    case 'signedInAsOther': note.value = { kind: 'signedInAs', who }; break
+    case 'added':
+    case 'signedIn': emit('announce', t('settings.agentRuntimes.accounts.announceSignedIn', { who: nameOf(who, 'this') }))
+  }
+}, { flush: 'post', immediate: true })
+
+const removing = ref<string | null>(null)
+const removeRefusal = ref('')
+/** Its conversations aren't shared: then the question must not say that they stay. */
+const wouldLose = ref(false)
+/** Focus moves into the confirmation, and back to the account's Remove when it is cancelled. */
+const focusOn = async (selector: string) => { await nextTick(); document.querySelector<HTMLElement>(`[data-testid="runtime-${props.kind}-accounts"] ${selector}`)?.focus() }
+const startRemoving = (account: RuntimeAccount) => { note.value = null; removeRefusal.value = ''; wouldLose.value = false; removing.value = account.id; void focusOn('[data-testid="account-remove-yes"]') }
+const cancelRemoving = (account: RuntimeAccount) => { removing.value = null; void focusOn(`[data-testid="account-remove"][data-account="${account.id}"]`) }
+const remove = async (account: RuntimeAccount) => {
+  const who = nameOf(account, 'this')
+  busy.value = true
+  removeRefusal.value = ''
+  const answer = await props.actions.remove(props.kind, account.id)
+  busy.value = false
+  wouldLose.value = answer === 'ACCOUNT_HISTORY_NOT_SHARED'
+  if (answer) {
+    removeRefusal.value = answer === 'ACCOUNT_HAS_WORKING_AGENTS' ? t('settings.agentRuntimes.accounts.removeWorking')
+      : answer === 'ACCOUNT_HISTORY_NOT_SHARED' ? t('settings.agentRuntimes.accounts.removeNotShared', { who }) : t('settings.agentRuntimes.accounts.note.failed')
+    return
+  }
+  removing.value = null
+  emit('announce', t('settings.agentRuntimes.accounts.removed', { who }))
 }
 </script>
 
 <style scoped>
-/* The accounts share their columns: label, sign-in, usage, In use / Use / Sign in / Check again, Remove. By the list's own width. */
-.runtime-accounts { container: runtime-accounts / inline-size; border-radius: 0.5rem; background: rgb(249 250 251); padding: 0.25rem 0.75rem 0.5rem; }
-.ra-rows > .ra-row + .ra-row { border-top: 1px solid rgb(243 244 246); }
-.ra-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.75rem; row-gap: 0.125rem; padding: 0.5rem 0; align-items: start; }
-.ra-name { grid-column: 1; }
-.ra-facts { grid-column: 1; }
-.ra-usage { grid-column: 1; }
-.ra-action { grid-column: 2; grid-row: 1; min-width: 7rem; display: flex; align-items: flex-start; justify-content: center; min-height: 2.25rem; }
-.ra-remove { grid-column: 2; grid-row: 2; display: flex; justify-content: center; align-items: center; }
-/* Narrow: with nothing in the action slot, Remove takes its place beside the label. */
-.ra-action:empty { display: none; }
-.ra-action:empty + .ra-remove { grid-row: 1; align-items: flex-start; }
-.ra-step, .ra-full { grid-column: 1 / -1; }
-.ra-step { margin-top: 0.375rem; }
-@media (max-width: 1023.98px) { .ra-action { min-height: 2.75rem; } }
+/* The last column takes what is left, so a question or a band can be as wide as the cell. */
+.ra-list { display: grid; grid-template-columns: auto minmax(0, max-content) auto auto minmax(0, 1fr); }
+.ra-account { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+/* Each part has room for a separator before it. It is cut off at the line's start, so also where the organization wraps. */
+.ra-who { margin-left: -0.375rem; clip-path: inset(0 0 0 0.75rem); }
+.ra-who > :not(.sr-only) { padding-left: 0.75rem; }
+.ra-account:has(:focus-visible) { background-color: theme('colors.gray.50'); }
+@media (hover: hover) { .ra-account:hover { background-color: theme('colors.gray.50'); } }
 
-@container runtime-accounts (min-width: 40rem) {
-  .ra-row { grid-template-columns: minmax(0, 9rem) 8rem minmax(0, 1fr) 7rem 4.5rem; align-items: start; }
-  .ra-name, .ra-facts, .ra-usage { grid-column: auto; grid-row: 1; }
-  .ra-name, .ra-facts, .ra-usage { padding-top: 0.375rem; }
-  .ra-action { grid-column: 4; grid-row: 1; align-items: center; }
-  .ra-remove { grid-column: 5; grid-row: 1; justify-content: flex-end; min-height: 2.25rem; align-items: center; }
-  .ra-action:empty + .ra-remove { align-items: center; }
-  .ra-step { grid-column: 2 / -1; }
+/* Every line has one height: a finger's, or in the table a short one that starts level with the other columns' first line.
+   Where the cell is narrow, an organization or a state text without room beside its email goes under it, in the same height. */
+.ra-line { min-height: 2.75rem; }
+.ra-who { flex-wrap: wrap; }
+.ra-state-under { display: none; }
+@container agent-runtimes not (min-width: 58rem) {
+  .ra-list[data-tight] .ra-state { display: none; }
+  .ra-list[data-tight] .ra-state-under { display: block; }
+}
+@container agent-runtimes (min-width: 58rem) {
+  .ra-who { flex-wrap: nowrap; }
+  @media (min-width: 1024px) {
+    .ra-accounts { padding-top: 0.25rem; }
+    .ra-line { min-height: 1.75rem; }
+  }
 }
 </style>

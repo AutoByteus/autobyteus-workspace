@@ -17,11 +17,8 @@ export const AgentRuntimes = gql`
         newerChannel { channel version switchCommand }
       }
       skippedVersion { version }
-      supportsAccounts
-      accounts {
-        id label active state signInCommand
-        usage { state limits { name remainingPercent resetsAt } }
-      }
+      accountsMode
+      accounts { id own active state email organization }
       key {
         label
         problem { problem keyring label vaultName vaultAddress }
@@ -29,10 +26,16 @@ export const AgentRuntimes = gql`
       signInRoute
       installInstructionsUrl
       runningAgentCount
-      operation { kind accountId state command step fromVersion toVersion error }
+      operation { kind accountId state outcome outcomeAccountId command step fromVersion toVersion error }
       checkedAt
     }
     agentRuntimeSignInBrowserAvailable
     agentRuntimeInstallMode
+  }
+`
+
+export const AgentRuntimeAccountIdentities = gql`
+  query AgentRuntimeAccountIdentities($runtimeKind: String!) {
+    agentRuntimeAccountIdentities(runtimeKind: $runtimeKind) { identityId email organization active signedOut }
   }
 `

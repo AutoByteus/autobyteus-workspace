@@ -39,13 +39,13 @@ const runtimeRecord = (overrides: Partial<NodeUpdateNotification> = {}): NodeUpd
   installedRevision: '2.1.302', latestRevision: '2.1.304', ...overrides,
 })
 const accounts = (state: AgentRuntime['accounts'][number]['state']): AgentRuntime['accounts'] => [{
-  id: 'default', label: null, active: true, state, signInCommand: null, usage: { state: 'not_reported', limits: [] },
+  id: 'default', own: true, active: true, state, email: null, organization: null,
 }]
 const runtime = (overrides: Partial<AgentRuntime> = {}): AgentRuntime => ({
   runtimeKind: 'claude_agent_sdk', installed: true, installedVersion: '2.1.302',
   updates: { state: 'UPDATE_AVAILABLE', latestVersion: '2.1.304', channel: null, newerChannel: null },
   skippedVersion: null,
-  supportsAccounts: true, accounts: accounts('SIGNED_IN'), signInRoute: 'COMMAND_LINE',
+  accountsMode: 'STATE_ONLY', accounts: accounts('SIGNED_IN'), signInRoute: 'COMMAND_LINE',
   installInstructionsUrl: 'https://install.example', runningAgentCount: 0, operation: null, checkedAt: hourAgo(), ...overrides,
 })
 const settings = (overrides: Partial<UpdateAutomationSettings> = {}): UpdateAutomationSettings => ({

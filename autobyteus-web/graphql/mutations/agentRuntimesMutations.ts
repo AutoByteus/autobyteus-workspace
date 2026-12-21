@@ -22,14 +22,8 @@ export const SwitchAgentRuntimeChannel = gql`
 `
 
 export const AddAgentRuntimeAccount = gql`
-  mutation AddAgentRuntimeAccount($runtimeKind: String!, $label: String!) {
-    addAgentRuntimeAccount(runtimeKind: $runtimeKind, label: $label) { code accountId }
-  }
-`
-
-export const RenameAgentRuntimeAccount = gql`
-  mutation RenameAgentRuntimeAccount($runtimeKind: String!, $accountId: String!, $label: String!) {
-    renameAgentRuntimeAccount(runtimeKind: $runtimeKind, accountId: $accountId, label: $label) { code accountId }
+  mutation AddAgentRuntimeAccount($runtimeKind: String!) {
+    addAgentRuntimeAccount(runtimeKind: $runtimeKind) { code accountId }
   }
 `
 
@@ -51,8 +45,8 @@ export const StartAgentRuntimeSignIn = gql`
   }
 `
 
-export const CancelAgentRuntimeSignIn = gql`
-  mutation CancelAgentRuntimeSignIn($runtimeKind: String!, $accountId: String!) {
-    cancelAgentRuntimeSignIn(runtimeKind: $runtimeKind, accountId: $accountId) { code accountId }
+export const EndAgentRuntimeSignIn = gql`
+  mutation EndAgentRuntimeSignIn($runtimeKind: String!) {
+    endAgentRuntimeSignIn(runtimeKind: $runtimeKind) { code accountId }
   }
 `

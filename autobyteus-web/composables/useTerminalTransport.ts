@@ -9,7 +9,7 @@ import {
   type TerminalOutputDecoder,
 } from "~/utils/terminalTransportCodec";
 
-export type ConnectionStatus = "disconnected" | "connecting" | "connected";
+type ConnectionStatus = "disconnected" | "connecting" | "connected";
 
 /** Shared byte protocol. URLs, frames and parser exceptions can contain private text. */
 export function useTerminalTransport(endpoint: () => string | null, onEnded?: () => void) {

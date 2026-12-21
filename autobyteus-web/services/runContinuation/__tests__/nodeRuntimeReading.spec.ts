@@ -65,21 +65,21 @@ describe('readNodeRuntimes', () => {
 });
 
 describe('account-specific reset readings', () => {
-  const reading = (accountId: string, until: string): AvailableAgentRuntimesReport => ({
-    checkedAt: 'test', agentRuntimes: [{ runtime: 'codex_app_server', name: 'Codex', accountId, limits: 'not reported',
+  const reading = (accountIdentityId: string, until: string): AvailableAgentRuntimesReport => ({
+    checkedAt: 'test', agentRuntimes: [{ runtime: 'codex_app_server', name: 'Codex', accountIdentityId, limits: 'not reported',
       models: [{ id: 'gpt-5.5', name: 'GPT', blocked: { by: 'Weekly', until } }] }],
   });
   const reset = (report: AvailableAgentRuntimesReport | null, id?: string) => resetOf(report, 'codex_app_server', 'gpt-5.5', id);
   const old = reading('default', '2027-01-02T10:45:00.000Z');
   const work = reading('work', '2027-01-02T13:00:00.000Z');
 
-  it('selects by process identity, not label, treating old records as Default and unscoped readings as before', () => {
+  it('selects by process identity, not label, matching legacy records only on a single line', () => {
     expect(reset(old)).toBe('2027-01-02T10:45:00.000Z');
     expect(reset(old, 'work')).toBeUndefined();
-    expect(reset(work)).toBeUndefined();
+    expect(resetOf(work, 'codex_app_server', 'gpt-5.5', undefined, 2)).toBeNull();
     expect(reset(work, 'removed')).toBeUndefined();
     expect(reset(work, 'work')).toBe('2027-01-02T13:00:00.000Z');
-    expect(reset(REPORT, 'work')).toBe('2026-12-10T12:50:00.000Z');
+    expect(reset(REPORT)).toBe('2026-12-10T12:50:00.000Z');
   });
 
   it('shares one mismatch retry across replayed cards, skips just-read data, and forgets after Use', async () => {

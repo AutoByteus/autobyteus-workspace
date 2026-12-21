@@ -1,3 +1,4 @@
+import { forgetAccountIdentities } from './nodeAccountIdentities';
 import { AvailableAgentRuntimes } from '~/graphql/queries/availableAgentRuntimesQueries';
 import { getApolloClient } from '~/utils/apolloClient';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
@@ -26,6 +27,7 @@ const fetchReading = async (binding: number, version: number): Promise<Available
     if (errors?.length) return null;
     const report = data.availableAgentRuntimes as AvailableAgentRuntimesReport;
     if (version !== generation || node.bindingRevision !== binding) return null;
+    forgetAccountIdentities();
     current = { report, at: Date.now(), binding };
     return report;
   } catch (error) {
@@ -56,11 +58,13 @@ const modelsOf = (entry: AvailableAgentRuntimesReport['agentRuntimes'][number]):
 };
 
 /** ISO deadline, null if unknown, undefined if a card needs a different account's reading. */
-export const resetOf = (report: AvailableAgentRuntimesReport | null, runtimeKind: string, llmModelIdentifier: string, accountId = "default"): string | null | undefined => {
+export const resetOf = (report: AvailableAgentRuntimesReport | null, runtimeKind: string, llmModelIdentifier: string, identityId?: string, accountCount?: number): string | null | undefined => {
   if (!report) return null;
   for (const entry of report.agentRuntimes) {
     if (entry.runtime !== runtimeKind) continue;
-    if ('accountId' in entry && entry.accountId && entry.accountId !== accountId) return undefined;
+    if (identityId) {
+      if (!('accountIdentityId' in entry) || entry.accountIdentityId !== identityId) return undefined;
+    } else if (accountCount != null && accountCount > 1) return null;
     const blocked = modelsOf(entry).find((model) => model.id === llmModelIdentifier)?.blocked;
     if (blocked?.until) return blocked.until;
   }
@@ -68,4 +72,4 @@ export const resetOf = (report: AvailableAgentRuntimesReport | null, runtimeKind
 };
 
 /** A successful Use also invalidates a request still running on the previous account. */
-export const forgetNodeRuntimeReading = (): void => { generation++; current = null; inFlight = null; retriedBinding = null; };
+export const forgetNodeRuntimeReading = (): void => { generation++; forgetAccountIdentities(); current = null; inFlight = null; retriedBinding = null; };

@@ -17,9 +17,9 @@
       </div>
       <div class="ml-3 min-w-0 flex-1">
         <p :id="titleId" class="font-bold text-red-900 dark:text-red-200" data-testid="turn-failure-title">{{ title }}</p>
-        <p v-if="accountText || resetText" class="mt-0.5 break-words text-sm" data-testid="turn-failure-reset">{{ [accountText, resetText].filter(Boolean).join(' · ') }}</p>
+        <p v-if="accountText || resetText" class="mt-0.5 break-words text-sm" data-testid="turn-failure-reset"><span v-if="accountText" data-testid="turn-failure-account">{{ accountText }}</span><template v-if="accountText && resetText"> · </template>{{ resetText }}</p>
         <p v-if="keyFacts" class="mt-0.5 break-words text-sm" data-testid="turn-failure-key">{{ keyFacts }}</p>
-        <p v-else-if="!isUsageLimit" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
+        <p v-else-if="!isUsageLimit && !signedOut" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
         <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
 
         <TurnFailureRouterLine v-if="open && isUsageLimit" :reading="segment.switchProposal" />
@@ -47,6 +47,7 @@
           >
             {{ t('turnFailure.switchModel') }}
           </TurnFailureButton>
+          <TurnFailureButton v-if="signedOut && !onPhone" variant="secondary" data-testid="turn-failure-open-runtimes" @click="openRuntimes">{{ t('turnFailure.signedOut.open') }}</TurnFailureButton>
           <TurnFailureButton v-if="keyProblem && !onPhone" variant="secondary" data-testid="turn-failure-open-vault" @click="openVault">{{ t('turnFailure.key.openVault') }}</TurnFailureButton>
         </div>
 
@@ -74,7 +75,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { readAccountIdentities, nameOfIdentity, type AccountIdentity } from '~/services/runContinuation/nodeAccountIdentities';
+import { computed, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import { vaultOption } from '~/types/keyVault';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
@@ -117,17 +119,36 @@ const isUsageLimit = computed(() => props.segment.errorKind === 'usage_limit');
 
 /** The reset time is not stored with the failure (DEC-010): it is read from the node's runtimes when the card is shown. */
 const resetAt = ref<string | null>(null);
-onMounted(async () => {
-  if (!isUsageLimit.value) return;
-  const { runtimeKind, llmModelIdentifier, accountId } = props.segment;
-  const match = (reading: Awaited<ReturnType<typeof readNodeRuntimes>>) =>
-    resetOf(reading, runtimeKind, llmModelIdentifier, accountId);
-  const first = match(await readNodeRuntimes());
-  resetAt.value = first === undefined ? match(await readNodeRuntimes({ retryMismatch: true })) ?? null : first;
+const signedOut = computed(() => props.segment.code === 'RUNTIME_NOT_SIGNED_IN');
+const identities = ref<AccountIdentity[]>([]);
+const accountText = computed(() => {
+  const list = identities.value;
+  return list.length > 1 && props.segment.accountIdentityId
+    ? nameOfIdentity(list, list.find(a => a.identityId === props.segment.accountIdentityId)) : '';
 });
-const accountText = computed(() => isUsageLimit.value && props.segment.accountLabel
-  ? t('turnFailure.account', { label: props.segment.accountLabel === 'Default'
-    ? t('settings.agentRuntimes.accounts.defaultLabel') : props.segment.accountLabel }) : '');
+const now = computed(() => {
+  const id = props.segment.accountIdentityId;
+  return id && identities.value.length > 1
+    ? identities.value.find(a => a.active && a.identityId !== id && !a.signedOut) : null;
+});
+watch(() => [isUsageLimit.value, signedOut.value, props.segment.accountIdentityId, props.segment.runtimeKind] as const,
+  async ([limited, out, id, kind], _, cleanup) => {
+    let current = true;
+    cleanup(() => { current = false; });
+    identities.value = [];
+    resetAt.value = null;
+    if (!limited && !out) return;
+    const model = props.segment.llmModelIdentifier;
+    let report = limited ? await readNodeRuntimes() : null;
+    if (id && resetOf(report, kind, model, id) === undefined) report = await readNodeRuntimes({ retryMismatch: true });
+    if (!current) return;
+    // A usage read can replace an old identity. Look up names only afterwards.
+    const list = kind === 'autobyteus' || kind === 'deepseek_harness' ? [] : await readAccountIdentities(kind);
+    if (!current) return;
+    identities.value = list ?? [];
+    if (!limited || (!list && !id)) return;
+    resetAt.value = resetOf(report, kind, model, id, list?.length) ?? null;
+  }, { immediate: true });
 const resetText = computed(() => isUsageLimit.value && resetAt.value
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
   : '');
@@ -136,6 +157,7 @@ const resetText = computed(() => isUsageLimit.value && resetAt.value
  * Key Vault" opens that provider's keys, or Sharing when the connection is the problem. The phone has no Key Vault page.
  */
 const keyProblem = computed(() => props.segment.keyProblem ?? null);
+const openRuntimes = () => { void navigateTo('/settings?section=agent-runtimes'); };
 const onPhone = useRoute().path.startsWith('/mobile');
 const keyNames = computed(() => ({
   provider: keyProblem.value ? t(`settings.vault.keyring.${vaultOption(keyProblem.value.keyring)}`) : '', label: keyProblem.value?.label ?? '', node: keyProblem.value?.vault?.name ?? '',
@@ -158,10 +180,15 @@ const openVault = () => {
   const sharing = ['VAULT_NOT_REACHABLE', 'ACCESS_KEY_REFUSED', 'SHARING_OFF'].includes(problem);
   void navigateTo(sharing ? '/settings?section=vault&tab=sharing' : `/settings?section=vault&provider=${vaultOption(keyring) ?? ''}`);
 };
-const title = computed(() => keyProblem.value ? keyTitle.value : isUsageLimit.value
+const title = computed(() => keyProblem.value ? keyTitle.value : signedOut.value
+  ? t('turnFailure.signedOut.title', { runtime: agentRuntimeName(props.segment.runtimeKind) }) : isUsageLimit.value
   ? t('turnFailure.title.usageLimit', { runtime: agentRuntimeName(props.segment.runtimeKind) })
   : t('turnFailure.title.other'));
-const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value) : !isUsageLimit.value
+const guidance = computed(() => keyProblem.value ? t(`turnFailure.key.guidance.${keyProblem.value.problem}`, keyNames.value)
+  : signedOut.value ? !now.value ? t('turnFailure.signedOut.guidance')
+    : now.value.email ? t('turnFailure.signedOut.guidanceOther', { active: now.value.email })
+      : t('turnFailure.signedOut.guidanceOtherUnknown')
+  : !isUsageLimit.value
   ? t('turnFailure.guidance.other')
   : resetText.value ? t('turnFailure.guidance.usageLimit') : t('turnFailure.guidance.usageLimitLater'));
 

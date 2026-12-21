@@ -9,7 +9,7 @@ export type AgentRuntimeAccountState = 'CHECKING' | 'SIGNED_IN' | 'SIGNED_OUT' |
  */
 export type AgentRuntimeSignInRoute = 'BROWSER' | 'COMMAND_LINE' | 'API_KEY_SETTING'
 export type AgentRuntimeOperationKind = 'UPDATE' | 'SWITCH_CHANNEL' | 'INSTALL' | 'SIGN_IN'
-export type AgentRuntimeOperationState = 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'DID_NOT_FINISH'
+export type AgentRuntimeOperationState = 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'DID_NOT_FINISH' | 'FINISHED'
 
 /** USER: the user installs this node's agent runtimes (a desktop); NODE: the node installs and updates them (an image node). */
 export type AgentRuntimeInstallMode = 'USER' | 'NODE'
@@ -21,6 +21,8 @@ export interface AgentRuntimeSkippedVersion {
 
 /** A running or finished update, switch, install or sign-in. `step`: the installer's latest line; `error`: its failure text. */
 export interface AgentRuntimeOperation {
+  outcome?: 'added' | 'signedIn' | 'signedInAsOther' | 'listedTwice' | 'alreadyListed' | 'alreadyListedSignedOut' | 'notConfirmed' | null
+  outcomeAccountId?: string | null
   accountId: string | null
   kind: AgentRuntimeOperationKind
   state: AgentRuntimeOperationState
@@ -40,14 +42,11 @@ export interface AgentRuntimeNewerChannel {
 
 export interface RuntimeAccount {
   id: string
-  label: string | null
+  own: boolean
   active: boolean
   state: AgentRuntimeAccountState
-  signInCommand: string | null
-  usage: {
-    state: 'read' | 'not_reported' | 'unknown'
-    limits: { name: string; remainingPercent: number | null; resetsAt: string | null }[]
-  }
+  email: string | null
+  organization: string | null
 }
 
 export interface AgentRuntime {
@@ -64,7 +63,7 @@ export interface AgentRuntime {
   /** Node installs: the version skipped by Update; null on user installs. */
   skippedVersion: AgentRuntimeSkippedVersion | null
   accounts: RuntimeAccount[]
-  supportsAccounts: boolean
+  accountsMode: 'SEVERAL' | 'OWN_ONLY' | 'STATE_ONLY' | 'UNREADABLE'
   key?: import('~/generated/graphql').AgentRuntimeKey | null
   signInRoute: AgentRuntimeSignInRoute
   installInstructionsUrl: string

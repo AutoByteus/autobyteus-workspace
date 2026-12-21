@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from "uuid";
 import { useWindowNodeContextStore } from "~/stores/windowNodeContextStore";
 import type { TerminalTarget } from "~/types/terminal/TerminalTarget";
 import { useTerminalTransport } from "./useTerminalTransport";
-export type { ConnectionStatus } from "./useTerminalTransport";
+export type ConnectionStatus = TerminalSession["connectionStatus"]["value"];
 
 export type TerminalDefaultCwd = "server-home";
 

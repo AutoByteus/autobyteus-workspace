@@ -37,14 +37,14 @@
               : t('settings.agentRuntimes.status.upToDate') }}
           </p>
           <p v-else-if="newestIsSkipped(runtime)" class="agent-runtime-line gap-1.5 text-gray-600" :data-testid="`runtime-${id}-status`">
-            <span class="h-1.5 w-1.5 rounded-full bg-gray-400" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.skippedFailedCheck', { version: runtime.skippedVersion?.version ?? '' }) }}
+            <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-gray-400" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.skippedFailedCheck', { version: runtime.skippedVersion?.version ?? '' }) }}
           </p>
           <p v-else-if="runtime.updates.state === 'UPDATE_AVAILABLE'" class="agent-runtime-line gap-1.5 text-amber-700" :data-testid="`runtime-${id}-status`">
-            <span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.updateAvailable', { version: runtime.updates.latestVersion ?? '' }) }}
+            <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.updateAvailable', { version: runtime.updates.latestVersion ?? '' }) }}
           </p>
           <template v-else-if="runtime.updates.state === 'CHECK_FAILED'">
             <p class="agent-runtime-line gap-1.5 text-red-700" :data-testid="`runtime-${id}-status`">
-              <span class="h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.checkFailed') }}
+              <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-red-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.status.checkFailed') }}
             </p>
             <p class="-mt-1 text-gray-500" :data-testid="`runtime-${id}-check-failed-note`">{{ t('settings.agentRuntimes.status.checkFailedNote', { name }) }}</p>
           </template>
@@ -66,11 +66,11 @@
         </div>
       </div>
 
-      <!-- account -->
+      <!-- accounts -->
       <div class="agent-runtime-cell text-sm" :data-testid="`runtime-${id}-account`">
-        <span class="agent-runtime-label text-xs text-gray-400">{{ t('settings.agentRuntimes.columns.account') }}</span>
-        <div class="min-w-0">
-          <span v-if="!runtime.installed || (!keyUse && activeAccount?.state === 'NOT_APPLICABLE')" class="agent-runtime-line text-gray-400" :data-testid="`runtime-${id}-signin`"><span aria-hidden="true">–</span><span class="sr-only">{{ t('settings.agentRuntimes.signIn.notApplicable') }}</span></span>
+        <span class="agent-runtime-label text-xs text-gray-400" :class="{ 'agent-runtime-label--accounts': accounts && runtime.installed }">{{ t('settings.agentRuntimes.columns.accounts') }}</span>
+        <div class="min-w-0 flex-1">
+          <span v-if="!runtime.installed || (!keyUse && activeState === 'NOT_APPLICABLE')" class="agent-runtime-line text-gray-400" :data-testid="`runtime-${id}-signin`"><span aria-hidden="true">–</span><span class="sr-only">{{ t('settings.agentRuntimes.signIn.notApplicable') }}</span></span>
           <template v-else>
             <div v-if="keyUse" :data-testid="`runtime-${id}-signin`">
               <template v-if="keyUse.label">
@@ -81,38 +81,24 @@
                 <NuxtLink to="/settings?section=vault&provider=DEEPSEEK" :class="[secondaryButton, 'mt-2']" :data-testid="`runtime-${id}-open-vault`">{{ t('settings.agentRuntimes.account.openVault') }}</NuxtLink>
               </template>
             </div>
-            <!-- runtime-accounts-498: with several accounts the cell names the one in use; the list under the row has the rest -->
-            <p v-else-if="listShown && activeAccount" class="agent-runtime-line gap-1.5" :class="activeAccount.state === 'SIGNED_IN' ? 'text-gray-900' : activeAccount.state === 'SIGNED_OUT' ? 'text-amber-700' : 'text-gray-600'" :data-testid="`runtime-${id}-signin`">
-              <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full" :class="activeAccount.state === 'SIGNED_IN' ? 'bg-green-600' : activeAccount.state === 'SIGNED_OUT' ? 'bg-amber-500' : 'bg-gray-400'" aria-hidden="true"></span>
-              <span class="sr-only">{{ t('settings.agentRuntimes.accounts.inUse') }}: </span><span class="min-w-0 truncate font-medium">{{ activeAccount.label ?? t('settings.agentRuntimes.accounts.defaultLabel') }}</span>
-              <span v-if="activeAccount.state === 'SIGNED_OUT'" class="whitespace-nowrap">· {{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
-            </p>
-            <span v-else-if="activeAccount?.state === 'CHECKING'" class="agent-runtime-line gap-2 text-gray-500" :data-testid="`runtime-${id}-signin`">
+            <!-- all the runtime's accounts, one under the other -->
+            <AgentRuntimeAccounts v-else-if="accounts" :kind="id" :accounts="accounts" :node-access="nodeAccess" :operation="runtime.operation" :mode="runtime.accountsMode" :actions="accountActions" :checking="checking" @starting="focusLogin = true" :version-running="isChangingVersion(runtime)" @announce="(text) => emit('announce', text)" />
+            <!-- A relayed node: its relay signs in -->
+            <span v-else-if="activeState === 'CHECKING'" class="agent-runtime-line gap-2 text-gray-500" :data-testid="`runtime-${id}-signin`">
               <span class="h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.checking') }}
             </span>
-            <span v-else-if="activeAccount?.state === 'SIGNED_IN'" class="agent-runtime-line gap-1.5 text-gray-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-green-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.signedIn') }}<button v-if="offersAdd && !listShown" type="button" :class="addButton" :data-testid="`runtime-${id}-add-account`" @click="adding = true"><Icon icon="heroicons:plus-20-solid" class="h-4 w-4" aria-hidden="true" />{{ t('settings.agentRuntimes.accounts.addAccount') }}</button></span>
-            <template v-else-if="activeAccount?.state === 'SIGNED_OUT'">
-              <span class="agent-runtime-line gap-1.5 text-amber-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.notSignedIn') }}<button v-if="offersAdd && !listShown" type="button" :class="addButton" :data-testid="`runtime-${id}-add-account`" @click="adding = true"><Icon icon="heroicons:plus-20-solid" class="h-4 w-4" aria-hidden="true" />{{ t('settings.agentRuntimes.accounts.addAccount') }}</button></span>
-              <p v-if="canSignInHere(nodeAccess) && runtime.signInRoute === 'COMMAND_LINE'" class="text-gray-500" :data-testid="`runtime-${id}-signin-hint`">{{ ownNode ? t('settings.agentRuntimes.signIn.hint') : t('settings.agentRuntimes.signIn.hintOnNode') }}</p>
-            </template>
-            <span v-else class="agent-runtime-line text-gray-500" :data-testid="`runtime-${id}-signin`">{{ t('settings.agentRuntimes.signIn.unknown') }}<button v-if="offersAdd && !listShown" type="button" :class="addButton" :data-testid="`runtime-${id}-add-account`" @click="adding = true"><Icon icon="heroicons:plus-20-solid" class="h-4 w-4" aria-hidden="true" />{{ t('settings.agentRuntimes.accounts.addAccount') }}</button></span>
+            <span v-else-if="activeState === 'SIGNED_IN'" class="agent-runtime-line gap-1.5 text-gray-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-green-600" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.signedIn') }}</span>
+            <span v-else-if="activeState === 'SIGNED_OUT'" class="agent-runtime-line gap-1.5 text-amber-700" :data-testid="`runtime-${id}-signin`"><span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>{{ t('settings.agentRuntimes.signIn.notSignedIn') }}</span>
+            <span v-else class="agent-runtime-line text-gray-500" :data-testid="`runtime-${id}-signin`">{{ t('settings.agentRuntimes.signIn.unknown') }}</span>
           </template>
         </div>
       </div>
 
-      <!-- actions: Sign in where its browser can open; Update and Switch where this window may change versions -->
+      <!-- signing in: the vendor's login command in a terminal, right under the row -->
+      <AgentRuntimeSignIn v-if="signIn" class="agent-runtime-sign-in" :kind="id" :name="name" :sign-in="signIn" :autofocus="focusLogin" @end="accountActions.end(id)" :on-node="nodeAccess !== 'own'" />
+
+      <!-- actions: Update and Switch where this window may change versions -->
       <div class="agent-runtime-actions" :data-testid="`runtime-${id}-actions`">
-        <button
-          v-if="!listShown && !keyUse && canSignInHere(nodeAccess) && (signingIn || offersSignIn(runtime))"
-          type="button"
-          :class="[secondaryButton, signingIn ? 'cursor-wait' : '']"
-          :disabled="signingIn || changing"
-          :aria-label="`${signInLabel} ${name}`"
-          :data-testid="`runtime-${id}-signin-button`"
-          @click="emit('sign-in')"
-        >
-          <span v-if="signingIn" class="mr-2 h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" aria-hidden="true"></span>{{ signInLabel }}
-        </button>
         <template v-if="updatesHere">
           <button
             v-if="updating"
@@ -126,6 +112,7 @@
           <button
             v-else-if="offersUpdate(runtime)"
             type="button"
+            :disabled="signingIn"
             :class="[primaryButton, blocked ? 'cursor-not-allowed opacity-50 hover:bg-blue-600' : '']"
             :aria-disabled="blocked ? 'true' : undefined"
             :aria-describedby="blocked ? `runtime-${id}-blocked` : undefined"
@@ -154,21 +141,6 @@
         </template>
       </div>
 
-      <!-- the runtime's own sign-in, finished in the browser -->
-      <div v-if="!listShown && !keyUse && canSignInHere(nodeAccess) && (signingIn || signInDidNotFinish)" class="agent-runtime-outcome" :data-testid="`runtime-${id}-signin-outcome`">
-        <div v-if="signingIn" class="flex flex-wrap items-center gap-x-3 text-sm text-gray-600" role="status">
-          <span :data-testid="`runtime-${id}-signin-waiting`">{{ openScreen ? t('settings.agentRuntimes.signIn.waitingYourAutoByteus', { name }) : ownNode ? t('settings.agentRuntimes.signIn.waiting', { name }) : t('settings.agentRuntimes.signIn.waitingOnNode', { name }) }}</span>
-          <button v-if="openScreen" type="button" class="rounded-md px-2 py-1 font-medium text-blue-700 hover:bg-blue-50" @click="openScreen">{{ t('settings.agentRuntimes.signIn.openScreen') }}</button>
-          <button type="button" class="rounded-md px-2 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`runtime-${id}-signin-cancel`" @click="emit('cancel-sign-in')">{{ t('settings.agentRuntimes.signIn.cancel') }}</button>
-        </div>
-        <p v-else class="text-sm text-red-700" role="alert" :data-testid="`runtime-${id}-signin-failed`">{{ t('settings.agentRuntimes.signIn.failed') }}</p>
-      </div>
-
-      <!-- runtime-accounts-498: the runtime's accounts, once it has a second one or one is being added -->
-      <div v-if="listShown" class="agent-runtime-accounts">
-        <AgentRuntimeAccounts v-model:adding="adding" :kind="id" :accounts="accounts" :node-access="nodeAccess" :actions="accountActions" :operation="runtime.operation" :refreshing="runtime.updates.state === 'CHECKING'" @announce="(text) => emit('announce', text)" />
-      </div>
-
       <!-- progress and outcome of an update, switch or install -->
       <div v-if="versionOperation" class="agent-runtime-outcome" :data-testid="`runtime-${id}-outcome`">
         <template v-if="versionOperation.state === 'RUNNING'">
@@ -190,24 +162,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
-import { useOpenNodeDesktop } from '~/composables/useOpenNodeDesktop'
+import { computed, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type { AgentRuntime, AgentRuntimeInstallMode, AgentRuntimeOperation } from '~/types/agentRuntimes'
 import {
-  canSignInHere, canUpdateHere, isBlockedByAgents, isChangingVersion, isInstalling, isSigningIn, isSwitching, isUpdating,
-  newerChannelOf, newestIsSkipped, offersSignIn, offersSwitch, offersUpdate, updateFailed, type AgentRuntimeNodeAccess,
+  canUpdateHere, isBlockedByAgents, isChangingVersion, isInstalling, isSigningIn, isSwitching, isUpdating,
+  newerChannelOf, newestIsSkipped, offersSwitch, offersUpdate, updateFailed, type AgentRuntimeNodeAccess,
 } from './agentRuntimesPresentation'
 import { primaryButton, secondaryButton } from '~/components/settings/styles/settingsStyles'
 import AgentRuntimeAccounts from './AgentRuntimeAccounts.vue'
+import AgentRuntimeSignIn from './AgentRuntimeSignIn.vue'
 import type { RuntimeAccountActions } from '~/composables/settings/useAgentRuntimes'
 
-const props = defineProps<{ accountActions: RuntimeAccountActions; runtime: AgentRuntime; nodeAccess: AgentRuntimeNodeAccess; installMode: AgentRuntimeInstallMode | null }>()
+const props = defineProps<{ accountActions: RuntimeAccountActions; checking: boolean; runtime: AgentRuntime; nodeAccess: AgentRuntimeNodeAccess; installMode: AgentRuntimeInstallMode | null }>()
 const emit = defineEmits<{
-  (event: 'announce', text: string): void
-  (event: 'update'): void; (event: 'switch-channel'): void; (event: 'sign-in'): void; (event: 'cancel-sign-in'): void
+  (event: 'update'): void; (event: 'switch-channel'): void; (event: 'announce', text: string): void
 }>()
 
 /** The texts of a finished operation that changed the installed version. */
@@ -223,9 +193,6 @@ const name = computed(() => agentRuntimeName(props.runtime.runtimeKind))
 const newerChannel = computed(() => newerChannelOf(props.runtime))
 const switchLabel = computed(() => t('settings.agentRuntimes.switch.action', { version: newerChannel.value?.version ?? '' }))
 const switching = computed(() => isSwitching(props.runtime))
-/** On a remote node the copy says where sign-in happens: on that node. */
-const openScreen = useWindowNodeContextStore().isWindowsOwnWindow ? useOpenNodeDesktop() : null
-const ownNode = computed(() => props.nodeAccess === 'own')
 // Only DeepSeek Harness on an unrelayed node uses a key from this node.
 const keyUse = computed(() => {
   const { key } = props.runtime
@@ -238,18 +205,17 @@ const keyUse = computed(() => {
     : t('settings.agentRuntimes.account.noKey', { provider })
   return { provider, reason, label }
 })
-const accounts = computed(() => props.runtime.accounts)
-const several = computed(() => accounts.value.length > 1)
-const adding = ref(false)
-const usesSignIn = computed(() => props.runtime.installed && props.runtime.supportsAccounts)
-const listShown = computed(() => Boolean(usesSignIn.value) && (several.value || adding.value))
-const activeAccount = computed(() => accounts.value.find((account) => account.active) ?? null)
-/** Add account where this window can sign the new account in (not a status-only remote window). */
-const offersAdd = computed(() => Boolean(usesSignIn.value) && canSignInHere(props.nodeAccess) && accounts.value.length > 0)
-const addButton = 'ml-auto inline-flex flex-shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 max-lg:min-h-11 text-sm font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
+/** The runtime's accounts; null on a relayed node (its relay signs in) and for DeepSeek Harness (it uses a key). */
+const accounts = computed(() => props.runtime.accountsMode === 'STATE_ONLY' ? null : props.runtime.accounts)
+const activeState = computed(() => props.runtime.accounts.find(a => a.active)?.state)
+const signIn = computed(() => {
+  const operation = props.runtime.operation
+  return operation?.kind === 'SIGN_IN' && operation.state !== 'FINISHED' ? operation : null
+})
+const focusLogin = ref(false)
+watch(signIn, now => { if (!now) focusLogin.value = false })
 const updating = computed(() => isUpdating(props.runtime))
 const installing = computed(() => isInstalling(props.runtime))
-const changing = computed(() => isChangingVersion(props.runtime))
 const updatesHere = computed(() => canUpdateHere(props.nodeAccess, props.installMode))
 /** The row's update, switch or install, running or finished; a sign-in has its own block. */
 const versionOperation = computed(() => {
@@ -259,16 +225,11 @@ const versionOperation = computed(() => {
     : null
 })
 const runningText = computed(() => versionOperation.value ? t(OUTCOME_TEXTS[versionOperation.value.kind].running) : '')
+/** The node refuses a change of version beside a sign-in, and the other way round. */
 const signingIn = computed(() => isSigningIn(props.runtime))
 const blocked = computed(() => isBlockedByAgents(props.runtime))
-const signInDidNotFinish = computed(() =>
-  props.runtime.operation?.kind === 'SIGN_IN' && props.runtime.operation.state === 'DID_NOT_FINISH')
 const updateLabel = computed(() =>
   updateFailed(props.runtime) ? t('settings.agentRuntimes.update.retry') : t('settings.agentRuntimes.update.action'))
-const signInLabel = computed(() => {
-  if (signingIn.value) return t('settings.agentRuntimes.signIn.signingIn')
-  return signInDidNotFinish.value ? t('settings.agentRuntimes.update.retry') : t('settings.agentRuntimes.signIn.action')
-})
 const rowState = computed(() => {
   if (!props.runtime.installed) return 'not_installed'
   const operation = props.runtime.operation
@@ -277,7 +238,7 @@ const rowState = computed(() => {
 })
 
 // A blocked version action stays focusable and announces its reason, but does nothing.
-const onUpdate = () => { if (!blocked.value) emit('update') }
+const onUpdate = () => { if (!blocked.value && !signingIn.value) emit('update') }
 const onSwitch = () => { if (!blocked.value && !signingIn.value) emit('switch-channel') }
 </script>
 
@@ -291,12 +252,14 @@ const onSwitch = () => { if (!blocked.value && !signingIn.value) emit('switch-ch
 .agent-runtime-cell { display: flex; gap: 0.5rem; }
 .agent-runtime-label { width: 5rem; flex-shrink: 0; }
 .agent-runtime-line { display: flex; align-items: center; }
+/* Beside the first account's line. */
+.agent-runtime-label--accounts { display: flex; align-items: center; height: 2.75rem; }
 .agent-runtime-actions { display: flex; flex-direction: column; gap: 0.5rem; }
 
 @container agent-runtimes (min-width: 58rem) {
   .agent-runtime-grid {
     display: grid;
-    grid-template-columns: 8rem 9rem minmax(0, 1fr) 15rem 8rem;
+    grid-template-columns: var(--agent-runtime-columns);
     column-gap: 1.5rem;
     align-items: start;
   }
@@ -308,8 +271,8 @@ const onSwitch = () => { if (!blocked.value && !signingIn.value) emit('switch-ch
   }
   .agent-runtime-line { min-height: 2.25rem; }
   .account-problem { padding-top: 0.5rem; }
-  .agent-runtime-actions { align-items: flex-end; justify-self: end; }
+  .agent-runtime-actions { grid-column: 5; grid-row: 1; align-items: flex-end; justify-self: end; }
   .agent-runtime-outcome { grid-column: 3 / span 3; }
-  .agent-runtime-accounts { grid-column: 2 / -1; }
+  .agent-runtime-sign-in { grid-column: 2 / -1; }
 }
 </style>
