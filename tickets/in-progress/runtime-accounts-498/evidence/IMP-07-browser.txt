@@ -1,0 +1,19 @@
+IMP-07 | bash /tmp/ra498/show (exit 0) | 0a56b8d4cb | 2026-12-21 | macOS arm64 | Node 22.23.1 pnpm 10.28.2
+
+Implementation inspection only; Nuxt dev, headless Chrome via playwright-core, throwaway page, synthetic statuses and action results. No live node or vendor account. See IMP-07-preview-inputs.txt. Width pairs = viewport vs scroll width.
+desktop [ 1280, 1280 ]
+Use: New agents use “Work” now. Open conversations use it from their next message.
+focus: account-label-input
+duplicate: That label is taken.
+refusal: Agents are still working on “Side”. Remove it when they finish.
+refused [ 1280, 1280 ]
+focus after cancel: account-remove
+narrow [ 390, 390 ]
+Remote status only: 0 add buttons, 0 sign-in steps, 1 Use buttons
+browser errors: []
+cleanup: page removed true server exit null SIGTERM
+Direct observations:
+- desktop.png: accounts under Codex and Claude; the Claude command has Copy. Grok in API-key mode has the notice and no account list. Replayed Default failure has no Work reset.
+- refused.png: sign-out/removal question remains open for Side with working-agents reason.
+- narrow.png: renamed Personal and switch note agree. Long command stays in its cell.
+Full Nuxt log: /tmp/ra498/view.GG4Wy/nuxt.log
