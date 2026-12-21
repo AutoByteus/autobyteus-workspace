@@ -9,6 +9,11 @@ The latest `design-review-report.md` is authoritative. This file holds the histo
 | ARCH-REV-001 | Round 1, Architecture Design Complete | SR-027 | N/A | Fail | 8.9; 7 (3 Data-Flow Spines, 11 Design Walk) | AR-001 to AR-009 |
 | ARCH-REV-002 | Round 2, design revision after Fail | SR-028 | Fail | Fail | 9.5; 7 (11 Design Walk) | AR-001 to AR-009 resolved; AR-010, AR-011, AR-012 new |
 | ARCH-REV-003 | Round 3, design revision after Fail | SR-029 | Fail | Pass | 10; 10 | AR-010, AR-011, AR-012 resolved |
+| ARCH-REV-004 | Round 4, design delta after code review | SR-032 | Pass | Fail | 9.8; 8 (8 Shared Structures) | AR-013 new |
+| ARCH-REV-005 | Round 5, revision after Fail | SR-033 | Fail | Fail | 9.8; 8 (8 Shared Structures) | AR-013 still open |
+| ARCH-REV-006 | Round 6, revision after Fail | SR-034 | Fail | Pass | 10; 10 | AR-013 resolved |
+| ARCH-REV-007 | Round 7, design delta after IR-003 | SR-035 | Pass | Pass | 9.95; 9.5 (9 Owner-To-File Mapping) | AR-014 (Low) new |
+| ARCH-REV-008 | Round 8, design delta after CRR-007 | SR-036 | Pass | Pass | 9.9; 9.5 (2 and 9) | AR-015 (Low) new; AR-014 (Low) with implementation |
 
 ## Revision Entries
 
@@ -86,3 +91,109 @@ None
 - Score change and the findings behind it: 9.5 to 10. 2: 9.5 to 10; 6: 8 to 10; 11: 7 to 10
 - Recommended recipient: `/implementation_engineer`, with a notice to `/solution_designer`
 - Remaining risks or uncertainty: no ChatGPT account was used in the Codex probes; no build or test suite was run; the design's own open list (Antigravity with a tool call, Docker's published port, the certificate on Windows)
+
+### ARCH-REV-004 — Review of the delta SR-032
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 4, delta after code review CRR-003 (CR-005; API-REV-001 API-F01, API-04h)
+- Triggering role, report path, and finding IDs: `/solution_designer`, `handoff-sr032-design.md` (commit `2f7c12a419`), CR-005
+- Relevant solution revision IDs: `SR-032`
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Fail`
+- What changed: the two texts and their owner hold; the list of places where an application reads a run's error is incomplete
+
+#### Prior Finding Resolution
+
+No finding was open after ARCH-REV-003. AR-001 to AR-012 stay resolved.
+
+- New or remaining finding IDs: AR-013 (Medium)
+- Material classification changes: none
+- Score change and the findings behind it: 10 to 9.8; category 8 from 10 to 8 (AR-013)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: X-9 read the code; it ran nothing. The masked key part in a provider's text is a residual note
+
+### ARCH-REV-005 — Review of the revision SR-033
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 5, SR-033 for AR-013
+- Triggering role, report path, and finding IDs: `/solution_designer`, `handoff-sr032-design.md` (SR-033 section, commit `e27e72af44`), AR-013
+- Relevant solution revision IDs: `SR-033`
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Fail`
+- What changed: every place is named and one function serves them; the native diagnostic `ERROR` and the team `ERROR` field are not covered
+
+#### Prior Finding Resolution
+
+| Finding | Severity | Result | Evidence |
+| --- | --- | --- | --- |
+| AR-013 | Medium | Still open (narrowed) | resolved for the live stream, the conversation read back, the single agent's `RUN_FAILED` and a refused start; open for a native team member (X-10) |
+
+- New or remaining finding IDs: AR-013 (Medium)
+- Material classification changes: none
+- Score change and the findings behind it: unchanged at 9.8; category 8 at 8 (AR-013)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: X-10 read the code; it ran nothing
+
+### ARCH-REV-006 — Review of the revision SR-034
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 6, SR-034 for AR-013
+- Triggering role, report path, and finding IDs: `/solution_designer`, `handoff-sr032-design.md` (SR-034 section, commit `f721b9bb5d`), AR-013
+- Relevant solution revision IDs: `SR-034`
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Pass`
+- What changed: every `ERROR` of a run with a key problem carries it; the team hops are named
+
+#### Prior Finding Resolution
+
+| Finding | Severity | Result | Evidence |
+| --- | --- | --- | --- |
+| AR-013 | Medium | Resolved | lifecycle-status transformer marks every `ERROR`, diagnostics included; `TeamAgentErrorDetails`, adapter and `errorCommon` pass it on (X-11) |
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change and the findings behind it: 9.8 to 10; category 8 from 8 to 10
+- Recommended recipient: `/implementation_engineer`, with a notice to `/solution_designer`
+- Remaining risks or uncertainty: code read, nothing run; an unrelated `ERROR` while a key problem lasts gets the key text (residual note)
+
+### ARCH-REV-007 — Review of the delta SR-035
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 7, SR-035 after IR-003 Design Impact (IMP-24, reproduction `43210188d3`)
+- Triggering role, report path, and finding IDs: `/solution_designer`, `handoff-sr032-design.md` (SR-035 section; commits `6a38f536dd`, `d283521631`), IMP-24
+- Relevant solution revision IDs: `SR-035`
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Pass`
+- What changed: one rule at the application boundary; the key problem on events, errors and refusal results
+
+#### Prior Finding Resolution
+
+No finding was open after ARCH-REV-006.
+
+- New or remaining finding IDs: AR-014 (Low)
+- Material classification changes: none
+- Score change and the findings behind it: 10 to 9.95; category 9 from 10 to 9.5 (AR-014)
+- Recommended recipient: `/implementation_engineer` (AR-014 named), with a notice to `/solution_designer`
+- Remaining risks or uncertainty: code read, nothing run; the error carrier needs every wrapper to keep `cause` (residual note)
+
+### ARCH-REV-008 — Review of the delta SR-036
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 8, SR-036 after code review CRR-007 (CR-007; API-F03, API-03f)
+- Triggering role, report path, and finding IDs: `/solution_designer`, `handoff-sr032-design.md` (SR-036 section, commit `73b7a9d293`), CR-007
+- Relevant solution revision IDs: `SR-036`
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Pass`
+- What changed: after each committed MCP server save, the gateway's instance is closed; new `closeServerInstance`; the scope id in its own file
+
+#### Prior Finding Resolution
+
+| Finding | Severity | Result | Evidence |
+| --- | --- | --- | --- |
+| AR-014 | Low | With the implementation (not a design change) | named in the round 7 handoff |
+
+- New or remaining finding IDs: AR-015 (Low)
+- Material classification changes: none
+- Score change and the findings behind it: 9.95 to 9.9; category 2 from 10 to 9.5 (AR-015)
+- Recommended recipient: `/implementation_engineer` (AR-014, AR-015 named), with a notice to `/solution_designer`
+- Remaining risks or uncertainty: code read, nothing run; deleting a server is outside this delta

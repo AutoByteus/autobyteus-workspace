@@ -1,6 +1,6 @@
 # Design Review Report: Key Vault (autobyteus-779, part 2)
 
-**Decision: Pass (10 / 10).** AR-010, AR-011 and AR-012 are resolved and no finding is open. The design is ready for implementation in its two steps.
+**Decision: Pass (9.9 / 10, two Lows).** Round 8 reviews SR-036, the answer to code review CRR-007 (CR-007, API-F03). After every committed save of an MCP server, `McpConfigService` closes the MCP gateway's cached instance of it, and the gateway's next call starts the server with the new value. It is one owner at the one save, with no new folder pair. One Low (AR-015): C12 says "a run that is running keeps the instance it has", but that holds only for native runs. Runs that reach their MCP servers through the gateway share its one instance and take the new value at their next call. AR-014 (Low, round 7) is carried with the implementation.
 
 ## Review Round Meta
 
@@ -8,16 +8,16 @@
 - Upstream Investigation Notes: `investigation-notes.md` (F-1 to F-43)
 - Upstream Solution Revision Record: `solution-revision-record.md`
 - Reviewed Design Spec: `design-spec.md`
-- Supplemental Task Artifacts Reviewed: `data-contract.md` (C1 to C13), `handoff-sr029-design.md`, `follow-ups.md`, `probes/codex-resume-in-running-process-probe.mjs`, `probes/codex-pass-per-conversation-probe.mjs`, `probes/shared-vault-client.mjs`, `probes/antigravity-api-key-probe.mjs`, the Product Team's `ui-ux-spec.md` and `ui-copy.md` (revision 20)
+- Supplemental Task Artifacts Reviewed: `data-contract.md` (C1 to C13), `handoff-sr032-design.md` (SR-032 `2f7c12a419`, SR-033 `e27e72af44`, SR-034 `f721b9bb5d`, SR-035 `6a38f536dd` and `d283521631`, SR-036 `73b7a9d293`), `code-review-report.md` (CRR-007), `implementation-handoff.md` (IR-003), `evidence/IMP-24-start-gap.log`, `code-review-report.md` (CRR-003), `follow-ups.md`, `probes/codex-resume-in-running-process-probe.mjs`, `probes/codex-pass-per-conversation-probe.mjs`, `probes/shared-vault-client.mjs`, `probes/antigravity-api-key-probe.mjs`, the Product Team's `ui-ux-spec.md` and `ui-copy.md` (revision 20)
 - Not read: `product-design-request.md`, `product-design-review-1.md`, the visual references, the other probes' source (their results are taken from the notes)
-- Relevant Solution Revision IDs: `SR-029` (revises `SR-028`)
+- Relevant Solution Revision IDs: `SR-036` (after CRR-007; earlier deltas SR-032 to SR-035)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: `3`
-- Trigger: design revision SR-029 for AR-010 to AR-012
-- Prior Review Round Reviewed: round 2, `ARCH-REV-002` (Fail, 9.5)
-- Latest Authoritative Round: 3
-- Current-State Evidence Basis: worktree HEAD `160544bea6`, 12 commits behind `origin/personal` (`b2d014b1be`) when fetched in this round. Those 12 move two address helpers from `remote-access/services` to `server-addressing`; the design names neither file, so nothing in it changes. Code read; small checks run (below). No build and no test suite was run
+- Current Architecture Review Revision ID: `ARCH-REV-008`
+- Current Review Round: `8`
+- Trigger: SR-036 for code review CRR-007 (CR-007, Design Impact; API-F03, reproduction API-03f)
+- Prior Review Round Reviewed: round 7, `ARCH-REV-007` (Pass, 9.95)
+- Latest Authoritative Round: 8
+- Current-State Evidence Basis: branch `codex/autobyteus-779-vault-provider-discussion` at `73b7a9d293`. The product is implemented (source unchanged since `306d6d04e7`); for SR-032 to SR-036 I read the implemented code paths. No build and no test suite was run
 
 | Check | Round | What was run | Result |
 | --- | --- | --- | --- |
@@ -29,6 +29,11 @@
 | X-6 | 3 | The designer's probe C-2, run again | the same result as in F-43: after the unsubscribe the same key gets its new pass; another key and sign-in to key are refused; key to sign-in is not refused, and the answer names the key's provider; the neighbour conversation works on |
 | X-7 | 3 | The same stand-in, a conversation stopped **during a turn**, then unsubscribed and resumed with a new pass | interrupted first: the new pass is used. Not interrupted: the turn stays active and the old pass stays. Today's release interrupts and waits for the turn's end (`codex-thread-release-scope.ts`), so the design's path is the first one |
 | X-8 | 3 | The cycle check with SR-029's planned imports of both packages, on `b2d014b1be` | exit 0, no new pair |
+| X-9 | 4 | Read every place where an application reads a run's error, in the implemented code | three places. (1) the live stream: `application-agent-stream-event-projector.ts:43-46,67`, named by SR-032. (2) the conversation that an application reads back: `application-agent-conversation-mapper.ts:128-129` copies the stored `turn_failure` message, which is now `keyProblemText`. (3) the run's failure: `team-run-service.ts:374-375` passes every member `ERROR`'s message, and `agent-run-service.ts:295` (through `agent-run-canonical-failure-observer.ts`) the terminal `ERROR`'s message, to the binding's `lastErrorMessage` and the `RUN_FAILED` event (`application-run-observer-service.ts:294-301`; SDK field `lastErrorMessage`). For a missing key that `ERROR` message is already `keyProblemText` (`secret-management-provider-api-key-resolver.ts:45`), and an `ERROR` carries no `key_problem` |
+| X-10 | 5 | Read how a native key error travels to a team's `RUN_FAILED` | `llm-phase.ts:396-414`: a missing or refused key gives an `ERROR` with `error_effect: "diagnostic"`; its message is `keyProblemText` for a missing key, the provider's text for a refused one. The turn fails later, on the error answer (`agent-turn-failures.ts`, `observeErrorAnswer`), so this `ERROR` is not "the `ERROR` that fails a turn". `team-run-service.ts:374-375` takes **every** member `ERROR`, diagnostics included, as the team's failure message. The team form of an `ERROR` is rebuilt field by field (`collaboration-agent-presentation-adapter.ts:398`, `team-agent-event.ts` `TeamAgentErrorDetails`) and has no `key_problem` |
+| X-11 | 6 | Read the hops SR-034 names | the transformer sees every event of the run and already asks `keyProblemOf(runId)`. The team copy (`TeamAgentErrorDetails`, adapter case `ERROR`) and the strict `errorCommon` schema are the places that would drop the field; all three are named. The presentation projector that builds the `ERROR` payload is already listed in the live row from AR-003 |
+| X-12 | 7 | Read the three IMP-24 paths and the places the implementer flagged | (1) a member's first input: `configured-agent-execution-support.ts` `describeActivationFailure` keeps only `message` and `code`, and the refusal comes back as a result; SR-035 adds `keyProblem` there and on the card. (2) `RUN_NOT_RESTORED`: `application-run-binding-continuation-service.ts:162` copies `error.message`; the rule applies there. (3) The rejected input is made in `application-platform/execution/application-execution-scope.ts:283-287` (`mapInputDisposition`), from `{ accepted, message }`. SR-035's rows name the host service but not this file (AR-014) |
+| X-13 | 8 | Read the MCP instance cache, the gateway and the save | `McpServerInstanceManager.getServerInstance` keeps one instance per scope and server, and a new instance resolves its secret when it starts. Detach-then-close therefore gives the next call a new instance with the new value; a call holding the old instance fails, as SR-036 accepts. `mcp-gateway/` imports only `node-access` and `persistence`, so `mcp-server-management -> mcp-gateway/mcp-gateway-scope.ts` makes no reciprocal pair. The gateway's scope `mcp-gateway/default` is one instance shared by every run that uses the gateway |
 
 ## Routing Classification Review
 
@@ -273,21 +278,29 @@ None.
 
 ## Findings
 
-None open. AR-001 to AR-012 are resolved; see the revision record.
+AR-001 to AR-013 are resolved. AR-014 (Low, round 7) is with the implementation.
+
+### AR-015 — "A running run keeps its instance" holds only for native runs
+
+- Severity and category: `Low`, 2 Data Contract (wording of C12; nothing built changes)
+- Classification: `Design Impact`
+- Problem: C12 says a run that is running keeps the MCP instance it has, and a run started after the save gets the new value. Runs that reach their MCP servers through the gateway (the other runtimes) share its one instance. SR-036 closes that instance, so those runs take the new value at their next call, and a call in progress at that moment fails. The mechanism is right and meets AC-019's "next use". Only the sentence is wider than the design. The test line is already precise ("a running in-process run keeps its instance")
+- Evidence: X-13; data-contract C12, design-spec DS-008
+- Required update: none before implementation. Say in C12 that runs using the gateway take the new value at their next call, and test it that way in API/E2E
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | Use Cases And Behavior Basis | 10 (carried from ARCH-REV-001) | – |
-| 2 | Data Contract And Persisted Data | 10 | – |
+| 2 | Data Contract And Persisted Data | 9.5 | AR-015 (Low) |
 | 3 | Data-Flow Spines | 10 (carried from ARCH-REV-002) | – |
 | 4 | Boundary Encapsulation | 10 (carried from ARCH-REV-001) | – |
 | 5 | Ownership Overlap And Reuse | 10 (carried from ARCH-REV-001) | – |
 | 6 | Dependency Graph | 10 | – |
 | 7 | Interface Boundaries | 10 (carried from ARCH-REV-002) | – |
-| 8 | Shared Structures | 10 (carried from ARCH-REV-002) | – |
-| 9 | Owner-To-File Mapping | 10 (carried from ARCH-REV-002) | – |
+| 8 | Shared Structures | 10 | – (rechecked in round 7) |
+| 9 | Owner-To-File Mapping | 9.5 | AR-014 (Low) |
 | 10 | Removal And Legacy | 10 (carried from ARCH-REV-001) | – |
 | 11 | Design Walk | 10 | – |
 
@@ -301,6 +314,12 @@ None (pass).
 
 ## Residual Risks
 
+- The error carrier works only while every wrapper keeps `cause`. A wrapper that copies `error.message` into a new error without `cause` would pass the owner's text on and hide the problem. Two wrappers on these paths do that today: `ApplicationAgentTargetError("RUN_NOT_RESTORED", error.message)` and `describeActivationFailure`. SR-035 names both, and the test line covers both. `AggregateError` keeps its errors in `errors`, not in `cause`.
+
+- While a run has a key problem, any `ERROR` of that run gets the key text, also one with another cause. A key problem lasts only until the next good model call, and during it the run can make none, so this is the right text in practice. The provider's own text stays in the node's log.
+
+- The provider's own text now goes to the node's log. Some providers repeat a masked part of the key in it ("Incorrect API key provided: sk-…1234"). Today the same text is shown and stored in the run's record, so the log is no wider. Implementation can write only status and code if it wants less.
+
 - `BaseLLM` has no resolver today; each provider class holds its own. How the base class reaches `noteRefused` is left to the implementation, which is fine as long as it is one way for all providers.
 - The way back to the sign-in was tried with a made-up API key login of Codex's own provider, not with a ChatGPT account.
 - `thread/unsubscribe` changes nothing while a turn is still active (X-7). The release must keep interrupting the turn and waiting for its end before the run can be continued, as today.
@@ -311,5 +330,5 @@ None (pass).
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `10/10`; nothing below 10
-- Notes: no open finding. Implementation in the two steps of "Change / Refactor Sequence". The release hold and "no release without the founder's word" stay
+- Score: overall `9.9/10`; below 10: 2 (AR-015, Low), 9 (AR-014, Low)
+- Notes: implementation adds `closeServerInstance` and `mcp-gateway-scope.ts` and calls it after each committed `saveDraft`; API-03f is the reproduction. The release hold and "no release without the founder's word" stay
