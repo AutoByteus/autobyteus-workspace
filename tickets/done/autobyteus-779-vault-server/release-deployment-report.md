@@ -63,3 +63,69 @@ Sufficient to finalize the beta candidate. Checked the execution report's cases 
 ### Finalization and publication
 
 [Docs sync](docs-sync-report.md), [handoff](handoff-summary.md) and [notes](release-notes.md) prepared after verification against integrated tree. Finalization target origin/personal via finalize/autobyteus-779-vault-server, no ticket push required by RELEASE.md. Release, rollout, checkout and safe cleanup not yet complete; no terminal return.
+
+## DR-002 finalization and pre-tag evidence
+
+- Archived tickets/done/autobyteus-779-vault-server on ticket commit f5001aa506; checkout-safe paths confirmed (127378, maximum 200), diff check clean. Secret scans passed on 86 ticket commits, then 87 including verified --no-ff merge 459c27f0f4 (parents 61c1561f6d and f5001aa506, tree identical to latter). Fetched 61c1561f6d again before push, pushed HEAD:personal and confirmed it on origin. Main checkout /Users/normy/autobyteus_org/autobyteus-workspace-superrepo advanced ff-only f0f2cec371 → 459c27f0f4; unrelated edits retained.
+- `python3 scripts/check_licensing.py`, `python3 scripts/check_repository_artifact_hygiene.py` and `scripts/check_secrets.sh v1.5.20-beta.4..HEAD` (206 commits) passed on the merge. First-parent list 139–147 and 779; only 779 supplied actions. Private temporary directory instead of shared /tmp/actions.md to avoid collisions.
+- `pnpm install --frozen-lockfile`, `pnpm -C autobyteus-server-ts prebuild` and `pnpm -C autobyteus-server-ts build` passed. Public keys matched the official Extensions and Applications repos via gh api; fixed catalog and listing had JSON and signatures; downloaded catalog contains voice-input. Built listing probe per guide with no overrides: verified Proofline 0.3.1 and Lead Radar 1.3.0.
+- Initial desktop trust check stopped at “Verify the official origin fetch/push destinations”: this checkout uses SSH alias github.com-ryan, not a canonical hostname. Local checkout configuration, not a failed signing job. No tag or repo setting changed. Used a separate clean clone from the official HTTPS URL for release at the identical merge, preserving the original untracked dist folders. Verified admin ryan-zheng-teki, both remote URLs and `node scripts/desktop-package/check-release-trust.mjs`: witness v1.5.20-beta.4 f043c7a723 run 50646109848 attempt 1, code 2be8978256. No policy waiver.
+- AC-022 upgrade: cloned and built previous beta f043c7a723 (frozen install, server build). In clean temporary HOME started that build, stopped it and seeded its own disposable database with synthetic encrypted records using that tag's encryption and actual migration ledger. Started the new server from 459c27f0f4 twice over this root. Both starts: migration succeeded, one attempt, 17/17 keyrings labelled Default and selected, Qwen URL and Vertex serving configuration intact, no sample in owner response; all 21 records (including four local secret samples) decrypted and ciphertext unchanged. Test root removed. Server data upgrade, not a desktop auto-update click or a check against real data.
+
+### Smoke on merge
+
+Clean environment, installed CLI sign-ins only, no test providers. `python3 scripts/release_smoke.py`, exit 0:
+
+```text
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    459c27f0f4d060e6a3ab3495c943f3918cdc04ce
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 142s, antigravity 21s, autobyteus 10s, grok-versions 326s
+result    PASS
+```
+
+Separate signed-in Grok check exactly as in RELEASE.md (temporary directory, no retries): exit 0; one selected test passed, six filtered; one GROK_RELEASE_TURN 2.0.25, instruction marker present, one list_available_agents successful, TURN_COMPLETED, total equal, no invented call count. Grok plan complete with reset and sufficient headroom before both checks; after checks no on-demand increase. No waiver. These are signed-in and scripted checks, not a substitute for the unverified live key cases.
+
+### Release preparation
+
+Initial clean release clone failed in `migrations:record-released` before running a test: `Cannot find module '.prisma/client/default'`. Delivery environment: this additional HTTPS clone had only a frozen install, not the prebuild/build already completed in the ticket checkout. No commit or tag created. Restored only the helper's one version change there, ran the same server prebuild and build, then `pnpm -C autobyteus-server-ts migrations:record-released` (1/1; no ledger change). Moved its two newly generated untracked SDK dist folders aside in private scratch. No change to source, release checks, registration order or the ticket checkout.
+
+On a clean tree at the same 459c27f0f4, confirmed the account, target and unused next beta. `bash scripts/desktop-release.sh beta --branch finalize/autobyteus-779-vault-server --no-push` passed including trust and migration recording. Only autobyteus-web/package.json changed, to 1.5.20-beta.5. Secret gate passed on that commit. Fetched and checked parent 459c27f0f4 at origin/personal, pushed HEAD:personal then the annotated tag v1.5.20-beta.5. Remote branch and peeled tag both verified at 60e7d2903eb7a515352a841e63513e62a864a331 (tag object e46418d5382d55b50bfb915f93fb91ebae6b0bf5). Main personal advanced ff-only to 60e7d2903e with user edits retained. No stable, extra tag or manual dispatch.
+
+### Rollout
+
+Monitored all four tag push workflows together for the exact release SHA.
+
+| Workflow | Attempt 1, UTC 2026-12-21 | Verified |
+|---|---|---|
+| [Android](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50727163871) | Success 04:26:51 | Signed APK and SHA-256 file |
+| [Docker](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50727163988) | Success 04:29:36 | Both native images and both signed server packages |
+| [Desktop](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50727163910) | Success 04:51:03 | Mac ARM64 and x64 DMG/ZIP and blockmaps, both Linux AppImages with signed records, Windows EXE, verified WSL archive (JSON + 001/002), updater metadata |
+| [iOS](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50727163939) | Success 05:01:11 | Upload IPA to App Store Connect/TestFlight step succeeded; no App Store release claimed |
+
+- `docker buildx imagetools inspect` on `autobyteus/autobyteus-server:1.5.20-beta.5` and `:beta`: both linux/amd64 and linux/arm64, same index `sha256:d628683a927e9dcaebcf92804319fef9cf182f1fa064778f9de5e01f649438a6`.
+- [GitHub beta](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.20-beta.5): prerelease, not draft. All 30 expected names matched the previous beta with the updated version; all uploaded and non-empty. Six server files created 04:29:22–04:29:32 UTC, before all four latest*.yml at 04:50:59. After all four workflows passed, prepended the archived 779 action section (node updates, sharing, Claude, test setup, downgrade warning and live limits) to generated notes via `gh release edit --notes-file`. Re-read and compared the full notes and asset set. Only 779 contributed actions.
+- **AC-022 passed.** One beta contains the full merge, no other software delta beyond the version. [Previous beta upgrade output](evidence/DR-002-upgrade.log). No stable or hosted deployment requested or performed. No incident or rollback. The beta-only evidence limits above still apply.
+
+### Final disposition
+
+Root RELEASE.md at integrated 61c1561f6d (a8485b2853), unchanged on release. No policy waiver. Used private scratch for isolation and a canonical origin for trust, not a bypass. No product or pipeline fix needed; repeat the documented server build when changing clones. User's personal checkout confirmed at the tagged 60e7d2903e. This final report-only commit follows the release; its push, final ff-only checkout SHA and cleanup result are identified in the terminal receipt to avoid a self-referential commit.
+
+Verified f5001aa506 merged into origin/personal and deleted the local ticket branch. No remote ticket or finalize branch created. Clean release clone and generated SDK scratch removed. Retain the original ticket worktree in place: deleting it would remove five pre-existing untracked dist directories, explicitly to be preserved. Only detach and retire the merged finalize branch after the record push. No change to old test vault or temporary sharing node; FU-005 remains separate. No additional deployment required.

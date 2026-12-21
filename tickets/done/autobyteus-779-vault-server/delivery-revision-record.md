@@ -3,7 +3,7 @@
 | Revision | Trigger | Prior | Result | Record |
 | --- | --- | --- | --- | --- |
 | DR-001 | CRR-010 at 270bf036a7; Large / High, reviewed | N/A | Blocked: Local Fix | [Release/deployment report](release-deployment-report.md) |
-| DR-002 | IR-007 and CRR-012 | Blocked DR-001 | Verified beta candidate; release pending | [Release/deployment report](release-deployment-report.md) |
+| DR-002 | IR-007 and CRR-012 | Blocked DR-001 | Verified; merged, published and checked v1.5.20-beta.5 | [Release/deployment report](release-deployment-report.md) |
 
 ## DR-001 — Initial refresh
 
@@ -15,3 +15,7 @@
 ## DR-002 — Verified after the relay merge
 
 IR-007 resolved DR-001. CRR-011/012 and API-REV-007 on the reviewed route, followed by docs-only merge 5bbd16bd20 and green integrated gates. [Evidence audit](release-deployment-report.md), [docs](docs-sync-report.md), [summary](handoff-summary.md) and [notes](release-notes.md) ready. No user recheck; DEC-043/044/045 still untested. Next: finalize and publish one beta under AC-022. Terminal return not yet eligible.
+
+### DR-002 outcome
+
+Ticket f5001aa506 merged into personal at 459c27f0f4. AC-022 passed: saved-key upgrade, release checks, tag 60e7d2903e, all four workflows, 30 assets in the required order, both Docker architectures, TestFlight upload and published notes verified. No stable or hosted deployment. DEC-043/044/045 remain Not Tested. See the [release report](release-deployment-report.md) for proof and cleanup scope. Terminal receipt after pushing this record, updating the main checkout and finishing safe cleanup.
