@@ -1154,6 +1154,19 @@ describe("StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-31
   });
 });
 
+it("refuses the next input without ending the active conversation when the account selection becomes unreadable", async () => {
+  const active = { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, processAccount: { accountId: "default", signInRevision: 0 } };
+  const error = new Error("Cannot read runtime accounts.");
+  const accountMover = new RuntimeAccountRunMover({
+    isCurrent: () => { throw error; }, activeEnvironment: () => { throw error; },
+  }, async () => "none", () => [active], () => ({ busy: false }));
+  const current = harness({ accountMover, metadataStates: [{ kind: "present", metadata: metadata(APPLICATION_OWNED) }] });
+  const quiet = vi.fn();
+  Object.assign(current.agentRunManager, { getActiveRun: () => active, tryPrepareAgentRunTerminationIfQuiescent: quiet });
+  await expect(current.service.resolveInputReadyAgentRun(RUN_ID)).rejects.toBe(error);
+  expect(quiet).not.toHaveBeenCalled();
+});
+
 it("serializes two inputs across one inactive-account quiet end and activation", async () => {
   const old = { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, processAccount: { accountId: "default", signInRevision: 0 } };
   const next = { ...old, processAccount: { accountId: "work", signInRevision: 0 } };
