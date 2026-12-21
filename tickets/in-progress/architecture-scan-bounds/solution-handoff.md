@@ -27,7 +27,7 @@
   - do not disturb `codex/user-file-stale-etag` or its worktree, and do not touch `app-data-migrations/frozen/`;
   - no rule-file change.
 - **Base failures**, owned by the Mac PM's autobyteus-827, recorded as predating: NAS-80 (B) and the seven app-data-migration order tests (C).
-- **Open risks:** measured on one host (investigation, "Assumptions"). A real hang now fails after 60 s, not 5 s (design, "Key Tradeoffs").
+- **Open risks:** measured on one host (investigation, "Assumptions"). A slow scan that finishes now fails after 60 s, not 5 s. A case that never returns is not interrupted at any bound (E13; design, "Key Tradeoffs").
 - **Next expected action:** /architecture_reviewer reviews; on a pass it hands off to /implementation_engineer.
 
 ## Route Record

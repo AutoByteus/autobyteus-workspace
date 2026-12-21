@@ -15,7 +15,7 @@
 
 | ID | Kind · status | Actor and trigger | Current behavior (evidence) | Desired | Validity · basis |
 | --- | --- | --- | --- | --- | --- |
-| UC-001 | Test · Flaky under load | A ticket's full `test:unit` run on a loaded host | Whole-tree cases can pass 5 s and time out with no assertion failing (E1, E6: 4.8 s at normal load) | They finish within their bound; only a real hang (over 60 s) times out | Task text |
+| UC-001 | Test · Flaky under load | A ticket's full `test:unit` run on a loaded host | Whole-tree cases can pass 5 s and time out with no assertion failing (E1, E6: 4.8 s at normal load) | They finish within their bound; only a scan slower than 60 s times out (a case that never returns is not interrupted at any bound, E13) | Task text |
 | UC-002 | Test · Changed | A developer writes a new whole-tree architecture case | Copies one of four local forms, or none (E3) | Imports the one named bound | Task direction ("named bound") |
 
 ### Rejected Or Unclear Scenarios

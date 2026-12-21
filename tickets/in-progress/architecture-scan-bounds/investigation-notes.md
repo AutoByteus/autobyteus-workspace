@@ -39,7 +39,7 @@
 |  | The slowest subfolder walk is AFB :2900 at 414 ms. | |
 | E6 | M3, base, full `test:unit` under the host's normal load (load average about 2.5–3.9, default workers): 11,201 tests in 1,237 s. 8 failures, all known: the seven migration-order tests (827 C) and NAS-80. The slowest architecture case was 4.8 s, just under the 5 s default. No timeout this time. | `evidence/SD-02-durations.md` |
 | E7 | The same cases ran about 10 times slower in a loaded round (E1: 1.7 s alone, 18 s in the round), so 5 s is too low for this work. | E1, E5 |
-|  | The worst observed is 18 s. A 60 s bound leaves more than 3 times that margin and still ends a real hang within a minute. | |
+|  | The worst observed is 18 s. A 60 s bound leaves more than 3 times that margin and still fails a scan that finishes past it within about a minute. A case that never returns is not interrupted at any bound (E13). | |
 |  | autobyteus-137 chose 60 s for the repository scan, measured at 2.5 s alone here. | |
 | E8 | A shared scan cannot replace a bound. | measured 2026-12-21 |
 |  | A bare walk and read of the server `src` takes about 0.55 s (2,396 files, 11.9 MB). | |
