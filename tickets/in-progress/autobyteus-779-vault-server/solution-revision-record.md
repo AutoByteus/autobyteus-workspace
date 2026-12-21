@@ -389,3 +389,4 @@ Part 1's record (SR-001 to SR-009) is in `tickets/done/autobyteus-779-vault-exte
 ## Evidence decision DEC-044 (2026-12-21)
 
 - Trigger: `/api_e2e_engineer`, API-08i: Google 429 on the Gemini test key. The founder accepted the gap for the beta: "I accept your recommendations". Check before a stable release: FU-008. Requirements and design unchanged. Route: Evidence Decision to `/api_e2e_engineer`.
+- DEC-045, 2026-12-21: the founder will test the GitHub connection himself ("For a github test, I will test it by myself, no worry."). FU-007 updated; his result is not in yet, so AC-018's real GitHub part stays Not Tested.
