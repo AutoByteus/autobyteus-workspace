@@ -11,7 +11,7 @@ index 2de32c917d..8b40018110 100644
 -// slow that past vitest's default 5 s, so the bound is the work's, not a timing assertion.
 -const WHOLE_SOURCE_SCAN_TIMEOUT_MS = 30_000;
 +import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
- 
+
  const THIS_FILE = fileURLToPath(import.meta.url);
  const ROOT = resolve(dirname(THIS_FILE), "../../../..");
 @@ -490,7 +487,7 @@ describe("agent provider composition boundaries", () => {
@@ -20,7 +20,7 @@ index 2de32c917d..8b40018110 100644
      }
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("keeps activation provider-local and deactivation at the AgentRun resource owner", () => {
      const nonOwningLocalFiles = [
 @@ -515,7 +512,7 @@ describe("agent provider composition boundaries", () => {
@@ -29,7 +29,7 @@ index 2de32c917d..8b40018110 100644
      expect(scope).not.toMatch(/BuiltKernel|buildScope|sessionManager!|bind[A-Z]/);
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("keeps configured Agent and flat-Team construction inside their owned factories", () => {
      expect(typescriptFiles(SRC)
 @@ -528,7 +525,7 @@ describe("agent provider composition boundaries", () => {
@@ -74,7 +74,7 @@ index 2de32c917d..8b40018110 100644
      }
 -  }, WHOLE_SOURCE_SCAN_TIMEOUT_MS);
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("keeps context translation provider-neutral and all path authority explicit", () => {
      const forbiddenProviderOwners = [
 @@ -675,7 +672,7 @@ describe("agent provider composition boundaries", () => {
@@ -83,7 +83,7 @@ index 2de32c917d..8b40018110 100644
      ].sort());
 -  }, WHOLE_SOURCE_SCAN_TIMEOUT_MS);
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("creates one frozen context path value per host and gives it to the one run root (autobyteus-80)", () => {
      const hostPaths = [
 @@ -700,7 +697,7 @@ describe("agent provider composition boundaries", () => {
@@ -92,7 +92,7 @@ index 2de32c917d..8b40018110 100644
      expect(supervisor).toContain("input.contextFilePathEnvironment");
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("rejects retired root-bound execution construction symbols", () => {
      const retired = ["MixedAgentMemberHandle", "FlatTeamRunBackendFactory", "MemberTaskRootResolver"];
 @@ -708,5 +705,5 @@ describe("agent provider composition boundaries", () => {
@@ -111,21 +111,21 @@ index ac4fc241a4..593713ef3a 100644
  import ts from "typescript";
  import { afterEach, describe, expect, it } from "vitest";
 +import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
- 
+
  /**
   * The sealed app-data migration area (autobyteus-280, REQ-003..005, DS-004).
 @@ -116,11 +117,11 @@ describe("sealed app-data migration area", () => {
- 
+
    it("allows no import between production code and migration code, nor between migration folders", () => {
      expect(asKeys(checkAppDataMigrationBoundaries(SRC).violations)).toEqual([]);
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("reaches every frozen file from a migration folder", () => {
      expect(checkAppDataMigrationBoundaries(SRC).unusedFrozenFiles).toEqual([]);
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("fails on each kind of crossing and reports an unused frozen file", () => {
      const root = mkdtempSync(join(tmpdir(), "app-data-migration-boundaries-"));
 diff --git a/autobyteus-server-ts/tests/architecture/others/application-computers-dependency-rules.test.ts b/autobyteus-server-ts/tests/architecture/others/application-computers-dependency-rules.test.ts
@@ -137,7 +137,7 @@ index 14345a50f6..2b8ab70bc6 100644
  import ts from "typescript";
  import { describe, expect, it } from "vitest";
 +import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
- 
+
  /**
   * The forbidden edges of autobyteus-752's planned dependency graph (design spec "Dependency Rules", SR-006). Imports
 @@ -47,18 +48,18 @@ describe("autobyteus-752 dependency rules (SR-006)", () => {
@@ -146,7 +146,7 @@ index 14345a50f6..2b8ab70bc6 100644
      )).toEqual([]);
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("the computer manager's module imports no application module and no agent execution", () => {
      expect(violations(
        (key) => key.startsWith("computers/"),
@@ -154,7 +154,7 @@ index 14345a50f6..2b8ab70bc6 100644
      )).toEqual([]);
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("the page computer routes reach computers only through ApplicationComputerService", () => {
      const pageRoutes = new Set(["api/rest/application-page-computers.ts", "api/websocket/application-page-computer-desktop.ts"]);
      expect([...pageRoutes].every((key) => existsSync(join(SRC, key)))).toBe(true);
@@ -171,7 +171,7 @@ index 17e9d8d3e2..43324fe0ad 100644
  import { fileURLToPath } from "node:url";
  import { describe, expect, it } from "vitest";
 +import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
- 
+
  /**
   * autobyteus-39 CR-006 (ARCH-REV-004 N-B4): application storage opens its SQLite files only through
 @@ -54,5 +55,5 @@ describe("application database opens", () => {
@@ -190,16 +190,16 @@ index fc11a2a7ec..6651626cb1 100644
  import ts from "typescript";
  import { afterEach, describe, expect, it } from "vitest";
 +import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
- 
+
  type AfbPolicyId = "AFB-001" | "AFB-002" | "AFB-003" | "AFB-004" | "AFB-005";
- 
+
 @@ -1730,7 +1731,7 @@ describe("application framework architecture boundaries", () => {
      // autobyteus-80: the application platform constructs none of the run machinery.
      expect([...result.constructionCounts.entries()]).toEqual([]);
      checker.assertNamedAssemblySelections();
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    // Scans the whole source tree: well under a second alone, but slower under full-suite load (baseline timing fix).
    it("keeps required tool registration behind the single lifecycle readiness owner", () => {
 @@ -1855,7 +1856,7 @@ describe("application framework architecture boundaries", () => {
@@ -208,7 +208,7 @@ index fc11a2a7ec..6651626cb1 100644
      )).toEqual([]);
 -  }, 30_000);
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("extracts every governed import form without reading comments or arbitrary strings", () => {
      const root = createFixtureRepository();
 @@ -2757,7 +2758,7 @@ describe("application framework architecture boundaries", () => {
@@ -217,7 +217,7 @@ index fc11a2a7ec..6651626cb1 100644
      ].sort());
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("guards SR-003 completion-only correlation and the two lifecycle control callsites", () => {
      const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
 @@ -2813,7 +2814,7 @@ describe("application framework architecture boundaries", () => {
@@ -226,7 +226,7 @@ index fc11a2a7ec..6651626cb1 100644
      expect(normalStop.indexOf("runtime.stop()")).toBeLessThan(normalStop.indexOf("respondSuccess"));
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("guards the revised root-neutral Agent and flat-Team execution boundary", () => {
      const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
 @@ -2849,7 +2850,7 @@ describe("application framework architecture boundaries", () => {
@@ -235,7 +235,7 @@ index fc11a2a7ec..6651626cb1 100644
      expect(factory).not.toMatch(/RootTeamRun|AgentOrgRun|ExecutionTreeStore|RunManager\.getInstance|registerRoot/);
 -  }, 15_000);
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("autobyteus-80: only application-platform/execution and the Model Router call the owner's Stop; the run services route every other Stop", () => {
      const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
 @@ -2873,7 +2874,7 @@ describe("application framework architecture boundaries", () => {
@@ -244,7 +244,7 @@ index fc11a2a7ec..6651626cb1 100644
      }
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments", () => {
      const root = mkdtempSync(join(tmpdir(), "afb-module-imports-"));
 diff --git a/autobyteus-server-ts/tests/architecture/others/node-access-boundaries.test.ts b/autobyteus-server-ts/tests/architecture/others/node-access-boundaries.test.ts
@@ -256,7 +256,7 @@ index 648ce38e27..005b1bb828 100644
  import { describe, expect, it } from "vitest";
  import { PHONE_WEBSOCKET_ROUTES, routeAccessFor } from "../../../src/api/security/node-route-permissions.js";
 +import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
- 
+
  /**
   * The node access gate is the only place that authorizes (node access model §2, design M-3/M-4):
 @@ -85,7 +86,7 @@ describe("node access boundaries", () => {
@@ -265,7 +265,7 @@ index 648ce38e27..005b1bb828 100644
      expect(offenders).toEqual([]);
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("names every scenario of the contract's table (NAS-01…) in at least one test", () => {
      const rowIds = [...read(CONTRACT).matchAll(/^\| (NAS-\d{2}) \|/gm)].map((match) => match[1]!);
 @@ -114,5 +115,5 @@ describe("node access boundaries", () => {
@@ -284,16 +284,16 @@ index 4dc285cf38..6aaacd41f8 100644
  import { fileURLToPath } from "node:url";
  import { describe, expect, it } from "vitest";
 +import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
- 
+
  const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../../../src");
- 
+
 @@ -24,7 +25,7 @@ const importersOfPersonProfile = (): string[] => listFiles(SRC)
  describe("person profile boundaries", () => {
    it("is imported only by its GraphQL resolver", () => {
      expect(importersOfPersonProfile()).toEqual(["api/graphql/types/person-profile.ts"]);
 -  });
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("imports nothing of agent execution, memory, journals, transcripts or run history", () => {
      const imports = listFiles(join(SRC, "person-profile")).filter((path) => path.endsWith(".ts"))
 diff --git a/autobyteus-server-ts/tests/architecture/others/runtime-labels-source-check.test.ts b/autobyteus-server-ts/tests/architecture/others/runtime-labels-source-check.test.ts
@@ -305,7 +305,7 @@ index 51e4e74fa9..9ae477d0d7 100644
  import { fileURLToPath } from "node:url";
  import { describe, expect, it } from "vitest";
 +import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
- 
+
  /**
   * autobyteus-343, REQ-005 / AC-005: the agent runtime is stored as the `RuntimeKind` value. The older short labels
 @@ -29,5 +30,5 @@ describe("old runtime labels", () => {
@@ -324,7 +324,7 @@ index 2213dbe32f..ec0623484d 100644
  import { fileURLToPath } from "node:url";
  import { afterEach, describe, expect, it } from "vitest";
 +import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
- 
+
  /**
   * Tracked code imports only tracked files (autobyteus-282, REQ-003). An ignore rule can hide a source file from
 @@ -15,10 +16,6 @@ import { afterEach, describe, expect, it } from "vitest";
@@ -335,7 +335,7 @@ index 2213dbe32f..ec0623484d 100644
 -// with the repository and the machine's load), past vitest's default 5 s; the bound is the work's, not a timing
 -// assertion.
 -const REPOSITORY_SCAN_TIMEOUT_MS = 60_000;
- 
+
  describe("tracked imports", () => {
    const roots: string[] = [];
 @@ -30,7 +27,7 @@ describe("tracked imports", () => {
@@ -344,7 +344,7 @@ index 2213dbe32f..ec0623484d 100644
      expect(result.status).toBe(0);
 -  }, REPOSITORY_SCAN_TIMEOUT_MS);
 +  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
- 
+
    it("fails on tracked code importing an untracked or ignored file, and passes once it is tracked", () => {
      const root = mkdtempSync(join(tmpdir(), "tracked-imports-"));
 diff --git a/autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts b/autobyteus-server-ts/tests/helpers/whole-tree-scan-timeout.ts

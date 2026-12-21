@@ -3,12 +3,12 @@ build-release/server-package-contents.test.ts:40	-	-	-	declares the Prisma CLI a
 build-release/server-package-contents.test.ts:45	-	-	-	has no file nothing refers to (canuse-ok.txt is gone)"
 build-release/server-package-contents.test.ts:49	-	-	-	packs the runtime content and nothing else"
 build-release/server-package-contents.test.ts:66	WALK	-	-	keeps every migration folder of prisma/ in the package"
-others/agent-provider-composition-boundaries.test.ts:378	-	-	-	keeps each supported root on one exact workspace, builder, Host, and 
+others/agent-provider-composition-boundaries.test.ts:378	-	-	-	keeps each supported root on one exact workspace, builder, Host, and
 others/agent-provider-composition-boundaries.test.ts:407	-	-	-	keeps application capability injection tight on the tokenless run-ses
 others/agent-provider-composition-boundaries.test.ts:457	WALK	-	-	closes retired symbols and provider-specific construction below suppo
 others/agent-provider-composition-boundaries.test.ts:495	-	-	-	keeps activation provider-local and deactivation at the AgentRun reso
 others/agent-provider-composition-boundaries.test.ts:507	WALK	-	-	autobyteus-80: the application platform builds no run owner; its scop
-others/agent-provider-composition-boundaries.test.ts:520	WALK	-	-	keeps configured Agent and flat-Team construction inside their owned 
+others/agent-provider-composition-boundaries.test.ts:520	WALK	-	-	keeps configured Agent and flat-Team construction inside their owned
 others/agent-provider-composition-boundaries.test.ts:532	WALK	-	-	keeps AgentTeamRunManager creation explicit and process access lookup
 others/agent-provider-composition-boundaries.test.ts:551	WALK	-	-	binds exactly one production flat-Team factory, in the one process ru
 others/agent-provider-composition-boundaries.test.ts:569	WALK	-	WHOLE_SOURCE_SCAN_TIMEOUT_MS	closes complete Agent manager and AgentRun construction to production
@@ -47,7 +47,7 @@ others/application-framework-boundaries.test.ts:2118	WALK	FIXTURE	-	governs Vue 
 others/application-framework-boundaries.test.ts:2195	WALK	FIXTURE	-	resolves package imports only from the owning manifest"
 others/application-framework-boundaries.test.ts:2210	WALK	FIXTURE	-	uses each AFB-005 importer's own manifest and project root"
 others/application-framework-boundaries.test.ts:2231	WALK	FIXTURE	-	resolves named aliases and namespace members for every direct AFB-004
-others/application-framework-boundaries.test.ts:2264	WALK	FIXTURE	-	accepts only the two named assembly roots as process-owner selection 
+others/application-framework-boundaries.test.ts:2264	WALK	FIXTURE	-	accepts only the two named assembly roots as process-owner selection
 others/application-framework-boundaries.test.ts:2285	WALK	FIXTURE	30_000	autobyteus-80: rejects every construction of the run machinery in the
 others/application-framework-boundaries.test.ts:2305	WALK	-	-	enforces the exact scope, orchestration, and platform assembly call s
 others/application-framework-boundaries.test.ts:2383	WALK	-	-	guards the exact ApplicationExecutionScope containment and consumer s
@@ -58,7 +58,7 @@ others/application-framework-boundaries.test.ts:2818	WALK	-	15_000	guards the re
 others/application-framework-boundaries.test.ts:2854	WALK	-	-	autobyteus-80: only application-platform/execution and the Model Rout
 others/application-framework-boundaries.test.ts:2878	WALK	FIXTURE	-	autobyteus-80: the module import reader sees multi-line, re-export an
 others/application-framework-boundaries.test.ts:2900	WALK	-	-	autobyteus-80: the run machinery imports nothing of the composition r
-others/application-framework-boundaries.test.ts:2915	WALK	-	-	autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of 
+others/application-framework-boundaries.test.ts:2915	WALK	-	-	autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of
 others/application-framework-boundaries.test.ts:2927	WALK	-	-	autobyteus-80: the application platform imports no run history catalo
 others/application-framework-boundaries.test.ts:2937	WALK	-	-	autobyteus-80 UC-016, UC-017: the node's collaboration asks RunningAg
 others/e2e-node-credential-paths.test.ts:72	WALK	-	-	composes in-process nodes only through startStudioE2eRuntimeServer"
@@ -70,17 +70,17 @@ others/node-access-boundaries.test.ts:62	WALK	-	-	lists only registered WebSocke
 others/node-access-boundaries.test.ts:74	WALK	-	-	leaves access decisions to the gate: handlers read the established id
 others/node-access-boundaries.test.ts:90	WALK	-	-	names every scenario of the contract's table (NAS-01…) in at least on
 others/person-profile-boundaries.test.ts:25	WALK	-	-	is imported only by its GraphQL resolver"
-others/person-profile-boundaries.test.ts:29	WALK	-	-	imports nothing of agent execution, memory, journals, transcripts or 
+others/person-profile-boundaries.test.ts:29	WALK	-	-	imports nothing of agent execution, memory, journals, transcripts or
 others/projects-boundaries.test.ts:25	WALK	-	-	keeps the workspace subsystem unaware of projects"
 others/projects-boundaries.test.ts:29	WALK	-	-	reads workspace registration only through WorkspaceManager"
 others/projects-boundaries.test.ts:33	WALK	-	-	keeps GraphQL transport off the project store"
 others/projects-boundaries.test.ts:37	WALK	-	-	keeps Project Tasks and execution-internal delegated tasks apart (REQ
-others/runtime-labels-source-check.test.ts:25	WALK	-	-	do not occur as string literals in current source outside the sealed 
-others/studio-start-declares-mcp-startup-load.test.ts:18	-	-	-	declares it once, right after the Studio is built and before restart 
+others/runtime-labels-source-check.test.ts:25	WALK	-	-	do not occur as string literals in current source outside the sealed
+others/studio-start-declares-mcp-startup-load.test.ts:18	-	-	-	declares it once, right after the Studio is built and before restart
 others/studio-start-declares-mcp-startup-load.test.ts:34	-	-	-	is not declared by the in-process E2E host, which runs no startup loa
 others/tracked-imports.test.ts:29	-	-	REPOSITORY_SCAN_TIMEOUT_MS	finds no tracked code importing an untracked file in this repository"
 others/tracked-imports.test.ts:35	-	FIXTURE	-	fails on tracked code importing an untracked or ignored file, and pas
 others/user-file-replies.test.ts:65	WALK	-	-	streams a file only in sendUserFile"
 others/user-file-replies.test.ts:75	WALK	-	-	leaves the user-file headers to sendUserFile"
 others/user-file-replies.test.ts:92	-	-	-	finds sendUserFile in every file route (F1-F15) and a stream in every
-others/web-generated-graphql-current.test.ts:52	-	-	180_000	equals the web codegen output for the current server schema, and the 
+others/web-generated-graphql-current.test.ts:52	-	-	180_000	equals the web codegen output for the current server schema, and the

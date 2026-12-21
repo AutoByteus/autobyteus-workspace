@@ -8,9 +8,9 @@ Source: vitest --reporter=json runs in /tmp/144 (full JSON not committed: M3/M5 
 ## M3 (base, full test:unit under load): 11201 tests, 8 failed, wall 1237 s
 - app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts :: is registered right before task-agent-own-run (then the append-only lo
 - app-data-migrations/application-short-folders/application-short-folders-migration.test.ts :: is appended after every earlier migration, holds back application_stor
-- app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts :: is registered after every released run-tree migration (then the Skill 
+- app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts :: is registered after every released run-tree migration (then the Skill
 - app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts :: is registered right after the migration, both after the newest release
-- app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts :: is registered after the released migrations, before the peer provider 
+- app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts :: is registered after the released migrations, before the peer provider
 - app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts :: is registered after every released migration (only 739's sandboxes_to_
 - app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts :: is registered last, after its prerequisite; startup only; holds nothin
 - architecture/others/node-access-boundaries.test.ts :: names every scenario of the contract's table (NAS-01…) in at least one
@@ -21,9 +21,9 @@ Source: vitest --reporter=json runs in /tmp/144 (full JSON not committed: M3/M5 
 ## M5 (trial, full test:unit under load): 11201 tests, 8 failed, wall 1183 s
 - app-data-migrations/application-short-folders/application-short-folders-migration.test.ts :: is appended after every earlier migration, holds back application_stor
 - app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts :: is registered right before task-agent-own-run (then the append-only lo
-- app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts :: is registered after every released run-tree migration (then the Skill 
+- app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts :: is registered after every released run-tree migration (then the Skill
 - app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts :: is registered right after the migration, both after the newest release
-- app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts :: is registered after the released migrations, before the peer provider 
+- app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts :: is registered after the released migrations, before the peer provider
 - app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts :: is registered after every released migration (only 739's sandboxes_to_
 - app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts :: is registered last, after its prerequisite; startup only; holds nothin
 - architecture/others/node-access-boundaries.test.ts :: names every scenario of the contract's table (NAS-01…) in at least one

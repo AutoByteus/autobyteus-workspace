@@ -5,7 +5,7 @@ index 8b40018110..d3bff633ff 100644
 @@ -64,89 +64,6 @@ const governedConstructorOccurrences = (
    return found;
  };
- 
+
 -const AGENT_MANAGER_TESTS = [
 -  "autobyteus-server-ts/tests/e2e/memory/memory/codex-live-memory-persistence.e2e.test.ts",
 -  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-manager.integration.test.ts",
@@ -95,7 +95,7 @@ index 8b40018110..d3bff633ff 100644
 @@ -166,14 +83,6 @@ const objectPropertyInitializer = (
      : null;
  };
- 
+
 -const hasExplicitObjectProperties = (
 -  argument: ts.Expression | undefined,
 -  names: readonly string[],
@@ -110,7 +110,7 @@ index 8b40018110..d3bff633ff 100644
 @@ -188,189 +97,12 @@ const directNewOccurrences = (
    return found;
  };
- 
+
 -const requiredDeactivatorInitializer = (
 -  node: ts.CallExpression | ts.NewExpression,
 -  sourceFile: ts.SourceFile,
@@ -149,7 +149,7 @@ index 8b40018110..d3bff633ff 100644
    && !/^(?:null|undefined)$/.test(initializer)
    && !/\bas\s+(?:any|never)\b/.test(initializer)
    && !/(?:getAgentTool|getMixedTeam|getInstance|sessionManager)/.test(initializer);
- 
+
 -const isExplicitFactoryCallback = (initializer: string | null): boolean =>
 -  initializer !== null
 -  && !/^(?:null|undefined)$/.test(initializer)
@@ -304,7 +304,7 @@ index 6651626cb1..d920c10d47 100644
 @@ -1366,124 +1366,6 @@ const formatViolation = (violation: BoundaryViolation): string =>
    + ` reason=${violation.reason}`
    + ` correction=${violation.correction}`;
- 
+
 -type Sr013AstOccurrence = Readonly<{
 -  file: string;
 -  sourceFile: ts.SourceFile;
@@ -424,5 +424,5 @@ index 6651626cb1..d920c10d47 100644
 -};
 -
  const temporaryRoots: string[] = [];
- 
+
  /**
