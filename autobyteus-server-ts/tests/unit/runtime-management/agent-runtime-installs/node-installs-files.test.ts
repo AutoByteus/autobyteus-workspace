@@ -20,21 +20,24 @@ beforeEach(() => { folder = fs.mkdtempSync(path.join(os.tmpdir(), "node-installs
 afterEach(() => { fs.rmSync(folder, { recursive: true, force: true }); });
 
 describe("state.json (C-2)", () => {
-  it("writes exactly { runtimes: { <command>: { active?, previous?, skipped? } } }", () => {
+  it("writes exactly { runtimes: { <command>: { active?, skipped? } } }", () => {
     const file = path.join(folder, "state.json");
     writeNodeInstallsState(file, {
-      codex: { active: { source: "store", version: "0.178.0" }, previous: { source: "image", version: "0.177.4" } },
+      codex: { active: { source: "store", version: "0.178.0" } },
       claude: {},
-      dsh: { active: { source: "image", version: "0.2.2" }, skipped: { version: "0.3.0-rc.1", reason: "wentBack" } },
+      dsh: { active: { source: "image", version: "0.2.2" }, skipped: { version: "0.3.0-rc.1" } },
     });
     const written = JSON.parse(fs.readFileSync(file, "utf8"));
     expect(Object.keys(written)).toEqual(["runtimes"]);
     expect(Object.keys(written.runtimes)).toEqual(["codex", "dsh"]);
-    expect(Object.keys(written.runtimes.codex)).toEqual(["active", "previous"]);
+    expect(Object.keys(written.runtimes.codex)).toEqual(["active"]);
     expect(Object.keys(written.runtimes.codex.active)).toEqual(["source", "version"]);
-    expect(Object.keys(written.runtimes.dsh.skipped)).toEqual(["version", "reason"]);
+    expect(written.runtimes.dsh.skipped).toEqual({ version: "0.3.0-rc.1", reason: "failedCheck" });
     expect(fs.statSync(file).mode & 0o777).toBe(0o600);
-    expect(readNodeInstallsState(file)).toEqual(written.runtimes);
+    expect(readNodeInstallsState(file)).toEqual({
+      codex: written.runtimes.codex,
+      dsh: { active: written.runtimes.dsh.active, skipped: { version: "0.3.0-rc.1" } },
+    });
   });
 
   it("reads tolerantly: invalid fields read as absent, unknown fields and commands are dropped, a bad file is empty", () => {
@@ -43,7 +46,7 @@ describe("state.json (C-2)", () => {
       schemaVersion: 7,
       runtimes: {
         codex: { active: { source: "store", version: "0.178.0", path: "/x" }, previous: { source: "disk", version: "1.0.0" }, note: 1 },
-        claude: { seenImage: "bad", active: { source: "image", version: "latest" }, skipped: { version: "2.1.350", reason: "bored" } },
+        claude: { active: { source: "image", version: "latest" }, skipped: { version: "2.1.350", reason: "bored" } },
         zcode: { active: { source: "store", version: "1.0.0" } },
         dsh: "broken",
       },
@@ -59,12 +62,12 @@ describe("state.json (C-2)", () => {
 
 describe("shims (C-4)", () => {
   it("quotes paths, exports the switch, and passes the arguments on", async () => {
-    const text = shimText(installEntryOfCommand("grok"), { argv: ["/data/it's here/grok-native"], source: "store", version: "1.0.112" });
+    const text = shimText(installEntryOfCommand("grok"), { argv: ["/data/it's here/grok"], source: "store", version: "1.0.112" });
     expect(text).toBe([
       "#!/bin/sh",
       "# AutoByteus node installs: grok 1.0.112 (store). Rewritten by the node; do not edit.",
       "export GROK_DISABLE_AUTOUPDATER='1'",
-      `exec '/data/it'\\''s here/grok-native' "$@"`,
+      `exec '/data/it'\\''s here/grok' "$@"`,
       "",
     ].join("\n"));
     const program = path.join(folder, "it's here", "prog");
