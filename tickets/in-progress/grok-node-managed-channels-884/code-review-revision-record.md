@@ -12,6 +12,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative.
 | CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-003 | Pass | Pass | CR-003, CR-004 (`Low`, new) |
 | CRR-005 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-Code Review, API-REV-003 | N/A | Pass | CR-005 (`Low`, new) |
 | CRR-006 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-004 | Pass | Pass | CR-003, CR-004, CR-005 resolved |
+| CRR-007 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-Code Review, API-REV-004 | Pass | Pass | None |
 
 ## Revision Entries
 
@@ -180,3 +181,28 @@ None
 - Material score or classification changes: category 10 from 9.2 to 10; size and risk unchanged
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the executable checks on the merged tree, both architectures, the published beta and RK-001
+
+### CRR-007 — `Vault setup in three runtime suites`
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md)
+- Review entry point and round: `Successful API/E2E Test-Code Review`, round 2
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md); 06b, 06b2, 06j, 06j2
+- Relevant solution revision IDs: SR-009 to SR-011
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: `Pass` (CRR-005 for test code, CRR-006 for source)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: three suites now open an empty vault before the server starts, as a real server does. The merge with 779 made that necessary; no assertion changed.
+- Supported product scenario / material-premise basis changes: a running server with a closed vault was checked and rejected as unreachable
+
+#### Prior Finding Resolution
+
+None open before this round.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: both architectures, the published beta and RK-001

@@ -2,29 +2,43 @@
 
 ## Review Meta
 
-- Review Round: 1
-- Trigger: API-REV-003, Pass
-- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md), SR-007
+- Review Round: 2
+- Trigger: API-REV-004, Pass on the merged code
+- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md), SR-011
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
 - Design Spec Reviewed As Context: [design-spec.md](design-spec.md), SR-008
-- Supplemental Task Artifacts Reviewed As Context: `evidence/API-R3.txt`, `evidence/API-R3-node.txt`, `evidence/IMP-44.txt`, `evidence/IMP-50.txt`
+- Supplemental Task Artifacts Reviewed As Context: `evidence/API-R4.txt`; round 1: `evidence/API-R3.txt`, `evidence/API-R3-node.txt`, `evidence/IMP-44.txt`, `evidence/IMP-50.txt`
 - Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md), ARCH-REV-006
-- Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md), IR-003
-- Original Code Review Report: [code-review-report.md](code-review-report.md), `CRR-004`
+- Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md), IR-004
+- Original Code Review Report: [code-review-report.md](code-review-report.md), `CRR-006`
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-005`
+- Current Code Review Revision ID: `CRR-007`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md)
 - Delivery Revision Record Reviewed As Context (delivery re-entry only): N/A
-- API/E2E Result: Pass at `5952c3f077`; evidence in `6759bb4f6a`
-- Final Validation Confidence: 96.1%
-- Prior unresolved test-review findings rechecked: none
-- Project testing guideline(s) applied: `TESTING.md`, `TEST-CATALOG.md`; no conflict. One stale phrase in the catalog is CR-005
+- API/E2E Result: Pass on the product code of `497ec9be6a`; evidence in `3dd040bf5f`
+- Final Validation Confidence: 96.4%
+- Prior unresolved test-review findings rechecked: CR-005, resolved in `4ac3a41ebc`
+- Project testing guideline(s) applied: `TESTING.md`, `TEST-CATALOG.md`; no conflict
 - Supported Product Scenario Basis Confirmed: `Yes`
 
-## Changed Durable Test Scope
+## Round 2: The Fixture Repair After The Merge
+
+Commit `45af15e904` changes three files in `autobyteus-server-ts/tests/e2e/runtime/runtime-management/`: `agent-runtimes-graphql`, `agent-runtimes-running-agents` and `agent-runtimes-sign-in-before-check`. Nothing else outside the ticket folder changed since `CRR-006`.
+
+| Check | Result | Evidence / Notes |
+| --- | --- | --- |
+| The cause is right | Pass | 779 made every runtime row read the sign-in or API key choice, which needs the node's vault. These three suites start the server inside the test and skipped that step, so the rows failed with `SECRET_VAULT_UNAVAILABLE` (06b 17 of 18 failed, 06j 2 of 4) |
+| It hides no product fault | Pass | A real server opens its vault before it accepts requests, and stops when it can't (`server-runtime.ts:172-180`). A server with a closed vault is not a supported state |
+| Assertions unchanged | Pass | The change only opens and closes the vault. No expectation, wait or time limit changed; 06b2 18 of 18 and 06j2 4 of 4 pass |
+| Reuse | Pass | `openFixtureKeyrings`, the helper that five other suites and the real Grok suite use |
+| Isolation | Pass | An empty vault in the test's own data folder; the helper refuses a shared test vault. It closes after the server. `running-agents` now also waits for its fake programs to be removed |
+| Other suites with the same gap | None found | Every other suite that starts the server in the test and reads these rows opens a vault. `update-notifications-live` opens none, but reads no row |
+| Folder, name, catalog, types | Pass | No file added or moved. 06cat: 3,667 files; 06type at the baseline |
+
+## Changed Durable Test Scope (Round 1)
 
 Reviewed as one difference, `150b52b217..HEAD`: commits `1c458d10e1`, `89f667a243`, `7688ec0424`, `39c5859a9d`, `9a8fb125bc`. Paths are under `autobyteus-server-ts/tests` unless noted.
 
@@ -43,7 +57,7 @@ Reviewed as one difference, `150b52b217..HEAD`: commits `1c458d10e1`, `89f667a24
 - No durable test file changed: `No`
 - `e2e/helpers/agent-runtimes-e2e-harness.ts` changed only a type and belongs to the implementation (IR-001).
 
-## Proportional Test-Code Checks
+## Proportional Test-Code Checks (Round 1)
 
 | Check | Result | Evidence / Notes |
 | --- | --- | --- |
@@ -61,18 +75,16 @@ The recreated container of AC-006 and the released state file were checked once 
 
 ## Findings
 
-| Finding ID | Test Path / Scenario | Evidence | Required Action | Classification / Owner |
-| --- | --- | --- | --- | --- |
-| CR-005 (`Low`, does not block) | `TEST-CATALOG.md:145`, group runtime-management | The group still lists "going back" among what its tests prove. REQ-012 removed it, and no such test is left. My search in `CRR-004` did not include this file | Delete "going back, " | Implementation, together with CR-003 and CR-004, before the merge |
+None open. CR-005 (`Low`, the catalog's "going back") is resolved in `4ac3a41ebc`.
 
 ## Follow-ups
 
-- Follow-ups this review added: FU-005, the container suite's default image
+- Follow-ups this review added: none in round 2; FU-005 in round 1
 
 ## Latest Authoritative Result
 
 - Result: `Pass`
-- Changed durable test paths reviewed: all in the table above
-- Unresolved finding IDs: CR-005; CR-003 and CR-004 from the source review. All are `Low` text or import cleanups
+- Changed durable test paths reviewed: the three files of round 2; round 1's table stands
+- Unresolved finding IDs: none
 - Recommended Recipient: `/delivery_engineer`
-- Notes: I reran nothing. 06d fails on one test title (NAS-80) that this ticket did not touch; it is corrected in `origin/personal` and must pass after the integration. No merge, release or deployment is authorized by this review.
+- Notes: I reran nothing. The NAS-83 to NAS-89 name check still fails, here and on `personal` (FU-006). No merge, release or deployment is authorized by this review.
