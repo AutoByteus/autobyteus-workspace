@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003`
-- Approved requirements: [requirements-doc.md](requirements-doc.md) at SR-003. DEC-001 to DEC-003 and DEC-007 by the user, the rest by the Solution Designer within the direction.
+- Current solution revision ID: `SR-004`
+- Approved requirements: [requirements-doc.md](requirements-doc.md) at SR-004. DEC-001 to DEC-003, DEC-007 and DEC-010 by the user, the rest by the Solution Designer within the direction.
 - User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation notes: [investigation-notes.md](investigation-notes.md)
@@ -380,5 +380,5 @@ No new folder. `grok-release-channels.ts` sits beside the other Grok runtime fil
 - **Container test, on `:beta` with a level file:** this branch's package needs level 4 and `:beta` provides 3, so the image's starter refuses it. Mount a one-line file with `4` read-only over `/opt/autobyteus/system-level`. This stands for a node of the new image whose user has Grok 1.x: `:beta` brings Grok 1.0.106 from npm. Put a `version.json` with an older `stable_version` into the node's `/root/.grok` first, so that 1.x prints `[alpha]`. NI-02 updates Grok to the newest 1.x (stable). Then: the offer, the Switch to 2.x, one file in the version folder, unchanged files in `/root/.grok`, "Use previous version", a restart, and Switch again. Run a Grok agent through the launcher with the stand-in model. `probes/managed-copies.sh` shows the setup.
 - **On an image built from this branch, once:** AC-001, "Up to date on the unified channel" without Switch, and UC-004 with a store that holds an npm copy as the active copy. This is the path of existing users. Then go back to 1.x, update or switch, go back again and restart: 1.x must still run. `:beta` can't show this, because its image has 1.x. If no newer 2.x is published for the Switch, use a store copy of an older 1.x with a stable update.
 - **Other container suites:** a small helper `tests/support/docker-node-system-level.ts` reads the level from `docker/system-level.json` and returns the mount argument; the four suites use it. For computers, the test image that takes this worktree's server package also takes the level file. `TESTING.md` says so, and that the mount is allowed only when what is tested does not depend on the changed system part; otherwise build the image. Once an image with the level is published, the mount changes nothing.
-- Before the merge, `RELEASE.md` requires the Server Docker Release's `build_only` run for changes under `docker/`. It publishes nothing. It is not the release the Task forbids.
+- Before the merge, `RELEASE.md` requires the Server Docker Release's `build_only` run for changes under `docker/`. It publishes nothing. It is not the beta. The beta (UC-010) follows after the merge and changes nothing in this design.
 - Never touch the containers `autobyteus-server-0`, `-1` and `-2`, and never read `~/.grok/auth.json` or the shell's `GROK_API_KEY`. Run Grok under `env -i` with a throwaway home.

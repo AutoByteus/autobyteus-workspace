@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-004`
 - Package identifier: `grok-node-managed-channels-884`
 - Request / ticket: autobyteus-884 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
 - Requirements owner: Solution Designer
 - Date: 2026-12-21
-- Approved by and reference: `User` for the Docker behavior and the one shared Switch rule (DEC-001, DEC-002, DEC-003, DEC-007; his words are in [investigation-notes.md](investigation-notes.md#initial-request-and-clarifications)); `Solution Designer within the direction` for the rest
-- Exact approved baseline: this document at SR-003
+- Approved by and reference: `User` for the Docker behavior and the one shared Switch rule (DEC-001, DEC-002, DEC-003, DEC-007) and the beta (DEC-010; his words are in [investigation-notes.md](investigation-notes.md#initial-request-and-clarifications)); `Solution Designer within the direction` for the rest
+- Exact approved baseline: this document at SR-004
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -33,6 +33,7 @@
 | UC-007 | User | The user sends `/compact`, with or without words after it | Grok compacts -> the compaction is recorded as manual | A failed or stopped one is recorded as manual too | Changed | 2.x: recorded as automatic | Manual. Compactions Grok starts by itself stay automatic | Supported Normal Scenario; Task, FU-003 of #882 |
 | UC-008 | User | Settings -> Agent Runtimes for an install the user made (Mac, Linux desktop) | Channel, newer channel and Switch, as #882 built them | As today | Passing through | #882 | Same as current | Supported Normal Scenario |
 | UC-009 | User | A node runs Grok 1.x, which happens after "Use previous version"; the user opens Agent Runtimes | The row names the stable channel, says that a newer version is on the unified channel, and offers Switch -> the user presses it -> the node runs the unified version, and 1.x is the previous version | Refused while Grok agents run; a version that does not start is undone, and the row says so. Without a press nothing changes | Changed | The row says "Up to date", names no channel and offers nothing | The same row, rule and Switch as on a Mac | Supported Normal Scenario; Task; user, 2026-12-21 |
+| UC-010 | Operational | The ticket is validated and merged | One new beta with this change is released and checked | A failed release check: no tag until it is resolved | New | No beta has this change | Users who follow the beta can get the new Docker image and the app | User, 2026-12-21 |
 
 ### Rejected Or Unclear Scenarios
 
@@ -46,7 +47,7 @@
 
 ### In Scope
 
-UC-001, UC-002, UC-003, UC-004, UC-006, UC-007 and UC-009.
+UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-009 and UC-010.
 
 ### Out Of Scope
 
@@ -55,7 +56,7 @@ UC-001, UC-002, UC-003, UC-004, UC-006, UC-007 and UC-009.
 - FU-002, FU-004 and FU-005 of #882.
 - Cleaning Grok's own folder `~/.grok/runtime` (FU-001).
 - Showing the manual or automatic label of a compaction in the UI. No runtime shows it today.
-- Changes to live nodes or to the user's own installs, paid calls, a release or a deployment.
+- Changes to live nodes or to the user's own installs, paid calls, a stable release, or a deployment: upgrading 8001 or installing the beta on the user's computers stays his own step.
 
 ### Non-Goals
 
@@ -88,6 +89,7 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 | REQ-008 | A compaction that runs because the user sent `/compact` is recorded as manual from its start to its end; one Grok starts itself as automatic | UC-007 | Low | The record says who asked | `evidence/managed-copies.txt` | Task |
 | REQ-009 | The page's list of contacted services and the documentation name xAI as Grok's source on nodes | UC-002 | Medium | The list must be true | - | Consistency |
 | REQ-010 | An install on a node ends within its time limit and when it is stopped, with everything it started, and a time-out is shown as a time-out | UC-002, UC-009 | High | xAI's installer sets no time limit for its downloads; the row would stay busy | `evidence/arch-rev-001-checks.txt`, `evidence/stop-process-group.txt` | Architecture review AR-001 |
+| REQ-011 | After the validation passed and the change is merged into `personal`, one new beta that contains it is released as `RELEASE.md` describes, and the published beta is checked. Its notes tell users that an existing Docker container must be recreated with the new image to get Grok 2.x | UC-010 | High | The user wants the change in a beta | `RELEASE.md`, "Beta notes with a user action" | User |
 
 ## Acceptance Criteria
 
@@ -106,6 +108,8 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 | AC-011 | REQ-009 | UC-002 | Settings -> Update checks on a node, English and Chinese | The list names xAI for Grok | - | Component test |
 | AC-012 | REQ-004, REQ-005, REQ-006 | UC-009 | A node on 1.x; the user presses Switch, in the node's own or a remote window | The node runs the unified version, the row names the channel, 1.x is the previous version, the sign-in file is unchanged | While a Grok agent runs it is refused. A version that does not start is undone, and Switch can be pressed again. A version the user went back from can be switched to | Container test, unit and API tests |
 | AC-013 | REQ-010 | UC-002, UC-009 | The installer's downloads hang | At the time limit, or when stopped, the install ends within seconds, no download runs on, and the row says that it timed out | - | Unit test with a script that leaves a background child |
+| AC-014 | REQ-011 | UC-010 | The change is merged and the release guide's checks pass | A new beta is published from a state that contains this ticket, with all artifacts `RELEASE.md` names, for both Docker architectures. The notes have the user action | A failed check or job is handled as the guide says; the result names what is missing | Release report |
+| AC-015 | REQ-011 | UC-010, UC-001, UC-004 | The published beta image, in a throwaway container with test-owned volumes | Grok is 2.x; the row says "Up to date on the unified channel" without a Switch. A container of the image before it, with a Grok 1.x copy in its volumes, recreated with the beta image, runs 2.x and keeps 1.x as the previous version | - | Check of the published image, never on `autobyteus-server-0`, `-1` or `-2` |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -142,6 +146,7 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 | DEC-007 | Does a node offer the Switch? | Yes, by the same rule as a Mac. The user: "whether there's a switch button depends on whether what is installed [...] the logic itself, It doesn't matter, it's the same set of logic". This replaces SR-001's "no switch on nodes" | User | Decided |
 | DEC-008 | After going back from 2.x, "Use previous version" and Switch can both name the same 2.x version. Hide one? | No. An exception would break the one rule. Both lead to the same version, and Switch then uses the kept copy without a download | Solution Designer | Decided |
 | DEC-009 | Store one more field in the node's state file? | Yes. Without it a node can't tell a new image from the same image after a restart, and a plain restart could move the user from 1.x to 2.x. It is an optional field, not a migration. The user is informed | Solution Designer | Decided |
+| DEC-010 | Release? | The Task allowed none. The user then asked: "there should be a beta release. Write this in the requirement." This approves one beta for this ticket. It approves no stable release and no change to live containers | User | Decided |
 
 ## Traceability
 
@@ -155,6 +160,7 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 | REQ-008 | UC-007 | AC-010 |
 | REQ-009 | UC-002 | AC-011 |
 | REQ-010 | UC-002, UC-009 | AC-013 |
+| REQ-011 | UC-010 | AC-014, AC-015 |
 
 ## Readiness Check
 

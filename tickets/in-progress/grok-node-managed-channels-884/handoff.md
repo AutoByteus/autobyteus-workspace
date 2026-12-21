@@ -1,4 +1,4 @@
-# Handoff: Architecture Design Complete (SR-003)
+# Handoff: Architecture Design Complete (SR-004)
 
 - Package: `grok-node-managed-channels-884`, Task autobyteus-884. Requested by the Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`, for the user.
 - Classification: `Architecture Design Complete`, task_size `Medium`, architectural_risk `High` (Docker image, system level, copies in existing data volumes).
@@ -27,8 +27,8 @@
 
 ## Limits
 
-- No changes to the containers `autobyteus-server-0`, `-1` and `-2` or to the user's own Grok. No paid calls, no release, no deployment.
-- The `build_only` run that RELEASE.md asks for before the merge publishes nothing and is not a release.
+- No changes to the containers `autobyteus-server-0`, `-1` and `-2` or to the user's own Grok. No paid calls, no stable release, no deployment. One beta after the merge is approved and required (REQ-011, DEC-010).
+- The `build_only` run that RELEASE.md asks for before the merge publishes nothing and is not the beta.
 - Open risk: a signed-in Grok 2.x turn inside a Docker node was not run (RK-001).
 
 ## Answer For The Project Task Manager (To Return With The Result)
@@ -39,4 +39,4 @@
 
 ## Next Action
 
-Architecture review of SR-003.
+Implementation, then the usual route. SR-004 adds the beta release and changes no code.

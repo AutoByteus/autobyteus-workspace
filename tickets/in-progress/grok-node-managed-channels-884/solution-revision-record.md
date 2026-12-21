@@ -6,7 +6,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Initial baseline and design | N/A | N/A | Requirements Approved, design Ready | All | Architecture review: Fail |
 | SR-002 | Mixed | The user's correction; ARCH-REV-001 | AR-001, AR-002, AR-003 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-002, UC-004, UC-008, UC-009; REQ-002 to REQ-004, REQ-006, REQ-010; AC-002, AC-003, AC-005 to AC-008, AC-012, AC-013; DEC-001, DEC-002, DEC-007, DEC-008 | Architecture review: Fail |
-| SR-003 | Design, with one data field | ARCH-REV-002 | AR-004, AR-005, AR-006 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-004; REQ-003; AC-002, AC-005; DEC-009 | Ready for review |
+| SR-003 | Design, with one data field | ARCH-REV-002 | AR-004, AR-005, AR-006 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-004; REQ-003; AC-002, AC-005; DEC-009 | Architecture review: Pass (ARCH-REV-003) |
+| SR-004 | Requirements | The user asks for a beta | N/A | Approved, design reviewed | Approved, design unchanged | UC-010; REQ-011; AC-014, AC-015; DEC-010 | Implementation continues |
 
 ## Revision Entries
 
@@ -51,3 +52,12 @@
 - The design's escalation trigger "`state.json` needs a new field" was met. The classification stays Medium and High.
 - Remaining gaps: RK-001.
 - Next action: architecture review of SR-003.
+
+### SR-004 — A beta release belongs to this ticket
+
+- Phase and classification: requirement change by the user, 2026-12-21, number 7 in `investigation-notes.md`.
+- Intended behavior changed: after the merge, one beta is released and checked (UC-010). No product behavior changes.
+- Approval: DEC-010 by the user.
+- Design and review impact: none. The review of SR-003 (Pass) stays valid. Its Low finding AR-007 is with implementation.
+- Task size and risk: unchanged.
+- Next action: implementation continues; Delivery releases the beta after the merge.

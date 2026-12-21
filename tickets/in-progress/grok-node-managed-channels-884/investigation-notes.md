@@ -26,6 +26,8 @@ Answers 4 and 5 were first read as "no channel switch on nodes" (SR-001). The us
 
 So: the image has the latest Grok, and one rule decides the row and the Switch everywhere, by the Grok that is installed (SR-002).
 
+7. After the design review: "Oh, by the way, there should be a beta release. Write this in the requirement." (SR-004)
+
 The user was told in this conversation that existing containers, such as 8001, need to be recreated once with the new Docker image before they have Grok 2.x.
 
 The Project Task Manager also asked whether the image's npm install of Grok can use Grok's own updater afterwards, and which program the managed launcher then runs. Answered under Runtime Findings, rows 1 to 4.
