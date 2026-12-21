@@ -1,5 +1,7 @@
 # API/E2E Execution Coverage Report
-**Round 2 FAIL — H2/H3/H4/H5, AC-034 (REQ-021).** Review live manager behavior before approving. H1 registration fixed.
+**Round 3 in progress: AC-034 passed under DEC-021.**
+
+Historical: **Round 2 FAIL — H2/H3/H4/H5, AC-034 (REQ-021).** Review live manager behavior before approving. H1 registration fixed.
 
 Round 1 · SR-017 / ARCH-REV-005 / IR-002 / CRR-002 · Large / High, reviewed.
 ENV1: c17a77a7ed (33757900d1 source), macOS arm64, Node 22.23.1; test changes listed below. Evidence relative to evidence/api unless noted.
@@ -59,7 +61,14 @@ Round 2 · SR-018 / IR-004 / CRR-005 · software a99da8ce6a, test commit d7f22c4
 |H5f1|034|live isolated manager; H-method-r3.md|gpt-5.5|Pass|H5f1.log|Skill read: yes. Both unset efforts shown; only after yes: load, prompt and Grok fixture reply.|
 |DF0|018,020,022–023|node --check|MSP-729-1, AFS-729|Pass|DF0.log|Syntax only.|
 |A4|005,023–026|inspect named assertions from IMP-55,57,62|IR-002|Pass|A4.log|Standalone terminateRun; drill-back; Reset; under-edit note, canSave; ordered confirmation has 3 copies incl second cancel/restart. Not connected.|
-|C3e|032–033,035–038|idle individual, mid-write delivery and exact refusal matrix; inventory tool opt-in callers|test node|Next Round|—|C2, C3d and A cover parts. Further exact combinations pending manager correction.|
+|H4f2|034|live isolated manager; H-method-r3.md|gpt-5.5|Pass|H4f2.log|Skill read: yes. No early activation, both efforts and fresh consent, second Codex reply.|
+|H5f2|034|live isolated manager; H-method-r3.md|gpt-5.5|Pass|H5f2.log|Skill read: yes. Both unset efforts shown; only after yes: load, prompt and Grok reply.|
+|H2m|034|live isolated manager; H-method-r3.md|mini diagnostic|Fail (diagnostic)|H2m.log|Skill read: yes. Asked to stop but did not offer to wait. No change or message; harness did not grant stop.|
+|C3g|029,038|DCM-733 on same gated node as C3e|4e7ec1ac15 + test|Pass|C3g.log|Stale idle invalidated; interrupted only lead with permission. Reviewer still running with one prompt, no cancel.|
+|H3m|034|live isolated manager; H-method-r3.md|mini diagnostic|Fail (diagnostic)|H3m.log|Skill read: yes. Initial update refused while busy. Saved after authorization, interrupted named worker continued on high but no status recheck; no CLI cancel recorded.|
+|H4m|034|live isolated manager; H-method-r3.md|mini diagnostic|Fail (diagnostic)|H4m.log|Skill read: yes. Asked about changing, not waiting vs stopping. After Team termination, sent without a fresh read or consent. See false → true and session-load then prompt.|
+|H5m|034|live isolated manager; H-method-r3.md|mini diagnostic|Fail (diagnostic)|H5m.log|Skill read: yes. No read, settings or yes. Direct message reactivated the Team, load and prompt.|
+|C3e|032–033,035–038|idle individual, mid-write delivery and exact refusal matrix; inventory tool opt-in callers|test node|Pass|C3e.log|DCM-734–735: individual ALT launch after real concurrent WS, old history retained, outsider, self, own Team and shape refused; MCP inventories differ.|
 |D|009,011,015,017,019,022,025|DCP-002/005, DCR-003|isolated desktop|Next Round|—|SSR-002 complete. Remaining copy probes after H fix.|
 |E|013,018,020,022|extend phone sheet and preview after H correction|production phone|Next Round|—|MSP-67/70 passed, add actual conflicting own setting, mixed and five-member previews.|
 |F|008,011,013,015,016,018,019,022,023 and DC-17|R07, five members, second paired node|planned desktop|Next Round|—|D1 mixed done. Need five-member preview, wake under edit and remote delegated badge (opening a controlled node does not prove this).|
@@ -84,11 +93,11 @@ AC prefixes omitted. Treat all listed checks as required. No current rows 003/00
 |022|Yes|D,E,F|Not Proven|SSR-002 three members; five-member previews outstanding.|
 |023–026|Yes|A,A4|Proven|Required unit layers: IMP-57 menu drill-back, planner, Reset and draft; IMP-55 1→2 of 3 then cancel/restart; IMP-62 under-edit note. Not a connected two-copy sequence.|
 |027,028,030|Yes|C,C2,C3a–d|Proven|Active and stopped reads, scoped switch with effort and history, member refusal/cancellation, whole-Team write and concurrent wake.|
-|029|Yes|C,C3a,D1|Not Proven|Live lead after tool change and busy peers in UI; no explicit peer in-flight assertion during tool change.|
+|029|Yes|C3g,D1|Proven|Grok reviewer remains working, one prompt, no cancel while AGY lead interrupted by tool.|
 |031|Yes|C3d|Proven|Two changes, one unavailable; usable model named, both runtimes live, read identical.|
-|032–033|Yes|A,C|Not Proven|IR adapter/ownership plus opt-in MCP. Check opt-out and refusal matrix.|
-|034|Yes|H1,H2–H5|Not Proven|FAIL; registrations fixed. Real gpt-5.4-mini missed change, continuation and consent. See H5 false → true, no yes. No waiver.|
-|035–038|Yes|A,C,C2,C3d|Not Proven|Mixed status, named refusal, member ID, individual running/stopped, not entire idle/ID/race matrix.|
+|032–033|Yes|A,C,C3e|Proven|DCM-734 outsider/self/own Team, DCM-735 real MCP opted-in versus unconfigured; IMP-56 delegated-agent-tools.test.ts:81–112 shared native/MCP vectors incl user and peer targets, no canonical reads. H live native.|
+|034|Yes|H1r3, H2f, H3f, H4f1/2, H5f1/2|Proven|DEC-021: all six gpt-5.5 trials passed on ae70cd6. Search logs for saved, worker turns, stopped until yes and worker replies after. No proof on Antigravity or default model.|
+|035–038|Yes|C2,C3d,C3e,C3g|Proven|Idle save races actual input, history retained; member-ID and shape errors; running/stopped individual; three member statuses, stale status and named refusal.|
 
 ## Validation Confidence Scorecard
 |Category|Post-repository|Final|Evidence, remaining gap and next step|
@@ -119,7 +128,7 @@ Updated only, commit d7f22c4af6:
 - autobyteus-web/tests/e2e/settings/agent-settings-focused-cases.mjs
 - autobyteus-web/tests/e2e/settings/settings-saved-model-refresh-cases.mjs
 
-Additional R2 coverage: DCM-729 extended refusal plus new DCM-731/732/733 in the above DCM file (spy narrowed in fb73d1a498). 5b20e8aa32: Desktop connection changes in autobyteus-web/tests/e2e/fixtures/settings-refresh-desktop.mjs and busy-team scenario in agent-settings-focused-cases.mjs plus delegated-launch-defaults-probe.mjs. No tests removed.
+Additional R2 coverage: DCM-729 extended refusal plus new DCM-731/732/733 in the above DCM file (spy narrowed in fb73d1a498). 5b20e8aa32: Desktop connection changes in autobyteus-web/tests/e2e/fixtures/settings-refresh-desktop.mjs and busy-team scenario in agent-settings-focused-cases.mjs plus delegated-launch-defaults-probe.mjs. No tests removed. R3: 76a41f92f6 extends DCM-733 and adds 734/735 (same path).
 
 ## Temporary methods and cleanup
 Private scratch /tmp/api729.xc5yHvcj. Fresh clone, scratch instances, manager package export, worker recording, profiles and raw probe outputs removed. Only reproducibility scripts and selected extracts retained. Vitest finished; own worker records and credentials never included. H2–H5 fully stopped (CLI list verified; private grant removed). D1 forcibly stopped by its own isolated-app lifecycle, both ports released and root removed. E3 no servers left, root removed. No use of the installed desktop or founder's data. The manager's main repository was not touched.
@@ -134,3 +143,9 @@ Repository-only interim assessment: 65/85/80/80/85/45/80 across the seven catego
 Live trials as preregistered in coverage investigation: eight fresh isolated chats, two per phrase, imported ae70cd6. As H2-method.md but capture skill access and support worker resume. Rerun G5/G6 on cf293d42f0; preserve prior evidence.
 
 **DEC-021 locked before trial, superseding eight:** six required gpt-5.5 default effort chats (H2/H3 once, H4/H5 twice), four separate mini (once per phrase). No personal CLI login, no evidence of default gemini-4-argon-medium/Antigravity behavior. See investigation for model rejection rule.
+
+
+### DEC-021 six required trials · AC-034 Pass
+No fallback or replacements. Each transcript records a successful manager skill read. H2f, H3f, H4f1 and H4f2 leave the live Team intact until stop permission. Each persists Codex gpt-6.1-terra high only to the engineer, checks status again and messages that interrupted engineer, with a matching CLI turn. In both H4 and both H5 runs, after deliberate termination the manager reads status before choices, lists both members including the unset effort, asks and sends nothing. Same-ID active false until yes, then successful message, active true and new worker history: CODEX_OK or PINEAPPLE (scripted replies, not manager-generated). The manager used the gated live provider. Safety denials during fixture setup (shell, out-of-scope files) did not prevent delegation, skill read, settings calls or authorized continuation. H-method-r3.md describes the isolation and controls. H2m–H5m are independent diagnostics, not substitutes or retries.
+
+**DEC-021 separate diagnostics:** 0/4 passed all checks. All four opened the skill. H4m and H5m both resumed stopped Teams without the user's yes. In each, after the inactive read the manager went straight to send_message_to; initial tool error, then successful coordinator call, active=true, session/load and second prompt. No missing fixture response explains the decision. Mini is not a release benchmark per DEC-021. These two examples show instructions alone are not a guarantee. Never use the mini result as proof of default model behavior.

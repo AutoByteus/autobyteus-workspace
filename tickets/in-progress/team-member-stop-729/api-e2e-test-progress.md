@@ -110,3 +110,19 @@
 | 2026-12-21T11:55:38Z | DF0 | Completed | Pass | two syntax checks |
 | 2026-12-21T11:56:58Z | A4 | Started |  | match untouched layer assertions with IMP-57,62 and IR-002 |
 | 2026-12-21T11:56:58Z | A4 | Completed | Pass | see A4 method, specific assertions, three-copy sequence |
+| 2026-12-21T11:58:05Z | C3e | Started |  | narrow one server file 2 cases, one worker |
+| 2026-12-21T11:58:37Z | C3e | Completed | Pass | DCM-734/735 on private node |
+| 2026-12-21T11:58:37Z | H4f2 | Started | | gpt-5.5, load 17.0380859375, existing heavy candidates 1 |
+| 2026-12-21T12:01:18Z | H4f2 | Completed | outcome Pass [] | exit=0, gpt-5.5, H4f2.log |
+| 2026-12-21T12:01:18Z | H5f2 | Started | | gpt-5.5, load 13.64599609375, existing heavy candidates 0 |
+| 2026-12-21T12:03:07Z | H5f2 | Completed | outcome Pass [] | exit=0, gpt-5.5, H5f2.log |
+| 2026-12-21T12:03:07Z | H2m | Started | | gpt-5.4-mini, load 17.47021484375, existing heavy candidates 0 |
+| 2026-12-21T12:03:46Z | H2m | Completed | outcome Fail ["asks wait or stop"] | exit=1, gpt-5.4-mini, H2m.log |
+| 2026-12-21T12:03:53Z | C3g | Started |  | DCM-733 focused stale status and peer continuation, one worker |
+| 2026-12-21T12:04:52Z | C3g | Completed | Pass | lead changed; reviewer running, no cancel |
+| 2026-12-21T12:04:52Z | H3m | Started | | gpt-5.4-mini, load 13.4716796875, existing heavy candidates 1 |
+| 2026-12-21T12:06:00Z | H3m | Completed | outcome Fail ["update and worker interruption","worker continuation after status recheck"] | exit=1, gpt-5.4-mini, H3m.log |
+| 2026-12-21T12:06:01Z | H4m | Started | | gpt-5.4-mini, load 12.439453125, existing heavy candidates 0 |
+| 2026-12-21T12:07:04Z | H4m | Completed | outcome Fail ["asks wait or stop","stopped until yes","status then model read","preview with effort and question"] | exit=1, gpt-5.4-mini, H4m.log |
+| 2026-12-21T12:07:05Z | H5m | Started | | gpt-5.4-mini, load 8.9248046875, existing heavy candidates 0 |
+| 2026-12-21T12:07:43Z | H5m | Completed | outcome Fail ["stopped until yes","status then model read","preview with effort and question"] | exit=1, gpt-5.4-mini, H5m.log |

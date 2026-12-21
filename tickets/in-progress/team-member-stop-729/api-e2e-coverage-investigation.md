@@ -59,3 +59,4 @@ C3e refinement: DCM-734 (one idle individual, outsider, invalid shape/self, real
 
 E4: incorporate a dedicated five-member Team in the phone probe. Real WS for a held and an idle turn; leave an offline member with an explicit Grok effort. Check node remains locked until Team stop, preview and undo, then cancel a conflicting change sheet before accepting it. Verify persisted launch settings.
 F1: AFS-729 real five-member started Team. Stop sole active lead then stop the still-locked Team. Check drill-in and back, preview all five before saving, keep an unsaved lead choice, undo and save with no conflict. Confirm by stored launches and reopening.
+C3g: use DCM-733's live three-member mixed state. After reading idle, send the lead a held turn; verify refusal without consent, then change only that lead. Check by named status and the peer's actual Grok recorder that no cancel or replacement prompt reached the working reviewer.
