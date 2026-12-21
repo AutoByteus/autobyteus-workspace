@@ -12,8 +12,8 @@ import type * as NodePolicy from "../../src/runtime-management/agent-runtime-ins
  * `tests/unit/update-notifications/update-automation-settings-service.test.ts` ("autobyteus-344 C-8") and
  * `tests/unit/compositions/update-notifications-composition.test.ts`.
  *
- *   vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (original) =>
- *     (await import("../../helpers/user-install-node-facts.js")).withUserInstallNodeFacts(await original()));
+ * See `tests/e2e/update-notifications/update-notifications-live.e2e.test.ts` for the vi.mock call.
+ * Import this helper inside the mock factory and pass it the original policy module.
  */
 export const withUserInstallNodeFacts = (policy: typeof NodePolicy): typeof NodePolicy => {
   const facts: NodePolicy.AgentRuntimeNodeFacts = { mode: "user", temporary: false };
