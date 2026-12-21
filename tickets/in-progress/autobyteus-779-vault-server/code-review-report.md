@@ -1,6 +1,47 @@
 # Code Review Report: Key Vault (autobyteus-779, part 2)
 
-## Latest Round: Implementation Review (CRR-008, round 8)
+## Latest Round: Implementation Review of the Merge Intersection (CRR-011, round 9)
+
+Earlier rounds follow below. CRR-009 and CRR-010 are test-code reviews in `api-e2e-test-review-report.md`.
+
+### Review Round Meta
+
+- Review Entry Point: `Implementation Review`; Current Code Review Revision ID: `CRR-011`; Current Review Round: 9; Prior Round: 8 (CRR-008, Pass 10); Latest Authoritative Round: 9
+- Review Scope: `Targeted Delta Review`: IR-007, the merge that resolves DR-001. Merge `08ec816f3a` (`025f67cc5c` + `150b52b217`), follow-up `5a3af08238`, documentation merge `b711fb347e` (`6aebb86d93`); handoff `81c9b3ef8f`, checks IMP-39 to IMP-43
+- Design basis: SR-036, ARCH-REV-008, unchanged
+
+### Merge Check
+
+| Question | Evidence | Result |
+| --- | --- | --- |
+| Did both sides survive? | Compared every changed non-ticket file at HEAD with each side. Against `personal` only the four shared files differ; against the validated branch only those four and one changed unit test | Pass |
+| Conflict in `provider-relay-access.ts` | One status type: private as in autobyteus-145, with this ticket's `unknown` state; the run grant stays exported with `keyId: string \| null`; the error keeps its code and key problem (C11). No duplicate type, no compatibility export | Pass |
+| `provider-relays.ts`, `provider-relay-refusals.ts` (merged automatically) | Only exports narrowed. The dropped `RelayReplyMarker` has no use left. `VaultKeyRoute`, added by this ticket, is used only in its own file, so making it private follows the same rule | Pass |
+| `application-database-opens.test.ts` | The exemption for the removed editable vault is gone, with its comment; the scan timeout of autobyteus-144 stays | Pass |
+| Runtime behavior | The credential-proxy difference to the validated branch is type visibility only; one class (`ProviderRelaySettingsError`) loses its export. IMP-39: the three shared files emit identical JavaScript | Pass |
+| New assertions in `provider-relays.test.ts` | A missing key is `signedOut`, an unreadable vault is `unknown`; paired runs have `keyId: null` and never ask for a local key. Both state the design, and no assertion was weakened | Pass |
+| Rerun plan | Covers the shared files, their callers, the incoming scans and the gates; the reuse reasons match the diff | Pass |
+
+### Checks
+
+No test was run by the reviewer. IMP-40 to IMP-43 ran after the last code change and cover it: 270 units, 35 integration cases, 56 architecture cases; 0 production type errors in both gates, test counts at the baseline; no new dependency cycle.
+
+`personal` has since moved to `61c1561f6d`. It adds only a ticket document of autobyteus-147, shares no path with this branch and merges without conflict (checked with `git merge-tree`). It needs no new code review.
+
+### Prior Findings
+
+CR-001 to CR-007 and TR-001 to TR-004 stay resolved; the merge touches none of their fixes.
+
+### Latest Result (round 9)
+
+- Review Decision: `Pass`; Score 10/10, every category 10; no open findings, no follow-ups added
+- Recommended Recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
+- Residual risk: the reuse of API-04p, API-08j, API-09b and the runtime availability evidence is API/E2E's decision. The beta limits DEC-043, DEC-044 and DEC-045 are unchanged
+
+---
+
+
+## Round 8: Implementation Review (CRR-008)
 
 Earlier rounds follow below.
 

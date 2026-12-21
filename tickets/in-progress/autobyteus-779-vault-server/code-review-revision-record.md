@@ -16,6 +16,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-008 | `code-review-report.md` | Implementation Review, round 8 (IR-006, `d6089a39b2..31c37f4ffa`, evidence `2fff2fe560`) | Design Impact (CRR-007) | Pass, 10 | CR-007 resolved in source |
 | CRR-009 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review, round 1 (API-REV-005; eight test commits `893692109b..988b5fd221`) | Pass (CRR-008) | Fail (test code) | TR-001 to TR-004 new |
 | CRR-010 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review, round 2 (API-REV-006; fix `4f47aebf99`, evidence `3f639f071c`) | Fail (CRR-009) | Pass | TR-001 to TR-004 resolved |
+| CRR-011 | `code-review-report.md` | Implementation Review, round 9 (IR-007, DR-001 merge; `08ec816f3a`, `5a3af08238`, `b711fb347e`, handoff `81c9b3ef8f`) | Pass (CRR-008 source, CRR-010 tests) | Pass, 10 | none |
 
 ## Revision Entries
 
@@ -291,3 +292,30 @@ None (no open findings after CRR-004).
 - Material score or classification changes: none; the source result of CRR-008 stands
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: full live scenarios not run; accepted beta risks FU-006, FU-007, FU-008; older documents left for delivery's documentation sync.
+
+### CRR-011 — IR-007: merge of `personal` for delivery (DR-001)
+
+- Canonical review report updated: `code-review-report.md` (section at the top)
+- Review entry point and round: Implementation Review, round 9
+- Review scope: `Targeted Delta Review` (merge intersection and `5a3af08238`)
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md` (IR-007), IMP-39 to IMP-43; DR-001
+- Relevant solution revision IDs: SR-036
+- Relevant architecture-review revision IDs: ARCH-REV-008
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-006 (before the merge)
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Pass, 10 (CRR-008, source); Pass (CRR-010, tests)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: nothing in behavior. Four shared files combine the incoming narrower exports with this ticket's status and run grant; every other file equals its own side.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| None open | N/A | N/A | IR-007 | the merge touches no earlier fix |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer`, then `/implementation_engineer` (informational)
+- Remaining risks or uncertainty: API/E2E decides on reusing the synthetic relay evidence; `personal` moved to `61c1561f6d` with a ticket document only.
