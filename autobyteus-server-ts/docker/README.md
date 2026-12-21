@@ -554,34 +554,34 @@ A node that runs this image installs and updates its own agent runtimes
   `dsh`) that runs the copy in use. The server puts this folder first on its
   `PATH`, and login shells do too (`/etc/profile.d/autobyteus-agent-runtimes.sh`),
   so the agents and a terminal run the same copy.
-- `<command>/<version>/` holds a version the node installed; one previous version
-  is kept for **Use previous version**. `node/<version>/` is the Node the node
-  installs for Codex and DeepSeek Harness (24.24.0, checked by SHA-256).
-- `state.json` records the copy in use, the previous one, a skipped version
-  and the last image version seen for each command.
+- `<command>/<version>/` holds a version the node installed. `node/<version>/`
+  is the private Node for Codex and DeepSeek Harness (24.24.0, checked by SHA-256).
+- `state.json` records the copy in use and any version skipped because it
+  did not start.
 
-At first start the image's copies are used. The node checks for newer versions
-with the other update checks (Settings -> Update checks); automatic updates of
-agent runtimes are on by default here, and Settings -> Agent Runtimes offers
-**Update** and **Use previous version** from any window of the node. An update
-installs beside the copy in use, checks that the new version starts, and only
-then switches to it; a version that does not start is removed and skipped, and
-the copy in use stays. A newer, unskipped copy from a new image replaces an
-older installed one at first start. Restarting the same image doesn't undo a
-choice of **Use previous version**.
+At startup the node uses the image's copy if the installed program is
+missing or the image's copy is newer. The node checks for newer versions
+with the other update checks (Settings -> Update checks). Automatic updates
+of agent runtimes are on by default here. Settings -> Agent Runtimes offers
+**Update** from any window of the node. An update installs beside the copy
+in use and checks the new version before and after the switch. If it does
+not start, the working copy stays in use and the failed version is skipped.
+
+A running agent may still need files from a replaced copy, including its
+private Node. The node removes the replaced folder at the next server start
+or before the next install of that command.
 
 For Grok, the node asks xAI for the latest version on the installed channel
 (stable or unified). A missing Grok gets unified. Update never changes channels.
-For example, after going back to 1.x the row can say “Up to date on the stable
-channel” and still offer **Switch** to a newer version on unified. Any window
-of the node can request this. The node reuses a matching previous version or
-runs xAI's installer in a temporary home. It keeps just the program, not the
-installer's home. Existing copies installed from npm still work.
+On 1.x the row can say “Up to date on the stable channel” and still offer
+**Switch** to a newer version on unified. Any window of the node can request
+this. The node runs xAI's installer in a temporary home. It keeps just the
+program, not the installer's home.
 
 Measured sizes per version: Codex about 400 MB, Claude Code
 about 310 MB, Grok about 292 MB, Antigravity about 310 MB, DeepSeek Harness
 about 830 MB, and Node about 180 MB: about 2 GB for the five, and up to about
-4 GB in the data volume while previous versions are kept. Allow about 700 MB
+4 GB in the data volume before old folders are removed. Allow about 700 MB
 during a Grok install. Separately, running Grok 2.x can add about 375 MB per
 version under `/root/.grok/runtime`. Older runtime folders can remain there.
 

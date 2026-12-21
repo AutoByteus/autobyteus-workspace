@@ -56,9 +56,9 @@ Out of scope:
   its VNC Chromium, and `DISPLAY`).
 - `agent-runtime-installer.ts` — the port `AgentRuntimeInstaller` the status
   service updates and installs through: the newest version, `startUpdate`,
-  `startInstall`, `startUsePrevious` (each a `RuntimeInstallOperation` that
+  `startInstall`, `startSwitchChannel` (each a `RuntimeInstallOperation` that
   settles `installed` with the version now in use, or `failed` with its text),
-  and `copiesOf(kind)` (the previous version and a skipped version). It has two
+  and `skippedVersionOf(kind)` (a version that failed to start). It has two
   implementations: `user-installs.ts` (`UserInstalls`, the vendor's own update
   command and the strategy's newest-version source; it never installs) and
   `AgentRuntimeNodeInstalls` (below). The service applies one rule to an
@@ -168,25 +168,21 @@ installed version. A failed sign-in read gives `UNKNOWN`.
 - `agentRuntimeInstallMode: AgentRuntimeInstallMode!` — `USER` (the user
   installs and updates them) or `NODE` (node installs). Read only; fixed for
   the server's lifetime.
-- `useAgentRuntimePreviousVersion(runtimeKind)` — node installs only: back to
-  the kept previous version (operation `USE_PREVIOUS`, with `fromVersion` and
-  `toVersion`). The version left is skipped.
-- Each row also carries `previousVersion` (the version **Use previous version**
-  returns to, node installs only) and `skippedVersion` (`version`, `reason`
-  `FAILED_CHECK` or `WENT_BACK`). Operations are `UPDATE`, `SWITCH_CHANNEL`, `INSTALL` (node
-  installs installing a missing runtime), `USE_PREVIOUS` and `SIGN_IN`.
+- Each row also carries `skippedVersion { version }`, null unless the node
+  skipped a version that did not start. Operations are `UPDATE`,
+  `SWITCH_CHANNEL`, `INSTALL` (a missing runtime on a node) and `SIGN_IN`.
 - Refusals carry `extensions.code`: `AGENT_RUNTIME_AGENTS_RUNNING`,
   `AGENT_RUNTIME_BUSY`, `AGENT_RUNTIME_NOT_INSTALLED`,
   `AGENT_RUNTIME_SIGN_IN_UNSUPPORTED`, `AGENT_RUNTIME_UNKNOWN` (only the five
   external runtime kinds are accepted), `AGENT_RUNTIME_VERSION_SKIPPED` (the
-  newest version is the skipped one), `AGENT_RUNTIME_NO_PREVIOUS_VERSION`,
+  newest version is the skipped one),
   `AGENT_RUNTIME_NO_NEWER_CHANNEL` (no current offer).
 
 Remote and Docker node windows read the same query and run the same
 operations on the node: a login started there opens in the node's own browser
 (on a Docker node its VNC Chromium). The web client offers Sign in on a remote
-node only when `agentRuntimeSignInBrowserAvailable` is true. It offers Update
-and **Use previous version** on the desktop's own node, and in any window of a
+node only when `agentRuntimeSignInBrowserAvailable` is true. It offers **Update**
+on the desktop's own node, and in any window of a
 node whose `agentRuntimeInstallMode` is `NODE`. The same windows offer
 **Switch** when a newer channel is known. Only a remote window of a node
 with user installs shows the command instead.
@@ -206,11 +202,8 @@ the next pass; busy, not installed or a skipped version → nothing this time)
 instead of thrown codes. With node installs a background check that finds a
 runtime missing installs it, when the node installs allow it.
 
-The notification of an update follows the skipped version (C-11): for a version
-that did not start, `listUpdateStates()` keeps it as the newest, so the
-notification keeps the failure until a newer version replaces it; for a version
-the owner went back from, it reports the installed version, so no notice comes
-back for it.
+If a new version did not start, `listUpdateStates()` still reports it as the
+newest. The notification keeps the failure until a newer version replaces it.
 
 ## Node Installs
 
@@ -236,36 +229,39 @@ The store is `<data>/agent-runtimes/`:
   (pinned version and SHA-256 per platform, `private-node.ts`); `.staging/` —
   installs in progress. Each npm install has its own cache beside its folder
   (`<folder>.npm-cache`), removed with it whatever the outcome.
-- `state.json` — per command `active`, `previous`, `skipped` and `seenImage`
-  (`node-installs-state.ts`; read tolerantly, written atomically).
+- `state.json` — per command the copy in use (`active`, with source and
+  version) and, if a start check failed, `skipped` (version and
+  `reason: "failedCheck"`). The reader ignores unknown fields and other
+  skip reasons; the next atomic write leaves them out.
 
 `AgentRuntimeNodeInstalls` (`agent-runtime-node-installs.ts`) owns it, one
 queue per command. Installs of different commands run at the same time, so no
 install shares or removes another's files:
 
-- At start it writes the shims and records the image copies, then in the
-  background refreshes image references, drops missing copies, prunes other
-  folders and moves Node-run copies to a new private Node pin. A newer image
-  version replaces an active store copy only if it differs from `seenImage`
-  and isn't skipped. The store copy becomes previous; the row is re-checked.
-  Recording the image version even when not adopted keeps a restart from
-  undoing a rollback. If the active image copy is unreadable, forget
-  `seenImage` and fall back temporarily, so the next start can retry it.
+- At start the shim runs the active store copy if its program exists,
+  otherwise the image's copy. In the background the node selects the image
+  over a working store copy only if it is newer, then rechecks a changed
+  row. An unreadable version does not displace the active image. A working
+  image is eligible even if a download of that version failed. Only a
+  skip newer than the active version survives.
 - An update installs the newest version into staging (`npm install` with the
   private Node into its own prefix; Antigravity with its vendor script
   `install.sh --dir`; Grok with xAI's installer), checks `--version` there, moves it to its version folder,
   switches the shim and checks `--version` through the shim. A version that
   fails either check is removed and skipped, and the copy in use stays or is
   switched back: the outcome is `failed` with "<command> <N> did not start on
-  this node; <M> stays in use." (or "… is in use again."). One previous version
-  is kept; a failed download sets no skip.
-- **Use previous version** swaps active and previous and skips the version
-  left. Updates respect the skip. Explicit **Switch** can retry that version
-  and uses a matching previous copy without downloading it again.
+  this node; <M> stays in use." (or "… is in use again."). A failed download
+  sets no skip. Updates respect the skip; an explicit **Switch** can retry.
+- A running agent may still load files from the replaced folder. The node
+  removes unused folders before the next install of that command and at
+  server start, sparing the copy the shim started with until the next such
+  cleanup. Active Codex and DeepSeek Harness store copies move to the
+  pinned Node. While a replaced copy of either remains, all private Node
+  versions stay available too. At the next start the node removes unneeded
+  Nodes once those folders are gone.
 - Grok uses xAI's stable or unified install script with the exact version
   in an isolated staging home. Only the resolved program inside that home
-  moves to `grok/<version>/grok`. The shim still runs existing 1.x store
-  copies in their npm layout. Installs don't change the user's Grok home.
+  moves to `grok/<version>/grok`. Installs don't change the user's Grok home.
 - Stopping a node install or reaching the time limit signals the installer
   and its downloads together (TERM, then KILL after three seconds). A timeout
   reports that it timed out, not the last progress line.

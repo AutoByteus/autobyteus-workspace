@@ -851,15 +851,14 @@ below).
 - **Switch to 2.0.25** (example). Finish running Grok agents and any other
   operation on the row first. The row shows progress and checks again.
   - **Node installs:** click Switch in any window of the node, even a remote
-    one. The node reuses a matching previous version or installs the version
-    shown from xAI. The previous version stays available. A new level 4 Docker
+    one. The node installs the version shown from xAI. A new level 4 Docker
     image already includes Grok 2.x on unified, so normally there's no Switch.
   - **User installs:** on the desktop's own node, Switch runs
     `grok update --channel unified`. You need to be signed in (`grok login`);
     check with your administrator first if your organization manages Grok.
     If Grok refuses, the row shows its message and you can try again.
     In a remote window, run the command shown on that node's computer
-    instead. To return to 1.x, run `grok update --legacy-stable`.
+    instead.
     See [Grok's release notes](https://docs.grok.com/build/whats-new).
 - **Update** for user installs (the desktop's own node only) runs `<runtime> update` (for
   DeepSeek Harness, `npm install -g @deepseek-ai/dsh@latest`). The row
@@ -883,9 +882,8 @@ below).
   the node installs and updates them itself. **Update** installs the newest
   version beside the one in use and switches to it once it starts; a version
   that does not start is skipped, and the row shows "Version N skipped: it did
-  not start on this node." with no Update for it. **Use previous version (X)**
-  goes back to the kept previous version; the version left reads "Version N
-  skipped: you went back from it.". Both wait while that runtime's agents run.
+  not start on this node." with no Update for it. Update waits while that
+  runtime's agents run.
   A missing runtime shows "This node installs it at its next check while
   automatic updates are on (Settings → Update checks)." instead of the install
   link, then "Installing…" and "Installed version X." (or "Install failed. This
