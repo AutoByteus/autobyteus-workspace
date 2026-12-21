@@ -12,6 +12,7 @@
 | IR-006 | Solution Designer resume and Architecture Reviewer rounds 8/9 | AR-014–021 | Rework / Implementation Completed | SR-009–012; ARCH-REV-007–009; prior CRR-003; API-REV/DR N/A | Ready for independent source review |
 | IR-007 | Code Reviewer round 4 | CR-010–014 | Rework / Local Fix completed | SR-009–012; ARCH-REV-007–009; CRR-004; API-REV/DR N/A | Return for independent source review |
 | IR-008 | Code Reviewer round 5 | CR-015 | Rework / Local Fix completed | SR-009–012; ARCH-REV-007–009; CRR-005; API-REV/DR N/A | Return for independent source review |
+| IR-009 | Architecture Reviewer round 10, API-10g evidence question | AR-022 | Rework / Implementation Completed | SR-013; ARCH-REV-010; prior CRR-006; API-REV-001; DR N/A | Return for independent source review |
 
 ### IR-001 — First-use history retention
 
@@ -64,3 +65,9 @@
 - Prior IR-007: Code Reviewer round 5 (`code-review-report.md` and `code-review-revision-record.md` CRR-005, Fail / Local Fix). CR-010–014 verified resolved. CR-015 High: CR-011's unread placeholder kept the page disabled and caused fast idle polling. Same SR-009–012, ARCH-REV-007–009, API-REV/DR N/A; Large / High confirmed.
 - UC-001 / L-7 / TR-013; 97edd76ac2..4b11218ef1. `AgentRuntimeStatusService.list` and GraphQL project `AgentRuntime.checkInProgress: Boolean!` from the existing check scope. Regenerated the client. `useAgentRuntimes` uses this row fact, not the account or update display state, for check progress. No new reads or timers.
 - Evidence 04a2dfdc40 IMP-23/24. Reproduced the stuck button and 30 polls/minute before the fix. 507 server and 105 web tests passed; type, codegen, catalog, guards and cycles passed. Nuxt preview confirmed the enabled button, keyboard recheck and refresh with synthetic restart replies. No real accounts, API/E2E or release. Current result: Local Fix complete; return to Code Reviewer.
+
+### IR-009 — Grok identity by release line
+
+- Prior IR-008 passed Code Reviewer round 6 (`code-review-report.md` and `code-review-revision-record.md` CRR-006, CR-015 resolved). Trigger: API-10g evidence question → E-41 and SR-013, Architecture Reviewer `design-review-report.md` and `architecture-review-revision-record.md` ARCH-REV-010 Pass with AR-022 Low. API-REV-001 (`api-e2e-revision-record.md`, `api-e2e-execution-coverage-report.md` at 882df91aea) separately reports API-05a Fail on IR-008; DR N/A. No change to Large / High.
+- UC-001, REQ-002 / AC-001, DS-001. Delta 74aac57671..2dce1180f8. `grok-agent-runtime-strategy.ts` gates `whoami` on a successful raw unified version, otherwise requests `_x.ai/auth/info` over short ACP. Command and protocol share the earlier of 15 s and the caller deadline. Only `models` decides status. Revised the shared fake CLI, strategy tests and `docs/modules/agent_runtimes.md`.
+- IMP-25 at 59c49af2fc: red reproduction; 244 scoped server tests passed, then 11/11 focused after expiry assertion. Type gates, catalog, licensing, artifact hygiene and integrated cycles passed. Implementation used no live vendor or account. Real 1.x gate (DEC-010) stays with API/E2E. Current result: correction complete, return for source review. No claim to resolve the parallel application-binding failure.
