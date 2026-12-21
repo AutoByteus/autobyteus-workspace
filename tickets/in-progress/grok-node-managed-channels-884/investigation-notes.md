@@ -65,6 +65,9 @@ All in throwaway containers of `autobyteus/autobyteus-server:beta` (linux-arm64)
 | 16 | Each installer with hanging downloads, then SIGTERM to its process group | 17 processes before, none after 1 s | Reproduced | `evidence/stop-process-group.txt` |
 | 17 | The same through `RuntimeProcessOperation` as it is today | Does not end at its time limit, only when the downloads end | Reproduced by the architecture reviewer | `evidence/arch-rev-001-checks.txt` |
 
+| 18 | What Grok 1.x prints after `--version` with its cache `~/.grok/version.json` | No cache: no tag. Cache newer or equal: `[stable]`. Cache older than the program: `[alpha]`, also for a stable build and after an agent start. 2.0.25 prints `[unified]` in every case. `grok update --check --json` writes the cache; servers from v1.5.8-beta.2 until v1.5.17-beta.5 ran it on nodes | Reproduced by the architecture reviewer. It corrects row 14, which had empty homes | `evidence/arch-rev-002-checks.txt`, section 1 |
+| 19 | Restart after going back twice, image 2.0.25 | Today's rule takes 2.0.25 again. With `seenImage` 1.x stays, and a later image 2.0.27 is still taken; a state file without the field works | Reproduced with the real class: the fault by the reviewer, the rule in a scratch clone by me | `evidence/arch-rev-002-checks.txt`, section 2; `evidence/seen-image-prototype.txt` |
+
 The live node (read only, 2026-12-20): 8001 runs the store copy 1.0.116 with 1.0.112 as the previous version; both came from npm.
 
 ## External Contracts
@@ -76,7 +79,7 @@ The live node (read only, 2026-12-20): 8001 runs the store copy 1.0.116 with 1.0
 
 ## Persisted Data And State Facts
 
-- `<data>/agent-runtimes/state.json`: per command `active`, `previous`, `skipped`. Its shape can stay as it is.
+- `<data>/agent-runtimes/state.json`: per command `active`, `previous`, `skipped`. It holds one skipped version and does not say which image was looked at (row 19), so it needs one optional field.
 - Existing Grok store copies hold their program at `node_modules/@xai-official/grok/bin/grok-native`. `copyExists` and `runArgv` look for the catalog's one `entry`; if that entry changes, a kept 1.x copy looks missing and is removed at the next start.
 - An older server that finds a new-style copy treats it as missing and returns to the previous or the image copy (`open`, `reconcileCommand`).
 - `docker/system-level.json` (level 3) covers the Dockerfile part that installs Grok. Any change there needs level 4 (`check-system-level.mjs`), and a node refuses a server package that needs a higher level than its image provides (`docker/starter/system-facts.mjs:19`). So existing containers get the new server, and Grok 2.x, only after they are recreated with the new image; a level 4 package on `:beta` is refused with `NEEDS_NEW_IMAGE` (`evidence/arch-rev-001-checks.txt`). Therefore 1.x is in use under the new server only after "Use previous version". Levels 2 and 3 were raised the same way.

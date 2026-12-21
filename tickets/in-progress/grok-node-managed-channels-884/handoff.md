@@ -1,10 +1,10 @@
-# Handoff: Architecture Design Complete (SR-002)
+# Handoff: Architecture Design Complete (SR-003)
 
 - Package: `grok-node-managed-channels-884`, Task autobyteus-884. Requested by the Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`, for the user.
 - Classification: `Architecture Design Complete`, task_size `Medium`, architectural_risk `High` (Docker image, system level, copies in existing data volumes).
 - Route: independent architecture review.
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884`, branch `codex/autobyteus-884-grok-node-managed-channels`, base `origin/personal` `150b52b217`. Finalization target: `origin/personal`.
-- Requirements: approved at SR-002. The user decided DEC-001 to DEC-003 and DEC-007 himself; the rest is within the direction.
+- Requirements: approved at SR-003. The user decided DEC-001 to DEC-003 and DEC-007 himself; the rest is within the direction.
 
 ## What To Know First
 
@@ -12,7 +12,8 @@
 2. The image's system level goes from 3 to 4 (DEC-004), so existing containers get the new server and Grok 2.x only after they are recreated. The user was told.
 3. Copies that nodes installed from npm must stay usable (`earlierEntry`).
 4. FU-008 and FU-003 of #882 are part of this ticket (UC-006, UC-007).
-5. The findings of ARCH-REV-001 (AR-001 to AR-003) and the reviewer's question about recreated containers are answered in the SR-002 entry of the [solution revision record](solution-revision-record.md).
+5. SR-003 answers ARCH-REV-002: the node's `state.json` gets the optional field `seenImage`, so a restart never changes the version (AR-004); only `[unified]` in `grok --version` counts as a channel name (AR-005); `user-installs.ts` is in the mapping (AR-006).
+6. The findings of ARCH-REV-001 (AR-001 to AR-003) and the reviewer's question about recreated containers are answered in the SR-002 entry of the [solution revision record](solution-revision-record.md).
 
 ## Documents
 
@@ -38,4 +39,4 @@
 
 ## Next Action
 
-Architecture review of SR-002.
+Architecture review of SR-003.

@@ -5,7 +5,8 @@
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Initial baseline and design | N/A | N/A | Requirements Approved, design Ready | All | Architecture review: Fail |
-| SR-002 | Mixed | The user's correction; ARCH-REV-001 | AR-001, AR-002, AR-003 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-002, UC-004, UC-008, UC-009; REQ-002 to REQ-004, REQ-006, REQ-010; AC-002, AC-003, AC-005 to AC-008, AC-012, AC-013; DEC-001, DEC-002, DEC-007, DEC-008 | Ready for review |
+| SR-002 | Mixed | The user's correction; ARCH-REV-001 | AR-001, AR-002, AR-003 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-002, UC-004, UC-008, UC-009; REQ-002 to REQ-004, REQ-006, REQ-010; AC-002, AC-003, AC-005 to AC-008, AC-012, AC-013; DEC-001, DEC-002, DEC-007, DEC-008 | Architecture review: Fail |
+| SR-003 | Design, with one data field | ARCH-REV-002 | AR-004, AR-005, AR-006 | Requirements Approved, design Ready | Requirements Approved, design Ready | UC-004; REQ-003; AC-002, AC-005; DEC-009 | Ready for review |
 
 ## Revision Entries
 
@@ -36,3 +37,17 @@
 - Task size and risk: unchanged, Medium and High.
 - Remaining gaps: RK-001.
 - Next action: architecture review of SR-002.
+
+### SR-003 — A restart never changes the version
+
+- Phase and classification: `Design Impact` from the architecture review, round 2.
+- Triggering evidence: `design-review-report.md` round 2; `evidence/arch-rev-002-checks.txt`.
+- Intended behavior changed: no. UC-004 and REQ-003 now say plainly that the same image is not taken again.
+- Approval: DEC-009 by the Solution Designer within the direction; the user is informed that the node's state file gets one more field, without a migration.
+- Findings:
+  - AR-004: `seenImage` in `state.json`, with the meaning of a missing field and of an older server; both cases in the data validation, the walk and the tests. Prototype run with the real class.
+  - AR-005: `[unified]` means unified, everything else stable; the unknown-channel case is gone.
+  - AR-006: `user-installs.ts` and the test harness are in the mapping.
+- The design's escalation trigger "`state.json` needs a new field" was met. The classification stays Medium and High.
+- Remaining gaps: RK-001.
+- Next action: architecture review of SR-003.

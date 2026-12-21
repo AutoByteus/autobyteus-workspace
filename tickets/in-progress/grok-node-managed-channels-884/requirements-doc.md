@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Package identifier: `grok-node-managed-channels-884`
 - Request / ticket: autobyteus-884 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
 - Requirements owner: Solution Designer
 - Date: 2026-12-21
 - Approved by and reference: `User` for the Docker behavior and the one shared Switch rule (DEC-001, DEC-002, DEC-003, DEC-007; his words are in [investigation-notes.md](investigation-notes.md#initial-request-and-clarifications)); `Solution Designer within the direction` for the rest
-- Exact approved baseline: this document at SR-002
+- Exact approved baseline: this document at SR-003
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -27,7 +27,7 @@
 | UC-001 | User | Someone starts a node or computer from a new AutoByteus image | The node runs -> Grok is the newest 2.x at the time the image was built | A failed or unusable Grok download fails the image build | Changed | The image has Grok 1.x from npm (`Dockerfile.monorepo:86-115`) | The image has the latest Grok | Supported Normal Scenario; user, 2026-12-21 |
 | UC-002 | System, User | The node's update check, automatic or by the user's Update | The check finds a newer Grok on the channel of the installed Grok -> the node installs it beside the one in use, checks that it starts, then uses it. The row names the channel | As today: waits while a Grok agent runs; a failed, hanging or stopped download ends and changes nothing; a version that does not start is skipped and the old one stays | Changed | Checks and installs from npm; no channel (`agent-runtime-node-installs.ts`) | Checks and installs from xAI, on the installed channel. An update never changes the channel | Supported Normal Scenario; user, 2026-12-21 |
 | UC-003 | User | "Use previous version" on a node | Confirm -> the kept version runs again, also after a restart, and also when it is a 1.x copy that an earlier AutoByteus installed | As today: refused while Grok agents run or without a previous version | Changed | Works for npm copies only | Works for old and new copies | Supported Normal Scenario; autobyteus-344 |
-| UC-004 | Operational | Someone recreates an existing container with a new image and keeps its volumes. This is how an existing node on Grok 1.x gets 2.x | The node starts -> it uses the image's newer Grok, and the copy used before is the previous version | An image Grok the user went back from is not used again | Passing through | `reconcileCommand` | Same as current, now also from 1.x to 2.x (DEC-002) | Supported Normal Scenario |
+| UC-004 | Operational | Someone recreates an existing container with a new image and keeps its volumes. This is how an existing node on Grok 1.x gets 2.x | The node starts -> it uses the image's newer Grok, and the copy used before is the previous version | An image Grok the user went back from is not used again. A restart with the same image never changes the version in use | Changed | `reconcileCommand` | A new image is taken once, also from 1.x to 2.x (DEC-002); the same image is not taken again after the user went back | Supported Normal Scenario |
 | UC-005 | User | An agent runs on Grok on a node, before and after an update | The agent starts, uses AutoByteus tools and answers; the user stays signed in to Grok | As in #882 | Passing through | #882; `evidence/managed-copies.txt` | Same as current | Supported Normal Scenario |
 | UC-006 | System | Grok starts a turn itself (a background command ended, a goal continues) and its prompt fails | The turn ends -> it shows as failed with Grok's reason | See DEC-005 when a message of the user waits in the same turn | Changed | Shown as completed, no reason (`evidence/managed-copies.txt`) | Failed, with the reason, like a failed message | Supported Normal Scenario; Task, FU-008 of #882 |
 | UC-007 | User | The user sends `/compact`, with or without words after it | Grok compacts -> the compaction is recorded as manual | A failed or stopped one is recorded as manual too | Changed | 2.x: recorded as automatic | Manual. Compactions Grok starts by itself stay automatic | Supported Normal Scenario; Task, FU-003 of #882 |
@@ -46,11 +46,11 @@
 
 ### In Scope
 
-UC-001, UC-002, UC-003, UC-006, UC-007 and UC-009.
+UC-001, UC-002, UC-003, UC-004, UC-006, UC-007 and UC-009.
 
 ### Out Of Scope
 
-- How Codex, Claude Code, Antigravity and DeepSeek Harness are installed.
+- How Codex, Claude Code, Antigravity and DeepSeek Harness are installed. They share the node store, so UC-004's rule and REQ-010 hold for them too.
 - User installs of Grok, the lowest supported Grok version and Grok 1.x support (#882's FU-007 waits for xAI's `stable`).
 - FU-002, FU-004 and FU-005 of #882.
 - Cleaning Grok's own folder `~/.grok/runtime` (FU-001).
@@ -64,7 +64,7 @@ UC-001, UC-002, UC-003, UC-006, UC-007 and UC-009.
 
 ### Preserved Behavior Boundary
 
-UC-004, UC-005, UC-008. Automatic updates still follow their switch in Settings, and a temporary computer still installs nothing.
+UC-005, UC-008. Automatic updates still follow their switch in Settings, and a temporary computer still installs nothing.
 
 ### Prerequisites
 
@@ -80,7 +80,7 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | The AutoByteus server image contains the newest Grok of xAI's unified (2.x) channel at build time, installed with xAI's official installer, for linux-x64 and linux-arm64 | UC-001 | High | Docker is installed by AutoByteus, so it is the latest | `evidence/latest-in-image.txt` | User |
 | REQ-002 | A node that installs its own agent runtimes reads Grok's newest version from xAI, on the channel of the installed Grok, and installs exactly that version with xAI's official installer for that channel. A node without Grok installs the unified channel's newest. npm is no longer used for Grok | UC-002 | High | One correct way to install | `evidence/latest-in-image.txt`, `evidence/version-names-channel.txt` | User |
-| REQ-003 | An update, automatic or not, never changes the channel. The channel changes only when the user presses Switch, uses the previous version, or starts a new image | UC-002, UC-004, UC-009 | High | DEC-002 | `evidence/version-names-channel.txt` | Task, User |
+| REQ-003 | An update, automatic or not, never changes the channel. The channel changes only when the user presses Switch, uses the previous version, or starts a new image. A restart changes nothing | UC-002, UC-004, UC-009 | High | DEC-002 | `evidence/version-names-channel.txt` | Task, User |
 | REQ-004 | One rule for every install, node or user: the row names the channel of the installed Grok, and offers Switch when the unified channel has a newer version than an install on another channel. The user's Switch installs it | UC-002, UC-008, UC-009 | High | The user: "it's the same set of logic" | #882 for user installs; `evidence/version-names-channel.txt` for nodes | Task, User |
 | REQ-005 | An install changes nothing in the user's Grok home (sign-in, settings) and leaves no files outside the node's store. Only the program is kept | UC-002, UC-005 | High | The sign-in must stay | `evidence/managed-copies.txt`, `evidence/latest-in-image.txt` | Task |
 | REQ-006 | The node's safeguards stay, also for a Switch: refused while Grok agents run, start check, return on failure, one previous version, all kept over a restart. A skipped version is not installed by an update; the user's own Switch may install it. They also hold for the 1.x copies installed before | UC-002, UC-003, UC-004, UC-009 | High | Safe updates | Container test NI-01 to NI-06 | Task |
@@ -94,10 +94,10 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 | AC ID | Requirement IDs | UC | Preconditions / Trigger | Observable Expected Outcome | Alternate Or Failure Outcome | Verification Intent |
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001 | UC-001 | Image built from this branch, both architectures | `grok --version` in a clean home prints 2.x; the program is a native file outside the root home; no npm Grok in the image | The build fails when Grok can't be downloaded or run | Image smoke script on a local arm64 image; the Server Docker Release's `build_only` run for both architectures |
-| AC-002 | REQ-002, REQ-003, REQ-005 | UC-002 | A throwaway node running an older Grok 1.x; the user presses Update | The row goes to the newest 1.x and says "Up to date on the stable channel"; the node's launcher runs it; the unified version is offered, not installed; `.staging` is empty; the files in `/root/.grok` are unchanged by the install | - | Container test |
+| AC-002 | REQ-002, REQ-003, REQ-005 | UC-002 | A throwaway node running an older Grok 1.x; the user presses Update | The row goes to the newest 1.x and says "Up to date on the stable channel"; the node's launcher runs it; the unified version is offered, not installed; `.staging` is empty; the files in `/root/.grok` are unchanged by the install | Also with an old `~/.grok/version.json`, with which Grok 1.x prints `[alpha]` | Container test, unit test |
 | AC-003 | REQ-003, REQ-006 | UC-002 | The same with automatic updates on | It updates without a click once no Grok agent runs, and stays on 1.x | While a Grok agent runs, Update is refused and automatic updates wait | Unit and API tests; container test where possible |
 | AC-004 | REQ-006 | UC-002 | The download fails, or the new version does not start | The old version stays in use. A version that does not start is skipped | The row shows the reason | Unit test |
-| AC-005 | REQ-006 | UC-003 | A node on 2.x: "Use previous version", then a node restart | 1.x runs after both, on the stable channel, and the Switch is offered | - | Container test |
+| AC-005 | REQ-006 | UC-003 | A node on 2.x: "Use previous version", then a node restart | 1.x runs after both, on the stable channel, and the Switch is offered | The same after going back a second time: after a Switch to a newer 2.x, and after a stable update | Container test; unit tests; the second time once on an image built from this branch |
 | AC-006 | REQ-006 | UC-003, UC-004 | A store with a Grok 1.x copy installed by an earlier AutoByteus, active or previous | The copy still runs, and stays available as the previous version when the image or a Switch brings 2.x | - | Unit test with the old folder layout; once on an image built from this branch |
 | AC-007 | REQ-005, REQ-006 | UC-005 | After AC-012, an agent run on Grok through the node's launcher, with the local stand-in model | The agent starts, calls an AutoByteus tool and answers. The sign-in file is unchanged | - | Container test, or the launcher in the container plus the real-version suite |
 | AC-008 | REQ-004 | UC-001, UC-002, UC-008 | A node with the newest 2.x, in its own and in a remote window | "Up to date on the unified channel"; no Switch | A Mac install shows what #882 built | Component and API tests |
@@ -119,7 +119,7 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 
 ## Data Continuity And Acceptable Loss
 
-- Persisted data affected: `Yes`, the node's agent runtime store. Its state file keeps its shape.
+- Persisted data affected: `Yes`, the node's agent runtime store. Its state file gets one optional field per runtime, `seenImage`: the image version the node has already looked at. No migration; a file without it works (DEC-009).
 - Must be preserved: the copy in use, the previous copy, the skipped version, Grok's sign-in and settings.
 - After going back from 2.x to 1.x, Grok 1.x can't open a conversation made by 2.x. AutoByteus then renews the session, as it does today for a lost session (autobyteus-599).
 
@@ -141,6 +141,7 @@ As the team's shared rule: a blocking finding cites a requirement, criterion or 
 | DEC-006 | Where does "manual" appear? | In the compaction's event and record. The UI shows it for no runtime | Solution Designer | Decided |
 | DEC-007 | Does a node offer the Switch? | Yes, by the same rule as a Mac. The user: "whether there's a switch button depends on whether what is installed [...] the logic itself, It doesn't matter, it's the same set of logic". This replaces SR-001's "no switch on nodes" | User | Decided |
 | DEC-008 | After going back from 2.x, "Use previous version" and Switch can both name the same 2.x version. Hide one? | No. An exception would break the one rule. Both lead to the same version, and Switch then uses the kept copy without a download | Solution Designer | Decided |
+| DEC-009 | Store one more field in the node's state file? | Yes. Without it a node can't tell a new image from the same image after a restart, and a plain restart could move the user from 1.x to 2.x. It is an optional field, not a migration. The user is informed | Solution Designer | Decided |
 
 ## Traceability
 
