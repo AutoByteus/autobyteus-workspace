@@ -10,7 +10,7 @@
 - Requirements owner: Solution Designer. Date: 2026-12-21
 - Approved by and reference: Solution Designer within the direction (user informed, conversation of 2026-12-21). Direction: the Task ("no silent billing changes or lost history", "existing threads across sign-in/API key modes") and the founder's review of the page, whose confirmation said "Existing runs keep what they started with." (now: "Conversations you already started don't change.")
 - Exact approved baseline: SR-001
-- Behavior-defining supplements: the UI/UX specification below, `23b622e822c31f43378c6b120066fd88bc9ced21`, approved by the Solution Designer for the founder after his three corrections
+- Behavior-defining supplements: the UI/UX specification below, `150d759c1ed7f609947eb73ac738a7a1c94a0bbc`, approved by the Solution Designer for the founder after his three corrections
 
 ## Problem And Desired Outcome
 
@@ -113,7 +113,7 @@ None.
 ## UI, Interaction, And Experience Requirements
 
 - Applicable: `Yes`
-- Specification: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`, commit `23b622e822c31f43378c6b120066fd88bc9ced21` (approved; on `personal` once the designer has merged it)
+- Specification: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/runtime-account-choice-888/ui-ux-spec.md`, commit `150d759c1ed7f609947eb73ac738a7a1c94a0bbc` on `personal`
 - Reference: `components/settings/agent-runtimes/{AgentRuntimeRow,AgentRuntimeAccountChange,AgentRuntimesManager}.vue` and `localization/messages/{en,zh-CN}/agentRuntimesSettings.ts` of that repository. Take only what the 888 spec describes: these files also hold unshipped parts of autobyteus-498.
 - Normative screenshots: `visual-references/` VIS-001 to VIS-022 (key names and versions in them are examples)
 - User confirmation: founder's review 2026-12-21 ("This is nice, much better now", then three wording and layout corrections, all applied)

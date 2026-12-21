@@ -9,7 +9,7 @@
 
 - Trigger: the founder's incident of 2026-12-21 (E-1 to E-12), his decision to improve the page in this ticket, and his corrections of its texts.
 - Approval: Solution Designer within the direction, user informed. No `Needs user` decision.
-- Product design: approved for the founder and final basis `23b622e8` (DC-03).
+- Product design: approved for the founder and final basis `150d759c` (DC-03).
 - Remaining: a release needs the founder's explicit word.
 
 ## SR-002 — Design
