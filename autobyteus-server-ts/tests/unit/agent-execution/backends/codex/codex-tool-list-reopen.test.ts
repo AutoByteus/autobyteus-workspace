@@ -42,7 +42,7 @@ const createRunContext = (
   }),
 });
 
-const createManager = (respond: (method: string, params: Record<string, unknown>) => unknown) => {
+const createManager = (respond: (method: string, params: Record<string, unknown>) => unknown, shared = false) => {
   const calls: Array<{ method: string; params: Record<string, unknown> }> = [];
   const client = {
     request: vi.fn(async (method: string, params: Record<string, unknown>) => {
@@ -51,7 +51,7 @@ const createManager = (respond: (method: string, params: Record<string, unknown>
     }),
   } as unknown as CodexAppServerClient;
   const manager = new CodexThreadManager(
-    { beginAcquire: vi.fn(() => ({ acquire: vi.fn(async () => client), release: vi.fn(async () => undefined) })) } as unknown as CodexAppServerClientManager,
+    { beginAcquire: vi.fn(() => ({ isShared: () => shared, acquire: vi.fn(async () => client), release: vi.fn(async () => undefined) })) } as unknown as CodexAppServerClientManager,
     { registerThread: vi.fn(() => () => {}) } as unknown as CodexClientThreadRouter,
     { capture: vi.fn(() => ({ created: false })) } as unknown as SystemInstructionCaptureService,
   );
@@ -259,4 +259,14 @@ describe("CodexAgentRunBackend tool list changes", () => {
     expect(await backend.applyDefinitionTools(definition(["alpha", droplet])))
       .toEqual({ kind: "unchanged", toolNames: runTools("alpha", droplet) });
   });
+});
+
+it.each([true, false])("releasing an account unsubscribes its thread only on a shared client (shared=%s)", async shared => {
+  const { manager, calls } = createManager(method =>
+    method === "thread/unsubscribe" ? { status: "unsubscribed" } : { thread: { id: "thread-1" } }, shared);
+  const context = createRunContext("run-restored", "thread-1");
+  await manager.restoreThread(context, () => undefined);
+  calls.length = 0;
+  await manager.releasePreparation(context);
+  expect(calls).toEqual(shared ? [{ method: "thread/unsubscribe", params: { threadId: "thread-1" } }] : []);
 });

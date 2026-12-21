@@ -84,7 +84,7 @@ describe("CodexThreadManager", () => {
       }),
     } as unknown as CodexAppServerClient;
     const clientManager = {
-      beginAcquire: vi.fn(() => ({ acquire: vi.fn(async () => client), release: vi.fn(async () => undefined) })),
+      beginAcquire: vi.fn(() => ({ isShared: () => false, acquire: vi.fn(async () => client), release: vi.fn(async () => undefined) })),
     } as unknown as CodexAppServerClientManager;
     const router = { registerThread: vi.fn(() => () => {}) } as unknown as CodexClientThreadRouter;
     const captureService = {

@@ -23,7 +23,13 @@ export function historyEntry(source: string, folder: string, name: string, check
     const destination = stat(target);
     if (file ? destination && !destination.isFile() : !destination?.isDirectory()) throw new UnsharedEntry(name);
     if (linked(local, target)) return;
-    if (current?.isDirectory()) fs.rmdirSync(local);
+    if (current?.isDirectory()) {
+      try { fs.rmdirSync(local); }
+      catch (error) {
+        if (linked(local, target)) return;
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      }
+    }
     try {
       fs.symlinkSync(target, local, file ? "file" : "dir");
     } catch (error) {
@@ -39,8 +45,12 @@ export function linkSettings(source: string, folder: string, names: string[]) {
     const target = path.resolve(source, name);
     if (!stat(target)) continue;
     const local = path.join(folder, name);
-    if (!stat(local)) fs.symlinkSync(target, local, fs.statSync(target).isDirectory() ? "dir" : "file");
-    else if (!linked(local, target)) console.warn("RUNTIME_ACCOUNT_PRIVATE_SETTING", name);
+    if (!stat(local)) {
+      try { fs.symlinkSync(target, local, fs.statSync(target).isDirectory() ? "dir" : "file"); }
+      catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST" || !linked(local, target)) throw error;
+      }
+    } else if (!linked(local, target)) console.warn("RUNTIME_ACCOUNT_PRIVATE_SETTING", name);
   }
 }
 

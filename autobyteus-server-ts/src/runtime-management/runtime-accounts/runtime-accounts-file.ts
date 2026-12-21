@@ -26,7 +26,12 @@ export class RuntimeAccountsFile {
 
   private read(): Record<string, unknown> {
     try {
-      if (!fs.lstatSync(this.file, { throwIfNoEntry: false })) return {};
+      const root = fs.lstatSync(this.root, { throwIfNoEntry: false });
+      if (!root) return {};
+      if (!root.isDirectory()) throw new Error();
+      const entry = fs.lstatSync(this.file, { throwIfNoEntry: false });
+      if (!entry) return {};
+      if (!entry.isFile() || entry.nlink !== 1) throw new Error();
       const content: unknown = JSON.parse(fs.readFileSync(this.file, "utf8"));
       if (record(content) && record(content.runtimes)) return content.runtimes;
     } catch { /* Never log the contents or paths from a parser or filesystem error. */ }

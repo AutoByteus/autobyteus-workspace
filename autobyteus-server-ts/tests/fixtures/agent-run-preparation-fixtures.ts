@@ -76,6 +76,7 @@ export const testCodexLeaseManager = (definitions: Record<string, any>) => ({
   beginAcquire: vi.fn((cwd: string) => {
     let acquired: Promise<any> | null = null, released = false;
     return {
+      isShared: () => false,
       acquire: () => {
         if (released) return Promise.reject(new Error('Test Codex lease closed.'));
         return acquired ??= definitions.acquireClient(cwd);

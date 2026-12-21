@@ -122,8 +122,10 @@ export class RuntimeAccounts {
     const layout = accountFolders[kind]!;
     const vars = layout.environment(this.folder(kind, id));
     return { runtimeKind: kind, accountId: id, build(base) {
-      const env = { ...base };
-      for (const key of layout.credentials) delete env[key];
+      const env: NodeJS.ProcessEnv = {};
+      for (const key of Object.keys(base)) {
+        if (!layout.credentials.includes(key.toUpperCase())) env[key] = base[key];
+      }
       return { ...env, ...vars };
     } };
   }

@@ -322,3 +322,13 @@ describe("C11: the owner's failed turn and every ERROR while the problem is curr
     expect((await process([other]))[0]?.payload).toEqual({ code: "OTHER", message: "other" });
   });
 });
+
+it("keeps the failed process's reset selector when the failure is classified", async () => {
+  const { event, process } = createHarness();
+  const identity = { account_id: "c1729415-5537-4e9e-9882-673ad02dace9", account_label: "Work" };
+  await process([event(AgentRunEventType.TURN_STARTED, started("turn-1"))]);
+  const first = await process([event(AgentRunEventType.ERROR, terminalError("turn-1", "RUNTIME_ERROR", "Limit", identity))]);
+  expect(failuresOf(first)[0]).toMatchObject(identity);
+  const second = await process([event(AgentRunEventType.ERROR_CLASSIFIED, { turn_id: "turn-1", error_kind: "usage_limit" })]);
+  expect(failuresOf(second)[0]).toMatchObject({ ...identity, error_kind: "usage_limit" });
+});

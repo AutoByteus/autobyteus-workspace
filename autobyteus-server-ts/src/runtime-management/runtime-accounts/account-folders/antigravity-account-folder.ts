@@ -22,8 +22,12 @@ export const antigravity: RuntimeAccountFolder = {
     for (const rc of [".zshenv", ".bashrc", ".bash_profile", ".profile"]) {
       const file = path.join(folder, rc);
       if (!fs.lstatSync(file, { throwIfNoEntry: false })) {
-        fs.writeFileSync(file, `export HOME=${shellValue(home)}\n[ -f "$HOME/${rc}" ] && . "$HOME/${rc}"\n`,
-          { flag: "wx", mode: 0o600 });
+        try {
+          fs.writeFileSync(file, `export HOME=${shellValue(home)}\n[ -f "$HOME/${rc}" ] && . "$HOME/${rc}"\n`,
+            { flag: "wx", mode: 0o600 });
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "EEXIST" || !fs.lstatSync(file).isFile()) throw error;
+        }
       }
     }
   },
