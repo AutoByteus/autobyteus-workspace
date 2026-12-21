@@ -1,0 +1,39 @@
+API-REV-004 2026-12-21 UTC | 497ec9be6a Darwin ARM64 Node 22.23.1 pnpm 10.28.2
+From repo root: clean = env -i PATH=<node+pnpm and system tools> HOME=<scratch> TMPDIR=<scratch> COREPACK_HOME=<scratch> nice -n15
+01a clean docker buildx imagetools inspect autobyteus/autobyteus-server:1.5.20-beta.5 (index only; no image pulled)
+Name:      docker.io/autobyteus/autobyteus-server:1.5.20-beta.5
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:d628683a927e9dcaebcf92804319fef9cf182f1fa064778f9de5e01f649438a6
+
+Manifests:
+  Name:      docker.io/autobyteus/autobyteus-server:1.5.20-beta.5@sha256:4f55597cc5ca0d90346451d9d6d44b400522b5200640fb95f05b776c96d8155e
+  MediaType: application/vnd.oci.image.manifest.v1+json
+  Platform:  linux/amd64
+
+  Name:      docker.io/autobyteus/autobyteus-server:1.5.20-beta.5@sha256:abc6c7091a3b9425cdb4e02051f091ef2f413696648f49a9c945eb704488b059
+  MediaType: application/vnd.oci.image.manifest.v1+json
+  Platform:  linux/arm64
+
+07env clean pnpm -C autobyteus-web test:electron --run --maxWorkers=1 electron/server/__tests__/serverRuntimeEnv.spec.ts
+
+> autobyteus@1.5.20-beta.5 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 electron/server/__tests__/serverRuntimeEnv.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-web/electron
+
+Downloading Electron binary...
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts (19 tests) 6ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  09:42:03
+   Duration  12.38s (transform 45ms, setup 0ms, collect 36ms, tests 6ms, environment 0ms, prepare 56ms)
+
+exit=0
+
+01b SR-010 b153be6119 (only docs changed)
+GitHub integration scripts/check-access.sh:
+No GitHub access in this run (AUTOBYTEUS_GITHUB_API_URL is not set).
+Next: connect GitHub in AutoByteus and give this agent the GitHub integration, then start a new run. Do not use a token or gh's own login instead.
+Local one-minute load at 09:43 CET: 50.38, limit 20. No heavy runs started.

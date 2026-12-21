@@ -136,3 +136,14 @@
 |08:03:18|API-07b|Completed|exit=0|
 |08:06:27|API-08|Started|Cleaning own temporary files; before/after Docker container and volume lists match, local test image removed|
 |08:07:41|API-08|Completed|Removed disposable homes, volumes, local test image, package, scratch probes, fresh clone and generated test outputs. No surviving test run.|
+
+### API-REV-004 UTC (497ec9be6a)
+
+|Time|Case|State|Detail|
+|---|---|---|---|
+|08:39:22|API-01|Completed|Diff vs both parents, IMP-66 and impact comparison, isolated tools ready; registry lists preceding 1.5.20-beta.5 arm64. No test accounts.|
+|08:39:22|API-03a|Deferred|Load above 20; no server checks started|
+|08:41:21|API-01a|Completed|Verified CLI setup and syntax of disposable lifecycle probe. Test-only pull digest and NI image distinct. Elevated load 77.44; no heavy runs.|
+|08:42:03|API-07env|Started|One Electron environment unit file, one worker; no build, no app|
+|08:42:16|API-07env|Completed|exit=0|
+|08:44:07|API-01b|Blocked|DEC-016 hosted runners: AutoByteus GitHub integration absent; no remote branch or workflow created. Local load above limit.|

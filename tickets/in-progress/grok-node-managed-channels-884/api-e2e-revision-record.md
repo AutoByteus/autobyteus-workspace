@@ -4,6 +4,11 @@
 |API-REV-001|Code Reviewer, code-review-report.md CRR-001|SR-003 / SR-004, ARCH-REV-003, IR-001|N/A|Fail, 85.0%|
 |API-REV-002|Code Reviewer CRR-003, then Solution Designer hold|IR-002 / SR-005 DEC-011|Fail 85.0%|Paused, no new verdict|
 |API-REV-003|Code Reviewer CRR-004|IR-003 / SR-007–008 DEC-012/013, ARCH-REV-006|Paused, APIF-001 open|Pass 96.1%, test review required|
+|API-REV-004|Code Reviewer CRR-006 after DR-001 integration|IR-004, SR-009/010 DEC-016|Pass before merge|Blocked at environment preflight|
+
+## API-REV-004 — integration checkpoint
+
+Reviewed 497ec9be6a plus documents b153be6119. See API-REV-004 Cases and evidence/API-R4.txt. Reused IMP-60–65/67–80; 07env 19/19. No durable delta. No new product finding. First settled row and full integrated checks await safe execution per DEC-016; no GitHub integration in this run. No score or replacement of prior evidence with untested claims.
 
 ## API-REV-003 — active-only store and first settled status
 

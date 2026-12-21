@@ -1,5 +1,29 @@
 # API/E2E execution · autobyteus-884
 
+**API-REV-004 Blocked — no integrated sign-off.** Medium / High, IR-004 CRR-006, SR-010 DEC-016. The previous confidence applies only to the pre-merge candidate. Integrated confidence not scored: the required broader checks have not run. No merge or release authorization.
+
+## API-REV-004 Cases — integrated candidate 497ec9be6a (blocked at preflight)
+
+Merge eda121ce6c + 4ac3a41ebc, after 5952c3f077. API-R4.txt (filtered by case ID) records commands from root, vit from autobyteus-server-ts. Env -i, scratch HOME and TMPDIR; local synthetic keys and stand-in model only. One heavy run at a time; gate load before launch. Build branch image and extract its server package. Test-only loopback containers and volumes, previous 1.5.20-beta.5 for recreation, 1.5.16-beta.1 for controlled older runtime updates. No account or real secret. No merge or release.
+
+|Case|Boundary|Result|Evidence|
+|---|---|---|---|
+|05s,06d,07d|Reused, IMP-60–65/67–80, same product tree|See IR-004, FU-006 baseline failure not passed|implementation-handoff.md integration results and evidence/IMP-63.txt|
+|02b|Reused, CLI installer/layer and offline home checks unchanged|Pass|API-R3.txt 02b|
+|03a,02/e/p,06c (03b),05c-i2|Build and single real ARM64 recreation|Not Tested (load >20)|Progress log; DEC-011, integrated proof required|
+|03f,04a/b/c2,05a,06b/j/r/v/k/l,07a/b|Auth and setup changes, real pair, store, packaging|Not Tested (await prerequisites)|Progress log|
+|07env|Electron server environment|Pass|API-R4.txt 07env: 19 passed|
+|01a|Prior tag manifest, not runtime proof|Pass|API-R4.txt: ARM64 digest abc6c709…|
+|01b|Hosted execution|Blocked|API-R4.txt access check: no AutoByteus GitHub integration in this run|
+
+### Integrated proof status
+AC-006/008 remain open at first settlement: IMP-60 proves ordering and IMP-74 the combined localized row, not launcher, retained volumes and async auth together. AC-002–005/007/009/010/012/016 intersect changed code or test setup and need the above cases. Reuse unchanged layer, timeout and contact checks for AC-001/011/013; dual-arch build_only and AC-014/015 stay with Delivery. NAS-80 corrected, NAS-83–89 baseline FU-006 already forwarded. No new product failure. The Mac load was 45.7–79.18, over 20. DEC-016 permits hosted ARM64 but the AutoByteus integration was absent. One read-only repository metadata request via gh preceded reading its skill; stopped GitHub work on the failed access check and notified the user. No remote changes, test containers, background jobs or accounts used for tests. Scratch environment and one-off probes retained for resume only. No old npm fixture committed.
+
+Resume with an AutoByteus GitHub-enabled run per DEC-016 or local Mac when permitted. Do not reuse stale outputs. SR-010 supersedes the earlier release-hold question; no hold per DEC-015, release remains Delivery-only.
+
+---
+
+# Prior results, not the integrated verdict
 **API-REV-003 Pass · 96.1%** — Medium / High. APIF-001 closed on the recreated ARM64 node and by deterministic status checks. All pre-merge behavior in API/E2E scope passed. One unrelated architecture guard still failed on this branch (NAS-80, already corrected upstream); verify it on integration. Proportional test-code review required. No merge or release authorization.
 
 ## API-REV-003 Cases
