@@ -1,0 +1,16 @@
+# IMP-09 | 4bb7fc5d66 | 2026-12-21T01:52:40Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.tests.json --noEmit --pretty false
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full raw outputs /tmp/imp-144-xRZbj7pO/IMP-{02,09}.log. Compare all diagnostics including positions and continuation lines.
+Base: 845 errors in 274 files. Current: 840 in 272.
+Only the following APC/AFB diagnostics are gone:
+tests/architecture/others/agent-provider-composition-boundaries.test.ts(201,20): error TS18048: 'node.arguments' is possibly 'undefined'.
+tests/architecture/others/agent-provider-composition-boundaries.test.ts(222,3): error TS18048: 'node.arguments' is possibly 'undefined'.
+tests/architecture/others/agent-provider-composition-boundaries.test.ts(321,7): error TS18048: 'occurrence.node.arguments' is possibly 'undefined'.
+tests/architecture/others/agent-provider-composition-boundaries.test.ts(346,43): error TS18048: 'node.arguments' is possibly 'undefined'.
+tests/architecture/others/application-framework-boundaries.test.ts(1479,39): error TS2345: Argument of type 'Expression | undefined' is not assignable to parameter of type 'Node'.
+  Type 'undefined' is not assignable to type 'Node'.
+Base without those five, SHA-256: fe9b9c1fe94b9d1ec5e13f02d835db719818bbe0225ce3a5f63c235bf43735ba
+Current result, SHA-256:          fe9b9c1fe94b9d1ec5e13f02d835db719818bbe0225ce3a5f63c235bf43735ba
+PASS: remaining diagnostics byte-identical in compiler order, including file positions. No new errors.
+Raw tsc exit 2 expected, pnpm typecheck passes (IMP-06).

@@ -1,0 +1,33 @@
+# IMP-13a | 4bb7fc5d66 | 2026-12-21T01:54:54Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env npm_config_store_dir=/home/autobyteus/workspace/.pnpm-store npm_config_offline=true bash -ex /tmp/imp-144-xRZbj7pO/fresh /home/autobyteus/workspace/.codex/worktrees/architecture-scan-bounds /tmp/imp-144-xRZbj7pO autobyteus-server-ts
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full local log /tmp/imp-144-xRZbj7pO/IMP-13a.log
++ set -eu
++ W=/home/autobyteus/workspace/.codex/worktrees/architecture-scan-bounds
++ D=/tmp/imp-144-xRZbj7pO
++ S=autobyteus-server-ts
++ test '!' -e /tmp/imp-144-xRZbj7pO/fresh-gates
++ git -c pack.threads=2 clone --quiet --depth 1 --no-local --no-tags --single-branch -b codex/architecture-scan-bounds /home/autobyteus/workspace/.codex/worktrees/architecture-scan-bounds /tmp/imp-144-xRZbj7pO/fresh-gates
++ cd /tmp/imp-144-xRZbj7pO/fresh-gates
++ git rev-parse HEAD
+4bb7fc5d66f70c6eead333d345d906e923ae8d22
++ git branch --show-current
+codex/architecture-scan-bounds
++ test 4bb7fc5d66f70c6eead333d345d906e923ae8d22 = 4bb7fc5d66f70c6eead333d345d906e923ae8d22
++ test -z ''
++ test '!' -e node_modules
++ test '!' -e autobyteus-server-ts/node_modules
++ test '!' -e autobyteus-server-ts/dist
++ test '!' -e autobyteus-application-sdk-contracts/dist
++ echo 'Fresh clone: clean, no workspace or server node_modules, no server or SDK contracts dist.'
+Fresh clone: clean, no workspace or server node_modules, no server or SDK contracts dist.
++ pnpm install --frozen-lockfile
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +1687
+Progress: resolved 1687, reused 1683, downloaded 0, added 1687, done
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+autobyteus-ts postinstall: Done
+Done in 36.6s using pnpm v10.28.2
+# exit 0

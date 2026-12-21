@@ -1,0 +1,25 @@
+# IMP-04 | 6f0988be1b | 2026-12-21T01:18:36Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts typecheck
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-144-xRZbj7pO/IMP-04.log
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 16.9s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 53.5s
+[typecheck] fewer errors than the baseline: tests/architecture/others/agent-provider-composition-boundaries.test.ts (0, baseline 4)
+[typecheck] fewer errors than the baseline: tests/architecture/others/application-framework-boundaries.test.ts (0, baseline 1)
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 845 in 274 files)
+[typecheck] FAIL: test-file errors went down; shrink the baseline with `pnpm typecheck:update-baseline`
+# exit 1
+# git grep for APC and AFB on the committed baseline:
+HEAD:autobyteus-server-ts/typecheck-baseline.json:24:  "tests/architecture/others/agent-provider-composition-boundaries.test.ts": 4,
+HEAD:autobyteus-server-ts/typecheck-baseline.json:25:  "tests/architecture/others/application-framework-boundaries.test.ts": 1,
+# Server gate (scripts/typecheck-gate/run-typecheck-gate.mjs:136-139):
+  if (lower.length > 0) {
+    console.error('[typecheck] FAIL: test-file errors went down; shrink the baseline with `pnpm typecheck:update-baseline`');
+    return 1;
+  }
+# TESTING.md:42, 354-356:
+| Server typecheck | `src` and the test files (`tests/`, `../test-support/`) under the build type policy, so a test that calls a removed or renamed API fails it. The tests project reads `@autobyteus/application-frontend-sdk` from its source, so the gate needs no frontend SDK build. Production files must have no errors; test files may not exceed `typecheck-baseline.json`. A lower count also fails until `pnpm -C autobyteus-server-ts typecheck:update-baseline` shrinks the baseline; the update refuses growth. It builds the shared packages first | `pnpm -C autobyteus-server-ts typecheck` |
+  lines (no release job runs them; the typechecks still run). A `typecheck-baseline.json`
+  that only shrinks needs only the typecheck gate on the fresh clone
+  (`pnpm install --frozen-lockfile`, then both typechecks), not the packaging.
+# git diff --name-only 2e9eb4e7d2 HEAD -- autobyteus-server-ts/typecheck-baseline.json is empty.

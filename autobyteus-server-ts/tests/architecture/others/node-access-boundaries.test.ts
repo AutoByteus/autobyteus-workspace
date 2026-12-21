@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { PHONE_WEBSOCKET_ROUTES, routeAccessFor } from "../../../src/api/security/node-route-permissions.js";
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
 
 /**
  * The node access gate is the only place that authorizes (node access model §2, design M-3/M-4):
@@ -85,7 +86,7 @@ describe("node access boundaries", () => {
       if (/from\s*"[^"]*\/node-route-permissions\.js"/.test(text)) offenders.push(`${name} imports the route permissions`);
     }
     expect(offenders).toEqual([]);
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 
   it("names every scenario of the contract's table (NAS-01…) in at least one test", () => {
     const rowIds = [...read(CONTRACT).matchAll(/^\| (NAS-\d{2}) \|/gm)].map((match) => match[1]!);
@@ -114,5 +115,5 @@ describe("node access boundaries", () => {
     }
     const unnamed = contractIds.filter((id) => !testNames.some((name) => new RegExp(`\\b${id}\\b`).test(name)));
     expect(unnamed).toEqual([]);
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 });

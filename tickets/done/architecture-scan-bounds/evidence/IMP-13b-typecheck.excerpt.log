@@ -1,0 +1,9 @@
+# IMP-13b | 4bb7fc5d66 | 2026-12-21T01:57:04Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts typecheck
+# iso: env -i scratch HOME=/tmp/imp-144-xRZbj7pO/home TMPDIR=/tmp/imp-144-xRZbj7pO/temp private loopback only, Corepack offline
+# Full local log: /tmp/imp-144-xRZbj7pO/IMP-13b.log
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.5s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 55.2s
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+# exit 0

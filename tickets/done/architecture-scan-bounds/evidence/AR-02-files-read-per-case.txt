@@ -1,0 +1,91 @@
+# Files read per architecture case on base 2e9eb4e7d2 (architecture review autobyteus-144, 2026-12-21)
+# A probe setup file counted fs.readFileSync/readdirSync and child-process spawns per case; 'top' = the shallowest folders walked.
+# Run: vitest run tests/architecture --maxWorkers=1 --testTimeout=120000. Module-level reads are listed as (outside).
+# files	dirs	case	top folders walked	spawns
+9680	2155	application framework architecture boundaries > guards the revised root-neutral Agent and flat-Team execution boundary	autobyteus-server-ts/src	-
+7199	1608	application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority	autobyteus-server-ts/src	-
+4804	1072	agent provider composition boundaries > selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)	autobyteus-server-ts/src	-
+4804	1072	agent provider composition boundaries > keeps context translation provider-neutral and all path authority explicit	autobyteus-server-ts/src	-
+4792	1072	agent provider composition boundaries > keeps configured Agent and flat-Team construction inside their owned factories	autobyteus-server-ts/src	-
+4792	1072	agent provider composition boundaries > closes complete Agent manager and AgentRun construction to production roots	autobyteus-server-ts/src	-
+4337	1095	agent provider composition boundaries > closes retired symbols and provider-specific construction below supported roots	autobyteus-server-ts/src; autobyteus-server-ts/tests	-
+2871	616	application framework architecture boundaries > keeps required tool registration behind the single lifecycle readiness owner	autobyteus-server-ts/src; autobyteus-ts/src	-
+2794	1342	node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test	autobyteus-server-ts/tests; autobyteus-web; scripts/tests	-
+2547	616	old runtime labels > do not occur as string literals in current source outside the sealed migration area	autobyteus-server-ts/src; autobyteus-ts/src	-
+2402	536	application framework architecture boundaries > guards SR-003 completion-only correlation and the two lifecycle control callsites	autobyteus-server-ts/src	-
+2400	536	agent provider composition boundaries > creates one frozen context path value per host and gives it to the one run root (autobyteus-80)	autobyteus-server-ts/src	-
+2398	536	agent provider composition boundaries > binds exactly one production flat-Team factory, in the one process run root (autobyteus-80)	autobyteus-server-ts/src	-
+2397	536	agent provider composition boundaries > keeps AgentTeamRunManager creation explicit and process access lookup-only	autobyteus-server-ts/src	-
+2396	536	application framework architecture boundaries > autobyteus-80: only application-platform/execution and the Model Router call the owner's Stop; the run services route every other Stop	autobyteus-server-ts/src	-
+2396	536	agent provider composition boundaries > rejects retired root-bound execution construction symbols	autobyteus-server-ts/src	-
+2396	601	sealed app-data migration area > allows no import between production code and migration code, nor between migration folders	autobyteus-server-ts/src	-
+2396	601	sealed app-data migration area > reaches every frozen file from a migration folder	autobyteus-server-ts/src	-
+2396	536	application database opens > every other bare open in the server is an explicitly excluded one	autobyteus-server-ts/src	-
+2394	536	person profile boundaries > is imported only by its GraphQL resolver	autobyteus-server-ts/src	-
+2384	536	node access boundaries > leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions	autobyteus-server-ts/src	-
+1836	0	(outside)		-
+1635	1172	application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005	applications/brief-studio; applications/socratic-math-teacher; autobyteus-application-devkit/templates; autobyteus-server-ts; autobyteus-web/components/applications; autobyteus-web/utils/application	-
+801	102	projects subsystem boundaries > keeps Project Tasks and execution-internal delegated tasks apart (REQ-012, SR-021/SR-023)	autobyteus-server-ts/src/agent-collaboration; autobyteus-server-ts/src/agent-execution; autobyteus-server-ts/src/agent-org-execution; autobyteus-server-ts/src/agent-team-execution; autobyteus-server-t…	-
+420	102	server E2E node credential paths > composes in-process nodes only through startStudioE2eRuntimeServer	autobyteus-server-ts/tests/e2e	-
+420	102	server E2E node credential paths > opens the MCP gateway only through connectMcpGatewayClient	autobyteus-server-ts/tests/e2e	-
+380	56	application framework architecture boundaries > autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration	autobyteus-server-ts/src/agent-execution; autobyteus-server-ts/src/agent-team-execution	-
+195	29	application framework architecture boundaries > autobyteus-80 UC-016, UC-017: the node's collaboration asks RunningAgents whether a run is an application's; no path reads the stamp itself	autobyteus-server-ts/src/agent-collaboration; autobyteus-server-ts/src/agent-communication; autobyteus-server-ts/src/remote-collaboration; autobyteus-server-ts/src/restart-resume	-
+174	0	logical application-agent addressing boundaries > removes old target, URL, and application-role shapes from supported production copies		-
+160	12	node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations	autobyteus-server-ts/src/api	-
+159	12	projects subsystem boundaries > keeps GraphQL transport off the project store	autobyteus-server-ts/src/api	-
+116	16	agent tool result boundaries (one result rule) > has no removed serializer left	autobyteus-server-ts/src/agent-tools	-
+114	16	agent tool result boundaries (one result rule) > builds structuredContent only in the MCP structured helper	autobyteus-server-ts/src/agent-tools	-
+112	16	agent tool result boundaries (one result rule) > serializes no tool result with JSON.stringify outside the allow-list	autobyteus-server-ts/src/agent-tools	-
+94	9	application framework architecture boundaries > autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of orchestration, and the run's application context reads only the contracts	autobyteus-server-ts/src/run-history	-
+75	536	agent provider composition boundaries > autobyteus-80: the application platform builds no run owner; its scope holds the process's run access	autobyteus-server-ts/src	-
+70	8	application framework architecture boundaries > guards the exact ApplicationExecutionScope containment and consumer shapes	autobyteus-server-ts/src/application-agent-streaming; autobyteus-server-ts/src/application-orchestration; autobyteus-server-ts/src/application-platform/runtime	-
+57	0	(outside)		-
+51	340	application framework architecture boundaries > autobyteus-80: rejects every construction of the run machinery in the application platform, and accepts its type import	/tmp/application-framework-boundaries-0itgeY; /tmp/application-framework-boundaries-1EwYb6; /tmp/application-framework-boundaries-4rr4ff; /tmp/application-framework-boundaries-7EVyLA; /tmp/application…	-
+42	536	autobyteus-752 dependency rules (SR-006) > application-orchestration never imports application-computers (it asks through ApplicationComputerRemoval)	autobyteus-server-ts/src	-
+41	8	projects subsystem boundaries > reads workspace registration only through WorkspaceManager	autobyteus-server-ts/src/projects	-
+32	7	application framework architecture boundaries > autobyteus-80: the application platform imports no run history catalog; its rows come as ApplicationRunRows	autobyteus-server-ts/src/application-platform	-
+31	1	user file replies (autobyteus-416) > streams a file only in sendUserFile	autobyteus-server-ts/src/api/rest	-
+31	1	user file replies (autobyteus-416) > leaves the user-file headers to sendUserFile	autobyteus-server-ts/src/api/rest	-
+27	52	application framework architecture boundaries > enforces every named AFB-001 private runtime category while retaining exact inputs	/tmp/application-framework-boundaries-hhToxR	-
+25	59	application framework architecture boundaries > enforces every AFB-003 outward owner direction with only the named catalog-transition seam	/tmp/application-framework-boundaries-gSwdzL	-
+24	536	autobyteus-752 dependency rules (SR-006) > the computer manager's module imports no application module and no agent execution	autobyteus-server-ts/src	-
+22	7	application database opens > application storage has no bare new DatabaseSync( outside openApplicationDatabase	autobyteus-server-ts/src/application-engine/services; autobyteus-server-ts/src/application-orchestration/stores; autobyteus-server-ts/src/application-storage	-
+20	1	node access boundaries > lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed)	autobyteus-server-ts/src/api/websocket	-
+18	2	projects subsystem boundaries > keeps the workspace subsystem unaware of projects	autobyteus-server-ts/src/workspaces	-
+17	46	application framework architecture boundaries > enforces each GraphQL and Studio presentation direction in AFB-002	/tmp/application-framework-boundaries-hJbD7X	-
+17	28	application framework architecture boundaries > uses each AFB-005 importer's own manifest and project root	/tmp/application-framework-boundaries-Rq5Y3J	-
+12	0	agent provider composition boundaries > keeps application capability injection tight on the tokenless run-session foundation		-
+10	17	application framework architecture boundaries > governs Vue external-script targets under AFB-002 and AFB-005	/tmp/application-framework-boundaries-e7BCcY	-
+10	19	application framework architecture boundaries > resolves package imports only from the owning manifest	/tmp/application-framework-boundaries-tPzHI2	-
+10	25	sealed app-data migration area > fails on each kind of crossing and reports an unused frozen file	/tmp/app-data-migration-boundaries-AVR6BY	-
+8	0	user file replies (autobyteus-416) > finds sendUserFile in every file route (F1-F15) and a stream in every named exception		-
+7	12	application framework architecture boundaries > fails closed for malformed Vue and unresolved governed source	/tmp/application-framework-boundaries-X4jkHz	-
+7	0	logical application-agent addressing boundaries > keeps authorization as the sole public-to-runtime translator		-
+6	0	agent tool result boundaries (one result rule) > keeps each allow-list entry needed (no stale entry)		-
+4	19	application framework architecture boundaries > extracts every governed import form without reading comments or arbitrary strings	/tmp/application-framework-boundaries-rO4SYw	-
+4	19	application framework architecture boundaries > accepts only the two named assembly roots as process-owner selection exemptions	/tmp/application-framework-boundaries-aCA7Wz	-
+4	0	application framework architecture boundaries > enforces the exact scope, orchestration, and platform assembly call shapes		-
+4	0	agent provider composition boundaries > keeps each supported root on one exact workspace, builder, Host, and authority family		-
+3	15	application framework architecture boundaries > resolves Vue external-script imports from that script while keeping SFC-owned diagnostics	/tmp/application-framework-boundaries-DGOoMA	-
+3	0	agent provider composition boundaries > keeps activation provider-local and deactivation at the AgentRun resource owner		-
+3	0	logical application-agent addressing boundaries > requires owned current-schema projectors and the one private physical role constant		-
+2	43	application framework architecture boundaries > resolves named aliases and namespace members for every direct AFB-004 callee	/tmp/application-framework-boundaries-D2ZA1D	-
+2	0	logical application-agent addressing boundaries > keeps the public contract exact and rooted-member canonical		-
+2	0	logical application-agent addressing boundaries > keeps only logical root/member backend builders		-
+2	0	logical application-agent addressing boundaries > keeps old wire literals only as explicit rejection fixtures		-
+2	536	autobyteus-752 dependency rules (SR-006) > the page computer routes reach computers only through ApplicationComputerService	autobyteus-server-ts/src	-
+2	1	person profile boundaries > imports nothing of agent execution, memory, journals, transcripts or run history	autobyteus-server-ts/src/person-profile	-
+1	3	application framework architecture boundaries > autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments	/tmp/afb-module-imports-51zzqP	-
+1	0	(outside)		-
+1	0	(outside)		-
+1	0	(outside)		-
+1	0	(outside)		npm ["pack","--dry-run","--json","--ignore-scripts"]
+1	0	(outside)		-
+1	0	the Studio start path declares the startup load of configured MCP tools > declares it once, right after the Studio is built and before restart resume and the background load		-
+1	0	the Studio start path declares the startup load of configured MCP tools > is not declared by the in-process E2E host, which runs no startup load		-
+0	33	(outside)	applications/brief-studio/backend-src; applications/brief-studio/ui/vendor/application-sdk-contracts; applications/socratic-math-teacher/backend-src; applications/socratic-math-teacher/ui/vendor/appli…	-
+0	32	agent tool result boundaries (one result rule) > scans the platform tool adapters	autobyteus-server-ts/src/agent-tools	-
+0	1	the server package > keeps every migration folder of prisma/ in the package	autobyteus-server-ts/prisma/migrations	-
+0	4	autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema	/tmp/web-generated-graphql-JQaZzX	/usr/bin/node ["autobyteus-web/scripts/codegen-local.mjs","--check","--schema-fi; /usr/bin/node ["autobyteus-web/scripts/codegen-local.mjs","--check","--schema-fi
+0	0	tracked imports > finds no tracked code importing an untracked file in this repository		python3 ["scripts/check_repository_artifact_hygiene.py","--only","tracked-import
+0	15	tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked	/tmp/tracked-imports-WGC6S2	git ["init","-q"]; git ["add","autobyteus-server-ts"]

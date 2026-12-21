@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "../../helpers/whole-tree-scan-timeout.js";
 
 /**
  * autobyteus-343, REQ-005 / AC-005: the agent runtime is stored as the `RuntimeKind` value. The older short labels
@@ -29,5 +30,5 @@ describe("old runtime labels", () => {
         .map((text, index) => ({ file: relative(resolve(HERE, "../../../.."), file), line: index + 1, text }))
         .filter(({ text }) => OLD_LABEL.test(text)));
     expect(hits).toEqual([]);
-  });
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS);
 });
