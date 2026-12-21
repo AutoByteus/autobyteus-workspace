@@ -371,7 +371,7 @@ const operationResponse = async (operationName, variables) => {
       fieldErrors: [],
     } } }
   }
-  if (operationName === 'UpdateStoppedTeamRunSelections') {
+  if (operationName === 'UpdateTeamRunSelections') {
     const previousTree = clone(state.teamTree)
     const nextTree = clone(state.teamTree)
     state.teamMutations.push(clone(variables))
@@ -389,13 +389,13 @@ const operationResponse = async (operationName, variables) => {
     state.teamTree = teamRunExecutionTreeDtoSchema.parse(nextTree)
     if (state.teamMutationMode === 'indeterminate') {
       state.failTeamReads = 1
-      return { data: { updateStoppedTeamRunSelections: {
+      return { data: { updateTeamRunSelections: {
         success: false, outcome: 'PERSISTENCE_INDETERMINATE', message: 'Verify the saved outcome before saving again.',
         isActive: false, editability: { editable: true, reason: null },
         canonicalExecutionTree: previousTree, fieldErrors: [],
       } } }
     }
-    return { data: { updateStoppedTeamRunSelections: {
+    return { data: { updateTeamRunSelections: {
       success: true,
       outcome: 'UPDATED',
       message: 'Team model settings saved.',

@@ -1090,14 +1090,12 @@ the current values and keeps unrelated edits. A running copy stays locked.
 
 The saved-run view uses the start surfaces' visual language:
 
-- **Header:** icon, run name and a Running/Stopped badge. While the run is
-  running, a small red stop icon after the badge invokes the same terminate
-  action as the workspace tree (`useRunStopAction`), with the tree's wording:
-  Agent "Terminate run", Team "Terminate team", Org "Stop Agent Org". Pending and
-  failure copy use the same verb ("Terminating…" / "Couldn't terminate this run.
-  Try again."; Org "Stopping…" / "Couldn't stop this org. Try again."). On
-  success `existingRunConfigStore.reloadCanonical()` refreshes editability, the
-  badge turns Stopped and model/thinking become editable.
+- **Header:** the name and badge identify the subject of Stop. For a Team,
+  **This agent** stops only that member (`stopTeamRunMember`); **Team settings**
+  stops the whole Team. Both actions say "Stop <name>", show "Stopping…" while
+  pending and report the node's reason on failure. Idle is live: even with all
+  members stopped, a live Team has its own stop. Settings never stops a run
+  automatically. Agent and Org stops keep their workspace actions.
 - **Settings card:** fixed values carry a lock icon. Model, thinking and other
   model settings (such as Codex Fast mode) are editable only when stopped.
   When the runtime is editable, choosing one in the model menu shows its models
@@ -1124,16 +1122,19 @@ The saved-run view uses the start surfaces' visual language:
   - A Team member (the coordinator too) or an Org member (a placed team's too): its
     own card, a line naming its group, and a **Team settings** / **Organization
     settings** switch: the run's card and Members, as below. The header's stop icon
-    stops the Team or Org. The switch returns to the agent when the focus moves.
+    follows the selected Team scope, or stops the Org. The switch returns to the agent when the focus moves.
   - No row for the focused agent (nothing selected, or not loaded yet): the run's
     card and Members.
 - **Save bar.** Edits stay pending across focus changes. The bar names every agent
   with unsaved edits ("Unsaved changes: code reviewer, writer"), since they may be
   off screen; a Team- or Org-wide edit is named by its group, not its followers.
   Save and Cancel act on all of them.
-- **Members** list for Teams and Orgs (the group view). Changing the team- or
-  org-wide model updates every non-customized member, including members of placed
-  teams.
+- **Members**. A stopped member can change runtime, model and options on its
+  card or in the Team view while other members work. Team-wide changes require
+  the Team stopped. If a changed subject starts again, its draft stays visible
+  but Save waits for another stop. The phone uses the same switch and rules,
+  with a read-only list of members and a bottom sheet for confirmation.
+  Org changes still follow non-customized members, including placed teams.
 - **Delegated copies**, for Agent, Team and Org runs that have any: reached by
   focusing one in the left tree, never as a list on the run.
   - **Rows.** The nodes are the run's tree rows (`useDelegatedRunRows`, the tree held
@@ -1151,7 +1152,7 @@ The saved-run view uses the start surfaces' visual language:
     - a team-level fallback note is shown once, on the Team;
     - each member shows only its own notes;
     - each member opens to its settings card.
-  - These cards are locked while the copy runs and editable while it is stopped
+  - These cards follow their subject's own stop and edit rules
     (see Editing below). After a Save the card shows what was saved: the saved
     launch reaches the tree as its next change, also when the delegator is stopped
     (CR-461-111).
@@ -1181,35 +1182,27 @@ The saved-run view uses the start surfaces' visual language:
     origin as the server's tree row carries them (autobyteus-461 SR-084), with this
     edit's unsaved choices applied by the draft rule (`draftLaunch` in
     `utils/runSettings/delegatedLaunchRows.ts`): the row's own choice, else the
-    launch its run has. A Team row's choice is its Team's default only; each member
-    keeps its own launch (CR-461-089). A member's source is its own, else its Team's.
-  - **Stop.** A running copy (any of its agents not offline) has
-    the run's red stop icon in its header; a Team copy's member's header stops its
-    Team copy, never that one member. It
-    calls `delegatedLaunchDraftStore.stop`, the copy's own ordinary Stop
-    (`terminateAgentRun` / `terminateAgentTeamRun`; it replaced
-    `stopDelegatedExecution`): the copy stops and stays restorable, the runs it
-    delegated keep working, and the run keeps running. The same
+    launch its run has. Team copies compare members with their Team's draft.
+  - **Stop.** The header stops the subject on screen: a single agent copy,
+    a Team member, or the whole Team copy. The copy stays restorable; the runs
+    it delegated are separate. The whole-copy
     action is on the copy's sidebar row (`DelegatedStopButton`), whose enabled
     icon is red at rest, darker red on pale red when hovered, and red again on
     leave, like all sidebar root Stops. Disabled/pending sidebar icons are muted
     gray without the enabled-hover accent. Settings stop styling is unchanged.
-  - **Editing (SR-007).** While a copy is stopped (stopped by the user, idled out,
-    or the run is stopped), its rows edit the model and its settings like a stopped
-    run's member (`RunSettingsCard`; approval and workspace locked; the agent runtime opens with the model, see
-    [Existing Run Configuration](#existing-run-configuration)); a
-    Team row edits the Team's choice. While it runs, its model is locked with the
-    hint "Stop this copy to change its model." There is no separate reset: the
-    user picks the model again. Model menus list the copy's own options, read by its
+  - **Editing.** A Team copy follows the same scope, preview, reset and
+    confirmation rules as a Team opened directly. A single agent copy needs to
+    be stopped. Approval and workspace stay locked. Model menus list the copy's own options, read by its
     own run (`AgentRunModelOptions` / `TeamRunModelOptions`; they replaced
     `delegatedLaunchModelOptions`).
   - **Save.** The changes join the run's Save bar (`delegatedLaunchDraftStore`).
     The run's own settings are saved first, then each changed copy by its own
-    stopped-run save, in row order (`updateStoppedAgentRunSelection`, or for a Team
-    copy `updateStoppedTeamRunSelections` with a `CONFIGURED_TEAM` patch at `/` or a
-    `CONFIGURED_AGENT` patch at a member's address; it replaced
-    `updateDelegatedLaunchSelections`). A copy that runs refuses the Save before any
-    write ("This copy is running. Stop it, then change its model."). A failure names
+    save, in row order (`updateStoppedAgentRunSelection`, or for a Team
+    copy `updateTeamRunSelections` with a `CONFIGURED_TEAM` patch at `/` or a
+    `CONFIGURED_AGENT` patch at a member's address). A live target refuses the
+    write. Confirmations appear one at a time just before each Team's write,
+    numbered when more than one is needed. Cancel or refusal keeps this and all
+    later edits; earlier writes stand. A failure names
     the copies saved and the one not saved; nothing is rolled back. Right after Save
     each saved row shows its run's answer, and the saved launch reaches every tree
     that holds the row as the tree's next change, so Member conversations then show
@@ -1229,28 +1222,24 @@ The saved-run view uses the start surfaces' visual language:
     Cancel before Save writes nothing; repeated edits start from the accepted values.
   - **Closed copies.** Copies whose Task is DONE or CANCELLED, and everything
     under them, are left out.
-- **Save bar** only when there are changes: "Unsaved changes · they apply when
-  this run resumes · Cancel · Save". Cancel calls
-  `existingRunConfigStore.discardChanges()`. Save shows "Saving…", then "Saved.
-  Changes apply when this run resumes."
-- **Special states** use only this copy: read-only "This run's settings can't be
+- **Save bar** names changed members or the Team and explains that a saved
+  choice applies from the next message. Cancel discards the edits. After
+  Save, the bar reports success, or the view shows why it could not save.
+- **Other states**: read-only "This run's settings can't be
   changed."; refresh-required "Saved settings need a refresh before you can
   change them. Refresh"; model-unavailable "No longer offered by {runtime}.
   Choose another model before this run resumes." There are no banners or
   standing explanatory lines.
 
-The existing-run surface keeps runtime, automatic-tool policy, definition
+The existing-run surface keeps automatic-tool policy, definition
 identity, provider binding, concrete run IDs, Team topology, and addresses
 fixed. Standalone Agent and Team workspaces remain fixed. For an eligible
 stopped AgentOrg only, the Org root, direct Org Agents, and individual Team
 Agents remain workspace-locked while each mounted Team's row exposes the
 Workspace control. A Team workspace change applies to that Team
-default and all its configured children. A same-runtime model selector and
-current-schema `llmConfig` controls can become editable only when the canonical
-response says the run is present, unarchived, and inactive. The Members list
-remains readable while locked so users can inspect the persisted hierarchy and
-fields. There is no existing-run runtime selector, launch button, per-Agent
-workspace editor, or Reset action.
+default and all its configured children. The Members list remains readable while
+locked. A saved Team member can reset an override to the Team's current choice,
+not to the definition. This is a draft change until saved.
 
 For a saved standalone Team, the canonical root and member
 `workspace_root_path` values are presented directly as fixed, locked workspace
@@ -1297,10 +1286,11 @@ inconsistent evidence fails closed rather than showing a false editable state.
 `existingRunConfigStore` owns one local draft. Leaving the selection or
 Settings discards unsaved values. For a Team,
 `existingTeamModelConfigDraft.ts` starts from the exact V2 execution tree: a
-Team-scope pair edit propagates only through draft-start links based on matching
-runtime, model, and settings. Already-divergent or explicitly directly edited
-branches remain unchanged; direct edits stay sticky for that draft even if they
-later equal the parent. Mixed-runtime branches do not link. The mutation sends
+Team-wide change previews the new choice on every member except those edited
+directly in the same draft. Before replacing saved differences, a confirmation
+lists the members losing their choices and their old settings. Its lead names
+the new choice and any members keeping their own. Cancel or Escape keeps the edit.
+A member-only save never needs that confirmation. The mutation sends
 exact configured-Team/configured-Agent scope pairs; task nodes and fixed
 identity are never patch targets. Every intended scope must pass its own saved
 baseline and target-schema validation; invalid descendants block Save rather
@@ -1332,16 +1322,14 @@ a residual until then.
 A stopped Agent run's root card also lets the user choose another **agent runtime** (and a model of it): saving
 keeps the same run and chat and records a pending agent runtime switch; the new agent runtime takes over with the next
 message (a hint says so while another one is chosen, and the chat shows a marker "Agent runtime changed from … to …").
-The same holds for each member row of a stopped Team or Org run (a direct Agent, a mounted Team and its Agents) and for each
-stopped delegated copy row: the row's agent runtime control opens exactly when its model control does
-(`RunMemberRow`: `runtimeLocked || locked.model`), and a choice names the runtime with the model. A Team or Org
-root's own agent runtime stays fixed; editing a Team default's runtime carries it to the members linked to it (the
-planner's draft-start equality), each switching by itself. A switch for a run that cannot
+The same holds for a stopped Team, a stopped member, an eligible member of
+a stopped Org, and a stopped delegated copy. Model and runtime are chosen together.
+The Org root's runtime stays fixed. A switch for a run that cannot
 switch is refused by the server with a message.
 
-Save is enabled only for a stopped, editable, schema-ready, changed draft. The
+Save requires a changed, schema-ready draft with every edited subject stopped and editable. The
 revision-free mutations are `updateStoppedAgentRunSelection`,
-`updateStoppedTeamRunSelections`, and `updateStoppedAgentOrgRunConfig`. The
+`updateTeamRunSelections`, and `updateStoppedAgentOrgRunConfig`. The
 AgentOrg command carries independent `selectionPatches` and mounted-Team workspace patch
 lists so one validated tree write publishes their aggregate result. Each model
 command/patch requires `runtimeKind`, `llmModelIdentifier` and explicitly present nullable

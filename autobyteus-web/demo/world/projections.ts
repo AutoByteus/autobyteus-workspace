@@ -26,7 +26,7 @@ export const launchCamel = (launch: DemoLaunch): AgentOrgExecutionTreeDto['rootO
 
 export const addressOf = (agent: DemoAgent): string => (agent.memberName ? `/${agent.memberName}` : '/');
 
-/** Whether the node holds the run live (any of its agents is idle or working): the run list's `isActive`. */
+/** Whether the node holds the run live (a live Team can have all its members stopped): the run list's `isActive`. */
 export const isLive = (world: DemoWorld, run: DemoRun): boolean => world.statusOf(run) !== 'offline';
 
 /** A Team run's own tree (`TeamRunExecutionTreeDto`): its members; the runs it delegated are its run tree's rows. */

@@ -3,13 +3,13 @@ import { ref } from 'vue'
 
 const mocks = vi.hoisted(() => ({
   terminateRun: vi.fn(),
-  terminateTeamRun: vi.fn(),
+  terminateTeamRun: vi.fn(), stopTeamRunMember: vi.fn(),
   execute: vi.fn(),
   setups: [] as unknown[],
 }))
 vi.mock('~/composables/useLocalization', () => ({ useLocalization: () => ({ t: (key: string) => key }) }))
 vi.mock('~/stores/agentRunStore', () => ({ useAgentRunStore: () => ({ terminateRun: mocks.terminateRun }) }))
-vi.mock('~/stores/agentTeamRunStore', () => ({ useAgentTeamRunStore: () => ({ terminateTeamRun: mocks.terminateTeamRun }) }))
+vi.mock('~/stores/agentTeamRunStore', () => ({ useAgentTeamRunStore: () => ({ terminateTeamRun: mocks.terminateTeamRun, stopTeamRunMember: mocks.stopTeamRunMember }) }))
 vi.mock('~/composables/useWorkspaceHistorySubjectActions', () => ({
   useWorkspaceHistorySubjectActions: (setup: unknown) => { mocks.setups.push(setup); return { execute: mocks.execute } },
 }))
@@ -36,11 +36,11 @@ describe('useRunStopAction (REQ-014, DEC-003)', () => {
     expect(mocks.terminateRun).toHaveBeenCalledWith('run-1')
     expect(onStopped).toHaveBeenCalledTimes(1)
 
-    subject.value = { kind: 'team', teamRunId: 'team-1' }
-    expect(stop.label.value).toBe('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.terminate_team')
+    subject.value = { kind: 'team', teamRunId: 'team-1', name: 'review'  }
+    expect(stop.label.value).toBe('runSettings.delegated.stop')
     mocks.terminateTeamRun.mockResolvedValue(true)
     await stop.stop()
-    expect(mocks.terminateTeamRun).toHaveBeenCalledWith('team-1')
+    expect(mocks.terminateTeamRun).toHaveBeenCalledWith('team-1', expect.any(Function))
 
     subject.value = { kind: 'agent_org', orgRunId: 'org-run' }
     expect(stop.label.value).toBe('workspace.agentOrg.history.stopLabel')
@@ -51,16 +51,16 @@ describe('useRunStopAction (REQ-014, DEC-003)', () => {
 
   it('shows the pending verb while stopping and the failure copy when it does not stop', async () => {
     const onStopped = vi.fn()
-    const stop = useRunStopAction(ref<RunStopSubject | null>({ kind: 'team', teamRunId: 'team-1' }), { onStopped })
+    const stop = useRunStopAction(ref<RunStopSubject | null>({ kind: 'team', teamRunId: 'team-1', name: 'review'  }), { onStopped })
     let finish!: (value: boolean) => void
     mocks.terminateTeamRun.mockReturnValue(new Promise((resolve) => { finish = resolve }))
     const pending = stop.stop()
     expect(stop.pending.value).toBe(true)
-    expect(stop.label.value).toBe('runSettings.existing.terminating')
+    expect(stop.label.value).toBe('runSettings.delegated.stop')
     finish(false)
     await pending
     expect(stop.pending.value).toBe(false)
-    expect(stop.error.value).toBe('runSettings.existing.terminateFailed')
+    expect(stop.error.value).toBe('runSettings.team.stopFailed')
     expect(onStopped).not.toHaveBeenCalled()
 
     const org = useRunStopAction(ref<RunStopSubject | null>({ kind: 'agent_org', orgRunId: 'org-run' }))
@@ -68,4 +68,16 @@ describe('useRunStopAction (REQ-014, DEC-003)', () => {
     await org.stop()
     expect(org.error.value).toBe('runSettings.existing.stopOrgFailed')
   })
+})
+
+it('stops only the focused team member and reports a refusal without reloading', async () => {
+  const onStopped = vi.fn()
+  const stop = useRunStopAction(ref<RunStopSubject>({ kind: 'team_member', teamRunId: 'team', memberRunId: 'id', name: 'writer' }), { onStopped })
+  mocks.stopTeamRunMember.mockRejectedValueOnce(new Error('busy'))
+  await stop.stop()
+  expect(stop.error.value).toBe('runSettings.team.stopFailed')
+  expect(onStopped).not.toHaveBeenCalled()
+  await stop.stop()
+  expect(mocks.stopTeamRunMember).toHaveBeenLastCalledWith('team', 'id')
+  expect(onStopped).toHaveBeenCalledOnce()
 })

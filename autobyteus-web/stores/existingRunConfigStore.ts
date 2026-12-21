@@ -1,3 +1,6 @@
+import { existingTeamConfigActions } from './existingTeamConfigActions'
+import { teamScopeAccess } from '~/utils/runSettings/teamScopeEditable'
+import { teamChangeActions, type SavePosition, type TeamChange } from '~/services/runConfigEditing/teamChange'
 import { followRunLaunches, metadataSelection, readRunLaunches, refreshMarkedLaunches, type SwitchedUnderEdit } from '~/stores/existingRunLaunchFollow'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -6,7 +9,6 @@ import { createExistingAgentOrgWorkspaceDraft, updateExistingAgentOrgWorkspaceDr
   planExistingAgentOrgWorkspacePatches, existingAgentOrgWorkspacesDirty, existingAgentOrgWorkspacesValid } from '~/services/runConfigEditing/existingAgentOrgWorkspaceDraft'
 import type { ExistingRunConfigDraft } from '~/types/agent/ExistingRunConfigDraft'
 import { defineStore } from 'pinia'
-import { teamRunExecutionTreeDtoSchema } from '@autobyteus/team-stream-contracts'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
 import { useAgentOrgContextsStore } from '~/stores/agentOrgContextsStore'
@@ -38,7 +40,6 @@ import {
 } from '~/services/runConfigEditing/existingAgentOrgModelConfigDraft'
 import {
   updateStoppedAgentSelection,
-  updateStoppedTeamSelections,
 } from '~/services/runConfigEditing/existingRunModelConfigMutationClient'
 import type { AgentOrgRunConfigRead } from '~/services/runConfigEditing/agentOrgRunConfigClient'
 import { existingRunConfigResultActions } from '~/stores/existingRunConfigResultActions'
@@ -68,6 +69,7 @@ const sameTarget = (left: CanonicalLoadTarget | null, right: CanonicalLoadTarget
 export const useExistingRunConfigStore = defineStore('existingRunConfig', {
   state: () => ({
     draft: null as ExistingRunConfigDraft | null,
+    teamChange: null as TeamChange | null,
     modelOptionsByAddress: {} as Record<string, ExistingRunModelOptionsState>,
     optionsRequestId: 0,
     schemaStateByAddress: {} as Record<string, ExistingRunModelConfigSchemaState>,
@@ -102,7 +104,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
     canSave(state): boolean {
       const draft = state.draft
       if (!draft || state.saving || state.loadingCanonical || state.reconciling
-          || state.reconciliationRequired || Object.keys(state.switchedUnderEdit).length || draft.isActive || !draft.editability.editable) return false
+          || state.reconciliationRequired || Object.keys(state.switchedUnderEdit).length || (draft.kind !== 'team' && draft.isActive) || !draft.editability.editable) return false
       if (draft.kind === 'agent') {
         const original = metadataSelection(draft.metadata)
         return !existingAgentRunSelectionsEqual(original, draft.draftSelection)
@@ -112,6 +114,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       const patches = draft.kind === 'team'
         ? planExistingTeamModelConfigPatches(draft.planner)
         : planExistingAgentOrgModelConfigPatches(draft.planner)
+      if (draft.kind === 'team' && patches.some(p => !teamScopeAccess(draft, p.scopeAddress).editable)) return false
       const allScopesReady = Object.keys(draft.planner.scopesByAddress)
         .every((address) => state.schemaStateByAddress[address]?.status === 'ready')
       const workspaceDirty = draft.kind === 'agent_org' && existingAgentOrgWorkspacesDirty(draft.executionTree, draft.workspaceDraft)
@@ -124,6 +127,8 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
     },
   },
   actions: {
+    ...teamChangeActions,
+    ...existingTeamConfigActions,
     async followRunChange(): Promise<void> {
       if (!this.draft || this.loadingCanonical || this.reconciling || this.reconciliationRequired || this.saving) return
       const request = ++this.followRequest, load = this.canonicalLoadRequestId
@@ -149,6 +154,8 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.deriveSchemaStates()
     },
     clear(): void {
+      this.cancelTeamChange()
+      this.teamChange = null
       this.optionsRequestId += 1
       this.modelOptionsByAddress = {}
       this.canonicalLoadRequestId += 1
@@ -165,6 +172,8 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.fieldErrors = []
     },
     beginCanonicalLoad(target: CanonicalLoadTarget): number {
+      this.cancelTeamChange()
+      this.teamChange = null
       this.optionsRequestId += 1
       this.modelOptionsByAddress = {}
       const requestId = ++this.canonicalLoadRequestId
@@ -324,7 +333,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
     },
     applyCachedTeamLifecycle(payload: TeamRunResumeConfigPayload): void {
       const target = { kind: 'team' as const, teamRunId: payload.teamRunId }
-      if (!payload.isActive && payload.modelConfigEditability.editable) return
+      if (payload.isActive && this.teamChange?.teamRunId === payload.teamRunId) this.cancelTeamChange()
       if (!sameTarget(this.loadTarget, target)
           && (this.draft?.kind !== 'team' || this.draft.teamRunId !== payload.teamRunId)) return
       this.cachedLifecycleLock = {
@@ -359,7 +368,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.deriveSchemaStates()
     },
     updateTeamScopeModelConfig(address: string, selection: ExistingAgentRunSelection, directlyEdited = true): void {
-      if (this.draft?.kind !== 'team' || !this.draft.editability.editable || this.draft.isActive
+      if (this.draft?.kind !== 'team' || !teamScopeAccess(this.draft, address).editable
           || this.saving || this.reconciling || this.reconciliationRequired) return
       this.draft = {
         ...this.draft,
@@ -387,7 +396,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.fieldErrors = []
       void this.refreshModelOptions(selection.mode === 'new' ? 250 : 0)
     },
-    async save(): Promise<boolean> {
+    async save(position: SavePosition = { index: 1, total: 1 }): Promise<boolean> {
       const draft = this.draft
       if (!draft || !this.canSave) return false
       const requestId = this.canonicalLoadRequestId
@@ -398,7 +407,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.fieldErrors = []
       try {
         if (draft.kind === 'agent') return await this.saveAgent(draft)
-        if (draft.kind === 'team') return await this.saveTeam(draft)
+        if (draft.kind === 'team') return await this.saveTeam(draft, position) === 'saved'
         return await this.saveAgentOrg(draft)
       } catch (error) {
         if (!current()) return false
@@ -412,7 +421,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
         }
         return false
       } finally {
-        if (current()) this.saving = false
+        if (current()) { this.saving = false; this.teamChange = null }
       }
     },
     async saveAgent(draft: Extract<ExistingRunConfigDraft, { kind: 'agent' }>): Promise<boolean> {
@@ -442,34 +451,6 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.applyAgentFailureCanonical(draft, result)
       this.applyResultState(result)
       await this.reconcileAgentFailure(result.outcome, draft.runId)
-      return false
-    },
-    async saveTeam(draft: Extract<ExistingRunConfigDraft, { kind: 'team' }>): Promise<boolean> {
-      const request = this.canonicalLoadRequestId, binding = useWindowNodeContextStore().bindingRevision
-      const result = await updateStoppedTeamSelections({
-        teamRunId: draft.teamRunId,
-        selectionPatches: planExistingTeamModelConfigPatches(draft.planner),
-      })
-      if (request !== this.canonicalLoadRequestId || binding !== useWindowNodeContextStore().bindingRevision) return false
-      if (this.draft?.kind !== 'team' || this.draft.teamRunId !== draft.teamRunId) return false
-      const history = useRunHistoryStore()
-      if (result.success) {
-        this.applyResultState(result)
-        const tree = teamRunExecutionTreeDtoSchema.parse(result.canonicalExecutionTree)
-        const payload: TeamRunResumeConfigPayload = {
-          teamRunId: draft.teamRunId,
-          isActive: result.isActive,
-          executionTree: tree,
-          modelConfigEditability: result.editability,
-        }
-        history.teamResumeConfigByTeamRunId[draft.teamRunId] = payload
-        this.syncTeamCanonical(payload)
-        this.feedback = { kind: 'success', message: result.message }
-        return true
-      }
-      this.applyTeamFailureCanonical(draft, result)
-      this.applyResultState(result)
-      await this.reconcileTeamFailure(result.outcome, draft.teamRunId)
       return false
     },
     async saveAgentOrg(draft: Extract<ExistingRunConfigDraft, { kind: 'agent_org' }>): Promise<boolean> {

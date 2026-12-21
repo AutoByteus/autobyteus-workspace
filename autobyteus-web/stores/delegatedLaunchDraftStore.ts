@@ -1,3 +1,10 @@
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
+import { useAgentTeamRunStore } from './agentTeamRunStore'
+import { useRunStatusStore } from './runStatusStore'
+import { liveTeam, teamScopeEditable } from '~/utils/runSettings/teamScopeEditable'
+import { askTeamChange, teamChangeActions, type SaveOutcome, type SavePosition, type TeamChange } from '~/services/runConfigEditing/teamChange'
+import { teamDraftFromLaunches, updateExistingTeamScopeModelConfig, resetMemberToTeam, teamChangeConfirmation,
+  type ExistingTeamModelConfigDraft } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { defineStore } from 'pinia'
 import {
@@ -24,12 +31,29 @@ const sameRoot = (left: DelegatedRoot | null, right: DelegatedRoot | null): bool
 const rootKey = (root: DelegatedRoot): string => `${root.rootKind}:${root.rootRunId}`
 const stopKey = (root: DelegatedRoot, reference: DelegatedReference): string => `${rootKey(root)}|${delegatedTargetKey(reference)}`
 
+type Key = DelegatedTargetKey
+type Choices = Record<Key, ExistingAgentRunSelection>
+type CopyTeam = Exclude<DelegatedSaveTarget, { kind: 'agent' }>
+const addressOf = (target: CopyTeam) => target.kind === 'team' ? '/' : target.memberAddress
+const ownerKey = (key: Key, target?: DelegatedSaveTarget): Key => target && target.kind !== 'agent' ? `team:${target.teamRunId}` : key
+
+/** Project a Team draft back onto the row keys used by options, previews and the Save client. */
+function selections(targets: ReadonlyMap<Key, DelegatedSaveTarget>, teams: Record<string, ExistingTeamModelConfigDraft>,
+  agents: Choices, field: 'originalSelection' | 'draftSelection'): Choices {
+  const values = { ...agents }
+  for (const [key, target] of targets) {
+    if (target.kind === 'agent') continue
+    const scope = teams[target.teamRunId]?.scopesByAddress[addressOf(target)]
+    if (scope && !existingAgentRunSelectionsEqual(scope.originalSelection, scope.draftSelection)) values[key] = scope[field]
+  }
+  return values
+}
+
 /**
  * The user's model choices for a run's delegated runs, edited in Settings next to the run's own settings and saved
  * through the same Save bar, and the per-run Stop shared by Settings and the sidebar rows (autobyteus-461 rule 2,
  * SR-064 … SR-066): each delegated run is reached as itself, its options by its own query, its choice by its own
- * stopped-run save, its Stop by its own terminate. A choice is kept per agent (`agent:<run ID>`) or per Team
- * (`team:<run ID>`); it is edited only while that run is stopped.
+ * Save. A Team copy owns a single Team draft, including edits to stopped members of a live Team.
  */
 export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', {
   state: () => ({
@@ -40,8 +64,10 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
     saveRequestId: 0,
     /** This edit's choices and the model each target had when it was first edited. */
     switchedUnderEdit: {} as Record<DelegatedTargetKey, ExistingAgentRunSelection>,
-    edits: {} as Record<DelegatedTargetKey, ExistingAgentRunSelection>,
-    originals: {} as Record<DelegatedTargetKey, ExistingAgentRunSelection>,
+    agentEdits: {} as Choices,
+    agentOriginals: {} as Choices,
+    teamDrafts: {} as Record<string, ExistingTeamModelConfigDraft>,
+    teamChange: null as TeamChange | null,
     optionsByKey: {} as Record<DelegatedTargetKey, ExistingRunModelOptionsState>,
     optionsStatus: 'idle' as 'idle' | 'loading' | 'ready' | 'unavailable',
     optionsRequestId: 0,
@@ -53,9 +79,16 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
     stopFeedback: null as { kind: 'info' | 'error'; message: string } | null,
   }),
   getters: {
+    edits: state => selections(state.targets, state.teamDrafts, state.agentEdits, 'draftSelection'),
+    originals: state => selections(state.targets, state.teamDrafts, state.agentOriginals, 'originalSelection'),
+    copySaves(): Key[] {
+      const changed = new Set(this.changes.map(({ key }) => ownerKey(key, this.targets.get(key))))
+      const ordered = [...this.targets.keys()].filter(key => changed.has(key))
+      return [...new Set([...ordered, ...changed])]
+    },
     changes(state): readonly Readonly<{ key: DelegatedTargetKey; selection: ExistingAgentRunSelection }>[] {
-      return (Object.entries(state.edits) as [DelegatedTargetKey, ExistingAgentRunSelection][])
-        .filter(([key, selection]) => !state.originals[key] || !existingAgentRunSelectionsEqual(state.originals[key]!, selection))
+      return (Object.entries(this.edits) as [DelegatedTargetKey, ExistingAgentRunSelection][])
+        .filter(([key, selection]) => !this.originals[key] || !existingAgentRunSelectionsEqual(this.originals[key]!, selection))
         .map(([key, selection]) => ({ key, selection: cloneExistingAgentRunSelection(selection) }))
     },
     dirty(): boolean { return this.changes.length > 0 },
@@ -64,10 +97,47 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
      * agent runtime is a fresh selection of it, which the server validates when it is saved.
      */
     changesAllowed(state): boolean {
-      return !Object.keys(state.switchedUnderEdit).length && this.changes.every(({ key, selection }) => selectionAllowed(state.originals[key]!, selection, state.optionsByKey[key]))
+      return !Object.keys(state.switchedUnderEdit).length && this.changes.every(({ key, selection }) => {
+        const target = state.targets.get(key)
+        if (!target || !selectionAllowed(this.originals[key]!, selection, state.optionsByKey[key])) return false
+        const feed = useRunStatusStore()
+        if (target.kind === 'agent') return !feed.isLive(target.agentRunId)
+        const live = target.kind === 'team_member' && feed.isLive(key.slice(6))
+        return teamScopeEditable({ teamEditable: true, edited: true, teamLive: liveTeam(target.teamRunId, live),
+          scope: target.kind === 'team' ? 'team' : { live } }).editable
+      })
     },
   },
   actions: {
+    ...teamChangeActions,
+    confirmation(key: Key) {
+      const draft = key.startsWith('team:') && this.teamDrafts[key.slice(5)]
+      return draft ? teamChangeConfirmation(draft) : null
+    },
+    directlyEdited(key: Key): boolean {
+      const target = this.targets.get(key)
+      return !target || target.kind === 'agent' ? !!this.agentEdits[key]
+        : !!this.teamDrafts[target.teamRunId]?.scopesByAddress[addressOf(target)]?.directlyEdited
+    },
+    teamDraft(teamRunId: string, rows: readonly RunMemberDelegatedFacts[]): ExistingTeamModelConfigDraft {
+      const held = this.teamDrafts[teamRunId]
+      if (held) return held
+      const team = rows.find(row => row.target === `team:${teamRunId}`)
+      if (!team) throw new Error('The team is no longer available.')
+      return teamDraftFromLaunches(team.original, rows.flatMap(row => {
+        const target = this.targets.get(row.target)
+        return target?.kind === 'team_member' && target.teamRunId === teamRunId
+          ? [{ address: target.memberAddress, selection: row.original }] : []
+      }))
+    },
+    resetMember(key: Key, rows: readonly RunMemberDelegatedFacts[], reset: Parameters<typeof resetMemberToTeam>[2],
+      deps: Parameters<typeof resetMemberToTeam>[3]) {
+      const target = this.targets.get(key)
+      if (this.saving || target?.kind !== 'team_member') return
+      this.teamDrafts[target.teamRunId] = resetMemberToTeam(this.teamDraft(target.teamRunId, rows), target.memberAddress, reset, deps)
+      this.feedback = null
+      this.fieldErrors = []
+    },
     /**
      * Settings opened another run (or closed): this edit and the options start over. Saved choices
      * are the server's: rows read them from the run (its view's row records, and after a Save its own save answer, `saved`).
@@ -118,14 +188,19 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
       return complete && merged.complete
     },
     /** A model, its settings or its agent runtime changed on a copy row; `original` is what the target ran with before this edit. */
-    edit(key: DelegatedTargetKey, original: ExistingAgentRunSelection, selection: ExistingAgentRunSelection): void {
+    edit(key: Key, original: ExistingAgentRunSelection, selection: ExistingAgentRunSelection, rows: readonly RunMemberDelegatedFacts[] = []): void {
       if (this.saving) return
-      if (!this.originals[key]) this.originals = { ...this.originals, [key]: cloneExistingAgentRunSelection(original) }
-      if (existingAgentRunSelectionsEqual(this.originals[key]!, selection)) {
-        delete this.edits[key]
-        delete this.originals[key]
-        delete this.switchedUnderEdit[key]
-      } else this.edits = { ...this.edits, [key]: cloneExistingAgentRunSelection(selection) }
+      const target = this.targets.get(key)
+      if (target && target.kind !== 'agent') {
+        this.teamDrafts[target.teamRunId] = updateExistingTeamScopeModelConfig(this.teamDraft(target.teamRunId, rows), addressOf(target), selection)
+      } else {
+        this.agentOriginals[key] ??= cloneExistingAgentRunSelection(original)
+        if (existingAgentRunSelectionsEqual(this.agentOriginals[key]!, selection)) {
+          delete this.agentEdits[key]
+          delete this.agentOriginals[key]
+          delete this.switchedUnderEdit[key]
+        } else this.agentEdits[key] = cloneExistingAgentRunSelection(selection)
+      }
       this.feedback = null
       this.fieldErrors = []
     },
@@ -133,49 +208,71 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
     followRowChanges(rows: readonly RunMemberDelegatedFacts[]): void {
       for (const { target, original } of rows) {
         const before = this.originals[target]
-        if (!before) continue
+        if (!before) {
+          this.followTeamScope(target, original)
+          continue
+        }
         if (existingAgentRunSelectionsEqual(before, original)) delete this.switchedUnderEdit[target]
         else this.switchedUnderEdit[target] = cloneExistingAgentRunSelection(original)
       }
     },
+    /** Follow a newly saved clean scope, or refresh just the conflicting scope, without losing sibling edits. */
+    followTeamScope(key: Key, launch: ExistingAgentRunSelection) {
+      const target = this.targets.get(key)
+      if (!target || target.kind === 'agent') return
+      const draft = this.teamDrafts[target.teamRunId]
+      const scope = draft?.scopesByAddress[addressOf(target)]
+      if (!draft || !scope || existingAgentRunSelectionsEqual(scope.originalSelection, launch)) return
+      this.teamDrafts[target.teamRunId] = { ...draft, scopesByAddress: { ...draft.scopesByAddress,
+        [scope.address]: { ...scope, directlyEdited: false, originalSelection: cloneExistingAgentRunSelection(launch),
+          draftSelection: cloneExistingAgentRunSelection(launch) } } }
+    },
     refreshSwitched(): void {
       for (const key of Object.keys(this.switchedUnderEdit) as DelegatedTargetKey[]) {
-        delete this.edits[key]
-        delete this.originals[key]
+        this.followTeamScope(key, this.switchedUnderEdit[key]!)
+        delete this.agentEdits[key]
+        delete this.agentOriginals[key]
       }
       this.switchedUnderEdit = {}
     },
     discard(): void {
       this.switchedUnderEdit = {}
-      this.edits = {}
-      this.originals = {}
+      this.cancelTeamChange()
+      this.teamChange = null
+      this.teamDrafts = {}
+      this.agentEdits = {}
+      this.agentOriginals = {}
       this.feedback = null
       this.fieldErrors = []
     },
-    /**
-     * Saves this edit's choices, each by its own run's stopped-run save, in row order (SR-064; the editor saves the run's
-     * own settings first). A row whose run is running refuses the Save before any write: stop it and save again (its own
-     * save would refuse it too). A refusal names the run, and the runs already saved; the rows are read again.
-     */
-    async save(rows: Readonly<{ running(key: DelegatedTargetKey): boolean; nameOf(key: DelegatedTargetKey): string }>,
-      reconcile: () => Promise<boolean>): Promise<boolean> {
+    /** One copy per turn of the editor's Save sequence. A cancellation keeps this and every later edit. */
+    async save(rows: Readonly<{ running(key: Key): boolean; nameOf(key: Key): string }>,
+      reconcile: () => Promise<boolean>, key: Key, position: SavePosition): Promise<SaveOutcome> {
       const root = this.root
-      if (!root || this.saving || !this.dirty || Object.keys(this.switchedUnderEdit).length) return false
+      const changes = this.changes.filter(change => ownerKey(change.key, this.targets.get(change.key)) === key)
+      if (!root || this.saving || !changes.length || Object.keys(this.switchedUnderEdit).length) return 'refused'
       const request = ++this.saveRequestId, binding = useWindowNodeContextStore().bindingRevision
       const current = () => request === this.saveRequestId && binding === useWindowNodeContextStore().bindingRevision && sameRoot(this.root, root)
       this.saving = true
       this.feedback = null
       this.fieldErrors = []
       try {
-        const running = this.changes.filter(({ key }) => rows.running(key)).map(({ key }) => rows.nameOf(key))
+        const confirmation = this.confirmation(key)
+        if (confirmation) {
+          if (rows.running(key)) return 'refused'
+          const accepted = await askTeamChange(this, { teamRunId: key.slice(5), team: rows.nameOf(key), confirmation, ...position })
+          if (!accepted) return 'cancelled'
+          if (!current()) return 'refused'
+        }
+        const running = changes.filter(({ key }) => rows.running(key)).map(({ key }) => rows.nameOf(key))
         if (running.length) {
           // FU-030 (DCP-004): what happened, why, and what to do.
           const many = running.length > 1
           this.feedback = { kind: 'error', message: `${running.join(', ')} ${many ? 'are' : 'is'} running, so ${many ? 'their' : 'its'} settings can't be saved now. Stop ${many ? 'them' : 'it'}, then save again.` }
-          return false
+          return 'refused'
         }
-        const result = await saveDelegatedRuns({ changes: this.changes, targets: this.targets, nameOf: rows.nameOf })
-        if (!current()) return false
+        const result = await saveDelegatedRuns({ changes, targets: this.targets, nameOf: rows.nameOf })
+        if (!current()) return 'refused'
         // Each saved run's row shows what its run now has from the tree's next answer: a save tells the trees that hold its
         // row (SR-086 G-B1), with no overlay here (also when a later run refused: the runs before it keep their save).
         if (!result.success) {
@@ -183,39 +280,50 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
           this.fieldErrors = [...result.fieldErrors]
           void reconcile()
           void this.loadOptions()
-          return false
+          return 'refused'
         }
         void this.loadOptions()
         // Keep the save lock through canonical publication. A committed edit is not unsaved work,
         // even if the read fails; the Settings owner exposes read-only Refresh in that case.
-        let reconciled = false
-        try { reconciled = await reconcile() } finally { if (current()) this.discard() }
-        if (!current() || !reconciled) return false
+        for (const change of changes) delete this.switchedUnderEdit[change.key]
+        if (key.startsWith('team:')) delete this.teamDrafts[key.slice(5)]
+        else { delete this.agentEdits[key]; delete this.agentOriginals[key] }
+        const reconciled = await reconcile()
+        if (!current() || !reconciled) return 'refused'
         this.feedback = { kind: 'success', message: result.message }
-        return true
+        return 'saved'
       } catch (error) {
         if (current()) this.feedback = { kind: 'error', message: error instanceof Error ? error.message : String(error) }
-        return false
+        return 'refused'
       } finally {
-        if (current()) this.saving = false
+        if (current()) { this.saving = false; this.teamChange = null }
       }
     },
     isStopping(root: DelegatedRoot, reference: DelegatedReference): boolean {
       return Boolean(this.stopping[stopKey(root, reference)])
     },
     /** Stops one delegated run as itself (rule 2): on this node or on a peer node; it stays restorable. */
-    async stop(root: DelegatedRoot, reference: DelegatedReference): Promise<boolean> {
+    async stop(root: DelegatedRoot, reference: DelegatedReference, teamSubject?: string): Promise<boolean> {
       const key = stopKey(root, reference)
       if (this.stopping[key]) return false
       this.stopping = { ...this.stopping, [key]: true }
       this.stopFeedback = null
+      const failed = (message: string) => {
+        if (!this.root || sameRoot(this.root, root)) this.stopFeedback = { kind: 'error', message: teamSubject
+          ? localizationRuntime.translate('runSettings.team.stopFailed', { name: teamSubject, reason: message.replace(/[.。]$/, '') }) : message }
+      }
       try {
+        if ('teamRunId' in reference && reference.memberRunId) {
+          await useAgentTeamRunStore().stopTeamRunMember(reference.teamRunId, reference.memberRunId)
+          if (sameRoot(this.root, root)) void this.loadOptions()
+          return true
+        }
         const result = await terminateDelegatedRun(reference)
-        if (!result.success) this.stopFeedback = { kind: 'error', message: result.message }
+        if (!result.success) failed(result.message)
         if (sameRoot(this.root, root)) void this.loadOptions()
         return result.success
       } catch (error) {
-        this.stopFeedback = { kind: 'error', message: error instanceof Error ? error.message : String(error) }
+        failed(error instanceof Error ? error.message : String(error))
         return false
       } finally {
         const { [key]: _done, ...rest } = this.stopping

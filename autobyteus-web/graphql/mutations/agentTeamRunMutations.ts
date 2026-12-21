@@ -21,9 +21,9 @@ export const TerminateAgentTeamRun = gql`
   }
 `
 
-export const UpdateStoppedTeamRunSelections = gql`
-  mutation UpdateStoppedTeamRunSelections($input: UpdateStoppedTeamRunSelectionsInput!) {
-    updateStoppedTeamRunSelections(input: $input) {
+export const UpdateTeamRunSelections = gql`
+  mutation UpdateTeamRunSelections($input: UpdateTeamRunSelectionsInput!) {
+    updateTeamRunSelections(input: $input) {
       success
       outcome
       message
@@ -37,6 +37,16 @@ export const UpdateStoppedTeamRunSelections = gql`
         path
         message
       }
+    }
+  }
+`
+
+export const StopTeamRunMember = gql`
+  mutation StopTeamRunMember($teamRunId: String!, $memberRunId: String!) {
+    stopTeamRunMember(teamRunId: $teamRunId, memberRunId: $memberRunId) {
+      success
+      message
+      code
     }
   }
 `

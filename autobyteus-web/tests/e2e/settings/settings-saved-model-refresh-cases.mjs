@@ -78,7 +78,7 @@ export function registerSavedRefreshCases(h) {
     const request = req => {
       if (!req.url().endsWith('/graphql') || req.method() !== 'POST') return
       const body = req.postDataJSON()
-      if (!/UpdateStoppedAgentRunSelection|UpdateStoppedTeamRunSelections|AgentRunCollaboration|GetAgentRunResumeConfig|GetTeamRunResumeConfig|TerminateAgentRun|TerminateAgentTeamRun/.test(body.query ?? '')) return
+      if (!/UpdateStoppedAgentRunSelection|UpdateTeamRunSelections|AgentRunCollaboration|GetAgentRunResumeConfig|GetTeamRunResumeConfig|TerminateAgentRun|TerminateAgentTeamRun/.test(body.query ?? '')) return
       const entry = { query: body.query, variables: body.variables, at: new Date().toISOString() }; records.push(entry)
       pending.push(req.response().then(async r => { entry.status = r?.status(); entry.response = r ? await r.json().catch(() => null) : null }).catch(e => { entry.error = e.message }))
     }

@@ -36,7 +36,9 @@ vi.mock('~/utils/apolloClient', async () => {
 })
 vi.mock('~/services/runConfigEditing/delegatedLaunchSelectionClient', async original => ({ ...await original<object>(),
   // Each row's options from its own run's query; each run's change by its own save (autobyteus-461 SR-064, SR-065).
-  loadDelegatedRunOptions: async (targets: ReadonlyMap<string, unknown>) => ({ options: Object.fromEntries([...targets.keys()].map((key) => [key, options()])), complete: true }),
+  loadDelegatedRunOptions: async (targets: ReadonlyMap<string, unknown>) => ({ options: Object.fromEntries([...targets.keys()].map((key) => [key, key === 'agent:own'
+    ? { ...readableOptions(), options: { ...readableOptions().options, currentModelIdentifier: 'own-model', currentModel: choice('own-model') } }
+    : options()])), complete: true }),
   saveDelegatedRuns: mocks.mutate,
   // Each run's launch read from the run itself (CR-461-086): none answered here, so the rows keep their records'.
   loadDelegatedRunLaunches: async () => ({}),
@@ -46,7 +48,7 @@ vi.mock('~/services/runConfigEditing/existingRunModelConfigMutationClient', () =
   updateStoppedAgentSelection: async (input: { runtimeKind: string; llmModelIdentifier: string; llmConfig: unknown }) => ({ success: true, outcome: 'UPDATED',
     message: 'Saved.', isActive: false, editability: { editable: true, reason: null }, fieldErrors: [],
     canonicalSelection: { runtimeKind: input.runtimeKind, llmModelIdentifier: input.llmModelIdentifier, llmConfig: input.llmConfig } }),
-  updateStoppedTeamSelections: vi.fn(),
+  updateTeamSelections: vi.fn(),
 }))
 vi.mock('~/services/runConfigEditing/existingRunModelOptionsClient', () => ({ loadExistingRunModelOptions: async () => ({ '/': options() }) }))
 vi.mock('~/stores/agentSelectionStore', () => ({ useAgentSelectionStore: () => ({ subject: { kind: 'agent_run', runId: 'host' } }) }))
@@ -54,7 +56,7 @@ vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ worksp
   refreshAgentResumeConfig: async () => mocks.ownRead() ?? ({ runId: 'host', isActive: mocks.active, modelConfigEditability: { editable: !mocks.active, reason: mocks.active ? 'RUN_ACTIVE' : null },
     metadataConfig: { agentDefinitionId: 'host', ...launch() } }),
 }) }))
-vi.mock('~/stores/agentContextsStore', () => ({ useAgentContextsStore: () => ({ getConfigForRun: () => null }) }))
+vi.mock('~/stores/agentContextsStore', () => ({ useAgentContextsStore: () => ({ getConfigForRun: () => null, patchConfigOnly: vi.fn() }) }))
 vi.mock('~/stores/agentDefinitionStore', () => ({ useAgentDefinitionStore: () => ({ getAgentDefinitionById: () => ({ name: 'Host' }) }) }))
 // The row selected in the run's tree (autobyteus-366: Settings show it).
 vi.mock('~/stores/agentRunCollaborationStore', () => ({ useAgentRunCollaborationStore: () => ({ selectedChild: () => mocks.focused.value,
@@ -86,8 +88,7 @@ beforeEach(() => {
     for (const { key, selection } of changes) {
       const entries = mocks.stored.execution_tree.taskExecutions.flatMap((e: any) => [e, ...(e.members ?? [])])
       const entry = entries.find((e: any) => key === `agent:${e.agentRunId}` || key === `team:${e.teamRunId}`)
-      // Each child's change is saved by its own run (SR-039): its launch is the new one. A Team child's team-level save
-      // changes its default only (CR-461-089); a member's own save its own launch.
+      // A Team change includes the resulting member launches in the same write.
       const apply = (target: any) => Object.assign(target, Object.fromEntries(Object.entries(selection).filter(([, value]) => value !== undefined)))
       if (key.startsWith('team:')) {
         apply(entry.source.defaultLaunchConfiguration)
@@ -242,7 +243,7 @@ it('renders the refreshed canonical settings on the real card of the focused cop
   wrapper.unmount()
 })
 
-it('refreshes a Team selection only (CR-461-089: each member keeps its own launch), and neighboring instances', async () => {
+it('previews a Team choice, confirms replacing an override and leaves neighboring copies alone', async () => {
   const own = { ...launch(), llmModelIdentifier: 'own-model' }
   mocks.stored.execution_tree.taskExecutions.push({ address: '/team', teamRunId: 'team-copy', delegatorAgentRunId: 'host', startedAt: '2026-10-13T00:00:00.000Z',
     taskExecutions: [], members: [
@@ -260,14 +261,19 @@ it('refreshes a Team selection only (CR-461-089: each member keeps its own launc
   await wrapper.get('[data-test="run-settings-switch-group"]').trigger('click')
   await wrapper.get('[data-test="edit-team:team-copy"]').trigger('click')
   await wrapper.get('[data-test="save-existing-model-config"]').trigger('click'); await flushPromises()
+  const copies = useDelegatedLaunchDraftStore()
+  expect(copies.teamChange?.confirmation.overridden).toHaveLength(1)
+  expect(mocks.mutate).not.toHaveBeenCalled()
+  copies.confirmTeamChange(); await flushPromises()
+  expect(mocks.mutate).toHaveBeenCalledOnce()
   expect(wrapper.get('[data-test="team:team-copy"]').text()).toBe('new:null')
-  expect(wrapper.get('[data-test="team_member:team-copy:follower"]').text()).toBe('old:null')
-  expect(wrapper.get('[data-test="team_member:team-copy:own"]').text()).toBe('own-model:null')
+  expect(wrapper.get('[data-test="team_member:team-copy:follower"]').text()).toBe('new:null')
+  expect(wrapper.get('[data-test="team_member:team-copy:own"]').text()).toBe('new:null')
   // A member chooses its own model/config without changing the Team or sibling.
   wrapper.getComponent({ name: 'ExistingRunSettings' }).vm.$emit('change-delegated', 'team_member:team-copy:follower', { field: 'thinking', llmConfig: { reasoning_effort: 'high' } })
   await flushPromises()
   await wrapper.get('[data-test="save-existing-model-config"]').trigger('click'); await flushPromises()
-  expect(wrapper.get('[data-test="team_member:team-copy:follower"]').text()).toBe('old:{"reasoning_effort":"high"}')
+  expect(wrapper.get('[data-test="team_member:team-copy:follower"]').text()).toBe('new:{"reasoning_effort":"high"}')
   expect(wrapper.get('[data-test="team:team-copy"]').text()).toBe('new:null')
   // A neighboring copy is untouched; another focus starts at that agent's own settings.
   mocks.focused.value = 'copy'; await flushPromises()

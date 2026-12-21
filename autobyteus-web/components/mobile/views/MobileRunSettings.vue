@@ -1,5 +1,5 @@
 <template>
-  <!-- Settings (autobyteus-458, UIS-003): the open run's runtime and model, changed while the run is stopped; a live run
+  <!-- Settings (autobyteus-458, UIS-003): the open subject's runtime and model, changed while that subject is stopped; a live subject
        shows the desktop's small red stop icon at the right of its name first. The rows are New run's; the selection, Save
        and the node's refusal are the desktop's saved-run settings (`useExistingRunConfigStore`). Every run has it
        (autobyteus-522): a run on another node shows one sentence instead of the rows and Save. -->
@@ -7,24 +7,34 @@
     <MobileScreenBar :title="t('mobile.settings.title')" @back="$emit('back')" />
 
     <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
-      <div class="flex min-h-[2.75rem] items-center gap-2 py-2" data-testid="mobile-run-settings-subject">
-        <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="subjectLine.dotClass" aria-hidden="true" />
-        <span class="min-w-0 flex-1">
-          <span class="block truncate text-base font-semibold leading-5">{{ displayName }}</span>
-          <span class="block truncate text-xs leading-4 text-slate-500" data-testid="mobile-run-settings-status">{{ subjectLine.subtitle }}</span>
+      <div v-if="team" role="group" class="mt-2 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-[0.9375rem] font-semibold">
+        <button v-for="group in [false, true]" :key="String(group)" type="button" class="h-11 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500/40"
+          :class="showTeam === group ? 'bg-white shadow-sm' : 'text-slate-600'" :aria-pressed="showTeam === group" @click="showTeam = group">
+          {{ t(group ? 'runSettings.subject.teamSettings' : 'runSettings.subject.thisAgent') }}
+        </button>
+      </div>
+      <div class="flex min-h-[3.75rem] items-center gap-2 py-2" data-testid="mobile-run-settings-subject">
+        <span v-if="showTeam" class="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600" aria-hidden="true">
+          <Icon icon="heroicons:user-group" class="h-4 w-4" />
+          <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white" :class="badge.dotClass" />
         </span>
-        <!-- A live run (the node changes a stopped run only): the desktop's small red stop icon; one tap, no confirmation. -->
+        <span v-else class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="badge.dotClass" aria-hidden="true" />
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-base font-semibold leading-5">{{ subjectName }}</span>
+          <span class="block truncate text-xs leading-4 text-slate-500" data-testid="mobile-run-settings-status">{{ badge.subtitle }}</span>
+        </span>
+        <!-- A live subject: the desktop's small red stop icon; one tap, no confirmation. -->
         <button
-          v-if="live"
+          v-if="(live || stopAction.pending.value) && (showTeam || !team?.executionTree.application_binding)" ref="stopButton"
           type="button"
           class="-mr-2 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-red-500 active:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 disabled:opacity-50"
-          :aria-label="t('mobile.settings.stopRun')"
-          :title="t('mobile.settings.stopRun')"
+          :aria-label="team ? stopAction.label.value : t('mobile.settings.stopRun')"
+          :title="team ? stopAction.label.value : t('mobile.settings.stopRun')"
           :disabled="stopAction.pending.value"
           data-testid="mobile-run-settings-stop"
           @click="stopAction.stop"
         >
-          <Icon icon="heroicons:stop-20-solid" class="h-5 w-5" aria-hidden="true" />
+          <Icon icon="heroicons:stop-20-solid" class="h-5 w-5" :class="{ 'animate-pulse': stopAction.pending.value }" aria-hidden="true" />
         </button>
       </div>
 
@@ -48,7 +58,29 @@
         @update:llm-config="change({ llmConfig: $event })"
       />
 
-      <p v-if="refusal" class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert" data-testid="mobile-run-settings-error">{{ refusal }}</p>
+      <p v-if="lock?.endsWith('_running')" role="status" class="mt-2 flex items-center gap-2 text-sm text-slate-500">
+        <Icon icon="heroicons:lock-closed" class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('runSettings.team.locked', { name: subjectName }) }}
+      </p>
+      <p v-if="restarted" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="alert">{{ t('runSettings.team.startedAgain', { name: restarted }) }}</p>
+      <template v-if="showTeam && team">
+        <p class="mt-4 flex items-center gap-2 text-sm text-slate-500">
+          <Icon icon="heroicons:user-group" class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('runSettings.team.appliesToAll', { count: memberRows.length }) }}
+        </p>
+        <h2 class="mb-1 mt-5 text-xs font-medium uppercase tracking-wide text-slate-500">{{ t('runSettings.members.title') }}</h2>
+        <ul class="divide-y divide-slate-100">
+          <li v-for="row in memberRows" :key="row.id" class="flex min-h-[3.25rem] items-center gap-3 py-2">
+            <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="row.badge.dotClass"><span class="sr-only">{{ t(row.badge.labelKey, row.badge.labelParams) }}</span></span>
+            <div class="min-w-0">
+              <div class="truncate text-[0.9375rem] font-medium">{{ row.name }}</div>
+              <p class="break-words text-sm text-slate-500">
+                <span v-if="row.customized">{{ t('runSettings.members.customizedLabel') }} · </span>
+                <span :class="{ 'font-medium text-blue-700': row.preview }">{{ settingSummary(row.selection) }}</span>
+              </p>
+            </div>
+          </li>
+        </ul>
+      </template>
+      <p v-if="refusal && (!restarted || stopAction.error.value)" class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert" data-testid="mobile-run-settings-error">{{ refusal }}</p>
     </div>
 
     <div v-if="scope.kind !== 'remote'" class="flex-shrink-0 border-t border-slate-100 bg-white px-4 pb-3 pt-2">
@@ -60,6 +92,7 @@
         @click="save"
       >{{ t('mobile.settings.save') }}</button>
     </div>
+    <MobileTeamChangeSheet v-if="store.teamChange" :change="store.teamChange" @cancel="store.cancelTeamChange" @confirm="store.confirmTeamChange" />
   </section>
 </template>
 
@@ -68,7 +101,13 @@ import { useFollowRunLaunchChanges } from '~/composables/runSettings/useFollowRu
 import { switchedUnderEditNote } from '~/utils/runSettings/switchedUnderEditNote';
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
-import { computed, onBeforeUnmount, watch } from 'vue';
+import { useRunSettingsPresentation } from '~/components/run-settings/useRunSettingsPresentation'
+import { memberActivity, settingsBadge, settingsTeamActivity } from '~/utils/runSettings/teamSettingsActivity'
+import { liveTeam, teamScopeAccess } from '~/utils/runSettings/teamScopeEditable'
+import { existingAgentRunSelectionsEqual as equal } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
+import { teamChangeConfirmation } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
+import MobileTeamChangeSheet from './MobileTeamChangeSheet.vue'
+import { computed, onBeforeUnmount, watch, ref, nextTick } from 'vue';
 import { Icon } from '@iconify/vue';
 import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
 import MobileRuntimeModelRows from '~/components/mobile/newRun/MobileRuntimeModelRows.vue';
@@ -95,6 +134,12 @@ const subjectLine = computed(() => mobileRunSubjectLine({
 const store = useExistingRunConfigStore();
 const draft = computed(() => store.draft);
 const { modelLabel } = useChatModelCatalog();
+const { settingSummary, ensureCatalog } = useRunSettingsPresentation();
+const showTeam = ref(false)
+const stopButton = ref<HTMLButtonElement>()
+const team = computed(() => draft.value?.kind === 'team' ? draft.value : null)
+const teamName = computed(() => props.parentName || team.value?.executionTree.root_team.team_definition_name || '')
+const subjectName = computed(() => showTeam.value ? teamName.value : displayName.value)
 useFollowRunLaunchChanges();
 /**
  * The open run's scope, the same object while it is the same run and member: a Save or a stop changes the open run's
@@ -108,7 +153,9 @@ const scope = computed<MobileRunSettingsScope>((previous) => {
 
 // The run's saved settings are read from the node each time the screen opens and when another run is opened; a run on
 // another node has none here.
+const shown = computed(() => scope.value.kind === 'team' && showTeam.value ? { ...scope.value, address: '/' } : scope.value)
 watch(scope, (current) => {
+  showTeam.value = false
   if (current.kind === 'remote') { store.clear(); return; }
   if (current.kind === 'agent') void store.loadAgentCanonical(current.runId);
   else if (current.kind === 'team') void store.loadTeamCanonical(current.teamRunId);
@@ -118,7 +165,7 @@ onBeforeUnmount(() => store.clear());
 
 /** The open run's own selection in the loaded draft: the run's for an agent run, its scope's in a Team or Org run. */
 const scopeOf = () => {
-  const current = draft.value, open = scope.value;
+  const current = draft.value, open = shown.value;
   if (!current || open.kind === 'remote' || current.kind !== open.kind) return null;
   if (current.kind === 'agent') {
     if (open.kind !== 'agent' || current.runId !== open.runId) return null;
@@ -132,7 +179,7 @@ const scopeOf = () => {
   return found ? { saved: found.originalSelection, draft: found.draftSelection } : null;
 };
 const switchLines = computed(() => {
-  const current = draft.value, open = scope.value;
+  const current = draft.value, open = shown.value;
   if (!current || open.kind === 'remote') return [];
   const keys = current.kind === 'agent' ? ['/'] : Object.keys(current.planner.scopesByAddress);
   const own = keys.flatMap(key => {
@@ -146,14 +193,43 @@ const switchLines = computed(() => {
 const selection = computed<ExistingAgentRunSelection | null>(() => scopeOf()?.draft ?? null);
 const saved = computed<ExistingAgentRunSelection | null>(() => scopeOf()?.saved ?? null);
 
-/** Live: the node holds the run (idle or working), and changes only a stopped run (DEC-004). */
-const live = computed(() => Boolean(draft.value?.isActive));
+const teamActive = computed(() => team.value && liveTeam(team.value.teamRunId, team.value.isActive))
+const memberRows = computed(() => {
+  const d = team.value
+  if (!d) return []
+  const parent = d.planner.scopesByAddress['/']!.draftSelection
+  return d.executionTree.root_team.members.map(node => {
+    const member = d.planner.scopesByAddress[node.address]!
+    const activity = memberActivity(node.agent_run_id, !!teamActive.value)
+    return { id: node.agent_run_id, name: node.address.split('/').at(-1)!, activity,
+      lock: teamScopeAccess(d, node.address).lock, badge: settingsBadge(activity),
+      selection: member.draftSelection, preview: !equal(member.originalSelection, member.draftSelection),
+      customized: !equal(member.draftSelection, parent) }
+  })
+})
+watch(() => showTeam.value && team.value ? Object.values(team.value.planner.scopesByAddress).map(scope => scope.draftSelection.runtimeKind) : [],
+  runtimes => { for (const runtime of new Set(runtimes)) ensureCatalog(runtime) })
+const selected = computed(() => memberRows.value.find(row => row.id === props.target.context.state.runId))
+const live = computed(() => team.value ? showTeam.value ? teamActive.value : !!selected.value && selected.value.activity.status !== 'offline' : !!draft.value?.isActive)
+const lock = computed(() => team.value && shown.value.kind === 'team' ? teamScopeAccess(team.value, shown.value.address).lock : null)
+const restarted = computed(() => {
+  if (!team.value) return null
+  return teamScopeAccess(team.value, '/').lock === 'team_started' ? teamName.value
+    : memberRows.value.find(row => row.lock === 'member_started')?.name
+})
+watch(teamActive, active => {
+  if (active && store.teamChange) {
+    store.cancelTeamChange()
+    showTeam.value = true
+    void nextTick(() => stopButton.value?.focus())
+  }
+})
 const canEdit = computed(() => Boolean(draft.value && draft.value.editability.editable && !live.value
   && !store.saving && !store.loadingCanonical && !store.reconciling && !store.reconciliationRequired));
 
 /** One row's change, written into the open run's own scope of the draft. */
 const change = (patch: Partial<ExistingAgentRunSelection>): void => {
-  const current = selection.value, open = scope.value;
+  const current = selection.value, open = shown.value;
   if (!current || open.kind === 'remote' || !canEdit.value) return;
   const next: ExistingAgentRunSelection = { ...current, ...patch };
   if (open.kind === 'agent') store.updateAgentModelConfig({ llmModelIdentifier: next.llmModelIdentifier, llmConfig: next.llmConfig }, next.runtimeKind);
@@ -168,19 +244,30 @@ const refusal = computed(() => (store.feedback?.kind === 'error' ? store.feedbac
 
 const save = async (): Promise<void> => {
   if (!canSave.value) return;
-  if (await store.save()) emit('back');
+  const confirmed = team.value && teamChangeConfirmation(team.value.planner)
+  if (await store.save() && !confirmed) emit('back');
 };
 
 /**
- * The stop stops the run the scope belongs to (a member's Team or Org run, as on the desktop), then reads it again. On the
+ * The stop targets the shown subject, then re-reads the run. On the
  * phone's shell: an Org stop leaves the route to the phone, so Settings stays open (CR-001).
  */
 const stopSubject = computed<RunStopSubject | null>(() => {
-  const open = scope.value;
+  const open = shown.value;
   if (open.kind === 'remote') return null;
   if (open.kind === 'agent') return { kind: 'agent', runId: open.runId };
-  if (open.kind === 'team') return { kind: 'team', teamRunId: open.teamRunId };
+  if (open.kind === 'team') return showTeam.value
+    ? { kind: 'team', teamRunId: open.teamRunId, name: teamName.value }
+    : { kind: 'team_member', teamRunId: open.teamRunId, memberRunId: props.target.context.state.runId, name: displayName.value };
   return { kind: 'agent_org', orgRunId: open.orgRunId };
 });
 const stopAction = useRunStopAction(stopSubject, { shell: 'mobile', onStopped: async () => { await store.reloadCanonical(); } });
+const badge = computed(() => {
+  if (!team.value) return subjectLine.value
+  const activity = showTeam.value ? settingsTeamActivity(memberRows.value.map(row => row.activity), !!teamActive.value)
+    : selected.value?.activity ?? { status: 'offline' }
+  const state = settingsBadge(activity, stopAction.pending.value)
+  const status = t(state.labelKey, state.labelParams)
+  return { dotClass: state.dotClass, subtitle: showTeam.value ? status : t('runSettings.team.memberLine', { status, team: teamName.value }) }
+})
 </script>

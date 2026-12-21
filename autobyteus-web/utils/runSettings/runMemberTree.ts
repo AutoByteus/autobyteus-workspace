@@ -59,19 +59,25 @@ export interface RunMemberNode {
   delegated?: RunMemberDelegatedFacts
   /** This row's own locks; when set they replace its section's. */
   locked?: RunSettingFlags
+  teamScope?: {
+    lock: import('./teamScopeEditable').TeamLock | null
+    preview: boolean
+    activity: import('~/utils/agentActivityPresentation').AgentActivity
+    stopping?: boolean
+  }
   children: readonly RunMemberNode[]
 }
 
 /**
  * The user's control of a delegated copy row: where its model choice is recorded
  * (`agent:<run ID>` or `team:<run ID>`), the agent runtime and model it runs with before this edit, what its stop
- * icon stops (only the copy itself, never one member of a Team), and whether its
+ * icon stops (the copy or one Team member), and whether its
  * copy is running (its model is locked until it is stopped).
  */
 export type RunMemberDelegatedFacts = Readonly<{
   target: `agent:${string}` | `team:${string}`
   original: Readonly<{ runtimeKind: string; llmModelIdentifier: string; llmConfig: Record<string, unknown> | null }>
-  stop: Readonly<{ agentRunId: string }> | Readonly<{ teamRunId: string }> | null
+  stop: import('~/services/runConfigEditing/delegatedLaunchSelectionClient').DelegatedReference | null
   running: boolean
   stopping: boolean
 }>

@@ -1,3 +1,5 @@
+import { teamScopeEditable } from './teamScopeEditable'
+import type { AgentActivity } from '~/utils/agentActivityPresentation'
 import type { CollaborationLaunchConfigurationSourceDto, RunTreeLaunchDto, RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts'
 import type { RunTreeRef } from '~/stores/runTreeStore'
 import { MEMBER_RUN_SETTING_FIELDS, type RunSettingFlags, type RunSettingsValues } from '~/types/runSettings/RunSettings'
@@ -22,7 +24,7 @@ import {
  * (a copy of a configured placement records it too, with the `configured` origin: "As configured in this
  * run"). A row with a choice shows no origin; others say where their launch came from, with recorded
  * fallbacks as notes (a Team-level one once, on the Team row).
- * Model, its settings and its agent runtime are editable only while the copy is stopped; approval and
+ * A stopped member can change while its Team copy is live; approval and
  * workspace never are. The copy itself carries the stop target. The rows are the view's child rows, the open ones
  * (autobyteus-461). A row's key is its tree row's key, kept through refreshes (CR-461-095).
  */
@@ -50,6 +52,9 @@ export type DelegatedRowControl = Readonly<{
   editable: boolean
   /** An agent of the run is live (not offline). */
   isAgentLive(agentRunId: string): boolean
+  teamLive?(teamRunId: string, anyMember: boolean): boolean
+  activity?(agentRunId: string): AgentActivity
+  directlyEdited?(target: TargetKey): boolean
   /** A stop of this copy is in flight. */
   isStopping(reference: StopReference): boolean
   /** This edit's choice for a target, if any. */
@@ -71,11 +76,7 @@ const selectionOf = (launch: Launch): Selection & Readonly<{ runtimeKind: string
   llmModelIdentifier: launch?.llmModelIdentifier ?? '',
   llmConfig: launch?.llmConfig ? { ...launch.llmConfig } : null,
 })
-/**
- * The draft rule: what a row runs with once this edit's unsaved choice applies (its own choice, else the launch its run
- * has), and whether a choice decided it. Each saved choice is its run's own launch (SR-039): a Team row's choice is its
- * Team's default only, and each member keeps its own launch (CR-461-089, SR-075 F-39).
- */
+/** Apply the choice already expanded by the Team draft. */
 const draftLaunch = (input: Readonly<{ started: Launch; choice: Selection | null }>): Readonly<{ launch: Launch; chosen: boolean }> => {
   const choice = input.choice
   if (!input.started || !choice) return { launch: input.started, chosen: false }
@@ -103,6 +104,8 @@ type RowInput = Readonly<{
   agentRunId?: string
   /** The launch its run has. */
   started: Launch
+  parent?: RunSettingsValues
+  teamLive?: boolean
   target: TargetKey
   stop: StopReference | null
   running: boolean
@@ -122,7 +125,6 @@ const builders = (deps: RunMemberTreeDeps, control: DelegatedRowControl, nameOf:
     // Its launch and origin as its run has them now (the tree's `launch`, SR-084: a save records `settings`, V-11).
     const origin = input.origin
     const facts = factsOf(origin.source, origin.ownNotes, origin.badge)
-    // Each row shows its own choice only: a Team row's is its Team's default, a member's its own.
     const current = draftLaunch({ started: input.started, choice: control.draftOf(input.target) })
     const stopping = input.stop ? control.isStopping(input.stop) : false
     const delegated: RunMemberDelegatedFacts = {
@@ -132,25 +134,32 @@ const builders = (deps: RunMemberTreeDeps, control: DelegatedRowControl, nameOf:
       running: input.running,
       stopping,
     }
-    // A row with a user choice shows no origin (and so no router reason either).
+    const access = input.teamLive === undefined || input.remoteNode ? null : teamScopeEditable({
+      teamEditable: true, teamLive: input.teamLive, scope: input.parent ? { live: input.running } : 'team',
+      edited: control.directlyEdited?.(input.target) ?? current.chosen,
+    })
+    const teamScope = access && { lock: access.lock, preview: current.chosen, stopping,
+      activity: (input.agentRunId && control.activity?.(input.agentRunId)) || { status: input.running ? 'idle' : 'offline' } }
+    // A Team member compares against its Team's current choice. The origin is not a second customization label.
     const { sourceKey, chooser, routing, ...rest } = facts
     return {
       values: valuesOf(current.launch),
       delegated,
-      locked: !input.remoteNode && control.editable && !input.running && !stopping ? MODEL_EDITABLE : LOCKED,
-      launch: { ...(current.chosen ? rest : { ...rest, sourceKey, ...(chooser ? { chooser } : {}), ...(routing ? { routing } : {}) }), ...(input.remoteNode ? { remoteNode: input.remoteNode } : {}) },
+      teamScope: teamScope ?? undefined,
+      locked: !input.remoteNode && control.editable && (access?.editable ?? !input.running) && !stopping ? MODEL_EDITABLE : LOCKED,
+      launch: { ...(current.chosen || access ? rest : { ...rest, sourceKey, ...(chooser ? { chooser } : {}), ...(routing ? { routing } : {}) }), ...(input.remoteNode ? { remoteNode: input.remoteNode } : {}) },
     }
   }
   return {
     agent: (input: RowInput, isCoordinator = false): RunMemberNode => {
-      const { values, ...rest } = rowFacts(input)
-      return memberNode({ key: input.key, kind: 'agent', name: input.name ?? nameOf(input.address), agentRunId: input.agentRunId, isCoordinator, values, parentValues: values,
-        fields: MEMBER_RUN_SETTING_FIELDS, ...rest }, deps)
+      const { values, teamScope, ...rest } = rowFacts(input)
+      return { ...memberNode({ key: input.key, kind: 'agent', name: input.name ?? nameOf(input.address), agentRunId: input.agentRunId, isCoordinator, values, parentValues: input.parent ?? values,
+        fields: MEMBER_RUN_SETTING_FIELDS, ...rest }, deps), teamScope }
     },
     team: (input: RowInput, children: readonly RunMemberNode[]): RunMemberNode => {
-      const { values, ...rest } = rowFacts(input)
-      return memberNode({ key: input.key, kind: 'team', name: input.name ?? nameOf(input.address), values, parentValues: values,
-        fields: MEMBER_RUN_SETTING_FIELDS, children, ...rest }, deps)
+      const { values, teamScope, ...rest } = rowFacts(input)
+      return { ...memberNode({ key: input.key, kind: 'team', name: input.name ?? nameOf(input.address), values, parentValues: values,
+        fields: MEMBER_RUN_SETTING_FIELDS, children, ...rest }, deps), teamScope }
     },
   }
 }
@@ -202,15 +211,19 @@ export const treeDelegatedLaunchNodes = (rows: readonly RunTreeRowDto[], top: Ru
     }
     const teamRunId = target?.runId ?? row.key.slice(row.key.indexOf(':') + 1)
     const memberRows = rows.filter((candidate) => candidate.parentKey === row.key)
-    const running = live(memberRows.map((member) => member.statusIds[0]!))
-    const members = memberRows.map((member) => {
+    const anyMember = live(memberRows.map(member => member.statusIds[0]!))
+    const running = control.teamLive?.(teamRunId, anyMember) ?? anyMember
+    const parent = build.team({ key: row.key, address: row.address ?? '', name: row.name, started: launchOf(row.launch),
+      target: `team:${teamRunId}`, stop: remoteNode ? null : { teamRunId }, running, teamLive: running, remoteNode,
+      origin: { source: sourceOf(row.launch?.source), ownNotes: true, badge: 'delegated_run' } }, [])
+    const children = memberRows.map(member => {
       const agentRunId = member.openTarget?.agentRunId ?? member.statusIds[0]!
-      return build.agent({ key: member.key, address: member.address ?? '', agentRunId, started: launchOf(member.launch), target: `agent:${agentRunId}`,
-        stop: null, running, remoteNode, origin: { source: sourceOf(member.launch?.source), ownNotes: member.launch?.ownSource ?? false } }, agentRunId === target?.agentRunId)
+      return build.agent({ key: member.key, address: member.address ?? '', name: member.name, agentRunId,
+        started: launchOf(member.launch), parent: parent.values, target: `agent:${agentRunId}`,
+        stop: remoteNode ? null : { teamRunId, memberRunId: agentRunId }, running: live([agentRunId]), teamLive: running,
+        remoteNode, origin: { source: sourceOf(member.launch?.source), ownNotes: member.launch?.ownSource ?? false } }, agentRunId === target?.agentRunId)
     })
-    result.push(build.team({ key: row.key, address: row.address ?? '', name: row.name, started: launchOf(row.launch ?? memberRows.find((member) => member.openTarget?.agentRunId === target?.agentRunId)?.launch),
-      target: `team:${teamRunId}`, stop: remoteNode ? null : { teamRunId }, running, remoteNode,
-      origin: { source: sourceOf(row.launch?.source), ownNotes: true, badge: 'delegated_run' } }, members))
+    result.push({ ...parent, children })
   }
   return result
 }
@@ -218,8 +231,8 @@ export const treeDelegatedLaunchNodes = (rows: readonly RunTreeRowDto[], top: Ru
 // --- Where each row's Save goes (autobyteus-461 SR-064, rule 2) ---
 
 /**
- * The run a delegated row's change is saved to, by that run's own stopped-run save: an agent row's own run; a Team row
- * the Team run at `/` (its default only: each member keeps its own launch, CR-461-089); a Team member row the Team run at
+ * The run a delegated row's change is saved to, by that run's own Save: an agent row's own run; a Team row
+ * the Team run at `/` (expanded to members by the Team draft); a Team member row the Team run at
  * the member's address in the Team run's own space.
  */
 export type DelegatedSaveTarget =

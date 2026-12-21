@@ -40,8 +40,8 @@ export const fileChangesOf = (world: DemoWorld, agent: DemoAgent): FileChange[] 
   ];
 };
 
-/** Settings change a stopped run only (the node's rule): a live run's answer is `RUN_ACTIVE`. */
-export const editability = (world: DemoWorld, run: DemoRun) => (isLive(world, run)
+/** A Team's member scopes can be editable while the Team runs. */
+export const editability = (world: DemoWorld, run: DemoRun) => (run.kind !== 'team' && isLive(world, run)
   ? { __typename: 'RunModelConfigEditabilityObject' as const, editable: false, reason: 'RUN_ACTIVE' }
   : { __typename: 'RunModelConfigEditabilityObject' as const, editable: true, reason: null });
 

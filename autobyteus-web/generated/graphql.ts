@@ -2071,6 +2071,7 @@ export type Mutation = {
   startMemoryIndexing: Scalars['Boolean']['output'];
   startMemorySync: MemorySyncRunResultGql;
   startPendingRemoteStart: PendingRemoteStartActionResult;
+  stopTeamRunMember: StopTeamRunMemberResult;
   stopUsingVpnNetwork: PrivateNetworkVpnGql;
   switchAgentRuntimeChannel: Scalars['Boolean']['output'];
   terminateAgentOrgRun: AgentOrgRunMutationResult;
@@ -2097,7 +2098,7 @@ export type Mutation = {
   updateSkill: Skill;
   updateStoppedAgentOrgRunConfig: AgentOrgRunConfigUpdateResult;
   updateStoppedAgentRunSelection: UpdateStoppedAgentRunSelectionResult;
-  updateStoppedTeamRunSelections: UpdateStoppedTeamRunSelectionsResult;
+  updateTeamRunSelections: UpdateTeamRunSelectionsResult;
   uploadSkillFile: Scalars['Boolean']['output'];
   useAgentRuntimePreviousVersion: Scalars['Boolean']['output'];
   useEmbeddingModel: Scalars['Boolean']['output'];
@@ -2670,6 +2671,12 @@ export type MutationStartPendingRemoteStartArgs = {
 };
 
 
+export type MutationStopTeamRunMemberArgs = {
+  memberRunId: Scalars['String']['input'];
+  teamRunId: Scalars['String']['input'];
+};
+
+
 export type MutationSwitchAgentRuntimeChannelArgs = {
   runtimeKind: Scalars['String']['input'];
 };
@@ -2796,8 +2803,8 @@ export type MutationUpdateStoppedAgentRunSelectionArgs = {
 };
 
 
-export type MutationUpdateStoppedTeamRunSelectionsArgs = {
-  input: UpdateStoppedTeamRunSelectionsInput;
+export type MutationUpdateTeamRunSelectionsArgs = {
+  input: UpdateTeamRunSelectionsInput;
 };
 
 
@@ -4083,6 +4090,13 @@ export type StdioMcpServerConfigInput = {
   env?: InputMaybe<Array<McpConfigEntryInput>>;
 };
 
+export type StopTeamRunMemberResult = {
+  __typename?: 'StopTeamRunMemberResult';
+  code?: Maybe<Scalars['String']['output']>;
+  message: Scalars['String']['output'];
+  success: Scalars['Boolean']['output'];
+};
+
 export type StreamableHttpMcpServerConfig = {
   __typename?: 'StreamableHttpMcpServerConfig';
   enabled: Scalars['Boolean']['output'];
@@ -4757,13 +4771,13 @@ export type UpdateStoppedAgentRunSelectionResult = {
   success: Scalars['Boolean']['output'];
 };
 
-export type UpdateStoppedTeamRunSelectionsInput = {
+export type UpdateTeamRunSelectionsInput = {
   selectionPatches: Array<TeamRunSelectionPatchInput>;
   teamRunId: Scalars['String']['input'];
 };
 
-export type UpdateStoppedTeamRunSelectionsResult = {
-  __typename?: 'UpdateStoppedTeamRunSelectionsResult';
+export type UpdateTeamRunSelectionsResult = {
+  __typename?: 'UpdateTeamRunSelectionsResult';
   canonicalExecutionTree?: Maybe<Scalars['JSON']['output']>;
   editability: RunModelConfigEditabilityObject;
   fieldErrors: Array<RunModelConfigFieldErrorObject>;
@@ -5226,12 +5240,20 @@ export type TerminateAgentTeamRunMutationVariables = Exact<{
 
 export type TerminateAgentTeamRunMutation = { __typename?: 'Mutation', terminateAgentTeamRun: { __typename: 'TerminateAgentTeamRunResult', success: boolean, message: string } };
 
-export type UpdateStoppedTeamRunSelectionsMutationVariables = Exact<{
-  input: UpdateStoppedTeamRunSelectionsInput;
+export type UpdateTeamRunSelectionsMutationVariables = Exact<{
+  input: UpdateTeamRunSelectionsInput;
 }>;
 
 
-export type UpdateStoppedTeamRunSelectionsMutation = { __typename?: 'Mutation', updateStoppedTeamRunSelections: { __typename?: 'UpdateStoppedTeamRunSelectionsResult', success: boolean, outcome: string, message: string, isActive: boolean, canonicalExecutionTree?: any | null, editability: { __typename?: 'RunModelConfigEditabilityObject', editable: boolean, reason?: string | null }, fieldErrors: Array<{ __typename?: 'RunModelConfigFieldErrorObject', path: string, message: string }> } };
+export type UpdateTeamRunSelectionsMutation = { __typename?: 'Mutation', updateTeamRunSelections: { __typename?: 'UpdateTeamRunSelectionsResult', success: boolean, outcome: string, message: string, isActive: boolean, canonicalExecutionTree?: any | null, editability: { __typename?: 'RunModelConfigEditabilityObject', editable: boolean, reason?: string | null }, fieldErrors: Array<{ __typename?: 'RunModelConfigFieldErrorObject', path: string, message: string }> } };
+
+export type StopTeamRunMemberMutationVariables = Exact<{
+  teamRunId: Scalars['String']['input'];
+  memberRunId: Scalars['String']['input'];
+}>;
+
+
+export type StopTeamRunMemberMutation = { __typename?: 'Mutation', stopTeamRunMember: { __typename?: 'StopTeamRunMemberResult', success: boolean, message: string, code?: string | null } };
 
 export type RunAppDataMigrationMutationVariables = Exact<{
   migrationId: Scalars['String']['input'];
@@ -8971,9 +8993,9 @@ export function useTerminateAgentTeamRunMutation(options: VueApolloComposable.Us
   return VueApolloComposable.useMutation<TerminateAgentTeamRunMutation, TerminateAgentTeamRunMutationVariables>(TerminateAgentTeamRunDocument, options);
 }
 export type TerminateAgentTeamRunMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<TerminateAgentTeamRunMutation, TerminateAgentTeamRunMutationVariables>;
-export const UpdateStoppedTeamRunSelectionsDocument = gql`
-    mutation UpdateStoppedTeamRunSelections($input: UpdateStoppedTeamRunSelectionsInput!) {
-  updateStoppedTeamRunSelections(input: $input) {
+export const UpdateTeamRunSelectionsDocument = gql`
+    mutation UpdateTeamRunSelections($input: UpdateTeamRunSelectionsInput!) {
+  updateTeamRunSelections(input: $input) {
     success
     outcome
     message
@@ -8992,26 +9014,58 @@ export const UpdateStoppedTeamRunSelectionsDocument = gql`
     `;
 
 /**
- * __useUpdateStoppedTeamRunSelectionsMutation__
+ * __useUpdateTeamRunSelectionsMutation__
  *
- * To run a mutation, you first call `useUpdateStoppedTeamRunSelectionsMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useUpdateStoppedTeamRunSelectionsMutation` returns an object that includes:
+ * To run a mutation, you first call `useUpdateTeamRunSelectionsMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateTeamRunSelectionsMutation` returns an object that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
  *
  * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
  *
  * @example
- * const { mutate, loading, error, onDone } = useUpdateStoppedTeamRunSelectionsMutation({
+ * const { mutate, loading, error, onDone } = useUpdateTeamRunSelectionsMutation({
  *   variables: {
  *     input: // value for 'input'
  *   },
  * });
  */
-export function useUpdateStoppedTeamRunSelectionsMutation(options: VueApolloComposable.UseMutationOptions<UpdateStoppedTeamRunSelectionsMutation, UpdateStoppedTeamRunSelectionsMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<UpdateStoppedTeamRunSelectionsMutation, UpdateStoppedTeamRunSelectionsMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<UpdateStoppedTeamRunSelectionsMutation, UpdateStoppedTeamRunSelectionsMutationVariables>(UpdateStoppedTeamRunSelectionsDocument, options);
+export function useUpdateTeamRunSelectionsMutation(options: VueApolloComposable.UseMutationOptions<UpdateTeamRunSelectionsMutation, UpdateTeamRunSelectionsMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<UpdateTeamRunSelectionsMutation, UpdateTeamRunSelectionsMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<UpdateTeamRunSelectionsMutation, UpdateTeamRunSelectionsMutationVariables>(UpdateTeamRunSelectionsDocument, options);
 }
-export type UpdateStoppedTeamRunSelectionsMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<UpdateStoppedTeamRunSelectionsMutation, UpdateStoppedTeamRunSelectionsMutationVariables>;
+export type UpdateTeamRunSelectionsMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<UpdateTeamRunSelectionsMutation, UpdateTeamRunSelectionsMutationVariables>;
+export const StopTeamRunMemberDocument = gql`
+    mutation StopTeamRunMember($teamRunId: String!, $memberRunId: String!) {
+  stopTeamRunMember(teamRunId: $teamRunId, memberRunId: $memberRunId) {
+    success
+    message
+    code
+  }
+}
+    `;
+
+/**
+ * __useStopTeamRunMemberMutation__
+ *
+ * To run a mutation, you first call `useStopTeamRunMemberMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useStopTeamRunMemberMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useStopTeamRunMemberMutation({
+ *   variables: {
+ *     teamRunId: // value for 'teamRunId'
+ *     memberRunId: // value for 'memberRunId'
+ *   },
+ * });
+ */
+export function useStopTeamRunMemberMutation(options: VueApolloComposable.UseMutationOptions<StopTeamRunMemberMutation, StopTeamRunMemberMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<StopTeamRunMemberMutation, StopTeamRunMemberMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<StopTeamRunMemberMutation, StopTeamRunMemberMutationVariables>(StopTeamRunMemberDocument, options);
+}
+export type StopTeamRunMemberMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<StopTeamRunMemberMutation, StopTeamRunMemberMutationVariables>;
 export const RunAppDataMigrationDocument = gql`
     mutation RunAppDataMigration($migrationId: String!) {
   runAppDataMigration(migrationId: $migrationId) {

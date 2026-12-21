@@ -45,7 +45,7 @@ vi.mock('~/services/runConfigEditing/existingRunModelOptionsClient', () => ({ lo
 
 vi.mock('~/services/runConfigEditing/existingRunModelConfigMutationClient', () => ({
   updateStoppedAgentSelection: mocks.updateAgent,
-  updateStoppedTeamSelections: mocks.updateTeam,
+  updateTeamSelections: mocks.updateTeam,
 }))
 vi.mock('~/stores/runHistoryStore', () => ({
   useRunHistoryStore: () => ({
@@ -157,6 +157,9 @@ describe('existingRunConfigStore', () => {
     mocks.refreshTeam.mockResolvedValue(teamPayload())
     await store.loadTeamCanonical('team-1')
     const edit = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'larger', llmConfig: null }
+    // A direct member edit keeps this member out of the Team change.
+    const member = (store.draft as any).planner.scopesByAddress['/member'].draftSelection
+    store.updateTeamScopeModelConfig('/member', member)
     store.updateTeamScopeModelConfig('/', edit)
     mocks.refreshTeam.mockResolvedValue(teamPayload({ memberEffort: 'high' }))
     await store.followRunChange()
@@ -494,6 +497,7 @@ describe('existingRunConfigStore', () => {
     const refresh = deferred<ReturnType<typeof teamPayload>>()
     mocks.refreshTeam.mockReturnValueOnce(refresh.promise)
     const saving = store.save()
+    store.confirmTeamChange()
     await vi.waitFor(() => expect(mocks.refreshTeam).toHaveBeenCalledWith('team-1'))
     expect(store.reconciliationRequired).toBe(true)
     expect(store.reconciling).toBe(true)
@@ -562,12 +566,12 @@ describe('existingRunConfigStore', () => {
     store.deriveSchemaStates()
     store.updateTeamScopeModelConfig('/', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'root-model', llmConfig: { effort: 'high' } })
 
-    expect(store.patches.map((patch) => patch.scopeAddress)).toEqual(['/'])
-    expect(store.schemaStateByAddress['/member']).toEqual({ status: 'invalid', message: 'Retired' })
+    expect(store.patches.map((patch) => patch.scopeAddress)).toEqual(['/', '/member'])
+    expect(store.schemaStateByAddress['/member']?.status).not.toBe('ready')
     expect(store.canSave).toBe(false)
 
     store.modelOptionsByAddress = { ...store.modelOptionsByAddress, '/member': { status: 'ready', options: {
-      currentModelIdentifier: memberModel, currentModel: choice(memberModel), replacements: [], unavailableReason: null,
+      currentModelIdentifier: memberModel, currentModel: choice(memberModel), replacements: [choice('root-model')], unavailableReason: null,
     } } }
     store.deriveSchemaStates()
     expect(store.canSave).toBe(true)
@@ -642,13 +646,26 @@ describe('existingRunConfigStore', () => {
     })
   })
 
+  it('keeps the edit when a restart requires Stop and a new canonical read', async () => {
+    const store = useExistingRunConfigStore()
+    mocks.refreshTeam.mockResolvedValue(teamPayload())
+    await store.loadTeamCanonical('team-1')
+    const change = { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null }
+    store.updateTeamScopeModelConfig('/', change)
+    store.applyCachedTeamLifecycle(teamPayload({ isActive: true }) as never)
+    expect(store.canSave).toBe(false)
+    expect(await store.reloadCanonical()).toBe(true)
+    expect(store.patches.map(p => p.scopeAddress)).toEqual(['/', '/member'])
+    expect(store.canSave).toBe(true)
+  })
+
   it('keeps a Team RUN_ACTIVE plan locked and sends only narrow patches', async () => {
     const store = useExistingRunConfigStore()
     const canonical = teamPayload()
     store.syncTeamCanonical(canonical as never)
     setSchemaState(store, '/', { status: 'ready', message: null })
     setSchemaState(store, '/member', { status: 'ready', message: null })
-    store.updateTeamScopeModelConfig('/', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'root-model', llmConfig: { effort: 'high' } })
+    store.updateTeamScopeModelConfig('/', { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null })
     mocks.updateTeam.mockResolvedValue({
       success: false,
       outcome: 'RUN_ACTIVE',
@@ -659,25 +676,13 @@ describe('existingRunConfigStore', () => {
       fieldErrors: [],
     })
 
-    await expect(store.save()).resolves.toBe(false)
-    expect(mocks.updateTeam).toHaveBeenCalledWith({
-      teamRunId: 'team-1',
-      selectionPatches: [{
-        scopeKind: 'CONFIGURED_TEAM',
-        scopeAddress: '/',
-        runtimeKind: 'codex_app_server',
-        llmModelIdentifier: 'root-model',
-        llmConfig: { effort: 'high' },
-      }],
-    })
+    const save = store.save()
+    expect(store.teamChange?.confirmation.overridden).toHaveLength(1)
+    store.confirmTeamChange()
+    await expect(save).resolves.toBe(false)
+    expect(mocks.updateTeam).toHaveBeenCalledWith({ teamRunId: 'team-1', selectionPatches: store.patches })
     expect(mocks.refreshTeam).not.toHaveBeenCalled()
-    expect(store.patches).toEqual([{
-      scopeKind: 'CONFIGURED_TEAM',
-      scopeAddress: '/',
-      runtimeKind: 'codex_app_server',
-      llmModelIdentifier: 'root-model',
-      llmConfig: { effort: 'high' },
-    }])
+    expect(store.patches.map(p => p.scopeAddress)).toEqual(['/', '/member'])
     expect(store.draft).toMatchObject({ isActive: true, editability: { editable: false } })
     expect(mocks.teamResumeConfigByTeamRunId['team-1']).toMatchObject({
       isActive: true,
@@ -888,11 +893,11 @@ it.each(['agent', 'team'] as const)('ignores an old %s root-only Save after a no
     mocks.updateTeam.mockReturnValueOnce(pending.promise)
     store.syncTeamCanonical(teamPayload() as never)
   }
-  const saving = kind === 'agent' ? store.saveAgent(store.draft as any) : store.saveTeam(store.draft as any)
+  const saving = kind === 'agent' ? store.saveAgent(store.draft as any) : store.saveTeam(store.draft as any, { index: 1, total: 1 })
   useWindowNodeContextStore().bindingRevision += 1
   const current = store.draft
   pending.resolve({ success: true, message: 'Old node saved', canonicalSelection: { llmModelIdentifier: 'other', llmConfig: null }, canonicalExecutionTree: teamPayload().executionTree })
-  expect(await saving).toBe(false)
+  expect(await saving).toBe(kind === 'agent' ? false : 'refused')
   expect(store.draft).toBe(current)
   expect(store.feedback?.kind).not.toBe('success')
 })
@@ -940,4 +945,30 @@ describe('Agent runtime switch in the saved run settings (autobyteus-316)', () =
     store.updateAgentModelConfig({ llmModelIdentifier: 'model-1', llmConfig: null }, 'codex_app_server')
     expect(store.dirty).toBe(false)
   })
+})
+
+it('cancels a pending confirmation on restart, preserves edits and locks only changed scopes', async () => {
+  setActivePinia(createPinia())
+  const store = useExistingRunConfigStore()
+  const { useRunStatusStore } = await import('~/stores/runStatusStore')
+  const feed = useRunStatusStore()
+  const prior = teamPayload()
+  store.syncTeamCanonical(prior as never)
+  const change = { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null }
+  store.updateTeamScopeModelConfig('/', change)
+  const saving = store.save()
+  expect(store.teamChange?.saving).toBe(false)
+  store.applyCachedTeamLifecycle({ ...prior, isActive: true } as never)
+  expect(await saving).toBe(false)
+  expect(store.teamChange).toBeNull()
+  expect(store.dirty).toBe(true)
+  expect(store.canSave).toBe(false)
+  store.discardChanges()
+  feed.statuses['member-run'] = 'offline'
+  store.updateTeamScopeModelConfig('/member', change)
+  expect(store.canSave).toBe(true)
+  feed.statuses['member-run'] = 'idle'
+  expect(store.canSave).toBe(false)
+  feed.statuses['member-run'] = 'offline'
+  expect(store.canSave).toBe(true)
 })

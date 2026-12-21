@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ExistingRunSettings from '../ExistingRunSettings.vue'
 
-/** autobyteus-316: a stopped Agent run's root card lets the agent runtime be chosen; team and Org roots keep it fixed. */
+/** autobyteus-316: a stopped Agent run's root card lets the agent runtime be chosen; stopped Teams can also choose it; Org roots keep it fixed. */
 const stubs = {
   RunSettingsCard: { props: ['values', 'locked', 'runtimeLocked', 'lockedModels', 'modelUnavailable', 'testSuffix'], template: '<div data-test="card-stub" :data-runtime-locked="String(runtimeLocked)" />' },
   RunMembersSection: true,
@@ -19,9 +19,9 @@ const mountSettings = (kind: 'agent' | 'team' | 'org', extra: Record<string, unk
 })
 
 describe('ExistingRunSettings: the agent runtime of the root card', () => {
-  it('is chosen for an Agent run, fixed for a Team and an Org', () => {
+  it('is chosen for Agent and Team runs, fixed for an Org', () => {
     expect(mountSettings('agent').get('[data-test="card-stub"]').attributes('data-runtime-locked')).toBe('false')
-    expect(mountSettings('team').get('[data-test="card-stub"]').attributes('data-runtime-locked')).toBe('true')
+    expect(mountSettings('team').get('[data-test="card-stub"]').attributes('data-runtime-locked')).toBe('false')
     expect(mountSettings('org').get('[data-test="card-stub"]').attributes('data-runtime-locked')).toBe('true')
   })
 
@@ -50,7 +50,7 @@ describe('ExistingRunSettings: the group view (autobyteus-348, autobyteus-366)',
   it.each(['team', 'org'] as const)('with no subject, a %s run shows its card and members, and leaves their agent runtime to each row\'s locks', (kind) => {
     const wrapper = group(kind)
     expect(wrapper.get('[data-test="members"]').attributes('data-runtime-locked')).toBe('false')
-    expect(wrapper.get('[data-test="card-stub"]').attributes('data-runtime-locked')).toBe('true')
+    expect(wrapper.get('[data-test="card-stub"]').attributes('data-runtime-locked')).toBe(String(kind === 'org'))
     expect(wrapper.find('[data-test="run-settings-switch"]').exists()).toBe(false)
   })
 

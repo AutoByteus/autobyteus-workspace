@@ -266,16 +266,18 @@ export class DemoRuntime {
    */
   terminate(run: DemoRun): void {
     for (const agent of run.agents) for (const child of agent.delegated) this.terminate(child);
-    for (const agent of run.agents) {
-      const stream = this.streamOf(agent);
-      for (const timer of stream.timers) clearTimeout(timer);
-      stream.timers.clear();
-      if (stream.turnId) this.publish(agent, 'TURN_INTERRUPTED', { turn_id: stream.turnId, reason: null });
-      stream.turnId = null;
-      if (agent.status !== 'offline') this.setStatus(agent, 'offline');
-    }
+    for (const agent of run.agents) this.stopMember(agent);
     run.terminatedAt = new Date().toISOString();
     this.world.emit({ type: 'run_lifecycle', run, live: false });
+  }
+
+  stopMember(agent: DemoAgent): void {
+    const stream = this.streamOf(agent);
+    for (const timer of stream.timers) clearTimeout(timer);
+    stream.timers.clear();
+    if (stream.turnId) this.publish(agent, 'TURN_INTERRUPTED', { turn_id: stream.turnId, reason: null });
+    stream.turnId = null;
+    if (agent.status !== 'offline') this.setStatus(agent, 'offline');
   }
 
   /** Stop (`INTERRUPT_GENERATION`): the turn ends and the run is Idle in about 0.3 s. */

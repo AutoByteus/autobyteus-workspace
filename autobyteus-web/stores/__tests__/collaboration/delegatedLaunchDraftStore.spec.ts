@@ -1,3 +1,8 @@
+import { effectScope, shallowRef } from 'vue'
+import { useExistingSettingsSave } from '~/composables/runSettings/useExistingSettingsSave'
+import { useExistingRunConfigStore } from '~/stores/existingRunConfigStore'
+import { useRunStatusStore } from '~/stores/runStatusStore'
+import type { RunMemberDelegatedFacts, RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
@@ -148,7 +153,7 @@ describe('delegatedLaunchDraftStore', () => {
     const answered = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'sonnet', llmConfig: null }
     client.saveDelegatedRuns.mockResolvedValue({ success: true, message: 'Saved.', fieldErrors: [], saved: { 'agent:copy': answered } })
     store.edit('agent:copy', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'opus', llmConfig: null }, { runtimeKind: 'codex_app_server', llmModelIdentifier: 'sonnet', llmConfig: null })
-    await expect(store.save(rows, async () => true)).resolves.toBe(true)
+    await expect(store.save(rows, async () => true, 'agent:copy', { index: 1, total: 0 })).resolves.toBe('saved')
     expect(client.saveDelegatedRuns).toHaveBeenCalledWith({ targets, nameOf: rows.nameOf,
       changes: [{ key: 'agent:copy', selection: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'sonnet', llmConfig: null } }] })
     expect(store.dirty).toBe(false)
@@ -163,7 +168,7 @@ describe('delegatedLaunchDraftStore', () => {
     const store = useDelegatedLaunchDraftStore()
     bound(store)
     store.edit('agent:copy', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'opus', llmConfig: null }, { runtimeKind: 'codex_app_server', llmModelIdentifier: 'sonnet', llmConfig: null })
-    await expect(store.save({ running: () => true, nameOf: () => 'writer' }, async () => true)).resolves.toBe(false)
+    await expect(store.save({ running: () => true, nameOf: () => 'writer' }, async () => true, 'agent:copy', { index: 1, total: 0 })).resolves.toBe('refused')
     expect(client.saveDelegatedRuns).not.toHaveBeenCalled()
     expect(store.feedback).toEqual({ kind: 'error', message: "writer is running, so its settings can't be saved now. Stop it, then save again." })
     expect(store.dirty).toBe(true)
@@ -176,7 +181,7 @@ describe('delegatedLaunchDraftStore', () => {
       message: 'team:t was not saved: The run is running. Saved: agent:copy.', fieldErrors: [{ path: 'selectionPatches[0]', message: 'x' }], saved: {} })
     store.edit('agent:copy', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'opus', llmConfig: null }, { runtimeKind: 'codex_app_server', llmModelIdentifier: 'sonnet', llmConfig: null })
     const reconcile = vi.fn(async () => true)
-    await expect(store.save(rows, reconcile)).resolves.toBe(false)
+    await expect(store.save(rows, reconcile, 'agent:copy', { index: 1, total: 0 })).resolves.toBe('refused')
     expect(store.dirty).toBe(true)
     expect(store.feedback).toEqual({ kind: 'error', message: 'team:t was not saved: The run is running. Saved: agent:copy.' })
     expect(store.fieldErrors).toEqual([{ path: 'selectionPatches[0]', message: 'x' }])
@@ -223,15 +228,76 @@ it.each(['mutation', 'readback'])('ignores an old %s completion after navigating
   const pending = new Promise<any>(resolve => { finish = resolve })
   client.saveDelegatedRuns.mockReturnValue(phase === 'mutation' ? pending : Promise.resolve({ success: true, message: 'Saved', fieldErrors: [] }))
   const reconcile = vi.fn(() => phase === 'readback' ? pending : Promise.resolve(true))
-  const saving = store.save(rows, reconcile)
+  const saving = store.save(rows, reconcile, 'agent:copy', { index: 1, total: 0 })
   await flush()
   store.bind(null); bound(store)
   store.edit('agent:copy', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'sonnet', llmConfig: null }, { runtimeKind: 'codex_app_server', llmModelIdentifier: 'other', llmConfig: null })
   finish(phase === 'mutation' ? { success: true, message: 'Saved', fieldErrors: [] } : true)
-  expect(await saving).toBe(false)
+  expect(await saving).toBe('refused')
   expect(store.edits['agent:copy'].llmModelIdentifier).toBe('other')
   expect(store.feedback).toBeNull()
   expect(store.saving).toBe(false)
   if (phase === 'mutation') expect(reconcile).not.toHaveBeenCalled()
 
+})
+
+describe('several Team copies in one Settings save', () => {
+  const scenario = () => {
+    const store = useDelegatedLaunchDraftStore()
+    store.bind(root)
+    const ids = ['one', 'two', 'three']
+    const nodes = new Map<string, RunMemberNode>()
+    const destinations = new Map(targets)
+    const original = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'before', llmConfig: null }
+    for (const id of ids) {
+      destinations.set('team:' + id, { kind: 'team', teamRunId: id })
+      destinations.set('agent:' + id, { kind: 'team_member', teamRunId: id, memberAddress: '/writer' })
+      nodes.set(id, { name: 'Same team', delegated: { target: 'team:' + id, running: false } } as RunMemberNode)
+    }
+    store.setTargets(destinations)
+    for (const id of [...ids].reverse()) {
+      const row = { target: `team:${id}`, original, stop: null, running: false, stopping: false } as const
+      const member: RunMemberDelegatedFacts = { ...row, target: `agent:${id}`, original: { ...original, llmModelIdentifier: 'custom' } }
+      store.edit(row.target, original, { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'after', llmConfig: null }, [row, member])
+    }
+    client.saveDelegatedRuns.mockResolvedValue({ success: true, message: 'Saved.', fieldErrors: [], saved: {} })
+    vi.spyOn(useExistingRunConfigStore(), 'reloadCanonical').mockResolvedValue(true)
+    const scope = effectScope()
+    const sequence = scope.run(() => useExistingSettingsSave(shallowRef(nodes)))!
+    return { store, sequence, scope }
+  }
+
+  it('refreshes a switched member in one copy without losing other unsaved settings', () => {
+    const { store, scope } = scenario()
+    try {
+      const original = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'other', llmConfig: null }
+      store.followRowChanges([{ target: 'agent:one', original, stop: null, running: false, stopping: false }])
+      expect(store.switchedUnderEdit['agent:one']).toEqual(original)
+      store.refreshSwitched()
+      expect(store.edits['agent:one']).toBeUndefined()
+      expect(store.edits['team:one']?.llmModelIdentifier).toBe('after')
+      expect(store.edits['agent:two']?.llmModelIdentifier).toBe('after')
+      expect(store.teamDrafts.one?.scopesByAddress['/writer']?.draftSelection).toEqual(original)
+    } finally { scope.stop() }
+  })
+
+  it.each(['cancel', 'restart'])('confirms in row order and keeps the remaining edits on %s at the second Team', async reason => {
+    const { store, sequence, scope } = scenario()
+    try {
+      const pending = sequence.save()
+      expect(store.teamChange).toMatchObject({ teamRunId: 'one', index: 1, total: 3 })
+      expect(client.saveDelegatedRuns).not.toHaveBeenCalled()
+      sequence.confirm()
+      await flush()
+      expect(store.teamChange).toMatchObject({ teamRunId: 'two', index: 2, total: 3 })
+      if (reason === 'cancel') sequence.cancel()
+      else useRunStatusStore().runStates['agent_team:two'] = { status: 'idle' } as never
+      await pending
+      expect(store.teamChange).toBeNull()
+      expect(client.saveDelegatedRuns).toHaveBeenCalledOnce()
+      expect(client.saveDelegatedRuns.mock.calls[0]![0].changes.map((c: { key: string }) => c.key)).toEqual(['team:one', 'agent:one'])
+      expect(store.copySaves).toEqual(['team:two', 'team:three'])
+      expect(store.changesAllowed).toBe(reason === 'cancel')
+    } finally { scope.stop() }
+  })
 })
