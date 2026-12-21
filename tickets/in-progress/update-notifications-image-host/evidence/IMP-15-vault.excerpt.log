@@ -1,0 +1,84 @@
+# IMP-15-1 | abaf056b48 | 2026-12-21T06:14:13Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2; normal
+# env -i HOME=/tmp/i149.l822/15-1/h TMPDIR=/tmp/i149.l822/15-1/t COREPACK_HOME=/tmp/imp-149-Sb83KHoW/cache COREPACK_ENABLE_NETWORK=0 NODE_OPTIONS=--import=/tmp/i149.l822/net.mjs R149_NET_LOG=/tmp/i149.l822/15-1/hosts pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# Unshare user/net/mount, loopback only; private mounts for tests/.tmp, node_modules/.vite. SD-11 recorder. Full log: /tmp/i149.l822/15-1/log
+ 06:14:13 up 4 days,  6:21,  0 user,  load average: 4.32, 3.64, 3.45
+[2026-12-21T06:14:46.940Z] [INFO] [secret-management.vault] Secret vault: application database
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1821ms
+✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2510ms
+✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6397ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  43.17s (transform 17.88s, setup 863ms, import 26.96s, tests 12.12s, environment 0ms)
+# Scratch runtime fixture directories remaining in this run’s TMPDIR: 0
+# SECRET_VAULT_UNAVAILABLE matches: 0
+# SD-11 fetch targets, ports combined (attempts, external connections blocked):
+   125  127.0.0.1
+# exit 0
+
+# IMP-15-2 | abaf056b48 | 2026-12-21T06:14:59Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2; normal
+# env -i HOME=/tmp/i149.l822/15-2/h TMPDIR=/tmp/i149.l822/15-2/t COREPACK_HOME=/tmp/imp-149-Sb83KHoW/cache COREPACK_ENABLE_NETWORK=0 NODE_OPTIONS=--import=/tmp/i149.l822/net.mjs R149_NET_LOG=/tmp/i149.l822/15-2/hosts pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# Unshare user/net/mount, loopback only; private mounts for tests/.tmp, node_modules/.vite. SD-11 recorder. Full log: /tmp/i149.l822/15-2/log
+ 06:14:59 up 4 days,  6:22,  0 user,  load average: 3.67, 3.59, 3.45
+[2026-12-21T06:15:21.816Z] [INFO] [secret-management.vault] Secret vault: application database
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1822ms
+✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2673ms
+✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6511ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  34.30s (transform 14.72s, setup 292ms, import 20.07s, tests 12.43s, environment 0ms)
+# Scratch runtime fixture directories remaining in this run’s TMPDIR: 0
+# SECRET_VAULT_UNAVAILABLE matches: 0
+# SD-11 fetch targets, ports combined (attempts, external connections blocked):
+   123  127.0.0.1
+# exit 0
+
+# IMP-15-3 | abaf056b48 | 2026-12-21T06:15:34Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2; normal
+# env -i HOME=/tmp/i149.l822/15-3/h TMPDIR=/tmp/i149.l822/15-3/t COREPACK_HOME=/tmp/imp-149-Sb83KHoW/cache COREPACK_ENABLE_NETWORK=0 NODE_OPTIONS=--import=/tmp/i149.l822/net.mjs R149_NET_LOG=/tmp/i149.l822/15-3/hosts pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# Unshare user/net/mount, loopback only; private mounts for tests/.tmp, node_modules/.vite. SD-11 recorder. Full log: /tmp/i149.l822/15-3/log
+ 06:15:34 up 4 days,  6:23,  0 user,  load average: 3.71, 3.61, 3.46
+[2026-12-21T06:15:59.523Z] [INFO] [secret-management.vault] Secret vault: application database
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1905ms
+✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2513ms
+✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6470ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  36.19s (transform 14.45s, setup 246ms, import 22.28s, tests 12.19s, environment 0ms)
+# Scratch runtime fixture directories remaining in this run’s TMPDIR: 0
+# SECRET_VAULT_UNAVAILABLE matches: 0
+# SD-11 fetch targets, ports combined (attempts, external connections blocked):
+   127  127.0.0.1
+# exit 0
+
+# IMP-15-4 | abaf056b48 | 2026-12-21T06:16:11Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2; normal
+# env -i HOME=/tmp/i149.l822/15-4/h TMPDIR=/tmp/i149.l822/15-4/t COREPACK_HOME=/tmp/imp-149-Sb83KHoW/cache COREPACK_ENABLE_NETWORK=0 NODE_OPTIONS=--import=/tmp/i149.l822/net.mjs R149_NET_LOG=/tmp/i149.l822/15-4/hosts pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# Unshare user/net/mount, loopback only; private mounts for tests/.tmp, node_modules/.vite. SD-11 recorder. Full log: /tmp/i149.l822/15-4/log
+ 06:16:11 up 4 days,  6:23,  0 user,  load average: 3.49, 3.57, 3.45
+[2026-12-21T06:16:31.574Z] [INFO] [secret-management.vault] Secret vault: application database
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1825ms
+✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2524ms
+✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6451ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  31.10s (transform 13.15s, setup 234ms, import 17.54s, tests 12.10s, environment 0ms)
+# Scratch runtime fixture directories remaining in this run’s TMPDIR: 0
+# SECRET_VAULT_UNAVAILABLE matches: 0
+# SD-11 fetch targets, ports combined (attempts, external connections blocked):
+   123  127.0.0.1
+# exit 0
+
+# IMP-15-5 | abaf056b48 | 2026-12-21T06:16:43Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2; normal
+# env -i HOME=/tmp/i149.l822/15-5/h TMPDIR=/tmp/i149.l822/15-5/t COREPACK_HOME=/tmp/imp-149-Sb83KHoW/cache COREPACK_ENABLE_NETWORK=0 NODE_OPTIONS=--import=/tmp/i149.l822/net.mjs R149_NET_LOG=/tmp/i149.l822/15-5/hosts pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# Unshare user/net/mount, loopback only; private mounts for tests/.tmp, node_modules/.vite. SD-11 recorder. Full log: /tmp/i149.l822/15-5/log
+ 06:16:43 up 4 days,  6:24,  0 user,  load average: 3.29, 3.52, 3.44
+[2026-12-21T06:17:04.146Z] [INFO] [secret-management.vault] Secret vault: application database
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1789ms
+✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2586ms
+✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6433ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  31.64s (transform 13.08s, setup 549ms, import 17.86s, tests 12.05s, environment 0ms)
+# Scratch runtime fixture directories remaining in this run’s TMPDIR: 0
+# SECRET_VAULT_UNAVAILABLE matches: 0
+# SD-11 fetch targets, ports combined (attempts, external connections blocked):
+   128  127.0.0.1
+# exit 0

@@ -1,6 +1,59 @@
 # Implementation handoff · autobyteus-149 · update-notifications-image-host
 
+## IR-002 · Current implementation · pending independent review
+
+- Worktree `/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host`, branch `codex/update-notifications-image-host`. Delivery integrated `origin/personal` at `37759a4616` into `4414cd4cd7`. The [impact plan](#test-impact-plan) is in `cdc0e6160f`; the sole test delta since integration is `abaf056b48`.
+- **Trigger:** [Delivery DR-001](release-deployment-report.md) ([history](delivery-revision-record.md)), following [CRR-001](code-review-report.md) and [API-REV-001](api-e2e-execution-coverage-report.md) on IR-001. Those passes covered the previous base. Auth lookup now reads the vault on every runtime row, even when the client does not select auth. The in-process server did not open one. See [investigation E20–22](investigation-notes.md).
+- **Authority:** [requirements](requirements-doc.md) and [design](design-spec.md), [SR-001–006](solution-revision-record.md), [handoff](solution-handoff.md), [ARCH-REV-001–003](architecture-review-revision-record.md) ([report](design-review-report.md)). SR-005 adds REQ-006; ARCH-REV-003 passed at `2547379359` (9.95/10). SR-006 (`db75fb7cb2`) resolves AR-002/003: the total is +59 and the settings control uses npm attempts. No code change from SR-006. [Implementation history](implementation-revision-record.md).
+- **Small / Low confirmed.** Four server test files, +59 vs the integrated base. This rework adds only 12 lines to the runtime suite. No production code, assertion, case, timeout, configuration, migration, baseline, shared test setup or build input changes. No further design impact. The standing user rule requires Code Review; direct-route self-review N/A.
+
+### Behavior and scope
+
+| Use cases | Implementation and boundary | Checks |
+| --- | --- | --- |
+| UC-001/002 · REQ-001–004 | `update-notifications-live` and `package-personal-settings` use the shared helper before server startup. Their positive runs after the merge still stand. With the mode flipped, the settings proof is the recorded fetch target, not a network timeout. | DR-001, IMP-14/16 |
+| UC-003 · REQ-001–006 | `tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts`: use the real desktop flag and policy with user-install facts. Open the suite's empty application vault before fake timers and server startup. The existing `nextTick` wait still observes the real rows before a clock jump. API-20–22 exercise background checking, manual updates and deferral while an agent runs. | IMP-13–16 |
+| UC-004 · REQ-001/002 | `tests/helpers/user-install-node-facts.ts` still delegates to the original rules and uses the desktop flag. The non-temporary, marker-free case matches by inspection and API-02 rule matrix, not by running on a physical desktop. | IMP-14, API-REV-001 |
+
+**Lifecycle:** the suite assigns `fake.dataDir`, initializes config if needed, gets its operational database location and binds Prisma to the migrated copy via `useMigratedTestDatabase`. It resets the process vault and opens it with `kind: "application"` at that location. No provider key is supplied or added. After Fastify closes and real timers resume, the second reset closes the vault before the returned callback restores Prisma's shared test binding. IMP-14 checks ordering and exact SD-19 text. Each successful runtime process logs the application database, completes teardown and leaves no runtime fixture directory. No separate post-teardown query of the binding was run.
+
+**Design health:** the integration failure was a missing test fixture, not a production rule or fake-clock failure. Reuse the suite-local pattern (E21); do not change the startup of 126 suites or suppress auth errors. The test only uses disposable data; no persisted data transition or Rule 12 proof. No fallback, dead declaration, extra public API or design exception. [FU-001–005](follow-ups.md) stay with Solution Designer for PM triage, including the synchronous failure in `authOf` and possible shared setup. No change to those paths.
+
+## Checks Run
+
+One job and one suite at a time on this Linux arm64 image (system-level marker present). Each local e2e run in IR-002 used `env -i`, fresh temp HOME and TMPDIR, private test DB and Vite cache mounts, and a private loopback-only network. [SD-11](evidence/SD-11-network-hosts.txt) records host:port before fetch, so nonlocal targets in controls mean **attempts**, not completed connections. Commands, commits and counts in the linked logs.
+
+| Check · commit | Behavior | Result |
+| --- | --- | --- |
+| [IMP-13](evidence/IMP-13-unopened.excerpt.log) · cdc0e6160f | Reproduce DR-001 before SD-19 | API-20 passed. API-21 and API-22 failed with `SECRET_VAULT_UNAVAILABLE` at `agentRuntimes` in `startCodexAgent` and `nextTick`. |
+| [IMP-14](evidence/IMP-14-scope.log) · abaf056b48 | AC-001/002 · grep, SD-19, order and inverse diff | One helper, three mock sites. Removing only approved additions reconstructs all three base suites byte-for-byte, including 22 cases and 149 expect calls. No production change. |
+| [DR-001](evidence/DR-001-integration.log) · 4414cd4cd7 | AC-003 · unaffected processes on integrated base | Updates 12/12, settings 7/7. Respectively 88 and 36 fetches, 25 and 3 observed TCP peers, all 127.0.0.1. IMP-14 confirms the only subsequent test edit is in the separate runtime file. |
+| [IMP-15](evidence/IMP-15-vault.excerpt.log) · abaf056b48 | AC-003/005 · runtime suite alone, five consecutive runs | 3/3 each. All 626 recorded fetches targeted 127.0.0.1. Each log includes `Secret vault: application database`; zero unavailable errors. |
+| [IMP-16](evidence/IMP-16-flip.excerpt.log) · abaf056b48 + isolated mode flip | AC-004 · image-node controls, one suite per namespace | Expected failures: runtime 3/3 and updates 12/12. Runtime still opened its vault, no vault error. Settings passed 7/7 while attempting 8 npm and 2 updater fetches, vs none outside loopback when pinned. Only the helper mode changed in a private mount; original blob and clean diff verified after exit. |
+| [IMP-17/18](evidence/IMP-17-18-21-types.excerpt.log) · abaf056b48 | AC-006 · server typecheck and strict unused probe | Gate passed: 0 production errors; 840 test diagnostics in 272 files at baseline. Unused probe exit 2 with 1,118 total diagnostics elsewhere, as on DR-001. Zero diagnostics in the four files. |
+| [IMP-19](evidence/IMP-19-imports.excerpt.log) · abaf056b48 | Tracked imports after both new imports | 2/2 passed. |
+| [IMP-20](evidence/IMP-20-cycles.log) · abaf056b48 | Integrated strict cycle check vs target/base origin/personal 37759a4616 | 76/220/254 pairs, 0 new, no review finding. |
+| [IMP-21](evidence/IMP-17-18-21-types.excerpt.log) · abaf056b48 | Web typecheck | Pass. 0 production errors; 85 test diagnostics in 35 files at baseline. |
+| [IMP-22](evidence/IMP-22-gates.log) · abaf056b48 | Test catalog, licensing, artifact hygiene, secrets | Pass; 3,665 test files in 65 groups. |
+
+**What stands and what remains:** [DR-001](evidence/DR-001-integration.log) is the post-merge authority for the other suites, the 11 affected resolver/schema checks, contract output, generated GraphQL and web guards. The unaffected IMP-08 unit checks and API-02 rule matrix stand. Do not reuse the pre-merge runtime pass as evidence for the updated lifecycle. No whole unit run (including known autobyteus-827 C), unrelated architecture sweep (pre-existing NAS-80, autobyteus-827 B), physical desktop, real provider, packaging or release check. Frontend rendering not applicable: server test setup only.
+
+**Next:** independent Code Review, then API/E2E review of the revised UC-003 path and controls. Reuse unchanged results; distinguish the expected negative-control failures from a failed vault read, and check fetch targets even when every assertion passes. No existing nodes, real keys or user data. Leave SDK `dist/` folders on disk, never stash or commit them. No release, publish, version or tag.
+
 ## Test Impact Plan
+
+### IR-002 · After integration (2026-12-21)
+
+Before SD-19, at `db75fb7cb2`. Follow [DR-001's integration plan](release-deployment-report.md#refresh-and-impact-plan): validated `097195b021` + personal `37759a4616` → `4414cd4cd7`, automatic, no shared paths or conflicts. The incoming runtime-auth read reaches the real GraphQL path even though the query does not request auth. At plan time only ticket records had changed since the merge.
+
+- **Update** the runtime suite only (`updates`, UC-003, REQ-005/006). Confirm API-21/22 fail without an open vault; apply SD-19 and run five consecutive isolated passes with SD-11. Check setup/teardown order, the shared database binding, fake clock and preservation of assertions. No live grant, secrets, provider, or existing node. No migration or database format change.
+- **Keep** the other two update suites and the shared node-facts helper. Their independent positive runs after the merge (DR-001) still cover those unchanged processes. On the integrated code run all three image controls separately, blocking external networking but recording attempted hosts per SR-006. Verify the helper is restored and no vault error confounds the runtime control.
+- **Keep** runtime-management and server-lifecycle: DR-001 reran the resolver/schema; the policy, scheduler, composition and settings checks stand. Search of `tests/e2e` for `useMigratedTestDatabase` and `resetSecretVaultRuntimeForTests` confirms the local pattern (E21). The other consumers and server's shared test starter, vault and database helper are not modified. No incoming test calls this suite. All other feature groups unaffected: only this test process changes its setup.
+- **Keep** `others`: run tracked imports, strict integrated cycle check, both type gates, unused probe and repository checks. Reuse DR-001's contract, GraphQL generation and web guards; no inputs to those gates changed here. No whole-suite or packaging trigger.
+
+## IR-001 · Historical baseline before delivery integration
+
+### Original Test Impact Plan (IR-001)
 
 At `6e156df6f3` before editing or running the three suites. S = `autobyteus-server-ts`, base `origin/personal` at `61c1561f6d`. [IMP-00](evidence/IMP-00-impact.log) checks the host, test catalog, update ticks, host marker and node-policy references. Reuse SD-01, SD-04/05 and SD-07's image-host base counts; confirm the base on private loopback before editing. SD-11's recorder observes calls passed through to fetch. The controls may attempt nonlocal hosts on the original image setup; the corrected suites must have none.
 
@@ -9,16 +62,6 @@ At `6e156df6f3` before editing or running the three suites. S = `autobyteus-serv
 - **Keep · runtime-management, updates, server-lifecycle**: exercise the existing policy table and real marker read, update automation settings, composition, scheduler and GraphQL unit checks. UC-004 relies on the same user-install facts on a marker-free desktop; no physical desktop assumed. Keep intentional image-host coverage and both separate unit mocks unchanged (E12–16). No need to run an image build, change user-facing behavior or exercise an external provider.
 - **Keep · others**: architecture and repository gates. AC-006: S typecheck and strict unused-name probe on four touched test files. All other feature groups are unaffected: no production, contract, shared bootstrap, or global Vitest configuration change; only the named three specs import the new test helper.
 
-### IR-002 · Test Impact Plan after delivery integration (2026-12-21)
-
-Before SD-19, at `db75fb7cb2`. Follow [DR-001's integration plan](release-deployment-report.md#refresh-and-impact-plan): validated `097195b021` + personal `37759a4616` → `4414cd4cd7`, automatic, no shared paths or conflicts. The incoming runtime-auth read reaches the real GraphQL path even though the query does not request auth. Since that merge only ticket records changed.
-
-- **Update** the runtime suite only (`updates`, UC-003, REQ-005/006). Confirm API-21/22 fail without an open vault; apply SD-19 and run five consecutive isolated passes with SD-11. Check setup/teardown order, the shared database binding, fake clock and preservation of assertions. No live grant, secrets, provider, or existing node. No migration or database format change.
-- **Keep** the other two update suites and the shared node-facts helper. Their independent positive runs after the merge (DR-001) still cover those unchanged processes. On the integrated code run all three image controls separately, blocking external networking but recording attempted hosts per SR-006. Verify the helper is restored and no vault error confounds the runtime control.
-- **Keep** runtime-management and server-lifecycle: DR-001 reran the resolver/schema; the policy, scheduler, composition and settings checks stand. Search of `tests/e2e` for `useMigratedTestDatabase` and `resetSecretVaultRuntimeForTests` confirms the local pattern (E21). The other consumers and server's shared test starter, vault and database helper are not modified. No incoming test calls this suite. All other feature groups unaffected: only this test process changes its setup.
-- **Keep** `others`: run tracked imports, strict integrated cycle check, both type gates, unused probe and repository checks. Reuse DR-001's contract, GraphQL generation and web guards; no inputs to those gates changed here. No whole-suite or packaging trigger.
-
-## IR-001 · Original implementation (pre-integration evidence)
 
 - Worktree `/home/autobyteus/workspace/.codex/worktrees/update-notifications-image-host`, branch `codex/update-notifications-image-host`, base `61c1561f6d`. [Requirements](requirements-doc.md) approved SR-001/003; [design](design-spec.md) SR-002/003/004; [investigation E1–E19](investigation-notes.md), [solution history](solution-revision-record.md), [solution handoff](solution-handoff.md).
 - [Architecture review](design-review-report.md) and [rounds 1–2](architecture-review-revision-record.md): SR-003 `e464da1f75` resolves ARCH-REV-001 AR-001 and covers the API-22 race. ARCH-REV-002 Pass 10/10 at `22e33a3ea6`. [IR-001](implementation-revision-record.md) initial, no triggering implementation findings. CRR/API-REV/DR N/A.
@@ -36,7 +79,7 @@ Before SD-19, at `db75fb7cb2`. Follow [DR-001's integration plan](release-deploy
 
 **Health and scope.** Within the approved guardrail. No production refactor needed: the host facts and the clock jump are both test inputs. One shared helper for all three clients. The scheduler check polls existing state rather than sleeping or widening any timeout. No obsolete or unused declarations found in the four files, no compatibility path or design exception. No persisted data transition, dependency or build gate change. The new file is a test helper only, not a new suite or cross-workspace import. No Rule 12 build proof per design. Keep [FU-001–003](follow-ups.md) for the Project Task Manager: general fetch guard, reuse in the schema unit suite, and the question of slow real version reads. Those paths are not changed here.
 
-## Checks Run
+### Original checks (IR-001)
 
 Linux arm64 AutoByteus image (`/opt/autobyteus/system-level` present), Node 22.23.5, pnpm 10.28.2, Vitest 4.1.12. Runs serial, server suites one worker. Fresh resolved temp HOME and TMPDIR under `env -i` for each changed suite. All fixed-suite runs on private loopback with [SD-11](evidence/SD-11-network-hosts.txt)'s recorder outside the repository. It counts calls passed through to fetch, not every socket or successful connection; ports combined by host. Full local logs and host lists: `/tmp/imp-149-Sb83KHoW`. The long temp directories produced unrelated Unix socket path warnings on both base and candidate; these checks use the test server's HTTP and WebSocket endpoints, not its local control or private caller sockets.
 
@@ -59,5 +102,3 @@ Linux arm64 AutoByteus image (`/opt/autobyteus/system-level` present), Node 22.2
 **AC-004 control variance.** In IMP-05 only, the mutated personal-settings suite ran with the image host's normal networking like SD-04/05, using a scratch server and no inherited credentials. API-04 and API-06 failed on the first attempt but API-05 finished in 963 ms (2 failed, 5 passed). The recorder saw npm, nodejs.org and vendor requests. One confirmation used shorter scratch paths to avoid socket warnings. The application restart interrupted that confirmation before case results; the mutation was verified and restored before resuming it. With the short paths, API-04 and API-05 both ran beyond 20 s and API-06 failed, matching [SD-12](evidence/SD-12-pin-flipped.txt) and ARCH-REV-002. Both completed image-control runs also reported ENOTEMPTY on scratch server cleanup. I removed the leftover scratch directories. The corrected suite had neither the failures nor the external fetches. Treat a network-dependent failure count as a control, not a guarantee of how fast an external service will respond.
 
 **Reuse and limits.** No base merge. Compare `d479bdce43..285178c96a`: only the helper's two JSDoc lines and ticket records changed. IMP-09 re-exercised the affected repository scans; IMP-03 through IMP-08 stand for the identical executable test inputs. The image-host suite runs are focused implementation checks, not independent API/E2E sign-off. No full unit sweep (including the seven pre-existing migration-order failures tracked as autobyteus-827 C), live provider, image build, desktop, packaging or release run: no shared bootstrap, production code, deployment or build inputs changed. Rendered frontend: Not Applicable (server tests only).
-
-**Next:** independent Code Review, then API/E2E. Reuse the isolated runs and control evidence where unchanged. Verify the three mocks preserve real rule evaluation, and that API-22's clock wait observes a read, not another runtime check. If a changed input requires another run, use SD-11, fresh short scratch paths and one suite at a time; check fetch targets even on a passing run. Do not use any existing node or user data. Do not stash or commit SDK `dist/`. No release, publish, version or tag.
