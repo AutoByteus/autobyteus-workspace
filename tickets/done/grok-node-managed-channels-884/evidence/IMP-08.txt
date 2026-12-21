@@ -1,0 +1,10 @@
+IMP-08 Mon Dec 21 04:08:19 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 25b1af6a81
+pnpm -C autobyteus-web codegen:local
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-08
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 318ms
+[SUCCESS] Generate
+[SUCCESS] Generate to /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-web/generated/graphql.ts
+[SUCCESS] Generate outputs
+exit=0

@@ -1,0 +1,7 @@
+# Grok on managed nodes · autobyteus-884
+
+Medium / High, independent review. SR-011, design SR-008, ARCH-REV-006, IR-004, source CRR-006 10/10 and test CRR-007 Pass. DR-001 integration resolved by eda121ce6c against 673baca1f7, confirmed current at 4f36541770. Both auth choices preserved without the previous-version control. Verified API-REV-004 96.4% from execution evidence, no user retest. NAS-83–89 title guard fails upstream (FU-006). No signed-in Grok turn inside Docker claimed (RK-001).
+
+DEC-010/015 authorize a single beta. No release hold or dependency on 888. See [release record](release-deployment-report.md), [user action](release-notes.md) and [follow-ups](follow-ups.md). For Task Manager: npm's updater stays on 1.x and refuses a channel change. The managed launcher uses its own selected copy even after restart. The new image uses xAI’s installer and keeps the start check and running-agent guard, with no previous-version action.
+
+Published [v1.5.20-beta.6](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.20-beta.6) at f32c94c351. All 22 jobs passed and all 30 assets verified. Published ARM64 fresh and recreated from beta.5 both ran Grok 2.0.25; Settings rendered “Up to date on the unified channel” without Switch for each response. AMD64 built and published, not exercised locally. No live container changed. Recreate each existing Docker container once with the new image, keeping root-home, data and Chromium volumes. Update the app and nodes together. “Use previous version” was removed for all runtimes.

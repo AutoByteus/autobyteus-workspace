@@ -1,0 +1,12 @@
+IMP-57 Mon Dec 21 08:19:24 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 867516839f
+bash -ec node\ autobyteus-ts/scripts/clean-dist.mjs\;\ for\ p\ in\ autobyteus-ts\ autobyteus-application-sdk-contracts\ autobyteus-application-backend-sdk\;\ do\ echo\ \"Compile\ \$p\"\;\ \"\$p/node_modules/.bin/tsc\"\ -p\ \"\$p/tsconfig.build.json\"\;\ done\;\ node\ autobyteus-ts/scripts/verify-runtime-dependencies.mjs\;\ echo\ \"SDK\ types\ ready\"
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-57
+
+During resolution: HEAD 867516839f + MERGE_HEAD 673baca1f7, resolved working sources committed in eda121ce6c.
+Compile autobyteus-ts
+Compile autobyteus-application-sdk-contracts
+Compile autobyteus-application-backend-sdk
+[verify:runtime-deps] OK
+SDK types ready
+exit=0

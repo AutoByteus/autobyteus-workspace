@@ -50,3 +50,15 @@ describe("Grok prompt identity and notes (AC-022)", () => {
     expect(note("own", input)).toMatchObject([{ notice: { content, senderId: "system.grok_provider_turn" } }]);
   });
 });
+
+describe("Grok prompt failure details", () => {
+  it.each([
+    [{ error: { code: -1, message: "bad", data: "more" } }, "bad: more"],
+    [{ error: {}, agent_result: "agent reason" }, "agent reason"],
+    [{ error: null, agent_result: " " }, "Grok gave no reason."],
+  ])("uses the most specific available reason for %j", (detail, failure) => {
+    expect(interpretGrokTurnCompleted({
+      sessionUpdate: "turn_completed", prompt_id: "agent", stop_reason: "error", ...detail,
+    })).toMatchObject({ failure });
+  });
+});

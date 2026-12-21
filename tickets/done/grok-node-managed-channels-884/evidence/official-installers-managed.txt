@@ -1,0 +1,34 @@
+Grok 1.0.112 installed. Add /tmp/store/.staging/1.0.112/.home/bin to your PATH, then run 'grok', 'agent', or 'gork' to get started:
+  export PATH="$HOME/.grok/bin:$PATH"
+exit 0 15s
+.grok/downloads/grok-linux-aarch64 181980320
+bin/grok -> /tmp/store/.staging/1.0.112/.home/.grok/downloads/grok-linux-aarch64
+bin/agent -> /tmp/store/.staging/1.0.112/.home/.grok/downloads/grok-linux-aarch64
+bin/gork -> /tmp/store/.staging/1.0.112/.home/.grok/downloads/grok-linux-aarch64
+177M	/tmp/store/.staging/1.0.112
+Grok 1.0.116 installed. Add /tmp/store/.staging/1.0.116/.home/bin to your PATH, then run 'grok', 'agent', or 'gork' to get started:
+  export PATH="$HOME/.grok/bin:$PATH"
+exit 0 20s
+.grok/downloads/grok-linux-aarch64 186134128
+bin/grok -> /tmp/store/.staging/1.0.116/.home/.grok/downloads/grok-linux-aarch64
+bin/agent -> /tmp/store/.staging/1.0.116/.home/.grok/downloads/grok-linux-aarch64
+bin/gork -> /tmp/store/.staging/1.0.116/.home/.grok/downloads/grok-linux-aarch64
+181M	/tmp/store/.staging/1.0.116
+Installing Grok 2.0.25...
+Grok 2.0.25 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
+exit 0 21s
+.grok/bin/agent-host -> ../downloads/agent-host-2.0.25-linux-aarch64
+.grok/bin/grok -> agent-host
+.grok/bin/agent -> agent-host
+.grok/bin/gork -> agent-host
+.grok/downloads/agent-host-2.0.25-linux-aarch64 305945920
+.local/bin/agent-host -> /tmp/store/.staging/2.0.25/.home/.grok/bin/agent-host
+.local/bin/grok -> /tmp/store/.staging/2.0.25/.home/.grok/bin/grok
+.local/bin/agent -> /tmp/store/.staging/2.0.25/.home/.grok/bin/agent
+.local/bin/cursor-agent -> agent-host
+.local/bin/gork -> /tmp/store/.staging/2.0.25/.home/.grok/bin/gork
+668M	/tmp/store/.staging/2.0.25
+user's Grok home untouched: yes
+1.0.112 single file: grok 1.0.112 (87734434fd21) 174M
+1.0.116 single file: grok 1.0.116 (d45bc0d81417) 178M
+2.0.25 single file: grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified] 292M

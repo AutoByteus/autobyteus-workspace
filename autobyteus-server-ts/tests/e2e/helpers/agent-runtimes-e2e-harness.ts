@@ -176,7 +176,7 @@ export type AgentRuntimeRow = {
   installedVersion: string | null;
   updates: {
     state: string; latestVersion: string | null; channel: string | null;
-    newerChannel: { channel: string; version: string; switchCommand: string } | null;
+    newerChannel: { channel: string; version: string; switchCommand: string | null } | null;
   };
   account: { state: string };
   signInRoute: string;

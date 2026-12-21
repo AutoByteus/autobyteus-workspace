@@ -1,0 +1,109 @@
+Mon Dec 21 05:28:22 UTC 2026
+const fs=require('node:fs'),path=require('node:path')
+const root=path.resolve('autobyteus-server-ts')
+const ts=require(root+'/node_modules/typescript')
+fs.writeFileSync(__dirname+'/package.json','{"type":"module"}')
+for(const p of ['tests/helpers/user-install-node-facts','src/config/desktop-embedded-node','src/runtime-management/agent-runtime-installs/agent-runtime-node-policy']){
+ const file=__dirname+'/'+p+'.js'
+ fs.mkdirSync(path.dirname(file),{recursive:true})
+ fs.writeFileSync(file,ts.transpileModule(fs.readFileSync(root+'/'+p+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText)
+}
+console.log('Transpiled unmodified helper, policy and desktop module, TS',ts.version)
+import assert from 'node:assert/strict'
+import * as p from './src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js'
+import {withUserInstallNodeFacts as pin} from './tests/helpers/user-install-node-facts.js'
+const embedded=process.env.AUTOBYTEUS_DESKTOP_EMBEDDED_NODE==='1'
+const temporary=process.env.AUTOBYTEUS_TEMPORARY_COMPUTER==='1'
+const desk=p.agentRuntimeNodeFactsOf({markerExists:false,environment:{}})
+const values=x=>[x.agentRuntimeInstallMode(),x.isTemporaryComputer(),x.installsAgentRuntimesByDefault(),x.checksAgentRuntimes()]
+const q=pin(p)
+for(const k of Object.keys(p)) if(k.endsWith('Of')) assert.equal(q[k],p[k])
+assert.deepEqual(values(p),['node',temporary,!temporary,embedded||!temporary])
+assert.deepEqual(values(q),[desk.mode,desk.temporary,p.installsAgentRuntimesByDefaultOf(desk),p.checksAgentRuntimesOf(desk,embedded)])
+assert.deepEqual(values(q),['user',false,false,embedded])
+let calls=0
+const flip=pin({...p,installsAgentRuntimesByDefaultOf:f=>{calls++;assert.deepEqual(f,desk);return true},
+ checksAgentRuntimesOf:(f,d)=>{calls++;assert.deepEqual(f,desk);assert.equal(d,embedded);return !d}})
+assert.deepEqual(values(flip),['user',false,true,!embedded]);assert.equal(calls,2)
+console.log({embedded,temporary,host:values(p),pinned:values(q),delegated:calls})
+iso m node emit.cjs; iso m env AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=0|1 AUTOBYTEUS_TEMPORARY_COMPUTER=0|1 node probe.mjs, separate processes
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+tunl0@NONE       DOWN           0.0.0.0 <NOARP>
+gre0@NONE        DOWN           0.0.0.0 <NOARP>
+gretap0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+erspan0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+ip_vti0@NONE     DOWN           0.0.0.0 <NOARP>
+ip6_vti0@NONE    DOWN           :: <NOARP>
+sit0@NONE        DOWN           0.0.0.0 <NOARP>
+ip6tnl0@NONE     DOWN           :: <NOARP>
+ip6gre0@NONE     DOWN           :: <NOARP>
+Transpiled unmodified helper, policy and desktop module, TS 5.9.3
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+tunl0@NONE       DOWN           0.0.0.0 <NOARP>
+gre0@NONE        DOWN           0.0.0.0 <NOARP>
+gretap0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+erspan0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+ip_vti0@NONE     DOWN           0.0.0.0 <NOARP>
+ip6_vti0@NONE    DOWN           :: <NOARP>
+sit0@NONE        DOWN           0.0.0.0 <NOARP>
+ip6tnl0@NONE     DOWN           :: <NOARP>
+ip6gre0@NONE     DOWN           :: <NOARP>
+{
+  embedded: false,
+  temporary: false,
+  host: [ 'node', false, true, true ],
+  pinned: [ 'user', false, false, false ],
+  delegated: 2
+}
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+tunl0@NONE       DOWN           0.0.0.0 <NOARP>
+gre0@NONE        DOWN           0.0.0.0 <NOARP>
+gretap0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+erspan0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+ip_vti0@NONE     DOWN           0.0.0.0 <NOARP>
+ip6_vti0@NONE    DOWN           :: <NOARP>
+sit0@NONE        DOWN           0.0.0.0 <NOARP>
+ip6tnl0@NONE     DOWN           :: <NOARP>
+ip6gre0@NONE     DOWN           :: <NOARP>
+{
+  embedded: false,
+  temporary: true,
+  host: [ 'node', true, false, false ],
+  pinned: [ 'user', false, false, false ],
+  delegated: 2
+}
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+tunl0@NONE       DOWN           0.0.0.0 <NOARP>
+gre0@NONE        DOWN           0.0.0.0 <NOARP>
+gretap0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+erspan0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+ip_vti0@NONE     DOWN           0.0.0.0 <NOARP>
+ip6_vti0@NONE    DOWN           :: <NOARP>
+sit0@NONE        DOWN           0.0.0.0 <NOARP>
+ip6tnl0@NONE     DOWN           :: <NOARP>
+ip6gre0@NONE     DOWN           :: <NOARP>
+{
+  embedded: true,
+  temporary: false,
+  host: [ 'node', false, true, true ],
+  pinned: [ 'user', false, false, true ],
+  delegated: 2
+}
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+tunl0@NONE       DOWN           0.0.0.0 <NOARP>
+gre0@NONE        DOWN           0.0.0.0 <NOARP>
+gretap0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+erspan0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+ip_vti0@NONE     DOWN           0.0.0.0 <NOARP>
+ip6_vti0@NONE    DOWN           :: <NOARP>
+sit0@NONE        DOWN           0.0.0.0 <NOARP>
+ip6tnl0@NONE     DOWN           :: <NOARP>
+ip6gre0@NONE     DOWN           :: <NOARP>
+{
+  embedded: true,
+  temporary: true,
+  host: [ 'node', true, false, true ],
+  pinned: [ 'user', false, false, true ],
+  delegated: 2
+}
+exit 0

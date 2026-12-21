@@ -34,19 +34,6 @@ import { offeredTools, startGrokLocalModel } from "../../../support/grok-local-m
 
 import { capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
-import { addKey } from "../../helpers/key-vault.js";
-
-const target = vi.hoisted(() => ({ origin: "" }));
-const relayKey = "synthetic-relay-" + randomUUID();
-vi.mock("../../../../src/credential-proxy/provider-relays/provider-relays.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../../../src/credential-proxy/provider-relays/provider-relays.js")>();
-  class LocalRelays extends actual.ProviderRelays {
-    constructor(relays?: ConstructorParameters<typeof actual.ProviderRelays>[0]) {
-      super(relays ?? actual.createProviderRelayTable(origin => origin === "https://api.x.ai" ? target.origin : origin));
-    }
-  }
-  return { ...actual, ProviderRelays: LocalRelays };
-});
 
 // RUN_GROK_VERSIONS_E2E=1, under env -i with a temporary HOME. No account or real provider.
 // The smoke check consumes the version rows, suite names and first case title. A download failure is a failure.
@@ -238,8 +225,7 @@ if (enabled) {
     if (capturedTestVaultSetting()) throw new Error("Use a disposable vault only.");
     root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "grok-versions-")));
     vi.stubEnv("HOME", root);
-    model = await startGrokLocalModel(relayKey);
-    target.origin = new URL(model.url).origin;
+    model = await startGrokLocalModel("invented-local-model-only");
     vi.stubEnv("XAI_API_KEY", "invented-local-model-only");
     vi.stubEnv("GROK_XAI_API_BASE_URL", model.url);
     vi.stubEnv("GROK_DISABLE_AUTOUPDATER", "1");
@@ -248,8 +234,6 @@ if (enabled) {
     appConfigProvider.config.setCustomAppDataDir(root);
     closeFixture = await openFixtureKeyrings(); // refuses a testTarget; disposable DB for both CLI lines
     server = await startStudioE2eRuntimeServer();
-    const ring = await addKey(server.mainUrl.origin, "provider.grok.api-key", relayKey);
-    expect(ring.inUse).toBe(ring.keys[0]!.id);
   }, 120_000);
 
   afterAll(async () => {
@@ -576,25 +560,6 @@ for (const { line, installer } of versions) {
         await noAgent();
       } finally { hook.mockRestore(); spawn.mockRestore(); offline.mockRestore(); }
     }, 40_000);
-    it("routes a provider-key turn through the node's xAI relay", async () => {
-      const relay = server.credentialProxyHost.providerRelayAccess;
-      const choose = (value: "api-key" | "sign-in") => graphql(
-        'mutation($value:String!){updateServerSetting(key:"AUTOBYTEUS_GROK_AUTH", value:$value)}', { value });
-      expect(relay.routeFor("grok_build").kind).toBe("direct");
-      try {
-        await choose("api-key");
-        expect(relay.routeFor("grok_build")).toEqual({ kind: "relay", relayId: "xai", relayCredentialKind: "apiKey" });
-        model.relayCalls.length = 0;
-        const run = await runAgent(await definition(name(), "Use relay"));
-        try {
-          model.steps.push("RELAY-ANSWER");
-          const frames = await turn(run, "Relay test");
-          expect(contentTextOf(frames)).toContain("RELAY-ANSWER");
-          expect(model.relayCalls).toEqual([true]);
-        } finally { await stop(run); }
-      } finally { await choose("sign-in"); }
-      expect(relay.routeFor("grok_build").kind).toBe("direct");
-    }, 70_000);
     it("loads workspace skills without enabling native orchestration and ignores zero usage", async () => {
       const workspaceRootPath = await fs.mkdtemp(path.join(root, "skills-"));
       const skill = path.join(workspaceRootPath, ".grok", "skills", "fixture-skill");
@@ -615,20 +580,42 @@ for (const { line, installer } of versions) {
       } finally { model.options.zero = false; await stop(run); }
     }, 60_000);
 
-    if (unified) it("completes and interrupts /compact and continues after each", async () => {
+    it("labels /compact with or without instructions as manual and continues after each", async () => {
       const run = await runAgent(await definition(name(), "Compact history"));
       try {
         await turn(run, "Start a thread");
-        for (const interrupt of [false, true]) {
+        for (const command of ["/compact", "/compact keep the file names", ...(unified ? ["interrupt"] : [])]) {
+          const interrupt = command === "interrupt";
+          // Grok 1.x rejects very short summaries as degenerate, even for a tiny conversation.
+          if (!unified) model.options.defaultAnswer = [
+            "The user started a test thread and asked to continue work on the same files.",
+            "The assistant acknowledged the request and retained the original file names.",
+            "No changes have been made to the workspace. There are no pending tool calls.",
+            "The next step is to continue the thread using the original instructions.",
+          ].join(" ").repeat(4);
           model.options.holdSummary = interrupt;
-          const frames = await turn(run, "/compact", interrupt ? { interruptOn: "COMPACTION_STATUS" } : {});
-          expect(frames.filter(f => f.type === "COMPACTION_STATUS").map(f => f.payload.status))
-            .toEqual(["compacting", interrupt ? "failed" : "compacted"]);
+          const frames = await turn(run, interrupt ? "/compact" : command, interrupt ? { interruptOn: "COMPACTION_STATUS" } : {});
+          const events = frames.filter(f => f.type === "COMPACTION_STATUS");
+          expect(events.map(f => f.payload.status)).toEqual([
+            ...(unified ? ["compacting"] : []), interrupt ? "failed" : "compacted",
+          ]);
+          for (const event of events) expect(event.payload.trigger).toBe("manual");
           model.options.holdSummary = false;
           model.steps.push("RESUMED");
           expect(contentTextOf(await turn(run, "Continue"))).toContain("RESUMED");
         }
-      } finally { model.options.holdSummary = false; await stop(run); }
+        if (unified) {
+          model.options.nextInputTokens = 252000;
+          await turn(run, "Fill the context");
+          const auto = (await turn(run, "Continue now")).filter(f => f.type === "COMPACTION_STATUS");
+          expect(auto.map(f => [f.payload.status, f.payload.trigger])).toEqual([["compacting", "auto"], ["compacted", "auto"]]);
+        }
+      } finally {
+        model.options.defaultAnswer = "Local model";
+        model.options.holdSummary = false;
+        model.options.nextInputTokens = 100;
+        await stop(run);
+      }
     }, 125_000);
   });
 }

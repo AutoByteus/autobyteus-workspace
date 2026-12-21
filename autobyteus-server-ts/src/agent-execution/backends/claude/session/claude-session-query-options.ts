@@ -47,7 +47,7 @@ export const resolveClaudeSessionQueryOptions = async (input: {
   // The run's integration variables for the CLI's shell; the run keeps one pass across process generations.
   const run = { runId: runContext.runId, agentDefinitionId: runContext.config.agentDefinitionId };
   const extraEnvironment = (await input.integrationRunAccess?.environmentForRun(run, process.env)) ?? {};
-  // With an API key, and on a relayed node: the run's pass for the Anthropic relay instead of Claude's own sign-in.
+  // On a relayed node: the run's pass for the Anthropic relay instead of Claude's own sign-in.
   const providerRelay = await prepareRunProviderRelay(input.providerRelayAccess, "claude_agent_sdk", run);
   return {
     systemPrompt: runContext.runtimeContext.carpenterSystemPrompt,

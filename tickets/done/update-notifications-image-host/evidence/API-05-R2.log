@@ -1,0 +1,51 @@
+Mon Dec 21 06:30:14 UTC 2026
+ 06:30:14 up 4 days,  6:37,  0 user,  load average: 3.02, 3.39, 3.43
+iso 5 env NODE_OPTIONS=--import /tmp/vo9WQgq/net.mjs R149_NET_LOG=/tmp/vo9WQgq/5/net UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR=/tmp/vo9WQgq/5/r PERSONAL_SETTINGS_E2E_EVIDENCE_DIR=/tmp/vo9WQgq/5/r corepack pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1786ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2515ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6532ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  31.91s (transform 13.03s, setup 218ms, import 18.24s, tests 12.21s, environment 0ms)
+Vitest exit 0
+SD-11 passed-through fetches by host
+    125 127.0.0.1
+Observed Node TCP peers
+      3 peer 127.0.0.1
+start codex 1797834695521
+end codex 1797834695541 elapsed=20 exit=0 signal=null
+start claude 1797834695541
+end claude 1797834695581 elapsed=40 exit=0 signal=null
+start agy 1797834695581
+end agy 1797834695601 elapsed=20 exit=0 signal=null
+start codex 1797838417241
+end codex 1797838417261 elapsed=20 exit=0 signal=null
+start claude 1797838417261
+end claude 1797838417301 elapsed=40 exit=0 signal=null
+start agy 1797838417301
+end agy 1797838417321 elapsed=20 exit=0 signal=null
+start agy 1797838418741
+end agy 1797838418761 elapsed=20 exit=0 signal=null
+start agy 1797838418761
+end agy 1797838418801 elapsed=40 exit=0 signal=null
+start claude 1797838419381
+end claude 1797838419401 elapsed=20 exit=0 signal=null
+start claude 1797838419401
+end claude 1797838419441 elapsed=40 exit=0 signal=null
+start claude 1797838480041
+end claude 1797838480081 elapsed=40 exit=0 signal=null
+start claude 1797838480081
+end claude 1797838480101 elapsed=20 exit=0 signal=null
+start codex 1797838665061
+end codex 1797838665081 elapsed=20 exit=0 signal=null
+start codex 1797838665081
+end codex 1797838665101 elapsed=20 exit=0 signal=null
+Mon Dec 21 06:30:47 UTC 2026
+[2026-12-21T06:30:35.341Z] [INFO] [secret-management.vault] Secret vault: application database
+SECRET_VAULT_UNAVAILABLE matches: 0
+API-22 waiting codex_app_server WAITING AUTO_WAITING
+API-22 claudeFailed claude_agent_sdk WAITING AUTO_FAILED
+API-22 updated codex_app_server HANDLED AUTO_UPDATED
+API-22 Codex handled revision: 0.163.0
+Runtime fixture directories remaining: 0

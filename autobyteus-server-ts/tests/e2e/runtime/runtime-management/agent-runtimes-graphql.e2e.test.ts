@@ -33,6 +33,7 @@ import {
   type AgentRuntimeRow,
 } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { openFixtureKeyrings } from "../../helpers/test-keyrings.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 
 const SHORT_OPERATION_TIMEOUT_MS = 6_000;
@@ -77,6 +78,7 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
   const states = fakeRuntimeState(fake.stateDir);
   const captured: string[] = [];
   let fastify: FastifyInstance;
+  let closeKeys: (() => Promise<void>) | undefined;
   let sources: ReturnType<typeof installVendorSourceStub>;
   let client: ReturnType<typeof createGraphqlClient>;
   let restoreStreams: () => void;
@@ -107,19 +109,27 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
     process.stderr.write = ((chunk: unknown, ...rest: unknown[]) => { captured.push(String(chunk)); return (stderrWrite as any)(chunk, ...rest); }) as typeof process.stderr.write;
     restoreStreams = () => { process.stdout.write = stdoutWrite; process.stderr.write = stderrWrite; };
 
-    fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+    // Beta residue must not switch either status discovery or launch to a local key.
+    const residue = ["CODEX", "CLAUDE", "ANTIGRAVITY", "GROK"].map(name => `AUTOBYTEUS_${name}_AUTH=api-key`);
+    fs.writeFileSync(path.join(fake.dataDir, ".env"), ["AUTOBYTEUS_SERVER_HOST=http://localhost:8000", "APP_ENV=test", ...residue, ""].join("\n"));
     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
     if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
     initializeRuntimeLoggerBootstrap({ logsDir: path.join(fake.dataDir, "logs"), loggingConfig: LOGGING });
+    // DeepSeek still needs the vault.
+    closeKeys = await openFixtureKeyrings();
     sources = installVendorSourceStub();
     sources.answers.claude = { status: 503, body: "Service Unavailable" };
     const started = await startStudioE2eRuntimeServer("127.0.0.1", { loggingConfig: LOGGING });
     fastify = started.fastify;
+    for (const runtime of [CODEX, CLAUDE, AGY, GROK] as const) {
+      expect(started.credentialProxyHost.providerRelayAccess.routeFor(runtime)).toEqual({ kind: "direct" });
+    }
     client = createGraphqlClient(started.mainUrl, sources.realFetch);
   }, 120_000);
 
   afterAll(async () => {
     if (!closed) await fastify?.close();
+    await closeKeys?.();
     sources?.restore();
     restoreStreams?.();
     await fake.dispose();
@@ -209,7 +219,9 @@ describe("Settings → Agent Runtimes GraphQL e2e (real studio server, scripted 
   it("AR-04 Update that exits 0 without a newer version is a failure with the vendor's text, version unchanged (AC-003)", async () => {
     states.set("claude-update", "upToDate");
     expect(await client.mutate("updateAgentRuntime", CLAUDE)).toEqual({ data: { updateAgentRuntime: true } });
-    const failed = await waitRow(CLAUDE, "update finished", (r) => r.operation?.state === "FAILED");
+    // runChange publishes the failure before its automatic version recheck finishes.
+    const failed = await waitRow(CLAUDE, "failed update re-checked",
+      (r) => r.operation?.state === "FAILED" && r.updates.state !== "CHECKING");
     expect(failed.operation).toMatchObject({ kind: "UPDATE", command: "claude update", fromVersion: "2.1.200", toVersion: null, step: null });
     expect(failed.operation!.error).toContain("Claude is up to date!");
     expect(failed.installedVersion).toBe("2.1.200");

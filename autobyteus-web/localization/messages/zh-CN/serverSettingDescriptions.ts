@@ -43,10 +43,6 @@ const serverSettingDescriptionMessages = {
   // autobyteus-661：Manage Nodes → 此节点的两个可见性开关（措辞同 nodes.privateNetwork.findable.label、nodes.localNetwork.label）。
   "settings.server.description.PRIVATE_NETWORK_VISIBLE": "在我的私有网络中可见：私有网络中的其他 AutoByteus 节点可以看到此节点的名称并请求配对。默认关闭。",
   "settings.server.description.LOCAL_NETWORK_VISIBLE": "在我的局域网中可见：此节点在其局域网中公布自己的名称和地址。需要允许局域网连接。默认关闭。",
-  "settings.server.description.AUTOBYTEUS_CLAUDE_AUTH": "此节点上的 Claude Agent SDK 使用 sign-in（该运行时自己的登录，默认）或 api-key（密钥库中正在使用的密钥）。从下次运行起生效。",
-  "settings.server.description.AUTOBYTEUS_CODEX_AUTH": "此节点上的 Codex 使用 sign-in（该运行时自己的登录，默认）或 api-key（密钥库中正在使用的密钥）。从下次运行起生效。",
-  "settings.server.description.AUTOBYTEUS_GROK_AUTH": "此节点上的 Grok Build 使用 sign-in（该运行时自己的登录，默认）或 api-key（密钥库中正在使用的密钥）。从下次运行起生效。",
-  "settings.server.description.AUTOBYTEUS_ANTIGRAVITY_AUTH": "此节点上的 Antigravity 使用 sign-in（该运行时自己的登录，默认）或 api-key（密钥库中正在使用的密钥）。从下次运行起生效。",
   "settings.server.description.AUTOBYTEUS_VAULT_TEST_KEYS": "设为 true 时，密钥库会显示 AutoByteus 自身的在线测试密钥（GitHub、Tavily）。只要其中一个已保存密钥，也会显示这两项。",
 } satisfies TranslationCatalog;
 

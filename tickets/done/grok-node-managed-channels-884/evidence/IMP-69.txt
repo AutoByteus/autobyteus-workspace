@@ -1,0 +1,25 @@
+IMP-69 Mon Dec 21 08:28:35 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 330e22b698
+env npm_config_workspace_concurrency=1 pnpm check:contract-dist
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-69
+
+
+> autobyteus-workspace@ check:contract-dist /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+
+> @autobyteus/agent-presentation-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-agent-presentation-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/collaboration-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-collaboration-stream-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/team-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-team-stream-contracts
+> tsc -p tsconfig.build.json
+
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit=0

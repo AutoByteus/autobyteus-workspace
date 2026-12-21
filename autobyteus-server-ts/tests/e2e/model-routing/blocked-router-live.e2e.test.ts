@@ -1,3 +1,4 @@
+import { testClaudeEnv } from "../helpers/test-owned-claude.js";
 import { prepareLiveHome } from "../helpers/live-test-home.js";
 /**
  * AC-021: live, opt-in. A new node with only the test vault, no signed-in HOME.
@@ -40,7 +41,7 @@ describe.skipIf(!gated)("Live blocked working agent → Model Router", () => {
     try {
       prepareLiveHome(home);
       server = await startBuiltTestServer({ runtimeRoot, testVaultSetting: vault, environment: {
-        HOME: home, CLAUDE_CONFIG_DIR: path.join(home, ".claude"), AUTOBYTEUS_CLAUDE_AUTH: "api-key",
+        ...await testClaudeEnv(home),
         OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9",
       } });
       const base = server.serverUrl;

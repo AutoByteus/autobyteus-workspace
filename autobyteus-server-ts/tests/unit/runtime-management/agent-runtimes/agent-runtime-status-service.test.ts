@@ -125,7 +125,7 @@ describe("AgentRuntimeStatusService checks", () => {
 });
 
 describe("AgentRuntimeStatusService sign-in browser", () => {
-  const dependencies = { strategies: [], signInReader: { readAuth: async () => null, read: vi.fn() }, countRunningAgents: () => 0, installer: new UserInstalls() };
+  const dependencies = { strategies: [], signInReader: { readKey: async () => null, read: vi.fn() }, countRunningAgents: () => 0, installer: new UserInstalls() };
 
   it("reports the node fact it was given, without starting work", () => {
     const { strategies } = build();
@@ -317,7 +317,7 @@ describe("AgentRuntimeStatusService update", () => {
     const createProcess = vi.fn();
     const failing = new AgentRuntimeStatusService({
       strategies: [strategy(CLAUDE)],
-      signInReader: { readAuth: async () => null, read: async () => ({ state: "signedIn" }) },
+      signInReader: { readKey: async () => null, read: async () => ({ state: "signedIn" }) },
       countRunningAgents: () => { throw new Error("count unavailable"); },
       installer: new UserInstalls(createProcess),
       createProcess,

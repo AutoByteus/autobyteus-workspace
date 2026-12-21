@@ -16,12 +16,11 @@
  *
  * Stack: real Claude CLI + Agent SDK -> ClaudeSession -> ClaudeAgentRunBackend -> AgentRun ->
  * agent WebSocket, with the production run-memory recorder.
- * Gate: RUN_CLAUDE_E2E=1 (signed-in `claude`; runs idle and loaded once per installed CLI, haiku,
+ * Gate: RUN_CLAUDE_E2E=1 (test-owned `claude`; runs idle and loaded once per installed CLI, haiku,
  * a few cents per case). Run with a clean environment that keeps the real HOME, USER and LOGNAME:
- *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" RUN_CLAUDE_E2E=1 \
+ *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/claude-runtime/claude-self-started-turn-lifecycle.e2e.test.ts --no-watch
- * Or with a test-owned Claude (TESTING.md): a throwaway HOME and CLAUDE_CONFIG_DIR, AUTOBYTEUS_CLAUDE_AUTH=api-key and
- * AUTOBYTEUS_TEST_VAULT; the suite initializes the in-process vault, which hands the CLI the vault's Anthropic key.
+ * The test process reads the key; only a loopback pass reaches Claude.
  */
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -44,11 +43,12 @@ import {
 } from "../../helpers/claude-live-agent-harness.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
-import { closeLiveServerVault, initializeLiveServerVault } from "../../../../../test-support/test-vault/live-server-vault.js";
+import { startLiveClaudeHome, type LiveClaudeHome } from "../../../helpers/live-claude-home.js";
+import { capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 
 const cliCandidates = resolveClaudeCliExecutableCandidates();
 const describeLiveClaudeRuntime =
-  process.env.RUN_CLAUDE_E2E === "1" && cliCandidates.length > 0 ? describe : describe.skip;
+  process.env.RUN_CLAUDE_E2E === "1" && capturedTestVaultSetting() && cliCandidates.length > 0 ? describe : describe.skip;
 const LOADED_BATCH_DELAY_MS = 25;
 const cases = cliCandidates.flatMap((candidate) => [
   [`${candidate.label}, idle`, candidate, 0] as const,
@@ -62,9 +62,9 @@ const isLifecycleNotice = (message: StreamMessage) =>
 describeLiveClaudeRuntime("Claude self-started turn after a background task (live E2E)", () => {
   const cleanups: Array<() => Promise<void>> = [];
 
-  // The server's key source, as at startup: the test vault when AUTOBYTEUS_TEST_VAULT is set (TESTING.md).
-  beforeAll(async () => { await initializeLiveServerVault(); });
-  afterAll(async () => { await closeLiveServerVault(); });
+  let home: LiveClaudeHome | undefined;
+  beforeAll(async () => { home = await startLiveClaudeHome("claude-lifecycle"); }, 120_000);
+  afterAll(async () => { await home?.stop(); });
 
   afterEach(async () => {
     for (const cleanup of cleanups.splice(0).reverse()) {

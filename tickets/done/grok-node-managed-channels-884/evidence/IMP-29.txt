@@ -1,0 +1,38 @@
+IMP-29 Mon Dec 21 05:09:34 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 257eed8752
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts -t image\ adoption
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-29
+
+ ❯ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (14 tests | 3 failed | 11 skipped) 15ms
+     × replaces a page check before it can announce the old version on the new channel 9ms
+     × replaces a background check before it can announce the old version on the new channel 3ms
+     × ignores an old channel and sign-in arriving after the replacement check 3ms
+ FAIL  tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts > AgentRuntimeStatusService on image adoption (CR-002) > replaces a page check before it can announce the old version on the new channel
+AssertionError: expected { runtimeKind: 'grok_build', …(14) } to match object { installedVersion: '2.0.25', …(5) }
+-   "installedVersion": "2.0.25",
++   "installedVersion": "1.0.106",
+-   "updateState": "upToDate",
++   "updateState": "updateAvailable",
+ ❯ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts:42:25
+ FAIL  tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts > AgentRuntimeStatusService on image adoption (CR-002) > replaces a background check before it can announce the old version on the new channel
+AssertionError: expected { runtimeKind: 'grok_build', …(14) } to match object { installedVersion: '2.0.25', …(5) }
+-   "installedVersion": "2.0.25",
++   "installedVersion": "1.0.106",
+-   "updateState": "upToDate",
++   "updateState": "updateAvailable",
+ ❯ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts:42:25
+ FAIL  tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts > AgentRuntimeStatusService on image adoption (CR-002) > ignores an old channel and sign-in arriving after the replacement check
+AssertionError: expected { runtimeKind: 'grok_build', …(14) } to match object { installedVersion: '2.0.25', …(3) }
+-   "accountState": "signedIn",
+-   "channel": "unified",
+-   "installedVersion": "2.0.25",
+-   "updateState": "upToDate",
++   "accountState": "checking",
++   "channel": null,
++   "installedVersion": "1.0.106",
++   "updateState": "checking",
+ ❯ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts:68:21
+ Test Files  1 failed (1)
+      Tests  3 failed | 11 skipped (14)
+   Duration  748ms (transform 161ms, setup 143ms, import 74ms, tests 15ms, environment 0ms)
+exit=1

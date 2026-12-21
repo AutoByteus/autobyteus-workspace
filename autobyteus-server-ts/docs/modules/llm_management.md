@@ -348,8 +348,10 @@ be read"); provider texts are not kept.
 
 ### Claude Agent SDK Authentication
 
-Choose sign-in or the selected Anthropic key on Agent Runtimes. Key mode
-uses a scoped proxy pass. See [runtime authentication](agent_runtimes.md#runtime-authentication).
+Claude uses its own sign-in on non-relayed nodes. The child environment
+drops inherited Anthropic and Claude Code API keys. On relayed nodes
+the child gets a scoped pass, not the node's credentials. See
+[runtime authentication](agent_runtimes.md#runtime-authentication).
 
 ### Claude Agent SDK Prompt Cache Lifetime
 
@@ -359,10 +361,9 @@ agents often wait longer than 5 minutes between turns (for teammates or the
 user), so each resume would write the whole context again. AutoByteus therefore
 asks Claude Code for the one-hour cache by default.
 
-- `client/claude-sdk-spawn-environment.ts` (`buildClaudeSdkSpawnEnvironment`)
-  composes the Claude Code child environment for every spawn (agent sessions,
-  and the model-listing and usage reads that send no message): first the
-  auth-mode policy above, then the one-hour cache default, in every auth mode,
+- `client/claude-sdk-spawn-environment.ts` builds the child environment
+  for sessions, model lists and usage reads. Both the sign-in and relay
+  builders apply the same defaults: first the one-hour cache,
   then the two-hour shell time limits (`BASH_DEFAULT_TIMEOUT_MS` and
   `BASH_MAX_TIMEOUT_MS` set to `7200000` when the server environment does not
   define them; see [Agent Execution](./agent_execution.md#runtime-tool-lifecycle-normalization)).
@@ -389,6 +390,10 @@ asks Claude Code for the one-hour cache by default.
   runtime** -> **One-hour prompt cache** (`true`/`false`; other values are
   rejected). A change applies to Claude agent sessions started afterwards,
   without a restart. Older Claude Code versions ignore the variable.
+- The [live cache tests](../../tests/e2e/runtime/claude-runtime/claude-prompt-cache-ttl-live.e2e.test.ts)
+  require `RUN_CLAUDE_PROMPT_CACHE_E2E=1`. Cases 001–003 use the test
+  vault through a loopback provider. Cases 004–006 use the operator's
+  subscription and also require `RUN_CLAUDE_SUBSCRIPTION_E2E=1`.
 
 ## Built-In vs. Custom Providers
 

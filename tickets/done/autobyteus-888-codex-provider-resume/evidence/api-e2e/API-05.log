@@ -1,0 +1,129 @@
+API-05 • Mon Dec 21 13:05:56 CET 2026 • cebf3d0cea + working test changes • macOS arm64 Node v22.23.1 pnpm 10.28.2 clean HOME
+node tickets/in-progress/autobyteus-888-codex-provider-resume/probes/account-rows.mjs /private/tmp/ab888-65L0ms/page1. Chrome headless, isolated Nuxt 3.21.11 + server. Each recorded expected list was asserted equal to all five DOM readings. Nuxt pre-transform #app-manifest messages on startup, page errors checked.
+{
+  "startedAt": "2026-12-21T12:05:09.562Z",
+  "cases": {
+    "en-1440-missing": {
+      "result": "Pass",
+      "observed": {
+        "expected": [
+          "Sign-in unknown",
+          "Signed in",
+          "Not signed in",
+          "– Not applicable",
+          "No DeepSeek key in use Open Key Vault"
+        ],
+        "writes": []
+      }
+    },
+    "en-390-missing": {
+      "result": "Pass",
+      "observed": {
+        "expected": [
+          "Sign-in unknown",
+          "Signed in",
+          "Not signed in",
+          "– Not applicable",
+          "No DeepSeek key in use Open Key Vault"
+        ],
+        "writes": []
+      }
+    },
+    "zh-CN-1440-missing": {
+      "result": "Pass",
+      "observed": {
+        "expected": [
+          "登录状态未知",
+          "已登录",
+          "未登录",
+          "– 不适用",
+          "没有使用中的 DeepSeek 密钥 打开密钥库"
+        ],
+        "writes": []
+      }
+    },
+    "zh-CN-390-missing": {
+      "result": "Pass",
+      "observed": {
+        "expected": [
+          "登录状态未知",
+          "已登录",
+          "未登录",
+          "– 不适用",
+          "没有使用中的 DeepSeek 密钥 打开密钥库"
+        ],
+        "writes": []
+      }
+    },
+    "en-1440-key": {
+      "result": "Pass",
+      "observed": {
+        "expected": [
+          "Sign-in unknown",
+          "Signed in",
+          "Not signed in",
+          "– Not applicable",
+          "DeepSeek key: Work"
+        ],
+        "writes": []
+      }
+    },
+    "en-390-key": {
+      "result": "Pass",
+      "observed": {
+        "expected": [
+          "Sign-in unknown",
+          "Signed in",
+          "Not signed in",
+          "– Not applicable",
+          "DeepSeek key: Work"
+        ],
+        "writes": []
+      }
+    },
+    "zh-CN-1440-key": {
+      "result": "Pass",
+      "observed": {
+        "expected": [
+          "登录状态未知",
+          "已登录",
+          "未登录",
+          "– 不适用",
+          "DeepSeek 密钥：Work"
+        ],
+        "writes": []
+      }
+    },
+    "zh-CN-390-key": {
+      "result": "Pass",
+      "observed": {
+        "expected": [
+          "登录状态未知",
+          "已登录",
+          "未登录",
+          "– 不适用",
+          "DeepSeek 密钥：Work"
+        ],
+        "writes": []
+      }
+    }
+  },
+  "pageErrors": [],
+  "cleanup": {
+    "browserClosed": true,
+    "childrenStopped": true,
+    "backendPortReleased": true,
+    "frontendPortReleased": true,
+    "dataRemoved": true
+  },
+  "isolation": {
+    "owned": "/private/tmp/ab888-65L0ms/tmp/account-rows-web-L5K36Y",
+    "data": "/private/tmp/ab888-65L0ms/tmp/account-rows-web-L5K36Y/data",
+    "backendUrl": "http://127.0.0.1:59446",
+    "frontendUrl": "http://127.0.0.1:59447"
+  },
+  "en-link": "http://127.0.0.1:59447/settings?section=vault&provider=DEEPSEEK",
+  "zh-CN-link": "http://127.0.0.1:59447/settings?section=vault&provider=DEEPSEEK",
+  "result": "Pass",
+  "finishedAt": "2026-12-21T12:05:43.934Z"
+}

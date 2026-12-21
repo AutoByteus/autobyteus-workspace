@@ -1,0 +1,19 @@
+API-06 • Mon Dec 21 13:05:08 CET 2026 • cebf3d0cea + working test changes • macOS arm64 Node v22.23.1 pnpm 10.28.2 clean HOME
+RUN_CODEX_PROVIDER_RESTORE=sign-in pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 --reporter=verbose tests/e2e/runtime/codex-runtime/codex-keyed-session-restore.e2e.test.ts • full /private/tmp/ab888-65L0ms/api06.log
+Full log /private/tmp/ab888-65L0ms/api06.log
+  oldProvider: 'autobyteus_key_disposable',
+  mode: 'sign-in',
+  model: 'gpt-6.1-terra',
+  changedThread: true,
+  renewalMarkers: 1,
+  oldProviderCallsAfterRestart: 0,
+  answerContains: 'PLUM'
+ ✓ tests/e2e/runtime/codex-runtime/codex-keyed-session-restore.e2e.test.ts > continues a keyed Codex conversation through one work-journal handover 16164ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  17.32s (transform 411ms, setup 184ms, import 404ms, tests 16.17s, environment 0ms)
+HOME/.codex/auth.json temporary login link per TESTING; removed before next case. Codex CLI 0.179.0. First attempt (fixture asked for NO tools), reached final content check after marker assertion:
+Expected: "PLUM"
+Received: "I can’t determine the earlier codeword without reading the journal."
+Final prompt allowed the required journal read. Seed request only:
+loopback POST /old/v1/responses

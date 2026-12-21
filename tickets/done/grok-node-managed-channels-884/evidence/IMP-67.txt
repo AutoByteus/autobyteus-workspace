@@ -1,0 +1,8 @@
+IMP-67 Mon Dec 21 08:24:57 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 330e22b698
+env npm_config_workspace_concurrency=1 autobyteus-ios/scripts/prepare-demo-web.sh --build
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-67
+
+The demo answers all 278 compiled operations (handled or listed as unreachable).
+Demo web content copied to /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-ios/DemoWeb ( 13M).
+exit=0

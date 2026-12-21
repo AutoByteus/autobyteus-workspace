@@ -1,4 +1,4 @@
-import type { ProviderRelayRunAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
+import type { ProviderRelayAccessGrant } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { asObject, asString, type JsonObject } from "../codex-app-server-json.js";
 
 /** The model provider one Codex conversation calls through the node's OpenAI relay, instead of Codex's own sign-in. */
@@ -7,25 +7,18 @@ export type CodexConversationProvider = Readonly<{
   baseUrl: string;
   /** The run's pass, which Codex sends as its bearer; never a key. */
   pass: string;
-  /** Whether the run works on this node's key (`false`: on its relay node's). */
-  usesOwnKey: boolean;
 }>;
 
 const KEY_PROVIDER_PREFIX = "autobyteus_key_";
 const RELAYED_PROVIDER_NAME = "autobyteus_relay";
 
-/**
- * The provider of a run's conversation. Codex keeps the name with the conversation and refuses another one, so the
- * name holds the key's ID: a conversation that belongs to another key is recognized. `null`: the conversation uses what
- * its app-server was launched with (Codex's own sign-in, or a relay node's login token).
- */
-export const codexConversationProvider = (relay: ProviderRelayRunAccess | null): CodexConversationProvider | null =>
+/** Only a relayed node using an API key sets a provider per conversation. */
+export const codexConversationProvider = (relay: ProviderRelayAccessGrant | null): CodexConversationProvider | null =>
   relay?.relayCredentialKind === "apiKey"
     ? Object.freeze({
-      name: relay.keyId === null ? RELAYED_PROVIDER_NAME : `${KEY_PROVIDER_PREFIX}${relay.keyId}`,
+      name: RELAYED_PROVIDER_NAME,
       baseUrl: `${relay.baseUrl}/v1`,
       pass: relay.pass,
-      usesOwnKey: relay.keyId !== null,
     })
     : null;
 
@@ -55,10 +48,7 @@ export class CodexConversationProviderMismatchError extends Error {
   }
 }
 
-/**
- * Checks the provider in Codex's answer to `thread/resume`. Going from a key back to the sign-in is not refused by
- * Codex: it keeps the key's route, and only this answer shows it.
- */
+/** Also detect a saved conversation that silently retained a beta build's key provider. */
 export const assertCodexConversationProvider = (provider: CodexConversationProvider | null, response: unknown): void => {
   const actual = asString(asObject(response)?.modelProvider);
   const matches = provider ? actual === provider.name : !actual?.startsWith(KEY_PROVIDER_PREFIX);

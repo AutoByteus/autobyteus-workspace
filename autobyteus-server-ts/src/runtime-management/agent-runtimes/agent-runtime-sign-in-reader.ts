@@ -1,7 +1,7 @@
 import type { ReadDeadline } from "../read-deadline.js";
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "./agent-runtime-types.js";
-import type { ProviderRelayAccess, RuntimeAuth } from "../../credential-proxy/provider-relays/provider-relay-access.js";
+import type { ProviderRelayAccess, RuntimeKey } from "../../credential-proxy/provider-relays/provider-relay-access.js";
 import { relayedNodeSettings } from "../../credential-proxy/provider-relays/provider-relay-settings.js";
 
 /**
@@ -27,7 +27,7 @@ export class AgentRuntimeSignInReader {
   /** `providerRelays`: the process's provider relays (read on use: the composition sets them before it serves). */
   constructor(
     strategies: readonly AgentRuntimeStrategy[],
-    private readonly providerRelays: () => Pick<ProviderRelayAccess, "routeFor" | "statusOf" | "authOf"> | null,
+    private readonly providerRelays: () => Pick<ProviderRelayAccess, "routeFor" | "statusOf" | "keyOf"> | null,
   ) {
     this.strategies = new Map(strategies.map((strategy) => [strategy.runtimeKind, strategy]));
   }
@@ -47,9 +47,9 @@ export class AgentRuntimeSignInReader {
       ?? await strategy.readSignIn(strategy.resolveExecutable(), input.cwd, { deadline: input.deadline });
   }
 
-  /** The owner's choice "Sign-in or API key" for this runtime (C9); `null` where there is nothing to choose. */
-  async readAuth(runtimeKind: AgentRuntimeKind): Promise<RuntimeAuth | null> {
-    return await this.providerRelays()?.authOf(runtimeKind) ?? null;
+  /** The node's key for this runtime, if it uses one. */
+  async readKey(runtimeKind: AgentRuntimeKind): Promise<RuntimeKey | null> {
+    return await this.providerRelays()?.keyOf(runtimeKind) ?? null;
   }
 
   /** Whether the runtime works on an API key, which has no usage limits of an account to read. */

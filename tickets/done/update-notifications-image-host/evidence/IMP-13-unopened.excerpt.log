@@ -1,0 +1,20 @@
+# IMP-13 | cdc0e6160f | 2026-12-21T06:13:25Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2; no-vault
+# env -i HOME=/tmp/i149.l822/13/h TMPDIR=/tmp/i149.l822/13/t COREPACK_HOME=/tmp/imp-149-Sb83KHoW/cache COREPACK_ENABLE_NETWORK=0 NODE_OPTIONS=--import=/tmp/i149.l822/net.mjs R149_NET_LOG=/tmp/i149.l822/13/hosts pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# Unshare user/net/mount, loopback only; private mounts for tests/.tmp, node_modules/.vite. SD-11 recorder. Full log: /tmp/i149.l822/13/log
+ 06:13:25 up 4 days,  6:21,  0 user,  load average: 3.26, 3.34, 3.35
+✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1846ms
+× API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 299ms
+   → [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":2,"column":3}],"path":["agentRuntimes"]}]
+× API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 25ms
+   → [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":2,"column":3}],"path":["agentRuntimes"]}]
+ ❯ Object.rows tests/e2e/helpers/agent-runtimes-e2e-harness.ts:206:38
+ ❯ startCodexAgent tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:105:5
+ ❯ Object.rows tests/e2e/helpers/agent-runtimes-e2e-harness.ts:206:38
+ ❯ nextTick tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts:91:5
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Duration  35.29s (transform 19.25s, setup 680ms, import 28.59s, tests 3.58s, environment 1ms)
+# SECRET_VAULT_UNAVAILABLE matches: 4
+# SD-11 fetch targets, ports combined (attempts, external connections blocked):
+    10  127.0.0.1
+# exit 1

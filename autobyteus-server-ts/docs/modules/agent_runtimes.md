@@ -46,7 +46,7 @@ Out of scope:
   runtime on their own, allows one operation per runtime, enforces the
   agents-running rule, and stops its processes on `close()`. It also reports
   the node fact `signInBrowserAvailable()`, decided once at construction. For
-  the update notifications (desktop's own node only) it offers
+  update notifications on nodes that check their runtimes it offers
   `listUpdateStates()`, `checkInBackground(kind)`, `runUpdate(kind)` and one
   update-state listener; see [Update Notifications](update_notifications.md).
 - `sign-in-browser-availability.ts` — `isSignInBrowserAvailable(platform, env)`:
@@ -56,9 +56,9 @@ Out of scope:
   its VNC Chromium, and `DISPLAY`).
 - `agent-runtime-installer.ts` — the port `AgentRuntimeInstaller` the status
   service updates and installs through: the newest version, `startUpdate`,
-  `startInstall`, `startUsePrevious` (each a `RuntimeInstallOperation` that
+  `startInstall`, `startSwitchChannel` (each a `RuntimeInstallOperation` that
   settles `installed` with the version now in use, or `failed` with its text),
-  and `copiesOf(kind)` (the previous version and a skipped version). It has two
+  and `skippedVersionOf(kind)` (a version that failed to start). It has two
   implementations: `user-installs.ts` (`UserInstalls`, the vendor's own update
   command and the strategy's newest-version source; it never installs) and
   `AgentRuntimeNodeInstalls` (below). The service applies one rule to an
@@ -84,7 +84,12 @@ Out of scope:
 - `src/compositions/agent-runtime-status-composition.ts` — builds the service
   and its `countRunningAgents(runtimeKind)` port, with the node installs when
   the server prepared them and `UserInstalls` otherwise, and re-checks a
-  runtime whose copy the node installs switched at start.
+  runtime whose copy the node installs switched at start. This signal calls
+  `recheckChangedCopy`, not the scheduled check. If a check is in flight,
+  the service immediately replaces it, reading both versions and the channel
+  from the new copy. Only the replacement can finish the row and notify
+  listeners. A page check also reads the account again; a background check
+  still reads versions only.
   `build-studio-server.ts` prepares the node installs first
   (`prepareAgentRuntimeNodeInstalls`) and closes the service on server close.
 - `src/runtime-management/agent-runtime-installs/` — the node installs (see
@@ -92,15 +97,16 @@ Out of scope:
 
 ## Runtime authentication
 
-On a node without a provider relay peer, Settings → Agent Runtimes chooses
-`sign-in` (default) or `api-key` per runtime. The corresponding settings are
-`AUTOBYTEUS_CLAUDE_AUTH` (Anthropic), `AUTOBYTEUS_CODEX_AUTH` (OpenAI),
-`AUTOBYTEUS_GROK_AUTH` (xAI) and `AUTOBYTEUS_ANTIGRAVITY_AUTH` (Google AI
-Studio). A change applies to the next run. The row's `auth` shows the
-selection and key label or problem. In key mode the key decides readiness,
-not the CLI login checks below. There is no sign-in fallback for a missing key.
-DeepSeek Harness always uses its key. A relayed node uses the peer routing
-policy, not this selector. See [Credential Proxy](credential_proxy.md#provider-relays).
+On a node without a provider relay peer, Codex, Claude, Antigravity and Grok
+use their own sign-in for checks, model lists and runs. DeepSeek Harness
+uses the key in use for DeepSeek. Its row's nullable `key` gives the label or
+the key problem. Other rows and all rows on relayed nodes return `key: null`.
+A relayed node uses the peer routing policy.
+
+The Account column no longer writes an authentication choice. Old beta
+settings may remain on disk but have no effect. Update server and web
+together: the query now asks for `key { label problem { … } }` instead
+of `auth`. See [Credential Proxy](credential_proxy.md#provider-relays).
 
 ## Per-Runtime Strategies
 
@@ -113,15 +119,21 @@ install the newest version instead (see [Node Installs](#node-installs)).
 | Claude | `claude auth status --json`, JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | No: command-line hint |
 | Antigravity | `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | No: command-line hint |
 | Grok | `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
-| DeepSeek Harness | the vault's value-free status of `provider.deepseek.api-key` (the key the credential proxy adds to its model calls): configured → signed in ("API key set"), missing → signed out ("API key not set") | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
+| DeepSeek Harness | on a non-relayed node, the selected key's label or a reason (no key in use, vault unreachable, access key refused or sharing off) with **Open Key Vault**; on a relayed node, relay status | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
 
 For Grok user installs the check's `latestVersion` is the only version used
 for Update, automatic updates and notifications. When the check names
 `stable` or `alpha`, the strategy also makes one anonymous GET of
 `https://x.ai/cli/unified/latest` (10 s timeout). Only a version newer
 than the **channel's latest** produces a note. A missing channel skips the
-GET. A failed GET or unreadable version omits just the note. Node installs
-continue to check the package registry, not these channels.
+GET. A failed GET or unreadable version omits just the note.
+
+Node installs use the same rule for offering unified. They read the active
+program's `--version` through the shim: only a final `[unified]` means
+unified. Other versions use stable, including 1.x reporting a cached
+`[alpha]`. An unreadable version fails the check. The node asks xAI for
+`/cli/stable` or `/cli/unified/latest` on x.ai. Update checks the channel
+again before installing and never switches it. Missing Grok gets unified.
 
 A failed own version source marks only that row `CHECK_FAILED` and keeps the
 installed version. A failed sign-in read gives `UNKNOWN`.
@@ -134,10 +146,10 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   starts work.
   Each row's `updates` has the update state, `latestVersion` and two nullable
   fields: `channel` (which channel the latest version belongs to) and
-  `newerChannel` (`channel`, `version`, `switchCommand` for display).
+  `newerChannel` (`channel`, `version`, `switchCommand` for display, null on node installs).
   Checks replace these together. A failed check or missing
   runtime clears them; a pending check may retain them but the page hides
-  them. See [Switch and its sign-in requirement](../../../autobyteus-web/docs/settings.md#settings-agent-runtimes).
+  them. See [Switch for node and user installs](../../../autobyteus-web/docs/settings.md#settings-agent-runtimes).
 - `agentRuntimeSignInBrowserAvailable: Boolean!` — whether this node's
   runtimes' own logins can open a browser on this node's desktop. Read only;
   fixed for the server's lifetime.
@@ -150,13 +162,14 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   or exit 0 with the same version (for example Homebrew's "Claude is up to
   date!"), gives `FAILED` with the vendor's output.
 - `switchAgentRuntimeChannel(runtimeKind: String!): Boolean!` — starts the
-  channel switch only at the user's request. The server uses the argument
-  list on its own row, not a command, channel or version from the client.
+  channel switch only at the user's request. The server uses its own offer,
+  not a command, channel or version from the client.
   The runtime must be installed, idle, have no running agents and have a
-  current offer. The same installer as Update reports progress and requires
-  exit 0 and a newer installed version for success. Grok decides whether
-  the account may switch. A re-check keeps the result, including Grok's
-  message if it refused. No notification or automatic pass starts a switch.
+  current offer. For user installs Grok decides whether the account may
+  switch; as with Update the command must exit 0 and install a newer version.
+  A node uses the installation path below. A re-check keeps the result,
+  including the reason for a refusal. No notification or automatic pass
+  starts a switch.
 - `startAgentRuntimeSignIn(runtimeKind)` / `cancelAgentRuntimeSignIn(runtimeKind)`
   — Codex and Grok only. A runtime that no check has read yet has only its
   installed version read first, so a caller that never checks (an application's
@@ -168,28 +181,24 @@ installed version. A failed sign-in read gives `UNKNOWN`.
 - `agentRuntimeInstallMode: AgentRuntimeInstallMode!` — `USER` (the user
   installs and updates them) or `NODE` (node installs). Read only; fixed for
   the server's lifetime.
-- `useAgentRuntimePreviousVersion(runtimeKind)` — node installs only: back to
-  the kept previous version (operation `USE_PREVIOUS`, with `fromVersion` and
-  `toVersion`). The version left is skipped.
-- Each row also carries `previousVersion` (the version **Use previous version**
-  returns to, node installs only) and `skippedVersion` (`version`, `reason`
-  `FAILED_CHECK` or `WENT_BACK`). Operations are `UPDATE`, `SWITCH_CHANNEL`, `INSTALL` (node
-  installs installing a missing runtime), `USE_PREVIOUS` and `SIGN_IN`.
+- Each row also carries `skippedVersion { version }`, null unless the node
+  skipped a version that did not start. Operations are `UPDATE`,
+  `SWITCH_CHANNEL`, `INSTALL` (a missing runtime on a node) and `SIGN_IN`.
 - Refusals carry `extensions.code`: `AGENT_RUNTIME_AGENTS_RUNNING`,
   `AGENT_RUNTIME_BUSY`, `AGENT_RUNTIME_NOT_INSTALLED`,
   `AGENT_RUNTIME_SIGN_IN_UNSUPPORTED`, `AGENT_RUNTIME_UNKNOWN` (only the five
   external runtime kinds are accepted), `AGENT_RUNTIME_VERSION_SKIPPED` (the
-  newest version is the skipped one), `AGENT_RUNTIME_NO_PREVIOUS_VERSION`,
+  newest version is the skipped one),
   `AGENT_RUNTIME_NO_NEWER_CHANNEL` (no current offer).
 
 Remote and Docker node windows read the same query and run the same
 operations on the node: a login started there opens in the node's own browser
 (on a Docker node its VNC Chromium). The web client offers Sign in on a remote
-node only when `agentRuntimeSignInBrowserAvailable` is true. It offers Update
-and **Use previous version** on the desktop's own node, and in any window of a
-node whose `agentRuntimeInstallMode` is `NODE`. The desktop's own node
-offers **Switch** when a newer channel is known. A remote window shows
-the command instead, and node installs never offer a newer channel.
+node only when `agentRuntimeSignInBrowserAvailable` is true. It offers **Update**
+on the desktop's own node, and in any window of a
+node whose `agentRuntimeInstallMode` is `NODE`. The same windows offer
+**Switch** when a newer channel is known. Only a remote window of a node
+with user installs shows the command instead.
 
 ## Background Checks And Automatic Updates
 
@@ -206,11 +215,8 @@ the next pass; busy, not installed or a skipped version → nothing this time)
 instead of thrown codes. With node installs a background check that finds a
 runtime missing installs it, when the node installs allow it.
 
-The notification of an update follows the skipped version (C-11): for a version
-that did not start, `listUpdateStates()` keeps it as the newest, so the
-notification keeps the failure until a newer version replaces it; for a version
-the owner went back from, it reports the installed version, so no notice comes
-back for it.
+If a new version did not start, `listUpdateStates()` still reports it as the
+newest. The notification keeps the failure until a newer version replaces it.
 
 ## Node Installs
 
@@ -234,35 +240,49 @@ The store is `<data>/agent-runtimes/`:
   "<command> is not installed on this node yet.".
 - `<command>/<version>/` — store copies; `node/<version>/` — the private Node
   (pinned version and SHA-256 per platform, `private-node.ts`); `.staging/` —
-  installs in progress, each with its own npm cache beside its folder
+  installs in progress. Each npm install has its own cache beside its folder
   (`<folder>.npm-cache`), removed with it whatever the outcome.
-- `state.json` — per command `active`, `previous` and `skipped`
-  (`node-installs-state.ts`; read tolerantly, written atomically).
+- `state.json` — per command the copy in use (`active`, with source and
+  version) and, if a start check failed, `skipped` (version and
+  `reason: "failedCheck"`). The reader ignores unknown fields and other
+  skip reasons; the next atomic write leaves them out.
 
 `AgentRuntimeNodeInstalls` (`agent-runtime-node-installs.ts`) owns it, one
 queue per command. Installs of different commands run at the same time, so no
 install shares or removes another's files:
 
-- At start it writes the shims and records the image copies, then in the
-  background refreshes image references to the image's versions, switches to a
-  newer image copy (the store copy becomes previous; the row is re-checked),
-  drops what no longer exists, prunes other folders and moves Node-run copies
-  to a new private Node pin.
+- At start the shim runs the active store copy if its program exists,
+  otherwise the image's copy. In the background the node selects the image
+  over a working store copy only if it is newer, then rechecks a changed
+  row. An unreadable version does not displace the active image. A working
+  image is eligible even if a download of that version failed. Only a
+  skip newer than the active version survives.
 - An update installs the newest version into staging (`npm install` with the
   private Node into its own prefix; Antigravity with its vendor script
-  `install.sh --dir`), checks `--version` there, moves it to its version folder,
+  `install.sh --dir`; Grok with xAI's installer), checks `--version` there, moves it to its version folder,
   switches the shim and checks `--version` through the shim. A version that
   fails either check is removed and skipped, and the copy in use stays or is
   switched back: the outcome is `failed` with "<command> <N> did not start on
-  this node; <M> stays in use." (or "… is in use again."). One previous version
-  is kept; a failed download sets no skip.
-- **Use previous version** swaps active and previous and skips the version
-  left. A skipped version is never installed again until a newer one appears.
+  this node; <M> stays in use." (or "… is in use again."). A failed download
+  sets no skip. Updates respect the skip; an explicit **Switch** can retry.
+- A running agent may still load files from the replaced folder. The node
+  removes unused folders before the next install of that command and at
+  server start, sparing the copy the shim started with until the next such
+  cleanup. Active Codex and DeepSeek Harness store copies move to the
+  pinned Node. While a replaced copy of either remains, all private Node
+  versions stay available too. At the next start the node removes unneeded
+  Nodes once those folders are gone.
+- Grok uses xAI's stable or unified install script with the exact version
+  in an isolated staging home. Only the resolved program inside that home
+  moves to `grok/<version>/grok`. Installs don't change the user's Grok home.
+- Stopping a node install or reaching the time limit signals the installer
+  and its downloads together (TERM, then KILL after three seconds). A timeout
+  reports that it timed out, not the last progress line.
 - A missing runtime is installed when automatic runtime updates are on and the
   node is not a temporary computer.
 
-The newest version comes from the npm registry (`/<package>/latest`) or, for
-Antigravity, its updater manifest. The catalog of the five is
+Besides xAI for Grok, the version sources are Antigravity's updater manifest
+and the npm registry (`/<package>/latest`) for the other three runtimes. The catalog of the five is
 `agent-runtime-install-catalog.ts`.
 
 ## Running-Agent Rule

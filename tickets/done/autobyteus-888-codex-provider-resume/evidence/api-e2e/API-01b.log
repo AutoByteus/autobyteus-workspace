@@ -1,0 +1,32 @@
+API-01b • Mon Dec 21 12:46:15 CET 2026 • cb990a74d8 + working test changes • macOS arm64 Node v22.23.1 pnpm 10.28.2 clean HOME
+node autobyteus-web/tests/e2e/llm-providers/model-list-journeys-probe.mjs --cli scripted --output-dir /private/tmp/ab888-65L0ms/01b
+  · Claude CLI is now 'bundled'
+  · Claude CLI is now 'system'
+  · Claude CLI is now 'failing'
+  · Claude CLI is now 'system'
+API-11 Pass
+  · Claude CLI is now 'bundled'
+API-12 Fail — Timed out waiting for agent-team turn end
+  · Claude CLI is now 'bundled'
+  · Claude CLI is now 'system'
+  · Claude CLI is now 'failing'
+  · Claude CLI is now 'system'
+API-14 Pass
+API-19 Pass
+  · Claude CLI is now 'bundled'
+  · Claude CLI is now 'failing'
+  · Claude CLI is now 'system'
+API-14b Pass
+model-list-journeys probe: Fail
+First attempt: member emitted completed. Team socket was only used for commands/status per 688 C-6, not for individual turn contents.
+emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+Rerun --cli scripted --cases API-12 --output-dir /private/tmp/ab888-65L0ms/01bfix
+  · Claude CLI is now 'bundled'
+  · Claude CLI is now 'system'
+  · Claude CLI is now 'bundled'
+  · Claude CLI is now 'system'
+  · Claude CLI is now 'failing'
+  · Claude CLI is now 'system'
+  · the backend was restarted
+API-12 Pass
+model-list-journeys probe: Pass

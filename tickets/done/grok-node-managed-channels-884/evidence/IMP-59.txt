@@ -1,0 +1,23 @@
+IMP-59 Mon Dec 21 08:20:12 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 867516839f
+pnpm -C autobyteus-web codegen:local --schema-file /tmp/imp884-grok/merged-schema.graphql
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-59
+
+During resolution: HEAD 867516839f + MERGE_HEAD 673baca1f7, resolved working sources committed in eda121ce6c.
+
+> autobyteus@1.5.20-beta.5 codegen:local /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-web
+> node ./scripts/codegen-local.mjs --schema-file /tmp/imp884-grok/merged-schema.graphql
+
+[STARTED] Parse Configuration
+[SUCCESS] Parse Configuration
+[STARTED] Generate outputs
+[STARTED] Generate to /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-web/generated/graphql.ts
+[STARTED] Load GraphQL schemas
+[SUCCESS] Load GraphQL schemas
+[STARTED] Load GraphQL documents
+[SUCCESS] Load GraphQL documents
+[STARTED] Generate
+[SUCCESS] Generate
+[SUCCESS] Generate to /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-web/generated/graphql.ts
+[SUCCESS] Generate outputs
+exit=0

@@ -1,0 +1,10 @@
+IMP-73 Mon Dec 21 08:31:31 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.1 330e22b698
+node_modules/.bin/tailwindcss -c /tmp/imp884-grok/tail4.cjs -i /tmp/imp884-grok/tail.css -o /tmp/imp884-grok/base.css
+autobyteus-web, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-73
+
+
+Rebuilding...
+
+Done in 132ms.
+exit=0

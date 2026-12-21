@@ -1,0 +1,7 @@
+IMP-11a Mon Dec 21 04:13:32 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 35cf23cf52
+pnpm -C autobyteus-web exec nuxt prepare
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-11a
+
+◆  Types generated in .nuxt.
+exit=0

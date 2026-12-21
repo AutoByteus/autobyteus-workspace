@@ -1,4 +1,4 @@
-import { prepareLiveHome } from "../../helpers/live-test-home.js";
+import { testClaudeEnv } from "../../helpers/test-owned-claude.js";
 /**
  * A Claude turn that leaves a background command running, as an application sees it, through the BUILT Studio server
  * (autobyteus-789 Known Risk 1, U-003; the native runtime's case is CONV-08 in `application-agent-conversation.e2e.test.ts`).
@@ -13,7 +13,7 @@ import { prepareLiveHome } from "../../helpers/live-test-home.js";
  *            (TERMINATED, RUN_TERMINATED idle_shutdown)
  *
  * Paid inference (a few short haiku turns) with the test vault's Anthropic key: the server gets a throwaway HOME and
- * CLAUDE_CONFIG_DIR and AUTOBYTEUS_CLAUDE_AUTH=api-key (TESTING.md "Claude Code"), so nothing of the user's
+ * CLAUDE_CONFIG_DIR and a test-owned loopback provider (TESTING.md "Claude Code"), so nothing of the user's
  * ~/.claude is read or written. Gated:
  * Prepare ISO_HOME and the sharing address first (TESTING.md#test-vault, Private HOME).
  *   env -i PATH="$PATH" HOME="$ISO_HOME" TMPDIR="$TMPDIR" RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT="$AUTOBYTEUS_TEST_VAULT" \
@@ -141,16 +141,12 @@ describeIf("A Claude background command outlives its turn, as an application see
   beforeAll(async () => {
     const home = folder("home");
     runtimeRoot = path.join(testRuntimeRoot, `conv789k-${Date.now()}`);
-    prepareLiveHome(home);
     server = await startBuiltTestServer({
       runtimeRoot,
       port: await reserveLoopbackPort(),
       timeoutMs: 240_000,
-      testVaultSetting: TEST_VAULT,
       environment: {
-        HOME: home,
-        CLAUDE_CONFIG_DIR: path.join(home, "claude-config"),
-        AUTOBYTEUS_CLAUDE_AUTH: "api-key",
+        ...await testClaudeEnv(home),
         OLLAMA_HOSTS: "http://127.0.0.1:9",
         LMSTUDIO_HOSTS: "http://127.0.0.1:9",
       },

@@ -110,7 +110,7 @@ export const normalizeGrokBuildModels = (modelState: unknown): ModelInfo[] => {
 const GROK_OWN_CREDENTIAL_ENV = ["XAI_API_KEY", "GROK_API_KEY", "GROK_AUTH_PROVIDER_ACCESS_TOKEN", "GROK_XAI_API_BASE_URL"] as const;
 
 /**
- * With an API key, and on a relayed node: xAI's address is the relay (`GROK_XAI_API_BASE_URL`, P-7) and the pass travels in the variable of
+ * On a relayed node: xAI's address is the relay (`GROK_XAI_API_BASE_URL`, P-7) and the pass travels in the variable of
  * the relay credential kind: `XAI_API_KEY` (API key) or `GROK_AUTH_PROVIDER_ACCESS_TOKEN` (login token, U-2).
  */
 const grokRelayEnvironment = (relay: AcpRelayAccess | null): NodeJS.ProcessEnv => {

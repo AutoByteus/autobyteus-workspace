@@ -1,0 +1,46 @@
+API-04b • Mon Dec 21 13:03:59 CET 2026 • cebf3d0cea + working test changes • macOS arm64 Node v22.23.1 pnpm 10.28.2 clean HOME
+Full /private/tmp/ab888-65L0ms/clean.log; env -i fresh HOME, USER LOGNAME TMPDIR PATH, RAYON_NUM_THREADS=2 UV_THREADPOOL_SIZE=2 npm_config_workspace_concurrency=1, nice 12. D=scratch.
+set -e
+echo "API-04b | $(date) | macOS arm64 Node $(node -v) temporary HOME | git clone --no-local --single-branch --depth 1, checkout detached, hygiene, licensing, pnpm install --frozen-lockfile, unsigned ARM64 desktop per TESTING.md"
+sha=$(git rev-parse HEAD)
+git clone --no-local --depth 1 --single-branch --quiet "$PWD" "$D/clean"
+cd "$D/clean"
+git checkout -q --detach "$sha"
+git rev-parse HEAD
+python3 scripts/check_repository_artifact_hygiene.py
+python3 scripts/check_licensing.py
+pnpm install --frozen-lockfile
+cd autobyteus-web
+NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64
+cd ..
+bash -e "$D/verify"
+verify = .github/workflows/release-desktop.yml:194–202,205–226
+API-04b | Mon Dec 21 12:52:47 CET 2026 | macOS arm64 Node v22.23.1 temporary HOME | git clone --no-local --single-branch --depth 1, checkout detached, hygiene, licensing, pnpm install --frozen-lockfile, unsigned ARM64 desktop per TESTING.md
+cebf3d0cea12084e07af15c8d988e44f4133922c
+Repository artifact hygiene check passed.
+Tracked files scanned: 127660
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Licensing is consistent.
+Tracked files scanned: 10115
+Done in 1m 5.2s using pnpm v10.28.2
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 54.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 29.6s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Done in 1.5s using pnpm v10.28.1
+  • packaging       platform=darwin arch=arm64 electron=42.11.16 appOutDir=electron-dist/mac-arm64
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.5.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.5.zip
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+[terminal-runtime] ok: node-pty spawn probe
+[terminal-runtime] ok target helper: /private/tmp/ab888-65L0ms/clean/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/ab888-65L0ms/clean/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/ab888-65L0ms/clean/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/ab888-65L0ms/clean/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/ab888-65L0ms/clean/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe

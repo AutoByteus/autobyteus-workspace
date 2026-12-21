@@ -1,0 +1,8 @@
+API-03 • Mon Dec 21 12:40:03 CET 2026 • 142d307aa9 + working test changes • macOS arm64 Node v22.23.1 pnpm 10.28.2 clean HOME
+RUN_CLAUDE_RESTORE_LOOPBACK=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 --reporter=verbose tests/e2e/runtime/claude-runtime/claude-keyed-session-restore.e2e.test.ts • full /private/tmp/ab888-65L0ms/api03.log
+Full log /private/tmp/ab888-65L0ms/api03.log
+Claude: keyed turn APRICOT; direct PLUM; prior history present, same session, 0 renewals, no key in home
+ ✓ tests/e2e/runtime/claude-runtime/claude-keyed-session-restore.e2e.test.ts > restores a keyed Claude session directly without a handover 10546ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  11.35s (transform 244ms, setup 125ms, import 230ms, tests 10.55s, environment 0ms)

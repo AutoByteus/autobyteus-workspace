@@ -1,3 +1,4 @@
+import { testClaudeEnv } from "../../helpers/test-owned-claude.js";
 import "reflect-metadata";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -20,7 +21,7 @@ import { startDelegatedCopy, type DelegatedCopy } from "../../helpers/delegated-
 // delegates once to a catalog worker whose default launch is Claude (a delegation to a member of one's own Team is refused
 // since autobyteus-461); the copy is read as its own run (`../../helpers/delegated-copy-live-gate.ts`), and its report is the
 // inter-agent message it sends on the delegator's own stream.
-// Opt-in; about 5 minutes; a few short Claude turns. Credentials: both runs are Claude in `api-key` mode on the test vault's
+// Opt-in; about 5 minutes; a few short Claude turns. Credentials: both runs are Claude via loopback on the test vault's
 // `provider.anthropic.api-key`, with a throwaway CLAUDE_CONFIG_DIR (nothing of the user's ~/.claude is read or written).
 // Optional CLAUDE_E2E_TOOL_MODEL (default haiku) and DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR (keeps a JSON receipt).
 // Run (one heavy run at a time, TESTING.md; started at a 1-minute load of 40 or less: autobyteus-701 DEC-005's bound for
@@ -62,12 +63,11 @@ suite("Delegated Claude copy's background task outlives the idle-shutdown grace 
     useStandaloneClaudeCli(cliCandidates[0]!);
     vi.stubEnv(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, String(GRACE_MS));
     appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "claude-delegated-background-live-"));
-    // Both Claude runs: the vault's key in api-key mode, their own config folder (never the user's ~/.claude).
-    vi.stubEnv("AUTOBYTEUS_CLAUDE_AUTH", "api-key");
-    vi.stubEnv("CLAUDE_CONFIG_DIR", await fs.mkdtemp(path.join(appDataDir, "claude-config-")));
     await fs.writeFile(path.join(appDataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(appDataDir);
+    const env = await testClaudeEnv(path.join(appDataDir, "claude-home"));
     await initializeLiveServerVault();
+    for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;

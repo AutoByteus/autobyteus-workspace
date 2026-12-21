@@ -35,8 +35,6 @@ const noEmissionResult = (): CodexNotificationHandlingResult => Object.freeze({
 export type CodexNotificationHandlingResult = Readonly<{
   localDerivedEvents: readonly CodexLocalDerivedEventInput[];
   emitNativeMessage: boolean;
-  /** The active turn failed because the provider refused this node's key. */
-  keyRefused?: boolean;
 }>;
 
 export const handleAppServerNotification = (
@@ -47,7 +45,6 @@ export const handleAppServerNotification = (
   const params = message.params;
   const localDerivedEvents: CodexLocalDerivedEventInput[] = [];
   let eventParams = params;
-  let keyRefused = false;
   const item = asObject(params.item);
   const itemType = asString(item?.type)?.replace(/[_-]/g, "").toLowerCase();
   codexThread.modelCallTiming.observe(eventMethod, itemType ?? null, params);
@@ -137,9 +134,7 @@ export const handleAppServerNotification = (
     }
     const turnId = eventTurnId ?? codexThread.activeTurnId;
     if (turnId) {
-      if (errorEffect === "terminal" && codexThread.markTurnFailed(turnId)) {
-        keyRefused = codexThread.config.provider?.usesOwnKey === true && isCodexUnauthorizedError(params);
-      }
+      if (errorEffect === "terminal") codexThread.markTurnFailed(turnId);
       eventParams = {
         ...params,
         error_scope: "turn",
@@ -219,6 +214,5 @@ export const handleAppServerNotification = (
   return Object.freeze({
     localDerivedEvents: Object.freeze(localDerivedEvents),
     emitNativeMessage: eventParams === params,
-    ...(keyRefused ? { keyRefused } : {}),
   });
 };

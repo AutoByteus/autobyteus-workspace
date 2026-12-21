@@ -472,13 +472,12 @@ export type AgentRunHistoryRoot = {
 export type AgentRuntime = {
   __typename?: 'AgentRuntime';
   account: AgentRuntimeAccount;
-  auth?: Maybe<AgentRuntimeAuth>;
   checkedAt?: Maybe<Scalars['DateTime']['output']>;
   installInstructionsUrl: Scalars['String']['output'];
   installed: Scalars['Boolean']['output'];
   installedVersion?: Maybe<Scalars['String']['output']>;
+  key?: Maybe<AgentRuntimeKey>;
   operation?: Maybe<AgentRuntimeOperationInfo>;
-  previousVersion?: Maybe<Scalars['String']['output']>;
   runningAgentCount: Scalars['Int']['output'];
   runtimeKind: Scalars['String']['output'];
   signInRoute: AgentRuntimeSignInRoute;
@@ -499,19 +498,16 @@ export enum AgentRuntimeAccountState {
   Unknown = 'UNKNOWN'
 }
 
-export type AgentRuntimeAuth = {
-  __typename?: 'AgentRuntimeAuth';
-  choice: Scalars['String']['output'];
-  keyLabel?: Maybe<Scalars['String']['output']>;
-  keyProblem?: Maybe<AgentRuntimeKeyProblem>;
-  providerName: Scalars['String']['output'];
-  setting: Scalars['String']['output'];
-};
-
 export enum AgentRuntimeInstallMode {
   Node = 'NODE',
   User = 'USER'
 }
+
+export type AgentRuntimeKey = {
+  __typename?: 'AgentRuntimeKey';
+  label?: Maybe<Scalars['String']['output']>;
+  problem?: Maybe<AgentRuntimeKeyProblem>;
+};
 
 export type AgentRuntimeKeyProblem = {
   __typename?: 'AgentRuntimeKeyProblem';
@@ -525,7 +521,7 @@ export type AgentRuntimeKeyProblem = {
 export type AgentRuntimeNewerChannel = {
   __typename?: 'AgentRuntimeNewerChannel';
   channel: Scalars['String']['output'];
-  switchCommand: Scalars['String']['output'];
+  switchCommand?: Maybe<Scalars['String']['output']>;
   version: Scalars['String']['output'];
 };
 
@@ -544,8 +540,7 @@ export enum AgentRuntimeOperationKind {
   Install = 'INSTALL',
   SignIn = 'SIGN_IN',
   SwitchChannel = 'SWITCH_CHANNEL',
-  Update = 'UPDATE',
-  UsePrevious = 'USE_PREVIOUS'
+  Update = 'UPDATE'
 }
 
 export enum AgentRuntimeOperationState {
@@ -561,14 +556,8 @@ export enum AgentRuntimeSignInRoute {
   CommandLine = 'COMMAND_LINE'
 }
 
-export enum AgentRuntimeSkipReason {
-  FailedCheck = 'FAILED_CHECK',
-  WentBack = 'WENT_BACK'
-}
-
 export type AgentRuntimeSkippedVersion = {
   __typename?: 'AgentRuntimeSkippedVersion';
-  reason: AgentRuntimeSkipReason;
   version: Scalars['String']['output'];
 };
 
@@ -2100,7 +2089,6 @@ export type Mutation = {
   updateStoppedAgentRunSelection: UpdateStoppedAgentRunSelectionResult;
   updateTeamRunSelections: UpdateTeamRunSelectionsResult;
   uploadSkillFile: Scalars['Boolean']['output'];
-  useAgentRuntimePreviousVersion: Scalars['Boolean']['output'];
   useEmbeddingModel: Scalars['Boolean']['output'];
   useGeminiMode: GeminiConfigurationCommandResult;
   useSearchProvider: Scalars['String']['output'];
@@ -2812,11 +2800,6 @@ export type MutationUploadSkillFileArgs = {
   content: Scalars['String']['input'];
   path: Scalars['String']['input'];
   skillName: Scalars['String']['input'];
-};
-
-
-export type MutationUseAgentRuntimePreviousVersionArgs = {
-  runtimeKind: Scalars['String']['input'];
 };
 
 
@@ -5174,13 +5157,6 @@ export type SwitchAgentRuntimeChannelMutationVariables = Exact<{
 
 export type SwitchAgentRuntimeChannelMutation = { __typename?: 'Mutation', switchAgentRuntimeChannel: boolean };
 
-export type UseAgentRuntimePreviousVersionMutationVariables = Exact<{
-  runtimeKind: Scalars['String']['input'];
-}>;
-
-
-export type UseAgentRuntimePreviousVersionMutation = { __typename?: 'Mutation', useAgentRuntimePreviousVersion: boolean };
-
 export type StartAgentRuntimeSignInMutationVariables = Exact<{
   runtimeKind: Scalars['String']['input'];
 }>;
@@ -5920,7 +5896,7 @@ export type GetAgentOrgReferencedTeamQuery = { __typename?: 'Query', agentTeamDe
 export type AgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, previousVersion?: string | null, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand: string } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string, reason: AgentRuntimeSkipReason } | null, account: { __typename?: 'AgentRuntimeAccount', state: AgentRuntimeAccountState }, auth?: { __typename?: 'AgentRuntimeAuth', setting: string, choice: string, providerName: string, keyLabel?: string | null, keyProblem?: { __typename?: 'AgentRuntimeKeyProblem', problem: string, keyring: string, label?: string | null, vaultName?: string | null, vaultAddress?: string | null } | null } | null, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, state: AgentRuntimeOperationState, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
+export type AgentRuntimesQuery = { __typename?: 'Query', agentRuntimeSignInBrowserAvailable: boolean, agentRuntimeInstallMode: AgentRuntimeInstallMode, agentRuntimes: Array<{ __typename?: 'AgentRuntime', runtimeKind: string, installed: boolean, installedVersion?: string | null, signInRoute: AgentRuntimeSignInRoute, installInstructionsUrl: string, runningAgentCount: number, checkedAt?: any | null, updates: { __typename?: 'AgentRuntimeUpdates', state: AgentRuntimeUpdateState, latestVersion?: string | null, channel?: string | null, newerChannel?: { __typename?: 'AgentRuntimeNewerChannel', channel: string, version: string, switchCommand?: string | null } | null }, skippedVersion?: { __typename?: 'AgentRuntimeSkippedVersion', version: string } | null, account: { __typename?: 'AgentRuntimeAccount', state: AgentRuntimeAccountState }, key?: { __typename?: 'AgentRuntimeKey', label?: string | null, problem?: { __typename?: 'AgentRuntimeKeyProblem', problem: string, keyring: string, label?: string | null, vaultName?: string | null, vaultAddress?: string | null } | null } | null, operation?: { __typename?: 'AgentRuntimeOperationInfo', kind: AgentRuntimeOperationKind, state: AgentRuntimeOperationState, command?: string | null, step?: string | null, fromVersion?: string | null, toVersion?: string | null, error?: string | null } | null }> };
 
 export type GetAgentTeamDefinitionsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -8730,33 +8706,6 @@ export function useSwitchAgentRuntimeChannelMutation(options: VueApolloComposabl
   return VueApolloComposable.useMutation<SwitchAgentRuntimeChannelMutation, SwitchAgentRuntimeChannelMutationVariables>(SwitchAgentRuntimeChannelDocument, options);
 }
 export type SwitchAgentRuntimeChannelMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SwitchAgentRuntimeChannelMutation, SwitchAgentRuntimeChannelMutationVariables>;
-export const UseAgentRuntimePreviousVersionDocument = gql`
-    mutation UseAgentRuntimePreviousVersion($runtimeKind: String!) {
-  useAgentRuntimePreviousVersion(runtimeKind: $runtimeKind)
-}
-    `;
-
-/**
- * __useUseAgentRuntimePreviousVersionMutation__
- *
- * To run a mutation, you first call `useUseAgentRuntimePreviousVersionMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useUseAgentRuntimePreviousVersionMutation` returns an object that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
- *
- * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
- *
- * @example
- * const { mutate, loading, error, onDone } = useUseAgentRuntimePreviousVersionMutation({
- *   variables: {
- *     runtimeKind: // value for 'runtimeKind'
- *   },
- * });
- */
-export function useUseAgentRuntimePreviousVersionMutation(options: VueApolloComposable.UseMutationOptions<UseAgentRuntimePreviousVersionMutation, UseAgentRuntimePreviousVersionMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<UseAgentRuntimePreviousVersionMutation, UseAgentRuntimePreviousVersionMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<UseAgentRuntimePreviousVersionMutation, UseAgentRuntimePreviousVersionMutationVariables>(UseAgentRuntimePreviousVersionDocument, options);
-}
-export type UseAgentRuntimePreviousVersionMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<UseAgentRuntimePreviousVersionMutation, UseAgentRuntimePreviousVersionMutationVariables>;
 export const StartAgentRuntimeSignInDocument = gql`
     mutation StartAgentRuntimeSignIn($runtimeKind: String!) {
   startAgentRuntimeSignIn(runtimeKind: $runtimeKind)
@@ -12104,20 +12053,15 @@ export const AgentRuntimesDocument = gql`
         switchCommand
       }
     }
-    previousVersion
     skippedVersion {
       version
-      reason
     }
     account {
       state
     }
-    auth {
-      setting
-      choice
-      providerName
-      keyLabel
-      keyProblem {
+    key {
+      label
+      problem {
         problem
         keyring
         label

@@ -170,7 +170,7 @@ describe("AcpAgentRunBackendFactory", () => {
     });
 
   it("passes the selected xAI relay to Grok and waits for this run's AutoByteus tool list", async () => {
-    const grant = { baseUrl: "http://127.0.0.1:7/relay/xai", pass: "rp_synthetic", keyId: "test-key", relayCredentialKind: "apiKey" as const };
+    const grant = { baseUrl: "http://127.0.0.1:7/relay/xai", pass: "rp_synthetic", relayCredentialKind: "apiKey" as const };
     const access = providerRelayAccessDouble({
       routeFor: vi.fn(() => ({ kind: "relay" as const, relayId: "xai", relayCredentialKind: "apiKey" as const })),
       prepareForRun: vi.fn(async () => grant),

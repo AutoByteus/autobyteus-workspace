@@ -691,7 +691,8 @@ node has its own switch on the Nodes page).
   (`UpdateChecksCard.vue`, last card, full width): the node's switch for
   background checks with what it contacts (github.com for packages and skill
   sources; for runtimes GitHub (Codex), downloads.claude.ai, Antigravity's
-  updater, xAI (Grok); GitHub downloads and each runtime's own update command
+  updater, xAI (Grok); nodes that manage their own runtimes check npm,
+  nodejs.org, Antigravity's installer and xAI (Grok); GitHub downloads and each runtime's own update command
   for automatic updates; no account; the node's GitHub token goes only to
   GitHub, only for private repositories; nothing sent to AutoByteus), an
   amber banner while GitHub asks the node to wait (a wait changes no setting and
@@ -702,7 +703,7 @@ node has its own switch on the Nodes page).
   for about 2 s; 30 / 30 / 60 minutes by default) and "Automatic updates" (the
   three switches). Runtime parts show only where the panel shows runtimes. On a
   node that installs its own agent runtimes the card names what that node
-  contacts for them (the npm registry, nodejs.org, Antigravity's installer),
+  contacts for them (the npm registry, nodejs.org, Antigravity's installer and xAI for Grok),
   labels the interval "Agent runtimes (this node)", and the runtime switch
   explains that the node installs the newest version beside the one in use,
   checks that it starts and skips one that does not (on by default there).
@@ -783,16 +784,16 @@ below).
   installed**, its update state (Checking for updates…, Up to date, Update
   available (version X), Check failed), and its account (Signed in, Not signed
   in, Sign-in unknown, or "–" when Codex is set up with a model provider that
-  needs no OpenAI sign-in). On non-relayed nodes choose **Sign-in** or **API key** for
-  Claude, Codex, Grok or Antigravity. Changes apply to the next run. Check the
-  label or missing-key reason here; manage the key in **Key Vault**. DeepSeek
-  Harness always uses a key. On relayed nodes the relay configuration decides.
+  needs no OpenAI sign-in). On non-relayed nodes Claude, Codex, Grok
+  and Antigravity use their own sign-in. DeepSeek Harness shows the label of
+  its key or the problem and a link to **Key Vault**. On relayed nodes the
+  relay configuration decides and no local key is shown.
 - **Finding runtimes.** The page uses the same lookup AutoByteus uses to run
   agents (PATH and the existing per-runtime command settings), so it shows
   exactly what agent runs will use. A runtime that is not installed shows
   "Install instructions" (the vendor's official page) and "After installing,
   restart AutoByteus.", because a runtime installed while AutoByteus runs may
-  not be found until a restart. AutoByteus never installs a runtime.
+  not be found until a restart. This applies to user installs; see **Node installs** below.
 - **Checks.** Opening the page and **Check again** start one check per
   runtime. Each one reads `--version`, the sign-in state and the vendor's
   newest version on its own, so a slow or failing source only marks its own
@@ -800,21 +801,24 @@ below).
   changes nothing.
 - **Grok update channels.** “Up to date on the stable channel” can be true
   for Grok 1.x even when Grok 2.x is available on `unified`. If Grok names
-  no channel, the row simply says “Up to date”. For user installs on
-  `stable` or `alpha`, the row shows a note when it finds a newer version
+  no channel for a user install, the row simply says “Up to date”. On
+  both user and node installs, the row shows a note for `stable` or
+  `alpha` when it finds a version newer than that channel's latest
   on `unified`. If that lookup fails, the regular status still applies.
   Update, automatic updates and notifications follow the installed channel.
-- **Switch to 2.0.25** (example). On the desktop's own node, click the
-  button to switch to the version shown. Only this action runs
-  `grok update --channel unified`. You need to be signed in (`grok login`);
-  check with your administrator first if your organization manages Grok.
-  Finish running Grok agents and any other operation on the row first.
-  The row shows progress, then checks the version again. If Grok refuses,
-  the row shows its message and you can try again. In a remote window,
-  run the command shown in a terminal on that node's computer instead.
-  AutoByteus never switches channels automatically. To return to 1.x, run
-  `grok update --legacy-stable`. See [Grok's release notes](https://docs.grok.com/build/whats-new).
-- **Update** (the desktop's own node only) runs `<runtime> update` (for
+- **Switch to 2.0.25** (example). Finish running Grok agents and any other
+  operation on the row first. The row shows progress and checks again.
+  - **Node installs:** click Switch in any window of the node, even a remote
+    one. The node installs the version shown from xAI. A new level 4 Docker
+    image already includes Grok 2.x on unified, so normally there's no Switch.
+  - **User installs:** on the desktop's own node, Switch runs
+    `grok update --channel unified`. You need to be signed in (`grok login`);
+    check with your administrator first if your organization manages Grok.
+    If Grok refuses, the row shows its message and you can try again.
+    In a remote window, run the command shown on that node's computer
+    instead.
+    See [Grok's release notes](https://docs.grok.com/build/whats-new).
+- **Update** for user installs (the desktop's own node only) runs `<runtime> update` (for
   DeepSeek Harness, `npm install -g @deepseek-ai/dsh@latest`). The row
   shows the command and the vendor's latest output line. Then it shows
   "Updated from X to Y." and checks that runtime again. A failure, or an exit
@@ -836,9 +840,8 @@ below).
   the node installs and updates them itself. **Update** installs the newest
   version beside the one in use and switches to it once it starts; a version
   that does not start is skipped, and the row shows "Version N skipped: it did
-  not start on this node." with no Update for it. **Use previous version (X)**
-  goes back to the kept previous version; the version left reads "Version N
-  skipped: you went back from it.". Both wait while that runtime's agents run.
+  not start on this node." with no Update for it. Update waits while that
+  runtime's agents run.
   A missing runtime shows "This node installs it at its next check while
   automatic updates are on (Settings → Update checks)." instead of the install
   link, then "Installing…" and "Installed version X." (or "Install failed. This

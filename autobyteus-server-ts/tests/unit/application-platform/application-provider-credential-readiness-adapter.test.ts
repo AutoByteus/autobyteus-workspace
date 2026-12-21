@@ -272,7 +272,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
         llmProviderService: { getProviderCredentialSetting: vi.fn() },
         signInReader: new AgentRuntimeSignInReader(
           [strategy(RuntimeKind.ANTIGRAVITY_CLI), strategy(RuntimeKind.GROK_BUILD)],
-          () => ({ routeFor: vi.fn(), authOf: vi.fn(), statusOf }),
+          () => ({ routeFor: vi.fn(), keyOf: vi.fn(), statusOf }),
         ),
       });
       await expect(adapter.getReadiness(authorityOf(adapter, RuntimeKind.ANTIGRAVITY_CLI))).resolves.toEqual({

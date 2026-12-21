@@ -1,0 +1,11 @@
+IMP-48 Mon Dec 21 06:04:48 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 4a30371c3e
+pnpm -C autobyteus-web guard:localization-boundary
+Repository root, env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-48
+
+
+> autobyteus@1.5.20-beta.4 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/grok-node-managed-channels-884/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit=0

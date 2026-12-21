@@ -1,3 +1,4 @@
+import { testClaudeEnv } from "../../helpers/test-owned-claude.js";
 import "reflect-metadata";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -25,8 +26,8 @@ import { startDelegatedCopy, type DelegatedCopy } from "../../helpers/delegated-
 // message finishes the background task and, with no following turn, the copy is shut down one grace period later. (A daemon
 // killed from outside gets no exit message from AGY 1.3.1, so this test lets it exit by itself, as
 // agy-background-task-updates-live.e2e.test.ts does.)
-// Opt-in; about 7 minutes; a few short Claude turns (test vault, api-key mode) and a few AGY turns.
-// Credentials: the Claude delegator runs in `api-key` mode on the test vault's `provider.anthropic.api-key` with a throwaway
+// Opt-in; about 7 minutes; a few short Claude turns (test vault, loopback) and a few AGY turns.
+// Credentials: the Claude delegator runs via loopback on the test vault's `provider.anthropic.api-key` with a throwaway
 // CLAUDE_CONFIG_DIR (nothing of the user's ~/.claude is read or written). AGY runs on the host login with the real HOME: the
 // installed `agy` keeps no `antigravity-oauth-token` file to copy into a throwaway home, so each run adds its conversations to
 // the user's `agy` history.
@@ -73,9 +74,11 @@ suite("Delegated AGY copy with a background daemon under idle shutdown (live E2E
     useStandaloneClaudeCli(cliCandidates[0]!);
     vi.stubEnv(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, String(GRACE_MS));
     appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "agy-delegated-background-live-"));
-    // The Claude delegator: the vault's key in api-key mode, its own config folder (never the user's ~/.claude).
-    vi.stubEnv("AUTOBYTEUS_CLAUDE_AUTH", "api-key");
-    vi.stubEnv("CLAUDE_CONFIG_DIR", await fs.mkdtemp(path.join(appDataDir, "claude-config-")));
+    // The Claude delegator: the vault's key via loopback, its own config folder (never the user's ~/.claude).
+    // Other runtimes use their own login in HOME; isolate Claude via CLAUDE_CONFIG_DIR.
+    for (const [name, value] of Object.entries(await testClaudeEnv(path.join(appDataDir, "claude-home")))) {
+      if (name !== "HOME") vi.stubEnv(name, value);
+    }
     await fs.writeFile(path.join(appDataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(appDataDir);
     await initializeLiveServerVault();

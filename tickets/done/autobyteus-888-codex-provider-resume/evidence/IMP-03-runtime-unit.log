@@ -1,0 +1,29 @@
+IMP-03 · runtime-unit · 2026-12-21 · macOS arm64 26.5.2 · Node 22.23.1 / pnpm 10.28.2 · env -i, disposable HOME, no live gates or credentials
+Commit: 17d60a693b + IR-001 working changes → ce4b368274; see handoff for reruns and deltas
+Steps:
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/backends/codex/thread/codex-thread-manager.test.ts tests/unit/credential-proxy/provider-relays.test.ts tests/app-data-migrations/label-saved-keys tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts tests/unit/credential-proxy/relayed-launch-shapes.test.ts tests/unit/runtime-management/agent-runtimes/ tests/unit/runtime-management/deepseek-harness/ tests/unit/application-platform/application-provider-credential-readiness-adapter.test.ts tests/unit/agent-execution/backends/deepseek-harness/ tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts tests/unit/agent-execution/backends/autobyteus/available-llm-construction-relay.test.ts tests/unit/services/server-settings-service.test.ts
+Full local output: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ab888-impl/server1.log
+
+✓ tests/unit/agent-execution/backends/codex/thread/codex-thread-manager.test.ts (19 tests) 14ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts (22 tests) 1187ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (38 tests) 2780ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (32 tests) 79ms
+ ✓ tests/unit/credential-proxy/provider-relays.test.ts (23 tests) 15ms
+ ✓ tests/unit/application-platform/application-provider-credential-readiness-adapter.test.ts (25 tests) 9ms
+ ✓ tests/unit/credential-proxy/relayed-launch-shapes.test.ts (14 tests) 10ms
+ ✓ tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts (5 tests) 220ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (13 tests) 30ms
+ ✓ tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts (11 tests) 43ms
+ ✓ tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts (6 tests) 15ms
+ ✓ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts (22 tests) 10ms
+ ✓ tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.test.ts (7 tests) 717ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (10 tests) 19ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-process-operation.test.ts (8 tests) 5139ms
+ ✓ tests/unit/agent-execution/backends/autobyteus/available-llm-construction-relay.test.ts (2 tests) 11ms
+ ✓ tests/unit/runtime-management/agent-runtimes/user-installs.test.ts (4 tests) 5ms
+ ✓ tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts (5 tests) 5ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-version.test.ts (18 tests) 4ms
+ ✓ tests/unit/runtime-management/agent-runtimes/sign-in-browser-availability.test.ts (4 tests) 2ms
+ Test Files  20 passed (20)
+      Tests  288 passed (288)
+   Duration  25.25s (transform 4.12s, setup 752ms, import 11.95s, tests 10.32s, environment 1ms)

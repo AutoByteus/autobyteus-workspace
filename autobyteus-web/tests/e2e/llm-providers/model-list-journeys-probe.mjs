@@ -133,7 +133,7 @@ const startFakeLmStudio = async () => {
   return { origin: `http://127.0.0.1:${server.address().port}`, setModels: (keys) => { models = [...keys] }, close: () => { server.closeAllConnections(); return new Promise((r) => server.close(r)) } }
 }
 
-let ownedRoot, dataRoot, backend, frontend, browser, backendUrl, frontUrl, fake, removeVaultAccess
+let ownedRoot, dataRoot, backend, frontend, browser, backendUrl, frontUrl, fake, claudeProvider
 let startBackend = null
 /** Stops the owned backend and starts it again on the same port, data root and environment (a server restart). */
 const restartBackend = async () => {
@@ -166,17 +166,30 @@ const pageText = (page) => page.locator('main').innerText()
 const WS_TIMEOUT = 120000
 /** The user (or an agent) acts over the run's backend WebSocket; used to seed history and to wake a copy through its host. */
 const socketSend = async (route, rootId, payload, until = null) => {
-  const socket = new WebSocket(ownerSocketUrl(`${backendUrl.replace('http', 'ws')}/ws/${route}/${rootId}`))
-  const frames = []
-  socket.addEventListener('message', (event) => { try { frames.push(JSON.parse(event.data)) } catch {} })
-  await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }) })
-  await waitFor(`${route} socket ready`, () => frames.some((f) => f.type === 'CONNECTED') || frames.length > 0, 30000, 200)
-  const messageId = `probe-${Math.random().toString(16).slice(2)}`
-  socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { message_id: messageId, dedupe_key: `agent_run_input:probe:${messageId}`, context_file_paths: [], image_urls: [], ...payload } }))
-  if (until) await waitFor(`${route} turn end`, () => frames.some(until), WS_TIMEOUT, 300)
-  else await delay(1500)
-  await delay(500); socket.close()
-  return frames
+  const sockets = []
+  const open = async path => {
+    const socket = new WebSocket(ownerSocketUrl(`${backendUrl.replace('http', 'ws')}/ws/${path}`))
+    sockets.push(socket)
+    const frames = []
+    socket.addEventListener('message', (event) => { try { frames.push(JSON.parse(event.data)) } catch {} })
+    await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }) })
+    await waitFor(`${route} socket ready`, () => frames.length > 0, 30000, 200)
+    return { socket, frames }
+  }
+  try {
+    const root = await open(`${route}/${rootId}`)
+    // 688 C-6: the Team takes the command; only the member streams its turn.
+    const { frames } = route === 'agent-team'
+      ? await open(`agent/${payload.agent_run_id}?root_kind=agent_team&root_run_id=${rootId}`) : root
+    const messageId = `probe-${Math.random().toString(16).slice(2)}`
+    root.socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { message_id: messageId, dedupe_key: `agent_run_input:probe:${messageId}`, context_file_paths: [], image_urls: [], ...payload } }))
+    if (until) await waitFor(`${route} turn end`, () => frames.some(until), WS_TIMEOUT, 300)
+    else await delay(1500)
+    await delay(500)
+    return frames
+  } finally {
+    for (const socket of sockets) socket.close()
+  }
 }
 const turnEnded = (frame) => /TURN_COMPLETED|TURN_INTERRUPTED/.test(frame.type) || (frame.type === 'ROOT_EXECUTION_EVENT' && /turn_(completed|interrupted)/i.test(JSON.stringify(frame.payload)))
 const talkAgent = (runId, content) => socketSend('agent', runId, { agent_run_id: runId, content }, turnEnded)
@@ -763,11 +776,11 @@ try {
       AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', LMSTUDIO_HOSTS: fake.origin, ANTIGRAVITY_CLI_COMMAND: fakeAgy, AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_EXTRA_MODELS: 'rsw-alt-model',
       CLAUDE_CODE_EXECUTABLE_PATH: cli.link, CLAUDE_CONFIG_DIR: path.join(ownedRoot, 'claude-config'),
       ...(cli.mode === 'scripted' ? { FAKE_RUNTIME_STATE_DIR: cli.stateDir }
-        : { AUTOBYTEUS_CLAUDE_AUTH: 'api-key', ...(process.env.AUTOBYTEUS_TEST_VAULT ? { AUTOBYTEUS_TEST_VAULT: process.env.AUTOBYTEUS_TEST_VAULT } : {}) }) }
+        : {}) }
     if (cli.mode === 'real') {
-      assert(env.AUTOBYTEUS_TEST_VAULT, '--cli real needs AUTOBYTEUS_TEST_VAULT (TESTING.md#test-vault)')
-      const { installTestVaultAccess } = await import('../../../../test-support/test-vault/install-test-vault-access.mjs')
-      removeVaultAccess = installTestVaultAccess(env.HOME, env.AUTOBYTEUS_TEST_VAULT)
+      const { startVaultClaude } = await import('../../../../test-support/test-vault/vault-claude.mjs')
+      claudeProvider = await startVaultClaude(process.env.AUTOBYTEUS_TEST_VAULT, env.HOME, env.CLAUDE_CONFIG_DIR)
+      Object.assign(env, claudeProvider.env)
     }
     startBackend = () => spawnOwned('backend', process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot], serverDir, withNodeCredential(env))
     backend = startBackend()
@@ -818,7 +831,7 @@ try {
   evidence.fatal = String(error?.stack ?? error)
   console.error(`[model-list-journeys-probe] ${error.message}`)
 } finally {
-  removeVaultAccess?.() // even with --keep
+  await claudeProvider?.stop() // even with --keep
   await browser?.close().catch(() => {})
   for (const child of owned.reverse()) evidence.cleanup.push({ pid: child.pid, stop: await stopOwned(child) })
   await fake?.close().catch(() => {})

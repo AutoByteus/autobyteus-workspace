@@ -1,0 +1,19 @@
+IMP-17 Mon Dec 21 04:17:17 UTC 2026 Darwin arm64 Node v22.23.1 pnpm 10.28.2 7a5dadc997
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/runtime-management/agent-runtime-installs/ tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.test.ts tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts
+repository root; env -i PATH, disposable HOME/TMPDIR, COREPACK_HOME, nice -n15
+Full local capture: /tmp/imp884-grok/IMP-17
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (27 tests) 18889ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts (16 tests) 1292ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts (10 tests) 862ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-self-started-turn-input.test.ts (4 tests) 318ms
+ ✓ tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-session-profile.test.ts (7 tests) 701ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts (12 tests) 15098ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/home-script-install.test.ts (7 tests) 1132ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts (13 tests) 736ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts (13 tests) 129ms
+ ✓ tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts (2 tests) 36ms
+ Test Files  10 passed (10)
+      Tests  111 passed (111)
+   Duration  48.30s (transform 3.63s, setup 455ms, import 7.26s, tests 39.19s, environment 1ms)
+exit=0

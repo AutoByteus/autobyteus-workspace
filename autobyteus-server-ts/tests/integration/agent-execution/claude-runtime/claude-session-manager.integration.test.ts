@@ -33,7 +33,7 @@ const claudeBinaryReady = spawnSync("claude", ["--version"], {
 }).status === 0;
 // Live: RUN_CLAUDE_E2E=1; each test needs the vault's `provider.anthropic.api-key` (the test vault, AUTOBYTEUS_TEST_VAULT)
 // and is skipped with TESTING.md's reason without it (`requireLiveClaudeKey`, autobyteus-685 E-5). The CLI runs on a
-// throwaway HOME and CLAUDE_CONFIG_DIR with a provider relay, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
+// throwaway HOME and CLAUDE_CONFIG_DIR with a test-owned loopback provider, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
 const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1";
 let claudeHome: LiveClaudeHome | null = null;
 
@@ -178,7 +178,7 @@ const createExplicitSessionManager = (): ClaudeSessionManager =>
     getWorkspaceManager(),
     getClaudeSdkClient(),
     null,
-    claudeHome!.providerRelayAccess,
+    null,
   );
 
 const startTurn = async (

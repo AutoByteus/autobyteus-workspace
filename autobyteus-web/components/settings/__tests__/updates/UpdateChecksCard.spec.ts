@@ -118,6 +118,21 @@ describe('UpdateChecksCard', () => {
     expect(find('update-interval-packages-value').attributes('disabled')).toBeUndefined()
   })
 
+  it.each(['en', 'zh-CN'] as const)('names the xAI source for Grok on a managed node (%s)', async (locale) => {
+    const prior = localizationRuntime.preferenceMode.value
+    try {
+      await localizationRuntime.setPreference(locale)
+      automation.installMode = 'NODE'
+      holder.node.isEmbeddedWindow = false
+      await mountCard()
+      const contacts = find('update-checks-network-runtimes').text()
+      expect(contacts).toContain('nodejs.org')
+      expect(contacts).toContain(locale === 'en' ? 'xAI (Grok)' : 'xAI（Grok）')
+    } finally {
+      await localizationRuntime.setPreference(prior)
+    }
+  })
+
   it('has no runtime interval, switch or contact line in a window of another node or on a non-desktop node (AC-022)', async () => {
     holder.node.isEmbeddedWindow = false
     await mountCard()

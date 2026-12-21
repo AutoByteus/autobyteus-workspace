@@ -1,0 +1,12 @@
+# ARCH-REV-006: checks run by the architecture reviewer (2026-12-21)
+Scratch clone of fafcf24739 with the patch of evidence/no-previous-version-prototype.txt. Real AgentRuntimeNodeInstalls, fake programs.
+
+1. The five prototype cases pass (run by me).
+2. My case for dsh and Codex: update to 2.0.1; a container start with a newer image copy, an agent starting from 2.0.1 before reconcile; then an update without a restart; then the next start.
+   start, new image         copy 2.0.1 and private Node 24.24.0 both there
+   update, no restart       only copy 2.0.3; Node there, needed by the new copy
+   next start               only copy 2.0.3, Node there, 2.0.3 runs
+3. The folder's unit suite with the prototype: 57 pass, 22 fail.
+   16 in agent-runtime-node-installs.test.ts: 14 only compare the state file, which has no `previous` and `seenImage` any more; 2 are going back. The three private Node tests pass.
+   6 in grok-node-channels.test.ts: the six the design's mapping names.
+   The 14 protect kept behavior (failed download, failed check, skip, private Node missing, new image): change what they expect, don't delete them.
