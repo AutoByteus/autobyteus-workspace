@@ -91,7 +91,7 @@ const READY = GATE && ENGINE_TEST_PLATFORM !== null && path.isAbsolute(PACKAGE)
   && path.isAbsolute(NODE_IMAGES) && fs.existsSync(NODE_IMAGES) && Boolean(NODE_IMAGE_1) && Boolean(NODE_IMAGE_2);
 const VM_CASE = 1_800_000;
 const UNKNOWN_IMAGE = "autobyteus/autobyteus-server:0.0.0-autobyteus-808-no-such-release";
-const TOOLS = ["create_computer", "run_in_computer", "destroy_computer", "list_computers"];
+const TOOLS = ["create_computer", "run_in_computer", "stop_computer", "destroy_computer", "list_computers"];
 const IN = "/home/autobyteus/shared";
 /** The desktop image's user, whose home (`/home/vncuser`) is a kept computer's home volume (REQ-020); `docker exec` alone runs as root. */
 const DESKTOP_USER = "vncuser";

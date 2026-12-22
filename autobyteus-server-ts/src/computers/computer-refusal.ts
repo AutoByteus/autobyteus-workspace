@@ -1,3 +1,5 @@
+import { COMPUTER_LIMITS } from "./computer-settings.js";
+
 /** Why a computer request was refused (data-contract §1.4); the tool result's `error.code`. */
 export type ComputerRefusalCode =
   | "COMPUTER_ENGINE_UNAVAILABLE" | "COMPUTER_PLATFORM_NOT_SUPPORTED"
@@ -7,7 +9,9 @@ export type ComputerRefusalCode =
   | "COMPUTER_REMOVED_WHILE_STARTING" | "COMPUTER_RUN_ENDED"
   // autobyteus-808 (C-G): the Shared folders list, kept computers and their starts.
   | "COMPUTER_SHARED_FOLDER_NOT_LISTED" | "COMPUTER_SHARED_FOLDER_PENDING" | "COMPUTER_SHARED_FOLDER_AMBIGUOUS"
-  | "COMPUTER_NAME_INVALID" | "COMPUTER_NAME_TAKEN" | "COMPUTER_KEPT_LIMIT_REACHED" | "COMPUTER_START_INTERRUPTED";
+  | "COMPUTER_NAME_INVALID" | "COMPUTER_NAME_TAKEN" | "COMPUTER_KEPT_LIMIT_REACHED" | "COMPUTER_START_INTERRUPTED"
+  // autobyteus-910: an agent's stop of a computer that starts or runs a command.
+  | "COMPUTER_IN_USE";
 
 /**
  * A refused computer request: nothing was created, run or removed (a failed start removes what it made; a computer
@@ -22,3 +26,8 @@ export class ComputerRefusal extends Error {
     this.name = "ComputerRefusal";
   }
 }
+
+/** An agent's creation, temporary or named, when as many computers run as may (autobyteus-910). */
+export const runningFullForCreation = (): ComputerRefusal => new ComputerRefusal("COMPUTER_LIMIT_REACHED",
+  `${COMPUTER_LIMITS.maxRunning} computers are running, the most at a time, so none was created. Stop one that is no longer `
+  + "needed (stop_computer; destroy_computer for a temporary one of yours), or ask the user to stop one.");

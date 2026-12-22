@@ -760,7 +760,9 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
 
 - **The agent creates them.** Give an agent of your application the computer tools in its `agent-config.json`:
   `"toolNames": ["create_computer", "run_in_computer", "destroy_computer"]`. An application cannot create a computer
-  itself; its agents do, with the same tools, limits and refusals as any agent.
+  itself; its agents do, with the same tools, limits and refusals as any agent. They create only temporary computers:
+  `create_computer` with a `name` (a computer that stays in the user's list) refuses `COMPUTER_NOT_YOURS`, as does any
+  use or stop (`stop_computer`) of the user's computers.
 - **An application's computers** are the computers created by the runs it owns: its bindings' runs and, for a team,
   every member's run, for as long as they exist. A computer of the user's own run is never yours, and another
   application's never is.

@@ -5,6 +5,7 @@ import {
   buildDestroyComputerSchema,
   buildListComputersSchema,
   buildRunInComputerSchema,
+  buildStopComputerSchema,
   ComputerToolArgumentError,
   CREATE_COMPUTER_TOOL_DESCRIPTION,
   CREATE_COMPUTER_TOOL_NAME,
@@ -16,8 +17,11 @@ import {
   parseDestroyComputerInput,
   parseListComputersInput,
   parseRunInComputerInput,
+  parseStopComputerInput,
   RUN_IN_COMPUTER_TOOL_DESCRIPTION,
   RUN_IN_COMPUTER_TOOL_NAME,
+  STOP_COMPUTER_TOOL_DESCRIPTION,
+  STOP_COMPUTER_TOOL_NAME,
 } from "./computer-tool-contract.js";
 
 /** The asking run is the agent that calls the tool: it uses its own temporary computers and, unless an application runs it, the user's. */
@@ -53,6 +57,14 @@ export const COMPUTER_TOOL_MANIFESTS = [
       const input = parseRunInComputerInput(raw);
       return getProcessComputerManager().runIn(callerOf(runId), input.selector, input.argv, input.timeoutSeconds);
     },
+  },
+  {
+    name: STOP_COMPUTER_TOOL_NAME,
+    description: STOP_COMPUTER_TOOL_DESCRIPTION,
+    parameterSchema: buildStopComputerSchema(),
+    parse: parseStopComputerInput,
+    execute: async (raw: unknown, runId: string | null) =>
+      getProcessComputerManager().stopIn(callerOf(runId), parseStopComputerInput(raw).selector),
   },
   {
     name: DESTROY_COMPUTER_TOOL_NAME,

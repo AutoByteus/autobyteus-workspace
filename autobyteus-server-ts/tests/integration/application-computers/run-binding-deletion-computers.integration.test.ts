@@ -122,7 +122,7 @@ describe("run deletion and Stop with the run's computers (autobyteus-752 SR-004,
       peers: { list: async () => [], remove: vi.fn(), changeAddress: vi.fn(), rename: vi.fn() },
       engine: { availability: async () => null, ensureRunning: async () => undefined, whenRunning: (operation) => operation(),
         stop: async () => undefined, release: () => undefined, applied: () => null, isRunning: () => true },
-      sharedFolders: { resolveForComputer: async () => [], resolveKept: async () => ({ folders: [], leftOut: [] }), listedNames: async () => [] },
+      sharedFolders: { resolveForComputer: async () => [], resolveKept: async () => ({ folders: [], leftOut: [] }), listedNames: async () => [], listNamesFor: async () => [] },
       hostNodeId: async () => "srv_host",
       relayOffer: async () => ({}),
       images: { plain: () => "autobyteus/chrome-vnc:test", node: () => null },
@@ -187,7 +187,7 @@ describe("run deletion and Stop with the run's computers (autobyteus-752 SR-004,
   };
 
   const create = (h: Awaited<ReturnType<typeof buildHarness>>, runId: string) =>
-    h.manager.create({ kind: "run", runId }, { sharedFolders: [], autobyteus: null });
+    h.manager.create({ kind: "run", runId }, { name: null, sharedFolders: [], autobyteus: null });
   const refusalOf = async (promise: Promise<unknown>) => {
     const error = await promise.catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(ComputerRefusal);

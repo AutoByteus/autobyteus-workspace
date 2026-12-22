@@ -110,7 +110,7 @@ const newManager = () => {
   });
 };
 const create = async (manager: ComputerManager, sharedFolders: FolderRequest[] = []) => {
-  const created = await manager.create(RUN, { sharedFolders, autobyteus: null });
+  const created = await manager.create(RUN, { name: null, sharedFolders, autobyteus: null });
   createdIds.add(created.computerId);
   return created;
 };

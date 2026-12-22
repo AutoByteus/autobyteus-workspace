@@ -5,7 +5,7 @@ import { toToolResultJson } from "autobyteus-ts/tools/tool-result-json.js";
 import { COMPUTER_TOOL_MANIFESTS, computerToolError } from "./computer-tool-manifest.js";
 
 type ComputerToolManifest = (typeof COMPUTER_TOOL_MANIFESTS)[number];
-const [CREATE, RUN_IN, DESTROY, LIST] = COMPUTER_TOOL_MANIFESTS;
+const [CREATE, RUN_IN, STOP, DESTROY, LIST] = COMPUTER_TOOL_MANIFESTS;
 
 /** One computer tool as a native tool; the asking run is the agent that runs it. Arguments are checked before it runs. */
 abstract class ComputerNativeTool extends BaseTool<unknown, Record<string, unknown>, string> {
@@ -38,6 +38,13 @@ export class RunInComputerTool extends ComputerNativeTool {
   protected readonly manifest = RUN_IN;
 }
 
+export class StopComputerTool extends ComputerNativeTool {
+  static getName() { return STOP.name; }
+  static getDescription() { return STOP.description; }
+  static getArgumentSchema() { return STOP.parameterSchema; }
+  protected readonly manifest = STOP;
+}
+
 export class DestroyComputerTool extends ComputerNativeTool {
   static getName() { return DESTROY.name; }
   static getDescription() { return DESTROY.description; }
@@ -56,6 +63,7 @@ export class ListComputersTool extends ComputerNativeTool {
 export function registerComputerTools(): void {
   registerToolClass(CreateComputerTool);
   registerToolClass(RunInComputerTool);
+  registerToolClass(StopComputerTool);
   registerToolClass(DestroyComputerTool);
   registerToolClass(ListComputersTool);
 }

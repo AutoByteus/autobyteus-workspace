@@ -80,14 +80,13 @@ describe("New computer and its first start (DS-007, DS-008)", () => {
     expect(events).toEqual([]);
   });
 
-  it("refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run", async () => {
+  it("refuses an invalid or taken name (any case), a folder not in the list, and a ninth computer; made stopped when 4 run", async () => {
     const h = harness();
     expect((await refusalOf(h.manager.createKept({ name: "a/b", kind: "plain", folders: [] }))).code).toBe("COMPUTER_NAME_INVALID");
     expect((await refusalOf(h.manager.createKept({ name: "Books", kind: "plain", folders: ["Taxes"] }))).code).toBe("COMPUTER_SHARED_FOLDER_NOT_LISTED");
     await made(h, "Books");
     expect((await refusalOf(h.manager.createKept({ name: "books", kind: "plain", folders: [] }))).code).toBe("COMPUTER_NAME_TAKEN");
     for (const name of ["Zwei", "Drei", "Vier"]) await made(h, name);
-    expect((await refusalOf(h.manager.createKept({ name: "Fünf", kind: "plain", folders: [] }))).code).toBe("COMPUTER_KEPT_LIMIT_REACHED");
     // 4 run: a temporary computer is refused, and a stopped one does not start.
     expect((await refusalOf(h.manager.create(CALLER, plain()))).code).toBe("COMPUTER_LIMIT_REACHED");
     const [first] = (await h.manager.list()).computers;
@@ -99,6 +98,27 @@ describe("New computer and its first start (DS-007, DS-008)", () => {
     const item = await h.manager.createKept({ name: "Fünf", kind: "plain", folders: [] });
     expect(item).toMatchObject({ state: "stopped", note: { code: "createdStopped" } });
     expect((await refusalOf(h.manager.startKept(item.computerId))).code).toBe("COMPUTER_LIMIT_REACHED");
+    // autobyteus-910: 8 stay (2 temporary ones run beside them, which do not count).
+    for (const name of ["Sechs", "Sieben", "Acht", "Neun"]) await h.manager.createKept({ name, kind: "plain", folders: [] });
+    expect((await refusalOf(h.manager.createKept({ name: "Zehn", kind: "plain", folders: [] }))).code).toBe("COMPUTER_KEPT_LIMIT_REACHED");
+    expect((await h.records.read()).filter((record) => record.owner.kind === "user")).toHaveLength(8);
+    expect((await h.manager.list()).limits).toEqual({ running: 4, kept: 8 });
+  });
+
+  it("folders that cannot be made: the error, no computer and nothing on disk (autobyteus-910)", async () => {
+    const h = harness();
+    const computers = path.join(h.dataDir, "computers");
+    fs.mkdirSync(computers, { recursive: true });
+    fs.chmodSync(computers, 0o500);
+    try {
+      await expect(h.manager.createKept({ name: "Books", kind: "autobyteus", folders: [] })).rejects.toThrow(/EACCES/);
+    } finally {
+      fs.chmodSync(computers, 0o700);
+    }
+    expect(await h.records.read()).toEqual([]);
+    expect(fs.readdirSync(computers)).toEqual([]);
+    expect(h.calls).toEqual([]);
+    expect((await made(h, "Books"))).toMatch(/^cmp_/);
   });
 });
 

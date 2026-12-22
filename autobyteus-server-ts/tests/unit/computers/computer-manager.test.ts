@@ -12,7 +12,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CreateComputerInput } from "../../../src/computers/computer-calls.js";
 import type { ComputerManager } from "../../../src/computers/computer-manager.js";
 import { ComputerPairing } from "../../../src/computers/computer-pairing.js";
 import { ComputerRefusal } from "../../../src/computers/computer-refusal.js";
@@ -20,14 +19,14 @@ import type { PeerNode } from "../../../src/remote-collaboration/domain/peer-nod
 import { RemoteCollaborationSettingsError } from "../../../src/remote-collaboration/domain/remote-collaboration-settings-error.js";
 import {
   CALLER, ENDPOINT, HOST, MINUTE, NODE_IMAGE, OTHER, PLAIN_IMAGE, START, deferred, drained, harness as harnessIn, listen, plain,
-  refusalOf, withNode as withNodeIn,
+  refusalOf, withNode as withNodeIn, type TemporaryInput,
 } from "./computer-manager-harness.js";
 
 let root = "";
 const realRoot = () => fs.realpathSync(root);
 const mkdir = (...parts: string[]) => { const dir = path.join(realRoot(), ...parts); fs.mkdirSync(dir, { recursive: true }); return dir; };
 const harness = (overrides: Parameters<typeof harnessIn>[1] = {}) => harnessIn(realRoot(), overrides);
-const withNode = (overrides: Partial<CreateComputerInput> = {}) => withNodeIn(mkdir("packages", "writer"), overrides);
+const withNode = (overrides: Partial<TemporaryInput> = {}) => withNodeIn(mkdir("packages", "writer"), overrides);
 /** The engine role's and Docker's calls other than container starts. */
 const engineCalls = (h: ReturnType<typeof harness>) => h.calls.filter((call) => !call.startsWith("run "));
 const runOf = (computer: { owner: { kind: string; runId?: string } }) => computer.owner.runId ?? null;
@@ -44,6 +43,7 @@ describe("ComputerManager.create", () => {
     expect(created.computerId).toMatch(/^cmp_[0-9a-f]{10}$/);
     expect(created).toEqual({
       computerId: created.computerId,
+      name: null,
       workspaceFolder: path.join(h.dataDir, "computers", created.computerId, "workspace"),
       sharedFolders: [{ name: "articles", pathInComputer: "/home/autobyteus/shared/articles", access: "read" }],
       node: null,
@@ -168,7 +168,7 @@ describe("ComputerManager.create", () => {
     const outside = mkdir("elsewhere");
     h.folder(".ssh");
     fs.mkdirSync(h.dataDir, { recursive: true });
-    const cases: Array<[CreateComputerInput, string]> = [
+    const cases: Array<[TemporaryInput, string]> = [
       [plain({ sharedFolders: [{ name: "not-there" }] }), "COMPUTER_SHARED_FOLDER_NOT_LISTED"],
       [plain({ sharedFolders: [{ path: outside, name: "elsewhere" }] }), "COMPUTER_SHARED_FOLDER_NOT_LISTED"],
       [plain({ sharedFolders: [{ path: h.home, name: "home" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],

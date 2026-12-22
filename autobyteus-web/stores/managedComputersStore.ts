@@ -58,7 +58,7 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   const downloadSeen = new Map<string, { at: number; bytes: number }>();
 
   const computers = computed(() => view.value?.computers ?? []);
-  const limits = computed(() => view.value?.limits ?? { running: 4, kept: 4 });
+  const limits = computed(() => view.value?.limits ?? { running: 4, kept: 8 });
   const needsDownload = computed(() => view.value?.firstDownload ?? { plain: false, autobyteus: false });
   const kept = computed(() => computers.value.filter(isKept));
   const temporary = computed(() => computers.value.filter((computer) => computer.owner.kind === 'run'));

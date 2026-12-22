@@ -135,9 +135,9 @@ describe('ComputersPanel', () => {
     expect(tiles(wrapper)).toEqual(['cmp_cccccccccc']);
   });
 
-  it("asks again when one of the run's create_computer or destroy_computer calls settles, not for other tools", async () => {
+  it("asks again when one of the run's create_computer, stop_computer or destroy_computer calls settles, not for other tools", async () => {
     fetchNodeDesktop.mockResolvedValue({ available: false });
-    list.mockResolvedValueOnce(answer()).mockResolvedValueOnce(answer(runComputer('cmp_aaaaaaaaaa', 'run-1'))).mockResolvedValueOnce(answer());
+    list.mockResolvedValueOnce(answer()).mockResolvedValueOnce(answer(runComputer('cmp_aaaaaaaaaa', 'run-1'))).mockResolvedValue(answer());
     const wrapper = await mountPanel();
     expect(list).toHaveBeenCalledTimes(1);
 
@@ -154,6 +154,10 @@ describe('ComputersPanel', () => {
     await flushPromises();
     expect(list).toHaveBeenCalledTimes(3);
     expect(tiles(wrapper)).toEqual([]);
+
+    activity.byRun['run-1'] = [...activity.byRun['run-1'], settledCall('call-3', 'stop_computer')];
+    await flushPromises();
+    expect(list).toHaveBeenCalledTimes(4);
   });
 
   it("asks again when a computer tile's stream ends gone or disconnected, so a removed computer disappears", async () => {
