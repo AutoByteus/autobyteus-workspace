@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | code-review-report.md | Implementation Review, round 1 / IR-001 | N/A | Pass, 9.9/10 | CR-001, CR-002 (both `Low`) |
+| CRR-002 | api-e2e-test-review-report.md | Successful API/E2E Test-Code Review, round 1 / API-REV-001 | N/A | Pass | None |
 
 ## Revision Entries
 
@@ -32,3 +33,28 @@ None
 - Material score or classification changes: N/A; `Medium` / `High` confirmed
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: AC-007's live run, AC-010 on the other runtimes, the accepted model-switch risk
+
+### CRR-002 — API/E2E test-code review passes
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the two durable test files of `47ea87ef76`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`; API-05, API-06, API-09
+- Relevant solution revision IDs: SR-003, SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-001
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-001 Pass (source review); no earlier test review
+- Current authoritative result: Pass
+- What changed in the review result and why: first test-code review
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+CR-001 and CR-002 (`Low`) are unchanged: no source changed.
+
+- New or remaining finding IDs: no new ones
+- Material score or classification changes: none; `Medium` / `High`
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: AC-007 rests on one live run of one model; a native member run was not exercised
