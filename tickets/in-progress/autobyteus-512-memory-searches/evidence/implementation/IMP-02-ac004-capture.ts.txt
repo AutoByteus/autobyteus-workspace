@@ -1,0 +1,87 @@
+// TEMPORARY (autobyteus-512 AC-004): captures the past-work results of fixed queries on one fixture index, before the
+// change and again after it. Never committed. Gate: TEST_AC004_DIR (the scratch folder that keeps the index),
+// TEST_AC004_OUT (the JSON to write).
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it, vi } from "vitest";
+import { WorkJournalService } from "../../../src/agent-work-journal/services/work-journal-service.js";
+import { MemorySearch, resetMemorySearchForTests } from "../../../src/memory-search/memory-search.js";
+import { executeSearchMemoryTool } from "../../../src/agent-tools/memory/memory-tool-manifest.js";
+import { AgentRunManager } from "../../../src/agent-execution/services/agent-run-manager.js";
+import { RunFolderDiscovery } from "../../../src/agent-memory/services/run-folder-discovery.js";
+import { createFakeEmbeddingIndex } from "../../helpers/fake-embedding-model.js";
+import { metadataStateOf, writeRun } from "../../helpers/memory-search-fixtures.js";
+
+const dir = process.env.TEST_AC004_DIR ?? "";
+const out = process.env.TEST_AC004_OUT ?? "";
+
+const QUERIES: Array<[string, { limit?: number; askingRunId?: string }]> = [
+  ["DDNS updater", {}],
+  ["Do you remember that earlier we set up a domain updater / DDNS? Where is it?", { askingRunId: "asker" }],
+  ["DDNS updater rebuilt", {}],
+  ["updater saxophone", {}],
+  ["container raspberry", {}],
+  ["docker container on a raspberry", {}],
+  ["container on a raspberry", {}],
+  ["兔子和乌龟的游戏", {}],
+  ["zebra", {}],
+  ["updater image game", { limit: 1 }],
+  ["updater image game", { limit: 2 }],
+  ["how much money was spent on token usage", {}],
+  ["rotate deploy key", {}],
+  ["searching", { askingRunId: "asker" }],
+  ["memory_search ... --", {}],
+];
+
+describe.skipIf(!dir || !out)("AC-004 capture", () => {
+  it("writes the past-work results of the fixed queries", async () => {
+    const memoryDir = path.join(dir, "memory");
+    const appDataDir = path.join(dir, "app-data");
+    if (!fs.existsSync(memoryDir)) {
+      writeRun(memoryDir, "agents/codex_ddns", [
+        { day: "2026-08-25", user: "Set up a DDNS updater for home.example.org", command: "crontab -e", agent: "The DDNS updater runs every 5 minutes with token=secret123." },
+        { day: "2026-08-27", user: "Is the DDNS updater still running?", agent: "Yes, the DDNS updater ran at 10:05." },
+      ]);
+      writeRun(memoryDir, "agents/designer_1", [{ day: "2026-09-01", user: "Docker image fails on ARM servers", agent: "Rebuilt the image for arm." }]);
+      writeRun(memoryDir, "agents/game_bot", [{ day: "2026-09-02", user: "做一个兔子和乌龟的游戏", agent: "游戏做好了。" }]);
+      writeRun(memoryDir, "agents/keys_run", [{ day: "2026-09-05", user: "Rotate the deploy key sk-abcdefghijklmnopqrstuvwxyz0123", agent: "Rotated." }]);
+      writeRun(memoryDir, "agents/docs_run", [{ day: "2026-09-06", user: "Document the Memory search page", agent: "Updated docs/modules/memory-search.md." }]);
+      writeRun(memoryDir, "agents/costs_run", [{ day: "2026-09-07", user: "Report the token usage and its price", agent: "We spent little money." }]);
+      writeRun(memoryDir, "agents/asker", [{ day: "2026-10-01", user: "Where is the DDNS updater?", agent: "Searching." }]);
+    }
+    const fake = await createFakeEmbeddingIndex({ filesPresent: true, rootDir: path.join(appDataDir, "embeddings") });
+    const memory = new MemorySearch({
+      appDataDir, memoryDir, journals: new WorkJournalService(), embeddings: () => fake.index, activeModelId: () => "fake-model-a", quietMs: 30,
+      discovery: new RunFolderDiscovery(memoryDir, {
+        teamLocations: { listAgents: async () => [] }, orgLocations: { listAgents: async () => [] },
+        agentCatalog: { listCatalogRows: async () => [{ runId: "codex_ddns", agentName: "Codex" }, { runId: "game_bot", agentName: "Game Maker" }] as never },
+        agentMetadata: { readMetadataState: async (runId: string) => metadataStateOf(runId === "codex_ddns" ? { agentDefinitionId: "codex", workspaceRootPath: "/w/mcps" } : null) },
+      }),
+    });
+    // Before the change the boundary's method is `search`; after it, `searchEpisodicMemory`.
+    const search = (memory as never as Record<string, (q: string, o: object) => Promise<unknown>>);
+    const past = (q: string, o: object) => (search.searchEpisodicMemory ?? search.search)!.call(memory, q, o);
+    try {
+      memory.start();
+      if (memory.indexStatus().state === "notIndexed") memory.startIndexing();
+      for (let i = 0; i < 1_000; i++) {
+        const result = memory.indexStatus().state === "ready" ? await past("container on a raspberry", {}) as { coverage: string | null } : null;
+        if (result && result.coverage === null) break;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      resetMemorySearchForTests(memory);
+      vi.spyOn(AgentRunManager, "getInstance").mockReturnValue({ getActiveRun: () => ({ config: { agentDefinitionId: "nobody" } }) } as never);
+      const captured = [];
+      for (const [query, options] of QUERIES) {
+        const page = await past(query, options);
+        const tool = await executeSearchMemoryTool({ query, ...(options.limit ? { limit: options.limit } : {}) }, options.askingRunId ?? "none") as Record<string, unknown>;
+        captured.push({ query, options, page, tool: "episodic" in tool ? tool.episodic : tool });
+      }
+      fs.writeFileSync(out, `${JSON.stringify(captured, null, 1).split(dir).join("<scratch>")}\n`);
+    } finally {
+      resetMemorySearchForTests();
+      memory.shutdown();
+      await fake.index.shutdown();
+    }
+  }, 120_000);
+});
