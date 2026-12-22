@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-010
+- Current solution revision ID: SR-011
 - Package identifier: autobyteus-910-agent-kept-computers
 - Request / ticket: Project Task autobyteus-910
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer within the direction (user informed). Ryan's words are in `investigation-notes.md`; he asked "So is the requirement clear? Yes or no?" and got the three points below as the answer, with the offer to take point 2 out.
-- Exact approved requirements baseline: SR-010 (SR-003 plus UC-012, REQ-009, AC-010 to AC-014, DEC-011 to DEC-014, on Ryan's words of 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
+- Exact approved requirements baseline: SR-011 (SR-003 plus AC-010 to AC-013, DEC-011 to DEC-014, on Ryan's words of 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -43,7 +43,6 @@
 | UC-009 | User | `create_computer` without a name | A temporary computer, exactly as today | As today | Passing through | `computer-temporary.ts` | Same as current | Supported Normal |
 | UC-010 | Contract | An application's agent uses the computer tools | Temporary ones as today; `create_computer` with a name and `stop_computer` on the user's refused with `COMPUTER_NOT_YOURS` | - | Changed | 808 REQ-022: applications' agents never use the user's computers | Same rule for the new input and tool | Supported Explicit Edge |
 | UC-011 | User | The user creates, stops, deletes in Settings; idle stop after 30 minutes; engine stops | Unchanged, also while an agent's command runs | - | Passing through | `computer-kept.ts` | Same as current | Supported Normal |
-| UC-012 | Contract | A paired phone's credential asks GraphQL to save, change or remove a stored secret of the node, to change a node setting that decides where one is sent, or to have one sent to an address the request itself names | Refused with `NODE_ROUTE_NOT_PERMITTED`, nothing changed; the owner's app works as before | - | Changed | Access table NAS-86 and NA-7 ("all other Key Vault routes are owner-only"); probe on the base by the Implementation Engineer, 2026-12-22 | It works for the phone | Supported Normal |
 
 ### Rejected Or Unclear Scenarios
 
@@ -84,7 +83,6 @@ As the template: findings cite an approved REQ, AC or UC; new behavior is a Requ
 | REQ-006 | A named computer's `sharedFolders` are whole entries of the Shared folders list, by name. A path, a subfolder, a waiting or a missing folder is refused with what to do. | UC-005 | Must | A computer that stays keeps list entries, not paths | N/A | DEC-007 |
 | REQ-007 | At most 8 computers can stay, the user's and agent-created together (4 today). At most 4 run at once, unchanged. | UC-005, UC-011 | Must | Agents now also fill the places | Disk facts in the notes | DEC-008 |
 | REQ-008 | The tool texts let an agent choose correctly: name for something to come back to, no name for a quick task, stop when done. The app's texts no longer say that only the user makes computers that stay. | UC-002, UC-005, UC-007 | Must | Agents act on tool texts | N/A | DEC-009 |
-| REQ-009 | Through GraphQL, only the owner saves, changes or removes a stored secret of the node (Key Vault, Memory Sync), changes the server settings, or decides where a saved secret is sent. A phone still does what uses a saved secret only with the service it is saved for, such as starting an agent or loading models. | UC-012 | Must | The access table already promises it (DEC-014) |
 
 ## Acceptance Criteria
 
@@ -103,7 +101,6 @@ As the template: findings cite an approved REQ, AC or UC; new behavior is a Requ
 | AC-011 | DEC-012 | - (test repair) | `node-access-boundaries.test.ts` | Passes; each of NAS-83 to NAS-89 is named by a test that proves that row of `node_access_model.md`; a row no test proves gets one | The test or the row is not weakened | That file and the named tests |
 | AC-012 | DEC-012 | - (test repair) | `team-stream-clients-wait-for-connected.test.ts` | Passes, and still flags a client that sends on open | The check still covers the two account-switch suites if their helper stops waiting | That file |
 | AC-013 | DEC-013 | - (repair) | The phone settings sheet at the default and the largest App font size; `app-font-size-fixed-px-audit` and `codex-turn-lifecycle-native-to-live-projection` integration tests | Default: looks as before. Largest: the sheet's texts grow and are not cut off. Both test files pass | - | Those files; one look at the rendered sheet |
-| AC-014 | REQ-009 | UC-012 | On a real node over HTTP: each operation of DS-005 with a paired phone's credential, then with the owner's | Phone: `NODE_ROUTE_NOT_PERMITTED`, and the secret or connection is as before. Owner: works as before. The phone's own screens work as before | An operation is not left out because its input is invalid: the refusal comes first | API tests named NAS-86; the existing phone suites |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -148,7 +145,7 @@ None.
 | DEC-011 | Fix the SR-008 single-stop test, red on `personal` since `08b4565549`, here or in its own Task? | Here. Ryan: "Come on, we should fix the test here. Fix the test in this ticket." The test only; when the app turns out to be wrong, the implementation engineer reports it first. | Ryan, 2026-12-22 | Decided |
 | DEC-012 | Fix the two further tests that are red on the base (FU-910-03, FU-910-04) here too? | Yes. Ryan, 2026-12-22: "it doesn't make any sense that we continue to raise the follow up and do not fix the test failure, right? Then in the end, we'll have more and more failures." Tests only; a real access fault comes to the Solution Designer first. | Solution Designer, on Ryan's words | Decided |
 | DEC-013 | Four web cases are red on the base: fix them here, also the one where the app is wrong? | Yes. The phone settings sheet's four `text-[15px]` (from autobyteus-779) ignore the App font size: they become `text-[0.9375rem]`, the size other files already use. The rest is tests only. | Solution Designer, on Ryan's words (DEC-012), Ryan informed | Decided |
-| DEC-014 | A phone's credential can change Key Vault secrets through GraphQL (found under AC-011). Fix here, or read NAS-86 as the REST routes only? | Fix here. The rule is already approved and the test that proves it is red; reading the row narrowly would hide the gap. No phone screen uses these operations. Since SR-010 with the server settings and Memory Sync: a phone could point `ANTHROPIC_BASE_URL` at its own server and receive the saved key (probed). The rest of what a phone may do in GraphQL stays the later revision NA-7 names. | Solution Designer, Ryan informed | Decided |
+| DEC-014 | A paired phone can change saved keys, and where they are sent, through GraphQL (found under AC-011). Fix it here? | No. Ryan, 2026-12-22: "If it's some test we want to fix, we found much bigger than we don't do it in this ticket. It doesn't belong to us." NAS-86 is named on a test of the Key Vault's own REST routes, which refuse a phone; the GraphQL gap is FU-910-06. | Ryan, 2026-12-22 | Decided |
 
 ## Traceability
 
@@ -162,7 +159,6 @@ None.
 | REQ-006 | UC-005 | AC-005 |
 | REQ-007 | UC-005, UC-011 | AC-007 |
 | REQ-008 | UC-002, UC-005, UC-007 | AC-008 |
-| REQ-009 | UC-012 | AC-014, AC-011 |
 
 ## Readiness Check
 

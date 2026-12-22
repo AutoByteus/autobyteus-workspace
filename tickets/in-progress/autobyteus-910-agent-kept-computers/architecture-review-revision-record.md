@@ -8,6 +8,7 @@
 | ARCH-REV-002 | Round 2: SR-003, answers ARCH-REV-001 | SR-003 | Fail | Fail (Design Impact) | 9.8; category 11 = 8 | AR-001 to AR-003 resolved; AR-004 new |
 | ARCH-REV-003 | Round 3: SR-004, answers ARCH-REV-002 | SR-004 | Fail | Pass | 9.95; category 7 = 9.5 | AR-004 resolved; AR-005 new (Low) |
 | ARCH-REV-004 | Round 4: DS-005 added after the pass (SR-008) | SR-008 | Pass | Fail (Design Impact), DS-005 only | 9.6; categories 1, 11 = 8 | AR-005 resolved in code; AR-006, AR-007 new |
+| ARCH-REV-005 | Round 5, DS-005 only: SR-009 and SR-010, answer ARCH-REV-004 and a second probe | SR-009, SR-010 | Fail (DS-005 only) | Pass | 9.95; category 1 = 9.5 | AR-006, AR-007 resolved; AR-008 new (Low) |
 
 ## Revision Entries
 
@@ -98,3 +99,26 @@ None.
 - Score change: 9.95 to 9.6. Category 1: 10 to 8. Category 7: 9.5 to 10. Category 11: 10 to 8.
 - Recommended recipient: `/solution_designer`.
 - Remaining risks or uncertainty: no request was sent to a node; most of the thirteen are read from the code only.
+
+### ARCH-REV-005 — Only the owner decides where a saved key is sent
+
+- Canonical design review report: `tickets/in-progress/autobyteus-910-agent-kept-computers/design-review-report.md`
+- Review round and trigger: round 5, DS-005 only. SR-010 @ `07674a5a8a`, `handoff-design.md`. SR-009 @ `1fe9c38844` got no result of its own: `/solution_designer` asked to wait for SR-010.
+- Triggering role, report path, and finding IDs: `/solution_designer`; `design-review-report.md` of ARCH-REV-004; AR-006, AR-007.
+- Relevant solution revision IDs: SR-009, SR-010
+- Prior authoritative decision: Fail for DS-005 (ARCH-REV-004)
+- Current authoritative decision: Pass
+- What changed: fourteen operations joined the list (twenty-seven in six resolvers): sources, server settings, Gemini setup, Memory Sync. Round 4 had wrongly called leaving out the server settings right.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| AR-006 | Open | Resolved | design spec, DS-005 table and Change Scope |
+| AR-007 | Open | Resolved | UC-012, REQ-009; DS-005 "Not in the list" |
+
+- New or remaining finding IDs: AR-008 (Low, category 1): wording of REQ-009 and a table cut in two.
+- Material classification changes: none (Medium / High).
+- Score change: 9.6 to 9.95. Category 1: 8 to 9.5. Category 11: 8 to 10.
+- Recommended recipient: `/implementation_engineer`.
+- Remaining risks or uncertainty: FU-910-05 and autobyteus-782 stay open; AC-014 and AC-001 bring the proof.

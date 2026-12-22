@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-010
-- Approved requirements baseline: SR-010, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
+- Current solution revision ID: SR-011
+- Approved requirements baseline: SR-011, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
 - Design status: `Ready`
@@ -37,8 +37,8 @@ A computer that an agent creates with a name is a kept computer: the same record
 - Also in scope (DEC-011, AC-010): `autobyteus-server-ts/tests/integration/application-orchestration/application-run-single-stop.integration.test.ts`, the test only; `application-orchestration` and `agent-execution` sources stay as they are.
 - Also in scope (DEC-012, AC-011, AC-012): `tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts`, and the tests that prove NAS-83 to NAS-89; no source and no row of `node_access_model.md` changes.
 - Also in scope (DEC-013, AC-013): four text-size classes in `autobyteus-web/pages/settings.vue`, and the tests `app-font-size-fixed-px-audit.integration.test.ts` and `codex-turn-lifecycle-native-to-live-projection.integration.test.ts` of `autobyteus-web`.
-- Also in scope (DEC-014, UC-012): `src/api/graphql/types/{llm-provider,integrations,mcp-server,skills,server-settings,memory-sync}.ts`, `docs/design/node_access_model.md` (NA-7's sentence and row NAS-86 name these operations), their tests. Left alone: every other GraphQL operation a phone reaches (runtime sign-in, adding and checking sources, packages, files): NA-7's later revision; the web app.
-- Follow-ups: FU-910-01.
+- Left alone on Ryan's word (DEC-014): what a paired phone may do through GraphQL.
+- Follow-ups: FU-910-01, FU-910-05, FU-910-06.
 
 ## Terminology
 
@@ -55,7 +55,6 @@ A computer that an agent creates with a name is a kept computer: the same record
 | UC-009 | Passing through | `TemporaryComputers.create` | Same | - |
 | UC-010 | Changed | `requireUsable` | The same check in DS-002, one more in DS-001 | DS-001, DS-002 |
 | UC-011 | Passing through | routes -> `KeptComputers` | Same | - |
-| UC-012 | Changed | `/graphql` -> resolver -> service -> vault, for owner and phone | `requireOwner` first in the resolver | DS-005 |
 
 ## Relevant Supplemental Task Artifacts
 
@@ -118,7 +117,6 @@ Stored record after the named creation: `{ "owner": { "kind": "user", "name": "M
 | DS-002 | Primary | UC-002, 003, 004, 010 | - | `stop_computer` | Stopped, or refused | `KeptComputers.stop`; admission by `ComputerManager` | The new tool |
 | DS-003 | Primary | UC-001, 009 | - | `run_in_computer` | The command's result | `ComputerManager` | Registers the command |
 | DS-004 | Bounded local | UC-003 | DS-002 and DS-003 at `ComputerManager` | A command arrives | It ended | `ComputerManager` | Orders commands against an agent's stop |
-| DS-005 | Primary | UC-012 | - | A GraphQL request that changes a stored secret or decides where one is sent | Refused for a phone, done for the owner | The resolver, with `requireOwner` | The access gap |
 
 **Area:** the files in the mapping below.
 
@@ -158,24 +156,6 @@ Private `takeBack(record)` is the one cleanup of a creation: `delete(id)` (it en
 **DS-002.** `requireUsable` already refuses unknown, another run's and, for an application's run, the user's computers. A temporary one of the caller refuses `COMPUTER_ARGUMENT_INVALID`. `admit(record)` throws `COMPUTER_IN_USE` when the record is `starting` or `commands` has the computer. `KeptComputers.stop` calls it only for a `starting` or `ready` record, so an already stopped one succeeds. `stopIn` answers from `KeptComputers.remaining(id)`; when the user deleted the computer while the stop ran, that is `null` and `stopIn` refuses `COMPUTER_NOT_FOUND`. In the same way, a command whose step finds no record, or one `removing`, refuses `COMPUTER_NOT_FOUND`.
 
 **Folders.** `SharedFolders.listNamesFor(requests, applied)` returns list names. A request with `path` refuses `COMPUTER_SHARED_FOLDER_INVALID`. A name is matched with `nameInComputer` against the listed names. When none matches, a folder directly inside AutoByteus-Shared with that name refuses `COMPUTER_SHARED_FOLDER_INVALID` (the lookup `byName` has today, extracted into one private function for both), and anything else refuses `COMPUTER_SHARED_FOLDER_NOT_LISTED` with today's text. The texts are under Texts. It then passes each match to the existing `resolveForComputer` (an added folder as `{ path, name }`, AutoByteus-Shared by name), whose refusals for waiting, missing and doubled folders apply unchanged. The answer's `sharedFolders` come from the record's `applied` after the start, which is what the container really got.
-
-**DS-005 (UC-012).** `/graphql` is open to phones, so an owner action is refused in its resolver by `requireOwner(context)` (`src/api/graphql/owner-access.ts`), as extensions, packages, pairing and the private network do. It becomes the first statement, before input checks and outside the method's own `try`, of these operations:
-
-| Resolver | Operations | Why |
-| --- | --- | --- |
-| `llm-provider.ts` | `createCustomProvider`, `replaceCustomProviderKey`, `deleteCustomProvider` | Save or remove a provider key |
-| `integrations.ts` | `connectIntegration`, `disconnectIntegration`, `removeIntegrationSource`, `updateIntegrationSource`, `connectGitHub`, `disconnectGitHub` | Save or remove a token; removing a source removes its connections, and updating one removes those of integrations the new version drops |
-| `skills.ts` | `removeSkillSource`, `removeGitHubSkillSource`, `updateGitHubSkillSource` | The same sources: their removal and update reach the same tokens through `IntegrationCatalog` |
-| `mcp-server.ts` | `configureMcpServer`, `deleteMcpServer`, `importMcpServerConfigs`, `moveMcpSecretsToVault` | Save or remove MCP secrets |
-| `mcp-server.ts` | `previewMcpServerTools` (a query) | Connects a draft with the saved server's kept secret, so a draft with another URL would send that secret there |
-
-| `server-settings.ts` | `updateServerSetting`, `deleteServerSetting`, `useSearchProvider` | A setting such as `ANTHROPIC_BASE_URL` decides where a saved key is sent (probed). The whole operation, never a list of names: `AppConfig.set` puts almost any name into the node's environment. NA-7 names settings as owner actions. The reads stay open |
-| `llm-provider.ts` | `saveGeminiVertexProject`, `useGeminiMode` | Settings too: the location becomes part of the host that gets the Google credential |
-| `memory-sync.ts` | `updateMemoryHubConfig`, `updateMemorySyncSourceConfig`, `createMemoryHubSourceCredential`, `regenerateMemoryHubSourceCredential`, `revokeMemoryHubSourceCredential` | Give out or change a hub credential; a new hub URL keeps the saved token, so the next sync sends it, and the memory, there |
-
-Not in the list, because a saved secret goes only to the service it is saved for: starting an agent, the model catalogs (`ensureProviderModelCatalog`, `reloadProviderModelCatalog`), `testIntegration`, `discoverAndRegisterMcpServerTools`, `startMemorySync`, `testMemoryHubConnection` (the saved address with the saved token, or a draft with the token given), and the GitHub fetches (`github-request.ts` sends the token to GitHub's hosts only). Also not: `probeCustomProvider` (uses only the key it is given, stores nothing); `getSecretVaultStatus`, `mcpServers`, `mcpSecretMoveCandidates`, `githubConnection` (states and names, no value); an application's secrets (refused since autobyteus-781); runtime sign-ins (a runtime's own login, autobyteus-498).
-
-No second check in the services: they are also used by the node itself, and the client is known only at the API. Tests that run the schema without a request need an owner identity in their context; one shared test helper gives it.
 
 ## Spine Actors / Main-Line Nodes
 
@@ -386,7 +366,6 @@ Dead code in the touched files: none found.
 | UC-008 | Fixed | An interrupted start must not delete what the user stopped. SR-003: the engine's stop, AutoByteus closing and folders that cannot be made have their rows (AR-001) |
 | Every refusal of UC-005 read as the agent, and as the user | Fixed | SR-003: each names a next step that works (AR-002) |
 | UC-008, UC-002 with the user's Delete | Fixed | SR-004: a record being removed counts as gone in every answer (AR-004) |
-| UC-012 | Fixed | SR-008: walked as a phone over every GraphQL change and every query that takes a draft; `previewMcpServerTools` found by it. SR-009: walked back from every place that removes a vault secret (AR-006); the Skills operations added. SR-010: walked over every setting or address that decides where a saved secret goes |
 | Overlap, dependencies, inventory | Pass | - |
 
 ## Guidance For Implementation
@@ -398,5 +377,3 @@ Dead code in the touched files: none found.
 - The single-stop test (AC-010): `AgentRunService.terminateAgentRunAsOwner` now ends in `lifecycleService.terminateAsOwner`, which asks the manager's `getActiveRun` and answers `not_active`. The harness passes `{}` as `lifecycleService`. Give it the real `StandaloneAgentRunLifecycleService` with its transitions and the fake manager, as `08b4565549` did in `tests/unit/agent-execution/agent-runs/owner-and-routed-stop.test.ts`. Keep every assertion of the case.
 - The stream check (AC-012): the two account-switch suites do wait. They open streams with `node.open` of `tests/e2e/helpers/runtime-accounts-e2e-node.ts`, which awaits `waitConnected`; the check reads only the suite's own text. Teach the check that a suite using `startRuntimeAccountsNode(` waits, and assert in the same file that this helper's source still calls `waitConnected(`. No exemption: they do not send early.
 - The access scenarios (AC-011): for each row, find the existing Key Vault sharing test whose assertions prove it and put the ID in its name. Write the missing ones at the API. Never name an ID in a test that does not prove it.
-- AC-014, server settings: besides the refusal of each operation, one case repeats the probe: the phone's `updateServerSetting("ANTHROPIC_BASE_URL", <listener>)` is refused, a run then starts from the phone, and the listener gets nothing.
-- Known limits of DS-005, stated in `node_access_model.md`: it does not limit an agent the phone starts; a phone still reads any file (`/rest/node-files`, autobyteus-782) and writes files in any existing folder it opens as a workspace, the node's own data folder included (`createWorkspace`, `writeFileContent`; FU-910-05).

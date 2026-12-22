@@ -1,48 +1,50 @@
 # Design Review Report: Agents stop computers and create ones that stay (autobyteus-910)
 
-**Latest: round 4, ARCH-REV-004, `Fail` (9.6), Design Impact.** This round reviews DS-005 only: a phone must not change Key Vault secrets through GraphQL. The approach is right, but the list of operations misses the Skills page's own ways to do the same (AR-006), and REQ-009 says more than the list does (AR-007). Everything passed in ARCH-REV-003 stands; only DS-005 waits.
+**Latest: round 5, ARCH-REV-005, `Pass` (9.95).** This round reviews DS-005 only: through GraphQL, a phone must not change stored secrets or decide where one is sent. AR-006 and AR-007 are resolved, and SR-010 closes the server settings, the Gemini setup and Memory Sync. One Low, AR-008, about wording. Everything passed in ARCH-REV-003 stands, so the whole design may be built.
 
 ## Review Round Meta
 
-- Requirements: `requirements-doc.md` (SR-008, Approved). Investigation: `investigation-notes.md`. Solution record: `solution-revision-record.md`. Design: `design-spec.md` (SR-008). Supplements: none. Also read: `follow-ups.md`, `handoff-design.md`, `autobyteus-server-ts/docs/design/node_access_model.md`.
-- Relevant solution revisions: SR-008. SR-005 to SR-007 (test repairs, four text-size classes) were read as context and not reviewed, as asked. Review record: `architecture-review-revision-record.md`, `ARCH-REV-004`. Prior round: ARCH-REV-003 (Pass).
-- Trigger: a design addition after the pass, from `/solution_designer`.
-- Evidence basis: commit `f59157d6a0`. Code was read; no request was sent to a node and no test was run. Paths below are under `autobyteus-server-ts/src/` unless noted.
+- Requirements: `requirements-doc.md` (SR-010, Approved). Investigation: `investigation-notes.md`. Solution record: `solution-revision-record.md`. Design: `design-spec.md` (SR-010). Supplements: none. Also read: `follow-ups.md`, `handoff-design.md`, `autobyteus-server-ts/docs/design/node_access_model.md`.
+- Relevant solution revisions: SR-008 to SR-010. SR-005 to SR-007 (test repairs, four text-size classes) were not reviewed, as asked. Review record: `architecture-review-revision-record.md`, `ARCH-REV-005`. Prior round: ARCH-REV-004 (Fail, DS-005 only).
+- Trigger: DS-005 revised, from `/solution_designer`. SR-009 got no result of its own: the Solution Designer asked to wait for SR-010.
+- Evidence basis: commit `07674a5a8a`. Code was read; no request was sent to a node and no test was run. Paths below are under `autobyteus-server-ts/src/` unless noted.
 
 ## Prior Findings
 
 | Finding | Status | Checked |
 | --- | --- | --- |
-| AR-001 to AR-004 | Resolved in SR-003 and SR-004 | Their design text is unchanged |
-| AR-005 | Resolved in the code | The new method is `remaining` (`computers/computer-kept.ts` l.135); the design text still says `current` |
+| AR-001 to AR-005 | Resolved | The design text now says `remaining`, as the code does |
+| AR-006 | Resolved | The four source operations are in the list; `skills.ts` is in the change scope |
+| AR-007 | Resolved | UC-012 and REQ-009 name the forbidden acts, and "Not in the list" gives the reason for what stays open |
+
+Correction of round 4: that report called leaving out the server settings right. It was wrong. It had followed who saves and removes a secret, not who decides where one is sent. The implementation engineer's probe showed the gap.
 
 ## Routing Classification Review
 
 Medium / High: confirmed. DS-005 changes what a client kind may do.
 
-## The Three Questions
+## DS-005: What Was Checked
 
-**1. Is the list complete? No.** Two operations are missing for certain, and two need a decision: AR-006. How it was checked: every operation in `api/graphql/types`, and from the other side every place that saves or removes a vault secret, followed back to GraphQL.
+Three directions: every GraphQL operation; every place that saves or removes a secret; and, new in this round, every place that reads a secret to send it, with the source of its address.
 
-| Who writes or removes a secret | Reached from GraphQL by | In the list |
+| Where the address comes from | Who can change it through GraphQL | Covered |
 | --- | --- | --- |
-| `LlmProviderService` | `createCustomProvider`, `replaceCustomProviderKey`, `deleteCustomProvider` | Yes |
-| `McpServerSecretFields` | configure, delete, import, move; preview reads a kept secret | Yes |
-| `IntegrationConnectionService` | connect and disconnect, of an integration and of GitHub | Yes |
-| `IntegrationConnectionService`, through the skill-source observer | `removeIntegrationSource` | Yes |
-| The same observer | `removeSkillSource`, `removeGitHubSkillSource`, `updateGitHubSkillSource`, `updateIntegrationSource` | **No** |
-| Application configuration | REST only; a phone's secret changes are refused there | Not needed |
-| A data migration | `runAppDataMigration` repeats the node's own pending step; the caller gives no value | Not needed |
+| The node's environment (`ANTHROPIC_BASE_URL` and others) | `updateServerSetting`, `deleteServerSetting` | Yes |
+| Gemini on Vertex: the location. `@google/genai` 2.24.0 builds the host as `https://<location>-aiplatform.googleapis.com/` (read in its code) | `saveGeminiVertexProject`, server settings | Yes |
+| A custom provider's saved address | `createCustomProvider`, with its own key | Yes |
+| An MCP server's saved address or command | configure, import; preview's draft | Yes |
+| Memory Sync's hub address | `updateMemorySyncSourceConfig` | Yes |
+| Fixed in the code: OpenAI, search, GitHub, integrations | Nobody | Not needed |
+| Qwen's address | Saved with the key, through the owner-only Key Vault routes | Not needed |
 
-The reading of `previewMcpServerTools` is right: a kept value stays the saved secret's reference and is used with the draft's own URL. For a stdio server it would go to the draft's own command.
-
-**2. Is the boundary right? Yes, with two notes.** Leaving runtime sign-ins, server settings and node files out is consistent with NA-7 and autobyteus-782. "Sources" can't be left out as a whole, because removing one removes its token (AR-006). `saveGeminiVertexProject` and `useGeminiMode` write settings, no secret.
-
-**3. Does a phone screen use one? No.** I followed the code from `pages/mobile.vue` and `app.vue`, including components, stores and composables that Nuxt adds by name (827 files, static reading). Of the thirteen, only `stores/llmProviderConfig.ts` holds any, and no phone component calls those three. The four of AR-006 are reached only through the notification center, which `app.vue` doesn't show on a phone. So adding them breaks no phone screen.
+- **Other ways to write a setting.** Dedicated operations stay open to a phone (model routing, update checks, the embedding model, adding a source or a package). Each writes fixed setting names, none of them an address of a secret.
+- **The phone's screens.** I followed `pages/mobile.vue` and `app.vue`, including what Nuxt adds by name (826 files, static reading). Of the ten new operations only the two Gemini ones appear, in `stores/llmProviderConfig.ts`, and nothing the phone reaches calls them. So none of the twenty-seven is used by a phone screen.
+- **The node itself.** Automatic updates, sync and pairing call the services, not the resolvers. They are unaffected.
+- **Known limits.** Files a phone can write (FU-910-05) and read (autobyteus-782), and agents a phone starts, are stated in the design and go into the access document. That is the right place for them.
 
 ## Use Cases And Behavior Basis
 
-Basis: `Needs Correction` for UC-012 (AR-007). UC-001 to UC-011: unchanged, `Confirmed`.
+Basis: `Confirmed`, UC-001 to UC-012.
 
 ## Data Contract And Persisted Data
 
@@ -52,51 +54,36 @@ No new shape: the refusal and its code exist. `Not Affected`. Pass.
 
 | Check | Verdict |
 | --- | --- |
-| Spine DS-005 | Pass |
-| Boundaries and ownership | Pass. The existing `requireOwner` in the resolver is the pattern of extensions, packages and pairing. No second check in the services is right: the node's automatic updates call them without a client |
-| Placement in the method | Pass. It must be outside `try`: several MCP methods turn every error into `success: false` or a plain error, which would lose the code |
+| Spine DS-005; DS-001 to DS-004 as in round 3 | Pass |
+| Boundaries and ownership | Pass. One helper, `requireOwner`, in six resolvers; no second check in the services. Whole operations, not a list of setting names, is right: `AppConfig.set` writes almost any name into the environment |
 | Dependency graph | Pass. Each resolver imports `../owner-access.js`, as others do |
-| Interfaces, shared structures, file mapping, removal | Pass; `skills.ts` joins the files with AR-006 |
+| Interfaces, shared structures, file mapping, removal | Pass |
 
 ## Design Walk Verdict
 
-`Fail`, for AR-006.
+`Pass`. Walked as a phone in one request and in two (set the address, then start an agent), as the owner, and as the node itself.
 
 ## Material Premise Validation
 
-### MP-4 — a phone's credential removes a saved token through the Skills operations
+### MP-5 — a phone redirects a saved key with a setting
 
-- Contract: UC-012, REQ-009, NAS-86. Basis: `Contract`.
-- Path: a phone's credential sends `removeSkillSource` or `removeGitHubSkillSource` to `/graphql`. `SkillSourceService` calls `sourceRemoving`, and `IntegrationCatalog` disconnects each connected integration of that source, which removes its token from the vault.
-- Evidence: `api/graphql/types/skills.ts` l.330-335 and its last method; `skills/services/skill-source-service.ts` l.141, l.243; `credential-proxy/integration-catalog.ts` l.225, l.241. The existing test "disconnects a removed source's integrations first, from the Skills page or the Integrations page" shows the removal from both.
-- Consequence: after DS-005 as written, `removeIntegrationSource` is refused, and the same source and token can still be removed by the other operation.
-- Reachability: `Reachable`, by the same direct request as the probe that found the gap.
+- Contract: UC-012, REQ-009. Basis: `Contract`. Reachability: `Reachable`; proved by the implementation engineer on a built node of the base (`investigation-notes.md`, SR-010).
+- Handled by the design, with a test that repeats the probe. MP-1 to MP-4 are handled as before.
 
 ## Findings
 
-### AR-006 — Medium — category 11: the list misses the Skills operations that remove the same tokens
+### AR-008 — Low — category 1: wording and one table
 
-- Design Impact. Within Approved Scope. Changes approved behavior: No. Protects UC-012, REQ-009, AC-014. Premise MP-4.
-- Problem: DS-005 lists `removeIntegrationSource` because "removing a source removes its connections". `removeSkillSource` and `removeGitHubSkillSource` do exactly that too.
-- Also undecided: `updateGitHubSkillSource` and `updateIntegrationSource` remove the token of an integration that the new version no longer has (`sourceChanging`, l.231).
-- Required update:
-  1. Add `removeSkillSource` and `removeGitHubSkillSource`, and `skills.ts` to the change scope and AC-014.
-  2. For the two updates: add them too, which is the simpler rule, or say why they stay open.
-- Proportionate: the same one line in two to four more methods. No phone screen uses them.
-
-### AR-007 — Medium — category 1: REQ-009 forbids more than DS-005 does
-
-- Requirement wording. Within Approved Scope. Changes approved behavior: No, it states what DEC-014 decided. Protects UC-012, REQ-009, AC-014.
-- Problem: REQ-009 and UC-012 say that only the owner "changes, removes or **uses**" a secret through GraphQL. A phone uses saved keys all the time: its New run and run settings screens load model catalogs with them (`ensureProviderModelCatalog`, `reloadProviderModelCatalog`), and starting an agent does too. Read literally, REQ-009 would break the phone's own screens, which AC-014 protects.
-- `testIntegration` and `discoverAndRegisterMcpServerTools` also use a saved secret. DS-005 names them neither in its list nor under "Not in the list", so the two documents give different answers.
-- Required update: say in UC-012 and REQ-009 what is meant, for example "changes or removes a secret, or has it sent to an address the request itself names". Then add the two operations, and the model catalogs, to "Not in the list": they use a key only with the service it is saved for.
-- Proportionate: one phrase in two rows and one sentence in DS-005.
+- Within Approved Scope. Changes approved behavior: No. Blocks implementation: No.
+- REQ-009 says that only the owner "changes the server settings". The dedicated operations above also write settings and stay open. The list in DS-005 decides what is built, so this is wording only, for example "changes server settings through the general settings operations".
+- In the DS-005 table an empty line cuts off the last three rows (server settings, Gemini, Memory Sync), so they don't show as part of the table. They belong to the list.
+- Required update: correct both with the next commit of these documents.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 8 | AR-007 (Medium) |
+| 1 | Use Cases And Behavior Basis | 9.5 | AR-008 (Low) |
 | 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
@@ -106,30 +93,31 @@ No new shape: the refusal and its code exist. `Not Affected`. Pass.
 | 8 | Shared Structures | 10 | — |
 | 9 | Owner-To-File Mapping | 10 | — |
 | 10 | Removal And Legacy | 10 | — |
-| 11 | Design Walk | 8 | AR-006 (Medium) |
+| 11 | Design Walk | 10 | — |
 
-Overall: 9.6 / 10. Two categories are below 9.5.
+Overall: 9.95 / 10. Every category is at 9.5 or higher.
 
 ## Review Decision
 
-`Fail`, for DS-005 only. The parts passed in ARCH-REV-003 may go on.
+`Pass`.
 
 ## Classification
 
-`Design Impact`.
+N/A.
 
 ## Recommended Recipient
 
-`/solution_designer`.
+`/implementation_engineer`.
 
 ## Residual Risks
 
-- A phone's credential can still change server settings and read files of the node's data folder. Both stay with their own work (NA-7's later revision, autobyteus-782), so DS-005 closes the direct ways to change a secret, not every way to reach one.
-- The probe ran four of the operations. For the others the gap is read from the code; AC-014's tests over HTTP will show it.
-- From round 3, still open: the "Open computer" button of the create card in a browser, and AC-001's run on the real Computer Engine.
+- Until FU-910-05 and autobyteus-782 are done, a phone's credential can still reach the node's own files, and with them a server's saved address. DS-005 closes the GraphQL operations, not that way.
+- A phone may save an application's non-secret configuration (autobyteus-781, over REST). If an application keeps an address there and sends a secret to it, that is the same kind of gap. Not examined; outside DS-005.
+- Most of the twenty-seven are read from the code. AC-014's tests over HTTP bring the proof.
+- From round 3: the "Open computer" button of the create card leads, in a browser, to a tab without the computer; AC-001 needs its run on the real Computer Engine, from a test-owned node.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (ARCH-REV-004, SR-008 at `f59157d6a0`), Design Impact, DS-005 only.
-- Material-Premise Gate: `Pass` (MP-4 reachable).
-- Score: overall 9.6. Category 1 = 8 (AR-007); 11 = 8 (AR-006); all others 10.
+- Review Decision: `Pass` (ARCH-REV-005, SR-010 at `07674a5a8a`).
+- Material-Premise Gate: `Pass` (MP-5 proved).
+- Score: overall 9.95. Category 1 = 9.5 (AR-008, Low); all others 10.

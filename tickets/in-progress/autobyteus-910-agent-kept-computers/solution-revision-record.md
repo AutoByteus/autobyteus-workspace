@@ -14,6 +14,7 @@
 | SR-008 | Mixed | Implementation Engineer, access fault under AC-011 (NAS-86) | N/A | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014, DEC-014; DS-005 | Owner check for the Key Vault's GraphQL operations |
 | SR-009 | Mixed | Architecture review round 4, ARCH-REV-004 (Fail 9.6) | AR-006, AR-007 | Needs Revision | Requirements Approved; design Ready | UC-012, REQ-009; DS-005 | Accepted and fixed |
 | SR-010 | Mixed | Implementation Engineer, second probe | N/A | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014; DS-005 | Server settings, Gemini setup and Memory Sync join the owner check |
+| SR-011 | Mixed | Ryan, 2026-12-22 | AR-008 moves with it | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014, DS-005 removed; DEC-014 | The phone's owner check leaves this ticket |
 
 ## Revision Entries
 
@@ -108,3 +109,12 @@
 - Approval: Solution Designer, on NA-7; Ryan informed
 - Size and risk: unchanged, Medium / High
 - Next action: architecture review round 5, DS-005 only
+
+### SR-011 — The phone's owner check is not part of this ticket
+
+- Classification: user change of scope
+- Trigger: Ryan: "Are we trying to increase the scope to a very big one? Or are we doing our own ticket? ... If it's some test we want to fix, we found much bigger than we don't do it in this ticket. It doesn't belong to us."
+- Change: UC-012, REQ-009, AC-014 and DS-005 (SR-008 to SR-010) removed; the findings and the reviewed design are kept in `phone-credential-secrets.md` for FU-910-06. DEC-014 is now his decision.
+- What stays from the test repairs: AC-010 to AC-013.
+- Review: ARCH-REV-003 is the valid review. No new one.
+- Next action: Implementation Engineer finishes the computer work.
