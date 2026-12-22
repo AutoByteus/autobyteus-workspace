@@ -264,7 +264,7 @@ index bb87345481..72c4187b0f 100644
      if (!this.disabledSkills.includes(skillName)) {
        this.disabledSkills.push(skillName);
 diff --git a/autobyteus-server-ts/src/skills/services/skill-service.ts b/autobyteus-server-ts/src/skills/services/skill-service.ts
-index 2b57513c11..feda5ba117 100644
+index 2b57513c11..ec2e044ddb 100644
 --- a/autobyteus-server-ts/src/skills/services/skill-service.ts
 +++ b/autobyteus-server-ts/src/skills/services/skill-service.ts
 @@ -39,7 +39,6 @@ import {
@@ -275,18 +275,25 @@ index 2b57513c11..feda5ba117 100644
  };
  
  type AppConfigLike = {
-@@ -191,8 +190,8 @@ export class SkillService {
-     const inspection = incoming.layout === "github_repository"
-       ? inspectGitHubSkillRepository(incoming.path, dependencies)
-       : { records: scanSkillCatalogSource({ ...incoming, tier: incoming.tier ?? 3 }, dependencies), warnings: [] };
+@@ -186,13 +185,10 @@ export class SkillService {
+     return skill?.managedSource?.sourceId === sourceId ? skill : null;
+   }
+ 
+-  inspectSkillSource(incoming: IncomingSkillSource) {
+-    const dependencies = this.getDiscoveryDependencies();
+-    const inspection = incoming.layout === "github_repository"
+-      ? inspectGitHubSkillRepository(incoming.path, dependencies)
+-      : { records: scanSkillCatalogSource({ ...incoming, tier: incoming.tier ?? 3 }, dependencies), warnings: [] };
 -    const validation = this.assertNoIncomingSkillNameConflicts(incoming);
 -    return { ...inspection, validation };
-+    this.assertNoIncomingSkillNameConflicts(incoming);
++  inspectGitHubSkillSource(incoming: Pick<IncomingSkillSource, "path" | "excludedSourcePath">) {
++    const inspection = inspectGitHubSkillRepository(incoming.path, this.getDiscoveryDependencies());
++    this.assertNoIncomingSkillNameConflicts({ ...incoming, layout: "github_repository" });
 +    return inspection;
    }
  
    countSkillsInSource(directory: string, layout: SkillCatalogSource["layout"]): number {
-@@ -221,13 +220,12 @@ export class SkillService {
+@@ -221,13 +217,12 @@ export class SkillService {
    }
  
    /** Throws `SkillNameConflictError` on a duplicate among tiers 1–3; logs tier-4 notices. */
@@ -301,7 +308,7 @@ index 2b57513c11..feda5ba117 100644
    }
  
    resolveConfiguredSkillsForAgent(agentDefinition: AgentDefinition | null | undefined): Skill[] {
-@@ -367,10 +365,6 @@ export class SkillService {
+@@ -367,10 +362,6 @@ export class SkillService {
      return skill;
    }
  
@@ -312,6 +319,28 @@ index 2b57513c11..feda5ba117 100644
    async getSkillFileTree(name: string): Promise<TreeNode> {
      const skill = this.getSkill(name);
      if (!skill) {
+diff --git a/autobyteus-server-ts/src/skills/services/skill-source-service.ts b/autobyteus-server-ts/src/skills/services/skill-source-service.ts
+index b3a8088a78..205ce87b32 100644
+--- a/autobyteus-server-ts/src/skills/services/skill-source-service.ts
++++ b/autobyteus-server-ts/src/skills/services/skill-source-service.ts
+@@ -160,7 +160,7 @@ export class SkillSourceService {
+       let committed = false;
+       try {
+         if (options.requireIntegrationFolder) assertIntegrationFolderRequirement(prepared.rootPath, options.requireIntegrationFolder);
+-        const inspection = this.catalog.inspectSkillSource({ path: prepared.rootPath, layout: "github_repository" });
++        const inspection = this.catalog.inspectGitHubSkillSource({ path: prepared.rootPath });
+         if (!inspection.records.length) throw new Error("No valid skills found. Provide a root SKILL.md or a collection of skill folders.");
+         // No await: current name check, current registry reread and atomic publication are one turn.
+         const records = this.store.read();
+@@ -216,7 +216,7 @@ export class SkillSourceService {
+         }
+         const prepared = await this.repository.prepare(id, metadata);
+         generation = prepared.generation;
+-        const inspection = this.catalog.inspectSkillSource({ path: prepared.rootPath, layout: "github_repository",
++        const inspection = this.catalog.inspectGitHubSkillSource({ path: prepared.rootPath,
+           excludedSourcePath: this.store.repositoryPath(current) });
+         if (!inspection.records.length) throw new Error("Update contains no valid skills; previous source retained.");
+         await this.sourceChangeObserver?.sourceChanging(this.store.repositoryPath(current), prepared.rootPath);
 diff --git a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
 index de583cce41..29e94d1ed6 100644
 --- a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts

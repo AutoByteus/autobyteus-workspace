@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Requirements: requirements-doc.md, **Approved** SR-001, revised SR-003 and SR-005 to SR-007 (UC-001–003, REQ-001–004, AC-001–004, DEC-001–009). Task autobyteus-150.
-- Evidence: investigation-notes.md E1–E20. Design: SR-002, revised SR-003 (ARCH-REV-001 AR-001), re-measured on the latest personal SR-004 (E14), revised SR-005 (CRR-001 CR-001) SR-006 (no behaviour change) and SR-007 (ARCH-REV-003 AR-002), 2026-12-22 UTC, Solution Designer.
+- Requirements: requirements-doc.md, **Approved** SR-001, revised SR-003 and SR-005 to SR-008 (UC-001–003, REQ-001–004, AC-001–004, DEC-001–009). Task autobyteus-150.
+- Evidence: investigation-notes.md E1–E21. Design: SR-002, revised SR-003 (ARCH-REV-001 AR-001), re-measured on the latest personal SR-004 (E14), revised SR-005 (CRR-001 CR-001), SR-006 (no behaviour change), SR-007 (ARCH-REV-003 AR-002) and SR-008 (ARCH-REV-004 AR-003), 2026-12-22 UTC, Solution Designer.
 - Authorities:
   - design-principles.md (17);
   - repository `DESIGN.md` (rule 11; rule 12 checked and not triggered, E11);
@@ -19,11 +19,11 @@ The 32 flags (E2), verified repo-wide (E3):
 
 The whole-file check over all members finds three more in touched files: `SkillService.getSkills`, which only a test reads, and the `filePath` fields of `AgentMdParseError` and `TeamMdParseError`, which nothing reads (E12).
 
-Those parts are implemented as `61b9af571e`. The code review found that more dead members remain, some of them orphaned by that change. A type-aware scan of the final tree, with every hit traced to a call site, gives the full list (E15, E16). SR-005 to SR-007 add steps 6–13.
+Those parts are implemented as `61b9af571e`. The code review found that more dead members remain, some of them orphaned by that change. A type-aware scan of the final tree, with every hit traced to a call site, gives the full list (E15, E16). SR-005 to SR-008 add steps 6–14.
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- **task_size: Small.** 24 source files, 10 test files and 2 docs, almost all of it deletion: 36 files, +90/−187. Steps 1–5 are 23 files, +33/−92 (`evidence/SD-04-trial.diff`, implemented). Steps 6–13 are 19 files, +57/−95 on top (`evidence/SD-12-increment.diff`).
+- **task_size: Small.** 25 source files, 10 test files and 2 docs, almost all of it deletion: 37 files, +94/−194. Steps 1–5 are 23 files, +33/−92 (`evidence/SD-04-trial.diff`, implemented). Steps 6–14 are 20 files, +61/−102 on top (`evidence/SD-14-increment.diff`).
 - **architectural_risk: Low.**
   - No behaviour change: emitted JS loses only `export` keywords, code nothing calls and fields nothing reads (E8, E13, E18). Saving a team-local agent was measured before and after in every state of `team.md` and is the same (REQ-004, E17).
   - The typecheck proves no importer remains (E9).
@@ -42,6 +42,7 @@ Those parts are implemented as `61b9af571e`. The code review found that more dea
 | E14 | SD-06, on the merged tree `ff3797fcf3` | Same 32 flags; SD-04 applies unchanged; gate PASS at 773 in 265; pairs unchanged; 9 files identical JS; 78 suites: 70 pass, 7 skip, 1 known root-only failure | SR-004: the design holds on the latest base |
 | E15–E19 | CR-01, SD-10, SD-11 on the merged tree `3bc6316e18`; the probe | The remaining dead members and exports; 36 scan hits traced; gate PASS, pairs unchanged, 81 suites with only the known root-only failure; saving and deleting a team-local agent unchanged in every state of `team.md` | Steps 6–12, REQ-004, DEC-007–009 |
 | E20 | AR-03, AR-04, SD-13 | One more unread field, in an inferred type; with it removed: all checks as before, 87 suites with only the known root-only failure | Step 13, DEC-003 |
+| E21 | AR-05, AR-06, SD-15 | One branch that never runs; with it removed: all checks as before, the same 87 suites with only the known root-only failure | Step 14, DEC-003 |
 
 ## Data Contract
 
@@ -82,7 +83,7 @@ Paths in steps 1–2 are under S/src (S = `autobyteus-server-ts`). Line numbers 
    - at each of the three `throw new …ParseError(` calls, delete the second-argument line `      filePath,`. The message template, which already contains the path, stays.
 5. In `S/docs/modules/skills.md:225`, ``enable/disable, file upload/read/delete, `getSkills` and the skill file`` becomes `enable/disable, file upload/read/delete and the skill file`.
 
-Steps 6–13 (SR-005 to SR-007) apply on top of `61b9af571e`; line numbers are that commit's. `evidence/SD-12-increment.diff` is the exact change.
+Steps 6–14 (SR-005 to SR-008) apply on top of `61b9af571e`; line numbers are that commit's. `evidence/SD-14-increment.diff` is the exact change.
 
 6. `localTeamId`: delete it from the three kinds in `agent-team-definition/providers/team-definition-source-paths.ts` (`:15`, `:23`, `:33`) and where it is filled (`:77`, `:108`, `:153`, and `agent-package-definitions/providers/agent-org-folder-reader.ts:100`). In the same two files, `pathExists` and `ORG_DEFINITION_FILES` lose `export`.
 7. `agent-definition/providers/application-owned-agent-source.ts`: delete `localAgentId` (`:22`, `:38`).
@@ -94,10 +95,14 @@ Steps 6–13 (SR-005 to SR-007) apply on top of `61b9af571e`; line numbers are t
 11. Delete `AgentTeamDefinitionService.reloadAgentPackageDefinitions`, `SkillService.getDisabledSkills`, `DisabledSkillsStore.getDisabledSkills`, and the `error` line of the `logger` object at `skills/services/skill-service.ts:42`.
 12. The nine test files and `S/docs/modules/agent_package_definitions.md:202`, as In Scope of the requirements lists them, with the new case for REQ-004.
 13. `skills/services/skill-service.ts` (SR-007): `inspectSkillSource` calls `this.assertNoIncomingSkillNameConflicts(incoming);` at the same place and returns `inspection`. `assertNoIncomingSkillNameConflicts` returns `void` and loses its `return validation;`; it still throws on a conflict and logs the notices.
+14. `skills/services/skill-service.ts` and `skill-source-service.ts` (SR-008), on the method step 13 edits:
+   - `inspectSkillSource(incoming: IncomingSkillSource)` becomes `inspectGitHubSkillSource(incoming: Pick<IncomingSkillSource, "path" | "excludedSourcePath">)`;
+   - it calls `inspectGitHubSkillRepository(incoming.path, this.getDiscoveryDependencies())`, then `this.assertNoIncomingSkillNameConflicts({ ...incoming, layout: "github_repository" })`, and returns the inspection; the branch for other layouts goes;
+   - the two callers (`skill-source-service.ts:163`, `:219`) use the new name and no longer pass `layout`.
 
 ## Change Scope (Mandatory)
 
-- The 23 files of `evidence/SD-04-trial.diff` and the 19 of `evidence/SD-12-increment.diff`, 36 in all. Nothing else: no other test, no `typecheck-baseline.json` change (E13, E18), no build input. `S/docs/modules/agent_team_definition.md:188` names only the validator file, which stays.
+- The 23 files of `evidence/SD-04-trial.diff` and the 20 of `evidence/SD-14-increment.diff`, 37 in all. Nothing else: no other test, no `typecheck-baseline.json` change (E13, E18), no build input. `S/docs/modules/agent_team_definition.md:188` names only the validator file, which stays.
 
 ## Terminology
 
@@ -147,12 +152,13 @@ Steps 6–13 (SR-005 to SR-007) apply on top of `61b9af571e`; line numbers are t
 ## Legacy Removal Policy / Removal Plan (Mandatory)
 
 - Removed: as Intended Change. No replacement, no re-export.
-- Whole-file check of the 24 touched source files on the final tree (E15, E16, E18):
+- Whole-file check of the 25 touched source files on the final tree (E15, E16, E18, E20, E21):
   - `--noUnusedLocals --noUnusedParameters` reports nothing in them;
   - the export scan reports none;
-  - the member scan gives 36 hits, each traced;
-  - the scan of literal fields and ignored results gives no RET hit and 20 LIT hits, each traced in AR-03 (E20).
-  - Of the member hits, all are read through an equal type, except two that stay with a reason: `SkillService.resetInstance` (autobyteus-135) and `AgentOrgFolderReader.kind`, which an interface in an untouched file requires (FU-004, DEC-009).
+  - the member scan gives 37 hits, each traced;
+  - the scan of literal fields and ignored results gives no RET hit and 18 LIT hits, each traced in AR-03 (E20);
+  - the two dead-branch scans give only hits ruled on in AR-05 (E21).
+  - Of the member hits, all are read through an equal type, except three that stay with a reason: `resetInstance` on `SkillService` and `SkillSourceService` (autobyteus-135) and `AgentOrgFolderReader.kind`, which an interface in an untouched file requires (FU-004, DEC-009).
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
@@ -165,13 +171,14 @@ Steps 6–13 (SR-005 to SR-007) apply on top of `61b9af571e`; line numbers are t
 | Keep the seven ownership fields until the read is decided | Only a test reads them. The fields and the read are independent: the read's effect does not depend on what it returns. |
 | Keep the Team service's reload, or the disabled-skills getter, for the tests | DESIGN.md rule 11. The tests have the production way to do both (DEC-007). |
 | Keep the parse errors' `filePath` for future callers | Nothing has read it since `fd063bdc00`; the message carries the path (E12). |
+| Keep the layout parameter of `inspectSkillSource` for sources that might need it later | Both callers inspect GitHub repositories. A branch kept for possible use is dead code (principle 17). |
 
 ## Change / Refactor Sequence
 
-1. Steps 1–5 are done (`61b9af571e`). One more commit: steps 6–13 (`git apply evidence/SD-12-increment.diff` gives exactly this on the current branch).
+1. Steps 1–5 are done (`61b9af571e`). One more commit: steps 6–14 (`git apply evidence/SD-14-increment.diff` gives exactly this on the current branch).
 2. Checks:
    - cycle check (commit first) with its review block;
-   - AC-001 greps, the flag tool, the member scan, the export scan and the scan of literal fields and ignored results;
+   - AC-001 greps, the flag tool, the member scan, the export scan, the scan of literal fields and ignored results, and the two dead-branch scans;
    - `pnpm typecheck` (the gate);
    - `tsc --noUnusedLocals --noUnusedParameters` filtered to the touched files;
    - emitted-JS comparison;
@@ -196,7 +203,7 @@ Steps 6–13 (SR-005 to SR-007) apply on top of `61b9af571e`; line numbers are t
   - JS as AC-002: 9 files identical (SD-05, SD-06);
   - typecheck gate PASS at the baseline;
   - 78 suites after rebuilding the server: 70 passed, 7 skipped, and only the known root-only E-002/E-004 failed (SD-06).
-- With SR-007, on the final tree (SD-13): greps, scans and the flag tool as AC-001; 76/220/254, 0 new pairs, no finding; 6 of 24 files identical JS; gate PASS at the baseline; 87 suites: 79 passed, 7 skipped, and only E-002/E-004 failed.
+- With SR-008, on the final tree (SD-15): greps, scans and the flag tool as AC-001; 76/220/254, 0 new pairs, no finding; 6 of 25 files identical JS; gate PASS at the baseline; 87 suites: 79 passed, 7 skipped, and only E-002/E-004 failed.
 - UC-003, probed before and after (SD-10): the same result and the same warnings in all six cases; the new case covers the unreadable one.
 
 ## Guidance For Implementation
@@ -206,8 +213,8 @@ Steps 6–13 (SR-005 to SR-007) apply on top of `61b9af571e`; line numbers are t
 - Typecheck: use the gate, `pnpm -C autobyteus-server-ts typecheck`.
 - The cycle check reads committed trees: commit first, then `node scripts/module-cycles/check.mjs --ticket` from the repository root.
 - Flag tool: `python3 -I /tmp/rank-dead.py <worktree>/autobyteus-server-ts`. If `/tmp` was cleared, copy it from `/home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Asolution-designer/tools/`, which also has `emit-cmp.cjs`.
-- Member scan: the script in `evidence/CR-01-dead-members.txt`; export scan: the script in `evidence/SD-10-remeasure-sr006.log`. Both, with the member scan as `scan-dead-members.cjs`, are also in that `tools/` folder. The member scan takes its files from `git diff <base> HEAD`: use base `08e2a74b86` and commit first. In CR-01's copy of the script the base is fixed to `e19bc82c07`; the copy in `tools/` takes it as the second argument. The scan of literal fields is `scan-unread-literals.cjs <S> <base>` there (AR-03's script).
-- Tests: `pnpm exec vitest run $(cat <ticket>/evidence/SD-12-test-files.txt) --no-watch --maxWorkers=2` from `autobyteus-server-ts`. Run one heavy job at a time.
+- Member scan: the script in `evidence/CR-01-dead-members.txt`; export scan: the script in `evidence/SD-10-remeasure-sr006.log`. Both, with the member scan as `scan-dead-members.cjs`, are also in that `tools/` folder. The member scan takes its files from `git diff <base> HEAD`: use base `08e2a74b86` and commit first. In CR-01's copy of the script the base is fixed to `e19bc82c07`; the copy in `tools/` takes it as the second argument. The scan of literal fields is `scan-unread-literals.cjs <S> <base>` there (AR-03's script). The dead-branch scans are `scan-one-value-args.cjs` and `scan-impossible-conditions.cjs`, with the same arguments (AR-05's scripts).
+- Tests: `pnpm exec vitest run $(cat <ticket>/evidence/SD-14-test-files.txt) --no-watch --maxWorkers=2` from `autobyteus-server-ts`. Run one heavy job at a time.
 - Constraints:
   - no user nodes or real data; no release, publish, version or tag;
   - do not touch `codex/user-file-stale-etag`, its worktree, or `app-data-migrations/frozen/`;
