@@ -674,6 +674,37 @@ panel does not reconnect automatically. If the connection drops during ongoing w
 `setConversation` switches to another binding, and `addNote` shows a line of your own (not stored). The
 panel adds one style element; restyle it with the `--agent-chat-*` custom properties.
 
+#### Dictating a message
+
+Inside AutoByteus the chat panel has a microphone left of Send when AutoByteus can dictate (the Voice Input extension is
+on for the window's node; on a phone, in the AutoByteus app). The user clicks it, speaks and clicks Stop; the words are
+added to the text in that conversation's box for the user to edit and send. Dictation never sends a message. You write no
+code for it.
+
+Your page does not get the microphone: its sandbox is unchanged, and `getUserMedia` still fails in it. AutoByteus records
+and transcribes, and your page receives only whether dictation is available or busy, the state of its own dictation and
+the words. Never audio, device names, voice settings, error details or a node address. AutoByteus shows its own messages
+for a denied microphone, no speech or a failed transcription.
+
+- **A dictation starts only** when the user has just clicked or pressed a key, your application is shown and running,
+  none of AutoByteus's menus, panels or questions is over it, and no other dictation runs.
+- **While the microphone is on** AutoByteus says "Microphone on for <your app>" with Cancel, outside your page.
+- **It is discarded, with no words,** when the user cancels, shows another conversation, closes or reduces the chat,
+  leaves, reloads or stops your application, or the window changes node. While the microphone is on, also when
+  AutoByteus's controls menu, Configure, Agent activity, Stop question, link question or narrow-window navigation opens
+  over your page. Once only the transcription runs, opening one of these changes nothing.
+- **Drafts.** The panel keeps each conversation's unsent text while the page is open, so words dictated for one
+  conversation never appear in another's box. Text written while no conversation is shown goes to the next one, unless
+  that one has its own.
+- **Standalone** (your page opened as a normal browser page) and on an older AutoByteus, the chat has no microphone.
+- **Your own fields** have no dictation; only the chat panel does.
+
+**What an existing application needs**, Lead Radar for example: the first application SDK release with dictation (later
+than 0.5.0), an AutoByteus release that includes it, a rebuild of the application and its reinstall. An application that
+calls `startApplication` and passes the client it got from startup to `mountAgentChat` needs no source change. (A copy of
+that client, or a wrapper around it, gets no microphone.) The manifest and the contract versions do not change. An
+application built with an older SDK keeps working without a microphone.
+
 ## Delete the runs your application started
 
 `context.agentExecution.delete(bindingId)` deletes one of your application's bindings with its runs. Give the user a
@@ -722,6 +753,7 @@ Since autobyteus-39 an application's page runs isolated from the node it is inst
   creates inherit the page's URL, and with it its access. Treat untrusted HTML you show as you would in any web page.
 
 Already-built applications need no change: the wire contract (v4 hints, ready/bootstrap, payload shape) is unchanged.
+The page has no microphone either; dictation in the chat panel happens in AutoByteus ([Dictating a message](#dictating-a-message)).
 
 ## Links to outside sites
 

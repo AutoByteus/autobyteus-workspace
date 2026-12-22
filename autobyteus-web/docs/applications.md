@@ -45,6 +45,9 @@ Shows Applications as a first-class top-level module (always on since autobyteus
 - `stores/applicationLinksStore.ts`
 - `utils/application/applicationExternalLinkOpener.ts`
 - `utils/application/applicationFullScreen.ts`
+- `composables/applications/useApplicationDictation.ts`
+- `components/applications/ApplicationMicrophoneNotice.vue`
+- `utils/userActivation.ts`
 - `composables/applications/useApplicationAgentActivity.ts`
 - `composables/applications/useApplicationRunOwner.ts`
 - `components/applications/setup/ApplicationExecutionResourceSlotEditor.vue`
@@ -177,6 +180,24 @@ Ownership:
     opening", on by default; "Don't ask again" turns it off. It applies at once and is kept on the node
     (`PUT /rest/applications/:id/link-settings`; owner only). The node forgets it when the application leaves the
     catalog: its package is removed, or an update or reload drops it (the catalog transition, next to its secrets).
+- **App chat dictation** (autobyteus-39): the page's sandbox gives it no microphone. The SDK's chat panel asks with
+  `autobyteus.application.ui.voice-input` (`application-bundle-iframe-contract.md`), and
+  `useApplicationDictation` (one per page, in `ApplicationSurface.vue`) records with `voiceInputStore` as source
+  `application-chat`, with this computer's or this phone's microphone and the same Voice Input settings, permission and
+  messages as AutoByteus's own boxes. The page is told availability, busy, its dictation's phase and its words. It never
+  sends a message.
+  - To start: the application is shown and running (`runningApplicationsStore.isShownAndRunning`), its page is
+    bootstrapped and still the wanted launch, nothing lies over it (`applicationHostStore.isPageCovered`, and no link
+    question), the user has just clicked or pressed a key (`utils/userActivation.ts`), and no dictation runs in the
+    window. Otherwise the page is told `ended` with no words. The first three rules are the ones outside links use.
+  - While the microphone is on, the dictation is discarded when a controls menu, Configure, Agent activity, the Stop
+    question, the link question or the narrow window's navigation opens over the page. While only the transcription runs,
+    opening one of these changes nothing and the words still arrive.
+  - At any time before the words arrive it is discarded when the user cancels, the chat shows another conversation or is
+    closed or reduced, the app is left, reloaded or stopped, or the window changes node.
+  - While the microphone is on, `ApplicationMicrophoneNotice.vue` says "Microphone on for <app>" with **Cancel**, outside
+    the page: top centre over it on a wide window (under Full screen's Esc note), in the application bar on the phone.
+    When space is short the app's name is cut, never Cancel.
 
 The host launch does **not** create an agent run or team run. It only ensures the application backend is ready and gives
 the page one `iframeLaunchId` for iframe bootstrap correlation. Saving settings after entry does not reload the page;
@@ -508,10 +529,14 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
   restarted, and the phone closes its kept page (the old pass is dead) and shows "<node> restarted" with the application
   stopped; a Stop on the computer shows "<app> was stopped" and the list shows it not running; opening again starts a fresh
   page. The desktop ignores `nodeInstanceId` (FU-781-02).
+- **Dictation** (autobyteus-39): an app's chat has the microphone when the node has Voice Input on and the phone app can
+  record; the rules and the notice are App chat dictation's above. The notice stands in the application bar between ← (its
+  "Applications" label is read but not drawn meanwhile) and ⋮; ⋮ and ← discard a recording.
 - **Stays on the computer:** installing, updating and removing applications, Stop, the backend Reload (the phone's Reload page
   loads the page again and leaves the backend running), link trust settings, the page's computers and keys.
 - **Tests:** web specs next to the components; `tests/e2e/phone/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
-  `pnpm test:e2e:mobile-shell`); the iOS UI test `ApplicationsRealNodeUITests` (gated on `AUTOBYTEUS_781_REAL_NODE_*`) runs the
+  `pnpm test:e2e:mobile-shell`) and `mobile-applications-39-cases.mjs` (MSP-39-1, dictation in an app's chat; the desktop
+  journeys are `tests/e2e/app-pages/application-voice-input-probe.mjs`); the iOS UI test `ApplicationsRealNodeUITests` (gated on `AUTOBYTEUS_781_REAL_NODE_*`) runs the
   journey in the real app against a node started by a script. Its name ends in `RealNodeUITests`, so the release's simulator smoke
   (`autobyteus-ios/scripts/ios-simulator-smoke.sh`) leaves it out by that suffix; a new real-node iOS UI test class takes the same name ending.
 

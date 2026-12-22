@@ -444,6 +444,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Controls menu** (autobyteus-749): the ⋯ menu of the shown application's navigation row, or of its strip tile: Full
   screen, Agent activity, Configure, Reload page, Stop application, as its state allows. There is no AutoByteus bar above
   an application.
+- **App chat dictation** (autobyteus-39): dictating a message in an application's agent chat. The page asks AutoByteus,
+  which records and transcribes with Voice Input and returns only the state and the words, into that conversation's box;
+  nothing is sent by dictation. In code `useApplicationDictation` and the voice source `application-chat`.
+- **Microphone notice** (autobyteus-39): AutoByteus's own "Microphone on for <app>" with Cancel, outside the application's
+  page, while that app's dictation has the microphone.
 - **Outside link** (autobyteus-749): an `http`/`https` address not under the application page's own path. The page asks
   AutoByteus to open it (`autobyteus.application.ui.open-link`); AutoByteus opens it in the user's browser after its
   checks and, unless the user trusts the app, its "Open link?" box. **Link trust:** the user's "Don't ask again" for one

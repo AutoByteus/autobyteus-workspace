@@ -1479,16 +1479,17 @@ platform validation responsibility rather than an inferred pass.
 #### Capture Startup And Ownership
 
 The renderer's `voiceInputStore` owns one shared capture lifecycle for composer,
-Project description, Project Task draft and Settings test controls:
+Project description, Project Task draft, an application page's chat (autobyteus-39) and Settings test controls:
 
 - activation sets isStarting synchronously before permission, device,
   getUserMedia, AudioContext or AudioWorklet initialization. Pending resources
   remain local until the same attempt and destination are current; denial,
   startup failure, cancellation and unmount dispose partially acquired capture;
-- recordingSource distinguishes composer, project-description, project-task and
-  settings-test. Composer/Project/Task callers supply a VoiceTranscriptTarget with key, isCurrent and
+- recordingSource distinguishes composer, project-description, project-task, application-chat and
+  settings-test. Composer/Project/Task/application callers supply a VoiceTranscriptTarget with key, isCurrent and
   appendTranscript. useComposerVoiceTarget adapts the actual composer context;
-  ProjectEditor and the Task draft each own their editable text. No active-AgentContext lookup, fake run
+  ProjectEditor and the Task draft each own their editable text; `useApplicationDictation` holds an application
+  dictation's words until they are posted to its page. No active-AgentContext lookup, fake run
   identity, auto-save/run launch or automatic audio attachment is involved;
 - each mounted useComposerVoiceTarget owns one current destination lifetime.
   An eligible exact context object under the same node binding revision retains
