@@ -77,3 +77,41 @@ If a regression is traced to this change, revert the target merge with `git reve
 ## Release Notes Summary
 
 - Release notes status: `Not required`
+
+## Ticket State Transition
+
+- Ticket moved to `tickets/done/<ticket-name>`: `Yes`
+- Archived ticket path: `tickets/done/dead-exports-sweep-3/`
+
+## Repository Finalization
+
+- Bootstrap context source: [solution-handoff.md](solution-handoff.md) (target `personal` on `origin`, `--no-ff`)
+- Ticket branch: `codex/dead-exports-sweep-3`
+- Ticket branch commit result: `70176435c5`
+- Ticket branch push result: not pushed (project guide pushes `personal` only)
+- Finalization target: `origin` / `personal`
+- Target advanced after verification: `No` (fetched again before the merge and before the push: `9e5503e2d7`)
+- Merge into target result: **`87df38f985535344c89a295d18c29843c6f39600`**, parents `9e5503e2d7` and `70176435c5`, tree equal to the ticket tip
+- Gates on the merge, all passed: module cycles (integrated strict) 76/220/254, 0 new; test catalog 3694 files; licensing; artifact hygiene (portable names and path lengths); Secret Gate over 31 commits. Log: [DEL-02-finalization.log](evidence/DEL-02-finalization.log)
+- Push target branch result: `9e5503e2d7..87df38f985`, confirmed by `git ls-remote`
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): updated from `673baca1f7` to `87df38f985` by fast-forward (439 commits behind, no local commit). Its four untracked folders are unchanged. The later records commit is reported in the terminal message.
+- Repository finalization status: `Completed`
+
+## Release / Publication / Deployment
+
+- Applicable: `No`
+- Release/publication/deployment result: `Not required`
+- Release notes handoff result: `Not required`
+
+## Post-Finalization Cleanup
+
+- Dedicated ticket worktree: `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3`
+- Planned after this record is pushed: remove the worktree and the local branches `codex/dead-exports-sweep-3` and `finalize/dead-exports-sweep-3`. No remote ticket branch exists to delete. The result is reported in the terminal message.
+
+## Final Status
+
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup: follows this record; result in the terminal message
+- Unresolved blocker: `None`
