@@ -1,7 +1,7 @@
-import { createHash } from 'node:crypto';
 import { request } from 'node:http';
 import { isIP } from 'node:net';
 import { checkServerIdentity, connect } from 'node:tls';
+import { certificateFingerprint } from '../node-certificate/certificate-fingerprint.js';
 import type { VaultAccessKey } from './vault-access-key.js';
 
 export type VaultConnectionFailure =
@@ -48,7 +48,7 @@ export const requestSharedVault = (input: SharedRequest): Promise<unknown> => {
     socket.once('secureConnect', () => {
       const cert = socket.getPeerCertificate();
       if (!cert?.raw) return fail('WRONG_NODE');
-      const pinned = createHash('sha256').update(cert.raw).digest('base64url') === input.access.fingerprint;
+      const pinned = certificateFingerprint(cert.raw) === input.access.fingerprint;
       if (!pinned && (input.fingerprintOnly || !socket.authorized || checkServerIdentity(host, cert))) {
         return fail('WRONG_NODE');
       }

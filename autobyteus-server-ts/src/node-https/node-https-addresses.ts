@@ -1,8 +1,8 @@
 import { isIpv4TailscaleRange, parseIpv4Address } from "../server-addressing/ip-address-ranges.js";
 import type { NodeNetwork } from "../remote-access/domain/models.js";
 
-type Reach = "docker-same-computer" | "same-computer" | "local-network" | "private-network" | "https";
-type Address = { reach: Reach; address: string };
+export type NodeHttpsReach = "docker-same-computer" | "same-computer" | "local-network" | "private-network" | "https";
+type Address = { reach: NodeHttpsReach; address: string };
 
 const origin = (address?: string | null) => {
   try {
@@ -13,12 +13,15 @@ const origin = (address?: string | null) => {
 };
 const local = (url: URL) => ["localhost", "127.0.0.1", "[::1]", "0.0.0.0"].includes(url.hostname);
 
-/** Display suggestions only: never destinations for an outbound call or a change to network admission. */
-export const sharingAddresses = (network: NodeNetwork, windowAddress?: string, configured?: string) => {
+/**
+ * Where this node's https port is reached, by who asks. Display suggestions only: never destinations for an outbound
+ * call or a change to network admission.
+ */
+export const nodeHttpsAddresses = (network: NodeNetwork, windowAddress?: string, configured?: string) => {
   const window = origin(windowAddress);
   const host = origin(configured ?? network.configuredBaseUrl);
   const addresses: Address[] = [];
-  const add = (reach: Reach, address: string) => {
+  const add = (reach: NodeHttpsReach, address: string) => {
     if (!addresses.some(item => item.address === address)) addresses.push({ reach, address });
   };
   const base = window ?? host;

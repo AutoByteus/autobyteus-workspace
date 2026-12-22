@@ -7,8 +7,8 @@ import { SEARCH_KEYRINGS, TEST_ONLY_SECRET_IDS, isKeyringId } from "../secret-ma
 import { VAULT_TEST_KEYS_SETTING } from "../secret-management/catalog/vault-test-keys-setting.js";
 import type { VaultSharing } from "../secret-management/sharing/vault-sharing.js";
 import type { NodeCertificate } from "../node-https/node-certificate.js";
+import { nodeHttpsAddresses } from "../node-https/node-https-addresses.js";
 import type { NodeNetwork } from "../remote-access/domain/models.js";
-import { sharingAddresses } from "./sharing-addresses.js";
 import type { ConnectedView, NodeKeyrings } from "../secret-management/keyrings/node-keyrings.js";
 import type { KeyChange } from "../secret-management/keyrings/own-keyrings.js";
 import type { SearchProvisioningService } from "../agent-tools/search/search-provisioning-service.js";
@@ -84,7 +84,7 @@ export class KeyVault {
     return {
       sharing: sharing.enabled,
       accessKeys: sharing.listAccessKeys(),
-      ...sharingAddresses(await this.deps.network(), address, this.deps.readSetting("AUTOBYTEUS_SERVER_HOST")),
+      ...nodeHttpsAddresses(await this.deps.network(), address, this.deps.readSetting("AUTOBYTEUS_SERVER_HOST")),
     };
   }
 
