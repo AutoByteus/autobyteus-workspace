@@ -95,3 +95,17 @@ SR-015 and SR-016 replace what the plan above says about shared history, the sam
 | API-09w | 003–005 / 005, 006 | Switch in the browser while an agent works, the page's note, the composer going on; IMP-31 showed the note with set answers only | Extend the Settings probe's account case |
 
 **Changes while testing.** AC-005 names all four runtimes for a single agent, a Team member and an application's agent. API-05b and API-05d had Codex only, so both suites were widened instead of trusting that the start path is shared. API-10* also compares a Switch during a running command with the person's own Stop, because AC-006 asks for a mark on what was interrupted. IMP-28 had no first sign-in for all four runtimes, so API-03h is durable.
+
+## API-REV-005 plan — CRR-014, IR-012 (source 8ea9e3270e)
+
+The delta is Claude's reading of a stopped call (session, journal renderer) and one sentence in every hand-over. **Groups:** runtime-management, claude-runtime, agent-runs, runtime-switch, work journal. **Reused:** IMP-32 to 34 ran on this source; 05a, 09*, 10*, 12*, 04*, 07 of API-REV-002, whose code the delta does not touch, except 10k, which 13k replaces with the real program.
+
+| Case | UC / AC | Plan | Decision |
+|---|---|---|---|
+| API-05c | 004, 005 / 005, 006 | A Claude command stopped by a Switch, then what the journal says | Needs Update: the stand-in never gave the real answer. New case, shown red without the fix |
+| API-05f | 004 / 005 | The new sentence after a lost session and after a changed runtime | Needs Update: `lost-session-renewal-built-server`, `runtime-switch-members-built-server` |
+| API-14r | all | The whole `runtime-management` folder | Still Valid |
+| API-13k, 13s6k | 004, 005, 007 / 005, 006, 009, 014 | The real Claude: Switch during a command, "Please continue."; Remove | First case of the round. The user signs in, the engineer does the rest |
+| API-13c, g, a | 002–005, 007 | The same journey for the other three on the build with the fix, since the user signed those in too | Repeat |
+
+**Changes while testing.** LS-02 and LS-05 failed, so the suite was also run on the base commit. Antigravity 1.6.2 worked in another folder than 1.6.1, so the program was also run alone, and its journey was repeated with full paths.

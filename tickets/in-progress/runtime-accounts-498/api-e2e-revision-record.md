@@ -7,6 +7,7 @@
 | API-REV-002 | Code Reviewer, code-review-report.md CRR-010 | SR-013–016, IR-009–011, CRR-007–010 | Fail, 79.1% | Pass, 96.4% |
 | API-REV-003 | Code Reviewer, api-e2e-test-review-report.md CRR-011, CR-017 | unchanged | Pass, 96.4% | Pass, 96.4% |
 | API-REV-004 | Delivery DR-001 and the user: the check on real accounts (DEC-009) | unchanged | Pass, 96.4% | Fail, 93.1% |
+| API-REV-005 | Code Reviewer, code-review-report.md CRR-014 | SR-018, IR-012 | Fail, 93.1% | Pass, 96.7% |
 
 ### API-REV-001 — Switch ends the application's binding
 
@@ -52,3 +53,19 @@
 - Corrected: FU-009, which I had rated as a display matter outside the ticket. Its journal part belongs to this ticket.
 - FU-011 (a chat's model that the other account does not offer is named only at the next message) was withdrawn the same day: the user confirmed the error as the expected behavior.
 - Durable tests: none changed. Next round first: the stand-in's answer to a stopped tool, the assertion in 05c, 13k and Claude's Remove on the real accounts.
+
+### API-REV-005 — Real Claude goes on after a Switch
+
+- Trigger: CRR-014, source `8ea9e3270e` (IR-012). A stopped Claude command reads `interrupted`, and every hand-over says that an interrupted step was not refused.
+- Durable tests, commit `e6334366a8`, four files: the stand-in Claude answers a stopped tool in the real program's words; 05c reads the journal line; the sentence is asserted on every hand-over, also after a lost session and a changed runtime. No removal.
+- Real accounts again, on a new packaged build. The computer had restarted and the first instance's temporary data was gone, so the user signed in all four second accounts once more. The new instance had a data folder outside the temporary folder.
+
+#### Prior failure resolution
+
+| Prior case | Classification then | Now | Proved by |
+|---|---|---|---|
+| API-13k: a Claude command stopped by a Switch was handed over as "rejected by the user" | Local Fix | Resolved by IR-012 | 13k on real accounts: 6 of 6 `interrupted`, 6 of 6 went on (before: 0 and 2); 05c, red without the fix |
+
+- Also: Claude's Remove (13s6k), and steps 1 to 6 again for Codex, Grok and Antigravity.
+- New follow-ups: FU-013 (two cases red on the base too), FU-014 (Antigravity 1.6.2 works in its own folder).
+- Result: **Pass, 96.7%** (before: Fail, 93.1%). Remaining: steps 7 and 8 of DEC-009; Windows, Intel and signing in the pipeline.

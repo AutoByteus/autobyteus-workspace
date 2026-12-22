@@ -127,3 +127,14 @@ See api-e2e-execution-coverage-report.md and api-e2e-coverage-investigation.md
 | Tue Dec 22 04:46:17 CET 2026 | API-13c, 13g, 13a, 13m | Completed | Pass | Codex, Grok, Antigravity on two real accounts, steps 1 to 6; a model that is not offered |
 | Tue Dec 22 04:46:17 CET 2026 | API-13k | Completed | Fail | Claude: a stopped command is handed over as "rejected by the user", 6 of 6 |
 | Tue Dec 22 04:46:17 CET 2026 | API-REV-004 | Completed | Fail | 93.1%; next: Code Review, failure origin. The second Claude account stays in the test app for the recheck |
+| Tue Dec 22 07:09:41 CET 2026 | API-13k, 13s6k | Started | - | The Mac restarted at 06:02 and the first test app's temporary data was lost, the second Claude sign-in with it. New instance iso-62210-5f00 of e6334366a8 with a permanent private data folder; waits for the user's sign-in |
+| Tue Dec 22 08:29:11 CET 2026 | API-13k | Checkpoint | - | The user signed in a second account for all four runtimes in iso-62210-5f00; all eight read signed in after one recheck (own Codex and Antigravity had read unknown once). Claude journey and continue start |
+| Tue Dec 22 08:33:29 CET 2026 | API-13k | Completed | Pass | Real Claude, fix e6334366a8: journey steps 1 to 5 all ok; 6 of 6 agents went on after a Switch, journal '→ interrupted' 6 of 6 |
+| Tue Dec 22 08:33:29 CET 2026 | API-13c, 13g, 13a (steps 1 to 5 again) | Started | - | Codex, Grok, Antigravity on the build with the fix |
+| Tue Dec 22 08:38:05 CET 2026 | API-13c, API-13g | Completed | Pass | Real Codex and Grok, steps 1 to 5 all ok on the build with the fix |
+| Tue Dec 22 08:38:05 CET 2026 | API-13a | Completed | Fail, cause open | Antigravity 1.6.2 (updated itself 08:01, this morning's pass was 1.6.1): the new agent wrote hello.txt and ran its command in its own agy-project folder, not the workspace. The 'stopped mid-command' step therefore did not run |
+| Tue Dec 22 08:44:16 CET 2026 | API-13a | Completed | Pass | Steps 1 to 5 all ok with full paths. The folder is Antigravity 1.6.2's own behaviour: alone, with the same start arguments, 6 of 6; via the app 16 of 16 on both accounts without a Switch; start code same as the base |
+| Tue Dec 22 08:44:16 CET 2026 | API-13c, g, a, s6k | Started | - | Remove the four added accounts on the page |
+| Tue Dec 22 08:53:33 CET 2026 | API-13c, g, a, s6k | Completed | Pass | All four added accounts removed on the page, own four signed in, chats go on; instance stopped, its data folder deleted |
+| Tue Dec 22 08:53:33 CET 2026 | API-05f | Completed | Pass for this ticket | LS-02 and LS-05 fail in the same way on a clean build of the base 4f85e08da4: FU-013 |
+| Tue Dec 22 08:53:33 CET 2026 | API-REV-005 | Completed | Pass, 96.7% | Report, revision record, plan and follow-ups written |

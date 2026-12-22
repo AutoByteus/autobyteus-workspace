@@ -2,9 +2,10 @@
 
 ## Round
 
-- Plan: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md), section "API-REV-002 plan, resumed". History: [api-e2e-revision-record.md](api-e2e-revision-record.md), current revision **API-REV-004**. Progress: [api-e2e-test-progress.md](api-e2e-test-progress.md)
-- Trigger: Code Reviewer, CRR-010 (IR-011, SR-015 and SR-016). It ended the hold of CRR-009
-- **This revision (API-REV-004): the check on real accounts (DEC-009), done on 2026-12-22 after the user had signed in. Result: Fail for Claude (API-13k); Codex, Grok and Antigravity pass**
+- Plan: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md), sections "API-REV-002 plan, resumed" and "API-REV-005 plan". History: [api-e2e-revision-record.md](api-e2e-revision-record.md), current revision **API-REV-005**. Progress: [api-e2e-test-progress.md](api-e2e-test-progress.md)
+- Trigger: Code Reviewer, CRR-014 (IR-012, SR-018): the fix for API-13k passed the source review
+- **This revision (API-REV-005): Pass, 96.7%.** Real Claude now goes on after a Switch (6 of 6), and the check on real accounts (DEC-009) is complete for all four runtimes, Remove included
+- API-REV-004: the first check on real accounts. Fail for Claude (API-13k); Codex, Grok and Antigravity passed
 - API-REV-003: CR-017 (CRR-011), a correction in the restart test only. Its case 05e ran again; every other result is API-REV-002's
 - Prior round: API-REV-001, Fail (API-05a). Its report is in git at `f762d9aa61` and before
 - Base merged since: No (4f85e08da4)
@@ -17,7 +18,7 @@ Large / High, reviewed route. On success: Code Review. Proportional test-code re
 
 ## Tested builds and environments
 
-Product source is `e3f06aca87` in every row; later commits change tests and documents only.
+Product source is `e3f06aca87` in E1 to E6 and `8ea9e3270e` (with IR-012) in E7 and E8; later commits change tests and documents only.
 
 | Env | Commit | Platform | Runtime | Settings |
 |---|---|---|---|---|
@@ -27,6 +28,8 @@ Product source is `e3f06aca87` in every row; later commits change tests and docu
 | E4 | as E1 | macOS, headless Chrome | Built server and Nuxt | 1440 to 390 px, English and Chinese |
 | E5 | 0edbcd79ee, fresh clone | macOS arm64 | Release job's commands, unsigned | — |
 | E6 | 6ad93456a5 (product as E1) | macOS arm64, isolated desktop instance | **Real** codex 0.179.0, Claude Code 2.1.354, Grok 2.0.25, Antigravity 1.6.1 | **The user's own and a second real account each.** He did the sign-ins; Switch and Remove by the page's buttons |
+| E7 | 8ea9e3270e + the tests of e6334366a8 | macOS arm64 | Node 22.23.1, built server where named | As E1. Agent programs that a suite does not script are replaced by `false` |
+| E8 | e6334366a8, new packaged build | macOS arm64, isolated desktop instance | **Real** codex 0.179.0, Claude Code 2.1.354, Grok 2.0.25, **Antigravity 1.6.2** (it updated itself at 08:01) | As E6. The computer had restarted and the first instance's temporary data was lost, so the user signed in his four second accounts again |
 
 ## Cases
 
@@ -34,7 +37,9 @@ Product source is `e3f06aca87` in every row; later commits change tests and docu
 |---|---|---|---|---|---|---|---|---|
 | API-05a | 004, 005 / 005, 006 | Installed application: worker, SDK subscription, scripted Codex | `API-05a-app.sh` with 011, 010, 000 | E1 | Pass | API-05a-fixed.txt | Binding ATTACHED all through; three STARTED + COMPLETED pairs; "new conversation, handed over" only after a change of account | **The failure of API-REV-001, resolved** |
 | API-05b | 003–007 / 005, 006, 009, 014 | Application's Agent and Team | `application-account-switch.e2e.test.ts` | E1 | Pass | API-05-switch-suites.txt | 16 passed: Codex 10; Claude, Grok, Antigravity each as Agent and Team, chosen in the application's setup | First runs failed in my test: a DELETE with a content type and no body; the reply's TEXT_DELTA compared as a turn event |
-| API-05c | 003–005, 007 / 004–006, 009, 014 | Single agent on each runtime | `runtime-account-switch-every-runtime.e2e.test.ts` | E1 | Pass | same | 5 passed, with the Antigravity agent that only a background command keeps busy | — |
+| API-05c | 003–005, 007 / 004–006, 009, 014 | Single agent on each runtime | `runtime-account-switch-every-runtime.e2e.test.ts` | E7 | Pass | API-REV-005-repository.txt | 6 passed. New: a Claude command that the Switch stopped reads `→ interrupted` in the journal the hand-over names. With IR-012 taken out the case fails with `→ rejected by the user` | The stand-in now answers a stopped tool in the real program's words. Every hand-over is checked for the new last sentence |
+| API-05f | 004 / 005 (SR-018: the sentence is in every hand-over) | Lost session, and a changed runtime, on a built server with the scripted Antigravity program | `lost-session-renewal-built-server` and `runtime-switch-members-built-server`, `RUN_AGY_FAILURE_E2E=1` | E7 | Pass for what this ticket changes | same | MS-01 to 05, LS-01, 03, 04 pass with the new sentence. LS-02 and LS-05 fail at the member's first message, before any hand-over, **and fail the same way on the base commit** | FU-013, not from this ticket. In a temporary copy that reads the member's own stream, both pass with the new sentence |
+| API-14r | all | The whole `runtime-management` folder after the fix: 02r, 03h, 05b to 05e | command in the file | E7 | Pass | same | 87 passed, 18 gated skipped | — |
 | API-05d | 003–005 / 005, 006 | An Org's Agent and its Team's Agent, each runtime | `runtime-account-switch-org-units.e2e.test.ts` | E1 | Pass | same | 4 passed; the Org stays open, an Agent never started is not touched | — |
 | API-05e | 004 / 005, 014 | Built server restarted between Switch and message, there and back, and once with no change | `runtime-account-switch-restart-built-server.e2e.test.ts` | E1, test 0127a5a8f2 | Pass | API-05e-no-outside-call.txt | 1 passed over four runtimes and three restarts; no OUTSIDE line after the fix, vendors answered by the stand-in | TESTING.md rule 10. Rerun after CR-017. Before the fix the built server asked three vendors, the list of extensions on GitHub and Prisma |
 | API-03h | 011 / 015 | First sign-in, ended, signed in as somebody else | `runtime-account-first-sign-in.e2e.test.ts` | E1 | Pass | same | 4 passed | Closes the open part of AC-015 |
@@ -51,15 +56,16 @@ Product source is `e3f06aca87` in every row; later commits change tests and docu
 | API-04b, 04r, 12 | 001, 010, 012 / 013, 015, 016 | Background check, relayed node, Linux sign-in terminal | API-REV-001's commands | see files | Pass | API-04-background-relay.txt, API-12-linux.txt | Four relayed rows with no Add; 30 of 30 terminal runs complete | Kept: that code did not change |
 | API-06 | all | Gates | ten commands in the file | E1 | Pass | API-06-gates.txt | 0 production type errors, test baselines 773 and 85 unchanged, 0 new reciprocal folder pairs, 85 order tests | After the last test commit: typecheck, catalog and `git diff --check` again |
 | API-07 | all | Fresh start | clone, frozen install, release build | E5 | Pass | API-07-fresh-498.txt | DMG and zip, Prisma and terminal checks, spawn probe | The commit after it changes two test files only. Signing, Windows and Intel builds belong to the pipeline |
-| **API-13k** | 004, 005 / 005, 006 | **Real Claude, two real accounts** | `DEC-009-journey.mjs claude_agent_sdk haiku`, `DEC-009-claude-continue.mjs` | E6 | **Fail** | DEC-009-real-accounts.txt | Steps 1 to 4 pass. Step 5: the command stops, but the journal says "rejected by the user" in 6 of 6 runs; after "Please continue." 4 of 6 agents say the person rejected it and ask instead of going on | `claude-translation.ts:37, 49` |
-| API-13c | 002–005, 007 / 003–006, 009, 012, 014 | **Real Codex, two real accounts** | `DEC-009-journey.mjs`, `DEC-009-remove.mjs` | E6 | Pass | same | Steps 1 to 6: word known after the Switch, stopped in 1.2 s while a command ran, goes on, Remove, own sign-in kept | — |
-| API-13g | same | **Real Grok 2.x, two real accounts** | same, grok-4.7 | E6 | Pass | same | Steps 1 to 6, stopped in 2.5 s | Settles ASM-001 for Grok; closes what API-10g2 could not show |
-| API-13a | same | **Real Antigravity, two real accounts** | same, gemini-4-hydrogen-low | E6 | Pass | same | Steps 1 to 6, stopped in 2.0 s | Replaces API-10a: the risk accepted in DEC-004 is now tested |
+| **API-13k** | 003–005 / 004–006, 009, 012, 014 | **Real Claude, two real accounts** | `DEC-009-journey.mjs claude_agent_sdk haiku`; `DEC-009-claude-continue.mjs` with haiku and claude-sonnet-5-5 | E8 | **Pass** | DEC-009-real-accounts-with-fix.txt | Steps 1 to 5. A Switch while a command ran, then "Please continue.": the journal says `→ interrupted` 6 of 6, and 6 of 6 agents ran the command to its end. None says the person refused it | Was Fail in API-REV-004: 6 of 6 "rejected by the user", 4 of 6 did not go on (DEC-009-real-accounts.txt) |
+| API-13c | 002–005, 007 / 003–006, 009, 012, 014 | **Real Codex, two real accounts** | `DEC-009-journey.mjs`, `DEC-009-remove.mjs` | E6, again E8 | Pass | same, both files | Steps 1 to 6: word known after the Switch, stopped in 1.2 s while a command ran, goes on, Remove, own sign-in kept | — |
+| API-13g | same | **Real Grok 2.x, two real accounts** | same, grok-4.7 | E6, again E8 | Pass | same | Steps 1 to 6, stopped in 2.5 s | Settles ASM-001 for Grok; closes what API-10g2 could not show |
+| API-13a | same | **Real Antigravity, two real accounts** | same, gemini-4-hydrogen-low; in E8 again with full paths in the requests | E6, again E8 | Pass | same; DEC-009-agy-direct.mjs, DEC-009-where.mjs | Steps 1 to 6, stopped in 2.0 s. In E8 the first run has two FAIL lines: the new agent worked in its own `agy-project` folder instead of the workspace, so the command was not found there | **Not from accounts and not from this ticket (FU-014):** the same without any Switch on both accounts (16 of 16), and with the program alone, started with the same arguments (6 of 6). The start code is the base's. With full paths all steps pass |
 | API-13m | 004 / 005 | A chat whose model the second account does not offer (Grok, Antigravity) | `DEC-009-recover.mjs` | E6 | Pass | same | The message fails with the reason and the way out; with an offered model the chat goes on and knows the word | AC-005's failure path. The user confirmed it as the expected behavior (2026-12-22) |
-| API-13s6k | 007 / 009, 014 | Remove the second Claude account | `DEC-009-remove.mjs` | E6 | Next Round | — | — | Kept for the recheck of API-13k, so the user need not sign in again |
+| API-13s6k | 007 / 009, 014 | Remove the second Claude account | `DEC-009-remove.mjs` | E8 | Pass | DEC-009-real-accounts-with-fix.txt | Removed on the page in 1.1 s, its folder gone, the own account signed in, the chat goes on and is complete | Run for all four runtimes |
 | API-13s7 | 002 / 003 | Add the account that is already there | — | E6 | Not Tested | — | — | Only after asking the user again: his own sign-in could end |
 | API-13s8 | 002 / 003 | Codex company workspace | — | E6 | Not Tested | — | — | Neither of his two accounts reports one |
 | IMP-27 to 31 | all | Reused | implementation-handoff.md | — | Reused | as named there | 4,639 server tests; 66 end to end | Same source. Two known red architecture tests are not from this ticket (NAS-83 to 89, FU-006) |
+| IMP-32 to 34 | all | Reused | implementation-handoff.md | — | Reused | as named there | 4,550 unit and architecture tests, 91 end to end, on the code with the fix | They ran on the source this round tests. The two known red architecture tests are not from this ticket |
 
 ## Acceptance-criteria proof
 
@@ -71,8 +77,8 @@ All are treated as critical.
 | 002 | 02r, 09w | Proven | — |
 | 003 | 02r, 09w, 10g1, 12s | Proven | Real sign-ins ¹ |
 | 004 | 05c, 10c, 10k, 10g1, 10g2, 02r | Proven | ¹ ² |
-| 005 | 05a, 05b, 05c, 05d, 05e, 09w, 10c, 10k, 10g1, 10g2, 13c, 13g, 13a, 13m | **Fail for Claude (13k)**; proven for the other three | — |
-| 006 | 05b, 05c, 05d, 09w, 10c, 10k, 10g1, 10g2, 02r (one just starting, one that can't be stopped), 13c, 13g, 13a | **Fail for Claude (13k)**: the stopped command is recorded as rejected by the user; proven for the other three | — |
+| 005 | 05a, 05b, 05c, 05d, 05e, 05f, 09w, 10c, 10g1, 10g2, 13k, 13c, 13g, 13a, 13m | Proven | — |
+| 006 | 05b, 05c, 05d, 09w, 10c, 10k, 10g1, 10g2, 02r (one just starting, one that can't be stopped), 13k, 13c, 13g, 13a | Proven | — |
 | 007 | 02r, 09w, 09m | Proven | — |
 | 008 | 02r, 05b, 09w, 09m | Proven | — |
 | 009 | 05b, 05c, 02r, 10c, 10k, 10g1, 10g2 | Proven | ¹ |
@@ -84,22 +90,22 @@ All are treated as critical.
 | 015 | 03h, 02r, 12s | Proven | ¹ |
 | 016 | 02r, 09w, 12, 12s | Proven | — |
 
-¹ **Checked with the user's real accounts (DEC-009, ASM-001)** on 2026-12-22: all four vendors accept a second account beside the first, and both stayed signed in. Codex, Grok and Antigravity: complete, with Remove. Claude: Remove waits for the recheck. Not tested: adding an account that is already there (step 7, needs his consent), a Codex company workspace (step 8), and how a sign-in ages over days.
+¹ **Checked with the user's real accounts (DEC-009, ASM-001)** on 2026-12-22: all four vendors accept a second account beside the first, and both stayed signed in. Steps 1 to 6, Remove included, are complete for all four. Not tested: adding an account that is already there (step 7, needs his consent), a Codex company workspace (step 8), and how a sign-in ages over days.
 ² **DEC-004's accepted risk is settled for macOS:** the real Antigravity program did the whole journey on both accounts (13a). Antigravity with several accounts on Linux is not offered (ASM-003).
 
 ## Validation confidence scorecard
 
 | Category | Repository | Final | Support | Uncertainty |
 |---|---:|---:|---|---|
-| Requirements and criteria | 95% | 85% | 14 of 16 proven, most now on real accounts | AC-005 and AC-006 fail for Claude |
+| Requirements and criteria | 95% | 97% | 16 of 16 proven, the central ones on real accounts | Step 7 and a company workspace not tried |
 | Changed-boundary directness | 95% | 98% | 05a–05e, 10*, 13* | — |
 | Integration realism | 80% | 98% | Four real programs, two real accounts each | — |
 | Environment, identity, fixtures | 88% | 97% | Real accounts, packaged desktop app, Linux, fresh clone | Windows not run |
-| Failure, lifecycle, recovery | 94% | 88% | Overtaken starts, restart, model not offered | 13k; FU-008 is open |
+| Failure, lifecycle, recovery | 94% | 95% | Overtaken starts, restart, model not offered, stopped commands | FU-008 is open; how a sign-in ages over days |
 | User surface | 85% | 96% | 09w, 09m, Switch and Remove in the packaged window | — |
-| Durable regressions | 96% | 90% | Seven suites, 53 cases on macOS | The stand-in Claude never gave the real answer to a stopped command, so no durable case could see 13k |
+| Durable regressions | 96% | 96% | Seven suites, 54 cases on macOS; 13k has a case that fails without the fix | LS-02 and LS-05 are red on the base too (FU-013) |
 
-Mean: repository **90.4%**, final **93.1%**. A critical criterion fails, so the score doesn't matter: the result is Fail.
+Mean: repository **90.4%**, final **96.7%**. No category is below 95%, and every critical criterion has direct proof.
 
 ## Broader validation decision
 
@@ -111,7 +117,7 @@ Directly usable, no migration. A conversation with no account record counts as t
 
 ## Durable coverage changed
 
-Commits `0edbcd79ee`, `4e76a2be57` and, for CR-017, `0127a5a8f2` (the restart test only). Relative to `autobyteus-server-ts/tests/`:
+Commits `0edbcd79ee`, `4e76a2be57`, for CR-017 `0127a5a8f2` (the restart test only), and in this round **`e6334366a8`** (four files, the last four rows; not reviewed yet). Relative to `autobyteus-server-ts/tests/`:
 
 | Path | Change | Cases |
 |---|---|---|
@@ -124,8 +130,12 @@ Commits `0edbcd79ee`, `4e76a2be57` and, for CR-017, `0127a5a8f2` (the restart te
 | e2e/helpers/runtime-accounts-e2e-node.ts | Updated: the page's client separated from the in-process node, so a built server can be used | 05c–05e, 03h |
 | fixtures/agent-runtimes-fake-cli.mjs | Updated: Grok sessions, Antigravity turns and a background command, conversations kept by account | 05b–05e |
 | ../../autobyteus-web/tests/e2e/runtime-management/account-failure-cases.mjs | Updated: Switch while working, then the composer | 09w |
+| **e6334366a8:** fixtures/agent-runtimes-fake-cli.mjs | Updated: a Claude turn that runs a command until it is stopped and then answers as Claude Code 2.1.354 does | 05c |
+| **e6334366a8:** e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts | Updated: the stopped command in the journal; the new sentence in every hand-over | 05c |
+| **e6334366a8:** e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts | Updated: the new sentence | 05f |
+| **e6334366a8:** e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts | Updated: the new sentence | 05f |
 
-No test was removed. The changes of API-REV-001 were not reviewed yet, as that round failed: `runtime-accounts-graphql`, `agent-runtimes-graphql`, `agent-runtimes-sign-in-before-check`, `available-agent-runtimes-graphql`, `agent-runtimes-e2e-harness`, `agent-runtime-update-notifications` and `agent-runtimes-settings-probe.mjs`.
+No test was removed.
 
 ## Dependencies emulated
 
@@ -140,24 +150,21 @@ No test was removed. The changes of API-REV-001 were not reviewed yet, as that r
 
 Probe files next to the server's configuration, homes, sandbox profiles, the Grok 1.x installation, servers, browsers, the clone, the Linux volume and its containers were made by this run and are removed. The API-10 scripts of API-REV-001 (`API-10-probe.txt`, `API-10g1-run.sh`, `API-10g2-probe.txt`) cut their header out of a test file that IR-011 rebuilt and no longer run; `API-10-run.sh` with `API-10-*.ts` and `API-probe-prelude.ts` replaces them. Their results stay.
 
-## Finding of this round
+## Findings of this round
 
-**API-13k, Claude: a command that the Switch stopped is handed over as "rejected by the user".**
+No failure in what this ticket changes. Two problems from outside it, both urgent:
 
-- Expected (AC-005, AC-006; step 5): the stopped work is marked as interrupted, and a message continues the task.
-- Observed: the command had run for 4 seconds. The journal says `→ rejected by the user`. After "Please continue." the new agent says "You rejected that command, so it never ran" and asks (haiku 3 of 3, sonnet 1 of 3), or runs it again from the start (sonnet 2 of 3).
-- Cause: Claude Code 2.1.354 answers an interrupted tool with "The user doesn't want to proceed with this tool use…", the same text as for a declined one. `agent-work-journal/rendering/runtimes/claude-translation.ts:37, 49` always reads it as `rejected`. A Stop does not show it: there the same conversation goes on, and Claude knows better.
-- The code is older than this ticket, but since SR-015 the journal is all the next agent has. FU-009 called this a display matter for later; that was my misjudgement.
-- Why the automated checks missed it: the stand-in Claude never gives this answer, and API-10k compared the chat with a person's Stop, not what the journal tells the next agent.
-- Preliminary classification: **Local Fix, Implementation Engineer.** It must stay possible to tell a really declined command from a stopped one.
-- Next round, mine: the stand-in answers a stopped tool as the real program does, 05c asserts the journal's line, and 13k and Claude's Remove run again on the real accounts.
+- **FU-014, Antigravity 1.6.2 works in the wrong folder.** A command or a new file without a full path lands in the run's own `agy-project` folder in the server's data, not in the workspace. It still reads the project's files. This morning, with 1.6.1, the same steps worked in the workspace; 1.6.1 itself was not run again, so that the update is the cause is very likely, not proven. The program updates itself, so the user's own Antigravity agents have it too.
+- **FU-013, LS-02 and LS-05** of the lost-session suite are red on the base commit too. They wait for a member's turn on the Team's stream, which has not carried it since autobyteus-688. The suite needs a flag, so normal runs skip it.
+
+Seen once, not explained: between two checks the page's state of the user's own Codex and Antigravity lines was `UNKNOWN`; the next check read both as signed in. An unread sign-in is shown as that by design.
 
 ## Latest authoritative result
 
-- **Fail** (API-13k; AC-005, AC-006 for Claude), 93.1%.
-- Real accounts: Codex, Grok and Antigravity pass steps 1 to 6. Claude passes steps 1 to 4.
-- Not tested: step 7 (needs the user's consent), step 8 (no company workspace), Windows, Intel, signed builds.
+- **Pass, 96.7%.** API-13k is resolved; all 16 criteria are proven.
+- Real accounts: steps 1 to 6 pass for Claude, Codex, Grok and Antigravity.
+- Not tested: step 7, adding the account that is already there (needs the user's consent, his own sign-in could end); step 8 (no company workspace); Windows, Intel, signed builds. Linux was not run again: IR-012 has no code that depends on the system.
 - Evidence decisions requested: none open.
 - Accepted in the design, not failures: a message a moment before the stop is refused with its reason; a second Switch can wait for a start the first one overtook; a conversation from before this ticket is resumed on the user's own sign-in; a chat whose model the account in use does not offer fails with the reason.
-- New follow-up: none (FU-011 withdrawn by the user's decision). FU-009 belongs to this ticket as far as the journal is concerned.
-- The test app `iso-55051-a1ae` still runs with its data kept; the second Claude account is signed in there and must be removed before it is stopped. No push, no release, no email recorded.
+- New follow-ups: FU-013 and FU-014, both urgent. FU-009 now means the chat's wording only.
+- Cleanup: the four added accounts were removed on the page, the instance `iso-62210-5f00` was stopped and its data folder deleted; the user's own four sign-ins still read as signed in. Left over: the sign-in entry of the lost first instance's second Claude account in the macOS keychain; only its existence was checked, and deleting it waits for the user's word. No push, no release, no email recorded.
