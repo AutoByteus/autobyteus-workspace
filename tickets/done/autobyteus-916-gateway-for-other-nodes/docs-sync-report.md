@@ -5,8 +5,8 @@
 - Ticket: autobyteus-916-gateway-for-other-nodes (`task_size` Medium, `architectural_risk` High, reviewed route)
 - Trigger: `/code_reviewer`, test-code review Pass (CRR-003)
 - Bootstrap base reference: `origin/personal` @ `08e2a74b86`
-- Integrated base reference used for docs sync: `origin/personal` @ `47e03d9139` (merge `1879bb1ab8`)
-- Post-integration verification reference: `evidence/delivery/DEL-01` to `DEL-08`
+- Integrated base reference used for docs sync: `origin/personal` @ `47e03d9139` (merge `1879bb1ab8`); unchanged by the later merge of `c5a1c15c5e` (autobyteus-902 changes none of these docs)
+- Post-integration verification reference: `evidence/delivery/DEL-01` to `DEL-08`, then `DEL-11` to `DEL-21`
 
 ## Why Docs Were Updated
 

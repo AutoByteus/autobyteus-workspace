@@ -45,6 +45,20 @@ Everything else stands with the commit it passed on.
 
 Module cycles: 0 new reciprocal folder pairs. The 3 review findings are the ones code review accepted (CRR-002, C-5: `node-https` joins the large folder group through a type-only import).
 
+### Second base move: autobyteus-902 landed before the first push
+
+- New base `origin/personal` @ `c5a1c15c5e` (autobyteus-902, switch provider accounts from the phone). Merge `ae8db3c52b` into `3af385c870`, no conflict, no file changed on both sides (`evidence/delivery/DEL-10-incoming-files-second-move.txt`).
+- Release position of autobyteus-902: no release of its own (its DEC-004); it "reaches a phone with the next release made for another reason", so this beta carries it. Its release notes ask nothing of users.
+
+| Group | What Ran | Result |
+| --- | --- | --- |
+| 1. Cheap whole-tree checks | Test catalog (DEL-11), licensing (DEL-12), hygiene (DEL-13), module cycles against `c5a1c15c5e` (DEL-14), server typecheck (DEL-15), web typecheck (DEL-16), server build (DEL-17), `codegen:check` (DEL-18, the generated GraphQL changed on the base) | All exit 0; web typecheck at the baseline; 0 new reciprocal pairs, the same 3 accepted review findings |
+| 2. Files resolved by hand | None | Not applicable |
+| 3. Ticket tests that exercise an incoming file | `McpGatewayPanel.spec.ts` (the message catalogs changed); the composed-server address test again on the new build (DEL-19, DEL-21) | Passed; DEL-19 1 passed, 1 skipped |
+| 4. Incoming tests that reach ticket files | `mobileSettingsCatalog.spec.ts` (loads the catalogs, DEL-21); `agent-runtimes-resolver.test.ts` and `runtime-accounts.test.ts`, whose import chain reaches four changed `autobyteus-ts` files (DEL-20) | 41 server tests and 10 web tests passed |
+
+The phone probes of autobyteus-902 were not rerun: they drive account switching, and this ticket changes no behaviour they exercise (network admission only gained a read-only question).
+
 ## Verification
 
 - Evidence judged: `Sufficient`

@@ -6,9 +6,9 @@
 
 **Proof.** AC-001 to AC-006 proven; delivery verified them from the evidence. AC-007 is the beta release. No accepted unverified risk, nothing left for the user to check.
 
-**Integrated with** `origin/personal` @ `47e03d9139` (merge `1879bb1ab8`, no file changed on both sides). Cheap gates, both typechecks, server build and the composed-server address test: see `release-deployment-report.md`.
+**Integrated with** `origin/personal` @ `c5a1c15c5e`, in two merges (`1879bb1ab8`, `ae8db3c52b`); no file changed on both sides. Cheap gates, both typechecks, server build and the affected tests passed: see `release-deployment-report.md`.
 
-**Release.** Beta `v1.5.20-beta.11` (REQ-007, the user's words in DEC-008). Both nodes need it before one can use the other's https address.
+**Release.** Beta `v1.5.20-beta.11` (REQ-007, the user's words in DEC-008). Both nodes need it before one can use the other's https address. The beta also carries what else is on `personal` since beta.10: autobyteus-902 (account switching from the phone) and autobyteus-150 (internal dead-code removal).
 
 **Not checked.** A second physical computer (a Linux VM with its own address was used); a tool call from a second machine over Tailscale (the private-network row and its certificate were checked from the node's own computer); a signed desktop package; Mac Intel, Linux x64, Windows; a Docker node as the gateway.
 
