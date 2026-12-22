@@ -42,7 +42,7 @@
 | UC-008 | System | The start inside UC-005 fails | The agent gets the reason; the computer is removed and does not take a place | The start is ended from outside (the user stops it, the Computer Engine stops or restarts): `COMPUTER_START_INTERRUPTED`, the computer stays, stopped, and the message says so. The user deletes it: it is gone, and the message says so. AutoByteus closes: it stays, stopped | New | A failed temporary creation leaves nothing behind | Same rule | Supported Explicit Edge |
 | UC-009 | User | `create_computer` without a name | A temporary computer, exactly as today | As today | Passing through | `computer-temporary.ts` | Same as current | Supported Normal |
 | UC-010 | Contract | An application's agent uses the computer tools | Temporary ones as today; `create_computer` with a name and `stop_computer` on the user's refused with `COMPUTER_NOT_YOURS` | - | Changed | 808 REQ-022: applications' agents never use the user's computers | Same rule for the new input and tool | Supported Explicit Edge |
-| UC-011 | User | The user creates, stops, deletes in Settings; idle stop after 30 minutes; engine stops | Unchanged, also while an agent's command runs | - | Passing through | `computer-kept.ts` | Same as current | Supported Normal |
+| UC-011 | User | The user creates, stops, deletes in Settings; idle stop after 30 minutes; engine stops | Unchanged, also while an agent's command runs, except that the user's Stop and the idle stop now keep a login made just before (DEC-017) | - | Passing through; its Stop changed | `computer-kept.ts` | Same as current, with the login kept | Supported Normal |
 
 ### Rejected Or Unclear Scenarios
 
@@ -64,7 +64,7 @@
 - Protecting a delegated run inside a computer With AutoByteus from another agent's stop.
 
 ### Preserved Behavior Boundary
-- UC-001, UC-009, UC-011. No agent deletes, renames or changes a computer that stays.
+- UC-001, UC-009, UC-011 (but for the login kept by a Stop, DEC-017). No agent deletes, renames or changes a computer that stays.
 
 ### Prerequisites
 None.
