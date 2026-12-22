@@ -43,3 +43,20 @@ review: cyclic groups new, enlarged, merged, or with a new internal edge (member
 result: no new reciprocal folder pair (exit 0)
 review: 3 finding(s) above need a recorded disposition; they do not change the exit status
 exit 0
+
+== web guards, commit 60a8dff9ab
+-- pnpm -C autobyteus-web guard:web-boundary
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+exit 0
+-- pnpm -C autobyteus-web guard:localization-boundary
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit 0
+-- pnpm -C autobyteus-web audit:localization-literals
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-916-gateway-for-other-nodes/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit 0
