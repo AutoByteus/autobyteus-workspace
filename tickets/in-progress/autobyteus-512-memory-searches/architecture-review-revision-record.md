@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1: handoff of 2026-12-22 and the rename in `fa2f5b4ccc` | SR-003 | N/A | Fail (`Design Impact`) | 9.4; 8 (categories 2, 6, 11) | AR-001 to AR-005 |
 | ARCH-REV-002 | Round 2: SR-004 at `c1a0d743b4` | SR-003, SR-004 | Fail | Pass | 10; 10 | None open |
+| ARCH-REV-003 | Round 3: SR-005 at `9ea2d28123`, changed intended behavior | SR-005 | Pass | Pass | 9.95; 9.5 (category 9) | AR-006 |
 
 ## Revision Entries
 
@@ -52,5 +53,27 @@ None
 - New or remaining finding IDs: None
 - Material classification changes: none (`Medium` / `High`)
 - Score change and the findings behind it: categories 1, 2, 6 and 11 raised to 10 by the five resolutions; the others carried
+- Recommended recipient: `/implementation_engineer`; `/solution_designer` for information
+- Remaining risks or uncertainty: see Residual Risks in the report
+
+### ARCH-REV-003 — Every agent's documents, each with its owner
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 3, SR-005 (`9ea2d28123`), after Ryan changed the intended behavior
+- Triggering role, report path, and finding IDs: Solution Designer; `handoff-architecture-review.md`; none
+- Relevant solution revision IDs: SR-005
+- Prior authoritative decision: Pass (ARCH-REV-002), which holds for the unchanged half
+- Current authoritative decision: Pass
+- What changed in the review result: the semantic half was reviewed again: approval, the `owner` rule, `MemoryOwners`, the listing of folders, the one collection, the new edge to the definition service and the removal of `asking-agent.ts`. The privacy verdict now rests on Ryan's approval of the wider reach, not on two folders.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 to AR-005 | Resolved | Resolved | SR-004, SR-005 | Coverage states, item identity by text, the matching rules and heading masking are still stated for the one collection |
+
+- New or remaining finding IDs: AR-006 (`Low`)
+- Material classification changes: none (`Medium` / `High`)
+- Score change and the findings behind it: category 9 from 10 to 9.5 (AR-006)
 - Recommended recipient: `/implementation_engineer`; `/solution_designer` for information
 - Remaining risks or uncertainty: see Residual Risks in the report
