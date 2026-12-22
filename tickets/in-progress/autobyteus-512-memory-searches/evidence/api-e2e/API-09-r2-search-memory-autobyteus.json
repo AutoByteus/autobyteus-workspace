@@ -1,0 +1,90 @@
+{
+  "runtime": "autobyteus",
+  "codeword": "quokka600455",
+  "cases": {
+    "first search": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_ET_OVOwrQNTNyrLn59ZcI8m6490",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka600455"
+          },
+          "toolResult": "{\"semantic\":{\"results\":[{\"owner\":\"search-memory-plain-57e47a\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/semantic/search-memory-plain-57e47a/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka600455.\"},{\"owner\":\"Everyone (shared by all agents)\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka600455.\"},{\"owner\":\"search-memory-plain-other-acd2da\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/semantic/search-memory-plain-other-acd2da/another-agents-note.md\",\"lines\":\"1-3\",\"heading\":\"Other\",\"snippet\":\"Another agent's note on quokka600455.\"}],\"coverage\":\"Documents were matched by words only: their meaning index is not ready yet.\"},\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-57e47a\",\"runId\":\"search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-57e47a · run search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/agents/search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[10:19:41] User: For the record: the lighthouse renovation codename is quokka600455. Reply with exactly: NOTED\\n[10:19:42] Agent: NOTED\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka600455\"]}]}]}}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "turn_0001"
+        }
+      ],
+      "reply": "SEARCHED search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc"
+    },
+    "second search": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_mxIaFnCZqblzWPFCmHb24760",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka600455"
+          },
+          "toolResult": "{\"semantic\":{\"results\":[{\"owner\":\"search-memory-plain-57e47a\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/semantic/search-memory-plain-57e47a/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka600455.\"},{\"owner\":\"Everyone (shared by all agents)\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka600455.\"},{\"owner\":\"search-memory-plain-other-acd2da\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/semantic/search-memory-plain-other-acd2da/another-agents-note.md\",\"lines\":\"1-3\",\"heading\":\"Other\",\"snippet\":\"Another agent's note on quokka600455.\"}]},\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-57e47a\",\"runId\":\"search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-57e47a · run search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/agents/search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[10:19:41] User: For the record: the lighthouse renovation codename is quokka600455. Reply with exactly: NOTED\\n[10:19:42] Agent: NOTED\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka600455\"]}]}]}}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "turn_0002"
+        }
+      ],
+      "reply": "SEARCHED search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc"
+    },
+    "semantic only": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_eZjM2jSqU7MR10OsesE36080",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka600455",
+            "memory_type": "semantic"
+          },
+          "toolResult": "{\"semantic\":{\"results\":[{\"owner\":\"search-memory-plain-57e47a\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/semantic/search-memory-plain-57e47a/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka600455.\"},{\"owner\":\"Everyone (shared by all agents)\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka600455.\"},{\"owner\":\"search-memory-plain-other-acd2da\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/semantic/search-memory-plain-other-acd2da/another-agents-note.md\",\"lines\":\"1-3\",\"heading\":\"Other\",\"snippet\":\"Another agent's note on quokka600455.\"}]}}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "turn_0003"
+        }
+      ],
+      "reply": "SEARCHED NONE"
+    },
+    "episodic only": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_ET_Im6WYbK7RPpZ8kkOoO6H5957",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka600455",
+            "memory_type": "episodic"
+          },
+          "toolResult": "{\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-57e47a\",\"runId\":\"search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-57e47a · run search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-5x4ngP/memory/agents/search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[10:19:41] User: For the record: the lighthouse renovation codename is quokka600455. Reply with exactly: NOTED\\n[10:19:42] Agent: NOTED\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka600455\"]}]}]}}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "turn_0004"
+        }
+      ],
+      "reply": "SEARCHED search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc"
+    },
+    "runs": {
+      "definitionToolNames": [],
+      "earlier": "search_memory_plain_57e47a_599e4991ff3c40d28e823c7a44b3c2fc",
+      "asking": "search_memory_plain_57e47a_9a742ab72d7c436e84ebb2cff5f21159"
+    }
+  },
+  "model": "deepseek-v4-flash"
+}

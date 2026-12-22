@@ -1,0 +1,381 @@
+[
+  {
+    "label": "no model: word query for another agent's document",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "vacation flights Lisbon",
+      "memory_type": "semantic"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "owner": "Travel Planner 3a4f28",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic/travel-planner-3a4f28/travel-desk.md",
+            "lines": "3-5",
+            "heading": "Holiday booking",
+            "snippet": "Book the vacation flights to Lisbon with the company travel card."
+          }
+        ],
+        "coverage": "Documents were matched by words only: the embedding model is not available."
+      }
+    }
+  },
+  {
+    "label": "no model: meaning-only query",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "arranging airfare for a trip to Portugal",
+      "memory_type": "semantic"
+    },
+    "ms": 252,
+    "result": {
+      "semantic": {
+        "coverage": "Documents were matched by words only: the embedding model is not available.",
+        "note": "No documents match; try other words."
+      }
+    }
+  },
+  {
+    "label": "model on disk: first search",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "arranging airfare for a trip to Portugal",
+      "memory_type": "semantic"
+    },
+    "ms": 250,
+    "result": {
+      "semantic": {
+        "coverage": "Documents were matched by words only: their meaning index is not ready yet.",
+        "note": "No documents match; try other words."
+      }
+    }
+  },
+  {
+    "label": "meaning match global",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "keeping credentials out of diagnostic output",
+      "memory_type": "semantic"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "owner": "Everyone (shared by all agents)",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic-global/node-rules.md",
+            "lines": "3-5",
+            "heading": "Secrets",
+            "snippet": "Never write a password or an access key into a log file."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "meaning match own",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "examine the entire patch prior to remarking",
+      "memory_type": "semantic"
+    },
+    "ms": 252,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "owner": "Code Reader 65790b",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic/code-reader-65790b/review-habits.md",
+            "lines": "3-5",
+            "heading": "Reading changes",
+            "snippet": "Always read the whole diff before commenting on any single line."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "the same search from another agent",
+    "run": "travel_planner_3a4f28_5d9170d4fffa496293efcdd72f794860",
+    "args": {
+      "query": "examine the entire patch prior to remarking",
+      "memory_type": "semantic"
+    },
+    "ms": 250,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "owner": "Code Reader 65790b",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic/code-reader-65790b/review-habits.md",
+            "lines": "3-5",
+            "heading": "Reading changes",
+            "snippet": "Always read the whole diff before commenting on any single line."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "after edit: old meaning",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "arranging airfare for a trip to Portugal",
+      "memory_type": "semantic"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "coverage": "The meaning index covers 303 of 304 document sections; the others were matched by words only.",
+        "note": "No documents match; try other words."
+      }
+    }
+  },
+  {
+    "label": "after edit: new meaning",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "irrigating the indoor plant weekly",
+      "memory_type": "semantic"
+    },
+    "ms": 253,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "owner": "Code Reader 65790b",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic/code-reader-65790b/review-habits.md",
+            "lines": "7-9",
+            "heading": "Coffee",
+            "snippet": "The office espresso machine is descaled on the first Monday of each month."
+          },
+          {
+            "owner": "Travel Planner 3a4f28",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic/travel-planner-3a4f28/travel-desk.md",
+            "lines": "3-5",
+            "heading": "Watering",
+            "snippet": "The fern by the window needs water every Friday afternoon."
+          },
+          {
+            "owner": "Notebook Clerk 35125e",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic/notebook-clerk-35125e/notebook-7.md",
+            "lines": "39-41",
+            "heading": "Entry 149",
+            "snippet": "On day 10 we schedule the violin and note how the bakery behaved during week 45."
+          },
+          {
+            "owner": "Notebook Clerk 35125e",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic/notebook-clerk-35125e/notebook-5.md",
+            "lines": "79-81",
+            "heading": "Entry 119",
+            "snippet": "On day 8 we schedule the violin and note how the bakery behaved during week 15."
+          },
+          {
+            "owner": "Notebook Clerk 35125e",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic/notebook-clerk-35125e/notebook-10.md",
+            "lines": "39-41",
+            "heading": "Entry 209",
+            "snippet": "On day 14 we schedule the violin and note how the bakery behaved during week 1."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "after removing a folder",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "keeping credentials out of diagnostic output",
+      "memory_type": "semantic"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "owner": "Everyone (shared by all agents)",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic-global/node-rules.md",
+            "lines": "3-5",
+            "heading": "Secrets",
+            "snippet": "Never write a password or an access key into a log file."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "after removing a folder, again",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "keeping credentials out of diagnostic output",
+      "memory_type": "semantic"
+    },
+    "ms": 252,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "owner": "Everyone (shared by all agents)",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic-global/node-rules.md",
+            "lines": "3-5",
+            "heading": "Secrets",
+            "snippet": "Never write a password or an access key into a log file."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "both groups: past work by meaning",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "why was the dockside lifting equipment check delayed"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "note": "No documents match; try other words."
+      },
+      "episodic": {
+        "results": [
+          {
+            "agent": "Code Reader 65790b",
+            "runId": "code_reader_65790b_7f36aaac425645419732d922c7f7b581",
+            "workspace": "/private/tmp/api512r2/api07/workspace",
+            "firstDay": "2026-12-22",
+            "latestDay": "2026-12-22",
+            "source": "Code Reader 65790b · run code_reader_65790b_7f36aaac425645419732d922c7f7b581 · 2026-12-22 · work_journal_active.md:5-5",
+            "matches": [
+              {
+                "journalFile": "/private/tmp/api512r2/api07/data/memory/agents/code_reader_65790b_7f36aaac425645419732d922c7f7b581/work_journal/work_journal_active.md",
+                "lines": "5-5",
+                "day": "2026-12-22",
+                "snippet": "[09:43:09] User: For the record: the harbour crane inspection was postponed to the spring because the hoist cable is frayed.",
+                "matchedBy": "meaning"
+              }
+            ]
+          },
+          {
+            "agent": "Travel Planner 3a4f28",
+            "runId": "travel_planner_3a4f28_5d9170d4fffa496293efcdd72f794860",
+            "workspace": "/private/tmp/api512r2/api07/workspace",
+            "firstDay": "2026-12-22",
+            "latestDay": "2026-12-22",
+            "source": "Travel Planner 3a4f28 · run travel_planner_3a4f28_5d9170d4fffa496293efcdd72f794860 · 2026-12-22 · work_journal_active.md:5-5",
+            "matches": [
+              {
+                "journalFile": "/private/tmp/api512r2/api07/data/memory/agents/travel_planner_3a4f28_5d9170d4fffa496293efcdd72f794860/work_journal/work_journal_active.md",
+                "lines": "5-5",
+                "day": "2026-12-22",
+                "snippet": "[09:43:31] User: CALL_TOOL:{\"name\":\"search_memory\",\"arguments\":{\"query\":\"examine the entire patch prior to remarking\",\"memory_type\":\"semantic\"}}",
+                "matchedBy": "meaning"
+              }
+            ]
+          }
+        ],
+        "wordsNotFound": [
+          "dockside",
+          "lifting",
+          "equipment",
+          "check",
+          "delayed"
+        ],
+        "note": "None of these words appear in episodic memory: dockside, lifting, equipment, check, delayed."
+      }
+    }
+  },
+  {
+    "label": "episodic only",
+    "run": "code_reader_65790b_f9abc8d33ff847d1b43697ab98ace757",
+    "args": {
+      "query": "dockside lifting equipment",
+      "memory_type": "episodic"
+    },
+    "ms": 251,
+    "result": {
+      "episodic": {
+        "results": [
+          {
+            "agent": "Code Reader 65790b",
+            "runId": "code_reader_65790b_7f36aaac425645419732d922c7f7b581",
+            "workspace": "/private/tmp/api512r2/api07/workspace",
+            "firstDay": "2026-12-22",
+            "latestDay": "2026-12-22",
+            "source": "Code Reader 65790b · run code_reader_65790b_7f36aaac425645419732d922c7f7b581 · 2026-12-22 · work_journal_active.md:5-5",
+            "matches": [
+              {
+                "journalFile": "/private/tmp/api512r2/api07/data/memory/agents/code_reader_65790b_7f36aaac425645419732d922c7f7b581/work_journal/work_journal_active.md",
+                "lines": "5-5",
+                "day": "2026-12-22",
+                "snippet": "[09:43:09] User: For the record: the harbour crane inspection was postponed to the spring because the hoist cable is frayed.",
+                "matchedBy": "meaning"
+              }
+            ]
+          },
+          {
+            "agent": "Travel Planner 3a4f28",
+            "runId": "travel_planner_3a4f28_5d9170d4fffa496293efcdd72f794860",
+            "workspace": "/private/tmp/api512r2/api07/workspace",
+            "firstDay": "2026-12-22",
+            "latestDay": "2026-12-22",
+            "source": "Travel Planner 3a4f28 · run travel_planner_3a4f28_5d9170d4fffa496293efcdd72f794860 · 2026-12-22 · work_journal_active.md:5-5",
+            "matches": [
+              {
+                "journalFile": "/private/tmp/api512r2/api07/data/memory/agents/travel_planner_3a4f28_5d9170d4fffa496293efcdd72f794860/work_journal/work_journal_active.md",
+                "lines": "5-5",
+                "day": "2026-12-22",
+                "snippet": "[09:43:31] User: CALL_TOOL:{\"name\":\"search_memory\",\"arguments\":{\"query\":\"examine the entire patch prior to remarking\",\"memory_type\":\"semantic\"}}",
+                "matchedBy": "meaning"
+              }
+            ]
+          }
+        ],
+        "wordsNotFound": [
+          "dockside",
+          "lifting",
+          "equipment"
+        ],
+        "note": "None of these words appear in episodic memory: dockside, lifting, equipment."
+      }
+    }
+  },
+  {
+    "label": "after restart: first",
+    "run": "code_reader_65790b_63a2d84faddf4b4b82f77f783aef9e7e",
+    "args": {
+      "query": "keeping credentials out of diagnostic output",
+      "memory_type": "semantic"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "coverage": "Documents were matched by words only: their meaning index is not ready yet.",
+        "note": "No documents match; try other words."
+      }
+    }
+  },
+  {
+    "label": "after restart: 2",
+    "run": "code_reader_65790b_63a2d84faddf4b4b82f77f783aef9e7e",
+    "args": {
+      "query": "keeping credentials out of diagnostic output",
+      "memory_type": "semantic"
+    },
+    "ms": 252,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "owner": "Everyone (shared by all agents)",
+            "file": "/private/tmp/api512r2/api07/data/memory/semantic-global/node-rules.md",
+            "lines": "3-5",
+            "heading": "Secrets",
+            "snippet": "Never write a password or an access key into a log file."
+          }
+        ]
+      }
+    }
+  }
+]

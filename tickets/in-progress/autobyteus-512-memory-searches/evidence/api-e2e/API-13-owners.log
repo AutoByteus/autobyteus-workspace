@@ -1,0 +1,13 @@
+API-13 — owner names from real definitions through the server (durable E2E)
+Command: env -i (PATH, throwaway HOME, TMPDIR, RUN_AGY_FAILURE_E2E=1, ANTIGRAVITY_CLI_COMMAND=<clone>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs, SEARCH_MEMORY_E2E_EVIDENCE_DIR) pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts
+Commit: 624fd67c78 + the new test file. Env: macOS arm64, Node v22.23.1. Date: 2026-12-22.
+What to look for: 3 passed; API-13-search-memory-owners.json has the owner of each document at each step.
+
+ ✓ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests) 2646ms
+     ✓ OW-01: an Org's own agents and an application's agents are named with their team or org  354ms
+     ✓ OW-02: a rename shows at once, and a definition that cannot be read never fails the search  383ms
+     ✓ OW-03: a definition that is gone leaves its ID, or its folder name when the folder says none  362ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:41:29
+   Duration  13.76s (transform 7.90s, setup 113ms, import 10.58s, tests 2.65s, environment 0ms)
