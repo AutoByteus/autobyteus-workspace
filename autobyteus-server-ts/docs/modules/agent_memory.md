@@ -186,8 +186,9 @@ true for everyone (what the product is, the words it uses, the user's standing r
   catalog, which skips them ([Agent Episodic Catalog](agent_episodic_catalog.md#files)). A `#` is a URL fragment
   character: a path holding one is always URL-encoded where it goes into a URL (the node-file loader's `?path=`), and
   the folder view's content route takes paths relative to the folder.
-  Both sit next to the run roots; the memory explorer, memory search and Memory Sync walk only the run roots, so they
-  never list them, and Memory Sync does not carry them.
+  Both sit next to the run roots; the memory explorer, the memory index and Memory Sync walk only the run roots, so
+  they never list them, and Memory Sync does not carry them. The tool `search_memory` reads the documents of the asking
+  agent's own folder and the global one ([Memory Search](memory_search.md#semantic-memory-search)).
 - **Owner:** `AgentSemanticMemory` (`src/agent-memory/services/agent-semantic-memory.ts`) holds the rule and is the only
   caller of the layout's semantic paths. `folderOf(id)` and `globalFolder()` return the paths with no file access
   (GraphQL `AgentDefinition.semanticMemoryPath` reads the first); `prepareForRun(id)` creates both folders

@@ -107,8 +107,9 @@ then unions:
   Team and Org members, and members of a task Team in any root).
 
 Last, for every run with or without a member context, the exposure adds the
-platform-given tools, `PLATFORM_GIVEN_TOOL_NAMES` (today only `search_memory`;
-see [Memory Search](./memory_search.md#entry-points)). Every run on every
+platform-given tools, `PLATFORM_GIVEN_TOOL_NAMES` (today only `search_memory`,
+which searches the asking agent's own and the global semantic memory and the past
+work of every run; see [Memory Search](./memory_search.md#entry-points)). Every run on every
 runtime has them, application-owned runs included, and a definition that also
 lists one gets it once, in its configured position.
 

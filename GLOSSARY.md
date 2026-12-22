@@ -330,10 +330,12 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   attribution (`DiscoveredRun`): attributed to an agent definition, unattributed
   (no record names one), or unreadable (the record that would name it cannot be
   read). Memory search keeps a memory run of it.
-- **Memory search:** finding past work in the memory of every run on this
-  node, today through their Work Journals: the tool `search_memory` and the
-  Memory page's Search. It points to where the work is; it does not answer from
-  memory, and it does not search other nodes.
+- **Memory search:** searching memory with the tool `search_memory`, which
+  answers in two groups: semantic (the documents of the asking agent's own and
+  the global semantic memory, no other agent's) and episodic (episodic memory:
+  past work of every run on this node, today through their Work Journals). The
+  Memory page's Search searches past work only. It points to where to read; it
+  does not answer from memory, and it does not search other nodes.
 - **Memory index:** the derived index memory search reads: the text index and
   the meaning index, built by the indexing pipeline from Work Journals
   (`memory-search/`). It is not a copy of the journals.
