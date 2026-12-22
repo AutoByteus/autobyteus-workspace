@@ -32,3 +32,7 @@ None: not requested. The change ships with the next release; see `release-notes.
 - Sent: FU-912-01, -03, -04, -05, -06 (tests that fail on the base).
 - Not sent, not urgent: FU-912-02 (English table headings on Server Settings), FU-912-07 (Chinese text for "LLM models" reads "Master of Laws"), FU-912-08 (resize drops typed rows).
 - Proposed `TESTING.md` rule 9 change: see `docs-sync-report.md`.
+
+## Delivered
+
+Merged into `personal` as `c69b1efd64` and pushed. This is a source change; no installed app changed.
