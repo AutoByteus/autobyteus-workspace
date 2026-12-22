@@ -12,7 +12,7 @@
 - **Approval basis:** requirements Approved by the Solution Designer within the Task's direction (SR-001). No rule file, contract or product change; no user decision is open.
 - **Workspace:**
   - Worktree `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3`, branch `codex/dead-exports-sweep-3`.
-  - Base origin/personal `e19bc82c07`, merged into the branch as `ff3797fcf3` on 2026-12-22 without conflict (SR-004). Created from `673baca1f7c87234736eb92a6b5a54cea9fb76fa`.
+  - Base origin/personal `08e2a74b86`, merged into the branch as `3bc6316e18` on 2026-12-22 without conflict (SR-006). Before that `e19bc82c07`, merged as `ff3797fcf3` (SR-004). Created from `673baca1f7c87234736eb92a6b5a54cea9fb76fa`.
   - Installed and prepared. The server `dist/`, the devkit and Brief Studio's importable package are built (from the SR-006 trial tree, since reverted): rebuild the server after applying the change. The untracked `dist/` folders are build output: never commit them.
   - Finalization: target `personal` on `origin`, `--no-ff` merge, re-fetch first. Tell the Project Task Manager the merge commit and send it the follow-ups file. No release.
 - **Evidence:**
@@ -23,6 +23,7 @@
   - SD-04: the exact change after SR-003 (23 files, +33/−92). SD-05: its re-measure on `673baca1f7`.
   - SD-06: the re-measure on the merged tree, with the current suite list (78) and diagnostics list. These replace SD-02 and SD-03 for the checks.
   - SD-09: the exact change of steps 6–12 on top of `61b9af571e` (19 files, +54/−91), and the current suite list (81). SD-10: its re-measure, both scans, and the before-and-after probe of saving an agent. These replace SD-06 for the checks. SD-07 and SD-08 (SR-005) are removed.
+  - SD-11: the same checks on the merged tree `3bc6316e18`, with the same results. It is the current one.
   - AR-01, AR-02: the architecture review's member scan and probe. CR-01, CR-02: the code review's.
 - **Artifacts:** in `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/tickets/in-progress/dead-exports-sweep-3/`: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md`, `evidence/`.
 - **Constraints:**

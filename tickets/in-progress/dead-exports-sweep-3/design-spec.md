@@ -3,7 +3,7 @@
 ## Solution And Approval Basis
 
 - Requirements: requirements-doc.md, **Approved** SR-001, revised SR-003, SR-005 and SR-006 (UC-001–003, REQ-001–004, AC-001–004, DEC-001–009). Task autobyteus-150.
-- Evidence: investigation-notes.md E1–E18. Design: SR-002, revised SR-003 (ARCH-REV-001 AR-001), re-measured on the latest personal SR-004 (E14), revised SR-005 (CRR-001 CR-001) and SR-006 (no behaviour change), 2026-12-22 UTC, Solution Designer.
+- Evidence: investigation-notes.md E1–E19. Design: SR-002, revised SR-003 (ARCH-REV-001 AR-001), re-measured on the latest personal SR-004 (E14), revised SR-005 (CRR-001 CR-001) and SR-006 (no behaviour change), 2026-12-22 UTC, Solution Designer.
 - Authorities:
   - design-principles.md (17);
   - repository `DESIGN.md` (rule 11; rule 12 checked and not triggered, E11);
@@ -40,7 +40,7 @@ Those parts are implemented as `61b9af571e`. The code review found that more dea
 | E6–E10 | SD-01 | Pairs unchanged; JS as expected; typecheck gate PASS; 69 suites pass, 6 skip, 1 known root-only failure | Shape confirmed |
 | E12, E13 | AR-01 (all-member scan); SD-05 | 3 dead members in touched files; with them removed: gate PASS, same 60 diagnostics, pairs unchanged, 9 files identical JS, same suite result | REQ-001, DEC-003, DEC-006 |
 | E14 | SD-06, on the merged tree `ff3797fcf3` | Same 32 flags; SD-04 applies unchanged; gate PASS at 773 in 265; pairs unchanged; 9 files identical JS; 78 suites: 70 pass, 7 skip, 1 known root-only failure | SR-004: the design holds on the latest base |
-| E15–E18 | CR-01, SD-09, SD-10; the probe | The remaining dead members and exports; 36 scan hits traced; gate PASS, pairs unchanged, 81 suites with only the known root-only failure; saving and deleting a team-local agent unchanged in every state of `team.md` | Steps 6–12, REQ-004, DEC-007–009 |
+| E15–E19 | CR-01, SD-09, SD-10, SD-11 on the merged tree `3bc6316e18`; the probe | The remaining dead members and exports; 36 scan hits traced; gate PASS, pairs unchanged, 81 suites with only the known root-only failure; saving and deleting a team-local agent unchanged in every state of `team.md` | Steps 6–12, REQ-004, DEC-007–009 |
 
 ## Data Contract
 
@@ -202,7 +202,7 @@ Steps 6–12 (SR-005, SR-006) apply on top of `61b9af571e`; line numbers are tha
 - Typecheck: use the gate, `pnpm -C autobyteus-server-ts typecheck`.
 - The cycle check reads committed trees: commit first, then `node scripts/module-cycles/check.mjs --ticket` from the repository root.
 - Flag tool: `python3 -I /tmp/rank-dead.py <worktree>/autobyteus-server-ts`. If `/tmp` was cleared, copy it from `/home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Asolution-designer/tools/`, which also has `emit-cmp.cjs`.
-- Member scan: the script in `evidence/CR-01-dead-members.txt`; export scan: the script in `evidence/SD-10-remeasure-sr006.log`. Both, with the member scan as `scan-dead-members.cjs`, are also in that `tools/` folder. The member scan reads its files from `git diff e19bc82c07 HEAD`: commit first.
+- Member scan: the script in `evidence/CR-01-dead-members.txt`; export scan: the script in `evidence/SD-10-remeasure-sr006.log`. Both, with the member scan as `scan-dead-members.cjs`, are also in that `tools/` folder. The member scan takes its files from `git diff <base> HEAD`: use base `08e2a74b86` and commit first. In CR-01's copy of the script the base is fixed to `e19bc82c07`; the copy in `tools/` takes it as the second argument.
 - Tests: `pnpm exec vitest run $(cat <ticket>/evidence/SD-09-test-files.txt) --no-watch --maxWorkers=2` from `autobyteus-server-ts`. Run one heavy job at a time.
 - Constraints:
   - no user nodes or real data; no release, publish, version or tag;

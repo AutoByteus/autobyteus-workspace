@@ -68,6 +68,8 @@ All measurements are in `evidence/SD-01-measure.log`, made on `673baca1f7` with 
 |  | Three more suites (`org-local-roundtrip`, `application-definition-runtime-readiness`, `disabled-skills-store`), so 81: 73 passed, 7 skipped, and only the root-only E-002/E-004 failed (791 tests: 738 passed, 51 skipped, 2 failed). `logger.error` was removed after that run; the gate, the build and the 18 skill suites were rerun after it (197 passed, 1 skipped). | |
 |  | `github-agent-package-import` is live-gated and among the skipped; its one-line edit rests on the typecheck. | |
 |  | The new test case fails when the `readTeamOwnership` call is taken out. | |
+| E19 | (SR-006) origin/personal moved to `08e2a74b86` (46 commits, autobyteus-910) before the handoff; merged as `3bc6316e18` without conflict. None of the 36 files of this change differs between the two bases, SD-09 applies unchanged, and the merge adds no user of a removed name and no suite. | evidence/SD-11-remeasure-merged.log |
+|  | Everything is as in E18, except the flag total: 1716 server-wide after the change (1749 before it on this base). | |
 
 ## Notes
 

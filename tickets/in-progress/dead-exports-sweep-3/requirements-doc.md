@@ -3,11 +3,11 @@
 ## Document Status
 
 - Status: **Approved** (SR-001, 2026-12-21) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-150's saved text. No decision needs the user.
-- Task **autobyteus-150** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `e19bc82c07`, merged into the branch as `ff3797fcf3` (SR-004); first measured on `673baca1f7`.
+- Task **autobyteus-150** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `08e2a74b86`, merged into the branch as `3bc6316e18` (SR-006); before that `e19bc82c07` (SR-004) and `673baca1f7`.
 - SR-003 (2026-12-21, ARCH-REV-001 AR-001): three dead members of touched files are added, with the one test case and the doc line that name the dead method (E12). The Task text's "no test change" assumed nothing more needed removal. DESIGN.md rule 11 requires deleting a method only a test reads, together with its test. The Project Task Manager is informed.
 - SR-005 (2026-12-22, CRR-001 CR-001): the rest of the dead members and exports of the touched files are removed (E15, E16). Nine more test files change because they name removed members (DEC-007).
 - SR-006 (2026-12-22): no behaviour changes. SR-005 had dropped the read of `team.md` before a save; the Project Task Manager did not accept its effect, so the read stays (REQ-004, DEC-008). One more dead member goes: `logger.error` in `skill-service.ts` (E15). The Project Task Manager is informed.
-- Evidence: investigation-notes.md E1–E18.
+- Evidence: investigation-notes.md E1–E19.
 
 ## Problem And Desired Outcome
 
@@ -124,7 +124,7 @@
 |  |  | The member scan (the script in `evidence/CR-01-dead-members.txt`) on the committed change gives the 36 hits of `evidence/SD-10-remeasure-sr006.log`, each traced in E16. | |
 |  |  | Flag tool on the 3 folders: no flag. | |
 |  |  | `check.mjs --ticket`: totals 76/220/254, 0 new pairs; review: no finding. | |
-| AC-002 | REQ-002 · UC-002 | Emitted JavaScript (`ts.transpileModule`, `module: ESNext`, `target: ES2022`, comments removed), unified diff per modified file against the base: | Emitted-JS comparison |
+| AC-002 | REQ-002 · UC-002 | Emitted JavaScript (`ts.transpileModule`, `module: ESNext`, `target: ES2022`, comments removed), unified diff per modified file against the base (`08e2a74b86`): | Emitted-JS comparison |
 |  |  | identical for type-only changes (6 of 24 files); | |
 |  |  | otherwise only the dropped `export` keywords of the 7 values, the two deleted functions, the deleted `getSkills` method, and in the two parsers the removed `filePath` field, its assignment and the second constructor argument (E8, E13); and the SR-005 and SR-006 items of In Scope (E18). | |
 | AC-003 | REQ-002, REQ-003 · UC-002 | Tests and typecheck: | Typecheck, suites |
