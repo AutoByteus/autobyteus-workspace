@@ -7,7 +7,7 @@
 // allowed network) are admitted; 203.0.113.9 (a café Wi-Fi) is not.
 // Peers: two paired peers (their public node keys) and one paired before node keys (no key) are in the node's
 // peers.json before it starts; the test signs as them with their keys (autobyteus-661 contract §5).
-// The node's Key Vault is open, so its owner can share keys with a vault client (autobyteus-779; NAS-83 to NAS-86).
+// The node's Key Vault is open, so its owner can share keys with a vault client (autobyteus-779; NAS-83 to NAS-85).
 // Run (clean environment, TESTING.md):
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-access/node-access-model.e2e.test.ts --no-watch
@@ -622,10 +622,9 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     expect((await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body.sharing).toBe(true);
   });
 
-  // Proves Key Vault's own routes only. GraphQL is open to phones and is not proved here.
-  it("NAS-86 a phone credential is refused every Key Vault view and write at /rest/vault, and the vault stays as it was", async () => {
-    const grant = await vaultGrant("NAS-86 client");
-    const phone = await pairPhone("NAS-86 Phone");
+  it("a phone credential is refused every Key Vault view and write at /rest/vault, and the vault stays as it was (GraphQL is not proven: autobyteus-782)", async () => {
+    const grant = await vaultGrant("Phone case client");
+    const phone = await pairPhone("Vault Phone");
     const state = async () => ({ keyring: await sharedKeyring(), sharing: (await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body });
     const before = await state();
     const keys = `/rest/vault/keyrings/${SHARED_RING}/keys`;
