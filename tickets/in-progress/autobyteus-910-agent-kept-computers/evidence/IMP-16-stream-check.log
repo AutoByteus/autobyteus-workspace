@@ -1,0 +1,22 @@
+Check: IMP-16
+Command: vitest run team-stream-clients-wait-for-connected.test.ts
+Commit: 029dfd291b
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of stream-check.log (not committed)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  12:31:28
+   Duration  696ms (transform 118ms, setup 157ms, import 6ms, tests 47ms, environment 0ms)
+
+With the helper's wait removed (base copy, to show the new case guards it):
+
+--- excerpt of stream-check-mutated.log (not committed)
+     × the runtime-account node helper still waits for CONNECTED on the streams it opens 3ms
+ FAIL  tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts > Team and Org stream test clients wait for CONNECTED before sending > the runtime-account node helper still waits for CONNECTED on the streams it opens
+AssertionError: expected '/**\n * A real HTTP node with stand-i…' to match /await waitConnected\(/
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  12:31:36
+   Duration  720ms (transform 114ms, setup 149ms, import 5ms, tests 112ms, environment 0ms)

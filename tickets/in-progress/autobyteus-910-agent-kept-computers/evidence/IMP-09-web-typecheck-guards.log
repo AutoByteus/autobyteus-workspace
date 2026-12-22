@@ -1,0 +1,16 @@
+Check: IMP-09
+Command: pnpm typecheck, guard:web-boundary, guard:localization-boundary, audit:localization-literals (autobyteus-web)
+Commit: 1fe9c38844
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- excerpt of web-typecheck.log (not committed)
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 51.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 31.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+guard:web-boundary: exit 0
+guard:localization-boundary: exit 0
+audit:localization-literals: exit 0
