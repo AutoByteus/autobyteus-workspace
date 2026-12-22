@@ -5,7 +5,7 @@
 - Current solution revision ID: SR-003
 - Approved requirements baseline: SR-003, by Ryan, 2026-12-22 (quoted in [requirements-doc.md](requirements-doc.md))
 - Behavior-defining supplements: none
-- User approval of the design: `Pending`. Ryan asked to review it before the architecture reviewer gets it.
+- User approval of the design: `Obtained`. Ryan, 2026-12-22, after three rounds on the design, to "Shall I send it to the architecture reviewer?": "Yeah, the episodic results possibly also give like the time when it works. […] you know the best, right?"
 - Design status: `Ready`
 - Investigation notes: [investigation-notes.md](investigation-notes.md) (IDs E-, C-, A-, I-, L-, X- below)
 - Authorities read (2026-12-22): `references/design-principles.md`; project `DESIGN.md`
@@ -77,7 +77,7 @@ None new. *Semantic memory* and *episodic memory* (the runs' Work Journals) are 
 ## Data Contract (Mandatory)
 
 - Contract location: this section
-- Shown to the user: 2026-12-22. His changes: no past-work filter; a memory category. This version is shown to him again; answer pending
+- Shown to the user: 2026-12-22. His changes: no past-work filter; a memory category. His last wish, the time of past work, was already served: `day` on each match, `firstDay` and `latestDay` on each run, and the time of day in the snippet. Approved as above
 
 ### 1. What an agent sends
 
@@ -179,6 +179,7 @@ The tested text is [evidence/EXP-03/new-description.txt](evidence/EXP-03/new-des
 | UC-005 | Memory page | `MemorySearchResult` | nothing | Yes, unchanged |
 
 - Checks run, all read-only or synthetic: `evidence/lessons-matching/contract-probe.mjs` (the lessons rule on real folders with the product's own matching, masking and embedding code), `scale-build.py` with it for size (S-1), EXP-01, EXP-02, EXP-03.
+- The whole contract, `evidence/contract-walk/`: every case above and every refusal on synthetic data, with the real journal index, search, embedding model, masking and result rule built at the base commit; only the new semantic half and the tool's input are a prototype. All cases pass. It also shows today's note claiming "None of these words appear in your memory" while a document holds the word, which the new wording corrects.
 - Contract changes they caused: groups with their own `coverage` and `note`; the relevance rule for meaning (L-2); "in episodic memory"; one result per document.
 
 ## Persisted Data / State Transition Decision
@@ -434,7 +435,6 @@ See One example per case. Avoided shape: one mixed list with a `kind` on each ro
 - Lesson matching was judged on my own and the global folder only.
 - Word matching can return unrelated lessons (L-2). There are at most five, and the agent sees headings and snippets.
 - The installed embedding model is English: a question in another language can miss a lesson (L-1).
-
 - Only Markdown files are searched. A script in the folder is found only through a document that names it; on this node that concerns one agent's folder, with 120 scripts and other files.
 
 ## Design Walk (Mandatory)

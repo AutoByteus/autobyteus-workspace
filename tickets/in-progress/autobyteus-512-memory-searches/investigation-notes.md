@@ -72,6 +72,7 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 | X-3 | EXP-03, the final description with the optional `memory` category: 5 of 5 runs starting a job searched both and opened the earlier journal; 3 of 3 review runs did too. No run set `memory`. | `evidence/EXP-03/` | Measured (same limits) |
 | S-1 | Synthetic folders, about 4 sections per document, first search by words: 50 documents 19 ms, 200: 69 ms, 1,000: 332 ms, 3,000: 1,063 ms. Embedding took about 0.3 s per section (L-3), so some 20 minutes for 1,000 documents, in the background, once (calculated). | `evidence/lessons-matching/scale-result.txt` | Measured / Calculated |
 | S-2 | Real folders: at most 31 Markdown files per agent. The API/E2E engineer's has 142 files, 22 of them Markdown, the rest mostly scripts. | file count | Measured |
+| W-1 | The complete contract on synthetic data with the built server of the base commit: all cases pass. | `evidence/contract-walk/result.txt` | Measured |
 
 ## Supplement inventory
 
@@ -80,6 +81,7 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 | `evidence/scope-and-semantic-probe.py`, `.txt` | The first measurements | Evidence only |
 | `evidence/lessons-matching/` | L-1 to L-3 | Evidence only |
 | `evidence/EXP-01/` to `EXP-03/` | X-1 to X-3 | Evidence only |
+| `evidence/contract-walk/` | W-1 | Evidence only |
 
 ## Unknowns
 
