@@ -6,7 +6,7 @@ A local, server-side embedding layer: it obtains and runs a compact embedding mo
 of named **collections** in step with their items, and answers "the items of collection C most similar to text T" with
 scored item IDs. Its consumers are Project Task search ([projects.md](./projects.md#project-task-search)) and memory
 search ([memory_search.md](./memory_search.md)): its journal cards (`memory-journal-cards`) and the sections of
-semantic memory documents (`semantic-memory/<folder name>`, `semantic-memory-global`).
+semantic memory documents (`semantic-memory`).
 
 Everything runs inside the server process, the same on the desktop app, a Docker node and a self-hosted server. There
 is no GPU, hosted embedding API, vector database or database server. Item text never leaves the server machine; after

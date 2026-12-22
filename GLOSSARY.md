@@ -331,8 +331,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (no record names one), or unreadable (the record that would name it cannot be
   read). Memory search keeps a memory run of it.
 - **Memory search:** searching memory with the tool `search_memory`, which
-  answers in two groups: semantic (the documents of the asking agent's own and
-  the global semantic memory, no other agent's) and episodic (episodic memory:
+  answers in two groups: semantic (the documents of every agent's semantic
+  memory and of the global one, each result naming its owner) and episodic (episodic memory:
   past work of every run on this node, today through their Work Journals). The
   Memory page's Search searches past work only. It points to where to read; it
   does not answer from memory, and it does not search other nodes.
