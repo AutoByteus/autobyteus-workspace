@@ -2,36 +2,37 @@
 
 ## Review Meta
 
-- Review Round: 1
-- Trigger: API/E2E Pass, API-REV-001, from `/api_e2e_engineer`
-- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-003)
+- Review Round: 2
+- Trigger: API/E2E Pass, API-REV-002 (SR-005), from `/api_e2e_engineer`
+- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-005)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
-- Design Spec Reviewed As Context: [design-spec.md](design-spec.md) (SR-004)
+- Design Spec Reviewed As Context: [design-spec.md](design-spec.md) (SR-005)
 - Supplemental Task Artifacts Reviewed As Context: [tool-description.txt](tool-description.txt)
-- Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md) (ARCH-REV-002)
-- Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-001)
-- Original Code Review Report: [code-review-report.md](code-review-report.md) (CRR-001, Pass)
+- Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md) (ARCH-REV-003)
+- Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002)
+- Original Code Review Report: [code-review-report.md](code-review-report.md) (CRR-003, Pass)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-002`
+- Current Code Review Revision ID: `CRR-004`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
-- API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-001)
+- API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-002)
 - Delivery Revision Record Reviewed As Context: N/A
 - API/E2E Result: Pass
 - Final Validation Confidence: 96%
-- Prior unresolved test-review findings rechecked: None (first round)
+- Prior unresolved test-review findings rechecked: None (CRR-002 had none)
 - Project testing guideline(s) applied: `TESTING.md`, `TEST-CATALOG.md`; no conflict
-- Supported Product Scenario Basis Confirmed: `Yes` (UC-001, UC-002, UC-004; every kind of run can call the tool)
+- Supported Product Scenario Basis Confirmed: `Yes` (UC-002; AC-002 names these kinds of agents and the gone and unreadable cases)
 
 ## Changed Durable Test Scope
 
-Reviewed diff: `e561c6450a..47ea87ef76`. Both files are in `autobyteus-server-ts/tests/e2e/runtime/memory/`.
+Reviewed commit: `828b11fc85`. The file is in `autobyteus-server-ts/tests/e2e/runtime/memory/`.
 
 | Durable Test Path | Change | Related Use Case / Requirement | Coherent Test Responsibility | Notes |
 | --- | --- | --- | --- | --- |
-| `search-memory-member-runs.e2e.test.ts` | `Added` | UC-001, UC-002; REQ-002; AC-001, AC-002 | Each kind of run gets its own and the global documents, and nothing else | Scripted AGY, no model |
-| `search-memory-default-tool-live.e2e.test.ts` | `Updated` | UC-001, UC-002, UC-004; AC-001, AC-002, AC-005, AC-010 | The tool on every runtime | Scripted AGY, or one real runtime per run |
+| `search-memory-owners.e2e.test.ts` | `Added` | UC-002; REQ-002; AC-002 | `owner` as the real definition loaders give it, at each stage of a definition's life | Scripted AGY, no model |
+
+The two other `search_memory` suites are unchanged since CRR-003, which reviewed their SR-005 version.
 
 - No durable test file changed: `No`
 
@@ -39,25 +40,15 @@ Reviewed diff: `e561c6450a..47ea87ef76`. Both files are in `autobyteus-server-ts
 
 | Check | Result | Evidence / Notes |
 | --- | --- | --- |
-| Scenario grouping and names make intent clear | `Pass` | MR-01 to MR-04 and SM-* names say what they prove; both headers give purpose, gate and command |
-| Assertions prove approved requirements instead of incidental implementation details | `Pass` | Member runs: exact scope and file list per caller (`:122`), asking run left out (`:130`). The expected folder comes from the run's own prompt, not from the code under test. See the loosened list below |
-| Fixtures, setup, helpers, and data builders reuse meaningful repetition | `Pass` | Existing collaboration harness, scripted AGY and fake embedding model; `join` and `assertSearch` serve all kinds of run |
-| Test isolation and determinism are appropriate for the exercised boundary | `Pass` | Own data root, throwaway `HOME`, random codeword, resets in `afterAll`; waits poll a state. MR-02 to MR-04 build on MR-01 in order; MR-03 fails if a caller is missing (`:240`) |
-| Large files remain coherent and navigable rather than mixing unrelated scenarios | `Pass` | One tool per file |
-| No stale, duplicated, disabled-without-reason, or compatibility-only tests remain | `Pass` | Skips come only from the documented gates; the two files overlap only in the basic call |
-| Added, updated, and removed coverage agrees with the coverage investigation and execution evidence | `Pass` | Planned as API-05, API-06, API-09. Both files are in a `memory` group folder, which is in the Independent Group Pick; catalog check OK (API-11). The changed older cases ran too: 18 passed (API-05) |
-| Test callers and fixtures exercise an independently established supported scenario rather than proving one by themselves | `Pass` | UC-001, UC-002, UC-004 |
-| Each test enters through its scenario's real trigger and follows the real actor's or event's steps, without a setup real use does not produce | `Pass` | The agent calls the tool in its own turn; documents are written into the folder the prompt names, as an agent does |
-
-**The loosened document list.** For a real model the list is no longer exact, because Grok had saved a note of its own
-and the search rightly found it. The case still proves AC-002: both planted documents must be there, every other row
-must lie in the folder its scope names (`search-memory-default-tool-live.e2e.test.ts:201`), and the other agent's
-document must not appear anywhere in the answer (`:351`). The list stays exact for the scripted agent (`:197`) and for
-every kind of run in the new file. This corrects the test; it does not hide a wrong result.
-
-**The coverage assertion in SM-agy-groups** (`:426`) checks only the answers before the last one, so it would check
-nothing if the first answer were already complete. In the recorded run the first of two answers had the line
-(`API-05-search-memory-agy.json`), and unit tests prove it directly. No action.
+| Scenario grouping and names make intent clear | `Pass` | OW-01 loaded, OW-02 changed or unreadable, OW-03 gone; the header gives purpose, gate and command |
+| Assertions prove approved requirements instead of incidental implementation details | `Pass` | Each step asserts the exact `owner` text, that the call succeeded, and that exactly the one planted document came back (`:105`) |
+| Fixtures, setup, helpers, and data builders reuse meaningful repetition | `Pass` | Existing collaboration harness, application package builder and fake embedding model; `place` and `ownerOf` serve every case |
+| Test isolation and determinism are appropriate for the exercised boundary | `Pass` | Own data root and `HOME`, random names and words, resets in `afterAll`. The broken file is restored in `finally`. OW-03 removes what OW-01 and OW-02 used, so the order matters and is the natural one |
+| Large files remain coherent and navigable rather than mixing unrelated scenarios | `Pass` | One subject |
+| No stale, duplicated, disabled-without-reason, or compatibility-only tests remain | `Pass` | The unit test covers the same rule on disk fixtures with a stubbed application bundle service; this one adds imported packages, rename, reload and removal. It skips only by its documented gate |
+| Added, updated, and removed coverage agrees with the coverage investigation and execution evidence | `Pass` | Planned as API-13; 3 of 3 passed, and the recorded owners match the assertions step by step. The folder belongs to the `memory` group, which is picked; catalog check OK (API-11) |
+| Test callers and fixtures exercise an independently established supported scenario rather than proving one by themselves | `Pass` | AC-002, MP-002 |
+| Each test enters through its scenario's real trigger and follows the real actor's or event's steps, without a setup real use does not produce | `Pass` | Packages are imported and removed, and agents renamed and deleted, through the API the user's pages call. Broken files are written as a hand edit writes them. The agent calls the tool in its own turn |
 
 ## Findings
 
@@ -66,17 +57,21 @@ None.
 ## Follow-ups
 
 - Follow-ups this review added: None
+- **FU-004 stays a follow-up, not urgent.** I checked it against the code. While one application team agent's
+  `agent-config.json` cannot be parsed, the definition list fails as a whole, so other application agents are named by
+  their folder until the file is repaired. The list code is unchanged by this ticket, and the Agents page already fails
+  in that state. The ticket reaches its goal without the fix: the search still succeeds, results still point to the
+  right file, and AC-002's cases all hold. The test asserts only the unreadable agent itself in that state
+  (`:223`), so it neither hides the problem nor breaks when it is fixed.
 
 ## Latest Authoritative Result
 
 - Result: `Pass`
-- Changed durable test paths reviewed: the two files above
-- Unresolved finding IDs: None from this review. CR-001 and CR-002 (`Low`, source review) stand for the next change of those files
+- Changed durable test paths reviewed: the file above
+- Unresolved finding IDs: None
 - Recommended Recipient: `/delivery_engineer`
 - Notes:
-  - Judged from the diff and the recorded evidence; nothing was rerun.
-  - API/E2E noted that a run's Work Journal also holds the result of `search_memory`, own semantic snippets included,
-    so investigation note C-9 ("the journal renderer shows only the query") is wrong on that point. It needs no change
-    here: the renderer is unchanged, it prints any result as text, so the new shape breaks nothing, and journals already
-    hold the text of semantic documents that an agent reads or writes by command. Which journals an agent can find is
-    preserved behavior, and the privacy rule is out of scope (#497).
+  - Judged from the code and the recorded evidence; nothing was rerun.
+  - With auto-approve off, Claude asks before it opens another agent's lesson, as it already does for an earlier
+    journal (API-14). No requirement asks for anything else: files' permissions stay as they are.
+  - AC-007 rests on one live run of one model, plus the stub runs.

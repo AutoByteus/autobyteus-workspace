@@ -7,6 +7,7 @@
 | CRR-001 | code-review-report.md | Implementation Review, round 1 / IR-001 | N/A | Pass, 9.9/10 | CR-001, CR-002 (both `Low`) |
 | CRR-002 | api-e2e-test-review-report.md | Successful API/E2E Test-Code Review, round 1 / API-REV-001 | N/A | Pass | None |
 | CRR-003 | code-review-report.md | Implementation Review, round 2 / IR-002 | CRR-001 Pass, 9.9/10 (SR-004) | Pass, 10/10 (SR-005) | CR-001, CR-002 (both resolved) |
+| CRR-004 | api-e2e-test-review-report.md | Successful API/E2E Test-Code Review, round 2 / API-REV-002 | CRR-002 Pass (SR-004) | Pass (SR-005) | None |
 
 ## Revision Entries
 
@@ -87,3 +88,28 @@ CR-001 and CR-002 (`Low`) are unchanged: no source changed.
 - Material score or classification changes: categories 2 and 10 from 9.5 to 10; `Medium` / `High` confirmed
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: AC-007 with the real tool, AC-010 on the real runtimes
+
+### CRR-004 — SR-005 test-code review passes
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: the one durable test file of `828b11fc85`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`; API-13
+- Relevant solution revision IDs: SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-003 Pass (source); CRR-002 Pass (tests, SR-004)
+- Current authoritative result: Pass
+- What changed in the review result and why: a new test for `owner` from the real definition loaders
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none. FU-004 confirmed as a follow-up
+- Material score or classification changes: none; `Medium` / `High`
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: AC-007 rests on one live run of one model
