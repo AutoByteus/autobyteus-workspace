@@ -1,6 +1,81 @@
 # Code Review Report — autobyteus-150 `dead-exports-sweep-3` (Task 98 Round 34)
 
-## CRR-001: Implementation Review of IR-001 (latest authoritative result)
+## CRR-002: Implementation Review of IR-002 (latest authoritative result)
+
+**Result: `Pass`, 10/10. CR-001 is resolved. No open finding.**
+
+### Review Round Meta
+
+- **Review entry point:** `Implementation Review`, round 2.
+- **Review scope:** `Targeted Delta Review` of `c43540ed21` (design steps 6–14, 20 files, +61 −102). It answers CR-001 and stays within that kind of change: members and exports nothing uses. Steps 1–5 (`61b9af571e`) are unchanged since CRR-001. The whole change is 37 files, +94 −194 against `08e2a74b86`.
+- **Trigger:** IR-002, after SR-005 to SR-008 and ARCH-REV-005 (Pass, 10).
+- **Classification:** Small / Low. Confirmed.
+- **Base:** `08e2a74b86` is merged. `origin/personal` is now `9e5503e2d7`; the difference is only under `tickets/`, so it adds no user of a removed name.
+
+### Prior Finding Resolution
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| CR-001 (Medium) | **Resolved** | `localTeamId`, `localAgentId` and the seven ownership fields are gone, with the code that filled them. So are `normalizedLocalAgentId` and the `ORG_DEFINITION_FILES` export. The design's own rescan found more, also removed: `ownerApplicationId` in the member-resolution types, both `getDisabledSkills`, the Team service's reload method, `logger.error`, an unread result field and a branch that never ran. |
+
+- **My rescan of the final tree** (the CR-01 script on all 25 touched source files) gives 37 hits. E16 and E21 trace each one: read through a structurally equal type, required by an interface in an untouched file (FU-004), a type filter, or the test-reset pattern of autobyteus-135. No touched source file has an export without a user in another source file.
+- **Correction to CRR-001.** I wrote that without the early `team.md` read an unreadable file would no longer fail an update. That was wrong: the update would still fail, but after writing the files (E17). The design keeps the read, which is right.
+
+### Use Cases And Behavior Basis
+
+- **The code is what the design asks for.** Without `index` lines, `c43540ed21` equals `evidence/SD-14-increment.diff`.
+- **UC-001, interfaces show only what is used: reached.**
+- **UC-002, unchanged behavior: confirmed.**
+  - `inspectGitHubSkillSource` does what `inspectSkillSource` did for its only two callers: inspect the repository, then run the name check, which throws on a conflict. Both callers read only `records` and `warnings`. The removed default tier belonged to the branch that never ran.
+  - `assertNoIncomingSkillNameConflicts` now returns nothing. Its other two production callers already ignored the result.
+  - The manual reload in production goes through `AgentDefinitionService`, whose method is identical to the removed one.
+- **UC-003, saving a team-local agent: preserved.** The `readTeamOwnership` call stays in the same place; only the use of its result is gone, so the readable and malformed cases cannot differ. The new test covers the unreadable case, and it fails when the call is removed (IMP-32).
+
+### Candidate Finding And Mechanism Gate
+
+| ID | Observation | Disposition | Reason |
+| --- | --- | --- | --- |
+| C-5 | `readTeamOwnership` is called and its result ignored | Reject | It guards the save: an unreadable `team.md` must stop it before any file changes. A comment and a test say so (DEC-008). Whether to keep the guard is FU-006, for the user |
+| C-6 | Five test files drop the second of two reloads in a row | Reject | Both services use the same process-wide package definitions and the same `reloadAllPackages()`, so the second call repeated the first |
+| C-7 | Four stubs in untouched tests still return an object where the method now returns nothing | Reject | Nothing reads the value, then or now, and the types accept it |
+| C-8 | `disabled-skills-store.test.ts` no longer reads the list from the store | Reject | The ten cases remain and check what production uses: `isDisabled` and the stored file. Two are stricter than before |
+
+### Structural Checks And Evidence
+
+- **Dependencies:** no new edge; one type import goes. IMP-22: 76/220/254, 0 new pairs, no review finding.
+- **Types and unused names:** server 0 production errors and 773 in 265 test files, web 85 in 35, both at baseline. No unused name in a touched file (IMP-23, IMP-24, IMP-30).
+- **Tests:** IMP-26: 79 of 87 suites pass and 7 skip; the one failure is E-002/E-004, which fail only as root (existing follow-up). IMP-27: 63 passed. IMP-29: 85 passed. IMP-28 fails only on NAS-86, also with the base's files.
+- **Not executed:** `github-agent-package-import.integration.test.ts` needs live access. Its one removed cleanup line is type-checked only, and is covered by C-6.
+
+### Review Scorecard
+
+| # | Category | Score |
+| --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 |
+| 2 | Data Contract And Data-Model Tightness | 10 |
+| 3 | Data-Flow Spine Clarity And Preservation | 10 (carried from CRR-001) |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 |
+| 5 | Dependency Graph And Direction | 10 |
+| 6 | API / Interface / Query / Command Clarity | 10 |
+| 7 | Separation Of Concerns And File Placement | 10 (carried from CRR-001) |
+| 8 | Naming Quality And Local Readability | 10 |
+| 9 | No Backward-Compatibility / No Legacy Retention | 10 |
+| 10 | Cleanup Completeness | 10 (was 8; CR-001 resolved) |
+| 11 | Tests And API/E2E Readiness | 10 |
+
+Overall **10/10**. No open finding.
+
+### Follow-ups
+
+None added. FU-001 to FU-006 stand; FU-006 is a question for the user.
+
+### Recipient
+
+`/api_e2e_engineer` (primary). `/implementation_engineer` (informational).
+
+---
+
+## CRR-001: Implementation Review of IR-001 (superseded by CRR-002)
 
 **Result: `Fail`, 9.8/10. One finding, CR-001 (Medium). Classification: `Design Impact`. Recipient: `/solution_designer`.**
 
