@@ -1,0 +1,34 @@
+node right 1 authorization arrived, path /mcp/gateway | requests received: 1
+node right 2 authorization arrived, path /mcp/gateway | requests received: 1
+node wrong 1 refused: WRONG_NODE | requests received: 0
+node wrong 2 refused: WRONG_NODE | requests received: 0
+electron right 1 authorization arrived, path /mcp/gateway | requests received: 1
+electron right 2 authorization arrived, path /mcp/gateway | requests received: 1
+electron wrong 1 refused: WRONG_NODE | requests received: 0
+electron wrong 2 refused: WRONG_NODE | requests received: 0
+A up
+B up
+A discover {"discoverAndRegisterMcpServerTools":{"success":true,"message":"Successfully discovered and registered 1 tools.","discoveredTools":[{"name":"poc_echo"}]}}
+Key Vault sharing on A is off again
+[lan, right fingerprint] import {"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"gw0","field":"header:Authorization"}]}
+[lan, right fingerprint] discover {"success":true,"message":"Successfully discovered and registered 1 tools.","discoveredTools":[{"name":"poc_echo"}]}
+[lan, right fingerprint] call through B 200 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"from A pid 91444: lan, right fingerprint"}]}}
+[host.docker.internal, right fingerprint] import {"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"gw1","field":"header:Authorization"}]}
+[host.docker.internal, right fingerprint] discover {"success":true,"message":"Successfully discovered and registered 1 tools.","discoveredTools":[{"name":"poc_echo"}]}
+[host.docker.internal, right fingerprint] call through B 200 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"from A pid 91444: host.docker.internal, right fingerprint"}]}}
+[lan, wrong fingerprint] import {"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"gw2","field":"header:Authorization"}]}
+[lan, wrong fingerprint] discover {"success":false,"message":"TypeError: fetch failed","discoveredTools":[]}
+[lan, no fingerprint] import {"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"gw3","field":"header:Authorization"}]}
+[lan, no fingerprint] discover {"success":false,"message":"TypeError: fetch failed","discoveredTools":[]}
+[lan, right fingerprint, wrong token] import {"success":true,"message":"Import complete. Imported: 1, Failed: 0","failures":[],"storedSecrets":[{"serverId":"gw4","field":"header:Authorization"}]}
+[lan, right fingerprint, wrong token] discover {"success":false,"message":"Error: HTTP 401 Unauthorized: Error POSTing to endpoint: {\"error\":\"unauthorized\",\"code\":\"MCP_GATEWAY_TOKEN_REQUIRED\",\"message\":\"The MCP gateway token is required.\"}","discoveredTools":[]}
+stored on B {"mcpServers":[{"__typename":"StreamableHttpMcpServerConfig","serverId":"gw0","url":"https://192.168.2.158:39695/mcp/gateway#cert-sha256=er_cwVU_Vz9vQdZZaAjRnPPFunKcMYMJsbzOhdKxhfI"},{"__typename":"StreamableHttpMcpServerConfig","serverId":"gw1","url":"https://host.docker.internal:39695/mcp/gateway#cert-sha256=er_cwVU_Vz9vQdZZaAjRnPPFunKcMYMJsbzOhdKxhfI"},{"__typename":"StreamableHttpMcpServerConfig","serverId":"gw2","url":"https://192.168.2.158:39695/mcp/gateway#cert-sha256=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},{"__typename":"StreamableHttpMcpServerConfig","serverId":"gw3","url":"https://192.168.2.158:39695/mcp/gateway"},{"__typename":"StreamableHttpMcpServerConfig","serverId":"gw4","url":"https://192.168.2.158:39695/mcp/gateway#cert-sha256=er_cwVU_Vz9vQdZZaAjRnPPFunKcMYMJsbzOhdKxhfI"}]}
+--- connector form
+node right 1 authorization arrived, path /mcp/gateway | requests received: 1
+node right 2 authorization arrived, path /mcp/gateway | requests received: 1
+node wrong 1 refused: WRONG_NODE | requests received: 0
+node wrong 2 refused: WRONG_NODE | requests received: 0
+electron right 1 authorization arrived, path /mcp/gateway | requests received: 1
+electron right 2 authorization arrived, path /mcp/gateway | requests received: 1
+electron wrong 1 refused: WRONG_NODE | requests received: 0
+electron wrong 2 refused: WRONG_NODE | requests received: 0

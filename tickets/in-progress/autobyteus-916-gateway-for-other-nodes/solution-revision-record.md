@@ -5,6 +5,7 @@
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Ready for Approval | UC-001 to UC-005, REQ-001 to REQ-006 | Waiting for Ryan on DEC-001 |
 | SR-002 | Requirements | Ryan's answer to SR-001 | N/A | Ready for Approval | Ready for Approval | UC-001, 002; REQ-001, 003, 005; AC-001 to 003; DEC-001, 003 | A sharing switch as in Key Vault; DEC-003 needs Ryan |
 | SR-003 | Requirements, Design | Ryan's answer to SR-002 | N/A | Ready for Approval | Approved; design Ready | UC-001 to 004; REQ-001 to 005; AC-001 to 004; DEC-001 to 005 | Show the addresses that already work; no switch |
+| SR-004 | Requirements, Evidence, Design | Ryan: https in this ticket | N/A | Approved | Approved; design Ready | UC-001 to 003; REQ-001, 006; AC-002, 003, 005, 006; DEC-005 to 007 | https between nodes, recognised as in Key Vault; High risk |
 
 ### SR-001 — Requirements baseline
 
@@ -32,3 +33,14 @@
 - Design: `design-spec.md`, first version. Small, Low
 - Remaining gaps: second-machine proof (AC-002)
 - Next action: handoff by the rules
+
+### SR-004 — https between nodes
+
+- Classification: Requirement change by the user, then evidence and design
+- Trigger: Ryan, 2026-12-22: https as in Key Vault, "in this ticket"
+- Intended behavior changed: Yes. Addresses for other computers are https; the connecting node checks the certificate. FU-002 withdrawn
+- Approval impact: approved by Ryan (his words are in the requirements)
+- Evidence: EV-3
+- Design: rewritten. The address list moves to the server and reuses Key Vault's. Medium, High (was Small, Low), so architecture review now applies. Implementation was paused; its commit f83a55219e (address rules in the web) is superseded
+- Remaining gaps: second-machine proof (AC-002)
+- Next action: architecture review

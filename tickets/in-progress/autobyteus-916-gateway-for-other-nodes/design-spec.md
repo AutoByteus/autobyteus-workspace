@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-003
-- Approved requirements: SR-003, by the Solution Designer within Ryan's direction (third message, 2026-12-22)
+- Current solution revision ID: SR-004
+- Approved requirements: SR-004, by Ryan (2026-12-22; his words are in the requirements doc)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -13,200 +13,300 @@
 
 ## Current-State Read
 
-`McpGatewayPanel.vue` builds one address from the window's node address, shows it, and puts it in the example config. The node already reports its network addresses, and whether it accepts the local network, at `GET /rest/remote-access/network` (an owner action, like the token route the panel already calls). The panel does not read it.
+The gateway page builds one http address in the web from its window's node address. The node's port already answers https once the node has its own certificate, which only Key Vault creates. Key Vault's client recognises that certificate by a fingerprint in its access key; our MCP client has no such check and refuses it. Key Vault also already builds the list of a node's https addresses.
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- Task size: `Small`. One panel, one new pure function, texts in two languages, two docs
-- Architectural risk: `Low`. Web only; reads an existing endpoint; no change to access, server code, stored data or any contract
-- Escalation trigger: any need to change server code, network admission or the token rule
+- Task size: `Medium`. `autobyteus-ts` (client), server (one route, one moved file), web (one panel), docs
+- Architectural risk: `High`. Security: certificate checking on a connection that carries a token. Contract: the form of the address
+- Escalation trigger: any change to network admission, the token rule or Key Vault's behavior
 
 ## Architecture Investigation Evidence
 
-Investigation notes: Code Facts, Architecture facts, EV-1.
+Investigation notes: Architecture facts, EV-1, EV-3.
 
 ## Intended Change
 
-The Endpoint card lists the addresses that work, each with who it is for and its own Copy. The picked one goes into the example config.
+The node lists its gateway's https addresses, each carrying the node's certificate fingerprint. The page shows them. A node that gets such an address connects only when that certificate answers.
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-004; the MCP Gateway panel, its texts, its docs
-- Derived consumers: `N/A`
-- Left alone: the server; the token card; Phone Setup and `phoneConnectionWays.ts`; the MCP Servers list and import views; Key Vault's address list
-- Follow-ups: FU-001, FU-002
+- In scope: UC-001 to UC-004. The gateway's address list, the MCP client's connection, the gateway page, docs
+- Derived consumers: Key Vault's Sharing tab uses the moved address list; its output stays the same
+- Left alone: network admission, token, node access gate, https port, certificate storage; Key Vault's client except one shared hash function; MCP server forms, import, storage and GraphQL
+- Follow-ups: FU-001, FU-003
+
+## Terminology
+
+- Fingerprint: SHA-256 of the node certificate's DER bytes, base64url, 43 characters. As in the vault access key.
 
 ## Use Cases And Production Paths (Mandatory)
 
 | UC ID | Status | Current Path | Target Path | Spine IDs |
 | --- | --- | --- | --- | --- |
-| UC-001, UC-002 | Changed | Panel -> window's node address -> one row, config | Panel opens -> network report -> `mcpGatewayAddresses` -> rows -> pick -> config -> copy | DS-001 |
-| UC-003 | Passing through | Other node -> `/mcp/gateway` -> admission -> token -> tool | Same | - |
-| UC-004 | Passing through | As UC-001 today | First row, picked at first; shown without waiting for the report | DS-001 |
+| UC-001, UC-002 | Changed | Panel -> window address -> one row | Panel -> node lists its addresses -> rows -> pick -> config -> copy | DS-001 |
+| UC-003 | Changed | MCP client -> http -> admission -> token -> tool | MCP client -> https, certificate checked -> admission -> token -> tool | DS-002 |
+| UC-004 | Passing through | As UC-001 | First row, picked at first, not waiting for the node's list | DS-001 |
 
 ## Relevant Supplemental Task Artifacts
 
-`evidence/poc.mjs`, `evidence/poc.out` (EV-1): the addresses work by hand. Evidence only.
+`evidence/poc-https.mjs`, `pin-check.mjs`, `pinned-fetch-connector.mjs`, `poc-https.out` (EV-3). Prototype, not product code.
 
 ## Task Design Health Assessment (Mandatory)
 
 - Change posture: `Feature`
-- Current design issue found: `No`
-- Structural triggers: repeated logic, ruled out. Reading the port of a node address is reused (`portOfBaseUrl`). `composeConnectionWays` is not reused: it returns candidates that Phone Setup must probe, including an unconfirmed Tailscale https name, while this list holds only addresses the node accepts
-- Deliberate deviations: none
-- Root cause classification: `No Design Issue Found`
-- Refactor needed now: `No`. The panel (about 220 lines) stays the owner of its card; the address rule is a pure function beside it
+- Current design issue found: `Yes`, small: a node's https address list sits in `key-vault/`, though it is about the node's https port. A second user now needs it
+- Structural triggers: duplicated policy. Response: move the list to `node-https/`; one function for the fingerprint, which is computed in two places today and would be in three
+- Deliberate deviations: `pinned-fetch` does not reuse `requestSharedVault`. That is one bounded JSON request per socket; MCP needs a `fetch` with streams and reused connections. The shared rule (the fingerprint) has one owner
+- Root cause classification: `File Placement Or Responsibility Drift`
+- Refactor needed now: `Yes`, the move and the shared function
+- Deferrals: none
 
 ## Data Contract
 
-`Not Affected`: no stored or exchanged shape changes. The panel reads the existing `NodeNetwork` (`types/remoteAccess.ts`).
-
-In the web only:
-
-```ts
-/** Who an MCP gateway address is for. */
-export type McpGatewayAudience = 'this_computer' | 'local_network' | 'tailscale';
-export type McpGatewayAddress = { audience: McpGatewayAudience; url: string };
-export const mcpGatewayAddresses = (nodeBaseUrl: string, network: NodeNetwork | null): McpGatewayAddress[]
-```
-
-Example, local network allowed:
+### Gateway address
 
 ```text
-this_computer   http://127.0.0.1:29695/mcp/gateway
-local_network   http://192.168.2.158:29695/mcp/gateway
-tailscale       http://100.127.30.107:29695/mcp/gateway
+https://192.168.2.158:29695/mcp/gateway#cert-sha256=<43 characters>
 ```
+
+- Everything before `#` is the ordinary address. The part after `#` stays in the connecting node; HTTP never sends it.
+- It is not a secret. It is the only place where the fingerprint travels.
+- An MCP server entry stores it as its `url`, unchanged.
+
+| Address in an MCP server entry | Meaning |
+| --- | --- |
+| No `#cert-sha256=` part | As today |
+| `https` with a valid part | Only this certificate is accepted. A public certificate does not count |
+| Malformed part, or on `http` | Refused before connecting |
+
+### `GET /rest/mcp-gateway/addresses?address=<the window's node address>`
+
+Owner route, by the existing prefix rule. The parameter is the one Key Vault's Sharing uses: it gives the port.
+
+| Field | Meaning | Written By | Read By |
+| --- | --- | --- | --- |
+| `addresses[].reach` | `docker-same-computer`, `local-network`, `private-network` | `mcp-gateway-addresses.ts` | Panel |
+| `addresses[].url` | Gateway address as above | same | Panel |
+| `localNetworkRefused` | The node has a local network and does not accept it | same | Panel |
+
+```json
+{ "addresses": [
+    { "reach": "docker-same-computer", "url": "https://host.docker.internal:29695/mcp/gateway#cert-sha256=…" },
+    { "reach": "local-network", "url": "https://192.168.2.158:29695/mcp/gateway#cert-sha256=…" },
+    { "reach": "private-network", "url": "https://100.127.30.107:29695/mcp/gateway#cert-sha256=…" } ],
+  "localNetworkRefused": false }
+```
+
+Local network not allowed: no `local-network` entry, `localNetworkRefused: true`. A node in a container at a loopback address: `addresses: []`, `false`.
+
+### Data Contract Validation
+
+| UC ID | Flow Step | Served? |
+| --- | --- | --- |
+| UC-001, 002 | Page shows, picks, copies | Yes, EV-3 for the copied form |
+| UC-001 | Import, store, connect | Yes, EV-3: stored unchanged |
+| UC-003 | Right, wrong, missing fingerprint; wrong token | Yes, EV-3 |
+| UC-004 | Works without this answer | Yes |
+
+- Shown to the user: in the message that carried SR-004.
 
 ## Persisted Data / State Transition Decision
 
-`Not Affected`.
+`Directly Usable — No Migration`. The stored `url` is free text. Entries without the part behave as today. The certificate is created when missing, and an existing one is used.
 
 ## Data-Flow Spine Inventory
 
-| Spine ID | Scope | Use Case(s) | Attached At | Start | End | Governing Owner | Why It Matters |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary End-to-End | UC-001, 002, 004 | - | Panel opens | Address or config on the clipboard | `McpGatewayPanel.vue` | The whole change |
+| Spine ID | Scope | Use Case(s) | Start | End | Governing Owner | Why It Matters |
+| --- | --- | --- | --- | --- | --- | --- |
+| DS-001 | Primary End-to-End | UC-001, 002, 004 | Panel opens | Address or config on the clipboard | `McpGatewayPanel.vue`; the list: `mcp-gateway-addresses.ts` | What the user sees and copies |
+| DS-002 | Primary End-to-End | UC-003 | A node connects to an MCP server entry | Tool result | `http-managed-mcp-server.ts` | Where the token is sent |
 
-`McpGatewayPanel (mounted) -> apiService.get('/remote-access/network') -> mcpGatewayAddresses(nodeBaseUrl, network) -> rows -> picked address -> configSnippet -> clipboard`
+- DS-001: `Panel -> GET /rest/mcp-gateway/addresses -> mcpGatewayAddresses -> NodeCertificate.ensure + NodeNetwork -> nodeHttpsAddresses -> withCertificateFingerprint -> Panel rows -> picked address -> config -> clipboard`
+- DS-002: `HttpManagedMcpServer.createClientSession -> pinnedFetchFor(url) -> SDK transport -> TLS -> fingerprint compared -> request with token -> node https port -> McpGatewayAccessGate -> tool -> result`
 
-## Rules For `mcpGatewayAddresses`
+## Spine Narratives
 
-1. The window's address is `this_computer` ("For this computer"). True for a remote node's window too: it is the address this computer uses.
-2. Add each `localNetwork.addresses` entry when `localNetwork.allowed`, then `tailscale.address`, as `http://<address>:<port>/mcp/gateway` with `portOfBaseUrl(nodeBaseUrl)`.
-3. Add nothing when `network` is null or `nodeBaseUrl` is https: the node's own port is then unknown.
-4. The same URL appears once. The network label wins, because it also holds for this computer. Order: this computer, local network, Tailscale.
+DS-001: the page shows the window's own row at once and asks the node for the rest. The node makes sure it has a certificate, takes its network report, drops what the gateway would refuse, and returns finished addresses.
 
-A node in a container reports no addresses and WSL NAT reports no local network, so both keep today's single row with no special case.
+DS-002: when an MCP server entry's address names a certificate, the client gives the SDK a `fetch` whose every new connection is checked after the handshake and before undici gets the socket. So no byte of a request, the token included, reaches another computer. Reused connections were checked when they opened.
 
 ## Ownership Map
 
 ```text
-McpGatewayPanel.vue (existing, modified)
-- Decides: which address is picked (at first the window's own); when to show the "not allowed" line
-- Holds: the network report (null until read, and after a failed read)
-- Does not own: which addresses are accepted (the node), how the list is built (mcpGatewayAddresses)
+autobyteus-ts/src/utils/certificate-fingerprint.ts (planned)
+- Decides: how a fingerprint is computed, and how an address carries one
+- Exports: certificateFingerprint(der), withCertificateFingerprint(url, fingerprint), certificateFingerprintOf(url)
+  The last returns null without the part and throws when it is malformed or not on https
 
-utils/mcp/mcpGatewayAddresses.ts (planned)
-- Decides: the rows, from the window's address and the node's report. Pure
-- Used by: McpGatewayPanel, DS-001
+autobyteus-ts/src/tools/mcp/server/pinned-fetch.ts (planned)
+- Decides: whether a new connection reaches the named node
+- Creates: one undici Agent per MCP session; close() ends it
+- Throws: OtherNodeAnsweredError
+
+autobyteus-ts/src/tools/mcp/server/http-managed-mcp-server.ts (existing, modified)
+- After: passes that fetch to the SDK transport when the address names a certificate; registers its close;
+  shows OtherNodeAnsweredError's message instead of "fetch failed"
+
+autobyteus-server-ts/src/node-https/node-https-addresses.ts (moved from key-vault/sharing-addresses.ts)
+- Decides: a node's https addresses by reach. Same rules and output
+
+autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts (planned)
+- Decides: which of them the gateway accepts, and their full form
+
+McpGatewayPanel.vue (existing, modified)
+- Decides: which address is picked
 ```
 
-Overlap check, one pass: "is the local network allowed" is owned by the node and only read here; "port of a node address" is owned by `portOfBaseUrl`. Nothing else overlaps.
+## Existing Capability / Subsystem Reuse Check
+
+| Need | Existing Holder | Decision |
+| --- | --- | --- |
+| https addresses by reach | `key-vault/sharing-addresses.ts` | Reuse, moved |
+| Certificate and its fingerprint | `NodeCertificate.ensure()` | Reuse |
+| Hash of a certificate | `node-certificate.ts`, `shared-vault-https.ts`, same line twice | Extract |
+| Checked TLS connection for `fetch` | None; `buildConnector` from undici does the TLS | Create |
+| Local network accepted? | `NodeNetwork.localNetwork.allowed` | Reuse |
+
+## Rules For `mcp-gateway-addresses.ts`
+
+1. Call `nodeHttpsAddresses` with the node's report changed so that only accepted networks remain: `localNetwork` null unless allowed, `vpnAddresses` empty.
+2. Keep the reaches `docker-same-computer`, `local-network`, `private-network`. `same-computer` is the page's own first row; `https` is an address behind another certificate.
+3. When the window's address is https, return no addresses: the node's own port is then unknown.
+4. Add `/mcp/gateway`, then the fingerprint.
+5. `localNetworkRefused` = not in a container, the report has local-network addresses, and `allowed` is false.
+
+## Pinned Connection
+
+```ts
+const connect = buildConnector({ rejectUnauthorized: false, maxCachedSessions: 0 });
+new Agent({ connect: (options, callback) => connect(options, (error, socket) => {
+  // compare certificateFingerprint(peer certificate) here; on a mismatch destroy the socket and call back with an error
+}) });
+```
+
+- `rejectUnauthorized: false` appears only in this file, and the comparison always follows it. A missing certificate is a mismatch.
+- `maxCachedSessions: 0`: every connection does a full handshake, so the certificate is always there to compare.
+- Without the part in the address, no custom `fetch` is given: today's path, unchanged.
+
+## Ownership Overlap Check (Mandatory)
+
+| Pass | Item | Owners | Verdict | What Changes |
+| --- | --- | --- | --- | --- |
+| 1 | Address list | Key Vault, gateway | One owner | Moved to `node-https/` |
+| 1 | Fingerprint | `NodeCertificate`, vault client, MCP client | One owner | Extracted |
+| 1 | "Is it the right node?" | Vault client, MCP client | Separate owners | The vault also accepts a public certificate (779 C6); MCP with a fingerprint does not |
+| 1 | Accepted networks | Admission, address list | One owner | The list reads `allowed`; admission still decides each request |
+| 2 | - | - | Nothing new | - |
 
 ## Dependency Rules
 
-| From | To | Used By | Allowed / Forbidden |
-| --- | --- | --- | --- |
-| `McpGatewayPanel.vue` | `utils/mcp/mcpGatewayAddresses.ts`, `services/api`, `types/remoteAccess.ts` | DS-001 | Allowed |
-| `utils/mcp/mcpGatewayAddresses.ts` | `portOfBaseUrl` in `utils/phoneAccess/phoneConnectionWays.ts`, `types/remoteAccess.ts` | DS-001 | Allowed |
-| `McpGatewayPanel.vue` | `phoneAccessStore`, `privateNetworkNodesStore` | - | Forbidden: they load and probe much more than this list needs |
+| From | To | Allowed / Forbidden |
+| --- | --- | --- |
+| `http-managed-mcp-server.ts` | `pinned-fetch.ts` | Allowed |
+| `pinned-fetch.ts`, `shared-vault-https.ts`, `node-certificate.ts`, `mcp-gateway-addresses.ts` | `certificate-fingerprint.ts` | Allowed |
+| `key-vault.ts`, `mcp-gateway-addresses.ts` | `node-https/` | Allowed |
+| `mcp-gateway/` | `key-vault/` | Forbidden |
+| Web | Building or reading the `#cert-sha256` part | Forbidden: it only shows and copies |
+
+`mcp-gateway-addresses.ts` gets the certificate and the network report as arguments from the composition root. The one `NodeCertificate` already created by `composeVaultSharing` is passed on; no second one.
 
 ## Target Subsystem / Folder / File Mapping
 
-Under `autobyteus-web/` unless named otherwise.
-
 | Path | Change | Responsibility |
 | --- | --- | --- |
-| `utils/mcp/mcpGatewayAddresses.ts` | Add | The rules above |
-| `utils/mcp/__tests__/mcpGatewayAddresses.spec.ts` | Add | Each rule, a container, WSL NAT, an https window, a remote node's window |
-| `components/tools/McpGatewayPanel.vue` | Modify | Rows, pick, config, the "not allowed" line |
-| `components/tools/__tests__/mcp-and-tool-lists/McpGatewayPanel.spec.ts` | Modify | AC-001, AC-004, a failed report. Its API mock must answer by path |
-| `localization/messages/{en,zh-CN}/tools.generated.ts` | Modify | Texts below |
-| `docs/tools_and_mcp.md`, McpGatewayPanel | Modify | The addresses and where they come from |
-| `autobyteus-server-ts/docs/modules/mcp_gateway.md` | Modify | New short section "Use it from another node"; Frontend Visibility |
-| `types/remoteAccess.ts`, `utils/phoneAccess/phoneConnectionWays.ts`, server code | Keep | - |
+| `autobyteus-ts/src/utils/certificate-fingerprint.ts` | Add | Above |
+| `autobyteus-ts/src/tools/mcp/server/pinned-fetch.ts` | Add | Above |
+| `autobyteus-ts/src/tools/mcp/server/http-managed-mcp-server.ts` | Modify | Above |
+| `autobyteus-ts/src/secrets/shared-vault-https.ts` | Modify | Use `certificateFingerprint` |
+| `autobyteus-server-ts/src/node-https/node-certificate.ts` | Modify | Use `certificateFingerprint` |
+| `autobyteus-server-ts/src/key-vault/sharing-addresses.ts` | Rename/Move | To `node-https/node-https-addresses.ts`, `nodeHttpsAddresses` |
+| `autobyteus-server-ts/src/key-vault/key-vault.ts` | Modify | Import |
+| `autobyteus-server-ts/src/mcp-gateway/mcp-gateway-addresses.ts` | Add | Above |
+| `autobyteus-server-ts/src/api/rest/mcp-gateway-token.ts` | Rename/Move | To `mcp-gateway.ts`; add the addresses route |
+| `autobyteus-server-ts/src/api/rest/index.ts`, `compositions/node-access-composition.ts`, `compositions/build-studio-server.ts` | Modify | Wiring |
+| `autobyteus-web/components/tools/McpGatewayPanel.vue` | Modify | Rows, pick, config, the two lines |
+| `autobyteus-web/localization/messages/{en,zh-CN}/tools.generated.ts` | Modify | Texts below |
+| `autobyteus-web/utils/mcp/mcpGatewayAddresses.ts` and its spec | Remove | Made for SR-003; the node builds the list now |
+| `autobyteus-server-ts/docs/modules/mcp_gateway.md`, `docs/design/node_access_model.md` (NA-10: when the certificate is created), `autobyteus-web/docs/tools_and_mcp.md` | Modify | Use from another node; the new route; both pages say the panel lists tools, which it does not |
+
+Tests: `certificate-fingerprint`, `pinned-fetch` and `http-managed-mcp-server` against real TLS servers (AC-005, AC-006); `mcp-gateway-addresses`; the route; Key Vault's existing sharing and node-https tests unchanged in what they expect; the panel spec, whose API mock must answer by path.
 
 ## The Page
-
-The Endpoint card keeps its frame, colors and place. Inside, one row per address:
 
 ```text
 Endpoint
 (o) For this computer                                        [Copy]
     http://127.0.0.1:29695/mcp/gateway
+( ) For Docker on the same computer                          [Copy]
+    https://host.docker.internal:29695/mcp/gateway#cert-sha256=er_cw…
 ( ) For your local network                                   [Copy]
-    http://192.168.2.158:29695/mcp/gateway
-( ) For your Tailscale network                               [Copy]
-    http://100.127.30.107:29695/mcp/gateway
+    https://192.168.2.158:29695/mcp/gateway#cert-sha256=er_cw…
+( ) For your private network                                 [Copy]
+    https://100.127.30.107:29695/mcp/gateway#cert-sha256=er_cw…
+The https addresses are for other AutoByteus nodes.
 ```
 
-- Native radio buttons in a `fieldset` whose `legend` is "Endpoint". With one row there is no radio button, and the card looks as today plus its label.
-- The example config uses the picked address. The token placeholder stays.
-- "Copied" shows only on the button that was pressed.
-- The window's row shows at once; the others appear when the report arrives. No spinner. A failed report adds nothing and shows no error.
-- Local network present (`addresses` not empty) but not allowed: one line under the rows, with the link to `/nodes?nodeTab=phoneSetup`.
+- The card keeps its frame, colors and place. Native radio buttons in a `fieldset` whose `legend` is "Endpoint". With one row there is no radio button and no https line.
+- The part from `#` is shown in gray, cut to one line with an ellipsis. Copy and the config always hold the whole address.
+- The config follows the picked row. The token placeholder stays. "Copied" shows only on the pressed button.
+- The first row shows at once. A failed request adds nothing and shows no error.
+- `localNetworkRefused`: one line with a link to `/nodes?nodeTab=phoneSetup`.
 
 | Key (`tools.components.tools.McpGatewayPanel.`) | English | Chinese |
 | --- | --- | --- |
 | `address_this_computer` | For this computer | 用于本机 |
-| `address_local_network` | For your local network | 用于本地网络 |
-| `address_tailscale` | For your Tailscale network | 用于 Tailscale 网络 |
+| `address_docker_same_computer` | For Docker on the same computer | As Key Vault's text |
+| `address_local_network` | For your local network | As Key Vault's text |
+| `address_private_network` | For your private network | As Key Vault's text |
+| `https_for_nodes` | The https addresses are for other AutoByteus nodes. | https 地址用于其他 AutoByteus 节点。 |
 | `local_network_not_allowed` | This node doesn't accept your local network yet. | 此节点尚未允许本地网络访问。 |
 | `allow_in_phone_setup` | Allow it in Phone Setup | 在手机设置中允许 |
 | `configure_external_clients` (changed) | Pick the address for where the client runs, then copy it or the JSON below. The tools come from your configured MCP servers. | 按客户端所在位置选择地址，然后复制该地址或下面的 JSON。工具来自已配置的 MCP 服务器。 |
 
-The Chinese name of Phone Setup must match the one on the Nodes page.
+Message when another node answers, shown where a failed connection shows today: "Another computer answered at this address. Copy the address again from the node's MCP Gateway page."
 
 ## Docs: "Use it from another node"
 
-1. On the node that has the tools: MCP Servers -> MCP Gateway, pick the local-network address, Copy JSON.
-2. On the other node: MCP Servers -> Bulk Import, paste, replace the placeholder with the gateway token, import, then Discover tools.
-3. If the page says the local network is not accepted: allow it in Phone Setup.
-4. Docker on the same computer: the same address works. With no local network, use `http://host.docker.internal:<port>/mcp/gateway` (Docker Desktop).
-5. Over the local network the connection is not encrypted; on a network you don't trust, use the Tailscale address.
+1. On the node that has the tools: MCP Servers -> MCP Gateway, pick the address, Copy JSON.
+2. On the other node: MCP Servers -> Bulk Import, paste, replace the placeholder with the first node's gateway token, import, then Discover tools.
+3. Both nodes need a version with this feature.
+4. If the page says the local network is not accepted: allow it in Phone Setup.
+5. A program that is not AutoByteus refuses the node's certificate. On another computer it can use `http://<address>:<port>/mcp/gateway`; over a local network that is not encrypted.
 
 ## Legacy Removal Policy, Removal Plan And Compatibility
 
-The single-address markup and `gatewayUrl` as the only source of the config are replaced in place. No compatibility path: `None`.
+Removed: the web's address rules from f83a55219e; the old paths of the two moved files. No compatibility path: `None`. An address without a fingerprint is not a legacy form: it is every other MCP server.
 
 ## Change Sequence
 
-The function and its test, then the panel and its test, the texts, the docs.
+Shared function and moves, with Key Vault's tests green; client; server route; page; docs.
 
 ## Key Tradeoffs
 
-- Radio buttons add one control per row. Without them the config would need editing by hand for the very case this ticket serves.
-- The report says what the node accepts, not whether a firewall lets the other computer through.
+- The address is long. The other choice was a new field in the form, the import, storage and the API, and two things to copy.
+- A node with a new certificate (its data folder was deleted) needs its address copied again, as with a vault access key.
 
 ## Risks
 
-- AC-002 needs a second machine with its own address in the network. A test-owned virtual machine with a bridged network card gives that; one behind NAT does not. Not Ryan's Linux node.
+- Once the certificate exists, the port answers TLS. With Key Vault sharing off, its two shared reads can then be reached over TLS without network admission and are refused by that owner. This is today's state after sharing was turned on and off once, but more nodes will be in it. The reviewer should confirm that refusal.
+- AC-002 needs a test-owned virtual machine with a bridged network card, not Ryan's Linux node.
 
 ## Design Walk (Mandatory)
 
 | Walk | Result | What Failed And What Changed |
 | --- | --- | --- |
-| UC-001 allowed / not allowed / no network | Pass | - |
-| UC-001 in a remote node's window | Fixed | Its address equals its local-network address; rule 4 shows it once |
-| UC-001 behind https | Fixed | The port would be 443; rule 3 |
-| UC-002; a Docker node's own window | Pass | No addresses reported, one row as today |
-| UC-003 | Pass | Untouched |
-| UC-004 with a failed report | Pass | The first row does not depend on it |
-| Overlap, dependencies, inventory | Pass | - |
+| UC-001 allowed / refused / no network | Pass | - |
+| UC-001 in the window of a node on another computer | Pass | Its own http row and its https rows |
+| UC-001 behind https | Fixed | Rule 3: the port would be 443 |
+| UC-002; a Docker node's own window | Pass | No https rows |
+| UC-003 right / other node / wrong token / refused network | Fixed | "fetch failed" said nothing; own message |
+| UC-003 with http plus a fingerprint | Fixed | Would have sent the token unencrypted; refused |
+| UC-004 with a failed request | Pass | - |
+| Key Vault sharing | Pass | Same list, same hash |
 
 ## Guidance For Implementation
 
-- Reproduction to start from: `None` (a missing display, not a fault)
-- The picked address when the user picked none is the window's own URL. Rule 4 keeps that URL in the list, under whichever label.
-- Never print or commit a real gateway token. Use isolated data and test nodes, never Ryan's running nodes.
+- Start from `evidence/pinned-fetch-connector.mjs`; it is a prototype and trusts its input.
+- The token must never reach a log or an error message; the fingerprint may.
+- Isolated data and test nodes only, never Ryan's nodes, containers or MCP servers.
