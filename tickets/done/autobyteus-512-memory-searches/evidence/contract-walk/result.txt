@@ -1,0 +1,113 @@
+AgentFactory (Singleton) initialized.
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-860-peer-start-failure/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-860-peer-start-failure/autobyteus-server-ts
+ok   journal index never built: said, and documents are found
+     {"coverage":"Memory index not built yet: ask the user to start it on the Memory page."}
+ok   documents' meaning index not ready yet: said
+ok   both groups, semantic first
+{
+ "semantic": {
+  "results": [
+   {
+    "owner": "Article Writer",
+    "file": "…/memory/semantic/article-writer/style.md",
+    "lines": "5-8",
+    "heading": "Length",
+    "snippet": "Keep every article short: under 900 words.\nkey [masked]"
+   },
+   {
+    "owner": "Everyone (shared by all agents)",
+    "file": "…/memory/semantic-global/product.md",
+    "lines": "1-3",
+    "heading": "Product",
+    "snippet": "The product helps small clinics with an article library."
+   }
+  ]
+ },
+ "episodic": {
+  "results": [
+   {
+    "agent": "Article Writer",
+    "runId": "writer_old",
+    "firstDay": "2026-10-02",
+    "latestDay": "2026-10-02",
+    "source": "Article Writer · run writer_old · 2026-10-02 · work_journal_active.md:5-6",
+    "matches": [
+     {
+      "journalFile": "…/memory/agents/writer_old/work_journal/work_journal_active.md",
+      "lines": "5-6",
+      "day": "2026-10-02",
+      "snippet": "[14:20:00] User: Write the article about the scheduling engine. Too much text: keep it under 900 words.\n[14:21:00] Agent: Cut the article draft to 870 words. The key was [masked].",
+      "matchedBy": "text",
+      "matchedWords": [
+       "article"
+      ]
+     }
+    ]
+   },
+   {
+    "agent": "Release Engineer",
+    "runId": "release_old",
+    "firstDay": "2026-10-05",
+    "latestDay": "2026-10-05",
+    "source": "Release Engineer · run release_old · 2026-10-05 · work_journal_active.md:5-5",
+    "matches": [
+     {
+      "journalFile": "…/memory/agents/release_old/work_journal/work_journal_active.md",
+      "lines": "5-5",
+      "day": "2026-10-05",
+      "snippet": "[14:20:00] User: Publish the installer",
+      "matchedBy": "meaning"
+     }
+    ]
+   }
+  ],
+  "wordsNotFound": [
+   "length"
+  ],
+  "note": "Not found in your memory: length."
+ }
+}
+ok   each document names its owner
+ok   another agent's document is found, with its owner
+ok   a team's agent: name and team
+ok   an Org's agent, which the list of definitions leaves out: name and org
+ok   a shortened folder name: found through the list
+ok   an agent that no longer exists: its ID; a file without a heading: no heading
+     {"owner":"old-agent","file":"/tmp/walk512-CFi0/memory/semantic/old-agent/old.md","lines":"1-1","snippet":"The dingo rule, in a file without a heading."}
+ok   a definition that cannot be read does not break the search: its ID
+ok   names are looked up for the results shown only
+ok   the episodic group is exactly today's result
+ok   the asking run is left out
+ok   every path and line range opens the shown text
+ok   a key is masked in both groups
+ok   memory_type: semantic, journals not searched
+ok   memory_type: episodic, documents not read
+ok   refused: {"query":"x","memory_type":"both"}
+ok   refused: {"query":"x","memory_type":null}
+ok   refused: {"query":" "}
+ok   refused: {"query":"x","since":"2026"}
+ok   a word only a document holds
+     {"results":[{"agent":"Release Engineer","runId":"release_old","firstDay":"2026-10-05","latestDay":"2026-10-05","source":"Release Engineer · run release_old · 2026-10-05 · work_journal_active.md:5-5","matches":[{"journalFile":"/tmp/walk512-CFi0/memory/agents/release_old/work_journal/work_journal_active.md","lines":"5-5","day":"2026-10-05","snippet":"[14:20:00] User: Publish the installer","matchedBy":"meaning"}]},{"agent":"Article Writer","runId":"writer_old","firstDay":"2026-10-02","latestDay":"2026-10-02","source":"Article Writer · run writer_old · 2026-10-02 · work_journal_active.md:5-5","matches":[{"journalFile":"/tmp/walk512-CFi0/memory/agents/writer_old/work_journal/work_journal_active.md","lines":"5-5","day":"2026-10-02","snippet":"[14:20:00] User: Write the article about the scheduling engine. Too much text: keep it under 900 words.","matchedBy":"meaning"}]}],"wordsNotFound":["porkbun"],"note":"None of these words appear in your memory: porkbun."}
+ok   an agent without a folder gets the same documents and past work
+ok   found by meaning, without a shared word
+     ["style.md"]
+ok   no model on disk: by words, said, nothing downloaded
+ok   a document written a moment ago is found
+ok   at most 5 documents, each once
+ok   one folder new, the others ready: the share is said, not 'by words only'
+     "The meaning index covers 25 of 36 document sections; the others were matched by words only."
+ok   a section added at the top: only it is embedded again
+     {"state":"preparing","phase":"indexing","done":36,"total":37}
+ok   the unchanged sections are still found by meaning, at their new lines
+     {"coverage":null,"first":["About bread","17-19"]}
+ok   two equal sections in one file: one item, the document once, coverage complete
+     "5-7"
+ok   a key in a heading is masked
+ok   a section with only a heading is not a result
+ok   a document is found by its file name
+ok   a deleted folder is gone from the search and the meaning index
+ok   model on disk that fails to load: by words, said truthfully
+     "Documents were matched by words only: the embedding model is not available."
+all passed

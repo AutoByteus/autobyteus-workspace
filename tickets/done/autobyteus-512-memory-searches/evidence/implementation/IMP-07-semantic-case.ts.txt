@@ -1,0 +1,35 @@
+  // TEMPORARY (autobyteus-512 IMP-07): never committed.
+  it.runIf(scripted)("AB512: the semantic group holds the asking agent's own and the global documents, through the real server", async () => {
+    const definitionId = await createDefinition("semantic", []);
+    const otherId = await createDefinition("semantic-other", []);
+    const folderOf = async (id: string) => (await graphql<{ agentDefinition: { semanticMemoryPath: string } }>(
+      "query($id: String!) { agentDefinition(id: $id) { semanticMemoryPath } }", { id })).agentDefinition.semanticMemoryPath;
+    const run = await startRun(definitionId, "semantic");
+    const own = path.join(await folderOf(definitionId), "lighthouse.md");
+    const shared = path.join(appConfigProvider.config.getMemoryDir(), "semantic-global", "product.md");
+    const others = path.join(await folderOf(otherId), "another-agents-note.md");
+    for (const [file, text] of [[own, `# Lighthouse\n\nThe lighthouse codename is ${CODEWORD}.\n`],
+      [shared, `# Product\n\nEvery lighthouse report names ${CODEWORD}.\n`],
+      [others, `# Other\n\nAnother agent's note on ${CODEWORD}.\n`]] as const) {
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      await fs.writeFile(file, text);
+    }
+    const call = async (args: object) => {
+      const reply = replies(await run.send(`CALL_TOOL:${JSON.stringify({ name: TOOL, arguments: args })}`));
+      return JSON.parse(reply.slice(reply.indexOf("CALLED:") + "CALLED:".length)) as { isError?: boolean; structuredContent: any };
+    };
+    const both = await call({ query: CODEWORD });
+    record("AB512 both", both);
+    expect(Object.keys(both.structuredContent)).toEqual(["semantic", "episodic"]);
+    expect(both.structuredContent.semantic.results.map((r: { file: string }) => r.file).sort()).toEqual([own, shared].sort());
+    const semantic = await call({ query: CODEWORD, memory_type: "semantic" });
+    record("AB512 semantic", semantic);
+    expect(Object.keys(semantic.structuredContent)).toEqual(["semantic"]);
+    const episodic = await call({ query: CODEWORD, memory_type: "episodic" });
+    record("AB512 episodic", episodic);
+    expect(Object.keys(episodic.structuredContent)).toEqual(["episodic"]);
+    const refused = await call({ query: CODEWORD, memory_type: "all" });
+    record("AB512 refused", refused);
+    expect(refused.isError).toBe(true);
+  }, STEP_TIMEOUT_MS * 3 + 60_000);
+});

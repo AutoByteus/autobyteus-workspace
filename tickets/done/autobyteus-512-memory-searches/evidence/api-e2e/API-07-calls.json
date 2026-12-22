@@ -1,0 +1,416 @@
+[
+  {
+    "label": "no model: word query",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "password access key log file"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "scope": "global",
+            "file": "/private/tmp/api512/real/data/memory/semantic-global/node-rules.md",
+            "lines": "3-5",
+            "heading": "Secrets",
+            "snippet": "Never write a password or an access key into a log file."
+          }
+        ],
+        "coverage": "Documents were matched by words only: the embedding model is not available."
+      },
+      "episodic": {
+        "coverage": "Memory index not built yet: ask the user to start it on the Memory page."
+      }
+    }
+  },
+  {
+    "label": "no model: meaning-only query",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "keeping credentials out of diagnostic output"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "coverage": "Documents were matched by words only: the embedding model is not available.",
+        "note": "No documents match; try other words."
+      },
+      "episodic": {
+        "coverage": "Memory index not built yet: ask the user to start it on the Memory page."
+      }
+    }
+  },
+  {
+    "label": "model on disk: first search",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "keeping credentials out of diagnostic output"
+    },
+    "ms": 250,
+    "result": {
+      "semantic": {
+        "coverage": "Documents were matched by words only: their meaning index is not ready yet.",
+        "note": "No documents match; try other words."
+      },
+      "episodic": {
+        "coverage": "Memory index not built yet: ask the user to start it on the Memory page."
+      }
+    }
+  },
+  {
+    "label": "model on disk: search 2",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "keeping credentials out of diagnostic output"
+    },
+    "ms": 258,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "scope": "global",
+            "file": "/private/tmp/api512/real/data/memory/semantic-global/node-rules.md",
+            "lines": "3-5",
+            "heading": "Secrets",
+            "snippet": "Never write a password or an access key into a log file."
+          }
+        ]
+      },
+      "episodic": {
+        "coverage": "Memory index not built yet: ask the user to start it on the Memory page."
+      }
+    }
+  },
+  {
+    "label": "meaning match own",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "examine the entire patch prior to remarking",
+      "memory_type": "semantic"
+    },
+    "ms": 252,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "scope": "own",
+            "file": "/private/tmp/api512/real/data/memory/semantic/sm512-real-3a0068/review-habits.md",
+            "lines": "3-5",
+            "heading": "Reading changes",
+            "snippet": "Always read the whole diff before commenting on any single line."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "privacy by meaning",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "arranging airfare for a trip to Portugal",
+      "memory_type": "semantic"
+    },
+    "ms": 252,
+    "result": {
+      "semantic": {
+        "note": "No documents match; try other words."
+      }
+    }
+  },
+  {
+    "label": "unrelated query",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "medieval falconry husbandry",
+      "memory_type": "semantic"
+    },
+    "ms": 250,
+    "result": {
+      "semantic": {
+        "note": "No documents match; try other words."
+      }
+    }
+  },
+  {
+    "label": "the owner itself finds it",
+    "run": "sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf",
+    "args": {
+      "query": "arranging airfare for a trip to Portugal",
+      "memory_type": "semantic"
+    },
+    "ms": 252,
+    "result": {
+      "semantic": {
+        "coverage": "The meaning index covers 1 of 2 document sections; the others were matched by words only.",
+        "note": "No documents match; try other words."
+      }
+    }
+  },
+  {
+    "label": "owner retry 0",
+    "run": "sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf",
+    "args": {
+      "query": "arranging airfare for a trip to Portugal",
+      "memory_type": "semantic"
+    },
+    "ms": 252,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "scope": "own",
+            "file": "/private/tmp/api512/real/data/memory/semantic/sm512-other-7e4d87/other-private.md",
+            "lines": "3-5",
+            "heading": "Holiday booking",
+            "snippet": "Book the vacation flights to Lisbon with the company travel card."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "after edit: old meaning",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "examine the entire patch prior to remarking",
+      "memory_type": "semantic"
+    },
+    "ms": 252,
+    "result": {
+      "semantic": {
+        "coverage": "The meaning index covers 1 of 2 document sections; the others were matched by words only.",
+        "note": "No documents match; try other words."
+      }
+    }
+  },
+  {
+    "label": "after edit: new meaning",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "irrigating the indoor plant weekly",
+      "memory_type": "semantic"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "scope": "own",
+            "file": "/private/tmp/api512/real/data/memory/semantic/sm512-real-3a0068/review-habits.md",
+            "lines": "3-5",
+            "heading": "Watering",
+            "snippet": "The fern by the window needs water every Friday afternoon."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "both groups: past work by meaning",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "why was the dockside lifting equipment check delayed"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "note": "No documents match; try other words."
+      },
+      "episodic": {
+        "results": [
+          {
+            "agent": "sm512-real-3a0068",
+            "runId": "sm512_real_3a0068_e8c8bae4ea974beca2ad3da549b7ec28",
+            "workspace": "/private/tmp/api512/real/workspace",
+            "firstDay": "2026-12-22",
+            "latestDay": "2026-12-22",
+            "source": "sm512-real-3a0068 · run sm512_real_3a0068_e8c8bae4ea974beca2ad3da549b7ec28 · 2026-12-22 · work_journal_active.md:5-5",
+            "matches": [
+              {
+                "journalFile": "/private/tmp/api512/real/data/memory/agents/sm512_real_3a0068_e8c8bae4ea974beca2ad3da549b7ec28/work_journal/work_journal_active.md",
+                "lines": "5-5",
+                "day": "2026-12-22",
+                "snippet": "[07:29:46] User: For the record: the harbour crane inspection was postponed to the spring because the hoist cable is frayed.",
+                "matchedBy": "meaning"
+              }
+            ]
+          },
+          {
+            "agent": "sm512-other-7e4d87",
+            "runId": "sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf",
+            "workspace": "/private/tmp/api512/real/workspace",
+            "firstDay": "2026-12-22",
+            "latestDay": "2026-12-22",
+            "source": "sm512-other-7e4d87 · run sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf · 2026-12-22 · work_journal_active.md:5-5",
+            "matches": [
+              {
+                "journalFile": "/private/tmp/api512/real/data/memory/agents/sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf/work_journal/work_journal_active.md",
+                "lines": "5-5",
+                "day": "2026-12-22",
+                "snippet": "[07:30:04] User: CALL_TOOL:{\"name\":\"search_memory\",\"arguments\":{\"query\":\"arranging airfare for a trip to Portugal\",\"memory_type\":\"semantic\"}}",
+                "matchedBy": "meaning"
+              }
+            ]
+          }
+        ],
+        "wordsNotFound": [
+          "dockside",
+          "lifting",
+          "equipment",
+          "check",
+          "delayed"
+        ],
+        "note": "None of these words appear in episodic memory: dockside, lifting, equipment, check, delayed."
+      }
+    }
+  },
+  {
+    "label": "episodic only",
+    "run": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+    "args": {
+      "query": "dockside lifting equipment",
+      "memory_type": "episodic"
+    },
+    "ms": 250,
+    "result": {
+      "episodic": {
+        "results": [
+          {
+            "agent": "sm512-real-3a0068",
+            "runId": "sm512_real_3a0068_e8c8bae4ea974beca2ad3da549b7ec28",
+            "workspace": "/private/tmp/api512/real/workspace",
+            "firstDay": "2026-12-22",
+            "latestDay": "2026-12-22",
+            "source": "sm512-real-3a0068 · run sm512_real_3a0068_e8c8bae4ea974beca2ad3da549b7ec28 · 2026-12-22 · work_journal_active.md:5-5",
+            "matches": [
+              {
+                "journalFile": "/private/tmp/api512/real/data/memory/agents/sm512_real_3a0068_e8c8bae4ea974beca2ad3da549b7ec28/work_journal/work_journal_active.md",
+                "lines": "5-5",
+                "day": "2026-12-22",
+                "snippet": "[07:29:46] User: For the record: the harbour crane inspection was postponed to the spring because the hoist cable is frayed.",
+                "matchedBy": "meaning"
+              }
+            ]
+          },
+          {
+            "agent": "sm512-other-7e4d87",
+            "runId": "sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf",
+            "workspace": "/private/tmp/api512/real/workspace",
+            "firstDay": "2026-12-22",
+            "latestDay": "2026-12-22",
+            "source": "sm512-other-7e4d87 · run sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf · 2026-12-22 · work_journal_active.md:5-5",
+            "matches": [
+              {
+                "journalFile": "/private/tmp/api512/real/data/memory/agents/sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf/work_journal/work_journal_active.md",
+                "lines": "5-5",
+                "day": "2026-12-22",
+                "snippet": "[07:30:04] User: CALL_TOOL:{\"name\":\"search_memory\",\"arguments\":{\"query\":\"arranging airfare for a trip to Portugal\",\"memory_type\":\"semantic\"}}",
+                "matchedBy": "meaning"
+              }
+            ]
+          }
+        ],
+        "wordsNotFound": [
+          "dockside",
+          "lifting",
+          "equipment"
+        ],
+        "note": "None of these words appear in episodic memory: dockside, lifting, equipment."
+      }
+    }
+  },
+  {
+    "label": "after restart: first",
+    "run": "sm512_real_3a0068_fd13b5c8d6b54516b1c566f9bc1fbb33",
+    "args": {
+      "query": "keeping credentials out of diagnostic output",
+      "memory_type": "semantic"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "coverage": "Documents were matched by words only: their meaning index is not ready yet.",
+        "note": "No documents match; try other words."
+      }
+    }
+  },
+  {
+    "label": "after restart: 2",
+    "run": "sm512_real_3a0068_fd13b5c8d6b54516b1c566f9bc1fbb33",
+    "args": {
+      "query": "keeping credentials out of diagnostic output",
+      "memory_type": "semantic"
+    },
+    "ms": 252,
+    "result": {
+      "semantic": {
+        "results": [
+          {
+            "scope": "global",
+            "file": "/private/tmp/api512/real/data/memory/semantic-global/node-rules.md",
+            "lines": "3-5",
+            "heading": "Secrets",
+            "snippet": "Never write a password or an access key into a log file."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "label": "after restart: both",
+    "run": "sm512_real_3a0068_fd13b5c8d6b54516b1c566f9bc1fbb33",
+    "args": {
+      "query": "why was the dockside lifting equipment check delayed"
+    },
+    "ms": 251,
+    "result": {
+      "semantic": {
+        "note": "No documents match; try other words."
+      },
+      "episodic": {
+        "results": [
+          {
+            "agent": "sm512-real-3a0068",
+            "runId": "sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6",
+            "workspace": "/private/tmp/api512/real/workspace",
+            "firstDay": "2026-12-22",
+            "latestDay": "2026-12-22",
+            "source": "sm512-real-3a0068 · run sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6 · 2026-12-22 · work_journal_active.md:22-23",
+            "matches": [
+              {
+                "journalFile": "/private/tmp/api512/real/data/memory/agents/sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6/work_journal/work_journal_active.md",
+                "lines": "22-23",
+                "day": "2026-12-22",
+                "snippet": "[07:30:07] User: CALL_TOOL:{\"name\":\"search_memory\",\"arguments\":{\"query\":\"why was the dockside lifting equipment check delayed\"}}",
+                "matchedBy": "text",
+                "matchedWords": [
+                  "dockside",
+                  "lifting",
+                  "equipment",
+                  "check",
+                  "delayed"
+                ]
+              },
+              {
+                "journalFile": "/private/tmp/api512/real/data/memory/agents/sm512_real_3a0068_fec174b9ce4546f18516883a9c7e6bc6/work_journal/work_journal_active.md",
+                "lines": "24-24",
+                "day": "2026-12-22",
+                "snippet": "[07:30:08] Agent: CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"semantic\\\":{\\\"note\\\":\\\"No documents match; try other words.\\\"},\\\"episodic\\\":{\\\"results\\\":[{\\\"agent\\\":\\\"sm512-real-3a0068\\\",\\\"runId\\\":\\\"sm",
+                "matchedBy": "text",
+                "matchedWords": [
+                  "dockside",
+                  "lifting",
+                  "equipment",
+                  "check",
+                  "delayed"
+                ]
+              }
+            ]
+          }
+        ],
+        "coverage": "The meaning index is loading: these results are by words only."
+      }
+    }
+  }
+]

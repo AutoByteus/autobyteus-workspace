@@ -1,0 +1,18 @@
+Check ID: IMP-04
+Command: web files of the catalog groups settings, llm-providers, others (45 files), --maxWorkers=2
+Commit: d59a3a0e22
+Environment: macOS (Darwin 25.5.0, 10 cores, load 20-40), Node v22.23.1, pnpm 10.28.2, env -i with a scratch HOME
+Date: 2026-12-22
+Paths: the worktree is written <worktree>
+
+645:   × app font-size fixed-px audit > keeps the corrected settings source perimeter enrolled in the durable audit 4ms
+647:   × app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing 16ms
+1089:   × server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text 6ms
+1126: FAIL  tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the corrected settings source perimeter enrolled in the durable audit
+1127:AssertionError: expected [ …(133) ] to include 'components/settings/providerApiKey/Pr…'
+1138: FAIL  tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing
+1139:AssertionError: expected [ …(4) ] to deeply equal []
+1162: FAIL  tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text
+1163:AssertionError: expected { …(41) } to deeply equal { …(42) }
+1192: Test Files  2 failed | 43 passed (45)
+1193:      Tests  3 failed | 306 passed (309)

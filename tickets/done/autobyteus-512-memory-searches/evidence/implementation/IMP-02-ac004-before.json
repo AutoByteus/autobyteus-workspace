@@ -1,0 +1,1465 @@
+[
+ {
+  "query": "DDNS updater",
+  "options": {},
+  "page": {
+   "results": [
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-27",
+     "source": "Codex · run codex_ddns · 2026-08-27 · work_journal_active.md:11-12",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 11,
+       "lineEnd": 12,
+       "day": "2026-08-27",
+       "snippet": "[12:01:00] User: Is the DDNS updater still running?\n[12:01:03] Agent: Yes, the DDNS updater ran at 10:05.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ],
+       "pointer": null
+      },
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 9,
+       "day": "2026-08-25",
+       "snippet": "[12:00:00] User: Set up a DDNS updater for home.example.org\n[12:00:01] Tool: Bash command=\"crontab -e\" → no result in this file\n[12:00:02] Tool result (call not in this file): Bash → ok",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "codex_ddns",
+      "agentDefinitionId": "codex"
+     }
+    },
+    {
+     "agent": "asker",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "asker",
+     "workspace": null,
+     "firstDay": "2026-10-01",
+     "latestDay": "2026-10-01",
+     "source": "asker · run asker · 2026-10-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/asker/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-10-01",
+       "snippet": "[12:00:00] User: Where is the DDNS updater?\n[12:00:03] Agent: Searching.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "asker",
+      "agentDefinitionId": null
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": null
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-27",
+     "source": "Codex · run codex_ddns · 2026-08-27 · work_journal_active.md:11-12",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "11-12",
+       "day": "2026-08-27",
+       "snippet": "[12:01:00] User: Is the DDNS updater still running?\n[12:01:03] Agent: Yes, the DDNS updater ran at 10:05.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ]
+      },
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "5-9",
+       "day": "2026-08-25",
+       "snippet": "[12:00:00] User: Set up a DDNS updater for home.example.org\n[12:00:01] Tool: Bash command=\"crontab -e\" → no result in this file\n[12:00:02] Tool result (call not in this file): Bash → ok",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ]
+      }
+     ]
+    },
+    {
+     "agent": "asker",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "asker",
+     "workspace": null,
+     "firstDay": "2026-10-01",
+     "latestDay": "2026-10-01",
+     "source": "asker · run asker · 2026-10-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/asker/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-10-01",
+       "snippet": "[12:00:00] User: Where is the DDNS updater?\n[12:00:03] Agent: Searching.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": null
+  }
+ },
+ {
+  "query": "Do you remember that earlier we set up a domain updater / DDNS? Where is it?",
+  "options": {
+   "askingRunId": "asker"
+  },
+  "page": {
+   "results": [
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-27",
+     "source": "Codex · run codex_ddns · 2026-08-27 · work_journal_active.md:11-12",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 11,
+       "lineEnd": 12,
+       "day": "2026-08-27",
+       "snippet": "[12:01:00] User: Is the DDNS updater still running?\n[12:01:03] Agent: Yes, the DDNS updater ran at 10:05.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater",
+        "ddns"
+       ],
+       "pointer": null
+      },
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 9,
+       "day": "2026-08-25",
+       "snippet": "[12:00:00] User: Set up a DDNS updater for home.example.org\n[12:00:01] Tool: Bash command=\"crontab -e\" → no result in this file\n[12:00:02] Tool result (call not in this file): Bash → ok",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater",
+        "ddns"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "codex_ddns",
+      "agentDefinitionId": "codex"
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "domain"
+   ],
+   "note": "Not found in your memory: domain."
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-27",
+     "source": "Codex · run codex_ddns · 2026-08-27 · work_journal_active.md:11-12",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "11-12",
+       "day": "2026-08-27",
+       "snippet": "[12:01:00] User: Is the DDNS updater still running?\n[12:01:03] Agent: Yes, the DDNS updater ran at 10:05.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater",
+        "ddns"
+       ]
+      },
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "5-9",
+       "day": "2026-08-25",
+       "snippet": "[12:00:00] User: Set up a DDNS updater for home.example.org\n[12:00:01] Tool: Bash command=\"crontab -e\" → no result in this file\n[12:00:02] Tool result (call not in this file): Bash → ok",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater",
+        "ddns"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "domain"
+   ],
+   "note": "Not found in your memory: domain."
+  }
+ },
+ {
+  "query": "DDNS updater rebuilt",
+  "options": {},
+  "page": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-09-01",
+       "snippet": "[12:00:03] Agent: Rebuilt the image for arm.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "rebuilt"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "designer_1",
+      "agentDefinitionId": null
+     }
+    },
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-27",
+     "source": "Codex · run codex_ddns · 2026-08-27 · work_journal_active.md:11-12",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 11,
+       "lineEnd": 12,
+       "day": "2026-08-27",
+       "snippet": "[12:01:00] User: Is the DDNS updater still running?\n[12:01:03] Agent: Yes, the DDNS updater ran at 10:05.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ],
+       "pointer": null
+      },
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 9,
+       "day": "2026-08-25",
+       "snippet": "[12:00:00] User: Set up a DDNS updater for home.example.org\n[12:00:01] Tool: Bash command=\"crontab -e\" → no result in this file\n[12:00:02] Tool result (call not in this file): Bash → ok",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "codex_ddns",
+      "agentDefinitionId": "codex"
+     }
+    },
+    {
+     "agent": "asker",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "asker",
+     "workspace": null,
+     "firstDay": "2026-10-01",
+     "latestDay": "2026-10-01",
+     "source": "asker · run asker · 2026-10-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/asker/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-10-01",
+       "snippet": "[12:00:00] User: Where is the DDNS updater?\n[12:00:03] Agent: Searching.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "asker",
+      "agentDefinitionId": null
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": null
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-09-01",
+       "snippet": "[12:00:03] Agent: Rebuilt the image for arm.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "rebuilt"
+       ]
+      }
+     ]
+    },
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-27",
+     "source": "Codex · run codex_ddns · 2026-08-27 · work_journal_active.md:11-12",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "11-12",
+       "day": "2026-08-27",
+       "snippet": "[12:01:00] User: Is the DDNS updater still running?\n[12:01:03] Agent: Yes, the DDNS updater ran at 10:05.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ]
+      },
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "5-9",
+       "day": "2026-08-25",
+       "snippet": "[12:00:00] User: Set up a DDNS updater for home.example.org\n[12:00:01] Tool: Bash command=\"crontab -e\" → no result in this file\n[12:00:02] Tool result (call not in this file): Bash → ok",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ]
+      }
+     ]
+    },
+    {
+     "agent": "asker",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "asker",
+     "workspace": null,
+     "firstDay": "2026-10-01",
+     "latestDay": "2026-10-01",
+     "source": "asker · run asker · 2026-10-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/asker/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-10-01",
+       "snippet": "[12:00:00] User: Where is the DDNS updater?\n[12:00:03] Agent: Searching.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "ddns",
+        "updater"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": null
+  }
+ },
+ {
+  "query": "updater saxophone",
+  "options": {},
+  "page": {
+   "results": [
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-27",
+     "source": "Codex · run codex_ddns · 2026-08-27 · work_journal_active.md:11-12",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 11,
+       "lineEnd": 12,
+       "day": "2026-08-27",
+       "snippet": "[12:01:00] User: Is the DDNS updater still running?\n[12:01:03] Agent: Yes, the DDNS updater ran at 10:05.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater"
+       ],
+       "pointer": null
+      },
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 9,
+       "day": "2026-08-25",
+       "snippet": "[12:00:00] User: Set up a DDNS updater for home.example.org\n[12:00:01] Tool: Bash command=\"crontab -e\" → no result in this file\n[12:00:02] Tool result (call not in this file): Bash → ok",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "codex_ddns",
+      "agentDefinitionId": "codex"
+     }
+    },
+    {
+     "agent": "asker",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "asker",
+     "workspace": null,
+     "firstDay": "2026-10-01",
+     "latestDay": "2026-10-01",
+     "source": "asker · run asker · 2026-10-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/asker/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-10-01",
+       "snippet": "[12:00:00] User: Where is the DDNS updater?\n[12:00:03] Agent: Searching.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "asker",
+      "agentDefinitionId": null
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "saxophone"
+   ],
+   "note": "Not found in your memory: saxophone."
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-27",
+     "source": "Codex · run codex_ddns · 2026-08-27 · work_journal_active.md:11-12",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "11-12",
+       "day": "2026-08-27",
+       "snippet": "[12:01:00] User: Is the DDNS updater still running?\n[12:01:03] Agent: Yes, the DDNS updater ran at 10:05.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater"
+       ]
+      },
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "5-9",
+       "day": "2026-08-25",
+       "snippet": "[12:00:00] User: Set up a DDNS updater for home.example.org\n[12:00:01] Tool: Bash command=\"crontab -e\" → no result in this file\n[12:00:02] Tool result (call not in this file): Bash → ok",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater"
+       ]
+      }
+     ]
+    },
+    {
+     "agent": "asker",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "asker",
+     "workspace": null,
+     "firstDay": "2026-10-01",
+     "latestDay": "2026-10-01",
+     "source": "asker · run asker · 2026-10-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/asker/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-10-01",
+       "snippet": "[12:00:00] User: Where is the DDNS updater?\n[12:00:03] Agent: Searching.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "saxophone"
+   ],
+   "note": "Not found in your memory: saxophone."
+  }
+ },
+ {
+  "query": "container raspberry",
+  "options": {},
+  "page": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-5",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 5,
+       "day": "2026-09-01",
+       "snippet": "[12:00:00] User: Docker image fails on ARM servers",
+       "matchedBy": "meaning",
+       "matchedWords": [],
+       "pointer": "firstRequest"
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "designer_1",
+      "agentDefinitionId": null
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "container",
+    "raspberry"
+   ],
+   "note": "None of these words appear in your memory: container, raspberry."
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-5",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lines": "5-5",
+       "day": "2026-09-01",
+       "snippet": "[12:00:00] User: Docker image fails on ARM servers",
+       "matchedBy": "meaning",
+       "matchedWords": []
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "container",
+    "raspberry"
+   ],
+   "note": "None of these words appear in your memory: container, raspberry."
+  }
+ },
+ {
+  "query": "docker container on a raspberry",
+  "options": {},
+  "page": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-09-01",
+       "snippet": "[12:00:00] User: Docker image fails on ARM servers\n[12:00:03] Agent: Rebuilt the image for arm.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "docker"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "designer_1",
+      "agentDefinitionId": null
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "container",
+    "raspberry"
+   ],
+   "note": "Not found in your memory: container, raspberry."
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-09-01",
+       "snippet": "[12:00:00] User: Docker image fails on ARM servers\n[12:00:03] Agent: Rebuilt the image for arm.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "docker"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "container",
+    "raspberry"
+   ],
+   "note": "Not found in your memory: container, raspberry."
+  }
+ },
+ {
+  "query": "container on a raspberry",
+  "options": {},
+  "page": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-5",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 5,
+       "day": "2026-09-01",
+       "snippet": "[12:00:00] User: Docker image fails on ARM servers",
+       "matchedBy": "meaning",
+       "matchedWords": [],
+       "pointer": "firstRequest"
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "designer_1",
+      "agentDefinitionId": null
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "container",
+    "raspberry"
+   ],
+   "note": "None of these words appear in your memory: container, raspberry."
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-5",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lines": "5-5",
+       "day": "2026-09-01",
+       "snippet": "[12:00:00] User: Docker image fails on ARM servers",
+       "matchedBy": "meaning",
+       "matchedWords": []
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "container",
+    "raspberry"
+   ],
+   "note": "None of these words appear in your memory: container, raspberry."
+  }
+ },
+ {
+  "query": "兔子和乌龟的游戏",
+  "options": {},
+  "page": {
+   "results": [
+    {
+     "agent": "Game Maker",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "game_bot",
+     "workspace": null,
+     "firstDay": "2026-09-02",
+     "latestDay": "2026-09-02",
+     "source": "Game Maker · run game_bot · 2026-09-02 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/game_bot/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-09-02",
+       "snippet": "[12:00:00] User: 做一个兔子和乌龟的游戏\n[12:00:03] Agent: 游戏做好了。",
+       "matchedBy": "text",
+       "matchedWords": [
+        "兔子",
+        "子和",
+        "和乌",
+        "乌龟",
+        "龟的",
+        "的游",
+        "游戏"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "game_bot",
+      "agentDefinitionId": null
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": null
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "Game Maker",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "game_bot",
+     "workspace": null,
+     "firstDay": "2026-09-02",
+     "latestDay": "2026-09-02",
+     "source": "Game Maker · run game_bot · 2026-09-02 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/game_bot/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-09-02",
+       "snippet": "[12:00:00] User: 做一个兔子和乌龟的游戏\n[12:00:03] Agent: 游戏做好了。",
+       "matchedBy": "text",
+       "matchedWords": [
+        "兔子",
+        "子和",
+        "和乌",
+        "乌龟",
+        "龟的",
+        "的游",
+        "游戏"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": null
+  }
+ },
+ {
+  "query": "zebra",
+  "options": {},
+  "page": {
+   "results": [],
+   "coverage": null,
+   "wordsNotFound": [
+    "zebra"
+   ],
+   "note": "No matches; try other words."
+  },
+  "tool": {
+   "results": [],
+   "coverage": null,
+   "wordsNotFound": [
+    "zebra"
+   ],
+   "note": "No matches; try other words."
+  }
+ },
+ {
+  "query": "updater image game",
+  "options": {
+   "limit": 1
+  },
+  "page": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-09-01",
+       "snippet": "[12:00:00] User: Docker image fails on ARM servers\n[12:00:03] Agent: Rebuilt the image for arm.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "image"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "designer_1",
+      "agentDefinitionId": null
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "game"
+   ],
+   "note": "Not found in your memory: game."
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-09-01",
+       "snippet": "[12:00:00] User: Docker image fails on ARM servers\n[12:00:03] Agent: Rebuilt the image for arm.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "image"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "game"
+   ],
+   "note": "Not found in your memory: game."
+  }
+ },
+ {
+  "query": "updater image game",
+  "options": {
+   "limit": 2
+  },
+  "page": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-09-01",
+       "snippet": "[12:00:00] User: Docker image fails on ARM servers\n[12:00:03] Agent: Rebuilt the image for arm.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "image"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "designer_1",
+      "agentDefinitionId": null
+     }
+    },
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-27",
+     "source": "Codex · run codex_ddns · 2026-08-27 · work_journal_active.md:11-12",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 11,
+       "lineEnd": 12,
+       "day": "2026-08-27",
+       "snippet": "[12:01:00] User: Is the DDNS updater still running?\n[12:01:03] Agent: Yes, the DDNS updater ran at 10:05.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater"
+       ],
+       "pointer": null
+      },
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 9,
+       "day": "2026-08-25",
+       "snippet": "[12:00:00] User: Set up a DDNS updater for home.example.org\n[12:00:01] Tool: Bash command=\"crontab -e\" → no result in this file\n[12:00:02] Tool result (call not in this file): Bash → ok",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "codex_ddns",
+      "agentDefinitionId": "codex"
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "game"
+   ],
+   "note": "Not found in your memory: game."
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "designer 1",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "designer_1",
+     "workspace": null,
+     "firstDay": "2026-09-01",
+     "latestDay": "2026-09-01",
+     "source": "designer 1 · run designer_1 · 2026-09-01 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/designer_1/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-09-01",
+       "snippet": "[12:00:00] User: Docker image fails on ARM servers\n[12:00:03] Agent: Rebuilt the image for arm.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "image"
+       ]
+      }
+     ]
+    },
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-27",
+     "source": "Codex · run codex_ddns · 2026-08-27 · work_journal_active.md:11-12",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "11-12",
+       "day": "2026-08-27",
+       "snippet": "[12:01:00] User: Is the DDNS updater still running?\n[12:01:03] Agent: Yes, the DDNS updater ran at 10:05.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater"
+       ]
+      },
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "5-9",
+       "day": "2026-08-25",
+       "snippet": "[12:00:00] User: Set up a DDNS updater for home.example.org\n[12:00:01] Tool: Bash command=\"crontab -e\" → no result in this file\n[12:00:02] Tool result (call not in this file): Bash → ok",
+       "matchedBy": "text",
+       "matchedWords": [
+        "updater"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "game"
+   ],
+   "note": "Not found in your memory: game."
+  }
+ },
+ {
+  "query": "how much money was spent on token usage",
+  "options": {},
+  "page": {
+   "results": [
+    {
+     "agent": "costs run",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "costs_run",
+     "workspace": null,
+     "firstDay": "2026-09-07",
+     "latestDay": "2026-09-07",
+     "source": "costs run · run costs_run · 2026-09-07 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/costs_run/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-09-07",
+       "snippet": "[12:00:00] User: Report the token usage and its price\n[12:00:03] Agent: We spent little money.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "money",
+        "spent",
+        "token",
+        "usage"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "costs_run",
+      "agentDefinitionId": null
+     }
+    },
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-25",
+     "source": "Codex · run codex_ddns · 2026-08-25 · work_journal_active.md:5-9",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 9,
+       "day": "2026-08-25",
+       "snippet": "[12:00:03] Agent: The DDNS updater runs every 5 minutes with token=[masked]",
+       "matchedBy": "text",
+       "matchedWords": [
+        "token"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "codex_ddns",
+      "agentDefinitionId": "codex"
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "much"
+   ],
+   "note": "Not found in your memory: much."
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "costs run",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "costs_run",
+     "workspace": null,
+     "firstDay": "2026-09-07",
+     "latestDay": "2026-09-07",
+     "source": "costs run · run costs_run · 2026-09-07 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/costs_run/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-09-07",
+       "snippet": "[12:00:00] User: Report the token usage and its price\n[12:00:03] Agent: We spent little money.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "money",
+        "spent",
+        "token",
+        "usage"
+       ]
+      }
+     ]
+    },
+    {
+     "agent": "Codex",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "codex_ddns",
+     "workspace": "/w/mcps",
+     "firstDay": "2026-08-25",
+     "latestDay": "2026-08-25",
+     "source": "Codex · run codex_ddns · 2026-08-25 · work_journal_active.md:5-9",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/codex_ddns/work_journal/work_journal_active.md",
+       "lines": "5-9",
+       "day": "2026-08-25",
+       "snippet": "[12:00:03] Agent: The DDNS updater runs every 5 minutes with token=[masked]",
+       "matchedBy": "text",
+       "matchedWords": [
+        "token"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [
+    "much"
+   ],
+   "note": "Not found in your memory: much."
+  }
+ },
+ {
+  "query": "rotate deploy key",
+  "options": {},
+  "page": {
+   "results": [
+    {
+     "agent": "keys run",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "keys_run",
+     "workspace": null,
+     "firstDay": "2026-09-05",
+     "latestDay": "2026-09-05",
+     "source": "keys run · run keys_run · 2026-09-05 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/keys_run/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-09-05",
+       "snippet": "[12:00:00] User: Rotate the deploy key [masked]\n[12:00:03] Agent: Rotated.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "rotate",
+        "deploy",
+        "key"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "keys_run",
+      "agentDefinitionId": null
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": null
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "keys run",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "keys_run",
+     "workspace": null,
+     "firstDay": "2026-09-05",
+     "latestDay": "2026-09-05",
+     "source": "keys run · run keys_run · 2026-09-05 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/keys_run/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-09-05",
+       "snippet": "[12:00:00] User: Rotate the deploy key [masked]\n[12:00:03] Agent: Rotated.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "rotate",
+        "deploy",
+        "key"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": null
+  }
+ },
+ {
+  "query": "searching",
+  "options": {
+   "askingRunId": "asker"
+  },
+  "page": {
+   "results": [],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": "No matches; try other words."
+  },
+  "tool": {
+   "results": [],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": "No matches; try other words."
+  }
+ },
+ {
+  "query": "memory_search ... --",
+  "options": {},
+  "page": {
+   "results": [
+    {
+     "agent": "docs run",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "docs_run",
+     "workspace": null,
+     "firstDay": "2026-09-06",
+     "latestDay": "2026-09-06",
+     "source": "docs run · run docs_run · 2026-09-06 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/docs_run/work_journal/work_journal_active.md",
+       "lineStart": 5,
+       "lineEnd": 6,
+       "day": "2026-09-06",
+       "snippet": "[12:00:00] User: Document the Memory search page\n[12:00:03] Agent: Updated docs/modules/memory-search.md.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "memory_search"
+       ],
+       "pointer": null
+      }
+     ],
+     "subject": {
+      "kind": "AGENT",
+      "runId": "docs_run",
+      "agentDefinitionId": null
+     }
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": null
+  },
+  "tool": {
+   "results": [
+    {
+     "agent": "docs run",
+     "team": null,
+     "member": null,
+     "org": null,
+     "runId": "docs_run",
+     "workspace": null,
+     "firstDay": "2026-09-06",
+     "latestDay": "2026-09-06",
+     "source": "docs run · run docs_run · 2026-09-06 · work_journal_active.md:5-6",
+     "matches": [
+      {
+       "journalFile": "<scratch>/memory/agents/docs_run/work_journal/work_journal_active.md",
+       "lines": "5-6",
+       "day": "2026-09-06",
+       "snippet": "[12:00:00] User: Document the Memory search page\n[12:00:03] Agent: Updated docs/modules/memory-search.md.",
+       "matchedBy": "text",
+       "matchedWords": [
+        "memory_search"
+       ]
+      }
+     ]
+    }
+   ],
+   "coverage": null,
+   "wordsNotFound": [],
+   "note": null
+  }
+ }
+]

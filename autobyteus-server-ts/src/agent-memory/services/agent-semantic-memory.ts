@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
+import path from "node:path";
 import { appConfigProvider } from "../../config/app-config-provider.js";
-import { AgentMemoryLayout } from "../store/agent-memory-layout.js";
+import { AgentMemoryLayout, definitionIdOfFolderName } from "../store/agent-memory-layout.js";
 
 /**
  * The two semantic memory folders a run is told about and may use: its agent's own, and the node's global one. A null
@@ -40,6 +41,26 @@ export class AgentSemanticMemory {
   /** The node's absolute global semantic memory folder. Touches no files. */
   globalFolder(): string {
     return this.layoutOf().getGlobalSemanticMemoryDirPath();
+  }
+
+  /**
+   * The agents' semantic memory folders that exist, sorted: the direct folders under `semantic/`, whoever made them.
+   * A link is not followed. Creates nothing.
+   */
+  async agentFolders(): Promise<string[]> {
+    const root = this.layoutOf().getSemanticRootDirPath();
+    try {
+      const entries = await fs.readdir(root, { withFileTypes: true });
+      return entries.filter((entry) => entry.isDirectory()).map((entry) => path.join(root, entry.name)).sort();
+    } catch (error) {
+      if (isNotFound(error)) return [];
+      throw error;
+    }
+  }
+
+  /** The definition ID an agent's folder is named from, or null when its name does not say it (`agentFolders`). */
+  definitionIdOf(folder: string): string | null {
+    return definitionIdOfFolderName(path.basename(folder));
   }
 
   /**

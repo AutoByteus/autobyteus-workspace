@@ -1,0 +1,114 @@
+{
+  "ids": {
+    "orgagent": "agent-org-owned-agent:sm512-studio-d56ede:writer",
+    "orgteamagent": "team-local-agent:agent-org-owned-team%3Asm512-studio-d56ede%3Asquad:lead",
+    "appteamagent": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246736d3531322d6f776e6572732d6170706c69636174696f6e2d63644c5170482532467061636b616765__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d:probe",
+    "appagent": "bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246736d3531322d6f776e6572732d6170706c69636174696f6e2d63644c5170482532467061636b616765__636f6e66696775726174696f6e2d70726f6265__70726f62652d736f6c6f",
+    "renamed": "sm512-renamed-d56ede",
+    "broken": "sm512-broken-d56ede",
+    "deleted": "sm512-deleted-d56ede",
+    "neverloaded": "sm512-never-d56ede"
+  },
+  "folders": {
+    "orgagent": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-owners-lX8uQo/memory/semantic/agent-org-owned-agent%3Asm512-studio-d56ede%3Awriter",
+    "orgteamagent": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-owners-lX8uQo/memory/semantic/team-local-agent%3Aagent-org-owned-team%253Asm512-studio-d56ede%253Asquad%3Alead",
+    "appteamagent": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-owners-lX8uQo/memory/semantic/team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273#b4af923002470efc",
+    "appagent": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-owners-lX8uQo/memory/semantic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273253246377725324639#3fb29826104aa699",
+    "renamed": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-owners-lX8uQo/memory/semantic/sm512-renamed-d56ede",
+    "broken": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-owners-lX8uQo/memory/semantic/sm512-broken-d56ede",
+    "deleted": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-owners-lX8uQo/memory/semantic/sm512-deleted-d56ede",
+    "neverloaded": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-owners-lX8uQo/memory/semantic/sm512-never-d56ede"
+  },
+  "steps": [
+    {
+      "step": "loaded",
+      "key": "orgagent",
+      "owner": "SM512 Org Writer d56ede (SM512 Studio d56ede)",
+      "folder": "agent-org-owned-agent%3Asm512-studio-d56ede%3Awriter"
+    },
+    {
+      "step": "loaded",
+      "key": "orgteamagent",
+      "owner": "SM512 Squad Lead d56ede (SM512 Squad d56ede)",
+      "folder": "team-local-agent%3Aagent-org-owned-team%253Asm512-studio-d56ede%253Asquad%3Alead"
+    },
+    {
+      "step": "loaded",
+      "key": "appteamagent",
+      "owner": "Probe Agent (Probe Team)",
+      "folder": "team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273#b4af923002470efc"
+    },
+    {
+      "step": "loaded",
+      "key": "appagent",
+      "owner": "Probe Solo",
+      "folder": "bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273253246377725324639#3fb29826104aa699"
+    },
+    {
+      "step": "before rename",
+      "key": "renamed",
+      "owner": "SM512 Renamed d56ede",
+      "folder": "sm512-renamed-d56ede"
+    },
+    {
+      "step": "after rename",
+      "key": "renamed",
+      "owner": "SM512 Renamed d56ede again",
+      "folder": "sm512-renamed-d56ede"
+    },
+    {
+      "step": "broken while running",
+      "key": "broken",
+      "owner": "SM512 Broken d56ede",
+      "folder": "sm512-broken-d56ede"
+    },
+    {
+      "step": "never loaded",
+      "key": "neverloaded",
+      "owner": "sm512-never-d56ede",
+      "folder": "sm512-never-d56ede"
+    },
+    {
+      "step": "application agent unreadable",
+      "key": "appteamagent",
+      "owner": "team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273#b4af923002470efc",
+      "folder": "team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273#b4af923002470efc"
+    },
+    {
+      "step": "application agent repaired",
+      "key": "appteamagent",
+      "owner": "Probe Agent (Probe Team)",
+      "folder": "team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273#b4af923002470efc"
+    },
+    {
+      "step": "agent deleted",
+      "key": "deleted",
+      "owner": "sm512-deleted-d56ede",
+      "folder": "sm512-deleted-d56ede"
+    },
+    {
+      "step": "agent package removed",
+      "key": "orgagent",
+      "owner": "agent-org-owned-agent:sm512-studio-d56ede:writer",
+      "folder": "agent-org-owned-agent%3Asm512-studio-d56ede%3Awriter"
+    },
+    {
+      "step": "agent package removed",
+      "key": "orgteamagent",
+      "owner": "team-local-agent:agent-org-owned-team%3Asm512-studio-d56ede%3Asquad:lead",
+      "folder": "team-local-agent%3Aagent-org-owned-team%253Asm512-studio-d56ede%253Asquad%3Alead"
+    },
+    {
+      "step": "application removed",
+      "key": "appteamagent",
+      "owner": "team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273#b4af923002470efc",
+      "folder": "team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273#b4af923002470efc"
+    },
+    {
+      "step": "application removed",
+      "key": "appagent",
+      "owner": "bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273253246377725324639#3fb29826104aa699",
+      "folder": "bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273253246377725324639#3fb29826104aa699"
+    }
+  ]
+}

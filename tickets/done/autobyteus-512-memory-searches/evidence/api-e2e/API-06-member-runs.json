@@ -1,0 +1,166 @@
+{
+  "codeword": "wombat104848",
+  "rows": [
+    {
+      "label": "standalone",
+      "runId": "sm512_solo_7b2d4b_69b3bc749d0e46d69226fa893dd4332b",
+      "definition": "solo",
+      "documents": [
+        {
+          "scope": "global",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic-global/product.md"
+        },
+        {
+          "scope": "own",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-solo-7b2d4b/own-solo.md"
+        }
+      ],
+      "episodicRuns": 6,
+      "semanticCoverage": null
+    },
+    {
+      "label": "team member (shared)",
+      "runId": "sm512_shared_7b2d4b_65c2d46168c1415197407ffb0cf2522a",
+      "definition": "shared",
+      "documents": [
+        {
+          "scope": "global",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic-global/product.md"
+        },
+        {
+          "scope": "own",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-shared-7b2d4b/own-shared.md"
+        }
+      ],
+      "episodicRuns": 6,
+      "semanticCoverage": "The meaning index covers 1 of 2 document sections; the others were matched by words only."
+    },
+    {
+      "label": "team member (team-local)",
+      "runId": "sm512_local_7b2d4b_07b8b6879df04b22a73a07ab8f3cdc64",
+      "definition": "team-local",
+      "documents": [
+        {
+          "scope": "global",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic-global/product.md"
+        },
+        {
+          "scope": "own",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/team-local-agent%3Asm512-team-7b2d4b%3Asm512-local-7b2d4b/own-team-local.md"
+        }
+      ],
+      "episodicRuns": 6,
+      "semanticCoverage": "The meaning index covers 1 of 2 document sections; the others were matched by words only."
+    },
+    {
+      "label": "org direct agent",
+      "runId": "sm512_direct_7b2d4b_aee73f37e3b24bcd89cd9e75d2638811",
+      "definition": "direct",
+      "documents": [
+        {
+          "scope": "global",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic-global/product.md"
+        },
+        {
+          "scope": "own",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-direct-7b2d4b/own-direct.md"
+        }
+      ],
+      "episodicRuns": 6,
+      "semanticCoverage": "The meaning index covers 1 of 2 document sections; the others were matched by words only."
+    },
+    {
+      "label": "org team member",
+      "runId": "sm512_lead_7b2d4b_78959d9a6c9b464e92fb507054bc8d93",
+      "definition": "lead",
+      "documents": [
+        {
+          "scope": "global",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic-global/product.md"
+        },
+        {
+          "scope": "own",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-lead-7b2d4b/own-lead.md"
+        }
+      ],
+      "episodicRuns": 6,
+      "semanticCoverage": "The meaning index covers 1 of 2 document sections; the others were matched by words only."
+    },
+    {
+      "label": "delegated agent",
+      "runId": "sm512_solo_7b2d4b_dc232897b58d47459db350100e7e6870",
+      "definition": "solo",
+      "documents": [
+        {
+          "scope": "global",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic-global/product.md"
+        },
+        {
+          "scope": "own",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-solo-7b2d4b/own-solo.md"
+        }
+      ],
+      "episodicRuns": 6,
+      "semanticCoverage": null
+    },
+    {
+      "label": "delegated team coordinator",
+      "runId": "sm512_coordinator_7b2d4b_52cd491090994d22ab33e841ac147e1b",
+      "definition": "coordinator",
+      "documents": [
+        {
+          "scope": "global",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic-global/product.md"
+        },
+        {
+          "scope": "own",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-coordinator-7b2d4b/own-coordinator.md"
+        }
+      ],
+      "episodicRuns": 6,
+      "semanticCoverage": "The meaning index covers 1 of 2 document sections; the others were matched by words only."
+    },
+    {
+      "label": "standalone, restored",
+      "runId": "sm512_solo_7b2d4b_69b3bc749d0e46d69226fa893dd4332b",
+      "definition": "solo",
+      "documents": [
+        {
+          "scope": "global",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic-global/product.md"
+        },
+        {
+          "scope": "own",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-solo-7b2d4b/own-solo.md"
+        }
+      ],
+      "episodicRuns": 6,
+      "semanticCoverage": null
+    },
+    {
+      "label": "team member (team-local), restored",
+      "runId": "sm512_local_7b2d4b_07b8b6879df04b22a73a07ab8f3cdc64",
+      "definition": "team-local",
+      "documents": [
+        {
+          "scope": "global",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic-global/product.md"
+        },
+        {
+          "scope": "own",
+          "file": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/team-local-agent%3Asm512-team-7b2d4b%3Asm512-local-7b2d4b/own-team-local.md"
+        }
+      ],
+      "episodicRuns": 6,
+      "semanticCoverage": null
+    }
+  ],
+  "folders": {
+    "solo": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-solo-7b2d4b",
+    "shared": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-shared-7b2d4b",
+    "team-local": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/team-local-agent%3Asm512-team-7b2d4b%3Asm512-local-7b2d4b",
+    "direct": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-direct-7b2d4b",
+    "lead": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-lead-7b2d4b",
+    "coordinator": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm512-members-IUWb7u/memory/semantic/sm512-coordinator-7b2d4b"
+  }
+}

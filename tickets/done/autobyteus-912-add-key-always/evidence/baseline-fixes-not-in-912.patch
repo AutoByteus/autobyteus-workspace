@@ -1,0 +1,516 @@
+Baseline fixes taken out of autobyteus-912 (SR-004): tests that fail on the base, not the "Add key" change.
+Command: git show --no-color --no-renames -p bbd277e2f3 b85e2fe436 c2de7cfad4 2efffd74c4 16c03c146c
+Commits: the five above, on codex/autobyteus-912-add-key-always (reverted there, so still in its history)
+Environment: macOS (Darwin 25.5.0), Node v22.23.1, pnpm 10.28.2. Date: 2026-12-22.
+Apply from the repository root: git apply <this file>
+
+commit bbd277e2f3f043e42caccd37481d9c62c63688a7
+
+    fix(web): describe the Model Router time limit setting (autobyteus-912, baseline fix)
+    
+    server-setting-descriptions-catalog.integration.test.ts failed: autobyteus-771
+    added AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES to the server's predefined
+    settings without its description in the web catalogs.
+    
+    Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+
+
+diff --git a/autobyteus-web/localization/messages/en/serverSettingDescriptions.ts b/autobyteus-web/localization/messages/en/serverSettingDescriptions.ts
+index bbd961d64c..ec64b4fd9d 100644
+--- a/autobyteus-web/localization/messages/en/serverSettingDescriptions.ts
++++ b/autobyteus-web/localization/messages/en/serverSettingDescriptions.ts
+@@ -28,6 +28,7 @@ const serverSettingDescriptionMessages = {
+   "settings.server.description.AUTOBYTEUS_RECEIVED_FILE_MAX_MB": "Largest file this node accepts from another node with a message or delegation, in MiB. Applies to the next file. Default: 2048 (2 GiB); allowed range 1 to 4096.",
+   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_ENABLED": "Model Routing: the node's Model Router proposes a runtime, model and settings for delegated agents that have no usable default, and for a run whose runtime reached its usage limit (true/false). Default: off until you turn it on; on where a router model was already chosen. Set on Settings → Model Routing.",
+   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE": "Model Routing auto-approve: a run whose runtime reached its usage limit switches to the Model Router's proposal by itself instead of waiting for your tap (true/false; an application's run always waits). Default: off. Set on Settings → Model Routing.",
++  "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES": "Time the Model Router may take per request, in whole minutes (1–30). Default: 10. Set on Settings → Model Routing.",
+   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_RUNTIME": "The Model Router agent's runtime (for example codex_app_server). Set on Settings → Model Routing.",
+   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_MODEL": "The Model Router agent's model on its runtime. Set on Settings → Model Routing.",
+   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG": "The Model Router agent's model settings (a JSON object, e.g. its thinking level); empty means none. Set on Settings → Model Routing.",
+diff --git a/autobyteus-web/localization/messages/zh-CN/serverSettingDescriptions.ts b/autobyteus-web/localization/messages/zh-CN/serverSettingDescriptions.ts
+index de5773850c..e7033b8da3 100644
+--- a/autobyteus-web/localization/messages/zh-CN/serverSettingDescriptions.ts
++++ b/autobyteus-web/localization/messages/zh-CN/serverSettingDescriptions.ts
+@@ -24,6 +24,7 @@ const serverSettingDescriptionMessages = {
+   "settings.server.description.AUTOBYTEUS_RECEIVED_FILE_MAX_MB": "此节点随消息或委派从另一个节点接收的最大文件，以 MiB 计。从下一个文件开始生效。默认：2048（2 GiB）；允许范围 1 到 4096。",
+   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_ENABLED": "模型路由：节点的模型路由器为没有可用默认设置的委派智能体，以及运行时达到用量上限的运行，建议运行时、模型和设置（true/false）。默认关闭，需手动开启；已选择路由器模型的节点默认开启。在“设置 → 模型路由”中设置。",
+   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE": "模型路由自动批准：运行时达到用量上限的运行会自动切换到模型路由器的建议，而不是等待你点按（true/false；应用的运行始终等待）。默认：关闭。在“设置 → 模型路由”中设置。",
++  "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES": "模型路由器每个请求最多可用的时间，以整分钟计（1–30）。默认：10。在“设置 → 模型路由”中设置。",
+   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_RUNTIME": "模型路由器智能体的运行时（例如 codex_app_server）。在“设置 → 模型路由”中设置。",
+   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_MODEL": "模型路由器智能体在其运行时上的模型。在“设置 → 模型路由”中设置。",
+   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG": "模型路由器智能体的模型设置（一个 JSON 对象，例如其思考级别）；为空表示没有。在“设置 → 模型路由”中设置。",
+commit b85e2fe436f1db5caf8fd7c2352b39cfa11ef77c
+
+    test(web): name the Key Vault key field in the font-size audit (autobyteus-910, baseline fix)
+    
+    The audit still named ProviderApiKeyEditor.vue, which autobyteus-779 replaced.
+    
+    (cherry picked from commit c4d37dac6c589b898efa95f1ec39a51ef0014ba6)
+
+
+diff --git a/autobyteus-web/tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts b/autobyteus-web/tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+index f81f067a6e..cc1f8032aa 100644
+--- a/autobyteus-web/tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
++++ b/autobyteus-web/tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+@@ -111,7 +111,7 @@ describe('app font-size fixed-px audit', () => {
+   it('keeps the corrected settings source perimeter enrolled in the durable audit', () => {
+     expect(SETTINGS_COMPONENT_FILES.length).toBeGreaterThan(0);
+     expect(SETTINGS_COMPONENT_FILES).toContain('components/settings/DisplaySettingsManager.vue');
+-    expect(SETTINGS_COMPONENT_FILES).toContain('components/settings/providerApiKey/ProviderApiKeyEditor.vue');
++    expect(SETTINGS_COMPONENT_FILES).toContain('components/settings/vault/VaultKeyField.vue');
+     expect(SETTINGS_COMPONENT_FILES).toContain('components/settings/extensions/ExtensionCard.vue');
+     expect(TARGETED_FILES).toContain('pages/settings.vue');
+   });
+commit c2de7cfad4b2d453a71fe7c6d846911dcc8b5517
+
+    fix(settings): the narrow settings sheet follows the app font size (autobyteus-910, baseline fix)
+    
+    Four texts were fixed at 15px since autobyteus-779; they are now 0.9375rem,
+    the same size at the default and growing with the Display setting.
+    
+    (cherry picked from commit 3e5de9c4368aaf48b34aff7f089a321b5b0f6f2a)
+
+
+diff --git a/autobyteus-web/pages/settings.vue b/autobyteus-web/pages/settings.vue
+index 2e39d78dd9..2acb3aa839 100644
+--- a/autobyteus-web/pages/settings.vue
++++ b/autobyteus-web/pages/settings.vue
+@@ -13,7 +13,7 @@
+         :aria-label="step ? $t('settings.page.backTo', { name: step.parent }) : $t('settings.page.backAriaLabel')" data-testid="settings-narrow-back" @click="step ? step.up() : goBackToWorkspace()"
+       ><Icon icon="heroicons:arrow-left-20-solid" class="h-5 w-5" aria-hidden="true" /></button>
+       <nav class="min-w-0 flex-1" :aria-label="$t('settings.page.breadcrumb')">
+-        <ol class="flex min-w-0 items-center text-[15px]">
++        <ol class="flex min-w-0 items-center text-[0.9375rem]">
+           <li class="max-w-[45%] flex-shrink-0">
+             <button type="button" class="flex min-h-11 max-w-full items-center rounded px-1 text-gray-500 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="settings-breadcrumb-root" @click="step ? step.up() : openSectionSheet()"><span class="truncate">{{ barParent }}</span></button>
+           </li>
+@@ -39,17 +39,17 @@
+           <ul class="px-2 pt-1">
+             <li v-for="entry in SHEET" :key="entry.id">
+               <!-- Server Settings has four pages: each one is here, one tap away -->
+-              <p v-if="entry.id === 'server-settings'" class="px-3 pb-1 pt-3 text-[15px] text-gray-500">{{ $t(entry.labelKey) }}</p>
++              <p v-if="entry.id === 'server-settings'" class="px-3 pb-1 pt-3 text-[0.9375rem] text-gray-500">{{ $t(entry.labelKey) }}</p>
+               <button
+                 v-for="page in entry.modes ?? [{ mode: undefined, labelKey: entry.labelKey }]" :key="page.labelKey" type="button"
+-                class="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[15px] active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
++                class="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[0.9375rem] active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                 :class="[isCurrent(entry.id, page.mode) ? 'bg-gray-50 font-semibold text-gray-900' : 'text-gray-800', page.mode ? 'pl-7' : '']"
+                 :aria-current="isCurrent(entry.id, page.mode) ? 'page' : undefined" :data-testid="`settings-sheet-${page.mode ? `${entry.id}-${page.mode}` : entry.id}`" @click="chooseSection(entry.id, page.mode)"
+               >{{ $t(page.labelKey) }}<Icon v-if="isCurrent(entry.id, page.mode)" icon="heroicons:check-20-solid" class="h-5 w-5 text-blue-600" aria-hidden="true" /></button>
+             </li>
+           </ul>
+           <div class="mx-2 mt-1 border-t border-gray-100 pt-1">
+-            <button type="button" class="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-[15px] text-gray-600 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="settings-sheet-workspace" @click="goBackToWorkspace"><Icon icon="heroicons:arrow-left-20-solid" class="h-5 w-5" aria-hidden="true" />{{ $t('settings.page.backLabel') }}</button>
++            <button type="button" class="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-[0.9375rem] text-gray-600 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="settings-sheet-workspace" @click="goBackToWorkspace"><Icon icon="heroicons:arrow-left-20-solid" class="h-5 w-5" aria-hidden="true" />{{ $t('settings.page.backLabel') }}</button>
+           </div>
+         </div>
+       </div>
+commit 2efffd74c4eaf37c4f58fb88c1141dffbdb4f420
+
+    test(e2e-helpers): the stream check knows the runtime-account node helper waits (autobyteus-910, baseline fix)
+    
+    The two account-switch suites open their streams with the helper, which awaits
+    CONNECTED; the check read only the suite's own text. The helper's wait is now
+    checked in the same file.
+    
+    (cherry picked from commit 029dfd291b6e0482eca2644be9dd046ae8bb58fd)
+
+
+diff --git a/autobyteus-server-ts/tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts b/autobyteus-server-ts/tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts
+index 2e2b697e11..cc64f3c67f 100644
+--- a/autobyteus-server-ts/tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts
++++ b/autobyteus-server-ts/tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts
+@@ -12,11 +12,14 @@ import { describe, expect, it } from "vitest";
+  * This check reads every E2E and integration test source without running it (no live gate): a file that opens a Team
+  * or Org stream and sends a command must wait for that stream's readiness (CONNECTED, or the view snapshot that follows
+  * it). It is file-level: a file with one waiting client and one sending on open still passes, so new clients should use
+- * `waitConnected` from `tests/e2e/helpers/agent-stream-frames.ts`.
++ * `waitConnected` from `tests/e2e/helpers/agent-stream-frames.ts`. A suite of a `startRuntimeAccountsNode` node opens
++ * its streams with that node's `open`, which waits; the helper's wait is checked below (autobyteus-910).
+  */
+ const TEAM_OR_ORG_STREAM = /\/ws\/agent-(?:team|org)\//;
+ const STREAM_COMMAND = /sendE2eSendMessageCommand\(|["'](?:SEND_MESSAGE|INTERRUPT_GENERATION|APPROVE_TOOL|DENY_TOOL)["']/;
+-const READINESS_WAIT = /waitConnected\(|waitForStreamConnected\(|["']CONNECTED["']|_VIEW_SNAPSHOT["']|restoreByMemberMessage\(/;
++const READINESS_WAIT = /waitConnected\(|waitForStreamConnected\(|["']CONNECTED["']|_VIEW_SNAPSHOT["']|restoreByMemberMessage\(|startRuntimeAccountsNode\(/;
++/** The helper that `startRuntimeAccountsNode(` stands for above: it waits for its suites. */
++const ACCOUNTS_NODE_HELPER = "tests/e2e/helpers/runtime-accounts-e2e-node.ts";
+ 
+ /** Why a test source would send on a Team or Org stream before it is ready, or null when it would not. */
+ const sendsBeforeStreamReady = (source: string): string | null => {
+@@ -51,6 +54,12 @@ describe("Team and Org stream test clients wait for CONNECTED before sending", (
+     expect(sendsBeforeStreamReady(opensTeam + 'await until(() => frames.some((f) => f.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"));\n' + send))
+       .toBeNull();
+     expect(sendsBeforeStreamReady(opensTeam)).toBeNull();
++    const accountsNode = 'const node = await startRuntimeAccountsNode(fake, kinds);\nawait node.open("/ws/agent-team/" + teamRunId);\n';
++    expect(sendsBeforeStreamReady(accountsNode + send)).toBeNull();
++  });
++
++  it("the runtime-account node helper still waits for CONNECTED on the streams it opens", () => {
++    expect(readFileSync(path.join(serverRoot, ACCOUNTS_NODE_HELPER), "utf8")).toMatch(/await waitConnected\(/);
+   });
+ 
+   it("every E2E and integration test source waits", () => {
+commit 16c03c146c5865b40b1d2fe08205a4080cc8e8e8
+
+    test(native-input-history): drive today's run stream (autobyteus-912, baseline fix)
+    
+    `pnpm test:native-input-history` could not load: autobyteus-461 removed the
+    native root fixture and the web child hydration it drove. A page is now filled
+    from the run's stream, so the harness joins the server's stream handler to the
+    web's stream service over the server's native recovery fixture. It keeps what it
+    proved: a held and a queued input each show once however often the page is
+    opened, opening sends nothing, and a new message consumes each once.
+    
+    Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+
+
+diff --git a/test-support/native-input-history/README.md b/test-support/native-input-history/README.md
+index 9aee54bc85..1b7aba3e7e 100644
+--- a/test-support/native-input-history/README.md
++++ b/test-support/native-input-history/README.md
+@@ -8,8 +8,10 @@ pnpm test:native-input-history
+ 
+ This workspace-owned harness composes two independent product boundaries:
+ 
+-- native/server input acceptance, raw history, pending FIFO and projection;
+-- renderer saved-message hydration and live input-state presentation.
++- native/server input acceptance, raw history, pending FIFO, and the run's stream (sequence, snapshot and handler);
++- the renderer's stream service, snapshot application and conversation feed with its pending tray.
++
++Between them only the socket is replaced, so what a page shows is what it would show.
+ 
+ The dependency direction is **workspace harness → native/server and web**.
+ No web source, local test, setup or configuration imports this harness or the
+@@ -23,14 +25,19 @@ test tools, Pinia and presentation contracts with that environment; it does
+ not alias the core. No production dependency or workspace install change.
+ Ordinary web tests still use their normal config and supported contract input.
+ 
+-Use current core `dist` outputs (build changed core source first). The actual
+-native Agent and hosted-Team fixtures produce fresh serialized accepted input.
+-Models, provisioning and Apollo transport are controlled; the test exercises
+-real FIFO, normal history readers and renderer hydration. It checks Held A,
+-Queued B, repeated reconstruction, rich files/timestamp and no-send controls,
+-then new C authorizes recovery and A/B/C are consumed once.
++Use current core `dist` outputs (build changed core source first). The server's
++native recovery fixture produces fresh serialized accepted input. Models,
++provisioning, Apollo and the Team member lookup are controlled. It runs for a
++run's own page and for a Team member's page (its own stream, named with its
++Team). It checks that held A and queued B each show once however often the page
++is opened, with A's files and time, that opening sends nothing, and that a new C
++authorizes recovery and A/B/C are consumed once.
++
++A held input whose turn has started is a row of the conversation with no mark of
++its own; the page knows the run waits from its recoverable block
++(autobyteus-688 C-3). An input not yet in a turn waits after the rows.
+ 
+-API-owned native fixtures are imported read-only. Temporary runs/memory are
++API-owned native fixtures and fakes are imported read-only. Temporary runs/memory are
+ closed by the fixture. No old capture is patched or used as the acceptance
+ oracle. This is narrow in-process coverage, not a packaged renderer reload,
+ HTTP/WS, external-provider or complete desktop-build signoff.
+diff --git a/test-support/native-input-history/native-accepted-input-history.integration.test.ts b/test-support/native-input-history/native-accepted-input-history.integration.test.ts
+index e64c392338..7c4540eccb 100644
+--- a/test-support/native-input-history/native-accepted-input-history.integration.test.ts
++++ b/test-support/native-input-history/native-accepted-input-history.integration.test.ts
+@@ -1,122 +1,190 @@
+ import 'reflect-metadata';
+ import { describe, it, expect, vi } from 'vitest';
+ import { createPinia, setActivePinia } from 'pinia';
+-import { readFileSync, writeFileSync } from 'node:fs';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
+ import { AgentInputUserMessage } from '../../autobyteus-ts/dist/agent/message/agent-input-user-message.js';
+ import { ContextFile } from '../../autobyteus-ts/dist/agent/message/context-file.js';
+ import { ContextFileType } from '../../autobyteus-ts/dist/agent/message/context-file-type.js';
+ import { SenderType } from '../../autobyteus-ts/dist/agent/sender-type.js';
+-import path from 'node:path';
+-import { createNativeRootFixture, HOST } from '../../autobyteus-server-ts/tests/integration/standalone-agent-run-root/native-compaction-root-fixture';
+-import { eventually, summary } from '../../autobyteus-server-ts/tests/unit/agent-execution/recovery-native-fixture';
+-import { projectAgentCollaborationView } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-collaboration-view-projector';
+-import { toMemoryTraceEvent } from '../../autobyteus-server-ts/src/agent-memory/services/raw-trace-record-normalizer';
+-import { buildHistoricalReplayEvents } from '../../autobyteus-server-ts/src/run-history/projection/transformers/raw-trace-to-historical-replay-events';
+-import { buildRunProjectionBundleFromEvents } from '../../autobyteus-server-ts/src/run-history/projection/run-projection-utils';
+-import { dedupeRunProjectionConversationEntries } from '../../autobyteus-server-ts/src/run-history/projection/run-projection-dedupe';
+-import { AgentRootExecutionViewDtoSchema } from '@autobyteus/collaboration-stream-contracts';
+-import { buildAgentRunCollaborationContext } from '~/services/agentCollaboration/agentRunCollaborationHydration';
+-import { hydrateAgentRunCollaborationChild } from '~/services/agentCollaboration/agentRunCollaborationChildHydration';
+-import { GetAgentRunCollaborationMemberFileChanges } from '~/graphql/queries/collaboratorQueries';
+-import { handleAgentInputState } from '~/services/agentStreaming/handlers/agentInputStateHandler';
++import { createRecoveryFixture, eventually, ORIGINAL_A, summary } from '../../autobyteus-server-ts/tests/unit/agent-execution/recovery-native-fixture';
++import { NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN } from '../../autobyteus-server-ts/tests/helpers/run-routing-fakes';
++import { AgentSessionManager } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-session-manager';
++import { AgentStreamHandler } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-stream-handler';
++import { memberRootOf, type AgentStreamMemberRoot } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-stream-members';
++import { AgentStreamSequences } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-stream-sequence';
++import { LocalMemoryRunViewProjectionProvider } from '../../autobyteus-server-ts/src/run-history/projection/providers/local-memory-run-view-projection-provider';
++import { AgentStreamingService } from '~/services/agentStreaming/AgentStreamingService';
++import { ConnectionState, type IWebSocketClient, type WebSocketClientEvents } from '~/services/agentStreaming/transport';
++import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
++import { useAgentActivityStore } from '~/stores/agentActivityStore';
++import { AgentContext } from '~/types/agent/AgentContext';
++import { AgentRunState } from '~/types/agent/AgentRunState';
++import type { UserMessage } from '~/types/conversation';
++
++vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: async () => ({ data: { getRunFileChanges: [] } }) }) }));
++
++type Fixture = Awaited<ReturnType<typeof createRecoveryFixture>>;
++const TEAM: AgentStreamMemberRoot = { kind: 'agent_team', runId: 'team-run' };
++
++/** The node's side of one native run: its stream sequence, its stored read and its stream handler. */
++const nodeStream = (f: Fixture, memoryDir: string) => {
++  const { runId } = f.run;
++  const sequences = new AgentStreamSequences();
++  const detach = sequences.attachToRun({ runId, config: { memoryDir },
++    subscribeToEvents: (listener: (event: unknown) => void) => f.run.subscribeToEvents(listener) } as never,
++  { whenPersisted: async () => undefined });
++  const metadata = { runId, agentDefinitionId: 'test', workspaceRootPath: '/tmp/workspace', memoryDir,
++    llmModelIdentifier: 'parent', llmConfig: null, autoExecuteTools: false, runtimeKind: 'autobyteus', platformAgentRunId: null };
++  const readWindow = () => new LocalMemoryRunViewProjectionProvider('/unused').readHistory({
++    source: { runId, runtimeKind: 'autobyteus', workspaceRootPath: '/tmp/workspace', memoryDir, platformRunId: null, metadata } as never,
++    subject: { agentRunId: runId, root: null }, page: null });
++  const handler = new AgentStreamHandler(new AgentSessionManager(),
++    { getAgentRun: (id: string) => (id === runId ? f.run : null), recordRunActivity: async () => {} } as never,
++    undefined, f.coordinator,
++    { getRunStatusProjection: async () => ({ statusPayload: f.run.getStatusSnapshot() }) } as never,
++    null, sequences, readWindow,
++    { locate: async () => ({ readWindow, offlineStatus: {}, host: { kind: 'team' as const, teamRunId: TEAM.runId } }) },
++    NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN);
++  return { handler, detach };
++};
++
++/** Between the web's stream client and the node's handler, only the wire: what the app's socket and its route do. */
++const wire = (handler: AgentStreamHandler, runId: string): IWebSocketClient => {
++  const listeners: Partial<WebSocketClientEvents> = {};
++  let state = ConnectionState.DISCONNECTED;
++  let session: string | null = null;
++  return {
++    get state() { return state; },
++    connect: (url) => {
++      state = ConnectionState.CONNECTED;
++      listeners.onConnect?.();
++      const root = memberRootOf(Object.fromEntries(new URL(url).searchParams)) as AgentStreamMemberRoot | null;
++      void handler.connect({ send: (data: string) => listeners.onMessage?.(data), close: () => {} }, runId, root)
++        .then((id) => { session = id; });
++    },
++    disconnect: () => { state = ConnectionState.DISCONNECTED; if (session) void handler.disconnect(session); },
++    send: (data) => { void handler.handleMessage(session!, data); },
++    on: (event, listener) => { listeners[event] = listener; },
++    off: (event) => { delete listeners[event]; },
++  };
++};
++
++/** One page opened on the run: a fresh view, filled by the web's own stream service from the node's snapshot and frames. */
++const openPage = async (handler: AgentStreamHandler, runId: string, memberRoot: AgentStreamMemberRoot | null) => {
++  const context = new AgentContext({ agentDefinitionId: 'test', agentDefinitionName: 'Recovery', llmModelIdentifier: 'parent',
++    runtimeKind: 'autobyteus', workspaceId: null, workspaceMetadata: null, autoExecuteTools: false, isLocked: false, llmConfig: null },
++  new AgentRunState(runId, { id: runId, messages: [], createdAt: '', updatedAt: '' }));
++  const service = new AgentStreamingService('ws://node.invalid/ws/agent', { wsClient: wire(handler, runId), memberRoot });
++  let loaded = false;
++  service.onConnectionChange((event) => { if (event.kind === 'snapshot') loaded = true; });
++  service.connect(runId, context);
++  await eventually(() => loaded);
++  /** The user rows the page shows for A, B and C, in the order shown (conversation and pending tray). */
++  const inputs = () => buildRecentEventMonitorPresentation(context.state.conversation,
++    useAgentActivityStore().getCompactionActivities(runId), context.state.pendingMessages)
++    .flatMap((item) => (item.kind === 'message' && item.message.type === 'user' ? [item.message as UserMessage] : []))
++    .filter((message) => ['A', 'B', 'C'].includes(message.messageId ?? ''));
++  return { service, inputs, marks: () => inputs().map((message) => [message.messageId, message.pendingInput?.state ?? null]),
++    /** Whether the page knows the run waits for the user (a held turn has no mark on its row, autobyteus-688 C-3). */
++    blocked: () => context.state.recoverableBlock?.state ?? null };
++};
++
++// Real native core, input FIFO, memory, stream sequence, snapshot and stream handler; real web stream service, snapshot
++// application and feed. Model, provisioning and Team member lookup are controlled. No HTTP, socket or packaged reload.
++describe('native accepted input, held and queued, on a page of its run', () => {
++  it.each([['a run’s own page', null], ['a Team member’s page', TEAM]] as const)(
++    '%s: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once',
++    async (_name, memberRoot) => {
++      setActivePinia(createPinia());
++      const f = await createRecoveryFixture();
++      const memoryDir = f.native.context.config.memoryDir!;
++      const node = nodeStream(f, memoryDir);
++      const pages: AgentStreamingService[] = [];
++      let release: ((value: string) => void) | undefined;
++      try {
++        const open = async () => { const page = await openPage(node.handler, f.run.runId, memberRoot); pages.push(page.service); return page; };
++        const live = await open();
++        // A Team member's stream takes no commands: they reach the run through its root (the coordinator here).
++        const send = async (text: string) => {
++          if (memberRoot) await f.submit(text);
++          else await live.service.sendMessage(text, [], [], { messageId: text, dedupeKey: `input:${text}` });
++        };
++        const files = [
++          // The stored record keeps an image's address, not its name, so the page names it from the address.
++          new ContextFile('https://node.invalid/files/preview-image.svg', ContextFileType.IMAGE, 'preview-image.svg'),
++          new ContextFile('/evidence/report.txt', ContextFileType.TEXT, 'Original acceptance report.txt'),
++        ];
++        f.compress.mockRejectedValueOnce(new Error('controlled compaction failure'));
++        expect((await f.coordinator.postUserMessage({ runId: f.run.runId, messageId: 'A', dedupeKey: 'input:A',
++          message: new AgentInputUserMessage(ORIGINAL_A, SenderType.USER, files, { message_id: 'A', dedupe_key: 'input:A' }) })).ack.accepted).toBe(true);
++        await eventually(() => f.native.getCompactionRecovery()?.state === 'awaiting_user');
++        const held = f.run.getInputStateSnapshot();
++        expect(held.entries.map((entry) => [entry.message_id, entry.state])).toEqual([['A', 'held']]);
++
++        const rawPath = path.join(memoryDir, 'raw_traces_active.jsonl');
++        const serialized = readFileSync(rawPath, 'utf8');
++        const saved = serialized.trim().split('\n').map((row) => JSON.parse(row))
++          .filter((row) => row.trace_type === 'user' && row.message_id === 'A');
++        expect(saved).toHaveLength(1);
++        expect(saved[0]).toMatchObject({ message_id: 'A', dedupe_key: 'input:A',
++          file_attachments: [{ uri: files[1]!.uri, file_type: 'text', file_name: files[1]!.fileName }], media: { images: [files[0]!.uri] } });
++
++        // Opened twice from nothing: A's turn has started, so its stored row and its held input state are one row, with
++        // its files and its time, and the page knows the run waits.
++        const shownAt: number[] = [];
++        for (let i = 0; i < 2; i += 1) {
++          const page = await open();
++          expect(page.marks()).toEqual([['A', null]]);
++          expect(page.blocked()).toBe('awaiting_user');
++          expect(page.inputs()[0]).toMatchObject({ text: ORIGINAL_A, dedupeKey: 'input:A' });
++          shownAt.push(page.inputs()[0]!.timestamp!.getTime());
++          expect(page.inputs()[0]!.contextFilePaths).toEqual(expect.arrayContaining([
++            expect.objectContaining({ locator: files[0]!.uri, type: 'Image', displayName: 'preview-image.svg' }),
++            expect.objectContaining({ locator: files[1]!.uri, displayName: files[1]!.fileName }),
++          ]));
++        }
++        // One time on every page: the unfinished turn's row carries the node's publication time, just after it saved it.
++        expect(shownAt[1]).toBe(shownAt[0]);
++        expect(Math.abs(shownAt[0]! - saved[0].ts * 1000)).toBeLessThan(1000);
++        // Opening sends nothing: nothing was retried, stored or changed.
++        expect(readFileSync(rawPath, 'utf8')).toBe(serialized);
++        expect(f.run.getInputStateSnapshot()).toEqual(held);
++        expect(f.parent.requests).toHaveLength(3);
++        expect(f.compress).toHaveBeenCalledOnce();
+ 
+-const query = vi.hoisted(() => vi.fn());
+-vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query }) }));
+-vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({}) }));
+-vi.mock('~/services/collaborators/collaboratorCandidatesService', () => ({ collaboratorCandidatesService: { invalidate: vi.fn() } }));
++        f.compress.mockRejectedValueOnce(new Error('second controlled compaction failure'));
++        await send('B');
++        await eventually(() => f.compress.mock.calls.length === 2 && f.native.getCompactionRecovery()?.state === 'awaiting_user');
++        expect(f.run.getInputStateSnapshot().entries.map((entry) => [entry.message_id, entry.state])).toEqual([['A', 'held'], ['B', 'queued']]);
++        // B is not yet in a turn: it waits after the rows, marked as queued.
++        const waiting = [['A', null], ['B', 'queued']];
++        await eventually(() => JSON.stringify(live.marks()) === JSON.stringify(waiting) && live.blocked() === 'awaiting_user');
++        const reopened = await open();
++        expect(reopened.marks()).toEqual(waiting);
++        expect(reopened.blocked()).toBe('awaiting_user');
++        expect(f.parent.requests).toHaveLength(3);
+ 
+-// Narrow in-process integration. Real native producer/FIFO and real saved/live hydration;
+-// provisioning + model are controlled. No HTTP, packaged reload or provider-quality claim.
+-describe('native-produced saved history joins actual hosted pending input', () => {
+-  it.each(['agent', 'agent_team'] as const)('%s: held A / queued B remains one each across fresh hydration and recovery', async kind => {
+-    setActivePinia(createPinia());
+-    const f = await createNativeRootFixture(kind, false);
+-    let release: ((value: string) => void) | undefined;
+-    try {
+-      const connection = await f.connect();
+-      f.request();
+-      f.compress.mockRejectedValueOnce(new Error('controlled compaction failure'));
+-      const files = [
+-        new ContextFile('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64"%3E%3Crect width="64" height="64" fill="skyblue"/%3E%3C/svg%3E', ContextFileType.IMAGE, 'Preview image.svg'),
+-        new ContextFile('/evidence/report.txt', ContextFileType.TEXT, 'Original acceptance report.txt'),
+-      ];
+-      expect((await f.root.executeAgentCommand(f.run.runId, { kind: 'post_message', message: new AgentInputUserMessage(
+-        'A', SenderType.USER, files, { message_id: 'A', dedupe_key: 'input:A' },
+-      ) })).accepted).toBe(true);
+-      await eventually(() => f.native.getCompactionRecovery()?.state === 'awaiting_user');
+-      const held = f.run.getInputStateSnapshot();
+-      expect(held.entries.map(e => [e.message_id, e.state])).toEqual([['A', 'held']]);
+-      const rawPath = path.join(f.native.context.config.memoryDir!, 'raw_traces_active.jsonl');
+-      const serialized = readFileSync(rawPath, 'utf8');
+-      const rows = serialized.trim().split('\n').map(row => JSON.parse(row));
+-      const a = rows.filter(row => row.trace_type === 'user' && row.message_id === 'A');
+-      expect(a).toHaveLength(1);
+-      expect(a[0]).toMatchObject({ message_id: 'A', dedupe_key: 'input:A' });
+-      expect(a[0].id).not.toBe('A');
+-      expect(a[0].file_attachments).toEqual([{ uri: files[1].uri, file_type: 'text', file_name: files[1].fileName }]);
+-      expect(a[0].media.images).toEqual([files[0].uri]);
+-      const conversation = dedupeRunProjectionConversationEntries(buildRunProjectionBundleFromEvents(
+-        f.run.runId, buildHistoricalReplayEvents(rows.map(toMemoryTraceEvent)),
+-      ).conversation);
+-      const savedA = conversation.find(e => e.messageId === 'A')!;
+-      expect(savedA).toMatchObject({ kind: 'message', role: 'user', dedupeKey: 'input:A' });
+-      query.mockImplementation(async ({ query: document, variables }) => document === GetAgentRunCollaborationMemberFileChanges
+-        ? { data: { agentRunCollaborationMemberFileChanges: [] } }
+-        : { data: { agentRunCollaborationMemberProjection: {
+-          agentRunId: variables.agentRunId, memberAddress: variables.memberAddress,
+-          conversation: variables.agentRunId === f.run.runId ? conversation : [], activities: [], hasEarlierActiveTraceEvents: false,
+-        } } });
+-      // A fresh view, then the copy opened: its stored conversation loads under the view's pending input.
+-      const hydrate = async () => {
+-        // The run delegates nothing to other nodes (autobyteus-278 added the remote runs to the view's input).
+-        const view = AgentRootExecutionViewDtoSchema.parse(projectAgentCollaborationView({ ...(await f.manager.getInspection(HOST))!, remoteTaskExecutions: [] })).root_agent;
+-        const context = await buildAgentRunCollaborationContext({ agentRunId: HOST, view });
+-        expect(await hydrateAgentRunCollaborationChild({ agentRunId: HOST, collaboration: context, agentRunId: f.run.runId,
+-          isPublished: () => true, liveToolAuthority: () => false })).toBe('hydrated');
+-        return context.getAgentContext(f.run.runId)!;
+-      };
+-      for (let i = 0; i < 2; i++) {
+-        const ctx = await hydrate();
+-        expect(ctx.conversation.messages.filter(m => m.type === 'user' && m.text === 'A')).toMatchObject([
+-          { messageId: 'A', pendingInput: { state: 'held' }, timestamp: new Date(savedA.ts! * 1000) },
+-        ]);
++        // A new C is what authorizes the next retry.
++        f.compress.mockImplementationOnce(() => new Promise<string>((resolve) => { release = resolve; }));
++        await send('C');
++        await eventually(() => !!release);
++        release!(summary);
++        await eventually(() => f.parent.requests.length === 6 && f.run.getInputStateSnapshot().entries.length === 0);
++        const consumed = [['A', null], ['B', null], ['C', null]];
++        await eventually(() => JSON.stringify(live.marks()) === JSON.stringify(consumed));
++        expect(live.blocked()).toBeNull();
++        const after = await open();
++        expect(after.marks()).toEqual(consumed);
++        expect(after.blocked()).toBeNull();
++        expect(f.parent.requests.slice(3).map((messages) => messages.at(-1)?.content)).toEqual([saved[0].content, 'B', 'C']);
++        expect(f.rows.filter((content) => content === ORIGINAL_A || content === 'B')).toHaveLength(2);
++        expect(f.compress).toHaveBeenCalledTimes(3);
++      } finally {
++        release?.(summary);
++        for (const page of pages) page.disconnect();
++        node.detach();
++        await f.close();
+       }
+-      expect(readFileSync(rawPath, 'utf8')).toBe(serialized);
+-      expect(f.run.getInputStateSnapshot()).toEqual(held);
+-      expect(f.parent.requests).toHaveLength(3);
+-      expect(f.compress).toHaveBeenCalledOnce();
+-      f.compress.mockRejectedValueOnce(new Error('second controlled compaction failure'));
+-      await f.send(connection.session, 'B');
+-      await eventually(() => f.native.getCompactionRecovery()?.state === 'awaiting_user' && f.compress.mock.calls.length === 2);
+-      const pending = f.run.getInputStateSnapshot();
+-      expect(pending.entries.map(e => [e.message_id, e.state])).toEqual([['A', 'held'], ['B', 'queued']]);
+-      const ctx = await hydrate();
+-      expect(ctx.conversation.messages.filter(m => m.type === 'user' && ['A', 'B'].includes(m.text))).toMatchObject([
+-        { messageId: 'A', pendingInput: { state: 'held' } }, { messageId: 'B', pendingInput: { state: 'queued' } },
+-      ]);
+-      expect((ctx.conversation.messages.find(m => m.type === 'user' && m.messageId === 'A') as any).contextFilePaths).toEqual(expect.arrayContaining([
+-        expect.objectContaining({ locator: files[0].uri, type: 'Image', displayName: 'Preview image.svg' }),
+-        expect.objectContaining({ locator: files[1].uri, displayName: files[1].fileName }),
+-      ]));
+-      // Optional local-check artifacts are newly produced by this test, never inputs/oracles.
+-      if (process.env.NATIVE_INPUT_CAPTURE_DIR) writeFileSync(path.join(process.env.NATIVE_INPUT_CAPTURE_DIR, `${kind}.json`), JSON.stringify({
+-        raw: rows, conversation, pending, messages: ctx.conversation.messages.filter(m => m.type === 'user' && ['A', 'B'].includes(m.text)),
+-      }, null, 2));
+-      expect(handleAgentInputState(pending, ctx)).toBe(false);
+-      expect(f.parent.requests).toHaveLength(3);
+-      // A genuinely new user C authorizes the next retry; no hydration command does.
+-      f.compress.mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+-      await f.send(connection.session, 'C');
+-      await eventually(() => !!release);
+-      release!(summary);
+-      await eventually(() => f.parent.requests.length === 6 && f.run.getInputStateSnapshot().entries.length === 0);
+-      handleAgentInputState(f.run.getInputStateSnapshot(), ctx);
+-      expect(ctx.conversation.messages.filter(m => m.type === 'user' && ['A', 'B'].includes(m.text))).toHaveLength(2);
+-      expect(ctx.conversation.messages.every(m => m.type !== 'user' || !m.pendingInput)).toBe(true);
+-      expect(f.parent.requests.slice(3).map(messages => messages.at(-1)?.content)).toEqual([a[0].content, 'B', 'C']);
+-      expect(f.forwarded.mock.calls.filter(([event]) => event.message.content === 'A')).toHaveLength(1);
+-      expect(f.forwarded.mock.calls.filter(([event]) => event.message.content === 'B')).toHaveLength(1);
+-      expect(f.compress).toHaveBeenCalledTimes(3);
+-    } finally { release?.(summary); await f.close(); }
+-  }, 20000);
++    }, 40_000);
+ });

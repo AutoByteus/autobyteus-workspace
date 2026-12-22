@@ -1,0 +1,2246 @@
+{
+ "header": {
+  "caseId": "E2E-01 to E2E-06",
+  "command": "env -i (scratch HOME) node evidence/api-e2e/addkey-probe.mjs --worktree=<worktree> --out=<new folder> --browser=<Google Chrome 159>",
+  "commit": "6e405c901c (component code of d59a3a0e22)",
+  "environment": "macOS (Darwin 25.5.0, 10 cores, load 22-40), Node v22.23.1, built server from the worktree, nuxt dev, made-up keys",
+  "date": "2026-12-22T12:09:37.563Z",
+  "paths": "the worktree is written <worktree>"
+ },
+ "startedAt": "2026-12-22T12:09:37.563Z",
+ "commit": "6e405c901c",
+ "cases": {
+  "E2E-01": {
+   "result": "Fail",
+   "checks": 96,
+   "failed": 6,
+   "list": [
+    {
+     "name": "wide-en button text",
+     "ok": true,
+     "got": "Add key"
+    },
+    {
+     "name": "wide-en MINIMAX: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en MINIMAX: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1345,
+       "y": 121,
+       "w": 95,
+       "h": 36
+      },
+      "gapBelowLastRow": -94
+     }
+    },
+    {
+     "name": "wide-en MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-en MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "wide-en GEMINI: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en GEMINI: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1345,
+       "y": 121,
+       "w": 95,
+       "h": 36
+      },
+      "gapBelowLastRow": -152
+     }
+    },
+    {
+     "name": "wide-en GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-en GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "wide-en WEB_SEARCH: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en WEB_SEARCH: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1345,
+       "y": 121,
+       "w": 95,
+       "h": 36
+      },
+      "gapBelowLastRow": -152
+     }
+    },
+    {
+     "name": "wide-en WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-en WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-en WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "wide-zh-CN button text",
+     "ok": true,
+     "got": "添加密钥"
+    },
+    {
+     "name": "wide-zh-CN MINIMAX: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN MINIMAX: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1344,
+       "y": 121,
+       "w": 96,
+       "h": 36
+      },
+      "gapBelowLastRow": -94
+     }
+    },
+    {
+     "name": "wide-zh-CN MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-zh-CN MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "wide-zh-CN GEMINI: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN GEMINI: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1344,
+       "y": 121,
+       "w": 96,
+       "h": 36
+      },
+      "gapBelowLastRow": -152
+     }
+    },
+    {
+     "name": "wide-zh-CN GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-zh-CN GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "wide-zh-CN WEB_SEARCH: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN WEB_SEARCH: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 1344,
+       "y": 121,
+       "w": 96,
+       "h": 36
+      },
+      "gapBelowLastRow": -152
+     }
+    },
+    {
+     "name": "wide-zh-CN WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "wide-zh-CN WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "wide-zh-CN WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-en button text",
+     "ok": true,
+     "got": "Add key"
+    },
+    {
+     "name": "stacked-en MINIMAX: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en MINIMAX: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 757,
+       "y": 96,
+       "w": 95,
+       "h": 44
+      },
+      "gapBelowLastRow": -104
+     }
+    },
+    {
+     "name": "stacked-en MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-en MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-en GEMINI: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en GEMINI: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 757,
+       "y": 96,
+       "w": 95,
+       "h": 44
+      },
+      "gapBelowLastRow": -174
+     }
+    },
+    {
+     "name": "stacked-en GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-en GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-en WEB_SEARCH: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en WEB_SEARCH: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 757,
+       "y": 96,
+       "w": 95,
+       "h": 44
+      },
+      "gapBelowLastRow": -174
+     }
+    },
+    {
+     "name": "stacked-en WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-en WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-en WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-zh-CN button text",
+     "ok": true,
+     "got": "添加密钥"
+    },
+    {
+     "name": "stacked-zh-CN MINIMAX: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN MINIMAX: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 756,
+       "y": 96,
+       "w": 96,
+       "h": 44
+      },
+      "gapBelowLastRow": -104
+     }
+    },
+    {
+     "name": "stacked-zh-CN MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-zh-CN MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-zh-CN GEMINI: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN GEMINI: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 756,
+       "y": 96,
+       "w": 96,
+       "h": 44
+      },
+      "gapBelowLastRow": -174
+     }
+    },
+    {
+     "name": "stacked-zh-CN GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-zh-CN GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "stacked-zh-CN WEB_SEARCH: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN WEB_SEARCH: button at the place of a provider with keys",
+     "ok": true,
+     "got": {
+      "add": {
+       "x": 756,
+       "y": 96,
+       "w": 96,
+       "h": 44
+      },
+      "gapBelowLastRow": -174
+     }
+    },
+    {
+     "name": "stacked-zh-CN WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "stacked-zh-CN WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "stacked-zh-CN WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-en button text",
+     "ok": true,
+     "got": "Add key"
+    },
+    {
+     "name": "phone-en MINIMAX: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en MINIMAX: button at the place of a provider with keys",
+     "ok": false,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 240,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 16
+     }
+    },
+    {
+     "name": "phone-en MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-en MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-en GEMINI: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en GEMINI: button at the place of a provider with keys",
+     "ok": false,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 310,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 16
+     }
+    },
+    {
+     "name": "phone-en GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-en GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-en WEB_SEARCH: button visible, one \"Default\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en WEB_SEARCH: button at the place of a provider with keys",
+     "ok": false,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 310,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 16
+     }
+    },
+    {
+     "name": "phone-en WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-en WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-en WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-zh-CN button text",
+     "ok": true,
+     "got": "添加密钥"
+    },
+    {
+     "name": "phone-zh-CN MINIMAX: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN MINIMAX: button at the place of a provider with keys",
+     "ok": false,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 240,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 16
+     }
+    },
+    {
+     "name": "phone-zh-CN MINIMAX: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-zh-CN MINIMAX: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN MINIMAX: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-zh-CN GEMINI: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN GEMINI: button at the place of a provider with keys",
+     "ok": false,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 310,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 16
+     }
+    },
+    {
+     "name": "phone-zh-CN GEMINI: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-zh-CN GEMINI: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN GEMINI: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    },
+    {
+     "name": "phone-zh-CN WEB_SEARCH: button visible, one \"默认\" row, no Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN WEB_SEARCH: button at the place of a provider with keys",
+     "ok": false,
+     "got": {
+      "add": {
+       "x": 16,
+       "y": 310,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 16
+     }
+    },
+    {
+     "name": "phone-zh-CN WEB_SEARCH: two clicks give three rows, focus in the last name",
+     "ok": true,
+     "got": 3
+    },
+    {
+     "name": "phone-zh-CN WEB_SEARCH: button still visible, typed text kept, each row has Cancel",
+     "ok": true
+    },
+    {
+     "name": "phone-zh-CN WEB_SEARCH: no horizontal overflow, no \"no key in use\" notice",
+     "ok": true,
+     "got": 0
+    }
+   ],
+   "observed": {
+    "wide-en": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 1345,
+       "y": 121,
+       "w": 95,
+       "h": 36
+      },
+      "gapBelowLastRow": -117
+     },
+     "text": "Add key",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -94
+      },
+      "threeRows": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -218
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -152
+      },
+      "threeRows": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -276
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -152
+      },
+      "threeRows": {
+       "add": {
+        "x": 1345,
+        "y": 121,
+        "w": 95,
+        "h": 36
+       },
+       "gapBelowLastRow": -276
+      }
+     }
+    },
+    "wide-zh-CN": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 1344,
+       "y": 121,
+       "w": 96,
+       "h": 36
+      },
+      "gapBelowLastRow": -117
+     },
+     "text": "添加密钥",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -94
+      },
+      "threeRows": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -218
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -152
+      },
+      "threeRows": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -276
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -152
+      },
+      "threeRows": {
+       "add": {
+        "x": 1344,
+        "y": 121,
+        "w": 96,
+        "h": 36
+       },
+       "gapBelowLastRow": -276
+      }
+     }
+    },
+    "stacked-en": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 757,
+       "y": 96,
+       "w": 95,
+       "h": 44
+      },
+      "gapBelowLastRow": -124
+     },
+     "text": "Add key",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -104
+      },
+      "threeRows": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -240
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -174
+      },
+      "threeRows": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -310
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -174
+      },
+      "threeRows": {
+       "add": {
+        "x": 757,
+        "y": 96,
+        "w": 95,
+        "h": 44
+       },
+       "gapBelowLastRow": -310
+      }
+     }
+    },
+    "stacked-zh-CN": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 756,
+       "y": 96,
+       "w": 96,
+       "h": 44
+      },
+      "gapBelowLastRow": -124
+     },
+     "text": "添加密钥",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -104
+      },
+      "threeRows": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -240
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -174
+      },
+      "threeRows": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -310
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -174
+      },
+      "threeRows": {
+       "add": {
+        "x": 756,
+        "y": 96,
+        "w": 96,
+        "h": 44
+       },
+       "gapBelowLastRow": -310
+      }
+     }
+    },
+    "phone-en": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 16,
+       "y": 238,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 4
+     },
+     "text": "Add key",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 240,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 592,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 310,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 662,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 310,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 662,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      }
+     }
+    },
+    "phone-zh-CN": {
+     "reference_OpenAI_with_key": {
+      "add": {
+       "x": 16,
+       "y": 238,
+       "w": 358,
+       "h": 44
+      },
+      "gapBelowLastRow": 4
+     },
+     "text": "添加密钥",
+     "MINIMAX": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 240,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 592,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      }
+     },
+     "GEMINI": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 310,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 662,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      }
+     },
+     "WEB_SEARCH": {
+      "noKey": {
+       "add": {
+        "x": 16,
+        "y": 310,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      },
+      "threeRows": {
+       "add": {
+        "x": 16,
+        "y": 662,
+        "w": 358,
+        "h": 44
+       },
+       "gapBelowLastRow": 16
+      }
+     }
+    }
+   },
+   "browserErrors": 0
+  },
+  "E2E-02": {
+   "result": "Pass",
+   "checks": 19,
+   "failed": 0,
+   "list": [
+    {
+     "name": "MiniMax: second row saved first is a saved key and in use",
+     "ok": true,
+     "got": {
+      "labels": [
+       "Work"
+      ],
+      "inUse": "Work"
+     }
+    },
+    {
+     "name": "MiniMax: the Default row and its typed key are still there (same row), Add key visible",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       "synthetic-default-typed"
+      ]
+     ]
+    },
+    {
+     "name": "MiniMax: \"Default\" saved as a second key; the first saved key stays in use",
+     "ok": true,
+     "got": {
+      "server": {
+       "labels": [
+        "Work",
+        "Default"
+       ],
+       "inUse": "Work"
+      },
+      "inUseShownOnWork": 1,
+      "choiceAfter": {
+       "search": null,
+       "gemini": null
+      }
+     }
+    },
+    {
+     "name": "Gemini AI Studio: while the node's choice is read again, the Default row keeps its text",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       "synthetic-default-typed"
+      ],
+      [
+       "Work",
+       "synthetic-work-typed"
+      ]
+     ]
+    },
+    {
+     "name": "Gemini AI Studio: second row saved first is a saved key and in use",
+     "ok": true,
+     "got": {
+      "labels": [
+       "Work"
+      ],
+      "inUse": "Work"
+     }
+    },
+    {
+     "name": "Gemini AI Studio: the Default row and its typed key are still there (same row), Add key visible",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       "synthetic-default-typed"
+      ]
+     ]
+    },
+    {
+     "name": "Gemini AI Studio: \"Default\" saved as a second key; the first saved key stays in use",
+     "ok": true,
+     "got": {
+      "server": {
+       "labels": [
+        "Work",
+        "Default"
+       ],
+       "inUse": "Work"
+      },
+      "inUseShownOnWork": 1,
+      "choiceAfter": {
+       "search": null,
+       "gemini": "AI_STUDIO"
+      }
+     }
+    },
+    {
+     "name": "Gemini Vertex Express: while the node's choice is read again, the Default row keeps its text",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       "synthetic-default-typed"
+      ],
+      [
+       "Work",
+       "synthetic-work-typed"
+      ]
+     ]
+    },
+    {
+     "name": "Gemini Vertex Express: second row saved first is a saved key and in use",
+     "ok": true,
+     "got": {
+      "labels": [
+       "Work"
+      ],
+      "inUse": "Work"
+     }
+    },
+    {
+     "name": "Gemini Vertex Express: the Default row and its typed key are still there (same row), Add key visible",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       "synthetic-default-typed"
+      ]
+     ]
+    },
+    {
+     "name": "Gemini Vertex Express: \"Default\" saved as a second key; the first saved key stays in use",
+     "ok": true,
+     "got": {
+      "server": {
+       "labels": [
+        "Work",
+        "Default"
+       ],
+       "inUse": "Work"
+      },
+      "inUseShownOnWork": 1,
+      "choiceAfter": {
+       "search": null,
+       "gemini": "AI_STUDIO"
+      }
+     }
+    },
+    {
+     "name": "Serper: while the node's choice is read again, the Default row keeps its text",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       "synthetic-default-typed"
+      ],
+      [
+       "Work",
+       "synthetic-work-typed"
+      ]
+     ]
+    },
+    {
+     "name": "Serper: second row saved first is a saved key and in use",
+     "ok": true,
+     "got": {
+      "labels": [
+       "Work"
+      ],
+      "inUse": "Work"
+     }
+    },
+    {
+     "name": "Serper: the Default row and its typed key are still there (same row), Add key visible",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       "synthetic-default-typed"
+      ]
+     ]
+    },
+    {
+     "name": "Serper: \"Default\" saved as a second key; the first saved key stays in use",
+     "ok": true,
+     "got": {
+      "server": {
+       "labels": [
+        "Work",
+        "Default"
+       ],
+       "inUse": "Work"
+      },
+      "inUseShownOnWork": 1,
+      "choiceAfter": {
+       "search": "serper",
+       "gemini": "AI_STUDIO"
+      }
+     }
+    },
+    {
+     "name": "Qwen: while the key is tried, the Default row keeps its text",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       "synthetic-default-typed"
+      ],
+      [
+       "Work",
+       "synthetic-work-typed"
+      ]
+     ]
+    },
+    {
+     "name": "Qwen: second row saved first is a saved key and in use",
+     "ok": true,
+     "got": {
+      "labels": [
+       "Work"
+      ],
+      "inUse": "Work"
+     }
+    },
+    {
+     "name": "Qwen: the Default row and its typed key are still there (same row), Add key visible",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       "synthetic-default-typed"
+      ]
+     ]
+    },
+    {
+     "name": "Qwen: \"Default\" saved as a second key; the first saved key stays in use",
+     "ok": true,
+     "got": {
+      "server": {
+       "labels": [
+        "Work",
+        "Default"
+       ],
+       "inUse": "Work"
+      },
+      "inUseShownOnWork": 1,
+      "choiceAfter": {
+       "search": "serper",
+       "gemini": "AI_STUDIO"
+      }
+     }
+    }
+   ],
+   "observed": {
+    "MiniMax": {
+     "choiceBefore": {
+      "search": null,
+      "gemini": null
+     },
+     "afterSecondSaved": {
+      "typed": [
+       [
+        "Default",
+        "synthetic-default-typed"
+       ]
+      ],
+      "sameElement": true,
+      "server": {
+       "labels": [
+        "Work"
+       ],
+       "inUse": "Work"
+      }
+     },
+     "afterDefaultSaved": {
+      "server": {
+       "labels": [
+        "Work",
+        "Default"
+       ],
+       "inUse": "Work"
+      },
+      "inUseShownOnWork": 1,
+      "choiceAfter": {
+       "search": null,
+       "gemini": null
+      }
+     }
+    },
+    "Gemini AI Studio": {
+     "choiceBefore": {
+      "search": null,
+      "gemini": null
+     },
+     "during": {
+      "rows": 2,
+      "typed": [
+       [
+        "Default",
+        "synthetic-default-typed"
+       ],
+       [
+        "Work",
+        "synthetic-work-typed"
+       ]
+      ],
+      "firstRowSaveDisabled": true,
+      "sameElement": true
+     },
+     "afterSecondSaved": {
+      "typed": [
+       [
+        "Default",
+        "synthetic-default-typed"
+       ]
+      ],
+      "sameElement": true,
+      "server": {
+       "labels": [
+        "Work"
+       ],
+       "inUse": "Work"
+      }
+     },
+     "afterDefaultSaved": {
+      "server": {
+       "labels": [
+        "Work",
+        "Default"
+       ],
+       "inUse": "Work"
+      },
+      "inUseShownOnWork": 1,
+      "choiceAfter": {
+       "search": null,
+       "gemini": "AI_STUDIO"
+      }
+     }
+    },
+    "Gemini Vertex Express": {
+     "choiceBefore": {
+      "search": null,
+      "gemini": "AI_STUDIO"
+     },
+     "during": {
+      "rows": 2,
+      "typed": [
+       [
+        "Default",
+        "synthetic-default-typed"
+       ],
+       [
+        "Work",
+        "synthetic-work-typed"
+       ]
+      ],
+      "firstRowSaveDisabled": true,
+      "sameElement": true
+     },
+     "afterSecondSaved": {
+      "typed": [
+       [
+        "Default",
+        "synthetic-default-typed"
+       ]
+      ],
+      "sameElement": true,
+      "server": {
+       "labels": [
+        "Work"
+       ],
+       "inUse": "Work"
+      }
+     },
+     "afterDefaultSaved": {
+      "server": {
+       "labels": [
+        "Work",
+        "Default"
+       ],
+       "inUse": "Work"
+      },
+      "inUseShownOnWork": 1,
+      "choiceAfter": {
+       "search": null,
+       "gemini": "AI_STUDIO"
+      }
+     }
+    },
+    "Serper": {
+     "choiceBefore": {
+      "search": null,
+      "gemini": "AI_STUDIO"
+     },
+     "during": {
+      "rows": 2,
+      "typed": [
+       [
+        "Default",
+        "synthetic-default-typed"
+       ],
+       [
+        "Work",
+        "synthetic-work-typed"
+       ]
+      ],
+      "firstRowSaveDisabled": true,
+      "sameElement": true
+     },
+     "afterSecondSaved": {
+      "typed": [
+       [
+        "Default",
+        "synthetic-default-typed"
+       ]
+      ],
+      "sameElement": true,
+      "server": {
+       "labels": [
+        "Work"
+       ],
+       "inUse": "Work"
+      }
+     },
+     "afterDefaultSaved": {
+      "server": {
+       "labels": [
+        "Work",
+        "Default"
+       ],
+       "inUse": "Work"
+      },
+      "inUseShownOnWork": 1,
+      "choiceAfter": {
+       "search": "serper",
+       "gemini": "AI_STUDIO"
+      }
+     }
+    },
+    "Qwen": {
+     "choiceBefore": {
+      "search": "serper",
+      "gemini": "AI_STUDIO"
+     },
+     "during": {
+      "rows": 2,
+      "typed": [
+       [
+        "Default",
+        "synthetic-default-typed"
+       ],
+       [
+        "Work",
+        "synthetic-work-typed"
+       ]
+      ],
+      "firstRowSaveDisabled": true,
+      "sameElement": true
+     },
+     "afterSecondSaved": {
+      "typed": [
+       [
+        "Default",
+        "synthetic-default-typed"
+       ]
+      ],
+      "sameElement": true,
+      "server": {
+       "labels": [
+        "Work"
+       ],
+       "inUse": "Work"
+      }
+     },
+     "afterDefaultSaved": {
+      "server": {
+       "labels": [
+        "Work",
+        "Default"
+       ],
+       "inUse": "Work"
+      },
+      "inUseShownOnWork": 1,
+      "choiceAfter": {
+       "search": "serper",
+       "gemini": "AI_STUDIO"
+      }
+     }
+    }
+   },
+   "browserErrors": 0
+  },
+  "E2E-03": {
+   "result": "Pass",
+   "checks": 15,
+   "failed": 0,
+   "list": [
+    {
+     "name": "keyless, three rows: each has Cancel",
+     "ok": true
+    },
+    {
+     "name": "Cancel on the middle row closes only that row",
+     "ok": true,
+     "got": [
+      [
+       "One",
+       "k-one"
+      ],
+      [
+       "Three",
+       "k-three"
+      ]
+     ]
+    },
+    {
+     "name": "Cancel on the first row closes only that row; the last one has no Cancel",
+     "ok": true,
+     "got": [
+      [
+       "Three",
+       "k-three"
+      ]
+     ]
+    },
+    {
+     "name": "a name saved a moment ago is refused under its own row, text kept",
+     "ok": true,
+     "got": [
+      "“Same” already exists. Enter another label."
+     ]
+    },
+    {
+     "name": "each message is under its own row only",
+     "ok": true,
+     "got": [
+      "“Same” already exists. Enter another label.",
+      "Enter a label."
+     ]
+    },
+    {
+     "name": "typing a new name clears only that row's message",
+     "ok": true,
+     "got": [
+      "",
+      "Enter a label."
+     ]
+    },
+    {
+     "name": "the renamed row saves; the unnamed row keeps its key",
+     "ok": true,
+     "got": [
+      [
+       "",
+       "k-unnamed"
+      ]
+     ]
+    },
+    {
+     "name": "provider with keys: every added row can be cancelled, button stays",
+     "ok": true
+    },
+    {
+     "name": "keyboard: Enter and Space on the button each add a focused row",
+     "ok": true,
+     "got": 2
+    },
+    {
+     "name": "keyboard: the second row saves with Enter, the other row stays",
+     "ok": true,
+     "got": [
+      [
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "another provider starts with its own single row",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "leaving the provider dropped its rows",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "leaving the API keys tab dropped the rows",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "a reload starts with one row",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "another Gemini mode starts with its own single row",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       ""
+      ]
+     ]
+    }
+   ],
+   "observed": {
+    "messages": [
+     "“Same” already exists. Enter another label.",
+     "Enter a label."
+    ],
+    "resize": {
+     "before": [
+      [
+       "Default",
+       "synthetic-unsaved"
+      ],
+      [
+       "",
+       "synthetic-unsaved-2"
+      ]
+     ],
+     "stacked": {
+      "rows": 1,
+      "keptText": false,
+      "addVisible": true
+     },
+     "phone": {
+      "rows": 1,
+      "keptText": false,
+      "addVisible": true
+     },
+     "wide": {
+      "rows": 1,
+      "keptText": false,
+      "addVisible": true
+     }
+    }
+   },
+   "browserErrors": 0
+  },
+  "E2E-04": {
+   "result": "Pass",
+   "checks": 8,
+   "failed": 0,
+   "list": [
+    {
+     "name": "Remove question: the open row stays with its text",
+     "ok": true,
+     "got": [
+      [
+       "Third",
+       "synthetic-third"
+      ]
+     ]
+    },
+    {
+     "name": "cancelling the question keeps the row",
+     "ok": true
+    },
+    {
+     "name": "after removing a key the open row and its text stay",
+     "ok": true,
+     "got": [
+      [
+       "Third",
+       "synthetic-third"
+      ]
+     ]
+    },
+    {
+     "name": "last key removed with two rows open: both stay, no \"Default\" added",
+     "ok": true,
+     "got": [
+      [
+       "Third",
+       "synthetic-third"
+      ],
+      [
+       "Fourth",
+       "synthetic-fourth"
+      ]
+     ]
+    },
+    {
+     "name": "the last row of a provider now without a key has no Cancel, text kept",
+     "ok": true,
+     "got": [
+      [
+       "Fourth",
+       "synthetic-fourth"
+      ]
+     ]
+    },
+    {
+     "name": "that row saves and becomes the key in use",
+     "ok": true
+    },
+    {
+     "name": "Add key closes an open Remove question",
+     "ok": true
+    },
+    {
+     "name": "last key removed with no row open: a \"Default\" row appears, no Cancel, button",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       ""
+      ]
+     ]
+    }
+   ],
+   "observed": {},
+   "browserErrors": 0
+  },
+  "E2E-05": {
+   "result": "Pass",
+   "checks": 6,
+   "failed": 0,
+   "list": [
+    {
+     "name": "Ollama: no Add key, no new-key row",
+     "ok": true,
+     "got": {
+      "add": 0,
+      "rows": 0
+     }
+    },
+    {
+     "name": "Vertex project: no Add key, no new-key row",
+     "ok": true,
+     "got": {
+      "add": 0,
+      "rows": 0
+     }
+    },
+    {
+     "name": "back on a Gemini mode: button and one row again",
+     "ok": true
+    },
+    {
+     "name": "New Provider form: no Add key, no new-key row",
+     "ok": true,
+     "got": {
+      "add": 0,
+      "rows": 0
+     }
+    },
+    {
+     "name": "custom provider: no Add key, no new-key row",
+     "ok": true,
+     "got": {
+      "add": 0,
+      "rows": 0
+     }
+    },
+    {
+     "name": "a keyless built-in provider next: button and Default row",
+     "ok": true
+    }
+   ],
+   "observed": {},
+   "browserErrors": 0
+  },
+  "E2E-06": {
+   "result": "Pass",
+   "checks": 11,
+   "failed": 0,
+   "list": [
+    {
+     "name": "before connecting: button and rows",
+     "ok": true
+    },
+    {
+     "name": "connected: no Add key and no new-key row on any of 19 views",
+     "ok": true,
+     "got": []
+    },
+    {
+     "name": "connected: the other node's keys are listed, without Remove or Save",
+     "ok": true,
+     "got": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 2,
+      "noKeyText": 0
+     }
+    },
+    {
+     "name": "connected: a provider the other node has no key for says so",
+     "ok": true,
+     "got": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     }
+    },
+    {
+     "name": "connected stacked OPENAI: no Add key, no new-key row",
+     "ok": true
+    },
+    {
+     "name": "connected stacked MINIMAX: no Add key, no new-key row",
+     "ok": true
+    },
+    {
+     "name": "connected phone OPENAI: no Add key, no new-key row",
+     "ok": true
+    },
+    {
+     "name": "connected phone MINIMAX: no Add key, no new-key row",
+     "ok": true
+    },
+    {
+     "name": "other node stopped (UNREACHABLE): no Add key and no new-key row on any of 19 views",
+     "ok": true,
+     "got": []
+    },
+    {
+     "name": "after disconnecting: button back, one empty \"Default\" row (rows typed before are gone)",
+     "ok": true,
+     "got": [
+      [
+       "Default",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "after disconnecting: this node's own key and Add key are back",
+     "ok": true
+    }
+   ],
+   "observed": {
+    "connected": {
+     "ANTHROPIC": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "DEEPSEEK": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "GEMINI/GEMINI_AI_STUDIO": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 1,
+      "noKeyText": 0
+     },
+     "GEMINI/GEMINI_VERTEX_EXPRESS": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "GEMINI/VERTEX_PROJECT": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 0
+     },
+     "GLM": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "GROK": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "KIMI": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "LMSTUDIO": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "MINIMAX": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "MISTRAL": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "OLLAMA": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 0
+     },
+     "OPENAI": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 2,
+      "noKeyText": 0
+     },
+     "provider_probe_gateway": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 0
+     },
+     "QWEN": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "__new_custom_provider__": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 0
+     },
+     "WEB_SEARCH/SERPER": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "WEB_SEARCH/SERPAPI": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "WEB_SEARCH/VERTEX_AI_SEARCH": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     }
+    },
+    "problemAfterStop": "UNREACHABLE",
+    "other node stopped (UNREACHABLE)": {
+     "ANTHROPIC": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "DEEPSEEK": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "GEMINI/GEMINI_AI_STUDIO": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 1,
+      "noKeyText": 0
+     },
+     "GEMINI/GEMINI_VERTEX_EXPRESS": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "GEMINI/VERTEX_PROJECT": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 0
+     },
+     "GLM": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "GROK": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "KIMI": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "LMSTUDIO": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "MINIMAX": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "MISTRAL": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "OLLAMA": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 0
+     },
+     "OPENAI": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 2,
+      "noKeyText": 0
+     },
+     "provider_probe_gateway": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 0
+     },
+     "QWEN": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "__new_custom_provider__": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 0
+     },
+     "WEB_SEARCH/SERPER": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "WEB_SEARCH/SERPAPI": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     },
+     "WEB_SEARCH/VERTEX_AI_SEARCH": {
+      "add": 0,
+      "newRows": 0,
+      "remove": 0,
+      "save": 0,
+      "savedKeys": 0,
+      "noKeyText": 1
+     }
+    }
+   },
+   "browserErrors": 0
+  }
+ },
+ "browserErrors": [],
+ "cleanup": {
+  "processes": [
+   "88420:0",
+   "89136:0",
+   "89562:SIGTERM"
+  ],
+  "tempRoot": "removed"
+ },
+ "browser": "159.0.8154.113",
+ "errorLines:frontend.log": {
+  "count": 5,
+  "first": [
+   " ERROR  Pre-transform error: Failed to resolve import \"#app-manifest\" from \"../node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=b43af845\". Does the file exi",
+   " ERROR  Pre-transform error: Failed to resolve import \"#app-manifest\" from \"../node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=b43af845\". Does the file exi",
+   " ERROR  Pre-transform error: Failed to resolve import \"#app-manifest\" from \"../node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=b43af845\". Does the file exi",
+   " ERROR  Pre-transform error: Failed to resolve import \"#app-manifest\" from \"../node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=b43af845\". Does the file exi",
+   " ERROR  Pre-transform error: Failed to resolve import \"#app-manifest\" from \"../node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=b43af845\". Does the file exi"
+  ]
+ },
+ "errorLines:node-a.log": {
+  "count": 0,
+  "first": []
+ },
+ "errorLines:node-b.log": {
+  "count": 0,
+  "first": []
+ },
+ "finishedAt": "2026-12-22T12:11:23.905Z"
+}

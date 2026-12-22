@@ -186,12 +186,17 @@ true for everyone (what the product is, the words it uses, the user's standing r
   catalog, which skips them ([Agent Episodic Catalog](agent_episodic_catalog.md#files)). A `#` is a URL fragment
   character: a path holding one is always URL-encoded where it goes into a URL (the node-file loader's `?path=`), and
   the folder view's content route takes paths relative to the folder.
-  Both sit next to the run roots; the memory explorer, memory search and Memory Sync walk only the run roots, so they
-  never list them, and Memory Sync does not carry them.
+  Both sit next to the run roots; the memory explorer, the memory index and Memory Sync walk only the run roots, so
+  they never list them, and Memory Sync does not carry them. The tool `search_memory` reads the documents of every
+  agent's folder and of the global one, and names each document's owner
+  ([Memory Search](memory_search.md#semantic-memory-search)).
 - **Owner:** `AgentSemanticMemory` (`src/agent-memory/services/agent-semantic-memory.ts`) holds the rule and is the only
   caller of the layout's semantic paths. `folderOf(id)` and `globalFolder()` return the paths with no file access
   (GraphQL `AgentDefinition.semanticMemoryPath` reads the first); `prepareForRun(id)` creates both folders
-  (`mkdir -p`), each independently, and returns `{ agentFolder, globalFolder }`. A folder that cannot be prepared (a
+  (`mkdir -p`), each independently, and returns `{ agentFolder, globalFolder }`. `agentFolders()` lists the agents'
+  folders that exist (the direct folders under `semantic/`, sorted, links not followed) and `definitionIdOf(folder)`
+  reads the definition ID back from a folder's name, null when the name does not say it (a shortened one). A folder
+  that cannot be prepared (a
   permission, a full disk, a name the file system refuses) is `null` and logged as `SEMANTIC_MEMORY_PREPARE_FAILED
   { definitionId, folder: "agent" | "global", reason }`: memory is auxiliary to a run, so the run still starts (DEC-015).
   `null` means only that; the agent still has semantic memory; `folderState(id)` and `globalFolderState()` report

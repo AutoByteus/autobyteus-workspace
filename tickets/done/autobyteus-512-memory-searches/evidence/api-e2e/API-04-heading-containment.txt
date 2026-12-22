@@ -1,0 +1,4 @@
+# API-04 containAuthoredMarkdownHeadings, base 4f85e08da4 against branch e561c6450a, 2026-12-22 08:23:43, node v22.23.1
+# command: node run.mjs <repository>  (the two versions bundled with esbuild 0.27.3)
+{"markdownFiles":20946,"randomDocuments":200000,"levels":"0..7","comparisons":1767568,"comparisonsWhereContainmentChangedTheText":354927,"different":0}
+EXIT 0

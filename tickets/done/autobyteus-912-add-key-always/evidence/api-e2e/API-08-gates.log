@@ -1,0 +1,54 @@
+Case ID: API-08
+Command: each line after == , from the repository root, env -i with a scratch HOME
+Commit: 352462510d (clean; origin/personal c0dde70420)
+Environment: macOS (Darwin 25.5.0), Node v22.23.1, pnpm 10.28.2, load averages: 29.47 34.09 32.30
+Date: 2026-12-22 13:26 CET
+Paths: the worktree is written <worktree>
+
+== pnpm -C autobyteus-web guard:web-boundary
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+> autobyteus@1.5.20-beta.9 guard:web-boundary <worktree>/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+[guard:web-boundary] Passed.
+rc=0
+== pnpm -C autobyteus-web guard:localization-boundary
+> autobyteus@1.5.20-beta.9 guard:localization-boundary <worktree>/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+[guard:localization-boundary] Passed.
+rc=0
+== pnpm -C autobyteus-web audit:localization-literals
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <worktree>/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+rc=0
+== pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog <worktree>
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3692 test files in 65 groups, 717 folder lines; OK
+rc=0
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10200
+rc=0
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 128583
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+rc=0
+== pnpm check:module-cycles --ticket
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2469; depth 1 85/684/62; depth 2 314/2029/108; depth 3 409/2596/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 478; depth 1 11/30/2; depth 2 64/301/41; depth 3 79/352/46
+  autobyteus-web: files 1695; depth 1 21/72/11; depth 2 170/991/70; depth 3 215/1254/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+rc=0

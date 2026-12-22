@@ -1,0 +1,19 @@
+IMP-15 memory E2E files, real server, isolated data, scripted AGY
+Command: env -i (PATH, throwaway HOME, USER, LOGNAME, TMPDIR, SEARCH_MEMORY_LIVE_E2E=agy, RUN_AGY_FAILURE_E2E=1, ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs) vitest run search-memory-default-tool-live, search-memory-member-runs, memory-search-graphql, work-journal-neutral-vocabulary .e2e.test.ts
+Commit: dd39e06de2. Env: macOS arm64, Node 22. Date: 2026-12-22.
+
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests) 55130ms
+     ✓ SM-agy: a run of a definition without search_memory finds an earlier run and leaves itself out  29693ms
+     ✓ SM-agy-list: the run's Agent Tools MCP tools/list has search_memory once, listed or not  4403ms
+     ✓ SM-agy-groups: refusals, a meaning match with its coverage, and a document written between two searches  10765ms
+     ✓ SM-agy-upgrade: a run from before this build, restored, hears the notice once and has the tool  8521ms
+ ✓ tests/e2e/runtime/memory/search-memory-member-runs.e2e.test.ts (4 tests) 18874ms
+     ✓ MR-01: a standalone run, both Team members, the Org's direct agent and its Team member can each search  4418ms
+     ✓ MR-02: a delegated agent and a delegated team's coordinator can each search  2244ms
+     ✓ MR-03: with past work indexed, each run gets every agent's documents with their owners, and other runs' past work  7206ms
+     ✓ MR-04: a standalone run and a Team member restored after Stop search as before  4135ms
+ ✓ tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts (5 tests) 586ms
+ ✓ tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts (2 tests) 111ms
+ Test Files  4 passed (4)
+      Tests  15 passed (15)
+   Duration  95.99s (transform 10.63s, setup 313ms, import 20.15s, tests 74.70s, environment 0ms)
