@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   buildRuntimeSwitch,
   buildSessionRenewal,
+  isAccountChangeKey,
   runtimeSwitchMarkerTraceId,
 } from "../../../../../src/agent-execution/domain/runtime-switch.js";
 import { SavedRuntimeSessionMissingError, AgentRunActivationError } from "../../../../../src/agent-execution/errors.js";
@@ -41,6 +42,15 @@ describe("buildSessionRenewal", () => {
       lostPlatformAgentRunId: "renewed-session-2" });
     expect(later.key).not.toBe(renewal().key);
     expect(later.markerTraceId).not.toBe(renewal().markerTraceId);
+  });
+
+  it("autobyteus-498: a changed account has a key of its own, which alone says that the account changed", () => {
+    const changed = buildSessionRenewal({ runId: "run-1", side: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" },
+      lostPlatformAgentRunId: "lost-session-1", accountChanged: true });
+    expect(changed.key).toBe("account_change:run-1:lost-session-1");
+    expect(changed.markerTraceId).toBe(runtimeSwitchMarkerTraceId(changed.key));
+    expect(isAccountChangeKey(changed.key)).toBe(true);
+    for (const other of [renewal().key, "runtime_switch:run-1:switch-1", "runtime_switch:account_change:1", ""]) expect(isAccountChangeKey(other), other).toBe(false);
   });
 
   it("names each runtime by its product name", () => {

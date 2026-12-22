@@ -256,7 +256,9 @@ General lifecycle owners:
   one, the backend refuses before any program starts (`ConversationOnAnotherAccountError`, a
   `SavedRuntimeSessionMissingError`), the owner logs `RUNTIME_ACCOUNT_CHANGED` and renews with the marker
   "<runtime> account changed, so a new session continues from the work journal." A run without the file began on the
-  user's own sign-in.
+  user's own sign-in. Its key is `account_change:<runId>:<conversation ID>`; from that key alone the hand-over notice knows the
+  reason and adds that a step marked "interrupted" does not by itself mean that the user stopped or refused it. Every other
+  hand-over keeps its text.
 - The hand-over notice is derived, not registered: `RuntimeHandoverNoticeService` (a platform notice source, first in the
   notice slot) finds from the run's raw traces once per publication that a hand-over is pending (the active file's first record
   is the hand-over marker and no `user` record follows; a bounded, read-only scan) and hands the notice over with the next input

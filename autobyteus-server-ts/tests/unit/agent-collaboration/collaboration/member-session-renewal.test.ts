@@ -3,6 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { ConversationOnAnotherAccountError, SavedRuntimeSessionMissingError } from "../../../../src/agent-execution/errors.js";
+import { readPendingRuntimeHandover } from "../../../../src/agent-memory/services/runtime-handover-reader.js";
 import { buildSessionRenewal } from "../../../../src/agent-execution/domain/runtime-switch.js";
 import { FlatAgentExecutionContext } from "../../../../src/agent-team-execution/local/flat-team-execution-context.js";
 import { FlatTeamAgentExecutionHandle } from "../../../../src/agent-team-execution/local/flat-team-agent-execution-handle.js";
@@ -92,9 +93,10 @@ for (const placement of placements) describe(`${placement}: a member whose saved
     expect(await f.send()).toMatchObject({ accepted: true });
 
     expect(f.members()[1]!.platformAgentRunId).toBe("new-thread-1");
-    expect(active(f)[0]).toMatchObject({ correlation_id: `session_renewal:${f.ids[1]}:${LOST}`,
+    expect(active(f)[0]).toMatchObject({ correlation_id: `account_change:${f.ids[1]}:${LOST}`,
       content: "Codex App Server account changed, so a new session continues from the work journal." });
     expect(warn.mock.calls.map((call: unknown[]) => call[0])).toEqual(["RUNTIME_ACCOUNT_CHANGED"]);
+    expect(readPendingRuntimeHandover(f.memberDir(1))).toMatchObject({ accountChanged: true });
   });
 
   it("a later re-activation restores the renewed session: no second marker, no second fresh session", async () => {

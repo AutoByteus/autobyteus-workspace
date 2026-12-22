@@ -1,8 +1,9 @@
 import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
+import { isAccountChangeKey } from "../../agent-execution/domain/runtime-switch.js";
 import { RUNTIME_HANDOVER_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 
-/** The switch marker a pending hand-over starts with: its ID and the one line the chat shows. */
-export type PendingRuntimeHandover = Readonly<{ markerTraceId: string; markerText: string }>;
+/** The switch marker a pending hand-over starts with: its ID, the one line the chat shows, and whether its key says the account changed. */
+export type PendingRuntimeHandover = Readonly<{ markerTraceId: string; markerText: string; accountChanged: boolean }>;
 
 const isHandoverMarker = (record: Record<string, unknown>): boolean =>
   record.trace_type === "system_task_notification" && record.sender_id === RUNTIME_HANDOVER_NOTICE_SENDER_ID;
@@ -20,7 +21,11 @@ export const readPendingRuntimeHandover = (memoryDir: string): PendingRuntimeHan
     if (first) {
       first = false;
       if (!isHandoverMarker(record) || typeof record.id !== "string") return false;
-      marker = { markerTraceId: record.id, markerText: typeof record.content === "string" ? record.content : "" };
+      marker = {
+        markerTraceId: record.id,
+        markerText: typeof record.content === "string" ? record.content : "",
+        accountChanged: typeof record.correlation_id === "string" && isAccountChangeKey(record.correlation_id),
+      };
       return true;
     }
     if (record.trace_type === "user") {
