@@ -112,7 +112,7 @@ Decisions taken during implementation, for review:
 - Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
 - Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: `None` beyond the design's two
 - Changed source implementation files stayed within proactive size-pressure guardrails (no file taken over `>500` or grown while already over it by this change; files already over it and not grown added to `follow-ups.md`; `>220` assessed/acted on): `Yes`. Largest: `agent-chat-view.ts`, 469 non-empty lines; no source file changed by more than 220 lines.
-- Notes: `follow-ups.md` gained FU-004 (stale HL-13 in the links probe), FU-005 (a failed send's text is dropped after a conversation change; older than this ticket) and FU-006 (a stale devkit test). FU-003 is the Solution Designer's. The NAS-83 to NAS-89 guard failure is already FU-006 of ticket 884.
+- Notes: `follow-ups.md` gained FU-004 (stale HL-13 in the links probe), FU-005 (a failed send's text is dropped after a conversation change; older than this ticket) and FU-006 (a stale devkit test). FU-004 and FU-006 are marked urgent, as both tests also fail at the base; their IDs went to the Solution Designer. FU-003 is the Solution Designer's. The NAS-83 to NAS-89 guard failure is already FU-006 of ticket 884.
 
 ## Persisted Data Transition Check (When Applicable)
 
