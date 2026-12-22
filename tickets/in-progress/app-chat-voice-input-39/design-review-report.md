@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-001)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-002)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` at `9273135861`
+- Reviewed Design Spec: `design-spec.md` at `bef33da7be`
 - Supplemental Task Artifacts Reviewed: `evidence/design-probe/` (four files), `handoff.md`, `follow-ups.md`
-- Relevant Solution Revision IDs: SR-001
+- Relevant Solution Revision IDs: SR-001, SR-002
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: ARCH-REV-001
-- Current Review Round: 1
-- Trigger: Solution Designer, "Architecture Design Complete"
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: worktree code at base `e19bc82c07`; Lead Radar `e395d8e` (scratch clone); a TypeScript-parser import graph (1,649 files); one Chrome probe of this review (`evidence/architecture-review/`)
+- Current Architecture Review Revision ID: ARCH-REV-002
+- Current Review Round: 2
+- Trigger: Solution Designer, SR-002 answering ARCH-REV-001
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: worktree code at base `e19bc82c07`; Lead Radar `e395d8e` (scratch clone); a TypeScript-parser import graph (1,649 files); one Chrome probe of this review (`evidence/architecture-review/`). The base did not change since round 1, so the graph is carried from ARCH-REV-001
 
 ## Routing Classification Review
 
@@ -33,19 +33,19 @@
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable to an approved ID: `Yes`
 - Remaining material ambiguity, if any: none
-- Use cases missing from the design: none. Three situations inside listed use cases are not carried (AR-001, AR-003, AR-005)
-- Statements about existing code opened at their lines: they hold, except "Target key ... cleared last" (L-001)
+- Use cases missing from the design: none
+- Statements about existing code opened at their lines: they hold, except that the phone's connection sheet is called one that AutoByteus raises by itself (L-003)
 
 | UC ID | UC Status | Alignment | Trigger / Current Evidence | Spines / Path | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | New | Pass | Pass | Fail | Needs Correction | AR-003 |
+| UC-001 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-002 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-003 | New | Pass | Pass | Pass (toasts are at `z-[10000]`, above the app page) | Confirmed | - |
-| UC-004 | New | Pass | Pass | Fail (Reload page) | Needs Correction | AR-005 |
+| UC-004 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-005 | Changed | Pass | Pass | Pass | Confirmed | - |
-| UC-006 | New | Pass | Pass | Fail | Needs Correction | AR-001 |
-| UC-007 | New | Pass | Pass | Fail | Needs Correction | AR-002 |
-| UC-008 | New | Pass | Pass | Fail (Configure over the bar) | Needs Correction | AR-001 |
+| UC-006 | New | Pass | Pass | Pass | Confirmed | - |
+| UC-007 | New | Pass | Pass | Pass | Confirmed | - |
+| UC-008 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-009 | Passing through | Pass | Pass | Pass | Confirmed | - |
 | UC-010 | Passing through | Pass | Pass | Pass | Confirmed | - |
 
@@ -60,16 +60,16 @@
 | Assessment Area | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
 | Present for the posture | Pass | Feature | - |
-| Root cause explicit | Pass | Two link-only checks gain a second reader | - |
+| Root cause explicit | Pass | Three link-only checks gain a second reader | - |
 | Refactor decision explicit | Pass | Yes, only that move | - |
-| Decision supported | Pass, but incomplete | A third link rule was not compared | AR-002 |
+| Decision supported | Pass | All three link rules are compared and moved | - |
 
 ## Data Contract Verdict
 
 | Message | Fields | Identities / Lifecycle | Flows Walked | Checked Against Reality | Layers Follow It | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ui.voice-input` | Pass | Pass | Pass | Pass | Pass | Pass |
-| `host.voice-input` | Pass (the fields are right; how the page reads `available` is AR-003) | Pass: one `ended` per ID; the watcher and the settle after `startRecording` cover the store's silent refusals | Pass | Pass: SDK pages ignore unknown host events (`studio-iframe-bootstrap-provider.ts`, `eventName` check) | Pass | Pass |
+| `host.voice-input` | Pass; the button also stays while the panel owns a dictation | Pass: one `ended` per ID; the watcher and the settle after `startRecording` cover the store's silent refusals | Pass | Pass: SDK pages ignore unknown host events (`studio-iframe-bootstrap-provider.ts`, `eventName` check) | Pass | Pass |
 
 Late words: an old `ended` posted to a new page is dropped by ID, because the IDs hold a random part. `busy` is needed and correct: after `cleanup()` during a transcription, `isTranscribing` stays true until the request ends.
 
@@ -99,7 +99,7 @@ Late words: an old `ended` posted to a new page is dropped by ID, because the ID
 | Need | Checked | Decision Sound | New Piece Justified | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Recording, transcription, messages | Pass | Pass | N/A | Pass | - |
-| Gate for a page's request | Fail | Fail | N/A | Fail | AR-002 |
+| Gate for a page's request | Pass | Pass | N/A | Pass | All three rules reused |
 | SDK voice controls | Pass | Pass | Pass | Pass | The SDK has no Vue |
 
 ## Ownership Overlap Verdict
@@ -108,7 +108,9 @@ Late words: an old `ended` posted to a new page is dropped by ID, because the ID
 | --- | --- | --- | --- | --- |
 | Shown and running | `applicationLinksStore.ts:60-65`; composable | One owner, moved to `runningApplicationsStore` | Pass (that store already reads the host store; no cycle) | - |
 | Recent user action | `applicationLinksStore.ts:81`; composable | One owner, a util | Pass | - |
-| "Something of AutoByteus is open over the page" | `applicationLinksStore.ts:67-72` | Not listed | Fail | AR-002 |
+| "Something of AutoByteus is open over the page" | `applicationLinksStore.ts:67-72`; composable | One owner, moved to `applicationHostStore.isPageCovered` | Pass (that store already holds three of the four facts) | - |
+| Pending link question | links store; composable reads it | One owner | Pass (the opener checks the shared rule itself, so its own question must stay out of it) | - |
+| Wanted launch and the frame's launch | host store; `ApplicationSurface` descriptor | Separate | Pass (they differ exactly during a reload, `ApplicationSurface.vue:228-263`) | - |
 | Dictation phase | store; composable | One owner: the store | Pass | - |
 | Page's and host's dictation | `AgentChatVoice`; composable | Separate | Pass | - |
 | Join rule, status words | SDK; web | Copy, deviation 2 | Pass — deviation recorded, reason holds | An installed app keeps its own copy anyway |
@@ -117,18 +119,20 @@ Late words: an old `ended` posted to a new page is dropped by ID, because the ID
 
 Module graph: parser over web and frontend SDK, type-only and dynamic imports included, base `e19bc82c07`. There are 26 mutually importing file pairs, none in applications, voice input or the frontend SDK. No listed edge closes a cycle: neither `voiceInputStore` nor `runningApplicationsStore` reaches any file that will import it, and `applicationHostStore` does not reach `runningApplicationsStore`.
 
-The planned graph is explicit: `Fail` (AR-004).
+New edges in SR-002, checked: `applicationHostStore` -> `appLayoutStore` (which imports only Pinia); the composable -> `applicationHostStore` and `applicationLinksStore` (neither reaches it). `application-voice-input.ts` imports only the contracts package and declares its own window type, so the provider's type import closes no cycle.
+
+The planned graph is explicit: `Pass`.
 
 | Common Dependency Break | Added Or Extended? | Evidence | Cause And Move | Verdict |
 | --- | --- | --- | --- | --- |
-| Cycle | Not by the listed edges; an unlisted type edge would | AR-004 | The window type sits with the provider | Fail |
+| Cycle | No | The back edge to `application-startup/*` is forbidden, types included | - | Pass |
 | Edge back against a spine | No | - | - | Pass |
 | Lower-level module on a feature | No | - | - | Pass |
 | Boundary bypass | No | - | - | Pass |
 | Hidden dependency | Yes, the client `WeakMap` | `application-client.ts` `computerDesktopUrls` precedent | Set before `onBootstrapped`; "none" is a real state (standalone) | Pass — deviation recorded, reason holds |
-| Unused or missing edge | Yes, missing | AR-004 | - | Fail |
+| Unused or missing edge | No | - | - | Pass |
 
-Claims about imports: `Pass` ("the running store already imports the host store").
+Claims about imports: `Pass` ("that store imports only Pinia"; "contracts package only" is a planned rule).
 
 ## Interface Boundary Verdict
 
@@ -136,8 +140,8 @@ Claims about imports: `Pass` ("the running store already imports the host store"
 | --- | --- | --- | --- | --- | --- |
 | `ApplicationVoiceInput`, `createVoiceInput`, `offerVoiceInput` / `voiceInputOf` | Pass | Pass | Pass | Low | Pass |
 | `createAgentChatVoice`, `AgentChatView` additions | Pass | Pass | Pass | Low | Pass |
-| `useApplicationDictation` | Pass | Pass | Pass (which launch ID: AR-005) | Low | Pass |
-| `ApplicationMicrophoneNotice` | Pass | Pass | Not written | Low | Pass with L-002 |
+| `useApplicationDictation` | Pass | Pass | Pass (the frame's committed launch) | Low | Pass |
+| `ApplicationMicrophoneNotice`, `createStudioIframeVoiceInput`, `isPageCovered`, `isShownAndRunning` | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: `Pass`. `ApplicationVoiceInput` hides envelope, origin and IDs.
 
@@ -177,7 +181,7 @@ Derived consumers of the changed source list: `Pass` (checked: only the store, `
 
 | Item | Named | Replacement | Scope | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Two link-only checks | Pass | Pass | Pass | Pass | No dead code seen in the touched files |
+| Three link-only checks | Pass | Pass | Pass | Pass | No dead code seen in the touched files |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -195,13 +199,23 @@ Derived consumers of the changed source list: `Pass` (checked: only the store, `
 
 | Topic | Needed | Present | Avoided Shape | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Late words, derived phase, refused start, draft rule | Yes | Pass | Pass | Pass | - |
+| Late words, derived phase, refused start, draft rule, Eligibility | Yes | Pass | Pass | Pass | - |
 
 ## Design Walk Verdict
 
-`Fail`: AR-001 (UC-006, UC-008), AR-003 (UC-001), AR-005 (UC-004). The other walks pass, including Lead Radar A -> B -> A: its key is the binding, which stays the same for one search, and it closes the panel when a search has no conversation.
+`Pass`. Walked again for SR-002, against the code:
+
+- **Something opens while the microphone is on.** Desktop: the controls menu reports through `setControlsMenuOpen`; the side panel, Stop question and narrow navigation are store facts; the link question is `pending`. Phone: menu and Configure both report through `setControlsMenuOpen` (`MobileApplicationHost.vue:141`). Each makes the page covered, and the composable discards.
+- **Something opens while transcribing.** Only "current" counts, so the words arrive.
+- **A page timer while the user types in Configure.** Refused: covered.
+- **Reload page with a slow node.** The new launch ID reaches `ApplicationSurface` as a prop at once, the comparison fails, and the recording is discarded. Late words are refused by `isCurrent`.
+- **Availability drops while recording.** The button stays, and Stop still transcribes.
+- **Confirming a link question.** `isPageCovered` leaves `pending` out, so the opener's second check still passes.
+- **Lead Radar A -> B -> A.** Passes as in round 1.
 
 ## Material Premise Validation
+
+The four premises were reachable in SR-001. SR-002 answers each one.
 
 ### MP-1 — AutoByteus's own surface covers the notice while the microphone is on
 
@@ -242,98 +256,57 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-All findings are `Within Approved Scope`, change no approved behavior, and go to the Solution Designer.
+AR-001 to AR-005, L-001 and L-002 are resolved; see ARCH-REV-002 in the revision record. One new Low:
 
-### AR-001 — AutoByteus's own Configure and side panel can cover the microphone notice (Design Impact, High, category 11)
+### L-003 — The connection sheet is not raised by AutoByteus itself (Low, category 1)
 
-- Protects: REQ-007, AC-007, UC-006, UC-008
-- Problem: the recording continues while the only trusted indication and its Cancel are hidden. DEC-001 rests on that notice instead of a consent question
-- Evidence: MP-1
-- Required update: decide what happens to a running dictation when AutoByteus puts its own surface over the app, for the phone's Configure, the desktop side panel and the modals (Stop question, link box). Either the notice stays visible and usable there (name its layer and, on the phone, where it shows while Configure is open), or `useApplicationDictation` discards the dictation. Discarding extends REQ-008's list, so update that requirement if you choose it. Walk both hosts and add the cases to AC-007
-- Proportionate: one placement or one condition, no new owner
-
-### AR-002 — The links gate has a third rule that dictation neither takes nor rejects (Design Impact, Medium, category 5)
-
-- Protects: REQ-006, UC-007, AC-008
-- Problem: the outside-links gate, which the requirements cite as the precedent, also refuses while a controls menu, a side panel, the Stop question or the narrow drawer is open (`applicationLinksStore.ts:67-72`, `applicationExternalLinkOpener.ts:80`). The design compares only two of the three page rules. As designed, a click or key press in AutoByteus's own panel lets the page's timer start the microphone
-- Evidence: MP-2
-- Required update: add this rule to the overlap check with one owner for both readers, as for the other two, and apply it to `start`; or record why dictation needs no such rule. The page cannot be clicked while these surfaces are open, so refusing costs the user nothing
-- Proportionate: moves one existing predicate
-
-### AR-003 — The Stop button disappears when availability drops during the page's own dictation (Design Impact, Medium, category 11)
-
-- Protects: REQ-002, REQ-003, UC-001
-- Problem: the contract table gives `available` one reading, "button shown or not". AutoByteus's own rule keeps the button for a target whose dictation still runs (`voiceInputStore.ts:121-124`, `isVoiceButtonShownFor`). Implemented as written, one failed availability read hides Stop in mid-recording
-- Evidence: MP-3
-- Required update: state the rule in `AgentChatVoice` and the contract table: shown when `available`, or while the panel owns a dictation. Add a test case
-- Proportionate: one condition, parity with the existing button
-
-### AR-004 — The planned dependency graph omits edges, one of which would close a cycle (Design Impact, Medium, category 6)
-
-- Protects: REQ-005, REQ-010, UC-001 (the page's voice service)
-- Problem: `application-startup/application-bootstrap-provider.ts` will import the `ApplicationVoiceInput` type for `createVoiceInput()`. The service needs a window with `parent` and a `message` listener, and today only `ApplicationStartupWindow` in that same provider file describes one. Using it makes `application-voice-input.ts` and the provider import each other. `application-external-links.ts` avoids this by declaring its own `ApplicationLinksWindow`. The design does not name the service's creator or its window type, and no rule forbids the back edge
-- Also missing from the table: `ApplicationFullModeHost.vue` and `MobileApplicationHost.vue` -> `ApplicationMicrophoneNotice.vue`; `agent-chat-voice.ts` and `agent-chat-view.ts` -> `application-voice-input.ts` (types)
-- Required update: name the creator with its inputs, say which file declares its window type, forbid `application-voice-input.ts` -> `application-startup/*`, and list the missing edges
-- Proportionate: table rows; it removes a decision left to implementation
-
-### AR-005 — On Reload page, the old page stays eligible until the node answers (Design Impact, Medium, category 11)
-
-- Protects: REQ-008, AC-006 ("microphone off within a second"), UC-004
-- Problem: the design's walk says "Eligibility turns false" on reload. That is true only after the page descriptor arrives. The `iframeLaunchId` given to `useApplicationDictation` can also be read two ways: the host store's launch (changes at once) or the frame's committed one (changes after the answer)
-- Evidence: MP-4
-- Required update: make eligibility also require that the frame's launch is still the host store's current launch for that app, and say which launch ID the composable receives
-- Proportionate: one comparison of two existing values
-
-### L-001 — "Cleared last" is not true for a cancel (Low, category 1)
-
-`design-spec.md` line 36 says the target key is "cleared last". `cleanup()` clears it first (`voiceInputStore.ts:288-292`); only `finishDictation` clears it last. The design still works, because it settles by key and reports `busy` from the flags. Correct the sentence. Changes approved behavior: `No`.
-
-### L-002 — The notice's inputs are not written (Low, category 7)
-
-`ApplicationMicrophoneNotice` shows the app's name, but its only named source, `voiceInputStore`, has none. Both hosts have it (`shownName`, `appName`). Add its props (name, placement) to the interface table. Changes approved behavior: `No`.
+- Protects: REQ-007. Scope: `Within Approved Scope`. Changes approved behavior: `No`
+- Problem: Key Tradeoffs names "the phone's connection sheet after a lost connection" as something AutoByteus raises by itself. The user opens it with Check on the offline banner (`MobileApplicationHost.vue:50`, `MobilePairedShell.vue:76`). REQ-007 also says the microphone is "never on" while AutoByteus's own panel lies over the app, although REQ-008's list leaves this sheet out
+- What is built stays clear: REQ-008's list decides, so the sheet does not end a recording. The notice stays visible, because the sheet is at most 85% of the height with a translucent backdrop (`MobileBottomSheet.vue:7-9`)
+- Required update: correct the sentence, and let REQ-007 refer to "the surfaces listed in REQ-008". It can be done in passing
+- Recipient: implementation, for the wording in the docs it writes; the Solution Designer for its own documents
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 9.5 | L-001 |
+| 1 | `Use Cases And Behavior Basis` | 9.5 | L-003 |
 | 2 | `Data Contract And Persisted Data` | 10 | - |
 | 3 | `Data-Flow Spines` | 10 | - |
-| 4 | `Boundary Encapsulation` | 10 | - |
-| 5 | `Ownership Overlap And Reuse` | 8 | AR-002 |
-| 6 | `Dependency Graph` | 8 | AR-004 |
-| 7 | `Interface Boundaries` | 9.5 | L-002 |
-| 8 | `Shared Structures` | 10 | - |
+| 4 | `Boundary Encapsulation` | 10 (carried from ARCH-REV-001) | - |
+| 5 | `Ownership Overlap And Reuse` | 10 | - |
+| 6 | `Dependency Graph` | 10 | - |
+| 7 | `Interface Boundaries` | 10 | - |
+| 8 | `Shared Structures` | 10 (carried from ARCH-REV-001) | - |
 | 9 | `Owner-To-File Mapping` | 10 | - |
 | 10 | `Removal And Legacy` | 10 | - |
-| 11 | `Design Walk` | 7 | AR-001, AR-003, AR-005 |
+| 11 | `Design Walk` | 10 | - |
 
-Pass bar: 9.5 in every category. Overall: 9.3/10.
+Pass bar: 9.5 in every category. Overall: 10.0/10 (9.95 before rounding).
 
 ## Classification
 
-`Design Impact`
+`N/A` (Pass)
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`
 
 ## Residual Risks
 
-- Suggestion: the draft rule drops text typed with no conversation when the next one has its own draft. REQ-009 allows it, and Lead Radar cannot reach it because it closes the panel. Keeping that text for the next conversation without a draft would lose nothing.
-- Suggestion: say in the developer docs that `mountAgentChat` needs the client object from startup itself. A copied or wrapped client gets no microphone, without a message.
-- The phone bar has little room for "Microphone on for <app>" beside "← Applications" and ⋮. The name should be what truncates, not Cancel.
+- AutoByteus surfaces outside REQ-008's list, such as the phone's connection sheet or a delete question from the wide sidebar, do not end a recording. The notice stays visible behind them, but its Cancel waits until they close. Outside links have the same limit today.
 - `busy` also tells a hidden kept page that a dictation runs elsewhere in the window. REQ-005 approves this field.
-- Accepted as recorded: DEC-001 (a notice, not a question), both deviations, and the page that reloads itself.
+- Opening AutoByteus's menu discards a recording even for a glance (DEC-005, accepted trade-off).
+- Accepted as recorded: DEC-001, both deviations, and the page that reloads itself.
 - Real phones, the packaged desktop and a real transcription are not proven (R-1, R-2).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (four premises, all `Reachable`)
-- Score: overall 9.3/10; category 1 9.5 (L-001), 5 8 (AR-002), 6 8 (AR-004), 7 9.5 (L-002), 11 7 (AR-001, AR-003, AR-005)
-- Notes: the contract, spines, reuse of the voice store and both deviations hold. The corrections are small and local.
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass`
+- Score: overall 10.0/10; below 10: category 1 9.5 (L-003)
+- Notes: ready for implementation.
