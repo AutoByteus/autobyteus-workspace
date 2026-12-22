@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-002
-- Approved requirements baseline: SR-001, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
+- Current solution revision ID: SR-003
+- Approved requirements baseline: SR-003, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
 - Design status: `Ready`
@@ -132,7 +132,7 @@ Stored record after the named creation: `{ "owner": { "kind": "user", "name": "M
 
 ## Spine Narratives (Mandatory)
 
-**DS-001.** The name decides the kind. `ComputerManager.create` sends an unnamed request to `TemporaryComputers` unchanged. For a named one it refuses an application's run (`COMPUTER_NOT_YOURS`), turns the folder requests into list names, and asks `KeptComputers.createForRun(input, { isRunActive })`.
+**DS-001.** The name decides the kind. `ComputerManager.create` sends an unnamed request to `TemporaryComputers` unchanged. For a named one it refuses an application's run (`COMPUTER_NOT_YOURS`), turns the folder requests into list names, and asks `KeptComputers.createForRun(input, { isRunActive })`, where `isRunActive: () => boolean` is bound to the caller's run.
 
 `create` (Settings) and `createForRun` share private `add(input, admit)`: the checks of name, kind, engine and image; the record; the step with the kept limit and the name check; then the folders on disk (moved after the step, so a refusal leaves none; `run-memory` too for With AutoByteus). They differ only in:
 
@@ -141,12 +141,17 @@ Stored record after the named creation: `{ "owner": { "kind": "user", "name": "M
 | In the step | nothing more | refuse `COMPUTER_RUN_ENDED`, and `COMPUTER_LIMIT_REACHED` when 4 run |
 | 4 running | made stopped, with its note | refused, nothing written |
 | Start | not awaited | `start(id, { wait: true })` |
-| Start fails | stays stopped, with its note | `delete(id)`, then its new folders; the refusal is thrown |
-| `COMPUTER_START_INTERRUPTED` | as today | thrown; the computer is left as the user or the engine's stop left it |
+| Its folders cannot be made | `takeBack`, the error is thrown | the same |
+| Start fails | stays stopped, with its note | `takeBack`, the refusal is thrown |
+| Start ended by the user's Stop or the engine's stop | as today | `COMPUTER_START_INTERRUPTED`; the computer stays, stopped; the message says so |
+| Start ended by the user's Delete | as today | `COMPUTER_START_INTERRUPTED`; it is gone; the message says so |
+| AutoByteus closes during the start | the start sweep makes it `stopped` | the same; there is no answer, the run ended too |
 
-**DS-002.** `requireUsable` already refuses unknown, another run's and, for an application's run, the user's computers. A temporary one of the caller refuses `COMPUTER_ARGUMENT_INVALID`. `admit(record)` throws `COMPUTER_IN_USE` when the record is `starting` or `commands` has the computer. `KeptComputers.stop` calls it only for a `starting` or `ready` record, so an already stopped one succeeds.
+Private `takeBack(record)` is the one cleanup of a creation: `delete(id)` (it ends and awaits a start, whatever the state), then the computer's new folder. Its own failure is logged, and the first error is thrown. After `COMPUTER_START_INTERRUPTED`, `createForRun` reads the record once: present or gone decides the sentence it adds (Texts). A computer ended from outside is kept because a repeated creation would otherwise race with it, and because the user may have stopped it on purpose.
 
-**Folders.** `SharedFolders.listNamesFor(requests, applied)` returns list names. A request with `path` refuses `COMPUTER_SHARED_FOLDER_INVALID`: "A computer that stays gets whole folders from the Shared folders list: give {name}." A name is matched with `nameInComputer` against the listed names; none refuses `COMPUTER_SHARED_FOLDER_NOT_LISTED` with today's hint. It then passes each match to the existing `resolveForComputer` (an added folder as `{ path, name }`, AutoByteus-Shared by name), whose refusals for waiting, missing and doubled folders apply unchanged. The answer's `sharedFolders` come from the record's `applied` after the start, which is what the container really got.
+**DS-002.** `requireUsable` already refuses unknown, another run's and, for an application's run, the user's computers. A temporary one of the caller refuses `COMPUTER_ARGUMENT_INVALID`. `admit(record)` throws `COMPUTER_IN_USE` when the record is `starting` or `commands` has the computer. `KeptComputers.stop` calls it only for a `starting` or `ready` record, so an already stopped one succeeds. When the user deletes the computer while the stop runs, `stopIn` finds no record to answer with and refuses `COMPUTER_NOT_FOUND`. In the same way, a command whose step finds no record, or one `removing`, refuses `COMPUTER_NOT_FOUND`.
+
+**Folders.** `SharedFolders.listNamesFor(requests, applied)` returns list names. A request with `path` refuses `COMPUTER_SHARED_FOLDER_INVALID`. A name is matched with `nameInComputer` against the listed names. When none matches, a folder directly inside AutoByteus-Shared with that name refuses `COMPUTER_SHARED_FOLDER_INVALID` (the lookup `byName` has today, extracted into one private function for both), and anything else refuses `COMPUTER_SHARED_FOLDER_NOT_LISTED` with today's text. The texts are under Texts. It then passes each match to the existing `resolveForComputer` (an added folder as `{ path, name }`, AutoByteus-Shared by name), whose refusals for waiting, missing and doubled folders apply unchanged. The answer's `sharedFolders` come from the record's `applied` after the start, which is what the container really got.
 
 ## Spine Actors / Main-Line Nodes
 
@@ -202,11 +207,12 @@ createdComputerOf (src/computers/computer-views.ts; planned function)
 | Pass | Item | Owners | Verdict | Reason Or Owner | Change |
 | --- | --- | --- | --- | --- | --- |
 | 1 | The create answer | `computer-temporary.ts` `startTemporary`; a named creation | One owner | `createdComputerOf` | Extracted |
-| 1 | 4 running refusal | `computer-temporary.ts` `create`, `computer-kept.ts` `start`, `createForRun` | Separate owners | Each checks in the step that writes its own record, with its own next step in the message; the number has one owner, `COMPUTER_LIMITS` | - |
+| 1 | 4 running refusal | `computer-temporary.ts` `create`, `computer-kept.ts` `start`, `createForRun` | Separate owners for the check: each runs in the step that writes its own record. One owner for the number (`COMPUTER_LIMITS`) and for the text an agent's creation gets | `runningFullForCreation()` in `computer-refusal.ts`, used by both creations | The temporary text changes too: it is outdated once agents can stop computers |
 | 1 | Run still active | `computer-temporary.ts` `create`, `createForRun` | One owner | `deps.isRunActive`; each asks it in its own record step | - |
 | 1 | Making a kept record | `create`, `createForRun` | One owner | private `add` | Shared |
 | 1 | In use now, last use | `commands`, `lastUsedAt` | Separate owners | Different facts: a command may run for 10 minutes (`EXEC_MAX_SECONDS`), while `lastUsedAt` serves the idle rule. Changing the idle time touches only the second | - |
-| 2 | All of the above | - | - | Nothing new | - |
+| 2 | Cleanup of a creation | `add`, `createForRun` | One owner | `takeBack` | Shared |
+| 3 | All of the above | - | - | Nothing new | - |
 
 ## Ownership Boundaries
 
@@ -237,7 +243,7 @@ Runtime contracts: None. New process-wide bindings: None; `isRunActive` is passe
 | --- | --- | --- | --- |
 | `ComputerManager.create(caller, input)` | A new computer | Named or temporary | `CreateComputerInput`: `{ name: null, sharedFolders, autobyteus }` or `{ name, sharedFolders, autobyteus: null }` |
 | `ComputerManager.stopIn(caller, selector)` | A kept computer | An agent's stop | `ComputerSelector` |
-| `KeptComputers.createForRun(input, run)` | A kept computer | Create and wait until ready | `{ name, folders }`, `{ isActive }` |
+| `KeptComputers.createForRun(input, run)` | A kept computer | Create and wait until ready | `{ name, folders }`, `{ isRunActive }` |
 | `KeptComputers.stop(id, reason, admit?)` | A kept computer | Stop | computer ID; `reason` gains `"agent"` (log only) |
 | `SharedFolders.listNamesFor(requests, applied)` | List entries | Requests to list names | `FolderRequest` |
 
@@ -260,12 +266,12 @@ Everything extends `src/computers`, `src/agent-tools/computers` and the web's co
 | Path | Change | Responsibility |
 | --- | --- | --- |
 | `autobyteus-server-ts/src/computers/computer-manager.ts` | Modify | Route a creation; `stopIn`; `commands`; `runIn` registers and re-reads in a step |
-| `…/computers/computer-kept.ts` | Modify | `add`, `createForRun`, `stop`'s `admit`; neutral refusal texts |
-| `…/computers/computer-temporary.ts` | Modify | Use `createdComputerOf` |
+| `…/computers/computer-kept.ts` | Modify | `add`, `takeBack`, `createForRun`, `stop`'s `admit`; neutral refusal texts |
+| `…/computers/computer-temporary.ts` | Modify | Use `createdComputerOf` and `runningFullForCreation()` |
 | `…/computers/computer-views.ts` | Modify | `createdComputerOf` |
 | `…/computers/computer-calls.ts` | Modify | Input union; `name` in the answer |
 | `…/computers/shared-folders.ts` | Modify | `listNamesFor` |
-| `…/computers/computer-refusal.ts` | Modify | `COMPUTER_IN_USE` |
+| `…/computers/computer-refusal.ts` | Modify | `COMPUTER_IN_USE`; `runningFullForCreation()` |
 | `…/computers/computer-settings.ts` | Modify | `maxKept: 8` |
 | `…/computers/computer-records-store.ts`, `computer-record-steps.ts`, `computer-container-spec.ts`, `src/api/rest/computers.ts`, `src/compositions/computer-composition.ts` | Keep | - |
 | `…/agent-tools/computers/computer-tool-contract.ts`, `computer-tool-manifest.ts`, `computer-native-tools.ts` | Modify | `name`; `stop_computer`; texts |
@@ -280,17 +286,21 @@ Everything extends `src/computers`, `src/agent-tools/computers` and the web's co
 
 ## Texts
 
-**`create_computer`**: after the `autobyteus` lines, add: "name (optional): a computer that stays, for work to come back to or when the user asks for one: a plain computer in the user's list under this name, with its files and logins kept when it stops. Later, any of the user's agents uses it by name. Only the user deletes it. sharedFolders are then whole listed folders ({name})." The lifetime sentence becomes: "Without a name it is temporary: removed after 30 minutes without use and when this node restarts; afterwards its computerId gives COMPUTER_NOT_FOUND: create a new one. Destroy it with destroy_computer when you are done. Before you create one with a name, look in list_computers: the user may already have it."
+**`create_computer`**: after the `autobyteus` lines, add: "name (optional): a computer that stays, for work to come back to or when the user asks for one: a plain computer in the user's list under this name, with its files and logins kept when it stops. Later, any of the user's agents uses it by name. Only the user deletes it, and at most 8 can stay: at the limit use one of them, or ask the user to delete one. sharedFolders are then whole listed folders ({name}, never path)." The lifetime sentence becomes: "Without a name it is temporary: removed after 30 minutes without use and when this node restarts; afterwards its computerId gives COMPUTER_NOT_FOUND: create a new one. Destroy it with destroy_computer when you are done. Before you create one with a name, look in list_computers: the user may already have it."
 
-**`stop_computer`**: "Stop a computer that stays (one with a name in list_computers) when you are done: its files, logins and settings are kept, and run_in_computer starts it again. Give computerId or computerName, exactly one. Refused (COMPUTER_IN_USE) while it starts or a command runs in it. Do not stop it while the user works on its screen or a run you delegated to it is still working. A temporary computer is not stopped: destroy it. Returns the computer as list_computers shows it."
+**`stop_computer`**: "Stop a computer that stays (one with a name in list_computers) when you are done: its files, logins and settings are kept, and run_in_computer starts it again. Programs still running in it end. Give computerId or computerName, exactly one. Refused (COMPUTER_IN_USE) while it starts or a command runs in it. Do not stop it while the user works on its screen or a run you delegated to it is still working. A temporary computer is not stopped: destroy it. Returns the computer as list_computers shows it."
 
 **`run_in_computer`, `destroy_computer`, `list_computers`**: "a computer the user made" becomes "one of the user's computers". `list_computers` adds "whoever created them", and ends "never delete, rename or change one".
 
 **Refusals**
 - `COMPUTER_IN_USE`: "A command is running in <name>: nothing was stopped. Try again when it has ended." or "<name> is starting: nothing was stopped. Try again when it runs."
 - Stop on a temporary one: "Computer <id> is temporary: destroy it with destroy_computer when you are done. Only a computer created with a name can be stopped and used again."
-- `COMPUTER_KEPT_LIMIT_REACHED`: "There are already 8 computers that stay, the most on this node: use one of them (list_computers), or the user deletes one in Settings → Extensions → Computer Engine."
-- `COMPUTER_NAME_TAKEN`: "A computer named <name> already exists."
+- `COMPUTER_KEPT_LIMIT_REACHED`, read by agents and in the New computer dialog: "8 computers stay on this node, the most there can be: one must be deleted first, in Settings → Extensions → Computer Engine." An agent knows from the tool text that this is the user's to do.
+- `COMPUTER_NAME_TAKEN`, read by both: "A computer named <name> already exists: use that one, or choose another name."
+- `COMPUTER_LIMIT_REACHED` for an agent's creation, named or temporary: "4 computers are running, the most at a time, so none was created. Stop one that is no longer needed (stop_computer; destroy_computer for a temporary one of yours), or ask the user to stop one."
+- A folder inside AutoByteus-Shared, by name: "'<name>' is a folder inside AutoByteus-Shared, and a computer that stays gets whole listed folders only: give {name: \"autobyteus-shared\"} for all of it, or leave out the computer's name for a temporary computer."
+- A folder by path: "A computer that stays gets whole listed folders by {name}, without path. For a folder inside a listed one, give the listed folder's name for all of it, or leave out the computer's name for a temporary computer."
+- `COMPUTER_START_INTERRUPTED` for a named creation: today's sentence, then "It stays in the user's list, stopped: run_in_computer starts it when it is needed." or, when it is gone, "It no longer exists."
 - Not found in the user's routes: "There is no computer <id> in the user's list on this node."
 - Application's agent with a name: "An application's agents create only temporary computers: leave out name."
 
@@ -349,12 +359,13 @@ Dead code in the touched files: none found.
 | UC-004, UC-010 | Pass | - |
 | UC-005 | Fixed | `resolveKept` would silently leave out a waiting or missing folder: `listNamesFor` uses `resolveForComputer`'s refusals. The `mkdir` moved after the step |
 | UC-006, UC-007, UC-011 | Pass | Ordinary kept record |
-| UC-008 | Fixed | An interrupted start must not delete what the user stopped |
+| UC-008 | Fixed | An interrupted start must not delete what the user stopped. SR-003: the engine's stop, AutoByteus closing and folders that cannot be made have their rows (AR-001) |
+| Every refusal of UC-005 read as the agent, and as the user | Fixed | SR-003: each names a next step that works (AR-002) |
 | Overlap, dependencies, inventory | Pass | - |
 
 ## Guidance For Implementation
 
 - Reproduction to start from: None (feature).
-- Unit tests, with the existing harness and `deferred()`: every row of AC-002 to AC-007. For AC-003 hold `docker.exec`; hold the start's `waitForBrowser`; and queue a stop and a command in both orders.
+- Unit tests, with the existing harness and `deferred()`: every row of AC-002 to AC-007. For AC-006 (d) build a second harness on the same data folder, as the existing restart tests do. For AC-003 hold `docker.exec`; hold the start's `waitForBrowser`; and queue a stop and a command in both orders.
 - Real engine (AC-001, AC-002): extend `computer-engine-shared-kept-live.e2e.test.ts` with one case that uses its login page: an agent creates "Marketing computer", writes a file, signs in, stops it; the node restarts; another run uses it by name. Run it only from a test-owned node with its own data folder and engine (`TESTING.md`, Computers). The user's node, his computer "Reseach" and his VM are never touched. One heavy run at a time.
 - Every tool-list expectation gains `stop_computer`: `git grep -n "list_computers"`.

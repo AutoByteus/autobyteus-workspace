@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Task autobyteus-910 and Ryan's conversation, 2026-12-22 | N/A | N/A | Approved | All | Baseline |
 | SR-002 | Design | Requirements approved | N/A | N/A | Ready | All | Design complete |
+| SR-003 | Mixed | Architecture review round 1, ARCH-REV-001 (Fail 9.6) | AR-001, AR-002, AR-003 | Needs Revision | Requirements Approved; design Ready | REQ-005, UC-008, AC-006; Texts | All three accepted and fixed |
 
 ## Revision Entries
 
@@ -25,3 +26,16 @@
 - Size and risk: Medium / High (tool contract; ordering of one agent's stop against another's command)
 - Downstream: architecture review
 - Next action: hand off (`handoff-design.md`)
+
+### SR-003 — What an ended creation leaves, and refusals that help
+
+- Classification: Design Impact
+- Trigger: `design-review-report.md`, ARCH-REV-001 at `9b5ded58ba`
+- AR-001: accepted. A named computer whose creation is ended from outside stays, stopped, and the agent is told. REQ-005, UC-008, AC-006 and the design's table now agree. Folders that cannot be made take the record back, for the user's creation too.
+- AR-002: accepted. Final texts for the four refusals; the outdated text of temporary creations changes with them.
+- AR-003: accepted: `isRunActive`.
+- Two small cases from Residual Risks written into DS-002: a computer deleted during an agent's stop or command.
+- Intended behavior changed: Yes, one edge outcome of REQ-005. Approved by the Solution Designer within the direction: nothing is lost, the user decides what stays by deleting it. Ryan informed in the conversation.
+- DEC-003 (named computers are plain only) was told to Ryan on 2026-12-22, after SR-001 was written.
+- Size and risk: unchanged, Medium / High
+- Next action: architecture review round 2

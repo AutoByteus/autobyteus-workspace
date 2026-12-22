@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-003
 - Package identifier: autobyteus-910-agent-kept-computers
 - Request / ticket: Project Task autobyteus-910
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer within the direction (user informed). Ryan's words are in `investigation-notes.md`; he asked "So is the requirement clear? Yes or no?" and got the three points below as the answer, with the offer to take point 2 out.
-- Exact approved requirements baseline: SR-001
+- Exact approved requirements baseline: SR-003 (SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -39,7 +39,7 @@
 | UC-005 | User | "Create a marketing computer for me" | `create_computer { name, sharedFolders? }` -> a plain computer that stays, ready to use, in the user's list under that name | Name taken or invalid; 8 already exist; 4 running; a folder not listed as a whole, waiting or missing; with `autobyteus`: each refused, nothing left behind | New | No current supported behavior: `create_computer` makes only temporary ones | As described | Supported Normal: Ryan, 2026-12-22 (first message) |
 | UC-006 | User | Another conversation, or the same one after an AutoByteus restart, uses the computer from UC-005 | As UC-001, with the same files and logins | As UC-001 | New | Kept computers survive restarts (808 REQ-020) | As described | Supported Normal |
 | UC-007 | User | Settings and the Computers tab show the computer from UC-005 | Listed as his: Open, Start, Stop, Edit, Delete; no Temporary tag | - | New | The list shows `owner.kind: "user"` this way | As described | Supported Normal |
-| UC-008 | System | The start inside UC-005 fails | The agent gets the reason; the computer is removed and does not take a place | The user stops or deletes it while it starts -> `COMPUTER_START_INTERRUPTED`, left as the user left it | New | A failed temporary creation leaves nothing behind | Same rule | Supported Explicit Edge |
+| UC-008 | System | The start inside UC-005 fails | The agent gets the reason; the computer is removed and does not take a place | The start is ended from outside (the user stops it, the Computer Engine stops or restarts): `COMPUTER_START_INTERRUPTED`, the computer stays, stopped, and the message says so. The user deletes it: it is gone, and the message says so. AutoByteus closes: it stays, stopped | New | A failed temporary creation leaves nothing behind | Same rule | Supported Explicit Edge |
 | UC-009 | User | `create_computer` without a name | A temporary computer, exactly as today | As today | Passing through | `computer-temporary.ts` | Same as current | Supported Normal |
 | UC-010 | Contract | An application's agent uses the computer tools | Temporary ones as today; `create_computer` with a name and `stop_computer` on the user's refused with `COMPUTER_NOT_YOURS` | - | Changed | 808 REQ-022: applications' agents never use the user's computers | Same rule for the new input and tool | Supported Explicit Edge |
 | UC-011 | User | The user creates, stops, deletes in Settings; idle stop after 30 minutes; engine stops | Unchanged, also while an agent's command runs | - | Passing through | `computer-kept.ts` | Same as current | Supported Normal |
@@ -79,7 +79,7 @@ As the template: findings cite an approved REQ, AC or UC; new behavior is a Requ
 | REQ-002 | `stop_computer` is refused with `COMPUTER_IN_USE` while any agent's `run_in_computer` is running or waiting for it to start, and while it starts. The user's own Stop is never refused. | UC-003, UC-011 | Must | One agent must not break another's work | N/A | DEC-005 |
 | REQ-003 | `stop_computer` refuses the agent's own temporary computer, another run's computer, and for an application's agent the user's computers. | UC-004, UC-010 | Must | Clear next step; 808 REQ-022 | N/A | DEC-002 |
 | REQ-004 | `create_computer` accepts an optional `name`. With it, the new plain computer belongs to the user and follows every rule of one he made in Settings (name rules, list, limits, idle stop, restarts, deletion). Without it, nothing changes. | UC-005, UC-006, UC-007, UC-009 | Must | One kind of lasting computer | Same mechanism as New computer | Ryan; DEC-001 |
-| REQ-005 | A named creation returns only when the computer is ready. A refused or failed one leaves no computer, except when the user stopped it meanwhile. | UC-005, UC-008 | Must | Today's promise of `create_computer` | N/A | DEC-006 |
+| REQ-005 | A named creation returns only when the computer is ready. A refused or failed one leaves no computer and no folder. A creation ended from outside (the user's Stop, the Computer Engine stopping, AutoByteus closing) leaves the computer, stopped, and the agent is told that it exists. | UC-005, UC-008 | Must | Today's promise of `create_computer` | N/A | DEC-006 |
 | REQ-006 | A named computer's `sharedFolders` are whole entries of the Shared folders list, by name. A path, a subfolder, a waiting or a missing folder is refused with what to do. | UC-005 | Must | A computer that stays keeps list entries, not paths | N/A | DEC-007 |
 | REQ-007 | At most 8 computers can stay, the user's and agent-created together (4 today). At most 4 run at once, unchanged. | UC-005, UC-011 | Must | Agents now also fill the places | Disk facts in the notes | DEC-008 |
 | REQ-008 | The tool texts let an agent choose correctly: name for something to come back to, no name for a quick task, stop when done. The app's texts no longer say that only the user makes computers that stay. | UC-002, UC-005, UC-007 | Must | Agents act on tool texts | N/A | DEC-009 |
@@ -93,7 +93,7 @@ As the template: findings cite an approved REQ, AC or UC; new behavior is a Requ
 | AC-003 (critical) | REQ-002 | UC-003, UC-011 | A command runs; another agent stops the computer | `COMPUTER_IN_USE`, the command finishes | The command ends -> stop succeeds. The user's Stop works during a command. A stop and a command arriving together: either the stop is refused or the command starts the computer or is refused; a command never starts and is then stopped by an agent | Server tests with held steps |
 | AC-004 | REQ-003 | UC-004, UC-010 | Stop on own temporary; another run's; an application's agent on the user's; an application's agent creating with a name | The refusals of UC-004 and UC-010; nothing changes | - | Server tests |
 | AC-005 | REQ-004, REQ-006 | UC-005 | Name taken (any case), invalid; with `autobyteus`; folder by path, subfolder, unlisted, waiting, missing | Each refused with its code and what to do; no record, folder or container left | A listed folder by name, in either writing (`Tax 2025`, `tax-2025`) -> mounted with its access | Server tests |
-| AC-006 | REQ-005 | UC-008 | Start fails; the user stops, or deletes, it while it starts; the run ended before the record | Removed, its place free; left stopped; gone; `COMPUTER_RUN_ENDED` with nothing written | - | Server tests |
+| AC-006 | REQ-005 | UC-008 | (a) The start fails, or its folders cannot be made; (b) the user stops it, or the engine stops, while it starts; (c) the user deletes it while it starts; (d) AutoByteus closes while it starts; (e) the run ended before the record | (a) removed, its place free, no folder; (b) stays, stopped, and the message says that it exists and how to start it; (c) gone, and the message says so; (d) listed stopped after the start; (e) `COMPUTER_RUN_ENDED`, nothing written | (a) also for the user's own creation when its folders cannot be made | Server tests |
 | AC-007 | REQ-007 | UC-005 | 8 stay, a ninth by the agent and by the user; 4 run and an agent creates a named one | Refused, naming the limit; refused with `COMPUTER_LIMIT_REACHED`, nothing written | The user's creation with 4 running is made stopped, as today | Server tests; web test for the shown number |
 | AC-008 | REQ-008 | UC-007 | Settings and the Computers tab with an agent-created named computer, English and Chinese | Shown like the user's own; texts of DEC-009; the tab updates when `stop_computer` ends | - | Web tests; one look at the rendered page |
 | AC-009 | REQ-001 | UC-009 | An agent without `stop_computer` in its tool list; `create_computer` without a name | No tool offered; temporary as today | - | Existing tests |
