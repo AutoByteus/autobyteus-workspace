@@ -265,7 +265,8 @@ General lifecycle owners:
   closed journal file with work entries (`WorkJournalFileSummary.workEntryCount > 0`), where the previous agent's most recent
   work is, and asks the agent to read it completely, in parts if long, before replying or continuing; the open file starts with
   the hand-over and is never named as the recent work. Every file stays listed, oldest first; with no such file there is no read
-  instruction (autobyteus-583).
+  instruction (autobyteus-583). It ends with "An interrupted step in the journal was cut off before it finished; the user did not
+  refuse it.", the same after every kind of hand-over (autobyteus-498).
 - The chat of a switched run is read by `AgentMemoryService.getChatRawTraceSnapshot` (both projection methods): the run's
   `runtime_switch` segments in index order, then the active file; compaction segments stay unread.
 - `AgentTeamRunManager.updateSelections(...)` shares the root

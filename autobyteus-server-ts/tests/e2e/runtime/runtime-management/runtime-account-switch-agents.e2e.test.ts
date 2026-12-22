@@ -29,6 +29,8 @@ const states = fakeRuntimeState(fake.stateDir);
 const CODEX = "codex_app_server";
 const CLAUDE = "claude_agent_sdk";
 const HANDOVER = "runtime hand-over";
+/** Every hand-over says it (SR-018). */
+const NOT_REFUSED = "An interrupted step in the journal was cut off before it finished; the user did not refuse it.";
 const MARKER = "account changed, so a new session continues";
 let node: RuntimeAccountsNode;
 
@@ -75,6 +77,7 @@ const arrivedOnce = async (word: string, account: string, handover: boolean) => 
   const seen = turnsWith(word);
   expect(seen.map((turn) => turn.account), word).toEqual([account]);
   expect(textOf(seen[0]!).includes(HANDOVER), word + " is handed over").toBe(handover);
+  expect(textOf(seen[0]!).includes(NOT_REFUSED), word + " is told about an interrupted step").toBe(handover);
 };
 
 const singleAgent = (runtimeKind = CODEX, llmModelIdentifier = "gpt-5.6-luna") => node.singleAgent(runtimeKind, llmModelIdentifier);
@@ -184,6 +187,7 @@ describe("agents at a Switch", () => {
         agent.send("claude two"); await until(() => claudeTurns("claude two").length === 1, "claude two", 15_000);
         expect(claudeTurns("claude two")[0]!.account).toBe(id);
         expect(textOf(claudeTurns("claude two")[0]!)).toContain(HANDOVER);
+        expect(textOf(claudeTurns("claude two")[0]!)).toContain(NOT_REFUSED);
         expect(await agent.chat()).toContain("claude one");
       } finally { agent.socket.terminate(); await agent.stop(); }
     }, CLAUDE);
