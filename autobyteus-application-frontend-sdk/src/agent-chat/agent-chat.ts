@@ -2,6 +2,7 @@ import type { ApplicationAgentConversationModel } from "@autobyteus/application-
 import type { ApplicationAgentConnection } from "../application-agent-connection.js";
 import type { ApplicationClient } from "../application-client.js";
 import { CONVERSATION_PAGE_EXPIRED } from "../application-agent-conversation-client.js";
+import { voiceInputOf } from "../application-voice-input.js";
 import {
   AgentChatModel,
   defaultErrorDescription,
@@ -80,6 +81,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
 
   const view: AgentChatView = createAgentChatView(doc, {
     ...options,
+    voiceInput: voiceInputOf(options.client),
     switching: {
       offered: () => model.switching,
       launch: () => launch,
@@ -313,7 +315,30 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
     }
   }
 
+  /** Unsent text of the conversations not shown, by address ("" for no conversation), while the page is open. */
+  const drafts = new Map<string, string>();
+  const draftKeyOf = (shown: AgentChatConversation | null): string =>
+    shown ? JSON.stringify([shown.address.bindingId, shown.address.memberAddress]) : "";
+
+  /**
+   * The box follows the conversation. Text written while no conversation is shown goes to the next one, unless that one
+   * has its own. A dictation stays with the box's text: it is cancelled when the box changes to another text.
+   */
+  const showDraftOf = (next: AgentChatConversation | null): void => {
+    const from = draftKeyOf(conversation);
+    const to = draftKeyOf(next);
+    if (from === to) return;
+    const text = view.draft();
+    const kept = drafts.get(to);
+    drafts.delete(to);
+    if (!conversation && kept === undefined && text) return;
+    if (conversation || kept !== undefined) view.cancelDictation();
+    if (text) drafts.set(from, text);
+    view.setDraft(kept ?? "");
+  };
+
   const setConversation = (next: AgentChatConversation | null): void => {
+    showDraftOf(next);
     generation += 1;
     disconnect();
     conversation = next;

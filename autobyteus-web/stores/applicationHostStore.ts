@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
+import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { createApplicationIframeLaunchId } from '~/utils/application/applicationLaunchDescriptor'
 import { createApplicationFullScreen } from '~/utils/application/applicationFullScreen'
@@ -66,7 +67,7 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
   const screen = typeof document === 'undefined' ? null : createApplicationFullScreen(document)
   /** The shown app's open side panel. */
   const sidePanel = ref<ApplicationSidePanel | null>(null)
-  /** A ⋯ (row) or strip controls menu is open: the link rules refuse requests meanwhile. */
+  /** A ⋯ (row) or strip controls menu is open (on the phone also Configure); it covers the page, see `isPageCovered`. */
   const controlsMenuOpen = ref(false)
   /** The app whose Stop confirmation is open, whether its stop is under way, and the last stop failure. */
   const stopRequestApplicationId = ref<string | null>(null)
@@ -77,6 +78,18 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
   let watcherRegistered = false
   let nextLaunchRequestToken = 0
   const windowNodeContextStore = useWindowNodeContextStore()
+  const appLayout = useAppLayoutStore()
+
+  /**
+   * Something of AutoByteus is open over the shown app's page: a controls menu, the side panel, the Stop question or the
+   * narrow window's navigation. The page then neither opens outside links nor has the microphone.
+   */
+  const isPageCovered = computed(() => (
+    controlsMenuOpen.value
+    || sidePanel.value !== null
+    || stopRequestApplicationId.value !== null
+    || appLayout.isMobileMenuOpen
+  ))
 
   const getLaunchState = computed(
     () => (applicationId: string): ApplicationHostLaunchState => (
@@ -395,6 +408,7 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
     visit,
     sidePanel,
     controlsMenuOpen,
+    isPageCovered,
     stopRequestApplicationId,
     stopPending,
     stopFailure,

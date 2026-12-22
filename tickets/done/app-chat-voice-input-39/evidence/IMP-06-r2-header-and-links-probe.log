@@ -1,0 +1,10 @@
+# check: IMP-06 (rerun after CRR-001)
+# command: pnpm -C autobyteus-web test:e2e:application-header-and-links -- --released-sdk-ref=application-sdk-v0.1.1 --output-dir=<new folder> (same clean environment as IMP-05). The default run is not repeated: it stops at HL-13 on the latest tag (FU-004)
+# commit: 583e0a3717
+# environment: Linux x86_64, Node v22.23.2, Google Chrome headless; contracts and frontend SDK dist rebuilt at this commit
+# date: 2026-12-22
+
+Error: the sandbox blocked the released-SDK link once: 2
+Fail: ~/hdd_drive/t39/r2-links/result.json
+
+All 15 cases (HL-01 to HL-15) are in the result file with no case failure; the probe stops at a failing assertion, and only the closing count (probe line 615) threw, as in the first run.

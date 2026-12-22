@@ -1,0 +1,5 @@
+dictate-into-draft {"seen":["status true busy=false","ended null","status true busy=true","starting","recording","transcribing","ended words from audio","status true busy=false"],"drafts":{"A":"typed words from audio","B":""},"own":null}
+change-chat-while-recording {"seen":["status true busy=false","ended null","status true busy=true","starting","recording","dropped ended d1","status true busy=false"],"drafts":{"A":"typed","B":""},"own":null}
+change-chat-while-transcribing {"seen":["status true busy=false","ended null","status true busy=true","starting","recording","transcribing","dropped ended d1","status true busy=false"],"drafts":{"A":"typed","B":""},"own":null}
+leave-app-while-recording {"seen":["status true busy=false","ended null","status true busy=true","starting","recording","ended null","status true busy=false"],"drafts":{"A":"typed","B":""},"own":null}
+chrome 151.0.7922.173

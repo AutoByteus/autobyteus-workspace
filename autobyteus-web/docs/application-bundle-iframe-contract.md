@@ -61,6 +61,43 @@ stays `4` (an older page never sends it, an older host ignores it):
 - What application authors need to know is written once, in
   [Links to outside sites](../../docs/custom-application-development.md#links-to-outside-sites).
 
+## Voice input request and update
+
+Since autobyteus-39 the page can ask AutoByteus to dictate, so that an application's agent chat has a microphone. The
+page never gets the microphone: its sandbox is unchanged and AutoByteus records with its own voice store. The contract
+version stays `4` (an older page never sends the request; an older host ignores it and the page shows no microphone).
+
+```ts
+// page → host
+{
+  channel: 'autobyteus.application.host',
+  contractVersion: '4',
+  eventName: 'autobyteus.application.ui.voice-input',
+  payload: { applicationId: string, iframeLaunchId: string, request:            // exactly these keys
+    | { kind: 'watch' }                                                        // tell me about availability
+    | { kind: 'start' | 'stop' | 'cancel', dictationId: string } }
+}
+// host → page
+{
+  channel: 'autobyteus.application.host',
+  contractVersion: '4',
+  eventName: 'autobyteus.application.host.voice-input',
+  payload: { applicationId: string, iframeLaunchId: string, update:            // exactly these keys
+    | { kind: 'status', available: boolean, busy: boolean }
+    | { kind: 'phase', dictationId: string, phase: 'starting' | 'recording' | 'transcribing' }
+    | { kind: 'ended', dictationId: string, text: string | null } }             // null: no words
+}
+```
+
+- The page receives nothing else: no audio, device names, voice settings, error details or node address. Each dictation
+  it asks for ends with exactly one `ended`, also when AutoByteus refuses it.
+- `ApplicationIframeHost.vue` accepts a request only from its own iframe's window, origin `"null"`, for its own
+  `applicationId` and `iframeLaunchId`, and logs the kind and those IDs only. `ApplicationSurface.vue` gives it to
+  `composables/applications/useApplicationDictation.ts`, which decides.
+- The host's rules are written in `applications.md`, App chat dictation.
+- What application authors need to know is written once, in
+  [Dictating a message](../../docs/custom-application-development.md#dictating-a-message).
+
 ## URL launch hints
 
 The host appends these query hints to the bundle entry HTML URL:

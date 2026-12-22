@@ -64,6 +64,10 @@ export class StandaloneSameOriginBootstrapProvider implements ApplicationBootstr
     return createStandaloneExternalLinks(this.startupWindow);
   }
 
+  createVoiceInput() {
+    return null;
+  }
+
   async acquire(signal: AbortSignal): Promise<ApplicationRuntimeBootstrap> {
     const response = await this.startupWindow.fetch(BOOTSTRAP_PATH, {
       method: "GET",

@@ -10,7 +10,8 @@
     :aria-hidden="shownId ? undefined : 'true'"
   >
     <!-- autobyteus-749: nothing of AutoByteus above or over the app's page (one header, the app's own). Its controls are
-         in its navigation row and strip tile (ApplicationControlsMenu); Full screen is the screen's own, left with Esc. -->
+         in its navigation row and strip tile (ApplicationControlsMenu); Full screen is the screen's own, left with Esc.
+         The exceptions are brief or asked for: the Esc note, and the microphone notice while the app's page dictates. -->
     <div class="relative min-h-0 flex-1 bg-slate-50">
       <template v-for="id in host.keptApplicationIds" :key="id">
         <div
@@ -78,7 +79,11 @@
         </div>
       </div>
 
-      <ApplicationFullScreenEscNote :active="Boolean(shownId) && host.fullScreen" />
+      <!-- One top-centre column, so the Esc note and the microphone notice never lie on each other. -->
+      <div class="pointer-events-none absolute inset-x-0 top-6 z-40 flex flex-col items-center gap-2 px-4">
+        <ApplicationFullScreenEscNote :active="Boolean(shownId) && host.fullScreen" />
+        <ApplicationMicrophoneNotice :application-name="shownName" placement="over-page" />
+      </div>
 
       <!-- Side panel over the app on the right: Configure (the page's sections) or Agent activity. -->
       <template v-if="shownApplication && host.sidePanel">
@@ -126,6 +131,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import ApplicationAgentActivityList from '~/components/applications/ApplicationAgentActivityList.vue'
 import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
+import ApplicationMicrophoneNotice from '~/components/applications/ApplicationMicrophoneNotice.vue'
 import ApplicationFullScreenEscNote from '~/components/applications/fullMode/ApplicationFullScreenEscNote.vue'
 import ApplicationLinkConfirm from '~/components/applications/fullMode/ApplicationLinkConfirm.vue'
 import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue'

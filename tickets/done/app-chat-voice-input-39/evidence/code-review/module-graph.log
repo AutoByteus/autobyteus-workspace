@@ -1,0 +1,24 @@
+# command: node --stack-size=8000 evidence/code-review/module-graph.mjs <worktree>   (TypeScript parser; type-only and dynamic imports included; tests excluded)
+# base e19bc82c07, head 27f807e6ea; + added edge, - removed edge; sccs = import cycles, base then head
+files 1777 1782 edges 6293 6311
++ autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-view.ts -> autobyteus-application-frontend-sdk/src/application-voice-input.ts
++ autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-view.ts -> autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-voice.ts
++ autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-voice.ts -> autobyteus-application-frontend-sdk/src/application-voice-input.ts
++ autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts -> autobyteus-application-frontend-sdk/src/application-voice-input.ts
++ autobyteus-application-frontend-sdk/src/application-startup/application-bootstrap-provider.ts -> autobyteus-application-frontend-sdk/src/application-voice-input.ts
++ autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts -> autobyteus-application-frontend-sdk/src/application-voice-input.ts
++ autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts -> autobyteus-application-frontend-sdk/src/application-voice-input.ts
++ autobyteus-web/components/applications/ApplicationMicrophoneNotice.vue -> autobyteus-web/composables/useLocalization.ts
++ autobyteus-web/components/applications/ApplicationMicrophoneNotice.vue -> autobyteus-web/stores/voiceInputStore.ts
++ autobyteus-web/components/applications/ApplicationSurface.vue -> autobyteus-web/composables/applications/useApplicationDictation.ts
++ autobyteus-web/components/applications/fullMode/ApplicationFullModeHost.vue -> autobyteus-web/components/applications/ApplicationMicrophoneNotice.vue
++ autobyteus-web/components/mobile/applications/MobileApplicationHost.vue -> autobyteus-web/components/applications/ApplicationMicrophoneNotice.vue
++ autobyteus-web/composables/applications/useApplicationDictation.ts -> autobyteus-web/stores/applicationHostStore.ts
++ autobyteus-web/composables/applications/useApplicationDictation.ts -> autobyteus-web/stores/applicationLinksStore.ts
++ autobyteus-web/composables/applications/useApplicationDictation.ts -> autobyteus-web/stores/runningApplicationsStore.ts
++ autobyteus-web/composables/applications/useApplicationDictation.ts -> autobyteus-web/stores/voiceInputStore.ts
++ autobyteus-web/composables/applications/useApplicationDictation.ts -> autobyteus-web/utils/userActivation.ts
++ autobyteus-web/stores/applicationHostStore.ts -> autobyteus-web/stores/appLayoutStore.ts
++ autobyteus-web/stores/applicationLinksStore.ts -> autobyteus-web/utils/userActivation.ts
+- autobyteus-web/stores/applicationLinksStore.ts -> autobyteus-web/stores/appLayoutStore.ts
+sccs 18 18

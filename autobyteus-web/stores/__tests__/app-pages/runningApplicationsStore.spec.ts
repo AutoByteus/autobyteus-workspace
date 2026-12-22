@@ -1,8 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const { closePage } = vi.hoisted(() => ({ closePage: vi.fn() }))
-vi.mock('~/stores/applicationHostStore', () => ({ useApplicationHostStore: () => ({ closePage }) }))
+const { closePage, host } = vi.hoisted(() => ({
+  closePage: vi.fn(),
+  host: {
+    shownApplicationId: null as string | null,
+    launches: {} as Record<string, { status: string }>,
+    stopPending: false,
+    stopRequestApplicationId: null as string | null,
+  },
+}))
+vi.mock('~/stores/applicationHostStore', () => ({ useApplicationHostStore: () => ({ ...host, closePage }) }))
 
 import { useRunningApplicationsStore } from '../../runningApplicationsStore'
 
@@ -51,6 +59,36 @@ describe('runningApplicationsStore (autobyteus-732, record F)', () => {
     expect(closePage).not.toHaveBeenCalled()
     store.applyMessage(list([], ['a']))
     expect(closePage).toHaveBeenCalledWith('a')
+  })
+
+  it('calls an app shown and running only when this window shows its ready page, the node runs it and it is not being stopped (autobyteus-39 app chat voice)', () => {
+    const store = useRunningApplicationsStore()
+    const shownAndReady = { shownApplicationId: 'a', launches: { a: { status: 'ready' } }, stopPending: false, stopRequestApplicationId: null }
+    Object.assign(host, shownAndReady)
+    expect(store.isShownAndRunning('a'), 'no list from the node yet').toBe(false)
+    store.applyMessage(list([{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }]))
+    expect(store.isShownAndRunning('a')).toBe(true)
+    expect(store.isShownAndRunning('b')).toBe(false)
+
+    for (const change of [
+      { shownApplicationId: null },
+      { shownApplicationId: 'b' },
+      { launches: {} },
+      { launches: { a: { status: 'preparing' } } },
+      { stopPending: true, stopRequestApplicationId: 'a' },
+    ]) {
+      Object.assign(host, shownAndReady, change)
+      expect(store.isShownAndRunning('a'), JSON.stringify(change)).toBe(false)
+    }
+    // A Stop question that has not been answered does not end it (the page is then covered instead).
+    Object.assign(host, shownAndReady, { stopRequestApplicationId: 'a' })
+    expect(store.isShownAndRunning('a')).toBe(true)
+
+    for (const state of ['STARTING', 'STOPPING'] as const) {
+      Object.assign(host, shownAndReady)
+      store.applyMessage(list([{ applicationId: 'a', state, workingAgentCount: 0, agentActivityRevision: 0 }]))
+      expect(store.isShownAndRunning('a'), state).toBe(false)
+    }
   })
 
   it('knows nothing again after a rebinding, until the next node sends its list', () => {

@@ -1,0 +1,13 @@
+# check: IMP-09
+# command: node IMP-09-lead-radar-journey.mjs --root=<worktree> --package=<lead-radar>/dist/importable-package --output-dir=<new folder>
+# commit: 6019cca970 (AutoByteus and SDK tarballs); Lead Radar e395d8e, source unchanged
+# environment: Linux x86_64, Node v22.23.2, Google Chrome 151.0.7922.173 (headless, fake capture device); throwaway node and Nuxt dev server; stand-ins: the two dictation routes, the fake Codex CLI
+# date: 2026-12-22
+
+ok Lead Radar imported and configured {"name":"Lead Radar"}
+ok one search with a conversation shows the microphone {}
+ok dictated words land in the search’s box, nothing sent {"notice":"Microphone on for Lead Radar Cancel","box":"Please summarize the meeting notes"}
+ok what the send answered {"status":200,"body":"{\"result\":{\"accepted\":true}}","box":"","panel":"LF Lead Finder cal.com scheduling GPT-5.6-LUNA (default reasoning: medium) Codex App Server Today cal.com scheduling Please summarize the meeting notes for Berlin"}
+ok Send delivers exactly the edited text through Lead Radar {"path":"commands/sendChatMessage","input":{"searchId":"0532d453-049b-4ed7-9e76-f7d7f2c0c081","text":"Please summarize the meeting notes for Berlin"}}
+ok each search keeps its own unsent text, dictated words included {"transcriptions":2}
+Pass: /home/ryan-ai/hdd_drive/t39/lr4/result.json

@@ -254,6 +254,8 @@
 //                  `mobile-applications-781-cases.mjs` (its own node apps781, after 738's cases; about 4 minutes).
 //   MSP-816-2     Older, newer and damaged files on their own node: name and reason only.
 //   MSP-816-1     Two refused listing installs on their own node: name and reason only, no listing request or launch.
+//   MSP-39-1 autobyteus-39 AC-012  Dictation in an application's agent chat: the microphone notice in the phone's application
+//                  bar, its Cancel, ⋮ and ←: `mobile-applications-39-cases.mjs`, on the 781 stack after MSP-789-2.
 //   MSP-789-1…2 autobyteus-789  Phone Configure for an application's settings (Lead Radar's own: help text, the choice and
 //                  check-box sheets, a field sheet, Save only after a change, a refusal at the setting) and another
 //                  application's: `mobile-applications-789-cases.mjs`, on the 781 stack after MSP-781-6.
@@ -333,6 +335,8 @@ import { runRunReachability738Cases } from './mobile-run-reachability-738-cases.
 import { runMobileApplications781Cases } from './mobile-applications-781-cases.mjs';
 // MSP-789-1..2 (autobyteus-789): phone Configure, run by the 781 module on its stack (imported here for the case-ID check).
 import { MOBILE_APPLICATIONS_789_CASE_IDS } from './mobile-applications-789-cases.mjs';
+// MSP-39-1 (autobyteus-39): dictation in an application's agent chat, run by the 781 module too (for the case-ID check).
+import { MOBILE_APPLICATIONS_39_CASE_IDS } from './mobile-applications-39-cases.mjs';
 import { runMobileApplications816Cases } from './mobile-applications-816-cases.mjs';
 // MSP-902-1..15 (autobyteus-902): Accounts on the phone, on its own node golf with stand-in runtime programs.
 import { runAccountsCases } from './mobile-accounts-902-cases.mjs';

@@ -1,5 +1,7 @@
+import type { ApplicationVoiceInput } from "../application-voice-input.js";
 import type { ChatItem } from "./agent-chat-model.js";
 import { createSwitching, type SwitchingConversation } from "./agent-chat-switch.js";
+import { createAgentChatVoice, joinDictatedWords } from "./agent-chat-voice.js";
 
 /** What the view draws: the controller's state. */
 export type AgentChatViewState = {
@@ -30,6 +32,8 @@ export type AgentChatViewOptions = {
   onNearTop: () => void;
   /** 844: the conversation's model, what can run now, Continue, Switch and continue, and the header's switch. */
   switching: SwitchingConversation;
+  /** How the panel asks AutoByteus to dictate; `null`: no microphone. */
+  voiceInput: ApplicationVoiceInput | null;
 };
 
 const WIDE = "(min-width: 900px)";
@@ -148,7 +152,12 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   const send = el("button", "abc-send") as HTMLButtonElement;
   send.type = "submit";
   send.dataset.testid = "agent-chat-send";
-  composer.append(input, send);
+  // autobyteus-39 (app chat voice): dictated words join the box's text, to be edited and sent as typed text is.
+  const voice = createAgentChatVoice(doc, {
+    voiceInput: options.voiceInput,
+    addWords: (words) => { input.value = joinDictatedWords(input.value, words); grow(); },
+  });
+  composer.append(voice.status, input, voice.button, send);
   // One round button: Send, or Stop while the agent works and the box is empty; typing turns it back into Send.
   const stopMode = (): boolean => state.working && !input.value.trim();
   const drawSend = (): void => {
@@ -185,6 +194,7 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   });
   panel.append(handleBar, header, logWrap, workBar, composer);
   doc.body.append(launcher, panel);
+  voice.watch();
 
   // 844: the failed-turn card, its picker and the header's model.
   const switching = createSwitching({
@@ -390,10 +400,15 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
 
   const setSize = (value: typeof size): void => {
     size = value;
+    // Reduced to its bar, the panel has no box for the words to go to.
+    if (size === "peek") voice.cancel();
     panel.classList.toggle("abc-tall", size === "tall");
     panel.classList.toggle("abc-peek", size === "peek");
     draw(state, false);
-    if (size !== "peek") scrollToEnd();
+    if (size !== "peek") {
+      grow();
+      scrollToEnd();
+    }
   };
   panel.addEventListener("transitionend", (event) => {
     if (event.target === panel && event.propertyName === "height" && size !== "peek") scrollToEnd();
@@ -407,11 +422,14 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     size = "half";
     panel.classList.remove("abc-tall", "abc-peek");
     draw(state, false);
+    grow(); // a draft set while the panel was closed has not been measured
+    voice.watch();
     scrollToEnd();
     if (wide()) input.focus({ preventScroll: true });
   }
   function close(): void {
     const hadFocus = panel.contains(doc.activeElement);
+    voice.cancel();
     switching.closeLayer();
     opened = false;
     panel.hidden = true;
@@ -445,10 +463,15 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     markUnseen: (): void => { if (!opened) { unseen = true; drawLauncher(); } },
     showLauncher: (shown: boolean): void => { launcherShown = shown; drawLauncher(); },
     setSubtitle: (text: string): void => { subtitleText = text; draw(state, false); },
+    /** The box's unsent text; the controller keeps one for each conversation. */
+    draft: (): string => input.value,
+    setDraft: (text: string): void => { input.value = text; grow(); },
+    cancelDictation: (): void => voice.cancel(),
     /** A refused send keeps the typed message in the box. */
     restoreInput: (text: string): void => { if (!input.value.trim()) { input.value = text; grow(); } },
     resetSteps: (): void => { openSteps.clear(); switching.reset(); },
     dispose: (): void => {
+      voice.dispose();
       media.removeEventListener("change", onMedia);
       launcher.remove();
       panel.remove();

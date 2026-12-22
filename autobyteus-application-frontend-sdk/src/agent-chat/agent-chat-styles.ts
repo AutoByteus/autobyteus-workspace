@@ -90,7 +90,7 @@ export const AGENT_CHAT_STYLES = `
 .abc-workbar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 16px; border-top: 1px solid var(--agent-chat-border, #e2e8f0); font-size: 13px; color: var(--agent-chat-muted, #64748b); }
 .abc-worktext { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.abc-composer { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 12px 16px; border-top: 1px solid var(--agent-chat-border, #e2e8f0); }
+.abc-composer { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 8px; padding: 10px 12px 12px 16px; border-top: 1px solid var(--agent-chat-border, #e2e8f0); }
 .abc-workbar:not([hidden]) + .abc-composer { border-top: 0; padding-top: 0; }
 .abc-input { flex: 1; min-width: 0; min-height: 44px; max-height: 168px; padding: 11px 14px; border: 1px solid var(--agent-chat-border, #e2e8f0); border-radius: 22px; background: var(--agent-chat-surface, #fff); color: var(--agent-chat-text, #0f172a); font: inherit; font-size: 15px; line-height: 1.45; resize: none; }
 .abc-input:focus { outline: none; border-color: var(--agent-chat-accent, #2563eb); box-shadow: 0 0 0 3px var(--agent-chat-accent-soft, #eff6ff); }
@@ -101,6 +101,19 @@ export const AGENT_CHAT_STYLES = `
 /* While the agent works and the box is empty, the same button is Stop (a square). Typing turns it back into Send. */
 .abc-send.abc-send-stop { background: var(--agent-chat-text, #0f172a); }
 .abc-send.abc-send-stop:hover { background: var(--agent-chat-danger, #dc2626); }
+/* Voice input: a round button left of Send (grey, red while recording) and its status line above the box. */
+.abc-mic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--agent-chat-border, #e2e8f0); border-radius: 50%; background: var(--agent-chat-subtle, #f8fafc); color: var(--agent-chat-muted, #64748b); cursor: pointer; box-sizing: border-box; }
+.abc-mic:hover { color: var(--agent-chat-text, #0f172a); }
+.abc-mic:focus-visible { outline: 2px solid var(--agent-chat-accent, #2563eb); outline-offset: 2px; }
+.abc-mic[aria-disabled="true"] { opacity: .6; cursor: default; }
+.abc-mic.abc-mic-recording, .abc-mic.abc-mic-recording:hover { border-color: transparent; background: var(--agent-chat-danger, #dc2626); color: #fff; }
+.abc-voice-status { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; font-size: 13px; line-height: 1.4; color: var(--agent-chat-muted, #64748b); }
+.abc-voice-status:not(:empty) { padding: 0 4px 8px 0; }
+.abc-voice-mark { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--agent-chat-accent, #2563eb); }
+.abc-voice-recording .abc-voice-mark { background: var(--agent-chat-danger, #dc2626); animation: abc-blink 1.2s steps(1) infinite; }
+.abc-voice-text { min-width: 0; }
+.abc-voice-slow { box-sizing: border-box; flex: 0 0 100%; margin-top: 2px; padding-left: 16px; font-size: 12px; }
+.abc-voice-time { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
 
 .abc-spin { flex: none; display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--agent-chat-accent-soft, #eff6ff); border-top-color: var(--agent-chat-accent, #2563eb); animation: abc-spin .8s linear infinite; }
 .abc-spin-sm { width: 12px; height: 12px; }
@@ -123,7 +136,7 @@ export const AGENT_CHAT_STYLES = `
   .abc-composer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   .abc-input { font-size: 16px; } /* 16 px: phones do not zoom into the field */
 }
-@media (prefers-reduced-motion: reduce) { .abc-panel, .abc-room, .abc-launcher { transition: none; } .abc-spin, .abc-streaming::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .abc-panel, .abc-room, .abc-launcher { transition: none; } .abc-spin, .abc-streaming::after, .abc-voice-recording .abc-voice-mark { animation: none; } }
 .abc-earlier { align-self: center; font-size: 12px; color: var(--agent-chat-muted, #64748b); }
 /* ---- The header: the agent's name (and the app's subtitle) on the first line, the conversation's model under it.
    On a narrow header the runtime's name gives way first; the model's name stays whole. ---- */

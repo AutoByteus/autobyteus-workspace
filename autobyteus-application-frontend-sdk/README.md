@@ -14,7 +14,9 @@ Frontend helper package for application UIs running in AutoByteus Studio or the 
   `readConversation(address, { before })`, `reopen(address)` and `interrupt(address)` for a binding's stored conversation
   plus `switchOptions(address, turnId)`, `switchModel(address, { from, to, turnId })` and `continueTurn(address, turnId)`
 - the separate entry `@autobyteus/application-frontend-sdk/agent-chat` with `mountAgentChat({ client, agentName, conversation })`,
-  a ready-made chat panel for one agent conversation (autobyteus-789)
+  a ready-made chat panel for one agent conversation (autobyteus-789). Inside an AutoByteus that can dictate, it has a
+  microphone (autobyteus-39): AutoByteus records and the words go into the box; pass the client from startup itself.
+  See "Dictating a message" in `docs/custom-application-development.md`
 - re-exported request/notification/context types from `@autobyteus/application-sdk-contracts`
 - `applicationClient.computers.list()` for the application's computers (autobyteus-752), and the separate entry `@autobyteus/application-frontend-sdk/computer-screen` with `showComputerScreen(applicationClient, element, computerId, { mode })`, the only module that imports noVNC
 

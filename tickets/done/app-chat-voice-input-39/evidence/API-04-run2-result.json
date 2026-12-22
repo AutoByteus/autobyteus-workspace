@@ -1,0 +1,102 @@
+{
+  "_evidence": {
+    "check": "API-04 second run (failures D-03..D-05: the script typed before the chat had switched to the new search)",
+    "command": "node step.mjs <port> journey-lr.mjs",
+    "commit": "a33b82c655",
+    "environment": "packaged Linux x64 desktop app of a33b82c655 as an isolated instance on an owned Xvnc display; private PipeWire server with a virtual microphone; Voice Input 2.0.2, built-in faster-whisper-small; fake Codex CLI as the agent runtime",
+    "date": "2026-12-22"
+  },
+  "startedAt": "2026-12-22T19:04:21.010Z",
+  "cases": {
+    "D-01": {
+      "title": "first dictation after start-up: real words into the search chat, nothing sent",
+      "streamsBefore": [],
+      "startMs": 218,
+      "noticeText": "Microphone on for Lead Radar Cancel",
+      "status": "Recording... Tap stop when you are done. 0:03",
+      "transcribeMs": 3327,
+      "box": "Note: Please summarize the meeting notes.",
+      "inChat": false,
+      "result": "Pass"
+    },
+    "D-02": {
+      "title": "the words are edited and Send delivers exactly the edited text through Lead Radar",
+      "requests": [
+        {
+          "path": "commands/sendChatMessage",
+          "body": "{\"requestContext\":{\"applicationId\":\"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f6472697665253246616233392d6532652532466c6561642d72616461722d6275696c6425324664697374253246696d706f727461626c652d7061636b616765__6c6561642d7261646172\"},\"input\":{\"searchId\":\"e1ae9251-37ee-4868-920d-c1199ecdce1b\",\"text\":\"Note: Please summarize the meeting notes. Only for Berlin.\"}}"
+        }
+      ],
+      "result": "Pass"
+    },
+    "D-03": {
+      "title": "changing the search while recording and while transcribing: no words in either box",
+      "releasedWhileRecordingMs": 121,
+      "firstBoxAfter": "second draft",
+      "secondBoxAfter": "",
+      "firstBoxAfterTranscribing": "second draft",
+      "secondBoxAfterTranscribing": "",
+      "result": "Fail",
+      "error": "words or drafts misplaced",
+      "toasts": "",
+      "notice": null
+    },
+    "D-04": {
+      "title": "notice Cancel, closing the chat, leaving the app: the microphone is released at the audio server",
+      "cancelMs": 45,
+      "closeChatMs": 51,
+      "leaveMs": 222,
+      "noticeAfterLeaving": null,
+      "box": "",
+      "result": "Fail",
+      "error": "{\"title\":\"notice Cancel, closing the chat, leaving the app: the microphone is released at the audio server\",\"cancelMs\":45,\"closeChatMs\":51,\"leaveMs\":222,\"noticeAfterLeaving\":null,\"box\":\"\"}",
+      "toasts": "",
+      "notice": null
+    },
+    "D-05": {
+      "title": "controls menu and Stop question over the app discard; a menu during transcription keeps the words",
+      "menuMs": 76,
+      "stopQuestionMs": 117,
+      "boxAfterDiscards": "",
+      "menuOpenWhenWordsArrived": true,
+      "result": "Fail",
+      "error": "{\"title\":\"controls menu and Stop question over the app discard; a menu during transcription keeps the words\",\"menuMs\":76,\"stopQuestionMs\":117,\"boxAfterDiscards\":\"\",\"menuOpenWhenWordsArrived\":true}",
+      "toasts": "",
+      "notice": null
+    },
+    "D-06": {
+      "title": "real silence: AutoByteus says no speech was detected; the box keeps its text",
+      "toast": "No speech detected.",
+      "box": "keep me",
+      "result": "Pass"
+    },
+    "D-07": {
+      "title": "full screen in the real desktop window: the notice stands under the Esc note; Cancel works there",
+      "boxes": {
+        "application-full-screen-esc-note": {
+          "x": 688,
+          "y": 24,
+          "width": 224,
+          "height": 36
+        },
+        "application-microphone-notice": {
+          "x": 645,
+          "y": 68,
+          "width": 311,
+          "height": 36
+        }
+      },
+      "viewport": [
+        1600,
+        1060,
+        true
+      ],
+      "cancelMs": 54,
+      "afterEsc": true,
+      "result": "Pass"
+    }
+  },
+  "browserErrors": [],
+  "hostUrl": "file:///home/ryan-ai/hdd_drive/ab39-e2e/app/resources/app.asar/dist/renderer/ind",
+  "finishedAt": "2026-12-22T19:05:36.378Z"
+}

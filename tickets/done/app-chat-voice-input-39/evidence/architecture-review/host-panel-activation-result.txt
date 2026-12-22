@@ -1,0 +1,1 @@
+Chrome, page timer posts every 200 ms; host reads navigator.userActivation.isActive. Before typing in a HOST-side field: [false,false,false]; after one click and one key there: [true,true]

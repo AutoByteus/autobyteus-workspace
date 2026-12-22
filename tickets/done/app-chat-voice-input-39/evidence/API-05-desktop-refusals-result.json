@@ -1,0 +1,121 @@
+{
+  "_evidence": {
+    "check": "API-05 (R-01..R-08)",
+    "command": "node step.mjs <port> refusals.mjs",
+    "commit": "a33b82c655",
+    "environment": "packaged Linux x64 desktop app of a33b82c655 as an isolated instance on an owned Xvnc display; private PipeWire server with a virtual microphone; Voice Input 2.0.2, built-in faster-whisper-small; fake Codex CLI as the agent runtime",
+    "date": "2026-12-22"
+  },
+  "startedAt": "2026-12-22T19:12:04.235Z",
+  "cases": {
+    "R-01": {
+      "title": "the application page's own getUserMedia is refused inside the packaged app",
+      "ownMicrophone": "SecurityError",
+      "streams": [],
+      "frame": {
+        "sandbox": "allow-scripts allow-forms allow-modals",
+        "allow": "clipboard-write"
+      },
+      "result": "Pass"
+    },
+    "R-02": {
+      "title": "a timer's request 6 s after the last click is refused",
+      "mostStreams": 0,
+      "answers": [
+        {
+          "kind": "ended",
+          "dictationId": "dictation-1-8y1f21ol",
+          "text": null
+        }
+      ],
+      "noticeVisible": false,
+      "result": "Pass"
+    },
+    "R-03": {
+      "title": "control: the same request right after a user action records; a second one is refused meanwhile",
+      "notice": "Microphone on for Configuration Probe Cancel",
+      "streamsAfterSecond": 1,
+      "answers": [
+        {
+          "kind": "phase",
+          "dictationId": "hand-1",
+          "phase": "starting"
+        },
+        {
+          "kind": "phase",
+          "dictationId": "hand-1",
+          "phase": "recording"
+        },
+        {
+          "kind": "ended",
+          "dictationId": "hand-2",
+          "text": null
+        },
+        {
+          "kind": "ended",
+          "dictationId": "hand-1",
+          "text": null
+        }
+      ],
+      "result": "Pass"
+    },
+    "R-04": {
+      "title": "a request naming another launch gets no answer and records nothing",
+      "mostStreams": 0,
+      "answers": 0,
+      "result": "Pass"
+    },
+    "R-05": {
+      "title": "a timer just after the user typed in Configure (the page is covered) is refused",
+      "mostStreams": 0,
+      "answers": [
+        {
+          "kind": "ended",
+          "dictationId": "dictation-2-wfqoukqx",
+          "text": null
+        }
+      ],
+      "panelStillOpen": false,
+      "result": "Pass"
+    },
+    "R-06": {
+      "title": "a timer while the application is not shown is refused",
+      "mostStreams": 0,
+      "answers": [
+        {
+          "kind": "ended",
+          "dictationId": "dictation-3-qzdrpuyw",
+          "text": null
+        }
+      ],
+      "result": "Pass"
+    },
+    "R-07": {
+      "title": "every message the page received carries only the contract fields",
+      "count": 11,
+      "envelopes": [
+        "channel,contractVersion,eventName,payload"
+      ],
+      "payloads": [
+        "applicationId,iframeLaunchId,update"
+      ],
+      "updates": [
+        "status: available,busy,kind",
+        "ended: dictationId,kind,text",
+        "phase: dictationId,kind,phase"
+      ],
+      "result": "Pass"
+    },
+    "R-08": {
+      "title": "switching to another running application while recording: released, no words in either",
+      "releasedMs": 222,
+      "noticeVisible": false,
+      "otherAppBox": "",
+      "ownBox": "probe draft",
+      "sent": [],
+      "result": "Pass"
+    }
+  },
+  "browserErrors": [],
+  "finishedAt": "2026-12-22T19:13:00.219Z"
+}

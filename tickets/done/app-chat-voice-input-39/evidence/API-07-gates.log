@@ -1,0 +1,25 @@
+# check: API-07
+# command: node --check <probe>; pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; git diff --check
+# commit: a33b82c655 (+ the VI-06/VI-15 edit of the probe, + evidence files)
+# environment: ticket worktree, Node v22.23.2
+# date: 2026-12-22
+
+$ node --check autobyteus-web/tests/e2e/app-pages/application-voice-input-probe.mjs
+exit 0
+$ pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3698 test files in 65 groups, 717 folder lines; OK
+exit 0
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10211
+exit 0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 128716
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+$ git diff --check
+exit 0
