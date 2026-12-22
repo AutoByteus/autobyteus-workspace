@@ -36,9 +36,9 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 
 ## Measurements (`evidence/scope-and-semantic-probe.txt`; read-only, word matching only, no meaning tier)
 
-- Episodic, 3 questions about the article team, article-team runs in the top 10: node-wide 2, 3, 3 (first at rank 6, 3, 6); filtered to the team 10, 10, 10 by construction, and faster (100-470 ms against 238-1,642 ms, one run each).
+- Episodic, 3 questions about the article team, article-team runs in the top 10: node-wide 2, 3, 3 (first at rank 6, 3, 6); filtered to the team 10, 10, 10 by construction, and faster (101-475 ms against 277-1,704 ms, one run each).
 - The real tool (words and meaning) on the first question: 6 of 10 were article-team runs; the PM's run was first.
-- Semantic: 171 Markdown files, 1.5 MB on the node, in 18 non-empty agent folders and the global one. The largest agent folder has 142 files. Own plus global splits into 136 sections (Solution Designer) and 234 (article writer), indexed in memory in 4-9 ms.
+- Semantic: 171 Markdown files, 1.5 MB on the node, in 18 non-empty agent folders and the global one. The largest agent folder has 142 files. Own plus global splits into 136 sections (Solution Designer) and 234 (article writer), indexed in memory in 4-17 ms.
 - Semantic, word matching: of the 3 Solution Designer questions whose answer I know, the right file came first for 2; the third missed the right rule in its top 3. The 3 article questions were not judged. Meaning matching is not measured.
 
 ## Earlier decisions
