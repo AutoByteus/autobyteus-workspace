@@ -1,0 +1,24 @@
+Check: IMP-02
+Command: check_licensing.py, check_repository_artifact_hygiene.py, pnpm check:test-catalog, pnpm check:module-cycles --ticket
+Commit: e57f6d014c
+Environment: macOS arm64, Node v22.23.1, env -i with HOME=/tmp/910-home
+Date: 2026-12-22
+
+--- python3_scripts_check_licensing_py (exit 0)
+Licensing is consistent.
+Tracked files scanned: 10190
+
+--- python3_scripts_check_repository_artifact_hygiene_py (exit 0)
+Repository artifact hygiene check passed.
+Tracked files scanned: 128369
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+--- pnpm_check_test_catalog (exit 0)
+check:test-catalog: 3689 test files in 65 groups, 717 folder lines; OK
+
+--- pnpm_check_module_cycles___ticket (exit 0)
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding

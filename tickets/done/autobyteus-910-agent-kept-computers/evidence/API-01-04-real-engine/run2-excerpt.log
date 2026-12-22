@@ -1,0 +1,21 @@
+Check: API-01 to API-04 (run 2, final test)
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts -t MKC --no-watch --reporter=verbose (RUN_COMPUTER_ENGINE_LIVE_E2E=1, COMPUTER_ENGINE_LIVE_E2E_PACKAGE=autobyteus-extensions/computer-engine at 16d283b)
+Commit: f5d73616c7 (last source or test commit e57f6d014c) plus this round's uncommitted e2e test changes
+Environment: macOS arm64, Node v22.23.1, env -i with a temporary HOME, clone /private/tmp/910e
+Date: 2026-12-22
+
+--- excerpt
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-01 (AC-001): a run creates Marketing computer, writes files, signs in and stops it 242657ms
+ × tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-02 (AC-001, AC-002): another run uses it by name; stop by ID; an already stopped one succeeds 26617ms
+   → signed in after a stop right after the sign-in: expected false to be true // Object.is equality
+ ✓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-03 (AC-003): another run's stop is refused while a command runs; the user's Stop is not 56700ms
+ × tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-04 (AC-001): after the node restarts, a run uses it by name and finds the files and the sign-in 28503ms
+   → signed in after the restart: expected false to be true // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-02 (AC-001, AC-002): another run uses it by name; stop by ID; an already stopped one succeeds
+AssertionError: signed in after a stop right after the sign-in: expected false to be true // Object.is equality
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > a computer an agent creates with a name stays (autobyteus-910 MKC-01…MKC-04) > MKC-04 (AC-001): after the node restarts, a run uses it by name and finds the files and the sign-in
+AssertionError: signed in after the restart: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed | 12 skipped (16)
+   Duration  359.07s (transform 183ms, setup 149ms, import 106ms, tests 358.41s, environment 0ms)

@@ -1,0 +1,243 @@
+/**
+ * TEMPORARY journey (autobyteus-910 API/E2E, API-11): in the real desktop app of this branch (an isolated instance, its
+ * own data root and HOME), with the real Computer Engine, the Computers tab is open on a run while its agent creates
+ * "Marketing computer" and then stops it with `stop_computer`. Nothing in the tab is clicked between the two.
+ * The agent is the scripted AGY fixture (no model); the engine comes from a test-signed catalog. Setup (engine install,
+ * agent and run) goes through the node's GraphQL from the window; the two computer calls are typed in the composer.
+ */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { afterAll, describe, expect, it } from "vitest";
+import { COMPUTER_ENGINE_ID, TestExtensionCatalog } from "./helpers/test-engine.js";
+import { enginePackage, evidenceWriter, until, wait, type Json } from "./helpers/engine-test-node.js";
+
+const CLONE = "/private/tmp/910e";
+const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE ?? "";
+const OUT = process.env.DESKTOP_910_OUT ?? "";
+const DATA_ROOT = "/private/tmp/910d";
+const evidence = evidenceWriter(OUT);
+const { chromium } = createRequire(path.join(CLONE, "autobyteus-web/package.json"))("playwright-core");
+
+describe.skipIf(process.env.DESKTOP_910 !== "1")("journey 910: the Computers tab while an agent stops its computer", () => {
+  const catalog = new TestExtensionCatalog();
+  const steps: Json = {};
+  let instanceId = "";
+  let browser: any = null;
+  let appHome = "";
+
+  const fixtures = path.join(OUT, "fixtures");
+  const shim = path.join(fixtures, "bin");
+  const toolLog = path.join(fixtures, "agy-tool-calls.jsonl");
+  // No folder with a real `agy` on the app's PATH: only the scripted stand-in can be found.
+  const cleanPath = (process.env.PATH ?? "").split(":").filter((dir) => dir && !fs.existsSync(path.join(dir, "agy")));
+  /** macOS keychain dialogs on screen (read only): a test app must never leave one on the owner's screen. */
+  const dialogs = () => Number(execFileSync("osascript", ["-l", "JavaScript", "-e", 'ObjC.import("CoreGraphics"); '
+    + 'ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1, 0))).filter(w => String(w.kCGWindowOwnerName).includes("SecurityAgent")).length'],
+    { encoding: "utf8" }).trim());
+  const childEnv = () => ({
+    PATH: [shim, ...cleanPath].join(":"), HOME: appHome, USER: process.env.USER!, LOGNAME: process.env.LOGNAME!,
+    TMPDIR: process.env.TMPDIR!, NODE_EXTRA_CA_CERTS: catalog.publisher.certFile,
+  });
+  const isolated = (...args: string[]): Json => {
+    const out = execFileSync("pnpm", ["--silent", "isolated-app", ...args], { cwd: CLONE, env: childEnv(), encoding: "utf8", timeout: 600_000 });
+    const parsed = JSON.parse(out) as Json;
+    if (!parsed.ok) throw new Error(JSON.stringify(parsed.error).slice(0, 800));
+    return parsed.result;
+  };
+
+  afterAll(async () => {
+    await browser?.close().catch(() => undefined);
+    if (instanceId) { try { steps.stop = isolated("stop", instanceId); } catch (error) { steps.stopError = String(error).slice(0, 400); } }
+    // The engine's machine lives under the data root: stop and delete it by its exact folder.
+    const data = path.join(DATA_ROOT, "server-data", "extensions", COMPUTER_ENGINE_ID, "data");
+    const vm = path.join(DATA_ROOT, "server-data", "vm");
+    if (fs.existsSync(path.join(data, "lima", "bin", "limactl")) && fs.existsSync(vm)) {
+      for (const short of fs.readdirSync(vm)) {
+        const env = { PATH: "/usr/bin:/bin:/usr/sbin:/sbin", HOME: path.join(data, "home"), LIMA_HOME: path.join(vm, short) };
+        for (const action of [["stop", "--force", "c"], ["delete", "--force", "c"]]) {
+          try { execFileSync(path.join(data, "lima", "bin", "limactl"), action, { env, stdio: "ignore", timeout: 120_000 }); } catch { /* gone */ }
+        }
+      }
+    }
+    fs.rmSync(DATA_ROOT, { recursive: true, force: true });
+    if (appHome) fs.rmSync(appHome, { recursive: true, force: true });
+    steps.cleanup = { dataRootLeft: fs.existsSync(DATA_ROOT),
+      processesLeft: execFileSync("ps", ["-axww", "-o", "args="], { encoding: "utf8" }).split("\n").filter((l) => l.includes(`${DATA_ROOT}/`)).length };
+    evidence("API-11-steps", steps);
+    await catalog.stop().catch(() => undefined);
+  }, 900_000);
+
+  it("shows the stopped computer without a refresh by the user", async () => {
+    fs.mkdirSync(shim, { recursive: true });
+    fs.writeFileSync(path.join(shim, "agy"), `#!/bin/sh\nexport AGY_FAKE_CASE=linked_skills AGY_FAKE_TOOL_LOG='${toolLog}' AGY_FAKE_TOOL_TIMEOUT_MS=1200000\n`
+      + `exec '${CLONE}/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs' "$@"\n`, { mode: 0o755 });
+    fs.writeFileSync(path.join(shim, "docker"), "#!/bin/sh\necho 'host docker is blocked in this test run' >&2\nexit 127\n", { mode: 0o755 });
+    appHome = fs.realpathSync(fs.mkdtempSync("/private/tmp/910d-home-"));
+    expect(fs.existsSync(DATA_ROOT), "the data root is new").toBe(false);
+    fs.mkdirSync(DATA_ROOT, { mode: 0o700 });
+    await catalog.start();
+    // The helper's certificate (LibreSSL, EC) cannot be decoded by the packaged app's BoringSSL: serve an RSA one.
+    const certFile = catalog.publisher.certFile;
+    const keyFile = path.join(path.dirname(certFile), "key.pem");
+    execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-keyout", keyFile, "-out", certFile,
+      "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1,DNS:localhost"], { stdio: "ignore" });
+    (catalog.publisher as any).server.setSecureContext({ key: fs.readFileSync(keyFile), cert: fs.readFileSync(certFile) });
+    const { description, built } = await enginePackage(PACKAGE, "1.0.0");
+    catalog.publish([catalog.entry(description, built.bytes)]);
+
+    // First start writes the node's settings file; the catalog's address and key are added to it, then it starts again.
+    const first = isolated("start", "--from-worktree", "--data-root", DATA_ROOT);
+    instanceId = first.instanceId;
+    isolated("stop", instanceId);
+    instanceId = "";
+    const settings = path.join(DATA_ROOT, "server-data", ".env");
+    const key = catalog.nodeEnvironment().AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY.replace(/\n/g, "\\n");
+    // The login shell's PATH puts the host's docker first, so the node's settings point every other docker call nowhere
+    // (the node sets the engine's own DOCKER_HOST for its calls and drops inherited DOCKER_* there).
+    fs.appendFileSync(settings, `\nDOCKER_HOST=unix://${DATA_ROOT}/no-docker.sock\nANTIGRAVITY_CLI_COMMAND=${path.join(shim, "agy")}\nAUTOBYTEUS_EXTENSIONS_CATALOG_URL=${catalog.catalogUrl}\nAUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY="${key}"\n`);
+    const started = isolated("start", "--from-worktree", "--data-root", DATA_ROOT);
+    instanceId = started.instanceId;
+    steps.instance = { controlPort: started.controlPort, backendUrl: started.backendUrl };
+    await wait(5_000);
+    expect(dialogs(), "no keychain dialog").toBe(0);
+
+    browser = await chromium.connectOverCDP(started.controlEndpoint);
+    const context = browser.contexts()[0];
+    await until(() => context.pages().some((p: any) => p.url().includes("index.html")), "the app window", 60_000, 500);
+    const page = context.pages().find((p: any) => p.url().includes("index.html"));
+    page.setDefaultTimeout(30_000);
+    await page.setViewportSize({ width: 1600, height: 1000 }).catch(() => undefined);
+    const gql = async (query: string, variables: Json = {}): Promise<Json> => {
+      const body = await page.evaluate(async ({ url, query, variables }: Json) => (await fetch(url, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) })).json(),
+      { url: started.graphqlUrl, query, variables });
+      if (body.errors?.length) throw new Error(body.errors.map((e: Json) => e.message).join("; ").slice(0, 400));
+      return body.data;
+    };
+    const shot = (name: string) => page.screenshot({ path: path.join(OUT, `API-11-${name}.png`) });
+
+    const listed = (await gql("query { extensions(refreshCatalog: true) { catalog platform } }")).extensions;
+    steps.catalog = listed.catalog;
+    expect(listed.catalog).toBe("verified");
+    await gql("mutation($id: String!) { installExtension(id: $id) { state message } }", { id: COMPUTER_ENGINE_ID });
+    let item: Json = {};
+    await until(async () => {
+      item = (await gql("query { extensions(refreshCatalog: false) { extensions { id state ready message failureMessage } } }")).extensions
+        .extensions.find((e: Json) => e.id === COMPUTER_ENGINE_ID);
+      return item.ready === true || Boolean(item.failureMessage);
+    }, "the engine is installed", 1_500_000, 3_000);
+    steps.engine = item;
+    expect(item.ready).toBe(true);
+
+    const definition = (await gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", {
+      input: { name: "Marketing helper", role: "assistant", description: "autobyteus-910 journey", instructions: "Answer in one short line.",
+        category: "test", toolNames: ["create_computer", "run_in_computer", "stop_computer", "list_computers"], skillNames: [] } })).createAgentDefinition.id;
+    const created = (await gql("mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }", {
+      input: { agentDefinitionId: definition, workspaceRootPath: appHome, llmModelIdentifier: "gemini-3.8-flash-low",
+        autoExecuteTools: true, runtimeKind: "antigravity_cli", llmConfig: null } })).createAgentRun;
+    expect(created.success, created.message).toBe(true);
+
+    await page.reload();
+    /** Every time the window asks the node for its computers. */
+    const listRequests: number[] = [];
+    const isList = (url: string) => /\/rest\/computers(\?|$)/.test(url);
+    page.on("request", (request: any) => { if (isList(request.url())) listRequests.push(Date.now()); });
+    const runRow = page.locator(`[data-test="workspace-agent-run-row"][data-run-id="${created.runId}"]`);
+    await until(async () => {
+      if (await runRow.isVisible()) return true;
+      const collapsed = page.locator('[data-test="workspace-row"] [aria-expanded="false"], [data-test="workspace-row"][aria-expanded="false"]').first();
+      if (await collapsed.count()) await collapsed.click().catch(() => undefined);
+      const agentRow = page.locator('[data-test="workspace-agent-row"]').first();
+      if (await agentRow.count() && !(await runRow.isVisible())) await agentRow.click().catch(() => undefined);
+      return runRow.isVisible();
+    }, "the run is listed", 90_000, 1_500);
+    await runRow.click();
+    await page.locator('[data-tab-name="computers"]').first().click();
+    await shot("1-tab-before");
+
+    const send = async (name: string, args: Json) => {
+      const box = page.locator("textarea:visible").last();
+      await box.click();
+      await box.fill(`CALL_TOOL:${JSON.stringify({ name, arguments: args })}`);
+      await box.press("Enter");
+    };
+    const calls = (): Json[] => fs.existsSync(toolLog) ? fs.readFileSync(toolLog, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
+    const answered = async (name: string) => {
+      await until(() => calls().some((c) => c.name === name), `${name} answered`, 900_000, 500);
+      return calls().filter((c) => c.name === name).at(-1)!;
+    };
+
+    await send("create_computer", { name: "Marketing computer" });
+    const createCall = await answered("create_computer");
+    steps.scriptedRuntimeProcesses = execFileSync("ps", ["-axww", "-o", "args="], { encoding: "utf8" }).split("\n")
+      .filter((l) => l.includes("agy-failure-cli")).length;
+    const result = createCall.result?.structuredContent ?? JSON.parse(createCall.result?.content?.[0]?.text ?? "{}");
+    steps.created = { computerId: result.computerId, name: result.name, error: result.error ?? null };
+    const id = result.computerId as string;
+    expect(id).toBeTruthy();
+    const ready = page.locator(`[data-testid="desktop-tile"][data-desktop-target="${id}"]`);
+    const stoppedTile = page.locator(`[data-testid="stopped-computer-tile"][data-computer="${id}"]`);
+    await ready.waitFor({ state: "visible", timeout: 60_000 });
+    await wait(8_000);
+    steps.readyTile = { text: (await ready.innerText()).replace(/\s+/g, " ").slice(0, 200), temporaryTag: await ready.locator('[data-testid="desktop-tile-tag"]').count() };
+    await shot("2-tab-running");
+
+    // From here the tab is only read: the agent stops the computer.
+    const stopAndWatch = async () => {
+      const before = calls().filter((c) => c.name === "stop_computer").length;
+      const sentAt = Date.now();
+      await send("stop_computer", { computerName: "Marketing computer" });
+      await until(() => calls().filter((c) => c.name === "stop_computer").length > before, "stop_computer answered", 120_000, 100);
+      const answeredAt = Date.now();
+      await until(async () => /Stopped/.test(await stoppedTile.innerText({ timeout: 500 }).catch(() => "")), "the tab shows Stopped", 45_000, 100);
+      const shownAt = Date.now();
+      const answer = calls().filter((c) => c.name === "stop_computer").at(-1)!;
+      const earlier = listRequests.filter((t) => t < sentAt);
+      return {
+        answer: answer.result?.structuredContent ?? answer.result?.content?.[0]?.text,
+        answeredMsAfterSend: answeredAt - sentAt,
+        stoppedShownMsAfterAnswer: shownAt - answeredAt,
+        lastListRequestMsBeforeSend: earlier.length ? sentAt - earlier.at(-1)! : null,
+        listRequestMsAfterSend: listRequests.filter((t) => t >= sentAt).map((t) => t - sentAt),
+        tile: (await stoppedTile.innerText()).replace(/\s+/g, " ").slice(0, 200),
+        readyTiles: await ready.count(),
+      };
+    };
+
+    // Phase A: the tab as the user has it, the computer's screen connected.
+    steps.connected = await stopAndWatch();
+    await shot("3-tab-stopped");
+    expect(steps.connected.readyTiles).toBe(0);
+    expect(steps.connected.tile).toContain("Marketing computer");
+    expect(steps.connected.tile).toContain("Stopped");
+    expect(steps.readyTile.temporaryTag).toBe(0);
+
+    // Phase B: the screen disconnected (so no ended stream asks again) and the stop sent just after the tab's own
+    // periodic ask (the next one 10 s away): what then asks the node is the settled stop_computer call.
+    await send("run_in_computer", { computerName: "Marketing computer", timeoutSeconds: 60, argv: ["sh", "-c", "true"] });
+    await answered("run_in_computer");
+    await ready.waitFor({ state: "visible", timeout: 60_000 });
+    await ready.locator('[data-testid="desktop-tile-disconnect"]').click({ timeout: 60_000 });
+    await ready.locator('[data-testid="desktop-tile-connect"]').waitFor({ state: "visible", timeout: 30_000 });
+    await wait(12_000);
+    steps.beforeSecondStop = (await ready.innerText()).replace(/\s+/g, " ").slice(0, 200);
+    await shot("4-tab-running-disconnected");
+    await page.waitForRequest((request: any) => isList(request.url()), { timeout: 30_000 });
+    await wait(500);
+    steps.disconnected = await stopAndWatch();
+    await shot("5-tab-stopped-disconnected");
+    expect(steps.disconnected.tile).toContain("Stopped");
+    expect(steps.disconnected.readyTiles).toBe(0);
+
+    // AC-008 look: Settings shows the computer under its name, as one of the user's.
+    expect(dialogs(), "no keychain dialog").toBe(0);
+    await page.locator('[data-testid="computers-shared-folders-link"]').click();
+    await page.getByText("Marketing computer").first().waitFor({ state: "visible", timeout: 30_000 });
+    await wait(2_000);
+    await shot("6-settings");
+    await page.getByText("Marketing computer").first().scrollIntoViewIfNeeded().catch(() => undefined);
+    await shot("7-settings-computer");
+  }, 1_800_000);
+});

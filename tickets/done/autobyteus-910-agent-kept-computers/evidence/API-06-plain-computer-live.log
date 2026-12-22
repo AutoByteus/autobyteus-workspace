@@ -1,0 +1,21 @@
+Check: API-06
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/plain-computer-live.e2e.test.ts --no-watch --reporter=verbose (RUN_COMPUTER_LIVE_E2E=1, test engine by test-engine-host.mjs)
+Commit: f5d73616c7 (last source or test commit e57f6d014c) plus this round's uncommitted e2e test changes
+Environment: macOS arm64, Node v22.23.1, env -i with a temporary HOME, clone /private/tmp/910e
+Date: 2026-12-22
+
+--- excerpt
+# first run (stale expectation in PLC-01):
+ × tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-01 (AC-002, QR-001, QR-003, QR-004): a plain computer is ready in 30 s with a desktop browser and nothing else 2108ms
+   → expected { computerId: 'cmp_c8ad0ccb5a', …(4) } to deeply equal { computerId: 'cmp_c8ad0ccb5a', …(3) }
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-02 (AC-005): a command is stopped inside the computer at its limit; an earlier nohup job keeps running 2166ms
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-03 (AC-004, DS-005, DS-006): use keeps a computer; left alone for the idle time, the idle sweep removes it 322ms
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-04 (AC-004, DS-003; autobyteus-770 DS-006): at a node's start, the computers from before it are removed 4389ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+# rerun after adding name: null to PLC-01's expected result:
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-01 (AC-002, QR-001, QR-003, QR-004): a plain computer is ready in 30 s with a desktop browser and nothing else 2194ms
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-02 (AC-005): a command is stopped inside the computer at its limit; an earlier nohup job keeps running 2150ms
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-03 (AC-004, DS-005, DS-006): use keeps a computer; left alone for the idle time, the idle sweep removes it 337ms
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-04 (AC-004, DS-003; autobyteus-770 DS-006): at a node's start, the computers from before it are removed 4378ms
+      Tests  4 passed (4)

@@ -1,3 +1,5 @@
+import type { CreatedComputer } from "./computer-calls.js";
+import { pathInComputerOf } from "./computer-container-spec.js";
 import { nameInComputer } from "./computer-folders.js";
 import type { ComputerSummary } from "./computer-lifecycle.js";
 import type { ComputerRecord, ComputerState } from "./computer-records-store.js";
@@ -124,6 +126,17 @@ export const usableComputerOf = (record: ComputerRecord): UsableComputer => Obje
   state: record.state === "ready" ? "running" : record.state === "starting" ? "starting" : "stopped",
   temporary: record.owner.kind === "run",
   folders: Object.freeze(record.owner.kind === "user" ? [...record.owner.folders] : (record.applied?.folders ?? []).map((folder) => folder.name)),
+});
+
+/** What `create_computer` answers (data-contract §1.1): its folders are the ones its container got (`applied`). */
+export const createdComputerOf = (record: ComputerRecord, node: CreatedComputer["node"]): CreatedComputer => Object.freeze({
+  computerId: record.computerId,
+  name: record.owner.kind === "user" ? record.owner.name : null,
+  workspaceFolder: record.workspaceFolder,
+  sharedFolders: (record.applied?.folders ?? []).map((folder) => Object.freeze({
+    name: folder.name, pathInComputer: pathInComputerOf(folder), access: folder.writable ? "read, write" as const : "read" as const,
+  })),
+  node,
 });
 
 /** A starting or ready computer as `ComputerManager` announces it (DS-R1) and lists it for applications. */

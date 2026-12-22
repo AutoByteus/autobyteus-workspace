@@ -1,0 +1,29 @@
+Check: API-13 (why the browser is not shut down by a stop)
+Command: docker run of the plain computer image on the test engine, then in it: kill -TERM <chromium browser pid> as root;
+  cat /proc/<pid>/attr/current; in the engine VM (limactl shell): /etc/apparmor.d and dmesg
+Commit: f5d73616c7; image autobyteus/chrome-vnc@sha256:665ba198…; extension computer-engine at 16d283b
+Environment: test-owned Computer Engine (Lima 2.3.1, Ubuntu 26.04.1 LTS VM, Docker 29.10.2) on macOS arm64
+Date: 2026-12-22
+
+--- copied output
+browser=39 supervisord=503
+State:	S (sleeping)
+Uid:	1000	1000	1000	1000
+SigIgn:	0000000000001000
+-- supervisord
+Uid:	0	0	0	0
+-- kill
+kill_exit=1
+sh: 1: kill: Permission denied
+still_there
+
+2026-12-22 12:39:02,437 CRIT unknown problem killing chrome (39):Traceback (most recent call last):
+    os.kill(pid, signal)
+PermissionError: [Errno 13] Permission denied
+
+own: docker-default//&unconfined (enforce)
+supervisord(pid1): docker-default//&unconfined (enforce)
+browser(40): chromium//&docker-default (mixed)
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+profile chromium /usr/lib/@{chromium}/@{chromium} flags=(unconfined) {
+[  352.286182] audit: type=1400 audit(1797943144.483:918): apparmor="DENIED" operation="signal" class="signal" profile="docker-default" pid=16003 comm="ThreadPoolSingl" requested_mask="send" denied_mask="send" signal=term peer="chromium//&docker-default"

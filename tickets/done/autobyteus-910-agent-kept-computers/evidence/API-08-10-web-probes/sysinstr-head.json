@@ -1,0 +1,68 @@
+{
+  "startedAt": "2026-12-22T13:10:18.937Z",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "fixturePath": "/private/tmp/910e/autobyteus-web/tests/e2e/fixtures/system-instruction-activity.page.vue",
+  "installedPagePath": "/private/tmp/910e/autobyteus-web/pages/__system-instruction-activity-probe.vue",
+  "routePath": "/__system-instruction-activity-probe",
+  "scenarios": {
+    "BE2E-SI-001A": {
+      "result": "Fail",
+      "description": "Desktop labels, collapsed default, pointer and keyboard disclosure, exact content, and ARIA",
+      "failure": {
+        "id": "BE2E-SI-001A",
+        "description": "Desktop labels, collapsed default, pointer and keyboard disclosure, exact content, and ARIA",
+        "message": "Expected values to be strictly equal:\n\n'BUTTON' !== 'PRE'\n",
+        "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'BUTTON' !== 'PRE'\n\n    at file:///private/tmp/910e/autobyteus-web/tests/e2e/conversation-view/system-instruction-activity-probe.mjs:193:12\n    at async record (file:///private/tmp/910e/autobyteus-web/tests/e2e/conversation-view/system-instruction-activity-probe.mjs:91:21)\n    at async file:///private/tmp/910e/autobyteus-web/tests/e2e/conversation-view/system-instruction-activity-probe.mjs:163:3"
+      }
+    }
+  },
+  "browserEvents": [
+    {
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    }
+  ],
+  "cleanup": {
+    "browser": "closed",
+    "nuxt": {
+      "status": "terminated",
+      "pid": 52913,
+      "exitCode": null,
+      "signalCode": "SIGTERM"
+    },
+    "log": "closed",
+    "fixture": "removed"
+  },
+  "failures": [
+    {
+      "id": "BE2E-SI-001A",
+      "description": "Desktop labels, collapsed default, pointer and keyboard disclosure, exact content, and ARIA",
+      "message": "Expected values to be strictly equal:\n\n'BUTTON' !== 'PRE'\n",
+      "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'BUTTON' !== 'PRE'\n\n    at file:///private/tmp/910e/autobyteus-web/tests/e2e/conversation-view/system-instruction-activity-probe.mjs:193:12\n    at async record (file:///private/tmp/910e/autobyteus-web/tests/e2e/conversation-view/system-instruction-activity-probe.mjs:91:21)\n    at async file:///private/tmp/910e/autobyteus-web/tests/e2e/conversation-view/system-instruction-activity-probe.mjs:163:3"
+    }
+  ],
+  "port": 56663,
+  "baseUrl": "http://127.0.0.1:56663",
+  "result": "Fail",
+  "finishedAt": "2026-12-22T13:10:29.639Z",
+  "artifacts": {
+    "evidencePath": "/private/tmp/910e-mine/web/sysinstr/evidence.json",
+    "logPath": "/private/tmp/910e-mine/web/sysinstr/nuxt.log"
+  }
+}

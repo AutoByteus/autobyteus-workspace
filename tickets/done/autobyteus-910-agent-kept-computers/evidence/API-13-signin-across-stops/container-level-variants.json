@@ -1,0 +1,96 @@
+{
+  "image": "autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247",
+  "variants": [
+    {
+      "label": "default",
+      "runArgs": [],
+      "trials": [
+        {
+          "signedInBefore": true,
+          "closed": null,
+          "stopMs": 1136,
+          "keptAfterStop": false
+        },
+        {
+          "signedInBefore": true,
+          "closed": null,
+          "stopMs": 526,
+          "keptAfterStop": false
+        },
+        {
+          "signedInBefore": true,
+          "closed": null,
+          "stopMs": 503,
+          "keptAfterStop": false
+        }
+      ]
+    },
+    {
+      "label": "signals-allowed",
+      "runArgs": [
+        "--security-opt",
+        "apparmor=unconfined"
+      ],
+      "trials": [
+        {
+          "signedInBefore": true,
+          "closed": null,
+          "stopMs": 815,
+          "keptAfterStop": false
+        },
+        {
+          "signedInBefore": true,
+          "closed": null,
+          "stopMs": 515,
+          "keptAfterStop": false
+        },
+        {
+          "signedInBefore": true,
+          "closed": null,
+          "stopMs": 551,
+          "keptAfterStop": false
+        }
+      ]
+    },
+    {
+      "label": "devtools-close",
+      "runArgs": [],
+      "trials": [
+        {
+          "signedInBefore": true,
+          "closed": {
+            "pid": "58",
+            "exited": true,
+            "ms": 119
+          },
+          "stopMs": 807,
+          "keptAfterStop": true
+        },
+        {
+          "signedInBefore": true,
+          "closed": {
+            "pid": "55",
+            "exited": true,
+            "ms": 223
+          },
+          "stopMs": 1099,
+          "keptAfterStop": true
+        },
+        {
+          "signedInBefore": true,
+          "closed": {
+            "pid": "54",
+            "exited": true,
+            "ms": 189
+          },
+          "stopMs": 827,
+          "keptAfterStop": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "containers": "",
+    "volumes": ""
+  }
+}

@@ -61,7 +61,7 @@ describe('Key Vault: built sharing node and connected node', () => {
     }
   }, 240_000);
 
-  it('C2/C4: a local choice survives restart; off and revocation clear previously resolved keys', async () => {
+  it('C2/C4, NAS-87: a local choice survives restart; off and revocation clear previously resolved keys', async () => {
     const source = await startSharingFixture({ [ring]: first });
     const runtimeRoot = path.join(testRuntimeRoot, 'connected-' + randomUUID());
     try {
