@@ -5,7 +5,7 @@
 - Package identifier: autobyteus-916-gateway-for-other-nodes
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-916-gateway-for-other-nodes`, `codex/autobyteus-916-gateway-for-other-nodes`
 - Base: origin/personal @ 08e2a74b86; finalization target: origin/personal
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-005
 - Authorities read (2026-12-22): `requirements-engineering.md`, `ticket-scope.md`, `/DESIGN.md`, `node_access_model.md` (sections 1 to 3 and part of 4), `mcp_gateway.md`
 - Investigation status: done for requirements and architecture
 
@@ -64,6 +64,8 @@ Setup: `evidence/poc.mjs`, output `evidence/poc.out`. Node A: the installed app'
 | EV-3 | https with the certificate's fingerprint in the address (`#cert-sha256=…`). A: the installed app's server. B: the local beta image with only its MCP client file patched. B imports the config, discovers, calls | Works over the local-network address and `host.docker.internal`; the address is stored unchanged. Wrong fingerprint: refused, and in `pin-check.mjs` the other server received 0 requests. No fingerprint: refused. Wrong token: 401. The pin works on Node and on the app's Electron runtime, twice in a row, in the hand-written and in the `buildConnector` form | Reproduced |
 
 - EV-3 also shows today's message for a refused certificate, "TypeError: fetch failed", which says nothing to a user.
+- Architecture review probes (`evidence/architecture-review/probes.out`): on a Linux computer a container arrives at its bridge address and is refused even with the local network allowed; the certificate error reaches a tool call only as "fetch failed" unless the fetch itself rejects with it; the dispatcher must close after the transport.
+- Limit of EV-1 and EV-3 for Docker: macOS only.
 - Limit of EV-3: same computer, as EV-1. The `buildConnector` form ran against a local TLS server, not the full two-node path.
 - Limit of EV-1: the container runs on the same computer, so its connections count as this computer. It does not prove a second machine. For one, the code admits Tailscale; the local network only while allowed. Not tested.
 - The first run gave no usable cross-node result: the container did not take the test credential. `poc.out` is the second run.

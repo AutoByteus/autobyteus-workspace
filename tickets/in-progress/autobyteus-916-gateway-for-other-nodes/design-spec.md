@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-004
-- Approved requirements: SR-004, by Ryan (2026-12-22; his words are in the requirements doc)
+- Current solution revision ID: SR-005
+- Approved requirements: SR-004, by Ryan (2026-12-22; his words are in the requirements doc). SR-005 only says when the Docker row is true
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -23,7 +23,7 @@ The gateway page builds one http address in the web from its window's node addre
 
 ## Architecture Investigation Evidence
 
-Investigation notes: Architecture facts, EV-1, EV-3.
+Investigation notes: Architecture facts, EV-1, EV-3. Architecture review ARCH-REV-001 and its probes (`evidence/architecture-review/`).
 
 ## Intended Change
 
@@ -82,7 +82,7 @@ https://192.168.2.158:29695/mcp/gateway#cert-sha256=<43 characters>
 
 ### `GET /rest/mcp-gateway/addresses?address=<the window's node address>`
 
-Owner route, by the existing prefix rule. The parameter is the one Key Vault's Sharing uses: it gives the port.
+Owner route, by the existing prefix rule. The parameter is the one Key Vault's Sharing uses. It says how the owner reaches the node; the port comes from it only in a container (rule 1).
 
 | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- |
@@ -98,7 +98,7 @@ Owner route, by the existing prefix rule. The parameter is the one Key Vault's S
   "localNetworkRefused": false }
 ```
 
-Local network not allowed: no `local-network` entry, `localNetworkRefused: true`. A node in a container at a loopback address: `addresses: []`, `false`.
+Local network not allowed: no `local-network` entry, `localNetworkRefused: true`. A node in a container opened at a loopback address: `addresses: []`, `false`. Opened at its Tailscale address: one `private-network` entry, because that node accepts every arrival.
 
 ### Data Contract Validation
 
@@ -134,7 +134,7 @@ DS-002: when an MCP server entry's address names a certificate, the client gives
 ## Ownership Map
 
 ```text
-autobyteus-ts/src/utils/certificate-fingerprint.ts (planned)
+autobyteus-ts/src/node-certificate/certificate-fingerprint.ts (planned)
 - Decides: how a fingerprint is computed, and how an address carries one
 - Exports: certificateFingerprint(der), withCertificateFingerprint(url, fingerprint), certificateFingerprintOf(url)
   The last returns null without the part and throws when it is malformed or not on https
@@ -142,11 +142,12 @@ autobyteus-ts/src/utils/certificate-fingerprint.ts (planned)
 autobyteus-ts/src/tools/mcp/server/pinned-fetch.ts (planned)
 - Decides: whether a new connection reaches the named node
 - Creates: one undici Agent per MCP session; close() ends it
-- Throws: OtherNodeAnsweredError
+- Its fetch rejects with OtherNodeAnsweredError itself, not with "fetch failed" around it, so the message arrives
+  at connect and on a tool call in an open session
 
 autobyteus-ts/src/tools/mcp/server/http-managed-mcp-server.ts (existing, modified)
-- After: passes that fetch to the SDK transport when the address names a certificate; registers its close;
-  shows OtherNodeAnsweredError's message instead of "fetch failed"
+- After: passes that fetch to the SDK transport when the address names a certificate, and registers its close before
+  the transport's, so it runs last: closed first, it waits for the open event stream
 
 autobyteus-server-ts/src/node-https/node-https-addresses.ts (moved from key-vault/sharing-addresses.ts)
 - Decides: a node's https addresses by reach. Same rules and output
@@ -170,19 +171,34 @@ McpGatewayPanel.vue (existing, modified)
 
 ## Rules For `mcp-gateway-addresses.ts`
 
-1. Call `nodeHttpsAddresses` with the node's report changed so that only accepted networks remain: `localNetwork` null unless allowed, `vpnAddresses` empty.
-2. Keep the reaches `docker-same-computer`, `local-network`, `private-network`. `same-computer` is the page's own first row; `https` is an address behind another certificate.
-3. When the window's address is https, return no addresses: the node's own port is then unknown.
+1. Address given to `nodeHttpsAddresses`:
+   - Outside a container: `http://<host of the window's address>:<listen.port>`. The node knows its port, so an https window gets the same rows. Without a known `listen`: no addresses.
+   - In a container: the window's address, because only it has the published port. An https one there gives no addresses: another certificate answers at it.
+2. Report given to it: only what the gateway answers. `localNetwork` null unless allowed; `vpnAddresses` empty; outside a container also without the local-network and Tailscale addresses the server does not listen on (`listensOn`).
+3. Keep the reaches `local-network` and `private-network`, and `docker-same-computer` only on macOS. `same-computer` is the page's own first row; `https` is an address behind another certificate.
 4. Add `/mcp/gateway`, then the fingerprint.
-5. `localNetworkRefused` = not in a container, the report has local-network addresses, and `allowed` is false.
+5. `localNetworkRefused` = not in a container, the server listens on a local-network address, and `allowed` is false. So allowing it always brings the row.
+
+The Docker row, by computer:
+
+| The node runs on | A container's connection arrives as | Row |
+| --- | --- | --- |
+| macOS | This computer (EV-1, EV-3) | Yes |
+| Linux | The container's bridge address: refused, 403 (review probe MP-1) | No |
+| The Windows app (node in WSL) | Not tested | No |
+
+`McpGatewayAddresses` gets this as a value, `dockerArrivesAsThisComputer`, set in the composition root from `process.platform === "darwin"`. Admission does not change. Key Vault keeps its row everywhere: its two reads skip admission.
 
 ## Pinned Connection
 
 ```ts
 const connect = buildConnector({ rejectUnauthorized: false, maxCachedSessions: 0 });
 new Agent({ connect: (options, callback) => connect(options, (error, socket) => {
-  // compare certificateFingerprint(peer certificate) here; on a mismatch destroy the socket and call back with an error
+  // compare certificateFingerprint(peer certificate) here; on a mismatch destroy the socket and call back with an OtherNodeAnsweredError
 }) });
+const fetch = (input, init) => undiciFetch(input, { ...init, dispatcher }).catch((error) => {
+  throw error.cause instanceof OtherNodeAnsweredError ? error.cause : error;
+});
 ```
 
 - `rejectUnauthorized: false` appears only in this file, and the comparison always follows it. A missing certificate is a mismatch.
@@ -207,15 +223,20 @@ new Agent({ connect: (options, callback) => connect(options, (error, socket) => 
 | `pinned-fetch.ts`, `shared-vault-https.ts`, `node-certificate.ts`, `mcp-gateway-addresses.ts` | `certificate-fingerprint.ts` | Allowed |
 | `key-vault.ts`, `mcp-gateway-addresses.ts` | `node-https/` | Allowed |
 | `mcp-gateway/` | `key-vault/` | Forbidden |
+| `node-https-addresses.ts` | `remote-access/domain/models.ts` (type only), `server-addressing/ip-address-ranges.ts` | Allowed |
+| `mcp-gateway-addresses.ts` | `server-addressing/listen-address.ts` (`listensOn`) | Allowed |
+| `autobyteus-ts/src/node-certificate/` | Any other folder of the package | Forbidden: it stays a leaf |
 | Web | Building or reading the `#cert-sha256` part | Forbidden: it only shows and copies |
 
-`mcp-gateway-addresses.ts` gets the certificate and the network report as arguments from the composition root. The one `NodeCertificate` already created by `composeVaultSharing` is passed on; no second one.
+Module cycles: the review ran `check:module-cycles` with this plan and `node-certificate/` as a folder: no new pair. `node-https/` joins the server's existing large folder group through the type-only import; accepted, because it makes no file cycle and the imported file imports nothing. The placement in `utils/` was dropped: `utils/gemini-helper.ts` already imports `secrets/`.
+
+`mcp-gateway-addresses.ts` gets the certificate, the network report, `listen` and the Docker value as arguments from the composition root. The one `NodeCertificate` already created by `composeVaultSharing` is passed on; no second one.
 
 ## Target Subsystem / Folder / File Mapping
 
 | Path | Change | Responsibility |
 | --- | --- | --- |
-| `autobyteus-ts/src/utils/certificate-fingerprint.ts` | Add | Above |
+| `autobyteus-ts/src/node-certificate/certificate-fingerprint.ts` | Add | Above |
 | `autobyteus-ts/src/tools/mcp/server/pinned-fetch.ts` | Add | Above |
 | `autobyteus-ts/src/tools/mcp/server/http-managed-mcp-server.ts` | Modify | Above |
 | `autobyteus-ts/src/secrets/shared-vault-https.ts` | Modify | Use `certificateFingerprint` |
@@ -228,9 +249,18 @@ new Agent({ connect: (options, callback) => connect(options, (error, socket) => 
 | `autobyteus-web/components/tools/McpGatewayPanel.vue` | Modify | Rows, pick, config, the two lines |
 | `autobyteus-web/localization/messages/{en,zh-CN}/tools.generated.ts` | Modify | Texts below |
 | `autobyteus-web/utils/mcp/mcpGatewayAddresses.ts` and its spec | Remove | Made for SR-003; the node builds the list now |
-| `autobyteus-server-ts/docs/modules/mcp_gateway.md`, `docs/design/node_access_model.md` (NA-10: when the certificate is created), `autobyteus-web/docs/tools_and_mcp.md` | Modify | Use from another node; the new route; both pages say the panel lists tools, which it does not |
+| `autobyteus-server-ts/docs/modules/mcp_gateway.md`, `docs/design/node_access_model.md` (NA-10: when the certificate is created; the scenario rows below), `autobyteus-web/docs/tools_and_mcp.md` | Modify | Use from another node; the new route; both pages say the panel lists tools, which it does not |
 
-Tests: `certificate-fingerprint`, `pinned-fetch` and `http-managed-mcp-server` against real TLS servers (AC-005, AC-006); `mcp-gateway-addresses`; the route; Key Vault's existing sharing and node-https tests unchanged in what they expect; the panel spec, whose API mock must answer by path.
+Scenario rows for `node_access_model.md`, with the next free numbers:
+
+| Who | Credential | Request | Result |
+| --- | --- | --- | --- |
+| Another node on an accepted network | Gateway token | `/mcp/gateway` over node TLS | Works, as over http |
+| The same on a network not accepted | Gateway token | Same | 403 `NODE_NETWORK_REFUSED`: node TLS opens nothing for the gateway |
+| The same without or with a wrong token | None or wrong | Same | 401 `MCP_GATEWAY_TOKEN_REQUIRED` |
+| A node whose copied address is answered by another certificate | Gateway token held locally | Connect, or a tool call in an open session | No request and no token sent |
+
+Tests: `certificate-fingerprint`, `pinned-fetch` and `http-managed-mcp-server` against real TLS servers (AC-005 at connect and on a tool call in an open session; AC-006; closing while an event stream is open); `mcp-gateway-addresses` for macOS, Linux, WSL, a container, an https window, a loopback-only server; the route; Key Vault's address list, which has no test today: write it before the move, so "same output" is guarded; Key Vault's existing sharing and node-https tests unchanged in what they expect; the panel spec, whose API mock must answer by path.
 
 ## The Page
 
@@ -272,6 +302,7 @@ Message when another node answers, shown where a failed connection shows today: 
 2. On the other node: MCP Servers -> Bulk Import, paste, replace the placeholder with the first node's gateway token, import, then Discover tools.
 3. Both nodes need a version with this feature.
 4. If the page says the local network is not accepted: allow it in Phone Setup.
+   A Docker node on the same Linux computer: add Docker's network to `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` on the node that has the tools, then use the local-network address.
 5. A program that is not AutoByteus refuses the node's certificate. On another computer it can use `http://<address>:<port>/mcp/gateway`; over a local network that is not encrypted.
 
 ## Legacy Removal Policy, Removal Plan And Compatibility
@@ -280,7 +311,7 @@ Removed: the web's address rules from f83a55219e; the old paths of the two moved
 
 ## Change Sequence
 
-Shared function and moves, with Key Vault's tests green; client; server route; page; docs.
+Test of Key Vault's address list; shared function and moves, with Key Vault's tests green; client; server route; page; docs.
 
 ## Key Tradeoffs
 
@@ -289,7 +320,7 @@ Shared function and moves, with Key Vault's tests green; client; server route; p
 
 ## Risks
 
-- Once the certificate exists, the port answers TLS. With Key Vault sharing off, its two shared reads can then be reached over TLS without network admission and are refused by that owner. This is today's state after sharing was turned on and off once, but more nodes will be in it. The reviewer should confirm that refusal.
+- Once the certificate exists, the port answers TLS. With Key Vault sharing off, its two shared reads can then be reached over TLS without network admission and are refused by that owner. This is today's state after sharing was turned on and off once, but more nodes will be in it. Confirmed by the review: 401 without a valid access key, 403 with one, before any key is read.
 - AC-002 needs a test-owned virtual machine with a bridged network card, not Ryan's Linux node.
 
 ## Design Walk (Mandatory)
@@ -298,9 +329,13 @@ Shared function and moves, with Key Vault's tests green; client; server route; p
 | --- | --- | --- |
 | UC-001 allowed / refused / no network | Pass | - |
 | UC-001 in the window of a node on another computer | Pass | Its own http row and its https rows |
-| UC-001 behind https | Fixed | Rule 3: the port would be 443 |
-| UC-002; a Docker node's own window | Pass | No https rows |
-| UC-003 right / other node / wrong token / refused network | Fixed | "fetch failed" said nothing; own message |
+| UC-001 in an https window | Fixed | The node takes its port from `listen` (AR-003). Not allowed, then allowed: the row appears |
+| UC-001 on a server that listens on loopback only | Fixed | No rows and no "Allow" line |
+| UC-002 on macOS | Pass | - |
+| UC-002 on Linux | Fixed | The row led to a 403; left out, docs say what to do (AR-002) |
+| UC-002 on the Windows app | Fixed | Untested, so left out |
+| A Docker node's own window | Fixed | At loopback: no https row. At its Tailscale address: one, and it is true (AR-006) |
+| UC-003 right / other node / wrong token / refused network | Fixed | "fetch failed" said nothing; own message, at connect and on a tool call (AR-004) |
 | UC-003 with http plus a fingerprint | Fixed | Would have sent the token unencrypted; refused |
 | UC-004 with a failed request | Pass | - |
 | Key Vault sharing | Pass | Same list, same hash |

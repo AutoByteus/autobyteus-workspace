@@ -6,6 +6,7 @@
 | SR-002 | Requirements | Ryan's answer to SR-001 | N/A | Ready for Approval | Ready for Approval | UC-001, 002; REQ-001, 003, 005; AC-001 to 003; DEC-001, 003 | A sharing switch as in Key Vault; DEC-003 needs Ryan |
 | SR-003 | Requirements, Design | Ryan's answer to SR-002 | N/A | Ready for Approval | Approved; design Ready | UC-001 to 004; REQ-001 to 005; AC-001 to 004; DEC-001 to 005 | Show the addresses that already work; no switch |
 | SR-004 | Requirements, Evidence, Design | Ryan: https in this ticket | N/A | Approved | Approved; design Ready | UC-001 to 003; REQ-001, 006; AC-002, 003, 005, 006; DEC-005 to 007 | https between nodes, recognised as in Key Vault; High risk |
+| SR-005 | Design | ARCH-REV-001 | AR-001 to AR-006 | Needs Revision | Ready | UC-001 to 003; REQ-001; DEC-005 | All six corrected; Medium, High |
 
 ### SR-001 — Requirements baseline
 
@@ -44,3 +45,13 @@
 - Design: rewritten. The address list moves to the server and reuses Key Vault's. Medium, High (was Small, Low), so architecture review now applies. Implementation was paused; its commit f83a55219e (address rules in the web) is superseded
 - Remaining gaps: second-machine proof (AC-002)
 - Next action: architecture review
+
+### SR-005 — Corrections from the first architecture review
+
+- Classification: Design Impact
+- Trigger: ARCH-REV-001 (`design-review-report.md`), Fail
+- Changed: AR-001 the fingerprint gets its own folder. AR-002 the Docker row only on macOS. AR-003 the port comes from the node's own `listen`, so an https window works. AR-004 the fetch rejects with the clear error itself. AR-005 scenario rows. AR-006 walk and contract text. Both suggestions taken (closing order; a test before the move). Added while correcting: no rows for addresses the server does not listen on
+- Intended behavior changed: No. DEC-005 already excludes what the gateway refuses; REQ-001 now says where that is for Docker. Ryan is told
+- Approval impact: SR-004's approval stands
+- Remaining gaps: second-machine proof (AC-002); Docker with the Windows app untested
+- Next action: second architecture review, changed parts only

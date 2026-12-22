@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-005
 - Package identifier: autobyteus-916-gateway-for-other-nodes
 - Request / ticket: autobyteus-916 (Project project_a1377344-25db-482a-97cc-ecfdb0fb495a)
 - Requested by: `/project_task_manager` (run project_task_manager_7c8dce0c4a8b44f88e776a83809dee03), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer, within Ryan's direction of 2026-12-22 (third message): "the UI should show both local address and the LAN address. I mean if it's already available, why not show it there? Because without showing it, the user doesn't know that they can use it." Extended by Ryan on 2026-12-22 after he asked for https "just like the [Vault] server": "please do that. We need to do it in this ticket" and "if HTTPS works, then let's use HTTPS … this one is mostly used by us". He was told: https for every address used from another computer; programs that are not ours refuse the node's own certificate
-- Exact approved requirements baseline / solution revision: SR-004
+- Exact approved requirements baseline / solution revision: SR-004; SR-005 only limits the Docker row to where it works (DEC-005)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -25,7 +25,7 @@
 | UC ID | Kind | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status | Current Behavior (Evidence) | Desired Behavior | Validity And Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | User | Owner on the MCP Gateway page wants a node on another computer to use this gateway | Sees the local address and the local-network address, picks the second, copies the config, puts in the token, adds it on the other node -> its agents have the tools | Local network not allowed on this node: the page says so and links to where it is allowed. No network: only the local address | Changed | Only the window's own address (`McpGatewayPanel.vue` `gatewayUrl`) | As steps | Supported Normal Scenario: Ryan, third message |
-| UC-002 | User | Owner sets up a Docker node on this computer | Same, with the address for Docker | As UC-001 | Changed | As UC-001; both addresses work from Docker by hand (EV-1) | As steps | Supported Normal Scenario: Task |
+| UC-002 | User | Owner sets up a Docker node on this computer | Same, with the address for Docker (macOS). On Linux the docs say what to allow | As UC-001 | Changed | As UC-001; both addresses work from Docker by hand (EV-1) | As steps | Supported Normal Scenario: Task |
 | UC-003 | System | An agent on the other node calls a gateway tool | Runs on this node, result returns | Token wrong: 401. Network not allowed: refused. Another computer answers at the address: refused before the token is sent, and the message says so | Changed | Works over http (EV-1); over https our MCP client refuses the node's own certificate (EV-3) | Works over https, encrypted (EV-3) | Supported Normal Scenario |
 | UC-004 | User | MCP client on this computer | Copies the local address or config, which is selected at first | As today | Passing through | Works | Same as current | Supported Normal Scenario |
 
@@ -67,7 +67,7 @@ Blocking findings cite an ID in this document. New behavior or policy is a `Requ
 
 | Requirement ID | Requirement | Use-Case IDs | Priority | Rationale | Feasibility Evidence | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-001 | The Endpoint card shows this window's address and, as `https`, the addresses for Docker on this computer, for the local network while this node accepts it, and for the private network (Tailscale). Each says who it is for and has its own Copy. One line says the https addresses are for AutoByteus nodes | UC-001, 002, 004 | Must | The user cannot use what he does not see | EV-1 | Ryan, third message |
+| REQ-001 | The Endpoint card shows this window's address and, as `https`, the addresses for Docker on this computer where the gateway accepts Docker's connections (macOS; not Linux, not proven for the Windows app), for the local network while this node accepts it, and for the private network (Tailscale). Each says who it is for and has its own Copy. One line says the https addresses are for AutoByteus nodes | UC-001, 002, 004 | Must | The user cannot use what he does not see | EV-1 | Ryan, third message |
 | REQ-002 | The example config uses the address the user picked. The window's address is picked at first | UC-001, 002, 004 | Must | No editing of the address by hand | EV-1 | Task |
 | REQ-003 | When the node has a local network it does not accept, the page shows no address for it, but one short line that says so, with a link to Phone Setup | UC-001 | Must | An address that is then refused misleads | `network-admission.ts` | DEC-004 |
 | REQ-006 | A node that uses such an https address checks that the node answering is the one the address was copied from, before it sends the token. The user handles no certificate | UC-001, 002, 003 | Must | The token opens tools on this computer | EV-3 | Ryan, 2026-12-22 |
@@ -97,7 +97,7 @@ Blocking findings cite an ID in this document. New behavior or policy is a `Requ
 | DEC-002 | Two nodes using each other's gateway never get an answer (EV-2) | A hang | Fix here / follow-up | Follow-up FU-001: one node using another's gateway, which is this ticket, works without it. Replaces the SR-001 decision to fix it here | Solution Designer | Decided |
 | DEC-003 | Who may reach the gateway with sharing on or off? | - | - | Falls away with the switch: access rules stay | Solution Designer | Closed |
 | DEC-004 | What does the page show when the local network is not allowed? | "If it's already available" is then not true | Address anyway / nothing / a line and a link | The line and the link: an address that is refused costs more time than none, and showing nothing leaves the user where he is today | Solution Designer | Decided |
-| DEC-005 | Which addresses? | Few, true rows | The list Key Vault shows / fewer | Key Vault's list, so both pages agree, without what this gateway would refuse: a local network not allowed, and VPN addresses, for which the report does not say so | Solution Designer | Decided |
+| DEC-005 | Which addresses? | Few, true rows | The list Key Vault shows / fewer | Key Vault's list, so both pages agree, without what this gateway would refuse: a local network not allowed, Docker on a Linux computer (403, review probe), and VPN addresses, for which the report does not say so | Solution Designer | Decided |
 | DEC-006 | https for whom? | Programs that are not ours refuse the node's own certificate | https for all other computers / http and https side by side | https only: the page is mostly for our own nodes, and two addresses per network confuse. This computer keeps http, so clients here work as today. A foreign program on another computer can still use http by hand (docs) | Ryan: "this one is mostly used by us" | Decided 2026-12-22 |
 | DEC-007 | How does the other node know the certificate? | Nothing to set up | In the address / an extra field / in the token | In the address, after `#`: one thing to copy, no new field in forms, import, storage or API, and that part never leaves the connecting node | Solution Designer | Decided; proven, EV-3 |
 
