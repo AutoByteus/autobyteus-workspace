@@ -8,7 +8,8 @@
     <header class="flex h-12 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-1 pr-1" data-testid="mobile-application-bar">
       <button
         type="button"
-        class="flex h-12 min-w-0 items-center gap-2 rounded-full pl-3 pr-4 text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        class="flex h-12 min-w-0 items-center gap-2 rounded-full pl-3 text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        :class="microphoneNoticeShown ? 'pr-2' : 'pr-4'"
         data-testid="mobile-application-back"
         @click="navigation.back()"
       >
