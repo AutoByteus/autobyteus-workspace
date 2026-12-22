@@ -1140,7 +1140,8 @@ The saved-run view uses the start surfaces' visual language:
   card or in the Team view while other members work. Team-wide changes require
   the Team stopped. If a changed subject starts again, its draft stays visible
   but Save waits for another stop. The phone uses the same switch and rules,
-  with a read-only list of members and a bottom sheet for confirmation.
+  with a bottom sheet for confirmation. There a tap on a member opens its
+  runtime, model and model settings under its row (autobyteus-896).
   Org changes still follow non-customized members, including placed teams.
 - **Delegated copies**, for Agent, Team and Org runs that have any: reached by
   focusing one in the left tree, never as a list on the run.

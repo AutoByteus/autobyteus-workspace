@@ -1,0 +1,29 @@
+# API-09 AC-007 documentation review
+command: git diff 4f85e08da4..HEAD -- autobyteus-web/docs/ (changed sentences), and a search for read-only claims about phone members
+commit: 4d6e2ecdea
+date: 2026-12-22
+
+## remote_access.md, sentences added
+86a87,90
+>  For a Team's member a switch at the top chooses **This agent** or **Team settings** (autobyteus-729): the Team's own rows, then its **Members**, each with its status dot, name and current settings
+>  A tap on a member opens its Runtime, Model and model settings under its row and another tap closes it; several can be open (autobyteus-896)
+>  A change there is that member's own, saved with **Save**; a stopped member can be changed while its Team runs, a running member opens with its rows disabled and "Stop <member> to change its settings
+> ", and Save stays off while any changed member has no model
+
+## settings.md
+-  with a read-only list of members and a bottom sheet for confirmation.
++  with a bottom sheet for confirmation. There a tap on a member opens its
++  runtime, model and model settings under its row (autobyteus-896).
+
+## search: every 'read-only' in remote_access.md and settings.md, with its words around it
+autobyteus-web/docs/remote_access.md: (autobyteus-534), each its own screen for the open agent. Files is a read-only browser of the open agent's folder with one searc
+autobyteus-web/docs/remote_access.md:'s computer (a Docker node: inside its container) as a **node file**, read-only, by its absolute path (`screen=files&nodeFile=`, 
+autobyteus-web/docs/remote_access.md: surface. Historical terminal-command tool output can still appear as read-only Activity content, but mobile users must not see a
+autobyteus-web/docs/settings.md:- `composables/settings/useEmbeddingSettings.ts` owns the data: one read-only
+autobyteus-web/docs/settings.md:(only the repositories needed; Contents: Read-only) and a link to GitHub's token
+autobyteus-web/docs/settings.md:    read-only, with that node's chip.
+autobyteus-web/docs/settings.md:    read-only rows with that node's chip, built from the row's 
+autobyteus-web/docs/settings.md:- **Other states**: read-only "This run's settings can't be
+autobyteus-web/docs/settings.md:are saved (it is not an error); read-only and historical views still show it as
+
+None of them is about a phone Team member.

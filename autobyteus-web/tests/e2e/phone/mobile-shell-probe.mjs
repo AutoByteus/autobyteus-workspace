@@ -239,6 +239,11 @@
 //                  an Org Team member's Save, and a run on beta (one sentence, no rows): `mobile-every-run-settings-cases.mjs`
 //                  (after 458's cases, before MSP-13).
 //   MSP-729-1 (autobyteus-729) Five-member Team: preview and undo, cancel a conflicting effort change, then confirm and check all saved choices.
+//   MSP-896-1 (autobyteus-896) One Team member changed by touch: a stopped Team (open and close, save runtime, model and effort for
+//           that member only) and a running one (the working member locked, the stopped one saved): `mobile-every-run-settings-cases.mjs`.
+//   MSP-896-2 autobyteus-896  A started Team's member and a delegated copy's member changed by touch and messaged, there and
+//                  back over a node restart; MSP-896-3: a member starting mid-edit, a refused Save, no model, member and Team
+//                  in one Save. Same module; MSP-896-2 restarts alpha, so it runs just before MSP-13.
 //   MSP-738-1…3 autobyteus-738  The run screen's text fields at 16 px (AC-006), and its header's "Not reachable" when the node
 //                  stops and the run's status when it is back, for an agent run, a Team member and an Org member, never at a
 //                  blip or a re-synchronisation (AC-008…010, QR-001): `mobile-run-reachability-738-cases.mjs` (its own node,
@@ -673,6 +678,9 @@ const EXPECTED_BY_CASE = {
   'MSP-07': /Error creating workspace metadata: ApolloError: (No folder exists at the workspace path|The workspace path is a file, not a folder|Workspace path must be an absolute path)\./,
   // autobyteus-436 AC-004: the missing node file (404 NODE_FILE_NOT_FOUND) and the folder (400 NODE_FILE_IS_FOLDER).
   'MSP-16': /Failed to load resource: the server responded with a status of 40[04] \((Not Found|Bad Request)\)/,
+  // autobyteus-896: alpha restarted on purpose while the phone is open.
+  // (503: Fastify's answer to a request on an open connection while the node is closing.)
+  'MSP-896-2': /Failed to load resource: net::ERR_CONNECTION_REFUSED|status of 503|Error: Bound backend is not ready|WebSocket connection to .* failed/,
   // The paired node stopped on purpose: the phone's requests are refused while it is down.
   'MSP-09': /Failed to load resource: net::ERR_CONNECTION_REFUSED/,
   // The phone's credential refused on purpose (401 unknown, 403 revoked).
@@ -2743,7 +2751,7 @@ const runCases = async () => {
   await runRunSettingsCases({ runCase, page, stack, alpha, sel, toList, openRow, ensureUnfolded, rowsOf, childRow, menuOpen, runScreen, shot, sendOver, waitFor, sleep, assert, selected, phoneNet,
     openPhone, pairingFor, phoneOrigin });
   // autobyteus-522: Settings for every run the phone opens (`mobile-every-run-settings-cases.mjs`), before MSP-13 too.
-  await runEveryRunSettingsCases({ runCase, page, stack, alpha, sel, toList, openRow, ensureUnfolded, rowsOf, menuOpen, runScreen, shot, sendOver, waitFor, sleep, assert, selected });
+  const runMemberSwitchBack = await runEveryRunSettingsCases({ runCase, page, stack, alpha, sel, toList, openRow, ensureUnfolded, rowsOf, menuOpen, runScreen, shot, sendOver, waitFor, sleep, assert, selected });
   // autobyteus-533: Stop generation on the phone for every run kind (`mobile-stop-generation-cases.mjs`), before MSP-13.
   await runDictationCases({ runCase, stack, alpha, openPhone, paired, startFromRunList, openRow, composerSend, assert, shot });
   await runStopGenerationCases({ runCase, page, stack, alpha, beta, peer: PEER, sel, toList, openRow, ensureUnfolded, rowsOf, runScreen, shot, waitFor, sleep, assert, selected, phoneWire });
@@ -2765,6 +2773,9 @@ const runCases = async () => {
   // autobyteus-674, 685 D2: who wrote each person message in a peer node's run, phone and desktop (`mobile-person-avatar-cases.mjs`), before MSP-13.
   await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, startFromRunList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected,
     browser, desktopRunsView, sendOver, PEER });
+
+  // autobyteus-896: the Team member switch there and back restarts alpha, so it runs after the cases of the shared phone.
+  await runMemberSwitchBack?.();
 
   await runCase('MSP-13', async () => {
     // A credential the node does not know (401, REMOTE_ACCESS_AUTH_INVALID: the node's pairing data was reset): the next

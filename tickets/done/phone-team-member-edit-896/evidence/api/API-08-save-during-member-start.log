@@ -1,0 +1,40 @@
+# API-08 a member Save that reaches the node while that member is still starting
+command: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-896-3 (first version of the case: the held Save released as soon as the phone showed the member started)
+commit: 90a1a027b9 code + uncommitted test cases
+environment: macOS, node v22.23.1, env -i scratch HOME, scripted Antigravity and Grok Build
+date: 2026-12-22 07:00:07
+screen: API-08-save-during-member-start.png
+
+## node log (server-alpha.log)
+166:Team model-config update failed unexpectedly. Error: A session continues only on its own agent runtime.
+167-    at applyRuntimeSelection (file://~/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-server-ts/dist/run-history/domain/runtime-selection-rule.js:24:19)
+168-    at applySelectionToConfiguredMember (file://~/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-server-ts/dist/run-history/domain/runtime-selection-rule.js:111:18)
+169-    at file://~/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-server-ts/dist/agent-team-execution/services/team-run-selection-mutator.js:42:12
+170-    at Array.map (<anonymous>)
+171-    at patchMembers (file://~/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-server-ts/dist/agent-team-execution/services/team-run-selection-mutator.js:35:87)
+172-    at applyTeamRunSelectionPatches (file://~/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-server-ts/dist/agent-team-execution/services/team-run-selection-mutator.js:66:18)
+173-    at TeamLaunchSave.saveFenced (file://~/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-server-ts/dist/agent-team-execution/services/team-launch-save.js:55:40)
+174-    at file://~/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-server-ts/dist/agent-team-execution/services/team-launch-save.js:47:39
+175-    at withFences (file://~/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-server-ts/dist/agent-team-execution/services/team-launch-save.js:15:69)
+176-    at file://~/autobyteus_org/autobyteus-worktrees/phone-team-member-edit-896/autobyteus-server-ts/dist/agent-team-execution/services/team-launch-save.js:15:121
+177-Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-GHe6br/alpha/data/memory/agent_teams/phone_pair_d6a04de96f5048eb866bd9f46b7dbdcb/release_notes_writer_c547d30d829d45029722086a89bb07f2/raw_traces_manifest.json
+
+## what the phone got and showed (probe result, refused)
+ "refused": {
+  "answer": {
+   "success": false,
+   "message": "Team model settings could not be updated."
+  },
+  "open": true,
+  "notes": [],
+  "error": "Team model settings could not be updated.",
+  "memberRows": 2,
+  "stored": {
+   "runtimeKind": "grok_build",
+   "model": "grok-4.7",
+   "llmConfig": null
+  },
+  "row": "Idle mate Gemini test \u00b7 Antigravity CLI",
+  "saveOff": true
+ },
+ "chosen": {

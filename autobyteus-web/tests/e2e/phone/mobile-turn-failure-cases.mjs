@@ -277,7 +277,8 @@ export const runTurnFailureCases = async (probe) => {
     /** The one card of a failed first turn, and what the person reads around it: used by MSP-83-1 and the others. */
     const assertFailedCard = async (phone, runId, key, label) => {
       await waitFor(`${label}: the card`, async () => (await phone.cards().count()) >= 1, 60_000);
-      await sleep(1_000);
+      // The card reads its reset time from the node after it is mounted: wait for that line, not for a fixed time.
+      await waitFor(`${label}: the reset time`, async () => Boolean((await phone.cardFacts())[0]?.reset), 30_000).catch(() => undefined);
       const facts = await phone.cardFacts();
       const text = await phone.conversation();
       assert(facts.length === 1, `${label}: one card for the one failed turn`, facts);

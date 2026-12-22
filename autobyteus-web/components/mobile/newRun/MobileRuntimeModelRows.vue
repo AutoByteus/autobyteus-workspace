@@ -1,12 +1,13 @@
 <template>
-  <!-- The Runtime and Model rows of New run (VIS-015, 018), and the chosen model's settings. -->
-  <div data-testid="mobile-run-runtime-model">
+  <!-- The Runtime and Model rows of New run (VIS-015, 018), and the chosen model's settings. Where a page shows more than one set
+       (a Team's members in Settings), each set has its own `idPrefix` for its test and element ids. -->
+  <div :data-testid="`${idPrefix}-runtime-model`">
     <MobileChoiceSheet
       :model-value="normalizedStoredRuntimeKind"
       label="Runtime"
       :items="runtimeItems"
       :disabled="disabled"
-      test-id="mobile-run-runtime-select"
+      :test-id="`${idPrefix}-runtime-select`"
       item-noun="runtimes"
       @update:model-value="updateRuntimeKind"
     />
@@ -19,7 +20,7 @@
       :items="modelItems"
       :disabled="disabled || !modelItems.length"
       :selected-label="selectedModelLabel"
-      test-id="mobile-run-model-select"
+      :test-id="`${idPrefix}-model-select`"
       item-noun="models"
       @update:model-value="updateModel"
       @open="refreshModelsOnOpen"
@@ -39,7 +40,7 @@
       :model-config="displayedConfig"
       :disabled="disabled"
       :apply-defaults="!allowed"
-      id-prefix="mobile-run"
+      :id-prefix="idPrefix"
       @update:config="(config: Record<string, unknown> | null) => $emit('update:llmConfig', config)"
     />
   </div>
@@ -57,7 +58,8 @@ import { useRuntimeCurrentModelDescriptor } from '~/composables/useRuntimeCurren
 import { normalizeScopedRuntimeKind, resolveEffectiveScopedRuntimeKind, useRuntimeScopedModelSelection } from '~/composables/useRuntimeScopedModelSelection';
 
 const { t } = useLocalization();
-const props = defineProps<{
+const props = withDefaults(defineProps<{
+  idPrefix?: string;
   runtimeKind: string;
   llmModelIdentifier: string;
   seedModelIdentifier?: string | null;
@@ -65,7 +67,7 @@ const props = defineProps<{
   disabled?: boolean;
   allowed?: readonly ChatModelOption[] | null;
   suggested?: ChatModelOption | null;
-}>();
+}>(), { idPrefix: 'mobile-run' });
 const emit = defineEmits<{
   (event: 'update:runtimeKind', value: string): void;
   (event: 'update:llmModelIdentifier', value: string): void;
