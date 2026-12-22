@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for design and UI design, on the founder's instruction of 2026-12-21 (below). DEC-006 (moving stored totals, M-1) still needs his explicit word before it ships
-- Current solution revision ID: `SR-009`
+- Current solution revision ID: `SR-010`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (with autobyteus-56, 57, 89, 50, 307, 668 and 873 merged in, and F-004 of autobyteus-880)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -18,7 +18,7 @@
 - Problem: a person who pays per token cannot trust or limit what AutoByteus spends. A run that used several runtimes or models shows "Mixed currencies/providers" instead of costs; some models have no price; a Team's figures can miss calls; nothing stops an agent when a chosen amount is spent; and when a provider itself refuses for lack of balance or a spend limit, AutoByteus's own runtime does not recognise it and can even report the failed turn as completed.
 - Affected actors: people using API keys (first), people on subscriptions, agents and the Model Router that read the runtime list.
 - Desired outcome: usage and cost are stated facts per runtime and model; spending per API key is visible and can be limited; a blocked key is recognised, explained and routed around; what is unknown is called unknown.
-- Observable definition of success: AC-001 to AC-032.
+- Observable definition of success: AC-001 to AC-033.
 
 ## Use Cases
 
@@ -147,7 +147,7 @@ None.
 | AC-018 | REQ-019 | UC-010, UC-014 | Two runtimes and an application bill one key; one call has no price; one run is on a subscription | Spend is the priced API-key usage only; unpriced tokens and the start date are stated | - | Server tests, synthesized usage |
 | AC-019 | REQ-020 | UC-011 | Spend crosses 80 % | One warning, not repeated in the period | - | Server and web tests |
 | AC-020 | REQ-021 | UC-012 | Spend crosses the limit with two agents running on the key | Their current calls finish, no further call starts, both name key, limit and spend; a new run and a delegation on the key are refused with the same reason | Agents on other keys and on subscriptions go on | Built-server test with a local fake provider; no real charge |
-| AC-021 | REQ-022 | UC-012 | The same with Model Routing on (automatic), on (ask) and off | Switched; a proposal; stopped for the person | Nothing else can run: says so | Built-server test |
+| AC-021 | REQ-022 | UC-012 | The same with Model Routing on (automatic), on (ask) and off | Switched; a proposal; stopped for the person | Nothing else can run, automatic: the notice says "spend limit" when it is the owner's, and the card keeps its buttons | Built-server test |
 | AC-022 | REQ-023 | UC-013 | Raise the limit; the month changes | Calls go through again without a restart | - | Server tests with a set clock |
 | AC-023 | REQ-024, 026 | UC-014 | Keys that are free, blocked by the person's limit, blocked by the provider, not reporting, and unreadable | Runtimes and the tool show the same five states, with the source of the block and the reset date | - | Service, tool and web tests; the free Anthropic read with the test key |
 | AC-024 | REQ-025 | UC-015, UC-016 | Recorded provider answers: Kimi no balance and rate limit; Anthropic spend limit, low credit, tier cap and rate limit; a 500 | Only the balance, quota and spend answers are usage limits; the reset date is shown when known | Unknown text: ordinary error | Classification tests from recorded shapes |
@@ -159,6 +159,7 @@ None.
 | AC-030 | REQ-023, 025 | UC-013, UC-015 | Anthropic refuses the key "Company" for lack of balance; the owner puts "Private" in use and continues | The card says "Anthropic", "Company"; the next call uses "Private" | "Company" stays in use: refused again with the same reason | Built-server test with a fake provider |
 | AC-031 | REQ-024, 025 | UC-012, UC-014, UC-015 | A turn failed on the provider's limit without a date; later the owner's limit blocks the same key | The old card shows no date; Runtimes shows both reasons, each with its own date | - | Web tests |
 | AC-032 | REQ-032 | UC-019 | This month: $40 on Anthropic "Company", $5 on Anthropic "Private", $12 on OpenAI "Default", one ChatGPT subscription run | Total $57, three keys in that order, the subscription apart; each key shows the same amount in the Key Vault | Period before the update: says from which day it counts | Server and web tests |
+| AC-033 | REQ-023 | UC-013 | On the card of a stopped run: Open Key Vault, raise the limit, Back to Workspace | The same conversation is open, with the card and its Continue | Opened from elsewhere: Back to Workspace as today | Web test; desktop check |
 
 ## UI, Interaction, And Experience Requirements
 
