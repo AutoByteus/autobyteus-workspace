@@ -15,6 +15,7 @@
 // Prerequisite: a current server build (`pnpm -C autobyteus-server-ts build`, or drop --skip-server-build).
 // Usage: node tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs [--skip-server-build] [--output-dir=...]
 //        [--browser-executable=...] [--timeout-ms=30000]
+import { accountFailureCase } from './account-failure-cases.mjs';
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import net from 'node:net';
@@ -109,6 +110,7 @@ const createFakes = async ownedRoot => {
   for (const name of ['codex', 'claude', 'agy', 'grok']) await fs.symlink(fakeCli, path.join(binDir, name));
   const sourcesFile = path.join(stateDir, 'vendor-sources.json');
   await fs.writeFile(path.join(stateDir, 'grok-channel'), 'stable');
+  await fs.writeFile(path.join(stateDir, 'interactive'), 'yes');
   const sources = {
     grok: { status: 200, body: '2.0.25' },
     codex: { status: 200, body: 'rust-v0.163.0' },
@@ -161,7 +163,7 @@ const gql = async (node, query, variables = {}) => {
   if (!response.ok || body.errors?.length) throw new Error(`GraphQL failed: ${JSON.stringify(body.errors ?? body)}`);
   return body.data;
 };
-const apiRows = async node => Object.fromEntries((await gql(node, '{agentRuntimes{runtimeKind installed installedVersion updates{state latestVersion} account{state} runningAgentCount operation{kind state}}}'))
+const apiRows = async node => Object.fromEntries((await gql(node, '{agentRuntimes{runtimeKind installed installedVersion updates{state latestVersion} accounts{state} runningAgentCount operation{kind state}}}'))
   .agentRuntimes.map(row => [row.runtimeKind, row]));
 
 // ---------------------------------------------------------------- browser helpers
@@ -214,6 +216,13 @@ const layout = () => page.evaluate(() => {
     }
     return issues;
   });
+  // The account hover background extends into the 8px gutter (-mx-2). It must
+  // never extend the scrollable page, and the actual content must fit the list.
+  const right = box(list).right;
+  const beyond = [...list.querySelectorAll('*')].filter(el => box(el).right > right + 1);
+  const gutterOnly = beyond.length > 0 && beyond.every(el =>
+    el.matches('.ra-list, .ra-list > li') && box(el).right <= right + rem / 2 + 1);
+  const scrollParent = list.closest('.overflow-auto');
   const label = document.querySelector('.agent-runtime-label');
   return {
     windowWidth: window.innerWidth,
@@ -222,7 +231,8 @@ const layout = () => page.evaluate(() => {
     columnsDisplay: columns ? getComputedStyle(columns).display : null,
     labelsVisible: label ? box(label).width > 1 : null,
     pageOverflowX: document.documentElement.scrollWidth > window.innerWidth,
-    listOverflowX: list.scrollWidth > list.clientWidth + 1,
+    listOverflowX: list.scrollWidth > list.clientWidth + (gutterOnly ? rem / 2 : 0) + 1
+      || Boolean(scrollParent && scrollParent.scrollWidth > scrollParent.clientWidth + 1),
     overlaps,
   };
 });
@@ -274,12 +284,29 @@ try {
   await sleep(4000);
   await fakes.set('claude-update', 'fail');
 
-  await kase('ARP-01', 'Open: four rows; one source failing, one slow, one runtime missing; table at 1440 px (AC-001, AC-002, AC-005, AC-006, AC-009, VIS-001)', async () => {
+  const accounts = runtime => locate('runtime-' + runtime + '-accounts');
+  const signIn = runtime => accounts(runtime).getByTestId('account-sign-in');
+  const terminal = runtime => locate('runtime-' + runtime + '-sign-in-terminal');
+  const prompt = async runtime => {
+    await terminal(runtime).waitFor({ timeout: 15000 });
+    await waitFor('PTY prompt', async () => (await terminal(runtime).locator('.xterm-rows').textContent()).includes('FAKE-SECRET-pty-prompt'), 15000);
+  };
+  const cancel = async runtime => {
+    await terminal(runtime).getByTestId('sign-in-cancel').click();
+    await terminal(runtime).waitFor({ state: 'detached', timeout: 15000 });
+    await signIn(runtime).waitFor();
+  };
+  const complete = async runtime => {
+    await terminal(runtime).locator('textarea').focus();
+    await page.keyboard.type('FAKE-SECRET-input');
+    await page.keyboard.press('Enter');
+    await terminal(runtime).waitFor({ state: 'detached', timeout: 15000 });
+  };
+  await kase('ARP-01', 'Open: runtime rows; one source failing, one slow, one runtime missing; table at 1440 px (AC-001, AC-002, AC-005, AC-006, AC-009, VIS-001)', async () => {
     await open();
     const nav = await page.locator('nav li, aside li').allInnerTexts().catch(() => []);
     const labels = nav.map(item => item.trim()).filter(Boolean);
-    const apiKeys = labels.indexOf('API Keys');
-    assert(apiKeys >= 0 && labels[apiKeys + 1] === 'Agent Runtimes', `menu order: ${labels.join(' | ')}`);
+    assert(labels.includes('Key Vault') && labels[labels.indexOf('Key Vault') + 1] === 'Agent Runtimes', `menu: ${labels.join(' | ')}`);
     assert(/^Embedded Node\s*·\s*This computer$/.test(await text('agent-runtimes-node')), `node line ${await text('agent-runtimes-node')}`);
     // Codex resolves while the Antigravity source is still held back (6 s).
     await waitState(CODEX, 'update_available');
@@ -289,23 +316,19 @@ try {
     await waitState(AGY, 'up_to_date', 20000);
     await waitState(CLAUDE, 'check_failed');
     assert(await text(`runtime-${CODEX}-status`) === 'Update available (version 0.163.0)', `codex status ${await text(`runtime-${CODEX}-status`)}`);
-    assert(await text(`runtime-${CODEX}-signin`) === 'Not signed in', 'codex account');
-    assert(await text(`runtime-${CODEX}-signin-button`) === 'Sign in', 'codex sign in button');
-    assert(!(await present(`runtime-${CODEX}-signin-hint`)), 'codex has no command-line hint');
+    assert(!await accounts(CODEX).getByTestId('account-add').count(), 'no Add before first sign-in');
     assert(await text(`runtime-${CLAUDE}-status`) === 'Check failed', 'claude check failed');
     assert(await text(`runtime-${CLAUDE}-check-failed-note`) === "Couldn't reach the update source. Claude Agent SDK still works.", 'claude note');
     assert((await text(`runtime-${CLAUDE}-installed`)).includes('2.1.200'), 'claude version kept');
-    for (const runtime of [CLAUDE, AGY]) {
-      assert(await text(`runtime-${runtime}-signin`) === 'Not signed in', `${runtime} account`);
-      assert(await text(`runtime-${runtime}-signin-hint`) === 'Sign in from its command line.', `${runtime} hint`);
-      assert(!(await present(`runtime-${runtime}-signin-button`)), `${runtime} has no Sign in button`);
+    for (const runtime of [CODEX, CLAUDE, AGY]) {
+      assert(await signIn(runtime).innerText() === 'Sign in', runtime + ' sign-in button');
     }
     assert(await rowState(GROK) === 'not_installed', 'grok not installed');
     assert(await text(`runtime-${GROK}-not-installed`) === 'Not installed', 'not installed copy');
     assert(await locate(`runtime-${GROK}-install-link`).getAttribute('href') === 'https://docs.x.ai/build/overview', 'grok link (DEC-004)');
     assert(await locate(`runtime-${GROK}-install-link`).getAttribute('target') === '_blank', 'link opens in the browser');
     assert(await text(`runtime-${GROK}-restart-hint`) === 'After installing, restart AutoByteus.', 'restart hint (SR-010)');
-    assert(!(await present(`runtime-${GROK}-update`)) && !(await present(`runtime-${GROK}-signin-button`)), 'no action for a missing runtime');
+    assert(!(await present(`runtime-${GROK}-update`)) && !(await signIn(GROK).count()), 'no action for a missing runtime');
     await waitFor('checked line', async () => (await present('agent-runtimes-checked')) && (await text('agent-runtimes-checked')) === 'Checked just now');
     const facts = await layout();
     evidence.cases['ARP-01-layout'] = facts;
@@ -397,23 +420,34 @@ try {
     await shot('ARP-05-VIS-006-update-failed');
   });
 
-  await kase('ARP-06', 'Sign in: Signing in… + "Finish signing in to Codex in your browser." + Cancel; then completion → Signed in, announced (AC-007, VIS-008/009)', async () => {
-    await click(`runtime-${CODEX}-signin-button`);
-    await waitState(CODEX, 'sign_in_running');
-    assert(await text(`runtime-${CODEX}-signin-button`) === 'Signing in…', 'signing in label');
-    assert(await locate(`runtime-${CODEX}-signin-button`).isDisabled(), 'button disabled while signing in');
-    assert(await text(`runtime-${CODEX}-signin-waiting`) === 'Finish signing in to Codex App Server in your browser.', 'waiting copy');
-    await shot('ARP-06a-VIS-008-signing-in');
-    await click(`runtime-${CODEX}-signin-cancel`);
-    await waitFor('back to Sign in', async () => (await present(`runtime-${CODEX}-signin-button`)) && (await text(`runtime-${CODEX}-signin-button`)) === 'Sign in', 15000);
-    assert(!(await present(`runtime-${CODEX}-signin-outcome`)), 'no outcome after cancel');
-    await click(`runtime-${CODEX}-signin-button`);
-    await waitState(CODEX, 'sign_in_running');
-    await fakes.set('codex-login', 'complete');
-    await waitFor('signed in', async () => (await text(`runtime-${CODEX}-signin`)) === 'Signed in', 20000);
-    assert(!(await present(`runtime-${CODEX}-signin-button`)), 'no Sign in when signed in');
-    await waitFor('announcement', async () => (await page.locator('[data-testid="agent-runtimes-announce"]').textContent()).includes('Codex App Server is signed in.'));
-    await shot('ARP-06b-VIS-009-signed-in');
+  await kase('ARP-06', 'Sign in, cancel, reload, finish in the PTY; add, switch, switch back and remove', async () => {
+    await signIn(CODEX).click();
+    await prompt(CODEX);
+    await shot('ARP-06a-terminal');
+    await cancel(CODEX);
+    await signIn(CODEX).click();
+    await prompt(CODEX);
+    await open();
+    await prompt(CODEX);
+    await complete(CODEX);
+    const list = accounts(CODEX);
+    const own = list.getByTestId('account-default');
+    assert(await own.getByTestId('account-email').innerText() === 'codex-own@example.invalid', 'own email');
+    assert(await own.getAttribute('data-active') === 'true', 'own active');
+    await list.getByTestId('account-add').click();
+    await prompt(CODEX);
+    await complete(CODEX);
+    const added = list.locator('li').filter({ hasText: 'codex-added@example.invalid' });
+    assert(await added.getAttribute('data-active') === 'false', 'Add did not switch');
+    await added.getByTestId('account-switch').click();
+    await waitFor('switched', async () => (await added.getAttribute('data-active')) === 'true');
+    assert(!await list.getByTestId('account-remove').count(), 'no removal of own or active');
+    await shot('ARP-06b-switched');
+    await own.getByTestId('account-switch').click();
+    await added.getByTestId('account-remove').click();
+    await list.getByTestId('account-remove-yes').click();
+    await added.waitFor({ state: 'detached' });
+    assert(await own.getAttribute('data-active') === 'true', 'own active after removal');
   });
 
   await kase('ARP-07', 'zh-CN: menu, title, hints and statuses in Chinese at 1440 px (table) and 739 px (stacked)', async () => {
@@ -423,7 +457,7 @@ try {
     assert(await text('settings-nav-agent-runtimes') === '智能体运行时', `zh nav ${await text('settings-nav-agent-runtimes')}`);
     assert((await page.locator('#agent-runtimes-heading').innerText()).trim() === '智能体运行时', 'zh title');
     assert(await text(`runtime-${GROK}-restart-hint`) === '安装后请重启 AutoByteus。', 'zh restart hint');
-    assert(await text(`runtime-${AGY}-signin-hint`) === '请在其命令行中登录。', 'zh command-line hint');
+    assert(await signIn(AGY).innerText() === '登录', 'zh Sign in');
     assert((await layout()).columnsDisplay === 'grid', 'zh table at 1440');
     await shot('ARP-07a-zh-CN-1440');
     await page.setViewportSize({ width: 739, height: 1100 });
@@ -449,12 +483,13 @@ try {
     await bindWindow('remote-probe-node', node.url);
     await waitFor('remote note', async () => present('agent-runtimes-remote-note'), 20000);
     await waitFor('rows re-read', async () => (await rowState(AGY)) === 'up_to_date', 20000);
-    assert(await text('agent-runtimes-remote-note') === "Status only. Update these runtimes on that node's computer.", 'remote note copy');
+    assert(await text('agent-runtimes-remote-note') === "Update these runtimes on that node's computer.", 'remote note copy');
     // The probe's node is not in the window's node registry, so its name reads as unknown; a real remote window has its name.
     assert(/·\s*Remote node$/.test(await text('agent-runtimes-node')), `node line ${await text('agent-runtimes-node')}`);
     for (const runtime of [CODEX, CLAUDE, AGY, GROK]) {
       assert(await rowState(runtime) === ownStates[runtime].replace(/^update_(succeeded|failed)$/, 'update_available'), `${runtime} state ${await rowState(runtime)} vs own ${ownStates[runtime]}`);
-      for (const suffix of ['update', 'signin-button', 'signin-hint', 'blocked', 'signin-outcome']) {
+      assert(!(await signIn(runtime).count()), 'no remote sign-in without a browser');
+      for (const suffix of ['update', 'blocked', 'sign-in-terminal']) {
         assert(!(await present(`runtime-${runtime}-${suffix}`)), `${runtime}-${suffix} shown on a remote node`);
       }
     }
@@ -481,8 +516,8 @@ try {
   const remoteDesktopRowsRead = async () => {
     await waitFor('remote desktop note', async () => (await present('agent-runtimes-remote-note')) && (await text('agent-runtimes-remote-note')) === REMOTE_DESKTOP_NOTE, 20000);
     // Every account the case reads next is read (Rule 12): Codex's as well as Grok's (autobyteus-697 I-2).
-    await waitFor('desktop node rows read', async () => (await rowState(AGY)) === 'up_to_date' && (await text(`runtime-${GROK}-signin`)) === 'Not signed in'
-      && (await text(`runtime-${CODEX}-signin`)) === 'Not signed in', 30000);
+    await waitFor('desktop node rows read', async () => (await rowState(AGY)) === 'up_to_date'
+      && await signIn(GROK).isVisible() && await signIn(CODEX).isVisible(), 30000);
   };
 
   const grokId = suffix => 'runtime-' + GROK + '-' + suffix;
@@ -500,26 +535,19 @@ try {
     evidence.cases[zh ? 'ARP-12-channel' : 'ARP-11-channel'] = { status, hint, command };
   };
 
-  await kase('ARP-11', "A remote node window on a node with a desktop browser: the VNC note, Sign in for Codex and Grok, the command-line hint \"on that node\", no Update or blocked line even with a running agent; Sign in runs on that node with the remote waiting text and Cancel, then ends Signed in, announced; rebinding to a headless node is status only (remote-node-runtime-sign-in AC-001…AC-005, REQ-005)", async () => {
+  await kase('ARP-11', 'Remote desktop: only the bound node signs in, no update actions; running agent and PTY cancel', async () => {
     assert((await gql(desktopNode, '{agentRuntimeSignInBrowserAvailable}')).agentRuntimeSignInBrowserAvailable === true, 'the desktop node reports a sign-in browser');
     await open();
     await bindWindow('remote-desktop-probe-node', desktopNode.url);
     await remoteDesktopRowsRead();
     await remoteGrok(false);
     assert(/·\s*Remote node$/.test(await text('agent-runtimes-node')), `node line ${await text('agent-runtimes-node')}`);
-    for (const [runtime, name] of [[CODEX, 'Codex App Server'], [GROK, 'Grok Build']]) {
-      assert(await text(`runtime-${runtime}-signin`) === 'Not signed in', `${runtime} account`);
-      assert(await text(`runtime-${runtime}-signin-button`) === 'Sign in', `${runtime} Sign in`);
-      assert(await locate(`runtime-${runtime}-signin-button`).getAttribute('aria-label') === `Sign in ${name}`, `${runtime} label`);
-      assert(!(await present(`runtime-${runtime}-signin-hint`)), `${runtime} has no command-line hint`);
-    }
-    for (const runtime of [CLAUDE, AGY]) {
-      assert(await text(`runtime-${runtime}-signin-hint`) === 'Sign in from its command line on that node.', `${runtime} hint ${await text(`runtime-${runtime}-signin-hint`)}`);
-      assert(!(await present(`runtime-${runtime}-signin-button`)), `${runtime} has no Sign in button`);
+    for (const runtime of [CODEX, GROK, CLAUDE, AGY]) {
+      assert(await signIn(runtime).innerText() === 'Sign in', runtime + ' remote sign in');
+      assert((await signIn(runtime).getAttribute('aria-label')).includes('Sign in'), runtime + ' label');
     }
     assert(await text(`runtime-${CODEX}-status`) === 'Update available (version 0.163.0)', 'status shown, update not offered');
-    const actionButtons = async () => page.locator('[data-testid$="-actions"] button').evaluateAll(buttons => buttons.map(button => button.getAttribute('data-testid')));
-    assert(JSON.stringify(await actionButtons()) === JSON.stringify([`runtime-${CODEX}-signin-button`, `runtime-${GROK}-signin-button`]), `actions ${JSON.stringify(await actionButtons())}`);
+    assert(!await page.locator('[data-testid$="-actions"] button').count(), 'no remote version actions');
     await shot('ARP-11a-remote-desktop-node');
 
     // A running Codex agent on that node: the page reads the count, and still offers no Update and no blocked line (REQ-005).
@@ -544,66 +572,56 @@ try {
     assert(terminated.success, terminated.message);
 
     // Sign in runs on the bound node: its scripted login starts there.
-    await click(`runtime-${CODEX}-signin-button`);
-    await waitState(CODEX, 'sign_in_running');
-    assert(await text(`runtime-${CODEX}-signin-button`) === 'Signing in…', 'signing in label');
-    assert(await locate(`runtime-${CODEX}-signin-button`).isDisabled(), 'button disabled while signing in');
-    assert(await text(`runtime-${CODEX}-signin-waiting`) === 'Finish signing in to Codex App Server in the browser on that node (Computers tab).', `waiting copy ${await text(`runtime-${CODEX}-signin-waiting`)}`);
-    assert((await locate(`runtime-${CODEX}-signin-waiting`).locator('xpath=..').getAttribute('role')) === 'status', 'waiting line is a status');
-    assert(existsSync(path.join(desktopFakes.stateDir, 'codex-login.pid')), "the login started on the desktop node");
-    assert((await apiRows(desktopNode))[CODEX].operation?.kind === 'SIGN_IN', 'the desktop node runs the sign-in');
-    assert((await apiRows(node))[CODEX].operation === null, 'the other node runs nothing');
+    await signIn(CODEX).click();
+    await prompt(CODEX);
+    assert(existsSync(path.join(desktopFakes.stateDir, 'codex-login.pid')), 'login started on desktop');
+    assert((await apiRows(desktopNode))[CODEX].operation?.kind === 'SIGN_IN', 'desktop runs login');
+    assert((await apiRows(node))[CODEX].operation?.state !== 'RUNNING', 'other node runs nothing');
     await shot('ARP-11b-remote-desktop-signing-in');
-    await click(`runtime-${CODEX}-signin-cancel`);
-    await waitFor('back to Sign in', async () => (await present(`runtime-${CODEX}-signin-button`)) && (await text(`runtime-${CODEX}-signin-button`)) === 'Sign in', 15000);
-    assert(!(await present(`runtime-${CODEX}-signin-outcome`)), 'no outcome after cancel');
-
-    await click(`runtime-${CODEX}-signin-button`);
-    await waitState(CODEX, 'sign_in_running');
-    await desktopFakes.set('codex-login', 'complete');
-    await waitFor('signed in', async () => (await text(`runtime-${CODEX}-signin`)) === 'Signed in', 20000);
-    assert(!(await present(`runtime-${CODEX}-signin-button`)), 'no Sign in when signed in');
-    await waitFor('announcement', async () => (await page.locator('[data-testid="agent-runtimes-announce"]').textContent()).includes('Codex App Server is signed in.'));
+    await cancel(CODEX);
+    await signIn(CODEX).click();
+    await prompt(CODEX);
+    await complete(CODEX);
+    assert(await accounts(CODEX).getByTestId('account-email').innerText() === 'codex-own@example.invalid', 'remote identity');
     await shot('ARP-11c-remote-desktop-codex-signed-in');
-
-    await click(`runtime-${GROK}-signin-button`);
-    await waitState(GROK, 'sign_in_running');
-    assert(await text(`runtime-${GROK}-signin-waiting`) === 'Finish signing in to Grok Build in the browser on that node (Computers tab).', 'grok waiting copy');
-    await click(`runtime-${GROK}-signin-cancel`);
-    await waitFor('grok back to Sign in', async () => (await present(`runtime-${GROK}-signin-button`)) && (await text(`runtime-${GROK}-signin-button`)) === 'Sign in', 15000);
+    await signIn(GROK).click();
+    await prompt(GROK);
+    await cancel(GROK);
 
     // The same window bound to a node without a desktop browser: status only, nothing of the previous node kept.
     if (process.platform !== 'darwin' && process.platform !== 'win32') {
       await bindWindow('remote-probe-node', node.url);
-      await waitFor('status-only note', async () => (await present('agent-runtimes-remote-note')) && (await text('agent-runtimes-remote-note')) === "Status only. Update these runtimes on that node's computer.", 20000);
+      await waitFor('status-only note', async () => (await present('agent-runtimes-remote-note')) && (await text('agent-runtimes-remote-note')) === "Update these runtimes on that node's computer.", 20000);
       await waitFor('rows re-read', async () => (await rowState(AGY)) === 'up_to_date', 20000);
       assert(await page.locator('[data-testid$="-actions"] button').count() === 0, 'no action buttons after rebinding');
-      assert(await page.locator('[data-testid$="-signin-hint"]').count() === 0, 'no hints after rebinding');
+      assert(!await signIn(GROK).count(), 'no remote login after rebinding');
       await shot('ARP-11d-rebound-to-headless-node');
     }
   });
 
-  await kase('ARP-12', 'zh-CN on a remote node with a desktop browser: note, hint and waiting text in Chinese at 1440 px (table) and 739 px (stacked)', async () => {
+  await kase('ARP-12', 'zh-CN on a remote node with a desktop browser: note, sign-in and terminal in Chinese at 1440 px (table) and 739 px (stacked)', async () => {
     await page.evaluate(() => localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'));
     await open();
     await bindWindow('remote-desktop-probe-node', desktopNode.url);
     await waitFor('zh note', async () => (await present('agent-runtimes-remote-note')) && (await text('agent-runtimes-remote-note')) === '登录会在该节点的浏览器中打开，请在“电脑”标签页中完成。请在该节点所在的电脑上更新这些运行时。', 20000);
     await waitFor('rows', async () => (await rowState(AGY)) === 'up_to_date', 30000);
-    for (const runtime of [CLAUDE, AGY]) assert(await text(`runtime-${runtime}-signin-hint`) === '请在该节点的命令行中登录。', `zh hint ${runtime}`);
+    for (const runtime of [CLAUDE, AGY, GROK]) assert(await signIn(runtime).innerText() === '登录', 'zh Sign in');
     await remoteGrok(true);
-    assert(await text(`runtime-${GROK}-signin-button`) === '登录', 'zh Sign in');
-    await click(`runtime-${GROK}-signin-button`);
-    await waitState(GROK, 'sign_in_running');
-    assert(await text(`runtime-${GROK}-signin-waiting`) === '请在该节点的浏览器中完成 Grok Build 的登录（“电脑”标签页）。', `zh waiting ${await text(`runtime-${GROK}-signin-waiting`)}`);
+    await signIn(GROK).click();
+    await prompt(GROK);
     assert((await layout()).columnsDisplay === 'grid', 'zh table at 1440');
     await shot('ARP-12a-zh-CN-remote-desktop-1440');
-    await page.setViewportSize({ width: 739, height: 1100 });
-    await sleep(400);
-    const facts = await layout();
-    assert(facts.columnsDisplay === 'none' && !facts.pageOverflowX && !facts.listOverflowX && facts.overlaps.length === 0, `zh 739: ${JSON.stringify(facts)}`);
-    await shot('ARP-12b-zh-CN-remote-desktop-739-stacked');
-    await click(`runtime-${GROK}-signin-cancel`);
-    await waitFor('grok back to Sign in', async () => (await present(`runtime-${GROK}-signin-button`)) && (await text(`runtime-${GROK}-signin-button`)) === '登录', 15000);
+    for (const width of [739, 390]) {
+      await page.setViewportSize({ width, height: 1100 });
+      await sleep(400);
+      const facts = await layout();
+      await terminal(GROK).scrollIntoViewIfNeeded();
+      await shot(`ARP-12b-zh-CN-remote-desktop-${width}-stacked`);
+      assert(facts.columnsDisplay === 'none' && !facts.pageOverflowX && !facts.listOverflowX && facts.overlaps.length === 0, `zh ${width}: ${JSON.stringify(facts)}`);
+      assert(await terminal(GROK).locator('.xterm-rows > div').count() === 8, 'terminal height');
+    }
+    await cancel(GROK);
+    assert(await signIn(GROK).innerText() === '登录', 'zh Sign in after cancel');
     await page.setViewportSize({ width: 1440, height: 1100 });
     await page.evaluate(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
   });
@@ -653,10 +671,38 @@ try {
     await shot('ARP-882-switched');
   });
 
-  await kase('ARP-10', 'No sign-in URL, code or account detail in the page, its GraphQL responses or the backend logs (AC-011)', async () => {
+  await kase('ARP-498', 'Stay on Settings across a restart during Add, then check again and confirm pending cleanup', async () => {
+    const list = accounts(CODEX);
+    await list.getByTestId('account-add').click();
+    await prompt(CODEX);
+    const dir = path.join(node.dataRoot, 'agent-runtime-accounts', CODEX);
+    const pending = (await fs.readdir(dir)).find(name => name.endsWith('.pending'));
+    assert(pending, 'expected a pending Add');
+    const before = graphqlResponses.length;
+    await stop(node.process);
+    await startNode(node);
+    await waitFor('first poll after server restart', async () => graphqlResponses.slice(before).some(body => {
+      try {
+        const row = JSON.parse(body).data?.agentRuntimes?.find(r => r.runtimeKind === CODEX);
+        return row?.operation === null && !row.checkInProgress && !row.installed;
+      } catch { return false; }
+    }), 30000);
+    await terminal(CODEX).waitFor({ state: 'detached' });
+    const check = locate('agent-runtimes-check-again');
+    assert(await check.isEnabled(), 'an unread account must not disable Check again');
+    await check.click();
+    await waitFor('rechecked identity', async () => (await list.getByTestId('account-email').innerText()) === 'codex-own@example.invalid');
+    assert(!existsSync(path.join(dir, pending)) && !existsSync(path.join(dir, pending.slice(0, -8))), 'no abandoned Add');
+    await shot('ARP-498-restarted');
+  });
+
+  await kase('ARP-card', 'Same email, two workspaces: limit, Switch, Continue, second reset and removal',
+    () => accountFailureCase({ page, node, fakes, frontendUrl, gql, accounts, prompt, complete, open, waitFor, assert, shot }));
+
+  await kase('ARP-10', 'Only Settings and the private file carry emails; no terminal marker outside xterm (AC-011)', async () => {
     const secrets = [...await fakes.secrets(), ...await desktopFakes.secrets()];
-    assert(secrets.length >= 4, `the fakes printed ${secrets.length} secrets`);
-    const markers = [...secrets, 'FAKE-SECRET'];
+    assert(secrets.includes('FAKE-SECRET-pty-prompt') && secrets.includes('codex-own@example.invalid'), 'markers actually emitted');
+    const markers = [...secrets, 'FAKE-SECRET', Buffer.from('FAKE-SECRET-input').toString('base64')];
     const logFiles = [];
     const walk = async dir => {
       for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
@@ -667,10 +713,21 @@ try {
     };
     await walk(node.dataRoot);
     await walk(desktopNode.dataRoot);
-    const corpora = { page: await page.content(), graphqlResponses: graphqlResponses.join('\n') };
+    const sanitized = graphqlResponses.map(body => {
+      try {
+        const response = JSON.parse(body);
+        for (const row of response.data?.agentRuntimes ?? []) for (const account of row.accounts) delete account.email;
+        for (const identity of response.data?.agentRuntimeAccountIdentities ?? []) delete identity.email;
+        return JSON.stringify(response);
+      } catch { return body; }
+    });
+    const corpora = { page: await page.content(), graphqlResponses: sanitized.join('\n') };
     for (const name of ['backend', 'desktop-backend']) corpora[`${name}Stdout`] = await fs.readFile(path.join(outputDir, `${name}.log`), 'utf8');
     for (const file of logFiles) corpora[path.relative(ownedRoot, file)] = await fs.readFile(file, 'latin1');
-    const hits = Object.entries(corpora).flatMap(([where, content]) => markers.filter(marker => content.includes(marker)).map(marker => `${where}: ${marker}`));
+    const hits = Object.entries(corpora).flatMap(([where, content]) => markers.filter(marker => {
+      if ((where === 'page' || where.endsWith(path.join('agent-runtime-accounts', 'accounts.json'))) && marker.endsWith('@example.invalid')) return false;
+      return content.includes(marker);
+    }).map(marker => `${where}: ${marker}`));
     evidence.cases['ARP-10-scan'] = { markers: markers.length, graphqlResponses: graphqlResponses.length, dataFiles: logFiles.length, hits };
     assert(graphqlResponses.length > 20, 'responses captured');
     assert(graphqlResponses.some(body => body.includes('"agentRuntimeSignInBrowserAvailable":true')), 'responses from the desktop node captured');

@@ -110,6 +110,8 @@ ATTACHED, the terminal transition service writes TERMINATED.
   cancels the preparation, observes the run again and rethrows; after it, a finish that is not accepted is followed by
   the owner's Stop, and the transition is written either way. Not quiet or not active: nothing changes,
   `{ shutDown: false }`.
+- **A change of the runtime's account** does not end a binding: its run is stopped and started again at once, and the
+  binding and its event stream follow the run ID ([Runtime accounts](agent_runtimes.md#runtime-accounts)).
 - **One operation at a time per binding:** `ApplicationBindingOperationQueue` (one instance, built in
   `create-application-orchestration-services.ts`) runs a binding's `sendRunInput`, reopen, idle shutdown, terminate, end
   and delete as well as model change and continuation one after another, so an idle shutdown never runs between

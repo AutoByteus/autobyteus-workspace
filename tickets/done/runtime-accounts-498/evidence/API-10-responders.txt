@@ -1,0 +1,83 @@
+API-10 | c4924d7bce | 2026-12-21 macOS arm64 | temporary Vitest probe from API-10-probe.txt, sanitized markers only
+Raw local: /tmp/api498.d0P8fX/c5
+Mon Dec 21 18:22:33 CET 2026 | Darwin arm64 v22.23.1 c4924d7bce + working tests
+env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH COREPACK_HOME=$cache DOTENV_CONFIG_PATH=/dev/null env PROBE_CLI=codex PROBE_EXECUTABLE=/Users/normy/.local/bin/codex NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-account-local-498.e2e.test.ts
+DEC004 version codex-cli 0.179.0
+DEC004 model 1 {
+  instructions: true,
+  userSetting: true,
+  skill: true,
+  tools: [],
+  peer: false,
+  history: true
+DEC004 model 2 {
+  instructions: true,
+  userSetting: true,
+  skill: true,
+  tools: [],
+  peer: true,
+  history: true
+DEC004 turn 0 [
+  'TURN_STARTED',
+  'TOOL_EXECUTION_STARTED',
+  'TOOL_EXECUTION_SUCCEEDED',
+  'SEGMENT_CONTENT',
+  'TURN_COMPLETED',
+] undefined added
+DEC004 model 3 {
+  instructions: true,
+  userSetting: true,
+  skill: true,
+  tools: [],
+  peer: true,
+  history: true
+DEC004 turn 1 [
+  'SEGMENT_CONTENT',       'SEGMENT_END',
+] undefined added
+own
+own
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-local-498.e2e.test.ts > DEC-004: real agent through added home and back with a loopback model 1661ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  11.57s (transform 6.73s, setup 144ms, import 8.75s, tests 2.30s, environment 0ms)
+Raw local: /tmp/api498.d0P8fX/k2
+Mon Dec 21 18:22:45 CET 2026 | Darwin arm64 v22.23.1 c4924d7bce + working tests
+env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH COREPACK_HOME=$cache DOTENV_CONFIG_PATH=/dev/null env PROBE_CLI=claude PROBE_EXECUTABLE=/Users/normy/.local/bin/claude NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-account-local-498.e2e.test.ts
+DEC004 version 2.1.353 (Claude Code)
+DEC004 model 1 {
+  instructions: true,
+  userSetting: true,
+  skill: true,
+  tools: [ 'mcp__autobyteus_agent_tools__list_available_agents' ],
+  peer: false,
+  history: true
+DEC004 model 2 {
+  instructions: true,
+  userSetting: true,
+  skill: true,
+  tools: [ 'mcp__autobyteus_agent_tools__list_available_agents' ],
+  peer: true,
+  history: true
+DEC004 turn 0 [
+  'TURN_STARTED',
+  'TOOL_EXECUTION_STARTED',
+  'TOOL_EXECUTION_SUCCEEDED',
+  'SEGMENT_CONTENT',
+  'TURN_COMPLETED',
+] undefined added
+DEC004 model 3 {
+  instructions: true,
+  userSetting: true,
+  skill: true,
+  tools: [ 'mcp__autobyteus_agent_tools__list_available_agents' ],
+  peer: true,
+  history: true
+DEC004 turn 1 [
+  'TURN_COMPLETED',      'AGENT_STATUS',
+  'SEGMENT_CONTENT',     'SEGMENT_END',
+] undefined added
+own
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-local-498.e2e.test.ts > DEC-004: real agent through added home and back with a loopback model 1392ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  11.68s (transform 7.01s, setup 141ms, import 9.12s, tests 2.04s, environment 0ms)

@@ -1,0 +1,10 @@
+IMP-29 | IR-011 | conversation order, e3f06aca87 (server rebuilt first)
+2026-12-21, macOS arm64, Node 22.23.1 / pnpm 10.28.2. Stand-in programs and synthetic accounts only; no real sign-in, vendor call or real email.
+env -i PATH="$PATH" HOME=<temp> TMPDIR=<temp> DOTENV_CONFIG_PATH=/dev/null NUXT_TELEMETRY_DISABLED=1 CI=true pnpm test:conversation-order
+[guard:web-boundary] Passed.
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 444ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 9341ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 191988ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  201.49s (transform 7.19s, setup 19.87s, collect 9.94s, tests 201.77s, environment 607ms, prepare 387ms)

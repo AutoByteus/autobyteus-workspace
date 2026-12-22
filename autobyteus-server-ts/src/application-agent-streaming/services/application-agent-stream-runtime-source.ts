@@ -1,5 +1,6 @@
 import type { ApplicationExecutionProducer } from "@autobyteus/application-sdk-contracts";
 import type { AgentRunManager } from "../../agent-execution/services/agent-run-manager.js";
+import type { AgentRunService } from "../../agent-execution/services/agent-run-service.js";
 import { isAgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import type { AgentTeamRunManager } from "../../agent-team-execution/services/agent-team-run-manager.js";
 import { TeamRunEventSourceType } from "../../agent-team-execution/domain/team-run-event.js";
@@ -16,21 +17,36 @@ const runtimeNotActive = (): ApplicationAgentStreamingEstablishmentError =>
 
 export class ApplicationAgentStreamRuntimeSource implements ApplicationExecutionStreaming {
   constructor(private readonly dependencies: {
-    agentRunManager: Pick<AgentRunManager, "getActiveRun">;
+    agentRunManager: Pick<AgentRunManager, "followRun">;
+    agentRuns: Pick<AgentRunService, "whenSettled">;
     teamRunManager: Pick<AgentTeamRunManager, "getActiveTeamRun">;
   }) {}
+
+  whenSettled(target: ResolvedApplicationAgentExecutionTarget): Promise<void> {
+    return target.subject === "AGENT_RUN"
+      ? this.dependencies.agentRuns.whenSettled(target.agentRunId)
+      : Promise.resolve();
+  }
 
   attach(
     target: ResolvedApplicationAgentExecutionTarget,
     listener: (event: ApplicationAgentStreamSourceEvent) => void,
   ): () => void {
     if (target.subject === "AGENT_RUN") {
-      const run = this.dependencies.agentRunManager.getActiveRun(target.agentRunId);
-      if (!run) throw runtimeNotActive();
-      return run.subscribeToEvents((event) => {
-        if (!isAgentRunEvent(event)) return;
-        try { listener({ source: "AGENT", event, producer: target.producer }); } catch { /* source isolation */ }
+      let offEvents: (() => void) | undefined;
+      const offRun = this.dependencies.agentRunManager.followRun(target.agentRunId, (run) => {
+        offEvents?.();
+        offEvents = run.subscribeToEvents((event) => {
+          if (!isAgentRunEvent(event)) return;
+          try { listener({ source: "AGENT", event, producer: target.producer }); } catch { /* source isolation */ }
+        });
       });
+      // followRun delivers the live run synchronously, if there is one.
+      if (!offEvents) {
+        offRun();
+        throw runtimeNotActive();
+      }
+      return () => { offRun(); offEvents?.(); };
     }
 
     const run = this.dependencies.teamRunManager

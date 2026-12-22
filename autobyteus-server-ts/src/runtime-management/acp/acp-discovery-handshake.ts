@@ -1,3 +1,4 @@
+import { type RuntimeAccountEnvironment } from "../runtime-accounts/runtime-accounts.js";
 import os from "node:os";
 import { RequestError, type InitializeResponse, type SessionConfigOption, type SessionInfo } from "@agentclientprotocol/sdk";
 import { commandBound, deadlineCause, type ReadDeadline } from "../read-deadline.js";
@@ -25,7 +26,7 @@ export class AcpDiscoveryError extends Error {
 }
 
 /** `deadline`: the end time of the whole read step this short process belongs to; without it, the usual 90 s. */
-export type AcpShortProcessOptions = Readonly<{ deadline?: ReadDeadline }>;
+export type AcpShortProcessOptions = Readonly<{ deadline?: ReadDeadline; account?: RuntimeAccountEnvironment }>;
 
 /** Where a short process runs and the provider relay it gets (`AcpDiscoveryLaunchRequest`). */
 export type AcpShortProcessPlace = Readonly<{ cwd: string }> & AcpDiscoveryLaunchRequest;
@@ -50,7 +51,7 @@ const withShortAcpProcess = async <T>(
   if (bound.timeoutMs <= 0) throw timedOut();
   let launch: AcpLaunch;
   try {
-    launch = await profile.discoveryLaunch({ relayBaseUrl: place.relayBaseUrl, nodeRelayAccess: place.nodeRelayAccess });
+    launch = await profile.discoveryLaunch({ relayBaseUrl: place.relayBaseUrl, nodeRelayAccess: place.nodeRelayAccess, account: options.account });
   } catch {
     throw new AcpDiscoveryError("failed", profile.agentLabel);
   }

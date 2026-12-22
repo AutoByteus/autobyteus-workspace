@@ -1,3 +1,4 @@
+import { ToolApprovalStopReason } from "../../../domain/tool-approval-stop-reason.js";
 import type { ClaudeSession } from "./claude-session.js";
 
 export type ClaudeSessionCleanupTarget = {
@@ -14,7 +15,7 @@ export class ClaudeSessionCleanup {
     if (this.released.has(input.session)) return;
     const proof = this.proofs.get(input.session) ?? new Set<string>();
     this.proofs.set(input.session, proof);
-    const reason = input.cancelPendingToolApprovalsReason ?? "Tool approval cancelled because run was closed.";
+    const reason = input.cancelPendingToolApprovalsReason ?? ToolApprovalStopReason.RUN_CLOSED;
     const stages: Array<[string, () => void | Promise<void>]> = [
       ["process", () => input.session.closeProcess(reason)],
       ["listeners", async () => {

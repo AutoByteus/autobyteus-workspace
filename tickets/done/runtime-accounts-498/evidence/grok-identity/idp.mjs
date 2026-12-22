@@ -1,0 +1,12 @@
+// An invented login server on loopback (OIDC with PKCE). The account is the text in /tmp/who. No real account, no outside network.
+import http from 'node:http'; import { generateKeyPairSync, sign, randomUUID } from 'node:crypto'; import fs from 'node:fs';
+const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 }); const base = 'http://127.0.0.1:8099'; const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const jwt = (c) => { const h = b({ alg: 'RS256', kid: 'k', typ: 'JWT' }) + '.' + b({ iss: base, aud: 'test-client', iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 36000, ...c }); return h + '.' + sign('RSA-SHA256', Buffer.from(h), privateKey).toString('base64url') };
+const codes = new Map(); const log = (l) => fs.appendFileSync('/tmp/idp.log', l + '\n');
+http.createServer((q, r) => { const u = new URL(q.url, base); let body = ''; q.on('data', (d) => body += d); q.on('end', () => { log(q.method + ' ' + u.pathname); const json = (o, s = 200) => { r.writeHead(s, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)) };
+  const user = () => { const n = fs.readFileSync('/tmp/who', 'utf8').trim(); return { sub: 'sub-' + n, email: n + '@x.example', email_verified: true, name: n } };
+  if (u.pathname.endsWith('openid-configuration')) return json({ issuer: base, authorization_endpoint: base + '/authorize', token_endpoint: base + '/token', userinfo_endpoint: base + '/userinfo', jwks_uri: base + '/jwks', response_types_supported: ['code'], subject_types_supported: ['public'], id_token_signing_alg_values_supported: ['RS256'], code_challenge_methods_supported: ['S256'] });
+  if (u.pathname === '/jwks') return json({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'k', use: 'sig', alg: 'RS256' }] });
+  if (u.pathname === '/authorize') { const code = randomUUID(); codes.set(code, u.searchParams.get('nonce')); const to = new URL(u.searchParams.get('redirect_uri')); to.searchParams.set('code', code); to.searchParams.set('state', u.searchParams.get('state')); r.writeHead(302, { location: to.href }); return r.end() }
+  if (u.pathname === '/token') { const p = new URLSearchParams(body); const nonce = codes.get(p.get('code')) ?? undefined; return json({ access_token: jwt(user()), id_token: jwt({ ...user(), nonce }), refresh_token: 'invented', token_type: 'Bearer', expires_in: 36000 }) }
+  if (u.pathname === '/userinfo') return json(user()); json({}, 404) }) }).listen(8099, '127.0.0.1');

@@ -1,0 +1,67 @@
+bash tickets/in-progress/runtime-accounts-498/evidence/API-05a-app.sh 011
+API-05a | Mon Dec 21 18:36:46 CET 2026 | Darwin arm64 v22.23.1 74aac57671 + working tree | APP_PATTERN=011
+API05a ensure-ready 200
+API05a page 200
+API05a start 200
+API05a pattern 011
+API05a inspect 200
+API05a before input 0 account default binding {"status":"ATTACHED","received":[]}
+API05a say 200
+API05a application 0 account default thread unchanged
+API05a inspect 200
+API05a after input 0 binding {"status":"ATTACHED","received":["TURN_STARTED","TURN_COMPLETED"]}
+API05a inspect 200
+API05a before input 1 account added binding {"status":"ATTACHED","received":["TURN_STARTED","TURN_COMPLETED"]}
+API05a say 200
+API05a application 1 account added thread unchanged
+API05a inspect 200
+API05a after input 1 binding {"status":"TERMINATED","received":["TURN_STARTED","TURN_COMPLETED","CLOSED:BINDING_ENDED"]}
+API05a inspect 200
+API05a before input 2 account added binding {"status":"TERMINATED","received":["TURN_STARTED","TURN_COMPLETED","CLOSED:BINDING_ENDED"]}
+API05a say 500
+AssertionError: {"detail":"The application agent target is not available."}: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Duration  25.38s (transform 14.30s, setup 233ms, import 17.90s, tests 6.53s, environment 0ms)
+bash tickets/in-progress/runtime-accounts-498/evidence/API-05a-app.sh 000
+API-05a | Mon Dec 21 18:37:16 CET 2026 | Darwin arm64 v22.23.1 2dce1180f8 + working tree | APP_PATTERN=000
+API05a ensure-ready 200
+API05a page 200
+API05a start 200
+API05a pattern 000
+API05a inspect 200
+API05a before input 0 account default binding {"status":"ATTACHED","received":[]}
+API05a say 200
+API05a application 0 account default thread unchanged
+API05a inspect 200
+API05a after input 0 binding {"status":"ATTACHED","received":["TURN_STARTED","TURN_COMPLETED"]}
+API05a inspect 200
+API05a before input 1 account default binding {"status":"ATTACHED","received":["TURN_STARTED","TURN_COMPLETED"]}
+API05a say 200
+API05a application 1 account default thread unchanged
+API05a inspect 200
+API05a after input 1 binding {"status":"ATTACHED","received":["TURN_STARTED","TURN_COMPLETED","TURN_STARTED","TURN_COMPLETED"]}
+API05a inspect 200
+API05a before input 2 account default binding {"status":"ATTACHED","received":["TURN_STARTED","TURN_COMPLETED","TURN_STARTED","TURN_COMPLETED"]}
+API05a say 200
+API05a application 2 account default thread unchanged
+API05a inspect 200
+API05a after input 2 binding {"status":"ATTACHED","received":["TURN_STARTED","TURN_COMPLETED","TURN_STARTED","TURN_COMPLETED","TURN_STARTED","TURN_COMPLETED"]}
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  26.60s (transform 14.21s, setup 527ms, import 16.84s, tests 8.44s, environment 0ms)
+
+Earlier 010, same failure after second Switch, 2.2 s between inputs. Original version before inspecting stream:
+API-05a | Mon Dec 21 18:35:42 CET 2026 | Darwin arm64 v22.23.1 74aac57671 + working tests
+API05a ensure-ready 200
+API05a page 200
+API05a start 200
+API05a pattern 010
+API05a say 200
+API05a application 0 account default thread unchanged
+API05a say 200
+API05a application 1 account added thread unchanged
+API05a say 500
+AssertionError: {"detail":"The application agent target is not available."}: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+Full local logs /tmp/api498.d0P8fX/{b011,b000,r5a010}

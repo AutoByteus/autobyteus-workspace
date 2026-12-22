@@ -1,0 +1,48 @@
+API-10g1 | 2026-12-21 | 9a8ea4c67a macOS arm64 Node 22.23.1 | RUN_GROK_VERSIONS_E2E=1 bash tickets/in-progress/runtime-accounts-498/evidence/API-10g1-run.sh
+Full local run: /tmp/api498.d0P8fX/g1c
+Installing Grok 1.0.116...
+Grok 1.0.116 installed. Restart your terminal, then run 'grok', 'agent', or 'gork' to get started.
+Mon Dec 21 19:03:57 CET 2026 | Darwin arm64 v22.23.1 9a8ea4c67a + working tests
+env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH COREPACK_HOME=$cache DOTENV_CONFIG_PATH=/dev/null env PROBE_EXECUTABLE=<disposable-cli> RUN_GROK_VERSIONS_E2E=1 NODE_ENV=test CI=true sandbox-exec -f /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.1t9HHudpt2/isolate.sb bash -ec
+outside DENIED EPERM
+DEC010 version grok 1.0.116 (d45bc0d81417)
+DEC010 initial [ 'SIGNED_OUT' ]
+OIDC GET openid-configuration
+OIDC GET authorize
+OIDC POST token
+OIDC GET jwks
+DEC010 login own FINISHED signedIn ptyEnded true
+OIDC GET openid-configuration
+OIDC GET authorize
+OIDC POST token
+OIDC GET jwks
+DEC010 login added FINISHED added ptyEnded true
+DEC010 verified both distinct synthetic identities; added active; prior model calls 0
+DEC010 model POST 1 added turn /v1/responses tools 1 classes ["first"] expected true unexpected false
+DEC010 model POST 2 added turn /v1/chat/completions tools 24 classes ["workspace-context","skill","system-reminder","first"] expected true unexpected false
+DEC010 model POST 3 added turn /v1/chat/completions tools 24 classes ["workspace-context","skill","system-reminder","first"] expected true unexpected false
+DEC010 model POST 4 added turn /v1/chat/completions tools 0 classes ["first"] expected true unexpected false
+DEC010 turn 0 [
+  'TOOL_EXECUTION_SUCCEEDED',
+  'TURN_COMPLETED',
+DEC010 observations [
+  [ 'INSTRUCTION_498', 'fixture498', 'FIRST_498' ],
+  [ 'INSTRUCTION_498', 'fixture498', 'PeerFixture498', 'FIRST_498' ]
+DEC010 model POST 5 own turn /v1/chat/completions tools 24 classes ["workspace-context","skill","system-reminder","first","second"] expected true unexpected false
+DEC010 model POST 6 own turn /v1/chat/completions tools 0 classes ["second"] expected true unexpected false
+DEC010 model POST 7 own turn /v1/chat/completions tools 0 classes ["workspace-context","skill","system-reminder","first","second","system-reminder"] expected true unexpected false
+DEC010 turn 1 [
+  'TURN_COMPLETED',      'AGENT_STATUS',
+  'TOKEN_USAGE_UPDATED', 'TURN_COMPLETED',
+DEC010 observations [
+  [ 'INSTRUCTION_498', 'fixture498', 'FIRST_498' ],
+  [ 'INSTRUCTION_498', 'fixture498', 'PeerFixture498', 'FIRST_498' ],
+    'INSTRUCTION_498',
+    'PeerFixture498',
+    'FIRST_498',
+    'Follow up'
+DEC010 Remove: added gone, own verified again.
+DEC010 agent requests 3 all model requests 7 logout failure absent
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  49.84s (transform 7.65s, setup 151ms, import 10.35s, tests 38.89s, environment 0ms)

@@ -1,0 +1,252 @@
+API-05b, 05c, 05d, 05e, 03h, 02r, 02h | API-REV-002 | source e3f06aca87 (head 0fc70fe9e1) and the tests committed as 0edbcd79ee and 4e76a2be57
+2026-12-21/22, macOS arm64, Node 22.23.1. Stand-in vendor programs, synthetic accounts, disposable folders; no real sign-in or email.
+No vendor call, except in 02h: its run of the restart test asked the vendors' update servers for their newest versions (CR-017, corrected in 0127a5a8f2).
+
+== API-05b applications: an Agent and a Team through Switch
+API-05b | Tue Dec 22 00:06:21 CET 2026 | Darwin arm64 v22.23.1 0edbcd79ee + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose application-account-switch.e2e.test.ts
+✓ application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false) 3063ms
+✓ application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true) 3201ms
+✓ application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive 2022ms
+✓ application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting 2287ms
+✓ application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting 2369ms
+✓ application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting 2347ms
+✓ application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened 2419ms
+✓ application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false) 1531ms
+✓ application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true) 1690ms
+✓ application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end 1542ms
+✓ application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false) 2621ms
+✓ application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true) 2490ms
+✓ application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false) 15045ms
+✓ application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true) 25285ms
+✓ application-account-switch.e2e.test.ts > 'agy' chosen in the application's setup: there, and back while it works (Team: false) 3333ms
+✓ application-account-switch.e2e.test.ts > 'agy' chosen in the application's setup: there, and back while it works (Team: true) 3355ms
+Test Files  1 passed (1)
+Tests  16 passed (16)
+Duration  89.21s (transform 6.87s, setup 143ms, import 9.14s, tests 79.50s, environment 0ms)
+
+== API-05c one conversation through Switch, Switch back while working and Remove, each runtime
+API-05c | Mon Dec 21 23:28:51 CET 2026 | Darwin arm64 v22.23.1 0fc70fe9e1 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose runtime-account-switch-every-runtime.e2e.test.ts
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'codex': a conversation goes on through Switch, Switch back while it works, and Remove 2149ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'claude': a conversation goes on through Switch, Switch back while it works, and Remove 1690ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'grok': a conversation goes on through Switch, Switch back while it works, and Remove 11040ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'agy': a conversation goes on through Switch, Switch back while it works, and Remove 2317ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > agy: an agent that only a background command keeps busy counts as working, and the command ends with it 1235ms
+Test Files  1 passed (1)
+Tests  5 passed (5)
+Duration  28.57s (transform 6.42s, setup 154ms, import 8.27s, tests 19.78s, environment 0ms)
+
+== API-05d an Org's Agent and its Team's Agent
+API-05d | Tue Dec 22 00:04:16 CET 2026 | Darwin arm64 v22.23.1 0edbcd79ee + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose runtime-account-switch-org-units.e2e.test.ts
+✓ runtime-account-switch-org-units.e2e.test.ts > 'codex': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 2325ms
+✓ runtime-account-switch-org-units.e2e.test.ts > 'claude': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 2474ms
+✓ runtime-account-switch-org-units.e2e.test.ts > 'grok': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 27122ms
+✓ runtime-account-switch-org-units.e2e.test.ts > 'agy': an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 3590ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  48.57s (transform 7.71s, setup 200ms, import 10.14s, tests 37.73s, environment 0ms)
+
+== API-05e built server restarted between Switch and message: see API-05e-no-outside-call.txt (rerun after CR-017)
+
+== API-03h first sign-in, ended, signed in as somebody else
+API-03h | Mon Dec 21 23:40:46 CET 2026 | Darwin arm64 v22.23.1 0fc70fe9e1 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose runtime-account-first-sign-in.e2e.test.ts
+✓ runtime-account-first-sign-in.e2e.test.ts > 'codex': the first sign-in is in use at once; after it ended, the line says who signed in 1524ms
+✓ runtime-account-first-sign-in.e2e.test.ts > 'claude': the first sign-in is in use at once; after it ended, the line says who signed in 1326ms
+✓ runtime-account-first-sign-in.e2e.test.ts > 'grok': the first sign-in is in use at once; after it ended, the line says who signed in 1493ms
+✓ runtime-account-first-sign-in.e2e.test.ts > 'agy': the first sign-in is in use at once; after it ended, the line says who signed in 1479ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  17.14s (transform 6.83s, setup 145ms, import 9.14s, tests 7.42s, environment 0ms)
+
+== API-02r every server suite that uses the changed stand-in or helper
+API-02r | Mon Dec 21 23:32:14 CET 2026 | Darwin arm64 v22.23.1 0fc70fe9e1 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts tests/unit/e2e-helpers/agent-runt
+✓ available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-01 lists the four runtimes and AutoByteus' keyed providers, each
+✓ available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-882 reads Grok 2.x limits without confusing rounded zero with exh
+✓ available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-02 leaves out signed-out and missing runtimes and providers witho
+✓ available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-03 slow steps end at their own deadlines: the answer arrives with
+✓ available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-04 over Agent Tools MCP: a Codex run whose definition lists the t
+✓ available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-06 discovered providers are asked on every read: LM Studio answer
+✓ available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-05 no provider key or private account data in responses or logs;
+✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts > stopped run model-config GraphQL lifecycle > updates only a stopped standalone run config and restores the same current package after restart 4786ms
+✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts > stopped run model-config GraphQL lifecycle > updates exact stopped Team scopes and preserves the current V2 package across restart 4177ms
+✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts > stopped run model-config GraphQL lifecycle > MSR-001: a stopped agent and a stopped Team member saved onto the Claude Agent SDK runtime follow the CLI's current model list 2558ms
+✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts > stopped run model-config GraphQL lifecycle > MSR-002: a new agent run and a new Team run store only the settings the model declares 2216ms
+✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts > stopped run model-config GraphQL lifecycle > MSR-003: a stopped agent run's and Team run's options say whether the runtime's model list could be read 2452ms
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-01 lists the five runtimes and checks each on its own: one source failing, one slow, one not inst
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-02 Check again re-reads every row; the source that failed recovers (AC-002, SCN-A1) 163ms
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-03 Update runs the vendor's updater with progress, then 'Updated from X to Y.' that the automatic
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-04 Update that exits 0 without a newer version is a failure with the vendor's text, version uncha
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-05 Update failure shows the vendor's message without terminal codes; Try again runs it again; bus
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-06 refuses what the page never offers, with codes and safe messages 11ms
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-07 Sign in starts the runtime's own login, keeps terminal output out of GraphQL, and ends Signed
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-08 Cancel stops the login process and returns the row to Sign in (AC-007 cancel, QR-003) 419ms
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-09 a runtime installed later appears on the next check; a login that never finishes times out, ev
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-10 Codex with no OpenAI sign-in required shows no account state (DEC-008); a signed-in Grok reads
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-11 only Settings and the private account file carry emails; no URL or code in responses, logs or
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-13 the web's AgentRuntimes document reads the rows and the node's sign-in browser fact, which pol
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-14 shows a prerelease as it is and orders it by SemVer precedence: update available, updated to t
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-882 separates Grok's own check and Update from the optional unified version (autobyteus-882 AC-00
+✓ agent-runtimes-graphql.e2e.test.ts > Settings → Agent Runtimes GraphQL e2e (real studio server, scripted runtime CLIs) > AR-12 closing the server stops a running vendor process (QR-003, SCN-A4) 231ms
+✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-01 a package whose entry carries every retired key and allows nothing imports; any ch
+✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-02 a member's Thinking on the inherited model runs on that model; the team Model chan
+✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-03 a member's Thinking saved with its model keeps that model when an app update chang
+✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-04 saved settings follow a changed team: A keeps its own model, B's are dropped, C fo
+✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-05 a row a released build wrote for another (shared) team: the app runs its own team
+✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-06 a team on Antigravity or on Grok: runnable while its runtime is signed in; signed
+✓ runtime-account-switch-agents.e2e.test.ts > agents at a Switch > stops an idle and a working agent; each continues from the work journal in a new conversation, and its chat stays whole 3340ms
+✓ runtime-account-switch-agents.e2e.test.ts > agents at a Switch > a Team stays live while its members stop, and each member continues at its next message 2646ms
+✓ runtime-account-switch-agents.e2e.test.ts > agents at a Switch > Claude: a working agent is stopped too, and its next message is handed over 979ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > the message that restores an agent arrives once, on the account in use at the end; the Switch doesn't wait for the start 2702ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a new agent's first message arrives once and without a hand-over, for nobody spoke with it yet 1568ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > two Switches during one message's start: it arrives once, on the account in use at the end 2807ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a Team member: the same, new and restored, while another member works 3657ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a Task's first packet is taken once 2279ms
+✓ runtime-account-switch-agents.e2e.test.ts > a message during the stop itself > waits for the stop and arrives once: a single agent 2507ms
+✓ runtime-account-switch-agents.e2e.test.ts > a message during the stop itself > waits for the stop and arrives once: a Team member 2687ms
+✓ runtime-account-switch-agents.e2e.test.ts > a sign-in on the line in use > a message before anybody read who signed in; Check again then finds another person 3007ms
+✓ runtime-account-switch-agents.e2e.test.ts > a sign-in on the line in use > a message before anybody read who signed in; Check again then finds the same person 3182ms
+✓ runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > Claude's own program is ended after the time limit: Switch answers, and the agent continues on the account in use 10906ms
+✓ runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > Codex: the agent is counted as not stopped, takes no message and blocks Remove; once the program answers, Stop ends it and the next
+✓ runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > a Codex Team member that wasn't stopped is ended by the next Remove, once its program answers 22106ms
+✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-01 an ACTIVE application stays usable after a package reload (AC-001) 2173ms
+✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-02 a repair of an ACTIVE application answers ACTIVE and keeps it usable (AC-002) 1055ms
+✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-03 imported while Codex is signed out, it is available with its setup served; after sign-in a repair keep
+✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-03b a package with a definition error is quarantined with its reason; fixing it and repairing returns it
+✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-04 after the worker process crashes, a repair resets it to stopped and the application is usable again (M
+✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE
+✓ application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false) 3139ms
+✓ application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true) 3335ms
+✓ application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive 2087ms
+✓ application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting 2396ms
+✓ application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting 2454ms
+✓ application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting 2468ms
+✓ application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened 2449ms
+✓ application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false) 1570ms
+✓ application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true) 1684ms
+✓ application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end 1595ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'codex' PTY sign-in, Use, its own conversations and logout 1672ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'claude' PTY sign-in, Use, its own conversations and logout 1227ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'grok' PTY sign-in, Use, its own conversations and logout 1490ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'agy' PTY sign-in, Use, its own conversations and logout 1436ms
+✓ runtime-accounts-graphql.e2e.test.ts > a limit card keeps the account it ran on through Switch and Continue; an expired sign-in never switches 2583ms
+✓ runtime-accounts-graphql.e2e.test.ts > a refused window gets no login output; a cancelled or failed Add leaves no account 565ms
+✓ runtime-accounts-graphql.e2e.test.ts > distinguishes a new organization from a duplicate and retires the old identity 1855ms
+✓ runtime-accounts-graphql.e2e.test.ts > refuses a corrupt account list without changing the selection or signing out 445ms
+✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-20 (AC-018, AC-005 runtimes, AR-007): the first tick che
+✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refu
+✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-22 (AC-020, REQ-022, REQ-009): with runtime updates on,
+✓ agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-01 Application launch readiness for Codex keeps its ru
+✓ agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-02 Application launch readiness for Claude: signed out
+✓ agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent ru
+✓ agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief St
+✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-01 started with Codex signed out, Brief Studio is avail
+✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-02 its launches are refused while no slot can run, and
+✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-03 another runtime saves and runs, a reset returns to t
+✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from th
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'codex': a conversation goes on through Switch, Switch back while it works, and Remove 2159ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'claude': a conversation goes on through Switch, Switch back while it works, and Remove 1688ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'grok': a conversation goes on through Switch, Switch back while it works, and Remove 11087ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'agy': a conversation goes on through Switch, Switch back while it works, and Remove 3066ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > agy: an agent that only a background command keeps busy counts as working, and the command ends with it 1409ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > the five strategies > are Codex, Claude, Antigravity, Grok and DeepSeek Harness in page order, with routes and official install links 2ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > installed version (fresh --version through the existing resolver) > reads the version from vendor wording and reports a missing or broken command as not installed 432ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > installed version (fresh --version through the existing resolver) > uses the Codex launch command override 0ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Codex sign-in (account/read, the rule application readiness has always used) > maps { account: { email: 'code@example.test', workspaceName: 'Lab' } } 1ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Codex sign-in (account/read, the rule application readiness has always used) > maps { account: { type: 'chatgpt' }, requiresOpenaiAuth: true } 0ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Codex sign-in (account/read, the rule application readiness has always used) > maps { account: null, requiresOpenaiAuth: false } 0ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Codex sign-in (account/read, the rule application readiness has always used) > maps { account: null } 0ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Codex sign-in (account/read, the rule application readiness has always used) > maps { account: null, requiresOpenaiAuth: 'yes' } 0ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Codex sign-in (account/read, the rule application readiness has always used) > maps { account: null, requiresOpenaiAuth: true } 0ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Codex sign-in (account/read, the rule application readiness has always used) > reports a protocol failure as unknown and still releases the client 0ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Codex sign-in (account/read, the rule application readiness has always used) > reads the newest version from the tag of the latest-release redirect (no REST quota, REQ-002) 1ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Claude sign-in (claude auth status --json) > json-in 32ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Claude sign-in (claude auth status --json) > json-out 33ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Claude sign-in (claude auth status --json) > json-no-field 30ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Claude sign-in (claude auth status --json) > text-in-exit-1 30ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Claude sign-in (claude auth status --json) > text-in 30ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Claude sign-in (claude auth status --json) > text-other 54ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Claude sign-in (claude auth status --json) > fail 31ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Claude sign-in (claude auth status --json) > reads the newest version from the user's update channel (latest by default) 2ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > unified Grok uses whoami for identity but models decides sign-in: signedOut 78ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > unified Grok uses whoami for identity but models decides sign-in: signedIn 82ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > unified Grok uses whoami for identity but models decides sign-in: error 75ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > Grok 1.0.116 (normal version, supported method) reads only ACP identity, never a prompt 82ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > Grok 1.0.62 (normal version, unsupported method) reads only ACP identity, never a prompt 81ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > Grok 2.0.25 (unmarked version, supported method) reads only ACP identity, never a prompt 84ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > Grok 2.0.25 (fail version, supported method) reads only ACP identity, never a prompt 88ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > bounds an unanswered Grok identity request (caller budget undefined ms) 40ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > bounds an unanswered Grok identity request (caller budget 6000 ms) 52ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > bounds an unanswered Grok identity request (caller budget 30000 ms) 47ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > a sign-in or version command under a passed deadline does not start 3ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > reports stable and the newer unified version without changing the Grok update 36ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > also checks unified on alpha and compares with the channel latest, not the installed version 100ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > does not fetch for channel "unified" 30ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > does not fetch for channel "preview" 59ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > does not fetch for channel " " 31ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > keeps the own channel when unified fails: http 34ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > keeps the own channel when unified fails: timeout 30ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > keeps the own channel when unified fails: invalid 32ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Grok (grok models, grok update --check --json) > reads the newest version from Grok's own check, and fails when it reports an error 66ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Antigravity > maps the OS and CPU to the updater manifest agy reads 0ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > Antigravity > classifies sign-in from model discovery and reads the manifest version 495ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > usage limits (readUsageLimits, 0 tokens, within the step deadline) > Codex: account/rateLimits/read on the home-folder app-server, lease released 2ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > usage limits (readUsageLimits, 0 tokens, within the step deadline) > Codex: a request that never answers ends at the deadline and releases the lease (AR-002) 312ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > usage limits (readUsageLimits, 0 tokens, within the step deadline) > Claude: the SDK usage answer through the client; a failure reaches the caller, which words it (SR-007) 2ms
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > usage limits (readUsageLimits, 0 tokens, within the step deadline) > Antigravity: agy -p /usage --output-format json; a failed command throws, a hanging one throws the step's tim
+✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts > usage limits (readUsageLimits, 0 tokens, within the step deadline) > a step stopped by its own deadline is 'timed out' even when the wall clock still shows 1 ms left (CR-002) 203
+✓ runtime-account-switch-org-units.e2e.test.ts > an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 2811ms
+✓ agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-01 starts the login on a runtime no check has read, reading only its installed version 18
+✓ agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-02 a login that ends without signing in says so, and the next one starts and signs in 661
+✓ agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-03 still refuses a runtime that is not installed, and starts no login 6ms
+✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs) > SI-01 imported while Codex is signed out, Brief
+✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs) > SI-02 a package reload while Codex is still sign
+✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs) > SI-03 another runtime saves and runs, a reset re
+✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs) > SI-04 a save that still names another team keeps
+✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts > prepareFakeRuntimes().dispose > stops a fake that still runs, waits for its exit, then removes the root 58ms
+✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts > prepareFakeRuntimes().dispose > never touches a process that is not one of this root's fakes 11ms
+✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs) > IC-01 imports Brief Studio, reads it as runnable and launches its Codex dr
+✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs) > IC-02 a signed-out Codex blocks the imported application with today's reas
+✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs) > IC-03 the launched bundled agent has its semantic memory, its episodic cat
+Test Files  18 passed | 3 skipped (21)
+Tests  147 passed | 31 skipped (178)
+Duration  485.14s (transform 7.45s, setup 841ms, import 36.40s, tests 445.86s, environment 1ms)
+
+== API-02h again after the helper was split
+API-02h | Mon Dec 21 23:42:41 CET 2026 | Darwin arm64 v22.23.1 0fc70fe9e1 + working tests
+cd autobyteus-server-ts; env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch --reporter=verbose runtime-account-switch-agents.e2e.test.ts runtime-account-switch-every-runtim
+✓ runtime-account-switch-agents.e2e.test.ts > agents at a Switch > stops an idle and a working agent; each continues from the work journal in a new conversation, and its chat stays whole 3349ms
+✓ runtime-account-switch-agents.e2e.test.ts > agents at a Switch > a Team stays live while its members stop, and each member continues at its next message 2671ms
+✓ runtime-account-switch-agents.e2e.test.ts > agents at a Switch > Claude: a working agent is stopped too, and its next message is handed over 990ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > the message that restores an agent arrives once, on the account in use at the end; the Switch doesn't wait for the start 2687ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a new agent's first message arrives once and without a hand-over, for nobody spoke with it yet 1505ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > two Switches during one message's start: it arrives once, on the account in use at the end 2781ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a Team member: the same, new and restored, while another member works 3681ms
+✓ runtime-account-switch-agents.e2e.test.ts > a start that a Switch overtakes > a Task's first packet is taken once 2296ms
+✓ runtime-account-switch-agents.e2e.test.ts > a message during the stop itself > waits for the stop and arrives once: a single agent 2557ms
+✓ runtime-account-switch-agents.e2e.test.ts > a message during the stop itself > waits for the stop and arrives once: a Team member 2616ms
+✓ runtime-account-switch-agents.e2e.test.ts > a sign-in on the line in use > a message before anybody read who signed in; Check again then finds another person 3009ms
+✓ runtime-account-switch-agents.e2e.test.ts > a sign-in on the line in use > a message before anybody read who signed in; Check again then finds the same person 3279ms
+✓ runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > Claude's own program is ended after the time limit: Switch answers, and the agent continues on the account in use 10897ms
+✓ runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > Codex: the agent is counted as not stopped, takes no message and blocks Remove; once the program answers, Stop ends it and the next message is handed over 42072ms
+✓ runtime-account-switch-agents.e2e.test.ts > a program that doesn't answer its interrupt > a Codex Team member that wasn't stopped is ended by the next Remove, once its program answers 22217ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'codex': a conversation goes on through Switch, Switch back while it works, and Remove 2180ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'claude': a conversation goes on through Switch, Switch back while it works, and Remove 1681ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'grok': a conversation goes on through Switch, Switch back while it works, and Remove 11052ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > 'agy': a conversation goes on through Switch, Switch back while it works, and Remove 2327ms
+✓ runtime-account-switch-every-runtime.e2e.test.ts > agy: an agent that only a background command keeps busy counts as working, and the command ends with it 1241ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'codex' PTY sign-in, Use, its own conversations and logout 1677ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'claude' PTY sign-in, Use, its own conversations and logout 1216ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'grok' PTY sign-in, Use, its own conversations and logout 1497ms
+✓ runtime-accounts-graphql.e2e.test.ts > isolates 'agy' PTY sign-in, Use, its own conversations and logout 1436ms
+✓ runtime-accounts-graphql.e2e.test.ts > a limit card keeps the account it ran on through Switch and Continue; an expired sign-in never switches 2597ms
+✓ runtime-accounts-graphql.e2e.test.ts > a refused window gets no login output; a cancelled or failed Add leaves no account 508ms
+✓ runtime-accounts-graphql.e2e.test.ts > distinguishes a new organization from a duplicate and retires the old identity 1851ms
+✓ runtime-accounts-graphql.e2e.test.ts > refuses a corrupt account list without changing the selection or signing out 441ms
+✓ runtime-account-switch-org-units.e2e.test.ts > an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back 2294ms
+Test Files  4 passed (4)
+Tests  29 passed (29)
+Duration  158.55s (transform 6.58s, setup 235ms, import 13.27s, tests 144.42s, environment 0ms)

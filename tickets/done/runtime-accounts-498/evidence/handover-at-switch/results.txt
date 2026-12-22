@@ -1,0 +1,46 @@
+Hand-over at Switch: a trial change, 2026-12-21 (SR-015)
+Continued in ../start-during-switch/ (SR-016), whose patch and cases replace the ones here.
+
+A throwaway copy of the ticket branch (code of 0db225ab6f). macOS, clean home, a real HTTP node,
+stand-in vendor programs, invented accounts. No real sign-in, key, network or model.
+trial-change.patch is evidence that the design works, not the implementation: it keeps old names and
+leaves code that SR-015 removes. handover-*.case.ts and claude-refusal.case.ts are the cases; run.sh runs them.
+
+RESULT (last run)
+ ✓ handover-app.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false) 3246ms
+ ✓ handover-app.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true) 3359ms
+ ✓ handover-app.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive 2105ms
+ ✓ handover-app.e2e.test.ts > stop waits for the replacement while Switch is still starting it 2307ms
+ ✓ handover-app.e2e.test.ts > subscribe waits for the replacement while Switch is still starting it 2408ms
+ ✓ handover-app.e2e.test.ts > send waits for the replacement while Switch is still starting it 2395ms
+ ✓ handover-app.e2e.test.ts > a failed start during Switch ends the binding, the switch stands, and it can be reopened 2416ms
+ ✓ handover-app.e2e.test.ts > Switch stops a working application agent; its next message continues with the hand-over (Team: false) 1530ms
+ ✓ handover-app.e2e.test.ts > Switch stops a working application agent; its next message continues with the hand-over (Team: true) 1646ms
+      Tests  9 passed (9)
+ ✓ handover-agent.e2e.test.ts > stops an idle or working agent at Switch and continues it from the work journal; limit, Continue and removal 2375ms
+ ✓ handover-agent.e2e.test.ts > an ordinary Team: Switch stops the working member and the idle one; both continue on the new account; back; the Team stays live 1783ms
+ ✓ handover-agent.e2e.test.ts > an agent whose start is under way at Switch is stopped once it is live, and its next message uses the new account 2709ms
+ ✓ ho-claude.test.ts > the refusal of another account's conversation reaches the restore unchanged, and nothing is started 24ms
+      Tests  4 passed (4)
+
+COUNTER-CHECK
+Without "a run that comes live on an account no longer in use is stopped", the case "an agent whose start
+is under way at Switch" fails: the agent stays on the old account.
+
+EXISTING UNIT TESTS against the trial (agent-execution, agent-collaboration, agent-team-execution,
+standalone-agent-run-root, runtime-management): 3751 pass, 21 fail. The 21 state the rules SR-015 replaces:
+- links to shared conversations and their refusal: runtime-accounts (6)
+- a working agent is kept, or only a quiet one is ended: runtime-account-run-mover (3),
+  standalone-agent-run-lifecycle-service (4), team-member-runtime-switch (1), standalone-root-runtime-switch (2)
+- the move at the next message: standalone-agent-run-lifecycle-service (2), configured-agent-execution-handle (1)
+- a live Claude run without an open process has no account: claude-provider-turn-race (1)
+- the exact arguments of Antigravity's image reader, which gains the folder: agy-turn-lifecycle (1)
+
+SEEN ON THE WAY, NOT CAUSED HERE
+Stopping a working Codex member of a Team sends the interrupt twice when the first one is not yet
+processed. The ticket's unchanged code does it too for the user's Stop: 4 of 5 runs.
+The stand-in then reports the interrupted turn twice. The application cases count it once.
+
+NOT TRIED
+Grok and Antigravity through this path (only type-checked), an Org's units, Linux, real accounts,
+Antigravity's files in an added account's folder.

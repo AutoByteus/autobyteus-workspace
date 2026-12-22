@@ -1,3 +1,4 @@
+import { accountForRead } from "../../runtime-management/agent-runtimes/runtime-read-account.js";
 import type { ModelInfo } from "autobyteus-ts/llm/models.js";
 import {
   getCodexAppServerClientManager,
@@ -22,7 +23,7 @@ export class CodexModelCatalog {
    */
   async listModels(cwd?: string, options: Readonly<{ deadline?: ReadDeadline }> = {}): Promise<ModelInfo[]> {
     const workingDirectory = cwd ?? process.cwd();
-    const lease = this.clientManager.beginAcquire(workingDirectory);
+    const lease = this.clientManager.beginAcquire(workingDirectory, accountForRead("codex_app_server"));
     const models: ModelInfo[] = [];
     try {
       const client = await raceDeadline(lease.acquire(), options.deadline);

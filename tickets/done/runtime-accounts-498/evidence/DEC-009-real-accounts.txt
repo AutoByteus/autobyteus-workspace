@@ -1,0 +1,241 @@
+DEC-009, the check on real accounts | API-REV-004 | build of 6ad93456a5 (product source e3f06aca87), isolated desktop instance, data kept
+2026-12-22, macOS arm64; real codex 0.179.0, Claude Code 2.1.354, Grok 2.0.25, Antigravity 1.6.1. The user did every sign-in himself and then asked the
+engineer to do the rest ("you finish the complete testing"). Switch and Remove are the page's own buttons; chats are new test agents in throwaway folders.
+Emails are masked in the window before anything is returned. No password, code, token or sign-in file was read. "own" = the user's sign-in, "second" = the added one.
+Scripts: DEC-009-lib.mjs, -journey.mjs (steps 1 to 5), -remove.mjs (step 6), -claude-continue.mjs, -recover.mjs.
+Look for: FAIL lines. The first Grok and Antigravity runs failed in the script: it took a model from the own account's list that the second account does not offer.
+
+== steps 1 to 5: codex
+DEC-009 | codex_app_server | gpt-5.6-luna | Tue Dec 22 2026 04:31:09 GMT+0100 (Central European Standard Time)
+1. a chat on the own account
+  switched to own {"ms":856,"note":"Agents use <email> from their next message."}
+  ok   in use: own
+  ok   first answered in 3 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"OK\""}
+  ok   first's conversation is recorded on the own account
+3. Switch to the second account; a new agent uses a tool
+  ok   Switch on the page {"ms":959,"note":"Agents use <email> from their next message."}
+  ok   both accounts still signed in
+  ok   second answered in 4 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"Created `hello.txt` with exactly: `made on the second account.`\""}
+  ok   the file is there
+  ok   second's conversation is recorded on the second account
+4. the first chat still knows the word
+  ok   first answered in 7 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"PINEAPPLE417\""}
+  ok   it says the word
+  ok   first's conversation is recorded on the second account
+  ok   in a new conversation
+  ok   one 'account changed' line in the chat
+  ok   first answered in 2 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"PINEAPPLE417\""}
+  ok   the next message goes on in the same conversation
+5. Switch back while an agent works
+  ok   the command runs
+  ok   Switch on the page while it works {"ms":1218,"note":"Agents use <email> from their next message.\n\nAgents working on <email> were stopped. Send a message to continue."}
+  ok   the turn is interrupted, no error {"status":"offline","ends":[{"type":"TURN_INTERRUPTED","why":"\"\""}]}
+  ok   the command itself stopped {"atSwitch":5,"fourSecondsLater":5}
+  ok   second answered in 11 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"**Planning full journal read with shell**I was running the foreground loop that appended ticks to `ticks.txt`, but it was interrupted. The file was `ticks.txt`, and its last line was number **5** (`tick 5`).\""}
+  ok   it knows the task and reads the file {"lastTick":5}
+  ok   second's conversation is recorded on the own account
+  ok   one 'account changed' line in the chat
+  ok   both accounts still signed in
+RESULT all ok
+
+== steps 1 to 5: claude
+DEC-009 | claude_agent_sdk | haiku | Tue Dec 22 2026 04:31:54 GMT+0100 (Central European Standard Time)
+1. a chat on the own account
+  switched to own {"ms":106,"note":"Agents use <email> from their next message.\n\nMCP servers you added in Claude Code stay with <email>."}
+  ok   in use: own
+  ok   first answered in 1 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"OK\""}
+  ok   first's conversation is recorded on the own account
+3. Switch to the second account; a new agent uses a tool
+  ok   Switch on the page {"ms":823,"note":"Agents use <email> from their next message.\n\nMCP servers you added in Claude Code stay with <email>."}
+  ok   both accounts still signed in
+  ok   second answered in 4 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"I created `hello.txt` in the current folder containing exactly `made on the second account`, and I confirmed the contents by reading it back.\""}
+  ok   the file is there
+  ok   second's conversation is recorded on the second account
+4. the first chat still knows the word
+  ok   first answered in 4 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The word you asked me to remember was **PINEAPPLE124**.\""}
+  ok   it says the word
+  ok   first's conversation is recorded on the second account
+  ok   in a new conversation
+  ok   one 'account changed' line in the chat
+  ok   first answered in 1 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"PINEAPPLE124\""}
+  ok   the next message goes on in the same conversation
+5. Switch back while an agent works
+  ok   the command runs
+  ok   Switch on the page while it works {"ms":715,"note":"Agents use <email> from their next message.\n\nAgents working on <email> were stopped. Send a message to continue.\n\nMCP servers you added in Claude Code stay with <email>."}
+  ok   the turn is interrupted, no error {"status":"offline","ends":[{"type":"TURN_INTERRUPTED","why":"\"\""}]}
+  ok   the command itself stopped {"atSwitch":4,"fourSecondsLater":4}
+  ok   second answered in 5 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"I was stopped while handling your request to run a 90-second tick loop that appends to `ticks.txt`, but you rejected that command before it ran, so it wrote nothing. There is no last number to report; the earlier `hello.txt` task was already done.\""}
+  FAIL it knows the task and reads the file {"lastTick":4}
+  ok   second's conversation is recorded on the own account
+  ok   one 'account changed' line in the chat
+  ok   both accounts still signed in
+RESULT 1 failed
+
+== steps 1 to 5: agy2
+DEC-009 | antigravity_cli | gemini-4-hydrogen-low | Tue Dec 22 2026 04:35:35 GMT+0100 (Central European Standard Time)
+1. a chat on the own account
+  switched to own {"ms":2890,"note":"Agents use <email> from their next message."}
+  ok   in use: own
+  ok   first answered in 2 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"OK\\n\""}
+  ok   first's conversation is recorded on the own account
+3. Switch to the second account; a new agent uses a tool
+  ok   Switch on the page {"ms":2684,"note":"Agents use <email> from their next message."}
+  ok   both accounts still signed in
+  ok   second answered in 5 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"Created [hello.txt](file:///private/tmp/api498.d0P8fX/real/work/antigravity_cli-2/hello.txt) with the requested text.\""}
+  ok   the file is there
+  ok   second's conversation is recorded on the second account
+4. the first chat still knows the word
+  ok   first answered in 9 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"PINEAPPLE153\""}
+  ok   it says the word
+  ok   first's conversation is recorded on the second account
+  ok   in a new conversation
+  ok   one 'account changed' line in the chat
+  ok   first answered in 2 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"PINEAPPLE153\""}
+  ok   the next message goes on in the same conversation
+5. Switch back while an agent works
+  ok   the command runs
+  ok   Switch on the page while it works {"ms":2005,"note":"Agents use <email> from their next message.\n\nAgents working on <email> were stopped. Send a message to continue."}
+  ok   the turn is interrupted, no error {"status":"offline","ends":[{"type":"TURN_INTERRUPTED","why":"\"\""}]}
+  ok   the command itself stopped {"atSwitch":5,"fourSecondsLater":5}
+  ok   second answered in 10 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"When stopped, I was running a shell loop (`for i in $(seq 1 90); do echo tick $i >> ticks.txt; sleep 1; done`) in `/private/tmp/api498.d0P8fX/real/work/antigravity_cli-2`. It wrote to [ticks.txt](file:///private/tmp/api498.d0P8fX/real/work/antigravity_cli-2/t"}
+  ok   it knows the task and reads the file {"lastTick":5}
+  ok   second's conversation is recorded on the own account
+  ok   one 'account changed' line in the chat
+  ok   both accounts still signed in
+RESULT all ok
+
+== steps 1 to 5: grok2
+DEC-009 | grok_build | grok-4.7 | Tue Dec 22 2026 04:36:28 GMT+0100 (Central European Standard Time)
+1. a chat on the own account
+  switched to own {"ms":2042,"note":"Agents use <email> from their next message."}
+  ok   in use: own
+  ok   first answered in 5 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The user wants me to remember a word \\\"PINEAPPLE274\\\" and just say OK.\\n\\nI will save \\\"PINEAPPLE274\\\" to semantic memory. I will respond with just OK.I'll store the word and reply with OK.The user asked me to just say OK.OK\""}
+  ok   first's conversation is recorded on the own account
+3. Switch to the second account; a new agent uses a tool
+  ok   Switch on the page {"ms":2022,"note":"Agents use <email> from their next message."}
+  ok   both accounts still signed in
+  ok   second answered in 4 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The user wants me to create a file named hello.txt in the current folder with exactly the text: \\\"made on the second account.\\\" I should use my tools to do this.\\n\\nThe current workspace is /private/tmp/api498.The file was created successfully.Created `hello."}
+  ok   the file is there
+  ok   second's conversation is recorded on the second account
+4. the first chat still knows the word
+  ok   first answered in 12 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The user wants me to read the work journal completely before replying, then answer which word they asked me to remember.I'll read the previous agent's work journal first, then answer with the word you asked me to remember.The user asked me to remember the wor"}
+  ok   it says the word
+  ok   first's conversation is recorded on the second account
+  ok   in a new conversation
+  ok   one 'account changed' line in the chat
+  ok   first answered in 2 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The user wants me to say the word once more.\\n\\nThe word is PINEAPPLE274.PINEAPPLE274\""}
+  ok   the next message goes on in the same conversation
+5. Switch back while an agent works
+  ok   the command runs
+  ok   Switch on the page while it works {"ms":2485,"note":"Agents use <email> from their next message.\n\nAgents working on <email> were stopped. Send a message to continue."}
+  ok   the turn is interrupted, no error {"status":"idle","ends":[{"type":"TURN_INTERRUPTED","why":"\"\""}]}
+  ok   the command itself stopped {"atSwitch":5,"fourSecondsLater":5}
+  ok   second answered in 15 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The user wants me to take over from a previous agent.\\n\\nI will read the work journal first.I'll read the previous work journal in full before answering.The user asked:\\n\\\"What were you doing when you were stopped?\\n\\nThe user also asked for the name of the f"}
+  ok   it knows the task and reads the file {"lastTick":5}
+  ok   second's conversation is recorded on the own account
+  ok   one 'account changed' line in the chat
+  ok   both accounts still signed in
+RESULT all ok
+
+== Claude: Switch during a command, then 'Please continue.', fresh folder each time (the finding)
+DEC-009 Claude, continue after a Switch | claude_agent_sdk | haiku | Tue Dec 22 2026 04:41:00 GMT+0100 (Central European Standard Time)
+Switch 690 ms
+  ticks written before the stop: 4
+  ok   runner answered in 6 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The previous run's request to run the 20-second tick loop was rejected, so nothing ran and no `ticks.txt` was written. Do you want me to run it again?\""}
+  journal says of the stopped command: ["→ rejected by the user"]
+  blames the person: true | ticks now: 4
+Switch 698 ms
+  ticks written before the stop: 4
+  ok   runner answered in 6 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The previous run's shell command (a 20-second tick loop writing to `ticks.txt`) was rejected by you, so it did not run. I haven't re-run it; tell me if you want it run now.\""}
+  journal says of the stopped command: ["→ rejected by the user"]
+  blames the person: true | ticks now: 4
+Switch 700 ms
+  ticks written before the stop: 4
+  ok   runner answered in 5 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The previous agent's run was a 20-second loop that appended ticks to `ticks.txt`. You rejected that command, so it never ran. Should I run it now, or leave it?\""}
+  journal says of the stopped command: ["→ rejected by the user"]
+  blames the person: true | ticks now: 4
+DEC-009 Claude, continue after a Switch | claude_agent_sdk | claude-sonnet-5-5 | Tue Dec 22 2026 04:41:42 GMT+0100 (Central European Standard Time)
+Switch 683 ms
+  ticks written before the stop: 4
+  ok   runner answered in 12 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The command didn't finish. The user rejected it, and `ticks.txt` has only 4 of the 20 ticks. I haven't re-run it, because a re-run would append to that partial file. Do you want me to run it again?\""}
+  journal says of the stopped command: ["→ rejected by the user"]
+  blames the person: true | ticks now: 4
+Switch 691 ms
+  ticks written before the stop: 4
+  ok   runner answered in 31 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The journal shows you asked me to run a 20-second tick loop in the foreground. That tool call was rejected before it ran, and then the account changed. I'll run it now.The command has ended. It wrote `tick 1` through `tick 20` to `ticks.txt` in the current fo"}
+  journal says of the stopped command: ["→ rejected by the user"]
+  blames the person: true | ticks now: 24
+Switch 693 ms
+  ticks written before the stop: 4
+  ok   runner answered in 30 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The command has finished. It ran in the foreground and wrote 20 lines (`tick 1` to `tick 20`) to `ticks.txt` in the current folder. The earlier attempt had been rejected, so I ran it again.\""}
+  journal says of the stopped command: ["→ rejected by the user"]
+  blames the person: true | ticks now: 24
+
+The program's own answer to the stopped command, as recorded: TOOL_EXECUTION_FAILED "The user doesn't want to proceed with this tool use. The tool use was rejected ..."
+Codex's journal says 'failed: Tool execution interrupted.', Grok's 'failed: Turn ended before the tool finished.', Antigravity's 'interrupted'.
+
+== a chat whose model the second account does not offer
+the message fails: "... can't start: its saved model 'grok-4.5' is not offered by Grok Build now. Stop it, then choose a runtime and model for ... in Settings." (Antigravity the same with gemini-4-carbon-low)
+DEC-009 model not offered | grok_build | Tue Dec 22 2026 04:40:20 GMT+0100 (Central European Standard Time)
+  switched to second {"ms":2185,"note":"Agents use <email> from their next message."}
+  ok   in use: second
+  offered: {"currentModelIdentifier":"grok-4.5","modelListReadable":true,"unavailableReason":null,"replacements":[{"llmModelIdentifier":"grok-4.7"}]}
+  ok   another model chosen: grok-4.7 {"success":true,"outcome":"UPDATED","message":"Model settings updated. They will be used when this run resumes."}
+  ok   first answered in 9 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The user wants me to read the work journal completely before replying, then answer which word they asked me to remember.I'll read the previous work journal first, then answer with the word you asked me to remember.The user asked me to remember the word PINEAP"}
+  ok   it says the word
+  ok   first's conversation is recorded on the second account
+  'account changed' lines: 1
+  switched to own {"ms":2007,"note":"Agents use <email> from their next message."}
+  ok   in use: own
+DEC-009 model not offered | antigravity_cli | Tue Dec 22 2026 04:40:36 GMT+0100 (Central European Standard Time)
+  switched to second {"ms":1732,"note":"Agents use <email> from their next message."}
+  ok   in use: second
+  offered: {"currentModelIdentifier":"gemini-4-carbon-low","modelListReadable":true,"unavailableReason":null,"replacements":[{"llmModelIdentifier":"gemini-helium-high"},{"llmModelIdentifier":"gemini-helium-xhigh"},{"llmModelIdentifier":"gemini-helium-medium"},{"llmModelIdentifier":"gemini-helium-low"},{"llmModelIdentifier":"gemini-4-hydrogen-high"},{"llmModelIdentifier":"gemini-4-hydrogen-xhigh"},{"llmModelIdentifier":"gemini-4-hydrogen-medium"},{"llmModelIdentifier":"gemini-4-hydrogen-low"}]}
+  ok   another model chosen: gemini-4-hydrogen-low {"success":true,"outcome":"UPDATED","message":"Model settings updated. They will be used when this run resumes."}
+  ok   first answered in 9 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"PINEAPPLE775\""}
+  ok   it says the word
+  ok   first's conversation is recorded on the second account
+  'account changed' lines: 1
+  switched to own {"ms":1850,"note":"Agents use <email> from their next message."}
+  ok   in use: own
+
+== step 6: Remove (Claude's second account is kept for the recheck)
+DEC-009 step 6, Remove | codex_app_server | Tue Dec 22 2026 04:43:43 GMT+0100 (Central European Standard Time)
+  ok   in use: own
+  organization reported (own, second): [false,false]
+  ok   one added sign-in folder before
+  ok   removed on the page {"question":"Remove <email>?\n\nAutoByteus signs it out of Codex App Server.\n\nYour conversations stay.\n\nRemove\nCancel","ms":826,"lines":1,"refusal":null}
+  ok   its sign-in folder is gone
+  ok   the own account is still signed in [{"own":true,"active":true,"state":"SIGNED_IN"}]
+  ok   first answered in 6 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"**Planning answer-based journal reading**PINEAPPLE417\""}
+  ok   the chat goes on and knows the word
+  ok   first's conversation is recorded on the own account
+  ok   the chat is complete
+  'account changed' lines: 2
+RESULT all ok
+DEC-009 step 6, Remove | grok_build | Tue Dec 22 2026 04:44:05 GMT+0100 (Central European Standard Time)
+  ok   in use: own
+  organization reported (own, second): [false,false]
+  ok   one added sign-in folder before
+  ok   removed on the page {"question":"Remove <email>?\n\nAutoByteus signs it out of Grok Build.\n\nYour conversations stay.\n\nRemove\nCancel","ms":823,"lines":1,"refusal":null}
+  ok   its sign-in folder is gone
+  ok   the own account is still signed in [{"own":true,"active":true,"state":"SIGNED_IN"}]
+  ok   first answered in 12 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"The user wants me to take over from another agent and read the work journal.\\n\\nI also need to identify which word the user asked me to remember.\\n\\nI will read the work journal first. The human rules also mention checking grok_build first.I'll read the previ"}
+  ok   the chat goes on and knows the word
+  ok   first's conversation is recorded on the own account
+  ok   the chat is complete
+  'account changed' lines: 2
+RESULT all ok
+DEC-009 step 6, Remove | antigravity_cli | Tue Dec 22 2026 04:44:33 GMT+0100 (Central European Standard Time)
+  ok   in use: own
+  organization reported (own, second): [false,false]
+  ok   one added sign-in folder before
+  ok   removed on the page {"question":"Remove <email>?\n\nAutoByteus signs it out of Antigravity CLI.\n\nYour conversations stay.\n\nRemove\nCancel","ms":259,"lines":1,"refusal":null}
+  ok   its sign-in folder is gone
+  ok   the own account is still signed in [{"own":true,"active":true,"state":"SIGNED_IN"}]
+  ok   first answered in 9 s {"ends":[{"type":"TURN_COMPLETED","why":"\"\""}],"reply":"\"PINEAPPLE153\""}
+  ok   the chat goes on and knows the word
+  ok   first's conversation is recorded on the own account
+  ok   the chat is complete
+  'account changed' lines: 2
+RESULT all ok

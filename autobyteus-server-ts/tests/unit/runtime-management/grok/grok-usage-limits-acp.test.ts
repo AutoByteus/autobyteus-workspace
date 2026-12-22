@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../helpers/runtime-account-fixtures.js";
 import { parseGrokAccountUsage } from "../../../../src/runtime-management/agent-runtimes/usage-limits/grok-usage-limits.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -43,7 +44,7 @@ describe("Grok usage limits over ACP", () => {
       { dir: "out", msg: { jsonrpc: "2.0", id: 2, method: "_x.ai/billing", params: {} } },
       { dir: "in", msg: { jsonrpc: "2.0", id: 2, result: usageFixture("grok-billing") } },
     ]);
-    const reading = await createGrokAgentRuntimeStrategy().readUsageLimits("grok", "/w", { deadline: createReadDeadline(15_000) });
+    const reading = await createGrokAgentRuntimeStrategy().readUsageLimits("grok", "/w", { account: defaultAccount, deadline: createReadDeadline(15_000) });
     expect(reading).toEqual({
       state: "read",
       limits: [{ name: "Billing period", remainingPercent: null, resetsAt: "2026-10-29T00:00:00.000Z", exhausted: false, appliesTo: { kind: "runtime" } }],
@@ -72,7 +73,7 @@ describe("Grok usage limits over ACP", () => {
         { dir: "out", msg: { jsonrpc: "2.0", id: 3, method: "_x.ai/account/usage", params: {} } },
         { dir: "in", msg: { jsonrpc: "2.0", id: 3, result } },
       ]);
-      return createGrokAgentRuntimeStrategy().readUsageLimits("grok", "/w", { deadline: createReadDeadline(15_000) });
+      return createGrokAgentRuntimeStrategy().readUsageLimits("grok", "/w", { account: defaultAccount, deadline: createReadDeadline(15_000) });
     };
     await expect(read(-32601)).resolves.toEqual({ state: "not_reported" });
     expect(methods()).toEqual(["initialize", "_x.ai/billing", "_x.ai/account/usage"]);
@@ -96,7 +97,7 @@ describe("Grok usage limits over ACP", () => {
     await expect(runAcpExtensionRequest(grokBuildLaunchProfile, ["_x.ai/billing", "_x.ai/account/usage"], { deadline: createReadDeadline(1_500) }))
       .rejects.toMatchObject({ kind: "timeout" });
     expect(Date.now() - started).toBeLessThan(4_000);
-    const error = await createGrokAgentRuntimeStrategy().readUsageLimits("grok", "/w", { deadline: createReadDeadline(1_000) })
+    const error = await createGrokAgentRuntimeStrategy().readUsageLimits("grok", "/w", { account: defaultAccount, deadline: createReadDeadline(1_000) })
       .catch((value: unknown) => value);
     expect(isDeadlineExceeded(error)).toBe(true);
   }, 20_000);

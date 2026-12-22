@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildRuntimeSwitch } from "../../../src/agent-execution/domain/runtime-switch.js";
+import { buildRuntimeSwitch, buildSessionRenewal } from "../../../src/agent-execution/domain/runtime-switch.js";
 import type { AgentRun } from "../../../src/agent-execution/domain/agent-run.js";
 import { RuntimeSwitchRecorder } from "../../../src/agent-memory/services/runtime-switch-recorder.js";
 import { readPendingRuntimeHandover } from "../../../src/agent-memory/services/runtime-handover-reader.js";
@@ -33,6 +33,12 @@ const noticeOf = async (runDir: string, runtimeKind: RuntimeKind): Promise<strin
   expect(preface, "a hand-over is pending after the switch").not.toBeNull();
   return preface!.text;
 };
+/** The run goes on in a new conversation of the same runtime, because its session was lost or belongs to another account. */
+const renewSession = (runDir: string, runtimeKind: RuntimeKind, accountChanged: boolean): void => {
+  const recorder = new RuntimeSwitchRecorder();
+  recorder.record(runDir, recorder.begin(runDir, buildSessionRenewal({ runId: path.basename(runDir),
+    side: { runtimeKind, llmModelIdentifier: "m" }, lostPlatformAgentRunId: "s1", accountChanged })));
+};
 const journalText = (runDir: string, file: string) => fs.readFileSync(path.join(runDir, "work_journal", file), "utf8");
 
 describe("the hand-over notice on a real switch rotation (autobyteus-583)", () => {
@@ -62,6 +68,19 @@ describe("the hand-over notice on a real switch rotation (autobyteus-583)", () =
     expect(text).toContain("The previous agent's most recent work is in work_journal_000001.md.");
     expect(text).not.toContain("read " + path.join(runDir, "work_journal", "work_journal_000002.md"));
     expect(journalText(runDir, "work_journal_000002.md")).not.toContain("git");
+  });
+
+  it.each([
+    ["a changed account", (runDir: string) => renewSession(runDir, RuntimeKind.CLAUDE_AGENT_SDK, true)],
+    ["a lost session", (runDir: string) => renewSession(runDir, RuntimeKind.CLAUDE_AGENT_SDK, false)],
+    ["a changed runtime", (runDir: string) => switchRuntime(runDir, "s1", RuntimeKind.CODEX_APP_SERVER, RuntimeKind.CLAUDE_AGENT_SDK)],
+  ])("explains an interrupted step after %s, and names no account (autobyteus-498 SR-018)", async (_label, change) => {
+    const runDir = makeRunDir(makeTempMemoryRoot(), "run_d");
+    writeActive(runDir, turnRecords("t1", "git status", "clean"));
+    change(runDir);
+    const text = await noticeOf(runDir, RuntimeKind.CLAUDE_AGENT_SDK);
+    expect(text).toContain("An interrupted step in the journal was cut off before it finished; the user did not refuse it.");
+    expect(text).not.toMatch(/account/i);
   });
 
   it("has no read instruction after a switch before any work (AC-004)", async () => {

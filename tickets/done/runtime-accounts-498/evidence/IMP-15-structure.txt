@@ -1,0 +1,107 @@
+IMP-15 | IR-004 final baseline and boundaries | d75f6ba97c and 5919333af6 | 2026-12-21 | macOS arm64 | Node 22.23.1 pnpm 10.28.2
+
+d75f6ba97c | pnpm -C autobyteus-server-ts typecheck | exit 0 | /tmp/ra498/tc10
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.4s
+[typecheck] server tests (tsconfig.tests.json): 840 errors, exit 2, 36.6s
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+d75f6ba97c | pnpm check:test-catalog | exit 0
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3667 test files in 65 groups, 717 folder lines; OK
+
+Server directory | node_modules/.bin/tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters
+Optional diagnostic, not the baseline gate. Compare diagnostics to git diff --name-only 37759a4616 HEAD -- autobyteus-server-ts/src (107 paths, with package prefix removed).
+d75f6ba97c | exit 2 | /tmp/ra498/unus10 | in touched files, after removal of CR-007's RuntimeClientHold:
+src/agent-team-execution/domain/root-team-run.ts(22,10): error TS6133: 'TeamRunEventSourceType' is declared but its value is never read.
+src/agent-team-execution/domain/root-team-run.ts(43,1): error TS6133: 'peerRunLinksOf' is declared but its value is never read.
+src/agent-team-execution/domain/team-agent-event.ts(3,63): error TS6196: 'CompactionRecoveryBlockDto' is declared but never used.
+src/runtime-management/claude/client/claude-sdk-client.ts(25,1): error TS6133: 'ClaudeSdkInputChannel' is declared but its value is never read.
+src/standalone-agent-run-root/domain/standalone-agent-run-root.ts(29,1): error TS6133: 'TeamMemberExecutionCommand' is declared but its value is never read.
+src/standalone-agent-run-root/services/standalone-root-builder.ts(15,10): error TS6133: 'isStandaloneRootMessageEvent' is declared but its value is never read.
+5919333af6 | exit 2 | /tmp/ra498/unus11 | 0 diagnostic lines in changed files. Unrelated diagnostics remain, see FU-005:
+src/agent-collaboration/execution/communication/root-communication-engine.ts(9,8): error TS6133: 'RootExecutionIdentity' is declared but its value is never read.
+src/agent-collaboration/execution/remote/remote-child-commands.ts(3,1): error TS6133: 'CollaborationMemberNotFoundError' is declared but its value is never read.
+src/agent-collaboration/execution/remote/remote-child-commands.ts(4,1): error TS6133: 'peerAgentAddressOf' is declared but its value is never read.
+src/agent-collaboration/execution/remote/remote-child-commands.ts(5,1): error TS6133: 'PeerRun' is declared but its value is never read.
+src/agent-collaboration/execution/remote/remote-delegation.ts(13,1): error TS6192: All imports in import declaration are unused.
+
+5919333af6 | server directory, node_modules/.bin/tsc -p tsconfig.build.json --noEmit | exit 0 | /tmp/ra498/src11
+5919333af6 | root, focused rerun after import cleanup; wrapper in IMP-13. Exit 0 | /tmp/ra498/unit11
+bash /tmp/ra498/unit tests/unit/agent-team-execution/runtime-switch/team-member-runtime-switch.test.ts tests/unit/standalone-agent-run-root/runtime-switch/standalone-root-runtime-switch.test.ts tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts tests/unit/agent-execution/events/agent-runs/turn-failures.test.ts
+ ✓ tests/unit/agent-team-execution/runtime-switch/team-member-runtime-switch.test.ts (9 tests) 387ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts (17 tests) 44ms
+ ✓ tests/unit/standalone-agent-run-root/runtime-switch/standalone-root-runtime-switch.test.ts (9 tests) 57ms
+ ✓ tests/unit/agent-execution/events/agent-runs/turn-failures.test.ts (22 tests) 17ms
+ Test Files  4 passed (4)
+      Tests  57 passed (57)
+   Duration  9.44s (transform 4.24s, setup 337ms, import 7.75s, tests 505ms, environment 0ms)
+
+5919333af6 vs 37759a4616 | git diff --check: exit 0. Changed implementation source at >=485 nonblank lines:
+498 autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+491 autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
+498 autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts
+499 autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
+Changed deltas over 220 (excluding evidence):
+284	0	autobyteus-web/components/settings/agent-runtimes/AgentRuntimeAccounts.vue
+257	13	autobyteus-web/generated/graphql.ts
+
+5919333af6 | pnpm check:module-cycles | exit 2
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498
+> node scripts/module-cycles/check.mjs
+
+module-cycles: cannot compare (exit 2): origin/personal (f32c94c3513ff400c96b01a5b36b95fff6851fca) is not contained in HEAD (5919333af614bafb56c7f6ada563a82f4fee1e91); fetch, integrate origin/personal into the branch, commit, and rerun; use --ticket only for evidence before integration
+ ELIFECYCLE  Command failed with exit code 2.
+
+5919333af6 | pnpm check:module-cycles --ticket | exit 0
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = f32c94c3513ff400c96b01a5b36b95fff6851fca
+base:      37759a46160b9ca8ccb40b86abb4beb7c92b3217
+candidate: 5919333af614bafb56c7f6ada563a82f4fee1e91 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4889 source files in 17 scopes (base), 4910 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2422 -> 2442; depth 1 85/682/62; depth 2 310/1989/108 -> 312/2006/108; depth 3 404/2546/128 -> 407/2570/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 478; depth 1 11/30/2; depth 2 64/301/41; depth 3 79/352/46
+  autobyteus-web: files 1681 -> 1682; depth 1 21/72/11; depth 2 170/986/70 -> 170/987/70; depth 3 215/1249/79 -> 215/1252/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (4)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 243 members; prior groups [243]; members that were in no cyclic group: none
+    new edge inside the group: agent-execution/backends -> runtime-management/agent-runtimes  T/V/D 0/2/0  autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts:2 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-read-account.ts (V)
+    new edge inside the group: llm-management/services -> runtime-management/agent-runtimes  T/V/D 0/3/0  autobyteus-server-ts/src/llm-management/services/antigravity-model-catalog.ts:1 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-read-account.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 277 members; prior groups [277]; members that were in no cyclic group: none
+    new edge inside the group: agent-execution/backends/antigravity -> runtime-management/agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts:2 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-read-account.ts (V)
+    new edge inside the group: agent-execution/backends/codex -> runtime-management/agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/codex/codex-workspace-skill-request-planner.ts:1 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-read-account.ts (V)
+    new edge inside the group: llm-management/services -> runtime-management/agent-runtimes  T/V/D 0/3/0  autobyteus-server-ts/src/llm-management/services/antigravity-model-catalog.ts:1 -> autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-read-account.ts (V)
+  folders at depth 2 of autobyteus-web: unchanged, 95 members; prior groups [95]; members that were in no cyclic group: none
+    new edge inside the group: composables/settings -> services/runContinuation  T/V/D 0/1/0  autobyteus-web/composables/settings/useAgentRuntimes.ts:1 -> autobyteus-web/services/runContinuation/nodeRuntimeReading.ts (V)
+  folders at depth 3 of autobyteus-web: unchanged, 109 members; prior groups [109]; members that were in no cyclic group: none
+    new edge inside the group: composables/settings -> services/runContinuation  T/V/D 0/1/0  autobyteus-web/composables/settings/useAgentRuntimes.ts:1 -> autobyteus-web/services/runContinuation/nodeRuntimeReading.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 4 finding(s) above need a recorded disposition; they do not change the exit status

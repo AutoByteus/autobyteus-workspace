@@ -14,7 +14,8 @@ export type TurnFailedPayload = Readonly<{
   error_kind: typeof USAGE_LIMIT_ERROR_KIND | null;
   runtime_kind: string;
   llm_model_identifier: string;
-  /** Only when the run had no usable key for this turn (autobyteus-779). */
+  account_identity_id?: string;
+  /** Only when the run had no usable key for this turn. */
   key_problem?: KeyProblem;
 }>;
 
@@ -48,6 +49,7 @@ export const readTurnFailedPayload = (
     error_kind: payload.error_kind,
     runtime_kind: runtimeKind,
     llm_model_identifier: model,
+    ...(typeof payload.account_identity_id === "string" && payload.account_identity_id.trim() ? { account_identity_id: payload.account_identity_id } : {}),
     ...(keyProblem ? { key_problem: keyProblem } : {}),
   };
 };

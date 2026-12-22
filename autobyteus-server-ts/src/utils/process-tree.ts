@@ -108,3 +108,19 @@ export const processGroupsInactive = (pgids: readonly number[]): boolean => {
   }
   return inactive;
 };
+
+/** A killed group may still exist until its last zombies are reaped. Unknown is not proof. */
+export function everyGroupMemberEnded(pgid: number): boolean {
+  const result = spawnSync("ps", ["-A", "-o", "pgid=,stat="], {
+    encoding: "utf8", timeout: PS_TIMEOUT_MS, stdio: ["ignore", "pipe", "ignore"],
+  });
+  if (result.error || result.status !== 0) return false;
+  let found = false;
+  for (const row of result.stdout.trim().split("\n")) {
+    const [group, state] = row.trim().split(/\s+/);
+    if (Number(group) !== pgid) continue;
+    if (!state?.startsWith("Z")) return false;
+    found = true;
+  }
+  return found;
+}

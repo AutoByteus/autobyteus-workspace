@@ -7,7 +7,8 @@ import { RUNTIME_OF, SYNTHETIC_TRACES } from "../../synthetic-run-traces.js";
 /**
  * AC-007: a journal file with no converted entry is byte-identical to what revision 1 wrote. The golden
  * file holds revision 1's output for groups 1 and 2 of the synthetic traces (conversation records and every
- * built-in tool with its outcome variants), made from the base commit.
+ * built-in tool with its outcome variants), made from the base commit. One line of it is newer: revision 7 reads a stopped Claude call as
+ * `interrupted` (autobyteus-498 CR-018).
  */
 const GOLDEN = JSON.parse(fs.readFileSync(
   path.resolve(__dirname, "../../../fixtures/agent-work-journal/unchanged-groups-before.json"), "utf8")) as Record<string, string>;

@@ -1,3 +1,5 @@
+import type { RuntimeIdentity } from "../runtime-accounts/runtime-account-identity.js";
+import { type RuntimeAccountEnvironment } from "../runtime-accounts/runtime-accounts.js";
 import type { ReadDeadline } from "../read-deadline.js";
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "./agent-runtime-types.js";
@@ -9,7 +11,7 @@ import { relayedNodeSettings } from "../../credential-proxy/provider-relays/prov
  * in its reason text; it never reaches GraphQL or logs (REQ-008).
  */
 export type SignInReading =
-  | Readonly<{ state: "signedIn" }>
+  | Readonly<{ state: "signedIn"; identity?: RuntimeIdentity }>
   | Readonly<{ state: "signedOut"; detail: string }>
   /** Codex with no account and an OpenAI sign-in that is not required (custom provider, DEC-008). */
   | Readonly<{ state: "notRequired" }>
@@ -36,7 +38,7 @@ export class AgentRuntimeSignInReader {
    * `cwd`: the folder the runtime reads its project config from (Codex): a workspace, or the home folder.
    * `deadline`: the end time of the read step (the available-agent-runtimes read); without it, the usual time-outs.
    */
-  async read(runtimeKind: AgentRuntimeKind, input: Readonly<{ cwd: string; deadline?: ReadDeadline }>): Promise<SignInReading> {
+  async read(runtimeKind: AgentRuntimeKind, input: Readonly<{ cwd: string; account: RuntimeAccountEnvironment; deadline?: ReadDeadline }>): Promise<SignInReading> {
     const strategy = this.strategies.get(runtimeKind);
     if (!strategy) throw new Error(`No agent runtime strategy for '${runtimeKind}'.`);
     const access = this.providerRelays();
@@ -44,7 +46,7 @@ export class AgentRuntimeSignInReader {
       return { state: "signedOut", detail: "This node is relayed, but this process runs no AutoByteus credential proxy." };
     }
     return await access?.statusOf(runtimeKind)
-      ?? await strategy.readSignIn(strategy.resolveExecutable(), input.cwd, { deadline: input.deadline });
+      ?? await strategy.readSignIn(strategy.resolveExecutable(), input.cwd, { deadline: input.deadline, account: input.account });
   }
 
   /** The node's key for this runtime, if it uses one. */

@@ -1,0 +1,34 @@
+Applications across an account move (E-42), 2026-12-21, macOS arm64, Node 22, ticket branch 9a8ea4c67a
+Run: apply follow-the-run.patch (server source) and stand-in.patch (scripted Codex) in a throwaway copy, then
+  bash case.sh <copy> <case>     (one run at a time per copy: the runs of one copy share its test database)
+A real HTTP node with an installed application, the scripted Codex program and invented accounts. Nothing here is product code.
+"T" is TURN_STARTED, TURN_COMPLETED. Each case waits 2.3 s after a step, so past two end checks.
+
+With the change: 12 of 12 pass
+  control      three messages, no Switch                         ATTACHED, T T T
+  switch       Switch, message, back, two messages               ATTACHED, T T T T
+  again        Switch, message, same account signed in again,
+               two messages                                      ATTACHED, T T T T
+  continue     limit on the added account, Switch, Continue,
+               one more message                                  FAILED (as without a Switch), stream open, all turns arrive
+  slow         a second subscription opened while the move runs
+               (resume takes 4 s)                                accepted, gets the turn
+  remove       Remove with an idle run on it, two messages       ATTACHED, T T T T, no event from Remove
+  removefails  the restore after Remove fails                    removed; TERMINATED, BINDING_ENDED; reopen and message work
+  removestop   the application stops the run while Remove
+               restores it (3 s)                                 TERMINATED, BINDING_ENDED, no run left alive
+  movefails    the restore for a message fails                   message refused; TERMINATED, BINDING_ENDED; reopen works
+  stop         the application stops its run                     TERMINATED, BINDING_ENDED
+  crash        the run ends for real after a move                TERMINATED, BINDING_ENDED
+Every message ran on the account in use, in the same conversation.
+
+Without it (counter-check): 5 of 5 fail
+  again, continue, remove     unchanged source: BINDING_ENDED after the first move or Remove
+  removestop                  without the wait in Stop: the run comes back alive with no owner
+  slow                        without the wait in subscribe: 500 "The application agent runtime is not active."
+
+Existing tests with the change
+  Type check: clean. Architecture tests in a git clone: 80 pass, 1 fails, the known NAS-83 to NAS-89.
+  Unit tests of the touched areas: 23 fail, because their stand-ins lack followRun, whenSettled or the lifecycle lane.
+  Import cycles: no new reciprocal pair; the new file joins the existing group of agent-run-service.ts, from which it is taken.
+Not covered: Applications' Teams, Claude, Grok and Antigravity runs, Linux, real accounts.

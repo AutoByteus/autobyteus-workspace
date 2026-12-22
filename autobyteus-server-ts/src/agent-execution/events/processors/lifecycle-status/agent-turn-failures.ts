@@ -116,6 +116,7 @@ export class AgentTurnFailures {
       error_kind: error.errorKind,
       runtime_kind: input.launch.runtimeKind,
       llm_model_identifier: input.launch.llmModelIdentifier,
+      ...(typeof input.event.payload.account_identity_id === "string" ? { account_identity_id: input.event.payload.account_identity_id } : {}),
       ...(keyProblem ? { key_problem: keyProblem } : {}),
     };
     remember(this.failed, turnId, failure);

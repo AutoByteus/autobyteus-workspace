@@ -1,6 +1,7 @@
 import { asObject, asString, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
 import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
+import { ToolApprovalStopReason } from "../../../domain/tool-approval-stop-reason.js";
 
 type ClaudeCanUseToolOptions = {
   signal?: AbortSignal;
@@ -344,7 +345,7 @@ export class ClaudeSessionToolUseCoordinator {
       const onAbortSignal = (): void => {
         finalize({
           approved: false,
-          reason: "Tool approval interrupted.",
+          reason: ToolApprovalStopReason.INTERRUPTED,
         });
       };
 

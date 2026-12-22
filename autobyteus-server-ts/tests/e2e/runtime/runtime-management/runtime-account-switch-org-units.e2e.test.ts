@@ -1,0 +1,148 @@
+/**
+ * autobyteus-498: an Org's units at a Switch (AC-005, AC-006): an Agent directly in the Org and an Agent of a Team in it, each
+ * stopped by its own unit while the Org stays open. A real HTTP node with stand-in vendor programs and synthetic sign-ins.
+ * From autobyteus-server-ts under TESTING.md's clean environment:
+ * pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts --no-watch
+ */
+import "reflect-metadata";
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { AgentRunManager } from "../../../../src/agent-execution/services/agent-run-manager.js";
+import { fakeRuntimeState } from "../../helpers/agent-runtimes-e2e-harness.js";
+import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { startRuntimeAccountsNode, type RuntimeAccountsNode } from "../../helpers/runtime-accounts-e2e-node.js";
+
+const fake = await vi.hoisted(async () => {
+  const { prepareFakeRuntimes } = await import("../../helpers/agent-runtimes-e2e-harness.js");
+  const runtime = prepareFakeRuntimes({ label: "account-switch-org", grokInstalled: true });
+  vi.stubEnv("DISPLAY", ":42");
+  vi.stubEnv("HOME", runtime.root);
+  vi.stubEnv("CODEX_HOME", runtime.root + "/codex");
+  vi.stubEnv("DEEPSEEK_HARNESS_COMMAND", runtime.root + "/missing/dsh");
+  vi.stubEnv("PATH", runtime.binDir + ":" + process.env.PATH);
+  return runtime;
+});
+const states = fakeRuntimeState(fake.stateDir);
+// Antigravity keeps several accounts on macOS only (ASM-003).
+const runtimes = [
+  { cli: "codex", kind: "codex_app_server", model: "gpt-5.6-luna", turns: "turns.jsonl" },
+  { cli: "claude", kind: "claude_agent_sdk", model: "claude-fake-sonnet", turns: "claude-turns.jsonl" },
+  { cli: "grok", kind: "grok_build", model: "grok-4.7", turns: "turns.jsonl" },
+  ...process.platform === "darwin" ? [{ cli: "agy", kind: "antigravity_cli", model: "gemini-3.8-flash-low", turns: "turns.jsonl" }] : [],
+];
+let node: RuntimeAccountsNode;
+
+beforeAll(async () => {
+  for (const { cli } of runtimes) {
+    states.set(cli + "-account", "signedIn");
+    states.set(cli + "-turn", "complete");
+  }
+  states.set("codex-track-accounts", "yes");
+  node = await startRuntimeAccountsNode(fake, runtimes.map(({ kind }) => kind));
+}, 120_000);
+
+afterAll(async () => {
+  try { await node?.close(); }
+  finally {
+    vi.unstubAllEnvs();
+    await fake.dispose();
+  }
+}, 60_000);
+
+const gql = async (query: string, variables: Record<string, unknown>) => {
+  const answer = await node.client.post(query, variables);
+  expect(answer.errors).toBeUndefined();
+  return answer.data;
+};
+
+/** An Org with one Agent (`/direct`) and a Team (`/crew/lead`, `/crew/worker`), open in one window. */
+const openOrg = async (runtimeKind: string, llmModelIdentifier: string) => {
+  const agent = await node.newDefinition("Org agent");
+  const team = (await gql("mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}", { input: {
+    name: "Crew", description: "Team", instructions: "Work.", coordinatorMemberName: "lead",
+    nodes: ["lead", "worker"].map((memberName) => ({ memberName, ref: agent, refScope: "SHARED" })) } })).createAgentTeamDefinition.id;
+  const org = (await gql("mutation($input:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$input){id}}", { input: {
+    name: "Org", description: "Org", instructions: "Work.", handoffs: [], members: [
+      { memberName: "direct", ref: agent, refType: "AGENT", refScope: "SHARED" },
+      { memberName: "crew", ref: team, refType: "AGENT_TEAM", refScope: "SHARED" }] } })).createAgentOrgDefinition.id;
+  const made = (await gql("mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success message agentOrgRunId}}", { input: {
+    agentOrgDefinitionId: org, agentOverrides: [], rootConfiguration: { runtimeKind, llmModelIdentifier,
+      llmConfig: null, autoExecuteTools: true, workspaceRootPath: node.newFolder() } } })).createAgentOrgRun;
+  expect(made.success, made.message).toBe(true);
+  const orgRunId = made.agentOrgRunId as string;
+  type Node = { address: string; agentRunId?: string; members?: Node[] };
+  const tree = (await gql("query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}", { id: orgRunId })).getAgentOrgRunConfig.executionTree;
+  const agents = (tree.rootOrg.members as Node[]).flatMap((one) => one.members ?? [one]);
+  const idOf = (address: string) => agents.find((one) => one.address === address)!.agentRunId!;
+  const { socket, frames } = await node.open("/ws/agent-org/" + orgRunId);
+  return {
+    socket, frames, idOf,
+    liveAgents: () => AgentRunManager.getInstance().listActiveRuns().filter((id) => agents.some((one) => one.agentRunId === id)),
+    /** The status the Org's window shows for one of its agents. */
+    statusOf: (address: string) => frames.map((frame) => frame.payload.event)
+      .filter((event) => event?.agent_run_id === idOf(address) && event.message?.type === "AGENT_STATUS").at(-1)?.message.payload.status,
+    send: (address: string, content: string) => {
+      const id = "e2e-" + randomUUID();
+      socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId,
+        target_agent_run_id: idOf(address), command_id: id, content, context_file_paths: [], image_urls: [], message_id: id,
+        dedupe_key: "agent_run_input:e2e:" + id } }));
+    },
+    refused: () => frames.filter((f) => f.type === "ERROR" || (f.type === "AGENT_COMMAND_ACK" && f.payload.state !== "accepted")),
+    stop: () => gql("mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success message}}", { id: orgRunId }),
+  };
+};
+
+type Turn = { account: string; threadId: string; text: unknown };
+const records = (file: string) => (states.read(file) ?? "").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Turn);
+
+it.each(runtimes)("$cli: an Org stays open while its Agent and its Team's Agent are stopped; each goes on at its next message, there and back", async ({ cli, kind, model, turns }) => {
+  const action = node.actionsFor(kind);
+  const added = await node.login(kind);
+  const org = await openOrg(kind, model);
+  const reopenedBefore = records("resumes.jsonl").length;
+  const turnsWith = (words: string) => records(turns).filter((turn) => JSON.stringify(turn.text).includes(words));
+  const say = async (address: string, what: string, account: string, handover: boolean, status = "idle") => {
+    const words = cli + " " + what; // the runtimes share one record
+    org.send(address, words);
+    await until(() => turnsWith(words).length > 0, words, 20_000);
+    await until(() => org.statusOf(address) === status, words + ": " + status, 15_000);
+    const [turn, ...again] = turnsWith(words);
+    expect(again, words + " arrives once").toEqual([]);
+    expect(turn!.account, words).toBe(account);
+    expect(JSON.stringify(turn!.text).includes("runtime hand-over"), words + " is handed over").toBe(handover);
+    return turn!.threadId;
+  };
+  try {
+    const first = { direct: await say("/direct", "direct one", "default", false), worker: await say("/crew/worker", "worker one", "default", false) };
+    states.set(cli + "-turn", "inProgress");
+    await say("/direct", "direct works", "default", false, "running");
+    expect(org.liveAgents().sort()).toEqual([org.idOf("/direct"), org.idOf("/crew/worker")].sort());
+
+    // The Team's lead was never started: a Switch doesn't touch it.
+    expect(await action("use", added)).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
+    expect(org.liveAgents()).toEqual([]);
+    await until(() => org.statusOf("/direct") === "offline" && org.statusOf("/crew/worker") === "offline", "both shown as stopped");
+    states.set(cli + "-turn", "complete");
+    const second = { direct: await say("/direct", "direct two", added, true), worker: await say("/crew/worker", "worker two", added, true) };
+    expect(await say("/direct", "direct three", added, false)).toBe(second.direct);
+    await say("/crew/lead", "lead one", added, false);
+
+    states.set(cli + "-turn", "inProgress");
+    await say("/crew/worker", "worker works", added, false, "running");
+    expect(await action("use", "default")).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
+    expect(org.liveAgents()).toEqual([]);
+    states.set(cli + "-turn", "complete");
+    const third = { direct: await say("/direct", "direct four", "default", true), worker: await say("/crew/worker", "worker three", "default", true) };
+    expect(await say("/crew/worker", "worker four", "default", false)).toBe(third.worker);
+    await say("/crew/lead", "lead two", "default", true);
+
+    expect(new Set([first, second, third].flatMap(({ direct, worker }) => [direct, worker])).size).toBe(6);
+    expect(records("resumes.jsonl").slice(reopenedBefore)).toEqual([]);
+    expect(org.refused()).toEqual([]);
+    expect((await action("remove", added)).code).toBeNull();
+  } finally {
+    states.set(cli + "-turn", "complete");
+    org.socket.terminate();
+    await org.stop();
+  }
+}, 120_000);

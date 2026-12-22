@@ -1,0 +1,98 @@
+IMP-07 | bash /tmp/ra498/show from worktree root; input files for observation only | 0a56b8d4cb | 2026-12-21 | macOS arm64 | Node 22.23.1 pnpm 10.28.2
+
+--- /tmp/ra498/show ---
+set -eu
+cd autobyteus-web
+P=/tmp/ra498
+out=$(mktemp -d "$P/view.XXXXX")
+echo "$out">$P/latest
+node $P/preview.cjs "$out" >"$out/log" 2>&1 || { tail -14 "$out/log"; exit 1; }
+cat "$out/log"
+
+--- /tmp/ra498/preview.cjs ---
+const fs=require('fs'),path=require('path'),net=require('net'),{spawn}=require('child_process')
+const {chromium}=require(require.resolve('playwright-core',{paths:[process.cwd()]}))
+const file='pages/api-e2e-ra498-preview.vue', out=process.argv[2]
+const log=fs.openSync(out+'/nuxt.log','w')
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+let server,browser,installed=false
+const probe=async()=>{
+ const port=await new Promise(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{let p=s.address().port;s.close(()=>r(p))})})
+ fs.copyFileSync(__dirname+'/fixture.vue',file,fs.constants.COPYFILE_EXCL);installed=true
+ server=spawn('pnpm',['exec','nuxi','dev','--host','127.0.0.1','--port',String(port)],{stdio:['ignore',log,log],detached:true,env:{...process.env,BACKEND_NODE_BASE_URL:'http://127.0.0.1:65534',DOTENV_CONFIG_PATH:'/dev/null'}})
+ const url='http://127.0.0.1:'+port+'/api-e2e-ra498-preview'
+ for(let i=0;i<120;i++){try{if((await fetch(url)).ok)break}catch{}await delay(500)}
+ browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true})
+ const ctx=await browser.newContext({viewport:{width:1280,height:960},locale:'en-US',timezoneId:'Europe/Berlin',colorScheme:'light'})
+ await ctx.route("**/rest/voice-input",r=>r.fulfill({json:{available:false}}))
+ await ctx.route('**/rest/health',r=>r.fulfill({json:{status:'ok'}}))
+ await ctx.route('**/graphql',r=>r.fulfill({json:{data:{availableAgentRuntimes:{checkedAt:'test',agentRuntimes:[{runtime:'codex_app_server',accountId:'work',models:[]}]}}}}))
+ await ctx.routeWebSocket(/\/ws\/(agent-package-definitions|update-notifications)(\?|$)/,()=>{})
+ const page=await ctx.newPage();
+ page.on('requestfailed',r=>console.log('unavailable:',new URL(r.url()).pathname))
+ page.setDefaultTimeout(20000)
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
+ const test=id=>page.getByTestId(id), click=id=>test(id).first().click()
+ const shot=async n=>{await delay(300);await page.screenshot({path:out+'/'+n+'.png',fullPage:true});console.log(n,await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]))}
+ try{
+ await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000})
+ await test('account-use').first().waitFor({timeout:60000})
+ await shot('desktop')
+ await click('account-use');console.log('Use:',await test('account-switch-note').innerText())
+ await click('account-add');console.log('focus:',await page.evaluate(()=>document.activeElement.dataset.testid))
+ await test('account-label-input').fill('DEFAULT');await click('account-add-confirm');console.log('duplicate:',await test('account-add-error').innerText())
+ await test('account-label-input').fill('Side');await click('account-add-confirm')
+ await click('account-remove');await click('account-remove-yes');console.log('refusal:',await test('account-refusal').innerText())
+ await shot('refused')
+ await click('account-remove-cancel')
+ console.log('focus after cancel:',await page.evaluate(()=>document.activeElement.dataset.testid))
+ await click('vault-rename');await test('vault-rename-input').fill('Personal');await page.keyboard.press('Enter')
+ await page.setViewportSize({width:390,height:844});await shot('narrow')
+ await page.goto(url+'?remote=1',{waitUntil:'domcontentloaded'})
+ await test('account-use').first().waitFor()
+ console.log('Remote status only:',await test('account-add').count(),'add buttons,',await test('account-step').count(),'sign-in steps,',await test('account-use').count(),'Use buttons')
+ }finally{console.log('browser errors:',errors);if(errors.length)process.exitCode=1}
+}
+probe().catch(e=>{console.error(e.message);process.exitCode=1}).finally(async()=>{
+ if(browser) await browser.close()
+ if(server){try{process.kill(-server.pid,'SIGTERM')}catch{};await delay(600)}
+ if(installed)fs.unlinkSync(file)
+ console.log('cleanup: page removed',!fs.existsSync(file),'server exit',server?.exitCode,server?.signalCode)
+})
+
+--- /tmp/ra498/fixture.vue ---
+<template>
+  <main class="px-4 py-4 max-w-6xl mx-auto">
+    <h2 class="text-xl font-semibold text-gray-900">Agent Runtimes</h2>
+    <ul class="mt-4 divide-y divide-gray-100" style="container: agent-runtimes / inline-size">
+      <AgentRuntimeRow v-for="runtime in rows" :key="runtime.runtimeKind" :runtime="runtime" :node-access="mode" install-mode="USER" :account-actions="actions" />
+    </ul>
+    <TurnFailureSegment :segment="card" run-id="ra-test" :message-index="0"/>
+  </main>
+</template>
+<script setup lang="ts">
+import AgentRuntimeRow from '~/components/settings/agent-runtimes/AgentRuntimeRow.vue'
+import TurnFailureSegment from '~/components/conversation/segments/TurnFailureSegment.vue'
+definePageMeta({layout:false})
+const card = { type:'turn_failure', continued:true, errorKind:'usage_limit', code:'LIMIT', message:'Limit reached.', runtimeKind:'codex_app_server', llmModelIdentifier:'gpt-5.5', turnId:'probe', accountLabel:'Default', accountId:'default',pending:null,refusal:null }
+const mode = useRoute().query.remote ? 'remoteStatusOnly' : 'own'
+const account = (id,label,active,state='SIGNED_IN') => ({ id,label,active,state,signInCommand:null, usage:{state:'read',limits:[{name:'Weekly',remainingPercent:active?0:74,resetsAt:'2026-12-25T18:00:00Z'}]} })
+const rows = reactive(['codex_app_server','claude_agent_sdk','grok_build'].map((runtimeKind,i)=>({
+  runtimeKind,installed:true,installedVersion:'1.2.3',previousVersion:null, skippedVersion:null, runningAgentCount:0,
+  signInRoute:i===1?'COMMAND_LINE':'BROWSER',updates:{state:'UP_TO_DATE',latestVersion:'1.2.3',channel:null,newerChannel:null},
+  auth:{choice:i===2?'api-key':'sign-in',providerName:'xAI',keyLabel:'Work',setting:'DUMMY',keyProblem:null},
+  supportsAccounts:i!==2, accounts:[account('default',null,true),account('work','Work',false)],
+  operation:null, checkedAt:null
+})))
+const row=k=>rows.find(r=>r.runtimeKind===k)
+rows[1].accounts[1].state='SIGNED_OUT'
+rows[1].accounts[1].signInCommand='CLAUDE_CONFIG_DIR="/tmp/fixture/runtime-accounts/claude_agent_sdk/work" claude auth login'
+const actions={
+ use:async(k,id)=>{ row(k).accounts.forEach(a=>a.active=a.id===id); return null },
+ add:async(k,label)=>{ row(k).accounts.push(account('new',label,false,'SIGNED_OUT'));return null },
+ remove:async()=> 'ACCOUNT_HAS_WORKING_AGENTS',
+ rename:async(k,id,label)=>{row(k).accounts.find(a=>a.id===id).label=label;return null},
+ check:async()=>{}, signIn:async()=>null, cancel:async()=>null
+}
+</script>

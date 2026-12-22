@@ -1,0 +1,10 @@
+import { runAcpExtensionRequest } from "/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autobyteus-server-ts/src/runtime-management/acp/acp-discovery-handshake.ts";
+import { createReadDeadline } from "/Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autobyteus-server-ts/src/runtime-management/read-deadline.ts";
+import { execFile } from "node:child_process";
+const G = "/h/.grok/bin/grok"; const env = { ...process.env, GROK_SUBAGENTS: "0", GROK_WORKFLOWS: "0", GROK_ASK_USER_QUESTION: "0" };
+const profile: any = { agentLabel: "Grok Build", command: () => G, discoveryLaunch: async () => ({ args: ["agent", "--no-leader", "stdio"], env, release: async () => {} }) };
+const info = async (ms?: number) => { const t = Date.now(); try { const a = await runAcpExtensionRequest(profile, ["_x.ai/auth/info"], ms ? { deadline: createReadDeadline(ms) } : {}); return "email " + (a.answer as any).email + " after " + (Date.now() - t) + " ms" } catch (e: any) { return e.message + " after " + (Date.now() - t) + " ms" } };
+const models = () => new Promise<string>((r) => { const t = Date.now(); execFile(G, ["models"], { env, timeout: 15000 }, (e, out) => r("models: exit " + (e ? (e as any).code ?? "killed" : 0) + " '" + out.split("\n")[0].slice(0, 60) + "' after " + (Date.now() - t) + " ms")) });
+const [m, a] = await Promise.all([models(), info(6000)]); console.log("  6 s step (availability report): ", m, "|", a);
+console.log("  no deadline (Settings row):     ", await info());
+process.exit(0);

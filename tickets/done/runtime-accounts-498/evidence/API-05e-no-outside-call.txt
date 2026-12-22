@@ -1,0 +1,49 @@
+API-05e | API-REV-003, CR-017 | test commit 0127a5a8f2, before: 78e7eb898a; product source e3f06aca87
+2026-12-22, macOS arm64, Node 22.23.1, clean environment (env -i), stand-in vendor programs, synthetic accounts, disposable folders.
+API-05e-recorder.mjs is loaded into every Node program through NODE_OPTIONS. It refuses each connection and name lookup outside loopback
+before it happens and writes the host down, so neither run below reached anybody. A copy of the test file loaded it; the copies are removed.
+OUTSIDE/LOOKUP = refused, with program and host. LOOPBACK = let through. "START app.js" = one start of the built server.
+
+== before the fix (test of 78e7eb898a): the built server and every program it starts
+✓ tmp-cr017-before2.e2e.test.ts > each runtime's agent goes on after a restart: handed over once when the account changed, there and back; the same conversation when not 21363ms
+Test Files  1 passed (1)
+Tests  1 passed (1)
+Duration  33.30s (transform 6.30s, setup 135ms, import 8.30s, tests 24.44s, environment 0ms)
+   4 LOOPBACK grok -
+   2 OUTSIDE app.js antigravity-cli-auto-updater-974169037036.us-central1.run.app
+   2 OUTSIDE app.js downloads.claude.ai
+  10 OUTSIDE app.js github.com
+   4 OUTSIDE child checkpoint.prisma.io
+   4 START app.js -
+x.ai is not among them: the stand-in's Grok has no update channel, so its own program gives the newest version.
+
+== after the fix (test of 0127a5a8f2): the built server and every program it starts. No OUTSIDE or LOOKUP line
+✓ tmp-cr017-after.e2e.test.ts > each runtime's agent goes on after a restart: handed over once when the account changed, there and back; the same conversation when not 21686ms
+Test Files  1 passed (1)
+Tests  1 passed (1)
+Duration  33.85s (transform 6.42s, setup 156ms, import 8.40s, tests 24.75s, environment 0ms)
+   4 LOOPBACK grok -
+   4 START app.js -
+Answered inside the server by the stand-in (count, vendor, address):
+   2 antigravity https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/darwin_arm64.json
+   2 claude https://downloads.claude.ai/claude-code-releases/latest
+   2 codex https://github.com/openai/codex/releases/latest
+
+== the test process of the same run (Vitest and its shared setup)
+  44 LOOPBACK forks.js -
+   1 OUTSIDE child checkpoint.prisma.io
+The one outside call is Prisma's version check in tests/setup/prisma-global-setup.ts, made by every server test run. Not this ticket: FU-010.
+
+== the test as committed, without the recorder
+API-05e | Tue Dec 22 00:24:16 CET 2026 | Darwin arm64 v22.23.1 78e7eb898a + working tests
+✓ runtime-account-switch-restart-built-server.e2e.test.ts > each runtime's agent goes on after a restart: handed over once when the account changed, there and back; the same conversation when not 21511ms
+Test Files  1 passed (1)
+Tests  1 passed (1)
+Duration  33.38s (transform 6.28s, setup 135ms, import 8.22s, tests 24.65s, environment 0ms)
+
+== the other switch suites with the recorder in the test process, whose node runs in it: only the same Prisma line
+runtime-account-switch-every-runtime: Tests  5 passed (5);   1 OUTSIDE child checkpoint.prisma.io
+runtime-account-switch-org-units: Tests  4 passed (4);   1 OUTSIDE child checkpoint.prisma.io
+runtime-account-first-sign-in: Tests  4 passed (4);   1 OUTSIDE child checkpoint.prisma.io
+runtime-account-switch-agents: Tests  15 passed (15);   1 OUTSIDE child checkpoint.prisma.io
+application-account-switch: Tests  16 passed (16);   1 OUTSIDE child checkpoint.prisma.io

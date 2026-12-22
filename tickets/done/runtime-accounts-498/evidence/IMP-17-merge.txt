@@ -1,0 +1,68 @@
+IR-006 | runtime-accounts-498 | 2026-12-21 | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | IMP-17-merge.txt
+Local logs: /tmp/ra498/s11/ (not committed). Synthetic accounts only. No live provider actions.
+
+git fetch origin personal; git merge --no-ff --no-commit origin/personal
+Merge on codex/runtime-accounts-498: e7372ed79c parents 7c0fa0c126 and 4f85e08da4, no rebase, no push.
+Conflict inventory from git diff --name-only --diff-filter=U (22):
+autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts
+autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
+autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts
+autobyteus-server-ts/src/compositions/build-studio-server.ts
+autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts
+autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-process-operation.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/key-vault-runtime-tool.e2e.test.ts
+autobyteus-server-ts/tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts
+autobyteus-server-ts/tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts
+autobyteus-web/components/notifications/__tests__/NotificationCenter.automation.spec.ts
+autobyteus-web/components/settings/agent-runtimes/AgentRuntimeRow.vue
+autobyteus-web/components/settings/agent-runtimes/AgentRuntimesManager.vue
+autobyteus-web/components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts
+autobyteus-web/composables/settings/useAgentRuntimes.ts
+autobyteus-web/demo/graphql/unreachable-operations.json
+autobyteus-web/generated/graphql.ts
+autobyteus-web/graphql/mutations/agentRuntimesMutations.ts
+autobyteus-web/graphql/queries/agentRuntimesQueries.ts
+autobyteus-web/types/agentRuntimes.ts
+
+Apply accounts to the upstream version-only / withAccount check scopes and generation barrier, preserve DeepSeek key/readKey, no selector, previous version, auth or API-key notice. Keep transition lane and upstream member quiet-end announcements except during input migration, where initialization follows the quiet end. Preserve process groups and discarded sign-out output. Accept upstream deletion of the key-vault-runtime-tool probe. Preserve base scenarios in the other test conflicts, including E2E; these are not independent validation of SR-010. Regenerate GraphQL.
+DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web codegen:local
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+[SUCCESS] Generate outputs
+
+Server cwd, isolated HOME/TMPDIR and env -i PATH=... NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch
+tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts
+tests/unit/agent-collaboration/collaboration/configured-agent-switch-activation.test.ts
+tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts
+tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts
+tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts
+tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts
+tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts
+tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts
+tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts
+tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts
+Log test1
+Test Files  10 passed (10)
+Tests  218 passed (218)
+Duration  29.69s (transform 7.49s, setup 1.24s, import 20.51s, tests 5.94s, environment 1ms)
+
+tests/unit/runtime-management/agent-runtimes/{agent-runtime-status-node-installs,runtime-accounts}.test.ts
+Log more
+Test Files  2 passed (2)
+Tests  23 passed (23)
+Duration  938ms (transform 173ms, setup 193ms, import 79ms, tests 86ms, environment 0ms)
+
+NUXT_TEST=true pnpm -C autobyteus-web exec vitest run AgentRuntimesManager.spec.ts NotificationCenter.automation.spec.ts
+After updating obsolete sign-in expectations:
+Log wm2
+Test Files  2 passed (2)
+Tests  44 passed (44)
+Duration  7.50s (transform 4.44s, setup 12.57s, collect 733ms, tests 398ms, environment 340ms, prepare 267ms)
+
+pnpm check:module-cycles
+candidate: e7372ed79c111fabd6cad5347bd4d61fb2b66f83 (HEAD)
+result: no new reciprocal folder pair (exit 0)
+review: 4 finding(s) above need a recorded disposition; they do not change the exit status

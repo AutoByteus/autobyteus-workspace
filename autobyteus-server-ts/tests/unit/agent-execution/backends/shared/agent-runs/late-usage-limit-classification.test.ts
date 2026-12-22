@@ -19,7 +19,7 @@ describe("LateUsageLimitClassification", () => {
     c.late.observe([error({ error_effect: "terminal", turn_id: "t-1" }), error({ error_effect: "terminal", turn_id: "t-1" })]);
     await vi.waitFor(() => expect(c.delivered).toHaveLength(1));
     expect(c.isModelBlocked).toHaveBeenCalledOnce();
-    expect(c.isModelBlocked).toHaveBeenCalledWith("antigravity_cli", "gemini");
+    expect(c.isModelBlocked).toHaveBeenCalledWith("antigravity_cli", "gemini", null);
     expect(c.delivered[0]).toEqual({ eventType: AgentRunEventType.ERROR_CLASSIFIED, runId: "w-1", statusHint: null,
       payload: { turn_id: "t-1", error_kind: "usage_limit" } });
   });
@@ -38,4 +38,11 @@ describe("LateUsageLimitClassification", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(c.isModelBlocked).not.toHaveBeenCalled();
   });
+});
+
+it("uses the terminal error's stamped process, not the current selection", async () => {
+  const c = classifier(true);
+  c.late.observe([error({ turn_id: "a", error_effect: "terminal", account_id: "work", account_identity_id: "old" })]);
+  await vi.waitFor(() => expect(c.delivered).toHaveLength(1));
+  expect(c.isModelBlocked).toHaveBeenCalledExactlyOnceWith("antigravity_cli", "gemini", { accountId: "work", identityId: "old" });
 });

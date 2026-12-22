@@ -53,7 +53,9 @@ try {
     PS1: process.env.PS1 || '\\w $ '
   };
 
-  ptyProcess = spawn('bash', ['--norc', '--noprofile', '-i'], {
+  const command = process.argv.length > 1 ? JSON.parse(process.argv.at(-1)) : null;
+  if (command) for (const name of Object.keys(env)) if (name.startsWith('AUTOBYTEUS_PTY_BRIDGE_')) delete env[name];
+  ptyProcess = spawn(command?.file ?? 'bash', command?.args ?? ['--norc', '--noprofile', '-i'], {
     name: 'xterm-256color',
     cwd,
     env,
@@ -68,7 +70,8 @@ try {
 
   remember(ptyProcess.onExit((event = {}) => {
     send({ type: 'exit', exitCode: event.exitCode, signal: event.signal });
-    closePty(0);
+    if (command) process.stdout.write('', () => closePty(0));
+    else closePty(0);
   }));
 
   process.stdin.on('data', (chunk) => {
@@ -96,7 +99,7 @@ try {
   process.once('SIGHUP', () => closePty(0));
 
   process.stdin.resume();
-  send({ type: 'ready' });
+  send({ type: 'ready', pid: ptyProcess?.pid });
 } catch (error) {
   send({ type: 'error', message: error instanceof Error ? error.message : String(error) });
   console.error(error);

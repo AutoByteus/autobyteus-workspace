@@ -37,7 +37,10 @@ describe("AgentRunService lifecycle observation", () => {
       AgentRunProvisioningService.prototype,
     ) as AgentRunProvisioningService;
     const service = new AgentRunService("/tmp/agent-run-lifecycle-observation", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
-      agentRunManager: { getActiveRun: vi.fn(() => activeRun) } as any,
+      agentRunManager: {
+        getActiveRun: vi.fn(() => activeRun),
+        followRun: (_id: string, follow: (run: typeof activeRun) => void) => { follow(activeRun); return vi.fn(); },
+      } as never,
       metadataService: {} as any,
       historyCatalogService: {} as any,
       workspaceManager: {} as any,
@@ -85,7 +88,10 @@ describe("AgentRunService lifecycle observation", () => {
       getStatusSnapshot: vi.fn(() => ({ status: "running" })),
     };
     const service = new AgentRunService("/tmp/agent-run-lifecycle-observation", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
-      agentRunManager: { getActiveRun: vi.fn(() => activeRun) } as any,
+      agentRunManager: {
+        getActiveRun: vi.fn(() => activeRun),
+        followRun: (_id: string, follow: (run: typeof activeRun) => void) => { follow(activeRun); return vi.fn(); },
+      } as never,
       metadataService: {} as any,
       historyCatalogService: {} as any,
       workspaceManager: {} as any,

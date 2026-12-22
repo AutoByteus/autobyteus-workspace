@@ -1,3 +1,7 @@
+import os from "node:os";
+import { agyBrainRootOf } from "../stream/agy-brain-file.js";
+import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
+import { accountForRead } from "../../../../runtime-management/agent-runtimes/runtime-read-account.js";
 import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { agyRelayLaunch } from "../../../../runtime-management/antigravity-relay-launch.js";
 import { prepareRunProviderRelay } from "../../shared/run-provider-relay.js";
@@ -83,6 +87,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
   }
 
   private async createBackend(config: AgentRunConfig, runId: string, assertAccepting: () => void, ownProcess: (process: AgyStreamProcess) => void): Promise<AgyAgentRunBackend> {
+    const signIn = await this.signInOf(config, runId, null);
     await this.assertAvailable(config);
     const memoryDir = this.requireMemoryDir(config);
     const workspacePath = await this.workspaces.resolveWorkingDirectory(config.workspaceId);
@@ -100,16 +105,17 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
       workspaceCollisionPolicy: workspaceCollisionPolicyForScope(this.skills.resolveSkillScope(definition)),
       mcpDescriptor: descriptor });
     assertAccepting();
-    return this.launch(config, runId, capsule, null, assertAccepting, ownProcess);
+    return this.launch(config, runId, capsule, null, signIn, assertAccepting, ownProcess);
   }
 
   private async restoreBackend(context: AgentRunContext<RuntimeAgentRunContext>, assertAccepting: () => void, ownProcess: (process: AgyStreamProcess) => void): Promise<AgyAgentRunBackend> {
     const config = context.config;
-    await this.assertAvailable(config);
     const conversationId = context.runtimeContext instanceof AgyAgentRunContext
       ? context.runtimeContext.conversationId : null;
     if (!conversationId || conversationId === context.runId)
       throw new Error("PLATFORM_AGENT_RUN_BINDING_INVALID: AGY restore requires exact conversation ID.");
+    const signIn = await this.signInOf(config, context.runId, conversationId);
+    await this.assertAvailable(config);
     const memoryDir = this.requireMemoryDir(config);
     const manifestPath = `${memoryDir}/agy-project/manifest.json`;
     const saved = JSON.parse(await fs.readFile(manifestPath, "utf8")) as { workspacePath?: string };
@@ -124,14 +130,20 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
     const capsule = await restoreAgyRunCapsule({ runId: context.runId, memoryDir,
       selectedWorkspacePath: currentWorkspace, mcpDescriptor: descriptor });
     assertAccepting();
-    return this.launch(config, context.runId, capsule, conversationId, assertAccepting, ownProcess);
+    return this.launch(config, context.runId, capsule, conversationId, signIn, assertAccepting, ownProcess);
+  }
+
+  /** What the run works on: a relayed node's key, or the account in use. Asked before any `agy` program starts. */
+  private async signInOf(config: AgentRunConfig, runId: string, conversationId: string | null) {
+    const relay = await prepareRunProviderRelay(this.providerRelayAccess, "antigravity_cli", { runId, agentDefinitionId: config.agentDefinitionId });
+    return { relay, account: relay ? null : accountForConversation(config.runtimeKind, config.memoryDir, conversationId) };
   }
 
   private async launch(config: AgentRunConfig, runId: string, capsule: AgyRunCapsule, expectedId: string | null,
+    { relay, account }: Awaited<ReturnType<AgyAgentRunBackendFactory["signInOf"]>>,
     assertAccepting: () => void, ownProcess: (process: AgyStreamProcess) => void): Promise<AgyAgentRunBackend> {
     const compactionDetection = await this.resolveCompactionDetection(runId);
     const run = { runId, agentDefinitionId: config.agentDefinitionId };
-    const relay = await prepareRunProviderRelay(this.providerRelayAccess, "antigravity_cli", run);
     const process = new AgyStreamProcess();
     ownProcess(process);
     const integrationVariables = (await this.integrationRunAccess?.environmentForRun(run, globalThis.process.env)) ?? {};
@@ -141,7 +153,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
         workspacePath: capsule.manifest.workspacePath, model: config.llmModelIdentifier,
         conversationId: expectedId,
         ...(relayLaunch ? { launchArgs: relayLaunch.args } : {}),
-        env: { ...(relayLaunch?.env ?? globalThis.process.env), ...integrationVariables } })
+        env: { ...(relayLaunch?.env ?? account!.build(globalThis.process.env)), ...integrationVariables } })
         .catch((error: unknown) => { throw startRefusal(error, expectedId); });
       if (expectedId && init.conversation_id !== expectedId) {
         // A lost runtime session (autobyteus-599, PRB-004; agy 1.5.14, kept: no minimum agy version): AGY warns that this exact conversation is not found and opens a new
@@ -160,9 +172,11 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
       const unregistered = agyNativeToolsMissingFromRegistry(init.init.tools);
       if (unregistered.length > 0) console.warn(`AGY_CAPSULE_TOOL_NOT_IN_REGISTRY run=${runId} names=${unregistered.join(",")}`);
       assertAccepting();
+      recordConversationAccount(config.runtimeKind, config.memoryDir, init.conversation_id, account);
       return new AgyAgentRunBackend(new AgentRunContext({ runId, config,
         runtimeContext: new AgyAgentRunContext(init.conversation_id) }), process, { compactionDetection },
-        { runSessions: this.mcpSessions }, { capsule, skillService: this.skills });
+        { runSessions: this.mcpSessions }, { capsule, skillService: this.skills }, account,
+        agyBrainRootOf(account?.build(globalThis.process.env).HOME ?? os.homedir()));
   }
 
   /** Compaction checkpoints are mapped only on the AGY version proven to stream them. */
@@ -192,7 +206,8 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
 
   /** A signed-out CLI fails here first (`agy models`, E-B12): the shared not-signed-in start error, with no agy text (DEC-009). */
   private async assertAvailable(config: AgentRunConfig): Promise<void> {
-    const models = await listAntigravityModels().catch((error: unknown) => {
+    const account = accountForRead(config.runtimeKind);
+    const models = await listAntigravityModels({ account }).catch((error: unknown) => {
       throw error instanceof AgyDiscoveryError && error.diagnostic.code === "AGY_SIGN_IN_REQUIRED"
         ? new RuntimeNotSignedInStartError(RuntimeKind.ANTIGRAVITY_CLI, null) : error;
     });

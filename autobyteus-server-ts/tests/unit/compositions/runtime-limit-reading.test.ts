@@ -5,7 +5,8 @@ import { configureAvailableAgentRuntimesService, type AvailableAgentRuntimesServ
 
 it("R-16 classifies only the models blocked by the live runtime reader", async () => {
   const service = configureAvailableAgentRuntimesService({
-    readRuntime: async () => ({ runtime: "antigravity_cli", name: "Antigravity", limits: "not reported", models: [
+    readRuntime: async (_kind: string, options?: { accountId: string; identityId: string | null }) => options?.identityId === "different" ? null : ({
+      runtime: "antigravity_cli", name: "Antigravity", limits: "not reported", models: [
       { id: "available", name: "Available" },
       { id: "limited", name: "Limited", blocked: { by: "weekly", until: null } },
     ] }),
@@ -13,8 +14,10 @@ it("R-16 classifies only the models blocked by the live runtime reader", async (
   try {
     const events = await composeRunEvents();
     try {
-      await expect(PROCESS_MODEL_BLOCKED_READING.isModelBlocked("antigravity_cli", "available")).resolves.toBe(false);
-      await expect(PROCESS_MODEL_BLOCKED_READING.isModelBlocked("antigravity_cli", "limited")).resolves.toBe(true);
+      await expect(PROCESS_MODEL_BLOCKED_READING.isModelBlocked("antigravity_cli", "available", null)).resolves.toBe(false);
+      await expect(PROCESS_MODEL_BLOCKED_READING.isModelBlocked("antigravity_cli", "limited", null)).resolves.toBe(true);
+      await expect(PROCESS_MODEL_BLOCKED_READING.isModelBlocked("antigravity_cli", "limited", { accountId: "default", identityId: "different" })).resolves.toBe(false);
+      await expect(PROCESS_MODEL_BLOCKED_READING.isModelBlocked("antigravity_cli", "limited", { accountId: "work", identityId: "same" })).resolves.toBe(true);
     } finally { events.close(); }
   } finally {
     service.close();

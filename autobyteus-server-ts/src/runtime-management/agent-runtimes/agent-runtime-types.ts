@@ -1,3 +1,4 @@
+import type { AccountsMode } from "../runtime-accounts/runtime-account-types.js";
 import type { RuntimeKind } from "../runtime-kind-enum.js";
 
 /** The five external runtimes the Agent Runtimes page shows, in page order. */
@@ -7,6 +8,13 @@ export type AgentRuntimeKind =
   | RuntimeKind.ANTIGRAVITY_CLI
   | RuntimeKind.GROK_BUILD
   | RuntimeKind.DEEPSEEK_HARNESS;
+
+export type AgentRuntimeAccountEntry = Readonly<{
+  id: string; own: boolean; email: string | null; organization: string | null; active: boolean; state: AgentRuntimeAccountState;
+}>;
+
+export type SignInOutcome = "added" | "signedIn" | "signedInAsOther" | "listedTwice"
+  | "alreadyListed" | "alreadyListedSignedOut" | "notConfirmed";
 
 export type AgentRuntimeUpdateState = "checking" | "upToDate" | "updateAvailable" | "checkFailed" | "notChecked";
 
@@ -33,8 +41,8 @@ export type AgentRuntimeOperation =
   | Readonly<{ kind: "install"; state: "running"; command: string; step: string | null }>
   | Readonly<{ kind: "install"; state: "succeeded"; command: string; toVersion: string }>
   | Readonly<{ kind: "install"; state: "failed"; command: string; error: string }>
-  | Readonly<{ kind: "signIn"; state: "running" }>
-  | Readonly<{ kind: "signIn"; state: "didNotFinish" }>;
+  | Readonly<{ kind: "signIn"; accountId: string | null; state: "running" | "didNotFinish" }>
+  | Readonly<{ kind: "signIn"; accountId: string | null; state: "finished"; outcome: SignInOutcome; outcomeAccountId: string | null }>;
 
 /** A newer version on a different channel. Only the user's explicit Switch action installs it. */
 export type RuntimeNewerChannel = Readonly<{
@@ -62,11 +70,14 @@ export type AgentRuntimeStatus = Readonly<{
   newerChannel: RuntimeNewerChannel | null;
   /** Node installs: the version skipped by Update; null on user installs. */
   skippedVersion: RuntimeSkippedVersion | null;
-  accountState: AgentRuntimeAccountState;
+  accounts: AgentRuntimeAccountEntry[];
+  accountsMode: AccountsMode;
   signInRoute: AgentRuntimeSignInRoute;
   installInstructionsUrl: string;
   runningAgentCount: number;
   operation: AgentRuntimeOperation | null;
+  /** A version or sign-in check is running, independently of the last readings shown. */
+  checkInProgress: boolean;
   /** When this runtime's last check finished; null before the first one. */
   checkedAt: Date | null;
 }>;

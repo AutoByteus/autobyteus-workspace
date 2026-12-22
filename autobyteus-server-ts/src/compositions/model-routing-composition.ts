@@ -31,7 +31,7 @@ export const composeModelRouting = (input: Readonly<{
       createAgentRun: (runInput) => getAgentRunService().createAgentRun(runInput),
       getRunMetadata: runId => getAgentRunService().getRunMetadata(runId),
       getAgentRun: (runId) => getAgentRunService().getAgentRun(runId),
-      resolveCommandReadyAgentRun: (runId) => getAgentRunService().resolveCommandReadyAgentRun(runId),
+      resolveInputReadyAgentRun: (runId) => getAgentRunService().resolveInputReadyAgentRun(runId),
     },
   });
   const router = new ModelRouter({

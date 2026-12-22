@@ -71,6 +71,18 @@ export class SavedRuntimeSessionMissingError extends AgentRunActivationError {
   }
 }
 
+/**
+ * The saved conversation was begun on another of the runtime's accounts (`conversation-account.ts`), so it isn't reopened.
+ * Thrown before any program starts; the activation owners continue the run in a fresh session, as for a lost one.
+ */
+export class ConversationOnAnotherAccountError extends SavedRuntimeSessionMissingError {
+  constructor(runtimeKind: RuntimeKind, platformAgentRunId: string) {
+    super(runtimeKind, platformAgentRunId);
+    this.name = "ConversationOnAnotherAccountError";
+    this.message = `The saved ${runtimeKind} session '${platformAgentRunId}' of this run belongs to another account.`;
+  }
+}
+
 /** The message is shown verbatim in the chat error card, so it stays plain language. */
 export class PreviousRuntimeReleasePendingError extends AgentRunActivationError {
   constructor(cause?: unknown) {

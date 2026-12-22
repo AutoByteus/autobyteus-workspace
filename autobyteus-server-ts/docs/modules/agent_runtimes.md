@@ -35,8 +35,8 @@ Out of scope:
 - How runtimes are found and how they execute agents. The four existing
   resolvers are reused unchanged, so the page shows what agent runs use. A
   runtime installed while the server runs may need a restart to be found.
-- Credentials. Nothing here reads, copies, stores or logs a credential,
-  sign-in URL, code or account detail.
+- Credentials. The vendor owns them. The server neither reads nor copies
+  them. See the separate identity and terminal boundaries below.
 
 ## TS Source
 
@@ -103,10 +103,60 @@ uses the key in use for DeepSeek. Its row's nullable `key` gives the label or
 the key problem. Other rows and all rows on relayed nodes return `key: null`.
 A relayed node uses the peer routing policy.
 
-The Account column no longer writes an authentication choice. Old beta
+The Accounts column no longer writes an authentication choice. Old beta
 settings may remain on disk but have no effect. Update server and web
 together: the query now asks for `key { label problem { … } }` instead
 of `auth`. See [Credential Proxy](credential_proxy.md#provider-relays).
+
+## Runtime accounts
+
+On a non-relayed node each supported runtime has its own list, beginning
+with the user's normal sign-in. `runtime-management/runtime-accounts/`
+owns `agent-runtime-accounts/accounts.json` under server data (0600).
+It stores the selection and reported identities, not sign-in state or
+credentials. Added accounts have their own private vendor home or config
+folder. Only specified settings link to the user's normal folder.
+Conversations are never shared between accounts, and nothing is written
+into the user's normal folder. Deleting an account's folder never follows a
+link. If the node cannot read the selection and an added folder exists, it
+refuses a start rather than guessing.
+
+Each run knows its process account (account, sign-in revision, identity)
+before its program starts. Finishing a sign-in or saving a new identity
+advances the revision. Codex shares an app-server by account, revision and
+canonical working folder.
+
+A run is **outdated** when its account is not in use any more, or when that
+account was signed in again since (`RuntimeAccounts.isOutdated`). A reading
+that finds another person after a sign-in also makes the runs started in
+between outdated.
+
+- **The stop.** After a Switch, a sign-in on a listed line, such a reading
+  and before Remove, `RuntimeAccountRunStopper` stops every outdated run of
+  the runtime, idle or working, each through its owner: its live root, or
+  `AgentRunService`. The interrupt waits at most 10 seconds for the
+  program's answer, then the run is released. The mutation answers how
+  many working agents were stopped and how many could not be.
+- **A run that could not be stopped** takes no input: a message is refused
+  with an error. The user's Stop, or another Switch or Remove, ends it once
+  its program answers.
+- **The next message** starts the run on the account in use.
+  `conversation_account.json` in the run's folder says on which account and
+  identity its vendor conversation was begun. If that is another one, no
+  program is asked to reopen it: the run continues in a new conversation
+  whose first input tells the agent to read its work journal (the renewal
+  of a lost session). A run nobody spoke with simply starts new.
+- **A start that a change overtook** is repeated by the owner of the start
+  (`StandaloneAgentRunLifecycleService`, `ConfiguredAgentExecutionHandle`)
+  before its message is posted, so the message arrives once, on the account
+  in use.
+- **An application's bound run** must stay live: it is started again right
+  after the stop. The application keeps its binding and event stream. If
+  that start fails, the application can reopen its binding.
+
+A failed turn stores only the opaque identity id, never an email. A card resolves
+it from current node records; removing or replacing an identity removes
+the old name from display. A limits reset must belong to the same identity.
 
 ## Per-Runtime Strategies
 
@@ -116,10 +166,16 @@ install the newest version instead (see [Node Installs](#node-installs)).
 | Runtime | Sign-in read | Newest version from | Update | Sign in from the page |
 | --- | --- | --- | --- | --- |
 | Codex | app-server `account/read`: account → signed in; `requiresOpenaiAuth === false` → not required (page shows "–"); otherwise signed out | The tag `github.com/openai/codex/releases/latest` redirects to (`rust-v` stripped; no REST API quota, GitHub's `web` gate) | `codex update` | `codex login` |
-| Claude | `claude auth status --json`, JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | No: command-line hint |
-| Antigravity | `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | No: command-line hint |
-| Grok | `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
+| Claude | `claude auth status --json`, JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | `claude auth login` |
+| Antigravity | `agy login --status` for identity; `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | `agy login` |
+| Grok | Identity: `grok whoami` only on unified builds, otherwise ACP `_x.ai/auth/info`; `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
 | DeepSeek Harness | on a non-relayed node, the selected key's label or a reason (no key in use, vault unreachable, access key refused or sharing off) with **Open Key Vault**; on a relayed node, relay status | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
+
+Grok 1.x treats `whoami` as a prompt. Only a successful `--version` reading
+ending in `[unified]` permits the command. Otherwise a short ACP process
+asks for the account email without opening a session. An unreadable identity
+does not change the result of `grok models`. Both reads share a 15 s limit
+or the caller's earlier deadline.
 
 For Grok user installs the check's `latestVersion` is the only version used
 for Update, automatic updates and notifications. When the check names
@@ -143,7 +199,10 @@ installed version. A failed sign-in read gives `UNKNOWN`.
 - `agentRuntimes: [AgentRuntime!]!` — the five rows. `signInRoute` is
   `BROWSER`, `COMMAND_LINE` or `API_KEY_SETTING` (a provider key in the vault,
   DeepSeek Harness). It only reads, and never
-  starts work.
+  starts work. `checkInProgress: Boolean!` says whether the node is checking
+  that row. The page uses it for **Check again** and fast polling. An account's
+  `CHECKING` means no reading yet, even if a version-only check has finished;
+  a known account keeps its previous reading while a check runs.
   Each row's `updates` has the update state, `latestVersion` and two nullable
   fields: `channel` (which channel the latest version belongs to) and
   `newerChannel` (`channel`, `version`, `switchCommand` for display, null on node installs).
@@ -170,14 +229,27 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   A node uses the installation path below. A re-check keeps the result,
   including the reason for a refusal. No notification or automatic pass
   starts a switch.
-- `startAgentRuntimeSignIn(runtimeKind)` / `cancelAgentRuntimeSignIn(runtimeKind)`
-  — Codex and Grok only. A runtime that no check has read yet has only its
-  installed version read first, so a caller that never checks (an application's
-  setup page) can start a sign-in right after the server starts; the refusals
-  below then apply. When the login process exits, the account is read
-  again: signed in ends the operation, anything else (or the time-out) gives
-  `DID_NOT_FINISH`. The sign-in operation carries no command, step or error,
-  and no output of a login process is kept, returned or logged.
+- `accountsMode` and `accounts` describe the available lines. `SEVERAL`
+  supports adding, switching and removing. `OWN_ONLY` offers just the
+  user's normal line (including Antigravity outside macOS). `STATE_ONLY`
+  offers no local action. `UNREADABLE` returns an empty list. The separate
+  `agentRuntimeAccountIdentities` lookup starts no vendor process.
+- `startAgentRuntimeSignIn(runtimeKind, accountId)` and
+  `addAgentRuntimeAccount(runtimeKind)` run one vendor login in a PTY,
+  never a shell. The node-gated `/ws/agent-runtimes/:kind/sign-in`
+  terminal shares the last 64 KiB of output in memory between windows.
+  No transcript or input history is stored or logged. Disconnect detaches;
+  `endAgentRuntimeSignIn(runtimeKind)` cancels or closes the terminal.
+  The node verifies the program group has ended before checking the
+  sign-in, discarding an unconfirmed Add or reporting the outcome.
+  An interrupted Add has a pending marker for cleanup on restart.
+- `useAgentRuntimeAccount` checks the chosen sign-in before switching, then
+  stops the runtime's outdated runs. It answers `workingAgentsStopped` and
+  `agentsNotStopped`; neither undoes the switch.
+  `removeAgentRuntimeAccount` refuses the user's own or active account. It
+  stops outdated runs first and refuses while one could not be stopped
+  (`ACCOUNT_AGENTS_NOT_STOPPED`). Only then does it sign out and delete the
+  account folder.
 - `agentRuntimeInstallMode: AgentRuntimeInstallMode!` — `USER` (the user
   installs and updates them) or `NODE` (node installs). Read only; fixed for
   the server's lifetime.

@@ -38,11 +38,14 @@ const runtimeRecord = (overrides: Partial<NodeUpdateNotification> = {}): NodeUpd
   kind: 'AGENT_RUNTIME', name: 'claude_agent_sdk', repositoryUrl: null, defaultBranch: null,
   installedRevision: '2.1.302', latestRevision: '2.1.304', ...overrides,
 })
+const accounts = (state: AgentRuntime['accounts'][number]['state']): AgentRuntime['accounts'] => [{
+  id: 'default', own: true, active: true, state, email: null, organization: null,
+}]
 const runtime = (overrides: Partial<AgentRuntime> = {}): AgentRuntime => ({
   runtimeKind: 'claude_agent_sdk', installed: true, installedVersion: '2.1.302',
   updates: { state: 'UPDATE_AVAILABLE', latestVersion: '2.1.304', channel: null, newerChannel: null },
-  skippedVersion: null,
-  account: { state: 'SIGNED_IN' }, signInRoute: 'COMMAND_LINE',
+  skippedVersion: null, checkInProgress: false,
+  accountsMode: 'STATE_ONLY', accounts: accounts('SIGNED_IN'), signInRoute: 'COMMAND_LINE',
   installInstructionsUrl: 'https://install.example', runningAgentCount: 0, operation: null, checkedAt: hourAgo(), ...overrides,
 })
 const settings = (overrides: Partial<UpdateAutomationSettings> = {}): UpdateAutomationSettings => ({
@@ -91,7 +94,7 @@ beforeEach(() => {
         return { data: { setAutomaticUpdates: automation } }
       }
       case 'UpdateAgentRuntime':
-        runtimes = runtimes.map((entry) => ({ ...entry, operation: { kind: 'UPDATE', state: 'RUNNING', command: 'claude update', step: null, fromVersion: '2.1.302', toVersion: null, error: null } }))
+        runtimes = runtimes.map((entry) => ({ ...entry, operation: { accountId: null, kind: 'UPDATE', state: 'RUNNING', command: 'claude update', step: null, fromVersion: '2.1.302', toVersion: null, error: null } }))
         return { data: { updateAgentRuntime: true } }
       default: return { data: {} }
     }
@@ -251,7 +254,7 @@ describe('agent runtimes in the Notification Center (REQ-020..022)', () => {
     await flushPromises()
     expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ variables: { runtimeKind: 'claude_agent_sdk' } }))
     expect($('[data-testid="notification-row-updating"]')).not.toBeNull()
-    runtimes = [runtime({ operation: { kind: 'UPDATE', state: 'FAILED', command: 'claude update', step: null, fromVersion: '2.1.302', toVersion: null, error: 'npm ERR! EACCES' } })]
+    runtimes = [runtime({ operation: { accountId: null, kind: 'UPDATE', state: 'FAILED', command: 'claude update', step: null, fromVersion: '2.1.302', toVersion: null, error: 'npm ERR! EACCES' } })]
     await vi.advanceTimersByTimeAsync(2_000)
     await flushPromises()
     const error = $('[data-testid="notification-row-error"]')!
@@ -260,18 +263,22 @@ describe('agent runtimes in the Notification Center (REQ-020..022)', () => {
     expect($('[data-testid="notification-row-update"]')!.textContent).toContain('Try again')
   })
 
-  it('reads runtimes without starting a check, and stops reading when the panel closes', async () => {
+  it('polls unread accounts at the idle rate without starting a check, and stops when the panel closes', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     notifications = [runtimeRecord()]
+    runtimes = [runtime({ accounts: accounts('CHECKING') })]
     await mountHost()
     await openPanel()
     expect(mutate.mock.calls.some(([options]) => operationName(options.mutation) === 'CheckAgentRuntimes')).toBe(false)
     const query = vi.mocked(getApolloClient)().query as ReturnType<typeof vi.fn>
     const reads = () => query.mock.calls.filter(([options]) => operationName(options.query) === 'AgentRuntimes').length
     expect(reads()).toBe(1)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(reads()).toBe(7) // The first read and six 10 s polls.
+    expect(mutate.mock.calls.some(([options]) => operationName(options.mutation) === 'CheckAgentRuntimes')).toBe(false)
     useNotificationCenterStore().close()
     await flushPromises()
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     await vi.advanceTimersByTimeAsync(60_000)
-    expect(reads()).toBe(1)
+    expect(reads()).toBe(7)
   })
 })

@@ -1,13 +1,15 @@
+import type { RuntimeInstallOperation } from "./agent-runtime-installer.js";
+import type { AgentRuntimeStatusServiceDependencies, RuntimeStatusRow as Row } from "./runtime-status-row.js";
+import { RuntimeAccountActions } from "./runtime-account-actions.js";
+import { RuntimeAccountReadings } from "./runtime-account-readings.js";
+import { RuntimeAccountError } from "../runtime-accounts/runtime-account-types.js";
 import os from "node:os";
-import type { AgentRuntimeInstaller, RuntimeInstallOperation } from "./agent-runtime-installer.js";
-import type { AgentRuntimeSignInReader, SignInReading } from "./agent-runtime-sign-in-reader.js";
 import type { RuntimeKey } from "../../credential-proxy/provider-relays/provider-relay-access.js";
-import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
 import type {
-  AgentRuntimeAccountState, AgentRuntimeKind, AgentRuntimeOperation, AgentRuntimeStatus, AgentRuntimeUpdateState,
-  RuntimeNewerChannel, RuntimeSkippedVersion, RuntimeUpdateRefusal, RuntimeUpdateResult, RuntimeUpdateState,
+  AgentRuntimeKind, AgentRuntimeStatus,
+  RuntimeSkippedVersion, RuntimeUpdateRefusal, RuntimeUpdateResult, RuntimeUpdateState,
 } from "./agent-runtime-types.js";
-import { OPERATION_TIMEOUT_MS, RuntimeProcessOperation } from "./runtime-process-operation.js";
+import { getCommandSessionFactory } from "autobyteus-ts";
 import { compareRuntimeVersions } from "./runtime-version.js";
 import { isSignInBrowserAvailable } from "./sign-in-browser-availability.js";
 
@@ -29,49 +31,7 @@ export class AgentRuntimeError extends Error {
   }
 }
 
-export type AgentRuntimeStatusServiceDependencies = Readonly<{
-  strategies: readonly AgentRuntimeStrategy[];
-  signInReader: Pick<AgentRuntimeSignInReader, "read" | "readKey">;
-  /** Running agents of that runtime on this node: standalone, team, Org and Application agents. */
-  countRunningAgents: (runtimeKind: AgentRuntimeKind) => number;
-  /** The folder sign-in reads use as cwd (Codex reads its global config there); the home folder by default. */
-  homeDirectory?: string;
-  /** Where the runtimes come from and how they change: the user's own installs or the node's installs. */
-  installer: AgentRuntimeInstaller;
-  /** Starts a vendor login process. */
-  createProcess?: (argv: readonly string[], options: Readonly<{ timeoutMs: number }>) => RuntimeProcessOperation;
-  /** Whether the runtimes' own logins can open a browser on this node's desktop; by default read once from this process. */
-  signInBrowserAvailable?: boolean;
-}>;
-
 type CheckScope = "versions" | "withAccount";
-
-type Row = {
-  readonly strategy: AgentRuntimeStrategy;
-  installed: boolean;
-  installedVersion: string | null;
-  updateState: AgentRuntimeUpdateState;
-  latestVersion: string | null;
-  channel: string | null;
-  newerChannel: RuntimeNewerChannel | null;
-  accountState: AgentRuntimeAccountState;
-  operation: AgentRuntimeOperation | null;
-  /** The running operation's work: a sign-in process or an installer operation. */
-  work: Pick<RuntimeInstallOperation, "latestLine" | "cancel"> & Readonly<{ finished: Promise<unknown> }> | null;
-  checking: CheckScope | null;
-  /** Each check takes the next number; a result is written only while its check is the latest. */
-  generation: number;
-  checkedAt: Date | null;
-};
-
-const accountStateOf = (reading: SignInReading): AgentRuntimeAccountState => {
-  switch (reading.state) {
-    case "signedIn": return "signedIn";
-    case "signedOut": return "signedOut";
-    case "notRequired": return "notApplicable";
-    case "unknown": return "unknown";
-  }
-};
 
 const skippedMessage = (skipped: RuntimeSkippedVersion | null | undefined): string => !skipped
   ? "This version was skipped on this node."
@@ -92,15 +52,13 @@ const REFUSAL_ERRORS: Record<RuntimeUpdateRefusal["reason"], (agents: number, sk
  * verified outcome; this service owns the rows and the refusals. Checks run independently per
  * runtime; the page polls `list()`, which never starts work.
  */
-export class AgentRuntimeStatusService {
+export class AgentRuntimeStatusService extends RuntimeAccountActions {
   private readonly rows: ReadonlyMap<AgentRuntimeKind, Row>;
-  private readonly homeDirectory: string;
-  private readonly createProcess: NonNullable<AgentRuntimeStatusServiceDependencies["createProcess"]>;
   private readonly browserAvailable: boolean;
-  private closed = false;
   private updateStateListener: (() => void) | null = null;
 
-  constructor(private readonly dependencies: AgentRuntimeStatusServiceDependencies) {
+  constructor(dependencies: AgentRuntimeStatusServiceDependencies) {
+    super(dependencies);
     this.rows = new Map(dependencies.strategies.map((strategy) => [strategy.runtimeKind, {
       strategy,
       installed: false,
@@ -109,16 +67,14 @@ export class AgentRuntimeStatusService {
       latestVersion: null,
       channel: null,
       newerChannel: null,
-      accountState: "notApplicable",
+      changingAccount: false, terminal: null, login: null, closing: false,
+      readings: new RuntimeAccountReadings(dependencies.accounts, dependencies.signInReader, strategy, dependencies.homeDirectory ?? os.homedir()),
       operation: null,
       work: null,
       checking: null,
       generation: 0,
       checkedAt: null,
     } satisfies Row]));
-    this.homeDirectory = dependencies.homeDirectory ?? os.homedir();
-    this.createProcess = dependencies.createProcess
-      ?? ((argv, options) => new RuntimeProcessOperation(argv, options));
     this.browserAvailable = dependencies.signInBrowserAvailable
       ?? isSignInBrowserAvailable(process.platform, process.env);
   }
@@ -143,13 +99,14 @@ export class AgentRuntimeStatusService {
       channel: row.channel,
       newerChannel: row.newerChannel,
       skippedVersion: this.dependencies.installer.skippedVersionOf(row.strategy.runtimeKind),
-      accountState: row.accountState,
+      accounts: row.readings.list(row.installed), accountsMode: row.readings.mode,
       signInRoute: row.strategy.signInRoute,
       installInstructionsUrl: row.strategy.installInstructionsUrl,
       runningAgentCount: this.runningAgents(row),
       operation: row.operation?.kind !== "signIn" && row.operation?.state === "running"
         ? { ...row.operation, step: row.work?.latestLine() ?? null }
         : row.operation,
+      checkInProgress: row.checking !== null,
       checkedAt: row.checkedAt,
     }));
   }
@@ -161,16 +118,18 @@ export class AgentRuntimeStatusService {
 
   /**
    * A user-started check (page open, Check again): clears finished update/sign-in results and
-   * checks every runtime that is not checking and has no running operation. Settles once their
+   * checks idle runtimes, promoting an ongoing version check to include sign-in. Settles once new
    * installed versions are read; newest versions and sign-in states arrive independently later.
    */
   async checkAll(): Promise<void> {
     this.assertOpen();
     const installReads: Promise<void>[] = [];
     for (const row of this.rows.values()) {
-      if (row.operation?.state === "running") continue;
-      row.operation = null;
-      if (!row.checking) installReads.push(this.check(row));
+      if (row.changingAccount || row.operation?.state === "running") continue;
+      if (row.operation?.state !== "didNotFinish") row.operation = null;
+      // A page opened during the background pass still needs its first sign-in reading.
+      if (row.checking === "versions") row.checking = "withAccount";
+      else if (!row.checking) installReads.push(this.check(row));
     }
     await Promise.all(installReads);
   }
@@ -216,7 +175,7 @@ export class AgentRuntimeStatusService {
    */
   async checkInBackground(runtimeKind: AgentRuntimeKind): Promise<void> {
     const row = this.requireRow(runtimeKind);
-    if (row.checking || row.operation?.state === "running") return;
+    if (row.checking || row.changingAccount || row.operation?.state === "running") return;
     return this.check(row, "versions");
   }
 
@@ -246,15 +205,51 @@ export class AgentRuntimeStatusService {
     this.updateStateListener = listener;
   }
 
-  /**
-   * Starts the runtime's own browser login (Codex, Grok); the vendor CLI opens the browser. A
-   * runtime that was never checked (an application's setup page can ask first) has only its
-   * installed version read before the refusals apply.
-   */
-  async startSignIn(runtimeKind: AgentRuntimeKind): Promise<void> {
+  identities(kind: AgentRuntimeKind) { return this.requireRow(kind).readings.identities(); }
+  terminal(kind: string) { return this.rows.get(kind as AgentRuntimeKind)?.terminal; }
+
+  async discardLeftovers() {
+    if (![...this.rows.values()].some(row => row.readings.local)) return;
+    for (const add of this.dependencies.accounts.leftoverAdds()) {
+      const row = this.rows.get(add.runtimeKind as AgentRuntimeKind);
+      if (!row?.readings.local) continue;
+      try { await this.discard(row, add); }
+      catch { console.warn("RUNTIME_ADD_DISCARD_FAILED", add.runtimeKind); }
+    }
+  }
+
+  async useAccount(kind: AgentRuntimeKind, id: string) {
+    const row = this.requireRow(kind);
+    if (!row.installed) throw REFUSAL_ERRORS.NOT_INSTALLED(0);
+    if (row.changingAccount) throw REFUSAL_ERRORS.BUSY(0);
+    return this.change(row, async () => {
+      const { state } = await row.readings.check(id, () => !this.closed);
+      if (state === "unknown") throw new RuntimeAccountError("ACCOUNT_SIGN_IN_UNREADABLE");
+      if (state !== "signedIn") throw new RuntimeAccountError("ACCOUNT_NOT_SIGNED_IN");
+      // Written first: what starts from here on starts on the new account.
+      this.dependencies.accounts.use(kind, id);
+      const { workingStopped, notStopped } = await this.dependencies.stopOutdatedRuns(kind);
+      return { workingAgentsStopped: workingStopped, agentsNotStopped: notStopped };
+    });
+  }
+
+  async removeAccount(kind: AgentRuntimeKind, id: string) {
+    const row = this.requireIdleInstalledRow(kind, id);
+    return this.change(row, () => this.signOutAndRemove(row, kind, id));
+  }
+
+  addAccount(kind: AgentRuntimeKind) { return this.startSignIn(kind, null); }
+
+  async startSignIn(runtimeKind: AgentRuntimeKind, accountId: string | null): Promise<void> {
     const row = this.requireRow(runtimeKind);
-    if (!row.strategy.signInArgv) {
-      throw new AgentRuntimeError("AGENT_RUNTIME_SIGN_IN_UNSUPPORTED", "Sign in from this runtime's command line.");
+    const mode = row.readings.mode;
+    const restricted = mode === "OWN_ONLY" && accountId !== "default";
+    if (mode === "UNREADABLE" || (restricted && this.dependencies.accounts.supports(runtimeKind))) {
+      throw new RuntimeAccountError("ACCOUNTS_UNREADABLE");
+    }
+    if (!row.strategy.signInArgv || mode === "STATE_ONLY" || restricted || !this.browserAvailable ||
+        !(this.dependencies.createTerminal || getCommandSessionFactory())) {
+      throw new AgentRuntimeError("AGENT_RUNTIME_SIGN_IN_UNSUPPORTED", "Cannot sign in on this node.");
     }
     if (row.checkedAt === null && !row.checking) {
       const { version } = await this.readInstalled(row);
@@ -262,37 +257,27 @@ export class AgentRuntimeStatusService {
       row.installed = version !== null;
     }
     this.requireIdleInstalledRow(runtimeKind);
-    const process = this.createProcess(
-      row.strategy.signInArgv(row.strategy.resolveExecutable()),
-      { timeoutMs: OPERATION_TIMEOUT_MS },
-    );
-    row.work = process;
-    row.operation = { kind: "signIn", state: "running" };
-    // The output can hold a sign-in URL or code: it is never kept, shown or logged (REQ-008).
-    void process.finished.then(async (result) => {
-      if (row.work !== process || this.closed) return;
-      if (result.cancelled && !result.timedOut) {
-        row.work = null;
-        row.operation = null;
-        return;
-      }
-      const reading = await this.readSignIn(row);
-      if (row.work !== process || this.closed) return;
-      row.work = null;
-      row.accountState = accountStateOf(reading);
-      row.operation = reading.state === "signedIn" ? null : { kind: "signIn", state: "didNotFinish" };
-    });
+    this.beginLogin(row, accountId);
   }
 
-  /** Stops a running sign-in; the row returns to its Sign in button. */
-  cancelSignIn(runtimeKind: AgentRuntimeKind): void {
-    const row = this.requireRow(runtimeKind);
-    if (row.operation?.kind === "signIn" && row.operation.state === "running") row.work?.cancel();
+  async endSignIn(kind: AgentRuntimeKind) {
+    const row = this.requireRow(kind);
+    if (row.operation?.kind !== "signIn") return;
+    if (row.login) {
+      row.closing = true;
+      row.terminal?.end();
+      await row.login;
+    } else {
+      row.terminal = null;
+      row.operation = null;
+    }
   }
 
   /** Server close: no new work; every running operation is stopped (QR-003). */
   async close(): Promise<void> {
     this.closed = true;
+    for (const row of this.rows.values()) row.terminal?.end();
+    await Promise.all([...this.rows.values()].map(row => row.login));
     const running = [...this.rows.values()].map((row) => row.work).filter((work) => work !== null);
     for (const work of running) work.cancel();
     await Promise.all(running.map((work) => work.finished));
@@ -303,7 +288,6 @@ export class AgentRuntimeStatusService {
     const current = () => row.generation === generation && !this.closed;
     row.checking = scope;
     row.updateState = "checking";
-    if (scope === "withAccount" && !row.installed) row.accountState = "checking";
     const { executable, version } = await this.readInstalled(row);
     if (!current()) return;
     row.installedVersion = version;
@@ -314,16 +298,14 @@ export class AgentRuntimeStatusService {
       return;
     }
     const latest = this.checkNewest(row, executable, version, current);
-    if (scope === "versions") {
+    if (row.checking === "versions") {
       await latest;
-      if (current()) this.finishCheck(row);
-      return;
+      if (!current()) return;
+      if (row.checking === "versions") return this.finishCheck(row);
     }
-    const account = this.readSignIn(row).then((reading) => {
-      if (current()) row.accountState = accountStateOf(reading);
-    });
+    const account = Promise.all(row.readings.list().map(a => row.readings.check(a.id, current)));
     // The installed version is known: the caller settles now; the rest finishes on its own.
-    void Promise.all([latest, account]).then(() => { if (current()) this.finishCheck(row); });
+    void Promise.allSettled([latest, account]).then(() => { if (current()) this.finishCheck(row); });
   }
 
   private async checkNewest(row: Row, executable: string, installedVersion: string, current: () => boolean): Promise<void> {
@@ -371,8 +353,8 @@ export class AgentRuntimeStatusService {
   private markNotInstalled(row: Row): void {
     row.updateState = "notChecked";
     this.clearNewest(row);
-    row.accountState = "notApplicable";
-    if (row.operation?.state === "running") return;
+    row.readings.reset();
+    if (row.changingAccount || row.operation?.state === "running") return;
     const operation = this.dependencies.installer.startInstall(row.strategy);
     if (!operation) return;
     const { command } = operation;
@@ -397,7 +379,7 @@ export class AgentRuntimeStatusService {
     const row = this.requireRow(runtimeKind);
     const agents = this.runningAgents(row);
     if (!row.installed || !row.installedVersion) return { result: "refused", reason: "NOT_INSTALLED", runningAgents: agents };
-    if (row.operation?.state === "running") return { result: "refused", reason: "BUSY", runningAgents: agents };
+    if (row.changingAccount || row.operation?.state === "running") return { result: "refused", reason: "BUSY", runningAgents: agents };
     if (agents > 0) return { result: "refused", reason: "AGENTS_RUNNING", runningAgents: agents };
     const skipped = this.dependencies.installer.skippedVersionOf(runtimeKind);
     if (skipped && skipped.version === row.latestVersion) {
@@ -443,14 +425,6 @@ export class AgentRuntimeStatusService {
     }
   }
 
-  private async readSignIn(row: Row): Promise<SignInReading> {
-    try {
-      return await this.dependencies.signInReader.read(row.strategy.runtimeKind, { cwd: this.homeDirectory });
-    } catch (error) {
-      return { state: "unknown", detail: error instanceof Error ? error.message : String(error) };
-    }
-  }
-
   private runningAgents(row: Row): number {
     return this.dependencies.countRunningAgents(row.strategy.runtimeKind);
   }
@@ -462,12 +436,13 @@ export class AgentRuntimeStatusService {
     return row;
   }
 
-  private requireIdleInstalledRow(runtimeKind: AgentRuntimeKind): Row {
+  private requireIdleInstalledRow(runtimeKind: AgentRuntimeKind, removingId?: string): Row {
     const row = this.requireRow(runtimeKind);
     if (!row.installed || !row.installedVersion) {
       throw new AgentRuntimeError("AGENT_RUNTIME_NOT_INSTALLED", "This runtime is not installed.");
     }
-    if (row.operation?.state === "running") {
+    const otherSignIn = removingId !== undefined && row.operation?.kind === "signIn" && row.operation.accountId !== removingId;
+    if (row.changingAccount || (row.operation?.state === "running" && !otherSignIn)) {
       throw new AgentRuntimeError("AGENT_RUNTIME_BUSY", "This runtime is already updating or signing in.");
     }
     return row;

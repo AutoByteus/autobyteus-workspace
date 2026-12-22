@@ -1,3 +1,4 @@
+import { identityOf } from "../../runtime-accounts/runtime-account-identity.js";
 import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -25,12 +26,13 @@ const describeFailure = (result: RuntimeCommandResult): string =>
  * `loggedIn` from the status JSON: true/false when it says so; "absent" for a JSON object without a boolean
  * `loggedIn`; null when the output is not a JSON object.
  */
-const readLoggedIn = (stdout: string): boolean | "absent" | null => {
+const readStatus = (stdout: string) => {
   try {
     const payload = JSON.parse(stdout) as unknown;
     if (!payload || typeof payload !== "object") return null;
-    const loggedIn = (payload as { loggedIn?: unknown }).loggedIn;
-    return typeof loggedIn === "boolean" ? loggedIn : "absent";
+    const { loggedIn, email, orgName } = payload as Record<string, unknown>;
+    return { loggedIn: typeof loggedIn === "boolean" ? loggedIn : "absent",
+      identity: identityOf("claude_agent_sdk", { email, organization: orgName }) };
   } catch {
     return null;
   }
@@ -54,7 +56,7 @@ export const createClaudeAgentRuntimeStrategy = (dependencies: Readonly<{
   claudeSdkClient?: Pick<ClaudeSdkClient, "readUsage">;
 }> = {}): AgentRuntimeStrategy => ({
   runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
-  // Anthropic does not allow third-party products to offer claude.ai login without approval (UD-006).
+  // The Applications setup flow keeps its command-line hint.
   signInRoute: "commandLine",
   installInstructionsUrl: "https://code.claude.com/docs/en/setup",
   resolveExecutable: resolveClaudeCodeExecutablePath,
@@ -68,11 +70,12 @@ export const createClaudeAgentRuntimeStrategy = (dependencies: Readonly<{
    * `claude auth status --json`. Signed out prints `{"loggedIn": false, …}` and exits 1, so the JSON is read whatever
    * the exit code. Without JSON, the plain-text "logged in" fallback application readiness has always accepted.
    */
-  async readSignIn(executable, _cwd, options = {}): Promise<SignInReading> {
+  async readSignIn(executable, _cwd, options): Promise<SignInReading> {
     const result = await runRuntimeCommand(
-      executable, ["auth", "status", "--json"], commandTimeout(options.deadline, SHORT_COMMAND_TIMEOUT_MS));
-    const loggedIn = readLoggedIn(result.stdout);
-    if (loggedIn === true) return { state: "signedIn" };
+      executable, ["auth", "status", "--json"], commandTimeout(options.deadline, SHORT_COMMAND_TIMEOUT_MS), options.account.build(process.env));
+    const status = readStatus(result.stdout);
+    const loggedIn = status?.loggedIn;
+    if (loggedIn === true) return { state: "signedIn", identity: status?.identity };
     if (loggedIn === false || (loggedIn === "absent" && result.exitCode === 0)) {
       return { state: "signedOut", detail: describeFailure(result) };
     }
@@ -81,7 +84,9 @@ export const createClaudeAgentRuntimeStrategy = (dependencies: Readonly<{
       : { state: "unknown", detail: describeFailure(result) };
   },
   /** The Agent SDK's `get_usage` control request on a query that sends no message (0 tokens). */
-  readUsageLimits: async (_executable, _cwd, { deadline }) =>
-    parseClaudeUsageLimits(await (dependencies.claudeSdkClient ?? getClaudeSdkClient()).readUsage({ deadline })),
+  readUsageLimits: async (_executable, _cwd, { deadline, account }) =>
+    parseClaudeUsageLimits(await (dependencies.claudeSdkClient ?? getClaudeSdkClient()).readUsage({ deadline, account })),
+  signInArgv: executable => [executable, "auth", "login"],
+  signOutArgv: executable => [executable, "auth", "logout"],
   updateArgv: (executable) => [executable, "update"],
 });

@@ -1,3 +1,4 @@
+import { accountStatusFixture } from "../../../helpers/runtime-account-fixtures.js";
 import { vi } from "vitest";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { AgentRuntimeStatusService } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
@@ -84,13 +85,22 @@ export const build = (input: {
     processes.push(process);
     return process as never;
   };
-  const service = new AgentRuntimeStatusService({
+  const service = new AgentRuntimeStatusService({ ...accountStatusFixture(),
     strategies,
     signInReader: { readKey: async () => null, read },
     countRunningAgents: (kind) => agents[kind] ?? 0,
     homeDirectory: "/home/user",
     installer: input.installer ?? new UserInstalls(createProcess),
     createProcess,
+    signInBrowserAvailable: true,
+    createTerminal: argv => {
+      const job = new FakeProcess(argv, 600_000);
+      processes.push(job);
+      return {
+        finished: job.finished.then(r => ({ gone: true, reason: r.timedOut ? "timeout" : r.cancelled ? "closed" : "exited" })),
+        end: () => job.cancel(), write: async () => {}, resize: () => {}, attach: () => () => {},
+      };
+    },
   });
   const row = (kind: AgentRuntimeKind): AgentRuntimeStatus => service.list().find((entry) => entry.runtimeKind === kind)!;
   return { service, strategies, processes, read, agents, row };

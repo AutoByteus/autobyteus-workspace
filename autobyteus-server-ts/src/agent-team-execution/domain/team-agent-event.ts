@@ -1,6 +1,6 @@
 import type { KeyProblem } from "autobyteus-ts/secrets/key-problem.js";
 import type { SwitchProposalPayload } from "../../agent-execution/domain/switch-proposal-payload.js";
-import type { AgentInputStateDto, CompactionRecoveryEventDto, CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
+import type { AgentInputStateDto, CompactionRecoveryEventDto } from "@autobyteus/agent-presentation-contracts";
 import type { JsonValue } from "@autobyteus/team-stream-contracts";
 import type { AgentRunStatusHint } from "../../agent-execution/domain/agent-run-event.js";
 import type { CollaborationMemberExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
@@ -99,7 +99,7 @@ export type TeamAgentEvent =
   /** The failed turn's current switch suggestion. The newest revision wins. */
   | Correlated<"SWITCH_PROPOSAL_UPDATED", SwitchProposalPayload>
   /** A failed turn, once per turn (the presentation adapter's `TURN_FAILED`; a usage-limit classification may repeat it). */
-  | Correlated<"TURN_FAILED", { turnId: string; code: string; message: string; errorKind: "usage_limit" | null; runtimeKind: string; llmModelIdentifier: string; keyProblem?: KeyProblem }>
+  | Correlated<"TURN_FAILED", { turnId: string; code: string; message: string; errorKind: "usage_limit" | null; runtimeKind: string; llmModelIdentifier: string; accountIdentityId?: string; keyProblem?: KeyProblem }>
   | Correlated<"SEGMENT_START", { segmentId: string; turnId: string; segmentType: AgentSegmentType; metadata: JsonValue | null }>
   | Correlated<"SEGMENT_CONTENT", { segmentId: string; turnId: string; segmentType: AgentSegmentType; delta: string }>
   | Correlated<"SEGMENT_END", { segmentId: string; turnId: string; metadata: JsonValue | null; interrupted: boolean; reason: string | null; failed: boolean; error: string | null }>

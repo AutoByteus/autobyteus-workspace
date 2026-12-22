@@ -79,7 +79,9 @@ modules.
   **offered** catalog membership plus a valid target schema.
 - **Authentication.** Authentication belongs to Grok: the CLI's own login,
   or `XAI_API_KEY` inherited from the server environment. AutoByteus adds no
-  vault binding. On a relayed node (autobyteus-581) Grok holds no credential: its
+  vault binding. A run on an added [runtime account](agent_runtimes.md#runtime-accounts)
+  uses that account's sign-in file (`GROK_AUTH_PATH`), and inherited xAI
+  credential variables are removed. On a relayed node (autobyteus-581) Grok holds no credential: its
   calls go through the xAI provider relay to the relay node, and its sign-in is
   the relay's (C1). Elsewhere Settings -> Agent Runtimes shows the
   sign-in state (from `grok models`) and can start Grok's own

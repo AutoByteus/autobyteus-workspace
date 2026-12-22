@@ -1,3 +1,4 @@
+import { stampRuntimeFailures } from "../../shared/runtime-account-failures.js";
 import { randomUUID } from "node:crypto";
 import { LateUsageLimitClassification } from "../../shared/late-usage-limit-classification.js";
 import { NO_ACTIVE_TURN, type AgentOperationResult } from "../../../domain/agent-operation-result.js";
@@ -93,6 +94,7 @@ export class AcpAgentRunBackend implements AgentRunBackend {
   }
 
   get runId(): string { return this.input.context.runId; }
+  processAccount() { return this.input.owner.account; }
   get runtimeKind() { return this.input.context.config.runtimeKind; }
   getContext(): AcpRunContext { return this.input.context; }
   isActive(): boolean { return this.active; }
@@ -116,8 +118,12 @@ export class AcpAgentRunBackend implements AgentRunBackend {
   /** Session event sink; also used by the factory wiring. */
   publish(events: readonly AgentRunEvent[]): void {
     if (events.length === 0) return;
+    const stamped = stampRuntimeFailures(events, this.input.owner.account);
     this.eventQueue = this.eventQueue
-      .then(async () => { for (const listener of this.listeners) await listener(events); this.lateClassification.observe(events); })
+      .then(async () => {
+        for (const listener of this.listeners) await listener(stamped);
+        this.lateClassification.observe(stamped);
+      })
       .catch((error: unknown) => {
         // A failing source listener stops this backend; AgentRun owns public delivery.
         logger.warn(`ACP_EVENT_PUBLISH_FAILED: run=${this.runId}: ${String(error)}`);

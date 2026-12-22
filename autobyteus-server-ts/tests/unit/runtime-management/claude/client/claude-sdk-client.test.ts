@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../../helpers/runtime-account-fixtures.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ClaudeSdkClient, type ClaudeSdkCanUseTool } from "../../../../../src/runtime-management/claude/client/claude-sdk-client.js";
 import { ClaudeSdkInputChannel } from "../../../../../src/runtime-management/claude/client/claude-sdk-streaming-session.js";
@@ -47,6 +48,7 @@ const createSessionBinding = () => ({
   sessionId: RESERVED_SESSION_ID,
 });
 const baseOptions = () => ({
+  account: defaultAccount,
   systemPrompt: "",
   sessionBinding: createSessionBinding(),
   model: "haiku",
@@ -205,7 +207,7 @@ describe("ClaudeSdkClient", () => {
 
     const mcpServer = { transport: "mock" };
     const session = await client.beginStreamingSession({ resolveOptions: () => ({
-      systemPrompt: "",
+      account: defaultAccount, systemPrompt: "",
       sessionBinding: { kind: "resume", sessionId: RESERVED_SESSION_ID },
       model: "haiku",
       workingDirectory: "/tmp/claude-client-query-options",
@@ -261,7 +263,7 @@ describe("ClaudeSdkClient", () => {
     client.setCachedModuleForTesting({ query: queryFn });
     const folder = "/home/u/.autobyteus/server-data/memory/semantic/computer-use-operator";
     await client.beginStreamingSession({ resolveOptions: () => ({
-      systemPrompt: "", sessionBinding: { kind: "resume", sessionId: RESERVED_SESSION_ID }, model: "haiku",
+      account: defaultAccount, systemPrompt: "", sessionBinding: { kind: "resume", sessionId: RESERVED_SESSION_ID }, model: "haiku",
       workingDirectory: "/tmp/claude-client-query-options", additionalDirectories: [folder], permissionMode: "default",
     }) }).open();
     const firstCall = queryFn.mock.calls[0]?.[0] as { options?: Record<string, unknown> };
@@ -275,7 +277,7 @@ describe("ClaudeSdkClient", () => {
     client.setCachedModuleForTesting({ query: queryFn });
 
     await client.beginStreamingSession({ resolveOptions: () => ({
-      systemPrompt: "",
+      account: defaultAccount, systemPrompt: "",
       sessionBinding: createSessionBinding(),
       model: "haiku",
       workingDirectory: "/tmp/claude-client-create-binding",
@@ -296,7 +298,7 @@ describe("ClaudeSdkClient", () => {
     });
 
     await client.beginStreamingSession({ resolveOptions: () => ({
-      systemPrompt: "",
+      account: defaultAccount, systemPrompt: "",
       sessionBinding: createSessionBinding(),
       model: "default",
       workingDirectory: "/tmp/claude-client-default-setting-sources",
@@ -316,7 +318,7 @@ describe("ClaudeSdkClient", () => {
     client.setCachedModuleForTesting({ query: queryFn });
 
     await client.beginStreamingSession({ resolveOptions: () => ({
-      systemPrompt: "",
+      account: defaultAccount, systemPrompt: "",
       sessionBinding: createSessionBinding(),
       model: "opus",
       workingDirectory: "/tmp/claude-client-reasoning",
@@ -344,7 +346,7 @@ describe("ClaudeSdkClient", () => {
     });
 
     await client.beginStreamingSession({ resolveOptions: () => ({
-      systemPrompt: "",
+      account: defaultAccount, systemPrompt: "",
       sessionBinding: createSessionBinding(),
       model: "haiku",
       workingDirectory: "/tmp/claude-client-stderr",
@@ -372,7 +374,7 @@ describe("ClaudeSdkClient", () => {
       query: queryFn,
     });
 
-    const models = await client.listModels();
+    const models = await client.listModels({ account: defaultAccount });
 
     expect(models[0]?.model_identifier).toBe("deepseek-v4-flash");
     expect(queryFn).toHaveBeenCalledWith({
@@ -405,7 +407,7 @@ describe("ClaudeSdkClient", () => {
     };
     client.setCachedModuleForTesting({ query: vi.fn(async () => control) });
 
-    const models = await client.listModels();
+    const models = await client.listModels({ account: defaultAccount });
 
     expect(models.map((model) => ({
       id: model.model_identifier,

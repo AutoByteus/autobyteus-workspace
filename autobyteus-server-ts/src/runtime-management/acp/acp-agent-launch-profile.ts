@@ -1,3 +1,4 @@
+import { type RuntimeAccountEnvironment } from "../runtime-accounts/runtime-accounts.js";
 import type { ProviderRelayAccessGrant, RelayedRuntimeKind } from "../../credential-proxy/provider-relays/provider-relay-access.js";
 
 /**
@@ -27,7 +28,7 @@ export type AcpRunLaunchRequest = Readonly<{
  * discovery makes no model call); `nodeRelayAccess`, the node pass for an agent whose discovery asks its provider (to
  * list its models) through the relay.
  */
-export type AcpDiscoveryLaunchRequest = Readonly<{ relayBaseUrl: string | null; nodeRelayAccess: AcpRelayAccess | null }>;
+export type AcpDiscoveryLaunchRequest = Readonly<{ account?: RuntimeAccountEnvironment; relayBaseUrl: string | null; nodeRelayAccess: AcpRelayAccess | null }>;
 
 /** One process launch: its arguments, its whole environment, and what the launch prepared on disk to release. */
 export type AcpLaunch = Readonly<{

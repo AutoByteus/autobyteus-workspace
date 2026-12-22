@@ -1,3 +1,4 @@
+import { defaultAccount } from "../../../../helpers/runtime-account-fixtures.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -43,7 +44,7 @@ describe("retained SDK opening — actual pinned SDK / public hook", () => {
     const opening = client.beginStreamingSession({ resolveOptions: () => options });
     const open = opening.open().catch(error => error);
     expect((await opening.release()).kind).toBe("pending");
-    resolve({ systemPrompt: "", sessionBinding: { kind: "create", sessionId: "test" }, model: "test", workingDirectory: null } as never);
+    resolve({ account: defaultAccount, systemPrompt: "", sessionBinding: { kind: "create", sessionId: "test" }, model: "test", workingDirectory: null } as never);
     expect(String(await open)).toContain("CLAUDE_OPENING_CLOSED");
     expect(await opening.release()).toEqual({ kind: "released" });
     expect(acquire).not.toHaveBeenCalled();
@@ -65,7 +66,7 @@ describe("retained SDK opening — actual pinned SDK / public hook", () => {
     for (const [key, value] of Object.entries({ HOME: home, CLAUDE_CONFIG_DIR: path.join(home, "config"), DEBUG_CLAUDE_AGENT_SDK: "1" })) {
       vi.stubEnv(key, value);
     }
-    const opening = client.beginStreamingSession({ resolveOptions: () => ({ systemPrompt: "test instructions",
+    const opening = client.beginStreamingSession({ resolveOptions: () => ({ account: defaultAccount, systemPrompt: "test instructions",
       sessionBinding: { kind: "resume", sessionId: "exact-resume" }, model: "test-model", workingDirectory: home }) });
     try {
       await opening.open();

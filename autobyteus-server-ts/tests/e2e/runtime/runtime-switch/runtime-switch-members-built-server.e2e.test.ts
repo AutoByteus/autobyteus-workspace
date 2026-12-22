@@ -47,6 +47,8 @@ import { historyEntriesOfFrames, type HistoryFrame } from "../../../helpers/hist
 //     ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts --no-watch
 
+/** Every hand-over says it, whatever caused it (autobyteus-498, SR-018). */
+const NOT_REFUSED = "An interrupted step in the journal was cut off before it finished; the user did not refuse it.";
 const FAKE_AGY = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
 const ENABLED = process.env.RUN_AGY_FAILURE_E2E === "1" && path.isAbsolute(FAKE_AGY) && existsSync(FAKE_AGY)
   && spawnSync(FAKE_AGY, ["--version"], { stdio: "ignore" }).status === 0 && existsSync(path.resolve("dist/app.js"));
@@ -319,6 +321,7 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
     expect(received, "the notice names the previous agent's journal").toContain(`The previous agent's most recent work is in ${segmentJournal}.`);
     expect(received).toContain(`/${segmentJournal} completely, from its first line to its last.`);
     expect(received).toContain("work_journal_active.md starts with this hand-over");
+    expect(received).toContain(NOT_REFUSED);
     expect((shownText(memberFrames).match(/Agent runtime changed from/g) ?? []).length,
       `the worker's view (its own stream, reopened on the restored Team) shows the marker once (saw ${JSON.stringify(memberFrames.map((m) => m.type === "AGENT_STREAM_SNAPSHOT" ? (m.payload.frames as Wire[]).map((f) => f.type) : m.type))})`).toBe(1);
     memberView.close();

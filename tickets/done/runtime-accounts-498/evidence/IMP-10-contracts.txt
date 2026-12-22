@@ -1,0 +1,25 @@
+IMP-10 | GraphQL generation check and shared packages; exit 0 each | c8a9778d1c + c51c13ee88 | 2026-12-21 | macOS arm64 | Node 22.23.1 pnpm 10.28.2
+
+c8a9778d1c | DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web codegen:check
+autobyteus-web/generated/graphql.ts is current.
+
+c51c13ee88 | pnpm -C autobyteus-agent-presentation-contracts test
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 210.44575
+
+c51c13ee88 | pnpm -C autobyteus-team-stream-contracts test
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143.204667
+Full logs: /tmp/ra498/checkgen, contract1, contract2 on implementation host.

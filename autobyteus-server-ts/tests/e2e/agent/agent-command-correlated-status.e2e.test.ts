@@ -323,7 +323,7 @@ const startHarness = async (input: {
       activeRuns.set(runId, run);
       return { run, metadata: metadataByRunId.get(runId)! };
     }),
-    resolveCommandReadyAgentRun: vi.fn(async (runId: string) => {
+    resolveInputReadyAgentRun: vi.fn(async (runId: string) => {
       const active = getActiveRun(runId);
       if (active) return active;
       const run = activate(await input.restoreRun());
@@ -509,7 +509,7 @@ describe("Agent command-correlated status overlay e2e", () => {
         type: "AGENT_STATUS",
         payload: { status: "initializing", agent_id: runId, recoverableBlock: null, background_tasks_running: 0, last_turn_failed: false },
       });
-      expect(harness.agentRunService.resolveCommandReadyAgentRun).toHaveBeenCalledWith(runId);
+      expect(harness.agentRunService.resolveInputReadyAgentRun).toHaveBeenCalledWith(runId);
 
       restoreReady.resolve(buildAgentRun(restoredBackend));
       await waitForCondition(

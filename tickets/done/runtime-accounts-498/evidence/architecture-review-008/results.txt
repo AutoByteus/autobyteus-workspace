@@ -1,0 +1,16 @@
+Architecture review 008, 2026-12-21, macOS. Invented data and stand-in programs only.
+
+1. unsaved-identity.mjs
+mode OWN_ONLY | agent current before a reading: true
+reading 1: saved false, revision 1, agent still current false
+reading 2: saved false, revision 2, agent still current false
+reading 3: saved false, revision 3, agent still current false
+
+2. The ticket's terminal prototype, rebuilt from 4f85e08da4 plus one-command-session.patch: every result of terminal-prototype/results.txt
+reproduced (last line 40 of 40, long output 20 of 20, nothing left after each end, on both classes).
+One case added: the program exits by itself while a child that ignores hang-up and terminate stays in its group.
+pty whenEnded settled: true after 540 ms; last line true ; child still there: true
+isolated whenEnded settled: true after 617 ms; last line true ; child still there: true
+So whenEnded() does not wait for such a child, and the group end that follows is needed and gets its turn.
+
+3. accounts-file-walk.mjs: 15 of 15 cases. ARCH-REV-007's first-identity.mjs on it: the card names nobody.

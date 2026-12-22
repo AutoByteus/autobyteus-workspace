@@ -1,0 +1,102 @@
+IMP-26 | IR-010 / SR-014 / ARCH-REV-011 / CR-016 | application across a runtime account move
+2026-12-21, macOS arm64, Node 22.23.1 / pnpm 10.28.2 | f762d9aa61..08b4565549
+Local full logs /tmp/ra498/r10/<name>. Synthetic runs, scripted events, test-owned SQLite and loopback WebSocket only.
+Server Vitest commands (bash /tmp/ra498/unit followed by filters below) from autobyteus-server-ts:
+env -i HOME=<temp> TMPDIR=<temp> PATH="$PATH" NODE_ENV=test CI=true node_modules/.bin/vitest run --no-watch <filters>
+Counts overlap. No provider, real account, sign-in or independent API/E2E execution.
+
+red: before production edits on f762d9aa61. First two regression selections, reproducible with:
+tests/unit/application-agent-streaming/application-agent-account-move.test.ts -t 'keeps its one attachment|waits through a slow activation: restored'
+The old event source retained two listeners. While a stopped instance was being replaced, the observer declared the run terminated.
+× keeps its one attachment, status transitions and FIFO across Switch, back and re-sign-in 7ms
+× waits through a slow activation: restored 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 2 to be +0 // Object.is equality
+AssertionError: expected [ 'ATTACHED', 'TERMINATED' ] to deeply equal [ 'ATTACHED' ]
+Test Files  1 failed (1)
+Tests  2 failed | 5 skipped (7)
+Duration  4.41s (transform 2.69s, setup 143ms, import 3.82s, tests 9ms, environment 0ms)
+
+initial: new source before fixing the stand-ins (5 failing files, all rechecked below)
+tests/unit/{application-agent-streaming,application-agent-communication,agent-execution/agent-runs,application-platform,application-orchestration}/
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  5 failed | 77 passed (82)
+Tests  23 failed | 816 passed (839)
+Errors  4 errors
+Duration  54.32s (transform 5.11s, setup 2.76s, import 29.47s, tests 15.22s, environment 4ms)
+Missing followRun in lifecycle, termination and key-problem fakes (also all 4 unhandled errors), whenSettled in subscription fixture, missing transition lane/owner Stop port in Stop fixtures.
+scoped: after fixture updates, before final manager lookup ordering, direct wait, Continue and non-quiet cases:
+tests/unit/agent-execution/agent-runs/{agent-run-lifecycle-observation,agent-run-manager,agent-run-termination-service,owner-and-routed-stop,standalone-agent-run-lifecycle-service}.test.ts tests/unit/application-agent-streaming/ tests/unit/application-orchestration/application-key-problem.test.ts tests/integration/application-backend/application-agent-communication-ws.integration.test.ts
+Test Files  12 passed (12)
+Tests  187 passed (187)
+Duration  12.07s (transform 3.21s, setup 513ms, import 9.03s, tests 1.23s, environment 1ms)
+
+prep: DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-server-ts test:integration:prepare, exit 0.
+Includes server build (shared preparation, Prisma generation, tsc, built-in bootstrap smoke), SDK, devkit, application package.
+Integration test prerequisites are present.
+
+final: 08b4565549 source, all touched suites plus affected callers and architecture boundaries
+tests/unit/agent-execution/agent-runs/{agent-run-lifecycle-observation,agent-run-manager,agent-run-termination-service,owner-and-routed-stop,standalone-agent-run-lifecycle-service}.test.ts tests/unit/application-agent-streaming/ tests/unit/application-orchestration/application-key-problem.test.ts tests/integration/application-backend/application-agent-communication-ws.integration.test.ts tests/unit/{runtime-management/agent-runtimes/runtime-accounts,standalone-application-host/standalone-application-host-lifecycle,agent-execution/agent-runs/runtime-account-run-mover,model-routing/model-router-agent,application-platform/application-execution-scope,agent-collaboration/collaboration/configured-agent-execution-handle}.test.ts tests/architecture/others/{agent-provider-composition-boundaries,application-agent-addressing-boundaries,application-framework-boundaries}.test.ts
+✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 8485ms
+✓ tests/unit/model-routing/model-router-agent.test.ts (29 tests) 1569ms
+✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 4207ms
+✓ tests/unit/application-orchestration/application-key-problem.test.ts (16 tests) 550ms
+✓ tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts (59 tests) 351ms
+✓ tests/unit/runtime-management/agent-runtimes/runtime-accounts.test.ts (20 tests) 114ms
+✓ tests/integration/application-backend/application-agent-communication-ws.integration.test.ts (1 test) 115ms
+✓ tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts (48 tests) 94ms
+✓ tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts (49 tests) 50ms
+✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts (19 tests) 22ms
+✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 17ms
+✓ tests/unit/application-agent-streaming/application-agent-stream-subscription.test.ts (8 tests) 18ms
+✓ tests/unit/application-platform/application-execution-scope.test.ts (19 tests) 18ms
+✓ tests/unit/application-agent-streaming/application-agent-account-move.test.ts (8 tests) 13ms
+✓ tests/unit/agent-execution/agent-runs/runtime-account-run-mover.test.ts (8 tests) 11ms
+✓ tests/unit/agent-execution/agent-runs/agent-run-termination-service.test.ts (7 tests) 10ms
+✓ tests/unit/application-agent-streaming/application-agent-stream-event-projector.test.ts (26 tests) 9ms
+✓ tests/unit/agent-execution/agent-runs/owner-and-routed-stop.test.ts (6 tests) 7ms
+✓ tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts (2 tests) 5ms
+✓ tests/unit/application-agent-streaming/application-agent-runtime-source.test.ts (2 tests) 3ms
+✓ tests/unit/application-agent-streaming/application-agent-turn-end-filter.test.ts (5 tests) 3ms
+Test Files  21 passed (21)
+Tests  377 passed (377)
+Duration  34.33s (transform 4.64s, setup 926ms, import 15.53s, tests 15.67s, environment 1ms)
+
+Rechecked: current/immediate/future publication, release and exception isolation, Switch/back/sign-in, Continue stream after FAILED, inactivity across a slow move, failed restore, cancellation, FIFO, one real termination, Team bypass, Remove and racing input/Stop/idle shutdown, non-quiet refusal, helpers.
+order: manager and agent service are transitive server imports of history-frames-writers (reach), rebuilt above.
+env -i PATH="$PATH" HOME=<temp> TMPDIR=<temp> DOTENV_CONFIG_PATH=/dev/null NUXT_TELEMETRY_DISABLED=1 CI=true pnpm test:conversation-order
+[guard:web-boundary] Passed.
+✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 470ms
+✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 8304ms
+✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 139885ms
+Test Files  3 passed (3)
+Tests  85 passed (85)
+Duration  149.23s (transform 7.15s, setup 19.48s, collect 9.82s, tests 148.66s, environment 616ms, prepare 390ms)
+
+Type gates (server, web): DOTENV_CONFIG_PATH=/dev/null node scripts/typecheck.mjs in autobyteus-server-ts and autobyteus-web; shared build from prep and prepared Nuxt workspace. Both gates exit 0; no baseline edits.
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.4s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 34.2s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+git diff --check f762d9aa61 08b4565549: exit 0. Changed source maximum 499 nonempty lines (standalone-agent-run-lifecycle-service.ts).
+pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py
+check:test-catalog: 3679 test files in 65 groups, 717 folder lines; OK
+Licensing is consistent.
+Repository artifact hygiene check passed.
+pnpm check:module-cycles on committed candidate:
+scope:     integrated (strict)
+target:    origin/personal = 4f85e08da475de3d765b5894724c8c153cf6488f
+base:      4f85e08da475de3d765b5894724c8c153cf6488f
+candidate: 08b45655493d49173d6afb9e9d116eec6e16f362 (HEAD)
+files of autobyteus-server-ts/src: enlarged or merged, 430 members; prior groups [429]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/services/agent-run-lifecycle-observer.ts
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status
+Compared with IMP-25: no change in folder pairs/edges. Same four accepted advisories (server and web depth 2/3, IMP-19): adapters call the account boundary, Settings uses terminal appearance and the failure-reading cache owners, no reverse dependency.
+Fifth advisory accepted per SR-014 and design-spec dependency table (AR-023): the lifecycle report moved out of agent-run-service.ts. New file in that same group; service -> observer is a value import, observer -> AgentRun is type-only. No new folder dependency or reciprocal pair.
+The HTTP installed-application scenarios, Team application extension and independent acceptance remain API/E2E checks.

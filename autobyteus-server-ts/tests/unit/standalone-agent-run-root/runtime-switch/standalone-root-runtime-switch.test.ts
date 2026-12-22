@@ -115,3 +115,21 @@ describe("StandaloneAgentRunRoot.switchAgentRuntime", () => {
     expect(h.host.run.postUserMessage).not.toHaveBeenCalled();
   });
 });
+
+it("autobyteus-498: a stop after an account change goes to the run's own agent and leaves the root live", async () => {
+  const s = switching();
+  const stopForAccountChange = vi.fn(async () => true);
+  const h = await buildManager(undefined, undefined, { ...s, inPlaceSwitch: { ...s.inPlaceSwitch, stopForAccountChange } as never });
+  const root = (await h.manager.resolveRoot(HOST))!;
+  await root.ensureAgentReady();
+  await expect(root.stopAgent(HOST)).resolves.toBe(true);
+  expect(stopForAccountChange).toHaveBeenCalledExactlyOnceWith(HOST);
+  stopForAccountChange.mockResolvedValueOnce(false);
+  await expect(root.stopAgent(HOST)).resolves.toBe(false);
+  await expect(root.stopAgent("someone-else")).resolves.toBe(false);
+  expect(stopForAccountChange).toHaveBeenCalledTimes(2);
+  // No quiet check, no switch of the runtime, no notice; the root still answers for its run.
+  expect(s.order).toEqual([]);
+  expect(h.host.run.postUserMessage).not.toHaveBeenCalled();
+  await expect(h.manager.resolveRoot(HOST)).resolves.toBe(root);
+});

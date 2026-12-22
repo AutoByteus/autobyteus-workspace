@@ -134,6 +134,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
     });
     expect(read).toHaveBeenCalledExactlyOnceWith(RuntimeKind.CODEX_APP_SERVER, {
       cwd: resolvePath("./relative-workspace"),
+      account: { runtimeKind: RuntimeKind.CODEX_APP_SERVER, accountId: "default", signInRevision: 0, build: expect.any(Function) },
     });
   });
 
@@ -235,7 +236,10 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
       expect(authority).toEqual({ kind: "runtime_sign_in", runtimeKind });
       expect(adapter.getAuthorityCacheKey(authority)).toBe(JSON.stringify(["runtime_sign_in", runtimeKind]));
       await expect(adapter.getReadiness(authority)).resolves.toEqual({ configured: true, reason: null, missing: null });
-      expect(read).toHaveBeenCalledExactlyOnceWith(runtimeKind, { cwd: process.cwd() });
+      expect(read).toHaveBeenCalledExactlyOnceWith(runtimeKind, {
+        cwd: process.cwd(),
+        account: { runtimeKind, accountId: "default", signInRevision: 0, build: expect.any(Function) },
+      });
       expect(getProviderCredentialSetting).not.toHaveBeenCalled();
     });
 

@@ -1,0 +1,42 @@
+API-10g2 | 2.x adapter and loopback; synthetic auth, actual agent
+Mon Dec 21 18:30:21 CET 2026 | Darwin arm64 v22.23.1 02377bac49 + working tests
+env -i HOME=$h TMPDIR=$h PATH=$h/bin:$PATH COREPACK_HOME=$cache DOTENV_CONFIG_PATH=/dev/null env PROBE_EXECUTABLE=/Users/normy/.local/bin/grok RUN_GROK_VERSIONS_E2E=1 NODE_ENV=test CI=true sandbox-exec -f /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/tickets/in-progress/runtime-accounts-498/evidence/architecture-review-007/no-network.sb bash -ec 
+node -e "require(\"net\").connect(443,\"192.0.2.1\").on(\"connect\",()=>process.exit(3)).on(\"error\",e=>{console.log(\"outside DENIED\",e.code);if(e.code!==\"EPERM\")process.exit(4)})"
+node_modules/.bin/vitest run --no-watch --reporter=verbose tests/e2e/runtime/runtime-management/runtime-account-local-498.e2e.test.ts
+
+outside DENIED EPERM
+outside DENIED EPERM
+DEC010 version grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+Agent Definition created successfully with ID: peerfixture498
+Agent Definition created successfully with ID: callerfixture498
+DEC010 turn 0 [
+  'TOOL_EXECUTION_STARTED',
+  'TOOL_EXECUTION_SUCCEEDED',
+  'TURN_COMPLETED',
+] undefined added GROK_AUTH_PATH correct; absent XAI_API_KEY GROK_API_KEY GROK_AUTH_PROVIDER_ACCESS_TOKEN GROK_XAI_API_BASE_URL
+DEC010 observations [
+  [ 'INSTRUCTION_498', 'fixture498', 'FIRST_498' ],
+  [ 'INSTRUCTION_498', 'fixture498', 'PeerFixture498', 'FIRST_498' ]
+Memory file missing: /private/tmp/api498.d0P8fX/home.rfi7SH/accounts-498-rtEb2g/data/memory/agents/callerfixture498_6932982d470e4bc7b1cb29d9cb93c0ff/raw_traces_manifest.json
+Memory file missing: /private/tmp/api498.d0P8fX/home.rfi7SH/accounts-498-rtEb2g/data/memory/agents/callerfixture498_6932982d470e4bc7b1cb29d9cb93c0ff/raw_traces_manifest.json
+DEC010 turn 1 [
+  'TURN_COMPLETED',      'AGENT_STATUS',
+  'TOKEN_USAGE_UPDATED', 'TURN_COMPLETED',
+] undefined added GROK_AUTH_PATH correct; absent XAI_API_KEY GROK_API_KEY GROK_AUTH_PROVIDER_ACCESS_TOKEN GROK_XAI_API_BASE_URL
+own GROK_AUTH_PATH absent
+DEC010 observations [
+  [ 'INSTRUCTION_498', 'fixture498', 'FIRST_498' ],
+  [ 'INSTRUCTION_498', 'fixture498', 'PeerFixture498', 'FIRST_498' ],
+    'INSTRUCTION_498',
+    'fixture498',
+    'PeerFixture498',
+    'FIRST_498',
+    'Follow up'
+      Tests  1 passed (1)
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:30:21
+   Duration  31.73s (transform 13.46s, setup 157ms, import 16.97s, tests 14.17s, environment 0ms)
+

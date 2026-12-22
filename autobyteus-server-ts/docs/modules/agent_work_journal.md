@@ -196,8 +196,14 @@ Markdown. No clock and no filesystem; times come from the records.
 
 The journal reads the same whichever runtime produced it. Each line is `[HH:MM:SS] <action> → <outcome>`.
 Outcomes: `ok` (`ok (note)`), `delivered` (a message the platform accepted), `exit <code>`,
-`failed[: <message>]`, `denied[: <reason>]`, `rejected by the user`, `interrupted`, `timed out`,
-`no result in this file`, `started pid <pid>`.
+`failed[: <message>]`, `denied[: <reason>]`, `interrupted`, `timed out`, `no result in this file`,
+`started pid <pid>`.
+
+A Claude call that a Stop, a Switch to another account or the end of the run cut off is `interrupted`, also when it was still
+waiting for approval. Claude Code words such a call as a refusal ("The user doesn't want to proceed with this tool use … STOP
+what you are doing …"); the journal does not repeat that text, because the next conversation would take it for the person's
+order. A call the person really refused is recorded with AutoByteus's own reason and reads `failed: <reason>`
+(autobyteus-498; renderer revision 7).
 
 **Built-in tools** (per-runtime tables in `rendering/runtimes/`; each tool of a runtime has one row):
 

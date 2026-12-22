@@ -1,0 +1,42 @@
+IMP-12 | demo inventory, build, web guards and final pre-integration check | 69a9672f6f -> d24cbfee51 | 2026-12-21 | macOS arm64 | Node 22.23.1 pnpm 10.28.2
+
+NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts
+Before (69a9672f6f): exit 1
++     "AddAgentRuntimeAccount",
++     "RemoveAgentRuntimeAccount",
++     "RenameAgentRuntimeAccount",
++     "UseAgentRuntimeAccount",
+      Tests  1 failed | 7 passed (8)
+After (d24cbfee51): exit 0
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 236ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Duration  658ms (transform 45ms, setup 107ms, collect 17ms, tests 236ms, environment 0ms, prepare 50ms)
+
+DOTENV_CONFIG_PATH=/dev/null autobyteus-ios/scripts/prepare-demo-web.sh --build | exit 0
+The demo answers all 283 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498/autobyteus-ios/DemoWeb ( 13M).
+
+pnpm -C autobyteus-web <command> | exit codes
+guard:web-boundary:0
+guard:localization-boundary:0
+audit:localization-literals:0
+icons:check:0
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[icons] the bundle is current.
+Logs under /tmp/ra498: mobile0, mobile1, demobuild, guard_web-boundary, guard_localization-boundary, audit_localization-literals, icons_check.
+
+pnpm check:module-cycles | exit 2
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/runtime-accounts-498
+> node scripts/module-cycles/check.mjs
+
+module-cycles: cannot compare (exit 2): origin/personal (673baca1f7c87234736eb92a6b5a54cea9fb76fa) is not contained in HEAD (d24cbfee51c73ba8d843794bacef97f716e703e4); fetch, integrate origin/personal into the branch, commit, and rerun; use --ticket only for evidence before integration
+ ELIFECYCLE  Command failed with exit code 2.
+pnpm check:module-cycles --ticket | exit 0. Unchanged vs IMP-09 except candidate.
+candidate: d24cbfee51c73ba8d843794bacef97f716e703e4 (HEAD)
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: 4 finding(s) above need a recorded disposition; they do not change the exit status

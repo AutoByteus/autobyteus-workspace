@@ -1,0 +1,23 @@
+ARCH-REV-012, 2026-12-21, macOS arm64. evidence/handover-at-switch/trial-change.patch in two throwaway copies of 0db225ab6f,
+with the stand-in program of 15e135ac89 for the application cases. Runner: evidence/handover-at-switch/run.sh.
+Invented accounts, stand-in Codex, clean home. No real sign-in, key, network or model.
+
+Repeated from E-44: handover-agent (3), claude-refusal (1), handover-app (9)     13 of 13 pass
+
+Mine
+R1 single agent; a message starts it; Switch while the start is held (start-during-switch.case.ts)
+   Switch answers: 0 working agents. The message is refused: RUNTIME_REJECTED "AgentRun is not accepting input."
+   It is not in the chat history. No turn ran. The next message hands over; the journal doesn't have the refused one.
+R2 Team member; the same
+   Switch answers: 0 working agents. The stream shows the message as taken (MEMBER_INPUT_MESSAGE), then idle, offline.
+   No turn ran, no error is shown, no file of the run folders contains the message.
+   The next message starts a fresh session without a hand-over text: the member knows nothing of the first one.
+R3 single agent that never got a message; Switch; two messages
+   The first one carries the hand-over text ("Another agent worked on this run before you ..."), the second one doesn't.
+R4 application's agent; Switch while its launch is held; a message at once, or 1.2 s later (application-start-during-switch.case.ts)
+   The message runs on the account in use, once; binding ATTACHED; both events arrive. No loss.
+R5 restore between signInEnded and the reading that finds another person (restore-before-reading.case.ts)
+   The first person's thread is reopened. After the reading: SR-015's isOutdated(live run) = false; SR-014's isCurrent = false.
+   So SR-014 moved such a run at its next message; SR-015 leaves it until somebody stops it.
+
+Import check on the committed trial change (scripts/module-cycles/check.mjs --base HEAD~1): 0 new reciprocal folder pairs, no finding.

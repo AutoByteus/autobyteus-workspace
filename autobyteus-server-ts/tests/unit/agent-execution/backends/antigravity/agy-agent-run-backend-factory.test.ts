@@ -2,7 +2,7 @@ import { AGY_NATIVE_TOOL_NAMES } from "../../../../../src/agent-execution/backen
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-run-config.js";
 import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-enum.js";
 import { AgyAgentRunBackendFactory } from "../../../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.js";
@@ -11,7 +11,8 @@ import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-
 import type { AgyStreamMessage } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-stream-message.js";
 import { AgyStartupRefusedError } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-startup-refused-error.js";
 import { Skill } from "../../../../../src/skills/domain/models.js";
-import { AgentCreationError, SavedRuntimeSessionMissingError } from "../../../../../src/agent-execution/errors.js";
+import { conversationAccountIn, ownRuntimeAccounts } from "../../../../helpers/runtime-account-fixtures.js";
+import { AgentCreationError, ConversationOnAnotherAccountError, SavedRuntimeSessionMissingError } from "../../../../../src/agent-execution/errors.js";
 import { RuntimeNotSignedInStartError } from "../../../../../src/agent-execution/domain/runtime-not-signed-in-error.js";
 import { describeActivationFailure } from "../../../../../src/agent-collaboration/execution/backends/configured-agent-execution-support.js";
 import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
@@ -307,6 +308,61 @@ describe("AGY backend capability admission and preserved bindings", () => {
     expect((error as Error).message).toBe(`${NOT_SIGNED_IN} (Antigravity CLI said: authentication failed or timed out.)`);
     expect((error as Error).message).not.toMatch(/https?:/);
     expect(stop).toHaveBeenCalled(); // the preparation's release stops the refused process
+  });
+
+  describe("the account of the run (autobyteus-498)", () => {
+    const KIND = RuntimeKind.ANTIGRAVITY_CLI;
+    const CONVERSATION = "0b7e1f5a-2c34-4d56-8e78-9a0b1c2d3e4f";
+    const onNode = () => {
+      const node = ownRuntimeAccounts();
+      onTestFinished(() => node.restore());
+      return node;
+    };
+
+    it("refuses a conversation of another account before any agy program starts", async () => {
+      const node = onNode();
+      const initial = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config, runId: "run" }));
+      expect(initial.processAccount()).toMatchObject({ accountId: "default" });
+      expect(conversationAccountIn(config.memoryDir!)).toEqual({ runtimeKind: KIND, conversationId: "provider-conversation", accountId: "default" });
+      await initial.terminate();
+      node.accounts.use(KIND, node.add(KIND));
+      for (const program of [start, vi.mocked(listAntigravityModels), vi.mocked(readAntigravityCliVersion)]) program.mockClear();
+      await expect(prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "restore", context: initial.getContext() })))
+        .rejects.toBeInstanceOf(ConversationOnAnotherAccountError);
+      for (const program of [start, listAntigravityModels, readAntigravityCliVersion]) expect(program).not.toHaveBeenCalled();
+    });
+
+    it("reads what AGY wrote for the run from its account's folder (the home of an added account)", async () => {
+      const node = onNode();
+      const added = node.add(KIND);
+      node.accounts.use(KIND, added);
+      conversationId = CONVERSATION;
+      const backend = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config, runId: "run" }));
+      const home = node.accounts.launchFor(KIND).build({}).HOME!;
+      const files = path.join(home, ".gemini", "antigravity-cli", "brain", CONVERSATION, ".system_generated");
+      const image = path.join(home, ".gemini", "antigravity-cli", "brain", CONVERSATION, "dog_1.png");
+      await fs.mkdir(path.join(files, "steps", "4"), { recursive: true });
+      await fs.writeFile(image, "image");
+      const savedImage = await fs.realpath(image);
+      await fs.writeFile(path.join(files, "steps", "4", "output.txt"), `Generated image is saved at ${image}.`);
+      await fs.mkdir(path.join(files, "logs"), { recursive: true });
+      await fs.writeFile(path.join(files, "logs", "transcript_full.jsonl"), [
+        { step_index: 1, source: "MODEL", type: "PLANNER_RESPONSE", status: "DONE", tool_calls: [{ name: "read_file", args: {} }] },
+        { step_index: 2, source: "MODEL", type: "GENERIC", status: "DONE", content: "1: the whole file" },
+      ].map((row) => `${JSON.stringify(row)}\n`).join(""));
+      const events: AgentRunEvent[] = [];
+      backend.subscribeToSourceEventBatches(async (batch) => { events.push(...batch); });
+      await backend.dispatchUserInput({ kind: "start_turn", message: { content: "a dog" } } as never);
+      const emit = (message: AgyStreamMessage) => { for (const listener of streamListeners) listener(message); };
+      emit({ event: "step_update", step_update: { conversation_id: CONVERSATION, step_index: 2, step_type: "tool", state: "DONE",
+        tool_name: "read_file", tool_info: { parameters: { AbsolutePath: "/owned.txt" }, output: "1 lines, 14 bytes" } } } as AgyStreamMessage);
+      emit({ event: "step_update", step_update: { conversation_id: CONVERSATION, step_index: 4, step_type: "tool", state: "DONE",
+        tool_name: "generate_image", tool_info: { parameters: { ImageName: "dog", Prompt: "A dog" } } } } as AgyStreamMessage);
+      emit({ event: "result", result: { conversation_id: CONVERSATION, status: "SUCCESS", response: "Done." } } as AgyStreamMessage);
+      await vi.waitFor(() => expect(events.filter((event) => event.eventType === AgentRunEventType.TOOL_EXECUTION_SUCCEEDED)
+        .map((event) => event.payload.result)).toMatchObject([{ output: "1: the whole file" }, { file_path: savedImage }]));
+      await backend.terminate();
+    });
   });
 
   it("rejects a mismatched restored conversation", async () => {

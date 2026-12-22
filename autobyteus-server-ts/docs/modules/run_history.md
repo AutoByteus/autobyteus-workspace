@@ -251,6 +251,12 @@ General lifecycle owners:
   and commit `replace_lost_session`, a compare-and-set of the lost ID in the root's execution tree (shared with
   `replace_without_conversation`); a delegated run is renewed by the standalone lifecycle. The stored boundary type and marker
   sender stay those of a switch, so the chat, the journal and the notice read a renewal as a switch.
+- A change of the runtime's account is the same renewal (autobyteus-498, [Runtime accounts](agent_runtimes.md#runtime-accounts)).
+  The run's `conversation_account.json` says on which account and identity its saved conversation was begun. For another
+  one, the backend refuses before any program starts (`ConversationOnAnotherAccountError`, a
+  `SavedRuntimeSessionMissingError`), the owner logs `RUNTIME_ACCOUNT_CHANGED` and renews with the marker
+  "<runtime> account changed, so a new session continues from the work journal." A run without the file began on the
+  user's own sign-in.
 - The hand-over notice is derived, not registered: `RuntimeHandoverNoticeService` (a platform notice source, first in the
   notice slot) finds from the run's raw traces once per publication that a hand-over is pending (the active file's first record
   is the hand-over marker and no `user` record follows; a bounded, read-only scan) and hands the notice over with the next input
@@ -259,7 +265,8 @@ General lifecycle owners:
   closed journal file with work entries (`WorkJournalFileSummary.workEntryCount > 0`), where the previous agent's most recent
   work is, and asks the agent to read it completely, in parts if long, before replying or continuing; the open file starts with
   the hand-over and is never named as the recent work. Every file stays listed, oldest first; with no such file there is no read
-  instruction (autobyteus-583).
+  instruction (autobyteus-583). It ends with "An interrupted step in the journal was cut off before it finished; the user did not
+  refuse it.", the same after every kind of hand-over (autobyteus-498).
 - The chat of a switched run is read by `AgentMemoryService.getChatRawTraceSnapshot` (both projection methods): the run's
   `runtime_switch` segments in index order, then the active file; compaction segments stay unread.
 - `AgentTeamRunManager.updateSelections(...)` shares the root

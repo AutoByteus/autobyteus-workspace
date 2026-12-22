@@ -103,16 +103,16 @@ export class ConfiguredAgentActivationPlanner {
   }
 
   /**
-   * The member's saved runtime session was lost (autobyteus-599, DS-002): the restore of `lostPlatformAgentRunId` failed with
-   * the runtime's own "not found" and its operation was released. The same steps as a switch, with the same runtime and model
+   * The member's saved runtime session was lost (autobyteus-599, DS-002) or is of another account (autobyteus-498): the restore
+   * of `lostPlatformAgentRunId` failed with that typed error and its operation was released. The same steps as a switch, with the same runtime and model
    * on both sides: a fresh session behind the lost-session marker, committed as a compare-and-set of the lost ID. The plan that
    * restored it had a conversation (`restore_external`), so there is always a marker to record.
    */
-  beginSessionRenewal(config: AgentRunConfig, lostPlatformAgentRunId: string): ConfiguredAgentActivationOperation {
+  beginSessionRenewal(config: AgentRunConfig, lostPlatformAgentRunId: string, accountChanged: boolean): ConfiguredAgentActivationOperation {
     const renewal = buildSessionRenewal({
       runId: this.input.identity.agentRunId,
       side: { runtimeKind: config.runtimeKind, llmModelIdentifier: config.llmModelIdentifier },
-      lostPlatformAgentRunId,
+      lostPlatformAgentRunId, accountChanged,
     });
     return this.beginFreshSession(config, renewal, (binding) => Object.freeze({
       kind: "replace_lost_session" as const,

@@ -21,16 +21,32 @@ export const SwitchAgentRuntimeChannel = gql`
   }
 `
 
-/** Starts the runtime's own browser sign-in (Codex, Grok). */
-export const StartAgentRuntimeSignIn = gql`
-  mutation StartAgentRuntimeSignIn($runtimeKind: String!) {
-    startAgentRuntimeSignIn(runtimeKind: $runtimeKind)
+export const AddAgentRuntimeAccount = gql`
+  mutation AddAgentRuntimeAccount($runtimeKind: String!) {
+    addAgentRuntimeAccount(runtimeKind: $runtimeKind) { code accountId }
   }
 `
 
-/** Stops a running sign-in. */
-export const CancelAgentRuntimeSignIn = gql`
-  mutation CancelAgentRuntimeSignIn($runtimeKind: String!) {
-    cancelAgentRuntimeSignIn(runtimeKind: $runtimeKind)
+export const UseAgentRuntimeAccount = gql`
+  mutation UseAgentRuntimeAccount($runtimeKind: String!, $accountId: String!) {
+    useAgentRuntimeAccount(runtimeKind: $runtimeKind, accountId: $accountId) { code workingAgentsStopped agentsNotStopped }
+  }
+`
+
+export const RemoveAgentRuntimeAccount = gql`
+  mutation RemoveAgentRuntimeAccount($runtimeKind: String!, $accountId: String!) {
+    removeAgentRuntimeAccount(runtimeKind: $runtimeKind, accountId: $accountId) { code accountId }
+  }
+`
+
+export const StartAgentRuntimeSignIn = gql`
+  mutation StartAgentRuntimeSignIn($runtimeKind: String!, $accountId: String!) {
+    startAgentRuntimeSignIn(runtimeKind: $runtimeKind, accountId: $accountId) { code accountId }
+  }
+`
+
+export const EndAgentRuntimeSignIn = gql`
+  mutation EndAgentRuntimeSignIn($runtimeKind: String!) {
+    endAgentRuntimeSignIn(runtimeKind: $runtimeKind) { code accountId }
   }
 `

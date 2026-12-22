@@ -46,6 +46,7 @@ export class WorkingBackend {
 
   getContext() { return this.context; }
   isActive() { return this.active; }
+  processAccount() { return null; }
   getPlatformAgentRunId() { return `thread-${this.runId}`; }
   getLifecycleSnapshot() { return this.snapshot; }
   subscribeToSourceEventBatches(listener: AgentRunSourceEventBatchListener) {

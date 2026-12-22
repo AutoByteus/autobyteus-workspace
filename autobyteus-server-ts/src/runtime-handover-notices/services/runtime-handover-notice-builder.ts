@@ -26,7 +26,8 @@ const describe = (file: WorkJournalFileSummary): string =>
  * work exists and where the journals are. The previous agent's most recent work is in the newest closed journal file with work
  * entries, never in the open file, which a switch starts with this hand-over: the notice names that file and asks the agent to
  * read it completely before replying or continuing (autobyteus-583, replacing §3.6's "facts and pointers only" on the founder's
- * direction). Every file stays listed, oldest first. Without such a file there is no read instruction. It names no agent runtime
+ * direction). Every file stays listed, oldest first. Without such a file there is no read instruction. The last line keeps the
+ * new agent from taking an interrupted step for a refused one, whatever caused the hand-over (autobyteus-498). It names no agent runtime
  * or model and does not repeat the user's request. Pure.
  */
 export const buildRuntimeHandoverNoticeText = (facts: RuntimeHandoverFacts): string => {
@@ -52,5 +53,6 @@ export const buildRuntimeHandoverNoticeText = (facts: RuntimeHandoverFacts): str
     "",
     "Each entry is one line, such as \"[HH:MM:SS] User: …\", \"Agent: …\" or \"Command: … → ok\", and ends with a",
     "link to the full record. Long output is shortened.",
+    "An interrupted step in the journal was cut off before it finished; the user did not refuse it.",
   ].join("\n");
 };

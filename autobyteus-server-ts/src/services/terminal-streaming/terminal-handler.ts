@@ -1,3 +1,4 @@
+import { parseMessage, encodeOutput, encodeError } from "./terminal-messages.js";
 import {
   PtySessionManager,
   TerminalSessionStartupAbortedError,
@@ -8,10 +9,6 @@ export type WebSocketConnection = {
   send: (data: string) => void;
   close: (code?: number, reason?: string) => void;
 };
-
-type ClientMessage =
-  | { type: "input"; data: string }
-  | { type: "resize"; rows?: number; cols?: number };
 
 type PendingReadLoop = {
   session: TerminalSession;
@@ -159,35 +156,9 @@ export class TerminalHandler {
     }
   }
 
-  static parseMessage(raw: string): ClientMessage {
-    let data: unknown;
-
-    try {
-      data = JSON.parse(raw);
-    } catch (error) {
-      throw new Error(`Invalid JSON: ${String(error)}`);
-    }
-
-    if (!data || typeof data !== "object" || !("type" in data)) {
-      throw new Error("Message missing 'type' field");
-    }
-
-    return data as ClientMessage;
-  }
-
-  static encodeOutput(data: Buffer): string {
-    return JSON.stringify({
-      type: "output",
-      data: data.toString("base64"),
-    });
-  }
-
-  static encodeError(message: string): string {
-    return JSON.stringify({
-      type: "error",
-      message,
-    });
-  }
+  static parseMessage = parseMessage;
+  static encodeOutput = encodeOutput;
+  static encodeError = encodeError;
 
   private formatStartupError(sessionId: string, error: unknown): string {
     const message = error instanceof Error ? error.message : String(error);

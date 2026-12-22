@@ -1,0 +1,51 @@
+Delivery rerun after merging origin/personal 13c0022855 (merge 5f5712e902). macOS arm64. Candidate 60a35ab5fc.
+tree 60a35ab5fc91a27ab130e7c78770b5f57c778115 | Tue Dec 22 08:58:24 CET 2026 |  8:58  up  2:56, 7 users, load averages: 11.06 8.76 7.28
+== licensing: python3 scripts/check_licensing.py
+OK licensing
+== hygiene: python3 scripts/check_repository_artifact_hygiene.py
+OK hygiene
+== catalog: pnpm check:test-catalog
+OK catalog
+== cycles: pnpm check:module-cycles
+OK cycles
+== server-typecheck: pnpm -C autobyteus-server-ts typecheck
+OK server-typecheck
+== web-typecheck: pnpm -C autobyteus-web typecheck
+OK web-typecheck
+== codegen: env DOTENV_CONFIG_PATH=/dev/null pnpm -C autobyteus-web codegen:check
+OK codegen
+== incoming-specs: pnpm -C autobyteus-web test:nuxt components/mobile/views/__tests__/MobileRunSettings --run --maxWorkers=2
+OK incoming-specs
+== server-build: pnpm -C autobyteus-server-ts build
+OK server-build
+== phone-build: clean pnpm -C autobyteus-web build:mobile-web
+OK phone-build
+== phone-probe: clean pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6,MSP-729-1,MSP-896-1,MSP-896-2,MSP-896-3 --output-dir=<fresh>
+OK phone-probe
+done Tue Dec 22 09:06:18 CET 2026
+
+== phone probe
+[mobile-shell] MSP-729-1 Pass
+[mobile-shell] MSP-896-1 Pass
+[mobile-shell] MSP-896-3 Pass
+[mobile-shell] MSP-896-2 Pass
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 Pass
+mobile-shell probe: Pass
+== incoming specs
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+== typechecks
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+== cycles
+base:      13c0022855e736446909d039b42c63fe5c451d8a
+candidate: 60a35ab5fc91a27ab130e7c78770b5f57c778115 (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (5)
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status

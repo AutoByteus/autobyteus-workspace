@@ -70,6 +70,7 @@ const createRun = (identity: CollaborationMemberExecutionIdentity, memberExecuti
     getContext: () => context,
     getPlatformAgentRunId: () => "thread-1",
     isActive: () => true,
+    processAccount: () => null,
     getLifecycleSnapshot: () => ({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } }),
     subscribeToSourceEventBatches: (listener: (events: readonly AgentRunEvent[]) => void | Promise<void>) => {
       listeners.add(listener);
