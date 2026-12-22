@@ -205,6 +205,34 @@ None.
   code (`shellVoiceCapture.ts`, `phoneDictationHome.ts`) is unchanged by this ticket, the phone cases ran on the current
   product code, and an emulator would still not be a real phone. The residual risk is listed below and in the report.
 
+## Round 2: Rerun Plan After The Base Merge (`API-REV-002`)
+
+Trigger: `/code_reviewer`, CRR-004 (Pass, IR-003): confirm the result on the merged tree. Merged commit `0f4ddbb108`
+(`origin/personal` `6303ae9239` into the branch); validated before it: `a33b82c655` (product code; my probe edit is in
+`cbff7dac68`); head at this round: `7ea7ebb971`. After the merge only `mobile-applications-39-cases.mjs` changed outside
+`tickets/`. Each of the ticket's 53 files has the same added and removed lines before and after the merge, except
+`remote_access.md` (the resolved conflict; the dictation clause is kept) and that case file. Delivery's plan
+(`release-deployment-report.md`) is used as input; this adds the one test it did not list.
+
+| Group | What is in it | What ran on the merged tree | Result |
+| --- | --- | --- | --- |
+| 1. Cheap whole-tree checks | typecheck, codegen, contract dist, licensing, hygiene, catalog, module cycles | Delivery, `DEL-01` | Pass |
+| 2. Files resolved by hand or changed on both sides | `remote_access.md`, `applications.md`, `GLOSSARY.md`, `custom-application-development.md` (documents); `package.json` (base: version only); phone probe runner and `781` cases | Delivery, `DEL-03` (11 phone cases) | Pass |
+| 3. This ticket's tests whose code, fixtures or data the base changed | `MSP-39-1` (phone navigation); `components/mobile/applications` specs; `application-framework-boundaries.test.ts` (reads the whole tree) | Implementation `IMP-08-r3` (`ff7a9bb2e5`); delivery `DEL-02`; **added here:** the server architecture folder (`API-R3`) | Pass; the one failure in the folder is outside this change |
+| 4. Incoming tests that exercise this ticket's files | `mobile-applications-781-cases.mjs`, `MobileApplicationsScreen.spec.ts` | Delivery, `DEL-02`, `DEL-03` | Pass |
+
+What stands, and why:
+
+- Browser probe `VI-01` to `VI-15`: its two fixtures (`probe-node-access.mjs`, `application-configuration/build-package.mjs`)
+  did not come in from the base; no lockfile, dependency, test setup, `tsconfig` or Nuxt configuration changed.
+- Desktop `API-04`, `API-05`: the base changed no Electron, voice, application-page, SDK or contract source. Near that
+  path it changed a version number, desktop settings font sizes, new phone message files, the MCP gateway's addresses in
+  the server composition, and a read-only network query (admission is unchanged).
+- Phone "leave the app": the base added an Accounts screen. An app counts as shown only on its own screen
+  (`MobileApplicationHost.vue`, `screen === 'app'`), so Accounts leaves it by the same rule as `←`, which `MSP-39-1` runs.
+  No separate case.
+- `API-00`, `API-06`, `API-09` and the other reused implementation checks: not reached.
+
 ## Not Tested / Infeasible / Deferred
 
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up Or Escalation |

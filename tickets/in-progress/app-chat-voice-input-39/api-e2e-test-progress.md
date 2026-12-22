@@ -22,3 +22,6 @@
 | 2026-12-22 20:40 | API-08 | Not run | Not Tested | not needed, see investigation |
 | 2026-12-22 20:40 | API-09 | Completed | Pass | evidence/API-09-docs-excerpt.txt |
 | 2026-12-22 20:29 | (note) | Correction | | the times on the rows from 19:45 to the one above were estimated, not read from the clock, and some run ahead of it; the result files carry the real start and finish times |
+| 2026-12-22 20:50 | API-R3 (merged tree) | Completed | Fail (outside this change) | architecture folder: 80 pass, only the NAS-86 guard fails; time is the run start, row added after |
+| 2026-12-22 20:52 | API-R3 (base control) | Completed | Fail | the same [NAS-86] with server and scripts as at base 6303ae9239; time is the run start, row added after |
+| 2026-12-22 20:53 | round 2 | Completed | Pass | API-REV-002 |

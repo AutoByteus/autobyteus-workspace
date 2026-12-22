@@ -3,13 +3,13 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-002`
 - Test progress log (when used): `api-e2e-test-progress.md`
-- Round and trigger: 1; `/code_reviewer`, implementation review Pass (CRR-002, on IR-002, SR-002)
-- Prior round reviewed: N/A
-- Base merged since the prior round: `No`. `origin/personal` was `47e03d9139` at handoff; a trial merge had no conflict
-  (`autobyteus-web/package.json` and `docs/custom-application-development.md` change on both sides). Nothing was run on a
-  merged tree.
+- Round and trigger: 2; `/code_reviewer`, implementation review Pass (CRR-004, on IR-003) after delivery DR-001. Round 1:
+  CRR-002 on IR-002, SR-002
+- Prior round reviewed: round 1 (`API-REV-001`, Pass, 95.3%)
+- Base merged since the prior round: `Yes`, `origin/personal` `6303ae9239` in `0f4ddbb108`. The rerun plan is in the
+  investigation's Round 2 section; it reran `API-R3` and takes `DEL-01` to `DEL-03` and `IMP-08-r3` for the rest.
 - Deviations from the investigation's plan, and why: API-09 added (AC-013 had no case); API-08 not run (see its row). Both
   are recorded in the investigation's Changes To The Plan.
 - Evidence folder (absolute path; the handoff message gives the commit that holds it):
@@ -30,6 +30,7 @@
 | ENV-1 | `a33b82c655` | Linux x64 (Ubuntu host); build inside an `ubuntu:22.04` container | Fresh clone, Node 22.23.2, pnpm 10.28.2, Go 1.27.4 | Frozen-lockfile install, build-only trust |
 | ENV-2 | `a33b82c655` + the probe edit | Linux x64 | Built node, Nuxt dev server, Google Chrome headless | Throwaway data root; fake capture device; dictation routes and conversations stood in |
 | ENV-3 | `a33b82c655` | Linux x64 | Packaged desktop app (`linux-unpacked` from ENV-1) as an isolated instance, renderer sandbox on (`NoNewPrivs: 1`, `Seccomp: 2`), host page `file:///…/app.asar/…` | Owned Xvnc display (1600x1060 window), private PipeWire server with one virtual microphone, throwaway HOME and data root; Voice Input 2.0.2 installed from the signed public catalog with built-in `faster-whisper-small`; fake Codex CLI as the agent runtime; real Lead Radar `e395d8e` built with this SDK; the browser probe's page as a second application ("Configuration Probe") |
+| ENV-5 | `7ea7ebb971` (merged tree; product and test sources as at `ff7a9bb2e5`) | Linux x64 | Node 22.23.2, clean environment, ticket worktree | For the base control, the one server test file of this ticket put back to `6303ae9239`, then restored |
 | ENV-4 | `e19bc82c07` (base) | Linux x64 | Detached checkout in scratch, Google Chrome headless | Throwaway data root |
 
 ## Cases
@@ -38,8 +39,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | API-R1 | UC-001 to 009; AC-005, 009, 010, 011 | SDK packages | Reused `IMP-01` | | `Pass` | | | Ran at `583e0a3717`; no product file changed since |
 | API-R2 | AC-005 to 010, 014 | Web and Electron specs | Reused `IMP-02` | | `Pass` | | | Same |
-| API-R3 | project gates | Server unit and architecture | Reused `IMP-03` | | `Fail` (one test outside this change) | | | Only `NAS-83` to `NAS-89` fails. Recorded as failing at the base too; at `e19bc82c07` only the model document names those IDs, and `origin/personal` now has tests naming them. Out of scope (FU-006 of ticket 884) |
-| API-R4 | AC-007, 012, 014 | Phone bundle | Reused `IMP-07`, `IMP-08` | | `Pass` | | | Ran at `583e0a3717` |
+| API-R3 | project gates; AC-014 | Server architecture rules on the merged tree (server unit files: reused `IMP-03`) | `pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others --no-watch`; base control: `node-access-boundaries.test.ts` with `server` and `scripts` as at `6303ae9239` | ENV-5 | `Fail` (one test outside this change) | `API-R3-merged-architecture.log`, `API-R3-base-nas-guard.log` | `application-framework-boundaries.test.ts (26 tests)` passes; `Tests  1 failed \| 80 passed (81)`; both runs `[ 'NAS-86' ]` | `NAS-86` is named by no test on the base either; recorded there as FU-902-05 (ticket phone-account-switch-902), so no new row here. `NAS-83` to `89` are fixed by the base |
+| API-R4 | AC-007, 012, 014 | Phone bundle, merged tree | Reused `IMP-08` round 3 (`MSP-39-1`, at `ff7a9bb2e5`) and delivery `DEL-03` (11 phone cases at `0f4ddbb108`), `DEL-02` | | `Pass` | | | Judged from `IMP-08-r3-phone-MSP-39-1.log` (`MSP-39-1 Pass`, 360 and 390 px `cancelCut=False`, three cancels within 90 ms) and its screenshot. `DEL-03`'s one failure was the old case opening a removed button, fixed at `ff7a9bb2e5` |
 | API-R5 | project gates | Typecheck, guards, module cycles; fresh-clone web and server | Reused `IMP-10`, `IMP-04` | | `Pass` | | | Product code unchanged except the seven IR-002 files, covered by the rerun plan; the cheap gates ran again in API-07 |
 | API-R6 | AC-011 | Lead Radar with its published SDK 0.5.0 | Reused `IMP-11` | | `Pass` | | | Published SDK unchanged |
 | API-00 | release build | Fresh-start desktop build | `pnpm install --frozen-lockfile`; `prepare-build-trust.mjs build-only`; `pnpm build:electron:linux:x64` | ENV-1 | `Pass` | `API-00-desktop-build-excerpt.log` | `== done`, `AutoByteus_personal_linux-x64-1.5.20-beta.9.AppImage` | Linux x64 only |
@@ -70,7 +71,7 @@
 | AC-011 | Yes | API-01 (VI-13), API-R1, API-R6 | `Proven` | |
 | AC-012 | No | API-R4 (production phone bundle with the recording shell, the stated verification) | `Proven` | A real phone is outside the criterion's verification; see residual risks |
 | AC-013 | No | API-09 | `Proven` | |
-| AC-014 | Yes | API-R2, API-R4, API-06 with `IMP-06` | `Proven` | |
+| AC-014 | Yes | API-R2, API-R3, API-R4, API-06 with `IMP-06` | `Proven` | |
 
 ## Validation Confidence Scorecard (Mandatory)
 
@@ -85,7 +86,7 @@
 | Durable regression coverage quality and relevance | 96% | 96% | VI-01 to VI-15, host and SDK specs; VI-15 fails on the broken code | The desktop journey is evidence, not a repository test | |
 
 - Overall post-repository confidence: 85%
-- Overall final confidence: 95.3%
+- Overall final confidence: 95.3% (round 2 keeps the scores: every place where the two sides meet was run on the merged tree)
 - Calculation method: simple average of the seven categories
 - Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `Yes`
 - Any final applicable category below `90%`: `No`
@@ -94,7 +95,8 @@
   1. No real phone. The phone layout and protocol are proven with a recording shell; the native capture code is unchanged.
   2. Packaged macOS and Windows apps were not run. No platform-specific code changed.
   3. The microphone was a virtual PipeWire device carrying synthesized speech.
-  4. The merged tree with `origin/personal` was not run.
+  4. The browser probe and the desktop journeys were not repeated on the merged tree; the base changed nothing they
+     exercise (investigation, Round 2).
 
 ## Broader Validation Decision (Mandatory)
 
@@ -172,7 +174,7 @@ the first click.
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
+- Result: `Pass` (round 2, merged tree)
 - Criteria not proven, parts only the user can check, or accepted as unverified risk: `None`
 - Evidence decisions requested: `None`
 - Preliminary classification and recommended owner (on `Fail`): N/A
