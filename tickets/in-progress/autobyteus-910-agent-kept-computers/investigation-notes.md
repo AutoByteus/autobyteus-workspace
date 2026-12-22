@@ -82,3 +82,18 @@ None.
 - Read: `server-settings-service.ts` refuses only secret-looking names. `memory-sync-config-service.ts` l.92 keeps the saved token when the URL changes. `gemini-configuration-service.ts` stores the Vertex location; `gemini-helper.ts` hands it to the Google client, whose host is built from it (from knowledge of that client, not run). `github-request.ts`: the token goes to GitHub's hosts only.
 - Read: `updateServerSetting`, `deleteServerSetting`, `useSearchProvider` and the Memory Sync changes are used only under `components/settings` and in stores; `components/mobile` and `pages/mobile.vue` name none of them.
 - Read (after the reviewer's question): `createWorkspace` accepts any existing folder and `writeFileContent` writes in it, so a phone reaches the node's own files. Not run; FU-910-05.
+
+## A login made just before a stop (SR-013, 2026-12-22)
+
+- The fault, measured by API/E2E (`evidence/API-13-signin-across-stops/`): a login made seconds before a stop is lost, with the agent's stop (2 of 2) and the user's (2 of 2); 45 s later it is kept (1 run). Chromium writes cookies about every 30 s. AppArmor in the engine's VM blocks `supervisord`'s signal to Chromium.
+- The path: `KeptComputers.stop` (`computer-kept.ts:239-256`) serves the agent's, the user's and the idle stop, and Restart. `restartEngine`, `engineStopping` and the start sweep stop the engine without it.
+- The image (`browser_docker`, `base.conf`, `Dockerfile`): Chromium is `supervisord`'s child, `autorestart=true`; Node 22 and Python 3.13 are installed. DevTools listens inside only; our containers publish only the screen and the node.
+- Measured by the Solution Designer on a throwaway test engine (`computer-engine` at `16d283b`; removed afterwards), `evidence/DES-01-close-browser-before-stop/`. One container per image, a new login per trial, then `docker stop -t 10` and `docker start`:
+
+| Image | Without closing | Closed by the script first | Closing took | Browser not running |
+| --- | --- | --- | --- | --- |
+| Plain (`chrome-vnc@sha256:665ba198…`) | lost, 1 of 1 | kept, 5 of 5 | 463 to 572 ms | fails in 79 ms |
+| With AutoByteus (`autobyteus-server:1.5.20-beta.9`) | lost, 1 of 1 | kept, 5 of 5 | 579 to 700 ms | fails in 84 ms |
+
+- A cookie without an end date (a login for the browser's session only) was gone in all 12 trials, closed or not.
+- Not measured: a browser that runs but does not answer (the 10 s limit covers it), and the change inside a node; that is MKC-02 and MKC-04.

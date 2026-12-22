@@ -1,0 +1,98 @@
+// autobyteus-910 design probe (SR-013): closes Chromium from inside the computer with Node (docker exec), waits for its
+// process to end, then `docker stop -t 10`. Is a sign-in made seconds before still there after the next start?
+// Test engine only. Usage: node close-browser-probe.mjs <engine.log> <out.json> <image> <label> [name=value env]...
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import { promisify } from 'node:util';
+
+const [engineLog, outFile, IMAGE, LABEL, ...envs] = process.argv.slice(2);
+const read = (name) => fs.readFileSync(engineLog, 'utf8').split('\n').find((l) => l.startsWith(`${name}=`)).slice(name.length + 1);
+const DOCKER = read('COMPUTER_LIVE_E2E_DOCKER_COMMAND');
+const env = { PATH: '/usr/bin:/bin', HOME: process.env.HOME, DOCKER_HOST: read('COMPUTER_LIVE_E2E_DOCKER_HOST'), DOCKER_CONFIG: read('COMPUTER_LIVE_E2E_DOCKER_CONFIG') };
+const run = promisify(execFile);
+const docker = async (...args) => {
+  try { const r = await run(DOCKER, args, { env, maxBuffer: 16 * 1024 * 1024 }); return { code: 0, out: r.stdout, err: r.stderr }; }
+  catch (e) { return { code: e.code ?? 1, out: e.stdout ?? '', err: e.stderr ?? '' }; }
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export const CLOSE_BROWSER = `
+const { webSocketDebuggerUrl } = await (await fetch("http://127.0.0.1:9222/json/version")).json();
+const socket = new WebSocket(webSocketDebuggerUrl);
+const pid = await new Promise((resolve, reject) => {
+  socket.onerror = () => reject(new Error("DevTools did not answer"));
+  socket.onopen = () => socket.send('{"id":1,"method":"SystemInfo.getProcessInfo"}');
+  socket.addEventListener("message", ({ data }) => resolve(JSON.parse(data).result.processInfo.find(({ type }) => type === "browser").id), { once: true });
+});
+socket.send('{"id":2,"method":"Browser.close"}');
+while (existsSync("/proc/" + pid)) await new Promise((resolve) => setTimeout(resolve, 50));
+console.log("closed " + pid);
+process.exit(0);
+`;
+
+const checks = [];
+const server = http.createServer((q, s) => {
+  const url = new URL(q.url, 'http://x');
+  const t = url.searchParams.get('t') ?? '';
+  const headers = { 'content-type': 'text/html' };
+  if (url.pathname === '/login') headers['set-cookie'] = [`probe_${t}=1; Max-Age=86400; Path=/`, `session_${t}=1; Path=/`];
+  if (url.pathname === '/check') checks.push({ t, kept: String(q.headers.cookie ?? '').includes(`probe_${t}=1`), session: String(q.headers.cookie ?? '').includes(`session_${t}=1`) });
+  s.writeHead(200, headers); s.end('<html><body>ok</body></html>');
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+const NAME = `probe910sd-${LABEL}`;
+const VOLUME = `${NAME}-home`;
+const exec = (...cmd) => docker('exec', NAME, ...cmd);
+const devtoolsUp = async () => { for (let i = 0; i < 360; i += 1) { if ((await exec('curl', '-s', '-m', '3', '-o', '/dev/null', '-f', 'http://127.0.0.1:9222/json/version')).code === 0) return; await sleep(500); } throw new Error('DevTools not up'); };
+const open = (page, t) => exec('curl', '-s', '-m', '10', '-o', '/dev/null', '-X', 'PUT', `http://127.0.0.1:9222/json/new?http://host.docker.internal:${port}/${page}?t=${t}`);
+const check = async (t) => { const n = checks.length; await open('check', t); for (let i = 0; i < 120 && checks.length === n; i += 1) await sleep(250); if (checks.length === n) throw new Error(`no check for ${t}`); return checks.at(-1); };
+const closeBrowser = async () => {
+  const t0 = Date.now();
+  const r = await exec('node', '--input-type=module', '-e', `import { existsSync } from "node:fs";${CLOSE_BROWSER}`);
+  return { code: r.code, out: r.out.trim(), err: r.err.trim().slice(0, 300), ms: Date.now() - t0 };
+};
+
+const evidence = { image: IMAGE, trials: [] };
+const save = () => fs.writeFileSync(outFile, `${JSON.stringify(evidence, null, 2)}\n`);
+try {
+  const started = await docker('run', '-d', '--name', NAME, '--mount', `type=volume,src=${VOLUME},dst=/home/vncuser`, '--memory', '4g', '--cpus', '2',
+    '-e', 'CHROMIUM_NO_SANDBOX=1', ...envs.flatMap((e) => ['-e', e]), IMAGE);
+  if (started.code !== 0) throw new Error(started.err);
+  await devtoolsUp();
+  evidence.node = (await exec('node', '--version')).out.trim();
+  evidence.chromium = (await exec('chromium', '--version')).out.trim();
+  const plan = [false, true, true, true, true, true];
+  for (const [n, close] of plan.entries()) {
+    const t = `${LABEL.replace(/-/g, '_')}_${n}`;
+    await open('login', t);
+    const before = await check(t);
+    const closed = close ? await closeBrowser() : null;
+    const t1 = Date.now();
+    await docker('stop', '-t', '10', NAME);
+    const stopMs = Date.now() - t1;
+    await docker('start', NAME);
+    await devtoolsUp();
+    const after = await check(t);
+    evidence.trials.push({ close, before: before.kept, closed, stopMs, keptAfterStop: after.kept, sessionCookieAfterStop: after.session });
+    save();
+  }
+  // The browser does not run, then does not answer: what does the step cost?
+  await exec('sh', '-c', 'mv /usr/local/bin/start-chrome.sh /usr/local/bin/start-chrome.off');
+  evidence.closeOnce = await closeBrowser();
+  await sleep(3000);
+  evidence.browserNotRunning = await closeBrowser();
+  await exec('sh', '-c', 'mv /usr/local/bin/start-chrome.off /usr/local/bin/start-chrome.sh');
+  await docker('stop', '-t', '10', NAME);
+  evidence.containerStopped = await closeBrowser();
+} catch (error) {
+  evidence.error = String(error?.stack ?? error);
+} finally {
+  await docker('rm', '-f', '-v', NAME);
+  await docker('volume', 'rm', VOLUME);
+  evidence.cleanup = { containers: (await docker('ps', '-aq', '--filter', 'name=probe910sd-')).out.trim(), volumes: (await docker('volume', 'ls', '-q', '--filter', 'name=probe910sd-')).out.trim() };
+  save();
+  server.close();
+}
+console.log(JSON.stringify(evidence, null, 1));

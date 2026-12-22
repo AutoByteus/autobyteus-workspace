@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-011
-- Approved requirements baseline: SR-011, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
+- Current solution revision ID: SR-013
+- Approved requirements baseline: SR-013; DEC-017 is Ryan's word ("If you have a solution, go ahead"), the rest approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
 - Design status: `Ready`
@@ -27,7 +27,7 @@ The Source Log and Architecture Investigation Findings in `investigation-notes.m
 
 ## Intended Change
 
-A computer that an agent creates with a name is a kept computer: the same record, owner and lifecycle as one made in Settings. Agents get `stop_computer`, which is the kept computers' existing Stop with one extra admission rule.
+A computer that an agent creates with a name is a kept computer: the same record, owner and lifecycle as one made in Settings. Agents get `stop_computer`, which is the kept computers' existing Stop with one extra admission rule. That Stop, whoever asks for it, now closes the computer's browser before it stops the container, so a login made just before is kept (DS-006).
 
 ## Change Scope (Mandatory)
 
@@ -37,8 +37,9 @@ A computer that an agent creates with a name is a kept computer: the same record
 - Also in scope (DEC-011, AC-010): `autobyteus-server-ts/tests/integration/application-orchestration/application-run-single-stop.integration.test.ts`, the test only; `application-orchestration` and `agent-execution` sources stay as they are.
 - Also in scope (DEC-012, AC-011, AC-012): `tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts`, and the tests that prove NAS-83 to NAS-89; no source and no row of `node_access_model.md` changes.
 - Also in scope (DEC-013, AC-013): four text-size classes in `autobyteus-web/pages/settings.vue`, and the tests `app-font-size-fixed-px-audit.integration.test.ts` and `codex-turn-lifecycle-native-to-live-projection.integration.test.ts` of `autobyteus-web`.
+- Also in scope (DEC-017, AC-001): the browser is closed in `KeptComputers.stop`. Deliberately left alone: the desktop image, the Computer Engine package, `restartEngine`, `engineStopping`, the start sweep, and a temporary computer's removal (nothing of it is kept).
 - Left alone on Ryan's word (DEC-014): what a paired phone may do through GraphQL.
-- Follow-ups: FU-910-01, FU-910-05, FU-910-06.
+- Follow-ups: FU-910-01, FU-910-05, FU-910-06, FU-910-11.
 
 ## Terminology
 
@@ -49,12 +50,12 @@ A computer that an agent creates with a name is a kept computer: the same record
 | UC ID | Status | Current Path | Target Path | Spines |
 | --- | --- | --- | --- | --- |
 | UC-001 | Passing through | tool -> `ComputerManager.runIn` -> `KeptComputers.start` -> Docker | Same, with the command registered first | DS-003 |
-| UC-002, 003, 004 | New | none | DS-002 | DS-002, DS-004 |
+| UC-002, 003, 004 | New | none | DS-002 | DS-002, DS-004, DS-006 |
 | UC-005, 008 | New | none | DS-001 | DS-001 |
 | UC-006, 007 | New | none | The kept computers' existing paths: the record is an ordinary kept one | - |
 | UC-009 | Passing through | `TemporaryComputers.create` | Same | - |
 | UC-010 | Changed | `requireUsable` | The same check in DS-002, one more in DS-001 | DS-001, DS-002 |
-| UC-011 | Passing through | routes -> `KeptComputers` | Same | - |
+| UC-011 | Passing through; its Stop changed | routes -> `KeptComputers` | Same; Stop, Restart and the idle stop close the browser first | DS-006 |
 
 ## Relevant Supplemental Task Artifacts
 
@@ -63,10 +64,10 @@ None.
 ## Task Design Health Assessment (Mandatory)
 
 - Change posture: Feature
-- Current design issue found: No. The kept computers' owner already has every rule a lasting computer needs.
+- Current design issue found: Yes, one (SR-013, CR-002). The kept computers' owner has every rule a lasting computer needs, but its Stop ends the browser before a fresh login is on disk. SR-002 took "Stop keeps logins" from autobyteus-808 without measuring it; 808's live case waits 35 s after its login for this very reason (`computer-engine-shared-kept-live.e2e.test.ts:665`).
 - Structural triggers that fire: Data contract (below). Several entry forms (named, unnamed; ID, name): each has its row. Capability reuse: `KeptComputers`, no new owner.
 - Deliberate deviations: None
-- Root cause classification: No Design Issue Found
+- Root cause classification: Missing step in an existing lifecycle (`KeptComputers.stop`); fixed at its owner, once for every Stop
 - Refactor needed now: No, beyond one shared answer builder and moving a `mkdir` after the step that can refuse.
 - Deferrals: None
 
@@ -116,6 +117,7 @@ Stored record after the named creation: `{ "owner": { "kind": "user", "name": "M
 | DS-001 | Primary | UC-005, 008, 010 | - | `create_computer { name }` | Ready kept computer, or nothing left | `KeptComputers` | The new way in |
 | DS-002 | Primary | UC-002, 003, 004, 010 | - | `stop_computer` | Stopped, or refused | `KeptComputers.stop`; admission by `ComputerManager` | The new tool |
 | DS-003 | Primary | UC-001, 009 | - | `run_in_computer` | The command's result | `ComputerManager` | Registers the command |
+| DS-006 | Bounded local | UC-002, 006, 011 | DS-002 and every other Stop, at `KeptComputers.stop` | The record is `stopping` | The browser has ended, or 10 s | `KeptComputers` | Logins are on disk before the container stops |
 | DS-004 | Bounded local | UC-003 | DS-002 and DS-003 at `ComputerManager` | A command arrives | It ended | `ComputerManager` | Orders commands against an agent's stop |
 
 **Area:** the files in the mapping below.
@@ -123,7 +125,7 @@ Stored record after the named creation: `{ "owner": { "kind": "user", "name": "M
 ## Primary Execution Spine(s)
 
 - **DS-001:** `create_computer` -> `ComputerManager.create` (named; refuses an application's run) -> `SharedFolders.listNamesFor` -> `KeptComputers.createForRun` -> record step (run active, below 4 running, below 8 kept, name free) -> `start(wait)` -> `createdComputerOf` -> tool result
-- **DS-002:** `stop_computer` -> `ComputerManager.stopIn` -> `requireUsable` -> refuse a temporary one -> `KeptComputers.stop(id, "agent", admit)` -> record step: `admit`, then `stopping` -> Docker stop -> `stopped` -> `usableComputerOf` -> tool result
+- **DS-002:** `stop_computer` -> `ComputerManager.stopIn` -> `requireUsable` -> refuse a temporary one -> `KeptComputers.stop(id, "agent", admit)` -> record step: `admit`, then `stopping` -> `closeBrowser` (DS-006) -> Docker stop -> `stopped` -> `usableComputerOf` -> tool result
 - **DS-003:** `run_in_computer` -> `ComputerManager.runIn` -> `requireUsable` -> register the command -> read the record **in a step** -> start when stopped -> Docker exec -> unregister in `finally` -> result
 
 ## Bounded Local / Internal Spines
@@ -133,6 +135,28 @@ Stored record after the named creation: `{ "owner": { "kind": "user", "name": "M
 - Stop's step after the registration: it sees the command and refuses.
 - Stop's step before the registration: the command's step then reads `stopping` (refused `COMPUTER_NOT_READY`, as today) or `stopped` (it starts the computer).
 - So an agent's stop never ends a command. The user's Stop, idle stop and engine stops pass no `admit` and behave as today.
+
+**DS-006**, in `KeptComputers.stop` (SR-013). (DS-005 left this ticket with SR-011; the number is not used again.) After the start in flight has settled, inside the one `engine.whenRunning` call that stops the container today:
+
+1. When the record was `ready` before the step (`claimed.state`; `update` answers the record as it was), `await closeBrowser(docker, computerId)`. One that was `starting` has no login to keep, and its start already stopped the container.
+2. Its failure is logged as a warning, and the stop goes on.
+3. `docker.stop(computerId)`, as today.
+
+`closeBrowser(docker, computerId): Promise<void>` (new file `computer-browser-close.ts`) is one `docker.exec` of `["node", "--input-type=module", "-e", SCRIPT]` with `timeoutMs: 10_000`. It throws when the exit code is not 0, with the last 300 characters of the error. The script runs in the computer, where DevTools listens (`127.0.0.1:9222`, not published):
+
+- read `CDP_VERSION_URL` (exported by `computer-readiness.ts`, its owner) and open `webSocketDebuggerUrl`;
+- ask `SystemInfo.getProcessInfo` for the process ID of the entry of type `browser`, reading only the first message;
+- send `Browser.close`;
+- wait until `/proc/<pid>` is gone, then exit 0. The connection ends earlier than Chromium's last writes, so the process is what counts.
+
+Both images have Node 22 (its `WebSocket` and `fetch` are built in); nothing is installed. The tested script is `evidence/DES-01-close-browser-before-stop/close-browser-probe.mjs.txt`. `supervisord` may start Chromium again before the container stops; `docker stop` ends that one, which holds nothing new. In all 10 measured stops the login was there afterwards.
+
+| Case | What happens |
+| --- | --- |
+| Browser answers | Closed in about 0.5 s, then stopped |
+| Browser does not run, or DevTools does not answer | The script fails at once (measured: 0.1 s) or after 10 s at most; a warning; stopped as today |
+| An agent's own command still uses the browser during the user's Stop | As today: the stop ends both |
+| Two stops at once | As today: only one claims the record |
 
 ## Spine Narratives (Mandatory)
 
@@ -190,6 +214,7 @@ createdComputerOf (src/computers/computer-views.ts; planned function)
 
 | Concern | Spines | Serves | Responsibility |
 | --- | --- | --- | --- |
+| Closing the browser | DS-006 | `KeptComputers.stop` | `closeBrowser` in `computer-browser-close.ts` |
 | Work-journal lines | DS-001, DS-002 | Computer tools | `Create computer "<name>"`, `Stop computer <id or name>` |
 | Tab refresh | DS-002 | `ComputersPanel` | `stop_computer` joins create and destroy |
 
@@ -198,7 +223,8 @@ createdComputerOf (src/computers/computer-views.ts; planned function)
 | Need | Search | Found | Decision |
 | --- | --- | --- | --- |
 | Lasting computer | "kept", "volume", `owner.kind` | `KeptComputers` | Reuse |
-| Stop | "stop(" in `src/computers` | `KeptComputers.stop` | Extend by `admit` |
+| Stop | "stop(" in `src/computers` | `KeptComputers.stop` | Extend by `admit` and the browser's closing |
+| Close the browser | "9222", "cdp", "devtools", "Browser.close" in `src` | `ComputerReadiness` asks DevTools whether it answers; nothing closes it | New function beside it; the address stays readiness's |
 | "In use" | "lastUsedAt", "recordUse", "busy", "running command", "inUse" | Only times of last use; they cannot tell that a command runs now | Add to `ComputerManager`, which runs the commands |
 | Folder request to list name | `nameInComputer`, `listedNames` | `computer-views.ts` maps back for display only | Extend `SharedFolders` |
 
@@ -237,6 +263,8 @@ Tools and routes call only `ComputerManager`. `admit` is a question asked by `Ke
 | `computer-kept.ts`, `computer-temporary.ts` | `computer-views.ts` | `createdComputerOf` | Allowed (exists) |
 | `computer-views.ts` | `computer-calls.ts` (type), `computer-container-spec.ts` (`pathInComputerOf`) | `createdComputerOf` | Allowed (new) |
 | `computer-calls.ts`, `computer-container-spec.ts` | `computer-views.ts` | - | Forbidden (cycle) |
+| `computer-kept.ts` | `computer-browser-close.ts` | DS-006 | Allowed (new) |
+| `computer-browser-close.ts` | `computer-docker.ts` (type), `computer-readiness.ts` (`CDP_VERSION_URL`) | DS-006 | Allowed (new) |
 | `computer-kept.ts` | `computer-manager.ts` | - | Forbidden (back edge) |
 
 Runtime contracts: None. New process-wide bindings: None; `isRunActive` is passed to `createForRun` by the manager, which already receives it.
@@ -248,6 +276,7 @@ Runtime contracts: None. New process-wide bindings: None; `isRunActive` is passe
 | `ComputerManager.create(caller, input)` | A new computer | Named or temporary | `CreateComputerInput`: `{ name: null, sharedFolders, autobyteus }` or `{ name, sharedFolders, autobyteus: null }` |
 | `ComputerManager.stopIn(caller, selector)` | A kept computer | An agent's stop | `ComputerSelector` |
 | `KeptComputers.createForRun(input, run)` | A kept computer | Create and wait until ready | `{ name, folders }`, `{ isRunActive }` |
+| `closeBrowser(docker, computerId)` | A computer's Chromium | Close it and wait until it has ended | computer ID; `Pick<ComputerDocker, "exec">` |
 | `KeptComputers.stop(id, reason, admit?)` | A kept computer | Stop | computer ID; `reason` gains `"agent"` (log only) |
 | `SharedFolders.listNamesFor(requests, applied)` | List entries | Requests to list names | `FolderRequest` |
 
@@ -270,7 +299,9 @@ Everything extends `src/computers`, `src/agent-tools/computers` and the web's co
 | Path | Change | Responsibility |
 | --- | --- | --- |
 | `autobyteus-server-ts/src/computers/computer-manager.ts` | Modify | Route a creation; `stopIn`; `commands`; `runIn` registers and re-reads in a step |
-| `…/computers/computer-kept.ts` | Modify | `add`, `takeBack`, `createForRun`, `remaining`, `stop`'s `admit`; neutral refusal texts |
+| `…/computers/computer-kept.ts` | Modify | `add`, `takeBack`, `createForRun`, `remaining`, `stop`'s `admit` and `closeBrowser`; its `docker` dependency gains `exec`; neutral refusal texts |
+| `…/computers/computer-browser-close.ts` | Add | `closeBrowser` and its script |
+| `…/computers/computer-readiness.ts` | Modify | Export `CDP_VERSION_URL` |
 | `…/computers/computer-temporary.ts` | Modify | Use `createdComputerOf` and `runningFullForCreation()` |
 | `…/computers/computer-views.ts` | Modify | `createdComputerOf` |
 | `…/computers/computer-calls.ts` | Modify | Input union; `name` in the answer |
@@ -286,7 +317,7 @@ Everything extends `src/computers`, `src/agent-tools/computers` and the web's co
 | `autobyteus-web/components/workspace/tools/ComputersPanel.vue` | Modify | Its comment only |
 | `autobyteus-web/localization/messages/{en,zh-CN}/sharedFolders.ts` | Modify | Four texts each |
 | `GLOSSARY.md`, `autobyteus-server-ts/docs/modules/computers.md`, `autobyteus-web/docs/workspace_layout.md`, `docs/custom-application-development.md` | Modify | The new behavior; an application's agents cannot use `name` or stop the user's |
-| Tests: `computer-kept.test.ts`, `computer-manager.test.ts`, `shared-folders.test.ts`, `computer-tool-contract.test.ts`, the converters' and web tests of these files, `computer-engine-shared-kept-live.e2e.test.ts` | Modify | Below |
+| Tests: `computer-browser-close.test.ts` (new), `computer-kept.test.ts`, `computer-manager.test.ts`, `shared-folders.test.ts`, `computer-tool-contract.test.ts`, the converters' and web tests of these files, `computer-engine-shared-kept-live.e2e.test.ts` | Modify | Below |
 
 ## Texts
 
@@ -334,6 +365,9 @@ Dead code in the touched files: none found.
 
 | Candidate | Decision | Replacement |
 | --- | --- | --- |
+| Close the browser by signal or `supervisorctl` | Rejected: AppArmor in the engine's VM blocks it, and with it off the login was still lost (API-13) | DevTools |
+| Wait 30 s before a stop | Rejected: slow for every stop | DevTools |
+| Close every tab over DevTools' HTTP address | Rejected: many calls, and it closes the browser only as a side effect | `Browser.close` |
 | A `keep: true` flag beside `name` | Rejected: two fields for one fact | `name` alone |
 | A third owner kind "kept by an agent" | Rejected: no rule differs | `owner.kind: "user"` |
 
@@ -343,6 +377,7 @@ Dead code in the touched files: none found.
 2. `SharedFolders.listNamesFor`; `KeptComputers`; `ComputerManager`; their unit tests.
 3. Tools, journal lines, web, docs.
 4. The real-engine case.
+5. SR-013: `computer-browser-close.ts`, `KeptComputers.stop`, their tests, the "Kept across stops" lines of `docs/modules/computers.md`, and CR-001's two comments.
 
 ## Key Tradeoffs
 
@@ -351,6 +386,8 @@ Dead code in the touched files: none found.
 
 ## Risks
 
+- A login that a site keeps only for the browser's session ends with the stop, as when a browser is closed on any computer. It was lost before this change too (measured).
+- A login made in the last half minute before AutoByteus quits, Restart now, or the engine's Off or Update is still lost (FU-910-11).
 - An agent stops a computer while a person works on its screen, or while a delegated run works inside one with AutoByteus. Accepted (DEC-005, Non-Goals); the tool text asks the agent not to.
 
 ## Design Walk (Mandatory)
@@ -366,11 +403,14 @@ Dead code in the touched files: none found.
 | UC-008 | Fixed | An interrupted start must not delete what the user stopped. SR-003: the engine's stop, AutoByteus closing and folders that cannot be made have their rows (AR-001) |
 | Every refusal of UC-005 read as the agent, and as the user | Fixed | SR-003: each names a next step that works (AR-002) |
 | UC-008, UC-002 with the user's Delete | Fixed | SR-004: a record being removed counts as gone in every answer (AR-004) |
+| UC-002, UC-006, UC-011 with a fresh login | Fixed | SR-013: DS-006. Walked for the agent's, the user's and the idle stop, Restart, a stop during a start, a browser that does not answer, and both kinds of computer |
 | Overlap, dependencies, inventory | Pass | - |
 
 ## Guidance For Implementation
 
-- Reproduction to start from: None (feature).
+- Reproduction to start from: None (feature). For CR-002: MKC-02 and MKC-04 of the real-engine suite, red at `1f3d5ce406`.
+- DS-006, unit tests: the exec comes before Docker's stop, for the reasons `agent`, `user` and `idle`; a failed or timed-out exec still ends `stopped`, with a warning; a computer stopped while `starting` gets no exec; `closeBrowser` throws on a non-zero exit. The harness records every `exec`, so tests that count or script the next `exec` across a stop need a look.
+- DS-006, real engine: MKC-01 to MKC-04 as they are. In MKC-03 or a new short case, a login followed at once by the **user's** Stop is kept.
 - Unit tests, with the existing harness and `deferred()`: every row of AC-002 to AC-007. For AC-006 (d) build a second harness on the same data folder, as the existing restart tests do. For a Delete during a creation and during an agent's stop, hold Docker's `remove`, so the record is still `removing`, and check the message of each. For AC-003 hold `docker.exec`; hold the start's `waitForBrowser`; and queue a stop and a command in both orders.
 - Real engine (AC-001, AC-002): extend `computer-engine-shared-kept-live.e2e.test.ts` with one case that uses its login page: an agent creates "Marketing computer", writes a file, signs in, stops it; the node restarts; another run uses it by name. Run it only from a test-owned node with its own data folder and engine (`TESTING.md`, Computers). The user's node, his computer "Reseach" and his VM are never touched. One heavy run at a time.
 - Every tool-list expectation gains `stop_computer`: `git grep -n "list_computers"`.

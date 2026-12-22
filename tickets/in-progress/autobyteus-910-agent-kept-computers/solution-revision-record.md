@@ -16,6 +16,7 @@
 | SR-010 | Mixed | Implementation Engineer, second probe | N/A | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014; DS-005 | Server settings, Gemini setup and Memory Sync join the owner check |
 | SR-011 | Mixed | Ryan, 2026-12-22 | AR-008 moves with it | Ready | Requirements Approved; design Ready | UC-012, REQ-009, AC-014, DS-005 removed; DEC-014 | The phone's owner check leaves this ticket |
 | SR-012 | Requirements | Ryan, 2026-12-22 | N/A | Ready | Requirements Approved; design unchanged | DEC-016 | A beta release is part of this ticket |
+| SR-013 | Mixed | API-REV-001, CRR-002 (Fail) | CR-002 | Needs Revision | Requirements Approved; design Ready | AC-001, UC-002, UC-006, UC-011; DEC-017; DS-006 | A stop closes the browser first, so a fresh login is kept |
 
 ## Revision Entries
 
@@ -127,3 +128,15 @@
 - Trigger: Ryan: "Do you know that for this ticket we need a beta release? Did you write it? In the requirement"
 - Change: DEC-016. Behavior and design unchanged; the running checks go on.
 - Next action: Delivery Engineer, after API/E2E passes: merge, then the beta by `RELEASE.md`.
+
+### SR-013 — A stop keeps a login made just before it
+
+- Classification: Design Impact
+- Trigger: `code-review-report.md` CR-002 (High) at `1f3d5ce406`; `api-e2e-execution-coverage-report.md` API-02, API-04, API-13
+- Cause: the design took "the existing Stop keeps logins" on trust. It does not for a login of the last half minute.
+- Change: DS-006 in `KeptComputers.stop`; new `computer-browser-close.ts`. Intended behavior unchanged (AC-001 already asks for it); DEC-017 records Ryan's word and where the fix ends.
+- Approval: Ryan, 2026-12-22: "If you have a solution, go ahead. Why not?"
+- Evidence: `evidence/DES-01-close-browser-before-stop/`, kept 10 of 10 on both images, lost 2 of 2 without it
+- Size and risk: Medium / High, unchanged
+- Follow-up: FU-910-11. Design case: added to Case 5 of `docs/design-cases.md`.
+- Next action: architecture review of DS-006; then the implementation, with CR-001; then source review and MKC-01 to MKC-04 again

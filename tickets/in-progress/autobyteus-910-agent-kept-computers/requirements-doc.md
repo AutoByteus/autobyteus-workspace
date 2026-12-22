@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-012
+- Current solution revision ID: SR-013
 - Package identifier: autobyteus-910-agent-kept-computers
 - Request / ticket: Project Task autobyteus-910
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer within the direction (user informed). Ryan's words are in `investigation-notes.md`; he asked "So is the requirement clear? Yes or no?" and got the three points below as the answer, with the offer to take point 2 out.
-- Exact approved requirements baseline: SR-012 (SR-003 plus AC-010 to AC-013, DEC-011 to DEC-016, on Ryan's words of 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
+- Exact approved requirements baseline: SR-013 (SR-003 plus AC-010 to AC-013, DEC-011 to DEC-017, on Ryan's words of 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -60,6 +60,7 @@
 - autobyteus-843, autobyteus-818, and a stable release. A beta release is part of this ticket (DEC-016).
 
 ### Non-Goals
+- A login made in the last half minute before AutoByteus quits, Restart now, or the Computer Engine being turned off or updated while the computer runs (DEC-017, FU-910-11).
 - Protecting a delegated run inside a computer With AutoByteus from another agent's stop.
 
 ### Preserved Behavior Boundary
@@ -148,6 +149,7 @@ None.
 | DEC-014 | A paired phone can change saved keys, and where they are sent, through GraphQL (found under AC-011). Fix it here? | No. Ryan, 2026-12-22: "If it's some test we want to fix, we found much bigger than we don't do it in this ticket. It doesn't belong to us." NAS-86 stays unnamed and the check red for it, because the row is not true yet; both go with FU-910-06 to autobyteus-782. | Ryan, 2026-12-22 | Decided |
 | DEC-015 | Go on repairing what is already red on `personal`? | No. Ryan, 2026-12-22: "from now on let's do our own tickets … if we fix all the errors on the personal branch I think our scope is becoming bigger and bigger." The repairs already done (AC-010 to AC-013) stay; no new ones. | Ryan, 2026-12-22 | Decided |
 | DEC-016 | Is a release part of this ticket? | Yes, a beta, after the merge and by `RELEASE.md`. Ryan, 2026-12-22: "Do you know that for this ticket we need a beta release?" The Task had said "No release requested". No stable release. | Ryan, 2026-12-22 | Decided |
+| DEC-017 | A login made seconds before a stop is lost: Chromium writes logins to disk only about every 30 s, and a stop kills it (CR-002). Fix it here? | Yes. Every Stop of a computer that stays closes its browser first: the agent's, the user's and the idle one. When the browser does not answer, the computer stops all the same. AC-001 already asks for the login; nothing else changes for the user. Ryan first asked whether it is a problem at all ("it happens to normal computers as well"), then: "If you have a solution, go ahead. Why not?" The engine's own stops stay as they are (Non-Goals). | Ryan, 2026-12-22 | Decided |
 
 ## Traceability
 
