@@ -24,6 +24,8 @@ const fake = await vi.hoisted(async () => {
 });
 const states = fakeRuntimeState(fake.stateDir);
 const HANDOVER = "runtime hand-over";
+/** Every hand-over says it (SR-018). */
+const NOT_REFUSED = "An interrupted step in the journal was cut off before it finished; the user did not refuse it.";
 const MARKER = "account changed, so a new session continues";
 const AGY = { cli: "agy", kind: "antigravity_cli", model: "gemini-3.8-flash-low", turns: "turns.jsonl" };
 // Antigravity keeps several accounts on macOS only (ASM-003).
@@ -71,7 +73,10 @@ const talkingAgent = async ({ cli, kind, model, turns }: Runtime) => {
     expect(again, words + " arrives once").toEqual([]);
     expect(turn!.account, words).toBe(account);
     expect(JSON.stringify(turn!.text).includes(HANDOVER), words + " is handed over").toBe(handover);
-    if (handover) expect(JSON.stringify(turn!.text)).toContain("/work_journal/");
+    if (handover) {
+      expect(JSON.stringify(turn!.text)).toContain("/work_journal/");
+      expect(JSON.stringify(turn!.text)).toContain(NOT_REFUSED);
+    }
     return turn!;
   };
   return { ...agent, say };
@@ -145,6 +150,33 @@ it.runIf(process.platform === "darwin")("agy: an agent that only a background co
     await agent.say("is it built", added, true);
   } finally {
     states.set("agy-turn", "complete");
+    agent.socket.terminate();
+    await agent.stop();
+    await action("use", "default");
+    expect((await action("remove", added)).code).toBeNull();
+  }
+}, 60_000);
+
+it("claude: a command that a Switch stopped is handed over as interrupted, not as refused by the person", async () => {
+  const claude = runtimes.find(({ cli }) => cli === "claude")!;
+  const action = node.actionsFor(claude.kind);
+  const added = await node.login(claude.kind);
+  const agent = await talkingAgent(claude);
+  try {
+    states.set("claude-turn", "command");
+    await agent.say("run the long command", "default", false, "running");
+    await until(() => agent.frames.some((f) => f.type === "TOOL_EXECUTION_STARTED"), "the command is known");
+    expect(await action("use", added)).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
+    states.set("claude-turn", "complete");
+    const next = await agent.say("carry on", added, true);
+    // The new conversation knows only what the journal it is told to read says.
+    const file = /read (\/\S+?\/work_journal\/[\w.-]+\.md) completely/.exec(JSON.stringify(next.text).replace(/\\n/g, " "))?.[1];
+    expect(file, "the hand-over names the journal to read").toBeTruthy();
+    const journal = fs.readFileSync(file!, "utf8");
+    expect(journal).toMatch(/Command: sleep 600 → interrupted /);
+    expect(journal).not.toMatch(/rejected|refused|doesn't want to/);
+  } finally {
+    states.set("claude-turn", "complete");
     agent.socket.terminate();
     await agent.stop();
     await action("use", "default");

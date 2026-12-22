@@ -23,7 +23,8 @@
 //   codex-turn                   inProgress (a turn runs until it is stopped) | complete (each turn ends at once,
 //                                with no output, as a real turn ends)                               (default inProgress)
 //   grok-turn / agy-turn         as codex-turn; agy also background (the turn ends, its background command goes on)
-//   claude-turn                  complete; default: a turn runs until it is stopped
+//   claude-turn                  complete; command (it runs a command until it is stopped, and then says what Claude Code
+//                                2.1.354 says of a stopped call: the user doesn't want to proceed); default: a turn runs until it is stopped
 // A turn of Grok or Antigravity is recorded in turns.jsonl as Codex's is, Claude's in claude-turns.jsonl; every reopened
 // conversation in resumes.jsonl. Grok and Antigravity don't know a conversation that was begun on another account.
 // The Claude Agent SDK's own start (stream-json) gets one model, `claude-fake-sonnet`; the `claude-models` state file
@@ -362,6 +363,9 @@ const main = async () => {
       const openMessages = [];
       const [, start, sessionId] = / --(session-id|resume)[ =](\S+)/.exec(` ${joined}`) ?? [];
       if (start === "resume") conversations.reopen(sessionId);
+      const message = (type, content) => out(`${JSON.stringify({ type, session_id: sessionId, uuid: randomUUID(), parent_tool_use_id: null,
+        message: { id: "msg_" + randomUUID(), type: "message", role: type, model: "claude-fake-sonnet", content } })}\n`);
+      let commandId = null;
       const result = (value) => out(`${JSON.stringify({ type: "result", duration_ms: 1, duration_api_ms: 1, num_turns: 1,
         session_id: sessionId, uuid: randomUUID(), user_message_uuids: openMessages.splice(0), total_cost_usd: 0, usage: {},
         permission_denials: [], ...value })}\n`);
@@ -371,9 +375,15 @@ const main = async () => {
         if (frame.type === "user") {
           openMessages.push(frame.uuid);
           recordTurn("claude-turns.jsonl", sessionId, frame.message?.content);
-          if (state("claude-turn", "") === "complete") {
+          const kind = state("claude-turn", "");
+          if (kind === "complete" || kind === "command")
             out(`${JSON.stringify({ type: "system", subtype: "init", session_id: sessionId, uuid: randomUUID(), cwd: process.cwd(), tools: [],
               mcp_servers: [], model: "claude-fake-sonnet", permissionMode: "default", apiKeySource: "none" })}\n`);
+          if (kind === "command") {
+            commandId = "toolu_" + randomUUID();
+            message("assistant", [{ type: "tool_use", id: commandId, name: "Bash", input: { command: "sleep 600" } }]);
+          }
+          if (kind === "complete") {
             result({ subtype: "success", is_error: false, result: "Done.", stop_reason: "end_turn", modelUsage: {} });
           }
         }
@@ -386,7 +396,11 @@ const main = async () => {
         }
         // The interrupted turn's result, after the interrupt's response; told to ignore, the turn just goes on.
         if (frame.request?.subtype === "interrupt" && state("claude-interrupt", "") !== "ignore")
-          setTimeout(() => result({ subtype: "error_during_execution", is_error: true, errors: [] }), 20);
+          setTimeout(() => {
+            if (commandId) message("user", [{ type: "tool_result", tool_use_id: commandId, is_error: true, content: "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed." }]);
+            commandId = null;
+            result({ subtype: "error_during_execution", is_error: true, errors: [] });
+          }, 20);
         const offered = state("claude-models", "claude-fake-sonnet");
         const models = offered === "none" ? [] : offered.split(",").map((id) => ({
           value: id, displayName: id === "claude-fake-sonnet" ? "Claude Fake Sonnet" : id, description: "Scripted test model." }));
