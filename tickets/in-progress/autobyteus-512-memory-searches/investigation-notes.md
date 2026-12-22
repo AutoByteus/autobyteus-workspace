@@ -5,8 +5,8 @@
 - Package: `autobyteus-512-memory-searches` (Project Task autobyteus-512, FU-004 only)
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-512-memory-searches`, `codex/autobyteus-512-memory-searches`
 - Base and finalization target: `origin/personal` @ `4f85e08da4` (fetched 2026-12-22)
-- Current solution revision: SR-001
-- Authorities read: `solution-designer` SKILL.md, `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`; project `DESIGN.md` (rules 1-14, start simple)
+- Current solution revision: SR-002
+- Authorities read: `solution-designer` SKILL.md, `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`; `design-principles.md`, `design-spec-template.md`; project `DESIGN.md` (complete, 2026-12-22)
 - Limits: `get_project_task` refuses other Tasks (`TASK_READ_OUT_OF_SCOPE`), so #233, #497, #651 and #678 are known only through repository documents, the Task description, my role's own earlier run (#651) and the uncommitted #678 worktree.
 
 ## The motivating case, 2026-12-19 (autobyteus-879 learning from 758)
@@ -34,12 +34,14 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 | C-7 | The tool description is about 1,440 characters. | count | Measured |
 | C-8 | Agents with file tools can already open other agents' semantic folders: the new writer read the Model Router's (05:18:56). Files, not the search, are today's boundary. | run in E-1, `work_journal_000001.md:769` | Read |
 
+| C-9 | No program parses the tool's result: the Memory page uses its own GraphQL query and never reads `note`; the journal renderer shows only the query. The Model Router's texts name the tool to find journal lines, which stays true. | grep over `src`, `autobyteus-web`; `discovery-tool-converters.ts:14-15`; `memorySearchStore.ts:204-213` | Read |
+
 ## Measurements (`evidence/scope-and-semantic-probe.txt`; read-only, word matching only, no meaning tier)
 
-- Episodic, 3 questions about the article team, article-team runs in the top 10: node-wide 2, 3, 3 (first at rank 6, 3, 6); filtered to the team 10, 10, 10 by construction, and faster (101-475 ms against 277-1,704 ms, one run each).
+- (M-1) Episodic, 3 questions about the article team, article-team runs in the top 10: node-wide 2, 3, 3 (first at rank 6, 3, 6); filtered to the team 10, 10, 10 by construction, and faster (101-475 ms against 277-1,704 ms, one run each).
 - The real tool (words and meaning) on the first question: 6 of 10 were article-team runs; the PM's run was first.
-- Semantic: 171 Markdown files, 1.5 MB on the node, in 18 non-empty agent folders and the global one. The largest agent folder has 142 files. Own plus global splits into 136 sections (Solution Designer) and 234 (article writer), indexed in memory in 4-17 ms.
-- Semantic, word matching: of the 3 Solution Designer questions whose answer I know, the right file came first for 2; the third missed the right rule in its top 3. The 3 article questions were not judged. Meaning matching is not measured.
+- Semantic: 171 Markdown files, 1.5 MB on the node, in 18 non-empty agent folders and the global one. The largest agent folder has 142 files of any kind; the most Markdown files in one folder is 31. Own plus global splits into 136 sections (Solution Designer) and 234 (article writer), indexed in memory in 4-17 ms.
+- Semantic, word matching: of the 3 Solution Designer questions whose answer I know, the right file came first for 2; the third missed the right rule in its top 3. The 3 article questions were not judged. Meaning matching: see L-1.
 
 ## Earlier decisions
 
@@ -49,14 +51,34 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 - #678: a Memory Hub across nodes, awaiting Ryan's answers; its search would label each result's node.
 - #233: semantic memory as facts built from episodes, with sources and approval. Per `tickets/done/work-journal-search/requirements-doc.md:37`.
 
+## Architecture investigation (2026-12-22, after approval)
+
+| ID | Finding | Source | Established |
+| --- | --- | --- | --- |
+| A-1 | Both entry forms know only the asking run's ID: native `this.agentId`, MCP `session.owner.runId`. | `memory-native-tools.ts:26`; `memory-tools-mcp-adapter-provider.ts:14` | Read |
+| A-2 | The active run holds the agent definition ID and the member context: `AgentRunManager.getActiveRun(runId).config`. The member context has no team definition ID; its builder has it (`teamContext.teamNode.teamDefinitionId`). | `agent-run-manager.ts:187`; `agent-run.ts:149`; `agent-run-config.ts:7,14`; `member-execution-context.ts`; `member-team-context-builder.ts` | Read |
+| A-3 | No import cycle when the tool module imports `AgentRunManager`: of the memory tool files, only the contract file is reachable from it. | import walk over 538 files | Measured |
+| A-4 | A run's own semantic folder is prepared from the same `agentDefinitionId`. | `agent-semantic-memory.ts` `prepareForRun` | Read |
+| A-5 | Both search tiers cut to a node-wide limit before runs are known: 4,000 text chunks and 300 cards. A filter must apply before the cut. | `memory-search-service.ts:20-22`; `memory-search-store.ts:115`; `embedding-index.ts` `nearest` | Read |
+| A-6 | An index run record is JSON in one column, and every found run is written again on `catchUp`, whose status is `building`; a changed `SCHEMA_VERSION` deletes the index. | `memory-search-store.ts:24-37`; `memory-index-pipeline.ts:255-277` | Read |
+| A-7 | `EmbeddingIndex.search` syncs, applies the model's relevance rule and may start a download; `activeModelOnDisk()` tells before. Project Task search is the precedent. `nearest` has no relevance rule. | `embedding-index.ts:103-140`; `project-task-search-service.ts` | Read |
+| A-8 | A run's tool receives only its semantic folders as extra folders, not the memory folder. | `preparedSemanticMemoryFolders` | Read |
+| I-1 | All 3,372 team-member runs have a readable team definition ID and agent definition ID; 23 team names, none with two IDs. Runs without a team: 591 with an agent ID, 225 without. 115 Org members, 9 folders without a record. | read-only script over this node, 2026-12-22 | Measured |
+| L-1 | Lessons, 20 paraphrased questions with the expected file written down first; expected file in the first 3: words 13, meaning 17, both alternated 17; in the first 5: 16, 18, 18. Six exact-word questions, first place: words 6, meaning 4, both 6. A German and a Chinese question were missed by all (English model). | `evidence/lessons-matching/result.txt` | Measured (my own and the global folder only) |
+| L-2 | An unrelated question returns 0 meaning matches with the relevance rule, 33-36 files without it. Word matches can still be noise ("football results of last weekend": 5). | same; `contract-result.txt` | Measured |
+| L-3 | The designed rule on real folders: at most 4,000 characters for the group, 25-222 ms; the first search ever answered by words in 41 ms while about 40-48 s of embedding ran. | `contract-result.txt`, `result.txt` | Measured |
+| X-1 | EXP-01: opened a journal new 5/5, old 4/5: no clear difference; the old runs listed the ten-run memory folder, which the product does not give them. | `evidence/EXP-01/` | Measured |
+| X-2 | EXP-02, product-like access: searched 5/5 against 2/5, opened 5/5 against 2/5. The filter was used in none of the 10 new runs of both. | `evidence/EXP-02/` | Measured (one task, one model, a stub) |
+
 ## Supplement inventory
 
 | Path | Purpose | Status |
 | --- | --- | --- |
-| `evidence/scope-and-semantic-probe.py`, `.txt` | The measurements above | Evidence only |
+| `evidence/scope-and-semantic-probe.py`, `.txt` | The first measurements | Evidence only |
+| `evidence/lessons-matching/` | L-1 to L-3 | Evidence only |
+| `evidence/EXP-01/`, `evidence/EXP-02/` | X-1, X-2 | Evidence only |
 
 ## Unknowns
 
-- Whether a better description makes agents open predecessors' journals: untested. Needs a before/after run on the model Ryan uses.
-- Meaning-match quality on semantic documents.
-- How many team members' runs have a readable team and agent definition.
+- Whether agents behave the same with the real search and on other runtimes: AC-007's live run.
+- Lesson matching for other agents' folders: only mine and the global one were judged.
