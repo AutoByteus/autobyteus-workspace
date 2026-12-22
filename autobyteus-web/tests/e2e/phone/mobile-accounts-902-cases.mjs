@@ -26,8 +26,9 @@
 //   MSP-902-8  AC-009, AC-010  Tablet with two panes (the open screen's row is marked, no ←); Largest text; Chinese.
 //   MSP-902-9  AC-001, AC-010  The node can't be reached: said so with Retry, the menu keeps both rows; Retry reads again.
 //   MSP-902-10 AC-008  Everything the phone sent and received above: no sign-in, add or remove; no secret and no path.
-import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
+import http from 'node:http';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -61,6 +62,11 @@ export const runAccountsCases = async (probe) => {
   const set = (file, value) => fs.writeFile(path.join(stateDir, file), value);
   const lines = async file => (await fs.readFile(path.join(stateDir, file), 'utf8').catch(() => '')).split('\n').filter(Boolean);
   const turns = async () => (await lines('turns.jsonl')).map(line => JSON.parse(line));
+  /** Stops a stand-in by its recorded pid, only while that pid still runs one of this case's stand-in programs. */
+  const stopStandIn = (pid) => {
+    const command = spawnSync('ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }).stdout ?? '';
+    if (command.includes(`${binDir}${path.sep}`)) { try { process.kill(pid, 'SIGKILL'); } catch { /* it ended meanwhile */ } }
+  };
   for (const name of ['codex', 'claude', 'grok', 'agy']) {
     await set(`${name}-account`, 'signedIn');
     await set(`${name}-account-email`, `${name}-own@example.test`);
@@ -85,7 +91,6 @@ export const runAccountsCases = async (probe) => {
     ENABLE_UPDATE_CHECKS: 'false', AUTOBYTEUS_EXTENSIONS_CATALOG_URL: 'http://127.0.0.1:1/catalog.json',
   });
   const origin = `http://${PHONE_HOST}:${port}`;
-  const local = url => url.replace(PHONE_HOST, '127.0.0.1');
   const rows = async () => Object.fromEntries((await golf.gql(NODE_ROWS)).agentRuntimes.map(row => [row.runtimeKind, row]));
   const activeId = async kind => (await rows())[kind].accounts.find(account => account.active)?.id;
   const emailOf = async (kind, id) => (await rows())[kind].accounts.find(account => account.id === id)?.email;
@@ -113,6 +118,9 @@ export const runAccountsCases = async (probe) => {
     socket.close();
     await set(`${cli}-account-${id}-email`, email);
     if (organization) await set(`${cli}-account-${id}-org`, organization);
+    // The node reads the new identity now: the stand-in's next sign-in reports the same first email, which would count as listed.
+    await recheck();
+    assert((await rows())[kind].accounts.some(account => account.id === id && account.email === email), `${kind}: the node lists ${email}`, (await rows())[kind].accounts);
     return id;
   };
 
@@ -177,15 +185,17 @@ export const runAccountsCases = async (probe) => {
       await waitFor('the check is over', async () => (await byId('mobile-accounts-check').getAttribute('aria-label')) === 'Check again', 60_000);
     };
     const section = kind => textOf(`[data-testid="mobile-accounts-${kind}"]`);
-    const line = id => textOf(`[data-testid="mobile-account-${id}"]`);
-    const isGreen = async id => (await byId(`mobile-account-${id}`).getAttribute('data-active')) === 'true';
+    // The user's own account is `default` in every runtime: a line is found inside its runtime.
+    const lineOf = (kind, id) => byId(`mobile-accounts-${kind}`).locator(`[data-testid="mobile-account-${id}"]`);
+    const line = async (kind, id) => (await lineOf(kind, id).innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+    const isGreen = async (kind, id) => (await lineOf(kind, id).getAttribute('data-active')) === 'true';
     const note = kind => textOf(`[data-testid="mobile-accounts-note-${kind}"]`);
-    const switchable = id => byId(`mobile-account-${id}`).locator('[data-testid="mobile-account-switch"]');
-    const askSwitch = async (id) => {
-      await switchable(id).click({ timeout: 30_000 });
+    const switchable = (kind, id) => lineOf(kind, id).locator('[data-testid="mobile-account-switch"]');
+    const askSwitch = async (kind, id) => {
+      await switchable(kind, id).click({ timeout: 30_000 });
       await byId('mobile-switch-confirm').waitFor();
     };
-    const switchTo = async (id) => { await askSwitch(id); await byId('mobile-switch-yes').click(); };
+    const switchTo = async (kind, id) => { await askSwitch(kind, id); await byId('mobile-switch-yes').click(); };
     const expectNote = async (kind, expected) => {
       await waitFor(`${kind}: "${expected}"`, async () => (await note(kind)).includes(expected), 40_000)
         .catch(async error => { throw Object.assign(error, { details: { note: await note(kind), section: await section(kind) } }); });
@@ -223,10 +233,22 @@ export const runAccountsCases = async (probe) => {
         context_file_paths: [], image_urls: [], agent_run_id: created.runId, content } }));
       await waitFor(`${name}: the turn arrives`, async () => (await turns()).some(turn => turn.text.includes(content)), 60_000);
     };
-    const running = async () => (await golf.gql('query($id:String!){agentRun(agentRunId:$id){isActive}}', { id: created.runId })).agentRun.isActive;
-    return { runId: created.runId, send, running };
+    return { runId: created.runId, send };
   };
 
+  /** What the node answered to a switch the phone never heard of. A route handler records; the case asserts. */
+  const nodeAnswers = [];
+  /** The phone's own request reaching the node after all, with the phone's headers: its `Host` and origin stay. */
+  const reachNode = (headers, body) => new Promise((resolve) => {
+    const request = http.request({ host: '127.0.0.1', port, path: '/graphql', method: 'POST', headers }, (response) => {
+      let text = '';
+      response.setEncoding('utf8');
+      response.on('data', chunk => { text += chunk; });
+      response.on('end', () => resolve({ status: response.statusCode, body: text.slice(0, 400) }));
+    });
+    request.on('error', error => resolve({ error: error.message }));
+    request.end(body);
+  });
   /** Drops the phone's connection around a switch: `forward` says what the node gets before the phone's request fails. */
   const dropSwitch = async (page, forward) => {
     dropping = true;
@@ -234,11 +256,10 @@ export const runAccountsCases = async (probe) => {
       const request = route.request();
       if (request.postDataJSON()?.operationName !== 'UseAgentRuntimeAccount') return route.fallback();
       if (forward !== 'never') {
-        const headers = { ...request.headers() };
-        for (const name of ['host', 'content-length', 'connection', 'accept-encoding']) delete headers[name];
-        const sent = fetch(local(request.url()), { method: 'POST', headers, body: request.postData() });
-        if (forward === 'answered') assert((await (await sent).json()).data?.useAgentRuntimeAccount?.code === null, 'the node did the switch');
-        else sent.catch(() => undefined);
+        const headers = await request.allHeaders();
+        for (const name of Object.keys(headers)) if (name.startsWith(':') || ['content-length', 'connection', 'accept-encoding'].includes(name)) delete headers[name];
+        const sent = reachNode({ ...headers, host: new URL(request.url()).host }, request.postData());
+        if (forward === 'answered') nodeAnswers.push(await sent);
       }
       await route.abort('connectionreset');
     });
@@ -249,20 +270,33 @@ export const runAccountsCases = async (probe) => {
   const hangClaude = () => set('claude-auth', 'hang');
   const releaseClaude = async () => {
     await set('claude-auth', '');
-    for (const entry of await lines('hung-pids.log')) {
-      const pid = Number(entry.split(' ').at(-1));
-      try { process.kill(pid, 'SIGKILL'); } catch { /* gone */ }
-    }
+    for (const entry of await lines('hung-pids.log')) stopStandIn(Number(entry.split(' ').at(-1)));
   };
   const settledClaude = () => waitFor('the node ended its account change', async () => !(await rows())[CLAUDE].accountChangeInProgress, 60_000);
+  /** Every account signed in and the user's own in use, whatever an earlier case left. */
+  const freshAccounts = async () => {
+    await releaseClaude();
+    await settledClaude();
+    for (const file of ['codex-account', `codex-account-${codexSecond}`, `codex-account-${codexThird}`, 'claude-account', `claude-account-${claudeSecond}`]) await set(file, 'signedIn');
+    await set('codex-turn', 'complete');
+    await recheck();
+    await useOnNode(CODEX, 'default');
+    await useOnNode(CLAUDE, 'default');
+  };
 
-  const run = async (id, body) => { currentCase = id; await runCase(id, body); };
   try {
     const phone = driver(await pairedPhone('a'));
     const { page, byId } = phone;
+    /** A case that stops half-way leaves no dropped connection and no hanging program to the next one. */
+    const run = async (id, body) => {
+      currentCase = id;
+      await runCase(id, async () => {
+        try { return await body(); } finally { await restore(page); await releaseClaude(); }
+      });
+    };
 
     await run('MSP-902-1', async () => {
-      await set(`codex-account-${codexSecond}`, 'signedIn');
+      await freshAccounts();
       await set(`codex-account-${codexThird}`, 'error');
       await recheck();
       await phone.toList();
@@ -281,15 +315,15 @@ export const runAccountsCases = async (probe) => {
         const shown = await phone.section(kind);
         assert(shown.startsWith(NAMES[kind]), `${kind} is shown`, shown);
         for (const account of node[kind].accounts) {
-          const text = await phone.line(account.id);
+          const text = await phone.line(kind, account.id);
           assert(text.includes(account.email), `${kind}: ${account.email} as the node says`, { text, account });
-          assert(await phone.isGreen(account.id) === (account.active && account.state === 'SIGNED_IN'), `${kind}: green only on the account in use`, { text, account });
+          assert(await phone.isGreen(kind, account.id) === (account.active && account.state === 'SIGNED_IN'), `${kind}: green only on the account in use`, { text, account });
           const offered = !account.active && account.state === 'SIGNED_IN' ? 1 : 0;
-          assert(await phone.switchable(account.id).count() === offered, `${kind}: Switch ${offered ? 'on' : 'not on'} ${account.email}`, { text, account });
+          assert(await phone.switchable(kind, account.id).count() === offered, `${kind}: Switch ${offered ? 'on' : 'not on'} ${account.email}`, { text, account });
         }
       }
-      assert((await phone.line(codexThird)).includes('Couldn\'t check'), 'an unreadable sign-in says so', await phone.line(codexThird));
-      assert((await phone.line('default')).length > 0 && (await phone.line(claudeSecond)).includes('team@example.test · South'), 'two equal emails show their organization', await phone.section(CLAUDE));
+      assert((await phone.line(CODEX, codexThird)).includes('Couldn\'t check'), 'an unreadable sign-in says so', await phone.line(CODEX, codexThird));
+      assert((await phone.line(CLAUDE, 'default')).includes('team@example.test · North') && (await phone.line(CLAUDE, claudeSecond)).includes('team@example.test · South'), 'two equal emails show their organization', await phone.section(CLAUDE));
       assert(!(await phone.section(CODEX)).includes(' · '), 'no organization where the emails differ', await phone.section(CODEX));
       assert(!(await phone.section(GROK)).includes('Switch'), 'no Switch with a lone account');
       const list = await phone.textOf('[data-testid="mobile-accounts-list"]');
@@ -309,9 +343,7 @@ export const runAccountsCases = async (probe) => {
     });
 
     await run('MSP-902-2', async () => {
-      await set(`codex-account-${codexThird}`, 'signedIn');
-      await recheck();
-      await useOnNode(CODEX, 'default');
+      await freshAccounts();
       await set('codex-turn', 'inProgress');
       const working = await codexRun('Busy Coder');
       await working.send('CASE:902-2 keep working');
@@ -321,7 +353,7 @@ export const runAccountsCases = async (probe) => {
       await waitFor('two running agents', async () => (await rows())[CODEX].runningAgentCount === 2, 30_000);
       await phone.toList();
       await phone.openAccounts();
-      await phone.askSwitch(codexSecond);
+      await phone.askSwitch(CODEX, codexSecond);
       const question = await phone.textOf('[data-testid="mobile-switch-confirm"]');
       for (const part of ['Switch Codex App Server to codex-second@example.test?', `All its agents on ${NODE_NAME} will use it.`, '2 running agents will stop. Send them a message to continue.']) {
         assert(question.includes(part), `the question says "${part}"`, question);
@@ -331,9 +363,9 @@ export const runAccountsCases = async (probe) => {
       await byId('mobile-switch-confirm').waitFor({ state: 'detached' });
       await sleep(1000);
       assert(!wire.some(entry => entry.case === currentCase && entry.op === 'UseAgentRuntimeAccount'), 'Cancel sends nothing');
-      await phone.switchTo(codexSecond);
+      await phone.switchTo(CODEX, codexSecond);
       const note = await phone.expectNote(CODEX, 'Agents use codex-second@example.test from their next message.');
-      await waitFor('the chosen account is green', () => phone.isGreen(codexSecond), 20_000);
+      await waitFor('the chosen account is green', () => phone.isGreen(CODEX, codexSecond), 20_000);
       assert(await activeId(CODEX) === codexSecond, 'the node uses it');
       await phone.shot('MSP-902-2-switched');
       await idle.send('CASE:902-2 the next job');
@@ -343,28 +375,27 @@ export const runAccountsCases = async (probe) => {
     });
 
     await run('MSP-902-3', async () => {
-      await useOnNode(CODEX, 'default');
-      await set('codex-turn', 'complete');
-      await set(`codex-account-${codexSecond}`, 'signedIn');
-      await set(`codex-account-${codexThird}`, 'signedIn');
-      await recheck();
+      await freshAccounts();
       const agent = await codexRun('Calm Coder');
       await agent.send('CASE:902-3 a job');
+      const running = async () => (await rows())[CODEX].runningAgentCount;
+      await waitFor('the agent runs', async () => (await running()) > 0, 30_000);
+      const runningBefore = await running();
       await phone.toList();
       await phone.openAccounts();
       const unchanged = async (kind, id, what) => {
-        assert(await activeId(kind) === id && await phone.isGreen(id), `${what}: the account in use is unchanged`, await phone.section(kind));
-        assert(await agent.running(), `${what}: no agent was stopped`);
+        assert(await activeId(kind) === id && await phone.isGreen(kind, id), `${what}: the account in use is unchanged`, await phone.section(kind));
+        assert(await running() === runningBefore, `${what}: no agent was stopped`, { before: runningBefore, now: await running() });
       };
       // Signed out since the phone read it.
       await set(`codex-account-${codexSecond}`, 'signedOut');
-      await phone.switchTo(codexSecond);
+      await phone.switchTo(CODEX, codexSecond);
       const ended = await phone.expectNote(CODEX, 'codex-second@example.test was signed out. Sign in on your computer to use it.');
       await unchanged(CODEX, 'default', 'signed out');
       await phone.shot('MSP-902-3-ended');
       // Can't be checked.
       await set(`codex-account-${codexThird}`, 'error');
-      await phone.switchTo(codexThird);
+      await phone.switchTo(CODEX, codexThird);
       const unread = await phone.expectNote(CODEX, 'Couldn\'t check codex-third@example.test. Agents still use codex-own@example.test.');
       await unchanged(CODEX, 'default', 'unreadable');
       // Busy: a switch made on the computer is still running.
@@ -372,47 +403,42 @@ export const runAccountsCases = async (probe) => {
       await hangClaude();
       const desktop = useOnNode(CLAUDE, claudeSecond).catch(error => ({ error: error.message }));
       await waitFor('the node is changing Claude\'s account', async () => (await rows())[CLAUDE].accountChangeInProgress, 30_000);
-      await phone.switchTo(claudeSecond);
+      await phone.switchTo(CLAUDE, claudeSecond);
       const busy = await phone.expectNote(CLAUDE, 'Claude Agent SDK is busy with another account change. Try again in a moment.');
       await unchanged(CLAUDE, 'default', 'busy');
       await phone.shot('MSP-902-3-busy');
       await releaseClaude();
       await desktop;
-      await settledClaude();
-      await set(`codex-account-${codexSecond}`, 'signedIn');
-      await set(`codex-account-${codexThird}`, 'signedIn');
       return { ended, unread, busy };
     });
 
     await run('MSP-902-4', async () => {
-      await releaseClaude();
-      await useOnNode(CODEX, 'default');
-      await useOnNode(CLAUDE, 'default');
-      await set('codex-account', 'signedIn');
-      await recheck();
+      await freshAccounts();
       await phone.toList();
       await phone.openAccounts();
       // Before the node got it.
       await dropSwitch(page, 'never');
-      await phone.switchTo(codexSecond);
+      await phone.switchTo(CODEX, codexSecond);
       const before = await phone.expectNote(CODEX, 'The connection was lost. Agents use codex-own@example.test now.');
       await restore(page);
-      assert(await activeId(CODEX) === 'default' && await phone.isGreen('default'), 'nothing switched');
+      assert(await activeId(CODEX) === 'default' && await phone.isGreen(CODEX, 'default'), 'nothing switched');
       // After the node acted.
       await dropSwitch(page, 'answered');
-      await phone.switchTo(codexSecond);
+      await phone.switchTo(CODEX, codexSecond);
+      await waitFor('the node answered the switch', () => nodeAnswers.length > 0, 60_000);
+      assert(nodeAnswers.at(-1).body?.includes('"code":null'), 'the node did the switch', nodeAnswers.at(-1));
       const after = await phone.expectNote(CODEX, 'Agents use codex-second@example.test from their next message.');
       await restore(page);
-      assert(await activeId(CODEX) === codexSecond && await phone.isGreen(codexSecond), 'the account the node uses now');
+      assert(await activeId(CODEX) === codexSecond && await phone.isGreen(CODEX, codexSecond), 'the account the node uses now');
       // The node still runs the change: nothing is claimed.
       await hangClaude();
       await dropSwitch(page, 'sent');
-      await phone.switchTo(claudeSecond);
+      await phone.switchTo(CLAUDE, claudeSecond);
       await phone.expectNote(CLAUDE, 'The connection was lost. Checking which account is in use…');
       await sleep(8000);
       const unknown = await phone.section(CLAUDE);
       assert(unknown.includes('Checking which account is in use') && !unknown.includes('Switch') && !unknown.includes('from their next message')
-        && !(await phone.isGreen('default')) && !(await phone.isGreen(claudeSecond)), 'while the change runs, no line says it is in use', unknown);
+        && !(await phone.isGreen(CLAUDE, 'default')) && !(await phone.isGreen(CLAUDE, claudeSecond)), 'while the change runs, no line says it is in use', unknown);
       assert((await rows())[CLAUDE].accountChangeInProgress, 'the node still runs the change');
       await phone.shot('MSP-902-4-unknown');
       // And the node stays away.
@@ -427,24 +453,15 @@ export const runAccountsCases = async (probe) => {
       await byId('mobile-accounts-list').waitFor({ timeout: 60_000 });
       const settled = await phone.expectNote(CLAUDE, 'Agents use team@example.test');
       const now = await activeId(CLAUDE);
-      assert(await phone.isGreen(now), 'the account the node uses now is shown', { now, section: await phone.section(CLAUDE) });
+      assert(await phone.isGreen(CLAUDE, now), 'the account the node uses now is shown', { now, section: await phone.section(CLAUDE) });
       return { before, after, unknown, away, settled, claudeNow: now === claudeSecond ? 'switched' : 'unchanged' };
     });
 
-    const limitChat = async (name) => {
-      await releaseClaude();
-      await useOnNode(CODEX, 'default');
-      await set('codex-account', 'signedIn');
-      await set(`codex-account-${codexSecond}`, 'signedIn');
-      await set(`codex-account-${codexThird}`, 'signedIn');
-      await recheck();
-      return codexRun(name);
-    };
-
     await run('MSP-902-5', async () => {
+      await freshAccounts();
       await set('codex-turn', 'holdLimit');
       await set('release-limit', 'wait');
-      const chat = await limitChat('Limited Coder');
+      const chat = await codexRun('Limited Coder');
       await chat.send('CASE:902-5 build it');
       await set('release-limit', 'complete');
       await phone.toList();
@@ -455,7 +472,7 @@ export const runAccountsCases = async (probe) => {
       await phone.shot('MSP-902-5-limit');
       await phone.toList();
       await phone.openAccounts();
-      await phone.switchTo(codexSecond);
+      await phone.switchTo(CODEX, codexSecond);
       await phone.expectNote(CODEX, 'Agents use codex-second@example.test from their next message.');
       await byId('mobile-accounts').locator('[data-testid="mobile-screen-back"]').click();
       await phone.openRun(chat.runId);
@@ -471,8 +488,9 @@ export const runAccountsCases = async (probe) => {
     });
 
     await run('MSP-902-6', async () => {
+      await freshAccounts();
       await set('codex-turn', 'expire');
-      const chat = await limitChat('Signed Out Coder');
+      const chat = await codexRun('Signed Out Coder');
       await chat.send('CASE:902-6 check it');
       await set('codex-turn', 'complete');
       await phone.toList();
@@ -483,7 +501,7 @@ export const runAccountsCases = async (probe) => {
       await phone.shot('MSP-902-6-signed-out');
       await phone.card().locator('[data-testid="turn-failure-open-accounts"]').click();
       await byId('mobile-accounts-list').waitFor({ timeout: 60_000 });
-      await phone.switchTo(codexSecond);
+      await phone.switchTo(CODEX, codexSecond);
       await phone.expectNote(CODEX, 'Agents use codex-second@example.test from their next message.');
       await byId('mobile-accounts').locator('[data-testid="mobile-screen-back"]').click();
       await page.locator('[data-testid="mobile-run-conversation"]').waitFor({ timeout: 30_000 });
@@ -492,31 +510,30 @@ export const runAccountsCases = async (probe) => {
       const after = await phone.cardText();
       assert(!after.includes('Open Accounts'), 'nothing left to open', after);
       await phone.shot('MSP-902-6-after-switch');
+      const continuesBefore = (await turns()).filter(turn => turn.text.includes(CONTINUE_TEXT) && turn.account === codexSecond).length;
       await phone.card().locator('[data-testid="turn-failure-continue"]').click();
-      await waitFor('Continue arrives', async () => (await turns()).filter(turn => turn.text.includes(CONTINUE_TEXT) && turn.account === codexSecond).length > 0, 60_000);
-      await set('codex-account', 'signedIn');
+      await waitFor('this chat\'s Continue arrives', async () => (await turns()).filter(turn => turn.text.includes(CONTINUE_TEXT) && turn.account === codexSecond).length > continuesBefore, 60_000);
       return { before, after };
     });
 
     await run('MSP-902-7', async () => {
-      await useOnNode(CODEX, 'default');
-      await set('codex-account', 'signedIn');
-      await recheck();
+      await freshAccounts();
       await phone.toList();
       await phone.openAccounts();
-      await phone.switchTo(codexSecond);
+      await phone.switchTo(CODEX, codexSecond);
       await phone.expectNote(CODEX, 'Agents use codex-second@example.test');
       assert((await useOnNode(CODEX, codexThird)).code === null, 'switched on the computer');
-      await waitFor('the screen shows the computer\'s switch', () => phone.isGreen(codexThird), 20_000);
+      await waitFor('the screen shows the computer\'s switch', () => phone.isGreen(CODEX, codexThird), 20_000);
       assert(await phone.byId(`mobile-accounts-note-${CODEX}`).count() === 0, 'a note never contradicts the list', await phone.section(CODEX));
       await byId('mobile-accounts').locator('[data-testid="mobile-screen-back"]').click();
       await useOnNode(CODEX, 'default');
       await phone.openAccounts();
-      assert(await phone.isGreen('default') && !(await phone.isGreen(codexThird)), 'reopened: the account in use now', await phone.section(CODEX));
+      assert(await phone.isGreen(CODEX, 'default') && !(await phone.isGreen(CODEX, codexThird)), 'reopened: the account in use now', await phone.section(CODEX));
       return {};
     });
 
     await run('MSP-902-8', async () => {
+      await freshAccounts();
       const tablet = driver(await pairedPhone('tablet', { viewport: { width: 1024, height: 768 } }));
       await tablet.openMenu();
       await tablet.byId('mobile-menu-accounts').click();
@@ -527,7 +544,7 @@ export const runAccountsCases = async (probe) => {
       assert(await tablet.byId('mobile-menu-accounts').getAttribute('aria-current') === 'page' && await tablet.byId('mobile-menu-applications').getAttribute('aria-current') === null, 'the open screen\'s row is marked');
       await tablet.shot('MSP-902-8-tablet-menu');
       await tablet.page.keyboard.press('Escape');
-      await tablet.askSwitch(codexSecond);
+      await tablet.askSwitch(CODEX, codexSecond);
       await tablet.shot('MSP-902-8-tablet-question');
       await tablet.byId('mobile-switch-cancel').click();
 
@@ -542,7 +559,7 @@ export const runAccountsCases = async (probe) => {
       const clipped = await byId('mobile-accounts-list').locator('li span.block').evaluateAll(list => list.filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.textContent));
       assert(clipped.length === 0, 'no email is cut', clipped);
       await phone.shot('MSP-902-8-largest-360');
-      await phone.askSwitch(codexSecond);
+      await phone.askSwitch(CODEX, codexSecond);
       await phone.shot('MSP-902-8-largest-question');
       await byId('mobile-switch-cancel').click();
       await byId('mobile-accounts').locator('[data-testid="mobile-screen-back"]').click();
@@ -582,8 +599,9 @@ export const runAccountsCases = async (probe) => {
       await phone.openAccounts();
       await sleep(4000);
       const sent = [...new Set(wire.map(entry => entry.op))].sort();
-      const forbidden = sent.filter(op => /SignIn|AddAgentRuntime|RemoveAgentRuntime|Install|Update(Agent)?Runtime/i.test(op));
-      assert(forbidden.length === 0, 'no sign-in, add, remove, install or update', sent);
+      // By the request's text, so one without an operation name counts too.
+      const forbidden = wire.filter(entry => entry.sent && /(startAgentRuntimeSignIn|endAgentRuntimeSignIn|addAgentRuntimeAccount|removeAgentRuntimeAccount|updateAgentRuntime|switchAgentRuntimeChannel)\b/i.test(entry.sent));
+      assert(forbidden.length === 0, 'no sign-in, add, remove, install or update', forbidden.map(entry => entry.op));
       const emitted = await lines('emitted-secrets.log');
       const secrets = emitted.filter(value => value.startsWith('FAKE-SECRET'));
       assert(secrets.length > 0, 'the stand-ins printed secrets, so the scan has something to find');
@@ -599,11 +617,19 @@ export const runAccountsCases = async (probe) => {
     });
   } finally {
     for (const socket of sockets) socket.close();
-    await releaseClaude().catch(() => undefined);
-    for (const browser of browsers) await browser.close().catch(() => undefined);
-    await golf.stop();
-    if (existsSync(path.join(stateDir, 'codex-app-server.pids'))) {
-      for (const pid of await lines('codex-app-server.pids')) { try { process.kill(Number(pid), 'SIGKILL'); } catch { /* gone */ } }
+    /** A step that doesn't end is named in the log and doesn't hold the probe. */
+    const teardown = async (name, work) => {
+      let limit;
+      const ended = await Promise.race([work().then(() => true, () => true), new Promise(resolve => { limit = setTimeout(resolve, 20_000, false); })]);
+      clearTimeout(limit);
+      if (!ended) console.log(`[mobile-shell] MSP-902 teardown: ${name} did not end in 20 s`);
+    };
+    await teardown('release', releaseClaude);
+    for (const [index, browser] of browsers.entries()) {
+      for (const context of browser.contexts()) await teardown(`context ${index}`, () => context.close());
+      await teardown(`browser ${index}`, () => browser.close());
     }
+    await teardown('node', () => golf.stop());
+    for (const pid of await lines('codex-app-server.pids')) stopStandIn(Number(pid));
   }
 };
