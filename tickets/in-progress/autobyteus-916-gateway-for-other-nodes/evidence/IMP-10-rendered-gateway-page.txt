@@ -1,0 +1,31 @@
+IMP-10 rendered check of the MCP Gateway page
+command: node evidence/IMP-10-rendered-gateway-page.mjs <worktree> <evidence dir> (under env -i)
+
+commit a6bf3377fe; 2026-12-22T17:31:19.972Z; darwin 25.5.0; node v22.23.1
+node network at start: localNetwork=allowed false, 1 address(es); tailscale yes; container false
+PASS A1 local network not accepted: no local-network row | seen: window*, docker-same-computer, private-network
+PASS A2 the refused line and its link are shown | seen: This node doesn't accept your local network yet. Allow it in Phone Setup
+PASS A3 window row first, radios picked on it, config uses it | seen: http://127.0.0.1:62015/mcp/gateway
+addresses the node lists while the local network is not accepted: docker-same-computer, private-network; localNetworkRefused=true
+PASS A4 the link opens Phone setup | seen: /nodes?nodeTab=phoneSetup
+PASS A5 on its Same Wi-Fi tab the question is asked, and one press accepts the local network | seen: button "Turn on, allow and show QR code"
+PASS B1 opened again after accepting: the local-network row is there and the refused line is gone (AC-004) | seen: window*, docker-same-computer, local-network, private-network
+PASS B2 every listed row is https with the certificate part | seen: https://host.docker.internal:62015/mcp/gateway#cert-sha256=ernjYBJUjk9c2xuvh5VmQxClvRHxeufMUW_IHfwmQhE https://192.168.2.158:62015/mcp/gateway#cert-sha256=ernjYBJUjk9c2xuvh5VmQxClvRHxeufMUW_IHfwmQhE https://100.127.30.107:62015/mcp/gateway#cert-sha256=ernjYBJUjk9c2xuvh5VmQxClvRHxeufMUW_IHfwmQhE
+PASS B3 the https note is shown with a choice
+PASS E0 at 1280px every certificate part is visible, cut, inside its box | seen: [{"overflows":false,"insidePanel":true,"partWidth":null,"cut":null,"ownLine":null},{"overflows":false,"insidePanel":true,"partWidth":52,"cut":true,"ownLine":false},{"overflows":false,"insidePanel":true,"partWidth":111,"cut":true,"ownLine":false},{"overflows":false,"insidePanel":true,"partWidth":102,"cut":true,"ownLine":false}]
+PASS C1 picking a row puts its whole address in the config | seen: https://192.168.2.158:62015/mcp/gateway#cert-sha256=ernjYBJUjk9c2xuvh5VmQxClvRHxeufMUW_IHfwmQhE
+PASS C2 Copy copies the whole address; Copy JSON holds it | seen: https://192.168.2.158:62015/mcp/gateway#cert-sha256=ernjYBJUjk9c2xuvh5VmQxClvRHxeufMUW_IHfwmQhE
+PASS C3 the config holds a placeholder, never the token
+PASS D1 arrow keys move the choice, and the config follows | seen: window, docker-same-computer*, local-network, private-network
+PASS D2 Tab from a radio reaches a Copy button named by its row, and Enter copies that row | seen: mcp-gateway-copy-endpoint "For Docker on the same computer"
+PASS E1 at 420px every address box keeps inside the page, and every certificate part is still visible | seen: [{"overflows":false,"insidePanel":true,"partWidth":null,"cut":null,"ownLine":null},{"overflows":false,"insidePanel":true,"partWidth":196,"cut":true,"ownLine":true},{"overflows":false,"insidePanel":true,"partWidth":196,"cut":true,"ownLine":true},{"overflows":false,"insidePanel":true,"partWidth":196,"cut":true,"ownLine":true}]
+PASS F1 list request fails: only the window row, no radio, no note or line, config works | seen: window
+PASS G1 Chinese: every row label and the note are Chinese | seen: 用于本机 / 用于同一台电脑上的 Docker / 用于你的局域网 / 用于你的私有网络
+PASS G2 Chinese: the refused line | seen: 此节点尚未允许本地网络访问。 在手机设置中允许
+PASS P1 no page errors, console errors, failed requests or missing-text warnings on the gateway page
+seen on other pages (Phone setup), not the gateway page: requestfailed GET https://<tailnet-host>:8456/rest/remote-access/status net::ERR_CONNECTION_REFUSED || console error Failed to load resource: net::ERR_CONNECTION_REFUSED @ https://<tailnet-host>:8456/rest/remote-access/status
+node MCP server: Successfully discovered and registered 1 tools.
+PASS H1 the copied local-network address and token list and call the node's tool | seen: poc_echo -> [{"type":"text","text":"from node-under-test pid 34439: hello"}]
+PASS H2 the copied private-network address and token list and call the node's tool | seen: poc_echo -> [{"type":"text","text":"from node-under-test pid 34439: hello"}]
+PASS H3 another certificate part: refused as another computer | seen: OtherNodeAnsweredError: Another computer answered at this address. Copy the address again from the node's MCP Gateway page.
+PASS H4 no error text holds the token

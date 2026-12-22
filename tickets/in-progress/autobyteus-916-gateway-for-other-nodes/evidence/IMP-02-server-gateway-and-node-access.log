@@ -1,0 +1,34 @@
+IMP-02 server: MCP gateway, node access and Key Vault sharing tests (unit and integration)
+command (in autobyteus-server-ts, under env -i with a temporary HOME): pnpm exec vitest run tests/unit/mcp-gateway tests/integration/mcp-gateway tests/unit/node-access tests/unit/secret-management/node-access --no-watch --maxWorkers=2
+commit a6bf3377fe; 2026-12-22T17:33Z; Darwin 25.5.0; node v22.23.1; exit 0
+
+ ✓ tests/unit/node-access/node-https-port.test.ts (4 tests) 5249ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts (16 tests) 720ms
+ ✓ tests/unit/secret-management/node-access/test-vault-module-graph.test.ts (6 tests) 457ms
+ ✓ tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts (5 tests) 376ms
+ ✓ tests/unit/node-access/owner-credential-service.test.ts (7 tests) 168ms
+ ✓ tests/integration/mcp-gateway/mcp-gateway-node-tls.integration.test.ts (4 tests) 260ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-inspection-service.test.ts (4 tests) 117ms
+ ✓ tests/integration/mcp-gateway/mcp-gateway-owner-routes.integration.test.ts (3 tests) 63ms
+ ✓ tests/unit/secret-management/node-access/test-shared-vault.test.ts (4 tests) 66ms
+ ✓ tests/unit/node-access/access-code.test.ts (6 tests) 73ms
+ ✓ tests/unit/secret-management/node-access/local-environment-source-reader.test.ts (20 tests) 47ms
+ ✓ tests/unit/secret-management/node-access/local-environment-secret-import-service.test.ts (6 tests) 39ms
+ ✓ tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts (2 tests) 17ms
+ ✓ tests/unit/node-access/local-control-socket.test.ts (4 tests) 15ms
+ ✓ tests/unit/node-access/network-admission.test.ts (11 tests) 12ms
+ ✓ tests/unit/mcp-gateway/mcp-gateway-tool-catalog.test.ts (2 tests) 11ms
+ ✓ tests/unit/node-access/node-key-peer-verifier.test.ts (9 tests) 9ms
+ ✓ tests/unit/secret-management/node-access/import-local-environment-secrets-cli.test.ts (25 tests) 8ms
+ ✓ tests/unit/mcp-gateway/mcp-gateway-addresses.test.ts (12 tests) 9ms
+ ✓ tests/unit/secret-management/node-access/key-vault-sharing-addresses.test.ts (15 tests) 6ms
+ ✓ tests/unit/node-access/node-credential-resolver.test.ts (7 tests) 5ms
+ ✓ tests/unit/secret-management/node-access/provider-credential-catalog.test.ts (31 tests) 5ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (13 tests) 5ms
+ ✓ tests/unit/secret-management/node-access/secret-management-provider-api-key-resolver.test.ts (6 tests) 5ms
+ ✓ tests/unit/secret-management/node-access/live-test-secret.test.ts (3 tests) 5ms
+ ✓ tests/unit/secret-management/node-access/mcp-secret-resolver.test.ts (6 tests) 4ms
+ ✓ tests/unit/node-access/launch-credential-intake.test.ts (1 test) 4ms
+ ✓ tests/unit/secret-management/node-access/test-vault-policy.test.ts (6 tests) 4ms
+ Test Files  28 passed (28)
+      Tests  238 passed (238)

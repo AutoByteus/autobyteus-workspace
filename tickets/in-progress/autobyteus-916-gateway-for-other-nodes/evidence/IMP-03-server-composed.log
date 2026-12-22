@@ -1,0 +1,9 @@
+IMP-03 server: tests that compose the whole server
+command (in autobyteus-server-ts, under env -i with a temporary HOME): pnpm exec vitest run tests/e2e/mcp/mcp-gateway-token.e2e.test.ts tests/e2e/node-access/node-access-model.e2e.test.ts tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts --no-watch --maxWorkers=1
+commit a6bf3377fe; 2026-12-22T17:33Z; Darwin 25.5.0; node v22.23.1; exit 0
+
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (27 tests) 2402ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts (4 tests) 280ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts (4 tests) 267ms
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
