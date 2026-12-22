@@ -2,8 +2,8 @@
 
 ## Release / Publication / Deployment Scope
 
-Delivery round 1 (DR-001). Result: **Blocked** before docs sync and finalization: one phone case fails on the merged tree.
-No release, SDK publication or app rollout is authorized.
+Current delivery round 2 (DR-002). Result: **verified, held before the merge** for `/project_task_manager`'s clearance.
+No release, SDK publication or app rollout is authorized. Round 1 (DR-001) was blocked by `MSP-39-1`, fixed at `ff7a9bb2e5`.
 
 **Task constraints, word for word** ("I"/"me" is `/project_task_manager`; no clearance has been given):
 
@@ -19,8 +19,8 @@ No release, SDK publication or app rollout is authorized.
 
 ## Handoff Summary
 
-- Handoff summary status: `Blocked` (not written: the integrated state has a failing case).
-- Delivery revision record: `delivery-revision-record.md`, current `DR-001`.
+- Handoff summary: `handoff-summary.md`, `Updated`.
+- Delivery revision record: `delivery-revision-record.md`, current `DR-002`.
 
 ## Initial Delivery Integration Refresh
 
@@ -47,15 +47,37 @@ Commands ran under `env -i` with Node 22.23.2 and `corepack pnpm`. The server an
 
 What stands: the browser probe `VI-01` to `VI-15`, the packaged desktop journeys `API-04` and `API-05`, `IMP-01` to `IMP-06` and `IMP-09` to `IMP-13`. The base changed nothing they exercise. `MSP-816-*` and `MSP-902-*` open the list and the menu, not an application's page, so no ticket code is on their path.
 
-- Post-integration verification: **`Blocked`**.
-- Delivery edits started only after the integrated state was current: `Yes` (the conflict resolution and these delivery records only; docs sync not started).
+- Round 1 result: `Blocked` on `MSP-39-1` (a button autobyteus-902 removed).
+- Round 2, after the fix (`ff7a9bb2e5`, the only change outside `tickets/` since the merge): `MSP-39-1` `Pass` on a rebuilt server and phone bundle (`evidence/IMP-08-r3-phone-MSP-39-1.log`); server architecture folder, added by API/E2E, 80 `Pass`, 1 `Fail` (`NAS-86`), the same with the base's server code (`evidence/API-R3-merged-architecture.log`, `API-R3-base-nas-guard.log`; base record FU-902-05).
+- Post-integration verification: **`Passed`**. `origin/personal` still `6303ae9239`.
+- Delivery edits started only after the integrated state was current: `Yes`.
+- Handoff state current with the latest tracked base: `Yes`.
 
 ## Verification
 
-- Evidence judged: `Sufficient` for the pre-merge candidate; **not yet** for the merged state (AC-007 and AC-012 on the phone rest on `MSP-39-1`).
-- Checked so far: `API-04-desktop-journey-result.json` with the `D-01` screenshots (AC-001, AC-002, AC-005, AC-006, AC-007), `API-05-desktop-refusals-result.json` (AC-008, AC-009), `API-05-log-search.txt`, `API-01` results `VI-06`, `VI-13`, `VI-15` and the 15 `Pass` lines (AC-005, AC-006, AC-011), `API-06` (AC-014). No gap to send back to API/E2E. The criterion table is completed once the merged state passes.
-- Not proven, as API/E2E states: a real phone, packaged macOS and Windows, a physical microphone.
+- Evidence judged: `Sufficient`.
+- Evidence relied on: the execution report (API-REV-002, 95.3%) and the files below; `IMP-08-r3` and the rerun plan for the merged tree.
+
+| Acceptance-Criteria ID | Cases And Files Checked | What You Saw | Judgement |
+| --- | --- | --- | --- |
+| AC-001 | D-01 (`API-04` result, screenshots), VI-02 | recording state and time, then the words appended after "Note:", not sent | `Proven` |
+| AC-002 | D-01, D-02 (result JSON) | real Lead Radar; Send posted exactly the edited text | `Proven` |
+| AC-003 | `API-05` toggle, VI-04 | microphone appears and goes with Voice Input | `Proven` |
+| AC-004 | VI-05, D-06 | AutoByteus's message, box unchanged | `Proven` |
+| AC-005 | D-03, VI-06 | each box keeps its own text, also after transcription would have ended | `Proven` |
+| AC-006 | D-04, D-05, VI-07, VI-15; SDK test "reduced to its bar"; composable spec "stops the application" | released within 300 ms; no words | `Proven` |
+| AC-007 | D-01, D-05, D-07, VI-08, `IMP-08-r3` log and 390 px screenshot | notice with the app's name and Cancel; name cut, Cancel whole; three cancels within 90 ms | `Proven` |
+| AC-008 | R-02 to R-06 | refused, no stream opened | `Proven` |
+| AC-009 | R-01, R-07 | page's own microphone request refused; only contract fields | `Proven` |
+| AC-010 | D-03, VI-06, VI-12 | A's and B's text kept apart | `Proven` |
+| AC-011 | VI-13, `IMP-11` | released SDK: no microphone, chat sends as before | `Proven` |
+| AC-012 | `IMP-08-r3` (`MSP-39-1`, recording shell) | words in the box, notice in the phone bar | `Proven` |
+| AC-013 | the docs on the merged tree | behavior, isolation, adoption, Lead Radar named | `Proven` |
+| AC-014 | `IMP-02`, `DEL-03`, `API-06` with `IMP-06` | existing flows unchanged; the outside-links closing count fails at the base too (FU-004) | `Proven` |
+
+- More evidence requested: `None`.
 - User check needed: `No`. Merge clearance from `/project_task_manager` is a separate, required step.
+- Not proven: a real phone, packaged macOS and Windows, a physical microphone.
 
 ## Release Decision
 
@@ -63,16 +85,19 @@ What stands: the browser probe `VI-01` to `VI-15`, the packaged desktop journeys
 
 ## Docs Sync Result
 
-- Not started (blocked). The feature's docs and glossary entries are on the branch and are audited after the fix.
+- `docs-sync-report.md`: `Updated` (the docs were written on the branch; audited on the merged tree).
 
 ## Ticket State Transition
 
-- Moved to `tickets/done/`: `No`.
+- Moved to `tickets/done/app-chat-voice-input-39`: `Yes`.
 
 ## Repository Finalization
 
-- Target: `origin/personal`. Nothing pushed, neither the ticket branch nor `personal`. The user's checkout is untouched.
-- Status: `Blocked` (failing case; then the merge hold).
+- Bootstrap context: `investigation-notes.md` and `handoff.md`; target `origin/personal`.
+- Ticket branch commit: `Completed` (local). Ticket branch push: not done (hold).
+- Merge into target and push: `Blocked` by the merge hold. Plan sent for clearance: `merge-plan.md`.
+- User's checkout: untouched; updated after the push.
+- Repository finalization status: `Blocked` (waiting for clearance).
 
 ## Release / Publication / Deployment
 
@@ -80,16 +105,22 @@ What stands: the browser probe `VI-01` to `VI-15`, the packaged desktop journeys
 
 ## Post-Finalization Cleanup
 
-- Not started. Ticket worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input`. `/home/ryan-ai/hdd_drive/t39/` is this ticket's and is still there.
+- Not started (after the merge). This ticket's worktree and branch, and its temporary folders `/home/ryan-ai/hdd_drive/t39/` and `/home/ryan-ai/hdd_drive/ab39-e2e/`.
 
-## Escalation / Reroute
+## Release Notes Summary
 
-- Classification: `Local Fix`. Recipient: `/implementation_engineer`.
-- `autobyteus-web/tests/e2e/phone/mobile-applications-39-cases.mjs:78` clicks `mobile-applications-button`. autobyteus-902 removed that button from the run list's bar; Applications is now a row of the run list's menu. The merge is textually clean, and the case times out waiting for the button.
-- Expected fix: open the screen as `mobile-applications-781-cases.mjs` does (`openApplicationsFromMenu`: `mobile-menu-button`, then `mobile-menu-applications`). Everything in `MSP-39-1` after that line has not run on the merged tree.
+- `release-notes.md` written for the next release that carries this change. No action is needed from users.
+
+## Environment Or Persisted-Data Transition Notes
+
+- Persisted data: not affected. Delivery action: `None`.
+
+## Rollback Criteria
+
+- After the merge: revert the merge commit on `personal`. Nothing is released and no stored data changes.
 
 ## Final Status
 
-- Verification complete: `No`. Repository finalization: `No`. Release: not required. Cleanup: `No`.
-- Unresolved blocker: `MSP-39-1` fails on the merged tree. After that: the merge hold.
+- Verification complete: `Yes`. Repository finalization: `No` (held). Release: not required. Cleanup: `No` (after finalization).
+- Unresolved blocker: merge clearance from `/project_task_manager`.
 - Successful terminal package eligible: `No`.
