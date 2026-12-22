@@ -9,6 +9,7 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { MemorySearch, resetMemorySearchForTests } from "../../../../src/memory-search/memory-search.js";
+import { SEARCH_MEMORY_TOOL_DESCRIPTION } from "../../../../src/agent-tools/memory/memory-tool-contract.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
 import { createFakeEmbeddingIndex } from "../../../helpers/fake-embedding-model.js";
@@ -19,20 +20,27 @@ import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
 
 import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
 /**
- * `search_memory` is given to every agent run (autobyteus-496: REQ-001..003, AC-001, AC-003, AC-004), through the real
+ * `search_memory` is given to every agent run (autobyteus-496: REQ-001..003, AC-001, AC-003, AC-004) and searches the
+ * agent's semantic and the node's episodic memory (autobyteus-512: AC-001, AC-002, AC-005, AC-010), through the real
  * Studio server (GraphQL definitions and runs, the agent WebSocket, the run's Agent Tools MCP endpoint), on a test-owned
  * data root. Every agent definition here has `toolNames: []`, so the tool can only come from the platform.
  *
  * Per runtime (`SM-<runtime>`):
  *  - an earlier run of the agent is told a unique codeword; the user builds the memory index (`startMemoryIndexing`,
- *    the Memory page's Index now);
- *  - a new run of the same definition calls `search_memory` for the codeword: the call succeeds and its result names
- *    the earlier run;
+ *    the Memory page's Index now); the agent's semantic memory, the global one and another agent's each hold a document
+ *    with the codeword;
+ *  - a new run of the same definition calls `search_memory` for the codeword: the call succeeds, `semantic` holds the
+ *    own and the global document and not the other agent's, and `episodic` names the earlier run;
  *  - after the asking run's own turn (which holds the codeword too) is indexed, a second call still leaves the asking
- *    run out and still names the earlier run (the tool's behavior, unchanged).
+ *    run out and still names the earlier run (the tool's behavior, unchanged);
+ *  - with `memory_type` `semantic`, then `episodic`, the run's call answers with that one group only (the runtime's own
+ *    conversion of the tool schema carries the argument).
  * Scripted AGY only (no model; it calls tools on request, `LIST_TOOLS` / `CALL_TOOL:` in its `linked_skills` case):
  *  - SM-agy-list: the run's real Agent Tools MCP `tools/list` has `search_memory` exactly once, both for a definition
- *    without it and for one that lists it;
+ *    without it and for one that lists it, with its description and its optional `memory_type` enum;
+ *  - SM-agy-groups: an unknown `memory_type` and an unknown argument are refused; a document that shares no word with
+ *    the query is found by meaning once its index covers it, and `coverage` says so until then; a document written
+ *    after the run's first search is found by words at its next one;
  *  - SM-agy-upgrade (AC-003): a run whose seen-tool-names record was written before this build (the same
  *    `{version: 1, toolNames}` record without `search_memory`, written while the run is stopped) is restored; its
  *    first input carries "Now available: search_memory." once, the second carries no notice, the record is rewritten
@@ -49,31 +57,38 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
  *   claude     (paid, host login: real HOME, USER, LOGNAME) SEARCH_MEMORY_E2E_MODEL (default haiku)
  *   codex      (paid, host login) SEARCH_MEMORY_E2E_MODEL (default gpt-6.1-terra, effort medium)
  *   grok       (paid, host login) SEARCH_MEMORY_E2E_MODEL (default grok-4.7, else the first offered)
+ *   deepseek   (paid) a working dsh command (DEEPSEEK_HARNESS_COMMAND or dsh), AUTOBYTEUS_TEST_VAULT;
+ *              SEARCH_MEMORY_E2E_MODEL (default deepseek-v4-flash, effort low)
  * Optional: SEARCH_MEMORY_E2E_EVIDENCE_DIR=<dir> writes search-memory-<runtime>.json (tool lists, calls, results,
  * notices); SEARCH_MEMORY_E2E_STEP_TIMEOUT_MS (default 240000).
  * Command:
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" SEARCH_MEMORY_LIVE_E2E=<runtime> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts --no-watch
  */
-type Runtime = "agy" | "autobyteus" | "claude" | "codex" | "grok";
-type Entry = { kind: string; role?: string | null; content?: string | null; toolName?: string; toolResult?: unknown;
-  toolError?: string | null; senderId?: string | null };
+type Runtime = "agy" | "autobyteus" | "claude" | "codex" | "grok" | "deepseek";
+type Entry = { kind: string; role?: string | null; content?: string | null; toolName?: string; toolArgs?: unknown;
+  toolResult?: unknown; toolError?: string | null; senderId?: string | null };
+type Group = { results?: Array<Record<string, any>>; coverage?: string; note?: string; wordsNotFound?: string[] };
+type Groups = { semantic?: Group; episodic?: Group };
 type Wire = { type: string; payload: Record<string, unknown> };
 
 const TOOL = "search_memory";
 const runtime = (process.env.SEARCH_MEMORY_LIVE_E2E?.trim() ?? "") as Runtime | "";
 const KIND: Record<Runtime, RuntimeKind> = { agy: RuntimeKind.ANTIGRAVITY_CLI, autobyteus: RuntimeKind.AUTOBYTEUS,
-  claude: RuntimeKind.CLAUDE_AGENT_SDK, codex: RuntimeKind.CODEX_APP_SERVER, grok: RuntimeKind.GROK_BUILD };
+  claude: RuntimeKind.CLAUDE_AGENT_SDK, codex: RuntimeKind.CODEX_APP_SERVER, grok: RuntimeKind.GROK_BUILD,
+  deepseek: RuntimeKind.DEEPSEEK_HARNESS };
 const COMMAND: Record<Runtime, string> = { agy: process.env.ANTIGRAVITY_CLI_COMMAND?.trim() ?? "", autobyteus: "",
-  claude: "claude", codex: "codex", grok: process.env.GROK_BUILD_COMMAND?.trim() || "grok" };
+  claude: "claude", codex: "codex", grok: process.env.GROK_BUILD_COMMAND?.trim() || "grok",
+  deepseek: process.env.DEEPSEEK_HARNESS_COMMAND?.trim() || "dsh" };
 const commandReady = (command: string) => !command || spawnSync(command, ["--version"], { stdio: "ignore" }).status === 0;
 const enabled = runtime !== "" && runtime in KIND && commandReady(COMMAND[runtime as Runtime]);
 const suite = enabled ? describe : describe.skip;
 const scripted = runtime === "agy";
 const NATIVE_PROVIDER = process.env.SEARCH_MEMORY_E2E_NATIVE_PROVIDER?.trim() || "DEEPSEEK";
 const MODEL_PREFERENCE: Record<Runtime, string> = { agy: "gemini-3.8-flash-low", autobyteus: "deepseek-v4-flash",
-  claude: "haiku", codex: "gpt-6.1-terra", grok: "grok-4.7" };
-const LLM_CONFIG: Partial<Record<Runtime, Record<string, unknown>>> = { codex: { reasoning_effort: "medium" } };
+  claude: "haiku", codex: "gpt-6.1-terra", grok: "grok-4.7", deepseek: "deepseek-v4-flash" };
+const LLM_CONFIG: Partial<Record<Runtime, Record<string, unknown>>> = { codex: { reasoning_effort: "medium" },
+  deepseek: { reasoning_effort: "low" } };
 const STEP_TIMEOUT_MS = Number(process.env.SEARCH_MEMORY_E2E_STEP_TIMEOUT_MS || 240_000);
 const EVIDENCE_DIR = process.env.SEARCH_MEMORY_E2E_EVIDENCE_DIR?.trim() || "";
 // One word the text index keeps whole; unique per suite run.
@@ -83,6 +98,29 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const isTool = (entry: Entry, name: string) => entry.kind === "tool_call" && Boolean(entry.toolName)
   && (entry.toolName === name || entry.toolName!.endsWith(`__${name}`) || entry.toolName!.endsWith(`.${name}`));
 const resultText = (value: unknown) => typeof value === "string" ? value : JSON.stringify(value ?? "");
+/** The `{semantic, episodic}` object inside a tool result, however the runtime wraps it (text, MCP content, JSON). */
+const groupsIn = (value: unknown): Groups | null => {
+  if (typeof value === "string") {
+    const start = value.indexOf("{");
+    if (start < 0) return null;
+    try { return groupsIn(JSON.parse(value.slice(start, value.lastIndexOf("}") + 1))); } catch { return null; }
+  }
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const isGroup = (group: unknown) => Boolean(group) && typeof group === "object" && !Array.isArray(group);
+  if (isGroup(record.semantic) || isGroup(record.episodic)) return record as Groups;
+  for (const nested of Object.values(record)) {
+    const found = groupsIn(nested);
+    if (found) return found;
+  }
+  return null;
+};
+const groupsOf = (text: string): Groups => {
+  const groups = groupsIn(text);
+  expect(groups, `a search result in: ${text.slice(0, 1500)}`).toBeTruthy();
+  return groups!;
+};
+const documentsIn = (groups: Groups) => (groups.semantic?.results ?? []).map((row) => `${row.scope} ${row.file}`).sort();
 const notices = (entries: Entry[]) => entries.filter((entry) => entry.kind === "system_task_notification"
   && (entry.senderId === "system.tool_list_update_notifier" || (entry.content ?? "").startsWith("[Platform notice — tools updated]")));
 
@@ -136,6 +174,32 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
       ?? (runtime === "grok" ? available[0] : undefined);
     expect(chosen, `${runtime} model '${fragment}' among: ${available.join(", ")}`).toBeTruthy();
     return chosen!;
+  };
+
+  const semanticFolderOf = async (definitionId: string) => (await graphql<{ agentDefinition: { semanticMemoryPath: string } }>(
+    "query($id: String!) { agentDefinition(id: $id) { semanticMemoryPath } }", { id: definitionId })).agentDefinition.semanticMemoryPath;
+  const globalFolder = () => path.join(appConfigProvider.config.getMemoryDir(), "semantic-global");
+  /** A Markdown document written into a semantic memory folder, as an agent writes it. */
+  const writeDocument = async (folder: string, name: string, heading: string, text: string) => {
+    await fs.mkdir(folder, { recursive: true });
+    const file = path.join(folder, name);
+    await fs.writeFile(file, `# ${heading}\n\n${text}\n`);
+    return file;
+  };
+
+  /**
+   * The semantic group holds the two planted documents and nothing from outside the asking agent's folder and the global
+   * one. A real model may also save notes of its own in its folder during the earlier turn, and they are found too, so
+   * only the scripted agent's list is exact.
+   */
+  const expectOwnAndGlobal = (groups: Groups, folder: string, own: string, shared: string) => {
+    const planted = [`global ${shared}`, `own ${own}`];
+    if (scripted) return expect(documentsIn(groups)).toEqual(planted);
+    expect(documentsIn(groups)).toEqual(expect.arrayContaining(planted));
+    for (const row of groups.semantic!.results ?? []) {
+      const home = row.scope === "own" ? folder : globalFolder();
+      expect(row.file.startsWith(`${home}${path.sep}`), `a ${row.scope} document lies in its folder: ${row.file}`).toBe(true);
+    }
   };
 
   const createDefinition = async (label: string, toolNames: string[]) => (await graphql<{ createAgentDefinition: { id: string } }>(
@@ -194,17 +258,21 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
     .memorySearch.results.some((result) => result.runId === runId), `run ${runId} indexed`, 90_000);
 
   /** One `search_memory` call through the runtime; returns the result text the agent received. */
-  const searchThroughAgent = async (send: (content: string) => Promise<Entry[]>, label: string): Promise<string> => {
+  const searchThroughAgent = async (send: (content: string) => Promise<Entry[]>, label: string,
+    args: Record<string, unknown> = {}): Promise<string> => {
+    const input: Record<string, unknown> = { query: CODEWORD, ...args };
     if (scripted) {
-      const entries = await send(`CALL_TOOL:${JSON.stringify({ name: TOOL, arguments: { query: CODEWORD } })}`);
+      const entries = await send(`CALL_TOOL:${JSON.stringify({ name: TOOL, arguments: input })}`);
       const reply = replies(entries);
       record(label, { entries, reply });
       expect(reply, "the scripted agent called the tool").toContain("CALLED:");
       expect(reply).not.toMatch(/"isError":true/);
       return reply;
     }
+    const memoryType = input.memory_type === undefined ? "Leave memory_type out." : `Set memory_type to "${input.memory_type}".`;
     const entries = await send([
-      `Call the ${TOOL} tool exactly once with the query "${CODEWORD}". Do not call any other tool.`,
+      `Call the ${TOOL} tool exactly once with the query "${CODEWORD}". ${memoryType} Do not call any other tool,`,
+      "unless you must first call a tool search to reach it.",
       "Then reply with SEARCHED followed by the runId of every result, or SEARCHED NONE when there is no result.",
     ].join(" "));
     const calls = entries.filter((entry) => isTool(entry, TOOL));
@@ -212,7 +280,7 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
     expect(calls.length, `${TOOL} called; entries: ${JSON.stringify(entries).slice(0, 3000)}`).toBeGreaterThan(0);
     const succeeded = calls.filter((call) => !call.toolError);
     expect(succeeded.length, `${TOOL} succeeded: ${JSON.stringify(calls).slice(0, 3000)}`).toBeGreaterThan(0);
-    return succeeded.map((call) => resultText(call.toolResult)).join("\n");
+    return resultText(succeeded.at(-1)!.toolResult);
   };
 
   beforeAll(async () => {
@@ -256,6 +324,7 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
 
   it(`SM-${runtime}: a run of a definition without ${TOOL} finds an earlier run and leaves itself out`, async (context) => {
     if (runtime === "autobyteus") await requireLiveCapability(context, `provider.${NATIVE_PROVIDER.toLowerCase()}.api-key`);
+    if (runtime === "deepseek") await requireLiveCapability(context, "provider.deepseek.api-key");
     const definitionId = await createDefinition("plain", []);
     const definition = (await graphql<{ agentDefinition: { toolNames: string[] } }>(
       "query($id: String!) { agentDefinition(id: $id) { toolNames } }", { id: definitionId })).agentDefinition;
@@ -266,9 +335,21 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
     await buildIndex();
     await waitIndexed(earlier.runId);
 
+    const folder = await semanticFolderOf(definitionId);
+    const own = await writeDocument(folder, "lighthouse.md", "Lighthouse",
+      `The lighthouse codename is ${CODEWORD}.`);
+    const shared = await writeDocument(globalFolder(), "product.md", "Product", `Every lighthouse report names ${CODEWORD}.`);
+    const otherId = await createDefinition("plain-other", []);
+    const others = await writeDocument(await semanticFolderOf(otherId), "another-agents-note.md", "Other",
+      `Another agent's note on ${CODEWORD}.`);
+
     const asking = await startRun(definitionId, "asking");
     const first = await searchThroughAgent(asking.send, "first search");
-    expect(first, "the result names the earlier run").toContain(earlier.runId);
+    const groups = groupsOf(first);
+    expect(Object.keys(groups), "semantic first, then episodic").toEqual(["semantic", "episodic"]);
+    expectOwnAndGlobal(groups, folder, own, shared);
+    expect(first, "nothing of another agent's semantic memory").not.toContain(path.basename(others));
+    expect((groups.episodic!.results ?? []).map((row) => row.runId), "episodic names the earlier run").toContain(earlier.runId);
     expect(first, "the result shows the earlier run's line").toContain(CODEWORD);
 
     // The asking run's own journal now holds the codeword too; once it is indexed, a search still leaves it out.
@@ -276,16 +357,31 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
     const second = await searchThroughAgent(asking.send, "second search");
     expect(second, "the earlier run is still found").toContain(earlier.runId);
     expect(second, "the asking run is left out").not.toContain(asking.runId);
+
+    // The optional argument, through this runtime's own conversion of the schema (autobyteus-512 AC-005, AC-010).
+    const semantic = groupsOf(await searchThroughAgent(asking.send, "semantic only", { memory_type: "semantic" }));
+    expect(Object.keys(semantic)).toEqual(["semantic"]);
+    expectOwnAndGlobal(semantic, folder, own, shared);
+    const episodic = groupsOf(await searchThroughAgent(asking.send, "episodic only", { memory_type: "episodic" }));
+    expect(Object.keys(episodic)).toEqual(["episodic"]);
+    expect((episodic.episodic!.results ?? []).map((row) => row.runId)).toContain(earlier.runId);
     record("runs", { definitionToolNames: definition.toolNames, earlier: earlier.runId, asking: asking.runId });
-  }, STEP_TIMEOUT_MS * 4 + 240_000);
+  }, STEP_TIMEOUT_MS * 6 + 240_000);
 
   it.runIf(scripted)("SM-agy-list: the run's Agent Tools MCP tools/list has search_memory once, listed or not", async () => {
     const toolsOf = async (toolNames: string[], label: string) => {
       const run = await startRun(await createDefinition(label, toolNames), label);
       const reply = replies(await run.send("LIST_TOOLS"));
       expect(reply).toMatch(/^TOOLS:/);
-      const names = (JSON.parse(reply.slice("TOOLS:".length)) as Array<{ name: string }>).map((tool) => tool.name);
-      record(`tools/list ${label}`, { toolNames, listed: names });
+      const tools = JSON.parse(reply.slice("TOOLS:".length)) as Array<{ name: string; description: string;
+        inputSchema: { properties: Record<string, unknown>; required?: string[] } }>;
+      const names = tools.map((tool) => tool.name);
+      const listed = tools.find((tool) => tool.name === TOOL)!;
+      record(`tools/list ${label}`, { toolNames, listed: names, [TOOL]: listed });
+      expect(listed.description, "the whole description is listed").toBe(SEARCH_MEMORY_TOOL_DESCRIPTION);
+      expect(Object.keys(listed.inputSchema.properties)).toEqual(["query", "limit", "memory_type"]);
+      expect(listed.inputSchema.properties.memory_type).toMatchObject({ type: "string", enum: ["semantic", "episodic"] });
+      expect(listed.inputSchema.required).toEqual(["query"]);
       return names;
     };
     const plain = await toolsOf([], "list-plain");
@@ -294,6 +390,49 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
     expect(listing.filter((name) => name === TOOL)).toEqual([TOOL]);
     expect(listing).toContain("list_projects");
   }, STEP_TIMEOUT_MS * 2 + 60_000);
+
+  it.runIf(scripted)("SM-agy-groups: refusals, a meaning match with its coverage, and a document written between two searches", async () => {
+    const definitionId = await createDefinition("groups", []);
+    const run = await startRun(definitionId, "groups");
+    const call = async (args: Record<string, unknown>) => {
+      const reply = replies(await run.send(`CALL_TOOL:${JSON.stringify({ name: TOOL, arguments: args })}`));
+      expect(reply, "the scripted agent called the tool").toContain("CALLED:");
+      return reply;
+    };
+    for (const [label, args, message] of [
+      ["unknown memory_type", { query: "sidebar", memory_type: "all" }, "memory_type must be semantic or episodic."],
+      ["unknown argument", { query: "sidebar", scope: "own" }, "Unsupported tool argument."],
+    ] as const) {
+      const reply = await call(args);
+      record(label, { reply });
+      expect(reply, label).toMatch(/"isError":true/);
+      expect(reply, label).toContain(message);
+      expect(groupsIn(reply), `${label}: no memory is searched`).toBeNull();
+    }
+
+    // The stand-in model's concept groups (tests/helpers/fake-embedding-model.ts): "navigation menu hidden" means what
+    // "Keep the sidebar collapsed" says, without sharing a word.
+    const folder = await semanticFolderOf(definitionId);
+    const otherFolder = await semanticFolderOf(await createDefinition("groups-other", []));
+    const layout = await writeDocument(folder, "layout.md", "Layout", "Keep the sidebar collapsed by default.");
+    await writeDocument(otherFolder, "their-layout.md", "Layout", "Keep the sidebar collapsed and the panel hidden.");
+    const query = { query: "navigation menu hidden", memory_type: "semantic" };
+    const meaning: Group[] = [];
+    await until(async () => {
+      meaning.push(groupsOf(await call(query)).semantic!);
+      return meaning.at(-1)!.coverage === undefined;
+    }, "the meaning index covers both folders", 60_000);
+    record("meaning", { answers: meaning });
+    for (const early of meaning.slice(0, -1)) expect(early.coverage).toMatch(/matched by words only|meaning index covers/);
+    const found = meaning.at(-1)!;
+    expect((found.results ?? []).map((row) => row.file), "found by meaning, the other agent's never").toContain(layout);
+    expect((found.results ?? []).map((row) => row.file).some((file) => file.startsWith(otherFolder))).toBe(false);
+
+    const later = await writeDocument(folder, "later.md", "Release", `The release word is ${CODEWORD}.`);
+    const next = groupsOf(await call({ query: CODEWORD, memory_type: "semantic" })).semantic!;
+    record("written between two searches", { answer: next });
+    expect((next.results ?? []).map((row) => row.file)).toContain(later);
+  }, STEP_TIMEOUT_MS * 3 + 120_000);
 
   it.runIf(scripted)("SM-agy-upgrade: a run from before this build, restored, hears the notice once and has the tool", async () => {
     const definitionId = await createDefinition("upgrade", []);
