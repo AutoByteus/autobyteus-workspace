@@ -10,7 +10,7 @@
 - Requirements owner: Solution Designer
 - Date: 2026-12-22
 - Approved by and reference: Solution Designer within the direction (user informed). Ryan's words are in `investigation-notes.md`; he asked "So is the requirement clear? Yes or no?" and got the three points below as the answer, with the offer to take point 2 out.
-- Exact approved requirements baseline: SR-011 (SR-003 plus AC-010 to AC-013, DEC-011 to DEC-014, on Ryan's words of 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
+- Exact approved requirements baseline: SR-011 (SR-003 plus AC-010 to AC-013, DEC-011 to DEC-015, on Ryan's words of 2026-12-22; SR-003 is SR-001 with REQ-005, UC-008 and AC-006 completed; approved by the Solution Designer within the direction, Ryan informed)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -146,6 +146,7 @@ None.
 | DEC-012 | Fix the two further tests that are red on the base (FU-910-03, FU-910-04) here too? | Yes. Ryan, 2026-12-22: "it doesn't make any sense that we continue to raise the follow up and do not fix the test failure, right? Then in the end, we'll have more and more failures." Tests only; a real access fault comes to the Solution Designer first. | Solution Designer, on Ryan's words | Decided |
 | DEC-013 | Four web cases are red on the base: fix them here, also the one where the app is wrong? | Yes. The phone settings sheet's four `text-[15px]` (from autobyteus-779) ignore the App font size: they become `text-[0.9375rem]`, the size other files already use. The rest is tests only. | Solution Designer, on Ryan's words (DEC-012), Ryan informed | Decided |
 | DEC-014 | A paired phone can change saved keys, and where they are sent, through GraphQL (found under AC-011). Fix it here? | No. Ryan, 2026-12-22: "If it's some test we want to fix, we found much bigger than we don't do it in this ticket. It doesn't belong to us." NAS-86 is named on a test of the Key Vault's own REST routes, which refuse a phone; the GraphQL gap is FU-910-06. | Ryan, 2026-12-22 | Decided |
+| DEC-015 | Go on repairing what is already red on `personal`? | No. Ryan, 2026-12-22: "from now on let's do our own tickets … if we fix all the errors on the personal branch I think our scope is becoming bigger and bigger." The repairs already done (AC-010 to AC-013) stay; no new ones. | Ryan, 2026-12-22 | Decided |
 
 ## Traceability
 
