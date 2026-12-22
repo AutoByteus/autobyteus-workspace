@@ -42,9 +42,9 @@ None.
 
 | Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
 | --- | --- | --- | --- |
-| API-F-001 | Design Impact (preliminary) | Out of scope, follow-up `FU-902-08` | AC-007: API-07, MSP-902-7 |
+| API-F-001 | Design Impact (preliminary) | Out of scope, follow-up `FU-902-09` | AC-007: API-07, MSP-902-7 |
 
 - Prior result and confidence: Fail, 79%
 - Current result and confidence: **Pass**, 92%
 - Recommended owner: —
-- Remaining risks: no physical phone; real accounts not switched (`K-5`); `FU-902-08`
+- Remaining risks: no physical phone; real accounts not switched (`K-5`); `FU-902-09`

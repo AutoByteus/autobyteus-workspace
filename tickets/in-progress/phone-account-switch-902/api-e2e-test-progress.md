@@ -29,4 +29,4 @@
 | 19:33 | API-10 | Completed | Pass | ios-simulator-smoke.sh on my own iPhone 17 simulator (iOS 26.1): 9 UI tests, 0 failures, no skips |
 | 19:35 | API-09 | Completed | Pass | ApplicationsRealNodeUITests on iPhone 17 simulator against a real node: 4 tests, 0 failures |
 | 19:37 | API-11 | Completed | Pass | temporary XCUITest in the iOS app: menu, Accounts, question, switch agree with the node; leaving the app on a simulator does not drop connections, so it says nothing about the re-send on iOS |
-| 20:05 | API-13 | Completed | Out of scope | the failing sequence is not real use (user question); FU-902-08; MSP-902-16 removed |
+| 20:05 | API-13 | Completed | Out of scope | the failing sequence is not real use (user question); FU-902-09; MSP-902-16 removed |

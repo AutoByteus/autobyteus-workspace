@@ -11,7 +11,7 @@
 - Deviations from the investigation's plan, and why: `API-13` added when the Android run showed two switch requests for one tap; `TESTING.md` got two general rules (`ee67fc98ae`, one shortened in this revision); `MSP-902-16` was added and then removed
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-account-switch-902/tickets/in-progress/phone-account-switch-902/evidence/api-e2e/`
 
-## The Double Send That Does Not Block (`FU-902-08`, case `API-13`)
+## The Double Send That Does Not Block (`FU-902-09`, case `API-13`)
 
 Observed: if the Android app is left while a switch is still unanswered, the WebView can send that one tap a second time
 on return (6 of 6 reopened after 15 to 75 s; 0 of 2 after about 5 minutes; 0 of 4 airplane-mode runs). Alone it changes
@@ -48,7 +48,7 @@ Machine load was high throughout (1-minute 13 to 335, mostly other virtual machi
 | Case ID | Use Case And Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | API-01 | UC-001…008 | unit, server e2e, specs, typechecks, guards, demo, fresh-start build; phone probe groups other than 902 | Reused `IMP-01`…`IMP-08` | — | `Pass` | implementation handoff | — | Product sources unchanged since those runs; only the 902 case file changed after `IMP-08`. Red checks outside this change: `FU-902-04`, `FU-902-05` and the two that pass on `08e2a74b86` |
-| API-02 | AC-001…010 | built phone page, real node | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-902-1…16 --output-dir=<fresh>` | ENV-1 | `Pass` (MSP-902-1…10) | `API-02-phone-probe-run.log`, `-results.json`, `-MSP-902-10-wire.json`, `API-02-MSP-902-*.png` | `MSP-902-10 Pass`; `unknownBrowserErrors: 0`; cleanup `serversLeft: 0` | The run's overall line is `Fail` only because of `MSP-902-16`, removed since (`FU-902-08`) |
+| API-02 | AC-001…010 | built phone page, real node | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-902-1…16 --output-dir=<fresh>` | ENV-1 | `Pass` (MSP-902-1…10) | `API-02-phone-probe-run.log`, `-results.json`, `-MSP-902-10-wire.json`, `API-02-MSP-902-*.png` | `MSP-902-10 Pass`; `unknownBrowserErrors: 0`; cleanup `serversLeft: 0` | The run's overall line is `Fail` only because of `MSP-902-16`, removed since (`FU-902-09`) |
 | API-03 | AC-004, RS-1 | real TCP connections, cut by a relay | cases MSP-902-11…14 of the same run | ENV-1 | `Pass` | `API-03-MSP-902-*.png`, `-relay.json` | 11: unanswered readings given up after 5001, 5003, 5001 ms; `saidAfterMs 16448`; 14: the note goes when the late switch lands | 11: the browser sent the never-delivered switch once more when the dead connection closed (`sentAgainByBrowser: 1`) |
 | API-04 | AC-001, AC-006, RS-5 | relayed node to built page | case MSP-902-15 | ENV-1 | `Pass` | `API-04-MSP-902-15-relayed.png` | sign-in lines only, no email, no Switch | |
 | API-05 | AC-005 | failed-turn card, desktop and demo | `turn-failure-desktop-probe.mjs`; `turn-failure-demo-probe.mjs` | ENV-2, ENV-5 | `Pass` | `API-05-*.log` | 6 of 7 unchanged; TF-D-01 passes once the probe waits for the reset line; demo `0 findings, 0 errors` | Probe timing: `FU-902-06`. The temporary wait was removed |
@@ -59,7 +59,7 @@ Machine load was high throughout (1-minute 13 to 335, mostly other virtual machi
 | API-10 | AC-010 | release's iOS UI smoke | `ios-simulator-smoke.sh` | ENV-4 | `Pass` | `API-10-ios-simulator-smoke.log` | `Executed 9 tests, with 0 failures`; `executed and passed without skips` | |
 | API-11 | AC-001, AC-002, AC-010 | Accounts in the iOS app | temporary XCUITest, removed afterwards | ENV-4 | `Pass` | `API-11-ios-accounts.log`, `API-11-*.png`, `.swift.txt` | `test0SwitchesFromTheMenu` passed | Its leave-the-app step says nothing about the re-send (see above) |
 | API-12 | AC-010 | demo menu | temporary demo probe | ENV-5 | `Pass` | `API-12-*.json`, `.png`, `.mjs.txt` | menu text `Text size A A A`; 15px to 18.5px | |
-| API-13 | REQ-002, AC-007, RS-6 | Android app; built page over the relay | device step `away-computer-switches`; `MSP-902-16` | ENV-3, ENV-1 | **`Fail`** | `API-13-android-*.json`, `.png`, `API-13-MSP-902-16-*` | `sentByPhoneForOneTap: 2`, `afterReopening` is the phone's account, `running: 0`; `MSP-902-16 Fail: the computer's later choice stands` | **Out of scope**: not a supported scenario, `FU-902-08`; `MSP-902-16` removed |
+| API-13 | REQ-002, AC-007, RS-6 | Android app; built page over the relay | device step `away-computer-switches`; `MSP-902-16` | ENV-3, ENV-1 | **`Fail`** | `API-13-android-*.json`, `.png`, `API-13-MSP-902-16-*` | `sentByPhoneForOneTap: 2`, `afterReopening` is the phone's account, `running: 0`; `MSP-902-16 Fail: the computer's later choice stands` | **Out of scope**: not a supported scenario, `FU-902-09`; `MSP-902-16` removed |
 
 ## Acceptance-Criteria Proof
 
@@ -71,7 +71,7 @@ Machine load was high throughout (1-minute 13 to 335, mostly other virtual machi
 | AC-004 | Yes | API-03, API-08 | `Proven` | The screen claimed nothing while unknown in every run |
 | AC-005 | Yes | API-02, API-05, API-06, API-07 | `Proven` | |
 | AC-006 | No | API-02, API-04 | `Proven` | |
-| AC-007 | Yes | API-07, API-02 (MSP-902-7) | `Proven` | The constructed `API-13` sequence is out of scope (`FU-902-08`) |
+| AC-007 | Yes | API-07, API-02 (MSP-902-7) | `Proven` | The constructed `API-13` sequence is out of scope (`FU-902-09`) |
 | AC-008 | Yes | API-02 (MSP-902-10) | `Proven` | |
 | AC-009 | No | API-02 (MSP-902-8), API-08 | `Proven` | |
 | AC-010 | No | API-02, API-08, API-09, API-10, API-12 | `Proven` | |
@@ -94,7 +94,7 @@ Machine load was high throughout (1-minute 13 to 335, mostly other virtual machi
 - Every critical acceptance criterion directly proven: `Yes`
 - Any final applicable category below `90%`: `No`
 - Default final confidence target of `95%` met: `No`
-- Confidence-limiting residual risks: no physical phone; real accounts not used; `FU-902-08`
+- Confidence-limiting residual risks: no physical phone; real accounts not used; `FU-902-09`
 
 ## Broader Validation Decision
 
@@ -162,4 +162,4 @@ Commits: `a25fcacdf6` (`ca3b71cf80` added `MSP-902-16` and is reverted). `TESTIN
 - Criteria not proven: `None`. For delivery, only the user can check: a switch between two real accounts, then a message to a stopped agent (`K-5`)
 - Evidence decisions requested: `None`
 - Next recipient from `get_handoff_rules`: `/code_reviewer` (proportional test-code review)
-- Notes: `FU-902-08` records the double send. No release or push was made.
+- Notes: `FU-902-09` records the double send. No release or push was made. `CRR-002` and `SR-012` were written from `API-REV-001`; this revision replaces its failure.
