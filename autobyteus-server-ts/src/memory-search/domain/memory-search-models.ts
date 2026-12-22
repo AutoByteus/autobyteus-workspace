@@ -114,3 +114,25 @@ export type MemoryIndexStatus = Readonly<{
   /** Why the Meaning index is not kept current right now, when it is not (model changed or not downloaded). */
   meaningNote: string | null;
 }>;
+
+/** A matching part of a semantic memory document: whose it is, where it stands and what it says. */
+export type SemanticMemoryMatch = Readonly<{
+  /** Whose semantic memory the document is in: the asking agent's own, or the node's global one. */
+  scope: "own" | "global";
+  /** The document's absolute path, to open with a file tool. */
+  file: string;
+  lineStart: number;
+  lineEnd: number;
+  /** The heading the part stands under, secrets masked; null when there is none. */
+  heading: string | null;
+  snippet: string;
+}>;
+
+export type SemanticMemorySearchResult = Readonly<{
+  /** Best first, one per document. */
+  results: readonly SemanticMemoryMatch[];
+  /** While the meaning index does not cover every section searched: how much it covers, or why none. */
+  coverage: string | null;
+  /** No matches; null otherwise. */
+  note: string | null;
+}>;

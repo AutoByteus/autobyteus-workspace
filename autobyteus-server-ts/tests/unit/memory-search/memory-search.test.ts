@@ -127,11 +127,11 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     // Some words are in no journal: named, with the matches for the others.
     const some = await memory.searchEpisodicMemory("updater saxophone");
     expect(some.results.length).toBeGreaterThan(0);
-    expect(some).toMatchObject({ wordsNotFound: ["saxophone"], note: "Not found in your memory: saxophone." });
+    expect(some).toMatchObject({ wordsNotFound: ["saxophone"], note: "Not found in episodic memory: saxophone." });
     // No word is in any journal: a match by meaning is still shown, without words.
     const none = await memory.searchEpisodicMemory("container raspberry");
     expect(none.results[0]).toMatchObject({ runId: "designer_1", matches: [{ matchedBy: "meaning", matchedWords: [] }] });
-    expect(none).toMatchObject({ wordsNotFound: ["container", "raspberry"], note: "None of these words appear in your memory: container, raspberry." });
+    expect(none).toMatchObject({ wordsNotFound: ["container", "raspberry"], note: "None of these words appear in episodic memory: container, raspberry." });
   });
 
   it("names a text match's words by the index's rule: separator variants count; punctuation is no word (CR-004, CR-005)", async () => {
@@ -164,7 +164,7 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     expect(during.results.length).toBeGreaterThan(0);
     expect(during).toMatchObject({ wordsNotFound: [], note: null });
     release();
-    await until(async () => (await memory.searchEpisodicMemory("updater saxophone")).note === "Not found in your memory: saxophone.");
+    await until(async () => (await memory.searchEpisodicMemory("updater saxophone")).note === "Not found in episodic memory: saxophone.");
   });
 
   it("a queued or running live pass does not hold back the words not found: the new word is named until indexed (R-13)", async () => {
@@ -213,7 +213,7 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     const designer = result.results.find((run) => run.runId === "designer_1")!;
     expect(designer.matches).toHaveLength(1);
     expect(designer.matches[0]).toMatchObject({ matchedBy: "text", matchedWords: ["docker"], pointer: null });
-    expect(result).toMatchObject({ wordsNotFound: ["container", "raspberry"], note: "Not found in your memory: container, raspberry." });
+    expect(result).toMatchObject({ wordsNotFound: ["container", "raspberry"], note: "Not found in episodic memory: container, raspberry." });
   });
 
   it("says when nothing matches, never that memory is empty", async () => {

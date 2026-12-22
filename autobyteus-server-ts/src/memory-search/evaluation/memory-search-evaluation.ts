@@ -59,7 +59,7 @@ export type EvaluationReport = Readonly<{
   perQuestion: readonly EvaluationQuestionResult[];
 }>;
 
-type Search = { search(query: string, options: { limit?: number | null; askingRunId?: string | null }): Promise<MemorySearchResult> };
+type Search = { searchEpisodicMemory(query: string, options: { limit?: number | null; askingRunId?: string | null }): Promise<MemorySearchResult> };
 
 export type EvaluationOptions = Readonly<{
   /**

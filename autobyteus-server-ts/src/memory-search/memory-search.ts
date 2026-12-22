@@ -1,12 +1,14 @@
 import path from "node:path";
+import { AgentSemanticMemory } from "../agent-memory/services/agent-semantic-memory.js";
 import { RunFolderDiscovery } from "../agent-memory/services/run-folder-discovery.js";
 import { getWorkJournalService, type WorkJournalService } from "../agent-work-journal/services/work-journal-service.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
 import { resolveActiveEmbeddingModel } from "../embeddings/catalog/embedding-model-setting.js";
 import { getEmbeddingIndex, type EmbeddingIndex } from "../embeddings/embedding-index.js";
-import type { MemoryIndexStatus, MemorySearchResult } from "./domain/memory-search-models.js";
+import type { MemoryIndexStatus, MemorySearchResult, SemanticMemorySearchResult } from "./domain/memory-search-models.js";
 import { MemoryIndexPipeline } from "./pipeline/memory-index-pipeline.js";
 import { MemorySearchService, type MemorySearchOutcome } from "./search/memory-search-service.js";
+import { SemanticMemorySearch } from "./semantic/semantic-memory-search.js";
 import { MEMORY_SEARCH_MAX_LIMIT, resolveMemorySearchDefaultLimit } from "./settings/memory-search-settings.js";
 import { MemorySearchStore } from "./store/memory-search-store.js";
 
@@ -24,19 +26,22 @@ export type MemorySearchDependencies = Readonly<{
   quietMs?: number;
 }>;
 
-/** A search request: the cue, and optionally how many runs and which run asks (left out of its results). */
+/** A search of episodic memory: optionally how many runs, and which run asks (left out of its results). */
 export type MemorySearchOptions = Readonly<{ limit?: number | null; askingRunId?: string | null }>;
 
 /**
- * The memory-search subsystem's one public boundary (tools, GraphQL, startup): search, the index status and
- * the indexing commands. It resolves the default-limit setting, turns the tiers' states into the coverage note,
- * names the words no journal holds once the text index is complete, asks the pipeline for the meaning sync when nothing synced the cards since the start, and
- * owns the process lifetime. Searching only reads the indexes.
+ * The memory-search subsystem's one public boundary (tools, GraphQL, startup): the search of episodic memory (past
+ * work, in the Work Journals) and of semantic memory (the documents agents wrote), the journal index's status and
+ * its indexing commands. For past work it resolves the default-limit setting, turns the tiers' states into the
+ * coverage note, names the words no journal holds once the text index is complete, asks the pipeline for the meaning
+ * sync when nothing synced the cards since the start, and owns the process lifetime. Searching past work only reads
+ * the indexes.
  */
 export class MemorySearch {
   private readonly store: MemorySearchStore;
   private readonly pipeline: MemoryIndexPipeline;
   private readonly searchService: MemorySearchService;
+  private readonly semanticSearch: SemanticMemorySearch;
   private readonly memoryDir: string;
 
   constructor(deps: MemorySearchDependencies) {
@@ -51,11 +56,18 @@ export class MemorySearch {
       quietMs: deps.quietMs,
     });
     this.searchService = new MemorySearchService({ store: this.store, journals, embeddings });
+    this.semanticSearch = new SemanticMemorySearch({ folders: new AgentSemanticMemory({ memoryDir: this.memoryDir }), embeddings });
   }
 
   /** Server start (step 9): follow journal changes; catch up when the index was built before. Loads no model. */
   start(): void {
     this.pipeline.start();
+  }
+
+  /** What the agent and the node learned: the matching parts of the agent's own and the global semantic memory. */
+  async searchSemanticMemory(query: string, agentDefinitionId: string): Promise<SemanticMemorySearchResult> {
+    if (!query.trim()) throw new Error("Search text is required.");
+    return this.semanticSearch.search(query, agentDefinitionId);
   }
 
   async searchEpisodicMemory(query: string, options: MemorySearchOptions = {}): Promise<MemorySearchResult> {
@@ -81,8 +93,8 @@ export class MemorySearch {
   /** The note (SR-006), in this order: no matches; none of the search words found; some not found; else none. */
   private note(results: number, terms: readonly string[], wordsNotFound: readonly string[]): string | null {
     if (!results) return NO_MATCHES;
-    if (wordsNotFound.length && wordsNotFound.length === terms.length) return `None of these words appear in your memory: ${wordList(wordsNotFound)}.`;
-    if (wordsNotFound.length) return `Not found in your memory: ${wordList(wordsNotFound)}.`;
+    if (wordsNotFound.length && wordsNotFound.length === terms.length) return `None of these words appear in episodic memory: ${wordList(wordsNotFound)}.`;
+    if (wordsNotFound.length) return `Not found in episodic memory: ${wordList(wordsNotFound)}.`;
     return null;
   }
 
