@@ -157,7 +157,7 @@ None.
 
 ### AR-003 (Medium) — a branch of `inspectSkillSource` never runs, and the design defers it
 
-- **Protects:** UC-001 and the whole-file check (DEC-003), under the user's direction to remove unused code. DESIGN.md's principle on dead code (17) names "branches that can never run" first in its list, and has them removed "in the files and modules a change touches". Only dead code found elsewhere becomes a follow-up.
+- **Protects:** UC-001 and the whole-file check (DEC-003), under the user's direction to remove unused code. The team's `design-principles.md` (17, No Dead Code) names "branches that can never run" first in its list, and has them removed "in the files and modules a change touches". Only dead code found elsewhere becomes a follow-up.
 - **Evidence:**
   - `S/src/skills/services/skill-service.ts:188–196` (with SD-12) handles `layout === "github_repository"` and, in the other branch, every other layout with `tier ?? 3`.
   - Its only callers, `skill-source-service.ts:163` and `:219`, both pass `layout: "github_repository"` and no `tier`. No test calls the method, and its name occurs nowhere else in the repository.
