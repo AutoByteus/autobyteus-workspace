@@ -8,7 +8,7 @@ vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({ bindingRevision: 1, waitForBoundBackendReady: async () => true, lastReadyError: null }),
 }));
 
-import { forgetNodeRuntimeReading, readNodeRuntimes, resetOf } from '../nodeRuntimeReading';
+import { forgetNodeRuntimeReading, nodeRuntimeReadingVersion, readNodeRuntimes, resetOf } from '../nodeRuntimeReading';
 
 const REPORT: AvailableAgentRuntimesReport = {
   checkedAt: '2026-12-10T10:00:00.000Z',
@@ -56,6 +56,12 @@ describe('readNodeRuntimes', () => {
     query.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ data: { availableAgentRuntimes: REPORT } });
     expect(await readNodeRuntimes()).toBeNull();
     expect(await readNodeRuntimes()).toBe(REPORT);
+  });
+
+  it('says that its readings were forgotten, so that what shows them reads again (autobyteus-902)', () => {
+    const before = nodeRuntimeReadingVersion.value;
+    forgetNodeRuntimeReading();
+    expect(nodeRuntimeReadingVersion.value).toBe(before + 1);
   });
 
   it('a GraphQL error is no reading', async () => {

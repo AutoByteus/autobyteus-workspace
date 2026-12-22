@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flushPromises, mount } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { reactive } from 'vue';
 import type { TurnFailureSegment } from '~/types/segments';
 
@@ -29,9 +29,19 @@ vi.mock('~/services/runContinuation/switchProposalReading', () => ({ readSwitchP
 vi.mock('~/services/runContinuation/nodeRuntimeReading', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/services/runContinuation/nodeRuntimeReading')>()), readNodeRuntimes: reading,
 }));
+/** The paired phone (autobyteus-902), in the phone build and in `/mobile` alike. */
+const phone = vi.hoisted(() => ({ on: false }));
+vi.mock('~/utils/remoteAccess/mobileRuntime', async (original) => ({
+  ...await original<typeof import('~/utils/remoteAccess/mobileRuntime')>(), isMobileRemoteAccessRuntime: () => phone.on,
+}));
 
+import { createMobileTestRouter } from '~/composables/mobile/__tests__/mobileTestRouter';
+import { forgetNodeRuntimeReading } from '~/services/runContinuation/nodeRuntimeReading';
 import { applySwitchProposal } from '~/services/runContinuation/switchProposalState';
 import TurnFailureSegmentCard from '../TurnFailureSegment.vue';
+
+// A card reads again whenever the node's readings are forgotten, so none may outlive its test.
+enableAutoUnmount(afterEach);
 
 const segment = (overrides: Partial<TurnFailureSegment> = {}): TurnFailureSegment => reactive({
   type: 'turn_failure', turnId: 't1', code: 'CODEX_USAGE_LIMIT', message: 'You have hit your usage limit. Try again at 12:50 PM.', errorKind: 'usage_limit',
@@ -44,6 +54,7 @@ const REPORT = { checkedAt: 'x', agentRuntimes: [
 ] };
 
 beforeEach(() => {
+  phone.on = false;
   active.canContinue = true;
   active.activeAgentContext = { config: { agentDefinitionId: 'agent-def-1' }, state: { conversation: { messages: [{}, {}] } } };
   suggestion.mockReset();
@@ -406,7 +417,7 @@ describe('account-aware failure card', () => {
     const wrapper = mountCard(segment({ accountIdentityId: 'default' }));
     await flushPromises();
     expect(wrapper.get('[data-testid="turn-failure-reset"]').text()).toBe('first@example.test');
-    expect(wrapper.get('[data-testid="turn-failure-guidance"]').text()).toContain('continue later');
+    expect(wrapper.get('[data-testid="turn-failure-guidance"]').text()).toBe('Agents now use next@example.test. Continue to use it.');
     expect(reading).toHaveBeenCalledTimes(2);
   });
 
@@ -416,5 +427,110 @@ describe('account-aware failure card', () => {
     await flushPromises();
     expect(wrapper.get('[data-testid="turn-failure-reset"]').text()).toMatch(/^next@example.test · Resets at /);
     expect(wrapper.text()).not.toContain('work-uuid');
+  });
+});
+
+// autobyteus-902 (UC-004, UC-007): once another account is in use, Continue uses it; and the phone's way to switch.
+describe('the card and another account in use (autobyteus-902)', () => {
+  const signedOut = (overrides: Partial<TurnFailureSegment> = {}) =>
+    segment({ errorKind: null, code: 'RUNTIME_NOT_SIGNED_IN', accountIdentityId: 'default', ...overrides });
+  /** The failed account is still the one in use. */
+  const unswitched = [{ ...lines[0]!, active: true }, { ...lines[1]!, active: false }];
+  const guidanceOf = (wrapper: ReturnType<typeof mountCard>) => {
+    const line = wrapper.find('[data-testid="turn-failure-guidance"]');
+    return line.exists() ? line.text() : null;
+  };
+  beforeEach(() => { identities.mockReset().mockResolvedValue(lines); });
+
+  it.each([['a usage limit', {}], ['a signed-out account', { errorKind: null, code: 'RUNTIME_NOT_SIGNED_IN' }]] as const)(
+    '%s: a card with Continue says which account Continue uses; one without says nothing', async (_name, failure) => {
+      const card = () => segment({ accountIdentityId: 'default', ...failure });
+      const latest = mountCard(card());
+      const older = mountCard(card(), 0);
+      await flushPromises();
+      expect(guidanceOf(latest)).toBe('Agents now use next@example.test. Continue to use it.');
+      expect(guidanceOf(older)).toBeNull();
+    });
+
+  it('says "another account" where its email is not known', async () => {
+    identities.mockResolvedValue([lines[0]!, { ...lines[1]!, email: null }]);
+    const wrapper = mountCard(signedOut());
+    await flushPromises();
+    expect(guidanceOf(wrapper)).toBe('Agents now use another account. Continue to use it.');
+  });
+
+  const mountOnPhone = async (card: TurnFailureSegment, messageIndex = 1) => {
+    phone.on = true;
+    const router = await createMobileTestRouter({ row: 'agent:run-1', screen: 'run' });
+    const wrapper = mount(TurnFailureSegmentCard, { props: { segment: card, runId: 'run-1', messageIndex }, global: { plugins: [router] } });
+    await flushPromises();
+    return { router, wrapper };
+  };
+
+  it('on the phone, a signed-out card says where to sign in and opens Accounts over the chat', async () => {
+    identities.mockResolvedValue(unswitched);
+    const { wrapper, router } = await mountOnPhone(signedOut());
+    expect(guidanceOf(wrapper)).toBe('Sign in again on your computer, then continue.');
+    expect(wrapper.findAll('[data-testid="turn-failure-actions"] button').map((button) => button.text()))
+      .toEqual(['Continue', 'Switch model', 'Open Accounts']);
+    await wrapper.get('[data-testid="turn-failure-open-accounts"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query).toEqual({ row: 'agent:run-1', screen: 'accounts' });
+  });
+
+  it('on the phone, Open Accounts is gone once another account is in use, and on an older card', async () => {
+    const switched = await mountOnPhone(signedOut());
+    expect(guidanceOf(switched.wrapper)).toBe('Agents now use next@example.test. Continue to use it.');
+    expect(switched.wrapper.find('[data-testid="turn-failure-open-accounts"]').exists()).toBe(false);
+    identities.mockResolvedValue(unswitched);
+    const older = await mountOnPhone(signedOut(), 0);
+    expect(guidanceOf(older.wrapper)).toBe('Sign in again on your computer, then continue.');
+    expect(older.wrapper.find('[data-testid="turn-failure-open-accounts"]').exists()).toBe(false);
+  });
+
+  it('never offers Accounts on a usage-limit card, nor on the desktop', async () => {
+    identities.mockResolvedValue(unswitched);
+    const limit = await mountOnPhone(segment({ accountIdentityId: 'default' }));
+    expect(limit.wrapper.find('[data-testid="turn-failure-open-accounts"]').exists()).toBe(false);
+    phone.on = false;
+    const desktop = mountCard(signedOut());
+    await flushPromises();
+    expect(desktop.find('[data-testid="turn-failure-open-accounts"]').exists()).toBe(false);
+    expect(desktop.find('[data-testid="turn-failure-open-runtimes"]').exists()).toBe(true);
+  });
+
+  it('reads again when the node\'s readings are forgotten, keeping its text until then, also when that reading fails', async () => {
+    identities.mockReset().mockResolvedValueOnce(unswitched);
+    const wrapper = mountCard(signedOut());
+    await flushPromises();
+    expect(guidanceOf(wrapper)).toBe('Sign in again, then continue.');
+    let answer!: (value: unknown[]) => void;
+    identities.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+    forgetNodeRuntimeReading();
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-account"]').text()).toBe('first@example.test');
+    expect(guidanceOf(wrapper)).toBe('Sign in again, then continue.');
+    answer(lines);
+    await flushPromises();
+    expect(guidanceOf(wrapper)).toBe('Agents now use next@example.test. Continue to use it.');
+    identities.mockResolvedValueOnce(null as never);
+    forgetNodeRuntimeReading();
+    await flushPromises();
+    expect(identities).toHaveBeenCalledTimes(3);
+    expect(wrapper.get('[data-testid="turn-failure-account"]').text()).toBe('first@example.test');
+    expect(guidanceOf(wrapper)).toBe('Agents now use next@example.test. Continue to use it.');
+  });
+
+  it('keeps a limit\'s reset time when the node cannot be read again', async () => {
+    identities.mockResolvedValue([]);
+    const wrapper = mountCard(segment());
+    await flushPromises();
+    const shown = wrapper.get('[data-testid="turn-failure-reset"]').text();
+    expect(shown).toMatch(/^Resets at /);
+    reading.mockResolvedValue(null);
+    forgetNodeRuntimeReading();
+    await flushPromises();
+    expect(reading).toHaveBeenCalledTimes(2);
+    expect(wrapper.get('[data-testid="turn-failure-reset"]').text()).toBe(shown);
   });
 });
