@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | Fail | CR-001, CR-002, CR-003 |
+| CRR-002 | `code-review-report.md` | Implementation Review, IR-002 | Fail | Pass | CR-001, CR-002, CR-003 (all resolved) |
 
 ## Revision Entries
 
@@ -28,3 +29,28 @@ None.
 - Material score or classification changes: none; `Local Fix`, implementation
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: no real phone, packaged desktop or real transcription; follow-up FU-007 added
+
+### CRR-002 — The three findings are resolved
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and IDs: `/implementation_engineer`, `implementation-handoff.md`, IR-002 at `583e0a3717` (HEAD `c6bd7dce6b`)
+- Relevant revision IDs: SR-002; ARCH-REV-002; IR-002; API/E2E `N/A`; delivery `N/A`
+- Prior authoritative result: `Fail` (CRR-001, 9.7/10)
+- Current authoritative result: `Pass`, overall 10/10
+- What changed and why: the host-origin rule has one owner in the contract file; the docs sentence is right; the empty assertion is gone. Behavior is unchanged
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (Medium) | Resolved | IR-002 | `application-iframe-contract.ts` `resolveApplicationHostTargetOrigin`; both senders; `evidence/IMP-01-r2-fresh-clone-sdk.log` |
+| CR-002 | Open (Low) | Resolved | IR-002 | `autobyteus-web/docs/applications.md`, App chat dictation |
+| CR-003 | Open (Low) | Resolved | IR-002 | `ApplicationFullModeHost.spec.ts`; `evidence/IMP-02-r2-fullmode-spec.log` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: categories 4, 8 and 11 to 10, each from its resolved finding
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: no real phone, packaged desktop or real transcription; nothing run on the merged tree
