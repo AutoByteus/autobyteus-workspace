@@ -102,7 +102,7 @@ describe("a standalone run whose saved runtime session is lost", () => {
     expect(lines(activePath())).toEqual([expect.objectContaining({ id: RENEWAL.markerTraceId, sender_id: "system.runtime_handover",
       content: "The saved Claude Agent SDK session of this run was no longer available, so a new session continues from the work journal." })]);
     // The hand-over notice is pending for the triggering input (derived from the marker, as after a switch).
-    expect(readPendingRuntimeHandover(runDir)).toEqual({ markerTraceId: RENEWAL.markerTraceId, markerText: RENEWAL.markerText, accountChanged: false });
+    expect(readPendingRuntimeHandover(runDir)).toEqual({ markerTraceId: RENEWAL.markerTraceId, markerText: RENEWAL.markerText });
     expect(warn.mock.calls.filter((call: unknown[]) => call[0] === "RUNTIME_SESSION_LOST")).toEqual([
       ["RUNTIME_SESSION_LOST", { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, lostPlatformAgentRunId: LOST }]]);
   });
@@ -116,7 +116,7 @@ describe("a standalone run whose saved runtime session is lost", () => {
     const marker = buildSessionRenewal({ runId: RUN_ID, side: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }, lostPlatformAgentRunId: LOST, accountChanged: true });
     expect(marker.markerText).not.toBe(RENEWAL.markerText);
     expect(lines(activePath())).toEqual([expect.objectContaining({ id: marker.markerTraceId, content: marker.markerText })]);
-    expect(readPendingRuntimeHandover(runDir)).toEqual({ markerTraceId: marker.markerTraceId, markerText: marker.markerText, accountChanged: true });
+    expect(readPendingRuntimeHandover(runDir)).toEqual({ markerTraceId: marker.markerTraceId, markerText: marker.markerText });
     expect(warn.mock.calls).toEqual([["RUNTIME_ACCOUNT_CHANGED", { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, lostPlatformAgentRunId: LOST }]]);
   });
 

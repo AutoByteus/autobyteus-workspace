@@ -98,7 +98,6 @@ it("each runtime's agent goes on after a restart: handed over once when the acco
         expect(heard(), words + " arrives once").toHaveLength(1);
         expect(heard()[0]!.account, words).toBe(account === "own" ? "default" : agent.added);
         expect(JSON.stringify(heard()[0]!.text).includes("runtime hand-over"), words + " handed over").toBe(handover);
-        expect(JSON.stringify(heard()[0]!.text).includes("The reason is a change of account."), words + " told of the account change").toBe(handover);
         agent.threads.push(heard()[0]!.threadId);
       } finally { window.socket.terminate(); }
     }

@@ -6,16 +6,7 @@ export type RuntimeHandoverFacts = Readonly<{
   journalFolder: string;
   /** The journal files, oldest first; the open one (if any) is last and starts with this hand-over. */
   files: readonly WorkJournalFileSummary[];
-  /** The run goes on in a new conversation because the runtime's account changed. */
-  accountChanged: boolean;
 }>;
-
-/**
- * Said after an account change only (autobyteus-498). A switch stops work in progress, and the journal records that like the
- * user's own Stop; without the reason the new agent took it for the user's wish.
- */
-const ACCOUNT_CHANGE_REASON = " The reason is a change of account. That can stop work in progress, so a step marked \"interrupted\" in the "
-  + "journal does not by itself mean that the user stopped or refused it.";
 
 const period = (file: WorkJournalFileSummary): string => {
   const first = file.days[0]?.day;
@@ -54,7 +45,7 @@ export const buildRuntimeHandoverNoticeText = (facts: RuntimeHandoverFacts): str
     : [`The journals are in ${dir}/:`];
   return [
     "[System: runtime hand-over]",
-    `Another agent worked on this run before you and kept a work journal as it went. You are taking over.${facts.accountChanged ? ACCOUNT_CHANGE_REASON : ""}`,
+    "Another agent worked on this run before you and kept a work journal as it went. You are taking over.",
     "",
     ...where,
     ...facts.files.map(describe),

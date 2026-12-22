@@ -15,7 +15,7 @@ const listed = (text: string) => text.split("\n").filter((line) => line.startsWi
 
 describe("the hand-over notice text (autobyteus-583; contract 3.6)", () => {
   const facts = {
-    journalFolder: DIR, accountChanged: false,
+    journalFolder: DIR,
     files: [
       file("work_journal_000001.md", "2026-10-28", { days: [{ day: "2026-10-28", line: 5 }, { day: "2026-10-29", line: 90 }], sizeBytes: 512 }),
       file("work_journal_000002.md", "2026-10-29", { sizeBytes: 3 * 1024 * 1024, lineCount: 2_400, workEntryCount: 900 }),
@@ -32,15 +32,6 @@ describe("the hand-over notice text (autobyteus-583; contract 3.6)", () => {
     expect(text).toContain("If it is long, read it in parts until you reach the end.");
   });
 
-  it("autobyteus-498: after an account change it gives the reason and what \"interrupted\" means; every other line is the same", () => {
-    const other = buildRuntimeHandoverNoticeText(facts);
-    expect(other.split("\n")[1]).toBe("Another agent worked on this run before you and kept a work journal as it went. You are taking over.");
-    const changed = buildRuntimeHandoverNoticeText({ ...facts, accountChanged: true });
-    expect(changed.split("\n")[1]).toBe("Another agent worked on this run before you and kept a work journal as it went. You are taking over. "
-      + "The reason is a change of account. That can stop work in progress, so a step marked \"interrupted\" in the journal does not by itself mean that the user stopped or refused it.");
-    expect(changed.split("\n").toSpliced(1, 1)).toEqual(other.split("\n").toSpliced(1, 1));
-  });
-
   it("does not present the open file as the recent work: it starts with this hand-over (AC-001, REQ-003)", () => {
     const text = buildRuntimeHandoverNoticeText(facts);
     expect(text).toContain("work_journal_active.md starts with this hand-over; your own work is recorded there from now on.");
@@ -50,7 +41,7 @@ describe("the hand-over notice text (autobyteus-583; contract 3.6)", () => {
 
   it("skips a newer closed file that holds only a hand-over notice (AC-002, two switches with no input between them)", () => {
     const text = buildRuntimeHandoverNoticeText({
-      journalFolder: DIR, accountChanged: false,
+      journalFolder: DIR,
       files: [file("work_journal_000001.md", "2026-09-22"), file("work_journal_000002.md", "2026-11-21", { lineCount: 5, workEntryCount: 0 }), openAtHandover],
     });
     expect(text).toContain("The previous agent's most recent work is in work_journal_000001.md.");
@@ -71,20 +62,20 @@ describe("the hand-over notice text (autobyteus-583; contract 3.6)", () => {
   });
 
   it("has no read instruction when no closed file holds work: a switch before any work (AC-004, REQ-005)", () => {
-    const onlyOpen = buildRuntimeHandoverNoticeText({ journalFolder: DIR, accountChanged: false, files: [openAtHandover] });
+    const onlyOpen = buildRuntimeHandoverNoticeText({ journalFolder: DIR, files: [openAtHandover] });
     expect(onlyOpen).toContain(`The journals are in ${DIR}/:`);
     expect(listed(onlyOpen)).toEqual(["  work_journal_active.md | 2026-10-30 | 444 B, 5 lines"]);
     expect(onlyOpen).not.toMatch(/completely|most recent work|starts with this hand-over|All journal files/);
 
     const noticeOnlyClosed = buildRuntimeHandoverNoticeText({
-      journalFolder: DIR, accountChanged: false, files: [file("work_journal_000001.md", "2026-11-21", { lineCount: 5, workEntryCount: 0 }), openAtHandover],
+      journalFolder: DIR, files: [file("work_journal_000001.md", "2026-11-21", { lineCount: 5, workEntryCount: 0 }), openAtHandover],
     });
     expect(noticeOnlyClosed).not.toMatch(/completely|most recent work/);
     expect(listed(noticeOnlyClosed)).toHaveLength(2);
   });
 
   it("leaves out the open-file sentence when there is no open file", () => {
-    const text = buildRuntimeHandoverNoticeText({ journalFolder: DIR, accountChanged: false, files: [file("work_journal_000001.md", "2026-10-28")] });
+    const text = buildRuntimeHandoverNoticeText({ journalFolder: DIR, files: [file("work_journal_000001.md", "2026-10-28")] });
     expect(text).toContain(`read ${DIR}/work_journal_000001.md completely`);
     expect(text).not.toContain("starts with this hand-over");
   });

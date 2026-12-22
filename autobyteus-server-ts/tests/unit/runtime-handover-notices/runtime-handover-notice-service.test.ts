@@ -8,7 +8,6 @@ import type { AgentRun } from "../../../src/agent-execution/domain/agent-run.js"
 const MARKER: PendingRuntimeHandover = {
   markerTraceId: "rt_runtime_switch_0123456789abcdef01234567",
   markerText: "Agent runtime changed from Claude Agent SDK (sonnet) to Codex App Server (gpt-5).",
-  accountChanged: false,
 };
 const run = (runId = "run-1") => ({ runId, runtimeKind: RuntimeKind.CODEX_APP_SERVER, config: { memoryDir: "/mem/agents/run-1" } }) as unknown as AgentRun;
 const FILES = [{ journalFile: "work_journal_active.md", state: "open" as const, sizeBytes: 100, lineCount: 3, workEntryCount: 0, days: [{ day: "2026-10-30", line: 4 }] }];

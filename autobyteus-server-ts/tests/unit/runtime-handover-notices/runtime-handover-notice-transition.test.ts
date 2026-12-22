@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildRuntimeSwitch, buildSessionRenewal } from "../../../src/agent-execution/domain/runtime-switch.js";
+import { buildRuntimeSwitch } from "../../../src/agent-execution/domain/runtime-switch.js";
 import type { AgentRun } from "../../../src/agent-execution/domain/agent-run.js";
 import { RuntimeSwitchRecorder } from "../../../src/agent-memory/services/runtime-switch-recorder.js";
 import { readPendingRuntimeHandover } from "../../../src/agent-memory/services/runtime-handover-reader.js";
@@ -33,13 +33,6 @@ const noticeOf = async (runDir: string, runtimeKind: RuntimeKind): Promise<strin
   expect(preface, "a hand-over is pending after the switch").not.toBeNull();
   return preface!.text;
 };
-/** The run goes on in a new conversation of the same runtime, because its session was lost or belongs to another account. */
-const renewSession = (runDir: string, runtimeKind: RuntimeKind, accountChanged: boolean): void => {
-  const recorder = new RuntimeSwitchRecorder();
-  recorder.record(runDir, recorder.begin(runDir, buildSessionRenewal({ runId: path.basename(runDir),
-    side: { runtimeKind, llmModelIdentifier: "m" }, lostPlatformAgentRunId: "s1", accountChanged })));
-};
-const ACCOUNT_REASON = "You are taking over. The reason is a change of account. That can stop work in progress, so a step marked \"interrupted\" in the journal does not by itself mean that the user stopped or refused it.";
 const journalText = (runDir: string, file: string) => fs.readFileSync(path.join(runDir, "work_journal", file), "utf8");
 
 describe("the hand-over notice on a real switch rotation (autobyteus-583)", () => {
@@ -69,32 +62,6 @@ describe("the hand-over notice on a real switch rotation (autobyteus-583)", () =
     expect(text).toContain("The previous agent's most recent work is in work_journal_000001.md.");
     expect(text).not.toContain("read " + path.join(runDir, "work_journal", "work_journal_000002.md"));
     expect(journalText(runDir, "work_journal_000002.md")).not.toContain("git");
-  });
-
-  it("autobyteus-498: gives the reason after an account change, also when the server starts again before the next message", async () => {
-    const runDir = makeRunDir(makeTempMemoryRoot(), "run_d");
-    writeActive(runDir, turnRecords("t1", "git status", "clean"));
-    renewSession(runDir, RuntimeKind.CLAUDE_AGENT_SDK, true);
-    expect(await noticeOf(runDir, RuntimeKind.CLAUDE_AGENT_SDK)).toContain(ACCOUNT_REASON);
-    // A new service knows only what is stored, as after a restart.
-    expect(await noticeOf(runDir, RuntimeKind.CLAUDE_AGENT_SDK)).toContain(ACCOUNT_REASON);
-  });
-
-  it.each([
-    ["a lost session", (runDir: string) => renewSession(runDir, RuntimeKind.CLAUDE_AGENT_SDK, false)],
-    ["a changed runtime", (runDir: string) => switchRuntime(runDir, "s1", RuntimeKind.CODEX_APP_SERVER, RuntimeKind.CLAUDE_AGENT_SDK)],
-    ["a changed model", (runDir: string) => switchRuntime(runDir, "s1", RuntimeKind.CLAUDE_AGENT_SDK, RuntimeKind.CLAUDE_AGENT_SDK)],
-    ["a changed runtime after an account change", (runDir: string) => {
-      renewSession(runDir, RuntimeKind.CODEX_APP_SERVER, true);
-      switchRuntime(runDir, "s2", RuntimeKind.CODEX_APP_SERVER, RuntimeKind.CLAUDE_AGENT_SDK);
-    }],
-  ])("autobyteus-498: keeps today's words after %s", async (_label, change) => {
-    const runDir = makeRunDir(makeTempMemoryRoot(), "run_e");
-    writeActive(runDir, turnRecords("t1", "git status", "clean"));
-    change(runDir);
-    const text = await noticeOf(runDir, RuntimeKind.CLAUDE_AGENT_SDK);
-    expect(text.split("\n")[1]).toBe("Another agent worked on this run before you and kept a work journal as it went. You are taking over.");
-    expect(text).not.toMatch(/change of account|marked "interrupted"/);
   });
 
   it("has no read instruction after a switch before any work (AC-004)", async () => {

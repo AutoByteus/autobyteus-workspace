@@ -82,15 +82,10 @@ const causeMarkerText = (cause: RuntimeSwitchCause, from: RuntimeSwitchSide, to:
   return `${agentRuntimeName(from.runtimeKind)} usage limit reached${reset} — switched to ${label(to)}. ${chosen}`;
 };
 
-const ACCOUNT_CHANGE_KEY_PREFIX = "account_change:";
-
-/** Whether a stored switch key (the marker's `correlation_id`) is that of a changed account (autobyteus-498). */
-export const isAccountChangeKey = (key: string): boolean => key.startsWith(ACCOUNT_CHANGE_KEY_PREFIX);
-
 /**
  * The session renewal of a run whose runtime lost its saved session (autobyteus-599), or whose session was begun on another
  * account (autobyteus-498): a fresh session of the same runtime and model (`from` = `to`). The key holds the lost session's ID, so a retry after a failure part-way finds the marker and
- * the segment it wrote, and a later loss of the renewed session is a renewal of its own; its prefix keeps which of the two it was.
+ * the segment it wrote, and a later loss of the renewed session is a renewal of its own.
  */
 export const buildSessionRenewal = (input: {
   runId: string;
@@ -100,7 +95,7 @@ export const buildSessionRenewal = (input: {
   accountChanged?: boolean;
 }): RuntimeSwitch => {
   const side: RuntimeSwitchSide = { runtimeKind: input.side.runtimeKind, llmModelIdentifier: input.side.llmModelIdentifier };
-  const key = `${input.accountChanged ? ACCOUNT_CHANGE_KEY_PREFIX : "session_renewal:"}${input.runId}:${input.lostPlatformAgentRunId}`;
+  const key = `session_renewal:${input.runId}:${input.lostPlatformAgentRunId}`;
   return Object.freeze({
     key,
     markerTraceId: runtimeSwitchMarkerTraceId(key),

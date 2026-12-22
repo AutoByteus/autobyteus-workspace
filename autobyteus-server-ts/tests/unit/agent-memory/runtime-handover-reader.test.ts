@@ -22,18 +22,9 @@ describe("readPendingRuntimeHandover", () => {
 
   it("is pending while the marker is the first record and no user record follows, and returns the marker", () => {
     write(marker);
-    expect(readPendingRuntimeHandover(dir)).toEqual({ markerTraceId: "rt_marker", markerText: "Agent runtime changed.", accountChanged: false });
+    expect(readPendingRuntimeHandover(dir)).toEqual({ markerTraceId: "rt_marker", markerText: "Agent runtime changed." });
     write(marker, candidate);
     expect(readPendingRuntimeHandover(dir)).toMatchObject({ markerTraceId: "rt_marker" });
-  });
-
-  it("autobyteus-498: says that the account changed from the marker's stored key, never from its words", () => {
-    write({ ...marker, correlation_id: "account_change:run-1:s1" });
-    expect(readPendingRuntimeHandover(dir)).toMatchObject({ accountChanged: true });
-    for (const correlation_id of ["session_renewal:run-1:s1", "runtime_switch:run-1:s1", null]) {
-      write({ ...marker, content: "Codex App Server account changed, so a new session continues from the work journal.", correlation_id });
-      expect(readPendingRuntimeHandover(dir)).toMatchObject({ accountChanged: false });
-    }
   });
 
   it("is done once any user record follows (the first input was recorded), whoever sent it", () => {

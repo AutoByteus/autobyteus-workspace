@@ -29,8 +29,6 @@ const states = fakeRuntimeState(fake.stateDir);
 const CODEX = "codex_app_server";
 const CLAUDE = "claude_agent_sdk";
 const HANDOVER = "runtime hand-over";
-/** Said after an account change only (SR-017). */
-const REASON = "The reason is a change of account. That can stop work in progress";
 const MARKER = "account changed, so a new session continues";
 let node: RuntimeAccountsNode;
 
@@ -77,7 +75,6 @@ const arrivedOnce = async (word: string, account: string, handover: boolean) => 
   const seen = turnsWith(word);
   expect(seen.map((turn) => turn.account), word).toEqual([account]);
   expect(textOf(seen[0]!).includes(HANDOVER), word + " is handed over").toBe(handover);
-  expect(textOf(seen[0]!).includes(REASON), word + " is told of the account change").toBe(handover);
 };
 
 const singleAgent = (runtimeKind = CODEX, llmModelIdentifier = "gpt-5.6-luna") => node.singleAgent(runtimeKind, llmModelIdentifier);
@@ -187,7 +184,6 @@ describe("agents at a Switch", () => {
         agent.send("claude two"); await until(() => claudeTurns("claude two").length === 1, "claude two", 15_000);
         expect(claudeTurns("claude two")[0]!.account).toBe(id);
         expect(textOf(claudeTurns("claude two")[0]!)).toContain(HANDOVER);
-        expect(textOf(claudeTurns("claude two")[0]!)).toContain(REASON);
         expect(await agent.chat()).toContain("claude one");
       } finally { agent.socket.terminate(); await agent.stop(); }
     }, CLAUDE);

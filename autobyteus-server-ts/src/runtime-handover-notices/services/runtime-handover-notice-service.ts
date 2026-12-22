@@ -64,8 +64,7 @@ export class RuntimeHandoverNoticeService implements AgentRunPlatformNoticeSourc
       // The journals are made current from the raw traces before the notice names them (REQ-003).
       await this.deps.journals.ensureCurrent({ runId: run.runId, memoryDir, runtimeKind: run.runtimeKind });
       const files = await this.deps.journals.listJournalFiles(memoryDir) ?? [];
-      text = buildRuntimeHandoverNoticeText({ journalFolder: path.join(memoryDir, WORK_JOURNAL_DIR_NAME), files,
-        accountChanged: state.marker.accountChanged });
+      text = buildRuntimeHandoverNoticeText({ journalFolder: path.join(memoryDir, WORK_JOURNAL_DIR_NAME), files });
     } catch (error) {
       // The input goes on without the notice; the notice stays pending for the next input.
       logger.warn(`RUNTIME_HANDOVER_NOTICE_BUILD_FAILED:${run.runId}: ${String(error)}`);
