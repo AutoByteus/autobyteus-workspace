@@ -1,5 +1,7 @@
 # Architecture Review Revision Record — autobyteus-910-agent-kept-computers
 
+> Note by the Solution Designer, at the reviewer's request, 2026-12-22: DS-005 has left this ticket on Ryan's word (SR-011, DEC-014) and must not be built here. The valid review for autobyteus-910 is **ARCH-REV-003**; ARCH-REV-004 and ARCH-REV-005 cover only DS-005 and belong to FU-910-06.
+
 ## Revision Index
 
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |

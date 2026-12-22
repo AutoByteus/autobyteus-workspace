@@ -1,5 +1,7 @@
 # Design Review Report: Agents stop computers and create ones that stay (autobyteus-910)
 
+> Note by the Solution Designer, at the reviewer's request, 2026-12-22: DS-005 has left this ticket on Ryan's word (SR-011, DEC-014) and must not be built here. The valid review for autobyteus-910 is **ARCH-REV-003**; ARCH-REV-004 and ARCH-REV-005 cover only DS-005 and belong to FU-910-06.
+
 **Latest: round 5, ARCH-REV-005, `Pass` (9.95).** This round reviews DS-005 only: through GraphQL, a phone must not change stored secrets or decide where one is sent. AR-006 and AR-007 are resolved, and SR-010 closes the server settings, the Gemini setup and Memory Sync. One Low, AR-008, about wording. Everything passed in ARCH-REV-003 stands, so the whole design may be built.
 
 ## Review Round Meta

@@ -4,6 +4,7 @@ Found while naming NAS-86 in a test (autobyteus-910). **Not part of autobyteus-9
 
 - Proven on a built node of `2adb47d78c` with test data: `evidence/IMP-14-phone-vault-writes-on-base.log` (a phone creates, replaces and deletes a provider key) and `evidence/IMP-15-phone-stored-key-redirect-on-base.log` with its probe (a phone redirects the stored Anthropic key to its own listener).
 - Reviewed design, ARCH-REV-005 Pass, 9.95, before it was taken out; AR-008 still open: "server settings" must not read as model routing and update checks, which stay open.
+- Also useful: in `design-review-report.md` (ARCH-REV-005), the table of where a secret's address comes from, and the residual risk about an application's configuration.
 - Known limits: an agent the phone starts; reading and writing the node's own files (autobyteus-782, FU-910-05); an application's address settings (not examined).
 
 ## The design as reviewed
