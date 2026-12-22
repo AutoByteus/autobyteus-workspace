@@ -7,7 +7,7 @@
 // allowed network) are admitted; 203.0.113.9 (a café Wi-Fi) is not.
 // Peers: two paired peers (their public node keys) and one paired before node keys (no key) are in the node's
 // peers.json before it starts; the test signs as them with their keys (autobyteus-661 contract §5).
-// The node's Key Vault is open, so its owner can share keys with a vault client (autobyteus-779; NAS-83 to NAS-85).
+// The node's Key Vault is open, so its owner can share keys with a vault client (autobyteus-779; NAS-83 to NAS-86).
 // Run (clean environment, TESTING.md):
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-access/node-access-model.e2e.test.ts --no-watch
@@ -72,7 +72,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
   const output: string[] = [];
 
   const inject = async (options: {
-    method: "GET" | "POST" | "PUT" | "DELETE";
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     url: string;
     from?: string;
     credential?: string;
@@ -620,6 +620,37 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     expect(await rawUpgrade("/ws/projects", headers)).toEqual({ kind: "closed", code: 4403, reason: "NODE_ROUTE_NOT_PERMITTED" });
     expect(await sharedKeyring()).toEqual(before);
     expect((await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body.sharing).toBe(true);
+  });
+
+  // Proves Key Vault's own routes only. GraphQL is open to phones and is not proved here.
+  it("NAS-86 a phone credential is refused every Key Vault view and write at /rest/vault, and the vault stays as it was", async () => {
+    const grant = await vaultGrant("NAS-86 client");
+    const phone = await pairPhone("NAS-86 Phone");
+    const state = async () => ({ keyring: await sharedKeyring(), sharing: (await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body });
+    const before = await state();
+    const keys = `/rest/vault/keyrings/${SHARED_RING}/keys`;
+    const accessKeys = "/rest/vault/sharing/access-keys";
+    for (const [method, url, payload] of [
+      ["GET", "/rest/vault"],
+      ["GET", "/rest/vault/others"],
+      ["GET", "/rest/vault/sharing"],
+      ["POST", keys, { label: "Planted", value: "planted" }],
+      ["PATCH", `${keys}/${before.keyring!.inUse}`, { label: "Renamed" }],
+      ["DELETE", `${keys}/${before.keyring!.inUse}`],
+      ["PUT", `/rest/vault/keyrings/${SHARED_RING}/in-use`, { keyId: before.keyring!.inUse }],
+      ["PUT", "/rest/vault/others", {}],
+      ["PUT", "/rest/vault/sharing", { sharing: false }],
+      ["POST", accessKeys, { name: "Another" }],
+      ["PATCH", `${accessKeys}/${grant.recordId}`, { name: "Renamed" }],
+      ["DELETE", `${accessKeys}/${grant.recordId}`],
+      ["PUT", "/rest/vault/connection", {}],
+      ["DELETE", "/rest/vault/connection"],
+      ["POST", "/rest/vault/connection/check"],
+    ] as const) {
+      expect(await inject({ method, url, credential: phone.credential, ...(payload ? { payload } : {}) }), `${method} ${url}`)
+        .toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
+    }
+    expect(await state()).toEqual(before);
   });
 
   it("NAS-31 the node keeps no credential in its environment: a process it spawns sees none", () => {
