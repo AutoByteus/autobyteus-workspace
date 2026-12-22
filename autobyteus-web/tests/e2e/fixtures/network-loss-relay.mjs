@@ -7,15 +7,16 @@ import net from 'node:net';
 export const startNetworkLossRelay = async ({ targetPort }) => {
   const links = new Set();
   const sockets = new Set();
-  /** `{ at, link, event, what }`, for the evidence. */
+  /** `{ at, link, event, what }`, for the evidence. Evidence is committed: `what` never holds a query, a header or a body. */
   const events = [];
   let silent = false;
   let rule = null;
   let count = 0;
   const note = (link, event, what = '') => events.push({ at: Date.now(), link: link.id, event, what });
+  /** The GraphQL operation, or the method and path without the query: a phone's access token travels in the query. */
   const nameOf = (chunk) => {
     const text = chunk.toString('latin1');
-    return /"operationName":"([A-Za-z0-9_]+)"/.exec(text)?.[1] ?? /^(GET|POST|PUT|DELETE|OPTIONS) (\S+)/.exec(text)?.[0] ?? null;
+    return /"operationName":"([A-Za-z0-9_]+)"/.exec(text)?.[1] ?? /^(GET|POST|PUT|DELETE|OPTIONS) ([^\s?]+)/.exec(text)?.[0] ?? null;
   };
   const toNode = (link, chunk) => { if (!link.upstream.destroyed) link.upstream.write(chunk); };
   /** The last request of a link that no answer has reached the client for. */
