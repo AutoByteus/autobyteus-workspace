@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-006
+- Current solution revision ID: SR-007
 - Approved requirements baseline: SR-003, approved by the Solution Designer within the direction, Ryan informed (2026-12-22)
 - Behavior-defining supplements: none
 - User approval of the design: Not required
@@ -36,6 +36,7 @@ A computer that an agent creates with a name is a kept computer: the same record
 - Deliberately left alone: `computers.json`'s shape, the REST routes, temporary computers' lifecycle, idle time, the Computer Engine package, `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
 - Also in scope (DEC-011, AC-010): `autobyteus-server-ts/tests/integration/application-orchestration/application-run-single-stop.integration.test.ts`, the test only; `application-orchestration` and `agent-execution` sources stay as they are.
 - Also in scope (DEC-012, AC-011, AC-012): `tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts`, and the tests that prove NAS-83 to NAS-89; no source and no row of `node_access_model.md` changes.
+- Also in scope (DEC-013, AC-013): four text-size classes in `autobyteus-web/pages/settings.vue`, and the tests `app-font-size-fixed-px-audit.integration.test.ts` and `codex-turn-lifecycle-native-to-live-projection.integration.test.ts` of `autobyteus-web`.
 - Follow-ups: FU-910-01.
 
 ## Terminology

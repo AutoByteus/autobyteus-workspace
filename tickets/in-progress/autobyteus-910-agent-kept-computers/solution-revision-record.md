@@ -10,6 +10,7 @@
 | SR-004 | Design | Architecture review round 2, ARCH-REV-002 (Fail 9.8) | AR-004 | Needs Revision | Ready | UC-008, UC-002, AC-006 (c) | Accepted and fixed |
 | SR-005 | Mixed | Ryan, 2026-12-22, on FU-910-02 | N/A | Ready | Requirements Approved; design Ready | AC-010, DEC-011; Change Scope | One test repair added |
 | SR-006 | Mixed | FU-910-03, FU-910-04 (Implementation Engineer) | N/A | Ready | Requirements Approved; design Ready | AC-011, AC-012, DEC-012; Change Scope | Two test repairs added |
+| SR-007 | Mixed | Implementation Engineer's question, 2026-12-22 | N/A | Ready | Requirements Approved; design Ready | AC-013, DEC-013; Change Scope | Four web cases red on the base, one with a small app fix |
 
 ## Revision Entries
 
@@ -67,4 +68,11 @@
 - Trigger: FU-910-03, FU-910-04
 - Finding: FU-910-04 is a false alarm of the check (read, not run): the suites wait through their helper. FU-910-03 was already listed in autobyteus-827 (TODO, not given out); the PM is asked to take it out there.
 - Size and risk: unchanged, Medium / High. No new architecture review: tests only.
+- Next action: Implementation Engineer, in the running round
+
+### SR-007 — Four web cases that are red on the base are fixed here
+
+- Classification: scope addition on Ryan's words of 2026-12-22 (DEC-012, DEC-013)
+- Trigger: the Implementation Engineer's question. One case shows a small app fault: the phone settings sheet ignores the App font size.
+- Size and risk: unchanged, Medium / High. No new architecture review: four class names and tests; the code reviewer sees them with the rest.
 - Next action: Implementation Engineer, in the running round
