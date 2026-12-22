@@ -115,7 +115,7 @@ describe('HttpManagedMcpServer with an address that names a certificate', () => 
     expect(client.connectionState).toBe(ServerState.CLOSED);
   });
 
-  it('sends no request and no token to another certificate at connect', async () => {
+  it('NAS-93 sends no request and no token to another certificate at connect', async () => {
     const url = await start(other);
     client = clientFor(`${url}#cert-sha256=${node.fingerprint}`);
 
@@ -127,7 +127,7 @@ describe('HttpManagedMcpServer with an address that names a certificate', () => 
     expect(httpServer!.requests()).toEqual([]);
   });
 
-  it('sends no request and no token when another computer takes over during a session', async () => {
+  it('NAS-93 sends no request and no token when another computer takes over during a session', async () => {
     const url = await start(node);
     client = clientFor(`${url}#cert-sha256=${node.fingerprint}`);
     await client.callTool('echo', { text: 'before' });

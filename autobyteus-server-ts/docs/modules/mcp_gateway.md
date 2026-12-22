@@ -30,6 +30,7 @@ The gateway does not expose AutoByteus internal/run-dependent tools such as
 
 - `src/mcp-gateway`
 - the `/mcp/gateway` HTTP routes in `src/api/mcp/mcp-gateway-routes.ts`, registered by `src/compositions/build-studio-server.ts`
+- the MCP Gateway panel's owner routes (`/rest/mcp-gateway/*`) in `src/api/rest/mcp-gateway.ts`
 - MCP server import and proxy ownership in `src/mcp-server-management` and
   `autobyteus-ts`
 
@@ -85,6 +86,60 @@ owner actions.
 CORS origin handling is the tool endpoints' rule: no `Origin`, or one listed in
 `AUTOBYTEUS_ALLOWED_ORIGINS`.
 
+## Addresses For Other Nodes
+
+Another AutoByteus node reaches the gateway over the node's own TLS, on the same
+port. Its address names the node's certificate:
+
+```text
+https://192.168.2.158:29695/mcp/gateway#cert-sha256=<43 characters>
+```
+
+The part after `#` is the SHA-256 fingerprint of the certificate, base64url. It is
+not a secret, and HTTP never sends it. A node whose MCP server entry has such a
+`url` connects only when that certificate answers; to another one it sends
+nothing, the token included. Network admission and the token rule are the same as
+over http.
+
+`GET /rest/mcp-gateway/addresses?address=<the asking window's node address>`, an
+owner route, answers `{ addresses: [{ reach, url }], localNetworkRefused }`
+(`src/mcp-gateway/mcp-gateway-addresses.ts`). It lists only addresses the gateway
+accepts:
+
+| `reach` | Listed when |
+| --- | --- |
+| `docker-same-computer` | The node runs on macOS and the window's address is this computer. On Linux a container arrives from Docker's own network, which is refused; with the Windows app it is not tested |
+| `local-network` | The node accepts its local network and listens on that address |
+| `private-network` | The node's computer is on Tailscale and the server listens on that address. For a node in a container: the window is at its Tailscale address or `.ts.net` name, over http |
+
+`localNetworkRefused` is true when the node listens on a local-network address it
+does not accept; the panel then says so and links to Phone Setup. VPN addresses
+are not listed. A node in a container lists only what its window's address shows,
+because only that address has the published port. The node makes its certificate
+when it first has an address to list (Node Access Model NA-10).
+
+## Use It From Another Node
+
+1. On the node that has the tools, open **MCP Servers → MCP Gateway**, pick the
+   address for where the other node runs, and **Copy JSON**.
+2. On the other node, open **MCP Servers → Bulk Import**, paste, replace
+   `<the gateway token>` with the first node's gateway token, and import. Then
+   **Sync Tools** on the new server.
+3. Both nodes need a version with this feature. An older node cannot use the
+   https address: it refuses the node's own certificate.
+4. If the panel says the local network is not accepted, allow it in Phone Setup.
+5. A Docker node on the same Linux computer is not listed. On the node that has
+   the tools, set `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` to Docker's network (CIDR,
+   for example `172.17.0.0/16`) and restart that node, which reads the setting at
+   its start. Then use the local-network address, listed while the local network
+   is allowed (step 4).
+
+An https address is for AutoByteus nodes: other programs refuse the node's own
+certificate. On another computer such a program can use
+`http://<address>:<port>/mcp/gateway`, which over a local network is not
+encrypted. A node whose certificate changed (its data folder was deleted) needs
+its address copied again.
+
 ## Tool Scope And Execution
 
 `tools/list` reads the current shared tool registry and returns only definitions
@@ -113,7 +168,8 @@ per-user subsets or persisted gateway sessions.
 
 ## Client Configuration Example
 
-Use the server base URL that matches the client network path:
+For a client on the node's own computer (for another node, see
+[Use It From Another Node](#use-it-from-another-node)):
 
 ```json
 {
@@ -131,17 +187,16 @@ Use the server base URL that matches the client network path:
 
 ## Frontend Visibility
 
-The web Settings / Tools area includes an **MCP Gateway** panel under the MCP
+The web **MCP Servers** area includes an **MCP Gateway** panel under the MCP
 management tabs. The panel displays:
 
-- the resolved `/mcp/gateway` endpoint based on the configured server base URL;
-- a Streamable HTTP client config snippet;
+- the `/mcp/gateway` endpoint at the window's node address, then the https
+  addresses for other nodes (above), each with its own Copy, one of them picked;
+- a Streamable HTTP client config snippet for the picked address; and
 - the gateway token, hidden until shown, with Copy and Regenerate (the owner
-  routes above); and
-- the current list/count of exposed MCP-origin tools.
+  routes above).
 
-The panel's tool list is informational. It fetches `tools(origin: MCP)` through
-the existing GraphQL tools query.
+It does not list the exposed tools.
 
 ## Current Out Of Scope
 
