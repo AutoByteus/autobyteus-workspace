@@ -138,7 +138,7 @@ A turn that ends this way is also a **usage limit** (`error_kind: usage_limit`),
 | Added Field | On | Meaning |
 | --- | --- | --- |
 | `spend` | DeepSeek Harness, AutoByteus provider | `KeySpend` without the key's ID. The page also shows the label; the tool does not, because an agent cannot choose a key |
-| `blocked` | Model, AutoByteus provider | Now a list, never empty, with one entry for each limit that blocks: `{ source: your_limit \| provider, by, until }`. `until` is empty when not known |
+| `blocked` | Model, AutoByteus provider | A list, absent when nothing blocks, with one entry for each limit that blocks: `{ source: your_limit \| provider, by, until }`. `until` is empty when not known |
 
 A model can run again when every entry is gone: at the latest `until`, or at an unknown time when any `until` is empty. The server works this out once, for routing and for the tool's text. `until` of a provider's entry is also filled from Anthropic's spend limit answer.
 
@@ -160,7 +160,7 @@ The run also lets go of the key, as it does today when a provider rejects one. W
 | The Turn Failed On | Date |
 | --- | --- |
 | The owner's limit (`SPEND_LIMIT_REACHED`) | `limit.resets_at` of that turn, never a live one |
-| The provider's limit on AutoByteus's own runtime | Read live from the C-10 entry with `source: provider`; none when there is no such entry |
+| The provider's limit, on AutoByteus's own runtime or DeepSeek Harness | Read live from the C-10 entry with `source: provider`; none when there is no such entry |
 | Another runtime's limit | Read live, as today |
 
 | Provider Answer | Result |
