@@ -69,6 +69,19 @@ const definitionFolderName = (agentDefinitionId: string): string => {
   return normalizePathSegment(name, "agentDefinitionId");
 };
 
+/**
+ * The definition ID a folder name of the rule above says, or null when it says none: a shortened name (the only kind
+ * holding `#`) cannot be read back, and neither can a name the rule never made.
+ */
+export const definitionIdOfFolderName = (folderName: string): string | null => {
+  if (folderName.includes("#")) return null;
+  try {
+    return decodeURIComponent(folderName);
+  } catch {
+    return null;
+  }
+};
+
 /** The folder of agents' semantic memories, a sibling of the run folders; run tooling never walks it. */
 export const SEMANTIC_MEMORY_DIR_NAME = "semantic";
 
@@ -114,6 +127,11 @@ export class AgentMemoryLayout {
    */
   getAgentSemanticMemoryDirPath(agentDefinitionId: string): string {
     return resolveSafePath(this.semanticRootDir, definitionFolderName(agentDefinitionId));
+  }
+
+  /** `<memory>/semantic/`: every agent's semantic memory folder is a direct child of it. */
+  getSemanticRootDirPath(): string {
+    return this.semanticRootDir;
   }
 
   /** `<memory>/semantic-global/`: the node's global semantic memory folder, shared by every agent. */

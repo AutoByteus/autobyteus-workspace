@@ -1,0 +1,14 @@
+API-14 — file reads with auto-approve OFF: which ask approval (observation)
+Command: env -i (PATH, HOME, USER, LOGNAME, TMPDIR, CODEX_HOME=<throwaway, auth.json linked>) node approval.mjs <clone>/autobyteus-server-ts <workRoot> <evidenceDir> (source: API-14-probe.mjs.txt)
+Commit: 624fd67c78. Env: macOS arm64, server on Node v22.23.1; claude 2.1.354 (haiku), codex-cli 0.179.0 (gpt-6.1-terra). Date: 2026-12-22.
+What to look for: the request count on each line. Claude asks for another agent's lesson and for an earlier journal, not for its own lesson; Codex asks for none. Only these two runtimes are given a folder list (preparedSemanticMemoryFolders: claude-session-bootstrapper.ts:115, codex-thread-bootstrapper.ts:241).
+
+2026-12-22T10:25:57.937Z server pid 36458 on http://127.0.0.1:50376
+2026-12-22T10:26:07.036Z claude_agent_sdk (haiku) | own semantic folder: 0 approval request(s) [] | read: true | calls Read
+2026-12-22T10:26:11.044Z claude_agent_sdk (haiku) | another agent's semantic folder: 1 approval request(s) [{"tool":"Read","arguments":{"file_path":"/private/tmp/api512r2/approval/data/memory/semantic/article-reviewer/outline-advice.md"}}] | read: true | calls Read
+2026-12-22T10:26:15.052Z claude_agent_sdk (haiku) | an earlier run's journal: 1 approval request(s) [{"tool":"Read","arguments":{"file_path":"/private/tmp/api512r2/approval/data/memory/agents/release_manager_5ad92a37a72c45e7ae98a106ad172bef/work_journal/work_journal_active.md"}}] | read: true | calls Read
+2026-12-22T10:26:25.055Z codex_app_server (gpt-6.1-terra) | own semantic folder: 0 approval request(s) [] | read: true | calls run_bash
+2026-12-22T10:26:30.571Z codex_app_server (gpt-6.1-terra) | another agent's semantic folder: 0 approval request(s) [] | read: true | calls run_bash
+2026-12-22T10:26:38.093Z codex_app_server (gpt-6.1-terra) | an earlier run's journal: 0 approval request(s) [] | read: true | calls run_bash
+2026-12-22T10:26:38.093Z RESULT recorded
+2026-12-22T10:26:38.676Z server pid 36458 stopped

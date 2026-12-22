@@ -1,0 +1,12 @@
+section-identity-probe.mjs, 2026-12-22, over a built server whose embedding-index.ts and collection-indexing-job.ts are
+identical to base 4f85e08da4, with a deterministic fake model. One document of 40 sections; one section added at the top.
+
+ids by file and line: first search after the edit: readiness {"state":"preparing","phase":"indexing","done":0,"total":41}, meaning matches 0
+  sections embedded again: 41 of 41
+ids by file and text: first search after the edit: readiness {"state":"preparing","phase":"indexing","done":40,"total":41}, meaning matches 20
+  sections embedded again: 1 of 41
+
+module-cycles, planned imports simulated in a scratch clone of fa2f5b4ccc (scripts/module-cycles/check.mjs --base fa2f5b4ccc):
+exit 0, new reciprocal folder pairs: 0, no new file cycle. Two review findings (folder groups at depth 2 and 3):
+memory-search/semantic joins the group its parent is already in (244 -> 245, 278 -> 279 members), and
+agent-tools/memory -> agent-execution/services is a new edge between two folders already in that group.

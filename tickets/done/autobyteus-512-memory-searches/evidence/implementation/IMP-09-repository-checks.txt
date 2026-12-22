@@ -1,0 +1,9 @@
+IMP-09 licensing, artifact hygiene, test catalog
+Command: python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:test-catalog
+Commit: c4a51296db. Env: macOS arm64, Node 22. Date: 2026-12-22.
+
+Licensing is consistent.
+Tracked files scanned: 10147
+licensing exit=0
+hygiene exit=0
+check:test-catalog: 3674 test files in 65 groups, 717 folder lines; OK

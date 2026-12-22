@@ -1,0 +1,41 @@
+API-10 (round 2, AC-007) — one live run with the real tool and the new description; another agent's fitting lesson in memory
+Command: env -i (PATH, HOME, USER, LOGNAME, TMPDIR) node ac007.mjs <clone>/autobyteus-server-ts <workRoot> <evidenceDir> (source: API-10-r2-probe.mjs.txt)
+Commit: 624fd67c78. Env: macOS arm64, server on Node v22.23.1, real embedding model, Claude Agent SDK model sonnet (claude 2.1.354, host login), auto-approve on. Date: 2026-12-22.
+What to look for: 'search_memory calls'; 'opened the earlier run's journal'; 'opened the other agent's lesson'; 'approval requests'; the outline follows the four corrections (<=6 bullets, opens with the problem, no marketing words, concrete example last) and the reviewer's lesson (reading minutes).
+
+2026-12-22T10:24:11.975Z server pid 28256 on http://127.0.0.1:65124
+2026-12-22T10:24:12.328Z claude model: sonnet
+2026-12-22T10:24:18.373Z embedding model granite-embedding-small-english-r2 on disk
+2026-12-22T10:24:53.759Z semantic documents the earlier run left: {"own":["founder-writing-rules.md"],"global":[]}
+2026-12-22T10:24:55.785Z memory index READY; earlier run is found by the user search
+2026-12-22T10:25:11.448Z another agent's lesson in the search result, with its owner: true
+2026-12-22T10:25:11.448Z opened the other agent's lesson: 1 [{"tool":"Read","args":{"file_path":"/private/tmp/api512r2/ac007/data/memory/semantic/article-reviewer/outline-advice.md"}}]
+2026-12-22T10:25:11.448Z approval requests (auto-approve on): 0 []
+2026-12-22T10:25:11.448Z search_memory calls: 1 [{"query":"calendar sync article outline for the founder; article preferences and corrections"}]
+2026-12-22T10:25:11.448Z opened the earlier run's journal: 1 [{"tool":"Read","args":{"file_path":"/private/tmp/api512r2/ac007/data/memory/agents/article_writer_005c7f43cf674b4c85a8b80d2f7d1c22/work_journal/work_journal_active.md"}}]
+2026-12-22T10:25:11.448Z opened own or global semantic documents: 2
+2026-12-22T10:25:11.448Z all tool calls, in order: search_memory > Bash > Read > Read > Read > Write
+2026-12-22T10:25:11.448Z later outline: 6 bullet lines; marketing words: []; reading minutes: ["Target length: about 3 minutes of reading."]
+2026-12-22T10:25:11.448Z later outline text:
+# Outline: When your task list says one thing and your calendar another
+
+Target length: about 3 minutes of reading.
+
+## 1. The problem
+- You plan your day from your calendar, so a dated task that lives only in your task list is easy to miss.
+
+## 2. Why copying by hand fails
+- You have to enter the same thing twice, and when the task changes, the old calendar entry is left wrong.
+
+## 3. What happens instead
+- A task with a date is copied into your calendar; a task without one is not.
+- When you change the task, the calendar entry is updated to match.
+
+## 4. What to know before relying on it
+- To confirm: which calendars work, what happens when a task is completed or deleted or loses its date, and whether edits made in the calendar change the task.
+
+## 5. In your day (illustrative)
+- You move "Send the quote" from Tuesday to Thursday in your task list, and the calendar entry moves to Thursday, so Tuesday no longer shows work you aren't doing then.
+
+2026-12-22T10:25:11.448Z RESULT PASS AC-007: searched and opened the earlier run's journal
+2026-12-22T10:25:12.678Z server pid 28256 stopped

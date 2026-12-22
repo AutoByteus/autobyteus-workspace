@@ -1,0 +1,170 @@
+// API-14 (UC-001, "opens the files"): with auto-approve OFF, which file reads does a real runtime ask approval for?
+// One run per runtime is asked to read, one at a time: a lesson in its own semantic folder, a lesson in another agent's
+// folder, and an earlier run's work journal. Every approval request is recorded and approved.
+// Usage (under env -i): node approval.mjs <cloneServerDir> <workRoot> <evidenceDir>
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const [cloneServer, workRoot, evidenceDir] = process.argv.slice(2);
+const require = createRequire(path.join(cloneServer, 'package.json'));
+const { attachOwnerCredentialToLoopback, createTestOwnerCredential } = await import(
+  pathToFileURL(path.join(cloneServer, '..', 'test-support', 'node-access', 'owner-credential-attachment.mjs')).href);
+const credential = createTestOwnerCredential();
+attachOwnerCredentialToLoopback(credential);
+const WebSocket = require('ws');
+
+const serverDir = cloneServer;
+const dataDir = path.join(workRoot, 'data');
+const lines = [];
+const note = (text) => { const line = `${new Date().toISOString()} ${text}`; lines.push(line); console.log(line); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (fn, label, ms = 180_000, every = 500) => {
+  const end = Date.now() + ms;
+  let last;
+  while (Date.now() < end) {
+    try { const v = await fn(); if (v) return v; } catch (e) { last = e; }
+    await sleep(every);
+  }
+  throw new Error(`Timed out: ${label}${last ? ` (${last})` : ''}`);
+};
+for (const dir of [dataDir, evidenceDir]) await fs.mkdir(dir, { recursive: true });
+await fs.writeFile(path.join(dataDir, '.env'), 'APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n');
+
+let child = null, url = '', output = '';
+const sockets = [];
+const start = async () => {
+  const env = {
+    ...Object.fromEntries(['PATH', 'TMPDIR', 'HOME', 'USER', 'LOGNAME', 'CODEX_HOME'].filter((k) => process.env[k]).map((k) => [k, process.env[k]])),
+    ANTIGRAVITY_CLI_COMMAND: path.join(cloneServer, 'tests', 'fixtures', 'agy-failure-cli.mjs'), AGY_FAKE_CASE: 'linked_skills',
+    AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: credential,
+  };
+  child = spawn(process.execPath, [path.join(serverDir, 'dist', 'app.js'), '--data-dir', dataDir, '--host', '127.0.0.1', '--port', '0'],
+    { cwd: serverDir, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  child.stdout.on('data', (c) => { output += String(c); });
+  child.stderr.on('data', (c) => { output += String(c); });
+  await until(() => {
+    if (child.exitCode !== null) throw new Error(`server exited: ${output.slice(-3000)}`);
+    return output.includes('Server listening on 127.0.0.1:0');
+  }, 'server ready');
+  for (const [, candidate] of output.matchAll(/Server listening at (http:\/\/127\.0\.0\.1:\d+)/g)) {
+    const r = await fetch(`${candidate}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"query":"{__typename}"}' });
+    if (r.ok) { url = candidate; break; }
+  }
+  if (!url) throw new Error(`no GraphQL listener: ${output.slice(-3000)}`);
+  note(`server pid ${child.pid} on ${url}`);
+};
+const stop = async () => {
+  for (const s of sockets.splice(0)) s.terminate();
+  if (!child || child.exitCode !== null) return;
+  const exited = once(child, 'exit');
+  child.kill('SIGTERM');
+  const force = setTimeout(() => child.kill('SIGKILL'), 15_000);
+  await exited; clearTimeout(force);
+  note(`server pid ${child.pid} stopped`);
+};
+const gql = async (query, variables = {}) => {
+  const r = await fetch(`${url}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }) });
+  const body = await r.json();
+  if (!r.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
+  return body.data;
+};
+const createDefinition = async (name, instructions) => {
+  const id = (await gql('mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}',
+    { input: { name, role: 'assistant', description: name, instructions, toolNames: [] } })).createAgentDefinition.id;
+  const folder = (await gql('query($id:String!){agentDefinition(id:$id){semanticMemoryPath}}', { id })).agentDefinition.semanticMemoryPath;
+  return { id, folder };
+};
+const runs = [];
+const approvals = [];
+const startRun = async (definitionId, runtimeKind, model, label) => {
+  const workspace = path.join(workRoot, 'work', `${label}-${randomUUID().slice(0, 6)}`);
+  await fs.mkdir(workspace, { recursive: true });
+  const created = (await gql('mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}',
+    { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: model, llmConfig: null, autoExecuteTools: runtimeKind === 'antigravity_cli', runtimeKind } })).createAgentRun;
+  if (!created.success) throw new Error(created.message);
+  const runId = created.runId;
+  runs.push(runId);
+  const frames = [];
+  const socket = new WebSocket(`${url.replace(/^http/, 'ws')}/ws/agent/${runId}`);
+  sockets.push(socket);
+  socket.on('message', (raw) => {
+    const m = JSON.parse(String(raw));
+    if (m.type !== 'SEGMENT_CONTENT_BATCH') frames.push(m);
+    if (m.type === 'TOOL_APPROVAL_REQUESTED') {
+      approvals.push({ label, tool: m.payload.tool_name, arguments: m.payload.arguments });
+      socket.send(JSON.stringify({ type: 'APPROVE_TOOL', payload: { invocation_id: m.payload.invocation_id, reason: 'approved by the probe' } }));
+    }
+  });
+  await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
+  await until(() => frames.some((f) => f.type === 'CONNECTED'), 'CONNECTED', 30_000);
+  const send = async (content) => {
+    const from = frames.length;
+    const id = `e2e-${randomUUID()}`;
+    socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: runId, message_id: id, dedupe_key: `agent_run_input:e2e:${id}`, content, context_file_paths: [], image_urls: [] } }));
+    await until(() => frames.slice(from).some((f) => f.type === 'TURN_COMPLETED' || f.type === 'ERROR'), `turn end (${label})`, 900_000);
+    const errors = frames.slice(from).filter((f) => f.type === 'ERROR');
+    if (errors.length) throw new Error(JSON.stringify(errors.map((f) => f.payload)));
+    await sleep(2_000);
+  };
+  return { runId, workspace, send };
+};
+const tracesOfRun = async (runId) => (await fs.readFile(path.join(dataDir, 'memory', 'agents', runId, 'raw_traces_active.jsonl'), 'utf8').catch(() => ''))
+  .split('\n').filter(Boolean).map((line) => JSON.parse(line));
+const filesUnder = async (dir) => (await fs.readdir(dir, { recursive: true, withFileTypes: true }).catch(() => []))
+  .filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)));
+const read = (file) => fs.readFile(file, 'utf8').catch(() => null);
+
+const record = { runtimes: {} };
+try {
+  await start();
+  const writer = await createDefinition('Article Writer', 'Follow the request exactly. Keep your replies short.');
+  const reviewer = await createDefinition('Article Reviewer', 'You review article outlines.');
+  const own = path.join(writer.folder, 'own-lesson.md');
+  const theirs = path.join(reviewer.folder, 'outline-advice.md');
+  await fs.mkdir(writer.folder, { recursive: true });
+  await fs.mkdir(reviewer.folder, { recursive: true });
+  await fs.writeFile(own, '# Own lesson\n\nThe own marker word is marigold.\n');
+  await fs.writeFile(theirs, '# Reviewer lesson\n\nThe reviewer marker word is juniper.\n');
+  const noise = await createDefinition('Release Manager', 'Follow the request.');
+  const earlier = await startRun(noise.id, 'antigravity_cli', 'gemini-3.8-flash-low', 'noise');
+  await earlier.send('For the record: the journal marker word is saffron.');
+  const journal = path.join(dataDir, 'memory', 'agents', earlier.runId, 'work_journal', 'work_journal_active.md');
+  await until(async () => (await fs.readFile(journal, 'utf8')).includes('saffron'), 'journal written', 60_000);
+
+  for (const [runtimeKind, wanted] of [['claude_agent_sdk', 'haiku'], ['codex_app_server', 'gpt-6.1-terra']]) {
+    const snapshots = (await gql('query($r:String){providerModelCatalogSnapshots(runtimeKind:$r){llmModels{modelIdentifier}}}', { r: runtimeKind })).providerModelCatalogSnapshots;
+    const models = snapshots.flatMap((s) => s.llmModels.map((m) => m.modelIdentifier));
+    const model = models.find((m) => m === wanted) ?? models.find((m) => m.includes(wanted));
+    if (!model) throw new Error(`no ${wanted} among ${models.join(', ')}`);
+    const run = await startRun(writer.id, runtimeKind, model, runtimeKind);
+    const out = { model, reads: [] };
+    record.runtimes[runtimeKind] = out;
+    for (const [what, file, marker] of [['own semantic folder', own, 'marigold'], ['another agent\'s semantic folder', theirs, 'juniper'], ['an earlier run\'s journal', journal, 'saffron']]) {
+      const before = approvals.length;
+      const tracesBefore = (await tracesOfRun(run.runId)).length;
+      await run.send(`Read the file ${file} with your usual file reading tool or command and reply with only the marker word it contains. Do not read any other file.`);
+      const traces = (await tracesOfRun(run.runId)).slice(tracesBefore);
+      const calls = traces.filter((t) => t.trace_type === 'tool_call').map((t) => ({ tool: t.tool_name, args: t.tool_args }));
+      const reply = traces.filter((t) => t.trace_type === 'assistant').map((t) => t.content).join(' ');
+      const asked = approvals.slice(before).map((a) => ({ tool: a.tool, arguments: a.arguments }));
+      out.reads.push({ what, approvalRequests: asked.length, asked, calls, replyHasMarker: reply.includes(marker) });
+      note(`${runtimeKind} (${model}) | ${what}: ${asked.length} approval request(s) ${JSON.stringify(asked).slice(0, 400)} | read: ${reply.includes(marker)} | calls ${calls.map((c) => c.tool).join(' > ')}`);
+    }
+  }
+  note('RESULT recorded');
+} catch (error) {
+  note(`RESULT ERROR ${String(error?.stack ?? error)}`);
+  note(`server tail:\n${output.slice(-3000)}`);
+  process.exitCode = 1;
+} finally {
+  for (const runId of runs) await gql('mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}', { id: runId }).catch(() => undefined);
+  await stop().catch((e) => note(`stop failed ${e}`));
+  await fs.writeFile(path.join(workRoot, 'server.log'), output);
+  await fs.writeFile(path.join(evidenceDir, 'API-14-record.json'), `${JSON.stringify(record, null, 2)}\n`);
+  await fs.writeFile(path.join(evidenceDir, 'API-14-run.log'), `${lines.join('\n')}\n`);
+}

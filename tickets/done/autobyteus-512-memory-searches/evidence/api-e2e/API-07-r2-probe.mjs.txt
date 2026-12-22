@@ -1,0 +1,291 @@
+// API-07 (round 2, SR-005): the built server (dist/app.js, Node 22) with the REAL embedding model, on a test-owned data
+// root, with documents of several agents. Only the agent is scripted (scripted AGY CLI calls search_memory on request).
+// Usage (under env -i): node probe.mjs <cloneServerDir> <workRoot> <evidenceDir>
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { spawn, execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const [cloneServer, workRoot, evidenceDir] = process.argv.slice(2);
+const require = createRequire(path.join(cloneServer, 'package.json'));
+const { attachOwnerCredentialToLoopback, createTestOwnerCredential } = await import(
+  pathToFileURL(path.join(cloneServer, '..', 'test-support', 'node-access', 'owner-credential-attachment.mjs')).href);
+const credential = createTestOwnerCredential();
+attachOwnerCredentialToLoopback(credential);
+const WebSocket = require('ws');
+
+const dataDir = path.join(workRoot, 'data');
+const home = path.join(workRoot, 'home');
+const workspace = path.join(workRoot, 'workspace');
+const lines = [];
+const note = (text) => { const line = `${new Date().toISOString()} ${text}`; lines.push(line); console.log(line); };
+const failures = [];
+const check = (id, ok, detail) => { note(`${ok ? 'PASS' : 'FAIL'} ${id}: ${detail}`); if (!ok) failures.push(id); };
+const calls = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (fn, label, ms = 120_000, every = 250) => {
+  const end = Date.now() + ms;
+  let last;
+  while (Date.now() < end) {
+    try { const v = await fn(); if (v) return v; } catch (e) { last = e; }
+    await sleep(every);
+  }
+  throw new Error(`Timed out: ${label}${last ? ` (${last})` : ''}`);
+};
+
+for (const dir of [dataDir, home, workspace, evidenceDir]) await fs.mkdir(dir, { recursive: true });
+await fs.writeFile(path.join(dataDir, '.env'), 'APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n');
+
+let child = null, url = '', output = '';
+const sockets = [];
+const start = async () => {
+  output = '';
+  const env = {
+    PATH: process.env.PATH, TMPDIR: process.env.TMPDIR, HOME: home,
+    ANTIGRAVITY_CLI_COMMAND: path.join(cloneServer, 'tests', 'fixtures', 'agy-failure-cli.mjs'), AGY_FAKE_CASE: 'linked_skills',
+    AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: credential,
+  };
+  child = spawn(process.execPath, [path.join(cloneServer, 'dist', 'app.js'), '--data-dir', dataDir, '--host', '127.0.0.1', '--port', '0'],
+    { cwd: cloneServer, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  child.stdout.on('data', (c) => { output += String(c); });
+  child.stderr.on('data', (c) => { output += String(c); });
+  await until(() => {
+    if (child.exitCode !== null) throw new Error(`server exited: ${output.slice(-3000)}`);
+    return output.includes('Server listening on 127.0.0.1:0');
+  }, 'server ready', 180_000);
+  url = '';
+  for (const [, candidate] of output.matchAll(/Server listening at (http:\/\/127\.0\.0\.1:\d+)/g)) {
+    const r = await fetch(`${candidate}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"query":"{__typename}"}' });
+    if (r.ok) { url = candidate; break; }
+  }
+  if (!url) throw new Error(`no GraphQL listener: ${output.slice(-3000)}`);
+  note(`server pid ${child.pid} on ${url} (node ${process.version})`);
+};
+const serverLogs = [];
+const stop = async () => {
+  for (const s of sockets.splice(0)) s.terminate();
+  if (!child) return;
+  if (child.exitCode === null && child.signalCode === null) {
+    const exited = once(child, 'exit');
+    child.kill('SIGTERM');
+    const force = setTimeout(() => child.kill('SIGKILL'), 15_000);
+    await exited; clearTimeout(force);
+  }
+  serverLogs.push(output);
+  note(`server pid ${child.pid} stopped (exit ${child.exitCode} signal ${child.signalCode})`);
+  child = null;
+};
+const gql = async (query, variables = {}) => {
+  const r = await fetch(`${url}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }) });
+  const body = await r.json();
+  if (!r.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
+  return body.data;
+};
+const createDefinition = async (name) => {
+  const id = (await gql('mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}',
+    { input: { name, role: 'assistant', description: name, instructions: 'Follow the request.', toolNames: [] } })).createAgentDefinition.id;
+  const folder = (await gql('query($id:String!){agentDefinition(id:$id){semanticMemoryPath}}', { id })).agentDefinition.semanticMemoryPath;
+  return { id, name, folder };
+};
+const startRun = async (definitionId) => {
+  const created = (await gql('mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}',
+    { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: 'gemini-3.8-flash-low', llmConfig: null, autoExecuteTools: true, runtimeKind: 'antigravity_cli' } })).createAgentRun;
+  if (!created.success) throw new Error(created.message);
+  return connect(created.runId);
+};
+const connect = async (runId) => {
+  const frames = [];
+  const socket = new WebSocket(`${url.replace(/^http/, 'ws')}/ws/agent/${runId}`);
+  sockets.push(socket);
+  socket.on('message', (raw) => {
+    const m = JSON.parse(String(raw));
+    if (m.type === 'SEGMENT_CONTENT_BATCH') for (const item of m.payload.items ?? []) frames.push({ type: 'SEGMENT_CONTENT', payload: item });
+    else frames.push(m);
+  });
+  await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
+  await until(() => frames.some((f) => f.type === 'CONNECTED'), 'CONNECTED', 30_000);
+  const send = async (content) => {
+    const from = frames.length;
+    const id = `e2e-${randomUUID()}`;
+    socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: runId, message_id: id, dedupe_key: `agent_run_input:e2e:${id}`, content, context_file_paths: [], image_urls: [] } }));
+    await until(() => frames.slice(from).some((f) => f.type === 'TURN_COMPLETED' || f.type === 'ERROR'), 'turn end');
+    const errors = frames.slice(from).filter((f) => f.type === 'ERROR');
+    if (errors.length) throw new Error(JSON.stringify(errors));
+    return frames.slice(from).filter((f) => f.type === 'SEGMENT_CONTENT').map((f) => String(f.payload.delta ?? '')).join('');
+  };
+  return { runId, send };
+};
+/** One search_memory call made by the run; returns the tool's structured result (and how long the turn took). */
+const search = async (run, label, args) => {
+  const started = Date.now();
+  const reply = await run.send(`CALL_TOOL:${JSON.stringify({ name: 'search_memory', arguments: args })}`);
+  const ms = Date.now() - started;
+  const at = reply.indexOf('CALLED:');
+  if (at < 0) throw new Error(`no CALLED in reply: ${reply.slice(0, 500)}`);
+  const envelope = JSON.parse(reply.slice(at + 'CALLED:'.length));
+  const value = envelope.isError ? { isError: true, content: envelope.content } : (envelope.structuredContent ?? JSON.parse(envelope.content[0].text));
+  calls.push({ label, run: run.runId, args, ms, result: value });
+  return { ...value, ms };
+};
+const filesUnder = async (dir) => (await fs.readdir(dir, { recursive: true, withFileTypes: true }).catch(() => []))
+  .filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)));
+const modelStatus = async () => (await gql('{ embeddingModelsStatus { activeModelId onDiskBytes models { id file { state done total reason } activeDisplay { state phase reason } } } }')).embeddingModelsStatus;
+const docsOf = (result) => (result.semantic?.results ?? []).map((r) => `${r.owner}: ${path.basename(r.file)}`);
+const doc = async (folder, name, body) => { await fs.mkdir(folder, { recursive: true }); await fs.writeFile(path.join(folder, name), body); };
+const vectorRows = () => execFileSync('sqlite3', [path.join(dataDir, 'embeddings', 'embeddings.sqlite'),
+  'SELECT collection, count(*) FROM embedding_vectors GROUP BY collection ORDER BY collection'], { encoding: 'utf8' }).trim();
+const semanticItems = () => execFileSync('sqlite3', [path.join(dataDir, 'embeddings', 'embeddings.sqlite'),
+  "SELECT item_id FROM embedding_vectors WHERE collection = 'semantic-memory' ORDER BY item_id"], { encoding: 'utf8' }).split('\n').filter(Boolean);
+const NOT_AVAILABLE = 'Documents were matched by words only: the embedding model is not available.';
+const NOT_READY = 'Documents were matched by words only: their meaning index is not ready yet.';
+const PARTIAL = /^The meaning index covers (\d+) of (\d+) document sections; the others were matched by words only\.$/;
+const EVERYONE = 'Everyone (shared by all agents)';
+
+// Meaning queries share NO word with the document they should find, so a hit can only come from the model.
+const DOCS = {
+  own: ['review-habits.md', '# Review habits\n\n## Reading changes\n\nAlways read the whole diff before commenting on any single line.\n\n## Coffee\n\nThe office espresso machine is descaled on the first Monday of each month.\n'],
+  global: ['node-rules.md', '# Node rules\n\n## Secrets\n\nNever write a password or an access key into a log file.\n'],
+  travel: ['travel-desk.md', '# Travel desk\n\n## Holiday booking\n\nBook the vacation flights to Lisbon with the company travel card.\n'],
+};
+const Q_GLOBAL = 'keeping credentials out of diagnostic output';
+const Q_OWN = 'examine the entire patch prior to remarking';
+const Q_TRAVEL = 'arranging airfare for a trip to Portugal';
+// Filler of a third agent, enough sections that embedding takes a while and a partial state can be seen.
+const NOUNS = ['invoice', 'greenhouse', 'sailboat', 'orchestra', 'glacier', 'beehive', 'telescope', 'bakery', 'violin', 'harbour'];
+const VERBS = ['inventory', 'repaint', 'calibrate', 'catalogue', 'ventilate', 'rehearse', 'survey', 'restock', 'polish', 'schedule'];
+const FILLER_SECTIONS = 300;
+const fillerDoc = (n) => `# Notebook ${n}\n\n${Array.from({ length: 20 }, (_, i) => {
+  const k = n * 20 + i;
+  return `## Entry ${k}\n\nOn day ${k % 28 + 1} we ${VERBS[k % 10]} the ${NOUNS[(k * 3 + 1) % 10]} and note how the ${NOUNS[(k * 7 + 4) % 10]} behaved during week ${k % 52}.\n`;
+}).join('\n')}`;
+
+try {
+  await start();
+  const me = await createDefinition(`Code Reader ${randomUUID().slice(0, 6)}`);
+  const travel = await createDefinition(`Travel Planner ${randomUUID().slice(0, 6)}`);
+  const clerk = await createDefinition(`Notebook Clerk ${randomUUID().slice(0, 6)}`);
+  const globalFolder = path.join(dataDir, 'memory', 'semantic-global');
+  note(`own ${me.folder}; other agents ${travel.folder}, ${clerk.folder}; global ${globalFolder}`);
+  await doc(me.folder, ...DOCS.own);
+  await doc(globalFolder, ...DOCS.global);
+  await doc(travel.folder, ...DOCS.travel);
+
+  // Past work of an earlier run (the episodic group).
+  const earlier = await startRun(me.id);
+  await earlier.send('For the record: the harbour crane inspection was postponed to the spring because the hoist cable is frayed.');
+  const run = await startRun(me.id);
+
+  // ---- 1. a node without the model ------------------------------------------------------------------------------------
+  const before = await modelStatus();
+  note(`model status before: ${JSON.stringify(before)}`);
+  const noModel = await search(run, 'no model: word query for another agent\'s document', { query: 'vacation flights Lisbon', memory_type: 'semantic' });
+  check('API-07.1 words find another agent\'s document with its owner', docsOf(noModel)[0] === `${travel.name}: travel-desk.md`, JSON.stringify(docsOf(noModel)));
+  check('API-07.1 coverage without model', noModel.semantic.coverage === NOT_AVAILABLE, String(noModel.semantic.coverage));
+  const noModelMeaning = await search(run, 'no model: meaning-only query', { query: Q_TRAVEL, memory_type: 'semantic' });
+  check('API-07.1 no meaning match without model', !JSON.stringify(noModelMeaning).includes('Lisbon'), `${JSON.stringify(docsOf(noModelMeaning))} note=${noModelMeaning.semantic.note}`);
+  await sleep(8_000);
+  const afterSearch = await modelStatus();
+  const modelFiles = await filesUnder(path.join(dataDir, 'embeddings', 'models'));
+  check('API-07.1 search downloaded nothing', modelFiles.length === 0 && afterSearch.onDiskBytes === 0, `files under embeddings/models: ${modelFiles.length}; onDiskBytes ${afterSearch.onDiskBytes}; states ${afterSearch.models.map((m) => `${m.id}=${m.file.state}`).join(', ')}`);
+
+  // ---- 2. the product's own download, then many sections ---------------------------------------------------------------
+  const activeId = afterSearch.activeModelId;
+  await gql('mutation($id:String!){downloadEmbeddingModel(modelId:$id)}', { id: activeId });
+  const downloadStarted = Date.now();
+  await until(async () => { const s = (await modelStatus()).models.find((m) => m.id === activeId); if (s.file.state === 'FAILED') throw new Error(s.file.reason); return s.file.state === 'DOWNLOADED'; }, 'model download', 300_000, 2_000);
+  note(`model ${activeId} on disk after ${Date.now() - downloadStarted} ms`);
+  for (let n = 0; n < FILLER_SECTIONS / 20; n += 1) await doc(clerk.folder, `notebook-${n}.md`, fillerDoc(n));
+
+  // ---- 3. first searches with the model: not ready, partial, absent ----------------------------------------------------
+  const coverages = [];
+  let ready = await search(run, 'model on disk: first search', { query: Q_TRAVEL, memory_type: 'semantic' });
+  coverages.push({ ms: ready.ms, coverage: ready.semantic.coverage ?? null, docs: docsOf(ready) });
+  for (let i = 0; i < 200 && ready.semantic.coverage; i += 1) {
+    await sleep(700);
+    ready = await search(run, `model on disk: search ${i + 2}`, { query: Q_TRAVEL, memory_type: 'semantic' });
+    coverages.push({ ms: ready.ms, coverage: ready.semantic.coverage ?? null, docs: docsOf(ready) });
+  }
+  const states = coverages.map((c) => c.coverage === null ? 'absent' : c.coverage === NOT_READY ? 'not-ready' : PARTIAL.test(c.coverage) ? 'partial' : `other: ${c.coverage}`);
+  const sequence = states.filter((s, i) => s !== states[i - 1]);
+  const partials = coverages.map((c) => PARTIAL.exec(c.coverage ?? '')).filter(Boolean).map((m) => `${m[1]}/${m[2]}`);
+  note(`coverage states in order: ${sequence.join(' -> ')}; partial counts: ${partials.join(', ') || 'none seen'}; ${coverages.length} searches, slowest ${Math.max(...coverages.map((c) => c.ms))} ms`);
+  check('API-07.2 first search says not ready yet', coverages[0].coverage === NOT_READY, String(coverages[0].coverage));
+  check('API-07.2 coverage ends absent', !ready.semantic.coverage, String(ready.semantic.coverage ?? 'absent'));
+  check('API-07.2 states never go back', sequence.every((s) => s === 'absent' || s === 'not-ready' || s === 'partial'), sequence.join(' -> '));
+
+  // ---- 4. meaning matches, each with its owner -------------------------------------------------------------------------
+  check('API-07.3 meaning match in another agent\'s document', docsOf(ready)[0] === `${travel.name}: travel-desk.md`, JSON.stringify(ready.semantic.results.slice(0, 2)));
+  const globalByMeaning = await search(run, 'meaning match global', { query: Q_GLOBAL, memory_type: 'semantic' });
+  check('API-07.3 meaning match global', docsOf(globalByMeaning)[0] === `${EVERYONE}: node-rules.md`, JSON.stringify(docsOf(globalByMeaning)));
+  const ownByMeaning = await search(run, 'meaning match own', { query: Q_OWN, memory_type: 'semantic' });
+  check('API-07.3 meaning match own', docsOf(ownByMeaning)[0] === `${me.name}: review-habits.md` && ownByMeaning.semantic.results[0]?.heading === 'Reading changes' && ownByMeaning.semantic.results[0]?.lines === '3-5', JSON.stringify(ownByMeaning.semantic.results[0]));
+  check('API-07.3 at most five documents, each once', ready.semantic.results.length <= 5 && new Set(ready.semantic.results.map((r) => r.file)).size === ready.semantic.results.length, JSON.stringify(docsOf(ready)));
+  const travelRun = await startRun(travel.id);
+  const theirs = await search(travelRun, 'the same search from another agent', { query: Q_OWN, memory_type: 'semantic' });
+  check('API-07.3 another asking agent gets the same semantic answer', JSON.stringify(theirs.semantic) === JSON.stringify(ownByMeaning.semantic), JSON.stringify(docsOf(theirs)));
+  note(`vectors by collection:\n${vectorRows()}`);
+  const itemsFull = semanticItems();
+  check('API-07.3 one collection holds all folders', ['semantic-global/', `semantic/`].every((p) => itemsFull.some((id) => id.startsWith(p))), `${itemsFull.length} items`);
+
+  // ---- 5. an edit, and a removed folder --------------------------------------------------------------------------------
+  await doc(travel.folder, DOCS.travel[0], '# Travel desk\n\n## Watering\n\nThe fern by the window needs water every Friday afternoon.\n');
+  let edited = await search(run, 'after edit: old meaning', { query: Q_TRAVEL, memory_type: 'semantic' });
+  check('API-07.4 old text gone after edit', !JSON.stringify(edited).includes('Lisbon'), JSON.stringify(docsOf(edited)));
+  note(`coverage right after the edit: ${edited.semantic.coverage ?? 'absent'}`);
+  let editedNew = await search(run, 'after edit: new meaning', { query: 'irrigating the indoor plant weekly', memory_type: 'semantic' });
+  for (let i = 0; i < 20 && editedNew.semantic.coverage; i += 1) { await sleep(1_000); editedNew = await search(run, `after edit retry ${i}`, { query: 'irrigating the indoor plant weekly', memory_type: 'semantic' }); }
+  // Which of two upkeep notes ranks first is the model's choice; the edited section must be found, with its owner.
+  const watering = editedNew.semantic.results.findIndex((r) => r.owner === travel.name && r.heading === 'Watering');
+  check('API-07.4 new text found by meaning with its owner', watering >= 0 && watering < 2, `rank ${watering + 1} of ${JSON.stringify(docsOf(editedNew))}`);
+  const countBefore = semanticItems().length;
+  await fs.rm(clerk.folder, { recursive: true, force: true });
+  await search(run, 'after removing a folder', { query: Q_GLOBAL, memory_type: 'semantic' });
+  await sleep(3_000);
+  await search(run, 'after removing a folder, again', { query: Q_GLOBAL, memory_type: 'semantic' });
+  const itemsAfter = semanticItems();
+  check('API-07.4 vectors of a removed folder leave the index', countBefore - itemsAfter.length === FILLER_SECTIONS && !itemsAfter.some((id) => id.startsWith(`semantic/${path.basename(clerk.folder)}/`)), `${countBefore} -> ${itemsAfter.length}`);
+
+  // ---- 6. past work beside it, once the user indexed -------------------------------------------------------------------
+  await gql('mutation { startMemoryIndexing }');
+  await until(async () => (await gql('{ memoryIndexStatus { state } }')).memoryIndexStatus.state === 'READY', 'memory index READY', 180_000, 1_000);
+  const both = await search(run, 'both groups: past work by meaning', { query: 'why was the dockside lifting equipment check delayed' });
+  check('API-07.5 past work by meaning in episodic', (both.episodic?.results ?? []).some((r) => r.runId === earlier.runId), JSON.stringify((both.episodic?.results ?? []).map((r) => r.runId)));
+  check('API-07.5 groups in order', JSON.stringify(Object.keys(both).filter((k) => k !== 'ms')) === '["semantic","episodic"]', JSON.stringify(Object.keys(both)));
+  const episodicOnly = await search(run, 'episodic only', { query: 'dockside lifting equipment', memory_type: 'episodic' });
+  check('API-07.5 episodic only', !episodicOnly.semantic && episodicOnly.episodic.results.length > 0, JSON.stringify(Object.keys(episodicOnly)));
+  // The journal cards are embedded in the background after the index is built.
+  await until(() => /memory-journal-cards/.test(vectorRows()), 'journal card vectors', 60_000, 500);
+  note(`vectors by collection with past work indexed:\n${vectorRows()}`);
+  check('API-07.5 journal and semantic vectors in one store', /memory-journal-cards\|3/.test(vectorRows()) && /semantic-memory\|4/.test(vectorRows()), vectorRows().replace(/\n/g, ', '));
+
+  // ---- 7. restart -----------------------------------------------------------------------------------------------------
+  await stop();
+  await start();
+  const again = await startRun(me.id);
+  const restart = [];
+  let after = await search(again, 'after restart: first', { query: Q_GLOBAL, memory_type: 'semantic' });
+  restart.push({ ms: after.ms, coverage: after.semantic.coverage ?? null });
+  for (let i = 0; i < 40 && after.semantic.coverage; i += 1) {
+    await sleep(700);
+    after = await search(again, `after restart: ${i + 2}`, { query: Q_GLOBAL, memory_type: 'semantic' });
+    restart.push({ ms: after.ms, coverage: after.semantic.coverage ?? null });
+  }
+  note(`coverage after restart: ${JSON.stringify(restart)}`);
+  check('API-07.6 meaning match with its owner after restart', docsOf(after)[0] === `${EVERYONE}: node-rules.md` && !after.semantic.coverage, JSON.stringify(docsOf(after)));
+  const log = [...serverLogs, output].join('\n');
+  check('API-07.7 no owner or embedding warning in the server log', !/MEMORY_OWNER_DEFINITION_UNREADABLE|EMBEDDING_[A-Z_]*FAILED/.test(log), (log.match(/MEMORY_OWNER_DEFINITION_UNREADABLE|EMBEDDING_[A-Z_]*FAILED/g) ?? []).join(', ') || 'none');
+} catch (error) {
+  check('API-07 probe', false, String(error?.stack ?? error));
+  note(`server tail:\n${output.slice(-4000)}`);
+} finally {
+  await stop().catch((e) => note(`stop failed ${e}`));
+  const logs = serverLogs.join('\n----- restart -----\n');
+  await fs.writeFile(path.join(workRoot, 'server.log'), logs);
+  await fs.writeFile(path.join(evidenceDir, 'API-07-r2-calls.json'), `${JSON.stringify(calls.filter((c, i) => !/^model on disk: search \d/.test(c.label) || i % 10 === 0), null, 2)}\n`);
+  note(failures.length ? `RESULT FAIL: ${failures.join(', ')}` : 'RESULT all checks passed');
+  await fs.writeFile(path.join(evidenceDir, 'API-07-r2-real-model.log'), `${lines.join('\n')}\n`);
+  process.exit(failures.length ? 1 : 0);
+}

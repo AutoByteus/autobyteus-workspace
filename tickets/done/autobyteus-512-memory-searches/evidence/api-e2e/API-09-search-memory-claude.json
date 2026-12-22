@@ -1,0 +1,90 @@
+{
+  "runtime": "claude",
+  "codeword": "quokka250651",
+  "cases": {
+    "first search": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "toolu_01QzCp4EyB4pqRU6TBo6rDQi",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka250651"
+          },
+          "toolResult": "{\"semantic\":{\"results\":[{\"scope\":\"own\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/memory/semantic/search-memory-plain-50d5c6/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka250651.\"},{\"scope\":\"global\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka250651.\"}],\"coverage\":\"Documents were matched by words only: their meaning index is not ready yet.\"},\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-50d5c6\",\"runId\":\"search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-50d5c6 · run search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/memory/agents/search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[07:33:30] User: For the record: the lighthouse renovation codename is quokka250651. Reply with exactly: NOTED\\n[07:33:31] Agent: NOTED\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka250651\"]}]}]}}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "search_memory_plain_50d5c6_1710cf1eb49b4530ad9778903498491b:turn:5ffa51e5-3aa0-435d-b8da-24e69a75e055"
+        }
+      ],
+      "reply": "SEARCHED search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a"
+    },
+    "second search": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "toolu_01Uk1bZoW2NDDjgeiuMSmLwv",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka250651"
+          },
+          "toolResult": "{\"semantic\":{\"results\":[{\"scope\":\"own\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/memory/semantic/search-memory-plain-50d5c6/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka250651.\"},{\"scope\":\"global\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka250651.\"}]},\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-50d5c6\",\"runId\":\"search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-50d5c6 · run search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/memory/agents/search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[07:33:30] User: For the record: the lighthouse renovation codename is quokka250651. Reply with exactly: NOTED\\n[07:33:31] Agent: NOTED\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka250651\"]}]}]}}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "search_memory_plain_50d5c6_1710cf1eb49b4530ad9778903498491b:turn:e3870067-de0b-4bba-9087-0eb99c2675f1"
+        }
+      ],
+      "reply": "SEARCHED search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a"
+    },
+    "semantic only": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "toolu_0173j3YKdUkaPENURmMsUDPt",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka250651",
+            "memory_type": "semantic"
+          },
+          "toolResult": "{\"semantic\":{\"results\":[{\"scope\":\"own\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/memory/semantic/search-memory-plain-50d5c6/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka250651.\"},{\"scope\":\"global\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka250651.\"}]}}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "search_memory_plain_50d5c6_1710cf1eb49b4530ad9778903498491b:turn:bdf4ddff-aa1e-471e-ade6-0e753a966320"
+        }
+      ],
+      "reply": "SEARCHED\n\nThe two semantic results (lighthouse.md and product.md) have no runId, so there are no runIds to list."
+    },
+    "episodic only": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "toolu_0131hNfR3QwGYXSGrVng52SR",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka250651",
+            "memory_type": "episodic"
+          },
+          "toolResult": "{\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-50d5c6\",\"runId\":\"search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-50d5c6 · run search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-QyRw9C/memory/agents/search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[07:33:30] User: For the record: the lighthouse renovation codename is quokka250651. Reply with exactly: NOTED\\n[07:33:31] Agent: NOTED\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka250651\"]}]}]}}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "search_memory_plain_50d5c6_1710cf1eb49b4530ad9778903498491b:turn:b296d1bf-fbee-4fcd-84bb-2f46c5dd7553"
+        }
+      ],
+      "reply": "SEARCHED search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a"
+    },
+    "runs": {
+      "definitionToolNames": [],
+      "earlier": "search_memory_plain_50d5c6_4a05f062049944168ee81777a079c85a",
+      "asking": "search_memory_plain_50d5c6_1710cf1eb49b4530ad9778903498491b"
+    }
+  },
+  "model": "haiku"
+}

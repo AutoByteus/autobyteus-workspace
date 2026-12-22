@@ -1,4 +1,10 @@
-import type { MemorySearchMatch, MemorySearchResult, MemorySearchRunResult } from "../../memory-search/domain/memory-search-models.js";
+import type {
+  MemorySearchMatch,
+  MemorySearchResult,
+  MemorySearchRunResult,
+  SemanticMemoryMatch,
+  SemanticMemorySearchResult,
+} from "../../memory-search/domain/memory-search-models.js";
 import { getMemorySearch } from "../../memory-search/memory-search.js";
 import {
   MemoryToolArgumentError,
@@ -19,20 +25,37 @@ const toToolRun = (run: MemorySearchRunResult) => ({
   matches: run.matches.map(toToolMatch),
 });
 
-/**
- * The agent-facing result object: runs best first, with `coverage`, `wordsNotFound` and `note`. Both entry forms
- * turn it into text by the one tool result rule (`toToolResultJson`), which leaves out empty fields: a meaning
- * match has no `matchedWords`, a complete search no `coverage`.
- */
-export const toSearchMemoryToolResult = (result: MemorySearchResult) => ({
+const toEpisodicGroup = (result: MemorySearchResult) => ({
   results: result.results.map(toToolRun),
   coverage: result.coverage, wordsNotFound: result.wordsNotFound, note: result.note,
 });
 
-/** `search_memory` for the asking run (left out of its own results), through the memory-search boundary. */
+const toToolDocument = ({ owner, file, lineStart, lineEnd, heading, snippet }: SemanticMemoryMatch) => ({
+  owner, file, lines: `${lineStart}-${lineEnd}`, heading, snippet,
+});
+
+const toSemanticGroup = (result: SemanticMemorySearchResult) => ({
+  results: result.results.map(toToolDocument),
+  coverage: result.coverage, note: result.note,
+});
+
+/**
+ * `search_memory` for the asking run, through the memory-search boundary: the memory asked for, both by default,
+ * searched at the same time. The agent-facing result holds one group per memory searched, `semantic` first, each with
+ * its own `coverage` and `note`; past work leaves the asking run out. Both entry forms turn it into text by the one
+ * tool result rule (`toToolResultJson`), which leaves out empty fields: a meaning match has no `matchedWords`, a
+ * complete search no `coverage`.
+ */
 export const executeSearchMemoryTool = async (raw: unknown, askingRunId: string | null) => {
-  const input = parseSearchMemoryInput(raw);
-  return toSearchMemoryToolResult(await getMemorySearch().search(input.query, { limit: input.limit ?? null, askingRunId }));
+  const { query, limit, memory_type: memoryType } = parseSearchMemoryInput(raw);
+  const searchSemantic = async () => toSemanticGroup(await getMemorySearch().searchSemanticMemory(query));
+  const searchEpisodic = async () =>
+    toEpisodicGroup(await getMemorySearch().searchEpisodicMemory(query, { limit: limit ?? null, askingRunId }));
+  const [semantic, episodic] = await Promise.all([
+    memoryType === "episodic" ? null : searchSemantic(),
+    memoryType === "semantic" ? null : searchEpisodic(),
+  ]);
+  return { ...(semantic && { semantic }), ...(episodic && { episodic }) };
 };
 
 export const memoryToolError = (error: unknown) => ({

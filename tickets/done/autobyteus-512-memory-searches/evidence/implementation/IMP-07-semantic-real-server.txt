@@ -1,0 +1,65 @@
+IMP-07 the semantic group through the real server (scripted AGY, no model; meaning by the fake embedding model)
+Command: a temporary case appended to a copy of tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (case source kept as IMP-07-semantic-case.ts.txt),
+  env -i ... SEARCH_MEMORY_LIVE_E2E=agy ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs vitest run tests/e2e/runtime/memory/zz-ab512-semantic.e2e.test.ts -t AB512
+Commit: c4a51296db. Env: macOS arm64, Node 22, isolated data root. Date: 2026-12-22. Result: 1 passed, 3 skipped by the filter.
+Set up: documents in the asking agent's folder, in the global folder and in another agent's folder, all naming one codeword. The memory index was not built.
+
+== AB512 both (structuredContent)
+{
+ "semantic": {
+  "results": [
+   {
+    "scope": "own",
+    "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-dEuBse/memory/semantic/search-memory-semantic-d06601/lighthouse.md",
+    "lines": "1-3",
+    "heading": "Lighthouse",
+    "snippet": "The lighthouse codename is quokka438109."
+   },
+   {
+    "scope": "global",
+    "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-dEuBse/memory/semantic-global/product.md",
+    "lines": "1-3",
+    "heading": "Product",
+    "snippet": "Every lighthouse report names quokka438109."
+   }
+  ],
+  "coverage": "Documents were matched by words only: their meaning index is not ready yet."
+ },
+ "episodic": {
+  "coverage": "Memory index not built yet: ask the user to start it on the Memory page."
+ }
+}
+== AB512 semantic (structuredContent)
+{
+ "semantic": {
+  "results": [
+   {
+    "scope": "own",
+    "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-dEuBse/memory/semantic/search-memory-semantic-d06601/lighthouse.md",
+    "lines": "1-3",
+    "heading": "Lighthouse",
+    "snippet": "The lighthouse codename is quokka438109."
+   },
+   {
+    "scope": "global",
+    "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-dEuBse/memory/semantic-global/product.md",
+    "lines": "1-3",
+    "heading": "Product",
+    "snippet": "Every lighthouse report names quokka438109."
+   }
+  ]
+ }
+}
+== AB512 episodic (structuredContent)
+{
+ "episodic": {
+  "coverage": "Memory index not built yet: ask the user to start it on the Memory page."
+ }
+}
+== AB512 refused (structuredContent)
+{
+ "error": {
+  "code": "MEMORY_TOOL_ARGUMENT_INVALID",
+  "message": "memory_type must be semantic or episodic."
+ }
+}

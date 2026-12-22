@@ -181,7 +181,7 @@ export class MemorySearchResolver {
     @Arg("query", () => String) query: string,
     @Arg("limit", () => Int, { nullable: true }) limit?: number | null,
   ): Promise<MemorySearchResult> {
-    const result = await getMemorySearch().search(query, { limit: limit ?? null });
+    const result = await getMemorySearch().searchEpisodicMemory(query, { limit: limit ?? null });
     return { results: result.results.map(toRunResult), coverage: result.coverage, wordsNotFound: [...result.wordsNotFound], note: result.note };
   }
 

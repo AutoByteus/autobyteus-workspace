@@ -1,0 +1,106 @@
+IMP-11 server unit, architecture, app-data-migration and work-journal suites
+Command: pnpm -C autobyteus-server-ts test:unit --no-watch
+Commit: fe20ca175f. Env: macOS arm64, Node 22. Date: 2026-12-22.
+Excerpt: every failure and the counts. Three files failed; what each is follows the excerpt.
+
+ FAIL  tests/architecture/build-release/server-package-contents.test.ts > the server package
+AssertionError: expected null to be +0 // Object.is equality
+
+- Expected:
+0
+
++ Received:
+null
+
+ ❯ listPackedFiles tests/architecture/build-release/server-package-contents.test.ts:27:40
+     25|     shell: process.platform === "win32",
+     26|   });
+     27|   expect(result.status, result.stderr).toBe(0);
+       |                                        ^
+     28|   const [pack] = JSON.parse(result.stdout) as Array<{ files: Array<{ p…
+     29|   return pack!.files.map((file) => file.path);
+ ❯ tests/architecture/build-release/server-package-contents.test.ts:34:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority
+AssertionError: expected [ …(16) ] to deeply equal [ …(15) ]
+
+- Expected
++ Received
+
+@@ -11,7 +11,8 @@
+    "autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts",
+    "autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts",
+    "autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts",
+    "autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts",
+    "autobyteus-server-ts/src/built-in-agents/built-in-agent-bootstrapper.ts",
++   "autobyteus-server-ts/src/memory-search/memory-search.ts",
+    "autobyteus-server-ts/src/run-history/services/agent-run-history-catalog-service.ts",
+  ]
+
+ ❯ tests/architecture/others/application-framework-boundaries.test.ts:2586:41
+    2584|       );
+    2585|     }).sort();
+    2586|     expect(definitionGetterOccurrences).toEqual([
+       |                                         ^
+    2587|       // Default factory of the internal-agent rule over the process d…
+    2588|       "autobyteus-server-ts/src/agent-definition/services/internal-age…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "NAS-83",
++   "NAS-84",
++   "NAS-85",
++   "NAS-86",
++   "NAS-87",
++   "NAS-88",
++   "NAS-89",
++ ]
+
+ ❯ tests/architecture/others/node-access-boundaries.test.ts:117:21
+    115|     }
+    116|     const unnamed = contractIds.filter((id) => !testNames.some((name) …
+    117|     expect(unnamed).toEqual([]);
+       |                     ^
+    118|   }, WHOLE_TREE_SCAN_TIMEOUT_MS);
+    119| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 1281 passed | 5 skipped (1289)
+      Tests  2 failed | 11336 passed | 14 skipped (11352)
+   Start at  09:52:22
+   Duration  997.32s (transform 26.70s, setup 49.65s, import 422.86s, tests 400.84s, environment 73ms)
+
+== What the three are
+1. application-framework-boundaries: the guard listing ambient definition lookups. This ticket adds one in memory-search.ts; listed with its reason in dd39e06de2.
+
+Rerun on dd39e06de2:
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+
+2. node-access-boundaries NAS-83..89: red on the base (FU-001, autobyteus-827 part B).
+3. server-package-contents: npm pack output is over spawnSync's default buffer once dist/ is built (FU-003, autobyteus-894). Proof:
+
+-- with the built dist/ of this worktree
+AssertionError: expected null to be +0 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  5 skipped (5)
+spawnSync default buffer: status null error ENOBUFS
+output bytes 1065729 default limit 1048576 | this ticket adds 21 files, about 2598 bytes | without them about 1063131
+-- with dist/ moved aside
+ Test Files  1 passed (1)
+      Tests  5 passed (5)

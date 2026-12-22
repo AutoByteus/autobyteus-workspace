@@ -1,0 +1,4 @@
+50 documents, 204K -> first search ever, nothing embedded: 51 files, 201 sections, answered by words in 19 ms with 5 results; embedding continues in the background
+200 documents, 804K -> first search ever, nothing embedded: 201 files, 801 sections, answered by words in 69 ms with 5 results; embedding continues in the background
+1000 documents, 3.9M -> first search ever, nothing embedded: 1001 files, 4001 sections, answered by words in 332 ms with 5 results; embedding continues in the background
+3000 documents,  12M -> first search ever, nothing embedded: 3001 files, 12001 sections, answered by words in 1063 ms with 5 results; embedding continues in the background

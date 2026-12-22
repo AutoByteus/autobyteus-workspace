@@ -1,0 +1,11 @@
+API-13 probe — how far one unreadable application team agent file reaches (temporary test, not committed)
+Command: same environment; vitest run zz-probe-broken-app-agent.e2e.test.ts (source: API-13-probe.e2e.test.ts.txt)
+Commit: 624fd67c78. Env: macOS arm64, Node v22.23.1. Date: 2026-12-22.
+What to look for: the 'broken' line — the Agents page query errors, and both applications' agents, healthy ones included, are named by folder; 'repaired' restores every name.
+
+PROBE before {"agentsPageQuery":"ok: 9 agents","app1 team agent (file broken)":"Probe Agent (Probe Team)","app1 own agent":"Probe Solo","app2 team agent":"Probe Agent (Probe Team)","org agent":"SM512 Org Writer 95a3d1 (SM512 Studio 95a3d1)","shared agent":"SM512 Renamed 95a3d1"}
+PROBE broken {"agentsPageQuery":"ERROR [{\"message\":\"Unable to fetch agent definitions at this time.\",\"locations\":[{\"line\":1,\"column\":3}],\"path\":[\"agentDefinitions\"]}]","app1 team agent (file broken)":"team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273#b2e0918fe42f0d60","app1 own agent":"bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273253246377725324639#2e5888c5d2497fe5","app2 team agent":"team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273#403999159d334f4b","org agent":"SM512 Org Writer 95a3d1 (SM512 Studio 95a3d1)","shared agent":"SM512 Renamed 95a3d1"}
+PROBE repaired {"agentsPageQuery":"ok: 9 agents","app1 team agent (file broken)":"Probe Agent (Probe Team)","app1 own agent":"Probe Solo","app2 team agent":"Probe Agent (Probe Team)","org agent":"SM512 Org Writer 95a3d1 (SM512 Studio 95a3d1)","shared agent":"SM512 Renamed 95a3d1"}
+ ✓ tests/e2e/runtime/memory/zz-probe-broken-app-agent.e2e.test.ts (1 test) 3926ms
+     ✓ PROBE: one unreadable application team agent file  2321ms
+      Tests  1 passed (1)

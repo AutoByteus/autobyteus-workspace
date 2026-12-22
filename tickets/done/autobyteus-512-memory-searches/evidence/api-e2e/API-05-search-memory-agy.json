@@ -1,0 +1,246 @@
+{
+  "runtime": "agy",
+  "codeword": "quokka237645",
+  "cases": {
+    "first search": {
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "content": "CALL_TOOL:{\"name\":\"search_memory\",\"arguments\":{\"query\":\"quokka237645\"}}",
+          "messageId": "e2e-b25cb92d-c51a-4a74-b03c-09600f9f99e2",
+          "turnId": "d50d3437-8570-4d61-beb2-3a43781cbd76",
+          "dedupeKey": "agent_run_input:e2e:e2e-b25cb92d-c51a-4a74-b03c-09600f9f99e2"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"semantic\\\":{\\\"results\\\":[{\\\"scope\\\":\\\"own\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Lighthouse\\\",\\\"snippet\\\":\\\"The lighthouse codename is quokka237645.\\\"},{\\\"scope\\\":\\\"global\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Product\\\",\\\"snippet\\\":\\\"Every lighthouse report names quokka237645.\\\"}],\\\"coverage\\\":\\\"Documents were matched by words only: their meaning index is not ready yet.\\\"},\\\"episodic\\\":{\\\"results\\\":[{\\\"agent\\\":\\\"search-memory-plain-3cce70\\\",\\\"runId\\\":\\\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\\\",\\\"workspace\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\\\",\\\"firstDay\\\":\\\"2026-12-22\\\",\\\"latestDay\\\":\\\"2026-12-22\\\",\\\"source\\\":\\\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\\\",\\\"matches\\\":[{\\\"journalFile\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\\\",\\\"lines\\\":\\\"5-6\\\",\\\"day\\\":\\\"2026-12-22\\\",\\\"snippet\\\":\\\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\\\n[07:46:28] Agent: OK\\\",\\\"matchedBy\\\":\\\"text\\\",\\\"matchedWords\\\":[\\\"quokka237645\\\"]}]}]}}\"}],\"structuredContent\":{\"semantic\":{\"results\":[{\"scope\":\"own\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka237645.\"},{\"scope\":\"global\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka237645.\"}],\"coverage\":\"Documents were matched by words only: their meaning index is not ready yet.\"},\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-3cce70\",\"runId\":\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\n[07:46:28] Agent: OK\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka237645\"]}]}]}}}",
+          "turnId": "d50d3437-8570-4d61-beb2-3a43781cbd76"
+        }
+      ],
+      "reply": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"semantic\\\":{\\\"results\\\":[{\\\"scope\\\":\\\"own\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Lighthouse\\\",\\\"snippet\\\":\\\"The lighthouse codename is quokka237645.\\\"},{\\\"scope\\\":\\\"global\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Product\\\",\\\"snippet\\\":\\\"Every lighthouse report names quokka237645.\\\"}],\\\"coverage\\\":\\\"Documents were matched by words only: their meaning index is not ready yet.\\\"},\\\"episodic\\\":{\\\"results\\\":[{\\\"agent\\\":\\\"search-memory-plain-3cce70\\\",\\\"runId\\\":\\\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\\\",\\\"workspace\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\\\",\\\"firstDay\\\":\\\"2026-12-22\\\",\\\"latestDay\\\":\\\"2026-12-22\\\",\\\"source\\\":\\\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\\\",\\\"matches\\\":[{\\\"journalFile\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\\\",\\\"lines\\\":\\\"5-6\\\",\\\"day\\\":\\\"2026-12-22\\\",\\\"snippet\\\":\\\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\\\n[07:46:28] Agent: OK\\\",\\\"matchedBy\\\":\\\"text\\\",\\\"matchedWords\\\":[\\\"quokka237645\\\"]}]}]}}\"}],\"structuredContent\":{\"semantic\":{\"results\":[{\"scope\":\"own\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka237645.\"},{\"scope\":\"global\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka237645.\"}],\"coverage\":\"Documents were matched by words only: their meaning index is not ready yet.\"},\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-3cce70\",\"runId\":\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\n[07:46:28] Agent: OK\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka237645\"]}]}]}}}"
+    },
+    "second search": {
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "content": "CALL_TOOL:{\"name\":\"search_memory\",\"arguments\":{\"query\":\"quokka237645\"}}",
+          "messageId": "e2e-682fb1e2-b32e-4e99-a6f1-f0a5a0e97402",
+          "turnId": "9db6708b-651f-4256-9def-f7339bc219e5",
+          "dedupeKey": "agent_run_input:e2e:e2e-682fb1e2-b32e-4e99-a6f1-f0a5a0e97402"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"semantic\\\":{\\\"results\\\":[{\\\"scope\\\":\\\"own\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Lighthouse\\\",\\\"snippet\\\":\\\"The lighthouse codename is quokka237645.\\\"},{\\\"scope\\\":\\\"global\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Product\\\",\\\"snippet\\\":\\\"Every lighthouse report names quokka237645.\\\"}]},\\\"episodic\\\":{\\\"results\\\":[{\\\"agent\\\":\\\"search-memory-plain-3cce70\\\",\\\"runId\\\":\\\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\\\",\\\"workspace\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\\\",\\\"firstDay\\\":\\\"2026-12-22\\\",\\\"latestDay\\\":\\\"2026-12-22\\\",\\\"source\\\":\\\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\\\",\\\"matches\\\":[{\\\"journalFile\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\\\",\\\"lines\\\":\\\"5-6\\\",\\\"day\\\":\\\"2026-12-22\\\",\\\"snippet\\\":\\\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\\\n[07:46:28] Agent: OK\\\",\\\"matchedBy\\\":\\\"text\\\",\\\"matchedWords\\\":[\\\"quokka237645\\\"]}]}]}}\"}],\"structuredContent\":{\"semantic\":{\"results\":[{\"scope\":\"own\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka237645.\"},{\"scope\":\"global\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka237645.\"}]},\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-3cce70\",\"runId\":\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\n[07:46:28] Agent: OK\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka237645\"]}]}]}}}",
+          "turnId": "9db6708b-651f-4256-9def-f7339bc219e5"
+        }
+      ],
+      "reply": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"semantic\\\":{\\\"results\\\":[{\\\"scope\\\":\\\"own\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Lighthouse\\\",\\\"snippet\\\":\\\"The lighthouse codename is quokka237645.\\\"},{\\\"scope\\\":\\\"global\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Product\\\",\\\"snippet\\\":\\\"Every lighthouse report names quokka237645.\\\"}]},\\\"episodic\\\":{\\\"results\\\":[{\\\"agent\\\":\\\"search-memory-plain-3cce70\\\",\\\"runId\\\":\\\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\\\",\\\"workspace\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\\\",\\\"firstDay\\\":\\\"2026-12-22\\\",\\\"latestDay\\\":\\\"2026-12-22\\\",\\\"source\\\":\\\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\\\",\\\"matches\\\":[{\\\"journalFile\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\\\",\\\"lines\\\":\\\"5-6\\\",\\\"day\\\":\\\"2026-12-22\\\",\\\"snippet\\\":\\\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\\\n[07:46:28] Agent: OK\\\",\\\"matchedBy\\\":\\\"text\\\",\\\"matchedWords\\\":[\\\"quokka237645\\\"]}]}]}}\"}],\"structuredContent\":{\"semantic\":{\"results\":[{\"scope\":\"own\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka237645.\"},{\"scope\":\"global\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka237645.\"}]},\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-3cce70\",\"runId\":\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\n[07:46:28] Agent: OK\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka237645\"]}]}]}}}"
+    },
+    "semantic only": {
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "content": "CALL_TOOL:{\"name\":\"search_memory\",\"arguments\":{\"query\":\"quokka237645\",\"memory_type\":\"semantic\"}}",
+          "messageId": "e2e-3fe094aa-842c-4b24-b103-9789a4e3b55f",
+          "turnId": "5af30aaf-bac0-4c30-b02e-345cb72dbe52",
+          "dedupeKey": "agent_run_input:e2e:e2e-3fe094aa-842c-4b24-b103-9789a4e3b55f"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"semantic\\\":{\\\"results\\\":[{\\\"scope\\\":\\\"own\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Lighthouse\\\",\\\"snippet\\\":\\\"The lighthouse codename is quokka237645.\\\"},{\\\"scope\\\":\\\"global\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Product\\\",\\\"snippet\\\":\\\"Every lighthouse report names quokka237645.\\\"}]}}\"}],\"structuredContent\":{\"semantic\":{\"results\":[{\"scope\":\"own\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka237645.\"},{\"scope\":\"global\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka237645.\"}]}}}",
+          "turnId": "5af30aaf-bac0-4c30-b02e-345cb72dbe52"
+        }
+      ],
+      "reply": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"semantic\\\":{\\\"results\\\":[{\\\"scope\\\":\\\"own\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Lighthouse\\\",\\\"snippet\\\":\\\"The lighthouse codename is quokka237645.\\\"},{\\\"scope\\\":\\\"global\\\",\\\"file\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\\\",\\\"lines\\\":\\\"1-3\\\",\\\"heading\\\":\\\"Product\\\",\\\"snippet\\\":\\\"Every lighthouse report names quokka237645.\\\"}]}}\"}],\"structuredContent\":{\"semantic\":{\"results\":[{\"scope\":\"own\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-plain-3cce70/lighthouse.md\",\"lines\":\"1-3\",\"heading\":\"Lighthouse\",\"snippet\":\"The lighthouse codename is quokka237645.\"},{\"scope\":\"global\",\"file\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md\",\"lines\":\"1-3\",\"heading\":\"Product\",\"snippet\":\"Every lighthouse report names quokka237645.\"}]}}}"
+    },
+    "episodic only": {
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "content": "CALL_TOOL:{\"name\":\"search_memory\",\"arguments\":{\"query\":\"quokka237645\",\"memory_type\":\"episodic\"}}",
+          "messageId": "e2e-6f069005-9e7d-4352-bf07-89347a2fb409",
+          "turnId": "06b3b16a-7a52-4f7f-94ad-eedbca43e51b",
+          "dedupeKey": "agent_run_input:e2e:e2e-6f069005-9e7d-4352-bf07-89347a2fb409"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"episodic\\\":{\\\"results\\\":[{\\\"agent\\\":\\\"search-memory-plain-3cce70\\\",\\\"runId\\\":\\\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\\\",\\\"workspace\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\\\",\\\"firstDay\\\":\\\"2026-12-22\\\",\\\"latestDay\\\":\\\"2026-12-22\\\",\\\"source\\\":\\\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\\\",\\\"matches\\\":[{\\\"journalFile\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\\\",\\\"lines\\\":\\\"5-6\\\",\\\"day\\\":\\\"2026-12-22\\\",\\\"snippet\\\":\\\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\\\n[07:46:28] Agent: OK\\\",\\\"matchedBy\\\":\\\"text\\\",\\\"matchedWords\\\":[\\\"quokka237645\\\"]}]}]}}\"}],\"structuredContent\":{\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-3cce70\",\"runId\":\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\n[07:46:28] Agent: OK\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka237645\"]}]}]}}}",
+          "turnId": "06b3b16a-7a52-4f7f-94ad-eedbca43e51b"
+        }
+      ],
+      "reply": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"episodic\\\":{\\\"results\\\":[{\\\"agent\\\":\\\"search-memory-plain-3cce70\\\",\\\"runId\\\":\\\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\\\",\\\"workspace\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\\\",\\\"firstDay\\\":\\\"2026-12-22\\\",\\\"latestDay\\\":\\\"2026-12-22\\\",\\\"source\\\":\\\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\\\",\\\"matches\\\":[{\\\"journalFile\\\":\\\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\\\",\\\"lines\\\":\\\"5-6\\\",\\\"day\\\":\\\"2026-12-22\\\",\\\"snippet\\\":\\\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\\\n[07:46:28] Agent: OK\\\",\\\"matchedBy\\\":\\\"text\\\",\\\"matchedWords\\\":[\\\"quokka237645\\\"]}]}]}}\"}],\"structuredContent\":{\"episodic\":{\"results\":[{\"agent\":\"search-memory-plain-3cce70\",\"runId\":\"search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca\",\"workspace\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/workspace-earlier\",\"firstDay\":\"2026-12-22\",\"latestDay\":\"2026-12-22\",\"source\":\"search-memory-plain-3cce70 · run search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca · 2026-12-22 · work_journal_active.md:5-6\",\"matches\":[{\"journalFile\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/agents/search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca/work_journal/work_journal_active.md\",\"lines\":\"5-6\",\"day\":\"2026-12-22\",\"snippet\":\"[07:46:28] User: For the record: the lighthouse renovation codename is quokka237645. Reply with exactly: NOTED\\n[07:46:28] Agent: OK\",\"matchedBy\":\"text\",\"matchedWords\":[\"quokka237645\"]}]}]}}}"
+    },
+    "runs": {
+      "definitionToolNames": [],
+      "earlier": "search_memory_plain_3cce70_a44cae481b294dc594ccfe77041586ca",
+      "asking": "search_memory_plain_3cce70_ab2e276759164ee7a1fe247dd707138d"
+    },
+    "tools/list list-plain": {
+      "toolNames": [],
+      "listed": [
+        "send_message_to",
+        "delegate_task",
+        "search_memory"
+      ],
+      "search_memory": {
+        "name": "search_memory",
+        "description": "Search memory before you start work like something done before (an article, a release, a design, a review), and whenever the user or the task refers to earlier work (\"do you remember\", \"last time\", \"where is the … we set up\"). It searches by words and by meaning, in any language, and answers in two groups. semantic: what was learned (rules, preferences, lessons, facts), from the documents of your own and the global semantic memory. Each result has its file, lines, heading and a snippet. episodic: what happened, from the Work Journals of the agent runs on this node, best run first. Each run names who worked (agent, and team or org), its runId, workspace and days, a source line to cite, and its matches: journalFile, lines, day and a snippet. Leave memory_type out to search both, as when you start a job. Set it to search only one: episodic to review how work was done, semantic to look up a rule or a fact. Results are pointers, not facts: before you start the work or answer, open the files at their lines with your file tool. In episodic open a run's first match (its newest), and the second when the first does not answer; read how the work was done and what was corrected. Cite the source of what you use. When runs differ, prefer the latest and say so. If nothing answers, try other words. A match without matchedWords was found by meaning. wordsNotFound names query words that no indexed journal holds (new turns are indexed within about a minute). coverage says why a group may be incomplete; with no index yet, ask the user to start it on the Memory page.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "description": "What you are looking for, in your own words, any language: a sentence or a few words.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Most runs returned, 1 to 20 (default from the server setting).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "memory_type": {
+              "description": "Search only this memory: semantic (what was learned) or episodic (what happened). Left out: both.",
+              "type": "string",
+              "enum": [
+                "semantic",
+                "episodic"
+              ]
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "tools/list list-listing": {
+      "toolNames": [
+        "search_memory",
+        "list_projects"
+      ],
+      "listed": [
+        "search_memory",
+        "list_projects",
+        "send_message_to",
+        "delegate_task"
+      ],
+      "search_memory": {
+        "name": "search_memory",
+        "description": "Search memory before you start work like something done before (an article, a release, a design, a review), and whenever the user or the task refers to earlier work (\"do you remember\", \"last time\", \"where is the … we set up\"). It searches by words and by meaning, in any language, and answers in two groups. semantic: what was learned (rules, preferences, lessons, facts), from the documents of your own and the global semantic memory. Each result has its file, lines, heading and a snippet. episodic: what happened, from the Work Journals of the agent runs on this node, best run first. Each run names who worked (agent, and team or org), its runId, workspace and days, a source line to cite, and its matches: journalFile, lines, day and a snippet. Leave memory_type out to search both, as when you start a job. Set it to search only one: episodic to review how work was done, semantic to look up a rule or a fact. Results are pointers, not facts: before you start the work or answer, open the files at their lines with your file tool. In episodic open a run's first match (its newest), and the second when the first does not answer; read how the work was done and what was corrected. Cite the source of what you use. When runs differ, prefer the latest and say so. If nothing answers, try other words. A match without matchedWords was found by meaning. wordsNotFound names query words that no indexed journal holds (new turns are indexed within about a minute). coverage says why a group may be incomplete; with no index yet, ask the user to start it on the Memory page.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "description": "What you are looking for, in your own words, any language: a sentence or a few words.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Most runs returned, 1 to 20 (default from the server setting).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "memory_type": {
+              "description": "Search only this memory: semantic (what was learned) or episodic (what happened). Left out: both.",
+              "type": "string",
+              "enum": [
+                "semantic",
+                "episodic"
+              ]
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "unknown memory_type": {
+      "reply": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"MEMORY_TOOL_ARGUMENT_INVALID\\\",\\\"message\\\":\\\"memory_type must be semantic or episodic.\\\"}}\"}],\"structuredContent\":{\"error\":{\"code\":\"MEMORY_TOOL_ARGUMENT_INVALID\",\"message\":\"memory_type must be semantic or episodic.\"}},\"isError\":true}"
+    },
+    "unknown argument": {
+      "reply": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\":{\\\"code\\\":\\\"MEMORY_TOOL_ARGUMENT_INVALID\\\",\\\"message\\\":\\\"Unsupported tool argument.\\\"}}\"}],\"structuredContent\":{\"error\":{\"code\":\"MEMORY_TOOL_ARGUMENT_INVALID\",\"message\":\"Unsupported tool argument.\"}},\"isError\":true}"
+    },
+    "meaning": {
+      "answers": [
+        {
+          "coverage": "The meaning index covers 1 of 2 document sections; the others were matched by words only.",
+          "note": "No documents match; try other words."
+        },
+        {
+          "results": [
+            {
+              "scope": "own",
+              "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-groups-c7d11b/layout.md",
+              "lines": "1-3",
+              "heading": "Layout",
+              "snippet": "Keep the sidebar collapsed by default."
+            }
+          ]
+        }
+      ]
+    },
+    "written between two searches": {
+      "answer": {
+        "results": [
+          {
+            "scope": "own",
+            "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic/search-memory-groups-c7d11b/later.md",
+            "lines": "1-3",
+            "heading": "Release",
+            "snippet": "The release word is quokka237645."
+          },
+          {
+            "scope": "global",
+            "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-InDNWD/memory/semantic-global/product.md",
+            "lines": "1-3",
+            "heading": "Product",
+            "snippet": "Every lighthouse report names quokka237645."
+          }
+        ],
+        "coverage": "The meaning index covers 2 of 3 document sections; the others were matched by words only."
+      }
+    },
+    "upgrade": {
+      "seenBefore": {
+        "version": 1,
+        "toolNames": [
+          "delegate_task",
+          "send_message_to"
+        ]
+      },
+      "seenAfter": {
+        "version": 1,
+        "toolNames": [
+          "delegate_task",
+          "search_memory",
+          "send_message_to"
+        ]
+      },
+      "firstInput": "ECHO:\"[Platform notice — tools updated]\\n\\nYour tools changed. Now available: search_memory.\\n\\nECHO_INPUT first after the upgrade\"",
+      "firstNotices": [
+        {
+          "kind": "system_task_notification",
+          "role": null,
+          "content": "[Platform notice — tools updated]\n\nYour tools changed. Now available: search_memory.",
+          "senderId": "system.tool_list_update_notifier",
+          "messageId": "ab0a1d1e-a3b1-4518-883a-21a82eafbf49"
+        }
+      ],
+      "secondInput": "ECHO:\"ECHO_INPUT second after the upgrade\"",
+      "secondNotices": [],
+      "call": "CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"semantic\\\":{\\\"note\\\":\\\"No documents match; try other words.\\\"},\\\"episodic\\\":{\\\"wordsNotFound\\\":[\\\"upgrade\\\"],\\\"note\\\":\\\"No matches; try other words.\\\"}}\"}],\"structuredContent\":{\"semantic\":{\"note\":\"No documents match; try other words.\"},\"episodic\":{\"wordsNotFound\":[\"upgrade\"],\"note\":\"No matches; try other words.\"}}}"
+    }
+  },
+  "model": "gemini-3.8-flash-low"
+}

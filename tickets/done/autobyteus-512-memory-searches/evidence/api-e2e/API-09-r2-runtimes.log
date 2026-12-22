@@ -1,0 +1,47 @@
+API-09 (round 2) — every real runtime: search_memory returns owner for each semantic result and follows memory_type
+Command: env -i (PATH, HOME, USER, LOGNAME, TMPDIR, SEARCH_MEMORY_LIVE_E2E=<runtime>, SEARCH_MEMORY_E2E_EVIDENCE_DIR) vitest run tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts; codex with a throwaway CODEX_HOME (auth.json linked); autobyteus and deepseek with the test vault (sharing node started by me, stopped); agy: a temporary copy of the suite with scripted=false, ANTIGRAVITY_CLI_COMMAND=agy 1.6.2, model gemini-4-carbon-low.
+Commit: 624fd67c78. Env: macOS arm64, Node v22.23.1; claude 2.1.354, codex-cli 0.179.0, grok 2.0.25, dsh 0.3.0-rc.4. Date: 2026-12-22.
+What to look for: one passed case per runtime. Each API-09-r2-search-memory-<runtime>.json holds the calls: 'semantic' results with 'owner' (no 'scope'), 'semantic only' and 'episodic only' with that one group.
+
+== claude
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests | 3 skipped) 39968ms
+     ✓ SM-claude: a run of a definition without search_memory finds an earlier run and leaves itself out  38209ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  11:15:56
+   Duration  50.25s (transform 7.12s, setup 120ms, import 9.69s, tests 39.97s, environment 0ms)
+== codex
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests | 3 skipped) 47547ms
+     ✓ SM-codex: a run of a definition without search_memory finds an earlier run and leaves itself out  46187ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  11:16:52
+   Duration  57.02s (transform 6.81s, setup 114ms, import 8.85s, tests 47.55s, environment 0ms)
+== grok
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests | 3 skipped) 73546ms
+     ✓ SM-grok: a run of a definition without search_memory finds an earlier run and leaves itself out  67206ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  11:17:50
+   Duration  82.72s (transform 6.65s, setup 109ms, import 8.63s, tests 73.55s, environment 0ms)
+== autobyteus
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests | 3 skipped) 37977ms
+     ✓ SM-autobyteus: a run of a definition without search_memory finds an earlier run and leaves itself out  37647ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  11:19:31
+   Duration  47.43s (transform 6.70s, setup 126ms, import 8.91s, tests 37.98s, environment 0ms)
+== deepseek
+ ✓ tests/e2e/runtime/memory/search-memory-default-tool-live.e2e.test.ts (4 tests | 3 skipped) 42603ms
+     ✓ SM-deepseek: a run of a definition without search_memory finds an earlier run and leaves itself out  40219ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  11:20:19
+   Duration  54.96s (transform 8.85s, setup 339ms, import 11.46s, tests 42.60s, environment 0ms)
+== agy
+ ✓ tests/e2e/runtime/memory/zz-agy-real.e2e.test.ts (4 tests | 3 skipped) 99954ms
+     ✓ SM-agy: a run of a definition without search_memory finds an earlier run and leaves itself out  96073ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  11:21:30
+   Duration  109.46s (transform 6.64s, setup 108ms, import 8.96s, tests 99.95s, environment 0ms)

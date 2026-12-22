@@ -1,0 +1,242 @@
+{
+  "runtime": "deepseek",
+  "codeword": "quokka442737",
+  "cases": {
+    "first search": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_ET_QlwjnqIrYPBzs3ICKgx99892",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka442737"
+          },
+          "toolResult": {
+            "semantic": {
+              "results": [
+                {
+                  "owner": "search-memory-plain-afeb9c",
+                  "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/semantic/search-memory-plain-afeb9c/lighthouse.md",
+                  "lines": "1-3",
+                  "heading": "Lighthouse",
+                  "snippet": "The lighthouse codename is quokka442737."
+                },
+                {
+                  "owner": "Everyone (shared by all agents)",
+                  "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/semantic-global/product.md",
+                  "lines": "1-3",
+                  "heading": "Product",
+                  "snippet": "Every lighthouse report names quokka442737."
+                },
+                {
+                  "owner": "search-memory-plain-other-8518ea",
+                  "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/semantic/search-memory-plain-other-8518ea/another-agents-note.md",
+                  "lines": "1-3",
+                  "heading": "Other",
+                  "snippet": "Another agent's note on quokka442737."
+                }
+              ],
+              "coverage": "Documents were matched by words only: their meaning index is not ready yet."
+            },
+            "episodic": {
+              "results": [
+                {
+                  "agent": "search-memory-plain-afeb9c",
+                  "runId": "search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5",
+                  "workspace": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/workspace-earlier",
+                  "firstDay": "2026-12-22",
+                  "latestDay": "2026-12-22",
+                  "source": "search-memory-plain-afeb9c · run search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5 · 2026-12-22 · work_journal_active.md:5-8",
+                  "matches": [
+                    {
+                      "journalFile": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/agents/search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5/work_journal/work_journal_active.md",
+                      "lines": "5-8",
+                      "day": "2026-12-22",
+                      "snippet": "[10:20:34] User: For the record: the lighthouse renovation codename is quokka442737. Reply with exactly: NOTED\n[10:20:36] Search memory \"lighthouse renovation codename quokka442737\" → ok\n{\"semantic\":{\"note\":\"No documents match; try other words.\"},\"episodic\":{\"coverage\":\"Memory index not built yet: ask the user to start it on the Memory page.\"}}",
+                      "matchedBy": "text",
+                      "matchedWords": [
+                        "quokka442737"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "ce59d0c5-9396-4faa-95b4-ca9a787010d7"
+        }
+      ],
+      "reply": "SEARCHED search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5"
+    },
+    "second search": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_POcNQuuxgP9ohU4a3b9V5645",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka442737"
+          },
+          "toolResult": {
+            "semantic": {
+              "results": [
+                {
+                  "owner": "search-memory-plain-afeb9c",
+                  "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/semantic/search-memory-plain-afeb9c/lighthouse.md",
+                  "lines": "1-3",
+                  "heading": "Lighthouse",
+                  "snippet": "The lighthouse codename is quokka442737."
+                },
+                {
+                  "owner": "Everyone (shared by all agents)",
+                  "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/semantic-global/product.md",
+                  "lines": "1-3",
+                  "heading": "Product",
+                  "snippet": "Every lighthouse report names quokka442737."
+                },
+                {
+                  "owner": "search-memory-plain-other-8518ea",
+                  "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/semantic/search-memory-plain-other-8518ea/another-agents-note.md",
+                  "lines": "1-3",
+                  "heading": "Other",
+                  "snippet": "Another agent's note on quokka442737."
+                }
+              ]
+            },
+            "episodic": {
+              "results": [
+                {
+                  "agent": "search-memory-plain-afeb9c",
+                  "runId": "search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5",
+                  "workspace": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/workspace-earlier",
+                  "firstDay": "2026-12-22",
+                  "latestDay": "2026-12-22",
+                  "source": "search-memory-plain-afeb9c · run search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5 · 2026-12-22 · work_journal_active.md:5-8",
+                  "matches": [
+                    {
+                      "journalFile": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/agents/search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5/work_journal/work_journal_active.md",
+                      "lines": "5-8",
+                      "day": "2026-12-22",
+                      "snippet": "[10:20:34] User: For the record: the lighthouse renovation codename is quokka442737. Reply with exactly: NOTED\n[10:20:36] Search memory \"lighthouse renovation codename quokka442737\" → ok\n{\"semantic\":{\"note\":\"No documents match; try other words.\"},\"episodic\":{\"coverage\":\"Memory index not built yet: ask the user to start it on the Memory page.\"}}",
+                      "matchedBy": "text",
+                      "matchedWords": [
+                        "quokka442737"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "c5d213da-0968-4168-b04b-9674aa6dc5a2"
+        }
+      ],
+      "reply": "SEARCHED search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5"
+    },
+    "semantic only": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_ET_YDTtlkW6j2VIjIQrpViY7760",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka442737",
+            "memory_type": "semantic"
+          },
+          "toolResult": {
+            "semantic": {
+              "results": [
+                {
+                  "owner": "search-memory-plain-afeb9c",
+                  "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/semantic/search-memory-plain-afeb9c/lighthouse.md",
+                  "lines": "1-3",
+                  "heading": "Lighthouse",
+                  "snippet": "The lighthouse codename is quokka442737."
+                },
+                {
+                  "owner": "Everyone (shared by all agents)",
+                  "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/semantic-global/product.md",
+                  "lines": "1-3",
+                  "heading": "Product",
+                  "snippet": "Every lighthouse report names quokka442737."
+                },
+                {
+                  "owner": "search-memory-plain-other-8518ea",
+                  "file": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/semantic/search-memory-plain-other-8518ea/another-agents-note.md",
+                  "lines": "1-3",
+                  "heading": "Other",
+                  "snippet": "Another agent's note on quokka442737."
+                }
+              ]
+            }
+          },
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "bbc39dfa-9502-4d3a-b4ca-ec31e9821260"
+        }
+      ],
+      "reply": "SEARCHED NONE"
+    },
+    "episodic only": {
+      "calls": [
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_ET_y4PnVzxSliyw9J70qKcn9997",
+          "toolName": "search_memory",
+          "toolArgs": {
+            "query": "quokka442737",
+            "memory_type": "episodic"
+          },
+          "toolResult": {
+            "episodic": {
+              "results": [
+                {
+                  "agent": "search-memory-plain-afeb9c",
+                  "runId": "search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5",
+                  "workspace": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/workspace-earlier",
+                  "firstDay": "2026-12-22",
+                  "latestDay": "2026-12-22",
+                  "source": "search-memory-plain-afeb9c · run search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5 · 2026-12-22 · work_journal_active.md:5-8",
+                  "matches": [
+                    {
+                      "journalFile": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/search-memory-live-e2e-00EpfW/memory/agents/search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5/work_journal/work_journal_active.md",
+                      "lines": "5-8",
+                      "day": "2026-12-22",
+                      "snippet": "[10:20:34] User: For the record: the lighthouse renovation codename is quokka442737. Reply with exactly: NOTED\n[10:20:36] Search memory \"lighthouse renovation codename quokka442737\" → ok\n{\"semantic\":{\"note\":\"No documents match; try other words.\"},\"episodic\":{\"coverage\":\"Memory index not built yet: ask the user to start it on the Memory page.\"}}",
+                      "matchedBy": "text",
+                      "matchedWords": [
+                        "quokka442737"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "f8ae4d2f-ada0-497e-9abf-18d349c8d142"
+        }
+      ],
+      "reply": "SEARCHED search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5"
+    },
+    "runs": {
+      "definitionToolNames": [],
+      "earlier": "search_memory_plain_afeb9c_fbe371bde85e4e66a4fc70e76dde1ea5",
+      "asking": "search_memory_plain_afeb9c_d7eb67e3f3604c5c8e29aebbdabcfa47"
+    }
+  },
+  "model": "deepseek-v4-flash"
+}

@@ -104,6 +104,17 @@ describe("definition folder names that do not fit (shortened)", () => {
   });
 });
 
+describe("reading a folder name back (autobyteus-512: whose a semantic folder is)", () => {
+  it("gives the ID of a full name, and null for a shortened name or one the rule never made", () => {
+    const semanticMemory = new AgentSemanticMemory({ memoryDir });
+    for (const id of ["computer-use-operator", "team-local-agent:se:designer", "研究 notes", "100%"]) {
+      expect(semanticMemory.definitionIdOf(semanticMemory.folderOf(id))).toBe(id);
+    }
+    expect(semanticMemory.definitionIdOf(semanticMemory.folderOf(bundledTeamLocalId()))).toBeNull();
+    expect(semanticMemory.definitionIdOf(path.join(memoryDir, "semantic", "100%"))).toBeNull();
+  });
+});
+
 describe("one name for a long ID everywhere (AC-013)", () => {
   it.each([
     ["255 bytes: the full name", `${"y".repeat(252)}:`, false],

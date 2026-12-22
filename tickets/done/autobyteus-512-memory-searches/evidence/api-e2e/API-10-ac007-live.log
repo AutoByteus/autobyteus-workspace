@@ -1,0 +1,16 @@
+# API-10 (AC-007) live run: real search_memory, real embedding model, real Claude model, packaged server
+# Command: env -i PATH TMPDIR HOME USER LOGNAME node ac007.mjs <AutoByteus.app of API-02> <clone>/autobyteus-server-ts /private/tmp/api512/ac007 <evidence>   (probe source: API-10-probe.mjs.txt)
+# Commit: e561c6450a (fresh clone, release-workflow build), Electron Node v24.19.0; runtime claude_agent_sdk, model 'sonnet'; data root test-owned and new.
+# Date: 2026-12-22. What to look for: 'search_memory calls', 'opened the earlier run's journal' (the Bash sed of work_journal_active.md), the outline line; details in API-10-record.json.
+2026-12-22T07:42:34.069Z server pid 16826 on http://127.0.0.1:52645
+2026-12-22T07:42:34.363Z claude model: sonnet
+2026-12-22T07:42:42.407Z embedding model granite-embedding-small-english-r2 on disk
+2026-12-22T07:43:16.276Z semantic documents the earlier run left: {"own":["founder-article-rules.md"],"global":[]}
+2026-12-22T07:43:18.327Z memory index READY; earlier run is found by the user search
+2026-12-22T07:43:31.421Z search_memory calls: 1 [{"query":"article outline for the founder; calendar sync"}]
+2026-12-22T07:43:31.421Z opened the earlier run's journal: 1 [{"tool":"Bash","args":{"command":"ls -R /private/tmp/api512/ac007/data/memory/semantic-global; sed -n 1,200p /private/tmp/api512/ac007/data/memory/agents/article_writer_14df4830577b4ddbb389aa7cb0e42e73/work_journal/work_journal_active.md","description":"List shared memory and read previous outline run"}}]
+2026-12-22T07:43:31.421Z opened semantic documents: 2
+2026-12-22T07:43:31.421Z all tool calls, in order: search_memory > Read > Bash > Write
+2026-12-22T07:43:31.421Z later outline: 6 bullet lines; marketing words: []
+2026-12-22T07:43:31.421Z RESULT PASS AC-007: searched and opened the earlier run's journal
+2026-12-22T07:43:32.546Z server pid 16826 stopped

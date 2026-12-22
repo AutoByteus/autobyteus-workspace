@@ -1,0 +1,38 @@
+# API-07 (also API-08) real embedding model on the PACKAGED server
+# Command: env -i PATH TMPDIR HOME node probe.mjs <AutoByteus.app of API-02> <clone>/autobyteus-server-ts /private/tmp/api512/real <evidence>   (probe source: API-07-probe.mjs.txt)
+# Commit: e561c6450a (fresh clone, release-workflow build); server: Resources/server/dist/app.js on Electron's Node v24.19.0; data root test-owned and new; agent: scripted AGY CLI; embedding model: downloaded by the product into that data root.
+# Date: 2026-12-22. What to look for: the PASS lines; 'coverage sequence' (not ready yet -> absent); 'vectors by collection'.
+2026-12-22T07:29:45.186Z server pid 63050 on http://127.0.0.1:49978 (v24.19.0)
+2026-12-22T07:29:45.238Z own semantic folder /private/tmp/api512/real/data/memory/semantic/sm512-real-3a0068; global /private/tmp/api512/real/data/memory/semantic-global
+2026-12-22T07:29:46.716Z model status before: {"activeModelId":"granite-embedding-small-english-r2","onDiskBytes":0,"models":[{"id":"granite-embedding-small-english-r2","file":{"state":"NOT_DOWNLOADED","done":null,"total":null,"reason":null},"activeDisplay":{"state":"NOT_DOWNLOADED","phase":null,"reason":null}},{"id":"mdbr-leaf-ir","file":{"state":"NOT_DOWNLOADED","done":null,"total":null,"reason":null},"activeDisplay":null},{"id":"embeddinggemma-2","file":{"state":"NOT_DOWNLOADED","done":null,"total":null,"reason":null},"activeDisplay":null}]}
+2026-12-22T07:29:46.967Z PASS API-07.1 words without model: ["global:node-rules.md"]
+2026-12-22T07:29:46.968Z PASS API-07.1 coverage without model: Documents were matched by words only: the embedding model is not available.
+2026-12-22T07:29:47.219Z PASS API-07.1 no meaning match without model: [] note=No documents match; try other words.
+2026-12-22T07:29:55.234Z PASS API-07.1 search downloaded nothing: files under embeddings/models: 0; onDiskBytes 0; states granite-embedding-small-english-r2=NOT_DOWNLOADED, mdbr-leaf-ir=NOT_DOWNLOADED, embeddinggemma-2=NOT_DOWNLOADED
+2026-12-22T07:30:01.269Z model granite-embedding-small-english-r2 on disk after 6025 ms: {"id":"granite-embedding-small-english-r2","file":{"state":"DOWNLOADED","done":null,"total":null,"reason":null},"activeDisplay":{"state":"PREPARING","phase":"LOADING","reason":null}}
+2026-12-22T07:30:03.281Z coverage sequence: [{"ms":250,"coverage":"Documents were matched by words only: their meaning index is not ready yet.","docs":[]},{"ms":258,"coverage":null,"docs":["global:node-rules.md"]}]
+2026-12-22T07:30:03.282Z PASS API-07.3 coverage ends absent: absent
+2026-12-22T07:30:03.282Z PASS API-07.3 meaning match global: [{"scope":"global","file":"/private/tmp/api512/real/data/memory/semantic-global/node-rules.md","lines":"3-5","heading":"Secrets","snippet":"Never write a password or an access key into a log file."}]
+2026-12-22T07:30:03.534Z PASS API-07.3 meaning match own, semantic only: [{"scope":"own","file":"/private/tmp/api512/real/data/memory/semantic/sm512-real-3a0068/review-habits.md","lines":"3-5","heading":"Reading changes","snippet":"Always read the whole diff before commenting on any single line."}] episodic=null
+2026-12-22T07:30:03.534Z PASS API-07.3 line range is the matching section: {"scope":"own","file":"/private/tmp/api512/real/data/memory/semantic/sm512-real-3a0068/review-habits.md","lines":"3-5","heading":"Reading changes","snippet":"Always read the whole diff before commenting on any single line."}
+2026-12-22T07:30:03.786Z PASS API-07.3 other agent's document never returned: []
+2026-12-22T07:30:04.036Z unrelated query returns: [] note=No documents match; try other words.
+2026-12-22T07:30:06.453Z PASS API-07.3 the other agent finds its own document by meaning: ["own:other-private.md"]
+2026-12-22T07:30:06.706Z PASS API-07.4 old text gone after edit: []
+2026-12-22T07:30:06.958Z PASS API-07.4 new text found by meaning: [{"scope":"own","file":"/private/tmp/api512/real/data/memory/semantic/sm512-real-3a0068/review-habits.md","lines":"3-5","heading":"Watering","snippet":"The fern by the window needs water every Friday afternoon."}]
+2026-12-22T07:30:08.233Z PASS API-07.5 past work by meaning in episodic: {"results":[{"agent":"sm512-real-3a0068","runId":"sm512_real_3a0068_e8c8bae4ea974beca2ad3da549b7ec28","workspace":"/private/tmp/api512/real/workspace","firstDay":"2026-12-22","latestDay":"2026-12-22","source":"sm512-real-3a0068 · run sm512_real_3a0068_e8c8bae4ea974beca2ad3da549b7ec28 · 2026-12-22 · work_journal_active.md:5-5","matches":[{"journalFile":"/private/tmp/api512/real/data/memory/agents/sm512_real_3a0068_e8c8bae4ea974beca2ad3da549b7ec28/work_journal/work_journal_active.md","lines":"5-5","day":"2026-12-22","snippet":"[07:29:46] User: For the record: the harbour crane inspection was postponed to the spring because the hoist cable is frayed.","matchedBy":"meaning"}]},{"agent":"sm512-other-7e4d87","runId":"sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf","workspace":"/private/tmp/api512/real/workspace","firstDay":"2026-12-22","latestDay":"2026-12-22","source":"sm512-other-7e4d87 · run sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf · 2026-12-22 · work_journal_active.md:5-5","matches":[{"journalFile":"/private/tmp/api512/real/data/memory/agents/sm512_other_7e4d87_61e681cd45134179a4f1a93b4137b4cf/work_journal/work_journal_active.md","lines":"5-5","day":"2026-12-22","snippet":"[07:30:04] User: CALL_TOOL:{\"name\":\"search_memory\",\"arguments\":{\"query\":\"arranging airfare for a trip to Portugal\",\"memory_type\":\"semantic\"}}","matchedBy":"meaning"}]}],"wordsNotFound":["dockside","lifting","equipment","check","delayed"],"note":"None of these words appear in episodic memory: dockside, lifting, equipment, check, delayed."}
+2026-12-22T07:30:08.233Z PASS API-07.5 groups in order: ["semantic","episodic","ms"]
+2026-12-22T07:30:08.483Z PASS API-07.5 episodic only: ["episodic","ms"]
+2026-12-22T07:30:08.512Z vectors by collection before restart:
+memory-journal-cards|3
+semantic-memory-global|1
+semantic-memory/sm512-other-7e4d87|1
+semantic-memory/sm512-real-3a0068|1
+2026-12-22T07:30:08.721Z server pid 63050 stopped (exit 0 signal null)
+2026-12-22T07:30:10.555Z server pid 67471 on http://127.0.0.1:50082 (v24.19.0)
+2026-12-22T07:30:12.970Z coverage sequence after restart: [{"ms":251,"coverage":"Documents were matched by words only: their meaning index is not ready yet.","docs":[]},{"ms":252,"coverage":null,"docs":["global:node-rules.md"]}]
+2026-12-22T07:30:12.970Z PASS API-07.6 meaning match after restart: {"ms":252,"coverage":null,"docs":["global:node-rules.md"]}
+2026-12-22T07:30:13.222Z after restart episodic coverage=The meaning index is loading: these results are by words only. results=1
+2026-12-22T07:30:13.497Z server pid 67471 stopped (exit 0 signal null)
+2026-12-22T07:30:13.498Z RESULT all checks passed
+# Server log: 413 lines over both starts, no line matching ERROR/WARN/error/fail.
