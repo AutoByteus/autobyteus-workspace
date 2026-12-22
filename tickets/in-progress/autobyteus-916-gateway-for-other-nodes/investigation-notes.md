@@ -5,7 +5,7 @@
 - Package identifier: autobyteus-916-gateway-for-other-nodes
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-916-gateway-for-other-nodes`, `codex/autobyteus-916-gateway-for-other-nodes`
 - Base: origin/personal @ 08e2a74b86; finalization target: origin/personal
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-007
 - Authorities read (2026-12-22): `requirements-engineering.md`, `ticket-scope.md`, `/DESIGN.md`, `node_access_model.md` (sections 1 to 3 and part of 4), `mcp_gateway.md`
 - Investigation status: done for requirements and architecture
 
@@ -65,6 +65,7 @@ Setup: `evidence/poc.mjs`, output `evidence/poc.out`. Node A: the installed app'
 
 - EV-3 also shows today's message for a refused certificate, "TypeError: fetch failed", which says nothing to a user.
 - Architecture review probes (`evidence/architecture-review/probes.out`): on a Linux computer a container arrives at its bridge address and is refused even with the local network allowed; the certificate error reaches a tool call only as "fetch failed" unless the fetch itself rejects with it; the dispatcher must close after the transport.
+- Code review probes (`evidence/code-review/probes.txt`): admission accepts a local network listed only in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`, while `localNetwork.allowed` is false. Closing a pinned connection that never answers took 10,350 ms with undici's `close()`, 2 ms with `destroy()`.
 - Limit of EV-1 and EV-3 for Docker: macOS only.
 - Limit of EV-3: same computer, as EV-1. The `buildConnector` form ran against a local TLS server, not the full two-node path.
 - Limit of EV-1: the container runs on the same computer, so its connections count as this computer. It does not prove a second machine. For one, the code admits Tailscale; the local network only while allowed. Not tested.

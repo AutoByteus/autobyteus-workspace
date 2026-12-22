@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-006
+- Current solution revision ID: SR-007
 - Package identifier: autobyteus-916-gateway-for-other-nodes
 - Request / ticket: autobyteus-916 (Project project_a1377344-25db-482a-97cc-ecfdb0fb495a)
 - Requested by: `/project_task_manager` (run project_task_manager_7c8dce0c4a8b44f88e776a83809dee03), for Ryan
@@ -85,7 +85,7 @@ Blocking findings cite an ID in this document. New behavior or policy is a `Requ
 | AC-006 | REQ-006 | UC-003 | An MCP server entry without a fingerprint | http and public https connect as today; a self-signed https is refused as today | A malformed fingerprint, or one on an http address: refused, nothing sent | Integration test |
 | AC-007 | REQ-007 | - | The ticket is merged | The new beta is published for the desktop app and the server, and the checks in `RELEASE.md` pass | A check fails: handled as `RELEASE.md` says | Release report |
 | AC-003 | REQ-001, 002, 005 | UC-002, 003 | A Docker node is set up from the page | A gateway tool call succeeds | - | Test-owned host node and container |
-| AC-004 | REQ-003 | UC-001 | The local network is not allowed | No local-network address; the line and its link | Allowed in Phone Setup, page opened again: the address is there | Component test and the real page |
+| AC-004 | REQ-003 | UC-001 | The node accepts no computer of its local network: not allowed in Phone Setup, not listed in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` | No local-network address; the line and its link | Allowed in Phone Setup, page opened again: the address is there. Accepted by the setting alone, also in part: the address, no line | Component test and the real page |
 
 ## Data Continuity And Acceptable Loss
 

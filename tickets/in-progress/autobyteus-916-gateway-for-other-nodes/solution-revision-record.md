@@ -8,6 +8,7 @@
 | SR-004 | Requirements, Evidence, Design | Ryan: https in this ticket | N/A | Approved | Approved; design Ready | UC-001 to 003; REQ-001, 006; AC-002, 003, 005, 006; DEC-005 to 007 | https between nodes, recognised as in Key Vault; High risk |
 | SR-005 | Design | ARCH-REV-001 | AR-001 to AR-006 | Needs Revision | Ready | UC-001 to 003; REQ-001; DEC-005 | All six corrected; Medium, High |
 | SR-006 | Requirements | Ryan: a new beta for this ticket | N/A | Approved | Approved | REQ-007, AC-007, DEC-008 | Beta release added; design unchanged |
+| SR-007 | Design | CRR-001 | CR-001, CR-002 | Needs Revision | Ready | UC-001, UC-003; REQ-001, REQ-003; AC-004 | The list asks admission; closing does not wait; Medium, High |
 
 ### SR-001 — Requirements baseline
 
@@ -65,3 +66,14 @@
 - Approval impact: Ryan's own words
 - Design and review: unchanged; ARCH-REV-002 stands. Implementation continues
 - Next action: delivery releases the beta after the merge
+
+### SR-007 — Corrections from the first code review
+
+- Classification: Design Impact, with one Local Fix in the same round
+- Trigger: CRR-001 (`code-review-report.md`), Fail
+- Changed: CR-001 network admission answers whether it accepts a local network, both of its ways included, and the address list asks it. A network listed only in part counts as accepted. CR-002 the pinned connection ends with `destroy()`. Two text corrections: the loopback-only walk, one dependency row
+- Intended behavior changed: No. REQ-001 and REQ-003 already say "accepts"; AC-004 now names both ways
+- Approval impact: none
+- Design case 62 added to `docs/design-cases.md`
+- Size and risk: Medium, High, unchanged
+- Next action: architecture review of the changed parts, then one implementation round
