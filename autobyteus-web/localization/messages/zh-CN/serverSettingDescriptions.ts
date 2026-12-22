@@ -24,7 +24,6 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_RECEIVED_FILE_MAX_MB": "此节点随消息或委派从另一个节点接收的最大文件，以 MiB 计。从下一个文件开始生效。默认：2048（2 GiB）；允许范围 1 到 4096。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_ENABLED": "模型路由：节点的模型路由器为没有可用默认设置的委派智能体，以及运行时达到用量上限的运行，建议运行时、模型和设置（true/false）。默认关闭，需手动开启；已选择路由器模型的节点默认开启。在“设置 → 模型路由”中设置。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE": "模型路由自动批准：运行时达到用量上限的运行会自动切换到模型路由器的建议，而不是等待你点按（true/false；应用的运行始终等待）。默认：关闭。在“设置 → 模型路由”中设置。",
-  "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES": "模型路由器每个请求最多可用的时间，以整分钟计（1–30）。默认：10。在“设置 → 模型路由”中设置。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_RUNTIME": "模型路由器智能体的运行时（例如 codex_app_server）。在“设置 → 模型路由”中设置。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_MODEL": "模型路由器智能体在其运行时上的模型。在“设置 → 模型路由”中设置。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG": "模型路由器智能体的模型设置（一个 JSON 对象，例如其思考级别）；为空表示没有。在“设置 → 模型路由”中设置。",

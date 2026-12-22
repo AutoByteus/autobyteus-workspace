@@ -12,14 +12,11 @@ import { describe, expect, it } from "vitest";
  * This check reads every E2E and integration test source without running it (no live gate): a file that opens a Team
  * or Org stream and sends a command must wait for that stream's readiness (CONNECTED, or the view snapshot that follows
  * it). It is file-level: a file with one waiting client and one sending on open still passes, so new clients should use
- * `waitConnected` from `tests/e2e/helpers/agent-stream-frames.ts`. A suite of a `startRuntimeAccountsNode` node opens
- * its streams with that node's `open`, which waits; the helper's wait is checked below (autobyteus-910).
+ * `waitConnected` from `tests/e2e/helpers/agent-stream-frames.ts`.
  */
 const TEAM_OR_ORG_STREAM = /\/ws\/agent-(?:team|org)\//;
 const STREAM_COMMAND = /sendE2eSendMessageCommand\(|["'](?:SEND_MESSAGE|INTERRUPT_GENERATION|APPROVE_TOOL|DENY_TOOL)["']/;
-const READINESS_WAIT = /waitConnected\(|waitForStreamConnected\(|["']CONNECTED["']|_VIEW_SNAPSHOT["']|restoreByMemberMessage\(|startRuntimeAccountsNode\(/;
-/** The helper that `startRuntimeAccountsNode(` stands for above: it waits for its suites. */
-const ACCOUNTS_NODE_HELPER = "tests/e2e/helpers/runtime-accounts-e2e-node.ts";
+const READINESS_WAIT = /waitConnected\(|waitForStreamConnected\(|["']CONNECTED["']|_VIEW_SNAPSHOT["']|restoreByMemberMessage\(/;
 
 /** Why a test source would send on a Team or Org stream before it is ready, or null when it would not. */
 const sendsBeforeStreamReady = (source: string): string | null => {
@@ -54,12 +51,6 @@ describe("Team and Org stream test clients wait for CONNECTED before sending", (
     expect(sendsBeforeStreamReady(opensTeam + 'await until(() => frames.some((f) => f.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"));\n' + send))
       .toBeNull();
     expect(sendsBeforeStreamReady(opensTeam)).toBeNull();
-    const accountsNode = 'const node = await startRuntimeAccountsNode(fake, kinds);\nawait node.open("/ws/agent-team/" + teamRunId);\n';
-    expect(sendsBeforeStreamReady(accountsNode + send)).toBeNull();
-  });
-
-  it("the runtime-account node helper still waits for CONNECTED on the streams it opens", () => {
-    expect(readFileSync(path.join(serverRoot, ACCOUNTS_NODE_HELPER), "utf8")).toMatch(/await waitConnected\(/);
   });
 
   it("every E2E and integration test source waits", () => {

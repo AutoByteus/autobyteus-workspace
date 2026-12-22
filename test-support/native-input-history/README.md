@@ -8,10 +8,8 @@ pnpm test:native-input-history
 
 This workspace-owned harness composes two independent product boundaries:
 
-- native/server input acceptance, raw history, pending FIFO, and the run's stream (sequence, snapshot and handler);
-- the renderer's stream service, snapshot application and conversation feed with its pending tray.
-
-Between them only the socket is replaced, so what a page shows is what it would show.
+- native/server input acceptance, raw history, pending FIFO and projection;
+- renderer saved-message hydration and live input-state presentation.
 
 The dependency direction is **workspace harness → native/server and web**.
 No web source, local test, setup or configuration imports this harness or the
@@ -25,19 +23,14 @@ test tools, Pinia and presentation contracts with that environment; it does
 not alias the core. No production dependency or workspace install change.
 Ordinary web tests still use their normal config and supported contract input.
 
-Use current core `dist` outputs (build changed core source first). The server's
-native recovery fixture produces fresh serialized accepted input. Models,
-provisioning, Apollo and the Team member lookup are controlled. It runs for a
-run's own page and for a Team member's page (its own stream, named with its
-Team). It checks that held A and queued B each show once however often the page
-is opened, with A's files and time, that opening sends nothing, and that a new C
-authorizes recovery and A/B/C are consumed once.
+Use current core `dist` outputs (build changed core source first). The actual
+native Agent and hosted-Team fixtures produce fresh serialized accepted input.
+Models, provisioning and Apollo transport are controlled; the test exercises
+real FIFO, normal history readers and renderer hydration. It checks Held A,
+Queued B, repeated reconstruction, rich files/timestamp and no-send controls,
+then new C authorizes recovery and A/B/C are consumed once.
 
-A held input whose turn has started is a row of the conversation with no mark of
-its own; the page knows the run waits from its recoverable block
-(autobyteus-688 C-3). An input not yet in a turn waits after the rows.
-
-API-owned native fixtures and fakes are imported read-only. Temporary runs/memory are
+API-owned native fixtures are imported read-only. Temporary runs/memory are
 closed by the fixture. No old capture is patched or used as the acceptance
 oracle. This is narrow in-process coverage, not a packaged renderer reload,
 HTTP/WS, external-provider or complete desktop-build signoff.
