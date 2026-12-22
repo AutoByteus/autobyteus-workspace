@@ -1,0 +1,14 @@
+check: IMP-08 (dictation in an application's chat on the phone, MSP-39-1)
+command: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-39-1 --output-dir=<new folder>
+commit: 6019cca970
+environment: Linux x86_64 (kernel 7.0.0-48), Node v22.23.2, Google Chrome 151.0.7922.173; throwaway nodes under /tmp; HOME empty temp; build:mobile-web made from the 88d7ac3c21 product sources
+date: 2026-12-22
+fixtures: recording shell (phone app bridge), the node's two dictation routes, the stored conversation
+
+
+> autobyteus@1.5.20-beta.9 test:e2e:mobile-shell /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-39-app-chat-voice-input/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-39-1 --output-dir=/home/ryan-ai/hdd_drive/t39/phone10
+
+[mobile-shell] MSP-39-1 …
+[mobile-shell] MSP-39-1 Pass
+mobile-shell probe: Pass

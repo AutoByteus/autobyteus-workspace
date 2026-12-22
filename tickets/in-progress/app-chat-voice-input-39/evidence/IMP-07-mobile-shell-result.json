@@ -1,0 +1,4741 @@
+{
+  "startedAt": "2026-12-22T16:39:24.568Z",
+  "result": "Fail",
+  "node": "v22.23.2",
+  "servers": {
+    "alpha": {
+      "port": 45827,
+      "nodeId": "srv_0w4PCfC5L2oYS1t1lYHn1DP4Yzt2MnK0",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 39287,
+      "nodeId": "srv_mOBtawXJ9ofPF_ihefr3AgJ0vjgrWnMa",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "apps781": {
+      "port": 33997,
+      "nodeId": "srv_d5W7_tBLi3k5cB7SOSasQnSPYCmcoh46",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_a70a397410834535b196e610aef10945",
+    "writerRun": "release_notes_writer_8bdb9b4de9e44a73b22d1143d72a8337",
+    "squadRun": "docs_review_team_00c0745f57314ba39ad35303e2464c9f",
+    "reviewer": "release_notes_writer_4f12135cd4f74910bb81d32646b3c1a8",
+    "memberDelegated": "fact_checker_6052f1e2c8a7429e80a3d602fb8f366b",
+    "remoteAgentRun": "publisher_6a750a8ad5f8413893beb7d492cca88e",
+    "remoteTeamRun": "studio_team_63e5106ac78f48ae84dc5c3844e70c96",
+    "plain": [
+      "fact_checker_7b519c5d92764752851025470dd6482c",
+      "fact_checker_c45b1b40e3b641209b1e259c2a7e1901",
+      "fact_checker_a89ddcb0e5104e2c871dc96406b661cb"
+    ],
+    "org": "delivery_org_2648489c881d4ffc93d8df29081a1c6d",
+    "orgPlanner": "release_notes_writer_227d4e22803546c392038ef86562796b",
+    "reviewOrg": "review_org_3e25be73fad04fb9b7fb9bfffe6163f6",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_94a9327d7f19489c9ea56a2aa0352bff",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_a250b64ace2c495591bcf9b9fd6f42d1",
+    "deliveryLead": "fact_checker_0dd886f3840b41f58628c293bf701ee1",
+    "deliveryMate": "release_notes_writer_ec9e692e9e46437496ec12b315fc5bf5",
+    "leadDelegated": "changelog_helper_1eb858470168469da7802f66be3f67fb",
+    "approver": "approver_57a2b52ee4334923a10770a1891c9a31",
+    "taskA": "launch-13a323-1",
+    "taskB": "launch-13a323-2"
+  },
+  "cases": {
+    "MSP-848-1": {
+      "result": "Pass",
+      "seconds": 4.1,
+      "plain": {
+        "labels": [
+          "Send message"
+        ],
+        "positions": [
+          {
+            "x": 325,
+            "y": 783,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "text": {
+          "right": 377,
+          "padding": 64,
+          "wrapped": true
+        }
+      },
+      "ready": {
+        "labels": [
+          "Start voice input",
+          "Send message"
+        ],
+        "positions": [
+          {
+            "x": 269,
+            "y": 783,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "x": 325,
+            "y": 783,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "text": {
+          "right": 377,
+          "padding": 120,
+          "wrapped": true
+        }
+      },
+      "recording": {
+        "labels": [
+          "Stop recording",
+          "Stop generation"
+        ],
+        "positions": [
+          {
+            "x": 269,
+            "y": 741,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "x": 325,
+            "y": 741,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "text": {
+          "right": 377,
+          "padding": 120,
+          "wrapped": true
+        }
+      }
+    },
+    "MSP-781-1": {
+      "result": "Pass",
+      "seconds": 2.4,
+      "rows": {
+        "phone-probe": {
+          "text": "PPPhone ProbePhone Probe: a test application of the phone probe (autobyteus-781).",
+          "running": false,
+          "runningText": null,
+          "notSetUp": false
+        },
+        "phone-second": {
+          "text": "PSPhone Second RunningPhone Second: a test application of the phone probe (autobyteus-781).",
+          "running": true,
+          "runningText": "Running",
+          "notSetUp": false
+        },
+        "phone-model": {
+          "text": "PMPhone ModelNot set upPhone Model: a test application of the phone probe (autobyteus-781).",
+          "running": false,
+          "runningText": null,
+          "notSetUp": true
+        },
+        "phone-key": {
+          "text": "PKPhone KeyNot set upPhone Key: a test application of the phone probe (autobyteus-781).",
+          "running": false,
+          "runningText": null,
+          "notSetUp": true
+        }
+      },
+      "controls": [
+        "PKPhone KeyNot set upPhone Key: a test application of the phone probe (autobyteus-781).",
+        "PMPhone ModelNot set upPhone Model: a test application of the phone probe (autobyteus-781).",
+        "PPPhone ProbePhone Probe: a test application of the phone probe (autobyteus-781).",
+        "PSPhone Second RunningPhone Second: a test application of the phone probe (autobyteus-781)."
+      ],
+      "widths": {
+        "360": {
+          "scrollWidth": 360,
+          "clientWidth": 360
+        },
+        "390": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        }
+      },
+      "routed": {
+        "url": "?screen=applications",
+        "shown": {
+          "app": false,
+          "list": true,
+          "runs": false,
+          "configure": false,
+          "sheet": false
+        },
+        "unsupported": 0
+      }
+    },
+    "MSP-781-2": {
+      "result": "Pass",
+      "seconds": 3.2,
+      "runningBefore": [
+        "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64"
+      ],
+      "states": [
+        {
+          "state": "busy",
+          "busy": "Opening Phone Probe…"
+        },
+        {
+          "state": "busy",
+          "busy": "Starting Phone Probe…"
+        }
+      ],
+      "first": {
+        "pass": true,
+        "loadId": "axb13wel3gp",
+        "origin": "null"
+      },
+      "pageState": {
+        "loadId": "axb13wel3gp",
+        "notifications": 1,
+        "ping": {
+          "pong": true,
+          "echo": "from the phone",
+          "pid": 1257175
+        },
+        "echo": "echo:hello-781",
+        "echoClose": null,
+        "errors": []
+      },
+      "frameRequests": 4,
+      "frameRequestsWithAuthorization": [],
+      "frameRequestsFromFrame": 4,
+      "pageSockets": [
+        "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+        "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/routes/echo"
+      ],
+      "runningAfterOpen": [
+        "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265",
+        "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64"
+      ],
+      "rowAfterBack": {
+        "text": "PPPhone Probe RunningPhone Probe: a test application of the phone probe (autobyteus-781).",
+        "running": true,
+        "runningText": "Running",
+        "notSetUp": false
+      },
+      "again": {
+        "pass": true,
+        "loadId": "axb13wel3gp",
+        "origin": "null"
+      },
+      "menu": "Configure Reload page",
+      "reloaded": {
+        "pass": true,
+        "loadId": "flqueiiqolh",
+        "origin": "null"
+      },
+      "pingAfterReload": {
+        "pong": true,
+        "echo": "from the phone",
+        "pid": 1257175
+      },
+      "reloadRequests": [
+        "GET /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/page",
+        "GET /rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/index.html",
+        "GET /rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/app.js",
+        "GET /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "POST /rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/queries/ping",
+        "GET /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations"
+      ],
+      "runningAfterReload": [
+        "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265",
+        "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64"
+      ],
+      "probeFramesWhileSecond": 0,
+      "keptWhileSecond": [
+        "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64"
+      ],
+      "reopened": {
+        "pass": true,
+        "loadId": "btlx7xffkwj",
+        "origin": "null"
+      },
+      "secondFramesAfter": 0,
+      "sinceOpen": 117
+    },
+    "MSP-781-3": {
+      "result": "Pass",
+      "seconds": 8,
+      "modelScreen": {
+        "state": "not_set_up",
+        "title": "Phone Model isn’t set up yet",
+        "text": "Can't run yet: the model isn't offered.",
+        "configure": 1,
+        "tryAgain": 0,
+        "running": false
+      },
+      "configureBefore": {
+        "runtime": "Antigravity CLI",
+        "model": "gemini-retired-781",
+        "notice": "Phone Model can't run yetPhone Model is set to use a model that Antigravity CLI doesn't offer on Apps Test Node.Until this is fixed, Phone Model can't start its agents, so you can't enter it yet.Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save.Check again",
+        "keyState": "Not set",
+        "keyInput": false,
+        "keyLock": true,
+        "keyTap": false,
+        "settings": [
+          "mobile-application-setting-greeting",
+          "mobile-application-setting-apiKey"
+        ],
+        "saveDisabled": null
+      },
+      "modelRows": [
+        "Gemini test"
+      ],
+      "chosen": "Gemini test",
+      "greetingRow": "hi from the phone",
+      "readinessAfterSave": "RUNNABLE",
+      "afterSave": {
+        "state": "open",
+        "configureOpen": 0
+      },
+      "savedGreeting": {
+        "kind": "VALUE",
+        "source": "SAVED",
+        "value": "hi from the phone",
+        "issue": null
+      },
+      "savedModel": [
+        "\"llmModelIdentifier\":\"gemini-3.8-flash-low\""
+      ],
+      "runningModel": true,
+      "keyScreen": {
+        "state": "not_set_up",
+        "title": "Phone Key isn’t set up yet",
+        "text": "Finish setting it up in AutoByteus on your computer.",
+        "configure": 0,
+        "tryAgain": 1
+      },
+      "afterTryAgain": {
+        "state": "not_set_up",
+        "running": false
+      },
+      "keySet": 200,
+      "keyOpened": {
+        "state": "open",
+        "running": true
+      }
+    },
+    "MSP-781-4": {
+      "result": "Pass",
+      "seconds": 1.1,
+      "stop": 200,
+      "stopped": {
+        "state": "stopped",
+        "title": "Phone Key was stopped",
+        "text": "Stopped from your computer.",
+        "actions": [
+          "Try again"
+        ]
+      },
+      "row": {
+        "text": "PKPhone KeyPhone Key: a test application of the phone probe (autobyteus-781).",
+        "running": false,
+        "runningText": null,
+        "notSetUp": false
+      },
+      "newLoad": true,
+      "running": true
+    },
+    "MSP-781-5": {
+      "result": "Pass",
+      "seconds": 17.6,
+      "restartsBefore": 0,
+      "restarted": {
+        "state": "restarted",
+        "title": "Apps Test Node restarted",
+        "text": "Phone Probe stopped.",
+        "restarts": 1
+      },
+      "oldPassAnswer": {
+        "status": 401,
+        "code": "NODE_CREDENTIAL_REQUIRED"
+      },
+      "reopened": {
+        "pass": true,
+        "newPass": true,
+        "newLoad": true
+      },
+      "restartsB": 1,
+      "restartsSeen": 2,
+      "afterKept": {
+        "state": "open",
+        "newPass": true,
+        "newLoad": true
+      }
+    },
+    "MSP-781-6": {
+      "result": "Pass",
+      "seconds": 5.8,
+      "sheet": {
+        "title": "Open links.example.test:37569 in your browser?",
+        "focused": "mobile-application-link-cancel"
+      },
+      "afterCancel": {
+        "sheet": 0,
+        "popups": 0,
+        "hits": 0
+      },
+      "quiet": 0,
+      "opened": {
+        "popups": [],
+        "hits": [
+          "/781-link/lead?q=phone"
+        ],
+        "sheet": 0
+      },
+      "linkSettings": 0
+    },
+    "MSP-789-1": {
+      "result": "Pass",
+      "seconds": 40.9,
+      "at390": [
+        {
+          "id": "mobile-application-setting-disclosureName",
+          "label": "Your name in the disclosure line",
+          "lines": 1,
+          "labelCut": false,
+          "value": "Not set",
+          "help": "Used in each draft's disclosure, for example \"disclosure: I'm Ryan and I work on Cal.com\". Leave empty to write \"disclosure: I work on <product>\".",
+          "toggle": true,
+          "switch": false,
+          "lock": false,
+          "input": false
+        },
+        {
+          "id": "mobile-application-setting-draftTone",
+          "label": "Draft tone",
+          "lines": 1,
+          "labelCut": false,
+          "value": "Friendly",
+          "help": null,
+          "toggle": true,
+          "switch": false,
+          "lock": false,
+          "input": false
+        },
+        {
+          "id": "mobile-application-setting-platforms",
+          "label": "Sites to search",
+          "lines": 1,
+          "labelCut": false,
+          "value": "All 9",
+          "help": null,
+          "toggle": true,
+          "switch": false,
+          "lock": false,
+          "input": false
+        },
+        {
+          "id": "mobile-application-setting-maxLeads",
+          "label": "Maximum leads per search",
+          "lines": 1,
+          "labelCut": false,
+          "value": "20",
+          "help": null,
+          "toggle": true,
+          "switch": false,
+          "lock": false,
+          "input": false
+        },
+        {
+          "id": "mobile-application-setting-tavilyApiKey",
+          "label": "Tavily API key",
+          "lines": 1,
+          "labelCut": false,
+          "value": "Saved",
+          "help": "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.",
+          "toggle": false,
+          "switch": false,
+          "lock": true,
+          "input": false
+        }
+      ],
+      "at360": [
+        {
+          "id": "mobile-application-setting-disclosureName",
+          "label": "Your name in the disclosure line",
+          "lines": 1,
+          "labelCut": false,
+          "value": "Not set",
+          "help": "Used in each draft's disclosure, for example \"disclosure: I'm Ryan and I work on Cal.com\". Leave empty to write \"disclosure: I work on <product>\".",
+          "toggle": true,
+          "switch": false,
+          "lock": false,
+          "input": false
+        },
+        {
+          "id": "mobile-application-setting-draftTone",
+          "label": "Draft tone",
+          "lines": 1,
+          "labelCut": false,
+          "value": "Friendly",
+          "help": null,
+          "toggle": true,
+          "switch": false,
+          "lock": false,
+          "input": false
+        },
+        {
+          "id": "mobile-application-setting-platforms",
+          "label": "Sites to search",
+          "lines": 1,
+          "labelCut": false,
+          "value": "All 9",
+          "help": null,
+          "toggle": true,
+          "switch": false,
+          "lock": false,
+          "input": false
+        },
+        {
+          "id": "mobile-application-setting-maxLeads",
+          "label": "Maximum leads per search",
+          "lines": 1,
+          "labelCut": false,
+          "value": "20",
+          "help": null,
+          "toggle": true,
+          "switch": false,
+          "lock": false,
+          "input": false
+        },
+        {
+          "id": "mobile-application-setting-tavilyApiKey",
+          "label": "Tavily API key",
+          "lines": 1,
+          "labelCut": false,
+          "value": "Saved",
+          "help": "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.",
+          "toggle": false,
+          "switch": false,
+          "lock": true,
+          "input": false
+        }
+      ],
+      "layout390": {
+        "scrollWidth": 390,
+        "clientWidth": 390
+      },
+      "layout360": {
+        "scrollWidth": 360,
+        "clientWidth": 360
+      },
+      "saveBefore": 0,
+      "tone": [
+        {
+          "text": "Friendly",
+          "current": true
+        },
+        {
+          "text": "Professional",
+          "current": false
+        },
+        {
+          "text": "Short",
+          "current": false
+        }
+      ],
+      "toneAfter": "Professional",
+      "saveAfterTone": 1,
+      "sitesBefore": "All 9",
+      "sitesOpen": [
+        {
+          "text": "Reddit",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "Hacker News",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "Indie Hackers",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "Stack Overflow",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "Quora",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "X",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "LinkedIn",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "dev.to",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "Medium",
+          "checked": true,
+          "visible": true
+        }
+      ],
+      "countOpen": "9 of 9 chosen",
+      "sitesAfterTaps": [
+        {
+          "text": "Reddit",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "Hacker News",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "Indie Hackers",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "Stack Overflow",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "Quora",
+          "checked": false,
+          "visible": true
+        },
+        {
+          "text": "X",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "LinkedIn",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "dev.to",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "text": "Medium",
+          "checked": false,
+          "visible": true
+        }
+      ],
+      "countAfter": "7 of 9 chosen",
+      "sheetStayed": 1,
+      "sitesAfter": "7 of 9",
+      "nameBefore": "Not set",
+      "field": {
+        "focused": true,
+        "border": "1px",
+        "borderStyle": "solid",
+        "height": 48
+      },
+      "nameAfter": "Ryan",
+      "refusal": {
+        "error": "Maximum leads per search must be at most 20.",
+        "saveBar": 1,
+        "configureOpen": 1
+      },
+      "savedBeforeFix": 20,
+      "afterSave": {
+        "saveBar": 0,
+        "configureOpen": 0,
+        "error": null
+      },
+      "saved": {
+        "disclosureName": "Ryan",
+        "draftTone": "professional",
+        "platforms": [
+          "reddit",
+          "hackernews",
+          "indiehackers",
+          "stackoverflow",
+          "x",
+          "linkedin",
+          "devto"
+        ],
+        "maxLeads": 10
+      }
+    },
+    "MSP-789-2": {
+      "result": "Pass",
+      "seconds": 16.5,
+      "all": [
+        {
+          "id": "mobile-application-setting-greeting",
+          "label": "Greeting",
+          "lines": 1,
+          "labelCut": false,
+          "value": "hello",
+          "help": null,
+          "toggle": true,
+          "switch": false,
+          "lock": false,
+          "input": false
+        },
+        {
+          "id": "mobile-application-setting-apiKey",
+          "label": "API key",
+          "lines": 1,
+          "labelCut": false,
+          "value": "Not set",
+          "help": null,
+          "toggle": false,
+          "switch": false,
+          "lock": true,
+          "input": false
+        }
+      ],
+      "saveBefore": 0,
+      "sheet": {
+        "input": 1,
+        "done": 1
+      }
+    },
+    "MSP-39-1": {
+      "result": "Fail",
+      "seconds": 5.3,
+      "error": "the whole name shows at 390",
+      "details": {
+        "bar": {
+          "left": 0,
+          "right": 390,
+          "top": 0,
+          "bottom": 48,
+          "width": 390,
+          "height": 48
+        },
+        "back": {
+          "left": 4,
+          "right": 48,
+          "top": 0,
+          "bottom": 48,
+          "width": 44,
+          "height": 48
+        },
+        "notice": {
+          "left": 52,
+          "right": 338,
+          "top": 4,
+          "bottom": 44,
+          "width": 286,
+          "height": 40
+        },
+        "cancel": {
+          "left": 267,
+          "right": 334,
+          "top": 4,
+          "bottom": 44,
+          "width": 67,
+          "height": 40
+        },
+        "menu": {
+          "left": 338,
+          "right": 386,
+          "top": 0,
+          "bottom": 48,
+          "width": 48,
+          "height": 48
+        },
+        "labelDrawn": false,
+        "labelText": "Applications",
+        "text": "Microphone on for Lead Radar",
+        "textCut": true,
+        "sideways": 0
+      }
+    },
+    "MSP-781-8": {
+      "result": "Pass",
+      "seconds": 8.3,
+      "split": {
+        "runs": {
+          "x": 0,
+          "w": 380,
+          "visible": true
+        },
+        "pane": {
+          "x": 380,
+          "w": 800,
+          "visible": true
+        },
+        "list": {
+          "x": 380,
+          "w": 800,
+          "visible": true
+        },
+        "back": "none"
+      },
+      "appPane": {
+        "runs": {
+          "x": 0,
+          "w": 380
+        },
+        "page": {
+          "x": 380,
+          "w": 800
+        },
+        "back": {
+          "x": 384,
+          "w": 152
+        }
+      }
+    },
+    "MSP-781-7": {
+      "result": "Pass",
+      "seconds": 85.4,
+      "revoke": 200,
+      "openBefore": [
+        "/ws/agent-package-definitions",
+        "/ws/applications/running",
+        "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+        "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/routes/echo"
+      ],
+      "stillOpen": [],
+      "closedWithin": [
+        {
+          "path": "/ws/agent-package-definitions",
+          "ms": 1
+        },
+        {
+          "path": "/ws/applications/running",
+          "ms": 1
+        },
+        {
+          "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+          "ms": 1
+        },
+        {
+          "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/routes/echo",
+          "ms": 1
+        }
+      ],
+      "pageSaw": {
+        "code": 4403,
+        "reason": "REMOTE_ACCESS_DEVICE_REVOKED"
+      },
+      "reopenedAfter": [],
+      "pairingByItself": 0,
+      "pairingShown": 0,
+      "sessionLeft": true,
+      "further": {
+        "applicationsScreen": "Applications Couldn’t load applications. Retry",
+        "afterRetry": {
+          "pairing": 0,
+          "text": "Applications Couldn’t load applications. Retry"
+        },
+        "onRunList": {
+          "pairing": 0,
+          "sessionLeft": true,
+          "text": "Apps Test Node Connected Couldn’t load your runs. Retry"
+        },
+        "afterCheck": {
+          "pairing": 1,
+          "sessionLeft": false
+        }
+      },
+      "oldAnswer": {
+        "status": 403,
+        "code": "REMOTE_ACCESS_DEVICE_REVOKED"
+      }
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "apps781-setup",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "apps781-setup",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-1",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-1",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-1",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-3",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-3",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-3",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-3",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-3",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-3",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-4",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the owner stopped the open application on purpose (its page and sockets end)"
+    },
+    {
+      "case": "MSP-781-4",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the owner stopped the open application on purpose (its page and sockets end)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the owner stopped the open application on purpose (its page and sockets end)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the owner stopped the open application on purpose (its page and sockets end)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: WebSocket connection to 'ws://192.168.77.31:33997/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "the owner stopped the open application on purpose (its page and sockets end)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: WebSocket connection to 'ws://192.168.77.31:33997/ws/applications/running?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "the owner stopped the open application on purpose (its page and sockets end)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: WebSocket connection to 'ws://192.168.77.31:33997/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "the owner stopped the open application on purpose (its page and sockets end)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: WebSocket connection to 'ws://192.168.77.31:33997/ws/applications/running?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "the owner stopped the open application on purpose (its page and sockets end)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the case restarted the node on purpose (the page and the phone's streams lose it)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the case restarted the node on purpose (the page and the phone's streams lose it)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: WebSocket connection to 'ws://192.168.77.31:33997/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "the case restarted the node on purpose (the page and the phone's streams lose it)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: WebSocket connection to 'ws://192.168.77.31:33997/ws/applications/running?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "the case restarted the node on purpose (the page and the phone's streams lose it)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: WebSocket connection to 'ws://192.168.77.31:33997/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "the case restarted the node on purpose (the page and the phone's streams lose it)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: WebSocket connection to 'ws://192.168.77.31:33997/ws/applications/running?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "the case restarted the node on purpose (the page and the phone's streams lose it)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the case restarted the node on purpose (the page and the phone's streams lose it)"
+    },
+    {
+      "case": "MSP-781-5",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the case restarted the node on purpose while the page was kept"
+    },
+    {
+      "case": "MSP-789-1",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the case restarted the node on purpose while the page was kept"
+    },
+    {
+      "case": "MSP-789-1",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-789-1",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-789-1",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-789-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-789-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-789-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-789-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-789-2",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-8",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to fetch applications: ApolloError: Response not successful: Received status code 403\n    at new t (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:628:153)\n    at http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:632:80763\n    at d (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:8520)\n    at http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:8435\n    at new Promise (<anonymous>)\n    at Object.then (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:8402)\n    at Object.error (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:8530)\n    at uP (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:1949)\n    at Qf (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:2318)\n    at t.error (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:2891)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to fetch applications: ApolloError: Response not successful: Received status code 403\n    at new t (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:628:153)\n    at http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:632:80763\n    at d (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:8520)\n    at http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:8435\n    at new Promise (<anonymous>)\n    at Object.then (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:8402)\n    at Object.error (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:8530)\n    at uP (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:1949)\n    at Qf (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:2318)\n    at t.error (http://192.168.77.31:33997/mobile/_nuxt/CR67aZE7.js:627:2891)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    },
+    {
+      "case": "MSP-781-7",
+      "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "known": true,
+      "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+    }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "mobileApplications781": {
+    "log": [
+      {
+        "t": 8149,
+        "event": "phone paired"
+      },
+      {
+        "t": 15845,
+        "event": "model sheet",
+        "modelRows": [
+          "Gemini test"
+        ]
+      }
+    ],
+    "applications": {
+      "phone-probe": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265",
+      "phone-second": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64",
+      "phone-model": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c",
+      "phone-key": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579"
+    },
+    "requests": [
+      {
+        "at": 1797957614168,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614207,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/entry.5Sgl2S8I.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614207,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/default.DuqoHzVr.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614214,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BRrapIEm.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614217,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BIikB2wU.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614218,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/ZzY-cZWV.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614219,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BJrRpLgY.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614225,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/MjeRqMGX.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614234,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D5AbExXA.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614235,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DmHcon_c.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614235,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CeXTQn9A.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614236,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DMDNK4mR.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614239,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/0W9rbh5d.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614240,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/RdrituFT.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614244,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CISxhGCm.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614245,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Cvx9tLo3.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614246,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D3KTOnST.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614247,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Cp6JK_K0.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614248,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/WoteMcGM.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614248,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/COBdCC4U.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614258,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D5H95wCc.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614259,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BOC56z2D.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614259,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D3WsWWaw.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614259,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C02ZrJ8a.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614260,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CCiuTZXB.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614260,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/r3BOmNwD.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614263,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/kbEDpJsy.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614263,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C037EsFx.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614266,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/3QOIGKRI.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614267,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CYIpcNJR.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614267,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CjBaHnFc.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614268,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CejUn2RQ.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614269,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DB1noEkn.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614275,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CR67aZE7.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614369,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/useWorkspaceFileExplorer.DELgGqgb.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614369,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C0drjcGC.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614374,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/FullScreenImageModal.aod6xn15.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614375,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/SystemInstructionActivityItem.DpsQyHCw.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614375,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/MobileRemoteAccessShell.DmJscWmx.css",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614375,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C2ltrUTR.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614392,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/M-fIMuyW.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614394,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DjZMrqvB.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614394,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BhlXjoA8.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614394,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C3wpAvVS.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614395,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DZ1dYvty.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614395,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/De7G9Psx.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614395,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BeX5czBV.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614397,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Ck7lYfFZ.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614398,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/x1Uzobm1.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614398,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BJ94o3na.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614398,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BYeyPD6a.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614400,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BOC56z2D.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614405,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D3WsWWaw.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614406,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/BIikB2wU.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614407,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D5H95wCc.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614407,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CeXTQn9A.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614407,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/COBdCC4U.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614416,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Cvx9tLo3.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614417,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D3KTOnST.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614417,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/C02ZrJ8a.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614418,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/D5AbExXA.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614419,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CejUn2RQ.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614419,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/ZzY-cZWV.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614428,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DMDNK4mR.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614431,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/DmHcon_c.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614431,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/RdrituFT.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614431,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/0W9rbh5d.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614431,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CCiuTZXB.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614431,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/MjeRqMGX.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614433,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CISxhGCm.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614434,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Cp6JK_K0.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614434,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/CYIpcNJR.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614461,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/_nuxt/Byha-NVL.js",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614603,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/mobile/autobyteus-icon.svg",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614654,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/rest/remote-access/pairing-exchanges",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614692,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614694,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614695,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957614695,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/remote-access/status",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614698,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614701,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614703,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614706,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957614713,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957614715,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957614718,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957614724,
+        "case": "apps781-setup",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614724,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957614725,
+        "case": "apps781-setup",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957614799,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957614802,
+        "case": "MSP-781-1",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957614821,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957614821,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957614821,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957615205,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957615270,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957615281,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957616076,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957616088,
+        "case": "MSP-781-1",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957616088,
+        "case": "MSP-781-1",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957616113,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957616116,
+        "case": "MSP-781-1",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957616124,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957616125,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957616127,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957616504,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957616577,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957616598,
+        "case": "MSP-781-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957617207,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957617616,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957617620,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957617700,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957617705,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957617708,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957617713,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957617723,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957617740,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957617999,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/queries/ping",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957618128,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/queries/notify",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957618357,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957618361,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957618376,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957618381,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957618654,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957618670,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957618686,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957618752,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957618854,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/queries/ping",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957618863,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619075,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957619094,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619101,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619107,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619498,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619530,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957619537,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619541,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957619543,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619547,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619557,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957619571,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957619579,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619740,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957619747,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619757,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957619762,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957620126,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957620179,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957620186,
+        "case": "MSP-781-2",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957620191,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957620198,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957620213,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957620223,
+        "case": "MSP-781-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957620420,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957620424,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957620438,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957620441,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957620783,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957620862,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957620883,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957621182,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957621555,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957621934,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957621951,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957621962,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957621972,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957621986,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957621991,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957621996,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957622036,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957622046,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957622049,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957622522,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957623296,
+        "case": "MSP-781-3",
+        "method": "PUT",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations/probeTeam",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957623308,
+        "case": "MSP-781-3",
+        "method": "PUT",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957623315,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957623394,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957623796,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957623800,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957623895,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957623901,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957623901,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957623906,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957623915,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957623929,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957624608,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957624610,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957624614,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957625048,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957625059,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957625539,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957625723,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957626188,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957627754,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957628181,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957628184,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957628274,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957628278,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957628280,
+        "case": "MSP-781-3",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957628284,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957628292,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957628307,
+        "case": "MSP-781-3",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957628477,
+        "case": "MSP-781-4",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957628480,
+        "case": "MSP-781-4",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957628484,
+        "case": "MSP-781-4",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957628562,
+        "case": "MSP-781-4",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957628916,
+        "case": "MSP-781-4",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957629334,
+        "case": "MSP-781-4",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957629337,
+        "case": "MSP-781-4",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957629417,
+        "case": "MSP-781-4",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957629421,
+        "case": "MSP-781-4",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957629428,
+        "case": "MSP-781-4",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957629443,
+        "case": "MSP-781-4",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957629534,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957629536,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957630018,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957630025,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957630030,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957630041,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957630056,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957637270,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957637278,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957637278,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957637422,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957637843,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957637846,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957637934,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957637938,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957637948,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957637964,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957638107,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957638122,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957638139,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957638142,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957638148,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957638178,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957638201,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957638205,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957638628,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957638634,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957638647,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957643219,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957643232,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957643235,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957645769,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957645775,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957645775,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957645839,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957645848,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957645867,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957645870,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957645875,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957645877,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957646266,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957646373,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957646375,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957646390,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957646404,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957646790,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957646793,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957646877,
+        "case": "MSP-781-5",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957646881,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957646890,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957646905,
+        "case": "MSP-781-5",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957654980,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957654984,
+        "case": "MSP-789-1",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957654996,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957655001,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957655002,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957655002,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957655424,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957655489,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957655499,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957655511,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957655527,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957655918,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957655921,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957656003,
+        "case": "MSP-789-1",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957656006,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957656010,
+        "case": "MSP-789-1",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957656014,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957656022,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957656037,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957659017,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957659440,
+        "case": "MSP-789-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957659529,
+        "case": "MSP-789-1",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957689462,
+        "case": "MSP-789-1",
+        "method": "PUT",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957693761,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957693761,
+        "case": "MSP-789-2",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957693771,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957693774,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957693776,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957694193,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957694199,
+        "case": "MSP-789-2",
+        "method": "POST",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/backend/ensure-ready",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957694206,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/page",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957694222,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/index.html",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957694240,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/app.js",
+        "pagePass": true,
+        "fromFrame": true,
+        "authorization": false
+      },
+      {
+        "at": 1797957694263,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957694264,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957694318,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957698426,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957698873,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957698960,
+        "case": "MSP-789-2",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957709804,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957709807,
+        "case": "MSP-789-2",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957709815,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957709818,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957709819,
+        "case": "MSP-789-2",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/configuration",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957710326,
+        "case": "MSP-39-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957710349,
+        "case": "MSP-39-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957710350,
+        "case": "MSP-39-1",
+        "method": "GET",
+        "path": "/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957737471,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957737472,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957768678,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957768682,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957774853,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957774854,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957774855,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957779863,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957779870,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957779873,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957784864,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957784872,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957784874,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957789865,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957789872,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957789873,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957794863,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957794873,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957794875,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957799863,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957799872,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957799875,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957804865,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957804872,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957804876,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957806097,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957806098,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/remote-access/status",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957806099,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957806101,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/rest/health",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      },
+      {
+        "at": 1797957806102,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957806102,
+        "case": "MSP-781-7",
+        "method": "POST",
+        "path": "/graphql",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": true
+      },
+      {
+        "at": 1797957806125,
+        "case": "MSP-781-7",
+        "method": "GET",
+        "path": "/mobile/autobyteus-icon.svg",
+        "pagePass": false,
+        "fromFrame": false,
+        "authorization": false
+      }
+    ],
+    "sockets": [
+      {
+        "at": 1797957614685,
+        "case": "apps781-setup",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957630199
+      },
+      {
+        "at": 1797957614800,
+        "case": "MSP-781-1",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957616078
+      },
+      {
+        "at": 1797957616113,
+        "case": "MSP-781-1",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957630199
+      },
+      {
+        "at": 1797957617759,
+        "case": "MSP-781-2",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": null
+      },
+      {
+        "at": 1797957618054,
+        "case": "MSP-781-2",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/routes/echo",
+        "pagePass": true,
+        "closedAt": null
+      },
+      {
+        "at": 1797957618700,
+        "case": "MSP-781-2",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": null
+      },
+      {
+        "at": 1797957619584,
+        "case": "MSP-781-2",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": null
+      },
+      {
+        "at": 1797957620226,
+        "case": "MSP-781-2",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": null
+      },
+      {
+        "at": 1797957623943,
+        "case": "MSP-781-3",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": null
+      },
+      {
+        "at": 1797957628322,
+        "case": "MSP-781-3",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": null
+      },
+      {
+        "at": 1797957629457,
+        "case": "MSP-781-4",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": null
+      },
+      {
+        "at": 1797957630070,
+        "case": "MSP-781-5",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": 1797957630199
+      },
+      {
+        "at": 1797957637204,
+        "case": "MSP-781-5",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957638700
+      },
+      {
+        "at": 1797957637245,
+        "case": "MSP-781-5",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957638700
+      },
+      {
+        "at": 1797957637976,
+        "case": "MSP-781-5",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": 1797957638700
+      },
+      {
+        "at": 1797957645707,
+        "case": "MSP-781-5",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957726145
+      },
+      {
+        "at": 1797957645743,
+        "case": "MSP-781-5",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957645753
+      },
+      {
+        "at": 1797957645841,
+        "case": "MSP-781-5",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957726145
+      },
+      {
+        "at": 1797957646917,
+        "case": "MSP-781-5",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": null
+      },
+      {
+        "at": 1797957656045,
+        "case": "MSP-789-1",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b616765732d37383925324670686f6e652d7261646172__70686f6e652d7261646172/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": null
+      },
+      {
+        "at": 1797957694249,
+        "case": "MSP-789-2",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+        "pagePass": true,
+        "closedAt": 1797957726145
+      },
+      {
+        "at": 1797957726029,
+        "case": "MSP-781-7",
+        "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466162333974253246746d702532466d6f62696c652d7368656c6c2d70726f62652d506f46584945253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/routes/echo",
+        "pagePass": true,
+        "closedAt": 1797957726145
+      },
+      {
+        "at": 1797957727149,
+        "case": "MSP-781-7",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957727155
+      },
+      {
+        "at": 1797957727165,
+        "case": "MSP-781-7",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957727169
+      },
+      {
+        "at": 1797957729159,
+        "case": "MSP-781-7",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957729164
+      },
+      {
+        "at": 1797957729173,
+        "case": "MSP-781-7",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957729177
+      },
+      {
+        "at": 1797957733168,
+        "case": "MSP-781-7",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957733173
+      },
+      {
+        "at": 1797957733183,
+        "case": "MSP-781-7",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957733189
+      },
+      {
+        "at": 1797957741177,
+        "case": "MSP-781-7",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957741183
+      },
+      {
+        "at": 1797957741192,
+        "case": "MSP-781-7",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957741196
+      },
+      {
+        "at": 1797957751183,
+        "case": "MSP-781-7",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957751185
+      },
+      {
+        "at": 1797957751197,
+        "case": "MSP-781-7",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957751198
+      },
+      {
+        "at": 1797957761189,
+        "case": "MSP-781-7",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957761193
+      },
+      {
+        "at": 1797957761202,
+        "case": "MSP-781-7",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957761206
+      },
+      {
+        "at": 1797957771198,
+        "case": "MSP-781-7",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957771203
+      },
+      {
+        "at": 1797957771211,
+        "case": "MSP-781-7",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957771216
+      },
+      {
+        "at": 1797957781209,
+        "case": "MSP-781-7",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957781213
+      },
+      {
+        "at": 1797957781222,
+        "case": "MSP-781-7",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957781227
+      },
+      {
+        "at": 1797957791217,
+        "case": "MSP-781-7",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957791222
+      },
+      {
+        "at": 1797957791230,
+        "case": "MSP-781-7",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957791235
+      },
+      {
+        "at": 1797957801226,
+        "case": "MSP-781-7",
+        "path": "/ws/agent-package-definitions",
+        "pagePass": false,
+        "closedAt": 1797957801230
+      },
+      {
+        "at": 1797957801239,
+        "case": "MSP-781-7",
+        "path": "/ws/applications/running",
+        "pagePass": false,
+        "closedAt": 1797957801244
+      }
+    ],
+    "popups": [
+      {
+        "at": 1797957652787,
+        "case": "MSP-781-6",
+        "url": "http://links.example.test:37569/781-link/lead?q=phone"
+      }
+    ],
+    "linkHits": [
+      {
+        "at": 1797957652780,
+        "path": "/781-link/lead?q=phone"
+      },
+      {
+        "at": 1797957652795,
+        "path": "/favicon.ico"
+      }
+    ],
+    "cleanup": {
+      "browserClosed": true,
+      "linkServerClosed": true,
+      "nodeStopped": true
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-848-1": "Pass",
+      "MSP-781-1": "Pass",
+      "MSP-781-2": "Pass",
+      "MSP-781-3": "Pass",
+      "MSP-781-4": "Pass",
+      "MSP-781-5": "Pass",
+      "MSP-781-6": "Pass",
+      "MSP-789-1": "Pass",
+      "MSP-789-2": "Pass",
+      "MSP-39-1": "Fail",
+      "MSP-781-8": "Pass",
+      "MSP-781-7": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-22T16:43:30.376Z"
+}
