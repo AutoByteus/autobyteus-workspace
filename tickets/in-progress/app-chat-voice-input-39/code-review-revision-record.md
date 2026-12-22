@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | Fail | CR-001, CR-002, CR-003 |
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-002 | Fail | Pass | CR-001, CR-002, CR-003 (all resolved) |
 | CRR-003 | `api-e2e-test-review-report.md` | Successful API/E2E test-code review, API-REV-001 | Pass (CRR-002, source) | Pass | none |
+| CRR-004 | `code-review-report.md` | Implementation Review, IR-003 (after DR-001) | Pass (CRR-002) | Pass | none |
 
 ## Revision Entries
 
@@ -76,3 +77,24 @@ None open.
 - Material score or classification changes: none
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: no real phone, packaged macOS or Windows, or physical microphone; nothing run on the merged tree. `origin/personal` @ `6303ae9239` conflicts in one doc and removes the button MSP-39-1 clicks (see the report's Notes)
+
+### CRR-004 — The phone case follows the merged phone menu
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and IDs: `/implementation_engineer`, `implementation-handoff.md`, IR-003 at `ff7a9bb2e5` (HEAD `d0cf034cc6`)
+- Relevant revision IDs: SR-002; ARCH-REV-002; IR-003; API-REV-001; DR-001
+- Prior authoritative result: `Pass` (CRR-002, source; CRR-003, test code)
+- Current authoritative result: `Pass`, overall 10/10
+- What changed and why: MSP-39-1 opens Applications from the run list's menu, since autobyteus-902 removed the button. The merge's one conflict keeps both sides. No product source of this ticket changed
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open. DR-001's failing case MSP-39-1 passes at `ff7a9bb2e5` (`evidence/IMP-08-r3-phone-MSP-39-1.log`).
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: no real phone, packaged macOS or Windows, or physical microphone; the browser probe and desktop journeys ran before the merge only

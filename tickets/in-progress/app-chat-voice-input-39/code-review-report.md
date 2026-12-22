@@ -7,12 +7,12 @@
 - Supplemental artifacts: `evidence/design-probe/`, `evidence/architecture-review/`, `follow-ups.md`
 - Relevant Solution Revision IDs: SR-001, SR-002
 - Design review: `design-review-report.md`, `architecture-review-revision-record.md`; ARCH-REV-001, ARCH-REV-002 (Pass)
-- Implementation: `implementation-handoff.md`, `implementation-revision-record.md`; IR-001, IR-002
-- Code Review Revision Record: `code-review-revision-record.md`; current ID `CRR-002`
-- Current Review Round: 2; Review Scope: `Targeted Delta Review`; Prior round: 1 (CRR-001, Fail); Latest Authoritative Round: 2
-- Scope evidence: `583e0a3717` changes seven files, all named by or needed for CR-001 to CR-003; no spine, message or data shape changes. Round 1's full review stands for the rest
-- Trigger: `/implementation_engineer`, IR-002, fix `583e0a3717`, HEAD `c6bd7dce6b`, base `e19bc82c07`
-- API/E2E, delivery and failure-origin fields: `N/A`
+- Implementation: `implementation-handoff.md`, `implementation-revision-record.md`; IR-001, IR-002, IR-003
+- Code Review Revision Record: `code-review-revision-record.md`; current ID `CRR-004`
+- Current Review Round: 3; Review Scope: `Targeted Delta Review`; Prior round: 2 (CRR-002, Pass); Latest Authoritative Round: 3
+- Scope evidence: since `92ba06702d` the ticket's own diff differs in two places only: the merged `remote_access.md` entry and three lines of one phone test. No product source of this ticket changed, so the full review of round 1 and the fixes checked in round 2 stand
+- Trigger: `/implementation_engineer`, IR-003, after delivery DR-001 (Blocked: MSP-39-1 failed on the merged tree); fix `ff7a9bb2e5`, HEAD `d0cf034cc6`, merge `0f4ddbb108` of `origin/personal` `6303ae9239`
+- API/E2E: API-REV-001 (Pass, before the merge); test-code review CRR-003. Delivery: `release-deployment-report.md`, `delivery-revision-record.md`, DR-001. Failure-origin fields: `N/A`
 
 ## Routing Classification Review
 
@@ -23,6 +23,7 @@
 
 - Reviewed: the whole product diff (contracts, frontend SDK, web), its tests, docs and glossary, against SR-002; the recorded checks IMP-00 to IMP-13 and their screenshots; Lead Radar `e395d8e` `app.ts`
 - Round 2: the fix diff in full, its rerun plan and the rerun logs (`evidence/IMP-*-r2-*`)
+- Round 3: the fix, the conflict resolution of the merge, delivery's rerun plan and results (`evidence/DEL-*`), `evidence/IMP-08-r3-*`, and the incoming phone code this ticket uses (`MobilePairedShell.vue`, `useMobileNavigation.ts`)
 - Excluded: test probes as production code; the unchanged voice store, captures and native apps, read only where the paths use them
 - Checks run by this review: the module graph below (round 1; the fix adds one name to two existing imports, so no edge changes) and a trial merge. No recorded check was repeated
 
@@ -90,7 +91,8 @@ The scenarios used are the approved UC-001 to UC-010, each with the actor, trigg
 | Test scenarios and assertions | 11 | Pass | The composable spec runs the real stores; the probe uses real input for the timer case | - |
 | Fixtures; stale tests | 11 | Pass | - | - |
 | Tests outside the picked groups | 11 | Pass | None. The Vue count change is explained in the plan | - |
-| Folder and name; catalog | 11 | Pass | IMP-10 catalog `OK` | - |
+| Folder and name; catalog | 11 | Pass | IMP-10 and DEL-01 catalog `OK` | - |
+| Merged tree (round 3) | 11 | Pass | MSP-39-1 opens Applications as `mobile-applications-781-cases.mjs` does, the way a user now goes. The rerun plan covers the places the two sides meet. An app still counts as shown only on the `app` screen, so autobyteus-902's Accounts screen also ends a recording | - |
 | API/E2E readiness | 11 | Pass | Hints and gaps stated | - |
 
 ## Source File Size And Structure Audit
@@ -144,7 +146,7 @@ Pass bar 9.2 in every category. Overall: 10/10.
 
 ## Findings
 
-No open findings. Resolved this round:
+No open findings; round 3 adds none. Resolved in round 2:
 
 | Finding | Prior | Now | Evidence in the current code |
 | --- | --- | --- | --- |
@@ -164,12 +166,12 @@ The five implementation decisions in the handoff are accepted: the shared column
 
 ## Recommended Recipient
 
-`/api_e2e_engineer`; `/implementation_engineer` gets an informational note.
+`/api_e2e_engineer`, to confirm its result for the merged tree; `/implementation_engineer` gets an informational note.
 
 ## Residual Risks
 
-- Not proven: a real phone, the packaged desktop app, a real transcription. Left to API/E2E
-- `origin/personal` moved on (`47e03d9139`); a trial merge has no conflict, but files such as `autobyteus-web/package.json` and `docs/custom-application-development.md` changed on both sides. Nothing was run on the merged tree
+- Not proven: a real phone, packaged macOS and Windows, a physical microphone. API/E2E proved the packaged Linux app with a real transcription, before the merge
+- On the merged tree the gates, the phone cases and the phone application specs ran. The browser probe and the desktop journeys did not; delivery's plan says the base changed nothing they exercise
 - Two recorded checks still end in `Fail`, for reasons that are not this change: IMP-03 (NAS-83 to NAS-89 guard) and IMP-06 (the probe's closing count, FU-004). All 15 link cases are recorded without a case failure
 - On a phone the notice cuts even "Lead Radar"; the requirement allows it
 - Merge hold: no merge to `origin/personal` without `/project_task_manager`'s explicit clearance; no release, SDK publication or rollout is authorized
@@ -181,4 +183,4 @@ The five implementation decisions in the handoff are accepted: the shared column
 - Supported Product Scenario Gate: `Pass`; Material-Premise Gate: `Pass`
 - Score: overall 10/10; no category below 10
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: CR-001 to CR-003 resolved. The score speaks for the source; the real-device paths under Residual Risks are not proven
+- Notes: the merged tree's one failing case, MSP-39-1, was a stale test step and now passes. The score speaks for the source; the paths under Residual Risks are not proven
