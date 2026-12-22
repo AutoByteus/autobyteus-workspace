@@ -37,7 +37,7 @@ All in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-910-agent-ke
 - Related API/E2E revision IDs: API-REV-001
 - Related delivery revision IDs: N/A
 - Triggering finding IDs: CR-002 (High), CR-001 (Low)
-- Branch: `codex/autobyteus-910-agent-kept-computers` (local, not pushed); base `2adb47d78c`. `origin/personal` is at `29e970cd9c` and is not merged.
+- Branch: `codex/autobyteus-910-agent-kept-computers` (local, not pushed); base `2adb47d78c`. `origin/personal` is at `e19bc82c07` and is not merged; the one non-ticket file changed on both sides is `GLOSSARY.md`.
 - Last source or test commit: `e5dec70f34`. Later commits hold ticket documents only.
 
 ## Routing Classification (Mandatory)
