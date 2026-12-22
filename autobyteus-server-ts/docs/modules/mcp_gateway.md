@@ -109,11 +109,13 @@ accepts:
 | `reach` | Listed when |
 | --- | --- |
 | `docker-same-computer` | The node runs on macOS and the window's address is this computer. On Linux a container arrives from Docker's own network, which is refused; with the Windows app it is not tested |
-| `local-network` | The node accepts its local network and listens on that address |
+| `local-network` | The server listens on that address and the node accepts its network: allowed in Phone Setup, or overlapped by a network in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`. With only a part of the network listed, the address is shown and computers outside that part are refused |
 | `private-network` | The node's computer is on Tailscale and the server listens on that address. For a node in a container: the window is at its Tailscale address or `.ts.net` name, over http |
 
-`localNetworkRefused` is true when the node listens on a local-network address it
-does not accept; the panel then says so and links to Phone Setup. VPN addresses
+`localNetworkRefused` is true when the node listens on local-network addresses and
+accepts none of their networks; the panel then says so and links to Phone Setup.
+The list asks network admission, which knows both ways a network is accepted
+(`NetworkAdmission.acceptsNetworkOf`, a question only). VPN addresses
 are not listed. A node in a container lists only what its window's address shows,
 because only that address has the published port. The node makes its certificate
 when it first has an address to list (Node Access Model NA-10).
@@ -127,12 +129,13 @@ when it first has an address to list (Node Access Model NA-10).
    **Sync Tools** on the new server.
 3. Both nodes need a version with this feature. An older node cannot use the
    https address: it refuses the node's own certificate.
-4. If the panel says the local network is not accepted, allow it in Phone Setup.
+4. If the panel says the local network is not accepted, allow it in Phone Setup,
+   or list it in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` on that node and restart it.
 5. A Docker node on the same Linux computer is not listed. On the node that has
    the tools, set `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` to Docker's network (CIDR,
    for example `172.17.0.0/16`) and restart that node, which reads the setting at
-   its start. Then use the local-network address, listed while the local network
-   is allowed (step 4).
+   its start. Then use the local-network address, listed while the node accepts
+   its local network (step 4).
 
 An https address is for AutoByteus nodes: other programs refuse the node's own
 certificate. On another computer such a program can use
