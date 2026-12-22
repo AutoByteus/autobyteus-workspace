@@ -1,0 +1,34 @@
+Check ID: IMP-01 (the two scans outside this change; FU-902-05)
+Command: a copy of autobyteus-server-ts, autobyteus-web and scripts (git archive <commit>), the worktree's server node_modules, an empty
+         tsconfig.json and a plain node-environment config: node node_modules/vitest/vitest.mjs run --config base.config.mjs
+         (include: tests/architecture/others/node-access-boundaries.test.ts,
+          tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts)
+Environment: macOS 26.5.2 arm64, Node 22.23.1
+Date: 2026-12-22
+
+== Commit e19bc82c07 (the ticket's base)
+     × every E2E and integration test source waits 52ms
+     × names every scenario of the contract's table (NAS-01…) in at least one test 293ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-83', 'NAS-84', 'NAS-85', …(4) ] to deeply equal []
++   "NAS-83",
++   "NAS-84",
++   "NAS-85",
++   "NAS-86",
++   "NAS-87",
++   "NAS-88",
++   "NAS-89",
+ FAIL  tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts > Team and Org stream test clients wait for CONNECTED before sending > every E2E and integration test source waits
+AssertionError: expected [ …(2) ] to deeply equal []
++   "tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
++   "tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
+ Test Files  2 failed (2)
+      Tests  2 failed | 5 passed (7)
+
+== Commit 08e2a74b86 (origin/personal now)
+     × names every scenario of the contract's table (NAS-01…) in at least one test 287ms
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
++   "NAS-86",
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 7 passed (8)

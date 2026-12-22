@@ -1,0 +1,48 @@
+Check ID: IMP-08
+Command: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-902-1..10, MSP-60..66, MSP-74, MSP-816-1,2, MSP-83-1..6 --output-dir=test-results/902-phone-full
+         --browser-executable=~/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell
+Commit: 22476be607 (the 902 case module was committed unchanged right after the run)
+Prerequisites: pnpm -C autobyteus-server-ts build; pnpm -C autobyteus-web build:mobile-web
+Environment: macOS 26.5.2 arm64, Node 22.23.1, pnpm 10.28.2, headless Chromium 1208 (Playwright 1.58.2)
+Date: 2026-12-22T15:53:15.129Z to 2026-12-22T15:59:03.065Z
+
+[mobile-shell] MSP-66 Pass
+[mobile-shell] MSP-60 Pass
+[mobile-shell] MSP-74 Pass
+[mobile-shell] MSP-61 Pass
+[mobile-shell] MSP-62 Pass
+[mobile-shell] MSP-63 Pass
+[mobile-shell] MSP-64 Pass
+[mobile-shell] MSP-65 Pass
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 Pass
+[mobile-shell] MSP-816-1 Pass
+[mobile-shell] MSP-816-2 Pass
+[mobile-shell] MSP-902-1 Pass
+[mobile-shell] MSP-902-2 Pass
+[mobile-shell] MSP-902-3 Pass
+[mobile-shell] MSP-902-4 Pass
+[mobile-shell] MSP-902-5 Pass
+[mobile-shell] MSP-902-6 Pass
+[mobile-shell] MSP-902-7 Pass
+[mobile-shell] MSP-902-8 Pass
+[mobile-shell] MSP-902-9 Pass
+[mobile-shell] MSP-902-10 Pass
+mobile-shell probe: Fail
+Error: Build failed with 1 error:
+<probe temp root>/apps781/packages/phone-probe-page.mjs:2:33: ERROR: Could not resolve "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-account-switch-902/autobyteus-application-frontend-sdk/dist/index.js" (orig
+exit 1
+
+From mobile-shell-probe.json:
+ result: Fail
+ cleanup: {"frontendExited": true, "serversLeft": 0, "rootRemoved": true}
+ browser errors: 37, not marked as known: 0
+   4 x MSP-83-1 known=True: foxtrot restarted on purpose; the phone reconnects
+   8 x MSP-83-2 known=True: foxtrot restarted on purpose; the phone reconnects
+   11 x MSP-83-3 known=True: foxtrot restarted on purpose; the phone reconnects
+   8 x MSP-902-4 known=True: the probe drops the connection on purpose
+   6 x MSP-902-9 known=True: the probe drops the connection on purpose

@@ -1,0 +1,37 @@
+Check ID: IMP-02
+Command: in autobyteus-server-ts, env -i PATH HOME TMPDIR pnpm exec vitest run <the 14 runtime-management e2e files> --no-watch --maxWorkers=1
+         then, after pnpm -C autobyteus-server-ts test:integration:prepare, the one file that had not loaded
+Commit: 22476be607
+Skipped: 2 gated files (node installs in a container; live agents). Stand-in vendor programs only.
+Environment: macOS 26.5.2 arm64, Node 22.23.1, pnpm 10.28.2
+Date: 2026-12-22
+
+== all 14 files
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts (7 tests) 115030ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts (15 tests) 25844ms
+ ↓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/runtime-management/available-agent-runtimes-live-agents.e2e.test.ts (12 tests | 12 skipped)
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts (15 tests) 107681ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts (16 tests) 82528ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts (8 tests) 13390ms
+ ❯ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts (4 tests | 4 skipped) 508ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts (6 tests) 20784ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts (4 tests) 37734ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts (1 test) 28604ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts (3 tests) 1175ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts (4 tests) 11200ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts (4 tests) 8125ms
+ FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Error: Brief Studio importable package missing (/Users/normy/autobyteus_org/autobyteus-worktrees/phone-account-switch-902/applications/brief-studio/dist/importable-package); build it with: pnpm -C autobyteus-server-ts test:integration:prepare
+ ❯ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts:69:5
+ Test Files  1 failed | 11 passed | 2 skipped (14)
+      Tests  83 passed | 22 skipped (105)
+   Duration  491.89s (transform 8.87s, setup 674ms, import 36.91s, tests 452.60s, environment 1ms)
+exit 1
+
+== agent-runtimes-running-agents.e2e.test.ts, after the prerequisite build
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts (4 tests) 11641ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  22.17s (transform 7.43s, setup 144ms, import 9.93s, tests 11.64s, environment 0ms)
+exit 0
