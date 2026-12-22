@@ -1,0 +1,21 @@
+Check: API-12 (gates on this round's test changes)
+Command: pnpm -C autobyteus-server-ts typecheck (clone, its three changed test files byte-equal to the worktree's); pnpm check:test-catalog and git diff --check (worktree)
+Commit: 7d5eb835b2 (last source or test commit e57f6d014c) plus this round's uncommitted e2e test changes
+Environment: macOS arm64, Node v22.23.1
+Date: 2026-12-22
+
+--- typecheck (13:56 UTC), copied lines
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.4s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 32.2s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+errors in tests/e2e/computers: 0
+
+--- check:test-catalog
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3689 test files in 65 groups, 717 folder lines; OK
+exit=0
+
+--- git diff --check
+exit=0

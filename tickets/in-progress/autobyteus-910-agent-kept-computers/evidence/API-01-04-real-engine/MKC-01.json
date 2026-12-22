@@ -1,0 +1,55 @@
+{
+  "installProgress": [
+    "Downloading Ubuntu 26.04 (2 of 4)",
+    "Downloading Docker Engine 29.10.2 (3 of 4)",
+    "Downloading Docker CLI 29.10.2 (4 of 4)",
+    "Creating the virtual machine",
+    "Installing Docker in the virtual machine"
+  ],
+  "createMs": 125889,
+  "created": {
+    "name": "Marketing computer",
+    "sharedFolders": [
+      {
+        "name": "tax-2025",
+        "pathInComputer": "/home/autobyteus/shared/tax-2025",
+        "access": "read"
+      }
+    ]
+  },
+  "onReturn": {
+    "state": "ready",
+    "owner": {
+      "kind": "user",
+      "name": "Marketing computer"
+    },
+    "folders": [
+      "Tax 2025"
+    ]
+  },
+  "forAgent": {
+    "computerId": "cmp_e281584593",
+    "name": "Marketing computer",
+    "kind": "plain",
+    "state": "running",
+    "temporary": false,
+    "folders": [
+      "Tax 2025"
+    ]
+  },
+  "commandHome": "/root",
+  "signedInBefore": true,
+  "signInToStopMs": 1410,
+  "stopped": {
+    "computerId": "cmp_e281584593",
+    "name": "Marketing computer",
+    "kind": "plain",
+    "state": "stopped",
+    "temporary": false,
+    "folders": [
+      "Tax 2025"
+    ]
+  },
+  "userSees": "stopped",
+  "agentSees": "stopped"
+}

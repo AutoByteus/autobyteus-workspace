@@ -1,0 +1,36 @@
+{
+  "halted": {
+    "signal": "SIGTERM",
+    "exitCode": 0,
+    "signalCode": null,
+    "tookMs": 293
+  },
+  "processesAfterQuit": [],
+  "listedAtStart": {
+    "state": "stopped",
+    "owner": {
+      "kind": "user",
+      "name": "Marketing computer"
+    }
+  },
+  "forAgent": {
+    "computerId": "cmp_e281584593",
+    "name": "Marketing computer",
+    "kind": "plain",
+    "state": "stopped",
+    "temporary": false,
+    "folders": [
+      "Tax 2025"
+    ]
+  },
+  "files": "agent home\ndesktop home\nworkspace\ntax\n",
+  "stillSignedIn": false,
+  "stopped": "stopped",
+  "rebuild": {
+    "edited": 200,
+    "left": "gone /root/agent-home.txt\nkept /home/vncuser/desktop-home.txt\nkept workspace.txt\n",
+    "signedIn": false
+  },
+  "lastStop": "stopped",
+  "hostDockerCalls": []
+}
