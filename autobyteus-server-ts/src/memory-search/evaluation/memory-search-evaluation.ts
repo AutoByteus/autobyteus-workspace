@@ -139,7 +139,7 @@ export const evaluateMemorySearch = async (memory: Search, questions: readonly E
     if (question.kind === "offTopic" && !reported.size) offTopicUnnamed.push(question.id);
   };
   for (const question of questions.filter((item) => item.kind !== "answerable")) {
-    const result = await memory.search(question.q, { limit: 10, askingRunId: options.askingRunId ?? null });
+    const result = await memory.searchEpisodicMemory(question.q, { limit: 10, askingRunId: options.askingRunId ?? null });
     countSnippets(result);
     checkWords(question, result);
   }
@@ -151,7 +151,7 @@ export const evaluateMemorySearch = async (memory: Search, questions: readonly E
     const searches = [question.q, ...(question.rephrasings ?? [])].slice(0, 3);
     for (const [index, text] of searches.entries()) {
       const started = performance.now();
-      const result = await memory.search(text, { limit: 10, askingRunId: options.askingRunId ?? null });
+      const result = await memory.searchEpisodicMemory(text, { limit: 10, askingRunId: options.askingRunId ?? null });
       if (index === 0) {
         ms = performance.now() - started;
         checkWords(question, result);

@@ -33,9 +33,9 @@ const TOOL_RESULT = {
 };
 
 const install = () => {
-  const search = vi.fn(async () => RESULT);
-  resetMemorySearchForTests({ search } as unknown as MemorySearch);
-  return search;
+  const searchEpisodicMemory = vi.fn(async () => RESULT);
+  resetMemorySearchForTests({ searchEpisodicMemory } as unknown as MemorySearch);
+  return searchEpisodicMemory;
 };
 
 describe("search_memory", () => {

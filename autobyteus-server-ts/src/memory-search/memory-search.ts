@@ -58,7 +58,7 @@ export class MemorySearch {
     this.pipeline.start();
   }
 
-  async search(query: string, options: MemorySearchOptions = {}): Promise<MemorySearchResult> {
+  async searchEpisodicMemory(query: string, options: MemorySearchOptions = {}): Promise<MemorySearchResult> {
     if (!query.trim()) throw new Error("Search text is required.");
     const limit = Math.min(MEMORY_SEARCH_MAX_LIMIT, Math.max(1, Math.floor(options.limit ?? resolveMemorySearchDefaultLimit())));
     const status = this.pipeline.status();

@@ -32,7 +32,7 @@ export const toSearchMemoryToolResult = (result: MemorySearchResult) => ({
 /** `search_memory` for the asking run (left out of its own results), through the memory-search boundary. */
 export const executeSearchMemoryTool = async (raw: unknown, askingRunId: string | null) => {
   const input = parseSearchMemoryInput(raw);
-  return toSearchMemoryToolResult(await getMemorySearch().search(input.query, { limit: input.limit ?? null, askingRunId }));
+  return toSearchMemoryToolResult(await getMemorySearch().searchEpisodicMemory(input.query, { limit: input.limit ?? null, askingRunId }));
 };
 
 export const memoryToolError = (error: unknown) => ({

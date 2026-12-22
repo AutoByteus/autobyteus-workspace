@@ -47,7 +47,7 @@ describe("memory search evaluation", () => {
       "cluster autoscaler": { ...result(["x"], [match("text", null)]), wordsNotFound: ["autoscaler"] },
     };
     const askedAs: Array<string | null | undefined> = [];
-    const memory = { search: async (query: string, options: { askingRunId?: string | null }) => { askedAs.push(options.askingRunId); return answers[query] ?? result([]); } };
+    const memory = { searchEpisodicMemory: async (query: string, options: { askingRunId?: string | null }) => { askedAs.push(options.askingRunId); return answers[query] ?? result([]); } };
     const report = await evaluateMemorySearch(memory, [
       { id: "Q1", q: "first", kind: "answerable", accept: ["r1"] },
       // A prefix of a run ID accepts the run (question files may hold shortened IDs).
