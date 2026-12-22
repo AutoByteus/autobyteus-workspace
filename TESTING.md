@@ -994,6 +994,12 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
   not in the repository root.
 - Record in the validation report which layers ran, the exact commands, and anything not
   covered and why.
+- Committed evidence is public once pushed. A probe or fixture that records traffic writes no
+  query string, header or body that can carry a credential: a phone's access token travels in
+  the `?access_token=` of its WebSocket addresses. A throwaway node's token counts too.
+- After committing evidence and before handing it on, run `scripts/check_secrets.sh`
+  ([RELEASE.md, Secret Gate](RELEASE.md#secret-gate)). On a finding, fix what recorded the
+  value and take it out of the unpushed commits; a commit on top leaves it in history.
 
 ## Related documentation
 
