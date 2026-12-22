@@ -1,30 +1,35 @@
-# Handoff: architecture review of autobyteus-512 (one search for semantic and episodic memory)
+# Handoff: architecture review of autobyteus-512 (one search for semantic and episodic memory), SR-005
 
-- Outcome: Architecture Design Complete, SR-004. Task size `Medium`, architectural risk `High` (every agent on every runtime; a privacy boundary).
-- Task: autobyteus-512, FU-004 only, from `/project_task_manager` (`project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) for Ryan.
-- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-512-memory-searches`, branch `codex/autobyteus-512-memory-searches`, base and finalization target `origin/personal` @ `4f85e08da4`. No product code is changed.
+- Outcome: Architecture Design Complete, SR-005. Task size `Medium`, architectural risk `High` (every agent on every runtime; one agent's notes become findable by every other).
+- Task: autobyteus-512, FU-004 only, from `/project_task_manager` (`project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) for Ryan, who is in my conversation himself.
+- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-512-memory-searches`, branch `codex/autobyteus-512-memory-searches`, base and finalization target `origin/personal` @ `4f85e08da4`. Upstream has moved; the merge is delivery's.
 - Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-512-memory-searches/tickets/in-progress/autobyteus-512-memory-searches`
+- State: SR-004 is built on this branch and passed code review (CRR-001, CRR-002) and API/E2E (API-REV-001). Implementation, code review and delivery hold until this review's result. Nothing is merged.
 
-## Round 2
+## What changed since your Pass (ARCH-REV-002)
 
-Answers ARCH-REV-001. All five findings are accepted; `solution-revision-record.md` § SR-004 lists each correction. Look at `design-spec.md`: § 2 (the coverage rule), Identities, DS-002's narrative, Dependency Rules. `evidence/contract-walk/result.txt` has the new cases. Requirements changed only in AC-009 (a key in a heading, already required by REQ-008) and the supplement lists.
+Ryan changed the intended behavior: the semantic group now searches **every agent's** documents and the global ones, ordered by match, and each result names its **`owner`** ("Name (Team)", or "Everyone (shared by all agents)") in place of `scope: own | global`. The episodic group, `memory_type`, sections, snippets, headings and coverage states are unchanged.
 
-## What changes
-
-`search_memory` keeps its name. It also searches the asking agent's own and the global semantic memory, answers in two groups (`semantic`, `episodic`), takes an optional `memory_type`, and its description tells agents to search before similar work and to open what they find. The episodic group is today's result, unchanged.
+Start at `design-spec.md` § What SR-005 changes in the code, then § 2 (the `owner` rule), Identities, DS-002, Dependency Rules.
 
 ## Approval
 
-Ryan approved the requirements and the design himself on 2026-12-22 (quotes in both documents).
+Ryan, 2026-12-22, quoted in `requirements-doc.md` § Document Status. He lifted the Task's "no expanding access" for semantic documents. The privacy rule (#497) and the other follow-ups stay parked.
 
 ## Please look at
 
-1. The privacy boundary: only the asking agent's own folder and the global one are opened; who asks comes from the active run.
-2. No stored word index for semantic documents: read at each search (measured to 3,000 documents).
-3. The dependency from `agent-tools/memory/asking-agent` to `AgentRunManager`, and the forbidden one from the contract file (an import cycle).
+1. `MemoryOwners`: lookup by ID through `getAgentDefinitionById`; the list of definitions only for a shortened folder name, because the list leaves out an Org's agents; the ID when the definition is gone or unreadable.
+2. The new edge from `memory-search` to `AgentDefinitionService` (no import cycle, O-3), and the removal of `asking-agent.ts` with its edge to `AgentRunManager`.
+3. One embedding collection for all folders, with item IDs from the memory folder.
+4. The description (`tool-description.txt`). With another agent's fitting lesson in the result, the earlier wording left the earlier journal closed in 3 of 5 runs; the new one opened it in 8 of 8 (EXP-04 to EXP-06).
 
 ## Limits
 
-- The description was tested on one article scenario, one model, with a stub. One live run with the real tool remains (AC-007).
-- The Task asks for Ryan's approval before implementation. He approved the requirements and this design; I read that as this approval and told him that a passed review leads to implementation. If he objects, I will tell you at once.
-- No release and no live changes without his word. The other follow-ups (FU-001, 002, 003, 005) stay parked.
+- The description was tested on one article scenario, one model, with a stub. AC-007 asks for a live run with another agent's fitting lesson in the memory.
+- An agent's own document can be pushed down by others' (first three: 14 of 20 questions instead of 17). Accepted by Ryan.
+- How useful other agents' lessons are in real work was not measured.
+- No release and no live changes without Ryan's word.
+
+## Route after a Pass
+
+To `/implementation_engineer`, who changes the existing code; then code review and API/E2E of the changed half as usual.

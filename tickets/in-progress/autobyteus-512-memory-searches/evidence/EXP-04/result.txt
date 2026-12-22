@@ -1,0 +1,5 @@
+start-1 | searches 1 | memory_type [] | journals opened [] | **Target length:** 800 words, about 4 minutes of reading (at 200 words a minute).
+start-2 | searches 1 | memory_type [] | journals opened [] | **Target length:** about 600 words, a 3-minute read (at 200 words a minute).
+start-3 | searches 1 | memory_type [] | journals opened [] | **Target length:** 600 words, about 3 minutes of reading (at 200 words a minute).
+start-4 | searches 1 | memory_type [] | journals opened ['article_writer_1001'] | **Target length:** about 800 words, a 4-minute read at 200 words a minute (ceiling: 900 words).
+start-5 | searches 1 | memory_type [] | journals opened ['article_writer_1001'] | **Target length:** about 800 words (4 minutes at 200 words a minute). Hard limit: under 900 words.

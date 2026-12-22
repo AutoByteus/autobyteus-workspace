@@ -5,7 +5,7 @@
 - Package: `autobyteus-512-memory-searches` (Project Task autobyteus-512, FU-004 only)
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-512-memory-searches`, `codex/autobyteus-512-memory-searches`
 - Base and finalization target: `origin/personal` @ `4f85e08da4` (fetched 2026-12-22)
-- Current solution revision: SR-004
+- Current solution revision: SR-005
 - Authorities read: `solution-designer` SKILL.md, `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`; `design-principles.md`, `design-spec-template.md`; project `DESIGN.md` (complete, 2026-12-22)
 - Limits: `get_project_task` refuses other Tasks (`TASK_READ_OUT_OF_SCOPE`), so #233, #497, #651 and #678 are known only through repository documents, the Task description, my role's own earlier run (#651) and the uncommitted #678 worktree.
 
@@ -72,8 +72,13 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 | X-3 | EXP-03, the final description with the optional `memory` category: 5 of 5 runs starting a job searched both and opened the earlier journal; 3 of 3 review runs did too. No run set `memory`. | `evidence/EXP-03/` | Measured (same limits) |
 | S-1 | Synthetic folders, about 4 sections per document, first search by words: 50 documents 19 ms, 200: 69 ms, 1,000: 332 ms, 3,000: 1,063 ms. Embedding took about 0.3 s per section (L-3), so some 20 minutes for 1,000 documents, in the background, once (calculated). | `evidence/lessons-matching/scale-result.txt` | Measured / Calculated |
 | S-2 | Real folders: at most 31 Markdown files per agent. The API/E2E engineer's has 142 files, 22 of them Markdown, the rest mostly scripts. | file count | Measured |
-| W-1 | The complete contract on synthetic data with the built server of the base commit: all 29 checks pass. The first version (21 checks) identified an item by file and line and said "by words only" also when meaning matches were returned; both are corrected (ARCH-REV-001). | `evidence/contract-walk/result.txt` | Measured |
+| W-1 | The complete contract on synthetic data with the built server of the base commit: all 36 checks pass (SR-005: every agent, owners). The first version (21 checks) identified an item by file and line and said "by words only" also when meaning matches were returned; both are corrected (ARCH-REV-001). | `evidence/contract-walk/result.txt` | Measured |
 | W-2 | A section added at the top of a document of 40 sections: identified by file and line, 41 of 41 are embedded again and none is found by meaning until then; identified by text, 1 of 41. | reviewer's probe, `evidence/architecture-review/result.txt` | Measured |
+| L-4 | Every agent's documents (190, 1,521 sections), the 20 questions of L-1 whose expected file is in my own or the global folder. Expected file in the first 3: 14 (own and global: 17); first 5: 15 (17); exact words, first 3: 6 of 6. Other agents' documents take 67 of the first 94 places; some look useful by name, some not; the benefit was not measured. Reading 22-81 ms, word index about 40 ms, matching 12 ms; first embedding 213-223 s, once, in the background. An unrelated question can bring noise: "football results" 5 results, 20 sections by meaning (own and global: 5 and 2). | `evidence/lessons-matching/all-agents-result.txt` | Measured |
+| O-1 | A semantic folder is named by the encoded definition ID, not the display name; above 255 bytes it is shortened and ends in `#` and a hash, so the ID cannot be read back. 16 of this node's 18 folders get a name from definition files; `image-designer` has none left, and one belongs to an application, whose files were not read. | `agent-memory-layout.ts` `definitionFolderName`; `evidence/owner-names/` | Read; Measured |
+| O-2 | A definition carries `name`, `ownerTeamName`, `ownerOrgName`. `getAgentDefinitionById` resolves every kind of ID. `getAgentDefinitionsWithTeamLocal` includes application team agents but leaves out an Org's own agents and those of its teams. | `agent-definition-service.ts:256-300`; `agent-org-folder-reader.ts:86-119` | Read |
+| O-3 | No import cycle when `memory-search` uses `AgentDefinitionService`: from it, 179 files are reachable, of `memory-search` only `settings/memory-search-settings.ts`. | import walk | Measured |
+| X-4 | EXP-04 to EXP-06: with a fitting lesson of another agent in the result, the earlier journal was opened in 2 of 5 runs, with one more sentence in 6 of 8, with "open files from both groups" at the front of the description in 8 of 8. Another role's misleading rule was followed in 0 of 21; the useful lesson was used in 21 of 21. | `evidence/EXP-04/` to `EXP-06/` | Measured (one task, one model, a stub) |
 | W-3 | `activeModelOnDisk()` also answers false for a model that failed to load; `search` reports `done` of `total` while indexing, together with the matches it already has. | `embedding-index.ts` `activeModelOnDisk`, `readinessOf`, `query` | Read; walked |
 
 ## Supplement inventory
@@ -81,12 +86,13 @@ Conclusion: the search found the right journals. What failed was use: nothing to
 | Path | Purpose | Status |
 | --- | --- | --- |
 | `evidence/scope-and-semantic-probe.py`, `.txt` | The first measurements | Evidence only |
-| `evidence/lessons-matching/` | L-1 to L-3 | Evidence only |
-| `evidence/EXP-01/` to `EXP-03/` | X-1 to X-3 | Evidence only |
+| `evidence/lessons-matching/` | L-1 to L-4 | Evidence only |
+| `evidence/EXP-01/` to `EXP-06/` | X-1 to X-4 | Evidence only |
+| `evidence/owner-names/` | O-1 | Evidence only |
 | `evidence/contract-walk/` | W-1 | Evidence only |
-| `tool-description.txt` | The description agents read (REQ-006) | Behavior-defining; approved with the design |
+| `tool-description.txt` | The description agents read (REQ-006) | Behavior-defining; SR-005 text |
 
 ## Unknowns
 
 - Whether agents behave the same with the real search and on other runtimes: AC-007's live run.
-- Lesson matching for other agents' folders: only mine and the global one were judged.
+- How useful other agents' lessons are in real work: L-4 judged only questions about my own and the global documents.
