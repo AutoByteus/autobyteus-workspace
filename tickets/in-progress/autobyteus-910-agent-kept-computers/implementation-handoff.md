@@ -24,7 +24,7 @@ All in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-910-agent-ke
 ## Current Implementation Summary
 
 - **The computer work (REQ-001 to REQ-008).** Agents get `stop_computer`. `create_computer { name }` makes a plain computer that stays, the same record and lifecycle as one made in Settings. A stop is refused with `COMPUTER_IN_USE` while a computer starts or a command runs or waits in it; commands are counted in memory in `ComputerManager`. At most 8 computers can stay (was 4). Tool texts, journal lines, app texts and docs follow.
-- **Repairs added during the round on Ryan's word (AC-010 to AC-013).** Tests that were red on the base, and four text-size classes in the phone settings sheet.
+- **Repairs added during the round on Ryan's word (AC-010 to AC-013).** Tests that were red on the base, and four text-size classes in the phone settings sheet. The access-model cases for NAS-83 to 85 and the phone case are e2e tests, normally API/E2E's to write; I wrote them because AC-011 was assigned to this round.
 
 - Implementation cycle: Initial
 - Implementation revision record: `implementation-revision-record.md`
