@@ -1,6 +1,6 @@
 # Handoff Summary — runtime-accounts-498
 
-**State: verified; releasing as a beta** (DEC-011, the user, 2026-12-22). Results of finalization and release: `release-deployment-report.md`.
+**State: delivered.** Merged into `personal` and released as the beta `v1.5.20-beta.8` (DEC-011, the user, 2026-12-22); no stable release. Release, pipelines and cleanup: `release-deployment-report.md`.
 
 ## What was built
 

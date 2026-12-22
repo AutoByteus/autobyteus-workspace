@@ -5,8 +5,9 @@
 - Ticket: `autobyteus-498` (`runtime-accounts-498`), Large / High, reviewed route
 - Trigger: Code Reviewer, CRR-012 Pass, after API-REV-003 Pass
 - Bootstrap base reference: `origin/personal`; merged base `4f85e08da4`
-- Integrated base reference used for docs sync: `4f85e08da4` (still `origin/personal` on 2026-12-22; already current)
-- Post-integration verification reference: not needed, no new base commits
+- Integrated base reference used for docs sync: `4f85e08da4` (DR-001), then `13c0022855` (DR-002, merge `5f5712e902`)
+- DR-002 check of the new base commits (autobyteus-896, phone Team member change): the only long-lived doc both sides changed is the web `settings.md`; it merged cleanly and reads correctly. No further doc change
+- Post-integration verification reference: `release-deployment-report.md`, Verification Checks
 
 ## Why Docs Were Updated
 
@@ -55,5 +56,5 @@
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: the user's check on real accounts (see the release/deployment report)
+- Next delivery action: finalization and the beta release (the user's check on real accounts is done)
 - Notes: documentation only; no source or test file changed by delivery.
