@@ -2,6 +2,7 @@ import type { Client, SdkHttpError } from '@modelcontextprotocol/client';
 import { BaseManagedMcpServer } from './base-managed-mcp-server.js';
 import type { StreamableHttpMcpServerConfig } from '../types.js';
 import { resolveMcpValue, resolveMcpValues } from '../mcp-secret-resolver.js';
+import { pinnedFetchFor } from './pinned-fetch.js';
 
 export class HttpManagedMcpServer extends BaseManagedMcpServer {
   protected async createClientSession(): Promise<Client> {
@@ -19,9 +20,14 @@ export class HttpManagedMcpServer extends BaseManagedMcpServer {
         ? null
         : await resolveMcpValue(config.token, { serverId: config.server_id, field: 'token' }, this.secretResolver),
     };
+    // An address that names a node's certificate is answered only by that certificate (the token goes nowhere else).
+    const pinned = pinnedFetchFor(config.url);
     const transport = new StreamableHTTPClientTransport(new URL(config.url), {
-      requestInit: { headers: config.requestHeaders(resolved) }
+      requestInit: { headers: config.requestHeaders(resolved) },
+      ...(pinned ? { fetch: pinned.fetch } : {})
     });
+    // Cleanups run last first: the transport ends its event stream before the connections are closed.
+    if (pinned) this.registerCleanup(() => pinned.close());
     this.registerCleanup(() => transport.close());
 
     const client = new Client({ name: 'autobyteus', version: '1.0.0' });
