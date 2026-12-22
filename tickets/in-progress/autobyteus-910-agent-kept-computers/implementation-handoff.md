@@ -2,39 +2,43 @@
 
 ## Read First
 
+- **This is round 2 (IR-002).** A stop of a computer that stays now closes its browser first, so a login made just before is kept (DS-006, CR-002). Commit `e5dec70f34`.
 - **One test is red on purpose.** `tests/architecture/others/node-access-boundaries.test.ts` fails for `NAS-86` alone (`expected [ 'NAS-86' ] to deeply equal []`). It is red on the base too and is not a regression of this ticket: a paired phone can still change stored keys through GraphQL. That is **FU-910-06** (autobyteus-782), out of this ticket on Ryan's word (DEC-014). Do not name NAS-86 in a test here.
 - **Two other tests are red on the base** and are left as follow-ups (DEC-015): FU-910-07 and FU-910-08.
-- **DS-005 is not built.** ARCH-REV-004 and ARCH-REV-005 cover only DS-005. The valid design review is **ARCH-REV-003**.
-- **The real-engine case (AC-001, AC-002) is not written or run.** See Downstream Coverage Hints.
+- **DS-005 is not built.** ARCH-REV-004 and ARCH-REV-005 cover only DS-005. The valid design reviews are **ARCH-REV-003** (DS-001 to DS-004) and **ARCH-REV-006** (DS-006).
+- **The fix is not yet proven on a real Computer Engine.** API/E2E's MKC-01 to MKC-04, red on CR-002, have to run again. I did not run them.
 
 ## Upstream Artifact Package
 
 All in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-910-agent-kept-computers/tickets/in-progress/autobyteus-910-agent-kept-computers/`.
 
-- Upstream review applicability: architecture review selected (High) and passed, ARCH-REV-003 for SR-004
-- Requirements doc: `requirements-doc.md` (Approved, SR-011)
+- Upstream review applicability: architecture review selected (High) and passed, ARCH-REV-003 for SR-004 and ARCH-REV-006 for SR-013
+- Requirements doc: `requirements-doc.md` (Approved, SR-013)
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
-- Design spec: `design-spec.md` (SR-011)
+- Design spec: `design-spec.md` (SR-013)
 - Supplemental task artifacts: `follow-ups.md`; `phone-credential-secrets.md` (not part of this ticket)
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework: N/A
+- Triggering rework: `code-review-report.md` (CRR-002: CR-002; CRR-001: CR-001), `api-e2e-execution-coverage-report.md` (API-REV-001)
 
 ## Current Implementation Summary
 
 - **The computer work (REQ-001 to REQ-008).** Agents get `stop_computer`. `create_computer { name }` makes a plain computer that stays, the same record and lifecycle as one made in Settings. A stop is refused with `COMPUTER_IN_USE` while a computer starts or a command runs or waits in it; commands are counted in memory in `ComputerManager`. At most 8 computers can stay (was 4). Tool texts, journal lines, app texts and docs follow.
+- **A stop keeps a fresh login (DS-006, round 2).** Chromium writes a login to disk only every half minute or so. `KeptComputers.stop` now closes the browser of a running computer over DevTools and waits for its process to end before Docker's stop: at most 10 s, and the stop goes on when the browser does not answer. This covers the agent's, the user's and the idle stop and Restart.
 - **Repairs added during the round on Ryan's word (AC-010 to AC-013).** Tests that were red on the base, and four text-size classes in the phone settings sheet. The access-model cases for NAS-83 to 85 and the phone case are e2e tests, normally API/E2E's to write; I wrote them because AC-011 was assigned to this round.
 
-- Implementation cycle: Initial
+- Implementation cycle: Rework
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: IR-001
-- Related solution revision IDs: SR-001 to SR-011 (current SR-011)
-- Related architecture-review revision IDs: ARCH-REV-003
-- Related code-review, API/E2E, delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Current implementation revision ID: IR-002
+- Related solution revision IDs: SR-001 to SR-013 (current SR-013)
+- Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-006
+- Related code-review revision IDs: CRR-001, CRR-002
+- Related API/E2E revision IDs: API-REV-001
+- Related delivery revision IDs: N/A
+- Triggering finding IDs: CR-002 (High), CR-001 (Low)
 - Branch: `codex/autobyteus-910-agent-kept-computers` (local, not pushed); base `2adb47d78c`. `origin/personal` is at `29e970cd9c` and is not merged.
-- Last source or test commit: `e57f6d014c`. Later commits hold ticket documents only.
+- Last source or test commit: `e5dec70f34`. Later commits hold ticket documents only.
 
 ## Routing Classification (Mandatory)
 
@@ -42,7 +46,7 @@ All in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-910-agent-ke
 - Architecture risk: High
 - Design classification section: `design-spec.md`, "Task Size And Architectural Risk"
 - Classification: Confirmed
-- Evidence: the tool contract changed (new input, new tool, new refusal) and a stop now meets other agents' commands. No stored shape, route, permission or deployment change. The repairs are tests and four CSS classes.
+- Evidence: the tool contract changed (new input, new tool, new refusal) and a stop now meets other agents' commands. DS-006 changes how every computer that stays stops. No stored shape, route, permission or deployment change. The repairs are tests and four CSS classes.
 - Selected route: Code Review
 - Lightweight implementation self-review: Not Applicable
 - New design impact or escalation trigger: None
@@ -62,15 +66,16 @@ Server paths are under `autobyteus-server-ts/src`.
 | UC-008 | A failed creation leaves nothing; one ended from outside stays | `createForRun` catch -> `takeBack`, or `COMPUTER_START_INTERRUPTED` with what remains | See Known Risks on a container left until the next engine start |
 | UC-009 | Temporary creation (preserved) | `TemporaryComputers.create`; answer built by `createdComputerOf`, `name: null` | |
 | UC-010 | Application's agents | `create` refuses a name; `requireUsable` refuses the user's computers on stop | |
-| UC-011 | The user's own actions (preserved) | `KeptComputers`; `maxKept: 8` | |
+| UC-011 | The user's own actions (preserved, but its Stop keeps a fresh login) | `KeptComputers`; `maxKept: 8` | |
+| UC-002, 006, 011 (DS-006) | A login made just before a stop is kept | `KeptComputers.stop` -> `closeBrowser` (`computers/computer-browser-close.ts`) -> Docker stop, both in one `engine.whenRunning` call | Only for a computer that was `ready`. A refused agent's stop closes nothing. Not yet run on a real engine |
 
 - Changes stayed within the requirements doc's Scope Guardrail: Yes. The repairs outside the computer work are AC-010 to AC-013.
 
 ## Key Files Or Areas
 
-- `autobyteus-server-ts/src/computers/`: `computer-manager.ts`, `computer-kept.ts`, `shared-folders.ts`, `computer-views.ts`, `computer-calls.ts`, `computer-refusal.ts`, `computer-settings.ts`, `computer-temporary.ts`
+- `autobyteus-server-ts/src/computers/`: `computer-manager.ts`, `computer-kept.ts`, `computer-browser-close.ts` (new), `computer-readiness.ts` (exports `CDP_VERSION_URL`), `shared-folders.ts`, `computer-views.ts`, `computer-calls.ts`, `computer-refusal.ts`, `computer-settings.ts`, `computer-temporary.ts`
 - `autobyteus-server-ts/src/agent-tools/computers/`: contract, manifest, native tools
-- New tests: `autobyteus-server-ts/tests/unit/computers/computer-agent-kept.test.ts` (21 cases)
+- New tests: `autobyteus-server-ts/tests/unit/computers/computer-agent-kept.test.ts` (21 cases), `computer-browser-close.test.ts` (4 cases)
 - Web: `utils/computerToolResult.ts`, `stores/managedComputersStore.ts`, `localization/messages/{en,zh-CN}/sharedFolders.ts`, `pages/settings.vue`
 
 ## Important Assumptions
@@ -80,6 +85,9 @@ Server paths are under `autobyteus-server-ts/src`.
 ## Known Risks
 
 - **A failed named creation can leave its container and volumes for a while.** When the engine is no longer running at cleanup, they are removed at its next start. This is what the user's Delete already does; no new cleanup was added.
+- **The Computer Engine's own stops still lose a login made just before** (Off, Update, Remove, Restart now, AutoByteus quitting): they do not go through `KeptComputers.stop` (FU-910-11, DEC-017).
+- **A login a site keeps only for the browser's session** ends with any stop, as before.
+- **A browser that does not answer adds up to 10 s to a stop**, and other starts and stops wait in the engine's queue that long.
 - **An agent can stop a computer** while a person works on its screen, or while a delegated run works inside one with AutoByteus (accepted, DEC-005).
 - **A paired phone and stored secrets (not this ticket, FU-910-06).** Probed on the base: `evidence/IMP-14-phone-vault-writes-on-base.log`, `evidence/IMP-15-phone-stored-key-redirect-on-base.log`.
 
@@ -101,7 +109,7 @@ Server paths are under `autobyteus-server-ts/src`.
 - Shared structures remain tight: Yes (`CreateComputerInput` is a union of the two forms)
 - Canonical shared design guidance reapplied: Yes
 - Deviations from a design principle: None
-- Size guardrails: Yes. Largest changed source files, non-empty lines: `computer-manager.ts` 476, `settings.vue` 459 (not grown), `computer-kept.ts` 436. No file changed by more than 220 lines.
+- Size guardrails: Yes. Largest changed source files, non-empty lines: `computer-manager.ts` 476, `settings.vue` 459 (not grown), `computer-kept.ts` 444. No file changed by more than 220 lines.
 - Notes: `computer-manager.ts` is close to 500; the next addition there needs a split.
 
 ## Persisted Data Transition Check (When Applicable)
@@ -174,13 +182,18 @@ Coverage decisions:
 | `team-stream-clients-wait-for-connected.test.ts` | `others` | Needs Update | AC-012 | Knows the helper that waits; one new case guards it |
 | `app-font-size-fixed-px-audit.integration.test.ts` | `others` | Needs Update | AC-013 | Names the file that replaced a deleted one |
 | `codex-turn-lifecycle-native-to-live-projection.integration.test.ts` | `codex-runtime` | Needs Update | AC-013 | Fake lacked `processAccount` |
+| `computer-browser-close.test.ts` | `computers` | Add | AC-001 (DS-006) | The `docker exec`, its failures, and the sent script run against a stand-in DevTools |
+| `computer-kept.test.ts`, stop cases | `computers` | Add; one Needs Update | AC-001 (DS-006) | Closed before Docker's stop for the four ways to stop; a failed closing still stops; the stop-during-start case now expects the earlier stop's closing |
+| `computer-agent-kept.test.ts`, two cases | `computers` | Needs Update | AC-003 | A closing is an `exec` too: one assertion now means "no command ran", one waits for the command by name; a refused stop closes nothing |
 | Other search hits and the other picked groups' tests | all | Still Valid | — | No behavior they assert changes |
+
+Round 2 touches only `computers` sources (`studio-application-computer-service.ts` and `managedComputersStore.ts` change a comment).
 
 - Selected to run: see Checks Run
 
 ## Checks Run
 
-Server source is unchanged since `7174feaeb7`; later commits change tests, `pages/settings.vue` and ticket documents. Evidence files are in `evidence/`.
+IMP-01 to IMP-18 are round 1. Round 2 changed server source under `computers/` only, so IMP-19 to IMP-22 rerun what it reaches; the other rows stand (the web change is a comment). Evidence files are in `evidence/`.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -200,12 +213,16 @@ Server source is unchanged since `7174feaeb7`; later commits change tests, `page
 | IMP-16 | The stream check, also with the helper's wait removed | `029dfd291b` | same; mutation in the base copy | Test check | AC-012 | Pass | `IMP-16-stream-check.log` | `4 passed (4)`; mutated: the new case fails |
 | IMP-17 | Access model, boundaries, and the NAS-87 to 89 files | `e57f6d014c`; content of `854a0c760b` | same | Node access tests | AC-011 | Pass; 1 known red (NAS-86) | `IMP-17-node-access.log` | `(27 tests)` pass; `expected [ 'NAS-86' ] to deeply equal []` |
 | IMP-18 | Web Nuxt files of `settings` (27), failing one also on base | `e57f6d014c`, `2adb47d78c` | same | Settings web | AC-013 | Fail (base, FU-910-08) | `IMP-18-web-settings-group.log` | `1 failed | 171 passed`; `expected { …(41) } to deeply equal { …(42) }` |
+| IMP-19 | Server unit and integration files of the `computers` group (25) | `e5dec70f34` | macOS arm64, Node 22.23.1, `env -i` | `computers` | AC-001 to AC-007, AC-009 | Pass | `IMP-19-computers-group.log` | `284 passed (284)`; `computer-browser-close.test.ts (4 tests)` |
+| IMP-20 | `pnpm -C autobyteus-server-ts typecheck` | content of `e5dec70f34` | same | Server source and tests | — | Pass | `IMP-20-server-typecheck.log` | `production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)` |
+| IMP-21 | Licensing, artifact hygiene, `check:test-catalog`, `check:module-cycles --ticket` | `e5dec70f34` | same | Whole repository | — | Pass | `IMP-21-gates.log` | `result: no new reciprocal folder pair (exit 0)` |
+| IMP-22 | Server build, `pnpm test:conversation-order`, built script read back | `e5dec70f34` | same | Server runtime closure + web | — | Pass | `IMP-22-build-conversation-order.log` | `85 passed (85)` |
 
 IMP-14 and IMP-15 are the probes of the phone's GraphQL access on the base. They check nothing of this change.
 
 - Base merged this round: No
 - Not run, and why:
-  - Real Computer Engine run (AC-001, AC-002, restart): needs a test-owned node with its own engine; left to API/E2E.
+  - Real Computer Engine run (MKC-01 to MKC-04, the design's reproduction of CR-002): left to API/E2E, which owns that engine. My evidence for the script itself is the design's measured probe (`evidence/DES-01-close-browser-before-stop/`); the product's script differs only by the added `existsSync` import and no log line.
   - Server E2E suites other than those named above, and all web browser probes (`computers`, `conversation-view`, `web-shell`, `settings`): left to API/E2E.
   - Server tests of `settings` and the other `node-access` tests: their sources and files are unchanged.
   - `autobyteus-ts` tests: its sources are unchanged.
@@ -223,10 +240,13 @@ IMP-14 and IMP-15 are the probes of the phone's GraphQL access on the base. They
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-- **Real engine (AC-001, AC-002), design step 4.** Extend `computer-engine-shared-kept-live.e2e.test.ts` with one case that uses its login page: an agent creates "Marketing computer", writes a file in its home, signs in, stops it; the node restarts; another run uses it by name and finds the file and the login. Its `TOOLS` list already has `stop_computer`. Run only from a test-owned node with its own data folder and engine (`TESTING.md`, Computers).
+- **Run MKC-01 to MKC-04 again** (`computer-engine-shared-kept-live.e2e.test.ts`, API/E2E's cases). MKC-02 and MKC-04 were red at `1f3d5ce406`.
+- **A login followed at once by the user's Stop** (design, "Guidance For Implementation"). SKL-06 does this with a 35 s wait in between (`await wait(35_000)`); without that wait it is this case. Keep a wait where a later case needs one for the engine's own stop. I changed no live case.
+- **Note whether open tabs are still offered after a stop and start** (asked by the Architecture Reviewer). Nothing promises them and nobody measured it.
+- Worth a look on the real engine: a stop still ends within a few seconds (the probe measured about 0.5 s for the closing).
 - A real `stop_computer` while the Computers tab is open: the tab shows Stopped.
 - A real agent's choice of tool texts: a name for something to come back to, none for a quick task.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-The real-engine case above, the computer web probes, and your own group pick. NAS-86 stays red (FU-910-06).
+The real-engine run above. NAS-86 stays red (FU-910-06).
