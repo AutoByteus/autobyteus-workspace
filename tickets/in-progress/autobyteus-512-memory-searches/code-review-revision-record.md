@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | code-review-report.md | Implementation Review, round 1 / IR-001 | N/A | Pass, 9.9/10 | CR-001, CR-002 (both `Low`) |
 | CRR-002 | api-e2e-test-review-report.md | Successful API/E2E Test-Code Review, round 1 / API-REV-001 | N/A | Pass | None |
+| CRR-003 | code-review-report.md | Implementation Review, round 2 / IR-002 | CRR-001 Pass, 9.9/10 (SR-004) | Pass, 10/10 (SR-005) | CR-001, CR-002 (both resolved) |
 
 ## Revision Entries
 
@@ -58,3 +59,31 @@ CR-001 and CR-002 (`Low`) are unchanged: no source changed.
 - Material score or classification changes: none; `Medium` / `High`
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: AC-007 rests on one live run of one model; a native member run was not exercised
+
+### CRR-003 — SR-005 source review passes
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Full Re-Audit`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`; AR-006
+- Relevant solution revision IDs: SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001 (judged SR-004; its semantic part no longer holds)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-001 Pass (source), CRR-002 Pass (tests), both on SR-004
+- Current authoritative result: Pass at `646aa02867`
+- What changed in the review result and why: SR-005 changed whose documents are searched and the result shape, so the semantic half was reviewed again. CRR-002 was never passed to delivery
+- Supported product scenario / material-premise basis changes: "nothing of other agents" is replaced by "every agent's, with its owner"; MP-002 confirmed
+
+#### Prior Finding Resolution
+
+| Finding | Resolution | Verified in |
+| --- | --- | --- |
+| CR-001 | Resolved: file removed | `agent-tools/memory/` |
+| CR-002 | Resolved: no longer exported | `memory-search/semantic/document-sections.ts:6` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: categories 2 and 10 from 9.5 to 10; `Medium` / `High` confirmed
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: AC-007 with the real tool, AC-010 on the real runtimes
