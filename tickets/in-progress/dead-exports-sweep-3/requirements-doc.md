@@ -3,9 +3,9 @@
 ## Document Status
 
 - Status: **Approved** (SR-001, 2026-12-21) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-150's saved text. No decision needs the user.
-- Task **autobyteus-150** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `673baca1f7`.
+- Task **autobyteus-150** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `e19bc82c07`, merged into the branch as `ff3797fcf3` (SR-004); first measured on `673baca1f7`.
 - SR-003 (2026-12-21, ARCH-REV-001 AR-001): three dead members of touched files are added, with the one test case and the doc line that name the dead method (E12). The Task text's "no test change" assumed nothing more needed removal. DESIGN.md rule 11 requires deleting a method only a test reads, together with its test. The Project Task Manager is informed.
-- Evidence: investigation-notes.md E1–E13.
+- Evidence: investigation-notes.md E1–E14.
 
 ## Problem And Desired Outcome
 
@@ -94,9 +94,9 @@
 |  |  | identical for type-only changes (9 files); | |
 |  |  | otherwise only the dropped `export` keywords of the 7 values, the two deleted functions, the deleted `getSkills` method, and in the two parsers the removed `filePath` field, its assignment and the second constructor argument (E8, E13). | |
 | AC-003 | REQ-002, REQ-003 · UC-002 | Tests and typecheck: | Typecheck, suites |
-|  |  | `pnpm -C autobyteus-server-ts typecheck` passes: production 0, tests 840 in 272 (the baseline), with `typecheck-baseline.json` unchanged. | |
+|  |  | `pnpm -C autobyteus-server-ts typecheck` passes: production 0, tests 773 in 265 (the baseline since SR-004's base), with `typecheck-baseline.json` unchanged. | |
 |  |  | `tsc -p tsconfig.build.json --noUnusedLocals --noUnusedParameters` shows nothing in the touched files. | |
-|  |  | Built first (server, devkit, offline reinstall, Brief Studio importable package). Rebuild the server after the change. Then the 76 suites of `evidence/SD-02-test-files.txt` pass with `--maxWorkers=2`, apart from the 6 that skip and the known root-only E-002/E-004 (FU-010 of application-configuration-follow-ups). | |
+|  |  | Built first (server, devkit, offline reinstall, Brief Studio importable package). Rebuild the server after the change. Then the 78 suites of `evidence/SD-06-test-files.txt` pass with `--maxWorkers=2`, apart from the 7 that skip and the known root-only E-002/E-004 (FU-010 of application-configuration-follow-ups). | |
 |  |  | NAS-80 (autobyteus-827 B) and the seven app-data-migration order tests (827 C) are recorded as predating if seen. | |
 |  |  | The only test change is the deleted `getSkills` case in `tests/unit/skills/services/skill-service.test.ts`. | |
 

@@ -3,7 +3,7 @@
 ## Solution And Approval Basis
 
 - Requirements: requirements-doc.md, **Approved** SR-001, revised SR-003 (UC-001–002, REQ-001–003, AC-001–003, DEC-001–006). Task autobyteus-150.
-- Evidence: investigation-notes.md E1–E13. Design: SR-002, revised SR-003 (ARCH-REV-001 AR-001), 2026-12-21 UTC, Solution Designer.
+- Evidence: investigation-notes.md E1–E13. Design: SR-002, revised SR-003 (ARCH-REV-001 AR-001), re-measured on the latest personal SR-004 (E14), 2026-12-22 UTC, Solution Designer.
 - Authorities:
   - design-principles.md (17);
   - repository `DESIGN.md` (rule 11; rule 12 checked and not triggered, E11);
@@ -37,6 +37,7 @@ The whole-file check over all members finds three more in touched files: `SkillS
 | E3–E5 | Repo-wide grep; reads; `git log -S` | 30 to un-export; 2 never-called functions and 1 dead re-export | REQ-001, DEC-002 |
 | E6–E10 | SD-01 | Pairs unchanged; JS as expected; typecheck gate PASS; 69 suites pass, 6 skip, 1 known root-only failure | Shape confirmed |
 | E12, E13 | AR-01 (all-member scan); SD-05 | 3 dead members in touched files; with them removed: gate PASS, same 60 diagnostics, pairs unchanged, 9 files identical JS, same suite result | REQ-001, DEC-003, DEC-006 |
+| E14 | SD-06, on the merged tree `ff3797fcf3` | Same 32 flags; SD-04 applies unchanged; gate PASS at 773 in 265; pairs unchanged; 9 files identical JS; 78 suites: 70 pass, 7 skip, 1 known root-only failure | SR-004: the design holds on the latest base |
 
 ## Data Contract
 
@@ -44,7 +45,7 @@ The whole-file check over all members finds three more in touched files: `SkillS
 
 ## Intended Change
 
-Paths in steps 1–2 are under S/src (S = `autobyteus-server-ts`). Line numbers are the base's (`673baca1f7`), and every other line stays. `evidence/SD-04-trial.diff` is the exact change: SD-00 for steps 1–2, plus steps 3–5.
+Paths in steps 1–2 are under S/src (S = `autobyteus-server-ts`). Line numbers are the base's (the 23 files are identical on `673baca1f7` and `e19bc82c07`), and every other line stays. `evidence/SD-04-trial.diff` is the exact change: SD-00 for steps 1–2, plus steps 3–5.
 
 1. Drop the leading `export ` (the declaration stays) from these 30:
    - `agent-definition/providers/agent-definition-source-paths.ts:15` `AgentSourcePaths`
@@ -139,7 +140,7 @@ Paths in steps 1–2 are under S/src (S = `autobyteus-server-ts`). Line numbers 
 
 ## Change / Refactor Sequence
 
-1. One commit: steps 1–5 (`git apply evidence/SD-04-trial.diff` gives exactly this on base `673baca1f7`).
+1. One commit: steps 1–5 (`git apply evidence/SD-04-trial.diff` gives exactly this on the merged branch, `ff3797fcf3`).
 2. Checks:
    - cycle check (commit first) with its review block;
    - AC-001 greps and the flag tool;
@@ -164,9 +165,9 @@ Paths in steps 1–2 are under S/src (S = `autobyteus-server-ts`). Line numbers 
   - 76/220/254, 0 new pairs, no review finding;
   - flag tool: 32 flags before; the trial removes them all (SD-01).
 - UC-002, measured on the trial:
-  - JS as AC-002: 9 files identical (SD-05);
+  - JS as AC-002: 9 files identical (SD-05, SD-06);
   - typecheck gate PASS at the baseline;
-  - 76 suites after rebuilding the server: 69 passed, 6 skipped, and only the known root-only E-002/E-004 failed (SD-05).
+  - 78 suites after rebuilding the server: 70 passed, 7 skipped, and only the known root-only E-002/E-004 failed (SD-06).
 
 ## Guidance For Implementation
 
@@ -174,8 +175,8 @@ Paths in steps 1–2 are under S/src (S = `autobyteus-server-ts`). Line numbers 
 - The server `dist/`, the devkit and Brief Studio's importable package were built from a trial tree, and the trial was then reverted. After applying the change, rebuild the server before the e2e suites: `pnpm -C autobyteus-server-ts build`. The devkit and Brief Studio's importable package do not depend on these files.
 - Typecheck: use the gate, `pnpm -C autobyteus-server-ts typecheck`.
 - The cycle check reads committed trees: commit first, then `node scripts/module-cycles/check.mjs --ticket` from the repository root.
-- Flag tool: `python3 -I /tmp/rank-dead.py <worktree>/autobyteus-server-ts`. If `/tmp` was cleared, grep each name instead.
-- Tests: `pnpm exec vitest run $(cat <ticket>/evidence/SD-02-test-files.txt) --no-watch --maxWorkers=2` from `autobyteus-server-ts`. Run one heavy job at a time.
+- Flag tool: `python3 -I /tmp/rank-dead.py <worktree>/autobyteus-server-ts`. If `/tmp` was cleared, copy it from `/home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Asolution-designer/tools/`, which also has `emit-cmp.cjs`.
+- Tests: `pnpm exec vitest run $(cat <ticket>/evidence/SD-06-test-files.txt) --no-watch --maxWorkers=2` from `autobyteus-server-ts`. Run one heavy job at a time.
 - Constraints:
   - no user nodes or real data; no release, publish, version or tag;
   - do not touch `codex/user-file-stale-etag`, its worktree, or `app-data-migrations/frozen/`;

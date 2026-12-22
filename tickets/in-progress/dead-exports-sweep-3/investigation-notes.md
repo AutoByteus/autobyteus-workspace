@@ -36,6 +36,10 @@ All measurements are in `evidence/SD-01-measure.log`, made on `673baca1f7` with 
 |  | Pairs 76/220/254, 0 new, no review finding. | |
 |  | 9 of 21 source files emit identical JS. The two parsers and `skill-service.ts` now also differ, only by the removed field, its assignment and the second argument, and by the removed method. | |
 |  | After rebuilding the server, the 76 suites: 69 passed, 6 skipped, and only the root-only E-002/E-004 failed (761 tests, one fewer: the deleted case). | |
+| E14 | (SR-004) The user asked to bring the branch onto the latest personal while the change is still in review. origin/personal `e19bc82c07` (361 commits past `673baca1f7`) merged as `ff3797fcf3` without conflict. None of the 23 files of SD-04 differs between the two bases, and SD-04 applies unchanged. | evidence/SD-06-remeasure-merged.log |
+|  | Flags: 1748 before, the same 32 in the three folders; 1716 after, 0 in the three folders. | |
+|  | Typecheck gate PASS at the new baseline (production 0, tests 773 in 265). 52 unused diagnostics server-wide, none in touched files. Pairs 76/220/254, 0 new, no review finding. 9 of 21 source files emit identical JS. | |
+|  | Two new suites import a touched module (`search-memory-owners.e2e`, `memory-owners`), so 78 suites: 70 passed, 7 skipped, and only the root-only E-002/E-004 failed (770 tests: 717 passed, 51 skipped, 2 failed). | |
 
 ## Notes
 
