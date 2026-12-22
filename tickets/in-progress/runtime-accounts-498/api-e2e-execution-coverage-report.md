@@ -55,7 +55,7 @@ Product source is `e3f06aca87` in every row; later commits change tests and docu
 | API-13c | 002–005, 007 / 003–006, 009, 012, 014 | **Real Codex, two real accounts** | `DEC-009-journey.mjs`, `DEC-009-remove.mjs` | E6 | Pass | same | Steps 1 to 6: word known after the Switch, stopped in 1.2 s while a command ran, goes on, Remove, own sign-in kept | — |
 | API-13g | same | **Real Grok 2.x, two real accounts** | same, grok-4.7 | E6 | Pass | same | Steps 1 to 6, stopped in 2.5 s | Settles ASM-001 for Grok; closes what API-10g2 could not show |
 | API-13a | same | **Real Antigravity, two real accounts** | same, gemini-4-hydrogen-low | E6 | Pass | same | Steps 1 to 6, stopped in 2.0 s | Replaces API-10a: the risk accepted in DEC-004 is now tested |
-| API-13m | 004 / 005 | A chat whose model the second account does not offer (Grok, Antigravity) | `DEC-009-recover.mjs` | E6 | Pass | same | The message fails with the reason and the way out; with an offered model the chat goes on and knows the word | AC-005's failure path. The page doesn't say it at the Switch: FU-011 |
+| API-13m | 004 / 005 | A chat whose model the second account does not offer (Grok, Antigravity) | `DEC-009-recover.mjs` | E6 | Pass | same | The message fails with the reason and the way out; with an offered model the chat goes on and knows the word | AC-005's failure path. The user confirmed it as the expected behavior (2026-12-22) |
 | API-13s6k | 007 / 009, 014 | Remove the second Claude account | `DEC-009-remove.mjs` | E6 | Next Round | — | — | Kept for the recheck of API-13k, so the user need not sign in again |
 | API-13s7 | 002 / 003 | Add the account that is already there | — | E6 | Not Tested | — | — | Only after asking the user again: his own sign-in could end |
 | API-13s8 | 002 / 003 | Codex company workspace | — | E6 | Not Tested | — | — | Neither of his two accounts reports one |
@@ -159,5 +159,5 @@ Probe files next to the server's configuration, homes, sandbox profiles, the Gro
 - Not tested: step 7 (needs the user's consent), step 8 (no company workspace), Windows, Intel, signed builds.
 - Evidence decisions requested: none open.
 - Accepted in the design, not failures: a message a moment before the stop is refused with its reason; a second Switch can wait for a start the first one overtook; a conversation from before this ticket is resumed on the user's own sign-in; a chat whose model the account in use does not offer fails with the reason.
-- New follow-up: FU-011. FU-009 belongs to this ticket as far as the journal is concerned.
+- New follow-up: none (FU-011 withdrawn by the user's decision). FU-009 belongs to this ticket as far as the journal is concerned.
 - The test app `iso-55051-a1ae` still runs with its data kept; the second Claude account is signed in there and must be removed before it is stopped. No push, no release, no email recorded.

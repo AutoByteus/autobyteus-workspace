@@ -50,5 +50,5 @@
 - Result: **Fail, 93.1%** (before: Pass, 96.4%). API-13k, AC-005 and AC-006: a Claude command stopped by a Switch is handed over as "rejected by the user" (6 of 6), and 4 of 6 agents then don't go on. Preliminary Local Fix, Implementation Engineer; to Code Review for the origin.
 - Pass: Codex, Grok and Antigravity, steps 1 to 6. This settles ASM-001 for them and the risk of DEC-004 (real Antigravity).
 - Corrected: FU-009, which I had rated as a display matter outside the ticket. Its journal part belongs to this ticket.
-- New: FU-011 (a chat's model that the other account does not offer is named only at the next message).
+- FU-011 (a chat's model that the other account does not offer is named only at the next message) was withdrawn the same day: the user confirmed the error as the expected behavior.
 - Durable tests: none changed. Next round first: the stand-in's answer to a stopped tool, the assertion in 05c, 13k and Claude's Remove on the real accounts.
