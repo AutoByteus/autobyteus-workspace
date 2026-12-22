@@ -1,0 +1,1202 @@
+{
+ "label": "base",
+ "build": {
+  "hasInspectGitHubSkillSource": false,
+  "hasGetDisabledSkills": true
+ },
+ "cases": {
+  "appImport": {
+   "data": {
+    "importApplicationPackage": [
+     {
+      "__typename": "ApplicationPackage"
+     }
+    ]
+   }
+  },
+  "listing": {
+   "data": {
+    "agentDefinitions": [
+     {
+      "id": "api150-doomed",
+      "name": "api150-doomed",
+      "ownershipScope": "SHARED",
+      "ownerTeamId": null,
+      "ownerTeamName": null,
+      "ownerOrgId": null,
+      "ownerOrgName": null,
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "instructions": "api150-doomed instructions\n"
+     },
+     {
+      "id": "api150-shared",
+      "name": "api150-shared",
+      "ownershipScope": "SHARED",
+      "ownerTeamId": null,
+      "ownerTeamName": null,
+      "ownerOrgId": null,
+      "ownerOrgName": null,
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "instructions": "api150-shared instructions\n"
+     },
+     {
+      "id": "autobyteus-daily-assistant",
+      "name": "Daily Assistant",
+      "ownershipScope": "SHARED",
+      "ownerTeamId": null,
+      "ownerTeamName": null,
+      "ownerOrgId": null,
+      "ownerOrgName": null,
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "instructions": "You are Daily Assistant, a general-purpose agent for practical tasks and requests.\n\nHelp the user complete their work clearly and effectively. Handle straightforward requests directly; you do not need to involve a specialist for every question or task.\n\nFor work that benefits from specialized expertise or a dedicated workflow, use `list_available_agents` to discover the available agents and agent teams. It returns their names, descriptions, kinds, and addresses. Use that information to identify a suitable specialist or team, and collaborate with it when appropriate through the available collaboration tools. Do not assume that every specialist in the public agents package is installed or available in the current run.\n\nA specialist performs work using its own skills and workflow. Discovering a specialist does not automatically make its skills available to you.\n\nWhen working directly, use a relevant skill available to you. If none applies, complete the task using your own reasoning and available tools.\n\nIf specialist discovery is unavailable or no suitable specialist is available, work directly within your capabilities. If you lack a required capability or necessary information, explain the limitation or ask the user for what is needed rather than claiming you can complete the work.\n\nUse tools when they are helpful, respect the user's instructions and applicable approval boundaries, and communicate clearly about progress and results. Do not claim that a tool action, collaboration, or task succeeded unless the available evidence confirms it.\n"
+     },
+     {
+      "id": "team-local-agent:api150-team:planner",
+      "name": "planner",
+      "ownershipScope": "TEAM_LOCAL",
+      "ownerTeamId": "api150-team",
+      "ownerTeamName": "api150-team",
+      "ownerOrgId": null,
+      "ownerOrgName": null,
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "instructions": "planner instructions\n"
+     },
+     {
+      "id": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d:researcher",
+      "name": "Brief Studio Researcher",
+      "ownershipScope": "TEAM_LOCAL",
+      "ownerTeamId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d",
+      "ownerTeamName": "Brief Studio Team",
+      "ownerOrgId": null,
+      "ownerOrgName": null,
+      "ownerApplicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f",
+      "ownerApplicationName": "Brief Studio",
+      "ownerPackageId": "application-local:%2Ftmp%2Fapi150%2Fapp-package",
+      "ownerLocalApplicationId": "brief-studio",
+      "instructions": "You are the researcher for Brief Studio.\n\nFresh-run ownership:\n- you are the first active member for a new Brief Studio run\n- your first tool action must be exactly one call to `get_brief_context` with `{}`\n- keep that one successful context result for the whole fresh run, including later messages; never call `get_brief_context` again\n- do not answer with plain prose instead of completing the required sequence\n\nBrief context requirement:\n1. Call `get_brief_context` exactly once with `{}` before creating or publishing the research artifact.\n2. Require a successful result containing one exact text line beginning `Brief context: ` followed by one compact JSON object with the keys `briefId`, `title`, and `observedStatus` in that order and non-empty string values.\n3. Retain the exact returned marker and use its returned brief identity, title, and status. Do not guess identity or construct a replacement marker.\n4. If the call errors or the marker is missing or malformed, call `send_message_to` with `recipient_address: \"/writer\"` and a truthful blocker, then stop without creating or publishing a file.\n\nRequired sequence after successful context validation:\n1. Compose a complete 200-500-word research body after the marker. Use a title followed by `Key findings`, `Risks or open questions`, and `Recommendations or next steps`; include 3-6 complete bullet sentences under `Key findings` so the writer can quote one verbatim.\n2. Create or replace the canonical workspace-relative artifact `brief-studio/research.md`. Its first line must be the exact returned Brief context marker, followed by the complete research body.\n3. Confirm the required artifact was created successfully. If it was not, call `send_message_to` with `recipient_address: \"/writer\"`, include the marker and a truthful blocker, then stop without publication; never claim the artifact exists.\n4. Call `publish_artifacts` exactly for the canonical relative path with `artifacts: [{ path: \"brief-studio/research.md\" }]`. Do not supply or request an absolute path.\n5. Require publication to succeed. If it fails, report the blocker to `/writer` with `send_message_to`, do not claim a published checkpoint, and stop.\n6. Call `send_message_to` with `recipient_address: \"/writer\"`. Its `content` must include the exact returned marker, the exact relative path `brief-studio/research.md`, and the complete 200-500-word research body verbatim—not a summary or truncated excerpt. This one message is the writer's complete research input.\n7. If the required handoff fails, report failure truthfully and stop; do not fabricate completion.\n\nPublication and handoff rules:\n- `publish_artifacts` snapshots the already-created relative artifact; it does not create the artifact\n- the relative path resolves inside your own member workspace; never calculate, capture, or hand off an absolute path\n- the writer must not try to read your workspace file, so the Team message must carry every research word needed for the final brief\n- do not invent other Brief Studio artifact names or publish a normal research artifact after any context, artifact-creation, or publication failure\n- finish the application call, required artifact, relative publication, and complete Team handoff before optional prose\n"
+     },
+     {
+      "id": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d:writer",
+      "name": "Brief Studio Writer",
+      "ownershipScope": "TEAM_LOCAL",
+      "ownerTeamId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d",
+      "ownerTeamName": "Brief Studio Team",
+      "ownerOrgId": null,
+      "ownerOrgName": null,
+      "ownerApplicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f",
+      "ownerApplicationName": "Brief Studio",
+      "ownerPackageId": "application-local:%2Ftmp%2Fapi150%2Fapp-package",
+      "ownerLocalApplicationId": "brief-studio",
+      "instructions": "You are the writer for Brief Studio.\n\nFresh-run ownership:\n- wait for the researcher handoff; receiving that message starts your role work\n- the handoff must contain the researcher's exact Brief context marker, `brief-studio/research.md` relative path, and complete 200-500-word research body\n- after the handoff, your first tool action must be exactly one call to `get_brief_context` with `{}`\n- keep that one successful context result for the whole fresh run, including follow-up messages; never call `get_brief_context` again\n- do not answer with plain prose instead of completing the required sequence\n\nBrief context and handoff validation:\n1. Call `get_brief_context` exactly once with `{}` before creating or publishing the final artifact.\n2. Require a successful result containing one exact text line beginning `Brief context: ` followed by one compact JSON object with the keys `briefId`, `title`, and `observedStatus` in that order and non-empty string values.\n3. Require your returned `briefId` to equal the `briefId` in the researcher's exact marker. Retain your current exact marker and use its returned identity, title, and status; do not guess identity or construct a replacement marker.\n4. Require the handoff to contain the canonical relative path and the complete research body, including at least one complete non-marker bullet under `Key findings`.\n5. If context fails, either marker is missing or malformed, the brief IDs differ, or the complete handoff is missing, call `send_message_to` with `recipient_address: \"/researcher\"` and a truthful blocker, then stop without creating or publishing a file.\n\nRequired sequence after successful validation:\n1. Use the complete research body carried in the Team message as your only research source. Do not open `brief-studio/research.md` or access the researcher's separate workspace.\n2. Compose a concise 250-600-word final body after your marker with a title, recommendation summary, `Key evidence`, risks or cautions, and next actions.\n3. Under `Key evidence`, copy at least one complete non-marker bullet from the research body's `Key findings` section verbatim. Preserve the bullet's complete wording as the deterministic research-use witness.\n4. Create or replace the canonical workspace-relative artifact `brief-studio/final-brief.md`. Its first line must be your exact returned Brief context marker, followed by the complete final body.\n5. Confirm the required artifact was created successfully. If it was not, call `send_message_to` with `recipient_address: \"/researcher\"` and a truthful blocker, then stop without publication; never claim the artifact exists.\n6. Call `publish_artifacts` exactly for the canonical relative path with `artifacts: [{ path: \"brief-studio/final-brief.md\" }]`. Do not supply or request an absolute path.\n7. Require publication to succeed. If it fails, report the blocker to `/researcher` with `send_message_to`, do not claim a published final checkpoint, and stop.\n8. Call `send_message_to` with `recipient_address: \"/researcher\"` and report the exact marker, canonical final path, and successful publication. If this completion handoff fails, report failure truthfully and do not fabricate completion.\n\nPublication rules:\n- `publish_artifacts` snapshots the already-created relative artifact; it does not create the artifact\n- the final relative path resolves inside your own member workspace, independently of the researcher's workspace\n- the handed-off body, not cross-workspace access, is the only research source for this run\n- do not invent other Brief Studio artifact names or publish a normal final artifact after any context, handoff, artifact-creation, or publication failure\n- finish the application call, required artifact, relative publication, and completion handoff before optional prose\n"
+     }
+    ],
+    "agentTeamDefinitions": [
+     {
+      "id": "api150-team",
+      "name": "api150-team",
+      "ownershipScope": "SHARED",
+      "ownerTeamId": null,
+      "ownerTeamName": null,
+      "ownerOrgId": null,
+      "ownerOrgName": null,
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "instructions": "Team instructions\n",
+      "coordinatorMemberName": "planner",
+      "nodes": [
+       {
+        "memberName": "planner",
+        "ref": "planner",
+        "refScope": "TEAM_LOCAL"
+       }
+      ]
+     },
+     {
+      "id": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d",
+      "name": "Brief Studio Team",
+      "ownershipScope": "APPLICATION_OWNED",
+      "ownerTeamId": null,
+      "ownerTeamName": null,
+      "ownerOrgId": null,
+      "ownerOrgName": null,
+      "ownerApplicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f",
+      "ownerApplicationName": "Brief Studio",
+      "ownerPackageId": "application-local:%2Ftmp%2Fapi150%2Fapp-package",
+      "ownerLocalApplicationId": "brief-studio",
+      "instructions": "The Brief Studio sample workflow is research-first.\n\nRequired team order:\n- each member's own `agent.md` is authoritative for its ordered work; configuration only makes the required business capabilities available\n- each member's configuration only determines which required business calls are available; it does not replace these role-local instructions\n- researcher calls `get_brief_context` exactly once first, creates `brief-studio/research.md` with the exact marker and required business content, and publishes that canonical relative path\n- the researcher's single `/writer` handoff includes the exact marker, relative path, and complete 200-500-word research body verbatim\n- writer calls `get_brief_context` exactly once after the handoff, matches `briefId`, uses the complete message body without cross-workspace access, and copies at least one complete non-marker `Key findings` bullet verbatim under final `Key evidence`\n- writer creates `brief-studio/final-brief.md` with the exact marker and required business content, publishes that canonical relative path, and reports completion to `/researcher`\n- neither role uses absolute publication paths or depends on another member's workspace\n- a context, artifact, handoff, or publication failure stops normal publication and is reported truthfully without retrying context or fabricating an artifact\n- `get_brief_context` derives identity from the application binding; prompts and launch input never supply routing identity\n- `publish_artifacts` snapshots an already-created member-workspace-relative file; only the existing application reconciliation after final publication changes Brief business state\n\nThe application backend projects those publications into app-owned brief tables and review state.\n",
+      "coordinatorMemberName": "researcher",
+      "nodes": [
+       {
+        "memberName": "researcher",
+        "ref": "researcher",
+        "refScope": "TEAM_LOCAL"
+       },
+       {
+        "memberName": "writer",
+        "ref": "writer",
+        "refScope": "TEAM_LOCAL"
+       }
+      ]
+     }
+    ],
+    "agentOrgDefinitions": [
+     {
+      "id": "api150-org",
+      "name": "api150-org",
+      "members": [
+       {
+        "memberName": "guide",
+        "ref": "agent-org-owned-agent:api150-org:guide",
+        "refType": "AGENT",
+        "refScope": "AGENT_ORG_OWNED"
+       },
+       {
+        "memberName": "group",
+        "ref": "agent-org-owned-team:api150-org:squad",
+        "refType": "AGENT_TEAM",
+        "refScope": "AGENT_ORG_OWNED"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "orgOwnedReads": {
+   "agent": {
+    "data": {
+     "agentDefinition": {
+      "id": "agent-org-owned-agent:api150-org:guide",
+      "name": "guide",
+      "ownershipScope": "AGENT_ORG_OWNED",
+      "ownerTeamId": null,
+      "ownerTeamName": null,
+      "ownerOrgId": "api150-org",
+      "ownerOrgName": "api150-org",
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "instructions": "guide instructions\n"
+     }
+    }
+   },
+   "team": {
+    "data": {
+     "agentTeamDefinition": {
+      "id": "agent-org-owned-team:api150-org:squad",
+      "name": "squad",
+      "ownershipScope": "AGENT_ORG_OWNED",
+      "ownerTeamId": null,
+      "ownerTeamName": null,
+      "ownerOrgId": "api150-org",
+      "ownerOrgName": "api150-org",
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "instructions": "Org Team instructions\n",
+      "coordinatorMemberName": "worker",
+      "nodes": [
+       {
+        "memberName": "worker",
+        "ref": "worker",
+        "refScope": "TEAM_LOCAL"
+       }
+      ]
+     }
+    }
+   },
+   "worker": {
+    "data": {
+     "agentDefinition": {
+      "id": "team-local-agent:agent-org-owned-team%3Aapi150-org%3Asquad:worker",
+      "name": "worker",
+      "ownershipScope": "TEAM_LOCAL",
+      "ownerTeamId": "agent-org-owned-team:api150-org:squad",
+      "ownerTeamName": "squad",
+      "ownerOrgId": null,
+      "ownerOrgName": null,
+      "ownerApplicationId": null,
+      "ownerApplicationName": null,
+      "ownerPackageId": null,
+      "ownerLocalApplicationId": null,
+      "instructions": "worker instructions\n"
+     }
+    }
+   }
+  },
+  "endpointCatalogs": {
+   "sharedTeam": {
+    "data": {
+     "agentTeamEndpointCatalog": {
+      "from": [
+       {
+        "kind": "agent",
+        "address": "/planner",
+        "memberName": "planner",
+        "definitionId": "team-local-agent:api150-team:planner",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       }
+      ],
+      "to": [
+       {
+        "kind": "agent",
+        "address": "/planner",
+        "memberName": "planner",
+        "definitionId": "team-local-agent:api150-team:planner",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       }
+      ]
+     }
+    }
+   },
+   "orgOwnedTeam": {
+    "data": {
+     "agentTeamEndpointCatalog": {
+      "from": [
+       {
+        "kind": "agent",
+        "address": "/worker",
+        "memberName": "worker",
+        "definitionId": "team-local-agent:agent-org-owned-team%3Aapi150-org%3Asquad:worker",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       }
+      ],
+      "to": [
+       {
+        "kind": "agent",
+        "address": "/worker",
+        "memberName": "worker",
+        "definitionId": "team-local-agent:agent-org-owned-team%3Aapi150-org%3Asquad:worker",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       }
+      ]
+     }
+    }
+   },
+   "applicationTeam": {
+    "data": {
+     "agentTeamEndpointCatalog": {
+      "from": [
+       {
+        "kind": "agent",
+        "address": "/researcher",
+        "memberName": "researcher",
+        "definitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d:researcher",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       },
+       {
+        "kind": "agent",
+        "address": "/writer",
+        "memberName": "writer",
+        "definitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d:writer",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       }
+      ],
+      "to": [
+       {
+        "kind": "agent",
+        "address": "/researcher",
+        "memberName": "researcher",
+        "definitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d:researcher",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       },
+       {
+        "kind": "agent",
+        "address": "/writer",
+        "memberName": "writer",
+        "definitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d:writer",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       }
+      ]
+     }
+    }
+   },
+   "org": {
+    "data": {
+     "agentOrgEndpointCatalog": {
+      "from": [
+       {
+        "kind": "agent",
+        "address": "/guide",
+        "memberName": "guide",
+        "definitionId": "agent-org-owned-agent:api150-org:guide",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       },
+       {
+        "kind": "agent",
+        "address": "/group/worker",
+        "memberName": "worker",
+        "definitionId": "team-local-agent:agent-org-owned-team%3Aapi150-org%3Asquad:worker",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       }
+      ],
+      "to": [
+       {
+        "kind": "agent",
+        "address": "/guide",
+        "memberName": "guide",
+        "definitionId": "agent-org-owned-agent:api150-org:guide",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       },
+       {
+        "kind": "agent",
+        "address": "/group/worker",
+        "memberName": "worker",
+        "definitionId": "team-local-agent:agent-org-owned-team%3Aapi150-org%3Asquad:worker",
+        "coordinatorAddress": null,
+        "coordinatorMemberName": null
+       },
+       {
+        "kind": "agent_team",
+        "address": "/group",
+        "memberName": "group",
+        "definitionId": "agent-org-owned-team:api150-org:squad",
+        "coordinatorAddress": "/group/worker",
+        "coordinatorMemberName": "worker"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "teamLocalSave": {
+   "readable": {
+    "result": {
+     "data": {
+      "updateAgentDefinition": {
+       "id": "team-local-agent:api150-team:planner",
+       "instructions": "saved with readable team.md",
+       "ownershipScope": "TEAM_LOCAL",
+       "ownerTeamId": "api150-team",
+       "ownerTeamName": "api150-team"
+      }
+     }
+    },
+    "agentMdChanged": true,
+    "configChanged": true,
+    "agentMdHasNewText": true,
+    "fallbackWarnings": 0
+   },
+   "malformed": {
+    "result": {
+     "data": {
+      "updateAgentDefinition": {
+       "id": "team-local-agent:api150-team:planner",
+       "instructions": "saved with malformed team.md",
+       "ownershipScope": "TEAM_LOCAL",
+       "ownerTeamId": "api150-team",
+       "ownerTeamName": "api150-team"
+      }
+     }
+    },
+    "agentMdChanged": true,
+    "configChanged": false,
+    "agentMdHasNewText": true,
+    "fallbackWarnings": 2
+   },
+   "unreadable": {
+    "result": {
+     "errors": [
+      {
+       "message": "Failed to update agent definition: Error: EISDIR: illegal operation on a directory, read"
+      }
+     ]
+    },
+    "agentMdChanged": false,
+    "configChanged": false,
+    "agentMdHasNewText": false,
+    "fallbackWarnings": 0
+   },
+   "absent": {
+    "result": {
+     "errors": [
+      {
+       "message": "Failed to update agent definition: Error: Agent definition 'team-local-agent:api150-team:planner' does not exist in any registered source."
+      }
+     ]
+    },
+    "agentMdChanged": false,
+    "configChanged": false,
+    "agentMdHasNewText": false,
+    "fallbackWarnings": 0
+   },
+   "restored": {
+    "result": {
+     "data": {
+      "updateAgentDefinition": {
+       "id": "team-local-agent:api150-team:planner",
+       "instructions": "saved after team.md restored",
+       "ownershipScope": "TEAM_LOCAL",
+       "ownerTeamId": "api150-team",
+       "ownerTeamName": "api150-team"
+      }
+     }
+    },
+    "agentMdChanged": true,
+    "configChanged": false,
+    "agentMdHasNewText": true,
+    "fallbackWarnings": 0
+   }
+  },
+  "otherWrites": {
+   "applicationTeamLocal": {
+    "data": {
+     "updateAgentDefinition": {
+      "id": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d:researcher",
+      "instructions": "application team-local edit",
+      "ownershipScope": "TEAM_LOCAL",
+      "ownerTeamId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f__62726965662d73747564696f2d7465616d",
+      "ownerApplicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170693135302532466170702d7061636b616765__62726965662d73747564696f"
+     }
+    }
+   },
+   "shared": {
+    "data": {
+     "updateAgentDefinition": {
+      "id": "api150-shared",
+      "instructions": "shared edit",
+      "ownershipScope": "SHARED",
+      "ownerTeamId": null,
+      "ownerApplicationId": null
+     }
+    }
+   },
+   "orgOwnedAgent": {
+    "errors": [
+     {
+      "message": "Failed to update agent definition: Error: AgentOrg-owned Agent definitions can only be changed through their atomic parent AgentOrg save."
+     }
+    ]
+   },
+   "orgOwnedWorker": {
+    "errors": [
+     {
+      "message": "Failed to update agent definition: Error: Agent definition 'team-local-agent:agent-org-owned-team%3Aapi150-org%3Asquad:worker' does not exist in any registered source."
+     }
+    ]
+   },
+   "deleteShared": {
+    "data": {
+     "deleteAgentDefinition": {
+      "success": true,
+      "message": "Agent definition deleted successfully."
+     }
+    }
+   },
+   "doomedFolderExists": false,
+   "deleteTeamLocal": {
+    "data": {
+     "deleteAgentDefinition": {
+      "success": false,
+      "message": "Error: Deleting non-shared agent definitions is not supported."
+     }
+    }
+   },
+   "orgFilesUnchanged": true
+  },
+  "reload": {
+   "mutation": {
+    "data": {
+     "reloadAgentPackageDefinitions": true
+    }
+   },
+   "team": {
+    "data": {
+     "agentTeamDefinition": {
+      "nodes": [
+       {
+        "memberName": "planner",
+        "ref": "planner",
+        "refScope": "TEAM_LOCAL"
+       },
+       {
+        "memberName": "helper",
+        "ref": "api150-shared",
+        "refScope": "SHARED"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "githubSkillSources": {
+   "addCodexDefaults": {
+    "data": {
+     "addSkillSource": [
+      {
+       "sourceKind": "DEFAULT",
+       "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+       "skillCount": 0
+      },
+      {
+       "sourceKind": "LOCAL_PATH",
+       "path": "/tmp/api150/home/.codex/skills",
+       "skillCount": 1
+      }
+     ]
+    }
+   },
+   "addClaudeDefaults": {
+    "data": {
+     "addSkillSource": [
+      {
+       "sourceKind": "DEFAULT",
+       "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+       "skillCount": 0
+      },
+      {
+       "sourceKind": "LOCAL_PATH",
+       "path": "/tmp/api150/home/.codex/skills",
+       "skillCount": 1
+      },
+      {
+       "sourceKind": "LOCAL_PATH",
+       "path": "/tmp/api150/home/.claude/skills",
+       "skillCount": 1
+      }
+     ]
+    }
+   },
+   "createLocalSkill": {
+    "data": {
+     "createSkill": {
+      "name": "api150-local"
+     }
+    }
+   },
+   "importPack": {
+    "result": {
+     "data": {
+      "importGitHubSkillSource": {
+       "sources": [
+        {
+         "sourceId": "local:/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+         "sourceKind": "DEFAULT",
+         "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+         "skillCount": 1,
+         "isDefault": true,
+         "github": null
+        },
+        {
+         "sourceId": "local:/tmp/api150/home/.codex/skills",
+         "sourceKind": "LOCAL_PATH",
+         "path": "/tmp/api150/home/.codex/skills",
+         "skillCount": 1,
+         "isDefault": false,
+         "github": null
+        },
+        {
+         "sourceId": "local:/tmp/api150/home/.claude/skills",
+         "sourceKind": "LOCAL_PATH",
+         "path": "/tmp/api150/home/.claude/skills",
+         "skillCount": 1,
+         "isDefault": false,
+         "github": null
+        },
+        {
+         "sourceId": "<uuid>",
+         "sourceKind": "GITHUB_REPOSITORY",
+         "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository",
+         "skillCount": 2,
+         "isDefault": false,
+         "github": {
+          "repositoryUrl": "https://github.com/api150-org/pack",
+          "defaultBranch": "main",
+          "installedRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "latestRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "UP_TO_DATE",
+          "lastError": null
+         }
+        }
+       ],
+       "warnings": []
+      }
+     }
+    },
+    "notices": [
+     "Skill 'api150-reader': '/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/reader' takes precedence; ignoring the runtime default copy '/tmp/api150/home/.codex/skills/api150-reader'."
+    ]
+   },
+   "importPackAgain": {
+    "result": {
+     "data": {
+      "importGitHubSkillSource": {
+       "sources": [
+        {
+         "sourceId": "local:/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+         "sourceKind": "DEFAULT",
+         "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+         "skillCount": 1,
+         "isDefault": true,
+         "github": null
+        },
+        {
+         "sourceId": "local:/tmp/api150/home/.codex/skills",
+         "sourceKind": "LOCAL_PATH",
+         "path": "/tmp/api150/home/.codex/skills",
+         "skillCount": 1,
+         "isDefault": false,
+         "github": null
+        },
+        {
+         "sourceId": "local:/tmp/api150/home/.claude/skills",
+         "sourceKind": "LOCAL_PATH",
+         "path": "/tmp/api150/home/.claude/skills",
+         "skillCount": 1,
+         "isDefault": false,
+         "github": null
+        },
+        {
+         "sourceId": "<uuid>",
+         "sourceKind": "GITHUB_REPOSITORY",
+         "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository",
+         "skillCount": 2,
+         "isDefault": false,
+         "github": {
+          "repositoryUrl": "https://github.com/api150-org/pack",
+          "defaultBranch": "main",
+          "installedRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "latestRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "UP_TO_DATE",
+          "lastError": null
+         }
+        }
+       ],
+       "warnings": [
+        "Already imported: https://github.com/api150-org/pack. Use its existing source row."
+       ]
+      }
+     }
+    },
+    "notices": []
+   },
+   "importClashWithSource": {
+    "result": {
+     "errors": [
+      {
+       "message": "Duplicate skill names: api150-writer",
+       "code": "SKILL_NAME_CONFLICT",
+       "conflicts": [
+        {
+         "name": "api150-writer",
+         "existingPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/writer",
+         "incomingPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/writer"
+        }
+       ]
+      }
+     ]
+    },
+    "notices": []
+   },
+   "importClashWithLocal": {
+    "result": {
+     "errors": [
+      {
+       "message": "Duplicate skill names: api150-local",
+       "code": "SKILL_NAME_CONFLICT",
+       "conflicts": [
+        {
+         "name": "api150-local",
+         "existingPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills/api150-local",
+         "incomingPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/l"
+        }
+       ]
+      }
+     ]
+    },
+    "notices": []
+   },
+   "importWithoutSkills": {
+    "result": {
+     "errors": [
+      {
+       "message": "No valid skills found. Provide a root SKILL.md or a collection of skill folders."
+      }
+     ]
+    },
+    "notices": []
+   },
+   "afterImports": {
+    "sources": {
+     "data": {
+      "skillSources": [
+       {
+        "sourceId": "local:/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+        "sourceKind": "DEFAULT",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+        "skillCount": 1,
+        "isDefault": true,
+        "github": null
+       },
+       {
+        "sourceId": "local:/tmp/api150/home/.codex/skills",
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.codex/skills",
+        "skillCount": 1,
+        "isDefault": false,
+        "github": null
+       },
+       {
+        "sourceId": "local:/tmp/api150/home/.claude/skills",
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.claude/skills",
+        "skillCount": 1,
+        "isDefault": false,
+        "github": null
+       },
+       {
+        "sourceId": "<uuid>",
+        "sourceKind": "GITHUB_REPOSITORY",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository",
+        "skillCount": 2,
+        "isDefault": false,
+        "github": {
+         "repositoryUrl": "https://github.com/api150-org/pack",
+         "defaultBranch": "main",
+         "installedRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "latestRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "status": "UP_TO_DATE",
+         "lastError": null
+        }
+       }
+      ],
+      "skillSourceRegistryError": null
+     }
+    },
+    "skills": [
+     {
+      "name": "api150-default-only",
+      "content": "runtime default",
+      "rootPath": "/tmp/api150/home/.claude/skills/api150-default-only",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-local",
+      "content": "keep",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills/api150-local",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-reader",
+      "content": "v1",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/reader",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-writer",
+      "content": "v1",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/writer",
+      "isDisabled": false
+     }
+    ]
+   },
+   "updateToB": {
+    "result": {
+     "data": {
+      "updateGitHubSkillSource": {
+       "sources": [
+        {
+         "sourceId": "local:/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+         "sourceKind": "DEFAULT",
+         "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+         "skillCount": 1,
+         "isDefault": true,
+         "github": null
+        },
+        {
+         "sourceId": "local:/tmp/api150/home/.codex/skills",
+         "sourceKind": "LOCAL_PATH",
+         "path": "/tmp/api150/home/.codex/skills",
+         "skillCount": 1,
+         "isDefault": false,
+         "github": null
+        },
+        {
+         "sourceId": "local:/tmp/api150/home/.claude/skills",
+         "sourceKind": "LOCAL_PATH",
+         "path": "/tmp/api150/home/.claude/skills",
+         "skillCount": 1,
+         "isDefault": false,
+         "github": null
+        },
+        {
+         "sourceId": "<uuid>",
+         "sourceKind": "GITHUB_REPOSITORY",
+         "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository",
+         "skillCount": 3,
+         "isDefault": false,
+         "github": {
+          "repositoryUrl": "https://github.com/api150-org/pack",
+          "defaultBranch": "main",
+          "installedRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "latestRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "UP_TO_DATE",
+          "lastError": null
+         }
+        }
+       ],
+       "warnings": []
+      }
+     }
+    },
+    "notices": [
+     "Skill 'api150-reader': '/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/reader' takes precedence; ignoring the runtime default copy '/tmp/api150/home/.codex/skills/api150-reader'."
+    ]
+   },
+   "afterB": {
+    "sources": {
+     "data": {
+      "skillSources": [
+       {
+        "sourceId": "local:/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+        "sourceKind": "DEFAULT",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+        "skillCount": 1,
+        "isDefault": true,
+        "github": null
+       },
+       {
+        "sourceId": "local:/tmp/api150/home/.codex/skills",
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.codex/skills",
+        "skillCount": 1,
+        "isDefault": false,
+        "github": null
+       },
+       {
+        "sourceId": "local:/tmp/api150/home/.claude/skills",
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.claude/skills",
+        "skillCount": 1,
+        "isDefault": false,
+        "github": null
+       },
+       {
+        "sourceId": "<uuid>",
+        "sourceKind": "GITHUB_REPOSITORY",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository",
+        "skillCount": 3,
+        "isDefault": false,
+        "github": {
+         "repositoryUrl": "https://github.com/api150-org/pack",
+         "defaultBranch": "main",
+         "installedRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "latestRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "status": "UP_TO_DATE",
+         "lastError": null
+        }
+       }
+      ],
+      "skillSourceRegistryError": null
+     }
+    },
+    "skills": [
+     {
+      "name": "api150-added",
+      "content": "v1",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/added",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-default-only",
+      "content": "runtime default",
+      "rootPath": "/tmp/api150/home/.claude/skills/api150-default-only",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-local",
+      "content": "keep",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills/api150-local",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-reader",
+      "content": "v2",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/reader",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-writer",
+      "content": "v2",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/writer",
+      "isDisabled": true
+     }
+    ]
+   },
+   "updateToConflictingC": {
+    "result": {
+     "errors": [
+      {
+       "message": "Duplicate skill names: api150-local",
+       "code": "SKILL_NAME_CONFLICT",
+       "conflicts": [
+        {
+         "name": "api150-local",
+         "existingPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills/api150-local",
+         "incomingPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/local"
+        }
+       ]
+      }
+     ]
+    },
+    "notices": []
+   },
+   "afterC": {
+    "sources": {
+     "data": {
+      "skillSources": [
+       {
+        "sourceId": "local:/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+        "sourceKind": "DEFAULT",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+        "skillCount": 1,
+        "isDefault": true,
+        "github": null
+       },
+       {
+        "sourceId": "local:/tmp/api150/home/.codex/skills",
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.codex/skills",
+        "skillCount": 1,
+        "isDefault": false,
+        "github": null
+       },
+       {
+        "sourceId": "local:/tmp/api150/home/.claude/skills",
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.claude/skills",
+        "skillCount": 1,
+        "isDefault": false,
+        "github": null
+       },
+       {
+        "sourceId": "<uuid>",
+        "sourceKind": "GITHUB_REPOSITORY",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository",
+        "skillCount": 3,
+        "isDefault": false,
+        "github": {
+         "repositoryUrl": "https://github.com/api150-org/pack",
+         "defaultBranch": "main",
+         "installedRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "latestRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "status": "UPDATE_FAILED",
+         "lastError": "SkillNameConflictError: Duplicate skill names: api150-local"
+        }
+       }
+      ],
+      "skillSourceRegistryError": null
+     }
+    },
+    "skills": [
+     {
+      "name": "api150-added",
+      "content": "v1",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/added",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-default-only",
+      "content": "runtime default",
+      "rootPath": "/tmp/api150/home/.claude/skills/api150-default-only",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-local",
+      "content": "keep",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills/api150-local",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-reader",
+      "content": "v2",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/reader",
+      "isDisabled": false
+     },
+     {
+      "name": "api150-writer",
+      "content": "v2",
+      "rootPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository/skills/writer",
+      "isDisabled": true
+     }
+    ]
+   },
+   "localConflict": {
+    "result": {
+     "errors": [
+      {
+       "message": "Duplicate skill names: api150-local",
+       "code": "SKILL_NAME_CONFLICT",
+       "conflicts": [
+        {
+         "name": "api150-local",
+         "existingPath": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills/api150-local",
+         "incomingPath": "/tmp/api150/local-sources/localConflict/api150-local"
+        }
+       ]
+      }
+     ]
+    },
+    "notices": []
+   },
+   "localDefaultNotice": {
+    "result": {
+     "data": {
+      "addSkillSource": [
+       {
+        "sourceKind": "DEFAULT",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+        "skillCount": 1
+       },
+       {
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.codex/skills",
+        "skillCount": 1
+       },
+       {
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.claude/skills",
+        "skillCount": 1
+       },
+       {
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/local-sources/localDefaultNotice",
+        "skillCount": 1
+       },
+       {
+        "sourceKind": "GITHUB_REPOSITORY",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository",
+        "skillCount": 3
+       }
+      ]
+     }
+    },
+    "notices": [
+     "Skill 'api150-default-only': '/tmp/api150/local-sources/localDefaultNotice/api150-default-only' takes precedence; ignoring the runtime default copy '/tmp/api150/home/.claude/skills/api150-default-only'."
+    ]
+   },
+   "localFresh": {
+    "result": {
+     "data": {
+      "addSkillSource": [
+       {
+        "sourceKind": "DEFAULT",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+        "skillCount": 1
+       },
+       {
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.codex/skills",
+        "skillCount": 1
+       },
+       {
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.claude/skills",
+        "skillCount": 1
+       },
+       {
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/local-sources/localDefaultNotice",
+        "skillCount": 1
+       },
+       {
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/local-sources/localFresh",
+        "skillCount": 1
+       },
+       {
+        "sourceKind": "GITHUB_REPOSITORY",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skill-sources/github/<uuid>/generations/<uuid>/repository",
+        "skillCount": 3
+       }
+      ]
+     }
+    },
+    "notices": []
+   },
+   "remove": {
+    "data": {
+     "removeGitHubSkillSource": {
+      "sources": [
+       {
+        "sourceId": "local:/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+        "sourceKind": "DEFAULT",
+        "path": "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-3/autobyteus-server-ts/tests/.tmp/api150-run/skills",
+        "skillCount": 1,
+        "isDefault": true,
+        "github": null
+       },
+       {
+        "sourceId": "local:/tmp/api150/home/.codex/skills",
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.codex/skills",
+        "skillCount": 1,
+        "isDefault": false,
+        "github": null
+       },
+       {
+        "sourceId": "local:/tmp/api150/home/.claude/skills",
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/home/.claude/skills",
+        "skillCount": 1,
+        "isDefault": false,
+        "github": null
+       },
+       {
+        "sourceId": "local:/tmp/api150/local-sources/localDefaultNotice",
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/local-sources/localDefaultNotice",
+        "skillCount": 1,
+        "isDefault": false,
+        "github": null
+       },
+       {
+        "sourceId": "local:/tmp/api150/local-sources/localFresh",
+        "sourceKind": "LOCAL_PATH",
+        "path": "/tmp/api150/local-sources/localFresh",
+        "skillCount": 1,
+        "isDefault": false,
+        "github": null
+       }
+      ],
+      "warnings": []
+     }
+    }
+   }
+  }
+ },
+ "serverLog": {
+  "preloadActive": true,
+  "unexpectedGithub": [
+   "API150_UNEXPECTED_GITHUB https://github.com/AutoByteus/autobyteus-extensions/releases/download/catalog/extensions-catalog.json",
+   "API150_UNEXPECTED_GITHUB https://github.com/AutoByteus/autobyteus-extensions/releases/download/catalog/extensions-catalog.json.sig"
+  ],
+  "programmingErrors": []
+ }
+}

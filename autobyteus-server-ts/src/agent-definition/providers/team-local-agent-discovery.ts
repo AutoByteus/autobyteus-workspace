@@ -107,7 +107,6 @@ export const buildTeamLocalAgentFilePaths = (
   agentDir: string;
   mdPath: string;
   configPath: string;
-  normalizedLocalAgentId: string;
 } => {
   const normalizedLocalAgentId = normalizeLocalAgentId(localAgentId);
   const agentDir = path.join(teamDir, "agents", normalizedLocalAgentId);
@@ -115,7 +114,6 @@ export const buildTeamLocalAgentFilePaths = (
     agentDir,
     mdPath: path.join(agentDir, "agent.md"),
     configPath: path.join(agentDir, "agent-config.json"),
-    normalizedLocalAgentId,
   };
 };
 

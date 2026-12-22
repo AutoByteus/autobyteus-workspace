@@ -2,7 +2,7 @@ import type { AgentDefinition } from "../domain/models.js";
 import { readShowInternalAgents } from "../../config/show-internal-agents-setting.js";
 
 /** Every agent definition the node has: shared, team-local and application-package ones. */
-export type AgentDefinitionsSource = Readonly<{
+type AgentDefinitionsSource = Readonly<{
   getAgentDefinitionsWithTeamLocal(): Promise<readonly AgentDefinition[]>;
 }>;
 

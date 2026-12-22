@@ -1,16 +1,14 @@
 import { buildTeamLocalAgentDefinitionId } from "./team-local-definition-id.js";
 import type { AgentTeamDefinitionOwnershipScope, TeamMember } from "../domain/agent-team-definition.js";
 
-export type ScopedMemberResolutionContext = {
+type ScopedMemberResolutionContext = {
   containingTeamId: string;
   containingTeamOwnershipScope?: AgentTeamDefinitionOwnershipScope | null;
-  ownerApplicationId?: string | null;
 };
 
-export type ScopedMemberResolutionSource = {
+type ScopedMemberResolutionSource = {
   id?: string | null;
   ownershipScope?: AgentTeamDefinitionOwnershipScope | null;
-  ownerApplicationId?: string | null;
 };
 
 export const buildScopedMemberResolutionContext = (
@@ -23,7 +21,6 @@ export const buildScopedMemberResolutionContext = (
   return {
     containingTeamId: normalizeRequiredString(sourceId, "containingTeamId"),
     containingTeamOwnershipScope: source.ownershipScope ?? "shared",
-    ownerApplicationId: source.ownerApplicationId ?? null,
   };
 };
 

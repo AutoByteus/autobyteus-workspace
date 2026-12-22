@@ -52,7 +52,6 @@ describe("GitHub agent package import integration (live)", () => {
 
     delete process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS;
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
-    await AgentTeamDefinitionService.getInstance().reloadAgentPackageDefinitions();
   });
 
   runLiveIntegration(

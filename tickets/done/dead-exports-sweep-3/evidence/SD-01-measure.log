@@ -1,0 +1,160 @@
+Round 34 measurement (SD-01) on base origin/personal 673baca1f7, worktree dead-exports-sweep-3 with SD-00-trial.diff applied (uncommitted, then a temporary local commit for the cycle check, then reset), 2026-12-21.
+
+== Base drift since the first measurement (150b52b217): git diff --stat 150b52b217 673baca1f7 -- the three folders: empty. SD-00 is byte-identical to the saved trial and applies cleanly.
+
+== Flags: /tmp/rank-dead.py finds 1744 in server src (Round 33 left 1746). In the three folders: 32, all UNUSED-EXPORT, the same 32 as on 150b52b217:
+UNUSED-EXPORT src/agent-definition/providers/agent-definition-source-paths.ts AgentSourcePaths
+UNUSED-EXPORT src/agent-definition/providers/application-owned-agent-source.ts ApplicationOwnedAgentConfigParseError
+UNUSED-EXPORT src/agent-definition/services/agent-definition-change-signal.ts AgentDefinitionChangeListener
+UNUSED-EXPORT src/agent-definition/services/agent-definition-service.ts AgentDefinitionCreateInput
+UNUSED-EXPORT src/agent-definition/services/agent-definition-service.ts AgentDefinitionFileStore
+UNUSED-EXPORT src/agent-definition/services/agent-definition-service.ts AgentDefinitionUpdateInput
+UNUSED-EXPORT src/agent-definition/services/agent-definition-service.ts AgentLoadIssueEntry
+UNUSED-EXPORT src/agent-definition/services/internal-agent-visibility.ts AgentDefinitionsSource
+UNUSED-EXPORT src/agent-definition/utils/agent-md-parser.ts AgentMdFields
+UNUSED-EXPORT src/agent-team-definition/providers/agent-team-definition-config.ts AgentTeamDefinitionConfigFile
+UNUSED-EXPORT src/agent-team-definition/providers/agent-team-definition-config.ts AgentTeamDefinitionConfigMember
+UNUSED-EXPORT src/agent-team-definition/providers/agent-team-definition-config.ts AgentTeamDefinitionConfigParseError
+UNUSED-EXPORT src/agent-team-definition/providers/agent-team-definition-node-reader.ts teamRevisionFor
+UNUSED-EXPORT src/agent-team-definition/providers/team-definition-source-paths.ts getLocalTeamIdFromSourcePaths
+UNUSED-EXPORT src/agent-team-definition/providers/team-definition-source-paths.ts SharedTeamSourcePaths
+UNUSED-EXPORT src/agent-team-definition/services/agent-team-definition-service.ts AgentTeamAdmissionEntry
+UNUSED-EXPORT src/agent-team-definition/services/agent-team-definition-service.ts AgentTeamDefinitionFileStore
+UNUSED-EXPORT src/agent-team-definition/services/flat-team-definition-validator.ts validateFlatTeamDefinition
+UNUSED-EXPORT src/agent-team-definition/utils/scoped-team-member-resolution.ts ScopedMemberResolutionContext
+UNUSED-EXPORT src/agent-team-definition/utils/scoped-team-member-resolution.ts ScopedMemberResolutionSource
+UNUSED-EXPORT src/agent-team-definition/utils/team-local-definition-id.ts ParsedTeamLocalDefinitionId
+UNUSED-EXPORT src/agent-team-definition/utils/team-md-parser.ts TeamMdFields
+UNUSED-EXPORT src/skills/domain/integration-folder-requirement.ts IntegrationFolderRequirement
+UNUSED-EXPORT src/skills/domain/integration-folder-requirement.ts IntegrationFolderRequirementCode
+UNUSED-EXPORT src/skills/domain/integration-folder-requirement.ts listIntegrationFolderNames
+UNUSED-EXPORT src/skills/domain/skill-name-conflict-error.ts SKILL_NAME_CONFLICT_CODE
+UNUSED-EXPORT src/skills/installers/github-skill-repository.ts PreparedSkillRepository
+UNUSED-EXPORT src/skills/services/configured-agent-skill-resolver.ts SkillCatalogLookup
+UNUSED-EXPORT src/skills/services/runtime-default-skill-folders.ts listRuntimeDefaultSkillFolders
+UNUSED-EXPORT src/skills/services/skill-catalog.ts SkillCatalogConfig
+UNUSED-EXPORT src/skills/services/skill-catalog.ts uniqueSkillFolders
+UNUSED-EXPORT src/skills/services/skill-service.ts IncomingSkillSource
+
+== Removed lines with base line numbers (git diff -U0):
+agent-definition/providers/agent-definition-source-paths.ts:15: export type AgentSourcePaths = {
+agent-definition/providers/application-owned-agent-source.ts:42: export class ApplicationOwnedAgentConfigParseError extends Error {
+agent-definition/services/agent-definition-change-signal.ts:1: export type AgentDefinitionChangeListener = () => void;
+agent-definition/services/agent-definition-service.ts:58: export type AgentDefinitionFileStore = Pick<
+agent-definition/services/agent-definition-service.ts:71: export type AgentLoadIssueEntry = Readonly<{
+agent-definition/services/agent-definition-service.ts:84: export type AgentDefinitionCreateInput = {
+agent-definition/services/agent-definition-service.ts:102: export type AgentDefinitionUpdateInput = Partial<AgentDefinitionCreateInput>;
+agent-definition/services/internal-agent-visibility.ts:5: export type AgentDefinitionsSource = Readonly<{
+agent-definition/utils/agent-md-parser.ts:1: export interface AgentMdFields {
+agent-team-definition/providers/agent-team-definition-config.ts:12: export type AgentTeamDefinitionConfigMember = Readonly<{
+agent-team-definition/providers/agent-team-definition-config.ts:18: export type AgentTeamDefinitionConfigFile = Readonly<{
+agent-team-definition/providers/agent-team-definition-config.ts:26: export class AgentTeamDefinitionConfigParseError extends Error {
+agent-team-definition/providers/agent-team-definition-node-reader.ts:15: export const teamRevisionFor = (files: Readonly<Record<(typeof TEAM_FILES)[number], string>>): string => {
+agent-team-definition/providers/team-definition-source-paths.ts:20: export type SharedTeamSourcePaths = {
+agent-team-definition/providers/team-definition-source-paths.ts:69: export const getLocalTeamIdFromSourcePaths = (
+agent-team-definition/providers/team-definition-source-paths.ts:70:   sourcePaths: ResolvedTeamSourcePaths,
+agent-team-definition/providers/team-definition-source-paths.ts:71: ): string => sourcePaths.localTeamId;
+agent-team-definition/services/agent-team-definition-service.ts:33: export type AgentTeamDefinitionFileStore = Pick<
+agent-team-definition/services/agent-team-definition-service.ts:55: export type AgentTeamAdmissionEntry = Readonly<{
+agent-team-definition/services/flat-team-definition-validator.ts:8: export type { FlatTeamDefinitionLookup } from "./flat-team-definition-resolver.js";
+agent-team-definition/services/flat-team-definition-validator.ts:9: export const validateFlatTeamDefinition = async (input: {
+agent-team-definition/services/flat-team-definition-validator.ts:10:   rootDefinition: AgentTeamDefinition;
+agent-team-definition/services/flat-team-definition-validator.ts:11:   lookup: FlatTeamDefinitionLookup;
+agent-team-definition/services/flat-team-definition-validator.ts:12: }): Promise<string[]> => {
+agent-team-definition/services/flat-team-definition-validator.ts:13:   try {
+agent-team-definition/services/flat-team-definition-validator.ts:14:     const graph = await new FlatTeamDefinitionResolver().resolve(input);
+agent-team-definition/services/flat-team-definition-validator.ts:15:     new CollaborationHandoffCompiler().compileTeam(graph);
+agent-team-definition/services/flat-team-definition-validator.ts:16:     return [];
+agent-team-definition/services/flat-team-definition-validator.ts:17:   } catch (error) {
+agent-team-definition/services/flat-team-definition-validator.ts:18:     return [error instanceof Error ? error.message : String(error)];
+agent-team-definition/services/flat-team-definition-validator.ts:19:   }
+agent-team-definition/services/flat-team-definition-validator.ts:20: };
+agent-team-definition/utils/scoped-team-member-resolution.ts:4: export type ScopedMemberResolutionContext = {
+agent-team-definition/utils/scoped-team-member-resolution.ts:10: export type ScopedMemberResolutionSource = {
+agent-team-definition/utils/team-local-definition-id.ts:3: export type ParsedTeamLocalDefinitionId =
+agent-team-definition/utils/team-md-parser.ts:1: export interface TeamMdFields {
+skills/domain/integration-folder-requirement.ts:9: export type IntegrationFolderRequirement = Readonly<{ reservedIds: readonly string[] }>;
+skills/domain/integration-folder-requirement.ts:13: export type IntegrationFolderRequirementCode = "NO_INTEGRATION_FOLDER" | "RESERVED_INTEGRATION_FOLDER";
+skills/domain/integration-folder-requirement.ts:25: export const listIntegrationFolderNames = (root: string): string[] => {
+skills/domain/skill-name-conflict-error.ts:3: export const SKILL_NAME_CONFLICT_CODE = "SKILL_NAME_CONFLICT";
+skills/installers/github-skill-repository.ts:10: export type PreparedSkillRepository = { generation: string; rootPath: string };
+skills/services/configured-agent-skill-resolver.ts:23: export type SkillCatalogLookup = (name: string) => InstalledSkillRecord | null;
+skills/services/runtime-default-skill-folders.ts:9: export const listRuntimeDefaultSkillFolders = (
+skills/services/skill-catalog.ts:33: export type SkillCatalogConfig = {
+skills/services/skill-catalog.ts:127: export const uniqueSkillFolders = (candidates: readonly InstalledSkillRecord[]): InstalledSkillRecord[] => {
+skills/services/skill-service.ts:64: export type IncomingSkillSource = Pick<SkillCatalogSource, "path" | "layout"> & {
+
+== Repo-wide (git grep, outside server src): SKILL_NAME_CONFLICT_CODE and ParsedTeamLocalDefinitionId appear only as autobyteus-web's own declarations (utils/skills/skillNames.ts:6, utils/teamLocalDefinitionId.ts:6). getLocalTeamIdFromSourcePaths and validateFlatTeamDefinition appear nowhere else (docs list only the validator file, which stays: docs/modules/agent_team_definition.md:188).
+History: getLocalTeamIdFromSourcePaths added c0fd64e68b (2026-05-18), validateFlatTeamDefinition added 37d05c7f71 (2026-09-01); neither ever called.
+
+== Whole-file check: tsc -p tsconfig.build.json --noUnusedLocals --noUnusedParameters: 0 findings in the 21 touched files; private-member read scan: none.
+
+== Typecheck gate:
+[typecheck] production errors: 0; test-file errors: 840 in 272 files (baseline 840 in 272 files)
+[typecheck] PASS
+
+== Cycles (check.mjs --ticket, temporary commit):
+inputs:    4889 source files in 17 scopes (base), 4889 in 17 (candidate); the working tree and the index are not read
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2422; depth 1 85/682/62; depth 2 310/1989/108; depth 3 404/2546/128
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 478; depth 1 11/30/2; depth 2 64/301/41; depth 3 79/352/46
+  autobyteus-web: files 1681; depth 1 21/72/11; depth 2 170/986/70; depth 3 215/1249/79
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+== Emitted JS (emit-cmp.cjs, base vs trial): 12 of 21 identical; the others differ only by dropped export keywords and the two deleted functions:
+-export class ApplicationOwnedAgentConfigParseError extends Error {
++class ApplicationOwnedAgentConfigParseError extends Error {
+-export class AgentTeamDefinitionConfigParseError extends Error {
++class AgentTeamDefinitionConfigParseError extends Error {
+-export const teamRevisionFor = (files) => {
++const teamRevisionFor = (files) => {
+-export const getLocalTeamIdFromSourcePaths = (sourcePaths) => sourcePaths.localTeamId;
+-export const validateFlatTeamDefinition = async (input) => {
+-    try {
+-        const graph = await new FlatTeamDefinitionResolver().resolve(input);
+-        new CollaborationHandoffCompiler().compileTeam(graph);
+-        return [];
+-    }
+-    catch (error) {
+-        return [error instanceof Error ? error.message : String(error)];
+-    }
+-};
+-export const listIntegrationFolderNames = (root) => {
++const listIntegrationFolderNames = (root) => {
+-export const SKILL_NAME_CONFLICT_CODE = "SKILL_NAME_CONFLICT";
++const SKILL_NAME_CONFLICT_CODE = "SKILL_NAME_CONFLICT";
+-export const listRuntimeDefaultSkillFolders = (env = process.env, homeDir = os.homedir()) => [
++const listRuntimeDefaultSkillFolders = (env = process.env, homeDir = os.homedir()) => [
+-export const uniqueSkillFolders = (candidates) => {
++const uniqueSkillFolders = (candidates) => {
+
+== Builds first (TESTING.md In-repository applications): pnpm -C autobyteus-server-ts build (exit 0), devkit build (0), pnpm install --offline (0), pnpm -C applications/brief-studio build (0).
+
+== Tests: the 76 suites of SD-02-test-files.txt (every test file importing a touched module directly), --maxWorkers=2, load about 3.2-3.9:
+ Test Files  1 failed | 69 passed | 6 skipped (76)
+      Tests  2 failed | 712 passed | 48 skipped (762)
+Only failure: tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts E-002 and E-004 - predating and known: tickets/done/application-configuration-follow-ups FU-010 (they block the removal with chmod 0o555, which root ignores; this container runs as uid 0). Both assertions are about a removal that should fail and succeeded:
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+AssertionError: expected { …(9) } to match object { status: 'FAILED', attempts: 1, …(3) }
+-   "status": "FAILED",
++   "status": "SUCCEEDED",
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:286:38
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:374:66
+The image-host failures of the first measurement are gone (autobyteus-149 merged); the Brief Studio and dist/app.js failures are gone (built first).

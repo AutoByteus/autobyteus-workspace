@@ -6,6 +6,9 @@ import {
   buildTeamLocalAgentDefinitionId,
 } from "../../../src/agent-team-definition/utils/team-local-definition-id.js";
 import { AgentDefinition } from "../../../src/agent-definition/domain/models.js";
+import type { AppConfig } from "../../../src/config/app-config.js";
+import type { ApplicationBundleService } from "../../../src/application-bundles/services/application-bundle-service.js";
+import { FileAgentDefinitionProvider } from "../../../src/agent-definition/providers/file-agent-definition-provider.js";
 import { findAgentSourcePaths } from "../../../src/agent-definition/providers/agent-definition-source-paths.js";
 import { listTeamLocalAgentDefinitions } from "../../../src/agent-definition/providers/team-local-agent-discovery.js";
 
@@ -83,9 +86,6 @@ describe("team-local-agent-discovery", () => {
 
     expect(sourcePaths).toMatchObject({
       mdPath: path.join(localAgentDir, "agent.md"),
-      ownershipScope: "team_local",
-      ownerTeamId: "company",
-      ownerTeamName: "Company Team",
     });
 
     const listed = await listTeamLocalAgentDefinitions({
@@ -118,5 +118,33 @@ describe("team-local-agent-discovery", () => {
         },
       }),
     ]);
+  });
+
+  it("does not write a local agent's files when its team.md cannot be read", async () => {
+    const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "autobyteus-local-agent-"));
+    cleanupPaths.add(tempRoot);
+    const teamDir = path.join(tempRoot, "agent-teams", "company");
+    const localAgentDir = path.join(teamDir, "agents", "planner");
+    await writeTeam(teamDir, "Company Team");
+    await writeAgent(localAgentDir, "Planner");
+    const provider = new FileAgentDefinitionProvider({
+      appConfig: {
+        getAgentsDir: () => path.join(tempRoot, "agents"),
+        getAgentTeamsDir: () => path.join(tempRoot, "agent-teams"),
+        getAgentOrgsDir: () => path.join(tempRoot, "agent-orgs"),
+        getAdditionalAgentPackageRoots: () => [],
+      } as unknown as AppConfig,
+      applicationBundleService: {} as ApplicationBundleService,
+    });
+    const agent = await provider.getById(buildTeamLocalAgentDefinitionId("company", "planner"));
+    agent!.instructions = "Changed.";
+    const agentMd = path.join(localAgentDir, "agent.md");
+    const before = await fs.readFile(agentMd, "utf-8");
+    // A folder in the file's place cannot be read as a file, also not by root.
+    await fs.rm(path.join(teamDir, "team.md"));
+    await fs.mkdir(path.join(teamDir, "team.md"));
+
+    await expect(provider.update(agent!)).rejects.toMatchObject({ code: "EISDIR" });
+    expect(await fs.readFile(agentMd, "utf-8")).toBe(before);
   });
 });

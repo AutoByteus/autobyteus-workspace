@@ -1,0 +1,130 @@
+diff --git a/autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts b/autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts
+index b211f1e2ad..60f6fe89e0 100644
+--- a/autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts
++++ b/autobyteus-server-ts/src/agent-definition/utils/agent-md-parser.ts
+@@ -7,7 +7,7 @@ interface AgentMdFields {
+ }
+ 
+ export class AgentMdParseError extends Error {
+-  constructor(message: string, public readonly filePath?: string) {
++  constructor(message: string) {
+     super(message);
+     this.name = "AgentMdParseError";
+   }
+@@ -31,7 +31,6 @@ export function parseAgentMd(content: string, filePath?: string): AgentMdFields
+   if (!content.startsWith(OPEN_DELIMITER)) {
+     throw new AgentMdParseError(
+       `agent.md must start with '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+@@ -40,7 +39,6 @@ export function parseAgentMd(content: string, filePath?: string): AgentMdFields
+   if (closeIndex === -1) {
+     throw new AgentMdParseError(
+       `agent.md missing closing '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+@@ -71,7 +69,6 @@ export function parseAgentMd(content: string, filePath?: string): AgentMdFields
+   if (!name) {
+     throw new AgentMdParseError(
+       `agent.md frontmatter missing required 'name' field${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+diff --git a/autobyteus-server-ts/src/agent-team-definition/utils/team-md-parser.ts b/autobyteus-server-ts/src/agent-team-definition/utils/team-md-parser.ts
+index 2c8bc78fd1..485aa7ba1d 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/utils/team-md-parser.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/utils/team-md-parser.ts
+@@ -6,7 +6,7 @@ interface TeamMdFields {
+ }
+ 
+ export class TeamMdParseError extends Error {
+-  constructor(message: string, public readonly filePath?: string) {
++  constructor(message: string) {
+     super(message);
+     this.name = "TeamMdParseError";
+   }
+@@ -30,7 +30,6 @@ export function parseTeamMd(content: string, filePath?: string): TeamMdFields {
+   if (!content.startsWith(OPEN_DELIMITER)) {
+     throw new TeamMdParseError(
+       `team.md must start with '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+@@ -39,7 +38,6 @@ export function parseTeamMd(content: string, filePath?: string): TeamMdFields {
+   if (closeIndex === -1) {
+     throw new TeamMdParseError(
+       `team.md missing closing '---' frontmatter delimiter${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+@@ -70,7 +68,6 @@ export function parseTeamMd(content: string, filePath?: string): TeamMdFields {
+   if (!name) {
+     throw new TeamMdParseError(
+       `team.md frontmatter missing required 'name' field${filePath ? ` (${filePath})` : ""}`,
+-      filePath,
+     );
+   }
+ 
+diff --git a/autobyteus-server-ts/src/skills/services/skill-service.ts b/autobyteus-server-ts/src/skills/services/skill-service.ts
+index 69cc908d25..2b57513c11 100644
+--- a/autobyteus-server-ts/src/skills/services/skill-service.ts
++++ b/autobyteus-server-ts/src/skills/services/skill-service.ts
+@@ -230,31 +230,6 @@ export class SkillService {
+     return validation;
+   }
+ 
+-  getSkills(skillNames: string[]): Skill[] {
+-    const records = new Map(this.loadCatalog().records.map((record) => [record.skill.name, record]));
+-    const skills: Skill[] = [];
+-
+-    for (const rawSkillName of skillNames) {
+-      const skillName =
+-        typeof rawSkillName === "string" && rawSkillName.trim().length > 0
+-          ? rawSkillName.trim()
+-          : null;
+-      if (!skillName) {
+-        continue;
+-      }
+-
+-      const skill = records.get(skillName)?.skill;
+-      if (!skill) {
+-        logger.warn(`Skill '${skillName}' could not be resolved via SkillService. Skipping.`);
+-        continue;
+-      }
+-
+-      skills.push(skill);
+-    }
+-
+-    return skills;
+-  }
+-
+   resolveConfiguredSkillsForAgent(agentDefinition: AgentDefinition | null | undefined): Skill[] {
+     return collectResolvedConfiguredSkills(
+       this.resolveConfiguredSkillBindingsForAgent(agentDefinition),
+diff --git a/autobyteus-server-ts/tests/unit/skills/services/skill-service.test.ts b/autobyteus-server-ts/tests/unit/skills/services/skill-service.test.ts
+index e5d9592c11..9fff35ca3d 100644
+--- a/autobyteus-server-ts/tests/unit/skills/services/skill-service.test.ts
++++ b/autobyteus-server-ts/tests/unit/skills/services/skill-service.test.ts
+@@ -192,15 +192,6 @@ describe("SkillService", () => {
+     expect(service.resolveConfiguredSkillBindingsForAgent(definition)).toEqual([{ kind: "unresolved", name: "missing" }]);
+   });
+ 
+-  it("returns resolved skills by configured names and skips unknown entries", () => {
+-    service.createSkill("configured_skill", "Configured skill", "Configured content");
+-
+-    const resolved = service.getSkills(["configured_skill", "", "missing"]);
+-
+-    expect(resolved).toHaveLength(1);
+-    expect(resolved[0]?.name).toBe("configured_skill");
+-  });
+-
+   it("lists and retrieves bundled package skills from canonical definition-root layouts", () => {
+     const packageRoot = path.join(tempRoot, "package-root");
+     const sharedSingleDir = writeSkillDirectory(

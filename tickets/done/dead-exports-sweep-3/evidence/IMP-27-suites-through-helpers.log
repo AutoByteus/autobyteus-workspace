@@ -1,0 +1,15 @@
+# IMP-27 | c43540ed21 | 2026-12-22T17:03:46Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env HOME=$D/r2/s8/h TMPDIR=$D/r2/s8/t pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-package-definitions/application-package-list-isolation.test.ts tests/unit/agent-package-defini … /github/runtime-generation.test.ts --no-watch --maxWorkers=2
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+# Excerpt of /tmp/i150-N1dL/IMP-27.log (160 lines; scratch, not committed)
+ ✓ tests/integration/credential-proxy/integration-catalog.integration.test.ts (13 tests) 173ms
+ ✓ tests/unit/skills/github/runtime-generation.test.ts (18 tests) 407ms
+ ✓ tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts (2 tests) 62ms
+ ✓ tests/unit/skills/github/archive-boundary.test.ts (21 tests) 92ms
+ ✓ tests/unit/agent-package-definitions/application-package-list-isolation.test.ts (3 tests) 35ms
+ ✓ tests/unit/collaboration-definition-admission/tolerant-team-package-reading.test.ts (1 test) 52ms
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests) 35ms
+ ✓ tests/unit/collaboration-definition-admission/org-avatar-delete.test.ts (3 tests) 85ms
+ Test Files  8 passed (8)
+      Tests  63 passed (63)
+# exit 0

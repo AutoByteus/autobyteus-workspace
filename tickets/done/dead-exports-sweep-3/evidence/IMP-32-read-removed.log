@@ -1,0 +1,13 @@
+# IMP-32 | c43540ed21 | 2026-12-22T17:07:26Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env HOME=$D/r2/smut/h TMPDIR=$D/r2/smut/t pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-definition/team-local-agent-discovery.test.ts --no-watch
+# iso: env -i, scratch HOME/TMPDIR, private network (loopback only), Corepack offline
+# Excerpt of /tmp/i150-N1dL/IMP-32.log (137 lines; scratch, not committed)
+# Deliberate mutation: the line `await readTeamOwnership(teamSourcePaths, warn);` of agent-definition-source-paths.ts was replaced by a comment for this run, then restored.
+# The failing assertion is the second one: update() still rejects, but agent.md has already been rewritten.
+     ✓ resolves and lists local agents owned by team-local subteams 14ms
+     × does not write a local agent's files when its team.md cannot be read 30ms
+ FAIL  tests/unit/agent-definition/team-local-agent-discovery.test.ts > team-local-agent-discovery > does not write a local agent's files when its team.md cannot be read
+AssertionError: expected '---\nname: Planner\ndescription: Test…' to be '---\nname: Planner\ndescription: Test…' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+# exit 1

@@ -309,7 +309,6 @@ describe("Agent packages GraphQL e2e", () => {
     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = "";
     AgentPackageService.resetInstance();
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
-    await AgentTeamDefinitionService.getInstance().reloadAgentPackageDefinitions();
   });
 
   const execGraphql = async <T>(

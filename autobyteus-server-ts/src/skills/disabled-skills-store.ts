@@ -57,10 +57,6 @@ export class DisabledSkillsStore {
     }
   }
 
-  getDisabledSkills(): string[] {
-    return [...this.disabledSkills];
-  }
-
   add(skillName: string): void {
     if (!this.disabledSkills.includes(skillName)) {
       this.disabledSkills.push(skillName);

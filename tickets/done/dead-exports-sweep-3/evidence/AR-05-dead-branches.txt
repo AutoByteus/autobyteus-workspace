@@ -1,0 +1,65 @@
+Branches that production never runs, in the touched source files.
+Tree: 2fc6dcf36c + SD-12 + AR-06-probe-fix.diff, base 08e2a74b86 (25 touched source files). Before AR-06 the first scan also listed:
+OPT src/skills/services/skill-service.ts:188 inspectSkillSource incoming.layout "github_repository" calls 2
+OPT src/skills/services/skill-service.ts:188 inspectSkillSource incoming.tier OMIT calls 2
+-> DEAD: both production callers pass the same layout, no test calls the method, so the branch for other layouts never runs.
+
+Scan 1: arguments and options for which every production call passes the same literal, or none (OMIT). Remaining hits, none a dead branch:
+- team-local-definition-id.ts:48, :60, :61 prefix, subject: one value, used by code that runs. A simplification only.
+- team-local-agent-discovery.ts:43 ownershipScope: a value in a result that is read.
+- runtime-default-skill-folders.ts, internal-agent-visibility.ts, the getInstance options and the SkillSourceService options: left out, so the default runs.
+- agent-team-definition-node-reader.ts:15: computed keys, both passed; a misread by the script.
+- skill-service.ts:50, skill-source-service.ts:24: a setting's name; no branch on it.
+
+Scan 2: conditions the types rule out (??, ?., comparisons, always true). Hits:
+- agent-definition-source-paths.ts:133, team-local-definition-id.ts:97 subject === "agent": the comparison still tells a parsed ID from null. A simplification only.
+- agent-definition-service.ts:203, agent-team-definition-service.ts:386, configured-agent-skill-resolver.ts:59, skill-service.ts:266: `??` defaults on
+  a field the types call non-null. Only the type says so; no trace shows that nothing reaches them. Not claimed as dead.
+
+=== script of scan 1 (arguments: absolute path of autobyteus-server-ts, base)
+// For each parameter of each function/method in touched files, and each member of object-typed params: the values production passes.
+const ts=require('/home/autobyteus/workspace/autobyteus-workspace/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript');
+const path=require('path'),cp=require('child_process');const root=process.argv[2],base=process.argv[3];
+const cfg=ts.getParsedCommandLineOfConfigFile(root+'/tsconfig.json',{noEmit:true},{...ts.sys,onUnRecoverableConfigFileDiagnostic(){}});
+const files=cfg.fileNames.filter(f=>f.startsWith(root+'/src/'));
+const p=ts.createProgram(files,cfg.options),c=p.getTypeChecker();
+const top=cp.execSync('git rev-parse --show-toplevel',{cwd:root}).toString().trim();
+const touched=new Set(cp.execSync(`git diff --name-only --diff-filter=AM ${base} -- src`,{cwd:root}).toString().trim().split('\n').map(f=>path.resolve(top,f)));
+const loc=n=>{const s=n.getSourceFile();return path.relative(root,s.fileName)+':'+(s.getLineAndCharacterOfPosition(n.getStart(s)).line+1)};
+const calls=new Map(),escaped=new Set();
+const lit=e=>{while(e&&(ts.isAsExpression(e)||ts.isParenthesizedExpression(e)))e=e.expression;if(!e)return 'OMIT';if(ts.isStringLiteralLike(e)||ts.isNumericLiteral(e))return JSON.stringify(e.text);if([ts.SyntaxKind.TrueKeyword,ts.SyntaxKind.FalseKeyword,ts.SyntaxKind.NullKeyword].includes(e.kind))return ts.tokenToString(e.kind);if(ts.isIdentifier(e)&&e.text==='undefined')return 'OMIT';const t=c.getTypeAtLocation(e);if(t.isStringLiteral&&t.isStringLiteral())return JSON.stringify(t.value);return '*'};
+let nfiles=0;
+for(const sf of p.getSourceFiles()){if(!sf.fileName.startsWith(root+'/src/'))continue;nfiles++;(function v(n){
+ if(ts.isCallExpression(n)||ts.isNewExpression(n)){const s=c.getResolvedSignature(n),d=s&&s.declaration;if(d&&touched.has(d.getSourceFile().fileName)){if(!calls.has(d))calls.set(d,[]);calls.get(d).push(n)}}
+ ts.forEachChild(n,v)})(sf)}
+console.log('files',nfiles,'touched',touched.size,'called signatures',calls.size);
+for(const [d,cs] of calls){const nm=(d.name&&d.name.getText())||(d.parent&&d.parent.name&&d.parent.name.getText())||ts.SyntaxKind[d.kind];
+ d.parameters.forEach((q,i)=>{if(q.dotDotDotToken)return;if(cs.some(x=>(x.arguments||[]).slice(0,i+1).some(ts.isSpreadElement)))return;
+  const vs=new Set(cs.map(x=>lit((x.arguments||[])[i])));
+  if(vs.size===1&&!vs.has('*'))console.log('ARG',loc(q),nm,q.name.getText(),[...vs][0],'calls',cs.length);
+  const as=cs.map(x=>(x.arguments||[])[i]);const objs=as.filter(a=>a&&ts.isObjectLiteralExpression(a));if(!objs.length||objs.length!==as.filter(Boolean).length||objs.some(o=>o.properties.some(ts.isSpreadAssignment)))return;
+  const t=c.getNonNullableType(c.getTypeAtLocation(q));for(const m of t.getProperties()){const ms=new Set(objs.map(o=>{const x=o.properties.find(y=>y.name&&y.name.getText()===m.name);return x?(ts.isPropertyAssignment(x)?lit(x.initializer):'*'):'OMIT'}));if(as.some(a=>!a))ms.add('OMIT');
+   if(ms.size===1&&!ms.has('*'))console.log('OPT',loc(q),nm,q.name.getText()+'.'+m.name,[...ms][0],'calls',cs.length)}})}
+
+=== script of scan 2 (same arguments)
+const ts=require('/home/autobyteus/workspace/autobyteus-workspace/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript');
+const path=require('path'),cp=require('child_process');const root=process.argv[2],base=process.argv[3];
+const cfg=ts.getParsedCommandLineOfConfigFile(root+'/tsconfig.json',{noEmit:true},{...ts.sys,onUnRecoverableConfigFileDiagnostic(){}});
+const p=ts.createProgram(cfg.fileNames.filter(f=>f.startsWith(root+'/src/')),cfg.options),c=p.getTypeChecker();
+const top=cp.execSync('git rev-parse --show-toplevel',{cwd:root}).toString().trim();
+const F=ts.TypeFlags;const parts=t=>t.isUnion()?t.types:[t];
+const nullable=t=>parts(t).some(x=>x.flags&(F.Null|F.Undefined|F.Any|F.Unknown|F.TypeParameter|F.Void));
+const falsy=t=>parts(t).some(x=>x.flags&(F.Null|F.Undefined|F.Any|F.Unknown|F.TypeParameter|F.Void|F.String|F.Number|F.Boolean|F.BigInt)||(x.flags&F.BooleanLiteral&&x.intrinsicName==='false')||(x.isStringLiteral&&x.isStringLiteral()&&x.value==='')||(x.isNumberLiteral&&x.isNumberLiteral()&&x.value===0));
+const idx=e=>ts.isElementAccessExpression(e)||(ts.isPropertyAccessExpression(e)&&idx(e.expression));
+console.log('strict',cfg.options.strict,'uncheckedIndexed',cfg.options.noUncheckedIndexedAccess);
+for(const f of cp.execSync(`git diff --name-only --diff-filter=AM ${base} -- src`,{cwd:root}).toString().trim().split('\n')){const sf=p.getSourceFile(path.resolve(top,f));
+ const out=(k,n)=>console.log(k,path.relative(root,sf.fileName)+':'+(sf.getLineAndCharacterOfPosition(n.getStart()).line+1),n.getText().replace(/\s+/g,' ').slice(0,110));
+ (function v(n){
+  if(ts.isBinaryExpression(n)){const o=n.operatorToken.kind;
+   if(o===ts.SyntaxKind.QuestionQuestionToken&&!nullable(c.getTypeAtLocation(n.left))&&!idx(n.left))out('NULLISH',n);
+   if([ts.SyntaxKind.EqualsEqualsEqualsToken,ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(o)){const l=parts(c.getTypeAtLocation(n.left)).filter(x=>!(x.flags&(F.Undefined|F.Null))),r=c.getTypeAtLocation(n.right);if(l.length===1&&l[0].isStringLiteral&&l[0].isStringLiteral()&&r.isStringLiteral&&r.isStringLiteral())out('ONEVAL',n);
+    if((r.flags&(F.Null|F.Undefined))&&!nullable(c.getTypeAtLocation(n.left))&&!idx(n.left))out('NULLCMP',n)}
+   if([ts.SyntaxKind.AmpersandAmpersandToken,ts.SyntaxKind.BarBarToken].includes(o)&&!falsy(c.getTypeAtLocation(n.left)))out('TRUTHY',n.left)}
+  if((ts.isPropertyAccessExpression(n)||ts.isCallExpression(n)||ts.isElementAccessExpression(n))&&n.questionDotToken&&!nullable(c.getTypeAtLocation(n.expression))&&!idx(n.expression))out('OPTCHAIN',n);
+  const cond=ts.isIfStatement(n)?n.expression:ts.isConditionalExpression(n)?n.condition:null;if(cond&&!falsy(c.getTypeAtLocation(cond))&&!idx(cond))out('TRUTHY',cond);
+  ts.forEachChild(n,v)})(sf)}

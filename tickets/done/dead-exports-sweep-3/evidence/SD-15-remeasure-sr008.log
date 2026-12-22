@@ -1,0 +1,118 @@
+SD-15 · Round 34 · SR-008 re-measure, 2026-12-22 UTC. Trial = e6e7d6758e + SD-14-increment.diff (= SD-12 + AR-06-probe-fix.diff); base origin/personal 08e2a74b86
+
+## size
+increment: 20 files changed, 61 insertions(+), 102 deletions(-)
+whole change: 37 files changed, 94 insertions(+), 194 deletions(-)
+source files: 25
+
+## old name
+(exit 1)
+src/skills/services/skill-service.ts:188:  inspectGitHubSkillSource(incoming: Pick<IncomingSkillSource, "path" | "excludedSourcePath">) {
+src/skills/services/skill-source-service.ts:163:        const inspection = this.catalog.inspectGitHubSkillSource({ path: prepared.rootPath });
+src/skills/services/skill-source-service.ts:219:        const inspection = this.catalog.inspectGitHubSkillSource({ path: prepared.rootPath,
+
+## member scan
+37 hits; difference from SD-10:
+36a37
+> src/skills/services/skill-source-service.ts:31 resetInstance
+
+## export scan (hits, then the count)
+exports checked: 55
+
+## literal fields and ignored results (AR-03), LIT and RET
+files 2470 touched 25
+LIT src/agent-definition/providers/team-local-agent-discovery.ts:85 ownerApplicationId ParenthesizedExpression
+LIT src/agent-definition/providers/team-local-agent-discovery.ts:89 ownerApplicationName ParenthesizedExpression
+LIT src/agent-definition/providers/team-local-agent-discovery.ts:93 ownerPackageId ParenthesizedExpression
+LIT src/agent-definition/providers/team-local-agent-discovery.ts:97 ownerLocalApplicationId ParenthesizedExpression
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:74 members AsExpression
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:100 subject VariableDeclaration
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:100 teamDir VariableDeclaration
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:174 coordinatorMemberName CallExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:175 members CallExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:180 handoffs CallExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:181 avatarUrl CallExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:182 defaultLaunchConfig CallExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:184 llmModelIdentifier ConditionalExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:185 runtimeKind ConditionalExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:186 llmConfig ConditionalExpression
+LIT src/skills/services/skill-service.ts:425 loader ReturnStatement
+LIT src/skills/services/skill-service.ts:426 isReadonlyPath ReturnStatement
+LIT src/skills/services/skill-service.ts:427 logger ReturnStatement
+
+## dead branches, scan 1 (AR-05)
+files 2470 touched 25 called signatures 250
+ARG src/agent-team-definition/utils/team-local-definition-id.ts:48 buildTeamLocalDefinitionId prefix "team-local-agent:" calls 1
+ARG src/agent-team-definition/utils/team-local-definition-id.ts:60 parseWithPrefix prefix "team-local-agent:" calls 1
+ARG src/agent-team-definition/utils/team-local-definition-id.ts:61 parseWithPrefix subject "agent" calls 1
+OPT src/agent-definition/providers/team-local-agent-discovery.ts:43 ReadAgentFromPaths ownership.ownershipScope "team_local" calls 1
+ARG src/skills/services/runtime-default-skill-folders.ts:10 listRuntimeDefaultSkillFolders env OMIT calls 1
+ARG src/skills/services/runtime-default-skill-folders.ts:11 listRuntimeDefaultSkillFolders homeDir OMIT calls 1
+ARG src/skills/services/runtime-default-skill-folders.ts:29 createRuntimeDefaultSkillFolderMatcher folders OMIT calls 1
+OPT src/agent-team-definition/providers/agent-team-definition-node-reader.ts:15 teamRevisionFor files.team.md OMIT calls 1
+OPT src/agent-team-definition/providers/agent-team-definition-node-reader.ts:15 teamRevisionFor files.team-config.json OMIT calls 1
+OPT src/agent-definition/services/internal-agent-visibility.ts:16 InternalAgentVisibility dependencies.readShowInternalAgents OMIT calls 1
+ARG src/agent-definition/services/agent-definition-service.ts:119 getInstance options OMIT calls 13
+ARG src/skills/services/skill-service.ts:72 getInstance options OMIT calls 27
+ARG src/agent-team-definition/services/agent-team-definition-service.ts:149 getInstance options OMIT calls 3
+ARG src/skills/services/skill-source-service.ts:43 SkillSourceService options OMIT calls 1
+ARG src/skills/services/skill-service.ts:50 get key "AUTOBYTEUS_SKILLS_PATHS" calls 1
+ARG src/skills/services/skill-service.ts:50 get defaultValue "" calls 1
+ARG src/skills/services/skill-source-service.ts:24 updateSetting key "AUTOBYTEUS_SKILLS_PATHS" calls 1
+
+## dead branches, scan 2 (AR-05)
+strict true uncheckedIndexed true
+ONEVAL src/agent-definition/providers/agent-definition-source-paths.ts:133 parsedTeamLocalId?.subject === "agent"
+NULLISH src/agent-definition/services/agent-definition-service.ts:203 data.instructions ?? ""
+NULLISH src/agent-team-definition/services/agent-team-definition-service.ts:386 existing.ownershipScope ?? "shared"
+ONEVAL src/agent-team-definition/utils/team-local-definition-id.ts:97 parsed?.subject === 'agent'
+NULLISH src/skills/services/configured-agent-skill-resolver.ts:59 agentDefinition.skillNames ?? []
+NULLISH src/skills/services/skill-service.ts:266 agentDefinition.skillNames ?? []
+
+## unused names
+server src 52; touched 0
+
+## typecheck gate
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 20.3s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 60.4s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+## flag tool
+server src 1716; three folders 0
+
+## cycles
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## emitted JS
+25 files, 6 identical
+skill-source-service.ts, the one file added by SR-008, against the base:
+=== autobyteus-server-ts/src/skills/services/skill-source-service.ts
+@@ -146,7 +146,7 @@
+             try {
+                 if (options.requireIntegrationFolder)
+                     assertIntegrationFolderRequirement(prepared.rootPath, options.requireIntegrationFolder);
+-                const inspection = this.catalog.inspectSkillSource({ path: prepared.rootPath, layout: "github_repository" });
++                const inspection = this.catalog.inspectGitHubSkillSource({ path: prepared.rootPath });
+                 if (!inspection.records.length)
+                     throw new Error("No valid skills found. Provide a root SKILL.md or a collection of skill folders.");
+                 const records = this.store.read();
+@@ -205,7 +205,7 @@
+                 }
+                 const prepared = await this.repository.prepare(id, metadata);
+                 generation = prepared.generation;
+-                const inspection = this.catalog.inspectSkillSource({ path: prepared.rootPath, layout: "github_repository",
++                const inspection = this.catalog.inspectGitHubSkillSource({ path: prepared.rootPath,
+                     excludedSourcePath: this.store.repositoryPath(current) });
+                 if (!inspection.records.length)
+                     throw new Error("Update contains no valid skills; previous source retained.");
+
+
+## suites (server rebuilt first; SD-14-test-files.txt, --maxWorkers=2)
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+ Test Files  1 failed | 79 passed | 7 skipped (87)
+      Tests  2 failed | 806 passed | 51 skipped (859)

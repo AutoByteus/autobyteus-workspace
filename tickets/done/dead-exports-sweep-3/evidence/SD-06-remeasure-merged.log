@@ -1,0 +1,29 @@
+Round 34 SR-004 re-measure on the merged tree ff3797fcf3 (origin/personal e19bc82c07 merged into b4955d1b88, no conflict), SD-04-trial.diff applied unchanged, 2026-12-22. The trial was then reverted.
+
+== Base drift: git diff --stat 673baca1f7 e19bc82c07 -- <the 23 files of SD-04>: empty. SD-04 applies cleanly.
+
+== Flags before: 1748 in server src; in the three folders 32, the same as SD-01. After: 1716; in the three folders 0.
+== getSkills, getLocalTeamIdFromSourcePaths, validateFlatTeamDefinition in autobyteus-server-ts after: no hit.
+
+== Typecheck gate:
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+== Whole-file check: 52 diagnostics server-wide (SD-06-unused-diagnostics.txt), 0 in the touched files.
+
+== Cycles (temporary local commit, then reset):
+  autobyteus-server-ts/src: files 2469; depth 1 85/684/62; depth 2 314/2029/108; depth 3 409/2596/128
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+== Emitted JS: 9 of 21 source files identical.
+
+== Server, devkit, offline reinstall, Brief Studio package built (exit 0 each). The 78 suites of SD-06-test-files.txt (SD-02's 76 plus search-memory-owners.e2e and memory-owners), --maxWorkers=2, load about 2:
+ Test Files  1 failed | 70 passed | 7 skipped (78)
+      Tests  2 failed | 717 passed | 51 skipped (770)
+   Duration  270.30s (transform 16.19s, setup 4.67s, import 145.10s, tests 107.22s, environment 5ms)
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+Both failures: root-only, FU-010 of application-configuration-follow-ups.

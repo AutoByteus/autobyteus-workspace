@@ -1,0 +1,95 @@
+SD-13 · Round 34 · SR-007 re-measure, 2026-12-22 UTC. Trial = e7e1016730 + SD-12-increment.diff (= SD-09 + AR-04-probe-fix.diff); base origin/personal 08e2a74b86
+
+## size
+increment: 19 files changed, 57 insertions(+), 95 deletions(-)
+whole change: 36 files changed, 90 insertions(+), 187 deletions(-)
+
+## member scan
+36 hits; difference from SD-10:
+none
+
+## export scan (hits, then the count)
+exports checked: 54
+
+## scan of literal fields and ignored results (script: AR-03), LIT and RET hits
+files 2470 touched 24
+LIT src/agent-definition/providers/team-local-agent-discovery.ts:85 ownerApplicationId ParenthesizedExpression
+LIT src/agent-definition/providers/team-local-agent-discovery.ts:89 ownerApplicationName ParenthesizedExpression
+LIT src/agent-definition/providers/team-local-agent-discovery.ts:93 ownerPackageId ParenthesizedExpression
+LIT src/agent-definition/providers/team-local-agent-discovery.ts:97 ownerLocalApplicationId ParenthesizedExpression
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:74 members AsExpression
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:100 subject VariableDeclaration
+LIT src/agent-package-definitions/providers/agent-org-folder-reader.ts:100 teamDir VariableDeclaration
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:174 coordinatorMemberName CallExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:175 members CallExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:180 handoffs CallExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:181 avatarUrl CallExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:182 defaultLaunchConfig CallExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:184 llmModelIdentifier ConditionalExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:185 runtimeKind ConditionalExpression
+LIT src/agent-team-definition/providers/agent-team-definition-config.ts:186 llmConfig ConditionalExpression
+LIT src/skills/services/skill-service.ts:192 records ConditionalExpression
+LIT src/skills/services/skill-service.ts:192 warnings ConditionalExpression
+LIT src/skills/services/skill-service.ts:428 loader ReturnStatement
+LIT src/skills/services/skill-service.ts:429 isReadonlyPath ReturnStatement
+LIT src/skills/services/skill-service.ts:430 logger ReturnStatement
+CTX hits: 60
+
+## unused names
+server src 52; touched 0
+
+## typecheck gate
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.5s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 58.5s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+## flag tool
+server src 1716; three folders 0
+
+## cycles
+  total pairs: depth 1 76; depth 2 220; depth 3 254
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## emitted JS
+24 files, 6 identical
+difference from SD-10's:
+336,338c336,343
+< @@ -140,25 +139,6 @@
+<          }
+<          return validation;
+---
+> @@ -111,8 +110,8 @@
+>          const inspection = incoming.layout === "github_repository"
+>              ? inspectGitHubSkillRepository(incoming.path, dependencies)
+>              : { records: scanSkillCatalogSource({ ...incoming, tier: incoming.tier ?? 3 }, dependencies), warnings: [] };
+> -        const validation = this.assertNoIncomingSkillNameConflicts(incoming);
+> -        return { ...inspection, validation };
+> +        this.assertNoIncomingSkillNameConflicts(incoming);
+> +        return inspection;
+339a345,352
+>      countSkillsInSource(directory, layout) {
+>          try {
+> @@ -138,26 +137,6 @@
+>          for (const notice of validation.notices) {
+>              logger.info(`Skill '${notice.name}': '${notice.usedPath}' takes precedence; ignoring the runtime default copy '${notice.ignoredPath}'.`);
+>          }
+> -        return validation;
+> -    }
+358c371
+< -    }
+---
+>      }
+361,362c374
+<      }
+< @@ -255,9 +235,6 @@
+---
+> @@ -255,9 +234,6 @@
+
+## suites (server rebuilt first; SD-12-test-files.txt, --maxWorkers=2)
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+ Test Files  1 failed | 79 passed | 7 skipped (87)
+      Tests  2 failed | 806 passed | 51 skipped (859)
