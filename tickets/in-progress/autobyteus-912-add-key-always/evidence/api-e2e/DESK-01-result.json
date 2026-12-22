@@ -1,0 +1,78 @@
+{
+ "caseId": "DESK-01",
+ "command": "node evidence/api-e2e/desk-drive.mjs <worktree> <controlPort> evidence/api-e2e",
+ "commit": "6e405c901c (desktop build of a fresh clone)",
+ "environment": "macOS (Darwin 25.5.0, arm64), isolated AutoByteus instance 1.5.20-beta.9, own data root, mock keychain",
+ "date": "2026-12-22T12:24:44.184Z",
+ "checks": [
+  {
+   "name": "MiniMax without a key: Add key visible, one \"Default\" row, no Cancel, no saved key",
+   "ok": true,
+   "got": [
+    [
+     "Default",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "two clicks: three rows, the cursor in the last name field, button visible, typed text kept",
+   "ok": true,
+   "got": [
+    [
+     "Default",
+     "synthetic-default-typed"
+    ],
+    [
+     "",
+     ""
+    ],
+    [
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "Cancel closes only its row",
+   "ok": true,
+   "got": [
+    [
+     "Default",
+     "synthetic-default-typed"
+    ],
+    [
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "second row saved first: \"Work\" is a saved key and in use; the \"Default\" row keeps its typed key",
+   "ok": true,
+   "got": [
+    [
+     "Default",
+     "synthetic-default-typed"
+    ]
+   ]
+  },
+  {
+   "name": "\"Default\" saved as a second key; \"Work\" stays in use; Add key visible",
+   "ok": true
+  },
+  {
+   "name": "Gemini AI Studio, first key saved from the second row: the \"Default\" row keeps its typed key after the node's choice is read again",
+   "ok": true,
+   "got": [
+    [
+     "Default",
+     "synthetic-default-typed"
+    ]
+   ]
+  }
+ ],
+ "browserErrors": [],
+ "address": "app.asar/dist/renderer/index.html#/settings",
+ "result": "Pass"
+}
