@@ -8,6 +8,7 @@
 | ARCH-REV-002 | Round 2 / SR-003 (AR-001 fix) and SR-004 (base refresh) | SR-003, SR-004 | Fail (Design Impact) | Pass | 10; none below 10 | AR-001 resolved |
 | ARCH-REV-003 | Round 3 / SR-005 and SR-006 (code review CRR-001 CR-001) | SR-005, SR-006 | Pass | Fail (Design Impact) | 9.75; Removal And Legacy 8 | AR-002 |
 | ARCH-REV-004 | Round 4 / SR-007 (AR-002 fix) | SR-007 | Fail (Design Impact) | Fail (Design Impact) | 9.75; Removal And Legacy 8 | AR-002 resolved; AR-003 |
+| ARCH-REV-005 | Round 5 / SR-008 (AR-003 fix) | SR-008 | Fail (Design Impact) | Pass | 10; none below 10 | AR-003 resolved |
 
 ## Revision Entries
 
@@ -108,3 +109,25 @@ None.
 - Score change and the resolved or new findings behind it: 9.75 → 9.75. AR-002 is resolved; Removal And Legacy stays at 8 for AR-003.
 - Recommended recipient: `/solution_designer`.
 - Remaining risks or uncertainty: the report's Residual Risks. `evidence/AR-06-probe-fix.diff` shows that the fix passes the gate and that its 35 suites have no failure.
+
+### ARCH-REV-005 — AR-003 resolved; steps 6–14 are ready to implement
+
+- Canonical design review report: `tickets/in-progress/dead-exports-sweep-3/design-review-report.md`
+- Review round and trigger: round 5, SR-008 at records commit `a6e869a9a8`, base `08e2a74b86`.
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; AR-003.
+- Relevant solution revision IDs: SR-008
+- Prior authoritative decision: `Fail` (Design Impact)
+- Current authoritative decision: `Pass`
+- What changed in the review result or what baseline was established: SD-14 gives the same tree as SD-12 plus AR-06, which I scanned and tested in round 4. This round compared the trees and read the records.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-003 | Open (Medium) | Resolved | SR-008, step 14, DEC-003, E21 | Both trees are `5253d5a600`. `inspectSkillSource` occurs nowhere outside the ticket; its replacement has no layout condition. FU-007 and the Out Of Scope line are gone |
+
+- New or remaining finding IDs: none.
+- Material classification changes: none. Still Small/Low.
+- Score change and the resolved or new findings behind it: 9.75 → 10. Removal And Legacy 8 → 10, because AR-003 is resolved.
+- Recommended recipient: `/implementation_engineer`; an informational note to `/solution_designer`.
+- Remaining risks or uncertainty: the report's Residual Risks.

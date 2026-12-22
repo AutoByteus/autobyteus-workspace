@@ -2,28 +2,27 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-007)
-- Upstream Investigation Notes: `investigation-notes.md` (E1–E20)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-008)
+- Upstream Investigation Notes: `investigation-notes.md` (E1–E21)
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (steps 6–13, records commit `2fc6dcf36c`)
-- Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001–FU-007); `evidence/SD-12-increment.diff`, `SD-12-test-files.txt`, `SD-13-remeasure-sr007.log`
-- My evidence this round: `evidence/AR-05-dead-branches.txt`, `evidence/AR-06-probe-fix.diff`. Round 3: `AR-03-unread-literal-fields.txt`, `AR-04-probe-fix.diff`
-- Relevant Solution Revision IDs: SR-007 (with SR-005 and SR-006 from round 3)
+- Reviewed Design Spec: `design-spec.md` (steps 6–14, records commit `a6e869a9a8`)
+- Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001–FU-006); `evidence/SD-14-increment.diff`, `SD-14-test-files.txt`, `SD-15-remeasure-sr008.log`
+- My evidence: `evidence/AR-03-unread-literal-fields.txt`, `AR-04-probe-fix.diff` (round 3); `AR-05-dead-branches.txt`, `AR-06-probe-fix.diff` (round 4)
+- Relevant Solution Revision IDs: SR-005–SR-008
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-004`
-- Current Review Round: 4
-- Trigger: SR-007, the Design Impact revision for AR-002
-- Prior Review Round Reviewed: ARCH-REV-003 (Fail 9.75, AR-002)
-- Latest Authoritative Round: 4
+- Current Architecture Review Revision ID: `ARCH-REV-005`
+- Current Review Round: 5
+- Trigger: SR-008, the Design Impact revision for AR-003
+- Prior Review Round Reviewed: ARCH-REV-004 (Fail 9.75, AR-003)
+- Latest Authoritative Round: 5
 - Current-State Evidence Basis:
   - base `origin/personal` `08e2a74b86`, current at review time; steps 1–5 are implemented as `61b9af571e`;
-  - SD-12 gives the same tree as SD-09 plus AR-04 (both `4d729a9e4c`), so round 3's checks of SD-09 and AR-04 still hold;
-  - my own run this round, in a throwaway worktree: `2fc6dcf36c` + SD-12 + AR-06;
+  - SD-14 gives the same tree as SD-12 plus AR-06 (both `5253d5a600`). That is the tree I scanned and tested in round 4, so I did not run those checks again;
   - S = `autobyteus-server-ts`. All other paths are in this ticket folder.
 
 ## Routing Classification Review
 
-- Task size: `Small`. The increment is 19 files, +57 / −95; the whole change is 36 files, +90 / −187.
+- Task size: `Small`. The increment is 20 files, +61 / −102; the whole change is 37 files, +94 / −194 (25 source, 10 test, 2 docs).
 - Architectural risk: `Low`. Interfaces only shrink.
 - Independent Architecture Review required by the classification: `No` by size and risk, `Yes` by the standing user rule. This is not a routing inconsistency.
 - Classification evidence or correction required: none.
@@ -34,7 +33,7 @@
 
 | UC ID | UC Status | Design Alignment | Trigger / Evidence | Spines Coherent | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 (interfaces show only what is used) | Changed | Fail | One branch that never runs stays in a touched file (AR-003) | Pass | Confirmed | AR-003 |
+| UC-001 (interfaces show only what is used) | Changed | Pass | E15–E21; my scans | Pass | Confirmed | None |
 | UC-002 (definitions and skills behave as today) | Passing through | Pass | Emitted JS; 81 suites in round 3, 35 on AR-06 | Pass | Confirmed | None |
 | UC-003 (saving a team-local agent) | Preserved | Pass | `readTeamOwnership` stays at the same place in the emitted JS. With the call removed, the new test case fails because the agent file was written; with it, 2 of 2 pass | Pass | Confirmed | None |
 
@@ -42,10 +41,10 @@
 
 | Artifact | Purpose/Scope | Linked | Complete | Consistent | Status/Approval | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `evidence/SD-12-increment.diff` | Pass | Pass | Fail: lacks AR-003's removal | Pass. It applies cleanly | Pass | AR-003 |
-| `evidence/SD-13-remeasure-sr007.log` | Pass | Pass | Pass | Pass. Its figures agree with round 3's and with my run on AR-06 | Pass | None |
-| `evidence/SD-12-test-files.txt` | Pass | Pass | Pass | Pass. It also holds every suite that names `skill-source-service.ts` | Pass | None |
-| `follow-ups.md` | Pass | Pass | Pass | Fail: FU-007 defers dead code of a touched file | Pass | AR-003 |
+| `evidence/SD-14-increment.diff` | Pass | Pass | Pass | Pass. It applies cleanly | Pass | None |
+| `evidence/SD-15-remeasure-sr008.log` | Pass | Pass | Pass | Pass. Its figures agree with my round 4 run on the same tree | Pass | None |
+| `evidence/SD-14-test-files.txt` | Pass | Pass | Pass | Pass. Unchanged from SD-12's list | Pass | None |
+| `follow-ups.md` | Pass | Pass | Pass | Pass. FU-007 is gone, since the work is done here | Pass | None |
 
 ## Task Design Health Assessment Verdict
 
@@ -54,7 +53,7 @@
 | Assessment present | Pass | design-spec | None |
 | Root cause explicit | Pass | Members and exports that nothing reads | None |
 | Decision explicit | Pass | DEC-007, DEC-008, DEC-009 | None |
-| Decision supported | Fail for FU-007; Pass for the rest | E15–E20 | AR-003 |
+| Decision supported | Pass | E15–E21 | None |
 
 - **DEC-007 accepted.** Both services use the same process-wide package definitions, so the second reloads the tests drop were redundant. The tests still check the owner values on the listed agent.
 - **DEC-008 accepted.** The early `team.md` read keeps today's behaviour; FU-006 holds the question.
@@ -114,7 +113,8 @@
 
 ## Removal / Decommission Completeness Verdict
 
-`Fail` (AR-003). AR-002 is resolved. The rest is complete:
+`Pass`. AR-002 and AR-003 are resolved:
+- the scans of literal fields, ignored results and dead branches give only hits traced or ruled on in AR-03 and AR-05;
 - a comparison of all members of S/src before and after shows nothing orphaned by this change;
 - the declared-member hits in touched files agree with E16;
 - the unused-name check reports nothing in the touched source and test files (52 in server source elsewhere, FU-002).
@@ -135,15 +135,15 @@
 
 ## Design Walk Verdict
 
-`Pass`. My walk on `42d4911ab9` + SD-09 (round 3), which SR-007 changes only by AR-04:
+`Pass`. My walk on `42d4911ab9` + SD-09 (round 3), which SR-007 and SR-008 change only by AR-04 and AR-06:
 - **AC-001:** the greps for steps 6–12 are as stated. I did not run the flag tool; SD-13 reports none in the three folders.
-- **AC-002:** 6 of 24 files emit identical JS; the rest differ only as AC-002 lists.
-- **AC-003:** the gate passes: production 0, tests 773 in 265, baseline unchanged. The server, devkit and Brief Studio builds exit 0. The 81 suites: 73 passed, 7 skipped, 1 failed; in tests, 738 passed, 51 skipped, 2 failed (791). The 2 failures are the known root-only E-002/E-004.
+- **AC-002:** 6 of 24 files emit identical JS (6 of 25 with SR-008, SD-15); the rest differ only as AC-002 lists.
+- **AC-003:** the gate passes: production 0, tests 773 in 265, baseline unchanged. The server, devkit and Brief Studio builds exit 0. The 81 suites: 73 passed, 7 skipped, 1 failed; in tests, 738 passed, 51 skipped, 2 failed (791). The 2 failures are the known root-only E-002/E-004. On the final tree I ran the gate (PASS, same baseline) and the 35 suites that name the skill services or the agent package service (31 passed, 4 skipped). The full list of 87 on that tree is the designer's run (SD-15), with the same two failures.
 - **AC-004:** the new case and its control, as under UC-003.
 
 ## Material Premise Validation
 
-No assumed scenario is involved. AR-003 rests on the two call sites, not on a scenario.
+No assumed scenario is involved. 
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -151,29 +151,11 @@ None.
 
 ## Review Decision
 
-`Fail`, Design Impact.
+`Pass`.
 
 ## Findings
 
-### AR-003 (Medium) — a branch of `inspectSkillSource` never runs, and the design defers it
-
-- **Protects:** UC-001 and the whole-file check (DEC-003), under the user's direction to remove unused code. The team's `design-principles.md` (17, No Dead Code) names "branches that can never run" first in its list, and has them removed "in the files and modules a change touches". Only dead code found elsewhere becomes a follow-up.
-- **Evidence:**
-  - `S/src/skills/services/skill-service.ts:188–196` (with SD-12) handles `layout === "github_repository"` and, in the other branch, every other layout with `tier ?? 3`.
-  - Its only callers, `skill-source-service.ts:163` and `:219`, both pass `layout: "github_repository"` and no `tier`. No test calls the method, and its name occurs nowhere else in the repository.
-  - Step 13 already edits this method.
-- **On the reason for deferring (FU-007):** "it changes the method's contract" is true, but the contract is internal and both callers are in this repository. Nothing a user or another system can reach changes. The Out Of Scope line was added with SR-007 and rests on no decision of the user.
-- **Required update:**
-  - `inspectSkillSource` takes only `path` and `excludedSourcePath`, calls `inspectGitHubSkillRepository`, then the name check with `layout: "github_repository"`, and returns the inspection. The order stays the same. A name that says GitHub fits it better; AR-06 uses `inspectGitHubSkillSource`.
-  - Both callers in `skill-source-service.ts` follow.
-  - Remove the Out Of Scope line and FU-007. Add the step. Update In Scope, AC-001, AC-002, E20 and the file counts. Name the dead-branch scan in DEC-003.
-- **Tested fix:** `evidence/AR-06-probe-fix.diff` (2 files, +5 / −8) applies after SD-12. The increment becomes 20 files, +61 / −102; the whole change 37 files, +94 / −194, with 25 source files.
-  - Gate PASS at the same baseline; pairs 76 / 220 / 254, 0 new, no finding; no unused name in `src/skills`.
-  - Of the 35 suites that name these services, 31 passed and 4 are skipped, including the unit suites that import and update a GitHub source. No test file changes.
-- **The newly touched file:** I checked all of `skill-source-service.ts`. The only member without a production reader is `resetInstance`, which tests use, as for `SkillService` (autobyteus-135).
-- **Is the list complete now?** Two more scans cover the touched files: arguments with one value in every production call, and conditions the types rule out (`evidence/AR-05-dead-branches.txt`). This is the only branch shown to be dead.
-
-AR-001 (round 1) and AR-002 (round 3) are `Resolved`.
+None open. AR-001 (round 1), AR-002 (round 3) and AR-003 (round 4) are `Resolved`.
 
 ## Review Scorecard
 
@@ -188,22 +170,21 @@ AR-001 (round 1) and AR-002 (round 3) are `Resolved`.
 | 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | N/A | — |
 | 9 | Owner-To-File Mapping | 10 | — |
-| 10 | Removal And Legacy | 8 | AR-003 |
+| 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: **9.75 / 10** (8 applicable categories). Category 10 is below the bar of 9.5.
+Overall: **10 / 10** (8 applicable categories).
 
 ## Classification
 
-`Design Impact`.
+N/A (Pass).
 
 ## Recommended Recipient
 
-`/solution_designer`.
+`/implementation_engineer`, then an independent code review before merge. An informational note goes to `/solution_designer`.
 
 ## Residual Risks
 
-- **My own miss.** In round 3 I traced this very literal as "read" and did not see that its branch never runs.
 - **Suggestions, not required.** Neither is dead code:
   - `subject` of a parsed team-local ID has only the value `"agent"` left. It could go in a later round.
   - Four `??` defaults stand on fields the types call non-null (AR-05). Only the types say they are unreachable.
@@ -212,7 +193,7 @@ Overall: **9.75 / 10** (8 applicable categories). Category 10 is below the bar o
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (Design Impact)
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: 9.75 / 10; Removal And Legacy 8 (AR-003)
-- Notes: AR-002 is resolved exactly as proposed. One branch that never runs remains in the same method; a tested fix is attached.
+- Score: 10 / 10 (8 applicable categories)
+- Notes: SR-008 is exactly the fix tested in round 4. No finding is open.
