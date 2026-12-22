@@ -215,7 +215,7 @@ N/A: the review passes.
 ## Residual Risks
 
 - AC-001 and AC-002 are not yet proven on a real Computer Engine: files and a login after a stop, and after a node restart.
-- From the design review: "Open computer" on the create card, used in a browser, leads to a Computers tab; check there that it shows a named computer.
+- From the design review: in a browser, the create card's "Open computer" button leads to a tab without the computer.
 - `node-access-boundaries.test.ts` is red for NAS-86 alone, as on the base (FU-910-06). FU-910-07 and FU-910-08 are red on the base too.
 - The branch does not contain `origin/personal` at `29e970cd9c`.
 
