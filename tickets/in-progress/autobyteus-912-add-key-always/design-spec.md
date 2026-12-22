@@ -51,7 +51,7 @@ The branch for "no key" and the flag `adding`. The sentence on the first row in 
 - `autobyteus-web/components/settings/vault/VaultKeyList.vue`; the comment in `VaultKeyNewRow.vue`; tests in `KeyVault.spec.ts` (AC-001 to AC-006) and the browser probe.
 - `docs/settings.md` only if it describes the button.
 - Left alone: `VaultKeyField.vue`, the store, `VaultKeysTab.vue`, `VaultOptionKeys.vue`.
-- Baseline fix, its own commit: `autobyteus-web/localization/messages/{en,zh-CN}/serverSettingDescriptions.ts`, one entry each for `AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES`; the English equals the text in `server-settings-service.ts`.
+- Baseline fixes already committed on the branch stay when their tests pass (setting descriptions, font-size audit with `pages/settings.vue`, stream check, native-input-history harness). No further ones (SR-003).
 - Follow-ups: none open (FU-912-01 became the baseline fix).
 
 ## Design Health
